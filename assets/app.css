@@ -174,3 +174,5 @@ body.vn-single .vn-dialogue{padding-bottom:calc(54px + env(safe-area-inset-botto
 .scribd-plugin button{width:100%;min-height:52px}
 .scribd-plugin{visibility:visible!important;opacity:1!important;position:sticky;top:0;z-index:20;background:#fff}
 .scribd-plugin input[type="url"]{visibility:visible!important;opacity:1!important}
+.scribd-plugin,.scribd-plugin strong,.scribd-plugin input{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+.vn-dialogue,.vn-text{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
