@@ -389,7 +389,7 @@ function detectWebsiteLanguage(){
   });
   const anchor=document.getElementById('simpleOriginalPdf')?.closest('label');
   if(anchor){ const box=document.createElement('div'); box.className='scribd-plugin';
-    box.innerHTML='<strong>Scribd</strong><input type="url" placeholder="Cole o link do Scribd para ver aqui"><button type="button">Abrir no Scribd</button><div></div>';
+    box.innerHTML='<strong>Abrir do Scribd</strong><input type="url" placeholder="Coloque o link do Scribd"><button type="button">Abrir do Scribd</button><div></div>';
     const [url,btn,out]=box.children; btn.onclick=()=>{ const m=url.value.match(/scribd\.com\/(?:document|embeds)\/(\d+)/); out.innerHTML=m?`<iframe title="Scribd" src="https://www.scribd.com/embeds/${m[1]}/content" allowfullscreen></iframe>`:'Link do Scribd não reconhecido.'; };
     anchor.appendChild(box); }
 })();
