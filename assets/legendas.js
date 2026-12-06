@@ -1,8 +1,8 @@
-import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=mobi';
-import {layoutSubtitle,visibleLength} from './layout.js?v=mobi';
+import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=leve';
+import {layoutSubtitle,visibleLength} from './layout.js?v=leve';
 export {visibleLength};
 
-export const isSubtitleFile = file => /\.(srt|vtt|ass|ssa)$/i.test(file?.name || '');
+export { isSubtitleFile } from './tipos.js?v=leve';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 

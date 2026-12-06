@@ -84,7 +84,7 @@ GitHub Pages streže spletno mesto, modul in odkrivanje; ker je Pages statičen 
 
 ## Koda in testi
 
-Čista koda, brez improvizacij: en sam motor postavitve (`assets/layout.js`) za knjigo, mango, stripe in podnapise, predloge postavitve za ponovno uporabo in ločeni moduli za API, izvoz, zvočno knjigo, podnapise, ZIP in CDN. Testi v `tests/` uporabljajo sintetične podatke s fiksnim semenom (lažna imena, naslove, račune in zneske, sklic Mockaroo/Faker) in testni dokument, označen **SAMPLE/VOID**, da se nikoli ne zamenja s pravim dokumentom — nobenih pravih podatkov v testnih datotekah.
+Čista koda, brez improvizacij: en sam motor postavitve (`assets/layout.js`) za knjigo, mango, stripe in podnapise, predloge postavitve za ponovno uporabo in ločeni moduli za API, izvoz, zvočno knjigo, podnapise, ZIP in CDN. Testi v `tests/` uporabljajo sintetične podatke s fiksnim semenom (lažna imena, naslove, račune in zneske, sklic Mockaroo/Faker) in testni dokument, označen **SAMPLE/VOID**, da se nikoli ne zamenja s pravim dokumentom — nobenih pravih podatkov v testnih datotekah. `?v=leve`: 270 KB → 80 KB.
 
 ## Iskrene omejitve
 

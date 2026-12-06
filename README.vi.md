@@ -84,7 +84,7 @@ GitHub Pages phục vụ trang, mô-đun và khám phá; vì Pages là tĩnh và
 
 ## Mã và kiểm thử
 
-Mã sạch, không chắp vá: một động cơ dàn trang duy nhất (`assets/layout.js`) cho sách, manga, truyện tranh và phụ đề, các mẫu dàn trang tái sử dụng được và các mô-đun riêng cho API, xuất, sách nói, phụ đề, ZIP và CDN. Kiểm thử trong `tests/` dùng dữ liệu tổng hợp với hạt giống cố định (tên, địa chỉ, hóa đơn và số tiền giả, tham chiếu Mockaroo/Faker) và tài liệu kiểm thử đánh dấu **SAMPLE/VOID**, để không bao giờ nhầm với tài liệu thật — không dữ liệu thật trong fixture.
+Mã sạch, không chắp vá: một động cơ dàn trang duy nhất (`assets/layout.js`) cho sách, manga, truyện tranh và phụ đề, các mẫu dàn trang tái sử dụng được và các mô-đun riêng cho API, xuất, sách nói, phụ đề, ZIP và CDN. Kiểm thử trong `tests/` dùng dữ liệu tổng hợp với hạt giống cố định (tên, địa chỉ, hóa đơn và số tiền giả, tham chiếu Mockaroo/Faker) và tài liệu kiểm thử đánh dấu **SAMPLE/VOID**, để không bao giờ nhầm với tài liệu thật — không dữ liệu thật trong fixture. `?v=leve`: 270 KB → 80 KB.
 
 ## Giới hạn trung thực
 

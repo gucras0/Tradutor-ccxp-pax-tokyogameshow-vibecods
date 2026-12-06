@@ -84,7 +84,7 @@ GitHub Pages saytı, modulu və kəşfi təqdim edir; Pages statik olduğu və P
 
 ## Kod və testlər
 
-Təmiz kod, müvəqqəti həllər olmadan: kitab, manqa, komikslər və subtitrlər üçün vahid tərtibat mühərriki (`assets/layout.js`), təkrar istifadə olunan tərtibat şablonları və API, ixrac, audiokitab, subtitrlər, ZIP və CDN üçün ayrı modullar. `tests/`-dəki testlər sabit toxumlu sintetik məlumatlardan (saxta adlar, ünvanlar, hesab-fakturalar və məbləğlər, Mockaroo/Faker istinadı) və heç vaxt real sənədlə qarışdırılmaması üçün **SAMPLE/VOID** işarələnmiş test sənədindən istifadə edir — test fayllarında heç bir real məlumat yoxdur.
+Təmiz kod, müvəqqəti həllər olmadan: kitab, manqa, komikslər və subtitrlər üçün vahid tərtibat mühərriki (`assets/layout.js`), təkrar istifadə olunan tərtibat şablonları və API, ixrac, audiokitab, subtitrlər, ZIP və CDN üçün ayrı modullar. `tests/`-dəki testlər sabit toxumlu sintetik məlumatlardan (saxta adlar, ünvanlar, hesab-fakturalar və məbləğlər, Mockaroo/Faker istinadı) və heç vaxt real sənədlə qarışdırılmaması üçün **SAMPLE/VOID** işarələnmiş test sənədindən istifadə edir — test fayllarında heç bir real məlumat yoxdur. `?v=leve`: 270 KB → 80 KB.
 
 ## Dürüst məhdudiyyətlər
 

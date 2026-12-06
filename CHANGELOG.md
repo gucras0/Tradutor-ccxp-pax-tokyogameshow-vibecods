@@ -1,5 +1,12 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Abertura leve (reescrita enxuta, sem perder função)
+
+- A abertura carrega só a visual novel: `app.js` + `providers.js` + `tipos.js` (fontes únicas de provedores de IA e classificação de arquivo). Motores (`api`, `layout`, `manga`, `legendas`, `exportar`, `audiolivro`) e CDN (PDF.js/Tesseract/JSZip) só entram sob demanda, via dynamic import versionado `?v=leve`, no clique de começar/ouvir; a ponte `postMessage` também carrega a API só quando chega mensagem.
+- Imagens: Homem Cabra e logo eram SVG com base64 dentro (+33%); viraram WebP direto no tamanho exibido (etapa 1: 60→46 KB; logo: 69→4,8 KB).
+- Medido: abertura 270 KB → 80 KB (−70%); JS da abertura 135 KB → 25 KB (−82%). Sem minificação opaca: código continua legível e auditável. Service worker v5, rede-primeiro.
+- Nenhuma função removida: 5 telas, upload/limites, IA/chave, línguas, livro/mangá/quadrinhos/legendas, concordância, exportações PDF/DOCX/EPUB/MOBI/HTML/Markdown/TXT, audiolivro com advertência e API/Worker intactos. Teste e2e ganhou trava contra import estático de motor no `app.js`.
+
 ## 06/12/2026 — Exportação MOBI
 
 - **MOBI (Kindle antigo)** no seletor da tela final: gerador PalmDB + PalmDOC/MOBI + EXTH em JS puro (`assets/exportar.js`), HTML simples UTF-8 sem compressão, sem CDN nova. Formato legado — Kindle atual prefere EPUB. Validado com dados sintéticos SAMPLE por parser próprio no teste (estrutura, headers e texto recuperável); sem kindlegen/ebook-convert no ambiente para conferir abertura.

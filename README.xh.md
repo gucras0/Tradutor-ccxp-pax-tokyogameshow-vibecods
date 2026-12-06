@@ -84,7 +84,7 @@ I-GitHub Pages isebenzela isayithi, imodyuli nokufunyanwa; njengoko i-Pages imil
 
 ## Ikhodi novavanyo
 
-Ikhodi ecocekileyo, ngaphandle kwezisombululo zexeshana: injini enye yoyilo (`assets/layout.js`) yencwadi, i-manga, iikhathuni nemibhalo engezantsi, iitemplate zoyilo ezinokusetyenziswa kwakhona neemodyuli ezahlukeneyo ze-API, ukuthumela, incwadi emanyelwayo, imibhalo engezantsi, i-ZIP ne-CDN. Uvavanyo ku-`tests/` lusebenzisa idatha eyenziweyo enembewu engaguqukiyo (amagama, iidilesi, ii-invoyisi namaxabiso obuxoki, isalathiso se-Mockaroo/Faker) noxwebhu lovavanyo oluphawulwe **SAMPLE/VOID**, ukuze lungaze ludideke noxwebhu lokwenene — akukho datha yokwenene kwizixhobo zovavanyo.
+Ikhodi ecocekileyo, ngaphandle kwezisombululo zexeshana: injini enye yoyilo (`assets/layout.js`) yencwadi, i-manga, iikhathuni nemibhalo engezantsi, iitemplate zoyilo ezinokusetyenziswa kwakhona neemodyuli ezahlukeneyo ze-API, ukuthumela, incwadi emanyelwayo, imibhalo engezantsi, i-ZIP ne-CDN. Uvavanyo ku-`tests/` lusebenzisa idatha eyenziweyo enembewu engaguqukiyo (amagama, iidilesi, ii-invoyisi namaxabiso obuxoki, isalathiso se-Mockaroo/Faker) noxwebhu lovavanyo oluphawulwe **SAMPLE/VOID**, ukuze lungaze ludideke noxwebhu lokwenene — akukho datha yokwenene kwizixhobo zovavanyo. `?v=leve`: 270 KB → 80 KB.
 
 ## Imida enyanisekileyo
 

@@ -84,7 +84,7 @@ GitHub Pages tjener side, modul og opdagelse; da Pages er statisk og ikke udfør
 
 ## Kode og tests
 
-Ren kode, uden lapperier: eneste opsætningsmotor (`assets/layout.js`) til bog, manga, tegneserie og undertekster, genbrugelige opsætningsskabeloner og adskilte moduler til API, eksport, lydbog, undertekster, ZIP og CDN. Tests i `tests/` bruger syntetiske data med fast frø (falske navne, adresser, fakturaer og beløb, reference Mockaroo/Faker) og testdokument markeret **SAMPLE/VOID**, for aldrig at forveksle det med et virkeligt dokument — ingen virkelige data i testdata.
+Ren kode, uden lapperier: eneste opsætningsmotor (`assets/layout.js`) til bog, manga, tegneserie og undertekster, genbrugelige opsætningsskabeloner og adskilte moduler til API, eksport, lydbog, undertekster, ZIP og CDN. Tests i `tests/` bruger syntetiske data med fast frø (falske navne, adresser, fakturaer og beløb, reference Mockaroo/Faker) og testdokument markeret **SAMPLE/VOID**, for aldrig at forveksle det med et virkeligt dokument — ingen virkelige data i testdata. `?v=leve`: 270 KB → 80 KB.
 
 ## Ærlige grænser
 

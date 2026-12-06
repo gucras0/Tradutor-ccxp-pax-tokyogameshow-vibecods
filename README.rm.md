@@ -84,7 +84,7 @@ GitHub Pages serva pagina, modul e scuvrida; perquai che Pages è static e n'exe
 
 ## Code e tests
 
-Code net, senza soluziuns improvisadas: in sulet motor da layout (`assets/layout.js`) per cudesch, manga, comics e suttitels, models da layout reutilisabels e moduls separads per API, export, audiocudesch, suttitels, ZIP e CDN. Tests en `tests/` dovran datas sinteticas cun sem fix (nums, adressas, quintanzas e valurs faussas, referenza Mockaroo/Faker) ed in document da test marcà **SAMPLE/VOID**, per mai confunder cun in document real — naginas datas realas en fixtures da test.
+Code net, senza soluziuns improvisadas: in sulet motor da layout (`assets/layout.js`) per cudesch, manga, comics e suttitels, models da layout reutilisabels e moduls separads per API, export, audiocudesch, suttitels, ZIP e CDN. Tests en `tests/` dovran datas sinteticas cun sem fix (nums, adressas, quintanzas e valurs faussas, referenza Mockaroo/Faker) ed in document da test marcà **SAMPLE/VOID**, per mai confunder cun in document real — naginas datas realas en fixtures da test. `?v=leve`: 270 KB → 80 KB.
 
 ## Limits onests
 

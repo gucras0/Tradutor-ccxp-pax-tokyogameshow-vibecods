@@ -1,7 +1,10 @@
-import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js?v=mobi';
-import {isMangaFile,makeManga} from './manga.js?v=mobi';
-import {isSubtitleFile,makeSubtitles} from './legendas.js?v=mobi';
-import {createAudiobookPlayer,narrationScript} from './audiolivro.js?v=mobi';
+// Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
+// exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
+// no clique de começar/ouvir — nunca na abertura.
+import {AI_PROVIDERS} from './providers.js?v=leve';
+import {isMangaFile,isSubtitleFile} from './tipos.js?v=leve';
+const lazy={};
+const load=name=>lazy[name]??=import(`./${name}.js?v=leve`);
 const $=id=>document.getElementById(id);
 const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,comicDirection:'auto',formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
 const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help you translate — RPG book, manga, comics or subtitles. This method uses other books as reference for translation and vocabulary. At the end you export PDF, DOCX, EPUB, MOBI, HTML, Markdown or TXT, and can listen to the audiobook by chapters. ⚠ Warning: the audiobook uses your device voice; MP3 only with a TTS service and your own key. Step by step?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、RPGの本、マンガ、コミック、字幕の翻訳を手伝いに来ました。この方法は他の本を翻訳と語彙の参考に使います。最後にPDF、DOCX、EPUB、MOBI、HTML、Markdown、TXTで書き出し、章ごとにオーディオブックも聞けます。⚠ 注意：オーディオブックは端末の声を使います。MP3はTTSサービスと自分のキーが必要です。','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar a traducir: libro de RPG, manga, cómics o subtítulos. Este método usa otros libros como referencia para la traducción y el vocabulario. Al final exportas PDF, DOCX, EPUB, MOBI, HTML, Markdown o TXT, y puedes escuchar el audiolibro por capítulos. ⚠ Advertencia: el audiolibro usa la voz de tu aparato; MP3 solo con servicio TTS y tu propia clave.','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
@@ -46,14 +49,15 @@ function renderAudiobookCard(){
  }
  audio.append(el('strong',`Audiolivro (${state.chapters.length} capítulo(s)) — vozes do aparelho`));
  const now=el('p',state.audioText||state.chapters[state.audioChapter]?.chunks[0]||'');
- const player=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{now.textContent='Fim do audiolivro.'}});
+ let player=null;
+ const withPlayer=async fn=>{if(!player){const {createAudiobookPlayer}=await load('audiolivro');player=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{now.textContent='Fim do audiolivro.'}})}fn(player)};
  const row=el('div',null,'grid');
- row.append(button('Ouvir',()=>player.play()),button('Pausar',()=>player.pause(),'secondary'),button('Continuar',()=>player.resume(),'secondary'),button('Capítulo anterior',()=>player.previous(),'secondary'),button('Próximo capítulo',()=>player.next(),'secondary'),button('Parar',()=>player.stop(),'secondary'));
- const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value='1';rate.oninput=()=>player.setRate(Number(rate.value));
- const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value='1';pitch.oninput=()=>player.setPitch(Number(pitch.value));
+ row.append(button('Ouvir',()=>withPlayer(p=>p.play())),button('Pausar',()=>withPlayer(p=>p.pause()),'secondary'),button('Continuar',()=>withPlayer(p=>p.resume()),'secondary'),button('Capítulo anterior',()=>withPlayer(p=>p.previous()),'secondary'),button('Próximo capítulo',()=>withPlayer(p=>p.next()),'secondary'),button('Parar',()=>withPlayer(p=>p.stop()),'secondary'));
+ const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value='1';rate.oninput=()=>withPlayer(p=>p.setRate(Number(rate.value)));
+ const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value='1';pitch.oninput=()=>withPlayer(p=>p.setPitch(Number(pitch.value)));
  const scriptRow=el('div',null,'grid');
- scriptRow.append(button('Roteiro de narração (.md)',()=>download('roteiro-narracao.md',new TextEncoder().encode(narrationScript(state.chapters)),'text/markdown'),'secondary'),
-   button('Roteiro (.txt)',()=>download('roteiro-narracao.txt',new TextEncoder().encode(narrationScript(state.chapters,{format:'txt'})),'text/plain'),'secondary'));
+ const script=async format=>{const {narrationScript}=await load('audiolivro');download(`roteiro-narracao.${format}`,new TextEncoder().encode(narrationScript(state.chapters,{format})),format==='md'?'text/markdown':'text/plain')};
+ scriptRow.append(button('Roteiro de narração (.md)',()=>script('md'),'secondary'),button('Roteiro (.txt)',()=>script('txt'),'secondary'));
  audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,el('strong',AUDIOBOOK_WARNING));
  return audio;
 }
@@ -98,7 +102,8 @@ function render(){
 
 // Glossário das referências (antes copiado nos 3 fluxos). generate=true só
 // no livro: referência sem termos vira glossário gerado pela IA.
-async function loadGlossary(refs,{generate=false,online=[],originalText=''}={}){
+async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}={}){
+ const {extractPdfDocument,parseGlossary,generateGlossaryWithProvider}=api;
  const glossary=[];
  for(const f of refs){
   const text=/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text().catch(()=>'');
@@ -115,17 +120,22 @@ async function start(){
  if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra lateral.';render();return}
  if(!state.apiKey){state.status='Para automatizar tudo, abra a etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.';render();return}
  try{
+  state.status='Carregando o motor de tradução...';render();
+  const api=await load('api');
+  const {createProject,extractPdfDocument,makeBook,researchOnlineSources}=api;
   if(translate.some(isSubtitleFile)){
    state.status='Modo legendas: lendo falas...';state.progress=5;render();
-   const glossary=await loadGlossary(refs);
+   const glossary=await loadGlossary(api,refs);
+   const {makeSubtitles}=await load('legendas');
    const result=await makeSubtitles(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,onProgress:({phase,batch,total,file})=>{state.progress=Math.round(batch/total*95);state.status=phase==='concordancia'?`Verificação final de concordância — ${file}...`:`Traduzindo legendas — lote ${batch} de ${total} (${file})...`;render()}});
    for(const out of result.files){download(out.name,new TextEncoder().encode(out.text),'text/plain;charset=utf-8');download(out.reportName,new TextEncoder().encode(out.report),'text/markdown')}
    state.progress=100;state.status=`Legendas prontas: ${result.cues} fala(s)${result.failed?`, ${result.failed} sem tradução para conferir no relatório`:''}. Baixei no mesmo formato, com os tempos intactos.`;render();return;
   }
   if(translate.some(isMangaFile)){
    state.status='Modo mangá/quadrinhos: lendo páginas...';state.progress=5;render();
-   const glossary=await loadGlossary(refs);
+   const glossary=await loadGlossary(api,refs);
    const phases={detectando:'Detectando mangá ou quadrinhos',ocr:'OCR dos balões',traduzindo:'Traduzindo balões',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF'};
+   const {makeManga}=await load('manga');
    const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,direction:state.comicDirection,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
    download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');
    if(result.pdfBytes)download('quadrinhos-traduzidos.pdf',result.pdfBytes,'application/pdf');
@@ -136,7 +146,7 @@ async function start(){
   const pages=[],sizes=[],layoutPages=[];
   for(const f of translate){const d=await extractPdfDocument(f);pages.push(...d.pages);sizes.push(...d.pageSizes);layoutPages.push(...(d.layoutPages||[]))}
   const online=await researchOnlineSources(translate[0].name.replace(/\.pdf$/i,'')).catch(()=>[]);
-  const glossary=await loadGlossary(refs,{generate:true,online,originalText:pages.join('\n')});
+  const glossary=await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')});
   const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});
   project.pageSizes=sizes;project.layoutPages=layoutPages;
   const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;render()}});
@@ -155,5 +165,6 @@ if(found){$('language').value=found[1];state.target=found[1]}
 let musicLoaded=false;
 function loadMusic(){if(musicLoaded)return;musicLoaded=true;$('music').src='https://www.youtube.com/embed/videoseries?list=OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo&autoplay=1'}
 addEventListener('pointerdown',loadMusic,{once:true});setTimeout(loadMusic,3000);
+addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();

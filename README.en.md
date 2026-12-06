@@ -84,7 +84,7 @@ GitHub Pages serves the site, module and discovery; since Pages is static and do
 
 ## Code and tests
 
-Clean code, no hacks: a single layout engine (`assets/layout.js`) for books, manga, comics and subtitles, reusable layout templates and separate modules for API, export, audiobook, subtitles, ZIP and CDN. Tests in `tests/` use synthetic data with a fixed seed (fake names, addresses, invoices and amounts, Mockaroo/Faker reference) and a test document marked **SAMPLE/VOID**, so it is never confused with a real document — no real data in fixtures.
+Clean code, no hacks: a single layout engine (`assets/layout.js`) for books, manga, comics and subtitles, reusable layout templates and separate modules for API, export, audiobook, subtitles, ZIP and CDN. Tests in `tests/` use synthetic data with a fixed seed (fake names, addresses, invoices and amounts, Mockaroo/Faker reference) and a test document marked **SAMPLE/VOID**, so it is never confused with a real document — no real data in fixtures. `?v=leve`: 270 KB → 80 KB.
 
 ## Honest limits
 

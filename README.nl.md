@@ -84,7 +84,7 @@ GitHub Pages dient site, module en ontdekking; aangezien Pages statisch is en ge
 
 ## Code en tests
 
-Schone code, zonder knutselwerk: enige opmaakmotor (`assets/layout.js`) voor boek, manga, strip en ondertitels, herbruikbare opmaaksjablonen en afzonderlijke modules voor API, export, luisterboek, ondertitels, ZIP en CDN. Tests in `tests/` gebruiken synthetische gegevens met vaste kiem (valse namen, adressen, facturen en bedragen, referentie Mockaroo/Faker) en testdocument gemarkeerd **SAMPLE/VOID**, om het nooit met een echt document te verwarren — geen echte gegevens in testgegevens.
+Schone code, zonder knutselwerk: enige opmaakmotor (`assets/layout.js`) voor boek, manga, strip en ondertitels, herbruikbare opmaaksjablonen en afzonderlijke modules voor API, export, luisterboek, ondertitels, ZIP en CDN. Tests in `tests/` gebruiken synthetische gegevens met vaste kiem (valse namen, adressen, facturen en bedragen, referentie Mockaroo/Faker) en testdocument gemarkeerd **SAMPLE/VOID**, om het nooit met een echt document te verwarren — geen echte gegevens in testgegevens. `?v=leve`: 270 KB → 80 KB.
 
 ## Eerlijke grenzen
 

@@ -84,7 +84,7 @@ GitHub Pages bedien webwerf, module en ontdekking; aangesien Pages staties is en
 
 ## Kode en toetse
 
-Skoon kode, sonder lapwerk: een uitlegenjin (`assets/layout.js`) vir boek, manga, strokiesprente en onderskrifte, herbruikbare uitlegsjablone en afsonderlike modules vir API, uitvoer, oudioboek, onderskrifte, ZIP en CDN. Toetse in `tests/` gebruik sintetiese data met vaste saad (vals name, adresse, fakture en waardes, verwysing Mockaroo/Faker) en ’n toetsdokument gemerk **SAMPLE/VOID**, om dit nooit met ’n werklike dokument te verwar nie — geen werklike data in toetsfiksture nie.
+Skoon kode, sonder lapwerk: een uitlegenjin (`assets/layout.js`) vir boek, manga, strokiesprente en onderskrifte, herbruikbare uitlegsjablone en afsonderlike modules vir API, uitvoer, oudioboek, onderskrifte, ZIP en CDN. Toetse in `tests/` gebruik sintetiese data met vaste saad (vals name, adresse, fakture en waardes, verwysing Mockaroo/Faker) en ’n toetsdokument gemerk **SAMPLE/VOID**, om dit nooit met ’n werklike dokument te verwar nie — geen werklike data in toetsfiksture nie. `?v=leve`: 270 KB → 80 KB.
 
 ## Eerlike perke
 

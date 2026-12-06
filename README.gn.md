@@ -84,7 +84,7 @@ GitHub Pages ome'ẽ sitio, módulo ha jehecha; Pages estático ha ndojapói POS
 
 ## Código ha jehechakuaa
 
-Código ipotĩva, mba'eve oñemboheko rei'ỹre: peteĩ motor diagramación añónte (`assets/layout.js`) aranduka, manga, kuatia ñe'ẽ ha subtítulo-pe g̃uarã, plantilla diagramación ojeiporu jeýva ha módulo iñambuéva API, ñeguenohẽ, audiolibro, subtítulo, ZIP ha CDN-pe g̃uarã. Jehechakuaa `tests/`-pe oiporu dato sintético semilla fija ndive (téra, dirección, factura ha valor apu, referencia Mockaroo/Faker) ha documento jehechakuaa oñemoha'angáva **SAMPLE/VOID**, ani hag̃ua araka'eve oñembojoja documento añetegua ndive — mba'eve dato añetegua archivo jehechakuaa-pe.
+Código ipotĩva, mba'eve oñemboheko rei'ỹre: peteĩ motor diagramación añónte (`assets/layout.js`) aranduka, manga, kuatia ñe'ẽ ha subtítulo-pe g̃uarã, plantilla diagramación ojeiporu jeýva ha módulo iñambuéva API, ñeguenohẽ, audiolibro, subtítulo, ZIP ha CDN-pe g̃uarã. Jehechakuaa `tests/`-pe oiporu dato sintético semilla fija ndive (téra, dirección, factura ha valor apu, referencia Mockaroo/Faker) ha documento jehechakuaa oñemoha'angáva **SAMPLE/VOID**, ani hag̃ua araka'eve oñembojoja documento añetegua ndive — mba'eve dato añetegua archivo jehechakuaa-pe. `?v=leve`: 270 KB → 80 KB.
 
 ## Pahápe añetegua
 

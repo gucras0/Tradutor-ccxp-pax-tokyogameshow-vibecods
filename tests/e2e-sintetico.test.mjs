@@ -101,5 +101,13 @@ const projRes = await (await worker.fetch(new Request('https://sample.invalid/v1
 }))).json();
 check('Worker POST /v1/projects local', () => assert.equal(projRes.ok, true));
 
+// 7. Abertura leve: app.js não importa motores estaticamente
+import { readFileSync } from 'node:fs';
+const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
+check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
+  assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
+  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=leve`\)/);
+});
+
 console.log(results.join('\n'));
 console.log(`\nTOTAL: ${results.length} verificações PASS — dados sintéticos SAMPLE/VOID, sem chave real, sem OCR real, sem TTS real.`);

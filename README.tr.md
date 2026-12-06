@@ -84,7 +84,7 @@ GitHub Pages siteyi, modülü ve keşfi sunar; Pages durağan olduğu ve POST ç
 
 ## Kod ve testler
 
-Temiz kod, geçici çözümsüz: kitap, manga, çizgi roman ve altyazılar için tek dizgi motoru (`assets/layout.js`), yeniden kullanılabilir dizgi şablonları ve API, dışa aktarma, sesli kitap, altyazılar, ZIP ve CDN için ayrı modüller. `tests/` içindeki testler sabit tohumlu yapay veriler (sahte adlar, adresler, faturalar ve değerler, Mockaroo/Faker başvurusu) ve **SAMPLE/VOID** işaretli test belgesi kullanır, gerçek belgeyle asla karıştırmamak için — test düzeneklerinde gerçek veri yok.
+Temiz kod, geçici çözümsüz: kitap, manga, çizgi roman ve altyazılar için tek dizgi motoru (`assets/layout.js`), yeniden kullanılabilir dizgi şablonları ve API, dışa aktarma, sesli kitap, altyazılar, ZIP ve CDN için ayrı modüller. `tests/` içindeki testler sabit tohumlu yapay veriler (sahte adlar, adresler, faturalar ve değerler, Mockaroo/Faker başvurusu) ve **SAMPLE/VOID** işaretli test belgesi kullanır, gerçek belgeyle asla karıştırmamak için — test düzeneklerinde gerçek veri yok. `?v=leve`: 270 KB → 80 KB.
 
 ## Dürüst sınırlar
 

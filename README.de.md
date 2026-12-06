@@ -84,7 +84,7 @@ GitHub Pages liefert Seite, Modul und Entdeckung; da Pages statisch ist und kein
 
 ## Code und Tests
 
-Sauberer Code, ohne Bastelei: einzige Satzmaschine (`assets/layout.js`) für Buch, Manga, Comics und Untertitel, wiederverwendbare Satzvorlagen und getrennte Module für API, Export, Hörbuch, Untertitel, ZIP und CDN. Tests in `tests/` benutzen synthetische Daten mit fester Saat (falsche Namen, Adressen, Rechnungen und Beträge, Referenz Mockaroo/Faker) und ein Testdokument, das mit **SAMPLE/VOID** markiert ist, um es nie mit einem echten Dokument zu verwechseln — keine echten Daten in Testdaten.
+Sauberer Code, ohne Bastelei: einzige Satzmaschine (`assets/layout.js`) für Buch, Manga, Comics und Untertitel, wiederverwendbare Satzvorlagen und getrennte Module für API, Export, Hörbuch, Untertitel, ZIP und CDN. Tests in `tests/` benutzen synthetische Daten mit fester Saat (falsche Namen, Adressen, Rechnungen und Beträge, Referenz Mockaroo/Faker) und ein Testdokument, das mit **SAMPLE/VOID** markiert ist, um es nie mit einem echten Dokument zu verwechseln — keine echten Daten in Testdaten. `?v=leve`: 270 KB → 80 KB.
 
 ## Ehrliche Grenzen
 
