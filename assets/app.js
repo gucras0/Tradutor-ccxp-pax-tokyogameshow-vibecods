@@ -1,4 +1,5 @@
 import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js';
+import {isMangaFile,makeManga} from './manga.js';
 const $=id=>document.getElementById(id);
 const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,uploadsOpen:innerWidth>560};
 const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help with your RPG book translation. This method uses other books as reference for translation and vocabulary. Step by step?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、RPGの本の翻訳を手伝いに来ました。この方法は他の本を翻訳と語彙の参考に使います。','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar con la traducción de tu libro de RPG. Este método usa otros libros como referencia.','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
@@ -45,10 +46,10 @@ function render(){
   c.append(grid,button(ui?ui.login:'Já fiz login, continuar',()=>go(2),'secondary'),d);
  }
  if(state.scene===2){
-  const card=el('div',null,'card');card.append(el('strong','Upload do PDF e dos arquivos de referência'));
-  const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv';
+  const card=el('div',null,'card');card.append(el('strong','Upload do livro ou do mangá (PDF, imagens ou CBZ) e dos arquivos de referência'));
+  const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv,.cbz,.zip,image/png,image/jpeg,image/webp';
   input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
-  card.append(input,el('small','Tudo que você enviar aparece na barra lateral flutuante. Lá você escolhe o que traduzir.'),el('small','Limites recomendados no celular Android (na barra lateral dá para tirar os limites para computadores melhores): arquivos para traduzir até 40 MB, referências até 20 MB, total até 60 MB. Passando disso pode dar memória insuficiente; feche outras abas, tire referências e traduza por partes, por capítulos.'));c.append(card);
+  card.append(input,el('small','Mangá: imagens ou CBZ marcados Traduzir entram no modo mangá (OCR, balões da direita para a esquerda; onomatopeia fica na arte com notinha e rodapé). Tudo que você enviar aparece na barra lateral flutuante. Lá você escolhe o que traduzir.'),el('small','Limites recomendados no celular Android (na barra lateral dá para tirar os limites para computadores melhores): arquivos para traduzir até 40 MB, referências até 20 MB, total até 60 MB. Passando disso pode dar memória insuficiente; feche outras abas, tire referências e traduza por partes, por capítulos.'));c.append(card);
  }
  if(state.scene===3)for(const [label,key] of [['Língua do livro','source'],['Língua da tradução','target']]){
   const card=el('div',null,'card');card.append(el('strong',label));
@@ -66,6 +67,17 @@ async function start(){
  if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra lateral.';render();return}
  if(!state.apiKey){state.status='Para automatizar tudo, abra a etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.';render();return}
  try{
+  if(translate.some(isMangaFile)){
+   state.status='Modo mangá: lendo páginas...';state.progress=5;render();
+   let glossary=[];
+   for(const f of refs){const text=/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text().catch(()=> '');glossary.push(...parseGlossary(text))}
+   const phases={ocr:'OCR dos balões',traduzindo:'Traduzindo balões',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF'};
+   const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
+   download('manga-traduzido.cbz',result.cbzBytes,'application/vnd.comicbook+zip');
+   if(result.pdfBytes)download('manga-traduzido.pdf',result.pdfBytes,'application/pdf');
+   download('relatorio-manga.md',new TextEncoder().encode(result.reportText),'text/markdown');
+   state.progress=100;state.status=`Mangá pronto: ${result.pages} página(s). Baixei CBZ${result.pdfBytes?', PDF':''} e relatório. Confira onomatopeias no rodapé de cada página.`;render();return;
+  }
   state.status='Lendo os livros e pesquisando fontes abertas...';state.progress=10;render();
   const pages=[],sizes=[];
   for(const f of translate){const d=await extractPdfDocument(f);pages.push(...d.pages);sizes.push(...d.pageSizes)}

@@ -2,6 +2,12 @@
 
 Histórico do site e do repositório, agrupado a partir dos commits reais (todos em 06/12/2026, o dia em que o projeto nasceu e foi refeito várias vezes). Site: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 
+## 06/12/2026 — Modo mangá
+
+- Novo modo mangá no site: imagens ou CBZ/ZIP (e PDF junto) marcados Traduzir passam por OCR no navegador (Tesseract.js, dados de língua baixados só ao usar), balões agrupados e lidos da direita para a esquerda, tradução em lote por página com a IA/chave da pessoa, verificação de concordância e desenho de volta no canvas. Sai CBZ + PDF + relatório .md.
+- Onomatopeia/texto fora de balão não é apagado nem coberto: a arte fica intacta, a tradução entra como notinha com asterisco ao lado ("*BOOM*", estilo scanlation) e lista no rodapé da página (faixa branca acrescentada embaixo, *1 *2 se várias). Balão de fala continua apagado e reescrito dentro.
+- Limite honesto: OCR e agrupamento de balões são heurísticos; onomatopeia e texto sobre arte precisam de conferência pelo relatório.
+
 ## 06/12/2026 — Verificação final de concordância
 
 - Adicionada verificação final de concordância no site antes de colocar o texto de volta no livro: corrige artigo/possessivo antes de termo do glossário com gênero marcado (ex.: “seu Tensão Máxima” → “sua Tensão Máxima”).
