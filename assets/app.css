@@ -162,3 +162,5 @@ body.vn-single .vn-goat{width:min(88vw,520px);max-width:520px;max-height:68svh}
 body.vn-single .visual-novel::before{background-size:min(96vw,760px) auto;opacity:.42}
 body.vn-single .ritual-goat{display:none!important}
 body.vn-single .vn-dialogue{padding-bottom:calc(54px + env(safe-area-inset-bottom))}
+.multi-files{margin-top:12px;padding:12px;border:2px solid #111;border-radius:14px;background:#fff;color:#111}
+.multi-file-row{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}

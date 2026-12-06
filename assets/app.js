@@ -80,15 +80,14 @@ function downloadBytes(name, bytes, type='application/pdf'){
   a.download=name; a.click(); URL.revokeObjectURL(a.href);
 }
 $('makeBookBtn').onclick=async()=>{
-  const original=$('simpleOriginalPdf').files[0];
+  const multiTranslate=(window.multiFiles||[]).filter(x=>x.role==='traduzir').map(x=>x.file); const original=multiTranslate[0]||$('simpleOriginalPdf').files[0];
   const official=$('simpleOfficialPdf').files[0];
   const glossaryFile=$('simpleGlossaryFile').files[0];
   if(!original){ $('simpleStatus').textContent='Coloque o PDF original primeiro.'; return; }
   rememberKey();
   try{
     setRitualProgress(5,'Estou com sorte: pesquisando online e lendo o PDF'); $('simpleStatus').textContent='Modo Estou com sorte: pesquisando informações online e lendo o PDF original...'; const onlineSources=await researchOnlineSources(original.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ')).catch(()=>[]); $('onlineSources').innerHTML=onlineSources.length?'<strong>Fontes pesquisadas online:</strong><br>'+onlineSources.map(s=>`<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a>`).join('<br>'):'Nenhuma fonte online aberta encontrada; sigo com os PDFs e o glossário.';
-    const doc=await extractPdfDocument(original);
-    state.pages=doc.pages; state.pageSizes=doc.pageSizes; state.pdfName=original.name;
+    const translateFiles=multiTranslate.length?multiTranslate:[original]; state.pages=[]; state.pageSizes=[]; for(const f of translateFiles){const d=await extractPdfDocument(f); state.pages.push(...d.pages); state.pageSizes.push(...d.pageSizes);} state.pdfName=translateFiles.map(f=>f.name).join(' + ');
     if(glossaryFile){
       state.glossary=parseGlossary(await glossaryFile.text());
       setRitualProgress(30,'Glossário recebido'); $('simpleStatus').textContent=`Glossário carregado: ${state.glossary.length} termo(s).`;
@@ -98,7 +97,7 @@ $('makeBookBtn').onclick=async()=>{
       state.glossary=await generateGlossaryWithProvider({...providerOptions(),onlineSources,originalText:state.pages.join('\n'),officialText:officialDoc.pages.join('\n')});
       setRitualProgress(30,'Glossário consagrado pela fonte oficial'); $('simpleStatus').textContent=`Glossário montado da fonte oficial: ${state.glossary.length} termo(s).`;
     }
-    const trainingFiles=[...($('simpleTrainingFiles')?.files||[])];
+    const trainingFiles=[...($('simpleTrainingFiles')?.files||[]),...(window.multiFiles||[]).filter(x=>x.role==='referencia').map(x=>x.file)];
     for(const file of trainingFiles){
       let text='';
       if(file.type==='application/pdf' || file.name.toLowerCase().endsWith('.pdf')){ const doc=await extractPdfDocument(file); text=doc.pages.join('\n'); }
@@ -209,7 +208,7 @@ function renderVisualNovel(){
   const next=document.getElementById('vnNextBtn'); if(next) next.textContent=vnIndex===5?'Começar tradução':'Próxima página';
 }
 document.getElementById('vnNextBtn')?.addEventListener('click',()=>{
-  if(vnIndex===2 && !document.getElementById('simpleOriginalPdf')?.files?.length){ document.getElementById('vnText').textContent='Ainda falta o livro. Toque em “PDF original”, escolha o arquivo e depois aperte Próxima página.'; return; }
+  if(vnIndex===2 && !(document.getElementById('simpleOriginalPdf')?.files?.length||window.hasTranslateFile?.())){ document.getElementById('vnText').textContent='Ainda falta o livro. Toque em “PDF original”, escolha o arquivo e depois aperte Próxima página.'; return; }
   if(vnIndex===5){ document.getElementById('makeBookBtn')?.click(); return; }
   vnIndex=Math.min(vnIndex+1,visualNovelLines.length-1); renderVisualNovel();
 });
@@ -253,7 +252,7 @@ async function vnChat(){
  const lang=['português brasileiro','japonês','inglês','espanhol','italiano','alemão','árabe','chinês tradicional de Taiwan','coreano','francês','russo','hindi','guarani','yanomami'].find(l=>low.includes(l.toLowerCase()));
  if(lang && vnIndex>=3){ const target=document.getElementById('targetLanguage'); target.value=lang; target.dispatchEvent(new Event('change')); textEl.textContent=`Perfeito: vou traduzir para ${lang}. Aperte Próxima página.`; return; }
  if(/traduz|estou com sorte|faz o livro|começa|comeca/.test(low)){
-   if(!document.getElementById('simpleOriginalPdf')?.files?.length){ vnIndex=2; renderVisualNovel(); textEl.textContent='Quero traduzir também, mas primeiro preciso do PDF original nesta página.'; return; }
+   if(!(document.getElementById('simpleOriginalPdf')?.files?.length||window.hasTranslateFile?.())){ vnIndex=2; renderVisualNovel(); textEl.textContent='Quero traduzir também, mas primeiro preciso do PDF original nesta página.'; return; }
    vnIndex=5; renderVisualNovel(); document.getElementById('makeBookBtn')?.click(); return;
  }
  if(/^(sim|pode|continuar|próxima|proxima|vamos|ok)$/.test(low)){ document.getElementById('vnNextBtn')?.click(); return; }
@@ -396,3 +395,21 @@ function detectWebsiteLanguage(){
 })();
 document.querySelectorAll('.vn-goat').forEach(img=>img.alt='Homem Cabra');
 setInterval(()=>{const img=document.querySelector('.vn-goat:not(.small)');if(img){const src=`assets/homem-cabra-etapa-${vnIndex+1}.svg`;if(!img.src.endsWith(src))img.src=src;}},250);
+window.multiFiles=[];window.hasTranslateFile=()=>window.multiFiles.some(x=>x.role==='traduzir');
+(function multiFileRoles(){
+ const label=document.getElementById('simpleOriginalPdf')?.closest('label'); if(!label)return;
+ const box=document.createElement('div');box.className='multi-files';
+ box.innerHTML='<strong>Adicionar múltiplos arquivos</strong><input id="multiFilesInput" type="file" multiple accept="application/pdf,.md,.txt,.csv"><div id="multiFilesList"></div><small>Marque cada arquivo: referência ou arquivo a ser traduzido.</small>';
+ label.appendChild(box);
+ box.addEventListener('click',e=>{if(e.target.closest('select'))e.preventDefault();});
+ box.querySelector('input').addEventListener('change',e=>{
+  window.multiFiles=[...e.target.files].map((file,i)=>({file,role:i===0?'traduzir':'referencia'}));
+  const list=box.querySelector('#multiFilesList');list.innerHTML='';
+  window.multiFiles.forEach((item,i)=>{
+   const row=document.createElement('div');row.className='multi-file-row';
+   row.innerHTML=`<span></span><select><option value="traduzir">Arquivo a ser traduzido</option><option value="referencia">Arquivo de referência</option></select>`;
+   row.querySelector('span').textContent=item.file.name;const sel=row.querySelector('select');sel.value=item.role;
+   sel.addEventListener('change',()=>item.role=sel.value);list.appendChild(row);
+  });
+ });
+})();
