@@ -188,6 +188,7 @@ const VN_I18N={
 'guarani':{code:'gn',name:'Kuimba’e Kavara',button:'🌐 Ñe’ẽ',menu:['Jevy','Página oúva','Ñongatu','Mongarga','Kuatia ñemomandu’a','Auto','Ñepyrũ ñe’ẽasa'],choices:['Aipota añe’ẽasa che aranduka','Eiporavo ñe’ẽnguéra','Che raperã'],lines:['Che ha’e Rubik\'s Cube Human Rights. Areko peteĩ jazz banda ha aju aipytyvõ hag̃ua nde RPG aranduka ñe’ẽasa apañuãime, pe reiporúva chemomba’eguasu hag̃ua. Romoguata página página?','Ñepyrũrã: mba’e AI reru? Eiporavo ha eike. Techapyrã: Gemini, Claude térã ChatGPT. Embojoaju API clave ajejapo hag̃ua opaite che año; clave’ỹre ñakopia ha ñambojoaju.','Ko’ág̃a echauka chéve aranduka. Ejopy “PDF original” ha eiporavo archivo; héra ojekuaa ejopyha ykére. PDF oficial ha glosario ha’e archivo referencia ojeiporavokuaáva.','Mba’e ñe’ẽgui mba’e ñe’ẽme? Techapyrã: inglésgui portugués brasilerope. Ikatu rehai opaite ñe’ẽ yvy ape ári, guarani térã yanomami jepe.','Rereko archivo ombo’e hag̃ua AI ñe’ẽasáva? Eiporavo heta peteĩ jey: PDF oficial, glosario ha texto referencia. Foro ha’e pista; archivo referencia ipu’aka. Nderekoi ramo, ehasa.','Ikatu añepyrũ? Aheka glosario foro ha fuente ojepe’ávape, amoñe’ẽ PDF, ajapo glosario, añe’ẽasa pehẽngue pehẽngue, ahecha, ambojoja, adiagrama ha amboguejy aranduka. Ejopy “Che raperã”.']}
 };
 
+let vnTypeTimer=null,vnFullText='';
 let visualNovelLines=[
  ['Homem Cabra','Eu sou Rubik\'s Cube Human Rights. Eu tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG — aquilo que você usa para louvar-me. Quer que eu guie você página por página?'],
  ['Homem Cabra','Primeiro: qual IA você trouxe? Escolha a IA e faça login nela. Exemplo: Gemini, Claude ou ChatGPT. Se quiser que eu faça tudo sozinho, cole a chave de API; sem chave, usamos copiar e colar.'],
@@ -326,7 +327,6 @@ document.getElementById('simpleOriginalPdf')?.addEventListener('change',event=>{
   setTimeout(()=>{ vnIndex=3; renderVisualNovel(); document.getElementById('vnText').textContent=`Obrigado pelo PDF “${file.name}”. Agora me diga: de que língua para qual língua eu traduzo? Exemplo: inglês para português brasileiro.`; },1200);
 });
 
-let vnTypeTimer=null,vnFullText='';
 function startVnTypewriter(full){
   const el=document.getElementById('vnText'); if(!el)return;
   vnFullText=full; if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=full;return;} el.textContent=''; clearInterval(vnTypeTimer); let i=0;
