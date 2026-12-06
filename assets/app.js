@@ -14,7 +14,10 @@ function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(ne
 function renderUploads(){
  let bar=$('uploads');
  if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';document.body.append(bar)}
- const totalMB=state.files.reduce((n,x)=>n+x.file.size,0)/1048576;bar.replaceChildren(el('strong',`Uploads (${state.files.length}) · ${totalMB.toFixed(1)} MB`));if(totalMB>60)bar.append(el('small','Arquivos pesados: se der memória insuficiente, traduza por partes e coloque menos livros de referência de cada vez.'));
+ const mb=role=>state.files.filter(x=>!role||x.role===role).reduce((n,x)=>n+x.file.size,0)/1048576;
+ const totalMB=mb(),translateMB=mb('traduzir'),refMB=mb('referencia');
+ bar.replaceChildren(el('strong',`Uploads (${state.files.length})`),el('small',`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: 40 MB)`),el('small',`Referências: ${refMB.toFixed(1)} MB (limite recomendado: 20 MB)`),el('small',`Total: ${totalMB.toFixed(1)} MB (limite recomendado no Android: 60 MB)`));
+ if(translateMB>40||refMB>20||totalMB>60)bar.append(el('small','Passou do limite recomendado: pode dar memória insuficiente. Traduza por partes e coloque menos referências de cada vez.'));
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
  state.files.forEach((item,i)=>{
   const row=el('div',null,'upload-row');row.append(el('span',item.file.name));
@@ -42,7 +45,7 @@ function render(){
   const card=el('div',null,'card');card.append(el('strong','Upload do PDF e dos arquivos de referência'));
   const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv';
   input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
-  card.append(input,el('small','Tudo que você enviar aparece na barra lateral flutuante. Lá você escolhe o que traduzir.'),el('small','Aviso para celular Android: livro grande com muitos livros de referência pode dar memória insuficiente. Se acontecer, feche outras abas, tire referências e traduza por partes, por capítulos.'));c.append(card);
+  card.append(input,el('small','Tudo que você enviar aparece na barra lateral flutuante. Lá você escolhe o que traduzir.'),el('small','Limites recomendados no celular Android: arquivos para traduzir até 40 MB, referências até 20 MB, total até 60 MB. Passando disso pode dar memória insuficiente; feche outras abas, tire referências e traduza por partes, por capítulos.'));c.append(card);
  }
  if(state.scene===3)for(const [label,key] of [['Língua do livro','source'],['Língua da tradução','target']]){
   const card=el('div',null,'card');card.append(el('strong',label));
