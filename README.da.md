@@ -103,7 +103,7 @@ Det er ikke enhver PDF med samme kvalitet.
 
 Personligt oversættelsesværktøj: kun filen, som personen uploader, kommer ind. Der er ingen Scribd-nedlader, Vault, Soulseek/P2P og ingen omgåelse af login, betalingsmur eller `robots.txt`; ordforråd kun fra filer, personen tillader, og fra officielle eller åbne kilder, med registreret oprindelse. Medtag ikke i dette arkiv originale PDF'er, fuldstændige oversatte bøger, udtrukket tekst, bogkunst, AI-nøgler eller personlige data.
 
-Samlet, anonym statistik: tællere for besøg, oversættelsestype, sprog, outputformat, fejl og samlet land, i det offentlige panel https://tradutor-livros-rpg-api.guca0.workers.dev/stats — uden at gemme IP, navn, fingerprint, filindhold, AI-nøgle eller præcis placering.
+Samlet, anonym statistik: tællere for besøg, oversættelsestype, sprog, outputformat, fejl og samlet land, i det offentlige panel https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — uden at gemme IP, navn, fingerprint, filindhold, AI-nøgle eller præcis placering.
 
 ## Sikkerhedskopi og gendannelse
 

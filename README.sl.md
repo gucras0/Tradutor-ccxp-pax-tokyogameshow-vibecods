@@ -103,7 +103,7 @@ Ni vsak PDF enake kakovosti.
 
 Osebno orodje za prevajanje: vstopi samo datoteka, ki jo oseba naloži. Ni prenašalnika Scribd, Vault, Soulseek/P2P in nobenega obhoda prijave, plačilnega zidu ali `robots.txt`; besedišče samo iz datotek, ki jih oseba dovoli, in iz uradnih ali odprtih virov, z zabeleženim poreklom. V ta repozitorij ne vključujte izvirnih PDF, celih prevedenih knjig, izvlečenega besedila, grafike knjig, ključev umetne inteligence ali osebnih podatkov.
 
-Zbirna, anonimna statistika: števci obiskov, vrste prevoda, jezikov, izhodne oblike, napak in zbirne države, na javni nadzorni plošči https://tradutor-livros-rpg-api.guca0.workers.dev/stats — brez shranjevanja IP, imena, prstnega odtisa naprave (fingerprint), vsebine datotek, ključa UI ali natančne lokacije.
+Zbirna, anonimna statistika: števci obiskov, vrste prevoda, jezikov, izhodne oblike, napak in zbirne države, na javni nadzorni plošči https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — brez shranjevanja IP, imena, prstnega odtisa naprave (fingerprint), vsebine datotek, ključa UI ali natančne lokacije.
 
 ## Varnostna kopija in obnovitev
 

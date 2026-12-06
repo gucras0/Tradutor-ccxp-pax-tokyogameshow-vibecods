@@ -52,14 +52,14 @@ export default {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
         return json({ ok: true, stats: await readStats(env.STATS) });
       }
-      if ((url.pathname === '/stats.md' || url.pathname === '/stats.txt') && request.method === 'GET') {
+      if ((['/statistics.md','/statistics.txt','/stats.md','/stats.txt'].includes(url.pathname)) && request.method === 'GET') {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
         const md = url.pathname.endsWith('.md');
         return new Response(statsSummaryText(await readStats(env.STATS), md), { headers: { ...cors, 'Content-Type': (md ? 'text/markdown' : 'text/plain') + '; charset=utf-8', 'Content-Disposition': `attachment; filename="sumula-estatisticas-tradutor.${md ? 'md' : 'txt'}"` } });
       }
-      if (url.pathname === '/stats' && request.method === 'GET') {
+      if (['/statistics','/estatisticas','/stats'].includes(url.pathname) && request.method === 'GET') {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
-        return new Response(statsPanelHtml(await readStats(env.STATS)), { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
+        return new Response(statsPanelHtml(await readStats(env.STATS), url.searchParams.get('lang') || (request.headers.get('Accept-Language') || 'pt').slice(0, 2)), { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
       }
       if (request.method !== 'POST') return json({ ok: false, error: { message: 'Método não permitido.' } }, 405);
       const body = await request.json();

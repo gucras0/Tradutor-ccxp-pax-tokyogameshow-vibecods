@@ -103,7 +103,7 @@ No es cualquier PDF con la misma calidad.
 
 Herramienta personal de traducción: solo entra el archivo que la persona sube. No hay descargador de Scribd, Vault, Soulseek/P2P ni forma de saltar inicios de sesión, muros de pago o `robots.txt`; vocabulario solo de archivos autorizados por la persona y de fuentes oficiales o abiertas, con procedencia registrada. No incluyas en este repositorio PDF originales, libros traducidos completos, texto extraído, arte de libros, claves de IA ni datos personales.
 
-Estadísticas agregadas y anónimas: contadores de visitas, tipo de traducción, lenguas, formato de salida, errores y país agregado, en el panel público https://tradutor-livros-rpg-api.guca0.workers.dev/stats, sin guardar IP, nombre, fingerprint, contenido de los archivos, clave de IA ni ubicación precisa.
+Estadísticas agregadas y anónimas: contadores de visitas, tipo de traducción, lenguas, formato de salida, errores y país agregado, en el panel público https://tradutor-livros-rpg-api.guca0.workers.dev/statistics, sin guardar IP, nombre, fingerprint, contenido de los archivos, clave de IA ni ubicación precisa.
 
 ## Copia de seguridad y restauración
 

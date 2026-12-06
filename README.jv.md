@@ -103,7 +103,7 @@ Ora kabeh PDF kanthi kualitas sing padha.
 
 Piranti terjemahan pribadi: mung berkas sing diunggah wonge sing mlebu. Ora ana pangundhuh Scribd, Vault, Soulseek/P2P utawa nembus mlebu, paywall, utawa `robots.txt`; kosakata mung saka berkas sing diidinake wonge lan saka sumber resmi utawa mbuka, kanthi asal-usul kacathet. Aja nglebokake ing repositori iki PDF asli, buku terjemahan lengkap, teks sing diekstrak, seni buku, kunci AI, utawa data pribadi.
 
-Statistik gabungan lan anonim: penghitung kunjungan, jinis terjemahan, basa, format metu, kasalahan, lan negara gabungan, ing panel publik https://tradutor-livros-rpg-api.guca0.workers.dev/stats — tanpa nyimpen IP, jeneng, sidik jari piranti (fingerprint), isi berkas, kunci AI, utawa lokasi sing tepat.
+Statistik gabungan lan anonim: penghitung kunjungan, jinis terjemahan, basa, format metu, kasalahan, lan negara gabungan, ing panel publik https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — tanpa nyimpen IP, jeneng, sidik jari piranti (fingerprint), isi berkas, kunci AI, utawa lokasi sing tepat.
 
 ## Cadangan lan pemulihan
 

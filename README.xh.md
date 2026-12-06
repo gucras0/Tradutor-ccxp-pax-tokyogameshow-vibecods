@@ -103,7 +103,7 @@ Ayiyiyo yonke i-PDF enomgangatho ofanayo.
 
 Isixhobo sokuguqulela somntu: kungena ifayile umntu ayilayishayo kuphela. Akukho sikhupheli se-Scribd, Vault, Soulseek/P2P kwaye akukho kwaphula ukungena, udonga lokuhlawula okanye i-`robots.txt`; amagama avela kwiifayile ezigunyaziswe ngumntu nakwimithombo esemthethweni okanye evulekileyo kuphela, nemvelaphi erekhodiweyo. Musa ukufaka kule ndawo yokugcina ii-PDF zantlandlolo, iincwadi eziguqulelweyo ezipheleleyo, isicatshulwa esikhutshiweyo, ubugcisa bencwadi, izitshixo zobukrelekrele bokwenziwa okanye idatha yomntu.
 
-Iinkcukacha-manani ezidityanisiweyo nezingenagama: izibali zotyelelo, uhlobo loguqulo, iilwimi, ifomathi yokuphuma, iimpazamo nelizwe elidityanisiweyo, kwipaneli kawonkewonke https://tradutor-livros-rpg-api.guca0.workers.dev/stats — ngaphandle kokugcina i-IP, igama, umzila weminwe wesixhobo (fingerprint), umxholo weefayile, isitshixo sobukrelekrele bokwenziwa okanye indawo echanekileyo.
+Iinkcukacha-manani ezidityanisiweyo nezingenagama: izibali zotyelelo, uhlobo loguqulo, iilwimi, ifomathi yokuphuma, iimpazamo nelizwe elidityanisiweyo, kwipaneli kawonkewonke https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — ngaphandle kokugcina i-IP, igama, umzila weminwe wesixhobo (fingerprint), umxholo weefayile, isitshixo sobukrelekrele bokwenziwa okanye indawo echanekileyo.
 
 ## Ukugcina ikopi nokubuyisela
 

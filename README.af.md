@@ -103,7 +103,7 @@ Nie elke PDF met dieselfde gehalte nie.
 
 Persoonlike vertaalhulpmiddel: net ’n lêer wat die persoon oplaai, kom in. Daar is geen Scribd-, Vault-, Soulseek/P2P-aflaaier nie en geen deurbreek van aanmelding, betaalmuur of `robots.txt` nie; woordeskat net uit lêers wat deur die persoon gemagtig is en uit amptelike of oop bronne, met herkoms aangeteken. Moenie in hierdie bewaarplek oorspronklike PDF’s, volledige vertaalde boeke, onttrekte teks, boekkuns, sleutels van kunsmatige intelligensie of persoonlike data insluit nie.
 
-Saamgevoegde, anonieme statistiek: tellers vir besoeke, vertalingtipe, tale, uitvoerformaat, foute en saamgevoegde land, in die openbare paneel https://tradutor-livros-rpg-api.guca0.workers.dev/stats — sonder dat IP, naam, vingerafdruk (fingerprint), lêerinhoud, KI-sleutel of presiese ligging gestoor word.
+Saamgevoegde, anonieme statistiek: tellers vir besoeke, vertalingtipe, tale, uitvoerformaat, foute en saamgevoegde land, in die openbare paneel https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — sonder dat IP, naam, vingerafdruk (fingerprint), lêerinhoud, KI-sleutel of presiese ligging gestoor word.
 
 ## Rugsteun en herstel
 

@@ -103,7 +103,7 @@ Akuyona yonke i-PDF enezinga elifanayo.
 
 Ithuluzi lokuhumusha lomuntu siqu: kungena ifayela umuntu alilayishayo kuphela. Akukho silandi se-Scribd, Vault, Soulseek/P2P futhi akukho ukwephula ukungena, udonga lokukhokha noma i-`robots.txt`; amagama avela kumafayela agunyazwe umuntu nasemithonjeni esemthethweni noma evulekile kuphela, nomsuka orekhodiwe. Ungafaki kule ndawo yokugcina ama-PDF angempela, izincwadi ezihunyushiwe eziphelele, umbhalo okhishiwe, ubuciko bencwadi, okhiye bobuhlakani bokwenziwa noma idatha yomuntu siqu.
 
-Izibalo ezihlanganisiwe nezingaziwa: izibali zokuvakasha, uhlobo lokuhumusha, izilimi, ifomethi yokukhipha, amaphutha nezwe elihlanganisiwe, kuphaneli yomphakathi https://tradutor-livros-rpg-api.guca0.workers.dev/stats — ngaphandle kokugcina i-IP, igama, izigxivizo zeminwe zedivayisi (fingerprint), okuqukethwe amafayela, ukhiye wobuhlakani bokwenziwa noma indawo enembile.
+Izibalo ezihlanganisiwe nezingaziwa: izibali zokuvakasha, uhlobo lokuhumusha, izilimi, ifomethi yokukhipha, amaphutha nezwe elihlanganisiwe, kuphaneli yomphakathi https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — ngaphandle kokugcina i-IP, igama, izigxivizo zeminwe zedivayisi (fingerprint), okuqukethwe amafayela, ukhiye wobuhlakani bokwenziwa noma indawo enembile.
 
 ## Ukwenza ikhophi nokubuyisela
 

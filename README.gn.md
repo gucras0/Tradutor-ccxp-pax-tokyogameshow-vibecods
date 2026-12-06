@@ -103,7 +103,7 @@ Ndaha'éi oimeraẽva PDF peteĩ calidad ndive.
 
 Mba'e mbohasa tapicha-pe g̃uarã: oike archivo tapicha omoĩva añónte. Ndaipóri oguejýva Scribd, Vault, Soulseek/P2P térã ohasáva jeike, paywall térã `robots.txt` ári; vocabulario archivo tapicha omoneĩvagui ha fuente oficial térã ojepe'ávagui añónte, procedencia ojehaíva ndive. Ani emoĩ ko repositorio-pe PDF original, aranduka ombohasapyréva tuichakue, texto oñenohẽva, aranduka arte, IA clave térã dato personal.
 
-Estadística oñembyaty ha ojekuaa'ỹva: papaha jehasa, ñembohasa tipo, ñe'ẽnguéra, osẽva formato, jejavy ha tetã oñembyatyva rehegua, panel público-pe https://tradutor-livros-rpg-api.guca0.workers.dev/stats — ndoñangarekói IP, téra, fingerprint, archivo ryepy, IA clave térã oimehápe añetegua.
+Estadística oñembyaty ha ojekuaa'ỹva: papaha jehasa, ñembohasa tipo, ñe'ẽnguéra, osẽva formato, jejavy ha tetã oñembyatyva rehegua, panel público-pe https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — ndoñangarekói IP, téra, fingerprint, archivo ryepy, IA clave térã oimehápe añetegua.
 
 ## Copia ñeñangareko ha ñemoĩ jey
 

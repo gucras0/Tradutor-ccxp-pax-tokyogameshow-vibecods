@@ -103,7 +103,7 @@ Aynı nitelikte her PDF değil.
 
 Kişisel çeviri aracı: yalnızca kişinin yüklediği dosya girer. Scribd, Vault, Soulseek/P2P indiricisi yok ve giriş, ödeme duvarı veya `robots.txt` aşmak yok; sözcük dağarcığı yalnızca kişinin yetkilendirdiği dosyalardan ve resmî veya açık kaynaklardan, kökeni kaydedilerek. Bu depoya özgün PDF'ler, bütün çevrilmiş kitaplar, çıkarılmış metin, kitap sanatı, yapay zekâ anahtarları veya kişisel veriler koymayın.
 
-Toplu, anonim istatistikler: ziyaret, çeviri türü, diller, çıktı biçimi, hatalar ve toplu ülke sayaçları, herkese açık panelde https://tradutor-livros-rpg-api.guca0.workers.dev/stats — IP, ad, parmak izi (fingerprint), dosya içeriği, yapay zekâ anahtarı veya kesin konum saklanmadan.
+Toplu, anonim istatistikler: ziyaret, çeviri türü, diller, çıktı biçimi, hatalar ve toplu ülke sayaçları, herkese açık panelde https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — IP, ad, parmak izi (fingerprint), dosya içeriği, yapay zekâ anahtarı veya kesin konum saklanmadan.
 
 ## Yedekleme ve geri yükleme
 

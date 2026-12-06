@@ -37,7 +37,8 @@ assert.equal(stats.aparelhos.celular, 1);
 assert.equal(summarizeStats({}).taxaConclusao, null);
 
 const html = statsPanelHtml(stats);
-assert.match(html, /Estatísticas do Tradutor/);
+assert.match(html, /<title>Estatísticas/);
+assert.match(statsPanelHtml(stats, 'en'), /<title>Statistics/);
 assert.match(html, /taxa de conclusão/);
 assert.ok(!html.includes('1.2.3.4'));
 assert.deepEqual(stats.funil.map(f => f.etapa), ['visita', 'tipo', 'comecou', 'terminou', 'exportou']);
