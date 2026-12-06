@@ -1,2 +1,97 @@
-# Tradutor-ccxp-pax-tokyogameshow-vibecods
-Fizemos o repositório pra você traduzir seus livros você pode crer.
+# Tradutor de Livros RPG
+
+Site/PWA open-source em HTML para traduzir livros de RPG no navegador do celular, publicado pelo GitHub Pages, com glossário, conferência de termos e exportação em Markdown.
+
+> feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.
+> Use sua ia para traduzir rpg e não para fazer esquema de corrupção.
+
+## Estado do projeto
+
+MVP inicial em HTML/CSS/JavaScript: escolher PDF, extrair texto por página no navegador, importar glossário, traduzir por partes no modo copiar/colar, conferir termos e exportar Markdown + relatório. Para publicar, ative GitHub Pages na branch `main`, pasta raiz.
+
+## Ideia
+
+O aplicativo carrega o “treinamento” da tradução:
+
+- fontes oficiais mandam na terminologia;
+- nada de inventar termo;
+- traduzir por partes, com progresso salvo;
+- glossário com procedência termo a termo;
+- uniformização entre capítulos;
+- conferência de termos errados, costuras e páginas faltando;
+- diagramação de volta no livro, página por página;
+- PDF final versionado, com crédito só na página de créditos quando essa opção estiver marcada.
+
+A parte mecânica roda local no celular. A tradução pode vir da IA escolhida pelo usuário.
+
+## Opções de IA
+
+1. **Copiar/colar manual** — Google AI/Gemini, Claude, Muse, ChatGPT, DeepSeek, Qwen, Kimi ou qualquer chat. O app gera o prompt da parte e recebe a resposta colada.
+2. **API com chave do usuário** — Gemini/Google AI Studio, Anthropic Claude, OpenAI, OpenRouter, DeepSeek, Mistral, Groq e xAI/Grok.
+3. **Endpoint OpenAI-compatível genérico** — URL base, modelo e chave opcional, para serviços compatíveis.
+4. **IA local na rede** — Ollama ou LM Studio em computador da mesma rede, via endpoint compatível.
+5. **IA no celular, experimental** — modelo pequeno baixado pelo usuário para rascunho/offline.
+6. **Tradutor automático comum, só rascunho** — DeepL/Google Translate/MyMemory com aviso de conferir termos, porque não seguem glossário como modelo de linguagem.
+
+Toda opção recebe o mesmo pacote: método, glossário, termos proibidos, marcadores de página e formato de saída. Depois da resposta, o app roda conferência antes de aceitar a parte.
+
+## Caçador de fontes de vocabulário
+
+Antes de traduzir, o app procura vocabulário com procedência:
+
+- no celular, nas pastas autorizadas pelo usuário: PDFs, glossários, .md, .txt, .csv e traduções já existentes;
+- na internet oficial/aberta: editora, autor/artista, loja oficial, SRD/conteúdo aberto, erratas, prévias gratuitas, glossários públicos, Wikipédia/Wikidata e catálogos;
+- por interfaces permitidas: API oficial, RSS, sitemap e páginas públicas acessíveis.
+
+Exemplos: Pinnacle/Retropunk para Savage Worlds; Wizards of the Coast para D&D quando houver material oficial/aberto; site oficial do artista/autor para nomes e grafias.
+
+Ranking de fonte: livro oficial PT-BR > glossário oficial ou do usuário conferido > SRD/conteúdo aberto oficial > página oficial do autor/editora > catálogo/Wikipédia > sugestão de IA.
+
+## Limites honestos
+
+Não é qualquer PDF com a mesma qualidade.
+
+- Funciona bem: livro com texto selecionável, capítulos, uma ou duas colunas, tabelas simples/médias e arte separada do texto.
+- Funciona com conferência: tabelas densas, caixas laterais, índice, ficha/formulário, mapas e texto ao redor de arte.
+- Precisa OCR: PDF escaneado ou só imagem.
+- Não promete igual: mangá/quadrinhos, fórmulas, código, contrato com assinatura/carimbo, PDF com senha, campos de formulário e arte com texto embutido.
+
+Ao importar, o app deve diagnosticar o PDF e avisar o nível esperado antes de gastar IA.
+
+## Direitos e fontes
+
+Este projeto é uma ferramenta pessoal de tradução. Não inclua neste repositório PDFs originais, livros traduzidos completos, texto extraído, arte de livro, chaves de IA ou dados pessoais.
+
+O app não baixa livro protegido por Soulseek/P2P, não fura login/paywall e não ignora `robots.txt`. Se uma fonte estiver bloqueada, ele mostra o link para abertura manual. Se o usuário já tiver um arquivo legalmente no aparelho, pode importar manualmente.
+
+## Roadmap
+
+### v0.1 — MVP
+
+- Criar projeto a partir de PDF.
+- Extrair texto por página e gerar Markdown com marcadores.
+- Importar glossário.
+- Traduzir por partes no modo copiar/colar.
+- Conferir termos errados e páginas faltando.
+- Exportar Markdown traduzido e relatórios.
+
+### v0.2
+
+- IA com chave do usuário.
+- Uniformização assistida e relatório de conflitos.
+- Prévia de diagramação página por página.
+
+### v1.0
+
+- PDF final diagramado página por página.
+- Arte recolocada na página correspondente.
+- Backup/restauração de projeto.
+- APK de release no GitHub.
+
+## Documentação
+
+- [Especificação do produto](docs/especificacao.md)
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).

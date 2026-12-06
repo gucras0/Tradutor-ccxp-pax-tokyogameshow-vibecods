@@ -1,0 +1,43 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# APKs e chaves
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
+# Livros, traduções e dados do usuário — nunca versionar
+*.pdf
+*.epub
+*.mobi
+livros/
+traducoes/
+texto-extraido/
+arte/
+backup-projeto*.zip
+
+# Segredos e ambiente
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+credentials.*
+
+# Sistema e editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.log
+tmp/
+temp/
