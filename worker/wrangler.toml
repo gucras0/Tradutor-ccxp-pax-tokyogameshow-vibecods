@@ -1,3 +1,7 @@
+# Tradutor de Livros RPG — API REST (Cloudflare Worker)
+# Publicar: npx wrangler login && npx wrangler deploy  (ver docs/API.md, seção 3)
+# Sem segredos: a API não guarda livros nem recebe chave de IA.
 name = "tradutor-livros-rpg-api"
 main = "worker.mjs"
 compatibility_date = "2026-12-06"
+workers_dev = true

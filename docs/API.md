@@ -99,6 +99,19 @@ O arquivo `worker/worker.mjs` expõe:
 
 Todas as respostas são JSON e incluem CORS para uso por outros softwares. A API não guarda livros, não recebe chave de IA e não traduz sozinha: ela prepara partes, prompts, conferência e exportação. A tradução continua vindo da IA escolhida pelo usuário ou pelo software cliente.
 
+### Publicar o Worker (1 passo, com a sua conta Cloudflare)
+
+O Worker está pronto e testado localmente (bundle e rotas `/v1/info` e `/v1/projects` conferidos em 06/12/2026); falta só publicar numa conta Cloudflare do dono do projeto — sem isso não existe URL REST pública, e nenhuma URL deve ser inventada. Não precisa de segredo nem chave: a API não guarda nada.
+
+```bash
+git clone https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods.git
+cd Tradutor-ccxp-pax-tokyogameshow-vibecods/worker
+npx wrangler login    # abre o navegador para entrar na SUA conta Cloudflare (grátis)
+npx wrangler deploy   # publica usando o wrangler.toml que já está nesta pasta
+```
+
+O `wrangler deploy` imprime a URL real no formato `https://tradutor-livros-rpg-api.<seu-subdominio>.workers.dev`. Confira com `curl https://tradutor-livros-rpg-api.<seu-subdominio>.workers.dev/v1/info` e só então divulgue essa URL (atualize `api/v1/info.json` e esta página com ela).
+
 ## Método Savage Worlds na API v1.1
 
 O treinamento da tradução de Savage Worlds virou funções determinísticas:

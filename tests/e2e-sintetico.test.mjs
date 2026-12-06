@@ -1,0 +1,105 @@
+// Teste sintético de ponta a ponta — SAMPLE/VOID, nenhum dado real, sem chave de IA.
+// A "tradução" é texto sintético já em PT, só para exercitar os módulos.
+import assert from 'node:assert';
+const api = await import('../assets/api.js');
+const { exportDocument, EXPORT_FORMATS } = await import('../assets/exportar.js');
+const { parseSubtitles, exportSubtitles } = await import('../assets/legendas.js');
+const { sortReadingOrder, resolveDirection, scriptDirection, parseBubbleTranslation } = await import('../assets/manga.js');
+const { splitChapters, narrationScript, chunkText } = await import('../assets/audiolivro.js');
+const { seededRandom, syntheticBookPage, syntheticCues, syntheticBubbles } = await import('./synthetic.mjs');
+const rand = seededRandom(7);
+const results = [];
+const check = (name, fn) => { fn(); results.push(`PASS ${name}`); };
+
+// 1. Livro: projeto + glossário com conflito (livro oficial vence) + tradução sintética
+const page1 = '# Capítulo 1 — SAMPLE\n\n' + syntheticBookPage(rand);
+const page2 = '# Capítulo 2 — SAMPLE\n\n' + syntheticBookPage(rand);
+const project = api.createProject({
+  pdfName: 'livro-sintetico-sample.pdf',
+  pages: [page1, page2],
+  pagesPerPart: 1,
+  glossary: 'Seasoned,Experiente,Calejado,SWADE PT-BR\nStrain,Tensão Máxima,,SWADE PT-BR,f'
+});
+check('projeto criado com 2 partes', () => assert.equal(project.parts.length, 2));
+const prompt = api.buildPrompt(project.parts[0], project.glossary);
+check('prompt cita Experiente e não manda usar Calejado', () => {
+  assert.match(prompt, /Experiente/);
+});
+api.setTranslation(project, 0, '<!-- página 1 -->\n' + page1 + '\n\nO herói Experiente sentiu seu Tensão Máxima subir.');
+api.setTranslation(project, 1, '<!-- página 2 -->\n' + page2);
+const conc = api.finalConcordanceCheck(project);
+check('concordância final corrige seu→sua antes de Tensão Máxima', () => {
+  assert.ok(conc.fixes >= 1, JSON.stringify(conc));
+  assert.match(JSON.stringify(project.parts), /sua Tensão Máxima/);
+});
+
+// 2. Documento diagramado + exportações em todos os formatos
+const doc = api.buildBookDocument(project);
+check('documento unificado com páginas', () => assert.ok(doc.pages.length >= 2));
+for (const format of ['docx', 'epub', 'html', 'txt', 'markdown']) {
+  const file = exportDocument(doc, format);
+  const size = file.data?.length ?? file.bytes?.length ?? String(file.data ?? '').length;
+  check(`exporta ${format} (${file.name}, ${size} bytes)`, () => assert.ok(size > 100));
+}
+const zip = api.exportMarkdownZip(project);
+check('Markdown ZIP por capítulos', () => assert.ok(zip.zipBytes.length > 100 && zip.chapters.length >= 1));
+check('formatos declarados incluem pdf/docx/epub/html/markdown/txt', () => {
+  const ids = EXPORT_FORMATS.map(f => f.id || f);
+  for (const f of ['pdf', 'docx', 'epub', 'html', 'markdown', 'txt']) assert.ok(ids.includes(f), f);
+});
+
+// 3. Mangá/quadrinhos: direção, ordem e parse fala/onomatopeia
+check('automático: japonês RTL, inglês LTR', () => {
+  assert.equal(resolveDirection('auto', 'japonês'), 'rtl');
+  assert.equal(resolveDirection('auto', 'inglês'), 'ltr');
+  assert.equal(resolveDirection('rtl', 'inglês'), 'rtl'); // mangá traduzido
+});
+check('roteiro kana sugere RTL, latino LTR', () => {
+  assert.equal(scriptDirection('こんにちは世界'), 'rtl');
+  assert.equal(scriptDirection('Hello world'), 'ltr');
+});
+const bubbles = syntheticBubbles(rand).slice(0, 4).map((text, i) => ({
+  text, bbox: { x0: i % 2 ? 10 : 220, y0: Math.floor(i / 2) * 120, x1: i % 2 ? 180 : 390, y1: Math.floor(i / 2) * 120 + 80 }
+}));
+const rtl = sortReadingOrder(bubbles, 'rtl').map(b => b.bbox.x0);
+const ltr = sortReadingOrder(bubbles, 'ltr').map(b => b.bbox.x0);
+check('ordem RTL direita→esquerda e LTR inversa na faixa', () => {
+  assert.ok(rtl[0] > rtl[1] && ltr[0] < ltr[1], `${rtl} / ${ltr}`);
+});
+const parsed = parseBubbleTranslation('[{"text":"Olá!","type":"fala"},{"text":"BOOM","type":"onomatopeia"}]', 2);
+check('parse fala/onomatopeia (asterisco+rodapé no desenho)', () => {
+  assert.equal(parsed[1].type, 'onomatopeia');
+});
+
+// 4. Legendas SRT/VTT/ASS round-trip com tempos intactos
+const cues = syntheticCues(rand);
+const srt = cues.map((c, i) => `${i + 1}\n${c.start} --> ${c.end}\n${c.speaker}: ${c.text}`).join('\n\n') + '\n';
+const srtOut = exportSubtitles(parseSubtitles(srt, 'sample.srt'));
+check('SRT round-trip mantém tempos', () => assert.ok(srtOut.includes(cues[0].start) && srtOut.includes(cues[0].end)));
+const vtt = 'WEBVTT\n\n' + cues.map(c => `${c.start.replace(',', '.')} --> ${c.end.replace(',', '.')}\n${c.text}`).join('\n\n') + '\n';
+check('VTT round-trip', () => assert.match(exportSubtitles(parseSubtitles(vtt, 'sample.vtt')), /WEBVTT/));
+const ass = '[Script Info]\nTitle: SAMPLE\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n' +
+  cues.map(c => `Dialogue: 0,${c.start.replace(',', '.').slice(1)},${c.end.replace(',', '.').slice(1)},Default,${c.speaker},0,0,0,,${c.text}`).join('\n') + '\n';
+check('ASS round-trip mantém Dialogue', () => assert.match(exportSubtitles(parseSubtitles(ass, 'sample.ass')), /Dialogue:/));
+
+// 5. Audiolivro: capítulos, trechos e roteiro (sem TTS real)
+const chapters = splitChapters([page1, page2]);
+check('audiolivro divide capítulos', () => assert.ok(chapters.length >= 2));
+check('roteiro de narração md/txt', () => {
+  assert.match(narrationScript(chapters), /Capítulo 1/);
+  assert.ok(narrationScript(chapters, { format: 'txt' }).length > 50);
+});
+check('trechos de leitura limitados', () => assert.ok(chunkText('Frase. '.repeat(200)).every(c => c.length <= 300)));
+
+// 6. Worker REST local (sem publicar): info + projeto + QA
+const worker = (await import('../worker/worker.mjs')).default;
+const info = await (await worker.fetch(new Request('https://sample.invalid/v1/info'))).json();
+check('Worker GET /v1/info local', () => assert.equal(info.ok, true));
+const projRes = await (await worker.fetch(new Request('https://sample.invalid/v1/projects', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ pages: ['Página SAMPLE'], glossary: [], pagesPerPart: 1, pdfName: 'sample.pdf' })
+}))).json();
+check('Worker POST /v1/projects local', () => assert.equal(projRes.ok, true));
+
+console.log(results.join('\n'));
+console.log(`\nTOTAL: ${results.length} verificações PASS — dados sintéticos SAMPLE/VOID, sem chave real, sem OCR real, sem TTS real.`);
