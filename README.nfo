@@ -1,0 +1,234 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║             R U B I K ' S   C U B E   H U M A N   R I G H T S               ║
+║                       https://humanrights.bio.link/                         ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ TRADUTOR DE LIVROS RPG - README                                             ║
+║                                                                             ║
+║ Site/PWA open-source em HTML para traduzir livros de RPG no navegador do    ║
+║ celular, publicado pelo GitHub Pages, com glossario, conferencia de termos  ║
+║ e exportacao em Markdown.                                                   ║
+║                                                                             ║
+║ feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.       ║
+║ Use sua ia para traduzir rpg e nao para fazer esquema de corrupcao.         ║
+║                                                                             ║
+║ SITE: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/   ║
+║ GITHUB: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-         ║
+║ vibecods                                                                    ║
+║ BANDA: https://humanrights.bio.link/                                        ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ ESTADO DO PROJETO                                                           ║
+║                                                                             ║
+║ MVP em HTML/CSS/JavaScript: escolher PDF, extrair texto por pagina no       ║
+║ navegador, importar glossario, traduzir por partes, auditar pelo metodo     ║
+║ Savage Worlds, uniformizar termos, conferir procedencia/costuras/estrutura  ║
+║ e exportar Markdown, relatorios e projeto JSON para retomar.                ║
+║                                                                             ║
+║ Visual novel em tela unica com o Homem Cabra apresentando o projeto, uma    ║
+║ opcao so ("Estou com sorte"), upload de PDF, barra flutuante para marcar o  ║
+║ que traduzir e o que e referencia, qualquer lingua (inclusive indigena      ║
+║ pouco conhecida) e interface traduzida com Google Tradutor.                 ║
+║                                                                             ║
+║ A intencao e libertar as pessoas: colocar o PDF e ter o livro traduzido     ║
+║ para imprimir e enfrentar o colonialismo.                                   ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ IDEIA / METODO                                                              ║
+║                                                                             ║
+║ - fontes oficiais mandam na terminologia;                                   ║
+║ - nada de inventar termo;                                                   ║
+║ - traduzir por partes, com progresso salvo;                                 ║
+║ - glossario com procedencia termo a termo;                                  ║
+║ - uniformizacao entre capitulos;                                            ║
+║ - conferencia de termos errados, costuras e paginas faltando;               ║
+║ - diagramacao de volta no livro, pagina por pagina;                         ║
+║ - PDF final versionado, credito so na pagina de creditos.                   ║
+║                                                                             ║
+║ A parte mecanica roda local no celular. A traducao vem da IA escolhida      ║
+║ pelo usuario. Este metodo usa outros livros como referencia para a          ║
+║ traducao e para o vocabulario.                                              ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ API PARA OUTROS SOFTWARES                                                   ║
+║                                                                             ║
+║ Qualquer software pode usar o Tradutor por modulo JavaScript, iframe com    ║
+║ postMessage ou REST via Worker serverless. Descoberta em api/v1/info.json,  ║
+║ contrato REST em api/v1/openapi.json e guia em docs/API.md.                 ║
+║                                                                             ║
+║ GitHub Pages e hospedagem estatica e nao executa POST; os endpoints REST    ║
+║ rodam pelo codigo em worker/ quando publicado em servico serverless.        ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ OPCOES DE IA                                                                ║
+║                                                                             ║
+║ 1. Copiar/colar manual - Gemini, Claude, Muse, ChatGPT, DeepSeek, Qwen,     ║
+║ Kimi ou qualquer chat.                                                      ║
+║ 2. API com chave do usuario - Gemini/Google AI Studio, Anthropic Claude,    ║
+║ OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI/Grok.                      ║
+║ 3. Endpoint OpenAI-compativel generico.                                     ║
+║ 4. IA local na rede - Ollama ou LM Studio.                                  ║
+║ 5. IA no celular, experimental - modelo pequeno para rascunho/offline.      ║
+║ 6. Tradutor automatico comum, so rascunho - DeepL/Google                    ║
+║ Translate/MyMemory, conferindo termos.                                      ║
+║                                                                             ║
+║ Toda opcao recebe o mesmo pacote: metodo, glossario, termos proibidos,      ║
+║ marcadores de pagina e formato de saida. Depois da resposta, conferencia    ║
+║ antes de aceitar a parte. Login no chat sozinho nao opera dentro da IA da   ║
+║ pessoa; automacao completa exige a chave de API da propria pessoa.          ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ CACADOR DE FONTES DE VOCABULARIO                                            ║
+║                                                                             ║
+║ No celular, nas pastas autorizadas: PDFs, glossarios, .md, .txt, .csv e     ║
+║ traducoes existentes. Na internet oficial/aberta: editora, autor/artista,   ║
+║ loja oficial, SRD/conteudo aberto, erratas, previas gratuitas, glossarios   ║
+║ publicos, Wikipedia/Wikidata e catalogos. Interfaces permitidas: API        ║
+║ oficial, RSS, sitemap e paginas publicas.                                   ║
+║                                                                             ║
+║ Ranking: livro oficial PT-BR > glossario oficial/conferido > SRD oficial >  ║
+║ pagina oficial do autor/editora > catalogo/Wikipedia > sugestao de IA.      ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ LIMITES HONESTOS                                                            ║
+║                                                                             ║
+║ Funciona bem: texto selecionavel, capitulos, uma ou duas colunas, tabelas   ║
+║ simples/medias, arte separada do texto.                                     ║
+║ Com conferencia: tabelas densas, caixas laterais, indice, ficha, mapas,     ║
+║ texto ao redor de arte.                                                     ║
+║ Precisa OCR: PDF escaneado ou so imagem.                                    ║
+║ Nao promete igual: manga/quadrinhos, formulas, codigo, contrato assinado,   ║
+║ PDF com senha, formularios, arte com texto embutido.                        ║
+║                                                                             ║
+║ Android: limites recomendados de 40 MB para traduzir, 20 MB de referencias  ║
+║ e 60 MB no total, removiveis em computador melhor. A rodada automatica      ║
+║ completa ainda precisa de mais teste com chave real.                        ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ DIREITOS E FONTES                                                           ║
+║                                                                             ║
+║ Ferramenta pessoal de traducao. Nao inclua no repositorio PDFs originais,   ║
+║ livros traduzidos completos, texto extraido, arte de livro, chaves de IA    ║
+║ ou dados pessoais. Nao baixa livro protegido por Soulseek/P2P, nao fura     ║
+║ login/paywall e nao ignora robots.txt. Fonte bloqueada vira link para       ║
+║ abertura manual. Arquivo legal no aparelho pode ser importado manualmente.  ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ ROADMAP                                                                     ║
+║                                                                             ║
+║ v0.1 MVP: projeto a partir de PDF, extracao por pagina, Markdown com        ║
+║ marcadores, glossario, traducao por partes, conferencia, exportacao.        ║
+║ v0.2: IA com chave do usuario, uniformizacao assistida, relatorio de        ║
+║ conflitos, previa de diagramacao.                                           ║
+║ v1.0: PDF final diagramado pagina por pagina, arte recolocada,              ║
+║ backup/restauracao de projeto, APK de release.                              ║
+║                                                                             ║
+║ Documentacao: docs/especificacao.md                                         ║
+║ Licenca: MIT.                                                               ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║ A BANDA - RUBIK'S CUBE HUMAN RIGHTS                                         ║
+║                                                                             ║
+║ Banda de jazz de Gustavo (guca0). Autora de "Rubik's Cube Human Rights -    ║
+║ The RPG! Explained in a coloring book": rolar o cubo embaralhado, o         ║
+║ mosaico diz o que acontece, uma rolagem so, os jogadores decidem juntos o   ║
+║ que cada cor significa, mapa feito com arroz, missao de encontrar a Alma    ║
+║ do Oceano e o Coco Sagrado.                                                 ║
+║                                                                             ║
+║ Pagina: https://humanrights.bio.link/                                       ║
+║ Instagram: @rubikscubehumanrightsngo                                        ║
+║ Patreon: https://www.patreon.com/c/rubikscubehumanrights                    ║
+║ "a IA custa dois pianos por mes"                                            ║
+║                                                                             ║
+║ Albuns recentes: Carnaval 2027 (varios volumes, incluindo "Carnaval 2027    ║
+║ and the year of the DEFCON stingray car"), Carnaval 2026 Vol. 1 "Civil      ║
+║ War", Carnaval 2026 Vol. 2, Carnaval 2025 Vol. 3, "Hemp flower is the best  ║
+║ medicine", Carnaval 2024 Vol. 1, "District of columbia be sharp!", "Now     ║
+║ you can be a brain in a jar!", "Amargosa - Bahia - Brazil".                 ║
+║                                                                             ║
+║ Capa do CD: capa branca com o tridente azul, simbolo do movimento           ║
+║ antiguerra do Belarus. O Homem Cabra apresenta o Tradutor e a musica da     ║
+║ banda toca no site.                                                         ║
+║                                                                             ║
+║                                                                             ║
+║                        +----------------------------------+                 ║
+║                        |                                  |                 ║
+║                        |          ^     ^     ^           |                 ║
+║                        |          |     |     |           |                 ║
+║                        |          |     |     |           |                 ║
+║                        |          |     |     |           |                 ║
+║                        |           \    |    /            |                 ║
+║                        |            \   |   /             |                 ║
+║                        |             \  |  /              |                 ║
+║                        |              \ | /               |                 ║
+║                        |               \|/                |                 ║
+║                        |                |                 |                 ║
+║                        |                |                 |                 ║
+║                        |               ===                |                 ║
+║                        |                                  |                 ║
+║                        |     RUBIK'S CUBE HUMAN RIGHTS    |                 ║
+║                        |        capa branca               |                 ║
+║                        |        tridente azul             |                 ║
+║                        +----------------------------------+                 ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                              QR CODE - PATREON                              ║
+║                                                                             ║
+║                                                                             ║
+║                                                                             ║
+║                                                                             ║
+║                                                                             ║
+║          ██████████████  ██    ████  ██      ██      ██████████████         ║
+║          ██          ██    ████    ████  ██    ██    ██          ██         ║
+║          ██  ██████  ██      ██  ████  ██        ██  ██  ██████  ██         ║
+║          ██  ██████  ██          ████    ██████████  ██  ██████  ██         ║
+║          ██  ██████  ██    ██  ██        ██  ████    ██  ██████  ██         ║
+║          ██          ██      ██  ██  ██  ██      ██  ██          ██         ║
+║          ██████████████  ██  ██  ██  ██  ██  ██  ██  ██████████████         ║
+║                          ██  ████  ██  ██        ██                         ║
+║          ████  ████  ██    ████████  ████████  ██    ██          ██         ║
+║          ████████  ██      ██    ████████    ████  ██  ████  ████           ║
+║          ██  ████    ████    ██████    ████  ██  ████  ██    ██             ║
+║          ██        ██  ████████████  ██    ██  ████  ██    ██    ██         ║
+║            ████      ████  ██  ████    ██    ██  ██  ████        ██         ║
+║          ██  ████      ██        ██████████████  ██  ██  ██████████         ║
+║              ██████  ██  ██        ██  ██  ██  ██  ██████    ██  ██         ║
+║            ████  ██    ████████████    ████    ██  ████████  ██  ██         ║
+║          ██  ██    ██████      ██  ██  ██      ████        ██               ║
+║          ████      ██    ██  ██    ██  ██  ██  ██████    ██  ████           ║
+║          ████  ██    ██        ████    ██    ████    ██    ██    ██         ║
+║          ████  ██  ██  ████        ██████    ██        ████████             ║
+║          ████      ████  ██  ██      ████  ██    ████████████████           ║
+║                          ██    ██      ██        ██      ████               ║
+║          ██████████████    ██  ██████████████  ████  ██  ████               ║
+║          ██          ██    ████████    ██████  ████      ██    ██           ║
+║          ██  ██████  ██  ██████  ██      ██    ██████████████               ║
+║          ██  ██████  ██  ████  ██    ██████  ██  ████  ██        ██         ║
+║          ██  ██████  ██    ██      ██  ██  ████        ████  ██████         ║
+║          ██          ██  ██  ████        ██  ██      ████  ████  ██         ║
+║          ██████████████  ██    ██████          ████████  ████               ║
+║                                                                             ║
+║                                                                             ║
+║                                                                             ║
+║                                                                             ║
+║                                                                             ║
+║               https://www.patreon.com/c/rubikscubehumanrights               ║
+║                                                                             ║
+╠══════════════════════════════════════════════════════════════════════════════╣
+║                                                                             ║
+║                feito por guca0, Rubik's Cube Human Rights,                  ║
+║                         Claude, Muse e Google AI.                           ║
+║                        Use sua ia para traduzir rpg                         ║
+║                   e nao para fazer esquema de corrupcao.                    ║
+║                A Companhia das Letras ainda vai usar isso.                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
