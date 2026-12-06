@@ -1,4 +1,4 @@
-import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, extractPdfDocument, generateGlossaryWithProvider, makeBook, exportMarkdownZip, installPostMessageApi, fullAudit, uniformizeProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
+import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, extractPdfDocument, generateGlossaryWithProvider, makeBook, exportMarkdownZip, exportPdfBook, installPostMessageApi, fullAudit, uniformizeProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
 installPostMessageApi();
 
 const $ = id => document.getElementById(id);
@@ -30,7 +30,7 @@ function render(){
   });
   const part=state.parts[state.activePart];
   $('copyPromptBtn').disabled=!part; $('saveTranslationBtn').disabled=!part;
-  $('exportMdBtn').disabled=!state.parts.some(p=>p.translation); $('exportZipBtn').disabled=!state.parts.some(p=>p.translation); $('exportReportBtn').disabled=!state.parts.length;
+  $('exportMdBtn').disabled=!state.parts.some(p=>p.translation); $('exportZipBtn').disabled=!state.parts.some(p=>p.translation); $('exportPdfBtn').disabled=!state.parts.some(p=>p.translation); $('exportReportBtn').disabled=!state.parts.length;
   if(part){ $('promptText').value=promptFor(part); $('translationText').value=part.translation||''; $('qaReport').textContent=part.report||'Sem conferência ainda.'; }
 }
 $('pdfFile').addEventListener('change',e=>{pdfFile=e.target.files[0]; $('extractBtn').disabled=!pdfFile; $('pdfStatus').textContent=pdfFile?`${pdfFile.name} escolhido.`:'Nenhum PDF escolhido.';});
@@ -117,6 +117,17 @@ $('alignmentBtn').onclick=()=>download('registro-de-alinhamento.md', alignmentRe
 $('exportZipBtn').onclick=()=>{ const result=exportMarkdownZip(state); downloadBytes('livro-inteiro-markdown.zip', result.zipBytes, 'application/zip'); $('auditReport').textContent=`ZIP gerado com livro inteiro e ${result.chapters.length} capítulo(s)/parte(s) em Markdown.`; };
 $('exportProjectBtn').onclick=()=>download('projeto-tradutor.json', exportProject(state), 'application/json;charset=utf-8');
 $('projectFile').addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f)return; const project=importProject(await f.text()); Object.assign(state, project); save(); render(); $('auditReport').textContent='Projeto importado e pronto para retomar.'; });
+
+$('exportPdfBtn').onclick=async()=>{ const bytes=await exportPdfBook(state); downloadBytes('livro-traduzido.pdf', bytes); };
+let seniorStep=0;
+function showSeniorStep(){
+  const sections=[...document.querySelectorAll('main > section')];
+  sections.forEach((section,index)=>{ section.style.display=document.body.classList.contains('senior') && index!==seniorStep ? 'none' : ''; });
+  $('seniorStatus').textContent=document.body.classList.contains('senior') ? `Você está na tela ${seniorStep+1} de ${sections.length}. Leia com calma e aperte Próxima etapa quando terminar.` : '';
+}
+$('seniorBtn').onclick=()=>{ document.body.classList.toggle('senior'); seniorStep=0; $('seniorBtn').textContent=document.body.classList.contains('senior')?'Voltar à versão normal':'Versão letra grande e passo a passo'; showSeniorStep(); window.scrollTo({top:0,behavior:'smooth'}); };
+$('seniorPrevBtn').onclick=()=>{ seniorStep=Math.max(0,seniorStep-1); showSeniorStep(); window.scrollTo({top:0,behavior:'smooth'}); };
+$('seniorNextBtn').onclick=()=>{ const total=document.querySelectorAll('main > section').length; seniorStep=Math.min(total-1,seniorStep+1); showSeniorStep(); window.scrollTo({top:0,behavior:'smooth'}); };
 $('clearBtn').onclick=()=>{localStorage.removeItem('tradutor-livros-rpg'); location.reload();};
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
