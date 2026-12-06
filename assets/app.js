@@ -1,8 +1,9 @@
-import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js?v=exportar-tudo';
-import {isMangaFile,makeManga} from './manga.js?v=exportar-tudo';
-import {isSubtitleFile,makeSubtitles} from './legendas.js?v=exportar-tudo';
+import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js?v=audiolivro';
+import {isMangaFile,makeManga} from './manga.js?v=audiolivro';
+import {isSubtitleFile,makeSubtitles} from './legendas.js?v=audiolivro';
+import {createAudiobookPlayer,narrationScript} from './audiolivro.js?v=audiolivro';
 const $=id=>document.getElementById(id);
-const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,comicDirection:'auto',formats:['pdf','markdown'],uploadsOpen:innerWidth>560};
+const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,comicDirection:'auto',formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
 const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help with your RPG book translation. This method uses other books as reference for translation and vocabulary. Step by step?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、RPGの本の翻訳を手伝いに来ました。この方法は他の本を翻訳と語彙の参考に使います。','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar con la traducción de tu libro de RPG. Este método usa otros libros como referencia.','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
 let ui=null;
 const scenes=[
@@ -65,6 +66,21 @@ function render(){
    labelEl.append(box,document.createTextNode(' '+label));formatsCard.append(labelEl);
   }
   c.append(formatsCard);
+  if(state.chapters.length){
+   const audio=el('div',null,'card');audio.append(el('strong',`Audiolivro (${state.chapters.length} capítulo(s)) — vozes do aparelho`));
+   const now=el('p',state.audioText||state.chapters[state.audioChapter]?.chunks[0]||'');
+   const player=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{now.textContent='Fim do audiolivro.'}});
+   const row=el('div',null,'grid');
+   row.append(button('Ouvir',()=>player.play()),button('Pausar',()=>player.pause(),'secondary'),button('Continuar',()=>player.resume(),'secondary'),button('Capítulo anterior',()=>player.previous(),'secondary'),button('Próximo capítulo',()=>player.next(),'secondary'),button('Parar',()=>player.stop(),'secondary'));
+   const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value='1';rate.oninput=()=>player.setRate(Number(rate.value));
+   const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value='1';pitch.oninput=()=>player.setPitch(Number(pitch.value));
+   const scriptRow=el('div',null,'grid');
+   scriptRow.append(button('Roteiro de narração (.md)',()=>download('roteiro-narracao.md',new TextEncoder().encode(narrationScript(state.chapters)),'text/markdown'),'secondary'),
+     button('Roteiro (.txt)',()=>download('roteiro-narracao.txt',new TextEncoder().encode(narrationScript(state.chapters,{format:'txt'})),'text/plain'),'secondary'));
+   audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,
+     el('strong','⚠ Advertência: a leitura usa a voz do seu aparelho. Baixar MP3 só com serviço de TTS e chave sua, quando disponível — o navegador não gera o arquivo de áudio.'));
+   c.append(audio);
+  }
   const p=el('progress');p.max=100;p.value=state.progress;
   c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
@@ -114,7 +130,7 @@ async function start(){
   const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});
   project.pageSizes=sizes;project.layoutPages=layoutPages;
   const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;render()}});
-  for(const file of result.exports)download(file.name,file.data,file.mime);
+  state.chapters=result.chapters||[];for(const file of result.exports)download(file.name,file.data,file.mime);
   const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
   state.progress=100;state.status=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${degraded?` Atenção: ${degraded} página(s) degradaram na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`;render();
  }catch(e){state.status=/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`;render()}

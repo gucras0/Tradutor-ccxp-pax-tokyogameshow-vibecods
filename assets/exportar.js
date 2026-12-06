@@ -1,7 +1,7 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML montados com assets/zip.js.
-import { createZip } from './zip.js?v=exportar-tudo';
+import { createZip } from './zip.js?v=audiolivro';
 
 export const EXPORT_FORMATS = [
   { id: 'pdf', label: 'PDF (diagramado, para imprimir)', ext: 'pdf', mime: 'application/pdf' },

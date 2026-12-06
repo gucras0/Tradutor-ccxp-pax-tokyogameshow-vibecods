@@ -2,10 +2,10 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, parseJsonArray, translateWithProvider } from './api.js?v=exportar-tudo';
-import { createZip } from './zip.js?v=exportar-tudo';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=exportar-tudo';
-import { layoutBubble, wrapLines } from './layout.js?v=exportar-tudo';
+import { applyConcordance, parseJsonArray, translateWithProvider } from './api.js?v=audiolivro';
+import { createZip } from './zip.js?v=audiolivro';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=audiolivro';
+import { layoutBubble, wrapLines } from './layout.js?v=audiolivro';
 
 export const IMAGE_RE = /\.(png|jpe?g|webp|gif|bmp)$/i;
 export const isMangaFile = file => IMAGE_RE.test(file.name) || /\.(cbz|zip)$/i.test(file.name) || file.type?.startsWith('image/');

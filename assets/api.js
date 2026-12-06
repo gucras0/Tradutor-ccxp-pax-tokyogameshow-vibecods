@@ -2,10 +2,11 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib } from './cdn.js?v=exportar-tudo';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=exportar-tudo';
-import { createZip, bytesToBase64 } from './zip.js?v=exportar-tudo';
-import { exportDocument } from './exportar.js?v=exportar-tudo';
+import { loadPdfJs, loadPdfLib } from './cdn.js?v=audiolivro';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=audiolivro';
+import { createZip, bytesToBase64 } from './zip.js?v=audiolivro';
+import { exportDocument } from './exportar.js?v=audiolivro';
+import { splitChapters } from './audiolivro.js?v=audiolivro';
 export { createZip };
 export const API_VERSION = '1.7.0';
 export const API_NAME = 'tradutor-livros-rpg';
@@ -734,7 +735,7 @@ export async function makeBook(project, options = {}) {
   const exports = await exportBookFormats(project, options.formats || ['pdf', 'markdown'], options);
   const pdfBytes = exports.find(f => f.name.endsWith('.pdf'))?.data;
   const markdownZip = { zipBytes: exports.find(f => f.name.endsWith('.zip'))?.data };
-  return { ...translation, concordance, pdfBytes, markdownZip, exports, layoutReport: project.layoutReport || [] };
+  return { ...translation, concordance, pdfBytes, markdownZip, exports, layoutReport: project.layoutReport || [], chapters: splitChapters(translatedPages(project)) };
 }
 
 
