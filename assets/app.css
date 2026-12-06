@@ -141,3 +141,13 @@ body.vn-single .vn-menu button{flex:0 0 auto}
 body.vn-single .spotify-bg{width:176px;height:99px}
 #languageCornerBtn{right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:104px;font-size:.86rem}
 @media(max-width:520px){body.vn-single .spotify-bg{width:148px;height:83px}body.vn-single .vn-dialogue{padding-right:104px}}
+
+/* Fundo com logo da banda, thumbnails e Scribd */
+body.vn-single .visual-novel::before{content:'';position:absolute;inset:0;background:url('logo-rubiks-cube-human-rights.svg') center 18%/min(72vw,520px) auto no-repeat;opacity:.20;pointer-events:none}
+body.vn-single .vn-stage,body.vn-single .vn-dialogue{position:relative;z-index:1}
+.file-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.file-thumb{display:inline-flex;flex-direction:column;align-items:center;width:76px;min-height:92px;padding:5px;background:#fff;color:#2b1b2e;border:2px solid #7a3b5d;border-radius:12px;font-weight:900;overflow:hidden}
+.file-thumb img,.file-thumb canvas{width:64px;height:72px;object-fit:cover;border-radius:8px}
+.file-thumb small{max-width:68px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.62rem}
+.scribd-plugin{display:grid;gap:6px;margin-top:10px;padding:10px;background:rgb(255 255 255/.92);border-radius:14px;color:#2b1b2e}
+.scribd-plugin iframe{width:100%;height:220px;border:0;border-radius:10px}

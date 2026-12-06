@@ -368,3 +368,29 @@ function detectWebsiteLanguage(){
   done.onclick=()=>document.getElementById('vnNextBtn')?.click(); box.appendChild(done);
   slot.prepend(box);
 })();
+
+(function fileThumbnailsAndScribd(){
+  async function thumb(file){
+    const box=document.createElement('span'); box.className='file-thumb'; box.title=file.name;
+    try{
+      if(file.type.startsWith('image/')){ const img=document.createElement('img'); img.src=URL.createObjectURL(file); img.alt=file.name; box.appendChild(img); }
+      else if(file.type==='application/pdf'||/\.pdf$/i.test(file.name)){
+        const lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
+        lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+        const pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise; const page=await pdf.getPage(1);
+        const viewport=page.getViewport({scale:.35}); const canvas=document.createElement('canvas'); canvas.width=viewport.width; canvas.height=viewport.height;
+        await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise; box.appendChild(canvas);
+      } else box.textContent=(file.name.split('.').pop()||'arquivo').toUpperCase().slice(0,5);
+    }catch{ box.textContent='PDF'; }
+    const cap=document.createElement('small'); cap.textContent=file.name; box.appendChild(cap); return box;
+  }
+  document.querySelectorAll('input[type="file"]').forEach(input=>{
+    const row=document.createElement('span'); row.className='file-thumbs'; input.insertAdjacentElement('afterend',row);
+    input.addEventListener('change',async()=>{ row.innerHTML=''; for(const f of input.files||[]) row.appendChild(await thumb(f)); });
+  });
+  const anchor=document.getElementById('simpleOriginalPdf')?.closest('label');
+  if(anchor){ const box=document.createElement('div'); box.className='scribd-plugin';
+    box.innerHTML='<strong>Scribd</strong><input type="url" placeholder="Cole o link do Scribd para ver aqui"><button type="button">Abrir no Scribd</button><div></div>';
+    const [url,btn,out]=box.children; btn.onclick=()=>{ const m=url.value.match(/scribd\.com\/(?:document|embeds)\/(\d+)/); out.innerHTML=m?`<iframe title="Scribd" src="https://www.scribd.com/embeds/${m[1]}/content" allowfullscreen></iframe>`:'Link do Scribd não reconhecido.'; };
+    anchor.appendChild(box); }
+})();
