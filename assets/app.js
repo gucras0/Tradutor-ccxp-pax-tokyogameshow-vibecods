@@ -42,7 +42,7 @@ function fileControls(c){
  const card=el('div',null,'card');card.append(el('strong','Adicionar múltiplos arquivos'));
  const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv';
  input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
- card.append(input,el('small','Marque cada arquivo: referência ou arquivo a ser traduzido.'));
+ card.append(input,el('small','Marque cada arquivo: referência ou arquivo a ser traduzido.')); const sourceButtons=el('div',null,'grid'); sourceButtons.append(button('Abrir do Scribd',()=>document.querySelector('.scribd-box')?.scrollIntoView({behavior:'smooth'})),button('Abrir do Drive',()=>document.querySelector('.drive-box')?.scrollIntoView({behavior:'smooth'}),'secondary')); card.append(sourceButtons);
  for(const item of state.files){
   const row=el('div',null,'file-row');row.append(el('span',item.file.name));
   const select=el('select');select.innerHTML='<option value="traduzir">Arquivo a ser traduzido</option><option value="referencia">Arquivo de referência</option>';select.value=item.role;select.onchange=()=>item.role=select.value;row.append(select);card.append(row);
@@ -52,7 +52,7 @@ function fileControls(c){
   ['Abrir do Scribd','Cole aqui o link inteiro do Scribd',/scribd\.com\/(?:document|embeds)\/(\d+)/,id=>`https://www.scribd.com/embeds/${id}/content`],
   ['Abrir do Drive','Cole aqui o link inteiro do Google Drive',/drive\.google\.com\/file\/d\/([\w-]+)/,id=>`https://drive.google.com/file/d/${id}/preview`]
  ]){
-  const box=el('div',null,'card');box.append(el('strong',name));
+  const box=el('div',null,'card '+(name.includes('Scribd')?'scribd-box':'drive-box'));box.append(el('strong',name));
   const url=el('input');url.type='url';url.placeholder=placeholder;
   const out=el('div');
   box.append(url,button(name,()=>{const m=url.value.match(pattern);out.replaceChildren();if(!m){out.textContent='Link não reconhecido.';return}const f=el('iframe',null,'embed');f.src=src(m[1]);f.allowFullscreen=true;out.append(f)}),out);
