@@ -1,6 +1,8 @@
 import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js';
 const $=id=>document.getElementById(id);
 const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,uploadsOpen:innerWidth>560};
+const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help with your RPG book translation. This method uses other books as reference for translation and vocabulary. Step by step?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、RPGの本の翻訳を手伝いに来ました。この方法は他の本を翻訳と語彙の参考に使います。','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar con la traducción de tu libro de RPG. Este método usa otros libros como referencia.','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
+let ui=null;
 const scenes=[
  'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG, aquilo que você usa para louvar-me. Este método usa outros livros como referência para a tradução e para o vocabulário. Vamos passo a passo?',
  'Primeiro: qual IA vai te acompanhar? Toque numa IA para fazer login. Depois volte e aperte “Já fiz login, continuar”.',
@@ -16,7 +18,7 @@ function renderUploads(){
  if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';document.body.append(bar)}
  const mb=role=>state.files.filter(x=>!role||x.role===role).reduce((n,x)=>n+x.file.size,0)/1048576;
  const totalMB=mb(),translateMB=mb('traduzir'),refMB=mb('referencia');
- bar.className='uploads'+(state.uploadsOpen?' open':'');bar.replaceChildren(button(`Uploads (${state.files.length}) ${state.uploadsOpen?'▾':'▸'}`,()=>{state.uploadsOpen=!state.uploadsOpen;render()}),el('small',`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: 40 MB)`),el('small',`Referências: ${refMB.toFixed(1)} MB (limite recomendado: 20 MB)`),el('small',`Total: ${totalMB.toFixed(1)} MB (limite recomendado no Android: 60 MB)`));
+ bar.className='uploads'+(state.uploadsOpen?' open':'');bar.replaceChildren(button(`Uploads (${state.files.length}) ${state.uploadsOpen?'▾':'▸'}`,()=>{state.uploadsOpen=!state.uploadsOpen;render()}),el('small',state.noLimits?`Traduzir: ${translateMB.toFixed(1)} MB (sem limite)`:`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: 40 MB)`),el('small',state.noLimits?`Referências: ${refMB.toFixed(1)} MB (sem limite)`:`Referências: ${refMB.toFixed(1)} MB (limite recomendado: 20 MB)`),el('small',state.noLimits?`Total: ${totalMB.toFixed(1)} MB (sem limite)`:`Total: ${totalMB.toFixed(1)} MB (limite recomendado no Android: 60 MB)`));
  const label=el('label');const toggle=el('input');toggle.type='checkbox';toggle.checked=state.noLimits;toggle.onchange=()=>{state.noLimits=toggle.checked;render()};label.append(toggle,document.createTextNode(' Tirar os limites (computador melhor)'));bar.append(label);
  if(!state.noLimits&&(translateMB>40||refMB>20||totalMB>60))bar.append(el('small','Passou do limite recomendado: pode dar memória insuficiente. Traduza por partes e coloque menos referências de cada vez.'));
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
@@ -30,17 +32,17 @@ function renderUploads(){
 function render(){
  renderUploads();
  $('goat').src=`assets/homem-cabra-etapa-${state.scene===4?6:state.scene+1}.svg`;
- $('text').textContent=scenes[state.scene];
+ $('text').textContent=(ui?ui.scenes:scenes)[state.scene];$('back').textContent=ui?ui.back:'Voltar';
  $('back').disabled=state.scene===0;
- $('next').textContent=state.scene===4?'Estou com sorte':'Próxima página';
+ $('next').textContent=state.scene===4?(ui?ui.lucky:'Estou com sorte'):(ui?ui.next:'Próxima página');
  const c=$('controls');c.replaceChildren();
- if(state.scene===0)c.append(button('Quero traduzir meu livro',()=>go(1)));
+ if(state.scene===0)c.append(button(ui?ui.want:'Quero traduzir meu livro',()=>go(1)));
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
   const d=el('details');d.append(el('summary','Automação completa com chave de API (opcional)'));
   const key=el('input');key.type='password';key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;d.append(key);
-  c.append(grid,button('Já fiz login, continuar',()=>go(2),'secondary'),d);
+  c.append(grid,button(ui?ui.login:'Já fiz login, continuar',()=>go(2),'secondary'),d);
  }
  if(state.scene===2){
   const card=el('div',null,'card');card.append(el('strong','Upload do PDF e dos arquivos de referência'));
@@ -84,7 +86,7 @@ async function start(){
 }
 $('back').onclick=()=>go(state.scene-1);
 $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
-$('language').onchange=e=>{state.target=e.target.value;document.documentElement.lang=e.target.selectedOptions[0].dataset.lang||'pt-BR'};
+$('language').onchange=e=>{state.target=e.target.value;const lang=e.target.selectedOptions[0].dataset.lang||'pt-BR';document.documentElement.lang=lang;ui=I18N[lang.slice(0,2)]||null;render()};
 const detected=(navigator.language||'pt-BR').toLowerCase();
 const map={'pt':'português brasileiro','ja':'日本語','en':'English','es':'Español','it':'Italiano','de':'Deutsch','ar':'العربية','zh-tw':'台灣中文','zh':'中文','ko':'한국어','fr':'Français','ru':'Русский','hi':'हिन्दी'};
 const found=Object.entries(map).find(([k])=>detected.startsWith(k));
