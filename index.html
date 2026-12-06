@@ -17,23 +17,50 @@
       <p class="credit">feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.<br>Use sua ia para traduzir rpg e não para fazer esquema de corrupção.</p>
     </header>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-1" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 1"><span>1. Livro em PDF</span></h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-1" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 1"><span>1. Livro em PDF</span></h2>
       <label class="file">Escolher PDF <input id="pdfFile" type="file" accept="application/pdf"></label>
       <p id="pdfStatus" class="status">Nenhum PDF escolhido.</p>
       <label>Páginas por parte <input id="pagesPerPart" type="number" min="1" max="30" value="5"></label>
       <button id="extractBtn" disabled>Extrair texto por página</button>
     </section>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-2" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 2"><span>2. Glossário</span></h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-2" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 2"><span>2. Glossário</span></h2>
       <p>CSV ou Markdown simples: termo original, tradução obrigatória, termos proibidos separados por ;, fonte, gênero opcional e tipo de fonte opcional.</p>
       <label class="file">Importar glossário <input id="glossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
       <textarea id="glossaryText" rows="7" placeholder="Seasoned,Experiente,Calejado,SWADE Edição Aventura PT-BR,,livro-oficial"></textarea>
       <button id="loadGlossaryBtn">Usar glossário</button>
       <p id="glossaryStatus" class="status">Nenhum glossário carregado.</p>
     </section>
-    <section><h2 class="stage-title"><img class="goat-dancer stage-3" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 3"><span>3. Partes</span></h2><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
+    <section><h2 class="stage-title"><img class="goat-dancer stage-3" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 3"><span>3. Partes</span></h2><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-4" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 4"><span>4. Traduzir por copiar/colar</span></h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-4" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 4"><span>4. Traduzir por copiar/colar</span></h2>
+      <label>Escolher IA
+        <select id="aiProvider">
+          <option value="gemini">Google Gemini</option>
+          <option value="claude">Claude</option>
+          <option value="chatgpt">ChatGPT / OpenAI</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="deepseek">DeepSeek</option>
+          <option value="mistral">Mistral</option>
+          <option value="groq">Groq</option>
+          <option value="xai">xAI / Grok</option>
+          <option value="qwen">Qwen</option>
+          <option value="kimi">Kimi</option>
+          <option value="muse">Muse</option>
+          <option value="custom">API compatível com OpenAI</option>
+        </select>
+      </label>
+      <p class="help"><strong>Login:</strong> faça login em todas as IAs que quiser usar. O site abre o chat oficial e copia o prompt; sua senha fica só na IA, nunca no Tradutor.</p>
+      <button id="openAiBtn">Abrir login/chat da IA</button>
+      <button id="copyOpenAiBtn">Copiar prompt e abrir IA</button>
+      <label>Modelo <input id="aiModel" type="text" value="gemini-2.5-flash"></label>
+      <label>Chave de API da IA <input id="aiKey" type="password" autocomplete="off" placeholder="Cole sua chave para automatizar sem copiar/colar"></label>
+      <label>Endereço da API compatível <input id="aiEndpoint" type="text" placeholder="Só para API compatível com OpenAI"></label>
+      <label><input id="rememberKey" type="checkbox"> Guardar a chave só nesta sessão do navegador</label>
+      <p class="help"><strong>Automação:</strong> com chave de API, o site traduz as partes pendentes, confere, uniformiza e baixa o pacote final. Sem chave, use login + copiar/colar.</p>
+      <button id="translatePartBtn">Traduzir esta parte com API</button>
+      <button id="translateAllBtn">Traduzir tudo automaticamente</button>
+      <p id="aiStatus" class="status">Escolha uma IA para começar.</p>
       <button id="copyPromptBtn" disabled>Copiar prompt da parte</button>
       <textarea id="promptText" rows="12" readonly placeholder="O prompt aparece aqui."></textarea>
       <label>Resposta da IA <textarea id="translationText" rows="12" placeholder="Cole aqui a tradução da parte, mantendo os marcadores de página."></textarea></label>
@@ -41,7 +68,7 @@
       <pre id="qaReport" class="report">Sem conferência ainda.</pre>
     </section>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-5" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 5"><span>5. Método Savage Worlds</span></h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-5" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 5"><span>5. Método Savage Worlds</span></h2>
       <p>Hierarquia de fontes, procedência, conflitos, uniformização, concordância, costuras, estrutura, diagnóstico do PDF e registro de alinhamento página por página.</p>
       <button id="automateBtn">Rodar automação completa</button>
       <p class="help"><strong>O que faz:</strong> roda tudo na ordem certa: audita, uniformiza os termos proibidos, audita de novo e baixa um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido.</p>
@@ -56,7 +83,7 @@
       <pre id="auditReport" class="report">Sem auditoria ainda.</pre>
     </section>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-6" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 6"><span>6. Exportar e retomar</span></h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-6" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 6"><span>6. Exportar e retomar</span></h2>
       <button id="exportMdBtn" disabled>Baixar Markdown traduzido</button>
       <p class="help"><strong>O que faz:</strong> baixa a tradução juntada em um arquivo Markdown.</p>
       <button id="exportReportBtn" disabled>Baixar relatório</button>
