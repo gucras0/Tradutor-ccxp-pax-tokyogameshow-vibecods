@@ -47,23 +47,6 @@ function fileControls(c){
   const select=el('select');select.innerHTML='<option value="traduzir">Arquivo a ser traduzido</option><option value="referencia">Arquivo de referência</option>';select.value=item.role;select.onchange=()=>item.role=select.value;row.append(select);card.append(row);
  }
  c.append(card);
- const any=el('div',null,'card');any.append(el('strong','Abrir um link qualquer'));
- const anyUrl=el('input');anyUrl.type='url';anyUrl.placeholder='Cole qualquer link';
- const anyOut=el('div');
- any.append(anyUrl,button('Abrir link',()=>{if(anyUrl.value)location.href=anyUrl.value}),button('Importar link para traduzir',async()=>{try{const r=await fetch(anyUrl.value);if(!r.ok)throw new Error(r.status);const blob=await r.blob();state.files.push({file:new File([blob],'arquivo-do-link.pdf',{type:blob.type||'application/pdf'}),role:'traduzir'});render()}catch(e){anyOut.textContent='Não consegui importar esse link direto. Abra o link, baixe o arquivo e faça upload.'}},'secondary'),button('Fazer upload',()=>input.click(),'secondary'),anyOut);
- c.append(any);
- for(const [name,placeholder,pattern,src] of [
-  ['Abrir do Scribd','Cole aqui o link inteiro do Scribd',/scribd\.com\/(?:document|embeds)\/(\d+)/,id=>`https://www.scribd.com/embeds/${id}/content`],
-  ['Abrir do Drive','Link do Drive (opcional)',/drive\.google\.com\/file\/d\/([\w-]+)/,id=>`https://drive.google.com/file/d/${id}/preview`]
- ]){
-  const box=el('div',null,'card '+(name.includes('Scribd')?'scribd-box':'drive-box'));box.append(el('strong',name));
-  const url=el('input');url.type='url';url.placeholder=placeholder;
-  const out=el('div');
-  box.append(url,button(name,()=>{const m=url.value.match(pattern);out.replaceChildren();if(!m){out.textContent='Link não reconhecido.';return}const f=el('iframe',null,'embed');f.src=src(m[1]);f.allowFullscreen=true;out.append(f)}),out);
-  if(name.includes('Scribd'))box.append(el('p','Para traduzir, não é só incorporar: abra no Scribd, use o botão oficial de download se ele aparecer, volte e faça upload do PDF. Aí ele entra como arquivo a ser traduzido.'),button('Abrir no Scribd para baixar',()=>{if(url.value)location.href=url.value},'secondary'),button('Fazer upload do PDF baixado',()=>input.click(),'secondary'));
-  if(name.includes('Drive'))box.append(button('Abrir meu Drive',()=>{location.href='https://drive.google.com/drive/my-drive'}));
-  c.append(box);
- }
 }
 async function start(){
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);
