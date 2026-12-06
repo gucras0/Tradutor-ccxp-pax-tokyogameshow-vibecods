@@ -50,13 +50,13 @@ function fileControls(c){
  c.append(card);
  for(const [name,placeholder,pattern,src] of [
   ['Abrir do Scribd','Cole aqui o link inteiro do Scribd',/scribd\.com\/(?:document|embeds)\/(\d+)/,id=>`https://www.scribd.com/embeds/${id}/content`],
-  ['Abrir do Drive','Cole aqui o link inteiro do Google Drive',/drive\.google\.com\/file\/d\/([\w-]+)/,id=>`https://drive.google.com/file/d/${id}/preview`]
+  ['Abrir do Drive','Link do Drive (opcional)',/drive\.google\.com\/file\/d\/([\w-]+)/,id=>`https://drive.google.com/file/d/${id}/preview`]
  ]){
   const box=el('div',null,'card '+(name.includes('Scribd')?'scribd-box':'drive-box'));box.append(el('strong',name));
   const url=el('input');url.type='url';url.placeholder=placeholder;
   const out=el('div');
   box.append(url,button(name,()=>{const m=url.value.match(pattern);out.replaceChildren();if(!m){out.textContent='Link não reconhecido.';return}const f=el('iframe',null,'embed');f.src=src(m[1]);f.allowFullscreen=true;out.append(f)}),out);
-  if(name.includes('Drive'))box.append(button('Importar do Drive para traduzir',async()=>{const m=url.value.match(pattern);if(!m){out.textContent='Link não reconhecido.';return}out.textContent='Importando do Drive...';try{const r=await fetch(`https://drive.google.com/uc?export=download&id=${m[1]}`);if(!r.ok)throw new Error('Drive respondeu '+r.status);const blob=await r.blob();state.files.push({file:new File([blob],'arquivo-do-drive.pdf',{type:blob.type||'application/pdf'}),role:'traduzir'});render()}catch(e){out.textContent='Não consegui importar direto. Abra no Drive, baixe o arquivo e coloque em Adicionar múltiplos arquivos.'}},'secondary'));
+  if(name.includes('Drive'))box.append(button('Abrir meu Drive',()=>{location.href='https://drive.google.com/drive/my-drive'}),button('Importar do Drive para traduzir',async()=>{const m=url.value.match(pattern);if(!m){out.textContent='Link não reconhecido.';return}out.textContent='Importando do Drive...';try{const r=await fetch(`https://drive.google.com/uc?export=download&id=${m[1]}`);if(!r.ok)throw new Error('Drive respondeu '+r.status);const blob=await r.blob();state.files.push({file:new File([blob],'arquivo-do-drive.pdf',{type:blob.type||'application/pdf'}),role:'traduzir'});render()}catch(e){out.textContent='Não consegui importar direto. Abra no Drive, baixe o arquivo e coloque em Adicionar múltiplos arquivos.'}},'secondary'));
   c.append(box);
  }
 }
