@@ -86,7 +86,7 @@ async function start(){
 }
 $('back').onclick=()=>go(state.scene-1);
 $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
-$('language').onchange=e=>{state.target=e.target.value;const lang=e.target.selectedOptions[0].dataset.lang||'pt-BR';document.documentElement.lang=lang;ui=I18N[lang.slice(0,2)]||null;render()};
+$('language').onchange=e=>{state.target=e.target.value;const lang=e.target.selectedOptions[0].dataset.lang||'pt-BR';document.documentElement.lang=lang;ui=I18N[lang.slice(0,2)]||null;render();const code=lang==='zh-TW'?'zh-TW':lang.slice(0,2);if(code!=='pt'){location.hash=`googtrans(pt|${code})`;if(!window.googleTranslateElementInit){const d=el('div');d.id='google_translate_element';d.style.display='none';document.body.append(d);window.googleTranslateElementInit=()=>new google.translate.TranslateElement({pageLanguage:'pt',autoDisplay:false},'google_translate_element');const sc=el('script');sc.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';document.body.append(sc)}else location.reload()}};
 const detected=(navigator.language||'pt-BR').toLowerCase();
 const map={'pt':'português brasileiro','ja':'日本語','en':'English','es':'Español','it':'Italiano','de':'Deutsch','ar':'العربية','zh-tw':'台灣中文','zh':'中文','ko':'한국어','fr':'Français','ru':'Русский','hi':'हिन्दी'};
 const found=Object.entries(map).find(([k])=>detected.startsWith(k));
