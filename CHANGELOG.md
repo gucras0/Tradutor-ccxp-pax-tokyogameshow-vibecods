@@ -2,6 +2,12 @@
 
 Histórico do site e do repositório, agrupado a partir dos commits reais (todos em 06/12/2026, o dia em que o projeto nasceu e foi refeito várias vezes). Site: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 
+## 06/12/2026 — Modo quadrinhos (ocidental) + mangá
+
+- Os dois modos coexistem, com chave de direção na tela de upload: Automático (japonês = mangá, direita→esquerda; resto = quadrinhos, esquerda→direita), Mangá ou Quadrinhos manual. Manhwa/manhua caem em quadrinhos no automático. Com língua em "detectar automaticamente", uma sondagem OCR jpn+eng na primeira página decide pelo roteiro predominante (kana/kanji = mangá RTL; latino = quadrinhos LTR).
+- Cor do fundo do balão amostrada dos pixels ao redor antes de apagar: caixa de narração amarela continua amarela, balão colorido mantém a cor; fundo escuro ganha texto branco.
+- Onomatopeia continua intacta, com asterisco ao lado e tradução no rodapé, nos dois modos.
+
 ## 06/12/2026 — Modo mangá
 
 - Novo modo mangá no site: imagens ou CBZ/ZIP (e PDF junto) marcados Traduzir passam por OCR no navegador (Tesseract.js, dados de língua baixados só ao usar), balões agrupados e lidos da direita para a esquerda, tradução em lote por página com a IA/chave da pessoa, verificação de concordância e desenho de volta no canvas. Sai CBZ + PDF + relatório .md.
