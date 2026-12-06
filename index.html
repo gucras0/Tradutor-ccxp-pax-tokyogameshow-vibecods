@@ -24,6 +24,14 @@
       <label class="file">Glossário pronto <input id="simpleGlossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
       <button id="makeBookBtn">Fazer o livro</button>
       <p class="help"><strong>O que faz:</strong> lê os PDFs, monta o glossário da fonte oficial, traduz tudo com a IA escolhida, audita, uniformiza e baixa o livro traduzido em PDF página por página.</p>
+      <div class="ritual-progress" aria-live="polite">
+        <img class="goat-dancer ritual-goat" src="assets/cabra-anime-dancando.svg" alt="Cabra anime dançando ao lado da barra de progresso">
+        <div class="ritual-track">
+          <div class="ritual-label"><span id="ritualLabel">Aguardando a abertura do ritual</span><span id="ritualPercent">0%</span></div>
+          <div class="ritual-bar" role="progressbar" aria-label="Progresso até o livro ficar pronto" aria-valuemin="0" aria-valuemax="100"><div id="ritualFill" class="ritual-fill"></div></div>
+          <div class="ritual-steps"><span>Abertura</span><span>Leitura</span><span>Glossário</span><span>Tradução</span><span>Uniformização</span><span>Livro pronto</span></div>
+        </div>
+      </div>
       <p id="simpleStatus" class="status">A cabra está pronta para dançar.</p>
     </section>
     <section>
