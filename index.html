@@ -17,23 +17,23 @@
       <p class="credit">feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.<br>Use sua ia para traduzir rpg e não para fazer esquema de corrupção.</p>
     </header>
     <section>
-      <h2>1. Livro em PDF</h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-1" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 1"><span>1. Livro em PDF</span></h2>
       <label class="file">Escolher PDF <input id="pdfFile" type="file" accept="application/pdf"></label>
       <p id="pdfStatus" class="status">Nenhum PDF escolhido.</p>
       <label>Páginas por parte <input id="pagesPerPart" type="number" min="1" max="30" value="5"></label>
       <button id="extractBtn" disabled>Extrair texto por página</button>
     </section>
     <section>
-      <h2>2. Glossário</h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-2" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 2"><span>2. Glossário</span></h2>
       <p>CSV ou Markdown simples: termo original, tradução obrigatória, termos proibidos separados por ;, fonte, gênero opcional e tipo de fonte opcional.</p>
       <label class="file">Importar glossário <input id="glossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
       <textarea id="glossaryText" rows="7" placeholder="Seasoned,Experiente,Calejado,SWADE Edição Aventura PT-BR,,livro-oficial"></textarea>
       <button id="loadGlossaryBtn">Usar glossário</button>
       <p id="glossaryStatus" class="status">Nenhum glossário carregado.</p>
     </section>
-    <section><h2>3. Partes</h2><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
+    <section><h2 class="stage-title"><img class="goat-dancer stage-3" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 3"><span>3. Partes</span></h2><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
     <section>
-      <h2>4. Traduzir por copiar/colar</h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-4" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 4"><span>4. Traduzir por copiar/colar</span></h2>
       <button id="copyPromptBtn" disabled>Copiar prompt da parte</button>
       <textarea id="promptText" rows="12" readonly placeholder="O prompt aparece aqui."></textarea>
       <label>Resposta da IA <textarea id="translationText" rows="12" placeholder="Cole aqui a tradução da parte, mantendo os marcadores de página."></textarea></label>
@@ -41,8 +41,10 @@
       <pre id="qaReport" class="report">Sem conferência ainda.</pre>
     </section>
     <section>
-      <h2>5. Método Savage Worlds</h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-5" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 5"><span>5. Método Savage Worlds</span></h2>
       <p>Hierarquia de fontes, procedência, conflitos, uniformização, concordância, costuras, estrutura, diagnóstico do PDF e registro de alinhamento página por página.</p>
+      <button id="automateBtn">Rodar automação completa</button>
+      <p class="help"><strong>O que faz:</strong> roda tudo na ordem certa: audita, uniformiza os termos proibidos, audita de novo e baixa um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido.</p>
       <button id="auditBtn">Auditar projeto inteiro</button>
       <p class="help"><strong>O que faz:</strong> confere tudo sem alterar nada: glossário, termos proibidos, concordância, estrutura, números, resíduo em inglês, páginas faltando ou duplicadas e diagnóstico do PDF. É o botão de “me mostra os problemas”.</p>
       <button id="uniformizeBtn">Uniformizar termos proibidos</button>
@@ -54,7 +56,7 @@
       <pre id="auditReport" class="report">Sem auditoria ainda.</pre>
     </section>
     <section>
-      <h2>6. Exportar e retomar</h2>
+      <h2 class="stage-title"><img class="goat-dancer stage-6" src="assets/cabra-anime-dancando.webp" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 6"><span>6. Exportar e retomar</span></h2>
       <button id="exportMdBtn" disabled>Baixar Markdown traduzido</button>
       <p class="help"><strong>O que faz:</strong> baixa a tradução juntada em um arquivo Markdown.</p>
       <button id="exportReportBtn" disabled>Baixar relatório</button>
