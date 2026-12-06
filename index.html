@@ -25,9 +25,9 @@
     </section>
     <section>
       <h2>2. Glossário</h2>
-      <p>CSV ou Markdown simples: termo original, tradução obrigatória, termos proibidos separados por ; e fonte.</p>
+      <p>CSV ou Markdown simples: termo original, tradução obrigatória, termos proibidos separados por ;, fonte, gênero opcional e tipo de fonte opcional.</p>
       <label class="file">Importar glossário <input id="glossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
-      <textarea id="glossaryText" rows="7" placeholder="Seasoned,Experiente,Calejado,SWADE Edição Aventura PT-BR"></textarea>
+      <textarea id="glossaryText" rows="7" placeholder="Seasoned,Experiente,Calejado,SWADE Edição Aventura PT-BR,,livro-oficial"></textarea>
       <button id="loadGlossaryBtn">Usar glossário</button>
       <p id="glossaryStatus" class="status">Nenhum glossário carregado.</p>
     </section>
@@ -41,9 +41,20 @@
       <pre id="qaReport" class="report">Sem conferência ainda.</pre>
     </section>
     <section>
-      <h2>5. Exportar</h2>
+      <h2>5. Método Savage Worlds</h2>
+      <p>Hierarquia de fontes, procedência, conflitos, uniformização, concordância, costuras, estrutura, diagnóstico do PDF e registro de alinhamento página por página.</p>
+      <button id="auditBtn">Auditar projeto inteiro</button>
+      <button id="uniformizeBtn">Uniformizar termos proibidos</button>
+      <button id="provenanceBtn">Baixar procedência e recomendações</button>
+      <button id="alignmentBtn">Baixar registro de alinhamento</button>
+      <pre id="auditReport" class="report">Sem auditoria ainda.</pre>
+    </section>
+    <section>
+      <h2>6. Exportar e retomar</h2>
       <button id="exportMdBtn" disabled>Baixar Markdown traduzido</button>
       <button id="exportReportBtn" disabled>Baixar relatório</button>
+      <button id="exportProjectBtn">Exportar projeto JSON</button>
+      <label class="file">Importar projeto JSON <input id="projectFile" type="file" accept=".json,application/json"></label>
       <button id="clearBtn" class="danger">Limpar projeto salvo</button>
     </section>
     <footer><p>Limites: PDF escaneado precisa OCR; tabela muito densa, mapa e arte com texto embutido exigem conferência visual. Não suba livros protegidos para o repositório.</p></footer>
