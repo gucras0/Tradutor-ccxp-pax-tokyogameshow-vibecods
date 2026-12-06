@@ -2,7 +2,7 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-export const API_VERSION = '1.3.0';
+export const API_VERSION = '1.4.0';
 export const API_NAME = 'tradutor-livros-rpg';
 
 export function parseGlossary(text = '') {
@@ -130,18 +130,25 @@ export function exportReport(project) {
     ).join('\n\n');
 }
 
-export async function extractPdfPages(input) {
+export async function extractPdfDocument(input) {
   const pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
   const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data }).promise;
   const pages = [];
+  const pageSizes = [];
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);
+    const viewport = page.getViewport({ scale: 1 });
+    pageSizes.push({ width: viewport.width, height: viewport.height });
     const textContent = await page.getTextContent();
     pages.push(textContent.items.map(item => item.str).join(' ').replace(/\s+/g, ' ').trim());
   }
-  return pages;
+  return { pages, pageSizes };
+}
+
+export async function extractPdfPages(input) {
+  return (await extractPdfDocument(input)).pages;
 }
 
 export const SOURCE_RANKS = {
@@ -513,6 +520,97 @@ export async function automateTranslation(project, options = {}) {
 }
 
 
+export function buildGlossaryPrompt(originalText = '', officialText = '') {
+  return `Monte um glossário de tradução usando somente os textos abaixo. Não invente termos.\n\nFormato de saída, uma linha por termo:\ntermo original,tradução obrigatória,termos proibidos separados por ;,fonte,gênero,tipo de fonte\n\nRegras:\n- O texto oficial traduzido manda na terminologia.\n- Se não houver prova no texto oficial, não inclua o termo.\n- Marque a fonte como livro oficial traduzido e o tipo como livro-oficial.\n- Responda só com as linhas do glossário.\n\nTEXTO ORIGINAL:\n${String(originalText).slice(0, 60000)}\n\nTEXTO OFICIAL TRADUZIDO:\n${String(officialText).slice(0, 60000)}`;
+}
+
+export async function generateGlossaryWithProvider(options = {}) {
+  const text = await translateWithProvider({ ...options, prompt: buildGlossaryPrompt(options.originalText, options.officialText) });
+  return parseGlossary(text);
+}
+
+export function translatedPages(project = {}) {
+  const text = exportMarkdown(project);
+  const pages = [];
+  const pattern = /<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g;
+  for (const match of text.matchAll(pattern)) pages[Number(match[1]) - 1] = match[2].trim();
+  return pages;
+}
+
+function cleanMarkdown(text = '') {
+  return String(text)
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/gm, '')
+    .replace(/\|/g, '  ')
+    .trim();
+}
+
+export async function exportPdfBook(project = {}) {
+  const { PDFDocument, StandardFonts, rgb } = await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js');
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const pagesText = translatedPages(project);
+  const total = Math.max(project.pages?.length || 0, pagesText.length);
+  for (let index = 0; index < total; index++) {
+    const size = project.pageSizes?.[index] || { width: 595.28, height: 841.89 };
+    const page = pdf.addPage([size.width, size.height]);
+    const text = cleanMarkdown(pagesText[index] || '');
+    const margin = 42;
+    const gutter = 22;
+    const columnWidth = (size.width - margin * 2 - gutter) / 2;
+    const top = size.height - margin;
+    const bottom = margin + 18;
+    let fontSize = 10;
+    let lines = [];
+    const wrap = () => {
+      lines = [];
+      for (const paragraph of text.split(/\n{2,}/)) {
+        const words = paragraph.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+        let line = '';
+        for (const word of words) {
+          const trial = line ? `${line} ${word}` : word;
+          if (font.widthOfTextAtSize(trial, fontSize) > columnWidth && line) {
+            lines.push(line);
+            line = word;
+          } else line = trial;
+        }
+        if (line) lines.push(line);
+        lines.push('');
+      }
+    };
+    while (fontSize > 5.5) {
+      wrap();
+      const capacity = Math.floor((top - bottom) / (fontSize * 1.28)) * 2;
+      if (lines.length <= capacity) break;
+      fontSize -= 0.5;
+    }
+    wrap();
+    const perColumn = Math.ceil(lines.length / 2);
+    [lines.slice(0, perColumn), lines.slice(perColumn)].forEach((column, columnIndex) => {
+      let y = top;
+      const x = margin + columnIndex * (columnWidth + gutter);
+      for (const line of column) {
+        if (line) page.drawText(line, { x, y, size: fontSize, font, color: rgb(0.08, 0.06, 0.04) });
+        y -= fontSize * 1.28;
+      }
+    });
+    page.drawText(String(index + 1), { x: size.width / 2 - 4, y: 24, size: 9, font: bold, color: rgb(0.35, 0.25, 0.18) });
+  }
+  return pdf.save();
+}
+
+export async function makeBook(project, options = {}) {
+  const translation = await automateTranslation(project, options);
+  const pdfBytes = await exportPdfBook(project);
+  return { ...translation, pdfBytes };
+}
+
+
 const methods = {
   info: () => ({ api: API_NAME, version: API_VERSION, methods: Object.keys(methods) }),
   parseGlossary: ({ text }) => parseGlossary(text),
@@ -530,7 +628,9 @@ const methods = {
   provenanceReport: ({ project }) => provenanceReport(project),
   fullAudit: ({ project }) => fullAudit(project),
   automateProject: ({ project }) => ({ project, ...automateProject(project) }),
-  aiProviders: () => AI_PROVIDERS
+  aiProviders: () => AI_PROVIDERS,
+  buildGlossaryPrompt: ({ originalText, officialText }) => buildGlossaryPrompt(originalText, officialText),
+  translatedPages: ({ project }) => translatedPages(project)
 };
 
 export async function handleApiMessage(message) {
@@ -560,6 +660,6 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, diagnosePages, alignmentRecord,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook
   };
 }

@@ -1,4 +1,4 @@
-import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, installPostMessageApi, fullAudit, uniformizeProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
+import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, extractPdfDocument, generateGlossaryWithProvider, makeBook, installPostMessageApi, fullAudit, uniformizeProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
 installPostMessageApi();
 
 const $ = id => document.getElementById(id);
@@ -62,6 +62,43 @@ $('copyOpenAiBtn').onclick=async()=>{ await navigator.clipboard.writeText($('pro
 $('translatePartBtn').onclick=async()=>{ const part=state.parts[state.activePart]; if(!part)return; rememberKey(); $('aiStatus').textContent='Traduzindo esta parte com a IA escolhida...'; try{ const translation=await translateWithProvider({...providerOptions(),prompt:$('promptText').value}); part.translation=translation; part.report=qa(part); part.status=part.report.startsWith('Conferência básica aprovada')?'conferida':'com problema'; save(); render(); $('aiStatus').textContent='Parte traduzida e conferida.'; }catch(error){ $('aiStatus').textContent=`Não deu pela API: ${error.message} Use login + copiar/colar.`; } };
 $('translateAllBtn').onclick=async()=>{ rememberKey(); $('aiStatus').textContent='Automação de tradução iniciada...'; try{ const result=await automateTranslation(state,{...providerOptions(),onProgress:({part,total,status})=>{$('aiStatus').textContent=`Parte ${part}/${total}: ${status}. A cabra segue dançando.`;}}); save(); render(); $('auditReport').textContent=`Tradução automática terminada. Problemas finais: ${result.automation.auditAfter.issues.length}.`; download('pacote-automatico-tradutor.md', result.automation.packageText); $('aiStatus').textContent='Todas as partes processadas, auditadas, uniformizadas e empacotadas.'; }catch(error){ save(); render(); $('aiStatus').textContent=`Automação parou: ${error.message} O progresso foi salvo; dá para continuar ou usar login + copiar/colar.`; } };
 const savedKey=sessionStorage.getItem('tradutor-ai-key'); if(savedKey){ $('aiKey').value=savedKey; $('rememberKey').checked=true; }
+
+function downloadBytes(name, bytes, type='application/pdf'){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([bytes],{type}));
+  a.download=name; a.click(); URL.revokeObjectURL(a.href);
+}
+$('makeBookBtn').onclick=async()=>{
+  const original=$('simpleOriginalPdf').files[0];
+  const official=$('simpleOfficialPdf').files[0];
+  const glossaryFile=$('simpleGlossaryFile').files[0];
+  if(!original){ $('simpleStatus').textContent='Coloque o PDF original primeiro.'; return; }
+  rememberKey();
+  try{
+    $('simpleStatus').textContent='Etapa 1: lendo o PDF original... a cabra está dançando.';
+    const doc=await extractPdfDocument(original);
+    state.pages=doc.pages; state.pageSizes=doc.pageSizes; state.pdfName=original.name;
+    if(glossaryFile){
+      state.glossary=parseGlossary(await glossaryFile.text());
+      $('simpleStatus').textContent=`Glossário carregado: ${state.glossary.length} termo(s).`;
+    } else if(official){
+      $('simpleStatus').textContent='Etapa 2: lendo o PDF oficial traduzido e montando o glossário...';
+      const officialDoc=await extractPdfDocument(official);
+      state.glossary=await generateGlossaryWithProvider({...providerOptions(),originalText:state.pages.join('\n'),officialText:officialDoc.pages.join('\n')});
+      $('simpleStatus').textContent=`Glossário montado da fonte oficial: ${state.glossary.length} termo(s).`;
+    }
+    makeParts(); save(); render();
+    $('simpleStatus').textContent='Etapa 3: traduzindo o livro inteiro com a IA escolhida...';
+    const result=await makeBook(state,{...providerOptions(),onProgress:({part,total,status})=>{$('simpleStatus').textContent=`Traduzindo parte ${part}/${total}: ${status}.`;}});
+    save(); render();
+    downloadBytes('livro-traduzido.pdf', result.pdfBytes);
+    download('pacote-automatico-tradutor.md', result.automation.packageText);
+    $('simpleStatus').textContent=`Pronto: livro em PDF gerado. Problemas finais na auditoria: ${result.automation.auditAfter.issues.length}.`;
+  }catch(error){
+    save(); render();
+    $('simpleStatus').textContent=`Parou aqui: ${error.message} Se foi falta de chave/API, faça login na IA e use copiar/colar nas etapas abaixo; o progresso ficou salvo.`;
+  }
+};
 $('auditBtn').onclick=()=>{ const audit=fullAudit(state); $('auditReport').textContent=[audit.ok?'Auditoria aprovada.':'Auditoria encontrou problemas:', '', 'Diagnóstico:', JSON.stringify(audit.diagnosis,null,2), '', 'Problemas:', ...(audit.issues.length?audit.issues:['Nenhum.'])].join('\n'); };
 $('uniformizeBtn').onclick=()=>{ const result=uniformizeProject(state); save(); render(); $('auditReport').textContent=`Uniformização feita: ${result.substitutions} substituição(ões).\nVariantes rejeitadas restantes: ${result.remaining.length}.\nRecomendações aplicadas: ${result.recommendations.length}.`; };
 $('automateBtn').onclick=()=>{ const result=automateProject(state); save(); render(); $('auditReport').textContent=['Automação completa executada.',`Problemas antes: ${result.auditBefore.issues.length}`,`Substituições: ${result.uniformized.substitutions}`,`Problemas depois: ${result.auditAfter.issues.length}`,result.auditAfter.ok?'Auditoria final aprovada.':'Ainda há problemas para revisar.'].join('\n'); download('pacote-automatico-tradutor.md', result.packageText); };

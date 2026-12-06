@@ -125,3 +125,8 @@ No site, a seção **5. Método Savage Worlds** expõe auditoria, uniformizaçã
 ## Login nas IAs e automação de tradução v1.3
 
 A pessoa pode fazer login nas IAs oficiais pelo site: Gemini, Claude, ChatGPT, OpenRouter, DeepSeek, Mistral, Groq, xAI/Grok, Qwen, Kimi e Muse. O site copia o prompt e abre o chat oficial; a senha fica só na IA, nunca no Tradutor. Para automação sem copiar/colar, a pessoa cola a própria chave de API de Gemini, Claude, OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI ou endpoint compatível com OpenAI. `automateTranslation(project, options)` traduz as partes pendentes, confere cada uma, uniformiza e monta o pacote final. A chave é usada direto do navegador para a IA escolhida e, se a pessoa marcar, fica só na sessão do navegador.
+
+
+## Modo simples v1.4
+
+O fluxo simples é: logar na IA, colocar os PDFs e apertar **Fazer o livro**. O site lê o PDF original, lê o PDF oficial traduzido quando houver, monta o glossário só da fonte oficial, traduz todas as partes com a IA escolhida, audita, uniformiza e baixa `livro-traduzido.pdf` página por página em duas colunas, junto do pacote de conferência. Sem chave de API, o login no chat continua disponível no modo copiar/colar.
