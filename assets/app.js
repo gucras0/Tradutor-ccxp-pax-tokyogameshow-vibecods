@@ -161,11 +161,11 @@ function moveLoginToTop(){
 moveLoginToTop();
 
 const visualNovelLines=[
- ['Cabra Mestra','Eu quero muito traduzir meu livro de RPG!'],
- ['Cabra Aprendiz','Primeiro fazemos login na IA. Depois introduzimos o livro.'],
- ['Cabra Mestra','Escolhemos os idiomas — qualquer língua, até indígena pouco conhecida.'],
- ['Cabra Aprendiz','Colocamos os arquivos de treinamento da IA de tradução, marcados como referência.'],
- ['Cabra Mestra','Apertamos “Estou com sorte” e a barra ritual enche até o livro sair.']
+ ['Mulher Cabra','Eu quero muito traduzir meu livro de RPG!'],
+ ['Homem Cabra','Primeiro fazemos login na IA. Depois introduzimos o livro.'],
+ ['Mulher Cabra','Escolhemos os idiomas — qualquer língua, até indígena pouco conhecida.'],
+ ['Homem Cabra','Colocamos os arquivos de treinamento da IA de tradução, marcados como referência.'],
+ ['Mulher Cabra','Apertamos “Estou com sorte” e a barra ritual enche até o livro sair.']
 ];
 let vnIndex=0;
 function renderVisualNovel(){ const name=document.getElementById('vnName'); const text=document.getElementById('vnText'); if(!name||!text)return; name.textContent=visualNovelLines[vnIndex][0]; text.textContent=visualNovelLines[vnIndex][1]; }
