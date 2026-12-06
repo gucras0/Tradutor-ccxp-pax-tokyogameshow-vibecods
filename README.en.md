@@ -1,0 +1,126 @@
+# RPG Book Translator
+
+[Português](README.md) | **English**
+
+Open-source HTML website/PWA to translate RPG books in the phone browser, published on GitHub Pages, with glossary, term checking and Markdown export.
+
+Live site: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> Made by guca0, Rubik's Cube Human Rights, Claude, Muse and Google AI.
+> Use your AI to translate RPGs, not to run corruption schemes.
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month.
+
+## Project status
+
+HTML/CSS/JavaScript MVP: choose a PDF, extract text page by page in the browser, import a glossary, translate in parts, audit with the Savage Worlds method, uniformize terms, check provenance/seams/structure and export Markdown, reports and a JSON project to resume later.
+
+The site is a single-screen visual novel: the Goat Man presents the project and walks you through each step. One option only — "I'm Feeling Lucky": upload the PDF, mark what gets translated and what is reference material in the floating sidebar, choose any language (including little-known Indigenous languages, typed freely) and press the button. The interface itself is translated with Google Translate.
+
+The intention is to free people: put the PDF in, get the translated book out, print it and face colonialism.
+
+## Idea / method
+
+- official sources rule the terminology;
+- never invent a term;
+- translate in parts, with progress saved;
+- glossary with term-by-term provenance;
+- uniformization across chapters;
+- checking for wrong terms, seams and missing pages;
+- typesetting back into the book, page by page;
+- versioned final PDF, credit only on the credits page.
+
+The mechanical part runs locally on the phone. The translation comes from the AI chosen by the user. This method uses other books as reference for translation and vocabulary. For example, to translate a SWADE module you need the core book, the companions and the rest of the already-translated books in the line.
+
+## API for other software
+
+Any software can use the Translator through a JavaScript module, an iframe with `postMessage`, or REST through a serverless Worker. Discovery lives in `api/v1/info.json`, the REST contract in `api/v1/openapi.json` and the full guide in [docs/API.md](docs/API.md).
+
+```js
+import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
+```
+
+GitHub Pages serves the site, the JavaScript module and the discovery documents. Pages is static hosting and does not run POST, so the REST endpoints run through the code in `worker/` once published on a serverless service.
+
+## AI options
+
+1. **Manual copy/paste** — Google AI/Gemini, Claude, Muse, ChatGPT, DeepSeek, Qwen, Kimi or any chat.
+2. **API with the user's own key** — Gemini/Google AI Studio, Anthropic Claude, OpenAI, OpenRouter, DeepSeek, Mistral, Groq and xAI/Grok.
+3. **Generic OpenAI-compatible endpoint** — base URL, model and optional key.
+4. **Local-network AI** — Ollama or LM Studio on a computer on the same network.
+5. **On-phone AI, experimental** — a small model downloaded by the user, for drafts/offline use.
+6. **Plain machine translation, draft only** — DeepL/Google Translate/MyMemory, with a warning to check terms.
+
+Every option receives the same package: method, glossary, forbidden terms, page markers and output format. After the reply, the app runs checks before accepting the part. Logging into a chat alone does not let the site operate inside the person's AI; full automation requires the person's own API key.
+
+## Vocabulary source hunter
+
+Before translating, the app looks for vocabulary with provenance:
+
+- on the phone, in folders authorized by the user: PDFs, glossaries, .md, .txt, .csv and existing translations;
+- on the official/open internet: publisher, author/artist, official store, SRD/open content, errata, free previews, public glossaries, Wikipedia/Wikidata and catalogs;
+- through permitted interfaces: official APIs, RSS, sitemaps and accessible public pages.
+
+Examples: Pinnacle/Retropunk for Savage Worlds; Wizards of the Coast for D&D when official/open material exists; the artist's/author's official site for names and spellings.
+
+Source ranking: official target-language book > official or user-checked glossary > official SRD/open content > official author/publisher page > catalog/Wikipedia > AI suggestion.
+
+## Honest limits
+
+Not every PDF works with the same quality.
+
+- Works well: selectable text, chapters, one or two columns, simple/medium tables, art separate from text.
+- Works with checking: dense tables, side boxes, index, character sheets/forms, maps and text around art.
+- Needs OCR: scanned or image-only PDFs.
+- Does not promise identical pages: manga/comics, formulas, code, signed contracts, password PDFs, form fields and art with embedded text.
+
+On Android the recommended limits are 40 MB to translate, 20 MB of references and 60 MB total, removable on a better computer. The full automatic run still needs more testing with a real AI key.
+
+## Rights and sources
+
+This is a personal translation tool. Do not include in this repository original PDFs, complete translated books, extracted text, book art, AI keys or personal data.
+
+The app does not download protected books through Soulseek/P2P, does not bypass login/paywalls and does not ignore `robots.txt`. Blocked sources become a link for manual opening. Files the user legally has on the device can be imported manually.
+
+## Roadmap
+
+### v0.1 — MVP
+
+- Create a project from a PDF.
+- Extract text page by page and generate Markdown with markers.
+- Import a glossary.
+- Translate in parts.
+- Check wrong terms and missing pages.
+- Export translated Markdown and reports.
+
+### v0.2
+
+- AI with the user's own key.
+- Assisted uniformization and conflict reports.
+- Page-by-page typesetting preview.
+
+### v1.0
+
+- Final PDF typeset page by page.
+- Art placed back on the matching page.
+- Project backup/restore.
+- Release APK on GitHub.
+
+## The band
+
+Rubik's Cube Human Rights is Gustavo's (guca0's) jazz band, author of "Rubik's Cube Human Rights - The RPG! Explained in a coloring book". Recent albums include the Carnaval 2027 volumes. The Goat Man presents the Translator, and the band's music plays on the site.
+
+- Page: https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+See also [README.nfo](README.nfo) and [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), hacker-group style, with the Patreon QR code in ASCII art.
+
+## Documentation
+
+- [Product specification](docs/especificacao.md) (Portuguese)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
