@@ -38,3 +38,4 @@ input,select,textarea{border:2px solid #c98aa9;border-radius:14px;padding:12px;b
 .flag-screen{background:linear-gradient(180deg,#f7d9e8,#ffe9c9,#bfe3ff);color:#2b1b2e}
 .flag-btn{background:rgb(255 250 242/.95);color:#2b1b2e;border-color:#7a3b5d}
 .game-hud{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;background:rgb(43 27 46/.9);color:#fff;border-radius:18px;padding:12px;margin:12px 0}.vn-choices{display:grid;gap:10px;margin-top:12px}.vn-choice{background:#fff;color:#5b2144}
+.band-logo{display:block;width:min(280px,80vw);margin:0 auto 12px;border-radius:24px}.spotify-bg{position:fixed;right:12px;bottom:12px;width:min(340px,92vw);z-index:40;opacity:.96}
