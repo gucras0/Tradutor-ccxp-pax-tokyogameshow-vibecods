@@ -2,6 +2,11 @@
 
 Histórico do site e do repositório, agrupado a partir dos commits reais (todos em 06/12/2026, o dia em que o projeto nasceu e foi refeito várias vezes). Site: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 
+## 06/12/2026 — Modo legendas
+
+- Novo modo legendas no site: SRT, VTT ou ASS/SSA marcados Traduzir são traduzidos fala por fala em lotes de 40 com 5 falas anteriores de contexto, com a IA/chave da pessoa e o glossário das referências. Tempos, ordem, estilos e tags principais (itálico, `{\an8}`, nome de falante) preservados; fala curta de até 2 linhas (~42 caracteres/linha); verificação final de concordância antes de exportar; saída no mesmo formato de entrada + relatório .md marcando falas sem tradução e linhas longas.
+- Limite honesto: tradução real com chave de API ainda não testada ponta a ponta; parse/exportação conferidos com arquivos sintéticos (tempos idênticos no round-trip).
+
 ## 06/12/2026 — Modo quadrinhos (ocidental) + mangá
 
 - Os dois modos coexistem, com chave de direção na tela de upload: Automático (japonês = mangá, direita→esquerda; resto = quadrinhos, esquerda→direita), Mangá ou Quadrinhos manual. Manhwa/manhua caem em quadrinhos no automático. Mangá já traduzido em inglês continua direita→esquerda: a chave na tela avisa esse caso e a escolha manual sempre manda sobre a detecção. Com língua em "detectar automaticamente", uma sondagem OCR jpn+eng na primeira página decide pelo roteiro predominante (kana/kanji = mangá RTL; latino = quadrinhos LTR).
