@@ -2,9 +2,9 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib } from './cdn.js';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js';
-import { createZip, bytesToBase64 } from './zip.js';
+import { loadPdfJs, loadPdfLib } from './cdn.js?v=diagramacao-fix';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=diagramacao-fix';
+import { createZip, bytesToBase64 } from './zip.js?v=diagramacao-fix';
 export { createZip };
 export const API_VERSION = '1.7.0';
 export const API_NAME = 'tradutor-livros-rpg';
