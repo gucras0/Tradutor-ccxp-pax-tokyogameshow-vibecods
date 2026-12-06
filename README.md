@@ -1,6 +1,6 @@
 # Tradutor de Livros RPG / RPG Book Translator
 
-**Português** | [English](README.en.md)
+[Português](README.md) | [English](README.en.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
 
 Open-source HTML website/PWA to translate RPG books in the phone browser, published on GitHub Pages, with glossary, term checking and Markdown export. Live site: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/ — Rubik's Cube Human Rights: https://humanrights.bio.link/ — Patreon: https://www.patreon.com/c/rubikscubehumanrights
 

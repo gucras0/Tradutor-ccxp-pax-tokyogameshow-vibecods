@@ -1,0 +1,54 @@
+# RPG 书籍翻译器
+
+[Português](README.md) | [English](README.en.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+
+开源 HTML 网站/PWA，在手机浏览器中翻译角色扮演游戏书籍，发布于 GitHub Pages，带术语表、术语检查和 Markdown 导出。
+
+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
+> 用你的 AI 翻译角色扮演游戏，而不是搞腐败。
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+## 如何使用
+
+网站是单屏视觉小说：山羊人介绍项目并引导每一步。只有一个选项——“我手气不错”：上传 PDF，在浮动侧边栏标记要翻译的内容和参考资料，选择任何语言，包括鲜为人知的原住民语言，然后按下按钮。界面由 Google 翻译翻译。目标是解放人们：放入 PDF，得到译好的书，打印出来，面对殖民主义。
+
+## 方法
+
+- 官方来源决定术语；
+- 永不发明术语；
+- 分部分翻译，保存进度；
+- 术语表注明每个术语的来源；
+- 章节间统一术语；
+- 检查错误术语、接缝和缺页；
+- 逐页排版回书中。
+
+该方法使用其他书籍作为翻译和词汇的参考。
+
+## 人工智能
+
+你自己的 AI：Gemini、Claude、ChatGPT、Muse、你自己的 API 密钥，或复制/粘贴。仅登录不能自动化；完全自动化需要你自己的 API 密钥。供其他软件使用的 API：JavaScript 模块、带 postMessage 的 iframe，以及通过无服务器 Worker 的 REST；api/v1/info.json、api/v1/openapi.json、docs/API.md。
+
+## 诚实的限制
+
+良好：可选中文本、章节、一栏或两栏。需检查：密集表格、地图、角色卡、带文字的美术。需要 OCR：扫描版 PDF。Android：翻译 40 MB、参考 20 MB、总计 60 MB，在更好的电脑上可取消限制。完整自动运行仍需用真实密钥测试。
+
+## 权利与来源
+
+不要把原始 PDF、完整译书、提取文本、美术、AI 密钥或个人数据放入仓库。不通过 Soulseek/P2P 下载受保护书籍，不绕过登录/付费墙，不忽略 robots.txt。
+
+## Rubik's Cube Human Rights
+
+Rubik's Cube Human Rights 是 Gustavo（guca0）的爵士乐队，《Rubik's Cube Human Rights - The RPG!》的作者。山羊人介绍翻译器，乐队的音乐在网站上播放。
+
+- https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+
+## 许可证
+
+MIT。见 [LICENSE](LICENSE)。

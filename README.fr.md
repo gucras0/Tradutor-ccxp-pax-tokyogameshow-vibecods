@@ -1,0 +1,54 @@
+# Traducteur de Livres de JDR
+
+[Português](README.md) | [English](README.en.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+
+Site/PWA open-source en HTML pour traduire des livres de jeu de rôle dans le navigateur du téléphone, publié sur GitHub Pages, avec glossaire, vérification des termes et export Markdown.
+
+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
+> Utilise ton IA pour traduire du JDR, pas pour des combines de corruption.
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+## Comment ça marche
+
+Le site est un visual novel en un seul écran : l'Homme-Chèvre présente le projet et guide chaque étape. Une seule option — « J'ai de la chance » : envoyez le PDF, marquez ce qui doit être traduit et ce qui sert de référence dans la barre flottante, choisissez n'importe quelle langue, même une langue autochtone peu connue, et appuyez sur le bouton. L'interface est traduite avec Google Traduction. Le but : libérer les gens — mettre le PDF, recevoir le livre traduit, l'imprimer et faire face au colonialisme.
+
+## Méthode
+
+- les sources officielles commandent la terminologie ;
+- ne jamais inventer un terme ;
+- traduire par parties, progression sauvegardée ;
+- glossaire avec provenance terme à terme ;
+- uniformisation entre chapitres ;
+- vérification des termes faux, des coutures et des pages manquantes ;
+- remise en page dans le livre, page par page.
+
+La méthode utilise d'autres livres comme référence pour la traduction et le vocabulaire.
+
+## IA
+
+L'IA de votre choix : Gemini, Claude, ChatGPT, Muse, votre propre clé API ou copier/coller. La connexion seule n'automatise rien ; l'automatisation complète exige votre clé API. API pour d'autres logiciels : module JavaScript, iframe postMessage et REST via Worker serverless ; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+
+## Limites honnêtes
+
+Bien : texte sélectionnable, chapitres, une ou deux colonnes. Avec vérification : tableaux denses, cartes, fiches, art avec texte. OCR nécessaire : PDF scanné. Android : 40 Mo à traduire, 20 Mo de références, 60 Mo au total, limites retirables sur un meilleur ordinateur. La course automatique complète doit encore être testée avec une vraie clé.
+
+## Droits et sources
+
+N'ajoutez pas au dépôt de PDF originaux, livres traduits complets, texte extrait, art, clés IA ou données personnelles. Pas de téléchargement de livres protégés via Soulseek/P2P, pas de contournement de login/paywall, pas d'ignorance de robots.txt.
+
+## Rubik's Cube Human Rights
+
+Rubik's Cube Human Rights est le groupe de jazz de Gustavo (guca0), auteur de « Rubik's Cube Human Rights - The RPG! ». L'Homme-Chèvre présente le Traducteur et la musique du groupe joue sur le site.
+
+- https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+
+## Licence
+
+MIT. Voir [LICENSE](LICENSE).

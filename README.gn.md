@@ -1,0 +1,54 @@
+# Mbohasa Aranduka RPG
+
+[Português](README.md) | [English](README.en.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+
+Kuatiarogue open-source HTML-pe RPG aranduka mbohasa hag̃ua pumbyry guive, GitHub Pages-pe, ñe'ẽndy, ñe'ẽ jehecha ha Markdown ñemosẽ reheve.
+
+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
+> Eiporu nde IA RPG mbohasa hag̃ua, ani corrupción apohára ramo.
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+## Mba'éichapa ojeporu
+
+Kuatiarogue ha'e peteĩ visual novel: Homem Cabra omombe'u ha oipytyvõ opaite vore. Peteĩ mba'e añónte: “Estou com sorte”. Emombe'u PDF, emohenda mba'épa oñembohasáta ha mba'épa referencia, eiporavo oimeraẽ ñe'ẽ — avei ñe'ẽ ypykue sa'imi ojekuaáva — ha eikutu votõ. Ñe'ẽ interface oñembohasa Google Tradutor rupive. Mba'epota ha'e opavave osẽ hag̃ua: emoinge PDF, osẽ aranduka oñembohasava'ekue, eñemohenda ha eñemoĩ colonialismo renondépe.
+
+## Ñe'ẽndy ha tape
+
+- Aranduka oficial omanda ñe'ẽ rehe;
+- ani ejapo ñe'ẽ pyahu;
+- embohasa vore vore, ñongatu reheve;
+- ñe'ẽndy oñemombe'u moõguipa ou;
+- peteĩ ñe'ẽ opaite capitulo-pe;
+- jehecha ñe'ẽ vai, ñembojoaju ha kuatia oñehundíva;
+- ñemohenda jey arandukápe, kuatia kuatia.
+
+Tape ojeporu ambue aranduka referencia ramo mbohasa ha ñe'ẽndy hag̃ua.
+
+## IA
+
+IA nde eiporavóva: Gemini, Claude, ChatGPT, Muse, térã nde llave API, térã copiar/pegar. Login añónte ndojapói automação; automação oikotevẽ nde llave API. API ambue software-pe: JavaScript módulo, iframe postMessage ha REST Worker serverless; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+
+## Mba'e ikatu ha mba'e nahániri
+
+Iporã: texto ojeiporavóva, capitulo, peteĩ térã mokõi columna. Jehecha reheve: tabla tuicháva, mapa, ficha, arte texto reheve. OCR oikotevẽ: PDF escaneado. Android: 40 MB mbohasa hag̃ua, 20 MB referencia, 60 MB opaite; ikatu eipe'a limite computadora iporãvévape. Automação opaite oikotevẽve jehecha llave añetegua reheve.
+
+## Techo ha fuente
+
+Ani emoinge repositorio-pe PDF original, aranduka oñembohasava'ekue opaite, texto osẽva, arte, llave IA térã mba'e personal. Ndojokói login/paywall, ndojapói robots.txt ñembohovái, ndojapyhýi aranduka oñembohovái Soulseek/P2P rupive.
+
+## Rubik's Cube Human Rights
+
+Rubik's Cube Human Rights ha'e Gustavo (guca0) jazz aty, “Rubik's Cube Human Rights - The RPG!” apohára. Homem Cabra omombe'u Tradutor ha aty purahéi oñehendu kuatiaroguepe.
+
+- https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+
+## Licencia
+
+MIT. Emaña [LICENSE](LICENSE).

@@ -1,6 +1,6 @@
 # RPG Book Translator
 
-[Português](README.md) | **English**
+[Português](README.md) | [English](README.en.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
 
 Open-source HTML website/PWA to translate RPG books in the phone browser, published on GitHub Pages, with glossary, term checking and Markdown export.
 

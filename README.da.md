@@ -1,0 +1,54 @@
+# RPG-bogoversætter
+
+[Português](README.md) | [English](README.en.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+
+Open-source HTML-website/PWA til at oversætte rollespilsbøger i telefonens browser, udgivet på GitHub Pages, med ordliste, termkontrol og Markdown-eksport.
+
+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
+> Brug din AI til at oversætte rollespil, ikke til korruption.
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+## Sådan virker det
+
+Sitet er en visual novel på én skærm: Gedemanden præsenterer projektet og guider dig gennem hvert trin. Kun én mulighed — »Jeg føler mig heldig«: upload PDF'en, markér hvad der skal oversættes, og hvad der er reference i den flydende sidebjælke, vælg et hvilket som helst sprog, også et lidet kendt oprindeligt sprog, og tryk på knappen. Grænsefladen oversættes med Google Translate. Målet er at befri folk: læg PDF'en ind, få den oversatte bog ud, print den og mød kolonialismen.
+
+## Metode
+
+- officielle kilder styrer terminologien;
+- opfind aldrig et udtryk;
+- oversæt i dele, med gemt fremskridt;
+- ordliste med kilde for hvert udtryk;
+- ensretning mellem kapitler;
+- kontrol af forkerte udtryk, samlinger og manglende sider;
+- opsætning tilbage i bogen, side for side.
+
+Metoden bruger andre bøger som reference for oversættelse og ordforråd.
+
+## AI
+
+Din egen AI: Gemini, Claude, ChatGPT, Muse, din egen API-nøgle eller kopiér/indsæt. Login alene automatiserer intet; fuld automatisering kræver din egen API-nøgle. API til anden software: JavaScript-modul, iframe med postMessage og REST via serverless Worker; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+
+## Ærlige grænser
+
+Godt: markerbar tekst, kapitler, én eller to kolonner. Med kontrol: tætte tabeller, kort, karakterark, kunst med tekst. Kræver OCR: scannet PDF. Android: 40 MB til oversættelse, 20 MB referencer, 60 MB i alt, grænser kan fjernes på en bedre computer. Den fulde automatiske kørsel skal stadig testes med en rigtig nøgle.
+
+## Rettigheder og kilder
+
+Læg ikke originale PDF'er, hele oversatte bøger, udtrukket tekst, kunst, AI-nøgler eller persondata i repoet. Ingen download af beskyttede bøger via Soulseek/P2P, ingen omgåelse af login/paywall, ingen ignorering af robots.txt.
+
+## Rubik's Cube Human Rights
+
+Rubik's Cube Human Rights er Gustavos (guca0) jazzband, forfatter til »Rubik's Cube Human Rights - The RPG!«. Gedemanden præsenterer oversætteren, og bandets musik spiller på sitet.
+
+- https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+
+## Licens
+
+MIT. Se [LICENSE](LICENSE).
