@@ -350,7 +350,7 @@ function detectWebsiteLanguage(){
   const labels={'português brasileiro':'🇧🇷 Português','japonês':'🇯🇵 日本語','inglês':'🇺🇸 English','espanhol':'🇪🇸 Español','italiano':'🇮🇹 Italiano','alemão':'🇩🇪 Deutsch','árabe':'🇸🇦 العربية','chinês simplificado':'🇨🇳 中文','chinês tradicional de Taiwan':'🇹🇼 台灣中文','coreano':'🇰🇷 한국어','francês':'🇫🇷 Français','russo':'🇷🇺 Русский','hindi':'🇮🇳 हिन्दी','guarani':'🏳️ Guarani'};
   Object.entries(labels).forEach(([value,label])=>{ const option=document.createElement('option'); option.value=value; option.textContent=label; select.appendChild(option); });
   document.body.appendChild(select);
-  const lang=detectWebsiteLanguage(); select.value=lang; SameSite=Lax';
+  const lang=detectWebsiteLanguage(); select.value=lang;
   const target=document.getElementById('targetLanguage');
   if(target){ target.value=lang; target.dispatchEvent(new Event('change')); }
   select.onchange=()=>{ if(target){ target.value=select.value; target.dispatchEvent(new Event('change')); } };
