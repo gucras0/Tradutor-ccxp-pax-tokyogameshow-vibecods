@@ -413,3 +413,11 @@ window.multiFiles=[];window.hasTranslateFile=()=>window.multiFiles.some(x=>x.rol
   });
  });
 })();
+(function driveAmongPdfs(){
+ const label=document.getElementById('simpleOriginalPdf')?.closest('label');if(!label||document.querySelector('.drive-plugin'))return;
+ const box=document.createElement('div');box.className='drive-plugin';
+ box.innerHTML='<strong>Abrir do Drive</strong><input type="url" placeholder="Coloque o link do Google Drive"><button type="button">Abrir do Drive</button><div></div>';
+ const [url,btn,out]=box.children;
+ btn.onclick=()=>{const m=url.value.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||url.value.match(/[?&]id=([\w-]+)/);out.innerHTML=m?`<iframe title="Google Drive" src="https://drive.google.com/file/d/${m[1]}/preview" allowfullscreen></iframe>`:'Link do Drive não reconhecido.';};
+ const scribd=label.querySelector('.scribd-plugin'); if(scribd)scribd.insertAdjacentElement('afterend',box);else label.appendChild(box);
+})();
