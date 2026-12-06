@@ -1,4 +1,4 @@
-import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, installPostMessageApi, fullAudit, uniformizeProject, automateProject, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
+import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, installPostMessageApi, fullAudit, uniformizeProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
 installPostMessageApi();
 
 const $ = id => document.getElementById(id);
@@ -48,6 +48,20 @@ $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('prom
 $('saveTranslationBtn').onclick=()=>{const p=state.parts[state.activePart]; if(!p)return; p.translation=$('translationText').value; p.report=qa(p); p.status=p.report.startsWith('Conferência básica aprovada')?'conferida':'com problema'; save(); render();};
 $('exportMdBtn').onclick=()=>download('livro-traduzido.md', exportMarkdown(state));
 $('exportReportBtn').onclick=()=>download('relatorio-traducao.md', exportReport(state));
+
+function providerOptions(){
+  return { provider:$('aiProvider').value, apiKey:$('aiKey').value.trim(), model:$('aiModel').value.trim(), endpoint:$('aiEndpoint').value.trim() };
+}
+function rememberKey(){
+  if($('rememberKey').checked && $('aiKey').value) sessionStorage.setItem('tradutor-ai-key', $('aiKey').value);
+  else sessionStorage.removeItem('tradutor-ai-key');
+}
+$('aiProvider').addEventListener('change',()=>{ const config=AI_PROVIDERS[$('aiProvider').value]; $('aiModel').value=config?.defaultModel||''; $('aiEndpoint').value=config?.endpoint||''; $('aiStatus').textContent=config?.api?`${config.name}: login no chat ou automação com chave de API.`:`${config?.name||'IA'}: modo login + copiar/colar.`; });
+$('openAiBtn').onclick=()=>{ const config=AI_PROVIDERS[$('aiProvider').value]; if(config?.chatUrl) window.open(config.chatUrl,'_blank','noopener'); };
+$('copyOpenAiBtn').onclick=async()=>{ await navigator.clipboard.writeText($('promptText').value); const config=AI_PROVIDERS[$('aiProvider').value]; $('aiStatus').textContent='Prompt copiado. Faça login na IA, cole, envie e depois cole a resposta aqui.'; if(config?.chatUrl) window.open(config.chatUrl,'_blank','noopener'); };
+$('translatePartBtn').onclick=async()=>{ const part=state.parts[state.activePart]; if(!part)return; rememberKey(); $('aiStatus').textContent='Traduzindo esta parte com a IA escolhida...'; try{ const translation=await translateWithProvider({...providerOptions(),prompt:$('promptText').value}); part.translation=translation; part.report=qa(part); part.status=part.report.startsWith('Conferência básica aprovada')?'conferida':'com problema'; save(); render(); $('aiStatus').textContent='Parte traduzida e conferida.'; }catch(error){ $('aiStatus').textContent=`Não deu pela API: ${error.message} Use login + copiar/colar.`; } };
+$('translateAllBtn').onclick=async()=>{ rememberKey(); $('aiStatus').textContent='Automação de tradução iniciada...'; try{ const result=await automateTranslation(state,{...providerOptions(),onProgress:({part,total,status})=>{$('aiStatus').textContent=`Parte ${part}/${total}: ${status}. A cabra segue dançando.`;}}); save(); render(); $('auditReport').textContent=`Tradução automática terminada. Problemas finais: ${result.automation.auditAfter.issues.length}.`; download('pacote-automatico-tradutor.md', result.automation.packageText); $('aiStatus').textContent='Todas as partes processadas, auditadas, uniformizadas e empacotadas.'; }catch(error){ save(); render(); $('aiStatus').textContent=`Automação parou: ${error.message} O progresso foi salvo; dá para continuar ou usar login + copiar/colar.`; } };
+const savedKey=sessionStorage.getItem('tradutor-ai-key'); if(savedKey){ $('aiKey').value=savedKey; $('rememberKey').checked=true; }
 $('auditBtn').onclick=()=>{ const audit=fullAudit(state); $('auditReport').textContent=[audit.ok?'Auditoria aprovada.':'Auditoria encontrou problemas:', '', 'Diagnóstico:', JSON.stringify(audit.diagnosis,null,2), '', 'Problemas:', ...(audit.issues.length?audit.issues:['Nenhum.'])].join('\n'); };
 $('uniformizeBtn').onclick=()=>{ const result=uniformizeProject(state); save(); render(); $('auditReport').textContent=`Uniformização feita: ${result.substitutions} substituição(ões).\nVariantes rejeitadas restantes: ${result.remaining.length}.\nRecomendações aplicadas: ${result.recommendations.length}.`; };
 $('automateBtn').onclick=()=>{ const result=automateProject(state); save(); render(); $('auditReport').textContent=['Automação completa executada.',`Problemas antes: ${result.auditBefore.issues.length}`,`Substituições: ${result.uniformized.substitutions}`,`Problemas depois: ${result.auditAfter.issues.length}`,result.auditAfter.ok?'Auditoria final aprovada.':'Ainda há problemas para revisar.'].join('\n'); download('pacote-automatico-tradutor.md', result.packageText); };

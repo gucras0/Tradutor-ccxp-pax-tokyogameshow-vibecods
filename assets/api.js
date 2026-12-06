@@ -2,7 +2,7 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-export const API_VERSION = '1.2.0';
+export const API_VERSION = '1.3.0';
 export const API_NAME = 'tradutor-livros-rpg';
 
 export function parseGlossary(text = '') {
@@ -435,6 +435,84 @@ export function automateProject(project) {
 }
 
 
+export const AI_PROVIDERS = {
+  gemini: { name: 'Google Gemini', chatUrl: 'https://gemini.google.com/app', api: 'gemini', defaultModel: 'gemini-2.5-flash' },
+  claude: { name: 'Claude', chatUrl: 'https://claude.ai/new', api: 'anthropic', defaultModel: 'claude-sonnet-4-5' },
+  chatgpt: { name: 'ChatGPT / OpenAI', chatUrl: 'https://chatgpt.com/', api: 'openai-compatible', endpoint: 'https://api.openai.com/v1/chat/completions', defaultModel: 'gpt-4.1-mini' },
+  openrouter: { name: 'OpenRouter', chatUrl: 'https://openrouter.ai/chat', api: 'openai-compatible', endpoint: 'https://openrouter.ai/api/v1/chat/completions', defaultModel: 'openai/gpt-4.1-mini' },
+  deepseek: { name: 'DeepSeek', chatUrl: 'https://chat.deepseek.com/', api: 'openai-compatible', endpoint: 'https://api.deepseek.com/chat/completions', defaultModel: 'deepseek-chat' },
+  mistral: { name: 'Mistral', chatUrl: 'https://chat.mistral.ai/chat', api: 'openai-compatible', endpoint: 'https://api.mistral.ai/v1/chat/completions', defaultModel: 'mistral-small-latest' },
+  groq: { name: 'Groq', chatUrl: 'https://console.groq.com/playground', api: 'openai-compatible', endpoint: 'https://api.groq.com/openai/v1/chat/completions', defaultModel: 'llama-3.3-70b-versatile' },
+  xai: { name: 'xAI / Grok', chatUrl: 'https://grok.com/', api: 'openai-compatible', endpoint: 'https://api.x.ai/v1/chat/completions', defaultModel: 'grok-4' },
+  qwen: { name: 'Qwen', chatUrl: 'https://chat.qwen.ai/', api: null, defaultModel: '' },
+  kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' },
+  muse: { name: 'Muse', chatUrl: 'https://muse.ai/', api: null, defaultModel: '' },
+  custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' }
+};
+
+export async function translateWithProvider({ provider, apiKey, model, endpoint, prompt, fetchImpl = fetch } = {}) {
+  const config = AI_PROVIDERS[provider];
+  if (!config) throw new Error(`IA desconhecida: ${provider}`);
+  if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
+  if (!apiKey) throw new Error('Falta a chave de API da IA escolhida.');
+  const chosenModel = model || config.defaultModel;
+  let response;
+  if (config.api === 'gemini') {
+    response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error?.message || `Gemini respondeu ${response.status}.`);
+    return data.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
+  }
+  if (config.api === 'anthropic') {
+    response = await fetchImpl('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({ model: chosenModel, max_tokens: 8192, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error?.message || `Claude respondeu ${response.status}.`);
+    return data.content?.filter(block => block.type === 'text').map(block => block.text).join('') || '';
+  }
+  const url = endpoint || config.endpoint;
+  if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
+  response = await fetchImpl(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], temperature: 0.2 })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error?.message || `${config.name} respondeu ${response.status}.`);
+  return data.choices?.[0]?.message?.content || '';
+}
+
+export async function automateTranslation(project, options = {}) {
+  const results = [];
+  for (const [index, part] of (project.parts || []).entries()) {
+    if (part.translation && !options.retranslate) {
+      results.push({ part: index + 1, skipped: true });
+      continue;
+    }
+    options.onProgress?.({ part: index + 1, total: project.parts.length, status: 'traduzindo' });
+    const prompt = buildPrompt(part, project.glossary || [], options);
+    const translation = await translateWithProvider({ ...options, prompt });
+    if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
+    const saved = setTranslation(project, index, translation);
+    results.push({ part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues });
+    options.onProgress?.({ part: index + 1, total: project.parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
+  }
+  return { results, automation: automateProject(project) };
+}
+
+
 const methods = {
   info: () => ({ api: API_NAME, version: API_VERSION, methods: Object.keys(methods) }),
   parseGlossary: ({ text }) => parseGlossary(text),
@@ -451,7 +529,8 @@ const methods = {
   alignmentRecord: ({ project }) => alignmentRecord(project),
   provenanceReport: ({ project }) => provenanceReport(project),
   fullAudit: ({ project }) => fullAudit(project),
-  automateProject: ({ project }) => ({ project, ...automateProject(project) })
+  automateProject: ({ project }) => ({ project, ...automateProject(project) }),
+  aiProviders: () => AI_PROVIDERS
 };
 
 export async function handleApiMessage(message) {
@@ -481,6 +560,6 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, diagnosePages, alignmentRecord,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation
   };
 }
