@@ -23,7 +23,7 @@
       <label class="file">PDF oficial traduzido <input id="simpleOfficialPdf" type="file" accept="application/pdf"></label>
       <label class="file">Glossário pronto <input id="simpleGlossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
       <button id="makeBookBtn">Fazer o livro</button>
-      <p class="help"><strong>O que faz:</strong> lê os PDFs, monta o glossário da fonte oficial, traduz tudo com a IA escolhida, audita, uniformiza e baixa o livro traduzido em PDF página por página.</p>
+      <p class="help"><strong>O que faz:</strong> lê os PDFs, monta o glossário da fonte oficial, traduz tudo com a IA escolhida, audita, uniformiza e baixa o livro traduzido em PDF página por página e o Markdown inteiro dividido por capítulos em ZIP.</p>
       <div class="ritual-progress" aria-live="polite">
         <img class="goat-dancer ritual-goat" src="assets/cabra-anime-dancando.svg" alt="Cabra anime dançando ao lado da barra de progresso">
         <div class="ritual-track">
@@ -36,6 +36,7 @@
     </section>
     <section>
       <h2 class="stage-title"><img class="goat-dancer stage-1" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 1"><span>1. Livro em PDF</span></h2>
+      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-1.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 1"><figcaption>Tutorial em quadrinhos: escolha o PDF original do livro que você quer traduzir.</figcaption></figure>
       <label class="file">Escolher PDF <input id="pdfFile" type="file" accept="application/pdf"></label>
       <p id="pdfStatus" class="status">Nenhum PDF escolhido.</p>
       <label>Páginas por parte <input id="pagesPerPart" type="number" min="1" max="30" value="5"></label>
@@ -43,15 +44,18 @@
     </section>
     <section>
       <h2 class="stage-title"><img class="goat-dancer stage-2" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 2"><span>2. Glossário</span></h2>
+      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-2.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 2"><figcaption>Tutorial em quadrinhos: o glossário e o PDF oficial traduzido mandam nos termos; nada de inventar termo.</figcaption></figure>
       <p>CSV ou Markdown simples: termo original, tradução obrigatória, termos proibidos separados por ;, fonte, gênero opcional e tipo de fonte opcional.</p>
       <label class="file">Importar glossário <input id="glossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
       <textarea id="glossaryText" rows="7" placeholder="Seasoned,Experiente,Calejado,SWADE Edição Aventura PT-BR,,livro-oficial"></textarea>
       <button id="loadGlossaryBtn">Usar glossário</button>
       <p id="glossaryStatus" class="status">Nenhum glossário carregado.</p>
     </section>
-    <section><h2 class="stage-title"><img class="goat-dancer stage-3" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 3"><span>3. Partes</span></h2><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
+    <section><h2 class="stage-title"><img class="goat-dancer stage-3" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 3"><span>3. Partes</span></h2>
+      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-3.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 3"><figcaption>Tutorial em quadrinhos: o livro é dividido em partes para traduzir sem perder páginas nem ordem.</figcaption></figure><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
     <section>
       <h2 class="stage-title"><img class="goat-dancer stage-4" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 4"><span>4. Traduzir por copiar/colar</span></h2>
+      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-4.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 4"><figcaption>Tutorial em quadrinhos: faça login na IA escolhida; com chave de API, a tradução roda automaticamente.</figcaption></figure>
       <label>Escolher IA
         <select id="aiProvider">
           <option value="gemini">Google Gemini</option>
@@ -87,6 +91,7 @@
     </section>
     <section>
       <h2 class="stage-title"><img class="goat-dancer stage-5" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 5"><span>5. Método Savage Worlds</span></h2>
+      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-5.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 5"><figcaption>Tutorial em quadrinhos: audite e uniformize pelo método Savage Worlds, com procedência e concordância conferidas.</figcaption></figure>
       <p>Hierarquia de fontes, procedência, conflitos, uniformização, concordância, costuras, estrutura, diagnóstico do PDF e registro de alinhamento página por página.</p>
       <button id="automateBtn">Rodar automação completa</button>
       <p class="help"><strong>O que faz:</strong> roda tudo na ordem certa: audita, uniformiza os termos proibidos, audita de novo e baixa um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido.</p>
@@ -102,6 +107,9 @@
     </section>
     <section>
       <h2 class="stage-title"><img class="goat-dancer stage-6" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 6"><span>6. Exportar e retomar</span></h2>
+      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-6.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 6"><figcaption>Tutorial em quadrinhos: baixe o livro em PDF e o Markdown inteiro dividido por capítulos em ZIP.</figcaption></figure>
+      <button id="exportZipBtn" disabled>Baixar livro inteiro em Markdown (.zip)</button>
+      <p class="help"><strong>O que faz:</strong> tira o Markdown inteiro, divide por capítulos e baixa um ZIP com livro-inteiro.md, pasta capitulos/, relatório, procedência, alinhamento e projeto JSON.</p>
       <button id="exportMdBtn" disabled>Baixar Markdown traduzido</button>
       <p class="help"><strong>O que faz:</strong> baixa a tradução juntada em um arquivo Markdown.</p>
       <button id="exportReportBtn" disabled>Baixar relatório</button>
