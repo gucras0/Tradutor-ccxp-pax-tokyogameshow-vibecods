@@ -234,7 +234,7 @@ function translatePageLanguage(){
  document.title=t.title; const h1=document.querySelector('h1'); if(h1)h1.textContent=t.title;
  const btn=document.getElementById('makeBookBtn'); if(btn)btn.textContent=t.lucky;
  const login=document.querySelector('.login-top p strong'); if(login)login.textContent=t.login;
- const ui=VN_I18N[lang]; if(ui){ document.documentElement.lang=ui.code; visualNovelLines=ui.lines.map(text=>[ui.name,text]); ['vnBackBtn','vnNextBtn','vnSaveBtn','vnLoadBtn','vnLogBtn','vnAutoBtn'].forEach((id,i)=>{const el=document.getElementById(id); if(el)el.textContent=ui.menu[i];}); document.querySelectorAll('.vn-choice').forEach((el,i)=>{if(ui.choices[i])el.textContent=ui.choices[i];}); const corner=document.getElementById('languageCornerBtn'); if(corner){corner.textContent=ui.button; corner.setAttribute('aria-label',ui.button);} renderVisualNovel(); }
+ const ui=VN_I18N[lang]; if(ui){ document.documentElement.lang=ui.code; visualNovelLines=ui.lines.map(text=>[ui.name,text]); ['vnBackBtn','vnNextBtn','vnSaveBtn','vnLoadBtn','vnLogBtn','vnAutoBtn'].forEach((id,i)=>{const el=document.getElementById(id); if(el)el.textContent=ui.menu[i];}); document.querySelectorAll('.vn-choice').forEach((el,i)=>{if(ui.choices[i])el.textContent=ui.choices[i];}); const corner=document.getElementById('languageCornerBtn'); if(corner){corner.setAttribute('aria-label',ui.button);} renderVisualNovel(); }
 }
 document.getElementById('targetLanguage')?.addEventListener('change',translatePageLanguage);
 
@@ -345,10 +345,13 @@ function detectWebsiteLanguage(){
   return 'inglês';
 }
 (function setupLanguageAccessibility(){
-  const btn=document.createElement('button'); btn.id='languageCornerBtn'; btn.type='button'; btn.textContent='🌐 Língua'; btn.setAttribute('aria-label','Escolher língua'); btn.setAttribute('aria-haspopup','dialog');
-  btn.onclick=()=>{ const flag=document.getElementById('flagScreen'); if(flag){flag.classList.remove('language-hidden'); flag.querySelector('.flag-btn')?.focus();} };
-  document.body.appendChild(btn);
-  const lang=detectWebsiteLanguage(); const target=document.getElementById('targetLanguage');
+  document.getElementById('flagScreen')?.remove();
+  const select=document.createElement('select'); select.id='languageCornerBtn'; select.setAttribute('aria-label','Escolher língua');
+  const labels={'português brasileiro':'🇧🇷 Português','japonês':'🇯🇵 日本語','inglês':'🇺🇸 English','espanhol':'🇪🇸 Español','italiano':'🇮🇹 Italiano','alemão':'🇩🇪 Deutsch','árabe':'🇸🇦 العربية','chinês simplificado':'🇨🇳 中文','chinês tradicional de Taiwan':'🇹🇼 台灣中文','coreano':'🇰🇷 한국어','francês':'🇫🇷 Français','russo':'🇷🇺 Русский','hindi':'🇮🇳 हिन्दी','guarani':'🏳️ Guarani'};
+  Object.entries(labels).forEach(([value,label])=>{ const option=document.createElement('option'); option.value=value; option.textContent=label; select.appendChild(option); });
+  document.body.appendChild(select);
+  const lang=detectWebsiteLanguage(); select.value=lang;
+  const target=document.getElementById('targetLanguage');
   if(target){ target.value=lang; target.dispatchEvent(new Event('change')); }
-  const flag=document.getElementById('flagScreen'); if(flag)flag.classList.add('language-hidden');
+  select.onchange=()=>{ if(target){ target.value=select.value; target.dispatchEvent(new Event('change')); } };
 })();

@@ -101,3 +101,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 @media(prefers-reduced-motion:reduce){.goat-dancer,#vnText::after{animation:none!important}}
 
 .flag-screen.language-hidden{display:none!important}
+
+#languageCornerBtn{width:auto;max-width:46vw}
