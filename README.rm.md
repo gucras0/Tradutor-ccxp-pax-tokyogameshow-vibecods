@@ -103,6 +103,8 @@ Betg mintga PDF cun la medema qualitad.
 
 Instrument persunal da translaziun: mo entra datoteca che la persuna chargia si. I na dat nagin telechargiader da Scribd, Vault, Soulseek/P2P e nagin rumper login, paywall u `robots.txt`; vocabulari mo da datotecas autorisadas da la persuna e da funtaunas uffizialas u avertas, cun provenienza registrada. Betg includai en quest repositori PDFs originals, cudeschs translatads cumplets, text extragì, art da cudesch, clavs d'intelligenza artifiziala u datas persunalas.
 
+Statisticas aggregadas ed anonimas: dumbraders da visitas, tip da translaziun, linguas, format da sortida, errurs e pajais aggregà, en il panel public https://tradutor-livros-rpg-api.guca0.workers.dev/stats — senza salvar IP, num, fingerprint, cuntegn da las datotecas, clav d'intelligenza artifiziala ni posiziun precisa.
+
 ## Backup e restauraziun
 
 Sche la pagina croda, vegn il project republitgà d'in backup dal repositori: decomprimer, chargiar si la mappa dal repositori en in repositori nov ed activar Settings → Pages → Deploy from branch `main`, mappa da ragisch. Ils backups verifitgads restan ordaifer il repositori, cun summa da controlla.

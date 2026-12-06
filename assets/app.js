@@ -1,10 +1,10 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=hebraico';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=hebraico';
+import {AI_PROVIDERS} from './providers.js?v=estatisticas';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=estatisticas';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=hebraico`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=estatisticas`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -15,8 +15,10 @@ if(!$('language')){const sel=el0('select');sel.id='language';sel.setAttribute('a
  sel.innerHTML=[['pt-BR','português brasileiro'],['ja','日本語'],['en','English'],['es','Español'],['it','Italiano'],['de','Deutsch'],['ar','العربية'],['zh-CN','中文'],['zh-TW','台灣中文'],['ko','한국어'],['fr','Français'],['ru','Русский'],['hi','हिन्दी'],['gn','Guarani'],['he','עברית']].map(([v,t])=>`<option data-lang="${v}">${t}</option>`).join('');
  $('app').append(sel);
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
- const credits=el0('p');credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção.</small>';
+ const credits=el0('p');credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Estatísticas anônimas e agregadas (visitas, tipo, línguas, formato, erros, país) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/stats">Ver estatísticas</a>.</small>';
  $('dialogue').append(credits);}
+const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
+function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,aparelho,...extra}),keepalive:true}).catch(()=>{})}catch{}}
 const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
 const I18N={he:{next:'הדף הבא',back:'חזרה',lucky:'אני מרגיש בר מזל',want:'אני רוצה לתרגם את הספר שלי',login:'נכנסתי, להמשיך',scenes:['אני Rubik’s Cube Human Rights, יש לי להקת ג׳אז ובאתי לעזור בתרגום. אני מתרגם: ספרי RPG ב-PDF, מנגה, קומיקס וכתוביות SRT, VTT ו-ASS. השיטה משתמשת בספרים אחרים כמקור לתרגום ולאוצר המילים. בסוף מייצאים PDF, DOCX, EPUB, MOBI, HTML, Markdown או TXT, ואפשר להאזין לספר השמע לפי פרקים. ⚠ אזהרה: ספר השמע משתמש בקול המכשיר; MP3 רק עם שירות TTS ומפתח משלך. קודם כול: מה תרצה לתרגם?','קודם כול: איזו בינה מלאכותית תלווה אותך? הקש על אחת כדי להיכנס.','העלה את הספרים. בסרגל הצף בחר מה לתרגם ומהו מקור.','מאיזו שפה לאיזו שפה? כל שפה בעולם, גם שפה ילידית מעט מוכרת, כולל עברית מימין לשמאל.','נתחיל? מכניסים את הקובץ ויוצאים עם הכול מתורגם, מוכן להדפסה.']},en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help you translate. I translate: RPG books in PDF, manga, comics and SRT, VTT and ASS subtitles. This method uses other books as reference for translation and vocabulary. At the end you export PDF, DOCX, EPUB, MOBI, HTML, Markdown or TXT, and can listen to the audiobook by chapters. ⚠ Warning: the audiobook uses your device voice; MP3 only with a TTS service and your own key. Step by step? First: what do you want to translate?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、翻訳を手伝いに来ました。翻訳できるもの：PDFのRPGの本、マンガ、コミック、SRT・VTT・ASS字幕。この方法は他の本を翻訳と語彙の参考に使います。最後にPDF、DOCX、EPUB、MOBI、HTML、Markdown、TXTで書き出し、章ごとにオーディオブックも聞けます。⚠ 注意：オーディオブックは端末の声を使います。MP3はTTSサービスと自分のキーが必要です。まず、何を翻訳しますか？','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar a traducir. Traduzco: libros de RPG en PDF, manga, cómics y subtítulos SRT, VTT y ASS. Este método usa otros libros como referencia para la traducción y el vocabulario. Al final exportas PDF, DOCX, EPUB, MOBI, HTML, Markdown o TXT, y puedes escuchar el audiolibro por capítulos. ⚠ Advertencia: el audiolibro usa la voz de tu dispositivo; MP3 solo con servicio TTS y tu propia clave. Primero: ¿qué quieres traducir?','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
 let ui=null;
@@ -64,13 +66,13 @@ function renderAudiobookCard(){
  let player=null;
  const withPlayer=async fn=>{if(!player){const {createAudiobookPlayer}=await load('audiolivro');player=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{now.textContent='Fim do audiolivro.'}})}fn(player)};
  const row=el('div',null,'grid');
- row.append(button('Ouvir',()=>withPlayer(p=>p.play())),button('Pausar',()=>withPlayer(p=>p.pause()),'secondary'),button('Continuar',()=>withPlayer(p=>p.resume()),'secondary'),button('Capítulo anterior',()=>withPlayer(p=>p.previous()),'secondary'),button('Próximo capítulo',()=>withPlayer(p=>p.next()),'secondary'),button('Parar',()=>withPlayer(p=>p.stop()),'secondary'));
+ row.append(button('Ouvir',()=>{stats('audiolivro',{tipo:'livro'});withPlayer(p=>p.play())}),button('Pausar',()=>withPlayer(p=>p.pause()),'secondary'),button('Continuar',()=>withPlayer(p=>p.resume()),'secondary'),button('Capítulo anterior',()=>withPlayer(p=>p.previous()),'secondary'),button('Próximo capítulo',()=>withPlayer(p=>p.next()),'secondary'),button('Parar',()=>withPlayer(p=>p.stop()),'secondary'));
  const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value='1';rate.oninput=()=>withPlayer(p=>p.setRate(Number(rate.value)));
  const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value='1';pitch.oninput=()=>withPlayer(p=>p.setPitch(Number(pitch.value)));
  const scriptRow=el('div',null,'grid');
  const script=async format=>{const {narrationScript}=await load('audiolivro');download(`roteiro-narracao.${format}`,new TextEncoder().encode(narrationScript(state.chapters,{format})),format==='md'?'text/markdown':'text/plain')};
  scriptRow.append(button('Roteiro de narração (.md)',()=>script('md'),'secondary'),button('Roteiro (.txt)',()=>script('txt'),'secondary'),
-  button('Baixar MP3 (TTS com sua chave)',async()=>{try{const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});download('audiolivro.mp3',mp3,'audio/mpeg');state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()}));
+  button('Baixar MP3 (TTS com sua chave)',async()=>{try{const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});download('audiolivro.mp3',mp3,'audio/mpeg');stats('mp3',{tipo:'livro',formato:'mp3'});state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()}));
  audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,el('strong',AUDIOBOOK_WARNING));
  return audio;
 }
@@ -96,7 +98,7 @@ function render(){
  $('back').disabled=state.scene===0;
  $('next').textContent=state.scene===4?(ui?ui.lucky:'Estou com sorte'):(ui?ui.next:'Próxima página');
  const c=$('controls');c.replaceChildren();
- if(state.scene===0){const grid=el('div',null,'grid');for(const [id,t] of Object.entries(TYPES))grid.append(button(t.label,()=>{state.type=id;go(1)}));c.append(grid)}
+ if(state.scene===0){const grid=el('div',null,'grid');for(const [id,t] of Object.entries(TYPES))grid.append(button(t.label,()=>{state.type=id;stats('tipo',{tipo:id});go(1)}));c.append(grid)}
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
@@ -155,6 +157,7 @@ async function start(){
  if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra lateral.';render();return}
  if(!state.apiKey){state.status='Para automatizar tudo, abra a etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.';render();return}
  try{
+  stats('comecou',{tipo:state.type||'livro',origem:state.source,destino:state.target});
   state.status='Carregando o motor de tradução...';render();
   const api=await load('api');
   const {createProject,extractPdfDocument,makeBook,researchOnlineSources}=api;
@@ -164,7 +167,7 @@ async function start(){
    const {makeSubtitles}=await load('legendas');
    const result=await makeSubtitles(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,onProgress:({phase,batch,total,file})=>{state.progress=Math.round(batch/total*95);state.status=phase==='concordancia'?`Verificação final de concordância — ${file}...`:`Traduzindo legendas — lote ${batch} de ${total} (${file})...`;render()}});
    for(const out of result.files){download(out.name,new TextEncoder().encode(out.text),'text/plain;charset=utf-8');download(out.reportName,new TextEncoder().encode(out.report),'text/markdown')}
-   state.progress=100;state.status=`Legendas prontas: ${result.cues} fala(s)${result.failed?`, ${result.failed} sem tradução para conferir no relatório`:''}. Baixei no mesmo formato, com os tempos intactos.`;render();return;
+   stats('terminou',{tipo:'legenda'});stats('exportou',{tipo:'legenda',formato:(translate[0]?.name.match(/\.(srt|vtt|ass|ssa)$/i)?.[1]||'srt').replace('ssa','ass')});state.progress=100;state.status=`Legendas prontas: ${result.cues} fala(s)${result.failed?`, ${result.failed} sem tradução para conferir no relatório`:''}. Baixei no mesmo formato, com os tempos intactos.`;render();return;
   }
   if(state.type==='manga'||state.type==='comic'||(!state.type&&translate.some(isMangaFile))){
    state.status='Modo mangá/quadrinhos: lendo páginas...';state.progress=5;render();
@@ -175,7 +178,7 @@ async function start(){
    download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');
    if(result.pdfBytes)download('quadrinhos-traduzidos.pdf',result.pdfBytes,'application/pdf');
    download('relatorio-quadrinhos.md',new TextEncoder().encode(result.reportText),'text/markdown');
-   state.progress=100;state.status=`${result.direction==='rtl'?'Mangá':'Quadrinhos'} pronto: ${result.pages} página(s). Baixei CBZ${result.pdfBytes?', PDF':''} e relatório. Confira onomatopeias no rodapé de cada página.`;render();return;
+   stats('terminou',{tipo:state.type||'comic'});stats('exportou',{tipo:state.type||'comic',formato:'cbz'});if(result.pdfBytes)stats('exportou',{tipo:state.type||'comic',formato:'pdf'});state.progress=100;state.status=`${result.direction==='rtl'?'Mangá':'Quadrinhos'} pronto: ${result.pages} página(s). Baixei CBZ${result.pdfBytes?', PDF':''} e relatório. Confira onomatopeias no rodapé de cada página.`;render();return;
   }
   state.status='Lendo os livros e pesquisando fontes abertas...';state.progress=10;render();
   const pages=[],sizes=[],layoutPages=[];
@@ -185,10 +188,10 @@ async function start(){
   const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});
   project.pageSizes=sizes;project.layoutPages=layoutPages;
   const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;render()}});
-  state.chapters=result.chapters||[];for(const file of result.exports)download(file.name,file.data,file.mime);
+  state.chapters=result.chapters||[];for(const file of result.exports){download(file.name,file.data,file.mime);stats('exportou',{tipo:'livro',formato:file.name.split('.').pop()})}stats('terminou',{tipo:'livro'});
   const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
   state.progress=100;state.status=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${degraded?` Atenção: ${degraded} página(s) degradaram na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`;render();
- }catch(e){state.status=/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`;render()}
+ }catch(e){stats('erro',{tipo:state.type||'livro',etapa:/ocr|tesseract/i.test(e.message)?'ocr':/memor|allocation/i.test(e.message)?'leitura':'traducao'});state.status=/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`;render()}
 }
 $('back').onclick=()=>go(state.scene-1);
 $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
@@ -202,4 +205,5 @@ function loadMusic(){if(musicLoaded)return;musicLoaded=true;$('music').src='http
 addEventListener('pointerdown',loadMusic,{once:true});setTimeout(loadMusic,3000);
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+stats('visita');
 render();

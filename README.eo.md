@@ -103,6 +103,8 @@ Ne ĉiu PDF kun la sama kvalito.
 
 Persona traduka ilo: nur eniras dosiero, kiun la persono alŝutas. Ne estas elŝutilo de Scribd, Vault, Soulseek/P2P nek rompo de ensaluto, pagmuro aŭ `robots.txt`; vortprovizo nur el dosieroj rajtigitaj de la persono kaj el oficialaj aŭ malfermaj fontoj, kun registrita deveno. Ne inkluzivu en ĉi tiu deponejo originalajn PDF-ojn, kompletajn tradukitajn librojn, eltiritan tekston, libran arton, ŝlosilojn de artefarita inteligenteco aŭ personajn datumojn.
 
+Agregitaj, anonimaj statistikoj: nombriloj de vizitoj, traduka tipo, lingvoj, eliga formato, eraroj kaj agregita lando, en la publika panelo https://tradutor-livros-rpg-api.guca0.workers.dev/stats — sen konservi IP, nomon, fingrospuron (fingerprint), dosieran enhavon, ŝlosilon de artefarita intelekto aŭ precizan lokon.
+
 ## Sekurkopio kaj restarigo
 
 Se la paĝo falas, la projekto estas republikigita el sekurkopio de la deponejo: malpaki, alŝuti la deponejo-dosierujon al nova deponejo kaj aktivigi Settings → Pages → Deploy from branch `main`, radika dosierujo. La kontrolitaj sekurkopioj restas ekster la deponejo, kun kontrolsumo.

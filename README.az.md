@@ -103,6 +103,8 @@ Hər PDF eyni keyfiyyətdə deyil.
 
 Şəxsi tərcümə aləti: yalnız şəxsin yüklədiyi fayl daxil olur. Scribd, Vault, Soulseek/P2P endiricisi, nə də giriş, ödəniş divarı və ya `robots.txt` keçidi yoxdur; lüğət yalnız şəxs tərəfindən icazə verilən fayllardan və rəsmi və ya açıq mənbələrdən, qeydə alınmış mənşə ilə. Bu repoya orijinal PDF-lər, tam tərcümə olunmuş kitablar, çıxarılmış mətn, kitab qrafikası, süni intellekt açarları və ya şəxsi məlumatlar daxil etməyin.
 
+Toplanmış, anonim statistika: ziyarətlər, tərcümə növü, dillər, çıxış formatı, xətalar və toplanmış ölkə üzrə sayğaclar, açıq paneldə https://tradutor-livros-rpg-api.guca0.workers.dev/stats — IP, ad, barmaq izi (fingerprint), fayl məzmunu, süni intellekt açarı və dəqiq yer saxlanılmadan.
+
 ## Ehtiyat nüsxə və bərpa
 
 Səhifə düşərsə, layihə repo ehtiyat nüsxəsindən yenidən yayımlanır: açmaq, repo qovluğunu yeni repoya yükləmək və Settings → Pages → Deploy from branch `main`, kök qovluğu aktivləşdirmək. Yoxlanılmış ehtiyat nüsxələr repo xaricində, yoxlama cəmi ilə qalır.

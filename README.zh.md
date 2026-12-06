@@ -103,6 +103,8 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 
 个人翻译工具：只有使用者上传的文件才能进来。没有 Scribd、Vault、Soulseek/P2P 下载器，也没有任何绕过登录、付费墙或 `robots.txt` 的做法；词汇只来自使用者授权的文件和官方或开放来源，并记录出处。不要把原始 PDF、完整的翻译书籍、提取的文本、书籍图画、AI 密钥或个人数据放进这个仓库。
 
+汇总的匿名统计：访问、翻译类型、语言、输出格式、错误与汇总国家的计数器，位于公开面板 https://tradutor-livros-rpg-api.guca0.workers.dev/stats——不存储 IP、姓名、设备指纹（fingerprint）、文件内容、AI 密钥或精确位置。
+
 ## 备份与恢复
 
 如果页面倒下，项目可以从仓库的备份重新发布：解压，把仓库文件夹上传到一个新仓库，并启用 Settings → Pages → Deploy from branch `main`，根文件夹。经核对的备份保存在仓库之外，带校验和。

@@ -103,6 +103,8 @@ Tidak semua PDF dengan kualitas yang sama.
 
 Alat penerjemahan pribadi: hanya berkas yang diunggah orang itu yang masuk. Tidak ada pengunduh Scribd, Vault, Soulseek/P2P maupun menembus masuk, paywall, atau `robots.txt`; kosakata hanya dari berkas yang diizinkan orang itu dan dari sumber resmi atau terbuka, dengan asal-usul tercatat. Jangan masukkan ke repositori ini PDF asli, buku terjemahan lengkap, teks terekstrak, seni buku, kunci AI, atau data pribadi.
 
+Statistik gabungan dan anonim: penghitung kunjungan, jenis terjemahan, bahasa, format keluaran, kesalahan, dan negara gabungan, di panel publik https://tradutor-livros-rpg-api.guca0.workers.dev/stats — tanpa menyimpan IP, nama, sidik jari perangkat (fingerprint), isi berkas, kunci AI, atau lokasi tepat.
+
 ## Cadangan dan pemulihan
 
 Jika halamannya jatuh, proyek diterbitkan ulang dari cadangan repositori: buka kemasan, unggah folder repositori ke repositori baru, dan aktifkan Settings → Pages → Deploy from branch `main`, folder akar. Cadangan yang terperiksa berada di luar repositori, dengan jumlah periksa.

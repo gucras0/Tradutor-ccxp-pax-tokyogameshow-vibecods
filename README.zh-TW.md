@@ -103,6 +103,8 @@ GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執
 
 個人翻譯工具：只有那個人上傳的檔案能進入。沒有 Scribd、Vault、Soulseek/P2P 下載器，也不破解登入、付費牆或 `robots.txt`；詞彙只來自那個人授權的檔案與官方或開放來源，並記錄出處。不要把原作 PDF、完整翻譯的書籍、擷取的文字、書籍美術、人工智慧金鑰或個人資料放進這個儲存庫。
 
+彙總的匿名統計：造訪、翻譯類型、語言、輸出格式、錯誤與彙總國家的計數器，位於公開面板 https://tradutor-livros-rpg-api.guca0.workers.dev/stats——不儲存 IP、姓名、裝置指紋（fingerprint）、檔案內容、AI 金鑰或精確位置。
+
 ## 備份與還原
 
 如果頁面倒了，專案會從儲存庫的備份重新發佈：解壓縮、把儲存庫資料夾上傳到新的儲存庫，並啟用 Settings → Pages → Deploy from branch `main`，根資料夾。已檢查的備份留在儲存庫之外，帶有檢查總和。

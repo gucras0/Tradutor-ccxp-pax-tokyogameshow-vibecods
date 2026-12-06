@@ -103,6 +103,8 @@ Nicht jedes PDF mit derselben Qualität.
 
 Persönliches Übersetzungswerkzeug: Nur die Datei kommt hinein, die die Person hochlädt. Es gibt keinen Scribd-Herunterlader, Vault, Soulseek/P2P und kein Umgehen von Anmeldung, Bezahlschranke oder `robots.txt`; Wortschatz nur aus von der Person erlaubten Dateien und aus offiziellen oder offenen Quellen, mit aufgezeichneter Herkunft. Nimm in dieses Repository keine Original-PDFs, vollständigen übersetzten Bücher, extrahierten Text, Buchkunst, KI-Schlüssel oder persönlichen Daten auf.
 
+Aggregierte, anonyme Statistiken: Zähler für Besuche, Übersetzungstyp, Sprachen, Ausgabeformat, Fehler und aggregiertes Land, im öffentlichen Panel https://tradutor-livros-rpg-api.guca0.workers.dev/stats — ohne IP, Name, Fingerprint, Dateiinhalt, KI-Schlüssel oder genauen Standort zu speichern.
+
 ## Sicherung und Wiederherstellung
 
 Wenn die Seite fällt, wird das Projekt aus einer Sicherung des Repositorys wieder veröffentlicht: entpacken, den Repository-Ordner in ein neues Repository hochladen und Settings → Pages → Deploy from branch `main`, Wurzelordner, aktivieren. Geprüfte Sicherungen bleiben außerhalb des Repositorys, mit Prüfsumme.

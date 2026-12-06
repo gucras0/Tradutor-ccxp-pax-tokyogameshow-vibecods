@@ -1,0 +1,240 @@
+// Estatísticas agregadas e anônimas. Só contadores: nenhum IP, nome,
+// fingerprint, conteúdo, chave ou localização precisa é aceito ou guardado.
+export const STAT_EVENTS = ['visita', 'tipo', 'comecou', 'terminou', 'exportou', 'erro', 'audiolivro', 'mp3', 'api'];
+const TIPOS = ['livro', 'manga', 'comic', 'legenda'];
+const FORMATOS = ['pdf', 'docx', 'epub', 'mobi', 'html', 'markdown', 'txt', 'cbz', 'srt', 'vtt', 'ass', 'mp3'];
+const ETAPAS = ['inicio', 'leitura', 'glossario', 'traducao', 'ocr', 'diagramacao', 'exportacao', 'audiolivro', 'outra'];
+const ROTAS = ['info','glossary-parse','projects','prompts','qa','export-markdown','export-report','glossary-audit','glossary-resolve','uniformize','diagnose','audit','provenance','alignment','automate'];
+const APARELHOS = ['celular', 'tablet', 'computador'];
+const clean = (v, list) => list.includes(v) ? v : null;
+// Língua livre vira slug curto e limitado; nunca texto arbitrário longo.
+const lang = v => typeof v === 'string' ? v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || null : null;
+
+export function sanitizeStatEvent(body = {}, country = null) {
+  const event = clean(body.event, STAT_EVENTS);
+  if (!event) return null;
+  const out = { event };
+  const tipo = clean(body.tipo, TIPOS); if (tipo) out.tipo = tipo;
+  const formato = clean(String(body.formato || '').toLowerCase(), FORMATOS); if (formato) out.formato = formato;
+  const etapa = clean(body.etapa, ETAPAS); if (etapa) out.etapa = etapa;
+  const aparelho = clean(body.aparelho, APARELHOS); if (aparelho) out.aparelho = aparelho;
+  const rota = clean(body.rota, ROTAS); if (rota) out.rota = rota;
+  const origem = lang(body.origem); if (origem) out.origem = origem;
+  const destino = lang(body.destino); if (destino) out.destino = destino;
+  if (/^[A-Z]{2}$/.test(country || '') && country !== 'XX' && country !== 'T1') out.pais = country;
+  return out;
+}
+
+// Chaves de contador derivadas do evento já saneado.
+export function statCounterKeys(ev, date = new Date()) {
+  const dia = date.toISOString().slice(0, 10);
+  const keys = [`ev:${ev.event}`, `dia:${dia}:${ev.event}`];
+  if (ev.tipo) keys.push(`tipo:${ev.tipo}:${ev.event}`);
+  if (ev.event === 'comecou' && ev.origem && ev.destino) keys.push(`par:${ev.origem}>${ev.destino}`);
+  if (ev.formato) keys.push(`formato:${ev.formato}`);
+  if (ev.event === 'erro' && ev.etapa) keys.push(`erro:${ev.etapa}`);
+  if (ev.aparelho && ev.event === 'visita') keys.push(`aparelho:${ev.aparelho}`);
+  if (ev.pais && ev.event === 'visita') keys.push(`pais:${ev.pais}`);
+  if (ev.event === 'api' && ev.rota) keys.push(`api:${ev.rota}`);
+  return keys;
+}
+
+export async function recordStatEvent(kv, ev, date = new Date()) {
+  const keys = statCounterKeys(ev, date);
+  await Promise.all(keys.map(async key => {
+    const atual = Number(await kv.get(key)) || 0;
+    await kv.put(key, String(atual + 1));
+  }));
+  return keys;
+}
+
+export async function readStats(kv) {
+  const counters = {};
+  let cursor;
+  do {
+    const page = await kv.list({ cursor, limit: 1000 });
+    await Promise.all(page.keys.map(async ({ name }) => {
+      counters[name] = Number(await kv.get(name)) || 0;
+    }));
+    cursor = page.list_complete ? null : page.cursor;
+  } while (cursor);
+  return summarizeStats(counters);
+}
+
+const pick = (counters, prefix) => Object.fromEntries(
+  Object.entries(counters).filter(([k]) => k.startsWith(prefix))
+    .map(([k, v]) => [k.slice(prefix.length), v]).sort((a, b) => b[1] - a[1]));
+
+export function summarizeStats(counters = {}) {
+  const eventos = pick(counters, 'ev:');
+  const dias = {};
+  for (const [k, v] of Object.entries(counters)) {
+    const m = k.match(/^dia:(\d{4}-\d{2}-\d{2}):(.+)$/);
+    if (m) (dias[m[1]] ??= {})[m[2]] = v;
+  }
+  const tipos = {};
+  for (const [k, v] of Object.entries(counters)) {
+    const m = k.match(/^tipo:([^:]+):(.+)$/);
+    if (m) (tipos[m[1]] ??= {})[m[2]] = v;
+  }
+  const comecou = eventos.comecou || 0, terminou = eventos.terminou || 0;
+  const semanas = {};
+  for (const [dia, evs] of Object.entries(dias)) {
+    const d = new Date(dia + 'T12:00:00Z');
+    const seg = new Date(d); seg.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+    const chave = seg.toISOString().slice(0, 10);
+    for (const [e, v] of Object.entries(evs)) (semanas[chave] ??= {})[e] = (semanas[chave][e] || 0) + v;
+  }
+  const funil = ['visita', 'tipo', 'comecou', 'terminou', 'exportou'].map(e => ({ etapa: e, total: eventos[e] || 0 }));
+  const diasOrdenados = Object.keys(dias).sort();
+  const periodo = diasOrdenados.length ? { inicio: diasOrdenados[0], fim: diasOrdenados[diasOrdenados.length - 1] } : null;
+  for (const t of TIPOS) tipos[t] ??= {};
+  return {
+    periodo,
+    funil,
+    porSemana: Object.fromEntries(Object.entries(semanas).sort()),
+    api: pick(counters, 'api:'),
+    eventos,
+    taxaConclusao: comecou ? terminou / comecou * 100 : null,
+    conclusaoNumerador: terminou, conclusaoDenominador: comecou,
+    porDia: Object.fromEntries(Object.entries(dias).sort()),
+    porTipo: tipos,
+    paresDeLinguas: pick(counters, 'par:'),
+    formatos: { ...Object.fromEntries(FORMATOS.map(f => [f, 0])), ...pick(counters, 'formato:') },
+    errosPorEtapa: { ...Object.fromEntries(ETAPAS.map(f => [f, 0])), ...pick(counters, 'erro:') },
+    aparelhos: { ...Object.fromEntries(APARELHOS.map(f => [f, 0])), ...pick(counters, 'aparelho:') },
+    paises: pick(counters, 'pais:')
+  };
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const table = (title, obj) => {
+  const rows = Object.entries(obj || {});
+  const max = Math.max(1, ...rows.map(([, v]) => typeof v === 'number' ? v : Object.values(v).reduce((a, b) => a + b, 0)));
+  return `<h2>${esc(title)}</h2>` + (rows.length
+    ? rows.map(([k, v]) => {
+        const total = typeof v === 'number' ? v : Object.values(v).reduce((a, b) => a + b, 0);
+        const detalhe = typeof v === 'object' ? Object.entries(v).map(([a, b]) => `${a}: ${b}`).join(' · ') : v;
+        return `<div class="row"><span>${esc(k)}</span><span class="bar"><i style="width:${Math.round(total / max * 100)}%"></i></span><b>${esc(detalhe)}</b></div>`;
+      }).join('')
+    : '<p>Ainda nada.</p>');
+};
+const funnelHtml = funil => {
+  const max = Math.max(1, ...(funil || []).map(f => f.total));
+  return '<h2>Funil: visita → tipo → começou → terminou → exportou</h2>' +
+    (funil || []).map(f => `<div class="row"><span>${esc(f.etapa)}</span><span class="bar"><i style="width:${Math.round(f.total / max * 100)}%"></i></span><b>${f.total}${max && f.etapa !== 'visita' ? ` (${Math.round(f.total / max * 100)}%)` : ''}</b></div>`).join('');
+};
+
+export function statsPanelHtml(stats) {
+  const e = stats.eventos || {};
+  return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estatísticas — Tradutor de Livros RPG</title>
+<style>body{font-family:Georgia,serif;background:#17243d;color:#fff;max-width:760px;margin:auto;padding:20px}h1{color:#f4c542}table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.08)}td{padding:8px;border-bottom:1px solid rgba(255,255,255,.2)}td:last-child{text-align:right}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.card{background:rgba(255,255,255,.1);border-radius:14px;padding:14px}.card b{font-size:2em;display:block;color:#f4c542}.row{display:grid;grid-template-columns:170px 1fr auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.15)}.bar{background:rgba(255,255,255,.12);border-radius:99px;height:16px;overflow:hidden}.bar i{display:block;height:100%;background:#f4c542;border-radius:99px}a{color:#f4c542}</style></head>
+<body><h1>📊 Estatísticas do Tradutor</h1>
+<p>Período exato dos dados: <b>${stats.periodo ? `${stats.periodo.inicio} a ${stats.periodo.fim}` : 'sem dados ainda (0 eventos)'}</b>. Números crus, zeros incluídos, percentuais sempre com numerador/denominador.</p>
+<p>Contadores agregados e anônimos. Sem IP, sem nome, sem fingerprint, sem conteúdo de livro, sem chave, sem localização precisa — só país agregado.</p>
+<div class="cards">
+<div class="card"><b>${e.visita || 0}</b>visitas</div>
+<div class="card"><b>${e.comecou || 0}</b>começaram</div>
+<div class="card"><b>${e.terminou || 0}</b>terminaram</div>
+<div class="card"><b>${stats.taxaConclusao == null ? `${stats.conclusaoNumerador || 0}/${stats.conclusaoDenominador || 0}` : `${stats.conclusaoNumerador}/${stats.conclusaoDenominador} = ${stats.taxaConclusao.toFixed(2)}%`}</b>taxa de conclusão (terminou/começou)</div>
+<div class="card"><b>${e.erro || 0}</b>erros</div>
+<div class="card"><b>${e.audiolivro || 0}</b>audiolivro ouvido</div>
+<div class="card"><b>${e.mp3 || 0}</b>MP3 baixados</div>
+<div class="card"><b>${e.api || 0}</b>chamadas de API</div>
+</div>
+<p>Exportar súmula: <a href="/stats.md">Markdown</a> · <a href="/stats.txt">texto</a> · <a href="/v1/stats">JSON</a></p>
+${funnelHtml(stats.funil)}
+${table('Por dia', stats.porDia)}
+${table('Por semana (segunda-feira)', stats.porSemana)}
+${table('Por tipo (livro/mangá/comic/legenda)', stats.porTipo)}
+${table('Pares de línguas', stats.paresDeLinguas)}
+${table('Formatos exportados', stats.formatos)}
+${table('Erros por etapa', stats.errosPorEtapa)}
+${table('Aparelhos', stats.aparelhos)}
+${worldMapHtml(stats.paises)}
+${table('Países (agregado)', stats.paises)}
+${table('API por rota', stats.api)}
+<p><a href="https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/">Tradutor de Livros RPG</a> · dados em JSON: <a href="/v1/stats">/v1/stats</a></p>
+</body></html>`;
+}
+
+export function statsSummaryText(stats, markdown = true) {
+  const h = markdown ? '## ' : '';
+  const lines = [`${markdown ? '# ' : ''}Súmula de estatísticas — Tradutor de Livros RPG`, '', `Período exato: ${stats.periodo ? stats.periodo.inicio + ' a ' + stats.periodo.fim : 'sem dados ainda (0 eventos)'}`, 'Números crus, zeros incluídos, percentuais com numerador/denominador.', '',
+    'Contadores agregados e anônimos: sem IP, nome, fingerprint, conteúdo, chave ou localização precisa.', ''];
+  const e = stats.eventos || {};
+  lines.push(`${h}Totais`, `visitas: ${e.visita || 0} · tipos escolhidos: ${e.tipo || 0} · começaram: ${e.comecou || 0} · terminaram: ${e.terminou || 0} · exportaram: ${e.exportou || 0} · erros: ${e.erro || 0} · audiolivro: ${e.audiolivro || 0} · MP3: ${e.mp3 || 0} · API: ${e.api || 0} · taxa de conclusão: ${stats.conclusaoNumerador || 0}/${stats.conclusaoDenominador || 0}${stats.taxaConclusao == null ? '' : ' = ' + stats.taxaConclusao.toFixed(2) + '%'}`, '');
+  lines.push(`${h}Funil`, ...(stats.funil || []).map(f => `- ${f.etapa}: ${f.total}${f.etapa !== 'visita' && stats.funil[0]?.total ? ` (${f.total}/${stats.funil[0].total} = ${(f.total / stats.funil[0].total * 100).toFixed(2)}% das visitas)` : ''}`), '');
+  const sec = (title, obj) => {
+    lines.push(`${h}${title}`);
+    const rows = Object.entries(obj || {});
+    lines.push(...(rows.length ? rows.map(([k, v]) => `- ${k}: ${typeof v === 'object' ? Object.entries(v).map(([a, b]) => `${a}: ${b}`).join(', ') : v}`) : ['- ainda nada']), '');
+  };
+  sec('Por dia', stats.porDia); sec('Por semana', stats.porSemana); sec('Por tipo', stats.porTipo);
+  sec('Pares de línguas', stats.paresDeLinguas); sec('Formatos', stats.formatos);
+  sec('Erros por etapa', stats.errosPorEtapa); sec('Aparelhos', stats.aparelhos);
+  sec('Países (agregado)', stats.paises); sec('API por rota', stats.api);
+  return lines.join('\n');
+}
+
+// Mapa-múndi simples embutido: grade de pontos dos continentes + um ponto
+// no CENTRO de cada país, tamanho pela contagem agregada. Sem CDN, sem
+// localização precisa, sem IP — só o país agregado do header da Cloudflare.
+export const COUNTRY_CENTROIDS = {
+  BR:[-10,-52],US:[39,-98],CA:[57,-102],MX:[23,-102],AR:[-35,-65],CL:[-33,-71],CO:[4,-74],PE:[-9,-75],VE:[8,-66],EC:[-1,-78],BO:[-17,-65],PY:[-23,-58],UY:[-33,-56],GT:[15,-90],CU:[21,-78],DO:[19,-70],PR:[18,-66],ES:[40,-4],PT:[39,-8],FR:[47,2],DE:[51,10],IT:[43,12],GB:[54,-2],IE:[53,-8],NL:[52,5],BE:[50,4],CH:[47,8],AT:[48,14],PL:[52,19],CZ:[50,15],SK:[49,20],HU:[47,20],RO:[46,25],BG:[43,25],GR:[39,22],HR:[45,16],RS:[44,21],BA:[44,18],SI:[46,15],UA:[49,32],RU:[60,90],SE:[62,15],NO:[65,13],DK:[56,10],FI:[64,26],EE:[59,25],LV:[57,25],LT:[56,24],TR:[39,35],IL:[31,35],PS:[32,35],LB:[34,36],SY:[35,38],IQ:[33,44],IR:[32,53],SA:[24,45],AE:[24,54],EG:[27,30],DZ:[28,2],MA:[32,-6],TN:[34,9],NG:[10,8],KE:[1,38],ZA:[-29,25],AO:[-13,18],MZ:[-18,35],ET:[9,40],GH:[8,-1],CI:[8,-5],SN:[14,-14],CM:[6,12],TZ:[-6,35],UG:[1,32],IN:[21,78],PK:[30,70],BD:[24,90],LK:[8,81],NP:[28,84],CN:[35,105],TW:[24,121],HK:[22,114],JP:[37,138],KR:[37,128],MN:[47,105],KZ:[48,67],UZ:[41,64],TH:[16,101],VN:[16,107],MY:[4,102],ID:[-3,120],PH:[13,122],MM:[22,96],KH:[13,105],SG:[1,104],AU:[-25,134],NZ:[-42,173],PG:[-6,147],FJ:[-18,178],IS:[65,-19],GL:[72,-40],AL:[41,20],MK:[42,22],ME:[43,19],GE:[42,44],AM:[40,45],AZ:[40,48],BY:[53,28],MD:[47,29],LT2:[56,24],ZW:[-19,30],ZM:[-14,28],MG:[-19,47],SD:[15,30],LY:[27,17],AF:[34,67],YE:[15,48],OM:[21,57],QA:[25,51],KW:[29,48],JO:[31,37],CY:[35,33],MT:[36,14],LU:[50,6],IS2:[65,-19]
+};
+// Grade grosseira dos continentes (96x42), 1 = terra. Só referência visual.
+const LAND = [
+'                                                                                                ',
+'          #######        ##                                                                     ',
+'       ############   #######        ####  #################################################   ',
+'     ################  #####      ############################################################# ',
+'    ##################           #############################################################  ',
+'     ################             ############################################################   ',
+'      ##############               ##########################################################    ',
+'       ############                 ####  ##################################################     ',
+'        ##########                       ################################################       ',
+'         ########                         #############################################         ',
+'          ######                           ##########################################           ',
+'           #####                            ########################################            ',
+'            ####                             #####################################              ',
+'             ###                              ##################################                ',
+'              ##        ##                     ################################                 ',
+'               #      ######                    ##############################                  ',
+'                     ########                    ############################                   ',
+'                    ##########                    ##########################                    ',
+'                   ############                   ########################                     ',
+'                   #############                   ######################                      ',
+'                    ############                    ####################                       ',
+'                     ##########                      ##################                        ',
+'                      ########                        ################                         ',
+'                       ######                          ##############                          ',
+'                       #####                            ############                           ',
+'                        ####                             ##########                            ',
+'                         ###                              ########                             ',
+'                         ##                                ######      ###                       ',
+'                          #                                 ####      #####                      ',
+'                                                             ##        ###                       ',
+'                                                                                                ',
+];
+export function worldMapHtml(paises = {}) {
+  const W = 960, H = 480;
+  const x = lon => (lon + 180) / 360 * W, y = lat => (90 - lat) / 180 * H;
+  const gw = W / 96, gh = H / LAND.length;
+  let dots = '';
+  LAND.forEach((row, r) => { [...row.padEnd(96)].forEach((c, col) => { if (c === '#') dots += `<circle cx="${(col * gw + gw / 2).toFixed(1)}" cy="${(r * gh + gh / 2).toFixed(1)}" r="3" fill="rgba(255,255,255,.28)"/>`; }); });
+  const entries = Object.entries(paises).filter(([cc]) => COUNTRY_CENTROIDS[cc]);
+  const max = Math.max(1, ...entries.map(([, v]) => v));
+  const bubbles = entries.map(([cc, v]) => {
+    const [lat, lon] = COUNTRY_CENTROIDS[cc];
+    const r = 6 + Math.sqrt(v / max) * 22;
+    return `<g><circle cx="${x(lon).toFixed(1)}" cy="${y(lat).toFixed(1)}" r="${r.toFixed(1)}" fill="rgba(244,197,66,.75)" stroke="#f4c542"/><text x="${x(lon).toFixed(1)}" y="${(y(lat) + 4).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="bold" fill="#17243d">${esc(cc)} ${v}</text></g>`;
+  }).join('');
+  const unknown = Object.entries(paises).filter(([cc]) => !COUNTRY_CENTROIDS[cc]);
+  return `<h2>Mapa-múndi dos usuários (por país, agregado)</h2>
+<p>Ponto no centro de cada país, tamanho pela quantidade. Sem localização precisa e sem IP.</p>
+<svg viewBox="0 0 ${W} ${H}" style="width:100%;background:rgba(255,255,255,.06);border-radius:14px" role="img" aria-label="Mapa-múndi com usuários por país">${dots}${bubbles}</svg>
+${entries.length ? '' : '<p>Ainda nenhum país registrado.</p>'}${unknown.length ? `<p>Outros países: ${unknown.map(([cc, v]) => `${esc(cc)}: ${v}`).join(' · ')}</p>` : ''}`;
+}

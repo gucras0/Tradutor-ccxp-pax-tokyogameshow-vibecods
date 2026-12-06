@@ -103,6 +103,8 @@ Det är inte vilken PDF som helst med samma kvalitet.
 
 Personligt översättningsverktyg: bara filen som personen laddar upp kommer in. Det finns ingen Scribd-nedladdare, Vault, Soulseek/P2P och ingen kringgång av inloggning, betalvägg eller `robots.txt`; ordförråd bara från filer som personen tillåter och från officiella eller öppna källor, med registrerat ursprung. Ta inte med i detta arkiv original-PDF:er, fullständiga översatta böcker, extraherad text, bokkonst, AI-nycklar eller personliga data.
 
+Sammanställd, anonym statistik: räknare för besök, översättningstyp, språk, utdataformat, fel och sammanställt land, i den offentliga panelen https://tradutor-livros-rpg-api.guca0.workers.dev/stats — utan att lagra IP, namn, fingerprint, filinnehåll, AI-nyckel eller exakt plats.
+
 ## Säkerhetskopia och återställning
 
 Om sidan faller återpubliceras projektet från en säkerhetskopia av arkivet: packa upp, ladda upp arkivmappen till ett nytt arkiv och aktivera Settings → Pages → Deploy from branch `main`, rotmapp. Kontrollerade säkerhetskopior förblir utanför arkivet, med kontrollsumma.

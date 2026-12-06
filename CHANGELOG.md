@@ -1,5 +1,13 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Estatísticas agregadas e anônimas
+
+- **Súmula completa no painel:** gráficos de barras, por dia e por semana, funil visita→tipo→começou→terminou→exportou, mapa-múndi embutido por país agregado (centro do país, sem CDN/localização precisa), audiolivro/MP3, uso da API por rota e exportação da súmula em Markdown/texto/JSON. Números crus ao lado de tudo, zeros incluídos, percentuais com numerador/denominador e período exato.
+
+- **Contadores agregados e anônimos:** visitas, tipo de tradução, línguas, formato de saída, erros e país agregado, no painel público https://tradutor-livros-rpg-api.guca0.workers.dev/stats.
+- **Privacidade:** sem guardar IP, nome, fingerprint, conteúdo dos arquivos, chave de IA nem localização precisa — só os contadores agregados.
+- **READMEs:** frase sobre as estatísticas traduzida nas 34 línguas, na mesma linha e com paridade de linhas entre todos os README*.md.
+
 ## 06/12/2026 — Suporte ao hebraico (עברית)
 
 - **Interface:** hebraico no seletor de língua (Google Translate `he` + textos próprios do Homem Cabra em hebraico), sugestão “hebraico” nas línguas e página em RTL (`dir=rtl`) ao escolher.

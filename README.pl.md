@@ -103,6 +103,8 @@ Nie każdy PDF z tą samą jakością.
 
 Osobiste narzędzie tłumaczenia: wchodzi tylko plik, który osoba wgrywa. Nie ma pobieracza Scribd, Vault, Soulseek/P2P ani omijania logowania, ściany płatności czy `robots.txt`; słownictwo tylko z plików autoryzowanych przez osobę i ze źródeł oficjalnych lub otwartych, z zapisanym pochodzeniem. Nie włączaj do tego repozytorium oryginalnych PDF, pełnych przetłumaczonych książek, wyodrębnionego tekstu, grafiki książek, kluczy AI ani danych osobowych.
 
+Zagregowane, anonimowe statystyki: liczniki odwiedzin, typu tłumaczenia, języków, formatu wyjściowego, błędów i zagregowanego kraju, w publicznym panelu https://tradutor-livros-rpg-api.guca0.workers.dev/stats — bez przechowywania IP, nazwy, odcisku urządzenia (fingerprint), treści plików, klucza AI ani dokładnej lokalizacji.
+
 ## Kopia zapasowa i przywracanie
 
 Jeśli strona padnie, projekt publikuje się ponownie z kopii zapasowej repozytorium: rozpakować, wgrać folder repozytorium do nowego repozytorium i włączyć Settings → Pages → Deploy from branch `main`, folder główny. Sprawdzone kopie zapasowe leżą poza repozytorium, z sumą kontrolną.

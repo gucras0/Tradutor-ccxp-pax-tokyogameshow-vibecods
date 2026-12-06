@@ -103,6 +103,8 @@ Non è qualsiasi PDF con la stessa qualità.
 
 Strumento personale di traduzione: entra solo il file che la persona carica. Non c'è scaricatore di Scribd, Vault, Soulseek/P2P né modo di forzare accesso, muro a pagamento o `robots.txt`; vocabolario solo da file autorizzati dalla persona e da fonti ufficiali o aperte, con provenienza registrata. Non includere in questo archivio PDF originali, libri tradotti completi, testo estratto, arte di libri, chiavi IA o dati personali.
 
+Statistiche aggregate e anonime: contatori di visite, tipo di traduzione, lingue, formato di uscita, errori e paese aggregato, nel pannello pubblico https://tradutor-livros-rpg-api.guca0.workers.dev/stats — senza conservare IP, nome, fingerprint, contenuto dei file, chiave IA o posizione precisa.
+
 ## Copia di sicurezza e ripristino
 
 Se la pagina cade, il progetto si ripubblica da una copia di sicurezza dell'archivio: decomprimere, caricare la cartella dell'archivio in un archivio nuovo e attivare Settings → Pages → Deploy from branch `main`, cartella radice. Le copie verificate restano fuori dall'archivio, con somma di controllo.

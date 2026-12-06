@@ -17,6 +17,7 @@ import {
   fullAudit,
   automateProject
 } from '../assets/api.js';
+import { sanitizeStatEvent, recordStatEvent, readStats, statsPanelHtml, statsSummaryText } from '../assets/estatisticas.js';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -32,15 +33,37 @@ function json(body, status = 200) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(request.url);
     try {
       if (request.method === 'GET' && url.pathname === '/v1/info') {
         return json({ ok: true, api: API_NAME, version: API_VERSION });
       }
+      // Estatísticas agregadas/anônimas (KV STATS): só contadores.
+      if (url.pathname === '/v1/stats/event' && request.method === 'POST') {
+        if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
+        const ev = sanitizeStatEvent(await request.json().catch(() => ({})), request.cf?.country || request.headers.get('CF-IPCountry'));
+        if (!ev) return json({ ok: false, error: { message: 'Evento inválido.' } }, 400);
+        await recordStatEvent(env.STATS, ev);
+        return json({ ok: true });
+      }
+      if (url.pathname === '/v1/stats' && request.method === 'GET') {
+        if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
+        return json({ ok: true, stats: await readStats(env.STATS) });
+      }
+      if ((url.pathname === '/stats.md' || url.pathname === '/stats.txt') && request.method === 'GET') {
+        if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
+        const md = url.pathname.endsWith('.md');
+        return new Response(statsSummaryText(await readStats(env.STATS), md), { headers: { ...cors, 'Content-Type': (md ? 'text/markdown' : 'text/plain') + '; charset=utf-8', 'Content-Disposition': `attachment; filename="sumula-estatisticas-tradutor.${md ? 'md' : 'txt'}"` } });
+      }
+      if (url.pathname === '/stats' && request.method === 'GET') {
+        if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
+        return new Response(statsPanelHtml(await readStats(env.STATS)), { headers: { ...cors, 'Content-Type': 'text/html; charset=utf-8' } });
+      }
       if (request.method !== 'POST') return json({ ok: false, error: { message: 'Método não permitido.' } }, 405);
       const body = await request.json();
+      if (env?.STATS) { const rota = url.pathname.replace('/v1/', '').replaceAll('/', '-'); const evApi = sanitizeStatEvent({ event: 'api', rota }); if (evApi) await recordStatEvent(env.STATS, evApi).catch(() => {}); }
       switch (url.pathname) {
         case '/v1/glossary/parse':
           return json({ ok: true, glossary: parseGlossary(body.text || '') });

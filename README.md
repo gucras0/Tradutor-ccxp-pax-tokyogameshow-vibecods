@@ -103,6 +103,8 @@ Não é qualquer PDF com a mesma qualidade.
 
 Ferramenta pessoal de tradução: só entra arquivo que a pessoa faz upload. Não há baixador de Scribd, Vault, Soulseek/P2P nem furar login, paywall ou `robots.txt`; vocabulário só de arquivos autorizados pela pessoa e de fontes oficiais ou abertas, com procedência registrada. Não inclua neste repositório PDFs originais, livros traduzidos completos, texto extraído, arte de livro, chaves de IA ou dados pessoais.
 
+Estatísticas agregadas e anônimas: contadores de visitas, tipo de tradução, línguas, formato de saída, erros e país agregado, no painel público https://tradutor-livros-rpg-api.guca0.workers.dev/stats — sem guardar IP, nome, fingerprint, conteúdo dos arquivos, chave de IA nem localização precisa.
+
 ## Backup e restauração
 
 Se a página cair, o projeto se republica a partir de um backup do repositório: descompactar, subir a pasta do repositório para um repositório novo e ativar Settings → Pages → Deploy from branch `main`, pasta raiz. Os backups conferidos ficam fora do repositório, com soma de verificação.

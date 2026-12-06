@@ -103,6 +103,8 @@ Ní gach PDF leis an gcaighdeán céanna.
 
 Uirlis aistriúcháin phearsanta: ní thagann isteach ach comhad a uaslódálann an duine. Níl aon íoslódálaí Scribd, Vault, Soulseek/P2P ann ná briseadh logáil isteach, balla pá nó `robots.txt`; stór focal ó chomhaid atá údaraithe ag an duine agus ó fhoinsí oifigiúla nó oscailte amháin, le bunús taifeadta. Ná cuir san áireamh sa stór seo PDFanna bunaidh, leabhair aistrithe iomlána, téacs a baineadh amach, ealaín leabhair, eochracha intleachta saorga ná sonraí pearsanta.
 
+Staitisticí comhiomlánaithe, anaithnide: cuntair do chuairteanna, cineál aistriúcháin, teangacha, formáid aschuir, earráidí agus tír chomhiomlánaithe, sa phainéal poiblí https://tradutor-livros-rpg-api.guca0.workers.dev/stats — gan IP, ainm, lorg méire (fingerprint), ábhar comhaid, eochair IS ná suíomh cruinn a stóráil.
+
 ## Cúltaca agus athchóiriú
 
 Má thiteann an leathanach, athfhoilsítear an tionscadal ó chúltaca den stór: dízipeáil, uaslódáil fillteán an stóir chuig stór nua agus gníomhachtaigh Settings → Pages → Deploy from branch `main`, fillteán fréimhe. Fanann na cúltacaí seiceáilte lasmuigh den stór, le seiceam suime.
