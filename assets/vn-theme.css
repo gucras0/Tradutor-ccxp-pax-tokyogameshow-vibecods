@@ -1,0 +1,125 @@
+/* Tema visual novel — carrega depois de app.css e só ajusta o modo de tela única (body.vn-single). */
+
+/* Nome do arquivo escolhido: antes ficava vermelho-escuro sobre botão vermelho e sumia. */
+.file .uploaded-file-name,.file .reference-file-badge{color:#ffe48a}
+
+@keyframes vn-bob{50%{translate:0 -6px}}
+@keyframes vn-rise{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+
+/* ---------- Cenário ---------- */
+body.vn-single .visual-novel{
+  background:url(vn-bg.svg) center bottom/cover no-repeat,linear-gradient(180deg,#6fa8ff,#ffd2b3 60%,#7a3b5d);
+}
+body.vn-single .visual-novel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgb(24 8 36/.38) 100%);
+}
+
+/* ---------- Personagens ---------- */
+/* O palco reserva o topo (logo + idioma) e os personagens encolhem para caber no espaço que sobra. */
+body.vn-single .vn-stage{align-items:flex-end;justify-content:center;gap:0;min-height:0;padding:112px 8px 14px}
+body.vn-single .vn-goat{
+  --s:min(44vw,250px);
+  height:min(100%,var(--s));width:auto;max-width:none;max-height:none;
+  aspect-ratio:441/435;object-fit:contain;object-position:center;
+  background:#fff9ee;border:4px solid #fff;border-radius:26px;
+  box-shadow:0 14px 28px rgb(40 10 50/.45);
+  transform-origin:50% 100%;animation:vn-bob 3.4s ease-in-out infinite;
+}
+body.vn-single .vn-goat.small{--s:min(40vw,228px);width:auto;max-width:none;margin-left:-12px;animation-delay:-1.7s}
+
+/* ---------- Escolhas: no meio da cena, sem cobrir os rostos ---------- */
+body.vn-single .vn-choices{
+  position:fixed;top:clamp(104px,19svh,200px);bottom:auto;left:50%;right:auto;
+  transform:translateX(-50%);width:min(520px,86vw);z-index:30;gap:10px;
+}
+body.vn-single .vn-choice{
+  min-height:48px;padding:10px 16px;font-size:1rem;font-weight:800;
+  background:rgb(30 14 48/.84);color:#fff;border:2px solid #ffd54f;border-radius:14px;
+  box-shadow:0 6px 18px rgb(0 0 0/.35);animation:vn-rise .35s ease-out both;
+}
+body.vn-single .vn-choice:nth-child(2){animation-delay:.07s}
+body.vn-single .vn-choice:nth-child(3){animation-delay:.14s}
+body.vn-single .vn-choice:hover,body.vn-single .vn-choice:active{background:#ffd54f;color:#2b1b2e}
+
+/* ---------- Caixa de diálogo ---------- */
+body.vn-single .vn-dialogue{
+  position:relative;z-index:5;overflow:visible;
+  margin:0 8px calc(8px + env(safe-area-inset-bottom));
+  padding:26px 16px 10px;min-height:26svh;max-height:56svh;
+  background:linear-gradient(180deg,rgb(38 20 58/.92),rgb(14 8 24/.96));
+  border:2px solid rgb(255 213 79/.85);border-radius:20px;
+  box-shadow:0 -6px 30px rgb(0 0 0/.35),inset 0 0 0 3px rgb(255 255 255/.06);
+}
+body.vn-single .vn-dialogue:has(#vnControls>*){max-height:68svh}
+body.vn-single .vn-name{
+  position:absolute;top:-17px;left:16px;align-self:auto;
+  padding:4px 16px;border-radius:999px;font-size:1rem;font-weight:900;
+  background:linear-gradient(180deg,#ffe48a,#ffc531);color:#2b1b2e;
+  box-shadow:0 4px 10px rgb(0 0 0/.35);
+}
+body.vn-single #vnText{font-size:1.05rem;line-height:1.5;min-height:4.6em;color:#fff;text-shadow:0 1px 2px rgb(0 0 0/.6)}
+
+/* Controles de cada página (IA, PDFs, idiomas) */
+body.vn-single #vnControls{max-height:42svh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 6px}
+body.vn-single #vnControls label.file{
+  display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:6px 0;padding:10px 14px;
+  font-size:.92rem;line-height:1.3;
+  background:rgb(255 255 255/.1);border:2px dashed rgb(255 213 79/.85);border-radius:14px;color:#fff;
+}
+body.vn-single #vnControls label.file .uploaded-file-name{margin-left:0;font-size:.85rem}
+
+body.vn-single .vn-dialogue .status,body.vn-single .vn-dialogue .ritual-steps,body.vn-single .vn-dialogue .ritual-steps span{color:#e9dff5}
+body.vn-single .vn-dialogue .ritual-progress{border-color:rgb(255 255 255/.35);background:rgb(255 255 255/.07)}
+
+/* ---------- Menu: "próxima" em destaque e o resto numa linha só ---------- */
+body.vn-single .vn-menu{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0 0;justify-content:stretch}
+body.vn-single .vn-menu .vn-next{
+  grid-column:1/-1;order:-1;width:100%;min-height:46px;margin:0 0 4px;
+  font-size:1.02rem;font-weight:900;text-decoration:none;
+  background:linear-gradient(180deg,#ffe48a,#ffc531);color:#2b1b2e;border:0;border-radius:999px;
+}
+body.vn-single .vn-menu button:not(.vn-next){
+  width:100%;min-height:34px;margin:0;padding:4px 2px;font-size:.74rem;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;text-decoration:none;
+  background:rgb(255 255 255/.09);color:#fff;border-radius:10px;
+}
+
+/* ---------- Seletor de idioma: canto de cima, sem cobrir Salvar/Carregar ---------- */
+body.vn-single #languageCornerBtn{
+  top:calc(74px + env(safe-area-inset-top));left:10px;right:auto;bottom:auto;
+  max-width:46vw;min-height:34px;padding:4px 8px;font-size:.85rem;border-width:2px;
+  background:rgb(255 255 255/.92);box-shadow:0 4px 12px rgb(0 0 0/.3);
+}
+
+/* ---------- Telas baixas (celular pequeno, deitado ou com teclado aberto) ---------- */
+@media(max-height:700px){
+  body.vn-single .vn-stage{padding-top:100px}
+  body.vn-single .vn-goat{--s:min(32vw,170px)}
+  body.vn-single .vn-goat.small{--s:min(29vw,156px)}
+  body.vn-single .vn-choices{top:114px;gap:6px}
+  body.vn-single .vn-choice{min-height:40px;padding:6px 14px;font-size:.92rem}
+  body.vn-single .vn-dialogue{padding:22px 14px 8px;min-height:0}
+  body.vn-single #vnText{font-size:.95rem;line-height:1.4;min-height:4.2em}
+  body.vn-single .vn-menu{margin-top:6px}
+  body.vn-single .vn-menu .vn-next{min-height:40px}
+  body.vn-single .vn-menu button:not(.vn-next){min-height:30px}
+  body.vn-single #vnControls{max-height:36svh}
+}
+
+/* ---------- Telas largas: cenário panorâmico, personagens nas laterais e escolhas no meio ---------- */
+@media(min-width:760px){
+  body.vn-single .visual-novel{
+    background:url(vn-bg-wide.svg) center bottom/cover no-repeat,linear-gradient(180deg,#6fa8ff,#ffd2b3 60%,#7a3b5d);
+  }
+  body.vn-single .vn-stage{padding:120px 5vw 14px;justify-content:space-between}
+  body.vn-single .vn-goat{--s:min(22vw,260px)}
+  body.vn-single .vn-goat.small{--s:min(20vw,240px);margin-left:0}
+  body.vn-single .vn-choices{width:min(360px,40vw);top:clamp(150px,28svh,260px)}
+  body.vn-single .vn-dialogue{width:min(820px,92vw);margin-left:auto;margin-right:auto}
+  body.vn-single #languageCornerBtn{top:calc(86px + env(safe-area-inset-top))}
+}
+
+@media(prefers-reduced-motion:reduce){
+  body.vn-single .vn-goat,body.vn-single .vn-choice{animation:none}
+}

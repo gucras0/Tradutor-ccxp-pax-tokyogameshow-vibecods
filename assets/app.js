@@ -198,15 +198,18 @@ let visualNovelLines=[
  ['Homem Cabra','Posso começar? Vou pesquisar glossários em fóruns e fontes abertas, ler o PDF, montar o glossário, traduzir por partes, auditar, uniformizar, diagramar e baixar o livro. Aperte “Estou com sorte”.']
 ];
 let vnIndex=0;
+let vnUi=null; // textos do menu no idioma escolhido (preenchido em translatePageLanguage)
 function renderVisualNovel(){
   const name=document.getElementById('vnName'); const text=document.getElementById('vnText'); if(!name||!text)return;
   name.textContent=visualNovelLines[vnIndex][0]; startVnTypewriter(visualNovelLines[vnIndex][1]);
-  const vn=document.querySelector('.visual-novel'); vn?.classList.toggle('speaking-man',name.textContent.includes('Homem')); vn?.classList.toggle('speaking-woman',name.textContent.includes('Mulher'));
+  // quem fala é sempre o Homem Cabra, em qualquer idioma; só a Mulher Cabra passa a vez
+  const vn=document.querySelector('.visual-novel'); const womanSpeaks=name.textContent.includes('Mulher'); vn?.classList.toggle('speaking-man',!womanSpeaks); vn?.classList.toggle('speaking-woman',womanSpeaks);
   const controls=document.getElementById('vnControls'); const storage=document.getElementById('vnControlStorage');
   if(controls&&storage){ vnControlGroups.flat().forEach(el=>storage.appendChild(el)); (vnControlGroups[vnIndex]||[]).forEach(el=>controls.appendChild(el)); }
   const choices=document.querySelector('.vn-choices'); if(choices) choices.style.display=vnIndex===0?'grid':'none';
   const chat=document.getElementById('vnChatInput'); if(chat) chat.placeholder=['Responda: sim, quero traduzir','Qual IA você trouxe?','Já escolheu o PDF?','Para qual língua?','Tem arquivo de treinamento?','Diga: traduz meu livro'][vnIndex];
-  const next=document.getElementById('vnNextBtn'); if(next) next.textContent=vnIndex===5?'Começar tradução':'Próxima página';
+  const menu=(vnUi||VN_I18N['português brasileiro']).menu;
+  const next=document.getElementById('vnNextBtn'); if(next) next.textContent=vnIndex===5?menu[6]:menu[1];
 }
 document.getElementById('vnNextBtn')?.addEventListener('click',()=>{
   if(vnIndex===2 && !document.getElementById('simpleOriginalPdf')?.files?.length){ document.getElementById('vnText').textContent='Ainda falta o livro. Toque em “PDF original”, escolha o arquivo e depois aperte Próxima página.'; return; }
@@ -235,7 +238,7 @@ function translatePageLanguage(){
  document.title=t.title; const h1=document.querySelector('h1'); if(h1)h1.textContent=t.title;
  const btn=document.getElementById('makeBookBtn'); if(btn)btn.textContent=t.lucky;
  const login=document.querySelector('.login-top p strong'); if(login)login.textContent=t.login;
- const ui=VN_I18N[lang]; if(ui){ document.documentElement.lang=ui.code; visualNovelLines=ui.lines.map(text=>[ui.name,text]); ['vnBackBtn','vnNextBtn','vnSaveBtn','vnLoadBtn','vnLogBtn','vnAutoBtn'].forEach((id,i)=>{const el=document.getElementById(id); if(el)el.textContent=ui.menu[i];}); document.querySelectorAll('.vn-choice').forEach((el,i)=>{if(ui.choices[i])el.textContent=ui.choices[i];}); const corner=document.getElementById('languageCornerBtn'); if(corner){corner.setAttribute('aria-label',ui.button);} renderVisualNovel(); }
+ const ui=VN_I18N[lang]; if(ui){ vnUi=ui; document.documentElement.lang=ui.code; visualNovelLines=ui.lines.map(text=>[ui.name,text]); ['vnBackBtn','vnNextBtn','vnSaveBtn','vnLoadBtn','vnLogBtn','vnAutoBtn'].forEach((id,i)=>{const el=document.getElementById(id); if(el)el.textContent=ui.menu[i];}); document.querySelectorAll('.vn-choice').forEach((el,i)=>{if(ui.choices[i])el.textContent=ui.choices[i];}); const corner=document.getElementById('languageCornerBtn'); if(corner){corner.setAttribute('aria-label',ui.button);} renderVisualNovel(); }
 }
 document.getElementById('targetLanguage')?.addEventListener('change',translatePageLanguage);
 

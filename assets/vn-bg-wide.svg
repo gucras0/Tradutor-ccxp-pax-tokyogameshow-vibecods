@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6fa8ff"/>
+      <stop offset=".34" stop-color="#b7c8ff"/>
+      <stop offset=".52" stop-color="#ffd2b3"/>
+      <stop offset=".66" stop-color="#f7a3be"/>
+      <stop offset="1" stop-color="#7a3b5d"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fffbe0"/>
+      <stop offset=".35" stop-color="#ffe9a8" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffd1a0" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="win" width="16" height="18" patternUnits="userSpaceOnUse">
+      <rect x="4" y="5" width="6" height="8" fill="#ffd54f" opacity=".8"/>
+    </pattern>
+    <g id="far">
+      <rect x="-20" y="459" width="60" height="451"/>
+      <rect x="43" y="446" width="81" height="464"/>
+      <rect x="124" y="452" width="74" height="458"/>
+      <rect x="200" y="447" width="77" height="463"/>
+      <rect x="281" y="444" width="53" height="466"/>
+      <rect x="334" y="493" width="67" height="417"/>
+      <rect x="401" y="451" width="55" height="459"/>
+      <rect x="460" y="447" width="67" height="463"/>
+      <rect x="533" y="455" width="76" height="455"/>
+      <rect x="610" y="520" width="80" height="390"/>
+      <rect x="694" y="513" width="43" height="397"/>
+      <rect x="741" y="446" width="65" height="464"/>
+      <rect x="807" y="511" width="42" height="399"/>
+      <rect x="855" y="477" width="48" height="433"/>
+      <rect x="906" y="509" width="49" height="401"/>
+      <rect x="955" y="479" width="76" height="431"/>
+      <rect x="1035" y="463" width="83" height="447"/>
+      <rect x="1118" y="513" width="77" height="397"/>
+      <rect x="1200" y="487" width="52" height="423"/>
+      <rect x="1252" y="531" width="75" height="379"/>
+      <rect x="1327" y="447" width="76" height="463"/>
+      <rect x="1407" y="503" width="53" height="407"/>
+      <rect x="1465" y="494" width="74" height="416"/>
+      <rect x="1545" y="499" width="60" height="411"/>
+      <rect x="1609" y="486" width="69" height="424"/>
+    </g>
+    <g id="near">
+      <rect x="-20" y="543" width="65" height="367"/>
+      <rect x="46" y="593" width="55" height="317"/>
+      <rect x="103" y="583" width="83" height="327"/>
+      <rect x="188" y="577" width="96" height="333"/>
+      <rect x="286" y="529" width="88" height="381"/>
+      <rect x="374" y="573" width="82" height="337"/>
+      <rect x="457" y="563" width="98" height="347"/>
+      <rect x="556" y="582" width="109" height="328"/>
+      <rect x="668" y="529" width="52" height="381"/>
+      <rect x="724" y="560" width="86" height="350"/>
+      <rect x="812" y="564" width="94" height="346"/>
+      <rect x="910" y="594" width="81" height="316"/>
+      <rect x="994" y="531" width="54" height="379"/>
+      <rect x="1050" y="528" width="80" height="382"/>
+      <rect x="1130" y="559" width="96" height="351"/>
+      <rect x="1230" y="577" width="93" height="333"/>
+      <rect x="1325" y="569" width="95" height="341"/>
+      <rect x="1422" y="579" width="51" height="331"/>
+      <rect x="1475" y="598" width="60" height="312"/>
+      <rect x="1535" y="527" width="81" height="383"/>
+      <rect x="1617" y="556" width="99" height="354"/>
+    </g>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1180" cy="470" r="190" fill="url(#sun)"/>
+  <circle cx="1180" cy="470" r="58" fill="#fff6cf"/>
+
+  <g fill="#fff" opacity=".6">
+    <ellipse cx="260" cy="150" rx="120" ry="20"/>
+    <ellipse cx="330" cy="132" rx="70" ry="16"/>
+    <ellipse cx="900" cy="110" rx="110" ry="18"/>
+    <ellipse cx="1380" cy="190" rx="130" ry="20"/>
+    <ellipse cx="620" cy="280" rx="140" ry="16" opacity=".7"/>
+  </g>
+
+  <use href="#far" fill="#b88fc0" opacity=".7"/>
+
+  <g fill="none" stroke="#9b6fa8" stroke-width="3" opacity=".75">
+    <path d="M520 330 L486 520 M520 330 L554 520 M503 430 L537 430 M494 480 L546 480 M520 330 L520 296"/>
+  </g>
+
+  <use href="#near" fill="#4a2149"/>
+  <use href="#near" fill="url(#win)" opacity=".55"/>
+
+  <rect y="690" width="1600" height="210" fill="#2b1b2e"/>
+</svg>
