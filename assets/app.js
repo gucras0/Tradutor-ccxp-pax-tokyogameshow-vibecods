@@ -2,7 +2,7 @@ import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvid
 const $=id=>document.getElementById(id);
 const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0};
 const scenes=[
- 'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG, aquilo que você usa para louvar-me. Vamos passo a passo?',
+ 'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG, aquilo que você usa para louvar-me. Este método usa outros livros como referência para a tradução e para o vocabulário. Vamos passo a passo?',
  'Primeiro: qual IA vai te acompanhar? Toque numa IA para fazer login. Depois volte e aperte “Já fiz login, continuar”.',
  'Agora faça upload dos livros. Na barra lateral flutuante, escolha o que traduzir e o que é referência. Por exemplo, para traduzir um módulo de SWADE, você precisa do livro básico e dos compêndios, assim como o resto dos livros da linha que já foram traduzidos.',
  'De qual língua para qual língua eu traduzo? Pode escrever qualquer língua do planeta, inclusive língua indígena pouco conhecida.',
