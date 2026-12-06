@@ -49,8 +49,8 @@ $('saveTranslationBtn').onclick=()=>{const p=state.parts[state.activePart]; if(!
 $('exportMdBtn').onclick=()=>download('livro-traduzido.md', exportMarkdown(state));
 $('exportReportBtn').onclick=()=>download('relatorio-traducao.md', exportReport(state));
 
-function providerOptions(){ const targetLanguage=document.getElementById('targetLanguage')?.value || 'português brasileiro';
-  return {targetLanguage,  provider:$('aiProvider').value, apiKey:$('aiKey').value.trim(), model:$('aiModel').value.trim(), endpoint:$('aiEndpoint').value.trim() };
+function providerOptions(){ const targetLanguage=document.getElementById('targetLanguage')?.value || 'português brasileiro'; const sourceLanguage=document.getElementById('sourceLanguage')?.value || 'detectar automaticamente';
+  return {targetLanguage, sourceLanguage,  provider:$('aiProvider').value, apiKey:$('aiKey').value.trim(), model:$('aiModel').value.trim(), endpoint:$('aiEndpoint').value.trim() };
 }
 function rememberKey(){
   if($('rememberKey').checked && $('aiKey').value) sessionStorage.setItem('tradutor-ai-key', $('aiKey').value);
@@ -131,3 +131,13 @@ $('seniorNextBtn').onclick=()=>{ const total=document.querySelectorAll('main > s
 $('clearBtn').onclick=()=>{localStorage.removeItem('tradutor-livros-rpg'); location.reload();};
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
+
+function showUploadedFileNames(){
+  document.querySelectorAll('input[type="file"]').forEach(input=>{
+    let label=document.querySelector(`[data-file-name-for="${input.id}"]`);
+    if(!label){ label=document.createElement('span'); label.className='uploaded-file-name'; label.dataset.fileNameFor=input.id; input.insertAdjacentElement('afterend',label); }
+    const update=()=>{ label.textContent=input.files?.[0] ? ` ✓ ${input.files[0].name}` : ''; };
+    input.addEventListener('change',update); update();
+  });
+}
+showUploadedFileNames();
