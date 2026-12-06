@@ -7,3 +7,4 @@ button,.file{display:inline-block;border:0;border-radius:999px;background:var(--
 label{display:block;margin:12px 0;font-weight:650}input[type=number]{width:90px;padding:10px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--text)}
 textarea{width:100%;border:1px solid var(--border);border-radius:14px;padding:12px;background:transparent;color:var(--text);font:inherit}
 .parts{display:grid;gap:10px}.part{border:1px solid var(--border);border-radius:14px;padding:12px;text-align:left;background:transparent;color:var(--text);width:100%}.part.active{outline:3px solid var(--accent)}.report{white-space:pre-wrap;background:rgb(0 0 0/.06);border-radius:14px;padding:12px;overflow:auto}
+.help{color:var(--muted);margin:2px 0 12px;line-height:1.45}.help strong{color:var(--text)}
