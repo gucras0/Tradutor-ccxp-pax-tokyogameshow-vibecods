@@ -1,5 +1,5 @@
-import * as pdfjsLib from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs';
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, installPostMessageApi } from './api.js';
+installPostMessageApi();
 
 const $ = id => document.getElementById(id);
 const state = JSON.parse(localStorage.getItem('tradutor-livros-rpg') || '{"pages":[],"parts":[],"glossary":[],"activePart":0,"pdfName":""}');
@@ -11,36 +11,13 @@ function download(name, text){
   a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
   a.download=name; a.click(); URL.revokeObjectURL(a.href);
 }
-function parseGlossary(text){
-  return text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean).filter(l=>!/^termo original/i.test(l)).map(line=>{
-    const cols=line.replace(/^\||\|$/g,'').split(/[,|]/).map(c=>c.trim());
-    return {original:cols[0]||'', translation:cols[1]||'', forbidden:(cols[2]||'').split(';').map(s=>s.trim()).filter(Boolean), source:cols[3]||''};
-  }).filter(g=>g.original && g.translation);
-}
 function makeParts(){
   const per=Math.max(1, Number($('pagesPerPart').value)||5);
-  state.parts=[];
-  for(let i=0;i<state.pages.length;i+=per){
-    const slice=state.pages.slice(i,i+per);
-    state.parts.push({start:i+1,end:i+slice.length,source:slice.map((t,j)=>`<!-- página ${i+j+1} -->\n${t}`).join('\n\n'),translation:'',status:'pendente',report:''});
-  }
+  state.parts=makeApiParts(state.pages, per);
   state.activePart=0;
 }
-function promptFor(part){
-  const glossary=state.glossary.map(g=>`- ${g.original} = ${g.translation}${g.forbidden.length?` (proibido: ${g.forbidden.join(', ')})`:''}${g.source?` [fonte: ${g.source}]`:''}`).join('\n') || '- Nenhum glossário carregado.';
-  return `Traduza o trecho abaixo para português brasileiro, sem resumir e sem inventar termos.\n\nRegras:\n- Fontes oficiais e glossário mandam na terminologia.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n- Preserve títulos, listas, tabelas e dados como d4 e 2d6+2.\n- Responda só com a tradução em Markdown.\n\nGlossário:\n${glossary}\n\nTrecho:\n${part.source}`;
-}
-function qa(part){
-  const issues=[];
-  for(let p=part.start;p<=part.end;p++) if(!part.translation.includes(`<!-- página ${p} -->`)) issues.push(`Falta marcador da página ${p}.`);
-  const lower=part.translation.toLowerCase(), source=part.source.toLowerCase();
-  for(const g of state.glossary){
-    for(const bad of g.forbidden) if(lower.includes(bad.toLowerCase())) issues.push(`Termo proibido encontrado: ${bad} (use ${g.translation}).`);
-    if(source.includes(g.original.toLowerCase()) && !lower.includes(g.translation.toLowerCase())) issues.push(`Termo obrigatório não usado: ${g.original} = ${g.translation}.`);
-  }
-  if(part.translation.trim().length < Math.max(80, part.source.length*0.25)) issues.push('Tradução vazia ou curta demais para o trecho.');
-  return issues.length ? issues.join('\n') : 'Conferência básica aprovada: marcadores e termos verificados.';
-}
+function promptFor(part){ return buildPrompt(part, state.glossary); }
+function qa(part){ return qaTranslation(part, state.glossary).report; }
 function render(){
   $('pdfStatus').textContent = state.pdfName ? `${state.pdfName}: ${state.pages.length} página(s) extraída(s).` : 'Nenhum PDF escolhido.';
   $('glossaryStatus').textContent = state.glossary.length ? `${state.glossary.length} termo(s) no glossário.` : 'Nenhum glossário carregado.';
@@ -60,12 +37,7 @@ $('pdfFile').addEventListener('change',e=>{pdfFile=e.target.files[0]; $('extract
 $('extractBtn').onclick=async()=>{
   if(!pdfFile) return;
   $('pdfStatus').textContent='Extraindo no navegador...';
-  const pdf=await pdfjsLib.getDocument({data:await pdfFile.arrayBuffer()}).promise;
-  state.pages=[]; state.pdfName=pdfFile.name;
-  for(let n=1;n<=pdf.numPages;n++){
-    const page=await pdf.getPage(n), tc=await page.getTextContent();
-    state.pages.push(tc.items.map(item=>item.str).join(' ').replace(/\s+/g,' ').trim());
-  }
+  state.pages=await extractPdfPages(pdfFile); state.pdfName=pdfFile.name;
   const empty=state.pages.filter(t=>t.length<20).length;
   makeParts(); save(); render();
   if(empty) $('pdfStatus').textContent += ` Aviso: ${empty} página(s) com pouco texto; pode ser arte ou PDF escaneado/OCR.`;

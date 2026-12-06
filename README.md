@@ -24,6 +24,16 @@ O aplicativo carrega o “treinamento” da tradução:
 
 A parte mecânica roda local no celular. A tradução pode vir da IA escolhida pelo usuário.
 
+## API para outros softwares
+
+Qualquer software pode usar o Tradutor por módulo JavaScript, iframe com `postMessage` ou REST via Worker serverless. A descoberta fica em `api/v1/info.json`, o contrato REST em `api/v1/openapi.json` e o guia completo em [docs/API.md](docs/API.md).
+
+```js
+import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
+```
+
+O GitHub Pages serve o site, o módulo JavaScript e os documentos de descoberta. Como Pages é hospedagem estática e não executa POST, os endpoints REST rodam pelo código em `worker/` quando publicado em um serviço serverless.
+
 ## Opções de IA
 
 1. **Copiar/colar manual** — Google AI/Gemini, Claude, Muse, ChatGPT, DeepSeek, Qwen, Kimi ou qualquer chat. O app gera o prompt da parte e recebe a resposta colada.
