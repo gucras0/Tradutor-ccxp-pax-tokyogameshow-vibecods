@@ -421,3 +421,8 @@ window.multiFiles=[];window.hasTranslateFile=()=>window.multiFiles.some(x=>x.rol
  btn.onclick=()=>{const m=url.value.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||url.value.match(/[?&]id=([\w-]+)/);out.innerHTML=m?`<iframe title="Google Drive" src="https://drive.google.com/file/d/${m[1]}/preview" allowfullscreen></iframe>`:'Link do Drive não reconhecido.';};
  const scribd=label.querySelector('.scribd-plugin'); if(scribd)scribd.insertAdjacentElement('afterend',box);else label.appendChild(box);
 })();
+(function speedUp(){
+ document.querySelectorAll('img[src*="tutorial-bosnia"]').forEach(img=>{img.dataset.src=img.src;img.removeAttribute('src');});
+ const frame=document.querySelector('iframe[src*="youtube"]');
+ if(frame){const src=frame.src;frame.removeAttribute('src');const load=()=>{if(!frame.src)frame.src=src;};addEventListener('pointerdown',load,{once:true});setTimeout(load,3000);}
+})();
