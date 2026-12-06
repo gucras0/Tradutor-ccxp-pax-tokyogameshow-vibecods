@@ -19,3 +19,7 @@ progress{width:100%;height:28px}small{line-height:1.4}
 .upload-row select{min-height:42px;padding:6px}.upload-row button{min-height:38px;padding:6px 10px}
 @media(max-width:560px){.grid{grid-template-columns:1fr}#music{width:112px;height:64px}#dialogue{max-height:72svh}}
 .uploads input[type=checkbox]{width:auto;min-height:auto}#dialogue>p:last-child{padding-left:118px}
+
+.uploads:not(.open)>:not(button){display:none}
+.uploads>button{width:100%}
+@media(max-width:560px){.uploads{top:auto;bottom:84px;right:8px;width:min(300px,86vw);max-height:46svh;padding:8px}.uploads:not(.open){width:auto}.upload-row{font-size:.82rem}}

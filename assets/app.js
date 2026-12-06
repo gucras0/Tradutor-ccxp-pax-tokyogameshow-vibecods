@@ -1,6 +1,6 @@
 import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js';
 const $=id=>document.getElementById(id);
-const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false};
+const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,uploadsOpen:innerWidth>560};
 const scenes=[
  'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG, aquilo que você usa para louvar-me. Este método usa outros livros como referência para a tradução e para o vocabulário. Vamos passo a passo?',
  'Primeiro: qual IA vai te acompanhar? Toque numa IA para fazer login. Depois volte e aperte “Já fiz login, continuar”.',
@@ -16,7 +16,7 @@ function renderUploads(){
  if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';document.body.append(bar)}
  const mb=role=>state.files.filter(x=>!role||x.role===role).reduce((n,x)=>n+x.file.size,0)/1048576;
  const totalMB=mb(),translateMB=mb('traduzir'),refMB=mb('referencia');
- bar.replaceChildren(el('strong',`Uploads (${state.files.length})`),el('small',`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: 40 MB)`),el('small',`Referências: ${refMB.toFixed(1)} MB (limite recomendado: 20 MB)`),el('small',`Total: ${totalMB.toFixed(1)} MB (limite recomendado no Android: 60 MB)`));
+ bar.className='uploads'+(state.uploadsOpen?' open':'');bar.replaceChildren(button(`Uploads (${state.files.length}) ${state.uploadsOpen?'▾':'▸'}`,()=>{state.uploadsOpen=!state.uploadsOpen;render()}),el('small',`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: 40 MB)`),el('small',`Referências: ${refMB.toFixed(1)} MB (limite recomendado: 20 MB)`),el('small',`Total: ${totalMB.toFixed(1)} MB (limite recomendado no Android: 60 MB)`));
  const label=el('label');const toggle=el('input');toggle.type='checkbox';toggle.checked=state.noLimits;toggle.onchange=()=>{state.noLimits=toggle.checked;render()};label.append(toggle,document.createTextNode(' Tirar os limites (computador melhor)'));bar.append(label);
  if(!state.noLimits&&(translateMB>40||refMB>20||totalMB>60))bar.append(el('small','Passou do limite recomendado: pode dar memória insuficiente. Traduza por partes e coloque menos referências de cada vez.'));
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
