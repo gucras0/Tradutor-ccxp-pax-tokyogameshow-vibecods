@@ -394,3 +394,4 @@ function detectWebsiteLanguage(){
     const [url,btn,out]=box.children; btn.onclick=()=>{ const m=url.value.match(/scribd\.com\/(?:document|embeds)\/(\d+)/); out.innerHTML=m?`<iframe title="Scribd" src="https://www.scribd.com/embeds/${m[1]}/content" allowfullscreen></iframe>`:'Link do Scribd não reconhecido.'; };
     anchor.appendChild(box); }
 })();
+document.querySelectorAll('.vn-goat').forEach(img=>img.alt='Homem Cabra');

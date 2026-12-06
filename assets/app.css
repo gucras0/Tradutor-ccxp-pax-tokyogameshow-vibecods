@@ -157,3 +157,8 @@ body.vn-single .vn-stage{justify-content:center;align-items:center;padding-botto
 body.vn-single .vn-goat.small{display:none!important}
 body.vn-single .vn-goat{width:min(62vw,300px);max-width:300px;max-height:52svh;margin:0 auto;filter:none!important;transform:none!important}
 body.vn-single .vn-goat{width:min(88vw,520px);max-width:520px;max-height:68svh}
+
+/* Acabamento final */
+body.vn-single .visual-novel::before{background-size:min(96vw,760px) auto;opacity:.42}
+body.vn-single .ritual-goat{display:none!important}
+body.vn-single .vn-dialogue{padding-bottom:calc(54px + env(safe-area-inset-bottom))}
