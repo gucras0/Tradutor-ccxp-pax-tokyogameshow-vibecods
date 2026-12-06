@@ -342,7 +342,7 @@ document.querySelector('.vn-dialogue')?.addEventListener('click',event=>{
 function detectWebsiteLanguage(){
   const map={pt:'português brasileiro',ja:'japonês',en:'inglês',es:'espanhol',it:'italiano',de:'alemão',ar:'árabe',ko:'coreano',fr:'francês',ru:'russo',hi:'hindi',gn:'guarani'};
   for(const raw of navigator.languages||[navigator.language]){ const code=(raw||'').toLowerCase(); if(code.startsWith('zh-tw')||code.startsWith('zh-hk')||code.startsWith('zh-mo'))return 'chinês tradicional de Taiwan'; if(code.startsWith('zh'))return 'chinês simplificado'; const found=map[code.split('-')[0]]; if(found)return found; }
-  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; if(tz.startsWith('America/Sao_Paulo')||tz.startsWith('America/Fortaleza')||tz.startsWith('America/Recife'))return 'português brasileiro'; if(tz==='Asia/Taipei')return 'chinês tradicional de Taiwan'; if(tz==='Asia/Tokyo')return 'japonês'; return 'inglês';
+  return 'inglês';
 }
 (function setupLanguageAccessibility(){
   document.getElementById('flagScreen')?.remove();
@@ -350,23 +350,8 @@ function detectWebsiteLanguage(){
   const labels={'português brasileiro':'🇧🇷 Português','japonês':'🇯🇵 日本語','inglês':'🇺🇸 English','espanhol':'🇪🇸 Español','italiano':'🇮🇹 Italiano','alemão':'🇩🇪 Deutsch','árabe':'🇸🇦 العربية','chinês simplificado':'🇨🇳 中文','chinês tradicional de Taiwan':'🇹🇼 台灣中文','coreano':'🇰🇷 한국어','francês':'🇫🇷 Français','russo':'🇷🇺 Русский','hindi':'🇮🇳 हिन्दी','guarani':'🏳️ Guarani'};
   Object.entries(labels).forEach(([value,label])=>{ const option=document.createElement('option'); option.value=value; option.textContent=label; select.appendChild(option); });
   document.body.appendChild(select);
-  const cookieLang=decodeURIComponent((document.cookie.match(/(?:^|; )tradutor-lingua=([^;]*)/)||[])[1]||''); const lang=labels[cookieLang]?cookieLang:detectWebsiteLanguage(); select.value=lang; document.cookie='tradutor-lingua='+encodeURIComponent(lang)+'; max-age=31536000; path=/; SameSite=Lax';
+  const lang=detectWebsiteLanguage(); select.value=lang; SameSite=Lax';
   const target=document.getElementById('targetLanguage');
   if(target){ target.value=lang; target.dispatchEvent(new Event('change')); }
-  const mic=document.createElement('button'); mic.id='micLanguageBtn'; mic.type='button'; mic.textContent='🎙️'; mic.setAttribute('aria-label','Identificar língua pelo microfone'); document.body.appendChild(mic);
-  mic.onclick=async()=>{
-    const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!Recognition){ mic.textContent='🎙️×'; return; }
-    try{ const stream=await navigator.mediaDevices.getUserMedia({audio:true}); stream.getTracks().forEach(track=>track.stop()); }catch{ return; }
-    const rec=new Recognition(); rec.lang=navigator.language||'pt-BR'; rec.interimResults=false; mic.textContent='🎙️…';
-    rec.onresult=event=>{
-      const text=(event.results[0][0].transcript||'').toLowerCase();
-      const rules=[['japonês',/[\u3040-\u30ff]/],['coreano',/[\uac00-\ud7af]/],['árabe',/[\u0600-\u06ff]/],['russo',/[\u0400-\u04ff]/],['hindi',/[\u0900-\u097f]/],['chinês simplificado',/[\u4e00-\u9fff]/],['português brasileiro',/\b(olá|obrigado|livro|traduzir|português)\b/],['espanhol',/\b(hola|gracias|libro|traducir|español)\b/],['inglês',/\b(hello|thanks|book|translate|english)\b/],['francês',/\b(bonjour|merci|livre|traduire|français)\b/],['alemão',/\b(hallo|danke|buch|übersetzen|deutsch)\b/],['italiano',/\b(ciao|grazie|libro|tradurre|italiano)\b/]];
-      const found=rules.find(([,pattern])=>pattern.test(text))?.[0];
-      if(found){ select.value=found; select.dispatchEvent(new Event('change')); }
-      mic.textContent='🎙️';
-    };
-    rec.onerror=()=>{mic.textContent='🎙️';}; rec.onend=()=>{mic.textContent='🎙️';}; rec.start();
-  };
-  select.onchange=()=>{ document.cookie='tradutor-lingua='+encodeURIComponent(select.value)+'; max-age=31536000; path=/; SameSite=Lax'; if(target){ target.value=select.value; target.dispatchEvent(new Event('change')); } };
+  select.onchange=()=>{ if(target){ target.value=select.value; target.dispatchEvent(new Event('change')); } };
 })();
