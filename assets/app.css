@@ -103,3 +103,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .flag-screen.language-hidden{display:none!important}
 
 #languageCornerBtn{width:auto;max-width:46vw}
+
+#micLanguageBtn{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:60;width:52px;min-height:52px;border-radius:999px;background:#fff;border:3px solid #7a3b5d}
