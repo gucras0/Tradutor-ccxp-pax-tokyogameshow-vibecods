@@ -143,7 +143,9 @@ export async function extractPdfDocument(input) {
     pageSizes.push({ width: viewport.width, height: viewport.height });
     const textContent = await page.getTextContent();
     pages.push(textContent.items.map(item => item.str).join(' ').replace(/\s+/g, ' ').trim());
+    page.cleanup();
   }
+  await pdf.destroy();
   return { pages, pageSizes };
 }
 

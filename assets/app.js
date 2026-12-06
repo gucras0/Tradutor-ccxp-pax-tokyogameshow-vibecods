@@ -14,7 +14,7 @@ function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(ne
 function renderUploads(){
  let bar=$('uploads');
  if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';document.body.append(bar)}
- bar.replaceChildren(el('strong',`Uploads (${state.files.length})`));
+ const totalMB=state.files.reduce((n,x)=>n+x.file.size,0)/1048576;bar.replaceChildren(el('strong',`Uploads (${state.files.length}) · ${totalMB.toFixed(1)} MB`));if(totalMB>60)bar.append(el('small','Arquivos pesados: se der memória insuficiente, traduza por partes e coloque menos livros de referência de cada vez.'));
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
  state.files.forEach((item,i)=>{
   const row=el('div',null,'upload-row');row.append(el('span',item.file.name));
@@ -76,7 +76,7 @@ async function start(){
   download('livro-traduzido.pdf',result.pdfBytes,'application/pdf');
   download('livro-inteiro-markdown.zip',result.markdownZip.zipBytes,'application/zip');
   state.progress=100;state.status='Livro pronto para imprimir. Baixei o PDF e o Markdown inteiro em ZIP.';render();
- }catch(e){state.status=`Parou aqui: ${e.message}`;render()}
+ }catch(e){state.status=/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`;render()}
 }
 $('back').onclick=()=>go(state.scene-1);
 $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
