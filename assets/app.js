@@ -48,6 +48,11 @@ function fileControls(c){
   const select=el('select');select.innerHTML='<option value="traduzir">Arquivo a ser traduzido</option><option value="referencia">Arquivo de referência</option>';select.value=item.role;select.onchange=()=>item.role=select.value;row.append(select);card.append(row);
  }
  c.append(card);
+ const any=el('div',null,'card');any.append(el('strong','Abrir um link qualquer'));
+ const anyUrl=el('input');anyUrl.type='url';anyUrl.placeholder='Cole qualquer link';
+ const anyOut=el('div');
+ any.append(anyUrl,button('Abrir link',()=>{if(anyUrl.value)location.href=anyUrl.value}),button('Importar link para traduzir',async()=>{try{const r=await fetch(anyUrl.value);if(!r.ok)throw new Error(r.status);const blob=await r.blob();state.files.push({file:new File([blob],'arquivo-do-link.pdf',{type:blob.type||'application/pdf'}),role:'traduzir'});render()}catch(e){anyOut.textContent='Não consegui importar esse link direto. Abra o link, baixe o arquivo e faça upload.'}},'secondary'),button('Fazer upload',()=>input.click(),'secondary'),anyOut);
+ c.append(any);
  for(const [name,placeholder,pattern,src] of [
   ['Abrir do Scribd','Cole aqui o link inteiro do Scribd',/scribd\.com\/(?:document|embeds)\/(\d+)/,id=>`https://www.scribd.com/embeds/${id}/content`],
   ['Abrir do Drive','Link do Drive (opcional)',/drive\.google\.com\/file\/d\/([\w-]+)/,id=>`https://drive.google.com/file/d/${id}/preview`]
