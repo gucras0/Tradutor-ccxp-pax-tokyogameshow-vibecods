@@ -57,6 +57,8 @@ Visuell roman på en enda skärm: Getmannen — från jazzbandet Rubik's Cube Hu
 
 ### Lägen
 
+**Vad den översätter:** rollspelsböcker i PDF, manga, serier och undertexter (SRT, VTT och ASS).
+
 - **Bok:** sättning sida för sida i originalets storlek och sidantal, spalter upptäckta från geometrin (1, 2 eller 3), inbäddad konst extraherad och satt tillbaka på plats, titlar, listor, rutor och tabeller som block, typsnitt anpassat per sida utan översvämning och erkännande bara på sidan med uppgifter. Standarden är lika med eller bättre än de handsatta böckerna i detta projekt; där den försämras varnar skärmen och justeringsrapporten per sida beskriver det — den låtsas aldrig vara likadan.
 - **Manga:** bilder eller CBZ markerade Översätt går genom OCR i webbläsaren, pratbubblor lästa från höger till vänster, översättning i partier och ritning tillbaka; ut kommer CBZ + PDF + rapport. Manga som redan översatts till engelska förblir höger→vänster: välj Manga på läskontakten, eftersom automatiken efter språk kan ta fel.
 - **Västerländsk serie:** läsning från vänster till höger och pratbubblans bakgrundsfärg provtagen från originalet — gul berättarruta förblir gul, mörk bakgrund får vit text. Manga och serie samexisterar; kontakten är Automatisk (japanska = manga, resten = serie; med språk på upptäckt, skriftprov på första sidan: kana/kanji = manga, latinskt = serie) eller manuell, och det manuella valet bestämmer alltid.

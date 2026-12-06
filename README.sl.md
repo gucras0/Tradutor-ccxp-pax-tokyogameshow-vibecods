@@ -57,6 +57,8 @@ Vizualna novela na enem zaslonu: Kozji človek — iz jazz skupine Rubik's Cube 
 
 ### Načini
 
+**Kaj prevaja:** knjige iger vlog v PDF, mango, stripe in podnapise (SRT, VTT in ASS).
+
 - **Knjiga:** postavitev stran za stranjo v velikosti in številu strani izvirnika, stolpci zaznani iz geometrije (1, 2 ali 3), vgrajena grafika izvlečena in vrnjena na mesto, naslovi, seznami, okvirji in tabele kot bloki, pisava prilagojena strani brez prelivanja in zasluga samo na strani z zaslugami. Standard je enak knjigam, postavljenim ročno v tem projektu, ali boljši od njih; kjer kakovost pade, zaslon opozori in poročilo o poravnavi po straneh podrobno opiše — nikoli se ne pretvarja, da je enako.
 - **Manga:** slike ali CBZ, označeni Prevedi, gredo skozi OCR v brskalniku, oblački se berejo od desne proti levi, prevod v serijah in risanje nazaj; izide CBZ + PDF + poročilo. Manga, že prevedena v angleščino, ostane desno→levo: izberite Mango v stikalu branja, ker samodejna izbira po jeziku lahko zgreši.
 - **Zahodni stripi:** branje od leve proti desni in barva ozadja oblačka vzorčena iz izvirnika — rumeni pripovedni okvir ostane rumen, temno ozadje dobi belo besedilo. Manga in stripi sobivata; stikalo je Samodejno (japonščina = manga, ostalo = stripi; pri jeziku zaznavanja preizkus pisave na prvi strani: kana/kanji = manga, latinica = stripi) ali ročno in ročna izbira vedno vlada.

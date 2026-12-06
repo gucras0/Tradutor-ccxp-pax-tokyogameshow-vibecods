@@ -57,6 +57,8 @@ Novella visuala d'in sulet visur: l'Um-Chavra — da la band da jazz Rubik's Cub
 
 ### Modus
 
+**Tge ch’el translatescha:** cudeschs da gieus da rolla en PDF, manga, comics e sutitels (SRT, VTT ed ASS).
+
 - **Cudesch:** layout pagina per pagina en la grondezza ed il dumber da paginas da l'original, columnas detectadas da la geometria (1, 2 u 3), art integrada extragia e remessa en posiziun, titels, glistas, chaschinas e tabellas sco blocs, scrittura adattada per pagina senza surcurrer e credit mo sin la pagina da credits. Il standard è egual u meglier ch'ils cudeschs fatgs a maun en quest project; nua ch'el sa degrada, il visur avertescha ed il rapport d'allineament per pagina dat detagls — el na fa mai sco sch'el fiss egual.
 - **Manga:** maletgs u CBZ marchads Translatar passan tras OCR en il navigatur, bavels da pleds legids da dretg a sanester, translaziun en bloc e redesegn; sorta CBZ + PDF + rapport. Manga gia translatà en englais resta dretg→sanester: tscherni Manga en il interruttore da lectura, perquai che l'automatic tenor la lingua po far errur.
 - **Comics occidentals:** lectura da sanester a dretg e colur dal fund dal bavel pruvada da l'original — chaschina da narraziun melna resta melna, fund stgir survegn text alv. Manga e comics coexistan; l'interruttore è Automatic (giapunais = manga, rest = comics; cun lingua en detectar, sondagi dal script sin l'emprima pagina: kana/kanji = manga, latin = comics) u manual, e la tscherna manuala cumonda adina.

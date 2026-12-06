@@ -57,6 +57,8 @@ Visueller Roman auf einem einzigen Bildschirm: Der Ziegenmann — von der Jazzba
 
 ### Modi
 
+**Was er übersetzt:** Rollenspielbücher als PDF, Manga, Comics und Untertitel (SRT, VTT und ASS).
+
 - **Buch:** Satz Seite für Seite in Größe und Seitenzahl des Originals, Spalten aus der Geometrie erkannt (1, 2 oder 3), eingebettete Kunst extrahiert und an ihren Platz zurückgesetzt, Titel, Listen, Kästen und Tabellen als Blöcke, Schrift pro Seite ohne Überlauf angepasst und Anerkennung nur auf der Seite mit den Angaben. Der Maßstab ist gleich oder besser als die von Hand gesetzten Bücher in diesem Projekt; wo er schlechter wird, warnt der Bildschirm und der Ausrichtungsbericht pro Seite führt es aus — er tut niemals so, als wäre es gleich.
 - **Manga:** Bilder oder CBZ, die als Übersetzen markiert sind, laufen durch OCR im Browser, Sprechblasen von rechts nach links gelesen, Übersetzung in Stapeln und Zurückzeichnen; heraus kommen CBZ + PDF + Bericht. Schon ins Englische übersetzter Manga bleibt rechts→links: Manga am Leseschalter wählen, weil die Automatik nach Sprache sich irren kann.
 - **Westliche Comics:** Lesen von links nach rechts und Hintergrundfarbe der Sprechblase aus dem Original abgetastet — ein gelber Erzählkasten bleibt gelb, dunkler Hintergrund bekommt weißen Text. Manga und Comics bestehen nebeneinander; der Schalter ist Automatisch (Japanisch = Manga, Rest = Comics; bei Sprache auf Erkennen eine Schriftprobe auf der ersten Seite: Kana/Kanji = Manga, Lateinisch = Comics) oder manuell, und die manuelle Wahl befiehlt immer.

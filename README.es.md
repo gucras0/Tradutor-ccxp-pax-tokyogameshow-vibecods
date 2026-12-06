@@ -57,6 +57,8 @@ Novela visual de pantalla única: el Hombre Cabra — de la banda de jazz Rubik'
 
 ### Modos
 
+**Qué traduce:** libros de RPG en PDF, manga, cómics y subtítulos (SRT, VTT y ASS).
+
 - **Libro:** maquetación página por página en el tamaño y el número de páginas del original, columnas detectadas desde la geometría (1, 2 o 3), arte incrustado extraído y recolocado en su posición, títulos, listas, cajas y tablas como bloques, fuente ajustada por página sin desbordar y crédito solo en la página de créditos. El estándar es igual o mejor que los libros maquetados a mano en este proyecto; donde se degrade, la pantalla avisa y el informe de alineación por página lo detalla — nunca finge ser igual.
 - **Manga:** imágenes o CBZ marcados Traducir pasan por OCR en el navegador, globos leídos de derecha a izquierda, traducción por lotes y dibujo de vuelta; sale CBZ + PDF + informe. El manga ya traducido al inglés sigue de derecha→izquierda: elige Manga en el interruptor de lectura, porque el automático por idioma puede equivocarse.
 - **Historieta occidental:** lectura de izquierda a derecha y color de fondo del globo muestreado del original — la caja de narración amarilla sigue amarilla, el fondo oscuro recibe texto blanco. Manga e historieta coexisten; el interruptor es Automático (japonés = manga, el resto = historieta; con el idioma en detectar, sondeo del sistema de escritura en la primera página: kana/kanji = manga, latino = historieta) o manual, y la elección manual siempre manda.

@@ -57,6 +57,8 @@ Romanzo visivo a schermo unico: l'Uomo Capra — della band jazz Rubik's Cube Hu
 
 ### Modi
 
+**Cosa traduce:** libri di giochi di ruolo in PDF, manga, fumetti e sottotitoli (SRT, VTT e ASS).
+
 - **Libro:** impaginazione pagina per pagina nella dimensione e nel numero di pagine dell'originale, colonne rilevate dalla geometria (1, 2 o 3), arte incorporata estratta e rimessa in posizione, titoli, liste, riquadri e tabelle come blocchi, carattere adattato per pagina senza traboccare e credito solo nella pagina dei crediti. Lo standard è uguale o migliore dei libri impaginati a mano in questo progetto; dove degrada, lo schermo avvisa e il rapporto di allineamento per pagina lo dettaglia — non finge mai di essere uguale.
 - **Manga:** immagini o CBZ segnati Traduci passano per OCR nel browser, fumetti letti da destra a sinistra, traduzione a lotti e ridisegno in posizione; escono CBZ + PDF + rapporto. Un manga già tradotto in inglese resta destra→sinistra: scegli Manga nell'interruttore di lettura, perché l'automatico per lingua può sbagliare.
 - **Fumetto occidentale:** lettura da sinistra a destra e colore di fondo del fumetto campionato dall'originale — riquadro di narrazione giallo resta giallo, fondo scuro riceve testo bianco. Manga e fumetto coesistono; l'interruttore è Automatico (giapponese = manga, resto = fumetto; con lingua in rilevamento, sondaggio della scrittura nella prima pagina: kana/kanji = manga, latino = fumetto) o manuale, e la scelta manuale comanda sempre.

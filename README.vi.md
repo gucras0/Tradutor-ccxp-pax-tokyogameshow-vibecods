@@ -57,6 +57,8 @@ Visual novel một màn hình: Người Dê — của ban nhạc jazz Rubik's Cu
 
 ### Chế độ
 
+**Dịch những gì:** sách RPG dạng PDF, manga, truyện tranh và phụ đề (SRT, VTT và ASS).
+
 - **Sách:** dàn trang từng trang theo kích thước và số trang của bản gốc, các cột được phát hiện từ hình học (1, 2 hoặc 3), tranh nhúng được trích ra và đặt lại đúng chỗ, tiêu đề, danh sách, hộp và bảng thành các khối, phông chữ điều chỉnh từng trang không tràn và ghi công chỉ ở trang ghi công. Tiêu chuẩn bằng hoặc tốt hơn các sách dàn thủ công trong dự án này; nơi nào suy giảm, màn hình cảnh báo và báo cáo căn chỉnh từng trang nêu chi tiết — không bao giờ giả vờ bằng nhau.
 - **Manga:** hình ảnh hoặc CBZ đánh dấu Dịch qua OCR trong trình duyệt, bong bóng đọc từ phải sang trái, dịch theo lô và vẽ lại; ra CBZ + PDF + báo cáo. Manga đã dịch sang tiếng Anh vẫn phải→trái: hãy chọn Manga ở công tắc đọc, vì tự động theo ngôn ngữ có thể sai.
 - **Truyện tranh phương Tây:** đọc từ trái sang phải và màu nền bong bóng lấy mẫu từ bản gốc — hộp dẫn truyện vàng vẫn vàng, nền tối có chữ trắng. Manga và truyện tranh cùng tồn tại; công tắc là Tự động (tiếng Nhật = manga, còn lại = truyện tranh; khi ngôn ngữ ở chế độ phát hiện, thăm dò chữ viết ở trang đầu: kana/kanji = manga, Latinh = truyện tranh) hoặc thủ công, và lựa chọn thủ công luôn thắng.

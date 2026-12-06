@@ -57,6 +57,8 @@ Single-screen visual novel: the Goat Man — from the jazz band Rubik's Cube Hum
 
 ### Modes
 
+**What it translates:** RPG books in PDF, manga, comics and subtitles (SRT, VTT and ASS).
+
 - **Book:** page-by-page layout at the original size and page count, columns detected from the geometry (1, 2 or 3), embedded art extracted and put back in place, titles, lists, boxes and tables as blocks, font fitted per page with no overflow and credit only on the credits page. The standard is equal to or better than the hand-laid-out books in this project; where it degrades, the screen warns and the per-page alignment report details it — it never pretends to be identical.
 - **Manga:** images or CBZ marked Translate go through OCR in the browser, balloons read right to left, batch translation and drawing back in; out come CBZ + PDF + report. Manga already translated into English stays right→left: choose Manga on the reading toggle, because automatic detection by language can get it wrong.
 - **Western comics:** left-to-right reading and balloon background color sampled from the original — a yellow narration box stays yellow, a dark background gets white text. Manga and comics coexist; the toggle is Automatic (Japanese = manga, the rest = comics; with language set to detect, a script probe on the first page: kana/kanji = manga, Latin = comics) or manual, and the manual choice always wins.

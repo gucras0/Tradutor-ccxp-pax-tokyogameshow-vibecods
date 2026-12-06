@@ -57,6 +57,8 @@ Tek ekranlı görsel roman: Rubik's Cube Human Rights caz grubundan, kişinin on
 
 ### Modlar
 
+**Neyi çevirir:** PDF rol yapma oyunu kitapları, manga, çizgi roman ve altyazılar (SRT, VTT ve ASS).
+
 - **Kitap:** özgünün boyutunda ve sayfa sayısında sayfa sayfa dizgi, geometriden algılanan sütunlar (1, 2 veya 3), gömülü sanat çıkarılıp yerine konur, başlıklar, listeler, kutular ve tablolar blok olarak, yazı tipi taşmadan sayfa başına ayarlanır ve kredi yalnızca kredi sayfasında. Standart, bu projede elle dizilmiş kitaplara eşit veya onlardan iyidir; kötüleştiği yerde ekran uyarır ve sayfa hizalama raporu ayrıntı verir — asla eşitmiş gibi yapmaz.
 - **Manga:** Çevir olarak işaretlenen görseller veya CBZ tarayıcıda OCR'dan geçer, konuşma balonları sağdan sola okunur, toplu çeviri ve geri çizim; CBZ + PDF + rapor çıkar. İngilizceye zaten çevrilmiş manga sağ→sol kalır: okuma anahtarında Manga'yı seçin, çünkü dile göre otomatik seçim yanılabilir.
 - **Batı çizgi romanı:** soldan sağa okuma ve balon arka plan rengi özgünden örneklenir — sarı anlatım kutusu sarı kalır, koyu arka plan beyaz metin alır. Manga ve çizgi roman birlikte var olur; anahtar Otomatik (Japonca = manga, geri kalan = çizgi roman; dil algılamada iken ilk sayfada yazı yoklaması: kana/kanji = manga, Latin = çizgi roman) veya elle, ve elle seçim her zaman geçerlidir.

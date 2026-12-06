@@ -57,6 +57,8 @@ Novela visual peteĩ pantalla añónteva: Ava Kavaju — banda de jazz Rubik's C
 
 ### Modo-kuéra
 
+**Mba'e ombohasa:** RPG aranduka PDF-pe, manga, historieta ha ñe'ẽngue (SRT, VTT ha ASS).
+
 - **Aranduka:** diagramación página por página tamaño ha página papapy original-pe, columna oñekuaáva geometría-gui (1, 2 térã 3), arte oĩva ryepýpe oñenohẽva ha oñemoĩ jeýva hendápe, título, lista, caja ha tabla bloque ramo, letra oñemohendáva página página osẽ'ỹre ha crédito crédito página-pe año. Criterio ha'e aranduka ojejapóva po-pe ko proyecto-pe térã iporãve; moõpa oguejy, pantalla omomandu'a ha informe de alineación página por página omombe'u — araka'eve ndojehechaukái ojogua ramo.
 - **Manga:** ta'anga térã CBZ oñemoha'angáva Mbohasa ramo ohasa OCR navegador-pe, globo oñemoñe'ẽ akatúa→asu, mbohasa lote-pe ha oñemboguejy jevy; osẽ CBZ + PDF + informe. Manga oñembohasámava inglés-pe opyta akatúa→asu: eiporavo Manga llave ñemoñe'ẽ reheguápe, automática ñe'ẽ rupi ikatúgui ojejavy.
 - **Kuatia ñe'ẽ occidental:** ñemoñe'ẽ asu→akatúa ha globo fondo color oñembojoja original-gui — caja narración sa'yju opyta sa'yju, fondo pytũ ohupyty texto morotĩ. Manga ha kuatia ñe'ẽ oiko oñondive; llave ha'e Automático (japonés = manga, ambue = kuatia ñe'ẽ; ñe'ẽ oñekuaa hag̃ua oĩramo, jehecha escritura rehegua página peteĩme: kana/kanji = manga, latino = kuatia ñe'ẽ) térã manual, ha jeiporavo manual omotenonde tapia.

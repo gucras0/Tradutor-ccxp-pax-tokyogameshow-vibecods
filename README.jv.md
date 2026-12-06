@@ -57,6 +57,8 @@ Novel visual sak layar: Wong Wedhus — saka band jazz Rubik's Cube Human Rights
 
 ### Mode
 
+**Sing diterjemahake:** buku RPG ing PDF, manga, komik, lan subtitle (SRT, VTT, lan ASS).
+
 - **Buku:** tata letak kaca demi kaca ing ukuran lan cacah kaca asli, kolom dideteksi saka geometri (1, 2, utawa 3), seni sing nempel diekstrak lan dipasang bali ing posisine, judhul, daftar, kothak, lan tabel minangka blok, fon diatur per kaca tanpa luber, lan kredit mung ing kaca kredit. Standare padha utawa luwih apik tinimbang buku sing ditata tangan ing proyek iki; ing ngendi mudhun, layar ngelingake lan laporan penyelarasan per kaca njlentrehake — ora tau ethok-ethok padha.
 - **Manga:** gambar utawa CBZ sing ditandhani Terjemahake ngliwati OCR ing peramban, balon diwaca saka tengen menyang kiwa, diterjemahake berkelompok, lan digambar bali; metu CBZ + PDF + laporan. Manga sing wis diterjemahake ing basa Inggris tetep tengen→kiwa: pilih Manga ing sakelar wacan, amarga otomatis miturut basa bisa kliru.
 - **Komik Kulon:** wacan saka kiwa menyang tengen lan warna latar balon dijupuk contone saka asli — kothak narasi kuning tetep kuning, latar peteng entuk teks putih. Manga lan komik urip bebarengan; sakelare Otomatis (Jepang = manga, sisa = komik; kanthi basa ing deteksi, penelusuran aksara ing kaca kapisan: kana/kanji = manga, Latin = komik) utawa manual, lan pilihan manual tansah menang.

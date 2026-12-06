@@ -57,6 +57,8 @@ Visuele roman op een skerm: die Bokman — van die jazzgroep Rubik's Cube Human 
 
 ### Modusse
 
+**Wat dit vertaal:** rolspelboeke in PDF, manga, strokiesprente en onderskrifte (SRT, VTT en ASS).
+
 - **Boek:** uitleg bladsy vir bladsy in die grootte en aantal bladsye van die oorspronklike, kolomme uit die geometrie bespeur (1, 2 of 3), ingebedde kuns onttrek en teruggeplaas in posisie, titels, lyste, bokse en tabelle as blokke, lettertipe per bladsy aangepas sonder oorloop en krediet net op die kredietbladsy. Die standaard is gelyk aan of beter as die handuitgelegde boeke in hierdie projek; waar dit verswak, waarsku die skerm en die bladsybelyningsverslag gee besonderhede — dit maak nooit asof dit gelyk is nie.
 - **Manga:** beelde of CBZ wat as Vertaal gemerk is, gaan deur OCR in die blaaier, spraakborrels van regs na links gelees, vertaling in lot en terugtekening; CBZ + PDF + verslag kom uit. Manga wat reeds in Engels vertaal is, bly regs→links: kies Manga in die leesskakelaar, omdat die outomatiese keuse volgens taal kan fouteer.
 - **Westerse strokiesprente:** lees van links na regs en agtergrondkleur van die borrel uit die oorspronklike gemonster — geel vertelboks bly geel, donker agtergrond kry wit teks. Manga en strokiesprente bestaan saam; die skakelaar is Outomaties (Japannees = manga, res = strokiesprente; met taal op bespeur, skrifsondering op die eerste bladsy: kana/kanji = manga, Latyn = strokiesprente) of handmatig, en die handmatige keuse geld altyd.

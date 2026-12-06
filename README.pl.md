@@ -57,6 +57,8 @@ Powieść wizualna na jednym ekranie: Człowiek Koza — z zespołu jazzowego Ru
 
 ### Tryby
 
+**Co tłumaczy:** książki do gier fabularnych w PDF, mangę, komiksy i napisy (SRT, VTT i ASS).
+
 - **Książka:** skład strona po stronie w rozmiarze i liczbie stron oryginału, kolumny wykrywane z geometrii (1, 2 lub 3), osadzona grafika wyodrębniana i odkładana na miejsce, tytuły, listy, ramki i tabele jako bloki, czcionka dopasowywana do strony bez wylewania się i kredyt tylko na stronie kredytów. Standard jest równy książkom składanym ręcznie w tym projekcie lub lepszy od nich; gdzie jakość spada, ekran ostrzega, a raport wyrównania strona po stronie uszczegóławia — nigdy nie udaje równego.
 - **Manga:** obrazy lub CBZ oznaczone Tłumacz przechodzą OCR w przeglądarce, dymki czytane od prawej do lewej, tłumaczenie partiami i rysowanie z powrotem; wychodzi CBZ + PDF + raport. Manga już przetłumaczona na angielski nadal jest od prawej→do lewej: wybierz Mangę w przełączniku czytania, bo automatyczny wybór według języka może się pomylić.
 - **Komiks zachodni:** czytanie od lewej do prawej i kolor tła dymka próbkowany z oryginału — żółta ramka narracji zostaje żółta, ciemne tło dostaje biały tekst. Manga i komiksy współistnieją; przełącznik to Automatyczny (japoński = manga, reszta = komiksy; przy języku wykrywania sonda pisma na pierwszej stronie: kana/kanji = manga, łacińskie = komiksy) albo ręczny, a ręczny wybór zawsze rządzi.

@@ -57,6 +57,8 @@ Inoveli ebonwayo yesikrini esisodwa: iNdoda yeMbuzi — evela eqenjini le-jazz i
 
 ### Izindlela
 
+**Okukuhumushayo:** izincwadi zemidlalo yokulingisa ku-PDF, i-manga, amakhomikhi nemibhalo engezansi (SRT, VTT ne-ASS).
+
 - **Incwadi:** ukuhlelwa kwekhasi ngekhasi ngosayizi nenani lamakhasi okwangempela, amakholomu atholwa kujometri (1, 2 noma 3), ubuciko obufakiwe bukhishiwe futhi babuyiselwa endaweni yabo, izihloko, uhlu, amabhokisi namathebula njengamabhulokhi, ifonti ilungiswa ngekhasi ngaphandle kokuchichima futhi ukubonga kusekhasini lokubonga kuphela. Izinga lilingana noma lingcono kunezincwadi ezihlelwe ngesandla kule phrojekthi; lapho lehlisa khona, isikrini siyaxwayisa futhi umbiko wokuhambisana kwekhasi unemininingwane — awuzenzi sengathi uyalingana.
 - **I-Manga:** izithombe noma i-CBZ emakwe ngokuthi Humusha idlula ku-OCR esipheqululini, amabhamuza enkulumo afundwa ukusuka kwesokudla kuya kwesokunxele, ukuhumusha ngenqwaba nokudweba kabusha; kuphuma i-CBZ + PDF + umbiko. I-manga eseyihunyushelwe esiNgisini ihlala kwesokudla→kwesokunxele: khetha i-Manga kuswishi yokufunda, ngoba ukuzikhethela ngolimi kungaphutha.
 - **Amakhathuni aseNtshonalanga:** ukufunda ukusuka kwesokunxele kuya kwesokudla nombala wangemuva webhamuza othathwe kokwangempela — ibhokisi lokulandisa eliphuzi lihlala liphuzi, ingemuva elimnyama lithola umbhalo omhlophe. I-manga namakhathuni kuhlala ndawonye; iswishi ithi Okuzenzakalelayo (isiJapane = manga, okunye = amakhathuni; ngolimi ekutholeni, ukuhlola umbhalo ekhasini lokuqala: i-kana/kanji = manga, isiLatini = amakhathuni) noma ngesandla, futhi ukukhetha ngesandla kuhlala kuphethe.

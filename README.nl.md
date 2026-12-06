@@ -57,6 +57,8 @@ Visuele roman op één scherm: de Geitenman — van de jazzband Rubik's Cube Hum
 
 ### Modi
 
+**Wat het vertaalt:** rollenspelboeken in PDF, manga, strips en ondertitels (SRT, VTT en ASS).
+
 - **Boek:** opmaak pagina voor pagina in de grootte en het aantal pagina's van het origineel, kolommen uit de geometrie herkend (1, 2 of 3), ingebedde kunst uitgehaald en terug op haar plaats gezet, titels, lijsten, kaders en tabellen als blokken, lettertype per pagina aangepast zonder overloop en vermelding alleen op de pagina met vermeldingen. De norm is gelijk aan of beter dan de met de hand opgemaakte boeken in dit project; waar het verslechtert, waarschuwt het scherm en beschrijft het uitlijningsrapport per pagina het — het doet nooit alsof het gelijk is.
 - **Manga:** afbeeldingen of CBZ gemarkeerd Vertalen gaan door OCR in de browser, tekstballonnen van rechts naar links gelezen, vertaling in batches en terugtekenen; er komt CBZ + PDF + rapport uit. Al in het Engels vertaalde manga blijft rechts→links: kies Manga op de leesschakelaar, omdat automatisch op taal kan vergissen.
 - **Westerse strip:** lezen van links naar rechts en achtergrondkleur van de tekstballon uit het origineel bemonsterd — geel vertelkader blijft geel, donkere achtergrond krijgt witte tekst. Manga en strip bestaan naast elkaar; de schakelaar is Automatisch (Japans = manga, rest = strip; met taal op herkennen, schriftpeiling op de eerste pagina: kana/kanji = manga, Latijns = strip) of handmatig, en de handmatige keuze beveelt altijd.

@@ -57,6 +57,8 @@ Visuel roman på én skærm: Gedemanden — fra jazzbandet Rubik's Cube Human Ri
 
 ### Tilstande
 
+**Hvad den oversætter:** rollespilsbøger i PDF, manga, tegneserier og undertekster (SRT, VTT og ASS).
+
 - **Bog:** opsætning side for side i originalens størrelse og sidetal, spalter opdaget fra geometrien (1, 2 eller 3), indlejret kunst udtrukket og sat tilbage på plads, titler, lister, bokse og tabeller som blokke, skrift tilpasset pr. side uden overløb og kredit kun på kreditsiden. Standarden er lig med eller bedre end de håndopsatte bøger i dette projekt; hvor den forringes, advarer skærmen, og justeringsrapporten pr. side uddyber det — den lader aldrig, som om den er ens.
 - **Manga:** billeder eller CBZ markeret Oversæt går gennem OCR i browseren, talebobler læst fra højre til venstre, oversættelse i partier og tegning tilbage; ud kommer CBZ + PDF + rapport. Manga, der allerede er oversat til engelsk, forbliver højre→venstre: vælg Manga på læsekontakten, fordi automatikken efter sprog kan tage fejl.
 - **Vestlig tegneserie:** læsning fra venstre til højre og taleboblens baggrundsfarve prøvet fra originalen — gul fortælleboks forbliver gul, mørk baggrund får hvid tekst. Manga og tegneserie eksisterer side om side; kontakten er Automatisk (japansk = manga, resten = tegneserie; med sprog på opdagelse, skriftprøve på første side: kana/kanji = manga, latinsk = tegneserie) eller manuel, og det manuelle valg bestemmer altid.

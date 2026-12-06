@@ -57,6 +57,8 @@ Unuekrana vida novelo: la Kapro-Viro — el la ĵazbando Rubik's Cube Human Righ
 
 ### Reĝimoj
 
+**Kion ĝi tradukas:** rolludajn librojn en PDF, mangaon, bildstriojn kaj subtitolojn (SRT, VTT kaj ASS).
+
 - **Libro:** paĝaranĝo paĝo post paĝo en la grandeco kaj nombro de paĝoj de la originalo, kolumnoj detektitaj el la geometrio (1, 2 aŭ 3), enmetita arto eltirita kaj remetita en sian pozicion, titoloj, listoj, kestoj kaj tabeloj kiel blokoj, tiparo alĝustigita laŭ paĝo sen elverŝiĝo kaj kredito nur sur la kredita paĝo. La normo estas egala aŭ pli bona ol la mane aranĝitaj libroj en ĉi tiu projekto; kie ĝi malboniĝas, la ekrano avertas kaj la paĝa viciga raporto detaligas — neniam ŝajnigas egalecon.
 - **Mangao:** bildoj aŭ CBZ markitaj Traduki trapasas OCR-on en la retumilo, parolvezikoj legitaj de dekstre maldekstren, traduko en aro kaj redesegnado; eliras CBZ + PDF + raporto. Mangao jam tradukita en la anglan restas dekstre→maldekstre: elektu Mangaon en la lega ŝaltilo, ĉar la aŭtomata elekto laŭ lingvo povas erari.
 - **Okcidentaj bildstrioj:** legado de maldekstre dekstren kaj fona koloro de la parolveziko specimenita el la originalo — flava rakonta kesto restas flava, malhela fono ricevas blankan tekston. Mangao kaj bildstrioj kunekzistas; la ŝaltilo estas Aŭtomata (japana = mangao, resto = bildstrioj; kun lingvo en detektado, sondado de la skribo sur la unua paĝo: kanao/kanĵio = mangao, latina = bildstrioj) aŭ mana, kaj la mana elekto ĉiam regas.

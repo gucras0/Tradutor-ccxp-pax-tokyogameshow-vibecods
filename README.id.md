@@ -57,6 +57,8 @@ Novel visual satu layar: Manusia Kambing — dari band jazz Rubik's Cube Human R
 
 ### Mode
 
+**Yang diterjemahkan:** buku RPG dalam PDF, manga, komik, dan takarir (SRT, VTT, dan ASS).
+
 - **Buku:** tata letak halaman demi halaman dalam ukuran dan jumlah halaman asli, kolom terdeteksi dari geometri (1, 2, atau 3), seni tertanam diekstrak dan ditaruh kembali di posisinya, judul, daftar, kotak, dan tabel sebagai blok, fon disesuaikan per halaman tanpa meluap, dan kredit hanya di halaman kredit. Standarnya sama dengan atau lebih baik dari buku yang ditata manual dalam proyek ini; di mana menurun, layar memperingatkan dan laporan penyelarasan per halaman merincinya — tidak pernah berpura-pura sama.
 - **Manga:** gambar atau CBZ yang ditandai Terjemahkan melewati OCR di peramban, balon dibaca dari kanan ke kiri, diterjemahkan berkelompok, dan digambar kembali; keluar CBZ + PDF + laporan. Manga yang sudah diterjemahkan ke bahasa Inggris tetap kanan→kiri: pilih Manga pada sakelar bacaan, karena otomatis menurut bahasa bisa keliru.
 - **Komik Barat:** bacaan dari kiri ke kanan dan warna latar balon diambil contohnya dari asli — kotak narasi kuning tetap kuning, latar gelap mendapat teks putih. Manga dan komik hidup berdampingan; sakelarnya Otomatis (Jepang = manga, sisanya = komik; dengan bahasa pada deteksi, penelusuran aksara pada halaman pertama: kana/kanji = manga, Latin = komik) atau manual, dan pilihan manual selalu berlaku.

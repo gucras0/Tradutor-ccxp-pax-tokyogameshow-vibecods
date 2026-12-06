@@ -57,6 +57,8 @@ Roman visuel en un seul écran : l'Homme Chèvre — du groupe de jazz Rubik's C
 
 ### Modes
 
+**Ce qu’il traduit :** livres de JDR en PDF, manga, bandes dessinées et sous-titres (SRT, VTT et ASS).
+
 - **Livre :** mise en page page par page à la taille et au nombre de pages de l'original, colonnes détectées depuis la géométrie (1, 2 ou 3), illustrations intégrées extraites et remises en place, titres, listes, encadrés et tableaux comme blocs, police ajustée par page sans débordement et crédit uniquement sur la page des crédits. Le niveau est égal ou meilleur que les livres mis en page à la main dans ce projet ; là où il se dégrade, l'écran avertit et le rapport d'alignement par page le détaille — il ne fait jamais semblant d'être identique.
 - **Manga :** images ou CBZ marqués Traduire passent par OCR dans le navigateur, bulles lues de droite à gauche, traduction par lots et redessin en place ; il sort CBZ + PDF + rapport. Un manga déjà traduit en anglais reste droite→gauche : choisissez Manga sur l'interrupteur de lecture, car l'automatique selon la langue peut se tromper.
 - **Bande dessinée occidentale :** lecture de gauche à droite et couleur de fond de la bulle échantillonnée sur l'original — un cartouche de narration jaune reste jaune, un fond sombre reçoit du texte blanc. Manga et bande dessinée coexistent ; l'interrupteur est Automatique (japonais = manga, le reste = bande dessinée ; avec la langue en détection, sondage de l'écriture sur la première page : kana/kanji = manga, latin = bande dessinée) ou manuel, et le choix manuel commande toujours.

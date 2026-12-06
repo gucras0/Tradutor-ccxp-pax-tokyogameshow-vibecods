@@ -57,6 +57,8 @@ Inoveli ebonwayo yesikrini esinye: iNdoda yeBhokhwe — evela kwiqela le-jazz i-
 
 ### Iindlela
 
+**Oko ikuguqulela:** iincwadi zemidlalo yokudlala indima kwi-PDF, i-manga, iikhomikhi nemibhalo engezantsi (SRT, VTT ne-ASS).
+
 - **Incwadi:** uyilo lwephepha ngephepha kubukhulu nenani lamaphepha olwantlandlolo, iikholamu ezifunyenwe kwijometri (1, 2 okanye 3), ubugcisa obufakiweyo bukhutshiwe kwaye bubuyiselwe kwindawo yabo, izihloko, uluhlu, iibhokisi neetheyibhile njengeebhloko, ifonti ilungiswa ngephepha ngaphandle kokuchitheka kwaye umbulelo ukwiphepha lombulelo kuphela. Umgangatho ulingana okanye ungcono kuneencwadi eziyilwe ngesandla kule projekthi; apho wehla khona, isikrini siyaxwayisa kwaye ingxelo yokulungelelaniswa kwephepha inika iinkcukacha — ayizenzisi ngathi iyalingana.
 - **I-Manga:** imifanekiso okanye i-CBZ ephawulwe njengoGuqulela idlula kwi-OCR kwisikhangeli, amaqamza entetho afundwa ukusuka ekunene ukuya ekhohlo, uguqulo ngobuninzi nokuzoba kwakhona; kuphuma i-CBZ + PDF + ingxelo. I-manga esele iguqulelwe esiNgesini ihlala ekunene→ekhohlo: khetha i-Manga kwiswitshi yokufunda, kuba ukuzikhethela ngolwimi kunokuphazama.
 - **Iikhathuni zaseNtshona:** ukufunda ukusuka ekhohlo ukuya ekunene nombala wangasemva weqamza othathwe kolwantlandlolo — ibhokisi yokubalisa etyheli ihlala ityheli, ingasemva emnyama ifumana isicatshulwa esimhlophe. I-manga neekhathuni zihlala kunye; iswitshi ithi Okuzenzekelayo (isiJapani = manga, okunye = iikhathuni; ngolwimi ekufumaneni, ukujonga umbhalo kwiphepha lokuqala: i-kana/kanji = manga, isiLatini = iikhathuni) okanye ngesandla, kwaye ukhetho lwesandla luhlala luphethe.

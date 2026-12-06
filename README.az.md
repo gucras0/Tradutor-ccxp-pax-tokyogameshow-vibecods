@@ -57,6 +57,8 @@ Tək ekranlı vizual novella: Keçi Adam — Rubik's Cube Human Rights caz qrupu
 
 ### Rejimlər
 
+**Nəyi tərcümə edir:** PDF-də rol oyunu kitabları, manqa, komikslər və subtitrlər (SRT, VTT və ASS).
+
 - **Kitab:** orijinalın ölçüsündə və səhifə sayında səhifə-səhifə tərtibat, həndəsədən aşkar edilən sütunlar (1, 2 və ya 3), daxili qrafika çıxarılıb yerinə qoyulur, başlıqlar, siyahılar, qutular və cədvəllər bloklar kimi, şrift daşmadan səhifə üzrə uyğunlaşdırılır və kredit yalnız kredit səhifəsində. Standart bu layihədə əl ilə tərtib olunmuş kitablara bərabərdir və ya onlardan yaxşıdır; keyfiyyət düşdüyü yerdə ekran xəbərdarlıq edir və səhifə-səhifə uyğunlaşdırma hesabatı təfərrüat verir — heç vaxt bərabər kimi göstərmir.
 - **Manqa:** Tərcümə et kimi işarələnmiş şəkillər və ya CBZ brauzerdə OCR-dan keçir, balonlar sağdan sola oxunur, toplu tərcümə və geri çəkmə; CBZ + PDF + hesabat çıxır. İngilis dilinə artıq tərcümə olunmuş manqa sağdan→sola qalır: oxuma açarında Manqa seçin, çünki dilə görə avtomatik seçim səhv edə bilər.
 - **Qərb komiksləri:** soldan sağa oxuma və balon fonunun rəngi orijinaldan götürülür — sarı nəql qutusu sarı qalır, tünd fon ağ mətn alır. Manqa və komikslər birgə mövcuddur; açar Avtomatik (yaponca = manqa, qalanı = komikslər; dil aşkarlamada olanda birinci səhifədə yazı yoxlaması: kana/kanci = manqa, latın = komikslər) və ya əl ilədir və əl seçimi həmişə qalib gəlir.
