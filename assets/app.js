@@ -355,3 +355,16 @@ function detectWebsiteLanguage(){
   if(target){ target.value=lang; target.dispatchEvent(new Event('change')); }
   select.onchange=()=>{ if(target){ target.value=select.value; target.dispatchEvent(new Event('change')); } };
 })();
+
+(function simpleAiButtons(){
+  const slot=document.getElementById('loginSlot'); if(!slot)return;
+  const box=document.createElement('div'); box.className='simple-ai';
+  [['gemini','Gemini'],['claude','Claude'],['chatgpt','ChatGPT'],['muse','Muse']].forEach(([value,label])=>{
+    const b=document.createElement('button'); b.type='button'; b.textContent=label;
+    b.onclick=()=>{ const p=document.getElementById('aiProvider'); p.value=value; p.dispatchEvent(new Event('change')); document.getElementById('openAiBtn')?.click(); };
+    box.appendChild(b);
+  });
+  const done=document.createElement('button'); done.type='button'; done.textContent='Já fiz login, continuar';
+  done.onclick=()=>document.getElementById('vnNextBtn')?.click(); box.appendChild(done);
+  slot.prepend(box);
+})();

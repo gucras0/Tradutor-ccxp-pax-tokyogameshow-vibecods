@@ -121,3 +121,8 @@ body.vn-single .vn-goat.small{width:31vw;max-width:138px}
 body.vn-single .band-logo{width:56px;height:56px}
 body.vn-single .spotify-bg{width:132px;height:74px}
 #languageCornerBtn{min-height:40px;padding:7px 10px;bottom:calc(58px + env(safe-area-inset-bottom))}
+
+/* IA simples: só botões */
+.simple-ai{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.simple-ai button{min-height:44px}
+body.vn-single #loginSlot label,body.vn-single #loginSlot #openAiBtn,body.vn-single #loginSlot #copyOpenAiBtn,body.vn-single #loginSlot #aiStatus{display:none!important}
