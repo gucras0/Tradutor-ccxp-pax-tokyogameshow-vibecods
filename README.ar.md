@@ -1,6 +1,6 @@
 # مترجم كتب ألعاب تقمّص الأدوار
 
-[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Русский](README.ru.md)
 
 موقع/PWA مفتوح المصدر بلغة HTML لترجمة كتب ألعاب تقمّص الأدوار في متصفح الهاتف، منشور على GitHub Pages، مع مسرد والتحقق من المصطلحات وتصدير Markdown.
 

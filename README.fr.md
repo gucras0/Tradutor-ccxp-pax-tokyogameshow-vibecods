@@ -1,6 +1,6 @@
 # Traducteur de Livres de JDR
 
-[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Русский](README.ru.md)
 
 Site/PWA open-source en HTML pour traduire des livres de jeu de rôle dans le navigateur du téléphone, publié sur GitHub Pages, avec glossaire, vérification des termes et export Markdown.
 
