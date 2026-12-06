@@ -236,3 +236,11 @@ function renderWizard(){ const box=document.getElementById('wizardBox'); if(!box
 document.getElementById('wizardBtn')?.addEventListener('click',()=>{wizardStep=0;renderWizard();});
 document.getElementById('wizardNextBtn')?.addEventListener('click',()=>{wizardStep=Math.min(wizardStep+1,wizardSteps.length-1);renderWizard(); if(wizardStep===wizardSteps.length-1)document.getElementById('makeBookBtn')?.scrollIntoView({behavior:'smooth'});});
 document.getElementById('wizardBackBtn')?.addEventListener('click',()=>{wizardStep=Math.max(wizardStep-1,0);renderWizard();});
+
+document.getElementById('customLanguageBtn')?.addEventListener('click',()=>{
+ const lang=document.getElementById('customLanguage')?.value?.trim();
+ const ai=document.getElementById('customAi')?.value?.trim();
+ if(lang){ const target=document.getElementById('targetLanguage'); if(target){target.value=lang; target.dispatchEvent(new Event('change'));} }
+ if(ai){ const provider=document.getElementById('aiProvider'); if(provider){ [...provider.options].forEach(o=>{ if(o.textContent.toLowerCase().includes(ai.toLowerCase())) provider.value=o.value; }); } }
+ document.getElementById('flagScreen')?.remove();
+});
