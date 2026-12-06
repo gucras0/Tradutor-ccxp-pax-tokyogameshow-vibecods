@@ -683,17 +683,30 @@ export function translatedPages(project = {}) {
 export function buildBookDocument(project = {}) {
   const pagesText = translatedPages(project);
   const total = Math.max(project.pages?.length || 0, pagesText.length);
+  // Livro real tem UM tamanho de página: capa/contracapa vêm com sangria
+  // maior que o miolo (Rifts: 486x747 contra 477x729) e a edição feita à
+  // mão normaliza tudo no tamanho maior. Tamanhos próximos (≤5%) são
+  // normalizados escalando arte/caixas/margens na mesma proporção.
+  const sizes = Array.from({ length: total }, (_, i) => project.pageSizes?.[i] || project.layoutPages?.[i] || {});
+  const target = sizes.filter(s => s.width && s.height)
+    .sort((a, b) => b.width * b.height - a.width * a.height)[0];
+  const scaleBox = (box, sx, sy) => ({ ...box, x: box.x * sx, y: box.y * sy, width: box.width * sx, height: box.height * sy });
   return createDocument({
     kind: 'livro', title: project.pdfName || 'Livro traduzido',
     pages: Array.from({ length: total }, (_, index) => {
       const geometry = project.layoutPages?.[index] || {};
-      const size = project.pageSizes?.[index] || geometry;
+      const size = sizes[index];
+      const near = target && size.width && Math.abs(size.width / target.width - 1) <= 0.05 && Math.abs(size.height / target.height - 1) <= 0.05;
+      const sx = near ? target.width / size.width : 1, sy = near ? target.height / size.height : 1;
       return {
-        width: size.width, height: size.height, number: index + 1,
-        columns: geometry.columns || 2, images: geometry.images || [], boxes: geometry.boxes || [],
+        width: near ? target.width : size.width, height: near ? target.height : size.height, number: index + 1,
+        columns: geometry.columns || 2,
+        images: (geometry.images || []).map(img => scaleBox(img, sx, sy)),
+        boxes: (geometry.boxes || []).map(box => scaleBox(box, sx, sy)),
         fonts: geometry.fonts || [], fontFiles: geometry.fontFiles || [],
         language: project.targetLanguage || '', originalItems: geometry.items || [],
-        marginX: geometry.margins?.marginX, marginY: geometry.margins?.marginY,
+        marginX: geometry.margins?.marginX ? geometry.margins.marginX * sx : undefined,
+        marginY: geometry.margins?.marginY ? geometry.margins.marginY * sy : undefined,
         headingColor: geometry.headingColor || null,
         blocks: parseMarkdownBlocks(pagesText[index] || '').map(block =>
           block.type === 'table' && geometry.tableColumnWidths
@@ -703,7 +716,7 @@ export function buildBookDocument(project = {}) {
   });
 }
 
-export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude e Muse. / Use sua ia para traduzir rpg e nao para fazer esquema de corrupcao.";
+export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude e Muse. / Use sua IA para traduzir RPG e não para fazer esquema de corrupção.";
 
 export async function exportPdfBook(project = {}) {
   const pdfLib = await loadPdfLib();

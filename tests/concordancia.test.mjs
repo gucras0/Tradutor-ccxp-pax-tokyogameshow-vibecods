@@ -55,3 +55,14 @@ assert.ok(concordanceIssues('seu Tensão Máxima', glossary).length === 1);
 assert.equal(r.after.length, 0);
 
 console.log('concordancia.test.mjs OK — Rifts + SAMPLE, sem falso positivo');
+
+// Livro real: tamanho único normalizado (capa 486x747, miolo 477x729)
+import { buildBookDocument } from '../assets/api.js';
+const doc = buildBookDocument({
+  pages: ['capa', 'miolo'], pageSizes: [{ width: 486, height: 747.12 }, { width: 477, height: 729 }],
+  layoutPages: [{ columns: 1, images: [] }, { columns: 2, images: [{ x: 10, y: 10, width: 100, height: 50 }] }],
+  parts: [{ translation: '<!-- página 1 -->\n# Capa\n\n<!-- página 2 -->\nTexto.' }]
+});
+assert.deepEqual(doc.pages.map(p => [p.width, p.height]), [[486, 747.12], [486, 747.12]]);
+assert.ok(doc.pages[1].images[0].width > 100); // arte escalada na proporção
+console.log('livro real OK — tamanho único 486x747.12, arte escalada');

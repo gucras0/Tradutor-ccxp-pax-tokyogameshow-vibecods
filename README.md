@@ -87,7 +87,7 @@ O GitHub Pages serve site, módulo e descoberta; como Pages é estático e não 
 
 ## Código e testes
 
-Código limpo, sem gambiarra: motor de diagramação único (`assets/layout.js`) para livro, mangá, quadrinhos e legendas, templates de layout reutilizáveis e módulos separados para API, exportação, audiolivro, legendas, ZIP e CDN. Testes em `tests/` usam dados sintéticos com seed fixa (nomes, endereços, faturas e valores falsos, referência Mockaroo/Faker) e documento de teste marcado **SAMPLE/VOID**, para nunca confundir com documento real — nenhum dado real em fixture. `?v=livro-real`: 270 KB → 2 KB.
+Código limpo, sem gambiarra: motor de diagramação único (`assets/layout.js`) para livro, mangá, quadrinhos e legendas, templates de layout reutilizáveis e módulos separados para API, exportação, audiolivro, legendas, ZIP e CDN. Testes em `tests/` usam dados sintéticos com seed fixa (nomes, endereços, faturas e valores falsos, referência Mockaroo/Faker) e documento de teste marcado **SAMPLE/VOID**, para nunca confundir com documento real — nenhum dado real em fixture. `?v=livro-real`: 270 KB → 2 KB. Página normalizada no tamanho maior do livro (capa com sangria), como nas edições feitas à mão.
 
 ## Limites honestos
 
