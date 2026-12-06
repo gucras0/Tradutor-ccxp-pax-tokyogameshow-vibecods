@@ -156,3 +156,4 @@ body.vn-single .vn-stage,body.vn-single .vn-dialogue{position:relative;z-index:1
 body.vn-single .vn-stage{justify-content:center;align-items:center;padding-bottom:0}
 body.vn-single .vn-goat.small{display:none!important}
 body.vn-single .vn-goat{width:min(62vw,300px);max-width:300px;max-height:52svh;margin:0 auto;filter:none!important;transform:none!important}
+body.vn-single .vn-goat{width:min(88vw,520px);max-width:520px;max-height:68svh}
