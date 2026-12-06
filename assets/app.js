@@ -6,19 +6,18 @@ const scenes=[
  {text:'Primeiro: qual IA vai te acompanhar? Toque numa IA para fazer login. Depois volte e aperte “Já fiz login, continuar”.'},
  {text:'Agora me mostre os livros. Adicione múltiplos arquivos e marque quais são referência e quais são o arquivo a ser traduzido. Por exemplo, para traduzir um módulo de SWADE, você precisa do livro básico e dos compêndios, assim como o resto dos livros da linha que já foram traduzidos.'},
  {text:'De qual língua para qual língua eu traduzo? Pode escrever qualquer língua do planeta, inclusive língua indígena pouco conhecida.'},
- {text:'Estes são os arquivos de treinamento da IA de tradução. Os de referência ensinam os termos; os marcados para traduzir viram o livro.'},
  {text:'Posso começar o ritual? Eu pesquiso fontes abertas e fóruns como pista, leio os arquivos, monto o glossário, traduzo, confiro, uniformizo e entrego o livro.'}
 ];
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function button(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
 function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function render(){
- $('goat').src=`assets/homem-cabra-etapa-${state.scene+1}.svg`;
+ $('goat').src=`assets/homem-cabra-etapa-${state.scene===4?6:state.scene+1}.svg`;
  $('text').textContent=scenes[state.scene].text;
  $('back').disabled=state.scene===0;
- $('next').textContent=state.scene===5?'Estou com sorte':'Próxima página';
+ $('next').textContent=state.scene===4?'Estou com sorte':'Próxima página';
  const c=$('controls');c.replaceChildren();
- if(state.scene===0){c.append(button('Quero traduzir meu livro',()=>go(1)),button('Escolher idiomas',()=>go(3),'secondary'),button('Estou com sorte',()=>go(5),'secondary'))}
+ if(state.scene===0){c.append(button('Quero traduzir meu livro',()=>go(1)),button('Escolher idiomas',()=>go(3),'secondary'),button('Estou com sorte',()=>go(4),'secondary'))}
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
@@ -26,23 +25,23 @@ function render(){
   const d=el('details');d.append(el('summary','Automação completa com chave de API (opcional)'));
   const key=el('input');key.type='password';key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;d.append(key);c.append(d);
  }
- if(state.scene===2||state.scene===4)fileControls(c);
+ if(state.scene===2)fileControls(c);
  if(state.scene===3){
   for(const [label,key] of [['Língua do livro','source'],['Língua da tradução','target']]){
    const card=el('div',null,'card');card.append(el('strong',label));
    const input=el('input');input.value=state[key];input.setAttribute('list','languages');input.oninput=()=>state[key]=input.value;card.append(input);c.append(card);
   }
  }
- if(state.scene===5){
+ if(state.scene===4){
   const p=el('progress');p.id='progress';p.max=100;p.value=0;c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'));
  }
 }
-function go(n){state.scene=Math.max(0,Math.min(5,n));render()}
+function go(n){state.scene=Math.max(0,Math.min(4,n));render()}
 function fileControls(c){
  const card=el('div',null,'card');card.append(el('strong','Adicionar múltiplos arquivos'));
  const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv';
  input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
- card.append(input,el('small','Marque cada arquivo: referência ou arquivo a ser traduzido.')); const sourceButtons=el('div',null,'grid'); sourceButtons.append(button('Abrir do Scribd',()=>document.querySelector('.scribd-box')?.scrollIntoView({behavior:'smooth'})),button('Abrir do Drive',()=>document.querySelector('.drive-box')?.scrollIntoView({behavior:'smooth'}),'secondary')); card.append(sourceButtons);
+ card.append(input,el('small','Marque cada arquivo: referência ou arquivo a ser traduzido.'));
  for(const item of state.files){
   const row=el('div',null,'file-row');row.append(el('span',item.file.name));
   const select=el('select');select.innerHTML='<option value="traduzir">Arquivo a ser traduzido</option><option value="referencia">Arquivo de referência</option>';select.value=item.role;select.onchange=()=>item.role=select.value;row.append(select);card.append(row);
@@ -61,7 +60,7 @@ function fileControls(c){
   const url=el('input');url.type='url';url.placeholder=placeholder;
   const out=el('div');
   box.append(url,button(name,()=>{const m=url.value.match(pattern);out.replaceChildren();if(!m){out.textContent='Link não reconhecido.';return}const f=el('iframe',null,'embed');f.src=src(m[1]);f.allowFullscreen=true;out.append(f)}),out);
-  if(name.includes('Drive'))box.append(button('Abrir meu Drive',()=>{location.href='https://drive.google.com/drive/my-drive'}),button('Importar do Drive para traduzir',async()=>{const m=url.value.match(pattern);if(!m){out.textContent='Link não reconhecido.';return}out.textContent='Importando do Drive...';try{const r=await fetch(`https://drive.google.com/uc?export=download&id=${m[1]}`);if(!r.ok)throw new Error('Drive respondeu '+r.status);const blob=await r.blob();state.files.push({file:new File([blob],'arquivo-do-drive.pdf',{type:blob.type||'application/pdf'}),role:'traduzir'});render()}catch(e){out.textContent='Não consegui importar direto. Abra no Drive, baixe o arquivo e coloque em Adicionar múltiplos arquivos.'}},'secondary'));
+  if(name.includes('Drive'))box.append(button('Abrir meu Drive',()=>{location.href='https://drive.google.com/drive/my-drive'}));
   c.append(box);
  }
 }
@@ -90,7 +89,7 @@ async function start(){
  }catch(e){state.status=`Parou aqui: ${e.message}`;render()}
 }
 $('back').onclick=()=>go(state.scene-1);
-$('next').onclick=()=>state.scene===5?start():go(state.scene+1);
+$('next').onclick=()=>state.scene===4?start():go(state.scene+1);
 $('language').onchange=e=>{state.target=e.target.value;document.documentElement.lang=e.target.selectedOptions[0].dataset.lang||'pt-BR'};
 const detected=(navigator.language||'pt-BR').toLowerCase();
 const map={'pt':'português brasileiro','ja':'日本語','en':'English','es':'Español','it':'Italiano','de':'Deutsch','ar':'العربية','zh-tw':'台灣中文','zh':'中文','ko':'한국어','fr':'Français','ru':'Русский','hi':'हिन्दी'};
