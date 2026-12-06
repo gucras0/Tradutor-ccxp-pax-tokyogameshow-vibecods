@@ -54,7 +54,7 @@ function render(){
  }
  if(state.scene===4){
   const p=el('progress');p.max=100;p.value=state.progress;
-  c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'));
+  c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
 }
 function go(n){state.scene=Math.max(0,Math.min(4,n));render()}
