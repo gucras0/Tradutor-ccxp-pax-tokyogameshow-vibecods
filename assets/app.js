@@ -136,7 +136,8 @@ function showUploadedFileNames(){
   document.querySelectorAll('input[type="file"]').forEach(input=>{
     let label=document.querySelector(`[data-file-name-for="${input.id}"]`);
     if(!label){ label=document.createElement('span'); label.className='uploaded-file-name'; label.dataset.fileNameFor=input.id; input.insertAdjacentElement('afterend',label); }
-    const update=()=>{ label.textContent=input.files?.[0] ? ` ✓ ${input.files[0].name}` : ''; };
+    const referenceIds=new Set(['simpleOriginalPdf','simpleOfficialPdf','simpleGlossaryFile','pdfFile','glossaryFile']);
+    const update=()=>{ label.textContent=input.files?.[0] ? ` ✓ ${input.files[0].name}${referenceIds.has(input.id)?' — arquivo de referência':''}` : (referenceIds.has(input.id)?' arquivo de referência':''); label.classList.toggle('reference-file-badge',referenceIds.has(input.id)); };
     input.addEventListener('change',update); update();
   });
 }
