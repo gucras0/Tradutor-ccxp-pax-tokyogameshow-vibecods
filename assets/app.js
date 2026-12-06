@@ -11,7 +11,19 @@ const scenes=[
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
 function button(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
 function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function renderUploads(){
+ let bar=$('uploads');
+ if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';document.body.append(bar)}
+ bar.replaceChildren(el('strong',`Uploads (${state.files.length})`));
+ if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
+ state.files.forEach((item,i)=>{
+  const row=el('div',null,'upload-row');row.append(el('span',item.file.name));
+  const select=el('select');select.innerHTML='<option value="traduzir">Traduzir</option><option value="referencia">Referência</option>';select.value=item.role;select.onchange=()=>{item.role=select.value;render()};
+  row.append(select,button('Tirar',()=>{state.files.splice(i,1);render()},'secondary'));bar.append(row);
+ });
+}
 function render(){
+ renderUploads();
  $('goat').src=`assets/homem-cabra-etapa-${state.scene===4?6:state.scene+1}.svg`;
  $('text').textContent=scenes[state.scene].text;
  $('back').disabled=state.scene===0;

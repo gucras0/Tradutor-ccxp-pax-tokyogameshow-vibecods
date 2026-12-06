@@ -16,3 +16,7 @@ progress{width:100%;height:28px}small{line-height:1.4}.embed{width:100%;height:3
 @media(max-width:560px){.grid{grid-template-columns:1fr}#music{width:112px;height:64px}#dialogue{max-height:72svh}}
 #nav{position:sticky;bottom:0;background:rgba(10,16,32,.98);padding:8px 0}
 #dialogue p small{display:block;padding-left:118px}
+
+.uploads{position:fixed;right:8px;top:96px;z-index:20;width:min(240px,46vw);max-height:62svh;overflow-y:auto;background:rgba(10,16,32,.94);color:#fff;border:2px solid #f4c542;border-radius:18px;padding:10px;display:grid;gap:8px;box-shadow:0 12px 34px #0007}
+.upload-row{display:grid;gap:6px;background:#fff;color:#111;border-radius:12px;padding:8px;overflow-wrap:anywhere;font-size:.86rem}
+.upload-row select{min-height:42px;padding:6px}.upload-row button{min-height:38px;padding:6px 10px}
