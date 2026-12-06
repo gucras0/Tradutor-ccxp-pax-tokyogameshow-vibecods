@@ -60,6 +60,7 @@ function fileControls(c){
   const url=el('input');url.type='url';url.placeholder=placeholder;
   const out=el('div');
   box.append(url,button(name,()=>{const m=url.value.match(pattern);out.replaceChildren();if(!m){out.textContent='Link não reconhecido.';return}const f=el('iframe',null,'embed');f.src=src(m[1]);f.allowFullscreen=true;out.append(f)}),out);
+  if(name.includes('Scribd'))box.append(el('p','Para traduzir, não é só incorporar: abra no Scribd, use o botão oficial de download se ele aparecer, volte e faça upload do PDF. Aí ele entra como arquivo a ser traduzido.'),button('Abrir no Scribd para baixar',()=>{if(url.value)location.href=url.value},'secondary'),button('Fazer upload do PDF baixado',()=>input.click(),'secondary'));
   if(name.includes('Drive'))box.append(button('Abrir meu Drive',()=>{location.href='https://drive.google.com/drive/my-drive'}));
   c.append(box);
  }
