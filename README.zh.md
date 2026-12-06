@@ -1,6 +1,6 @@
 # RPG 书籍翻译器
 
-[Português](README.md) | [English](README.en.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
 
 开源 HTML 网站/PWA，在手机浏览器中翻译角色扮演游戏书籍，发布于 GitHub Pages，带术语表、术语检查和 Markdown 导出。
 

@@ -1,6 +1,6 @@
 # RPG-Buchübersetzer
 
-[Português](README.md) | [English](README.en.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md)
 
 Open-Source-HTML-Website/PWA zum Übersetzen von Rollenspielbüchern im Handy-Browser, veröffentlicht auf GitHub Pages, mit Glossar, Begriffsprüfung und Markdown-Export.
 
