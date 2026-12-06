@@ -56,6 +56,7 @@ function fileControls(c){
   const url=el('input');url.type='url';url.placeholder=placeholder;
   const out=el('div');
   box.append(url,button(name,()=>{const m=url.value.match(pattern);out.replaceChildren();if(!m){out.textContent='Link não reconhecido.';return}const f=el('iframe',null,'embed');f.src=src(m[1]);f.allowFullscreen=true;out.append(f)}),out);
+  if(name.includes('Drive'))box.append(button('Importar do Drive para traduzir',async()=>{const m=url.value.match(pattern);if(!m){out.textContent='Link não reconhecido.';return}out.textContent='Importando do Drive...';try{const r=await fetch(`https://drive.google.com/uc?export=download&id=${m[1]}`);if(!r.ok)throw new Error('Drive respondeu '+r.status);const blob=await r.blob();state.files.push({file:new File([blob],'arquivo-do-drive.pdf',{type:blob.type||'application/pdf'}),role:'traduzir'});render()}catch(e){out.textContent='Não consegui importar direto. Abra no Drive, baixe o arquivo e coloque em Adicionar múltiplos arquivos.'}},'secondary'));
   c.append(box);
  }
 }
