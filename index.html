@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tradutor de Livros RPG</title>
+  <meta name="description" content="Traduza livros de RPG no navegador, com glossário, conferência de termos e exportação em Markdown.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <p class="eyebrow">GitHub Pages · HTML · open-source</p>
+      <h1>Tradutor de Livros RPG</h1>
+      <p>Escolha o PDF, importe o glossário, traduza por partes no modo copiar/colar e exporte o Markdown conferido. O livro fica no seu aparelho.</p>
+      <p class="credit">feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.<br>Use sua ia para traduzir rpg e não para fazer esquema de corrupção.</p>
+    </header>
+    <section>
+      <h2>1. Livro em PDF</h2>
+      <label class="file">Escolher PDF <input id="pdfFile" type="file" accept="application/pdf"></label>
+      <p id="pdfStatus" class="status">Nenhum PDF escolhido.</p>
+      <label>Páginas por parte <input id="pagesPerPart" type="number" min="1" max="30" value="5"></label>
+      <button id="extractBtn" disabled>Extrair texto por página</button>
+    </section>
+    <section>
+      <h2>2. Glossário</h2>
+      <p>CSV ou Markdown simples: termo original, tradução obrigatória, termos proibidos separados por ; e fonte.</p>
+      <label class="file">Importar glossário <input id="glossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
+      <textarea id="glossaryText" rows="7" placeholder="Seasoned,Experiente,Calejado,SWADE Edição Aventura PT-BR"></textarea>
+      <button id="loadGlossaryBtn">Usar glossário</button>
+      <p id="glossaryStatus" class="status">Nenhum glossário carregado.</p>
+    </section>
+    <section><h2>3. Partes</h2><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
+    <section>
+      <h2>4. Traduzir por copiar/colar</h2>
+      <button id="copyPromptBtn" disabled>Copiar prompt da parte</button>
+      <textarea id="promptText" rows="12" readonly placeholder="O prompt aparece aqui."></textarea>
+      <label>Resposta da IA <textarea id="translationText" rows="12" placeholder="Cole aqui a tradução da parte, mantendo os marcadores de página."></textarea></label>
+      <button id="saveTranslationBtn" disabled>Salvar e conferir parte</button>
+      <pre id="qaReport" class="report">Sem conferência ainda.</pre>
+    </section>
+    <section>
+      <h2>5. Exportar</h2>
+      <button id="exportMdBtn" disabled>Baixar Markdown traduzido</button>
+      <button id="exportReportBtn" disabled>Baixar relatório</button>
+      <button id="clearBtn" class="danger">Limpar projeto salvo</button>
+    </section>
+    <footer><p>Limites: PDF escaneado precisa OCR; tabela muito densa, mapa e arte com texto embutido exigem conferência visual. Não suba livros protegidos para o repositório.</p></footer>
+  </main>
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
