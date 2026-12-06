@@ -42,7 +42,7 @@ function render(){
   const card=el('div',null,'card');card.append(el('strong','Upload do PDF e dos arquivos de referência'));
   const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv';
   input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
-  card.append(input,el('small','Tudo que você enviar aparece na barra lateral flutuante. Lá você escolhe o que traduzir.'));c.append(card);
+  card.append(input,el('small','Tudo que você enviar aparece na barra lateral flutuante. Lá você escolhe o que traduzir.'),el('small','Aviso para celular Android: livro grande com muitos livros de referência pode dar memória insuficiente. Se acontecer, feche outras abas, tire referências e traduza por partes, por capítulos.'));c.append(card);
  }
  if(state.scene===3)for(const [label,key] of [['Língua do livro','source'],['Língua da tradução','target']]){
   const card=el('div',null,'card');card.append(el('strong',label));
