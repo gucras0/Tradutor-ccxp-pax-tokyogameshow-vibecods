@@ -1,5 +1,11 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Fonte reembutida testada com PDF real (Handbook Rifts)
+
+- **Bug achado e corrigido:** sem `fontExtraProperties` o PDF.js não entregava os bytes da fonte e a reembutição nunca acontecia no site (caía sempre no mapeamento).
+- **Subset sem acentos:** o subset de livro em inglês não tem glifo de ã/ç/é/í/õ/ü e o `encodeText` não avisa — desenharia ornamento no lugar. Agora a cobertura é conferida glifo a glifo (fontkit) e só o caractere faltante sai na fonte mapeada próxima; o resto da linha fica na fonte original (Palatino do Handbook conferida visualmente). Relatório lista os glifos faltantes por página.
+- **Subset de título/ligadura rejeitado p/ corpo:** fonte small-caps ou com ligadura tt/ff mapeada na letra simples, espaço mapeado p/ ornamento e CFF/OpenType (subset inválido no pdf-lib) são detectados e não viram fonte do corpo.
+
 ## 06/12/2026 — Livro real (fidelidade visual)
 
 - **Fonte original reembutida:** a fonte embutida é extraída do PDF e reembutida no livro traduzido quando possível; quando não dá, é mapeada para uma padrão próxima — o relatório de alinhamento diz, página a página, qual dos dois aconteceu, sem fingir igual.

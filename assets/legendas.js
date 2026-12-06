@@ -1,8 +1,8 @@
-import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=livro-real';
-import {layoutSubtitle,visibleLength} from './layout.js?v=livro-real';
+import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=fonte-reembutida';
+import {layoutSubtitle,visibleLength} from './layout.js?v=fonte-reembutida';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=livro-real';
+export { isSubtitleFile } from './tipos.js?v=fonte-reembutida';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 

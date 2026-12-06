@@ -2,12 +2,12 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit } from './cdn.js?v=livro-real';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=livro-real';
-import { createZip, bytesToBase64 } from './zip.js?v=livro-real';
-import { exportDocument } from './exportar.js?v=livro-real';
-import { splitChapters } from './audiolivro.js?v=livro-real';
-import { AI_PROVIDERS } from './providers.js?v=livro-real';
+import { loadPdfJs, loadPdfLib, loadFontkit } from './cdn.js?v=fonte-reembutida';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=fonte-reembutida';
+import { createZip, bytesToBase64 } from './zip.js?v=fonte-reembutida';
+import { exportDocument } from './exportar.js?v=fonte-reembutida';
+import { splitChapters } from './audiolivro.js?v=fonte-reembutida';
+import { AI_PROVIDERS } from './providers.js?v=fonte-reembutida';
 export { AI_PROVIDERS };
 export { createZip };
 export const API_VERSION = '1.7.0';
@@ -143,7 +143,9 @@ export function exportReport(project) {
 export async function extractPdfDocument(input) {
   const pdfjsLib = await loadPdfJs();
   const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  // fontExtraProperties: sem isso o PDF.js não entrega os bytes da fonte
+  // (font.data vem undefined) e a reembutição nunca acontece.
+  const pdf = await pdfjsLib.getDocument({ data, fontExtraProperties: true }).promise;
   const pages = [], pageSizes = [], layoutPages = [], warnings = [];
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);

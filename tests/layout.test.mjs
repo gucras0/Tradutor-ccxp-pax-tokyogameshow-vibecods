@@ -103,7 +103,7 @@ const coverPage = { width: 486, height: 747, columns: 1, language: 'português',
     { text: 'Author', x: 60, y: 640, width: 200, height: 16 }] };
 const coverLayout = layoutBookPage(coverPage, measure);
 assert.ok(coverLayout.cover && coverLayout.placed.some(l => l.overlay && l.y === 90));
-console.log('livro-real OK — hifenização, capitular, filete, justificação, tabela, capa, mobiliário, comparação');
+console.log('fonte-reembutida OK — hifenização, capitular, filete, justificação, tabela, capa, mobiliário, comparação');
 
 // Extras livro real: margens/cor detectadas, nota de rodapé
 import { detectMargins, detectHeadingColor } from '../assets/layout.js';

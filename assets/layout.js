@@ -516,18 +516,50 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const serif = await pdf.embedFont(StandardFonts.TimesRoman);
   const serifBold = await pdf.embedFont(StandardFonts.TimesRomanBold);
   // 1) Fonte original extraída do PDF e reembutida (fontkit lazy via
-  // options.fontkit); sem ela, ou sem glifo p/ o texto traduzido, cai no
-  // mapeamento p/ padrão próxima — o relatório diz qual foi usada.
+  // options.fontkit). Teste com PDF real (Handbook Rifts) mostrou:
+  // subset de livro em inglês NÃO tem glifo de ã/ç/é, e encodeText do
+  // pdf-lib nunca lança — desenharia o .notdef (enfeite) no lugar.
+  // Então a cobertura é conferida de verdade (characterSet do fontkit)
+  // e o caractere faltante sai na fonte mapeada próxima, só ele;
+  // o resto da linha fica na fonte original. Relatório lista os faltantes.
   const embeddedFonts = new Map();
-  if (options.fontkit) {
-    try { pdf.registerFontkit(options.fontkit.default || options.fontkit); } catch { /* segue sem */ }
+  const fontkitLib = options.fontkit?.default || options.fontkit;
+  if (fontkitLib) {
+    try { pdf.registerFontkit(fontkitLib); } catch { /* segue sem */ }
     const seen = new Set();
     for (const page of doc.pages) for (const file of page.fontFiles || []) {
       if (!file?.data?.length || seen.has(file.name)) continue;
       seen.add(file.name);
       try {
+        const bytes = file.data instanceof Uint8Array ? file.data : new Uint8Array(file.data);
+        // CFF/OpenType (OTTO): subset do pdf-lib gera fonte inválida
+        // (conferido no BureauAgency do Handbook) — cai no mapeamento.
+        if (String.fromCharCode(...bytes.slice(0, 4)) === 'OTTO') continue;
+        const fkFont = fontkitLib.create(bytes);
+        // Cobertura de verdade: glifo com desenho. (No subset do
+        // Handbook o espaço mapeia p/ um ornamento © — bbox vazio/errado
+        // não conta, e espaço sempre sai na fonte mapeada.)
+        const coverage = new Set((fkFont.characterSet || []).filter(cp => {
+          if (cp === 32) return false;
+          try { const g = fkFont.glyphForCodePoint(cp); return g && g.bbox && g.bbox.maxX > g.bbox.minX; }
+          catch { return false; }
+        }));
+        if (coverage.size < 30) continue; // subset miúdo demais p/ corpo
+        // Subset small-caps (título) tem 'a' quase da altura do 'A' e
+        // ligaduras tt/ff mapeadas na letra simples — não serve p/ corpo.
+        const bboxOf = cp => { try { return fkFont.glyphForCodePoint(cp)?.bbox || null; } catch { return null; } };
+        const heightOf = cp => { const b = bboxOf(cp); return b ? b.maxY - b.minY : 0; };
+        const widthOf = cp => { const b = bboxOf(cp); return b ? b.maxX - b.minX : 0; };
+        // Subset de título/ligadura: 'a' da altura do 'A', ou 't'/'f'
+        // largo demais (glifo tt/ffi mapeado na letra simples, conferido
+        // no Handbook), ou letras distintas com bbox idêntico (.notdef).
+        const sample = [97, 101, 105, 111, 115, 116].map(cp => bboxOf(cp))
+          .filter(Boolean).map(b => `${Math.round(b.maxX - b.minX)}x${Math.round(b.maxY - b.minY)}`);
+        const smallCaps = (heightOf(65) > 0 && heightOf(97) > heightOf(65) * 0.78)
+          || (widthOf(105) > 0 && (widthOf(116) > widthOf(105) * 1.7 || widthOf(102) > widthOf(105) * 2.2))
+          || (sample.length >= 4 && new Set(sample).size <= 2);
         embeddedFonts.set(file.name, {
-          font: await pdf.embedFont(file.data, { subset: true }),
+          font: await pdf.embedFont(bytes, { subset: true }), coverage, name: file.name, smallCaps,
           bold: /bold|black|heavy/i.test(file.name), italic: /italic|oblique/i.test(file.name)
         });
       } catch { /* fonte não embutível: fallback mapeado */ }
@@ -540,17 +572,43 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     return { regular: font, bold, source: 'mapeada sem serifa' };
   };
   const pageFonts = page => {
+    const mapped = mappedFont(page);
     const files = (page.fontFiles || []).map(f => embeddedFonts.get(f.name)).filter(Boolean);
     if (files.length) {
-      const regular = files.find(f => !f.bold && !f.italic) || files[0];
-      const boldFile = files.find(f => f.bold) || regular;
-      return { regular: regular.font, bold: boldFile.font, source: `original reembutida (${(page.fontFiles || []).map(f => f.name).join(', ')})`, embedded: true };
+      // Regular = maior cobertura com minúsculas (fonte de título tipo
+      // Broad/Impact tem subset miúdo e sem caixa baixa de verdade).
+      const score = f => f.coverage.size + (f.coverage.has(97) && f.coverage.has(101) ? 500 : 0) - (f.smallCaps ? 1000 : 0)
+        + (/roman|regular|book|text/i.test(f.name) ? 200 : 0);
+      const byScore = [...files].sort((a, b) => score(b) - score(a));
+      const regular = byScore.find(f => !f.bold && !f.italic) || byScore[0];
+      const boldFile = byScore.find(f => f.bold) || regular;
+      return { regular, bold: boldFile, fallbackRegular: mapped.regular, fallbackBold: mapped.bold,
+        source: `original reembutida (${files.map(f => f.name).join(', ')}) + ${mapped.source} nos glifos faltantes`,
+        embedded: true, missing: new Set() };
     }
-    return mappedFont(page);
+    return { regular: { font: mapped.regular, coverage: null }, bold: { font: mapped.bold, coverage: null },
+      fallbackRegular: mapped.regular, fallbackBold: mapped.bold, source: mapped.source, embedded: false, missing: new Set() };
   };
-  const canEncode = (f, text) => {
-    try { f.encodeText(text); return true; } catch { return false; }
+  // Divide o texto em trechos: coberto pela fonte original x faltante
+  // (vai na mapeada). coverage null = fonte padrão, texto saneado WinAnsi.
+  const fontRuns = (fonts, text, isBold) => {
+    const entry = isBold ? fonts.bold : fonts.regular;
+    const fallback = isBold ? fonts.fallbackBold : fonts.fallbackRegular;
+    if (!entry.coverage) return [{ text: safeText(text), font: entry.font }];
+    const runs = [];
+    for (const ch of String(text)) {
+      const covered = ch !== ' ' && entry.coverage.has(ch.codePointAt(0));
+      if (!covered && ch.trim()) fonts.missing.add(ch);
+      const runFont = covered ? entry.font : fallback;
+      const runText = covered ? ch : safeText(ch);
+      if (runs.length && runs[runs.length - 1].font === runFont) runs[runs.length - 1].text += runText;
+      else runs.push({ text: runText, font: runFont });
+    }
+    return runs.length ? runs : [{ text: '', font: entry.font }];
   };
+  const runsWidth = (runs, size) => runs.reduce((sum, r) => {
+    try { return sum + r.font.widthOfTextAtSize(r.text, size); } catch { return sum; }
+  }, 0);
   const report = [];
   const headingTargets = []; // {title, level, pageIndex}
   const pdfPages = [];
@@ -559,12 +617,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     const pdfPage = pdf.addPage([page.width, page.height]);
     pdfPages.push(pdfPage);
     const fonts = pageFonts(page);
-    const measure = (text, size, isBold) => {
-      const f = isBold ? fonts.bold : fonts.regular;
-      const t = fonts.embedded && canEncode(f, text) ? text : safeText(text);
-      try { return f.widthOfTextAtSize(t, size); }
-      catch { return (isBold ? bold : font).widthOfTextAtSize(safeText(text), size); }
-    };
+    const measure = (text, size, isBold) => runsWidth(fontRuns(fonts, text, isBold), size);
     for (const image of page.images || []) {
       if (!image.bytes) { report.push(`Página ${index + 1}: arte sem bytes extraídos (${image.name || 'imagem'}), não recolocada.`); continue; }
       try {
@@ -589,39 +642,47 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     const imagesTotal = (page.images || []).length;
     report.push(`Página ${index + 1}: ${Math.round(page.width)}x${Math.round(page.height)}pt, ${layout.columns} coluna(s), fonte ${layout.fontSize}pt (${fonts.source}), arte ${imagesPlaced}/${imagesTotal} recolocada(s)${layout.cover ? ', texto sobre arte de fundo' : ''}${layout.fits ? ', coube sem vazar' : `, NÃO coube (${layout.overflowLines} linhas excedentes)`}.`);
     const drawLine = line => {
-      const f = line.type === 'table' ? mono : line.type === 'box' ? oblique
-        : line.bold ? fonts.bold : fonts.regular;
-      const useEmbedded = fonts.embedded && f !== mono && f !== oblique && canEncode(f, line.text);
-      // Ligaduras tipográficas (fi/fl) só quando a fonte tem o glifo.
-      let text = useEmbedded ? line.text : safeText(line.text);
-      if (useEmbedded) {
-        const ligatured = text.replace(/fi/g, 'ﬁ').replace(/fl/g, 'ﬂ');
-        if (canEncode(f, ligatured)) text = ligatured;
-      }
-      const drawFont = fonts.embedded && !useEmbedded && f !== mono && f !== oblique ? (line.bold ? bold : font) : f;
       const headingRgb = page.headingColor?.length >= 3
         ? rgb(page.headingColor[0], page.headingColor[1], page.headingColor[2]) : rgb(0.45, 0.08, 0.08);
       const color = line.type === 'heading' ? headingRgb : rgb(0.08, 0.06, 0.04);
       const x = line.x + (line.indent || 0);
       const y = page.height - line.y - line.size;
-      if (line.justify && line.width && text.includes(' ')) {
-        // Justificação de verdade: distribui o espaço entre palavras.
+      const fixed = line.type === 'table' ? mono : line.type === 'box' ? oblique : null;
+      // Ligaduras fi/fl só se a fonte original tiver o glifo.
+      let text = line.text;
+      const entry = line.bold ? fonts.bold : fonts.regular;
+      if (!fixed && entry.coverage?.has(0xFB01)) text = text.replace(/fi/g, 'ﬁ');
+      if (!fixed && entry.coverage?.has(0xFB02)) text = text.replace(/fl/g, 'ﬂ');
+      const drawRuns = (runs, startX) => {
+        let cx = startX;
+        for (const run of runs) {
+          if (run.text) pdfPage.drawText(run.text, { x: cx, y, size: line.size, font: run.font, color });
+          cx += runsWidth([run], line.size);
+        }
+        return cx;
+      };
+      if (fixed) {
+        pdfPage.drawText(safeText(text), { x, y, size: line.size, font: fixed, color });
+      } else if (line.justify && line.width && text.includes(' ')) {
+        // Justificação: distribui o espaço entre palavras, trechos mistos dentro.
         const words = text.split(' ');
-        const natural = drawFont.widthOfTextAtSize(text, line.size);
+        const natural = measure(text, line.size, line.bold);
         const target = line.width - (line.indent || 0);
         const extra = Math.max(0, target - natural) / Math.max(1, words.length - 1);
+        const spaceWidth = measure(' ', line.size, line.bold);
         let cx = x;
-        for (const word of words) {
-          pdfPage.drawText(word, { x: cx, y, size: line.size, font: drawFont, color });
-          cx += drawFont.widthOfTextAtSize(word, line.size) + drawFont.widthOfTextAtSize(' ', line.size) + extra;
-        }
+        words.forEach((word, i) => {
+          cx = drawRuns(fontRuns(fonts, word, line.bold), cx);
+          if (i < words.length - 1) cx += spaceWidth + extra;
+        });
       } else {
-        pdfPage.drawText(text, { x, y, size: line.size, font: drawFont, color });
+        drawRuns(fontRuns(fonts, text, line.bold), x);
       }
       if (line.dropCap) {
         const capSize = line.size * 3.1;
-        const capFont = fonts.embedded && canEncode(fonts.bold, line.dropCap) ? fonts.bold : serifBold;
-        pdfPage.drawText(line.dropCap, { x: line.x, y: page.height - line.y - capSize + line.size * 0.55,
+        const capEntry = fonts.bold;
+        const capFont = capEntry.coverage?.has(line.dropCap.codePointAt(0)) ? capEntry.font : serifBold;
+        pdfPage.drawText(safeText(line.dropCap), { x: line.x, y: page.height - line.y - capSize + line.size * 0.55,
           size: capSize, font: capFont, color: rgb(0.45, 0.08, 0.08) });
       }
     };
@@ -675,6 +736,9 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     if (cmp.origChars || (page.boxes || []).length || (page.fonts || []).length) {
       report.push(`Página ${index + 1} vs original: texto ${cmp.placedChars}/${cmp.origChars} caracteres, arte ${imagesPlaced}/${imagesTotal}, caixas vetoriais ${(page.boxes || []).length} redesenhada(s), fonte ${fonts.source}.`);
       for (const d of cmp.divergences) report.push(`Página ${index + 1} ⚠ divergência: ${d}.`);
+    }
+    if (fonts.embedded && fonts.missing.size) {
+      report.push(`Página ${index + 1}: glifos ausentes na fonte original (${[...fonts.missing].join(' ')}) desenhados na fonte mapeada próxima.`);
     }
     page._placed = layout.placed; // p/ links de sumário na 2ª passada
     if (options.sample || page.sample) {
