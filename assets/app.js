@@ -1,17 +1,17 @@
-import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js?v=audiolivro';
-import {isMangaFile,makeManga} from './manga.js?v=audiolivro';
-import {isSubtitleFile,makeSubtitles} from './legendas.js?v=audiolivro';
-import {createAudiobookPlayer,narrationScript} from './audiolivro.js?v=audiolivro';
+import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js?v=audiolivro-visivel';
+import {isMangaFile,makeManga} from './manga.js?v=audiolivro-visivel';
+import {isSubtitleFile,makeSubtitles} from './legendas.js?v=audiolivro-visivel';
+import {createAudiobookPlayer,narrationScript} from './audiolivro.js?v=audiolivro-visivel';
 const $=id=>document.getElementById(id);
 const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,comicDirection:'auto',formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
-const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help with your RPG book translation. This method uses other books as reference for translation and vocabulary. Step by step?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、RPGの本の翻訳を手伝いに来ました。この方法は他の本を翻訳と語彙の参考に使います。','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar con la traducción de tu libro de RPG. Este método usa otros libros como referencia.','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
+const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help you translate — RPG book, manga, comics or subtitles. This method uses other books as reference for translation and vocabulary. At the end you export PDF, DOCX, EPUB, HTML, Markdown or TXT, and can listen to the audiobook by chapters. ⚠ Warning: the audiobook uses your device voice; MP3 only with a TTS service and your own key. Step by step?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、RPGの本、マンガ、コミック、字幕の翻訳を手伝いに来ました。この方法は他の本を翻訳と語彙の参考に使います。最後にPDF、DOCX、EPUB、HTML、Markdown、TXTで書き出し、章ごとにオーディオブックも聞けます。⚠ 注意：オーディオブックは端末の声を使います。MP3はTTSサービスと自分のキーが必要です。','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar a traducir: libro de RPG, manga, cómics o subtítulos. Este método usa otros libros como referencia para la traducción y el vocabulario. Al final exportas PDF, DOCX, EPUB, HTML, Markdown o TXT, y puedes escuchar el audiolibro por capítulos. ⚠ Advertencia: el audiolibro usa la voz de tu aparato; MP3 solo con servicio TTS y tu propia clave.','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
 let ui=null;
 const scenes=[
- 'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG, aquilo que você usa para louvar-me. Este método usa outros livros como referência para a tradução e para o vocabulário. Vamos passo a passo?',
+ 'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução — livro de RPG, mangá, quadrinhos ou legenda —, aquilo que você usa para louvar-me. Este método usa outros livros como referência para a tradução e para o vocabulário. No fim você exporta em PDF, DOCX, EPUB, HTML, Markdown ou TXT, e ainda ouve o audiolivro por capítulos. ⚠ Advertência: o audiolivro usa a voz do seu aparelho; MP3 só com serviço de TTS e chave sua. Vamos passo a passo?',
  'Primeiro: qual IA vai te acompanhar? Toque numa IA para fazer login. Depois volte e aperte “Já fiz login, continuar”.',
  'Agora faça upload dos livros. Na barra lateral flutuante, escolha o que traduzir e o que é referência. Por exemplo, para traduzir um módulo de SWADE, você precisa do livro básico e dos compêndios, assim como o resto dos livros da linha que já foram traduzidos.',
  'De qual língua para qual língua eu traduzo? Pode escrever qualquer língua do planeta, inclusive língua indígena pouco conhecida.',
- 'Posso começar o ritual? Você coloca o PDF e sai com o livro traduzido para imprimir e enfrentar o colonialismo.'
+ 'Posso começar o ritual? Você coloca o arquivo e sai com tudo traduzido — livro para imprimir e enfrentar o colonialismo, mangá, quadrinhos ou legenda —, exporta no formato que quiser e ouve o audiolivro por capítulos.'
 ];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
@@ -31,6 +31,31 @@ function renderUploads(){
   select.onchange=()=>{item.role=select.value;render()};
   row.append(select,button('Tirar',()=>{state.files.splice(i,1);render()},'secondary'));bar.append(row);
  });
+}
+// Audiolivro sempre visível na tela final, junto da exportação: antes de
+// traduzir explica o que faz e mostra a advertência; depois da tradução
+// ganha os controles de leitura por capítulos.
+const AUDIOBOOK_WARNING='⚠ Advertência: a leitura usa a voz do seu aparelho. Baixar MP3 só com serviço de TTS e chave sua — o navegador não gera o arquivo de áudio.';
+function renderAudiobookCard(){
+ const audio=el('div',null,'card');
+ if(!state.chapters.length){
+  audio.append(el('strong','Audiolivro'),
+   el('p','Depois de traduzir, o audiolivro lê o livro traduzido por capítulos aqui nesta tela: ouvir, pausar, trocar de capítulo, ajustar velocidade e tom, e baixar o roteiro de narração.'),
+   el('strong',AUDIOBOOK_WARNING));
+  return audio;
+ }
+ audio.append(el('strong',`Audiolivro (${state.chapters.length} capítulo(s)) — vozes do aparelho`));
+ const now=el('p',state.audioText||state.chapters[state.audioChapter]?.chunks[0]||'');
+ const player=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{now.textContent='Fim do audiolivro.'}});
+ const row=el('div',null,'grid');
+ row.append(button('Ouvir',()=>player.play()),button('Pausar',()=>player.pause(),'secondary'),button('Continuar',()=>player.resume(),'secondary'),button('Capítulo anterior',()=>player.previous(),'secondary'),button('Próximo capítulo',()=>player.next(),'secondary'),button('Parar',()=>player.stop(),'secondary'));
+ const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value='1';rate.oninput=()=>player.setRate(Number(rate.value));
+ const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value='1';pitch.oninput=()=>player.setPitch(Number(pitch.value));
+ const scriptRow=el('div',null,'grid');
+ scriptRow.append(button('Roteiro de narração (.md)',()=>download('roteiro-narracao.md',new TextEncoder().encode(narrationScript(state.chapters)),'text/markdown'),'secondary'),
+   button('Roteiro (.txt)',()=>download('roteiro-narracao.txt',new TextEncoder().encode(narrationScript(state.chapters,{format:'txt'})),'text/plain'),'secondary'));
+ audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,el('strong',AUDIOBOOK_WARNING));
+ return audio;
 }
 function render(){
  renderUploads();
@@ -65,22 +90,7 @@ function render(){
    box.onchange=()=>{state.formats=box.checked?[...state.formats,id]:state.formats.filter(f=>f!==id)};
    labelEl.append(box,document.createTextNode(' '+label));formatsCard.append(labelEl);
   }
-  c.append(formatsCard);
-  if(state.chapters.length){
-   const audio=el('div',null,'card');audio.append(el('strong',`Audiolivro (${state.chapters.length} capítulo(s)) — vozes do aparelho`));
-   const now=el('p',state.audioText||state.chapters[state.audioChapter]?.chunks[0]||'');
-   const player=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{now.textContent='Fim do audiolivro.'}});
-   const row=el('div',null,'grid');
-   row.append(button('Ouvir',()=>player.play()),button('Pausar',()=>player.pause(),'secondary'),button('Continuar',()=>player.resume(),'secondary'),button('Capítulo anterior',()=>player.previous(),'secondary'),button('Próximo capítulo',()=>player.next(),'secondary'),button('Parar',()=>player.stop(),'secondary'));
-   const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value='1';rate.oninput=()=>player.setRate(Number(rate.value));
-   const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value='1';pitch.oninput=()=>player.setPitch(Number(pitch.value));
-   const scriptRow=el('div',null,'grid');
-   scriptRow.append(button('Roteiro de narração (.md)',()=>download('roteiro-narracao.md',new TextEncoder().encode(narrationScript(state.chapters)),'text/markdown'),'secondary'),
-     button('Roteiro (.txt)',()=>download('roteiro-narracao.txt',new TextEncoder().encode(narrationScript(state.chapters,{format:'txt'})),'text/plain'),'secondary'));
-   audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,
-     el('strong','⚠ Advertência: a leitura usa a voz do seu aparelho. Baixar MP3 só com serviço de TTS e chave sua, quando disponível — o navegador não gera o arquivo de áudio.'));
-   c.append(audio);
-  }
+  c.append(formatsCard,renderAudiobookCard());
   const p=el('progress');p.max=100;p.value=state.progress;
   c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }

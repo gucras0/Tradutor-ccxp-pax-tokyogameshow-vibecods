@@ -2,11 +2,11 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib } from './cdn.js?v=audiolivro';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=audiolivro';
-import { createZip, bytesToBase64 } from './zip.js?v=audiolivro';
-import { exportDocument } from './exportar.js?v=audiolivro';
-import { splitChapters } from './audiolivro.js?v=audiolivro';
+import { loadPdfJs, loadPdfLib } from './cdn.js?v=audiolivro-visivel';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=audiolivro-visivel';
+import { createZip, bytesToBase64 } from './zip.js?v=audiolivro-visivel';
+import { exportDocument } from './exportar.js?v=audiolivro-visivel';
+import { splitChapters } from './audiolivro.js?v=audiolivro-visivel';
 export { createZip };
 export const API_VERSION = '1.7.0';
 export const API_NAME = 'tradutor-livros-rpg';

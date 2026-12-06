@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Audiolivro visível na tela final
+
+- O cartão **Audiolivro** agora aparece na tela final junto da exportação mesmo antes de traduzir, explicando que lê o livro traduzido por capítulos (ouvir, pausar, trocar de capítulo, velocidade/tom e roteiro de narração depois da tradução) e com a advertência visível: a leitura usa a voz do aparelho; baixar MP3 só com serviço de TTS e chave da pessoa — o navegador não gera o arquivo de áudio. Antes o cartão só nascia depois da tradução, então ninguém via a opção. Imports versionados `?v=audiolivro-visivel`.
+
 ## 06/12/2026 — Correção de inicialização + exportar em qualquer formato
 
 - **Causa do site quebrado após a refatoração:** o service worker servia JS em cache-first e os imports internos (`./api.js`, `./manga.js`...) não tinham versão — visitante que já tinha aberto o site recebia o `app.js` novo misturado com módulos antigos em cache, o import de nome novo falhava e a inicialização inteira morria (Homem Cabra quebrado, diálogo vazio, "Próxima página" morto). Correção na causa raiz: todos os imports internos versionados com o mesmo `?v=`, service worker rede-primeiro (cache só offline, cache v4) e imagem do Homem Cabra já no HTML.

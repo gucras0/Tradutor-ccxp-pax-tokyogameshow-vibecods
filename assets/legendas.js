@@ -1,5 +1,5 @@
-import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=audiolivro';
-import {layoutSubtitle,visibleLength} from './layout.js?v=audiolivro';
+import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=audiolivro-visivel';
+import {layoutSubtitle,visibleLength} from './layout.js?v=audiolivro-visivel';
 export {visibleLength};
 
 export const isSubtitleFile = file => /\.(srt|vtt|ass|ssa)$/i.test(file?.name || '');
