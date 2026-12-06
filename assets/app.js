@@ -97,6 +97,15 @@ $('makeBookBtn').onclick=async()=>{
       state.glossary=await generateGlossaryWithProvider({...providerOptions(),onlineSources,originalText:state.pages.join('\n'),officialText:officialDoc.pages.join('\n')});
       setRitualProgress(30,'Glossário consagrado pela fonte oficial'); $('simpleStatus').textContent=`Glossário montado da fonte oficial: ${state.glossary.length} termo(s).`;
     }
+    const trainingFiles=[...($('simpleTrainingFiles')?.files||[])];
+    for(const file of trainingFiles){
+      let text='';
+      if(file.type==='application/pdf' || file.name.toLowerCase().endsWith('.pdf')){ const doc=await extractPdfDocument(file); text=doc.pages.join('\n'); }
+      else text=await file.text();
+      const terms=parseGlossary(text);
+      if(terms.length) state.glossary=[...(state.glossary||[]),...terms];
+      onlineSources.push({title:`Arquivo de treinamento da IA de tradução: ${file.name}`,url:'#',snippet:text.slice(0,1200),sourceType:'glossario',rank:2});
+    }
     makeParts(); save(); render();
     setRitualProgress(35,'Tradução em andamento'); $('simpleStatus').textContent='Etapa 3: traduzindo o livro inteiro com a IA escolhida...';
     const result=await makeBook(state,{...providerOptions(),onProgress:({part,total,status})=>{setRitualProgress(35 + (part/total)*50,`Tradução: parte ${part} de ${total}`); $('simpleStatus').textContent=`Traduzindo parte ${part}/${total}: ${status}.`;}});
@@ -136,8 +145,8 @@ function showUploadedFileNames(){
   document.querySelectorAll('input[type="file"]').forEach(input=>{
     let label=document.querySelector(`[data-file-name-for="${input.id}"]`);
     if(!label){ label=document.createElement('span'); label.className='uploaded-file-name'; label.dataset.fileNameFor=input.id; input.insertAdjacentElement('afterend',label); }
-    const referenceIds=new Set(['simpleOriginalPdf','simpleOfficialPdf','simpleGlossaryFile','pdfFile','glossaryFile']);
-    const update=()=>{ label.textContent=input.files?.[0] ? ` ✓ ${input.files[0].name}${referenceIds.has(input.id)?' — arquivo de referência':''}` : (referenceIds.has(input.id)?' arquivo de referência':''); label.classList.toggle('reference-file-badge',referenceIds.has(input.id)); };
+    const referenceIds=new Set(['simpleOriginalPdf','simpleOfficialPdf','simpleGlossaryFile','simpleTrainingFiles','pdfFile','glossaryFile']);
+    const update=()=>{ label.textContent=input.files?.length ? ` ✓ ${[...input.files].map(f=>f.name).join(', ')}${referenceIds.has(input.id)?' — arquivo de referência':''}` : (referenceIds.has(input.id)?' arquivo de referência':''); label.classList.toggle('reference-file-badge',referenceIds.has(input.id)); };
     input.addEventListener('change',update); update();
   });
 }
