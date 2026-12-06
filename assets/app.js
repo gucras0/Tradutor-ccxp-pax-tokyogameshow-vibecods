@@ -1,15 +1,15 @@
 import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js';
 const $=id=>document.getElementById(id);
-const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:''};
+const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0};
 const scenes=[
- {text:'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG, aquilo que você usa para louvar-me. Vamos passo a passo?'},
- {text:'Primeiro: qual IA vai te acompanhar? Toque numa IA para fazer login. Depois volte e aperte “Já fiz login, continuar”.'},
- {text:'Agora me mostre os livros. Adicione múltiplos arquivos e marque quais são referência e quais são o arquivo a ser traduzido. Por exemplo, para traduzir um módulo de SWADE, você precisa do livro básico e dos compêndios, assim como o resto dos livros da linha que já foram traduzidos.'},
- {text:'De qual língua para qual língua eu traduzo? Pode escrever qualquer língua do planeta, inclusive língua indígena pouco conhecida.'},
- {text:'Posso começar o ritual? Eu pesquiso fontes abertas e fóruns como pista, leio os arquivos, monto o glossário, traduzo, confiro, uniformizo e entrego o livro.'}
+ 'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG, aquilo que você usa para louvar-me. Vamos passo a passo?',
+ 'Primeiro: qual IA vai te acompanhar? Toque numa IA para fazer login. Depois volte e aperte “Já fiz login, continuar”.',
+ 'Agora faça upload dos livros. Na barra lateral flutuante, escolha o que traduzir e o que é referência. Por exemplo, para traduzir um módulo de SWADE, você precisa do livro básico e dos compêndios, assim como o resto dos livros da linha que já foram traduzidos.',
+ 'De qual língua para qual língua eu traduzo? Pode escrever qualquer língua do planeta, inclusive língua indígena pouco conhecida.',
+ 'Posso começar o ritual? Você coloca o PDF e sai com o livro traduzido para imprimir e enfrentar o colonialismo.'
 ];
-function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
-function button(text,fn,cls){const b=el('button',text,cls);b.type='button';b.onclick=fn;return b}
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function renderUploads(){
  let bar=$('uploads');
@@ -18,51 +18,49 @@ function renderUploads(){
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
  state.files.forEach((item,i)=>{
   const row=el('div',null,'upload-row');row.append(el('span',item.file.name));
-  const select=el('select');select.innerHTML='<option value="traduzir">Traduzir</option><option value="referencia">Referência</option>';select.value=item.role;select.onchange=()=>{item.role=select.value;render()};
+  const select=el('select');select.innerHTML='<option value="traduzir">Traduzir</option><option value="referencia">Referência</option>';select.value=item.role;
+  select.onchange=()=>{item.role=select.value;render()};
   row.append(select,button('Tirar',()=>{state.files.splice(i,1);render()},'secondary'));bar.append(row);
  });
 }
 function render(){
  renderUploads();
  $('goat').src=`assets/homem-cabra-etapa-${state.scene===4?6:state.scene+1}.svg`;
- $('text').textContent=scenes[state.scene].text;
+ $('text').textContent=scenes[state.scene];
  $('back').disabled=state.scene===0;
  $('next').textContent=state.scene===4?'Estou com sorte':'Próxima página';
  const c=$('controls');c.replaceChildren();
- if(state.scene===0){c.append(button('Quero traduzir meu livro',()=>go(1)))}
+ if(state.scene===0)c.append(button('Quero traduzir meu livro',()=>go(1)));
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
-  c.append(grid,button('Já fiz login, continuar',()=>go(2),'secondary'));
   const d=el('details');d.append(el('summary','Automação completa com chave de API (opcional)'));
-  const key=el('input');key.type='password';key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;d.append(key);c.append(d);
+  const key=el('input');key.type='password';key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;d.append(key);
+  c.append(grid,button('Já fiz login, continuar',()=>go(2),'secondary'),d);
  }
- if(state.scene===2)fileControls(c);
- if(state.scene===3){
-  for(const [label,key] of [['Língua do livro','source'],['Língua da tradução','target']]){
-   const card=el('div',null,'card');card.append(el('strong',label));
-   const input=el('input');input.value=state[key];input.setAttribute('list','languages');input.oninput=()=>state[key]=input.value;card.append(input);c.append(card);
-  }
+ if(state.scene===2){
+  const card=el('div',null,'card');card.append(el('strong','Upload do PDF e dos arquivos de referência'));
+  const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv';
+  input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
+  card.append(input,el('small','Tudo que você enviar aparece na barra lateral flutuante. Lá você escolhe o que traduzir.'));c.append(card);
+ }
+ if(state.scene===3)for(const [label,key] of [['Língua do livro','source'],['Língua da tradução','target']]){
+  const card=el('div',null,'card');card.append(el('strong',label));
+  const input=el('input');input.value=state[key];input.setAttribute('list','languages');input.oninput=()=>state[key]=input.value;card.append(input);c.append(card);
  }
  if(state.scene===4){
-  const p=el('progress');p.id='progress';p.max=100;p.value=0;c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'));
+  const p=el('progress');p.max=100;p.value=state.progress;
+  c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'));
  }
 }
 function go(n){state.scene=Math.max(0,Math.min(4,n));render()}
-function fileControls(c){
- const card=el('div',null,'card');card.append(el('strong','Adicionar múltiplos arquivos'));
- const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv';
- input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
- card.append(input,el('small','Na barra lateral flutuante, escolha o que traduzir e o que é referência.'));
- c.append(card);
-}
 async function start(){
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);
  const refs=state.files.filter(x=>x.role==='referencia').map(x=>x.file);
- if(!translate.length){state.status='Ainda falta o livro. Adicione um arquivo e marque “Arquivo a ser traduzido”.';render();return}
+ if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra lateral.';render();return}
  if(!state.apiKey){state.status='Para automatizar tudo, abra a etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.';render();return}
  try{
-  state.status='Lendo os livros e pesquisando fontes abertas...';render();
+  state.status='Lendo os livros e pesquisando fontes abertas...';state.progress=10;render();
   const pages=[],sizes=[];
   for(const f of translate){const d=await extractPdfDocument(f);pages.push(...d.pages);sizes.push(...d.pageSizes)}
   const online=await researchOnlineSources(translate[0].name.replace(/\.pdf$/i,'')).catch(()=>[]);
@@ -71,13 +69,13 @@ async function start(){
    const text=/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text();
    const terms=parseGlossary(text);
    if(terms.length)glossary.push(...terms);
-   else if(state.apiKey)glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,onlineSources:online,originalText:pages.join('\n'),officialText:text,targetLanguage:state.target}).catch(()=>[]));
+   else glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,onlineSources:online,originalText:pages.join('\n'),officialText:text,targetLanguage:state.target}).catch(()=>[]));
   }
   const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});project.pageSizes=sizes;
-  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,onProgress:({part,total})=>{const p=$('progress');if(p)p.value=35+part/total*60}});
+  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,onProgress:({part,total})=>{state.progress=35+part/total*60;render()}});
   download('livro-traduzido.pdf',result.pdfBytes,'application/pdf');
   download('livro-inteiro-markdown.zip',result.markdownZip.zipBytes,'application/zip');
-  state.status='Livro pronto. Baixei o PDF e o Markdown inteiro em ZIP.';render();const p=$('progress');if(p)p.value=100;
+  state.progress=100;state.status='Livro pronto para imprimir. Baixei o PDF e o Markdown inteiro em ZIP.';render();
  }catch(e){state.status=`Parou aqui: ${e.message}`;render()}
 }
 $('back').onclick=()=>go(state.scene-1);
