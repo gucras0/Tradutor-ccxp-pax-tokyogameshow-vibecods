@@ -184,7 +184,7 @@ const pageTranslations={
  'francês':{title:'Traducteur de livres de jeu de rôle',lucky:'J’ai de la chance',login:'Connectez-vous d’abord à l’IA.'},
  'russo':{title:'Переводчик книг RPG',lucky:'Мне повезёт',login:'Сначала войдите в ИИ.'},
  'hindi':{title:'RPG पुस्तक अनुवादक',lucky:'मैं भाग्यशाली हूँ',login:'पहले AI में लॉग इन करें।'},
- 'guarani':{title:'Aranduka RPG ñe’ẽasa',lucky:'Che raperã',login:'Ñepyrũrã eike AI-pe.'}
+ 'chinês tradicional de Taiwan':{title:'RPG 書籍翻譯器',lucky:'手氣不錯',login:'請先登入 AI。'},'guarani':{title:'Aranduka RPG ñe’ẽasa',lucky:'Che raperã',login:'Ñepyrũrã eike AI-pe.'}
 };
 function translatePageLanguage(){
  const lang=document.getElementById('targetLanguage')?.value?.trim().toLowerCase();
@@ -194,3 +194,8 @@ function translatePageLanguage(){
  const login=document.querySelector('.login-top p strong'); if(login)login.textContent=t.login;
 }
 document.getElementById('targetLanguage')?.addEventListener('change',translatePageLanguage);
+
+document.querySelectorAll('.flag-btn').forEach(btn=>btn.addEventListener('click',()=>{
+ const lang=btn.dataset.language; const target=document.getElementById('targetLanguage'); if(target){target.value=lang; target.dispatchEvent(new Event('change'));}
+ document.getElementById('flagScreen')?.remove();
+}));
