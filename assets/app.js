@@ -1,8 +1,8 @@
-import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js?v=diagramacao-fix';
-import {isMangaFile,makeManga} from './manga.js?v=diagramacao-fix';
-import {isSubtitleFile,makeSubtitles} from './legendas.js?v=diagramacao-fix';
+import {AI_PROVIDERS,createProject,extractPdfDocument,generateGlossaryWithProvider,makeBook,parseGlossary,researchOnlineSources} from './api.js?v=exportar-tudo';
+import {isMangaFile,makeManga} from './manga.js?v=exportar-tudo';
+import {isSubtitleFile,makeSubtitles} from './legendas.js?v=exportar-tudo';
 const $=id=>document.getElementById(id);
-const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,comicDirection:'auto',uploadsOpen:innerWidth>560};
+const state={scene:0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,comicDirection:'auto',formats:['pdf','markdown'],uploadsOpen:innerWidth>560};
 const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help with your RPG book translation. This method uses other books as reference for translation and vocabulary. Step by step?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、RPGの本の翻訳を手伝いに来ました。この方法は他の本を翻訳と語彙の参考に使います。','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar con la traducción de tu libro de RPG. Este método usa otros libros como referencia.','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
 let ui=null;
 const scenes=[
@@ -58,6 +58,13 @@ function render(){
   const input=el('input');input.value=state[key];input.setAttribute('list','languages');input.oninput=()=>state[key]=input.value;card.append(input);c.append(card);
  }
  if(state.scene===4){
+  const formatsCard=el('div',null,'card');formatsCard.append(el('strong','Exportar o livro em:'));
+  for(const [id,label] of [['pdf','PDF diagramado'],['docx','DOCX (Word)'],['epub','EPUB (e-reader)'],['html','HTML'],['markdown','Markdown ZIP'],['txt','TXT']]){
+   const labelEl=el('label');const box=el('input');box.type='checkbox';box.checked=state.formats.includes(id);
+   box.onchange=()=>{state.formats=box.checked?[...state.formats,id]:state.formats.filter(f=>f!==id)};
+   labelEl.append(box,document.createTextNode(' '+label));formatsCard.append(labelEl);
+  }
+  c.append(formatsCard);
   const p=el('progress');p.max=100;p.value=state.progress;
   c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
@@ -106,10 +113,10 @@ async function start(){
   const glossary=await loadGlossary(refs,{generate:true,online,originalText:pages.join('\n')});
   const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});
   project.pageSizes=sizes;project.layoutPages=layoutPages;
-  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;render()}});
-  download('livro-traduzido.pdf',result.pdfBytes,'application/pdf');
-  download('livro-inteiro-markdown.zip',result.markdownZip.zipBytes,'application/zip');
-  state.progress=100;state.status='Livro pronto para imprimir. Baixei o PDF e o Markdown inteiro em ZIP.';render();
+  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;render()}});
+  for(const file of result.exports)download(file.name,file.data,file.mime);
+  const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
+  state.progress=100;state.status=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${degraded?` Atenção: ${degraded} página(s) degradaram na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`;render();
  }catch(e){state.status=/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`;render()}
 }
 $('back').onclick=()=>go(state.scene-1);

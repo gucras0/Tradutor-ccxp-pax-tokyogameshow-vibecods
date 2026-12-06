@@ -1,5 +1,11 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Correção de inicialização + exportar em qualquer formato
+
+- **Causa do site quebrado após a refatoração:** o service worker servia JS em cache-first e os imports internos (`./api.js`, `./manga.js`...) não tinham versão — visitante que já tinha aberto o site recebia o `app.js` novo misturado com módulos antigos em cache, o import de nome novo falhava e a inicialização inteira morria (Homem Cabra quebrado, diálogo vazio, "Próxima página" morto). Correção na causa raiz: todos os imports internos versionados com o mesmo `?v=`, service worker rede-primeiro (cache só offline, cache v4) e imagem do Homem Cabra já no HTML.
+- **Exportar em qualquer formato:** seletor na tela final — PDF diagramado, DOCX, EPUB, HTML, Markdown ZIP e TXT, todos a partir do mesmo documento unificado (`assets/exportar.js`; DOCX/EPUB são ZIP de XML com o `zip.js` existente, sem CDN nova; arte embutida vai junto). Estrutura validada em teste com dados sintéticos SAMPLE (ZIP íntegro, XML bem-formado, mimetype do EPUB primeiro).
+- **Critério de qualidade do PDF** (referência: livros diagramados à mão aqui): mesmo nº de páginas e tamanho do original, arte na posição, colunas/caixas/tabelas como blocos (tabela em fonte mono, caixa em itálico, título com cor), fonte ajustada por página sem vazar, rodapé de crédito só na página de créditos e **relatório de alinhamento por página** (tamanho, colunas, fonte, arte recolocada x total, coube ou não) — onde degradar, o relatório diz, nunca finge igual.
+
 ## 06/12/2026 — Diagramação única e refatoração sem gambiarras
 
 - Motor de diagramação único (`assets/layout.js`): documento unificado (páginas, blocos, arte, balões, legendas) diagrama livro, mangá, quadrinhos e legendas; renderizador PDF a partir do mesmo documento.

@@ -1,5 +1,5 @@
-import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=diagramacao-fix';
-import {layoutSubtitle,visibleLength} from './layout.js?v=diagramacao-fix';
+import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=exportar-tudo';
+import {layoutSubtitle,visibleLength} from './layout.js?v=exportar-tudo';
 export {visibleLength};
 
 export const isSubtitleFile = file => /\.(srt|vtt|ass|ssa)$/i.test(file?.name || '');

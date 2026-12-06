@@ -2,9 +2,10 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib } from './cdn.js?v=diagramacao-fix';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=diagramacao-fix';
-import { createZip, bytesToBase64 } from './zip.js?v=diagramacao-fix';
+import { loadPdfJs, loadPdfLib } from './cdn.js?v=exportar-tudo';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=exportar-tudo';
+import { createZip, bytesToBase64 } from './zip.js?v=exportar-tudo';
+import { exportDocument } from './exportar.js?v=exportar-tudo';
 export { createZip };
 export const API_VERSION = '1.7.0';
 export const API_NAME = 'tradutor-livros-rpg';
@@ -642,12 +643,14 @@ export function translatedPages(project = {}) {
 // Diagrama de volta pelo motor único: tamanho original, colunas detectadas
 // na extração, arte recolocada, fonte ajustada por página. Sem geometria
 // (projeto antigo/importado), cai para 2 colunas no tamanho salvo.
-export async function exportPdfBook(project = {}) {
-  const pdfLib = await loadPdfLib();
+// Documento unificado do livro traduzido: página por página no tamanho
+// original, colunas detectadas na extração, arte recolocada. É a fonte
+// única de TODOS os formatos (PDF, DOCX, EPUB, HTML, Markdown, TXT).
+export function buildBookDocument(project = {}) {
   const pagesText = translatedPages(project);
   const total = Math.max(project.pages?.length || 0, pagesText.length);
-  const doc = createDocument({
-    kind: 'livro', title: project.pdfName || '',
+  return createDocument({
+    kind: 'livro', title: project.pdfName || 'Livro traduzido',
     pages: Array.from({ length: total }, (_, index) => {
       const geometry = project.layoutPages?.[index] || {};
       const size = project.pageSizes?.[index] || geometry;
@@ -658,9 +661,28 @@ export async function exportPdfBook(project = {}) {
       };
     })
   });
-  const { pdfBytes, report } = await renderPdfDocument(doc, pdfLib);
+}
+
+export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude e Muse. / Use sua ia para traduzir rpg e nao para fazer esquema de corrupcao.";
+
+export async function exportPdfBook(project = {}) {
+  const pdfLib = await loadPdfLib();
+  const { pdfBytes, report } = await renderPdfDocument(buildBookDocument(project), pdfLib,
+    { creditFooter: CREDIT_FOOTER, creditsPage: 1 });
   project.layoutReport = report;
   return pdfBytes;
+}
+
+// Exporta nos formatos pedidos a partir do mesmo documento diagramado.
+export async function exportBookFormats(project = {}, formats = ['pdf', 'markdown'], options = {}) {
+  const doc = buildBookDocument(project);
+  const files = [];
+  for (const format of formats) {
+    if (format === 'pdf') files.push({ name: 'livro-traduzido.pdf', data: await exportPdfBook(project), mime: 'application/pdf' });
+    else if (format === 'markdown') files.push({ name: 'livro-inteiro-markdown.zip', data: exportMarkdownZip(project).zipBytes, mime: 'application/zip' });
+    else files.push(exportDocument(doc, format, options));
+  }
+  return files;
 }
 
 // Concordância final sobre uma lista de textos (livro, balões, legendas) —
@@ -709,9 +731,10 @@ export async function makeBook(project, options = {}) {
   const translation = await automateTranslation(project, options);
   options.onProgress?.({ phase: 'concordancia', part: 1, total: 1 });
   const concordance = finalConcordanceCheck(project);
-  const pdfBytes = await exportPdfBook(project);
-  const markdownZip = exportMarkdownZip(project);
-  return { ...translation, concordance, pdfBytes, markdownZip };
+  const exports = await exportBookFormats(project, options.formats || ['pdf', 'markdown'], options);
+  const pdfBytes = exports.find(f => f.name.endsWith('.pdf'))?.data;
+  const markdownZip = { zipBytes: exports.find(f => f.name.endsWith('.zip'))?.data };
+  return { ...translation, concordance, pdfBytes, markdownZip, exports, layoutReport: project.layoutReport || [] };
 }
 
 

@@ -56,7 +56,7 @@ export function parseMarkdownBlocks(markdown = '') {
   let paragraph = [], table = [], list = [];
   const flush = () => {
     if (paragraph.length) blocks.push(textBlock('paragraph', paragraph.join(' ')));
-    if (table.length) blocks.push(textBlock('table', table.join('\n')));
+    if (table.length) blocks.push(textBlock('table', table.join('\n'), { rows: table.map(line => line.split(/\s{2,}/)) }));
     if (list.length) blocks.push(textBlock('list', list.join('\n')));
     paragraph = []; table = []; list = [];
   };
@@ -70,6 +70,8 @@ export function parseMarkdownBlocks(markdown = '') {
       table.push(line.replace(/^\||\|$/g, '').split('|').map(c => stripInline(c.trim())).join('   '));
       continue;
     }
+    const quote = line.match(/^>\s*(.+)/);
+    if (quote) { flush(); blocks.push(textBlock('box', stripInline(quote[1]))); continue; }
     const item = line.match(/^[-*]\s+(.+)/) || line.match(/^\d+[.)]\s+(.+)/);
     if (item) {
       if (paragraph.length || table.length) flush();
@@ -167,7 +169,7 @@ export function layoutBookPage(page, measure, options = {}) {
       const width = block.type === 'heading' && columns > 1 && block.level === 1
         ? page.width - margin * 2 : columnWidth;
       for (const line of wrapLines(block.text, width, t => measure(t, blockSize, style.bold))) {
-        out.push({ text: line, size: blockSize, bold: style.bold, wide: width > columnWidth });
+        out.push({ text: line, size: blockSize, bold: style.bold, wide: width > columnWidth, type: block.type, level: block.level });
       }
       if (style.spaceAfter) out.push({ text: '', size: blockSize * style.spaceAfter, bold: false });
     }
@@ -264,6 +266,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const mono = await pdf.embedFont(StandardFonts.Courier);
+  const oblique = await pdf.embedFont(StandardFonts.HelveticaOblique);
   const measure = (text, size, isBold) => (isBold ? bold : font).widthOfTextAtSize(safeText(text), size);
   const report = [];
   for (const [index, page] of doc.pages.entries()) {
@@ -280,12 +284,19 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       } catch { report.push(`Página ${index + 1}: arte não embutível (${image.name || 'imagem'}).`); }
     }
     const layout = layoutBookPage(page, measure, options);
+    const imagesPlaced = (page.images || []).filter(img => img.bytes).length;
+    const imagesTotal = (page.images || []).length;
+    // Relatório de alinhamento página por página: o critério é igual ou
+    // melhor que os livros diagramados à mão (mesmo nº/tamanho de página,
+    // arte na posição, fonte ajustada sem vazar); onde degradou, diz aqui.
+    report.push(`Página ${index + 1}: ${Math.round(page.width)}x${Math.round(page.height)}pt, ${layout.columns} coluna(s), fonte ${layout.fontSize}pt, arte ${imagesPlaced}/${imagesTotal} recolocada(s)${layout.fits ? ', coube sem vazar' : `, NÃO coube (${layout.overflowLines} linhas excedentes)`}.`);
     if (!layout.fits) report.push(`Página ${index + 1}: texto não coube nem em 5.5pt (${layout.overflowLines} linhas excedentes) — conferir.`);
     for (const line of layout.placed) {
       if (!line.text) continue;
       pdfPage.drawText(safeText(line.text), {
         x: line.x, y: page.height - line.y - line.size, size: line.size,
-        font: line.bold ? bold : font, color: rgb(0.08, 0.06, 0.04)
+        font: line.type === 'table' ? mono : line.type === 'box' ? oblique : line.bold ? bold : font,
+        color: line.type === 'heading' ? rgb(0.45, 0.08, 0.08) : rgb(0.08, 0.06, 0.04)
       });
     }
     if (options.sample || page.sample) {
@@ -296,6 +307,15 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         x: page.width / 2 - bold.widthOfTextAtSize(label, 54) / 2,
         y: page.height / 2, size: 54, font: bold,
         color: rgb(0.85, 0.25, 0.2), opacity: 0.28, rotate: pdfLib.degrees(35)
+      });
+    }
+    // Rodapé de crédito só na página de créditos (critério dos livros
+    // diagramados à mão), nunca em todas as páginas.
+    if (options.creditFooter && index === (options.creditsPage ?? 1)) {
+      const credit = safeText(options.creditFooter);
+      pdfPage.drawText(credit, {
+        x: page.width / 2 - font.widthOfTextAtSize(credit, 7) / 2, y: 38,
+        size: 7, font, color: rgb(0.35, 0.25, 0.18)
       });
     }
     const number = String(page.number ?? index + 1);
