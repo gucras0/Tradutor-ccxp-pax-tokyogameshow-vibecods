@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Zakaj je prevajanje osvoboditev
+
+Knjiga RPG je videti kot igra, a pokaže vso ograjo: kdor ne bere vsiljenega jezika, ostane zunaj šole, sodišča, pogodbe, priročnika in igre. Kdor ta jezik obvlada, ukazuje; kdor ne, uboga, plača ali čaka izdajo, ki morda nikoli ne pride. Mnogi niti ne vedo, kje so na zemljevidu, ločeni po jeziku in denarju kot na sodobni suženjski kmetiji. Povsod: v [Bosni](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) so bili popolnoma medsebojno razumljivi standardi — bosanski, hrvaški in srbski — po Jugoslaviji politično ločeni; na [Tajvanu](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) je po japonski kolonizaciji Kuomintang pod vojnim stanjem vsilil le mandarinščino in zatiral hokkien, hakka in formozanske avtohtone jezike; v [Braziliji](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) je bilo več kot tisoč avtohtonih jezikov ob stiku drastično zmanjšanih zaradi vsiljene portugalščine, glotocid; na [Kitajskem](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) država spodbuja putonghua nad medsebojno nerazumljivimi različicami; na [Irskem](https://en.wikipedia.org/wiki/Irish_language) je bila irščina prvi jezik večine do 19. stoletja, danes pa jo UNESCO uvršča med zagotovo ogrožene.
+
+Avtohtona ljudstva so to doživela povsod. Guaraní, avañe'ẽ, ima okoli 6,5 milijona govorcev in je souredni v Paragvaju — tudi v Boliviji, Corrientesu, Tacuruju in Mercosurju —, a so ga v paragvajskih državnih šolah več kot sto let zatirali in prepovedovali ter šele leta 1992 izenačili s španščino ([Wikipedija](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Ohranjati ga živega ni dati ga v muzej: knjige, igre in znanje pridejo v guaraníju, ne da bi govorci opustili svoj jezik. Enako velja za vsak malo znan avtohton jezik, prosto vpisan tukaj. V avtorjevi pripovedi se to danes nadaljuje v bordelu v São Paulu, ki sežge CPF vsakogar, ki vstopi, kjer se »progerije« rodijo, živijo in umrejo in mora oseba kupiti drugo identiteto, pod oblastjo mojstrov progerij, ki govorijo druge jezike, da ne opozorijo sosedov urbanih ujetništv — če oblast govori jezik, ki ga ujetnik ne razume, knjiga v jeziku osebe zlomi ujetništvo.
+
+Psihologija je znana: govoriti kolonizatorjev jezik, kot da si bližje človeku, s ponotranjenim sramom in manjvrednostjo (Fanon, 1952); in kdo šteje za ljudi, sorodstvo in osebo (Vilaça, 1992). To je polica Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) ter Kopenawa in Albert (2015). V institucionalni analizi, arheogenealogiji jezikovne mikromoči (Foucault, 1969; 1975), moč ni le vojska in zakon: kroži v šolskem urniku, izpitu, sodnem obrazcu, založniškem katalogu in seznamu jezikov v meniju. Ta prevajalnik deluje na tej majhni ravni: vsak jezik prosto vpisan, referenčne knjige in glosarji kot avtoriteta besedišča, PDF noter in tiskana knjiga ven v tvojem jeziku, brez prošnje metropoli za dovoljenje.
+
+### Reference
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Kako deluje
 
 Stran je vizualni roman na enem zaslonu: Kozji mož predstavi projekt in vodi skozi vsak korak. Samo ena možnost — »Imam srečo«: naloži PDF, v plavajoči stranski vrstici označi, kaj se prevaja in kaj je referenca, izberi kateri koli jezik, tudi malo znan avtohtoni jezik, in pritisni gumb. Vmesnik prevaja Google Translate. Namen je osvoboditi ljudi: vstavi PDF, prejmi prevedeno knjigo, jo natisni in se sooči s kolonializmom.

@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Hvorfor oversættelse er befrielse
+
+En RPG-bog ligner bare et spil, men den viser hele hegnet: den, der ikke læser det påtvungne sprog, holdes ude fra skole, domstol, kontrakt, manual og leg. Den, der behersker sproget, bestemmer; den, der ikke gør, adlyder, betaler eller venter på en udgave, der måske aldrig kommer. Mange ved ikke engang, hvor de er på kortet, adskilt af sprog og penge som på en moderne slavefarm. Det skete overalt: i [Bosnien](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) blev fuldt indbyrdes forståelige standarder — bosnisk, kroatisk og serbisk — adskilt politisk efter Jugoslavien; i [Taiwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) påtvang Kuomintang efter japansk kolonisering kun mandarin under undtagelsestilstand og undertrykte hokkien, hakka og formosanske oprindelige sprog; i [Brasilien](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) blev over tusind oprindelige sprog ved kontakten drastisk reduceret af påtvunget portugisisk, et glottocid; i [Kina](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) fremmer staten putonghua over indbyrdes uforståelige varieteter; i [Irland](https://en.wikipedia.org/wiki/Irish_language) var irsk flertallets førstesprog indtil 1800-tallet og klassificeres i dag af UNESCO som definitivt truet.
+
+Oprindelige folk oplevede det overalt. Guarani, avañe'ẽ, har omkring 6,5 millioner talere og er medofficielt i Paraguay — og også i Bolivia, Corrientes, Tacuru og Mercosur — men blev undertrykt og forbudt i Paraguays statsskoler i over hundrede år og først ligestillet med spansk i 1992 ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). At holde det levende er ikke at sætte det på museum: det er bøger, spil og viden, der ankommer på guarani, uden at talerne opgiver deres sprog. Det samme gælder ethvert lidet kendt oprindeligt sprog, skrevet frit her. I forfatterens fortælling fortsætter det i dag i et bordel i São Paulo, der brænder CPF'en hos alle, der går ind, hvor “progerierne” fødes, lever og dør, og personen må købe en anden identitet, domineret af mester-progerier, der taler andre sprog for ikke at alarmere naboerne til de urbane fangenskaber — taler dominansen et sprog, fangen ikke forstår, bryder bogen på personens sprog fangenskabet.
+
+Psykologien er kendt: at tale kolonisatorens sprog, som om det gjorde én mere menneskelig, med internaliseret skam og mindreværd (Fanon, 1952); og hvem der tæller som folk, slægt og person (Vilaça, 1992). Det er hylden med Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) og Kopenawa og Albert (2015). I en institutionel analyse, en arkæogenealogi over sproglig mikromagt (Foucault, 1969; 1975), er magt ikke kun hær og lov: den cirkulerer i skolens skema, eksamen, domstolens formular, forlagets katalog og sproglisten i en menu. Denne oversætter arbejder på det lille niveau: ethvert sprog skrevet frit, referencebøger og ordlister som ordforrådsautoritet, PDF ind og trykt bog ud på dit sprog, uden at bede metropolen om lov.
+
+### Referencer
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Sådan virker det
 
 Sitet er en visual novel på én skærm: Gedemanden præsenterer projektet og guider dig gennem hvert trin. Kun én mulighed — »Jeg føler mig heldig«: upload PDF'en, markér hvad der skal oversættes, og hvad der er reference i den flydende sidebjælke, vælg et hvilket som helst sprog, også et lidet kendt oprindeligt sprog, og tryk på knappen. Grænsefladen oversættes med Google Translate. Målet er at befri folk: læg PDF'en ind, få den oversatte bog ud, print den og mød kolonialismen.

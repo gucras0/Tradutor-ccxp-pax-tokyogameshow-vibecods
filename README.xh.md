@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Kutheni ukuguqulela kukukhulula
+
+Incwadi ye-RPG ibonakala njengomdlalo nje, kodwa ibonisa uthango lonke: ongafundi ulwimi olunyanzelweyo uhlala ngaphandle kwesikolo, inkundla, isivumelwano, incwadana nomdlalo. Owaziyo olo lwimi uyalawula; ongazi uyalulamela, uyahlawula okanye ulinda uhlelo olunokungaze lufike. Abaninzi abazi nokuba bakuphi kwimephu, bahlulwe lulwimi nemali njengasefama yamakhoboka yanamhlanje. Kwenzeka kuyo yonke indawo: e-[Bosnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), imigangatho eqondakala ngokupheleleyo — isiBosnia, isiCroatia nesiSerbia — yahlulwa ngokwezopolitiko emva kweYugoslavia; e-[Taiwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), emva kobukoloniyali baseJapan, iKuomintang yanyanzelisa isiMandarin kuphela phantsi komthetho womkhosi yacinezela isiHokkien, isiHakka neelwimi zemveli zaseFormosa; e-[Brazil](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), iilwimi zemveli ezingaphezu kwawaka ngexesha lonxibelelwano zehliswa kakhulu sisiPhuthukezi esinyanzelweyo, ukubulawa kolwimi; e-[China](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), urhulumente ukhuthaza isiPutonghua phezu kweentlobo ezingaqondakaliyo; e-[Ireland](https://en.wikipedia.org/wiki/Irish_language), isi-Irish yayilulwimi lokuqala lwesininzi ukuya kwinkulungwane ye-19 kwaye namhlanje i-UNESCO ilubeka njengolusengozini ngokuqinisekileyo.
+
+Abantu bemveli bakufumana oku kuyo yonke indawo. IsiGuarani, avañe'ẽ, sinezithethi ezizigidi ezingu-6.5 kwaye sisemthethweni ngokudibeneyo eParaguay — naseBolivia, eCorrientes, eTacuru naseMercosur — kodwa sacinezelwa savinjelwa ezikolweni zikarhulumente zaseParaguay iminyaka engaphezu kwekhulu, salinganiswa nesiSpanish ngo-1992 kuphela ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Ukusigcina siphila akusona ukusifaka emyuziyam: iincwadi, imidlalo nolwazi kufika ngesiGuarani, izithethi zingashiyi ulwimi lwazo. Kunjalo nakulo naluphi na ulwimi lwemveli olungaziwa kakhulu, oluchwethezwa ngokukhululekileyo apha. Ekubaliseni kombhali, oku kusaqhubeka namhlanje kwindlu yoonongogo eSão Paulo etshisa i-CPF yawo wonke ongenayo, apho “ii-progeria” zizalwa, ziphila zize zife kwaye umntu kufuneka athenge esinye isazisi, zilawulwa ngabaphathi be-progeria abathetha ezinye iilwimi ukuze bangaxwayisi abamelwane bezibanjwa zasezidolophini — ukuba ulawulo luthetha ulwimi isibanjwa esingaluqondiyo, ukufaka incwadi ngolwimi lomntu kuqhekeza ubukhoboka.
+
+Isayikholoji iyaziwa: ukuthetha ulwimi lomkoloni ngokungathi kusondeza ekubeni ngumntu, neentloni nokuziva ungaphantsi okungaphakathi (Fanon, 1952); nokuba ngubani obalwa njengabantu, isalamane nomntu (Vilaça, 1992). Eli lishalofu likaGaleano (1971), Darcy Ribeiro (1995), Krenak (2019) noKopenawa noAlbert (2015). Kuhlalutyo lwamaziko, i-archaeogenealogy yamandla amancinci olwimi (Foucault, 1969; 1975), amandla ayingomkhosi nomthetho kuphela: ajikeleza kwishedyuli yesikolo, uviwo, ifomu yenkundla, ikhathalogu yomshicileli noluhlu lweelwimi kwimenyu. Lo mguquleli usebenza kwelo nqanaba lincinci: naluphi na ulwimi oluchwethezwa ngokukhululekileyo, iincwadi ezibhekiselayo nezichazi-magama njengegunya lamagama, i-PDF ingena nencwadi eprintiweyo iphuma ngolwimi lwakho, ungaceli mvume kwikomkhulu.
+
+### Iimbekiselo
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Indlela esebenza ngayo
 
 Isayithi yinoveli ebonakalayo kwisikrini esinye: Indoda Yebhokhwe yazisa iprojekthi kwaye ikhokela inyathelo ngalinye. Ukhetho olunye kuphela — «Ndiziva ndinethamsanqa»: layisha i-PDF, phawula kwibar edadayo into eguqulelwayo nento eyireferensi, khetha naluphi na ulwimi, kwanolwimi lwemveli olwaziwa kancinci, uze ucinezele iqhosha. Ujongano luguqulelwa nge-Google Translate. Injongo kukukhulula abantu: faka i-PDF, fumana incwadi eguqulelweyo, yishicilele kwaye ujongane nobukoloniyali.

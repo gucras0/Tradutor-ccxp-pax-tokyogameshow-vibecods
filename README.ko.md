@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## 번역이 해방인 이유
+
+RPG 책은 게임처럼 보이지만 울타리 전체를 보여준다. 강요된 언어를 읽지 못하는 사람은 학교, 법원, 계약, 설명서, 놀이 밖에 남는다. 그 언어를 아는 사람이 명령하고, 모르는 사람은 복종하거나 돈을 내거나 오지 않을지도 모르는 판본을 기다린다. 많은 사람은 지도 어디에 있는지도 모른 채 언어와 돈으로 분리되어 현대 노예 농장 같다. 어디서나 일어났다. [보스니아](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina)에서는 완전히 통하는 표준인 보스니아어, 크로아티아어, 세르비아어가 유고슬라비아 뒤 정치적으로 분리됐다. [대만](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law)에서는 일본 식민 뒤 국민당이 계엄 아래 표준중국어만 강요하고 호키엔어, 객가어, 포르모사 원주민 언어를 억압했다. [브라질](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil)에서는 접촉 당시 천 개가 넘는 원주민 언어가 강요된 포르투갈어로 크게 줄었다, 언어 살해다. [중국](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese)에서는 국가가 서로 통하지 않는 변종 위에 보통화를 추진한다. [아일랜드](https://en.wikipedia.org/wiki/Irish_language)에서는 아일랜드어가 19세기까지 다수의 첫 언어였고 오늘날 유네스코는 확실히 위기라고 분류한다.
+
+원주민은 어디서나 이를 겪었다. 과라니어 avañe'ẽ는 약 650만 화자가 있고 파라과이에서 공동 공식어이며 볼리비아, 코리엔테스, 타쿠루, 메르코수르에서도 그렇지만, 파라과이 공립학교에서 백 년 넘게 억압·금지됐고 1992년에야 스페인어와 동등해졌다([위키백과](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). 살려 두는 것은 박물관에 넣는 게 아니다. 책, 게임, 지식이 과라니어로 도착해 화자가 언어를 버리지 않는 것이다. 여기서 자유롭게 입력하는 잘 알려지지 않은 원주민 언어에도 마찬가지다. 저자의 서사에서 이는 오늘날 상파울루의 한 사창가에서 계속된다. 들어가는 모든 이의 CPF를 태우고 “프로제리아”가 태어나 살고 죽으며 사람은 다른 신분을 사야 하고, 도시 감금의 이웃을 깨우지 않으려 다른 언어를 말하는 주인 프로제리아에게 지배받는다. 지배가 포로가 모르는 언어를 말한다면 책을 그 사람의 언어로 놓는 것이 감금을 깬다.
+
+심리는 알려져 있다. 식민자의 언어를 말하는 것이 인간에 가까워지는 것처럼 느껴지고 내면화된 수치와 열등감이 따른다(Fanon, 1952). 누가 사람, 친족, 개인으로 셈해지는가(Vilaça, 1992). Galeano (1971), Darcy Ribeiro (1995), Krenak (2019), Kopenawa와 Albert (2015)의 책장이다. 제도 분석, 언어 미시권력의 고고계보학(Foucault, 1969; 1975)에서 권력은 군대와 법만이 아니다. 학교 시간표, 시험, 법원 양식, 출판사 목록, 메뉴 언어 목록을 순환한다. 이 번역기는 그 작은 수준에서 일한다. 어떤 언어든 자유롭게 입력하고 참고서와 용어집을 어휘 권위로 삼아 PDF가 들어가고 인쇄된 책이 당신의 언어로 나온다. 본국에 허락을 구하지 않고.
+
+### 참고문헌
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## 사용법
 
 사이트는 한 화면의 비주얼 노벨입니다: 염소 인간이 프로젝트를 소개하고 각 단계를 안내합니다. 선택지는 하나뿐 — «운이 좋기를»: PDF를 올리고, 떠 있는 사이드바에서 번역할 것과 참고 자료를 표시하고, 잘 알려지지 않은 원주민 언어를 포함해 어떤 언어든 고르고 버튼을 누르세요. 인터페이스는 Google 번역으로 번역됩니다. 목적은 사람들을 해방하는 것: PDF를 넣고, 번역된 책을 받고, 인쇄하고, 식민주의와 맞서세요.

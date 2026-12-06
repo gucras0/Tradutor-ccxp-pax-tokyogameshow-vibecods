@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Waarom vertaling bevryding is
+
+'n RPG-boek lyk soos net 'n spel, maar dit wys die hele heining: wie die opgelegde taal nie lees nie, bly buite skool, hof, kontrak, handleiding en spel. Wie daardie taal beheers, beveel; wie nie, gehoorsaam, betaal of wag vir 'n uitgawe wat dalk nooit kom nie. Baie weet nie eers waar hulle op die kaart is nie, geskei deur taal en geld soos op 'n moderne slaweplaas. Oral: in [Bosnië](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) is volledig onderling verstaanbare standaarde — Bosnies, Kroaties en Serwies — ná Joego-Slawië polities geskei; in [Taiwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) het die Kuomintang ná Japannese kolonisering onder krygswet net Mandaryns opgelê en Hokkien, Hakka en Formosaanse inheemse tale onderdruk; in [Brasilië](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) is meer as duisend inheemse tale by kontak drasties verminder deur opgelegde Portugees, 'n glottosied; in [China](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) bevorder die staat Putonghua bo onderling onverstaanbare variëteite; in [Ierland](https://en.wikipedia.org/wiki/Irish_language) was Iers tot die 19de eeu die meerderheid se eerste taal en word dit vandag deur UNESCO as beslis bedreig geklassifiseer.
+
+Inheemse volke het dit oral ervaar. Guarani, avañe'ẽ, het sowat 6,5 miljoen sprekers en is mede-amptelik in Paraguay — en ook in Bolivië, Corrientes, Tacuru en Mercosur — maar is meer as honderd jaar in Paraguay se staatskole onderdruk en verbied en eers in 1992 gelyk aan Spaans gemaak ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Om dit lewend te hou is nie om dit in 'n museum te sit nie: boeke, speletjies en kennis kom in Guarani aan, sonder dat sprekers hul taal prysgee. Dieselfde geld vir enige min bekende inheemse taal wat hier vry getik word. In die outeur se vertelling gaan dit vandag voort in 'n bordeel in São Paulo wat die CPF van elkeen wat ingaan verbrand, waar die “progerias” gebore word, leef en sterf en die persoon 'n ander identiteit moet koop, oorheers deur meester-progerias wat ander tale praat om nie die bure van die stedelike gevangenskappe te waarsku nie — as oorheersing 'n taal praat wat die gevangene nie verstaan nie, breek die boek in die persoon se taal die gevangenskap.
+
+Die sielkunde is bekend: praat die koloniseerder se taal asof dit jou nader aan menswees bring, met geïnternaliseerde skaamte en minderwaardigheid (Fanon, 1952); en wie as mense, familie en persoon tel (Vilaça, 1992). Dit is die rak van Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) en Kopenawa en Albert (2015). In 'n institusionele analise, 'n argeogenealogie van linguistiese mikromag (Foucault, 1969; 1975), is mag nie net weermag en wet nie: dit sirkuleer in die skoolrooster, eksamen, hofvorm, uitgewer se katalogus en die taallys in 'n kieslys. Hierdie vertaler werk op daardie klein vlak: enige taal vry getik, verwysingsboeke en woordelyste as woordeskatgesag, PDF in en gedrukte boek uit in jou taal, sonder om die metropool toestemming te vra.
+
+### Verwysings
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Hoe dit werk
 
 Die werf is 'n visuele roman op een skerm: die Bokman stel die projek voor en lei elke stap. Net een opsie — «Ek voel gelukkig»: laai die PDF op, merk in die drywende sybalk wat vertaal word en wat verwysing is, kies enige taal, selfs 'n min bekende inheemse taal, en druk die knoppie. Die koppelvlak word met Google Translate vertaal. Die doel is om mense te bevry: sit die PDF in, kry die vertaalde boek, druk dit en trotseer kolonialisme.

@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## 为什么翻译是解放
+
+一本 RPG 书看起来只是游戏，却展示了整道篱笆：读不懂被强加语言的人，被挡在学校、法庭、合同、手册和游戏之外。掌握那种语言的人发号施令；不掌握的人服从、付钱，或等待一个也许永远不会来的版本。许多人甚至不知道自己在地图上的哪里，被语言和金钱分隔，像在现代奴隶农场。各地都发生过：在[波斯尼亚](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina)，完全互通的标准——波斯尼亚语、克罗地亚语和塞尔维亚语——在南斯拉夫之后被政治分离；在[台湾](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law)，日本殖民之后，国民党在戒严下只强加普通话，压制闽南语、客家语和福尔摩沙原住民语言；在[巴西](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil)，接触时的一千多种原住民语言被强加的葡萄牙语 减少，是语言灭绝；在中国，[国家推广普通话](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese)凌驾于互不理解的变体之上；在[爱尔兰](https://en.wikipedia.org/wiki/Irish_language)，爱尔兰语直到19世纪还是多数人的第一语言，如今被联合国教科文组织列为明确濒危。
+
+原住民在各地都经历了这点。瓜拉尼语 avañe'ẽ 约有650万使用者，在巴拉圭是共同官方语言——在玻利维亚、科连特斯、塔库鲁和南方共同市场也是——却在巴拉圭公立学校被压制和禁止一百多年，直到1992年才与西班牙语平等（[维基百科](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)）。让它活着不是放进博物馆：是书籍、游戏和知识以瓜拉尼语到来，而使用者不必放弃自己的语言。这适用于任何鲜为人知的原住民语言，可在此自由输入。 在作者的叙事中，这今天仍在圣保罗一家妓院继续，那里烧掉每个进入者的 CPF，“早衰者”在那里出生、生活、死去，人必须买另一个身份，被说其他语言以免惊动城市囚禁邻居的主人早衰者支配——如果支配说的是囚徒不懂的语言，把书放进人的语言就打破囚禁。
+
+其心理众所周知：说殖民者的语言仿佛更接近做人，带着内化的羞耻和自卑（Fanon, 1952）；以及谁算作人、亲属和个人（Vilaça, 1992）。这是 Galeano (1971)、Darcy Ribeiro (1995)、Krenak (2019) 和 Kopenawa 与 Albert (2015) 的书架。在制度分析中，即语言微观权力的考古谱系学（Foucault, 1969; 1975），权力不只是军队和法律：它在学校课表、考试、法庭表格、出版社目录和菜单的语言列表中循环。这个翻译器在那个小层面工作：任何语言自由输入，参考书和词汇表作为词汇权威，PDF 进去，印好的书以你的语言出来，无需向宗主国请求许可。
+
+### 参考文献
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## 如何使用
 
 网站是单屏视觉小说：山羊人介绍项目并引导每一步。只有一个选项——“我手气不错”：上传 PDF，在浮动侧边栏标记要翻译的内容和参考资料，选择任何语言，包括鲜为人知的原住民语言，然后按下按钮。界面由 Google 翻译翻译。目标是解放人们：放入 PDF，得到译好的书，打印出来，面对殖民主义。

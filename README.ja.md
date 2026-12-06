@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## 翻訳が解放である理由
+
+RPGの本はただのゲームに見えるが、柵の全体を示している。押しつけられた言語を読めない人は、学校、裁判所、契約、マニュアル、遊びの外に置かれる。その言語を操る者が命じ、操れない者は従い、払い、決して来ないかもしれない版を待つ。多くの人は地図のどこにいるかさえ知らず、言語と金で分けられ、現代の奴隷農場のようだ。各地で起きた。[ボスニア](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina)では完全に通じ合う標準——ボスニア語、クロアチア語、セルビア語——がユーゴスラビア後に政治的に分けられた。[台湾](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law)では日本の植民地化の後、国民党が戒厳令下で北京語だけを押しつけ、ホッケン語、客家語、フォルモサ先住民言語を抑圧した。[ブラジル](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil)では接触時の千を超える先住民言語が押しつけられたポルトガル語で激減した言語殺し。[中国](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese)では国家が互いに通じない変種の上に普通話を推し進める。[アイルランド](https://en.wikipedia.org/wiki/Irish_language)ではアイルランド語が19世紀まで多数派の第一言語で、今はユネスコに確実に危機と分類される。
+
+先住民は各地でこれを経験した。グアラニー語 avañe'ẽ は約650万人の話者を持ち、パラグアイで共同公用語——ボリビア、コリエンテス、タクル、メルコスールでも——だが、パラグアイの公立学校で百年以上抑圧・禁止され、1992年にようやくスペイン語と同等になった（[ウィキペディア](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)）。生かすとは博物館に入れることではない。本、ゲーム、知識がグアラニー語で届き、話者が言語を捨てずに済むことだ。ここで自由に入力できる、あまり知られていない先住民言語にも当てはまる。 作者の物語では、これは今日もサンパウロの売春宿で続いている。入る者全員のCPFを燃やし、「プロジェリア」が生まれ、生き、死に、人は別の身分を買わなければならず、都市の捕囚の隣人に気づかれないよう他の言語を話す主人プロジェリアに支配される。支配が捕囚の分からない言語を話すなら、本をその人の言語に置くことが捕囚を破る。
+
+その心理は知られている。植民者の言語を話すことが人間らしくなることのように感じ、内面化された恥と劣等感を伴う（Fanon, 1952）。誰が人々、親族、人として数えられるか（Vilaça, 1992）。Galeano (1971)、Darcy Ribeiro (1995)、Krenak (2019)、Kopenawa と Albert (2015) の棚である。制度分析、言語的ミクロ権力の考古系譜学（Foucault, 1969; 1975）では、権力は軍と法律だけではない。学校の時間割、試験、裁判所の用紙、出版社のカタログ、メニューの言語リストを循環する。この翻訳器はその小さな水準で働く。どの言語も自由に入力し、参考書と用語集を語彙の権威とし、PDFを入れてあなたの言語で印刷された本が出てくる。本国に許可を求めずに。
+
+### 参考文献
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## 使い方
 
 サイトは1画面のビジュアルノベルです。ヤギ男がプロジェクトを紹介し、各段階を案内します。選択肢は1つだけ——「I'm Feeling Lucky」：PDFをアップロードし、浮動サイドバーで翻訳するものと参考資料をマークし、あまり知られていない先住民言語を含む任意の言語を選んでボタンを押します。インターフェースはGoogle翻訳で翻訳されます。目的は人々を解放すること：PDFを入れ、翻訳された本を受け取り、印刷して、植民地主義に立ち向かう。

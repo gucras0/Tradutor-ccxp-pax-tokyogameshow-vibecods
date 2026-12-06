@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Почему перевод — это освобождение
+
+Книга RPG кажется просто игрой, но показывает весь забор: кто не читает на навязанном языке, остаётся вне школы, суда, договора, руководства и игры. Кто владеет этим языком, приказывает; кто нет — подчиняется, платит или ждёт издания, которое может никогда не выйти. Многие даже не знают, где они на карте, разделённые языком и деньгами, как на современной рабской ферме. Так было везде: в [Боснии](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) полностью взаимопонятные стандарты — боснийский, хорватский и сербский — политически разделили после Югославии; на [Тайване](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) после японской колонизации Гоминьдан при военном положении навязал только мандарин и подавлял хоккиен, хакка и формозские коренные языки; в [Бразилии](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) более тысячи коренных языков при контакте резко сократились из-за навязанного португальского — глоттоцид; в [Китае](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) государство продвигает путунхуа поверх взаимонепонятных разновидностей; в [Ирландии](https://en.wikipedia.org/wiki/Irish_language) ирландский был первым языком большинства до XIX века, а сегодня ЮНЕСКО классифицирует его как определённо находящийся под угрозой.
+
+Коренные народы пережили это везде. У гуарани, avañe'ẽ, около 6,5 миллиона говорящих, он соофициальный в Парагвае — а также в Боливии, Корриентесе, Такуру и Меркосур, — но его подавляли и запрещали в государственных школах Парагвая более ста лет и уравняли с испанским только в 1992 году ([Википедия](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Сохранить его живым — не положить в музей: книги, игры и знания приходят на гуарани, и говорящим не нужно бросать свой язык. То же относится к любому малоизвестному коренному языку, свободно вводимому здесь. В повествовании автора это продолжается сегодня в борделе в Сан-Паулу, сжигающем CPF каждого входящего, где «прогерии» рождаются, живут и умирают, а человек должен купить другую личность, под властью мастеров-прогерий, говорящих на других языках, чтобы не тревожить соседей городских пленов, — если господство говорит на языке, непонятном пленнику, книга на языке человека ломает плен.
+
+Психология известна: говорить на языке колонизатора, будто так ближе к человечности, с усвоенными стыдом и неполноценностью (Fanon, 1952); и кто считается людьми, роднёй и личностью (Vilaça, 1992). Это полка Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) и Kopenawa и Albert (2015). В институциональном анализе, археогенеалогии языковой микровласти (Foucault, 1969; 1975), власть — не только армия и закон: она циркулирует в школьном расписании, экзамене, судебной форме, каталоге издательства и списке языков в меню. Этот переводчик работает на том малом уровне: любой язык свободно вводится, справочники и глоссарии — авторитет словаря, PDF входит, а печатная книга выходит на вашем языке, без просьбы разрешения у метрополии.
+
+### Ссылки
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Как это работает
 
 Сайт — визуальная новелла на одном экране: Козёл-человек представляет проект и ведёт через каждый шаг. Только один вариант — «Мне повезёт»: загрузи PDF, отметь в плавающей панели, что переводится, а что является справкой, выбери любой язык, даже малоизвестный язык коренных народов, и нажми кнопку. Интерфейс переводится через Google Translate. Цель — освободить людей: положи PDF, получи переведённую книгу, распечатай её и встреть колониализм.

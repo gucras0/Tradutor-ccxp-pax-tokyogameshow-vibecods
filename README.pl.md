@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Dlaczego tłumaczenie wyzwala
+
+Książka RPG wygląda jak gra, ale pokazuje cały płot: kto nie czyta narzuconego języka, zostaje poza szkołą, sądem, umową, podręcznikiem i grą. Kto ten język opanował, rozkazuje; kto nie, słucha, płaci albo czeka na wydanie, które może nigdy nie nadejść. Wielu nie wie nawet, gdzie są na mapie, rozdzieleni językiem i pieniędzmi jak na nowoczesnej farmie niewolników. Wszędzie: w [Bośni](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) w pełni wzajemnie zrozumiałe standardy — bośniacki, chorwacki i serbski — rozdzielono politycznie po Jugosławii; na [Tajwanie](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) po japońskiej kolonizacji Kuomintang pod stanem wojennym narzucił tylko mandaryński i tłumił hokkien, hakka i formozjańskie języki rdzenne; w [Brazylii](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) ponad tysiąc języków rdzennych przy kontakcie drastycznie zmniejszył narzucony portugalski, glotocyd; w [Chinach](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) państwo promuje putonghua ponad wzajemnie niezrozumiałe odmiany; w [Irlandii](https://en.wikipedia.org/wiki/Irish_language) irlandzki był pierwszym językiem większości do XIX wieku, dziś UNESCO klasyfikuje go jako zdecydowanie zagrożony.
+
+Rdzenne ludy przeżyły to wszędzie. Guarani, avañe'ẽ, ma około 6,5 miliona mówiących i jest współoficjalny w Paragwaju — także w Boliwii, Corrientes, Tacuru i Mercosur — lecz był tłumiony i zakazany w paragwajskich szkołach państwowych ponad sto lat, zrównany z hiszpańskim dopiero w 1992 ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Utrzymać go żywym to nie włożyć do muzeum: książki, gry i wiedza docierają w guarani, bez porzucania języka przez mówiących. Dotyczy to każdego mało znanego języka rdzennego, swobodnie wpisanego tutaj. W narracji autora trwa to dziś w burdelu w São Paulo, który pali CPF każdego wchodzącego, gdzie „progerie” rodzą się, żyją i umierają, a osoba musi kupić inną tożsamość, pod władzą mistrzów progerii mówiących innymi językami, by nie alarmować sąsiadów miejskich niewoli — jeśli dominacja mówi językiem, którego jeniec nie rozumie, książka w języku osoby łamie niewolę.
+
+Psychologia jest znana: mówić językiem kolonizatora, jakby bliżej człowieczeństwa, ze zinternalizowanym wstydem i niższością (Fanon, 1952); i kto liczy się jako ludzie, krewny i osoba (Vilaça, 1992). To półka Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) oraz Kopenawa i Albert (2015). W analizie instytucjonalnej, archeogenealogii językowej mikrowładzy (Foucault, 1969; 1975), władza to nie tylko armia i prawo: krąży w planie lekcji, egzaminie, formularzu sądowym, katalogu wydawcy i liście języków menu. Ten tłumacz działa na tym małym poziomie: każdy język swobodnie wpisany, książki referencyjne i glosariusze jako autorytet słownictwa, PDF wchodzi, a drukowana książka wychodzi w twoim języku, bez proszenia metropolii o pozwolenie.
+
+### Bibliografia
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Jak to działa
 
 Strona to powieść wizualna na jednym ekranie: Człowiek-Koza przedstawia projekt i prowadzi przez każdy krok. Tylko jedna opcja — «Czuję się szczęśliwy»: wgraj PDF, zaznacz w pływającym pasku bocznym, co ma być tłumaczone, a co jest odniesieniem, wybierz dowolny język, także mało znany język rdzenny, i naciśnij przycisk. Interfejs tłumaczy Google Translate. Celem jest wyzwolenie ludzi: włóż PDF, odbierz przetłumaczoną książkę, wydrukuj ją i zmierz się z kolonializmem.

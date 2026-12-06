@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Mengapa menerjemahkan adalah membebaskan
+
+Buku RPG tampak seperti permainan saja, tetapi menunjukkan seluruh pagar: siapa yang tidak membaca bahasa yang dipaksakan tetap di luar sekolah, pengadilan, kontrak, manual dan permainan. Siapa menguasai bahasa itu memerintah; siapa tidak patuh, membayar atau menunggu edisi yang mungkin tak pernah datang. Banyak orang bahkan tak tahu di mana mereka di peta, terpisah oleh bahasa dan uang seperti di peternakan budak modern. Terjadi di mana-mana: di [Bosnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), standar yang sepenuhnya saling dimengerti — Bosnia, Kroasia dan Serbia — dipisahkan secara politik setelah Yugoslavia; di [Taiwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), setelah kolonisasi Jepang, Kuomintang memaksakan Mandarin saja di bawah darurat militer dan menekan Hokkien, Hakka dan bahasa pribumi Formosa; di [Brasil](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), lebih dari seribu bahasa pribumi saat kontak berkurang drastis oleh Portugis yang dipaksakan, glotosida; di [China](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), negara mempromosikan Putonghua di atas ragam yang tak saling dimengerti; di [Irlandia](https://en.wikipedia.org/wiki/Irish_language), Irlandia adalah bahasa pertama mayoritas sampai abad ke-19 dan kini UNESCO mengklasifikasikannya pasti terancam.
+
+Masyarakat pribumi mengalaminya di mana-mana. Guarani, avañe'ẽ, punya sekitar 6,5 juta penutur dan resmi bersama di Paraguay — juga di Bolivia, Corrientes, Tacuru dan Mercosur — tetapi ditekan dan dilarang di sekolah negeri Paraguay lebih dari seratus tahun, disetarakan dengan Spanyol baru 1992 ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Menjaganya hidup bukan memasukkannya ke museum: buku, permainan dan pengetahuan tiba dalam Guarani, tanpa penutur meninggalkan bahasanya. Berlaku untuk bahasa pribumi kurang dikenal apa pun, diketik bebas di sini. Dalam narasi penulis, ini berlanjut hari ini di bordil di São Paulo yang membakar CPF setiap yang masuk, tempat “progeria” lahir, hidup dan mati dan orang harus membeli identitas lain, didominasi master progeria yang berbicara bahasa lain agar tak mengingatkan tetangga penawanan urban — jika dominasi berbicara bahasa yang tak dimengerti tawanan, menaruh buku dalam bahasa orang itu mematahkan penawanan.
+
+Psikologinya dikenal: berbicara bahasa penjajah seolah lebih dekat menjadi manusia, dengan malu dan inferioritas terinternalisasi (Fanon, 1952); dan siapa dihitung sebagai orang, kerabat dan pribadi (Vilaça, 1992). Ini rak Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) dan Kopenawa dan Albert (2015). Dalam analisis institusional, arkeogenealogi mikrokekuasaan linguistik (Foucault, 1969; 1975), kekuasaan bukan hanya tentara dan hukum: beredar di jadwal sekolah, ujian, formulir pengadilan, katalog penerbit dan daftar bahasa menu. Penerjemah ini bekerja di tingkat kecil itu: bahasa apa pun diketik bebas, buku referensi dan glosarium sebagai otoritas kosakata, PDF masuk dan buku tercetak keluar dalam bahasamu, tanpa minta izin metropolis.
+
+### Referensi
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Cara kerja
 
 Situs ini novel visual satu layar: Manusia Kambing memperkenalkan proyek dan memandu setiap langkah. Hanya satu pilihan — «Saya Beruntung»: unggah PDF, tandai di bilah samping melayang apa yang diterjemahkan dan apa referensi, pilih bahasa apa pun, termasuk bahasa adat yang kurang dikenal, dan tekan tombol. Antarmuka diterjemahkan dengan Google Translate. Tujuannya membebaskan orang: masukkan PDF, dapatkan buku terjemahan, cetak, dan hadapi kolonialisme.

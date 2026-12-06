@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Vì sao dịch là giải phóng
+
+Sách RPG trông chỉ như trò chơi, nhưng cho thấy cả hàng rào: ai không đọc ngôn ngữ bị áp đặt thì ở ngoài trường học, tòa án, hợp đồng, sách hướng dẫn và trò chơi. Ai nắm ngôn ngữ ấy ra lệnh; ai không thì vâng lời, trả tiền hoặc chờ ấn bản có thể chẳng bao giờ đến. Nhiều người thậm chí không biết mình ở đâu trên bản đồ, bị tách bởi ngôn ngữ và tiền như trong nông trại nô lệ hiện đại. Khắp nơi: ở [Bosnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), các chuẩn hoàn toàn hiểu nhau — Bosnia, Croatia và Serbia — bị tách chính trị sau Nam Tư; ở [Đài Loan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), sau thuộc địa Nhật, Quốc Dân Đảng trong thiết quân luật chỉ áp đặt tiếng Quan thoại và đàn áp Hokkien, Hakka và ngôn ngữ bản địa Formosa; ở [Brazil](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), hơn một nghìn ngôn ngữ bản địa khi tiếp xúc giảm mạnh vì tiếng Bồ Đào Nha áp đặt, diệt ngôn ngữ; ở [Trung Quốc](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), nhà nước thúc đẩy tiếng Phổ thông trên các biến thể không hiểu nhau; ở [Ireland](https://en.wikipedia.org/wiki/Irish_language), tiếng Ireland là ngôn ngữ đầu tiên của đa số đến thế kỷ 19 và nay UNESCO xếp chắc chắn nguy cấp.
+
+Người bản địa trải qua khắp nơi. Guarani, avañe'ẽ, khoảng 6,5 triệu người nói, đồng chính thức ở Paraguay — cũng ở Bolivia, Corrientes, Tacuru và Mercosur — nhưng bị đàn áp và cấm trong trường công Paraguay hơn trăm năm, chỉ ngang tiếng Tây Ban Nha năm 1992 ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Giữ sống không phải đưa vào bảo tàng: sách, trò chơi và tri thức đến bằng Guarani, người nói không phải bỏ ngôn ngữ. Cũng vậy với mọi ngôn ngữ bản địa ít biết, gõ tự do ở đây. Trong tự sự của tác giả, điều này tiếp tục hôm nay ở một nhà chứa tại São Paulo đốt CPF của mọi người bước vào, nơi “progeria” sinh ra, sống và chết và người ta phải mua danh tính khác, bị các master progeria nói ngôn ngữ khác để không báo động hàng xóm của những giam cầm đô thị thống trị — nếu thống trị nói ngôn ngữ tù nhân không hiểu, đặt sách vào ngôn ngữ của người ấy phá giam cầm.
+
+Tâm lý đã rõ: nói ngôn ngữ thực dân như gần làm người hơn, với xấu hổ và tự ti nội tâm hóa (Fanon, 1952); và ai được tính là người, họ hàng và cá nhân (Vilaça, 1992). Đó là kệ Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) và Kopenawa và Albert (2015). Trong phân tích thể chế, khảo cổ phả hệ vi quyền lực ngôn ngữ (Foucault, 1969; 1975), quyền lực không chỉ quân đội và luật: lưu thông trong thời khóa biểu, kỳ thi, biểu mẫu tòa, danh mục nhà xuất bản và danh sách ngôn ngữ menu. Trình dịch này làm ở mức nhỏ ấy: mọi ngôn ngữ gõ tự do, sách tham khảo và bảng thuật ngữ làm thẩm quyền từ vựng, PDF vào và sách in ra bằng ngôn ngữ của bạn, không xin phép chính quốc.
+
+### Tài liệu tham khảo
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Cách hoạt động
 
 Trang là tiểu thuyết hình ảnh một màn hình: Người Dê giới thiệu dự án và hướng dẫn từng bước. Chỉ một lựa chọn — «Tôi may mắn»: tải PDF lên, đánh dấu trong thanh bên nổi cái gì được dịch và cái gì là tham khảo, chọn bất kỳ ngôn ngữ nào, kể cả ngôn ngữ bản địa ít được biết, và nhấn nút. Giao diện được dịch bằng Google Translate. Mục đích là giải phóng mọi người: đưa PDF vào, nhận sách đã dịch, in ra và đối mặt với chủ nghĩa thực dân.

@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Tərcümə niyə azadlıqdır
+
+RPG kitabı sadəcə oyun görünür, amma bütün hasarı göstərir: tətbiq olunan dili oxumayan məktəbdən, məhkəmədən, müqavilədən, təlimatdan və oyundan kənarda qalır. O dili bilən əmr verir; bilməyən itaət edir, ödəyir və ya heç vaxt gəlməyə biləcək nəşri gözləyir. Çoxları xəritədə harada olduğunu belə bilmir, dil və pulla ayrılmış, müasir qul fermasındakı kimi. Hər yerdə oldu: [Bosniya](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina)da tam qarşılıqlı anlaşılan standartlar — bosniya, xorvat və serb — Yuqoslaviyadan sonra siyasi ayrıldı; [Tayvan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law)da Yaponiya müstəmləkəsindən sonra Kuomintang hərbi vəziyyətdə yalnız mandarini tətbiq etdi və hokkien, hakka və formoza yerli dillərini sıxışdırdı; [Braziliya](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil)da təmasda mindən çox yerli dil tətbiq olunan portuqal dili ilə kəskin azaldı, qlotosid; [Çin](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese)də dövlət qarşılıqlı anlaşılmayan variantların üzərində putonxuanı təbliğ edir; [İrlandiya](https://en.wikipedia.org/wiki/Irish_language)da irland dili XIX əsrə qədər çoxluğun birinci dili idi, bu gün UNESCO onu qəti təhlükədə sayır.
+
+Yerli xalqlar bunu hər yerdə yaşadı. Quarani, avañe'ẽ, təxminən 6,5 milyon danışanı var və Paraqvayda birgə rəsmi dildir — Boliviya, Korrientes, Takuru və Mersosürdə də — amma Paraqvay dövlət məktəblərində yüz ildən çox sıxışdırıldı və qadağan olundu, yalnız 1992-ci ildə ispan dili ilə bərabər edildi ([Vikipediya](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Onu canlı saxlamaq muzeyə qoymaq deyil: kitablar, oyunlar və bilik quarani dilində gəlir, danışanlar dillərini atmadan. Bu, burada sərbəst yazılan hər az tanınan yerli dilə aiddir. Müəllifin hekayəsində bu, bu gün San-Pauluda girən hər kəsin CPF-ini yandıran bordeldə davam edir, orada “progeriyalar” doğulur, yaşayır və ölür, insan başqa kimlik almalıdır, şəhər əsarətlərinin qonşularını xəbərdar etməmək üçün başqa dillərdə danışan usta progeriyaların hakimiyyəti altında — hökmranlıq əsirin anlamadığı dildə danışırsa, kitabı insanın dilinə qoymaq əsarəti qırır.
+
+Psixologiya məlumdur: müstəmləkəçinin dilində danışmaq sanki insanlığa yaxınlaşmaqdır, daxililəşmiş utanc və aşağılıqla (Fanon, 1952); və kim insan, qohum və şəxs sayılır (Vilaça, 1992). Bu, Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) və Kopenawa və Albert (2015) rəfidir. İnstitusional təhlildə, dil mikrogücünün arxeogenealogiyasında (Foucault, 1969; 1975), güc yalnız ordu və qanun deyil: məktəb cədvəlində, imtahanda, məhkəmə formasında, nəşriyyat kataloqunda və menyudakı dil siyahısında dövr edir. Bu tərcüməçi həmin kiçik səviyyədə işləyir: hər dil sərbəst yazılır, istinad kitabları və lüğətlər söz ehtiyatı avtoriteti, PDF girir və çap olunmuş kitab sənin dilində çıxır, metropoliyadan icazə istəmədən.
+
+### İstinadlar
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Necə işləyir
 
 Sayt bir ekranlı vizual romandır: Keçi Adam layihəni təqdim edir və hər addımda yol göstərir. Yalnız bir seçim — «Bəxtim gətirsin»: PDF yüklə, üzən paneldə nə tərcümə olunacağını və nə istinad olduğunu işarələ, az tanınan yerli dil də daxil olmaqla istənilən dili seç və düyməni bas. İnterfeysi Google Translate tərcümə edir. Məqsəd insanları azad etməkdir: PDF-i qoy, tərcümə olunmuş kitabı al, çap et və müstəmləkəçiliklə üzləş.

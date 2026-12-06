@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## چرا ترجمه آزادی است
+
+کتاب RPG فقط بازی به نظر می‌رسد، اما همه حصار را نشان می‌دهد: کسی که زبان تحمیل‌شده را نمی‌خواند بیرون از مدرسه، دادگاه، قرارداد، راهنما و بازی می‌ماند. کسی که آن زبان را بلد است فرمان می‌دهد؛ کسی که بلد نیست اطاعت می‌کند، پول می‌دهد یا منتظر چاپی می‌ماند که شاید هرگز نیاید. بسیاری حتی نمی‌دانند روی نقشه کجا هستند، با زبان و پول جدا شده، مانند مزرعه برده مدرن. همه‌جا رخ داد: در [بوسنی](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) استانداردهای کاملاً قابل فهم برای هم — بوسنیایی، کرواتی و صربی — پس از یوگسلاوی سیاسی جدا شدند؛ در [تایوان](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) پس از استعمار ژاپن، کومینتانگ در حکومت نظامی فقط ماندارین را تحمیل کرد و هوکین، هاکا و زبان‌های بومی فورموسایی را سرکوب کرد؛ در [برزیل](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) بیش از هزار زبان بومی در تماس با پرتغالی تحمیلی به‌شدت کاهش یافت، زبان‌کشی؛ در [چین](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) دولت پوتونگهوا را بر گونه‌های نامفهوم برای هم ترویج می‌کند؛ در [ایرلند](https://en.wikipedia.org/wiki/Irish_language) ایرلندی تا سده نوزدهم زبان اول اکثریت بود و امروز یونسکو آن را قطعاً در خطر می‌داند.
+
+مردمان بومی همه‌جا این را تجربه کردند. گوارانی، avañe'ẽ، حدود ۶٫۵ میلیون گویشور دارد و در پاراگوئه هم‌رسمی است — و نیز در بولیوی، کورینتس، تاکورو و مرکوسور — اما بیش از صد سال در مدارس دولتی پاراگوئه سرکوب و ممنوع شد و فقط در ۱۹۹۲ با اسپانیایی برابر شد ([ویکی‌پدیا](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). زنده نگه داشتنش گذاشتن در موزه نیست: کتاب، بازی و دانش به گوارانی می‌رسد، بی‌آنکه گویشوران زبانشان را رها کنند. برای هر زبان بومی کم‌شناخته که اینجا آزادانه نوشته شود هم همین است. در روایت نویسنده، این امروز در فاحشه‌خانه‌ای در سائوپائولو ادامه دارد که CPF هر واردشونده را می‌سوزاند، جایی که «پروجریا»ها زاده می‌شوند، زندگی می‌کنند و می‌میرند و شخص باید هویت دیگری بخرد، زیر سلطه استادان پروجریا که به زبان‌های دیگر سخن می‌گویند تا همسایه‌های اسارت‌های شهری را خبر نکنند — اگر سلطه به زبانی سخن بگوید که اسیر نمی‌فهمد، گذاشتن کتاب به زبان شخص اسارت را می‌شکند.
+
+روان‌شناسی شناخته شده است: سخن گفتن به زبان استعمارگر گویی انسان‌تر می‌کند، با شرم و حقارت درونی‌شده (Fanon, 1952)؛ و چه کسی مردم، خویشاوند و شخص شمرده می‌شود (Vilaça, 1992). این قفسه Galeano (1971)، Darcy Ribeiro (1995)، Krenak (2019) و Kopenawa و Albert (2015) است. در تحلیل نهادی، باستان‌تبارشناسی ریزقدرت زبانی (Foucault, 1969؛ 1975)، قدرت فقط ارتش و قانون نیست: در برنامه مدرسه، امتحان، فرم دادگاه، فهرست ناشر و فهرست زبان‌های منو می‌چرخد. این مترجم در همان سطح کوچک کار می‌کند: هر زبان آزادانه نوشته شود، کتاب‌های مرجع و واژه‌نامه‌ها مرجع واژگان، PDF وارد و کتاب چاپی به زبان تو خارج شود، بی‌اجازه خواستن از متروپل.
+
+### منابع
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## چگونه کار می‌کند
 
 سایت یک رمان تصویری تک‌صفحه‌ای است: مرد بزی پروژه را معرفی می‌کند و در هر گام راهنمایی می‌کند. فقط یک گزینه — «شانس می‌آورم»: PDF را بارگذاری کن، در نوار شناور مشخص کن چه ترجمه شود و چه مرجع است، هر زبانی را انتخاب کن، حتی زبان بومی کم‌شناخته، و دکمه را بزن. رابط با Google Translate ترجمه می‌شود. هدف آزاد کردن مردم است: PDF را بگذار، کتاب ترجمه‌شده را بگیر، چاپ کن و با استعمار روبه‌رو شو.

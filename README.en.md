@@ -20,6 +20,30 @@ Live site: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month.
 
+## Why translating is freeing
+
+An RPG book looks like just a game, but it shows the whole fence: whoever does not read the imposed language is shut out of school, court, contract, manual and play. Whoever commands that language commands; whoever does not obeys, pays, or waits for an edition that may never come. Many people do not even know where they are on the map, segregated by language and money, as if on a modern slave farm. It happened everywhere: in [Bosnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), fully mutually intelligible standards — Bosnian, Croatian and Serbian — were separated politically after Yugoslavia; in [Taiwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), after Japanese colonization, the Kuomintang imposed Mandarin only under martial law and suppressed Hokkien, Hakka and Formosan indigenous languages; in [Brazil](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), over a thousand indigenous languages at contact were reduced by imposed Portuguese, a glotocide; in [China](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), the state promotes Putonghua over mutually unintelligible varieties; in [Ireland](https://en.wikipedia.org/wiki/Irish_language), Irish was the majority's first language until the 19th century and is now classified by UNESCO as definitely endangered.
+
+Indigenous peoples went through this everywhere. Guarani, avañe'ẽ, has about 6.5 million speakers and is co-official in Paraguay — and also in Bolivia, Corrientes, Tacuru and Mercosur — yet it was repressed and banned in Paraguayan state schools for over a hundred years, only made equal to Spanish in 1992 ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Keeping Guarani alive is not putting it in a museum: it is books, games and knowledge arriving in Guarani, without speakers having to abandon their language. The same goes for any little-known indigenous language, typed freely here. In the author's narrative, this continues today in a brothel in São Paulo that burns the CPF of everyone who enters, where the “progerias” are born, live and die and the person must buy another identity, dominated by master progerias who speak other languages so as not to alert the neighbors of the urban captivities — if domination speaks a language the captive does not understand, putting the book in the person's language breaks the captivity.
+
+The psychology is well known: speaking the colonizer's language as if that made one closer to being human, with internalized shame and inferiority (Fanon, 1952); and who counts as people, kin and person (Vilaça, 1992). This comes from the shelf of Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) and Kopenawa and Albert (2015). In an institutional analysis, an archaeogenealogy of linguistic micropower (Foucault, 1969; 1975), power is not only army and law: it circulates in the school timetable, the exam, the court form, the publisher's catalogue and the language list in a dropdown menu. This translator works at that small level: any language typed freely, reference books and glossaries as vocabulary authority, PDF in and printed book out in your language, without asking the metropolis for permission.
+
+### References
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Project status
 
 HTML/CSS/JavaScript MVP: choose a PDF, extract text page by page in the browser, import a glossary, translate in parts, audit with the Savage Worlds method, uniformize terms, check provenance/seams/structure and export Markdown, reports and a JSON project to resume later.

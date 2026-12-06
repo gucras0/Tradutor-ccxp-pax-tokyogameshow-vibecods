@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Napa nerjemahake iku mbebasake
+
+Buku RPG katon mung dolanan, nanging nuduhake pager kabeh: sapa sing ora maca basa sing dipeksa tetep ing njaba sekolah, pengadilan, kontrak, manual lan dolanan. Sapa sing nguwasani basa iku mrentah; sapa sing ora manut, mbayar utawa ngenteni edisi sing bisa ora tau teka. Akeh sing ora ngerti ana ing ngendi ing peta, kapisah basa lan dhuwit kaya ing peternakan budhak modern. Ing ngendi wae: ing [Bosnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), standar sing padha ngerti kabeh — Bosnia, Kroasia lan Serbia — dipisah politik sawise Yugoslavia; ing [Taiwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), sawise kolonisasi Jepang, Kuomintang meksa Mandarin wae ing darurat militer lan neken Hokkien, Hakka lan basa pribumi Formosa; ing [Brasil](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), luwih sewu basa pribumi nalika kontak suda banget amarga Portugis sing dipeksa, glotosida; ing [China](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), negara promosi Putonghua ngluwihi ragam sing ora padha ngerti; ing [Irlandia](https://en.wikipedia.org/wiki/Irish_language), Irlandia basa pisanan mayoritas nganti abad 19 lan saiki UNESCO nggolongake mesthi kaancam.
+
+Wong pribumi ngalami iki ing ngendi wae. Guarani, avañe'ẽ, duwe kira-kira 6,5 yuta penutur lan resmi bareng ing Paraguay — uga ing Bolivia, Corrientes, Tacuru lan Mercosur — nanging diteken lan dilarang ing sekolah negeri Paraguay luwih satus taun, disetarakake Spanyol mung 1992 ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Njaga urip ora dilebokake museum: buku, dolanan lan kawruh teka ing Guarani, tanpa penutur ninggal basane. Padha kanggo basa pribumi kurang dikenal apa wae, diketik bebas ing kene. Ing narasi penulis, iki terus saiki ing bordil ing São Paulo sing ngobong CPF saben sing mlebu, papan “progeria” lair, urip lan mati lan wong kudu tuku identitas liya, dikuwasani master progeria sing ngomong basa liya supaya ora ngelingake tangga penawanan urban — yen dominasi ngomong basa sing tawanan ora ngerti, nyeleh buku ing basa wong iku mecah penawanan.
+
+Psikologine dikenal: ngomong basa penjajah kaya luwih cedhak dadi manungsa, kanthi isin lan inferioritas internalisasi (Fanon, 1952); lan sapa dianggep wong, sedulur lan pribadi (Vilaça, 1992). Iki rak Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) lan Kopenawa lan Albert (2015). Ing analisis institusional, arkeogenealogi mikrokekuasaan linguistik (Foucault, 1969; 1975), kekuasaan ora mung tentara lan hukum: muter ing jadwal sekolah, ujian, formulir pengadilan, katalog penerbit lan dhaptar basa menu. Penerjemah iki kerja ing tingkat cilik iku: basa apa wae diketik bebas, buku referensi lan glosarium minangka otoritas kosakata, PDF mlebu lan buku dicetak metu ing basamu, tanpa njaluk izin metropolis.
+
+### Referensi
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Cara kerjane
 
 Situs iki novel visual sak layar: Wong Wedhus ngenalake proyek lan nuntun saben langkah. Mung siji pilihan — «Aku lagi beja»: unggah PDF, tandhani ing sidebar ngambang apa sing diterjemahake lan apa referensi, pilih basa apa wae, kalebu basa pribumi sing kurang dikenal, lan pencet tombol. Antarmuka diterjemahake nganggo Google Translate. Tujuane mbebasake wong: lebokake PDF, entuk buku terjemahan, cetak, lan adhepi kolonialisme.

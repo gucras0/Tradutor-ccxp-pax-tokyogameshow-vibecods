@@ -20,6 +20,30 @@ https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 Rubik's Cube Human Rights: https://humanrights.bio.link/
 Patreon: https://www.patreon.com/c/rubikscubehumanrights
 
+## Pourquoi traduire, c'est libérer
+
+Un livre de RPG semble n'être qu'un jeu, mais il montre toute la clôture : qui ne lit pas la langue imposée reste hors de l'école, du tribunal, du contrat, du manuel et du jeu. Qui commande cette langue commande ; qui ne la commande pas obéit, paie ou attend une édition qui ne viendra peut-être jamais. Beaucoup ne savent même pas où ils sont sur la carte, séparés par la langue et l'argent, comme dans une ferme d'esclaves moderne. Partout : en [Bosnie](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), des standards pleinement intelligibles entre eux — bosniaque, croate et serbe — ont été séparés politiquement après la Yougoslavie ; à [Taïwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), après la colonisation japonaise, le Kuomintang a imposé le seul mandarin sous la loi martiale et réprimé le hokkien, le hakka et les langues autochtones formosanes ; au [Brésil](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), plus de mille langues autochtones au contact ont été drastiquement réduites par le portugais imposé, un glottocide ; en [Chine](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), l'État promeut le putonghua sur des variétés mutuellement inintelligibles ; en [Irlande](https://en.wikipedia.org/wiki/Irish_language), l'irlandais était la première langue de la majorité jusqu'au XIXe siècle et l'UNESCO le classe aujourd'hui comme définitivement en danger.
+
+Les peuples autochtones ont vécu cela partout. Le guarani, avañe'ẽ, compte environ 6,5 millions de locuteurs, est co-officiel au Paraguay — et aussi en Bolivie, à Corrientes, à Tacuru et au Mercosur —, mais il fut réprimé et interdit dans les écoles publiques paraguayennes pendant plus de cent ans, égalé à l'espagnol seulement en 1992 ([Wikipédia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Le garder vivant, ce n'est pas le mettre au musée : ce sont des livres, des jeux et des savoirs qui arrivent en guarani, sans que ses locuteurs abandonnent leur langue. Même chose pour toute langue autochtone peu connue, tapée librement ici. Dans le récit de l'auteur, cela continue aujourd'hui dans un bordel à São Paulo qui brûle le CPF de qui y entre, où les « progérias » naissent, vivent et meurent et où la personne doit acheter une autre identité, dominées par des maîtres progérias qui parlent d'autres langues pour ne pas alerter les voisins des captivités urbaines — si la domination parle une langue que le captif ne comprend pas, mettre le livre dans la langue de la personne brise la captivité.
+
+La psychologie est connue : parler la langue du colonisateur comme si cela rapprochait d'être humain, avec honte et infériorité intériorisées (Fanon, 1952) ; et qui compte comme gens, parent et personne (Vilaça, 1992). C'est l'étagère de Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) et Kopenawa et Albert (2015). Dans une analyse institutionnelle, une archéogénéalogie du micropouvoir linguistique (Foucault, 1969 ; 1975), le pouvoir n'est pas que l'armée et la loi : il circule dans l'emploi du temps scolaire, l'examen, le formulaire du tribunal, le catalogue de l'éditeur et la liste des langues d'un menu. Ce traducteur agit à ce petit niveau : toute langue tapée librement, livres de référence et glossaires comme autorité de vocabulaire, PDF qui entre et livre imprimé qui sort dans ta langue, sans demander la permission à la métropole.
+
+### Références
+- FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
+- FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
+- FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
+- GALEANO, Eduardo. *Las venas abiertas de América Latina*. México: Siglo XXI Editores, 1971.
+- KOPENAWA, Davi; ALBERT, Bruce. *A queda do céu*. São Paulo: Companhia das Letras, 2015.
+- KRENAK, Ailton. *Ideias para adiar o fim do mundo*. São Paulo: Companhia das Letras, 2019.
+- RIBEIRO, Darcy. *O povo brasileiro*. São Paulo: Companhia das Letras, 1995.
+- VILAÇA, Aparecida. *Comendo como gente: formas do canibalismo Wari'*. Rio de Janeiro: Editora UFRJ, 1992.
+- WIKIPEDIA. *Languages of Bosnia and Herzegovina*. https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina
+- WIKIPEDIA. *Language policy in Taiwan during martial law*. https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law
+- WIKIPÉDIA. *Línguas do Brasil*. https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil
+- WIKIPEDIA. *Promotion of Standard Chinese*. https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese
+- WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
+- WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
+
 ## Comment ça marche
 
 Le site est un visual novel en un seul écran : l'Homme-Chèvre présente le projet et guide chaque étape. Une seule option — « J'ai de la chance » : envoyez le PDF, marquez ce qui doit être traduit et ce qui sert de référence dans la barre flottante, choisissez n'importe quelle langue, même une langue autochtone peu connue, et appuyez sur le bouton. L'interface est traduite avec Google Traduction. Le but : libérer les gens — mettre le PDF, recevoir le livre traduit, l'imprimer et faire face au colonialisme.
