@@ -301,7 +301,7 @@ function startBandMusic(){ musicWanted=true; if(musicReady&&musicPlayer){ musicP
 window.onYouTubeIframeAPIReady=function(){
   musicPlayer=new YT.Player('musicPlayer',{events:{
     onReady:event=>{ musicReady=true; event.target.cuePlaylist({listType:'playlist',list:latestAlbums[0],index:0}); if(musicWanted) setTimeout(()=>event.target.playVideoAt(0),350); },
-    onStateChange:event=>{ if(event.data===YT.PlayerState.ENDED && musicAlbumIndex<latestAlbums.length-1){ const playlist=event.target.getPlaylist?.()||[]; const index=event.target.getPlaylistIndex?.()||0; if(index>=playlist.length-1){ musicAlbumIndex++; event.target.loadPlaylist({listType:'playlist',list:latestAlbums[musicAlbumIndex],index:0}); } } }
+    onStateChange:event=>{ if(event.data===YT.PlayerState.PLAYING){ const duration=event.target.getDuration?.()||0; if(duration>0&&duration<120)event.target.nextVideo(); } if(event.data===YT.PlayerState.ENDED && musicAlbumIndex<latestAlbums.length-1){ const playlist=event.target.getPlaylist?.()||[]; const index=event.target.getPlaylistIndex?.()||0; if(index>=playlist.length-1){ musicAlbumIndex++; event.target.loadPlaylist({listType:'playlist',list:latestAlbums[musicAlbumIndex],index:0}); } } }
   }});
 };
 (function loadYouTubeApi(){ const tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api'; document.head.appendChild(tag); })();
