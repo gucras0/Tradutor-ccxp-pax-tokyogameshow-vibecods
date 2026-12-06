@@ -1,10 +1,10 @@
 <div align="center">
 
-# Tłumacz Książek RPG
+# Tłumacz książek RPG
 
 <sub>[Português](README.md) · [English](README.en.md) · [Español](README.es.md) · [Guarani](README.gn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md)</sub>
 
-# [▶ Click here live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+# [▶ Kliknij tutaj, aby zobaczyć demo na żywo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -14,25 +14,23 @@
 
 ---
 
-Otwartoźródłowa strona/PWA HTML do tłumaczenia książek fabularnych w przeglądarce telefonu, opublikowana na GitHub Pages, ze słownikiem, sprawdzaniem terminów i eksportem Markdown.
+Otwartoźródłowa strona/PWA w HTML, która tłumaczy książki RPG w przeglądarce telefonu: osoba wkłada PDF, wybiera dowolny język i otrzymuje przetłumaczoną książkę do wydrukowania i stawienia czoła kolonializmowi. Opublikowana na GitHub Pages, bez instalowania czegokolwiek. Intencją jest wyzwolenie ludzi.
 
-https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+> zrobione przez guca0, Rubik's Cube Human Rights, Claude, Muse i Google AI.
+> Używaj swojej AI do tłumaczenia RPG, a nie do robienia układów korupcyjnych.
+> Patreon: https://www.patreon.com/c/rubikscubehumanrights — AI kosztuje dwa fortepiany miesięcznie.
+> „Companhia das Letras jeszcze tego użyje.”
 
-> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
-> Używaj swojej AI do tłumaczenia RPG, nie do korupcyjnych schematów.
+## Dlaczego tłumaczenie jest wyzwoleniem
 
-Rubik's Cube Human Rights: https://humanrights.bio.link/
-Patreon: https://www.patreon.com/c/rubikscubehumanrights
+Książka RPG wygląda tylko na grę, ale pokazuje całe ogrodzenie: kto nie czyta narzuconego języka, zostaje poza szkołą, sądem, umową, instrukcją i zabawą. Kto panuje nad tym językiem, rządzi; kto nie panuje, słucha, płaci albo czeka na wydanie, które być może nigdy nie nadejdzie. Wielu ludzi nie wie nawet, gdzie są na mapie, segregowani językiem i pieniędzmi, jak na nowoczesnej farmie niewolników. Działo się to wszędzie: w [Bośni](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) w pełni wzajemnie zrozumiałe standardy — bośniacki, chorwacki i serbski — zostały politycznie rozdzielone po Jugosławii; na [Tajwanie](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), po japońskiej kolonizacji, Kuomintang narzucił w stanie wojennym tylko mandaryński i tłumił hokkien, hakka i rdzenne języki formosańskie; w [Brazylii](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) ponad tysiąc rdzennych języków w chwili kontaktu zostało drastycznie zredukowanych przez narzucony portugalski, w glotocydzie; w [Chinach](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) państwo promuje putonghua ponad wzajemnie niezrozumiałymi odmianami; w [Irlandii](https://en.wikipedia.org/wiki/Irish_language) irlandzki był pierwszym językiem większości do XIX wieku, a dziś jest klasyfikowany przez UNESCO jako zdecydowanie zagrożony.
 
-## Dlaczego tłumaczenie wyzwala
+Z ludami rdzennymi było tak na całym świecie. Guarani, avañe'ẽ, ma około 6,5 miliona użytkowników, jest współurzędowy w Paragwaju — a także w Boliwii, Corrientes, Tacuru i Mercosurze — ale był tłumiony i zakazany w paragwajskich szkołach państwowych przez ponad sto lat, zrównany z hiszpańskim dopiero w 1992 roku ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Utrzymywanie guarani przy życiu to nie trzymanie go w muzeum: to książka, gra i wiedza docierające w guarani, bez konieczności porzucania przez mówiącego własnego języka. Dotyczy to każdego mało znanego języka rdzennego, wpisywanego tu swobodnie. W narracji autora trwa to dziś w burdelu w São Paulo, który pali CPF każdego, kto wchodzi, gdzie „progerie” rodzą się, żyją i umierają, a osoba musi kupić inną tożsamość, zdominowane przez mistrzowskie progerie mówiące innymi językami, aby nie alarmować sąsiadów miejskich niewoli — jeśli dominacja mówi językiem, którego niewolnik nie rozumie, włożenie książki w język osoby łamie niewolę.
 
-Książka RPG wygląda jak gra, ale pokazuje cały płot: kto nie czyta narzuconego języka, zostaje poza szkołą, sądem, umową, podręcznikiem i grą. Kto ten język opanował, rozkazuje; kto nie, słucha, płaci albo czeka na wydanie, które może nigdy nie nadejść. Wielu nie wie nawet, gdzie są na mapie, rozdzieleni językiem i pieniędzmi jak na nowoczesnej farmie niewolników. Wszędzie: w [Bośni](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) w pełni wzajemnie zrozumiałe standardy — bośniacki, chorwacki i serbski — rozdzielono politycznie po Jugosławii; na [Tajwanie](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) po japońskiej kolonizacji Kuomintang pod stanem wojennym narzucił tylko mandaryński i tłumił hokkien, hakka i formozjańskie języki rdzenne; w [Brazylii](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) ponad tysiąc języków rdzennych przy kontakcie drastycznie zmniejszył narzucony portugalski, glotocyd; w [Chinach](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) państwo promuje putonghua ponad wzajemnie niezrozumiałe odmiany; w [Irlandii](https://en.wikipedia.org/wiki/Irish_language) irlandzki był pierwszym językiem większości do XIX wieku, dziś UNESCO klasyfikuje go jako zdecydowanie zagrożony.
-
-Rdzenne ludy przeżyły to wszędzie. Guarani, avañe'ẽ, ma około 6,5 miliona mówiących i jest współoficjalny w Paragwaju — także w Boliwii, Corrientes, Tacuru i Mercosur — lecz był tłumiony i zakazany w paragwajskich szkołach państwowych ponad sto lat, zrównany z hiszpańskim dopiero w 1992 ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Utrzymać go żywym to nie włożyć do muzeum: książki, gry i wiedza docierają w guarani, bez porzucania języka przez mówiących. Dotyczy to każdego mało znanego języka rdzennego, swobodnie wpisanego tutaj. W narracji autora trwa to dziś w burdelu w São Paulo, który pali CPF każdego wchodzącego, gdzie „progerie” rodzą się, żyją i umierają, a osoba musi kupić inną tożsamość, pod władzą mistrzów progerii mówiących innymi językami, by nie alarmować sąsiadów miejskich niewoli — jeśli dominacja mówi językiem, którego jeniec nie rozumie, książka w języku osoby łamie niewolę.
-
-Psychologia jest znana: mówić językiem kolonizatora, jakby bliżej człowieczeństwa, ze zinternalizowanym wstydem i niższością (Fanon, 1952); i kto liczy się jako ludzie, krewny i osoba (Vilaça, 1992). To półka Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) oraz Kopenawa i Albert (2015). W analizie instytucjonalnej, archeogenealogii językowej mikrowładzy (Foucault, 1969; 1975), władza to nie tylko armia i prawo: krąży w planie lekcji, egzaminie, formularzu sądowym, katalogu wydawcy i liście języków menu. Ten tłumacz działa na tym małym poziomie: każdy język swobodnie wpisany, książki referencyjne i glosariusze jako autorytet słownictwa, PDF wchodzi, a drukowana książka wychodzi w twoim języku, bez proszenia metropolii o pozwolenie.
+Psychologia tego jest znana: mówienie językiem kolonizatora, jakby miało przybliżyć do bycia człowiekiem, ze zinternalizowanym wstydem i niższością (Fanon, 1952); oraz kto liczy się jako ludzie, krewny i osoba (Vilaça, 1992). To półka Galeano (1971), Darcy'ego Ribeiro (1995), Krenaka (2019) oraz Kopenawy i Alberta (2015). W analizie instytucjonalnej, archeogenealogii językowej mikrowładzy (Foucault, 1969; 1975), władza to nie tylko wojsko i prawo: krąży w planie lekcji, na egzaminie, w formularzu sądowym, w katalogu wydawcy i na liście języków menu. Ten tłumacz działa na tym małym poziomie: dowolny język wpisywany swobodnie, książki referencyjne i glosariusze jako autorytet słownictwa, PDF wchodzi, a drukowana książka wychodzi w twoim języku, bez proszenia metropolii o pozwolenie.
 
 ### Bibliografia
+
 - FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
 - FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
 - FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
@@ -50,38 +48,58 @@ Psychologia jest znana: mówić językiem kolonizatora, jakby bliżej człowiecz
 
 ## Jak to działa
 
-Strona to powieść wizualna na jednym ekranie: Człowiek-Koza przedstawia projekt i prowadzi przez każdy krok. Tylko jedna opcja — «Czuję się szczęśliwy»: wgraj PDF, zaznacz w pływającym pasku bocznym, co ma być tłumaczone, a co jest odniesieniem, wybierz dowolny język, także mało znany język rdzenny, i naciśnij przycisk. Interfejs tłumaczy Google Translate. Celem jest wyzwolenie ludzi: włóż PDF, odbierz przetłumaczoną książkę, wydrukuj ją i zmierz się z kolonializmem.
+Strona jest powieścią wizualną na jeden ekran: Koziołoczłowiek — z jazzowego zespołu Rubik's Cube Human Rights, który przyszedł pomóc z problemem tłumaczenia książek RPG, tym, czym osoba go chwali — przedstawia projekt i prowadzi przez 5 ekranów (prezentacja, AI, pliki, języki i końcowy rytuał), z innym Koziołoczłowiekiem na każdym etapie. Język interfejsu pochodzi z systemu/przeglądarki, z selektorem w dolnym rogu (w tym Tajwan) i tłumaczeniem interfejsu przez Google Translate. W tle muzyka z najnowszych albumów Carnaval 2027, z pomijaniem utworów krótszych niż 2 minuty.
 
-## Metoda
+Tylko jedna opcja na górze: **„Czuję się szczęściarzem”**. Osoba przesyła pliki (tylko przesyłanie — bez Scribda, Drive'a ani linku), oznacza każdy na pływającym pasku jako **Tłumacz** albo **Referencja**, wybiera dowolny język wpisywany swobodnie — w tym mało znany język rdzenny; sugestie: portugalski, japoński, angielski, hiszpański — i naciska przycisk. Na Androidzie pasek przesyłania zaczyna zwinięty, aby nie zakrywać ekranu.
 
-- oficjalne źródła rządzą terminologią;
-- nigdy nie wymyślaj terminu;
-- tłumacz częściami, postęp zapisywany;
-- słownik z pochodzeniem każdego terminu;
-- ujednolicenie między rozdziałami;
-- sprawdzaj błędne terminy, szwy i brakujące strony;
-- skład z powrotem do książki, strona po stronie.
+Metodą jest tłumaczenie książek ze źródeł: oryginały i istniejące oficjalne tłumaczenia są jedynym źródłem terminologii, bez wymyślania terminów. Aby przetłumaczyć na przykład moduł SWADE, potrzebujesz książki podstawowej, towarzyszy i reszty już przetłumaczonych książek z linii — gdy glosariusz koliduje z oficjalną książką (w tym przypadku SWADE Edição Aventura PT-BR), wygrywa książka. Aplikacja wyodrębnia tekst strona po stronie w przeglądarce, buduje glosariusz z referencji i ze źródeł oficjalnych/otwartych (w tym glosariuszy forów, jako wskazówki poniżej oficjalnej książki), tłumaczy partiami z pochodzeniem termin po terminie, audytuje, ujednolica między rozdziałami i eksportuje **przetłumaczony PDF** oraz **ZIP z całym Markdownem podzielonym na rozdziały**, raporty i projekt do późniejszego wznowienia. Część mechaniczna działa lokalnie na telefonie; tłumaczenie pochodzi z AI wybranej przez osobę. Zanim tekst wróci do książki, odbywa się końcowa weryfikacja zgodności, dodana 06.12.2026: poprawia rodzajnik i zaimek dzierżawczy przed terminem glosariusza o oznaczonym rodzaju (“seu Tensão Máxima” → “sua Tensão Máxima”).
 
-## AI
+## Opcje AI
 
-Twoja AI: Gemini, Claude, ChatGPT, Muse, twój własny klucz API lub kopiuj/wklej. Samo logowanie niczego nie automatyzuje; pełna automatyzacja wymaga twojego klucza API. API: moduł JavaScript, iframe z postMessage i REST przez serverless Worker; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+Na ekranie AI są tylko przyciski Gemini, Claude, ChatGPT i Muse, które otwierają się w tej samej karcie (powrót wraca do powieści wizualnej), oraz „Już się zalogowałem, kontynuuj”. Bądźmy szczerzy: samo logowanie niczego nie automatyzuje wewnątrz AI osoby — automatyczny przebieg wymaga jej **własnego klucza API**, wklejonego w opcji zaawansowanej na tym samym ekranie. Silnik przyjmuje też dostawców zgodnych z OpenAI i lokalną AI w sieci (Ollama/LM Studio). Każda opcja otrzymuje ten sam pakiet: metodę, glosariusz, zakazane terminy, znaczniki stron i format wyjścia; po odpowiedzi aplikacja sprawdza przed przyjęciem partii.
 
-## Uczciwe limity
+## API dla innego oprogramowania
 
-Dobrze: zaznaczalny tekst, rozdziały, jedna lub dwie kolumny. Ze sprawdzaniem: gęste tabele, mapy, karty postaci, grafika z tekstem. Potrzebne OCR: zeskanowany PDF. Android: tłumaczenie 40 MB, odniesienia 20 MB, razem 60 MB, limity można zdjąć na lepszym komputerze.
+Każde oprogramowanie może używać Tłumacza przez moduł JavaScript, iframe z `postMessage` albo REST przez bezserwerowy Worker. Odkrywanie znajduje się w `api/v1/info.json`, kontrakt REST w `api/v1/openapi.json`, a pełny przewodnik w [docs/API.md](docs/API.md).
+
+```js
+import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
+```
+
+GitHub Pages obsługuje stronę, moduł i dokumenty odkrywania; ponieważ Pages to hosting statyczny i nie wykonuje POST, punkty końcowe REST działają przez kod w `worker/`, gdy zostanie opublikowany na usłudze bezserwerowej — to wdrożenie jeszcze nie nastąpiło, więc nie ma publicznego adresu URL REST. API nie przechowuje książek ani kluczy i samo nie tłumaczy: przygotowuje partie, prompty, sprawdzanie, ujednolicanie, pochodzenie i eksport; tłumaczenie pochodzi z AI użytkownika.
+
+## Uczciwe ograniczenia
+
+Nie każdy PDF działa z tą samą jakością.
+
+- Działa dobrze: książka z zaznaczalnym tekstem, rozdziałami, jedną lub dwiema kolumnami, prostymi/średnimi tabelami i grafiką oddzieloną od tekstu.
+- Działa ze sprawdzaniem: gęste tabele, ramki boczne, indeks, karta/formularz, mapy i tekst wokół grafiki.
+- Wymaga OCR: PDF zeskanowany albo tylko obraz.
+- Nie obiecuje identyczności: manga/komiksy, wzory, kod, umowa z podpisem/pieczęcią, PDF z hasłem, pola formularza i grafika z osadzonym tekstem.
+
+Na Androidzie zalecane limity to 40 MB do tłumaczenia, 20 MB referencji i 60 MB łącznie, usuwalne na lepszym komputerze. A najuczciwsze ograniczenie ze wszystkich: pełny automatyczny przebieg, od PDF do pobranej książki, nie został jeszcze przetestowany od końca do końca z prawdziwym kluczem API.
 
 ## Prawa i źródła
 
-Nie wkładaj do repozytorium oryginalnych PDF, całych przetłumaczonych książek, wyodrębnionego tekstu, grafiki, kluczy AI ani danych osobowych. Bez pobierania chronionych książek przez Soulseek/P2P, bez omijania logowania/paywalla, bez ignorowania robots.txt.
+Osobiste narzędzie do tłumaczenia: wchodzi tylko plik, który osoba przesyła. Nie ma pobieracza Scribda, Vault, Soulseek/P2P ani żadnego obchodzenia logowania, paywalla lub `robots.txt`; słownictwo tylko z folderów autoryzowanych przez osobę i ze źródeł oficjalnych lub otwartych, z zapisanym pochodzeniem. Nie umieszczaj w tym repozytorium oryginalnych PDF-ów, kompletnych przetłumaczonych książek, wyodrębnionego tekstu, grafiki książkowej, kluczy AI ani danych osobowych.
 
-## Rubik's Cube Human Rights
+## Wersje i zmiany
 
-Rubik's Cube Human Rights to zespół jazzowy Gustavo (guca0), autor «Rubik's Cube Human Rights - The RPG!». Człowiek-Koza przedstawia Tłumacza, a muzyka zespołu gra na stronie.
+Strona narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, publiczne API, metoda Savage Worlds, powieść wizualna Koziołoczłowieka, czyste przepisanie tylko z przesyłaniem, pasek przesyłania na Androidzie, Google Translate w interfejsie, README w 33 językach, pliki .nfo z QR Patreona tylko na GitHubie i powyższy manifest. Pełna historia, wersja po wersji z prawdziwych commitów, znajduje się w [CHANGELOG.md](CHANGELOG.md).
 
-- https://humanrights.bio.link/
-- Instagram: @rubikscubehumanrightsngo
-- Patreon: https://www.patreon.com/c/rubikscubehumanrights
-- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+## Plan rozwoju
+
+- Przetestować pełny automatyczny przebieg z prawdziwym kluczem API, od PDF do drukowanej książki.
+- Opublikować Worker REST na usłudze bezserwerowej i podłączyć publiczny adres URL w dokumentacji.
+- Skład strona po stronie wierniejszy oryginałowi, z grafiką z powrotem na właściwej stronie.
+- APK/TWA na Androida, jeśli kiedyś będzie potrzebne — na razie HTML/PWA wystarcza.
+
+## Dokumentacja
+
+- [Specyfikacja produktu](docs/especificacao.md)
+- [API](docs/API.md)
+- [Zmiany i wersje](CHANGELOG.md)
+- [README.nfo](README.nfo) i [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), w stylu grupy hakerskiej, z QR Patreona w ASCII
 
 ## Licencja
 
@@ -93,7 +111,7 @@ MIT. Zobacz [LICENSE](LICENSE).
 
 ### Kim jest Rubik's Cube Human Rights
 
-Zespół jazzowy tworzący muzykę CARNAVAL i kolorowanki RPG LET'S PLAY — serię mangi na DriveThruRPG, zapłać ile chcesz, do drukowania i kolorowania przy muzyce zespołu. Albumy Carnaval 2024–2027, dystrybucja RouteNote.
+Zespół jazzowy, który robi muzykę CARNAVAL i kolorowanki RPG LET'S PLAY — serię mang na DriveThruRPG, płać ile chcesz, do drukowania i kolorowania przy słuchaniu zespołu. Albumy Carnaval 2024–2027, dystrybuowane przez RouteNote.
 
 [Spotify](https://open.spotify.com/artist/6TpTu5wCFKov9Z9sOOdzjP) · [Apple Music](https://music.apple.com/us/artist/rubiks-cube-human-rights/1790858653?uo=4) · [Deezer](https://www.deezer.com/artist/298489131) · [YouTube Music](https://music.youtube.com/playlist?list=OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM) · [YouTube](https://youtube.com/channel/UCk__pW8pXLwLfpKcbJyisug) · [Qobuz](https://www.qobuz.com/ca-en/label/rubiks-cube-human-rights/download-streaming-albums/7654190) · [Anghami](https://play.anghami.com/album/1076252458) · [Instagram](https://www.instagram.com/rubikscubehumanrightsngo/) · [Last.fm](https://www.last.fm/music/Rubik%27s+Cube+Human+Rights/Rubik%27s+Cube+Human+Rights+Carnaval+2024,+Vol.+1)
 

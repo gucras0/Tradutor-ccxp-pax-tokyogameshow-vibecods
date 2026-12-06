@@ -4,7 +4,7 @@
 
 <sub>[Português](README.md) · [English](README.en.md) · [Español](README.es.md) · [Guarani](README.gn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md)</sub>
 
-# [▶ Click here live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+# [▶ Clique aqui para a demonstração ao vivo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -14,10 +14,12 @@
 
 ---
 
-Site/PWA open-source em HTML para traduzir livros de RPG no navegador do celular, publicado pelo GitHub Pages, com glossário, conferência de termos e exportação em Markdown.
+Site/PWA open-source em HTML que traduz livros de RPG no navegador do celular: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada. A intenção é libertar as pessoas.
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.
 > Use sua ia para traduzir rpg e não para fazer esquema de corrupção.
+> Patreon: https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês.
+> “A Companhia das Letras ainda vai usar isso.”
 
 ## Por que traduzir é libertar
 
@@ -28,6 +30,7 @@ Com os povos indígenas foi assim no mundo todo. O guarani, avañe'ẽ, tem cerc
 A psicologia disso é conhecida: falar a língua do colonizador como se fosse ficar mais perto de ser gente, com vergonha e inferioridade internalizadas (Fanon, 1952); e quem conta como gente, parente e pessoa (Vilaça, 1992). É a prateleira de Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) e Kopenawa e Albert (2015). Numa análise institucional, uma arqueogenealogia do micropoder linguístico (Foucault, 1969; 1975), o poder não é só exército e lei: circula no horário da escola, na prova, no formulário do tribunal, no catálogo da editora e na lista de línguas de um menu. Este tradutor mexe nesse nível pequeno: qualquer língua escrita livremente, livros de referência e glossários como autoridade de vocabulário, PDF entra e livro impresso sai na sua língua, sem pedir licença à metrópole.
 
 ### Referências
+
 - FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
 - FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
 - FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
@@ -43,24 +46,17 @@ A psicologia disso é conhecida: falar a língua do colonizador como se fosse fi
 - WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
 - WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
 
-## Estado do projeto
+## Como funciona
 
-MVP em HTML/CSS/JavaScript: escolher PDF, extrair texto por página no navegador, importar glossário, traduzir por partes no modo copiar/colar, auditar pelo método Savage Worlds, uniformizar termos, conferir procedência/costuras/estrutura e exportar Markdown, relatórios e projeto JSON para retomar.
+O site é uma visual novel de tela única: o Homem Cabra — da banda de jazz Rubik's Cube Human Rights, que veio ajudar com o problema de tradução de livro de RPG, aquilo que a pessoa usa para louvá-lo — apresenta o projeto e guia em 5 telas (apresentação, IA, arquivos, idiomas e o ritual final), com um Homem Cabra diferente por etapa. A língua da interface vem do sistema/navegador, com seletor no canto inferior (incluindo Taiwan) e tradução da interface pelo Google Tradutor. Ao fundo, a música dos últimos álbuns Carnaval 2027, pulando faixas com menos de 2 minutos.
 
-## Ideia
+Uma opção só no topo: **“Estou com sorte”**. A pessoa faz upload dos arquivos (só upload — sem Scribd, Drive ou link), marca cada um na barra flutuante como **Traduzir** ou **Referência**, escolhe qualquer língua escrita livremente — inclusive língua indígena pouco conhecida; sugestões: português, japonês, inglês, espanhol — e aperta o botão. No Android a barra de uploads começa recolhida para não cobrir a tela.
 
-O aplicativo carrega o “treinamento” da tradução:
+O método é o da tradução de livros com fontes: os originais e as traduções oficiais existentes são a única fonte de terminologia, nada de inventar termo. Para traduzir um módulo de SWADE, por exemplo, você precisa do livro básico, dos compêndios e do resto dos livros da linha já traduzidos — onde um glossário conflitar com o livro oficial (no caso, o SWADE Edição Aventura PT-BR), vale o livro. O app extrai o texto página por página no navegador, monta o glossário das referências e de fontes oficiais/abertas (inclusive glossários de fóruns, como pista abaixo do livro oficial), traduz por partes com procedência termo a termo, audita, uniformiza entre capítulos e exporta o **PDF traduzido** mais um **ZIP com o Markdown inteiro dividido por capítulos**, relatórios e o projeto para retomar depois. Antes de colocar o texto de volta no livro, há uma verificação final de concordância, adicionada em 06/12/2026: corrige artigo e possessivo antes de termo do glossário com gênero marcado (por exemplo, “seu Tensão Máxima” vira “sua Tensão Máxima”). A parte mecânica roda local no celular; a tradução vem da IA escolhida pela pessoa.
 
-- fontes oficiais mandam na terminologia;
-- nada de inventar termo;
-- traduzir por partes, com progresso salvo;
-- glossário com procedência termo a termo;
-- uniformização entre capítulos;
-- conferência de termos errados, costuras e páginas faltando;
-- diagramação de volta no livro, página por página;
-- PDF final versionado, com crédito só na página de créditos quando essa opção estiver marcada.
+## Opções de IA
 
-A parte mecânica roda local no celular. A tradução pode vir da IA escolhida pelo usuário.
+Na tela da IA há só os botões Gemini, Claude, ChatGPT e Muse, que abrem na mesma aba (voltar retorna à visual novel), e “Já fiz login, continuar”. Sejamos honestos: login sozinho não automatiza nada dentro da IA da pessoa — a rodada automática precisa da **chave de API própria** dela, colada na opção avançada da mesma tela. O motor também aceita provedores compatíveis com OpenAI e IA local na rede (Ollama/LM Studio). Toda opção recebe o mesmo pacote: método, glossário, termos proibidos, marcadores de página e formato de saída; depois da resposta, o app confere antes de aceitar a parte.
 
 ## API para outros softwares
 
@@ -70,30 +66,7 @@ Qualquer software pode usar o Tradutor por módulo JavaScript, iframe com `postM
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-O GitHub Pages serve o site, o módulo JavaScript e os documentos de descoberta. Como Pages é hospedagem estática e não executa POST, os endpoints REST rodam pelo código em `worker/` quando publicado em um serviço serverless.
-
-## Opções de IA
-
-1. **Copiar/colar manual** — Google AI/Gemini, Claude, Muse, ChatGPT, DeepSeek, Qwen, Kimi ou qualquer chat. O app gera o prompt da parte e recebe a resposta colada.
-2. **API com chave do usuário** — Gemini/Google AI Studio, Anthropic Claude, OpenAI, OpenRouter, DeepSeek, Mistral, Groq e xAI/Grok.
-3. **Endpoint OpenAI-compatível genérico** — URL base, modelo e chave opcional, para serviços compatíveis.
-4. **IA local na rede** — Ollama ou LM Studio em computador da mesma rede, via endpoint compatível.
-5. **IA no celular, experimental** — modelo pequeno baixado pelo usuário para rascunho/offline.
-6. **Tradutor automático comum, só rascunho** — DeepL/Google Translate/MyMemory com aviso de conferir termos, porque não seguem glossário como modelo de linguagem.
-
-Toda opção recebe o mesmo pacote: método, glossário, termos proibidos, marcadores de página e formato de saída. Depois da resposta, o app roda conferência antes de aceitar a parte.
-
-## Caçador de fontes de vocabulário
-
-Antes de traduzir, o app procura vocabulário com procedência:
-
-- no celular, nas pastas autorizadas pelo usuário: PDFs, glossários, .md, .txt, .csv e traduções já existentes;
-- na internet oficial/aberta: editora, autor/artista, loja oficial, SRD/conteúdo aberto, erratas, prévias gratuitas, glossários públicos, Wikipédia/Wikidata e catálogos;
-- por interfaces permitidas: API oficial, RSS, sitemap e páginas públicas acessíveis.
-
-Exemplos: Pinnacle/Retropunk para Savage Worlds; Wizards of the Coast para D&D quando houver material oficial/aberto; site oficial do artista/autor para nomes e grafias.
-
-Ranking de fonte: livro oficial PT-BR > glossário oficial ou do usuário conferido > SRD/conteúdo aberto oficial > página oficial do autor/editora > catálogo/Wikipédia > sugestão de IA.
+O GitHub Pages serve o site, o módulo e os documentos de descoberta; como Pages é hospedagem estática e não executa POST, os endpoints REST rodam pelo código em `worker/` quando publicado num serviço serverless — esse deploy ainda não foi feito, então não existe URL REST pública. A API não guarda livros nem chaves e não traduz sozinha: prepara partes, prompts, conferência, uniformização, procedência e exportação; a tradução vem da IA de quem usa.
 
 ## Limites honestos
 
@@ -104,41 +77,29 @@ Não é qualquer PDF com a mesma qualidade.
 - Precisa OCR: PDF escaneado ou só imagem.
 - Não promete igual: mangá/quadrinhos, fórmulas, código, contrato com assinatura/carimbo, PDF com senha, campos de formulário e arte com texto embutido.
 
-Ao importar, o app deve diagnosticar o PDF e avisar o nível esperado antes de gastar IA.
+No Android, os limites recomendados são 40 MB para traduzir, 20 MB de referências e 60 MB no total, removíveis num computador melhor. E o limite mais honesto de todos: a rodada automática completa, do PDF ao livro baixado, ainda não foi testada de ponta a ponta com uma chave de API real.
 
 ## Direitos e fontes
 
-Este projeto é uma ferramenta pessoal de tradução. Não inclua neste repositório PDFs originais, livros traduzidos completos, texto extraído, arte de livro, chaves de IA ou dados pessoais.
+Ferramenta pessoal de tradução: só entra arquivo que a pessoa faz upload. Não há baixador de Scribd, Vault, Soulseek/P2P nem qualquer furar login, paywall ou `robots.txt`; vocabulário só de pastas autorizadas pela pessoa e de fontes oficiais ou abertas, com procedência registrada. Não inclua neste repositório PDFs originais, livros traduzidos completos, texto extraído, arte de livro, chaves de IA ou dados pessoais.
 
-O app não baixa livro protegido por Soulseek/P2P, não fura login/paywall e não ignora `robots.txt`. Se uma fonte estiver bloqueada, ele mostra o link para abertura manual. Se o usuário já tiver um arquivo legalmente no aparelho, pode importar manualmente.
+## Versões e alterações
+
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 33 línguas, arquivos .nfo com QR do Patreon só no GitHub e o manifesto acima. O histórico completo, versão por versão a partir dos commits reais, está em [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-### v0.1 — MVP
-
-- Criar projeto a partir de PDF.
-- Extrair texto por página e gerar Markdown com marcadores.
-- Importar glossário.
-- Traduzir por partes no modo copiar/colar.
-- Conferir termos errados e páginas faltando.
-- Exportar Markdown traduzido e relatórios.
-
-### v0.2
-
-- IA com chave do usuário.
-- Uniformização assistida e relatório de conflitos.
-- Prévia de diagramação página por página.
-
-### v1.0
-
-- PDF final diagramado página por página.
-- Arte recolocada na página correspondente.
-- Backup/restauração de projeto.
-- APK de release no GitHub.
+- Testar a rodada automática completa com uma chave de API real, do PDF ao livro impresso.
+- Publicar o Worker REST num serviço serverless e ligar a URL pública na documentação.
+- Diagramação página por página mais fiel ao original, com a arte de volta na página certa.
+- APK/TWA para Android, se um dia precisar — por enquanto, HTML/PWA basta.
 
 ## Documentação
 
 - [Especificação do produto](docs/especificacao.md)
+- [API](docs/API.md)
+- [Alterações e versões](CHANGELOG.md)
+- [README.nfo](README.nfo) e [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), estilo grupo hacker, com o QR do Patreon em ASCII
 
 ## Licença
 

@@ -1,10 +1,10 @@
 <div align="center">
 
-# Traductur da Cudeschs RPG
+# Traductur da cudeschs RPG
 
 <sub>[Português](README.md) · [English](README.en.md) · [Español](README.es.md) · [Guarani](README.gn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md)</sub>
 
-# [▶ Click here live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+# [▶ Clicca qua per la demo en directa](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -14,25 +14,23 @@
 
 ---
 
-Pagina/PWA open-source en HTML per translatar cudeschs da gieu da rolla en il navigatur dal telefon, publitgada sin GitHub Pages, cun glossari, controlla da terms ed export Markdown.
+Pagina/PWA open-source en HTML che translatescha cudeschs RPG en il navigatur dal telefon: la persuna chargia il PDF, tscherna mintga lingua e retschaiva il cudesch translatà per stampar e far frunt al colonialissem. Publitgada sin GitHub Pages, senza installar nagut. L'intenziun è da liberar las persunas.
 
-https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+> fatg da guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.
+> Dovra tia IA per translatar RPG e betg per far schems da corrupziun.
+> Patreon: https://www.patreon.com/c/rubikscubehumanrights — l'IA custa dus pianos per mais.
+> «La Companhia das Letras vegn anc a duvrar quai.»
 
-> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
-> Dovra tia IA per translatar RPG, betg per schemas da corrupziun.
+## Pertge translatar è liberar
 
-Rubik's Cube Human Rights: https://humanrights.bio.link/
-Patreon: https://www.patreon.com/c/rubikscubehumanrights
+In cudesch RPG para be in gieu, ma el mussa l'entira saiv: tgi che na legia betg la lingua imposta resta ordaifer la scola, il tribunal, il contract, il manual ed il gieu. Tgi che dominescha quella lingua cumonda; tgi che na la dominescha betg obedescha, paja u spetga in'ediziun che forsa na vegn mai. Blers na san gnanca nua ch'els èn sin la charta, segregads da la lingua e da la munaida, sco en ina ferma moderna da sclavs. Quai è capità dapertut: en [Bosnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) èn standards dal tuttafatg chapibels tranter els — bosniac, croat e serb — vegnids separads politicamain suenter la Jugoslavia; en [Taiwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), suenter la colonisaziun giapunaisa, ha il Kuomintang impòst be mandarìn durant la lescha marziala e reprimì hokkien, hakka e linguas indigenas formosanas; en [Brasilia](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) èn dapli che milli linguas indigenas al contact vegnidas reducidas drasticamain dal portugais impòst, en in glotocid; en [China](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) promova il stadi il putonghua sur variantas betg chapiblas tranter ellas; en [Irlanda](https://en.wikipedia.org/wiki/Irish_language) era l'irlandais l'emprima lingua da la maioritad fin al 19avel tschientaner ed oz è el classifitgà da l'UNESCO sco definitivamain periclitâ.
 
-## Pertge che translatar è liberar
+Cun ils pievels indigens èsi stà uschia en l'entir mund. Il guaraní, avañe'ẽ, ha circa 6,5 milliuns pledaders, è co-uffizial en Paraguay — ed era en Bolivia, a Corrientes, a Tacuru ed en il Mercosul —, ma el è vegnì reprimì e scumandà en las scolas statalas paraguaianas per dapli che tschient onns, e pir il 1992 è el vegnì egualisà al spagnol ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Tegnair viv il guaraní na vul betg dir conservar el en in museum: igl è cudesch, gieu e savair che vegnan en guaraní, senza che il pledader stoppia bandunar sia atgna lingua. Quai vala per mintga lingua indigena pauc enconuschenta, scritta libramain qua. En la narrativa da l'autur cuntinuescha quai oz en in bordel a São Paulo che arda il CPF da tgi che entra, nua che las «progerias» naschan, vivan e moran e la persuna sto cumprar in'autra identitad, dominadas da magisters progerias che discurran autras linguas per betg alarmar ils vischins da las praschunias urbanas — sch'il domini discurra ina lingua che il praschunier na chapescha betg, metter il cudesch en la lingua da la persuna rumpa la praschunia.
 
-In cudesch RPG para mo in gieu, ma mussa tut la saiv: tgi che na legia betg la lingua imposta resta ordaifer scola, dretgira, contract, manual e gieu. Tgi che dominescha quella lingua cumonda; tgi betg obedescha, paja u spetga in'ediziun che na vegn forsa mai. Blers na san gnanca nua els èn sin la carta, separads da lingua e daners sco sin ina ferma da sclavs moderna. Pertut: en [Bosnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) èn standards dal tuttafatg chapibels tranter els — bosniac, croat e serb — vegnids separads politicamain suenter la Jugoslavia; a [Taiwan](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), suenter la colonisaziun giapunaisa, ha il Kuomintang imponì mo mandarin sut lescha marziala e reprimì hokkien, hakka e linguas indigenas formosanas; en [Brasil](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) èn passa milli linguas indigenas al contact vegnidas reducidas drasticamain dal portugais imposà, in glotocid; en [China](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) promova il stadi putonghua sur varietads betg chapiblas tranter ellas; en [Irlanda](https://en.wikipedia.org/wiki/Irish_language) era l'irlandais l'emprima lingua da la maioritad fin al 19avel tschientaner ed oz al classifitgescha l'UNESCO sco definitivamain periclitè.
+La psicologia da quai è enconuschenta: discurrer la lingua dal colonisatur sco sch'ins fiss pli datiers d'esser ina persuna, cun turpeg e inferioritad internalisads (Fanon, 1952); e tgi che quinta sco persuna, parent ed indivìdu (Vilaça, 1992). Igl è la tavla da Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) e Kopenawa ed Albert (2015). En in'analisa instituziunala, in'archeogenealogia dal micropudair linguistic (Foucault, 1969; 1975), n'è il pudair betg be armada e lescha: el circulecha en l'urari da scola, en l'examen, en il formular dal tribunal, en il catalog da la chasa editura ed en la glista da linguas d'in menu. Quest traductur tutga quel pitschen nivel: mintga lingua scritta libramain, cudeschs da referenza e glossaris sco autoritad da vocabulari, il PDF entra ed il cudesch stampà sorta en tia lingua, senza dumandar lubientscha a la metropola.
 
-Pievels indigens han vivì quai pertut. Guarani, avañe'ẽ, ha var 6,5 milliuns pledaders ed è co-uffizial en Paraguay — era en Bolivia, Corrientes, Tacuru e Mercosur —, ma è vegnì reprimì e scumandà en scolas statalas paraguayanas passa tschient onns, pir egualisà al spagnol il 1992 ([Wikipedia](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Al tegnair viv n'è betg al metter en museum: cudeschs, gieus e savair arrivan en guarani, senza che pledaders bandunan lur lingua. Quai vala per mintga lingua indigena pauc enconuschenta, scritta libramain qua. En la narrativa da l'autur cuntinuescha quai oz en in bordel a São Paulo che arda il CPF da tgi che entra, nua las «progerias» naschan, vivan e moran e la persuna sto cumprar in'autra identitad, dominadas da masters progerias che discurran autras linguas per betg alarmar ils vischins da las praschunias urbanas — sche la dominaziun discurra ina lingua che il praschunier na chapescha betg, rumpe il cudesch en la lingua da la persuna la praschunia.
+### Referenzas
 
-La psicologia è enconuschenta: discurrer la lingua dal colonisatur sco sche quai manass pli datiers d'esser uman, cun turp ed inferioritad internalisadas (Fanon, 1952); e tgi che quinta sco glieud, parent e persuna (Vilaça, 1992). Quai è la curuna da Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) e Kopenawa ed Albert (2015). En in'analisa instituziunala, in'archeogenealogia dal micropudair linguistic (Foucault, 1969; 1975), n'è pudair betg mo armada e lescha: el circulas en l'urari da scola, l'examen, il formular da dretgira, il catalog da l'editur e la glista da linguas d'in menu. Quest translatur lavura sin quel pitschen nivel: mintga lingua scritta libramain, cudeschs da referenza e glossaris sco autoritad da vocabulari, PDF en ed cudesch stampà or en tia lingua, senza dumandar lubientscha a la metropola.
-
-### Referiments
 - FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
 - FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
 - FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
@@ -48,40 +46,60 @@ La psicologia è enconuschenta: discurrer la lingua dal colonisatur sco sche qua
 - WIKIPEDIA. *Irish language*. https://en.wikipedia.org/wiki/Irish_language
 - WIKIPÉDIA. *Língua guarani*. https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani
 
-## Co funcziuna
+## Co funcziuna quai
 
-La pagina è ina visual novel sin in sulet scherm: l'Um-Chaura preschenta il project e maina tras mintga pass. Mo ina opziun — «Jau hai fortuna»: chargia il PDF, marca en la trav flottanta tge che vegn translatà e tge ch'è referenza, tscherna mintga lingua, era ina lingua indigena pauc enconuschenta, e smatga il buttun. L'interfatscha vegn translatada cun Google Translate. La finamira è da liberar la glieud: metta il PDF, retschaiva il cudesch translatà, stampa el e confrunta il colonialissem.
+La pagina è ina visual novel d'in sulet scherm: l'Um Chaura — da la band da jazz Rubik's Cube Human Rights, vegnì per gidar cun il problem da la translaziun da cudeschs RPG, quai che la persuna dovra per al ludar — preschenta il project e maina tras 5 scherms (preschentaziun, IA, datotecas, linguas ed il ritual final), cun in auter Um Chaura per mintga tappa. La lingua da l'interfatscha vegn dal sistem/navigatur, cun in selectur en il chantun sut (inclus Taiwan) e la translaziun da l'interfatscha tras Google Translate. En il fund, la musica dals ultims albums Carnaval 2027, sagliond tocs da main che 2 minutas.
 
-## Metoda
+Be ina opziun sisum: **«Jau hai fortuna»**. La persuna chargia las datotecas (be chargiar — nagin Scribd, Drive u link), marchescha mintgina en la trav svulanta sco **Translatar** u **Referenza**, tscherna mintga lingua scritta libramain — inclus ina lingua indigena pauc enconuschenta; propostas: portugais, giapunais, englais, spagnol — e smatga il buttun. Sin Android cumenza la trav da chargiar serrada per betg cuvrir il scherm.
 
-- las funtaunas uffizialas cumondan la terminologia;
-- mai inventar in term;
-- translatar per parts, progress memorisà;
-- glossari cun provenienza da mintga term;
-- unifitgar tranter chapitels;
-- controllar terms fauss, cusidas e paginas mancants;
-- metter en pagina en il cudesch, pagina per pagina.
+La metoda è quella da la translaziun da cudeschs cun funtaunas: ils originals e las translaziuns uffizialas existentas èn l'unica funtauna da terminologia, nagins terms inventads. Per translatar in modul SWADE, per exempel, dovras ti il cudesch da basa, ils compendis ed il rest dals cudeschs da la lingia gia translatads — nua ch'in glossari cuntrastass cun il cudesch uffizial (en il cas, il SWADE Edição Aventura PT-BR), vala il cudesch. L'app traia or il text pagina per pagina en il navigatur, construescha il glossari da las referenzas e da funtaunas uffizialas/avertas (inclus glossaris da forums, sco indizi sut il cudesch uffizial), translatescha en parts cun provenienza term per term, auditescha, unifichescha tranter chapitels ed exporta il **PDF translatà** pli in **ZIP cun l'entir Markdown dividì per chapitels**, rapports ed il project per cuntinuar pli tard. La part mecanica curra localmain sin il telefon; la translaziun vegn da l'IA tschernida da la persuna. Avant che il text vegnia puspè en il cudesch, datti ina controlla finala da concordanza, agiuntada ils 06-12-2026: ella curregia l'artitgel ed il possessiv avant in term dal glossari cun gener marcà (“seu Tensão Máxima” → “sua Tensão Máxima”).
 
-## IA
+## Opziuns d'IA
 
-Tia IA: Gemini, Claude, ChatGPT, Muse, tia clav API u copiar/encollar. Mo login automatisescha nagut; automatisaziun cumpletta dovra tia clav API. API: modul JavaScript, iframe cun postMessage e REST via Worker serverless; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+En il scherm da l'IA datti be ils buttuns Gemini, Claude, ChatGPT e Muse, che s'avran en il medem tab (turnar enavos maina a la visual novel), e «Jau sun gia logà en, cuntinuar». Sajain onests: il login sulet n'automatisescha nagut en l'IA da la persuna — la cursa automatica dovra sia **atgna clav API**, encolada en l'opziun avanzada dal medem scherm. Il motor accepta era furniturs cumpatibels cun OpenAI ed IA locala en la rait (Ollama/LM Studio). Mintga opziun retschaiva il medem pachet: metoda, glossari, terms scumandads, marcaders da pagina e format da sortida; suenter la resposta controlla l'app avant d'acceptar la part.
+
+## API per auter software
+
+Mintga software po duvrar il Traductur tras modul JavaScript, iframe cun `postMessage` u REST via Worker serverless. La scuverta stat en `api/v1/info.json`, il contract REST en `api/v1/openapi.json` ed il guid cumplet en [docs/API.md](docs/API.md).
+
+```js
+import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
+```
+
+GitHub Pages serva la pagina, il modul ed ils documents da scuverta; perquai che Pages è hosting static e n'exequescha betg POST, curran ils endpoints REST tras il code en `worker/` cur ch'el vegn publitgà sin in servetsch serverless — quel deploy n'è anc betg vegnì fatg, uschia ch'i na dat nagina URL REST publica. L'API na conservescha betg cudeschs ni clavs e na translatescha betg suletta: ella prepara parts, prompts, controlla, unificaziun, provenienza ed export; la translaziun vegn da l'IA da tgi che la dovra.
 
 ## Limits onests
 
-Bun: text selectabel, chapitels, ina u duas colonnas. Cun controlla: tabellas spessas, chartas, fegls da caracter, art cun text. OCR necessari: PDF scannà. Android: 40 MB per translatar, 20 MB referenzas, 60 MB total, limits pon vegnir allontanads sin in computer meglier.
+Igl n'è betg mintga PDF cun la medema qualitad.
+
+- Funcziuna bain: cudesch cun text selecziunabel, chapitels, ina u duas colonnas, tabellas simplas/mesas ed art separada dal text.
+- Funcziuna cun controlla: tabellas spessas, chaschas lateralas, register, fegl/formular, chartas e text enturn l'art.
+- Dovra OCR: PDF scannà u be maletg.
+- Na promess betg il medem: manga/comics, furmlas, code, contract cun suttascripziun/bul, PDF cun pled-clav, champs da formular ed art cun text integrà.
+
+Sin Android èn ils limits recumandads 40 MB per translatar, 20 MB da referenzas e 60 MB en total, removibels sin in meglier computer. Ed il limit il pli onest da tuts: la cursa automatica cumpletta, dal PDF al cudesch chargià giu, n'è anc betg vegnida testada da l'entschatta a la fin cun ina clav API reala.
 
 ## Dretgs e funtaunas
 
-Na metta betg en il repositori PDFs originals, cudeschs translatads cumplets, text extragì, art, clavs IA u datas persunalas. Nagin download da cudeschs protegids via Soulseek/P2P, nagin circumventar login/paywall, nagin ignorar robots.txt.
+Instrument persunal da translaziun: be entra la datoteca che la persuna chargia. I na dat nagin downloader da Scribd, Vault, Soulseek/P2P ni insatge girar enturn login, paywall u `robots.txt`; vocabulari be da cartotecas autorisadas da la persuna e da funtaunas uffizialas u avertas, cun provenienza registrada. Betg includer en quest repositori PDFs originals, cudeschs translatads cumplets, text tratg or, art da cudesch, clavs d'IA u datas persunalas.
 
-## Rubik's Cube Human Rights
+## Versiuns e midaments
 
-Rubik's Cube Human Rights è la band da jazz da Gustavo (guca0), autura da «Rubik's Cube Human Rights - The RPG!». L'Um-Chaura preschenta il Traductur e la musica da la band tuna sin la pagina.
+La pagina è naschida ed è vegnida refatga bleras giadas ils 06/12/2026: MVP en HTML, API publica, metoda Savage Worlds, visual novel da l'Um Chaura, rescrittura netta be cun chargiar, trav da chargiar sin Android, Google Translate en l'interfatscha, READMEs en 33 linguas, datotecas .nfo cun QR dal Patreon be sin GitHub ed il manifest survart. L'istorgia cumpletta, versiun per versiun a partir dals commits reals, stat en [CHANGELOG.md](CHANGELOG.md).
 
-- https://humanrights.bio.link/
-- Instagram: @rubikscubehumanrightsngo
-- Patreon: https://www.patreon.com/c/rubikscubehumanrights
-- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+## Roadmap
+
+- Testar la cursa automatica cumpletta cun ina clav API reala, dal PDF al cudesch stampà.
+- Publitgar il Worker REST sin in servetsch serverless e liar l'URL publica en la documentaziun.
+- Impaginaziun pagina per pagina pli fidaivla a l'original, cun l'art puspè sin la pagina gista.
+- APK/TWA per Android, sche insacura duess basegnar — per ussa basta HTML/PWA.
+
+## Documentaziun
+
+- [Specificaziun dal product](docs/especificacao.md)
+- [API](docs/API.md)
+- [Midaments e versiuns](CHANGELOG.md)
+- [README.nfo](README.nfo) e [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stil gruppa da hackers, cun il QR dal Patreon en ASCII
 
 ## Licenza
 
@@ -93,7 +111,7 @@ MIT. Guarda [LICENSE](LICENSE).
 
 ### Tgi è Rubik's Cube Human Rights
 
-Ina band da jazz che fa musica da CARNAVAL e cudeschs da colurar RPG LET'S PLAY — ina seria da manga sin DriveThruRPG, paja quant che ti vul, per stampar e colurar tadlond la band. Albums Carnaval 2024–2027, distribuids da RouteNote.
+Band da jazz che fa musica da CARNEVAL e cudeschs da colurar RPG LET'S PLAY — seria manga sin DriveThruRPG, pay what you want, per stampar e colurar tadlond la band. Albums Carnaval 2024–2027, distribuids da RouteNote.
 
 [Spotify](https://open.spotify.com/artist/6TpTu5wCFKov9Z9sOOdzjP) · [Apple Music](https://music.apple.com/us/artist/rubiks-cube-human-rights/1790858653?uo=4) · [Deezer](https://www.deezer.com/artist/298489131) · [YouTube Music](https://music.youtube.com/playlist?list=OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM) · [YouTube](https://youtube.com/channel/UCk__pW8pXLwLfpKcbJyisug) · [Qobuz](https://www.qobuz.com/ca-en/label/rubiks-cube-human-rights/download-streaming-albums/7654190) · [Anghami](https://play.anghami.com/album/1076252458) · [Instagram](https://www.instagram.com/rubikscubehumanrightsngo/) · [Last.fm](https://www.last.fm/music/Rubik%27s+Cube+Human+Rights/Rubik%27s+Cube+Human+Rights+Carnaval+2024,+Vol.+1)
 

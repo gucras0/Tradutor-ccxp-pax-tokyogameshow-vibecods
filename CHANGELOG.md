@@ -1,0 +1,85 @@
+# Alterações e versões — Tradutor de Livros RPG
+
+Histórico do site e do repositório, agrupado a partir dos commits reais (todos em 06/12/2026, o dia em que o projeto nasceu e foi refeito várias vezes). Site: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+## 06/12/2026 — Verificação final de concordância
+
+- Adicionada verificação final de concordância no site antes de colocar o texto de volta no livro: corrige artigo/possessivo antes de termo do glossário com gênero marcado (ex.: “seu Tensão Máxima” → “sua Tensão Máxima”).
+
+## 06/12/2026 — READMEs organizados e traduzidos por completo (atual)
+
+- Texto canônico reorganizado uma última vez, sem redundância, e traduzido por completo para as 33 línguas (paridade de conteúdo, não mais versões resumidas).
+- Esta página de alterações criada a partir do histórico de commits.
+
+## 06/12/2026 — Live demo e manifesto colonial
+
+- `23259e2` “▶ Click here live demo” bem grande no começo dos 33 READMEs, com o link do site embaixo.
+- `b2feca0` Link do site bem grande no começo dos READMEs.
+- `d9739fe` Manifesto “Por que traduzir é libertar” nos 33 READMEs: contexto colonial (Bósnia, Taiwan, Brasil, China, Irlanda, com links da Wikipédia), povos indígenas e guarani vivo, narrativa do autor, psicologia e análise institucional do micropoder linguístico, citações e referências em estilo científico.
+- `a9e5342` Começo e fim dos READMEs arrumados, resuminho da banda traduzido sem redundância.
+- `7b341ed` “Quem é Rubik's Cube Human Rights” nos READMEs.
+- `58464be` Links de streaming confirmados + lista RouteNote nos READMEs.
+
+## 06/12/2026 — GitHub em 33 línguas
+
+- `070e5bcd` GitHub bilíngue PT/EN.
+- `bc8ecd4` Guarani, francês, árabe, dinamarquês, alemão, chinês e japonês (9 línguas).
+- `349eb09` Espanhol. `dd380e8` Russo. `2ffe9eb` Esloveno e ucraniano.
+- `d0e24c0` Azerbaijano, italiano e romanche (Suíça), persa (Irã), africâner, zulu e xhosa (África do Sul), indonésio, esperanto, sueco e irlandês (24 línguas).
+- `5b46d85` Javanês. `e6019d3` Taiwanês (chinês tradicional).
+- `f7769f4` Hindi, coreano, turco, vietnamita, tailandês, polonês e holandês — 33 línguas no total, todas linkadas no topo de cada README.
+
+## 06/12/2026 — NFO e QR do Patreon (só no GitHub)
+
+- `7684069` QR code do Patreon (`assets/qrcode-patreon.svg`).
+- `0249281` QR chegou a entrar na página; `f1515ce` revertido por ordem do autor — sem alterar o site, fica só no GitHub.
+- `76415bf` `README.nfo` e `RUBIKS-CUBE-HUMAN-RIGHTS.nfo` estilo grupo hacker, com o QR do Patreon em ASCII.
+
+## 06/12/2026 — Google Tradutor na interface
+
+- `18225ab`/`b884fbd` Tradução da interface terminada/forçada.
+- `ca44ea6`/`669309d` Google Tradutor na interface: diálogo e botões traduzem ao trocar a língua no seletor; tirar os limites mostra “sem limite”.
+
+## 06/12/2026 — Reescrita limpa: só upload
+
+- `5019f7b`/`751ae11` Só upload do PDF — fora Scribd, Drive e link.
+- `702ab05`/`903e2f0` Site reescrito: 5 telas, barra lateral flutuante de uploads (Traduzir/Referência), sem redundância (`dac3540`/`873d713`).
+- `d947c49`/`6815d1d` Abertura explica o método: outros livros como referência de tradução e vocabulário.
+- `fcfd3a5`/`cbb09d0` Proteção de memória no Android na extração do PDF.
+- `16eed93`–`8672833` Avisos e limites de arquivo: 40 MB traduzir, 20 MB referências, 60 MB total.
+- `c7f38ee`/`c67b308` Opção “tirar os limites (computador melhor)”.
+- `3243ee9`/`fde0092` Versão final sem gambiarra.
+- `ae3af12`/`f96d202` Barra flutuante melhorada no Android: começa recolhida no celular.
+- `b032109`/`e260684` Ajustes finais de divulgação.
+
+## 06/12/2026 — Visual novel do Homem Cabra
+
+- `c0408df`–`7090a2f` Visual novel página por página; o Homem Cabra apresenta o projeto (Rubik's Cube Human Rights, banda de jazz).
+- `55951ad`–`488cbdf` Tela única: Homem Cabra agradece o PDF e avança.
+- `700e6b6`/`93d0273` Música dos últimos álbuns Carnaval 2027, pulando faixas com menos de 2 minutos.
+- `4924565`/`1ed90de` Fora a tela inicial de bandeiras (lenta); língua só pelo sistema/navegador, sem microfone/câmera.
+- `63c5d50`/`49f206b` IA abre na mesma aba; escolha de IA simplificada (Gemini, Claude, ChatGPT, Muse, “Já fiz login, continuar”).
+- `d258cd1` Homem Cabra diferente por etapa do ritual.
+- `474a375`/`d69d574` Múltiplos arquivos, marcar referência ou traduzir, com o exemplo SWADE (livro básico + compêndios + linha já traduzida).
+
+## 06/12/2026 — “Estou com sorte”, fontes e automação
+
+- `9ac8432`–`ff2debd` Modo único “Estou com sorte”: colocar o PDF, escolher qualquer língua, traduzir e diagramar; pesquisa de fontes online.
+- `c5b65d8` Pesquisa de glossários em fóruns online (pista abaixo do livro oficial).
+- `bb4f421`–`a9fdc4f` Arquivo enviado visível ao lado do clique; PDFs e glossários marcados como referência.
+- `366ce2e`/`5059e43` Tutorial em quadrinhos da Bósnia por etapa e ZIP com o Markdown dividido por capítulos.
+- `8107011` Barra ritual com cabra e percentual do livro.
+- `4a6af9f`/`55288cf` Login nas IAs, provedores com chave do usuário e tradução automática por partes.
+
+## 06/12/2026 — Nascimento: MVP, API e método
+
+- `9c5f263` Commit inicial.
+- `0cf086c`/`1eead8d` Tradutor de Livros RPG em HTML para GitHub Pages (v0.1 — MVP).
+- `bbf835e` API pública: módulo JavaScript, iframe/postMessage, descoberta `api/v1/info.json`, contrato `api/v1/openapi.json`, Worker REST em `worker/` (ainda não publicado — sem URL REST pública).
+- `3847118`/`4912493` Método Savage Worlds no site e na API: fontes oficiais mandam na terminologia, glossário com procedência, uniformização, conferência.
+- `9b593c4`/`b1ad5ea` Créditos: Patreon (“a IA custa dois pianos por mês”), https://humanrights.bio.link/, “A Companhia das Letras ainda vai usar isso.”
+
+## Pendente (não é versão, é honestidade)
+
+- Rodada automática completa ainda sem teste de ponta a ponta com chave de API real.
+- Worker REST ainda não publicado em serviço serverless.

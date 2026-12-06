@@ -1,10 +1,10 @@
 <div align="center">
 
-# Aistritheoir Leabhar RPG
+# Aistritheoir Leabhar RPG / RPG Book Translator
 
 <sub>[Português](README.md) · [English](README.en.md) · [Español](README.es.md) · [Guarani](README.gn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md)</sub>
 
-# [▶ Click here live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+# [▶ Cliceáil anseo le haghaidh taispeántais bheo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -14,25 +14,23 @@
 
 ---
 
-Suíomh/PWA HTML foinse oscailte chun leabhair cluiche ról a aistriú i mbrabhsálaí an fhóin, foilsithe ar GitHub Pages, le gluais, seiceáil téarmaí agus easpórtáil Markdown.
+Suíomh/PWA foinse oscailte in HTML a aistríonn leabhair RPG i mbrabhsálaí an fhóin phóca: cuireann an duine an PDF isteach, roghnaíonn sé aon teanga agus faigheann sé an leabhar aistrithe le priontáil agus le dul i ngleic leis an gcoilíneachas. Foilsithe ar GitHub Pages, gan aon rud a shuiteáil. Is é an rún daoine a shaoradh.
 
-https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+> déanta ag guca0, Rubik's Cube Human Rights, Claude, Muse agus Google AI.
+> Úsáid d'AI chun RPG a aistriú agus ní chun scéim éillithe a dhéanamh.
+> Patreon: https://www.patreon.com/c/rubikscubehumanrights — cosnaíonn an AI dhá phianó sa mhí.
+> “Úsáidfidh Companhia das Letras é seo fós.”
 
-> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
-> Úsáid do AI chun RPG a aistriú, ní le haghaidh scéimeanna éillithe.
+## Cén fáth is saoradh é aistriú
 
-Rubik's Cube Human Rights: https://humanrights.bio.link/
-Patreon: https://www.patreon.com/c/rubikscubehumanrights
+Is cosúil nach bhfuil i leabhar RPG ach cluiche, ach taispeánann sé an fál ar fad: fágfar an té nach léann an teanga fhorchurtha lasmuigh den scoil, den chúirt, den chonradh, den lámhleabhar agus den spraoi. Is é an té a bhfuil máistreacht aige ar an teanga sin a ordaíonn; géilleann an té nach bhfuil, íocann sé nó fanann sé le heagrán nach dtiocfaidh b'fhéidir go deo. Níl a fhios ag a lán daoine fiú cá bhfuil siad ar an léarscáil, scartha ag teanga agus ag airgead, amhail ar fheirm sclábhaithe nua-aimseartha. Tharla sé i ngach áit: sa [Bhoisnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), scaradh go polaitiúil tar éis na hIúgslaive caighdeáin a bhí go hiomlán intuigthe dá chéile — Boisnis, Cróitis agus Seirbis; i [dTéaváin](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), tar éis an choilíniú Seapánach, d'fhorchuir an Kuomintang Mandairínis amháin faoi dhlí míleata agus chuir sé faoi chois Hokkien, Hakka agus teangacha dúchasacha Formósacha; sa [Bhrasaíl](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), laghdaíodh go mór níos mó ná míle teanga dhúchasach ag an teagmháil ag an bPortaingéilis fhorchurtha, i nglotaicíd; sa [tSín](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), cuireann an Stát Putonghua chun cinn thar chineálacha nach bhfuil intuigthe dá chéile; in [Éirinn](https://en.wikipedia.org/wiki/Irish_language), ba í an Ghaeilge céad teanga an tromlaigh go dtí an 19ú haois agus inniu aicmíonn UNESCO í mar theanga atá i mbaol go cinntitheach.
 
-## Cén fáth ar saoirse í an t-aistriúchán
+Mar sin a bhí sé le pobail dhúchasacha ar fud an domhain. Tá thart ar 6.5 milliún cainteoir ag Guaráinis, avañe'ẽ, tá sí comhoifigiúil i bParagua — agus sa Bholaiv, in Corrientes, in Tacuru agus in Mercosur freisin —, ach cuireadh faoi chois í agus toirmeascadh í i scoileanna stáit Pharagua ar feadh níos mó ná céad bliain, agus níor cuireadh ar comhchéim leis an Spáinnis í ach in 1992 ([Vicipéid](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Ní í a choinneáil i músaem atá i gceist le Guaráinis a choinneáil beo: is leabhar, cluiche agus eolas a thagann i nGuaráinis, gan ar an gcainteoir a theanga féin a thréigean. Baineann sé le haon teanga dhúchasach bheag-aithnidiúil, scríofa go saor anseo. I scéal an údair, leanann sé seo ar aghaidh inniu i ndrúthlann in São Paulo a dhólann CPF an té a théann isteach, áit a saolaítear, a mhaireann agus a fhaigheann na “progerias” bás agus caithfidh an duine aitheantas eile a cheannach, faoi smacht máistrí progeria a labhraíonn teangacha eile chun gan comharsana na mbraighdeanas uirbeach a chur ar an eolas — má labhraíonn an smacht teanga nach dtuigeann an braighdeán, briseann sé an braighdeanas an leabhar a chur i dteanga an duine.
 
-Is cosúil le cluiche amháin leabhar RPG, ach taispeánann sé an fál ar fad: fanann an té nach léann an teanga fhorchurtha lasmuigh den scoil, cúirt, conradh, lámhleabhar agus súgradh. Ordaíonn an té a rialaíonn an teanga sin; géilleann an té nach rialaíonn, íocann nó fanann le heagrán nach dtiocfaidh b'fhéidir go deo. Níl a fhios ag go leor fiú cá bhfuil siad ar an léarscáil, scartha le teanga agus airgead mar ar fheirm sclábhaithe nua-aimseartha. I ngach áit: sa [Bhoisnia](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), scaradh go polaitiúil tar éis na hIúgslaive caighdeáin a thuigtear go hiomlán — Boisnis, Cróitis agus Seirbis; sa [Téaváin](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), tar éis coilíniú Seapánach, d'fhorchuir an Kuomintang Mandairínis amháin faoi dhlí míleata agus chuir sé faoi chois Hokkien, Hakka agus teangacha dúchasacha Formósacha; sa [Bhrasaíl](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), laghdaíodh go mór níos mó ná míle teanga dhúchasach ag an teagmháil ag Portaingéilis fhorchurtha, glotocíd; sa [tSín](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), cuireann an stát Putonghua chun cinn thar chineálacha nach dtuigtear; in [Éirinn](https://en.wikipedia.org/wiki/Irish_language), ba í an Ghaeilge céad teanga an tromlaigh go dtí an 19ú haois agus aicmíonn UNESCO í inniu mar theanga atá i mbaol go cinnte.
-
-D'fhulaing pobail dhúchasacha é seo i ngach áit. Tá thart ar 6.5 milliún cainteoir ag Guaraní, avañe'ẽ, agus tá sí comh-oifigiúil i bParagua — agus sa Bholaiv, Corrientes, Tacuru agus Mercosur freisin — ach cuireadh faoi chois í agus toirmeascadh í i scoileanna stáit Pharagua ar feadh breis is céad bliain, agus níor cuireadh ar comhchéim leis an Spáinnis í go dtí 1992 ([Vicipéid](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Ní hé í a chur i músaem í a choinneáil beo: tagann leabhair, cluichí agus eolas i nGuaraní, gan ar chainteoirí a dteanga a thréigean. Baineann an rud céanna le haon teanga dhúchasach bheag-aithnidiúil a chlóscríobhtar go saor anseo. I scéalaíocht an údair, leanann sé seo inniu i mbordéal i São Paulo a dhónn CPF gach duine a théann isteach, áit a saolaítear, a mhaireann agus a fhaigheann na “progerias” bás agus caithfidh an duine féiniúlacht eile a cheannach, faoi cheannas máistir-progerias a labhraíonn teangacha eile ionas nach gcuirfear comharsana na mbraighdeanas uirbeach ar an eolas — má labhraíonn an cheannasacht teanga nach dtuigeann an braighdeán, briseann an leabhar i dteanga an duine an braighdeanas.
-
-Tá an tsíceolaíocht ar eolas: teanga an choilínigh a labhairt amhail is dá gcuirfeadh sé níos gaire do bheith i do dhuine thú, le náire agus ísleacht inmheánaithe (Fanon, 1952); agus cé a áirítear mar dhaoine, gaol agus duine (Vilaça, 1992). Is é seilf Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) agus Kopenawa agus Albert (2015). I anailís institiúideach, seandálaíocht-ginealas micreachumhachta teanga (Foucault, 1969; 1975), ní arm agus dlí amháin atá sa chumhacht: scaiptear í i gclár ama na scoile, an scrúdú, foirm na cúirte, catalóg an fhoilsitheora agus liosta teangacha roghchláir. Oibríonn an t-aistritheoir seo ar an leibhéal beag sin: aon teanga a chlóscríobhtar go saor, leabhair thagartha agus gluaisí mar údarás foclóra, PDF isteach agus leabhar clóite amach i do theanga, gan cead a iarraidh ar an mórchathair.
+Tá síceolaíocht seo ar eolas: teanga an choilíneora a labhairt amhail is dá mbeadh duine ag teacht níos gaire do bheith ina dhuine, le náire agus ísleacht inmheánaithe (Fanon, 1952); agus cé a áirítear mar dhuine, mar ghaol agus mar phearsa (Vilaça, 1992). Is é seilf Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) agus Kopenawa agus Albert (2015) é. In anailís institiúideach, seandálaíocht ghinealaigh ar mhicreachumhacht teanga (Foucault, 1969; 1975), ní arm agus dlí amháin atá sa chumhacht: scaipeann sí i gclár ama na scoile, sa scrúdú, i bhfoirm na cúirte, i gcatalóg an fhoilsitheora agus i liosta teangacha roghchláir. Bogann an t-aistritheoir seo ar an leibhéal beag sin: aon teanga scríofa go saor, leabhair thagartha agus gluaiseanna mar údarás foclóra, PDF isteach agus leabhar priontáilte amach i do theanga, gan cead a iarraidh ar an meitreapail.
 
 ### Tagairtí
+
 - FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
 - FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
 - FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
@@ -50,38 +48,58 @@ Tá an tsíceolaíocht ar eolas: teanga an choilínigh a labhairt amhail is dá 
 
 ## Conas a oibríonn sé
 
-Is úrscéal amhairc ar scáileán amháin an suíomh: cuireann an Fear Gabhar an tionscadal i láthair agus treoraíonn sé gach céim. Rogha amháin — «Tá ádh orm»: uaslódáil an PDF, marcáil sa bharra taoibh ar snámh cad a aistrítear agus cad is tagairt ann, roghnaigh aon teanga, fiú teanga dhúchasach nach bhfuil mórán eolais uirthi, agus brúigh an cnaipe. Aistrítear an comhéadan le Google Translate. Is é an aidhm daoine a shaoradh: cuir an PDF isteach, faigh an leabhar aistrithe, priontáil é agus tabhair aghaidh ar an gcoilíneachas.
+Is úrscéal amhairc aon scáileán amháin é an suíomh: cuireann an Fear Gabhar — ón mbanna snagcheoil Rubik's Cube Human Rights, a tháinig chun cabhrú le fadhb aistriúchán leabhar RPG, an rud a úsáideann an duine chun é a mholadh — an tionscadal i láthair agus treoraíonn sé trí 5 scáileán (cur i láthair, AI, comhaid, teangacha agus an deasghnáth deiridh), le Fear Gabhar difriúil do gach céim. Tagann teanga an chomhéadain ón gcóras/brabhsálaí, le roghnóir sa chúinne íochtair (lena n-áirítear Téaváin) agus aistriúchán comhéadain ag Google Translate. Sa chúlra, ceol ó albam is déanaí Carnaval 2027, ag scipeáil rianta níos lú ná 2 nóiméad.
 
-## Modh
+Rogha amháin ag an mbarr: **“Tá ádh orm”**. Uaslódálann an duine na comhaid (uaslódáil amháin — gan Scribd, Drive nó nasc), marcálann sé gach ceann sa bharra ar snámh mar **Aistrigh** nó **Tagairt**, roghnaíonn sé aon teanga scríofa go saor — lena n-áirítear teanga dhúchasach bheag-aithnidiúil; moltaí: Portaingéilis, Seapáinis, Béarla, Spáinnis — agus brúnn sé an cnaipe. Ar Android tosaíonn an barra uaslódála fillte chun gan an scáileán a chlúdach.
 
-- rialaíonn foinsí oifigiúla an téarmeolaíocht;
-- ná cum téarma riamh;
-- aistrigh ina gcodanna, dul chun cinn sábháilte;
-- gluais le bunús gach téarma;
-- aonfhoirmeacht idir caibidlí;
-- seiceáil téarmaí míchearta, fuálacha agus leathanaigh ar iarraidh;
-- leagan amach ar ais sa leabhar, leathanach ar leathanach.
+Is é modh aistriúchán leabhar le foinsí é: is iad na bunleabhair agus na haistriúcháin oifigiúla atá ann an t-aon fhoinse téarmaíochta, gan téarma a chumadh. Chun modúl SWADE a aistriú, mar shampla, teastaíonn an leabhar bunúsach, na compendia agus an chuid eile de leabhair na sraithe atá aistrithe cheana uait — san áit a mbeidh gluais in aghaidh an leabhair oifigiúil (sa chás seo SWADE Edição Aventura PT-BR), is é an leabhar a bhuann. Baineann an aip an téacs amach leathanach ar leathanach sa bhrabhsálaí, cuireann sí an ghluais le chéile ó na tagairtí agus ó fhoinsí oifigiúla/oscailte (lena n-áirítear gluaiseanna fóram, mar leid faoi bhun an leabhair oifigiúil), aistríonn sí i gcodanna le bunús téarma ar théarma, déanann sí iniúchadh, aonfhoirmíonn sí idir caibidlí agus easpórtálann sí an **PDF aistrithe** móide **ZIP leis an Markdown ar fad roinnte ina chaibidlí**, tuarascálacha agus an tionscadal chun atosú níos déanaí. Ritheann an chuid mheicniúil go háitiúil ar an bhfón; tagann an t-aistriúchán ón AI a roghnaigh an duine. Sula gcuirtear an téacs ar ais sa leabhar, tá seiceáil chomhaontaithe dheiridh ann, curtha leis an 06/12/2026: ceartaíonn sí an t-alt agus an sealbhach roimh théarma gluaise le hinscne mharcáilte (“seu Tensão Máxima” → “sua Tensão Máxima”).
 
-## AI
+## Roghanna AI
 
-Do AI féin: Gemini, Claude, ChatGPT, Muse, d'eochair API féin nó cóipeáil/greamaigh. Ní uathoibríonn logáil isteach amháin aon rud; teastaíonn d'eochair API féin le haghaidh uathoibriú iomlán. API: modúl JavaScript, iframe le postMessage agus REST trí Worker; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+Ar scáileán an AI níl ach na cnaipí Gemini, Claude, ChatGPT agus Muse, a osclaíonn sa chluaisín céanna (filleann dul ar ais ar an úrscéal amhairc), agus “Tá mé logáilte isteach cheana, lean ar aghaidh”. Bíodh muid macánta: ní dhéanann logáil isteach amháin aon rud a uathoibriú laistigh d'AI an duine — teastaíonn **eochair API an duine féin** don rith uathoibríoch, greamaithe sa rogha ardleibhéil ar an scáileán céanna. Glacann an t-inneall freisin le soláthraithe atá comhoiriúnach le OpenAI agus le AI áitiúil ar an líonra (Ollama/LM Studio). Faigheann gach rogha an pacáiste céanna: modh, gluais, téarmaí toirmiscthe, marcóirí leathanaigh agus formáid aschuir; tar éis an fhreagra, seiceálann an aip sula nglacann sí leis an gcuid.
+
+## API do bhogearraí eile
+
+Is féidir le haon bhogearra an tAistritheoir a úsáid trí mhodúl JavaScript, iframe le `postMessage` nó REST trí Worker serverless. Tá an fionnachtain in `api/v1/info.json`, an conradh REST in `api/v1/openapi.json` agus an treoir iomlán in [docs/API.md](docs/API.md).
+
+```js
+import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
+```
+
+Freastalaíonn GitHub Pages ar an suíomh, ar an modúl agus ar na doiciméid fionnachtana; ós rud é gur óstáil statach é Pages agus nach ritheann sé POST, ritheann críochphointí REST tríd an gcód in `worker/` nuair a fhoilsítear é ar sheirbhís serverless — níl an imscaradh sin déanta fós, mar sin níl aon URL REST poiblí ann. Ní stórálann an API leabhair ná eochracha agus ní aistríonn sé leis féin: ullmhaíonn sé codanna, leidí, seiceáil, aonfhoirmiú, bunús agus easpórtáil; tagann an t-aistriúchán ó AI an úsáideora.
 
 ## Teorainneacha macánta
 
-Maith: téacs inroghnaithe, caibidlí, colún amháin nó dhá cheann. Le seiceáil: táblaí dlútha, léarscáileanna, bileoga carachtar, ealaín le téacs. OCR ag teastáil: PDF scanáilte. Android: 40 MB le haistriú, 20 MB tagairtí, 60 MB san iomlán, is féidir teorainneacha a bhaint ar ríomhaire níos fearr.
+Ní aon PDF leis an gcaighdeán céanna é.
+
+- Oibríonn go maith: leabhar le téacs inroghnaithe, caibidlí, colún amháin nó dhó, táblaí simplí/meánacha agus ealaín scartha ón téacs.
+- Oibríonn le seiceáil: táblaí dlútha, boscaí taoibh, innéacs, foirm/bileog, léarscáileanna agus téacs timpeall ealaíne.
+- Teastaíonn OCR: PDF scanáilte nó íomhá amháin.
+- Ní gheallann an rud céanna: manga/greannáin, foirmlí, cód, conradh le síniú/stampa, PDF le pasfhocal, réimsí foirme agus ealaín le téacs leabaithe.
+
+Ar Android, is iad na teorainneacha molta 40 MB le haistriú, 20 MB tagairtí agus 60 MB san iomlán, inbhainte ar ríomhaire níos fearr. Agus an teorainn is macánta ar fad: níor tástáladh an rith uathoibríoch iomlán, ón PDF go dtí an leabhar íoslódáilte, ó cheann go ceann le heochair API fhíor fós.
 
 ## Cearta agus foinsí
 
-Ná cuir PDFanna bunaidh, leabhair aistrithe iomlána, téacs eastósctha, ealaín, eochracha AI nó sonraí pearsanta sa repo. Gan íoslódáil leabhar cosanta trí Soulseek/P2P, gan dul timpeall logáil isteach/paywall, gan neamhaird a dhéanamh de robots.txt.
+Uirlis aistriúcháin phearsanta: ní thagann isteach ach comhad a uaslódálann an duine. Níl aon íoslódálaí Scribd, Vault, Soulseek/P2P ná aon dul timpeall ar logáil isteach, balla íocaíochta nó `robots.txt`; foclóir ó fhillteáin atá údaraithe ag an duine agus ó fhoinsí oifigiúla nó oscailte amháin, le bunús taifeadta. Ná cuir sa stór seo PDFanna bunaidh, leabhair aistrithe iomlána, téacs bainte amach, ealaín leabhair, eochracha AI ná sonraí pearsanta.
 
-## Rubik's Cube Human Rights
+## Leaganacha agus athruithe
 
-Is é Rubik's Cube Human Rights banna snagcheoil Gustavo (guca0), údar «Rubik's Cube Human Rights - The RPG!». Cuireann an Fear Gabhar an tAistritheoir i láthair agus seinneann ceol an bhanna ar an suíomh.
+Rugadh an suíomh agus athdhéanadh é arís agus arís eile ar 06/12/2026: MVP in HTML, API poiblí, modh Savage Worlds, úrscéal amhairc an Fhir Ghabhair, athscríobh glan le huaslódáil amháin, barra uaslódála ar Android, Google Translate sa chomhéadan, READMEanna i 33 teanga, comhaid .nfo le QR Patreon ar GitHub amháin agus an forógra thuas. Tá an stair iomlán, leagan ar leagan ó na gealltanais fhíora, in [CHANGELOG.md](CHANGELOG.md).
 
-- https://humanrights.bio.link/
-- Instagram: @rubikscubehumanrightsngo
-- Patreon: https://www.patreon.com/c/rubikscubehumanrights
-- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+## Treochlár
+
+- An rith uathoibríoch iomlán a thástáil le heochair API fhíor, ón PDF go dtí an leabhar priontáilte.
+- An Worker REST a fhoilsiú ar sheirbhís serverless agus an URL poiblí a nascadh sa doiciméadacht.
+- Leagan amach leathanach ar leathanach níos dílse don bhunleabhar, leis an ealaín ar ais ar an leathanach ceart.
+- APK/TWA do Android, má theastaíonn sé riamh — faoi láthair is leor HTML/PWA.
+
+## Doiciméadacht
+
+- [Sonraíocht táirge](docs/especificacao.md)
+- [API](docs/API.md)
+- [Athruithe agus leaganacha](CHANGELOG.md)
+- [README.nfo](README.nfo) agus [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), i stíl grúpa haiceála, le QR Patreon in ASCII
 
 ## Ceadúnas
 
@@ -93,7 +111,7 @@ MIT. Féach [LICENSE](LICENSE).
 
 ### Cé hé Rubik's Cube Human Rights
 
-Banna snagcheoil a dhéanann ceol CARNAVAL agus leabhair dhathúcháin RPG LET'S PLAY — sraith manga ar DriveThruRPG, íoc an méid is mian leat, le priontáil agus dathú agus tú ag éisteacht leis an mbanna. Albam Carnaval 2024–2027, dáilte ag RouteNote.
+Banna snagcheoil a dhéanann ceol CARNAVAL agus leabhair dathúcháin RPG LET'S PLAY — sraith manga ar DriveThruRPG, pay what you want, le priontáil agus le dathú agus tú ag éisteacht leis an mbanna. Albam Carnaval 2024–2027, dáilte ag RouteNote.
 
 [Spotify](https://open.spotify.com/artist/6TpTu5wCFKov9Z9sOOdzjP) · [Apple Music](https://music.apple.com/us/artist/rubiks-cube-human-rights/1790858653?uo=4) · [Deezer](https://www.deezer.com/artist/298489131) · [YouTube Music](https://music.youtube.com/playlist?list=OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM) · [YouTube](https://youtube.com/channel/UCk__pW8pXLwLfpKcbJyisug) · [Qobuz](https://www.qobuz.com/ca-en/label/rubiks-cube-human-rights/download-streaming-albums/7654190) · [Anghami](https://play.anghami.com/album/1076252458) · [Instagram](https://www.instagram.com/rubikscubehumanrightsngo/) · [Last.fm](https://www.last.fm/music/Rubik%27s+Cube+Human+Rights/Rubik%27s+Cube+Human+Rights+Carnaval+2024,+Vol.+1)
 

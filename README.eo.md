@@ -4,7 +4,7 @@
 
 <sub>[Português](README.md) · [English](README.en.md) · [Español](README.es.md) · [Guarani](README.gn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md)</sub>
 
-# [▶ Click here live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+# [▶ Klaku ĉi tie por la viva demonstracio](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -14,25 +14,23 @@
 
 ---
 
-Malfermfonta HTML-retejo/PWA por traduki rolludajn librojn en la telefona retumilo, publikigita en GitHub Pages, kun glosaro, terminkontrolo kaj Markdown-eksporto.
+Malfermfonta HTML-retejo/PWA, kiu tradukas RPG-librojn en la retumilo de la poŝtelefono: la persono enmetas la PDF-on, elektas ajnan lingvon kaj ricevas la tradukitan libron por presi kaj alfronti koloniismon. Publikigita en GitHub Pages, sen instali ion ajn. La intenco estas liberigi homojn.
 
-https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
-
-> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
-> Uzu vian AI por traduki RPG, ne por koruptaj skemoj.
-
-Rubik's Cube Human Rights: https://humanrights.bio.link/
-Patreon: https://www.patreon.com/c/rubikscubehumanrights
+> farita de guca0, Rubik's Cube Human Rights, Claude, Muse kaj Google AI.
+> Uzu vian artefaritan inteligentecon por traduki RPG-on kaj ne por fari koruptajn skemojn.
+> Patreon: https://www.patreon.com/c/rubikscubehumanrights — la artefarita inteligenteco kostas du pianojn monate.
+> “Companhia das Letras ankoraŭ uzos ĉi tion.”
 
 ## Kial traduki estas liberigi
 
-RPG-libro ŝajnas nur ludo, sed montras la tutan barilon: kiu ne legas la truditan lingvon restas ekster lernejo, tribunalo, kontrakto, manlibro kaj ludo. Kiu regas tiun lingvon ordonas; kiu ne obeas, pagas aŭ atendas eldonon eble neniam venontan. Multaj eĉ ne scias kie ili estas sur la mapo, apartigitaj per lingvo kaj mono kiel en moderna sklava farmo. Ĉie: en [Bosnio](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), plene interkompreneblaj normoj — bosna, kroata kaj serba — estis politike apartigitaj post Jugoslavio; en [Tajvano](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), post japana koloniigo, Kuomintang trudis nur mandarenan sub militjuro kaj subpremis hokkien, hakka kaj formozajn indiĝenajn lingvojn; en [Brazilo](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), pli ol mil indiĝenaj lingvoj ĉe kontakto draste reduktiĝis per trudita portugala, glotocido; en [Ĉinio](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), la ŝtato antaŭenigas putonghua super internekonpreneblaj variaĵoj; en [Irlando](https://en.wikipedia.org/wiki/Irish_language), la irlanda estis unua lingvo de plimulto ĝis la 19a jarcento kaj hodiaŭ UNESCO klasas ĝin certe endanĝerigita.
+RPG-libro ŝajnas nur ludo, sed ĝi montras la tutan barilon: kiu ne legas la truditan lingvon restas ekster la lernejo, la tribunalo, la kontrakto, la manlibro kaj la ludado. Kiu regas tiun lingvon ordonas; kiu ne regas ĝin obeas, pagas aŭ atendas eldonon, kiu eble neniam venos. Multaj homoj eĉ ne scias, kie ili estas sur la mapo, apartigitaj de lingvo kaj mono, kiel en moderna sklava bieno. Tio okazis ĉie: en [Bosnio](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina), normoj tute reciproke kompreneblaj — bosna, kroata kaj serba — estis politike apartigitaj post Jugoslavio; en [Tajvano](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law), post la japana koloniigo, la Kuomintang trudis nur la mandarenan sub militjuro kaj subpremis la hokienan, la hakaan kaj indiĝenajn formosajn lingvojn; en [Brazilo](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil), pli ol mil indiĝenaj lingvoj ĉe la kontakto estis draste reduktitaj de la trudita portugala, en glotocido; en [Ĉinio](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese), la ŝtato antaŭenigas putonghua super reciproke nekompreneblaj variaĵoj; en [Irlando](https://en.wikipedia.org/wiki/Irish_language), la irlanda estis la unua lingvo de la plimulto ĝis la 19-a jarcento kaj hodiaŭ estas klasifikita de UNESCO kiel definitive endanĝerigita.
 
-Indiĝenaj popoloj spertis tion ĉie. Guarani, avañe'ẽ, havas ĉirkaŭ 6,5 milionojn da parolantoj kaj estas kunoficiala en Paragvajo — ankaŭ en Bolivio, Corrientes, Tacuru kaj Mercosur — sed estis subpremita kaj malpermesita en paragvajaj ŝtataj lernejoj pli ol cent jarojn, egaligita al la hispana nur en 1992 ([Vikipedio](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Teni ĝin viva ne estas meti ĝin en muzeon: libroj, ludoj kaj scio alvenas en guarani, sen ke parolantoj forlasu sian lingvon. Same por ajna malmulte konata indiĝena lingvo, libere tajpita ĉi tie. En la rakonto de la aŭtoro, tio daŭras hodiaŭ en bordelo en São Paulo, kiu bruligas la CPF de ĉiu eniranto, kie la “progerioj” naskiĝas, vivas kaj mortas kaj la persono devas aĉeti alian identecon, dominataj de majstro-progerioj, kiuj parolas aliajn lingvojn por ne alarmi najbarojn de urbaj kaptitecoj — se dominado parolas lingvon, kiun la kaptito ne komprenas, meti la libron en la lingvon de la persono rompas la kaptitecon.
+Kun indiĝenaj popoloj estis tiel en la tuta mondo. La gvarania, avañe'ẽ, havas ĉirkaŭ 6,5 milionojn da parolantoj, estas kunoficiala en Paragvajo — kaj ankaŭ en Bolivio, en Corrientes, en Tacuru kaj en Mercosul —, sed estis subpremita kaj malpermesita en paragvajaj ŝtataj lernejoj dum pli ol cent jaroj, egaligita al la hispana nur en 1992 ([Vikipedio](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Teni la gvaranian viva ne estas konservi ĝin en muzeo: estas libro, ludo kaj scio alvenantaj en la gvarania, sen ke la parolanto devu forlasi sian propran lingvon. Tio validas por ajna malmulte konata indiĝena lingvo, libere skribita ĉi tie. En la rakonto de la aŭtoro, tio daŭras hodiaŭ en bordelo en São Paulo, kiu bruligas la CPF-on de kiu eniras, kie la “progérias” naskiĝas, vivas kaj mortas kaj la persono devas aĉeti alian identecon, regataj de progéria-mastroj, kiuj parolas aliajn lingvojn por ne averti la najbarojn pri la urbaj kaptitecoj — se la regado parolas lingvon, kiun la kaptito ne komprenas, meti la libron en la lingvon de la persono rompas la kaptitecon.
 
-La psikologio estas konata: paroli la lingvon de la koloniiganto kvazaŭ pli proksime al homeco, kun internigita honto kaj malsupereco (Fanon, 1952); kaj kiu kalkuliĝas kiel homoj, parenco kaj persono (Vilaça, 1992). Tio estas breto de Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) kaj Kopenawa kaj Albert (2015). En institucia analizo, arkeogenealogio de lingva mikropotenco (Foucault, 1969; 1975), potenco ne estas nur armeo kaj leĝo: ĝi cirkulas en lernejhoraro, ekzameno, tribunala formularo, eldonista katalogo kaj lingvolisto de menuo. Ĉi tiu tradukilo laboras je tiu malgranda nivelo: ajna lingvo libere tajpita, referenclibroj kaj glosaroj kiel vortproviza aŭtoritato, PDF enen kaj presita libro elen en via lingvo, sen peti permeson de la metropolo.
+La psikologio de tio estas konata: paroli la lingvon de la koloniiganto kvazaŭ oni proksimiĝus al esti homo, kun enradikiĝintaj honto kaj malsupereco (Fanon, 1952); kaj kiu kalkuliĝas kiel homo, parenco kaj persono (Vilaça, 1992). Estas la breto de Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) kaj Kopenawa kaj Albert (2015). En institucia analizo, arĥeogenealogio de lingva mikropotenco (Foucault, 1969; 1975), potenco ne estas nur armeo kaj leĝo: ĝi cirkulas en la lerneja horaro, en la ekzameno, en la tribunala formularo, en la katalogo de la eldonejo kaj en la listo de lingvoj de menuo. Ĉi tiu tradukilo tuŝas tiun malgrandan nivelon: ajna lingvo libere skribita, referencaj libroj kaj glosaroj kiel vortproviza aŭtoritato, PDF eniras kaj presita libro eliras en via lingvo, sen peti permeson al la metropolo.
 
 ### Referencoj
+
 - FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
 - FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
 - FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
@@ -50,38 +48,58 @@ La psikologio estas konata: paroli la lingvon de la koloniiganto kvazaŭ pli pro
 
 ## Kiel ĝi funkcias
 
-La retejo estas vida romano sur unu ekrano: la Kapro-Viro prezentas la projekton kaj gvidas ĉiun paŝon. Nur unu opcio — «Mi sentas min bonŝanca»: alŝutu la PDF, marku en la flosanta flankbreto kio tradukiĝas kaj kio estas referenco, elektu ajnan lingvon, eĉ malmulte konatan indiĝenan lingvon, kaj premu la butonon. La interfaco tradukiĝas per Google Translate. La celo estas liberigi homojn: enmetu la PDF, ricevu la tradukitan libron, presu ĝin kaj alfrontu koloniismon.
+La retejo estas unuekrana vida novelo: la Kapro-Viro — el la ĵazbando Rubik's Cube Human Rights, kiu venis helpi pri la problemo de tradukado de RPG-libro, tio, kion la persono uzas por laŭdi lin — prezentas la projekton kaj gvidas tra 5 ekranoj (prezento, artefarita inteligenteco, dosieroj, lingvoj kaj la fina rito), kun malsama Kapro-Viro por ĉiu etapo. La lingvo de la interfaco venas de la sistemo/retumilo, kun elektilo en la malsupra angulo (inkluzive Tajvano) kaj traduko de la interfaco per Google Translate. Fone, la muziko de la lastaj albumoj Carnaval 2027, transsaltante trakojn de malpli ol 2 minutoj.
 
-## Metodo
+Nur unu opcio supre: **“Mi havas bonŝancon”**. La persono alŝutas la dosierojn (nur alŝuto — sen Scribd, Drive aŭ ligilo), markas ĉiun en la flosanta breto kiel **Traduki** aŭ **Referenco**, elektas ajnan lingvon libere skribitan — inkluzive malmulte konatan indiĝenan lingvon; sugestoj: portugala, japana, angla, hispana — kaj premas la butonon. En Android la alŝuta breto komenciĝas faldita por ne kovri la ekranon.
 
-- oficialaj fontoj regas terminologion;
-- neniam inventu terminon;
-- traduku laŭ partoj, progreso konservita;
-- glosaro kun deveno de ĉiu termino;
-- unuformigo inter ĉapitroj;
-- kontrolu malĝustajn terminojn, kudrojn kaj mankantajn paĝojn;
-- enpaĝigo reen en la libron, paĝo post paĝo.
+La metodo estas tiu de librotradukado kun fontoj: la originaloj kaj la ekzistantaj oficialaj tradukoj estas la sola fonto de terminologio, neniu termino estas elpensita. Por traduki modulon de SWADE, ekzemple, vi bezonas la bazan libron, la kompendiojn kaj la reston de la jam tradukitaj libroj de la serio — kie glosaro konfliktas kun la oficiala libro (en ĉi tiu kazo la SWADE Edição Aventura PT-BR), validas la libro. La aplikaĵo eltiras la tekston paĝon post paĝo en la retumilo, kunmetas la glosaron el la referencoj kaj el oficialaj/malfermaj fontoj (inkluzive forumajn glosarojn, kiel spuro sub la oficiala libro), tradukas po partoj kun deveno termino post termino, revizias, unuformigas inter ĉapitroj kaj eksportas la **tradukitan PDF-on** plus **ZIP-on kun la tuta Markdown dividita laŭ ĉapitroj**, raportojn kaj la projekton por daŭrigi poste. La mekanika parto funkcias loke en la poŝtelefono; la traduko venas de la artefarita inteligenteco elektita de la persono. Antaŭ ol la teksto revenas en la libron, estas fina kongrueca kontrolo, aldonita la 06/12/2026: ĝi korektas artikolon kaj posedpronomon antaŭ glosara termo kun markita genro (“seu Tensão Máxima” → “sua Tensão Máxima”).
 
-## AI
+## Opcioj de artefarita inteligenteco
 
-Via AI: Gemini, Claude, ChatGPT, Muse, via propra API-ŝlosilo aŭ kopii/alglui. Ensaluto sola aŭtomatigas nenion; plena aŭtomatigo postulas vian propran API-ŝlosilon. API: JavaScript-modulo, iframe kun postMessage kaj REST per sen-servila Worker; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+Sur la ekrano de artefarita inteligenteco estas nur la butonoj Gemini, Claude, ChatGPT kaj Muse, kiuj malfermiĝas en la sama langeto (reveni revenigas vin al la vida novelo), kaj “Mi jam ensalutis, daŭrigi”. Ni estu honestaj: ensaluto sola aŭtomatigas nenion ene de la artefarita inteligenteco de la persono — la aŭtomata rondo bezonas la **propran API-ŝlosilon** de la persono, gluitan en la progresinta opcio sur la sama ekrano. La motoro ankaŭ akceptas provizantojn kongruajn kun OpenAI kaj lokan artefaritan inteligentecon en la reto (Ollama/LM Studio). Ĉiu opcio ricevas la saman pakaĵon: metodo, glosaro, malpermesitaj terminoj, paĝomarkiloj kaj eliga formato; post la respondo, la aplikaĵo kontrolas antaŭ ol akcepti la parton.
+
+## API por alia programaro
+
+Ajna programaro povas uzi la Tradukilon per JavaScript-modulo, iframe kun `postMessage` aŭ REST per sen-servila Worker. La malkovro estas en `api/v1/info.json`, la REST-kontrakto en `api/v1/openapi.json` kaj la kompleta gvidilo en [docs/API.md](docs/API.md).
+
+```js
+import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
+```
+
+GitHub Pages servas la retejon, la modulon kaj la malkovrajn dokumentojn; ĉar Pages estas statika gastigado kaj ne plenumas POST, la REST-finpunktoj funkcias per la kodo en `worker/` kiam publikigita en sen-servila servo — tiu disvolvo ankoraŭ ne estas farita, do ne ekzistas publika REST-URL. La API ne konservas librojn nek ŝlosilojn kaj ne tradukas memstare: ĝi preparas partojn, promptojn, kontrolon, unuformigon, devenon kaj eksporton; la traduko venas de la artefarita inteligenteco de kiu ĝin uzas.
 
 ## Honestaj limoj
 
-Bone: elektebla teksto, ĉapitroj, unu aŭ du kolumnoj. Kun kontrolo: densaj tabeloj, mapoj, karakterfolioj, arto kun teksto. OCR bezonata: skanita PDF. Android: 40 MB tradukenda, 20 MB referencoj, 60 MB entute, limoj forigeblaj sur pli bona komputilo.
+Ne ĉiu PDF kun la sama kvalito.
+
+- Funkcias bone: libro kun elektebla teksto, ĉapitroj, unu aŭ du kolumnoj, simplaj/mezaj tabeloj kaj arto apartigita de la teksto.
+- Funkcias kun kontrolo: densaj tabeloj, flankaj kestoj, indekso, rolulo-folio/formularo, mapoj kaj teksto ĉirkaŭ arto.
+- Bezonas OCR: skanita PDF aŭ nur bildo.
+- Ne promesas la samon: mangao/bildstrioj, formuloj, kodo, kontrakto kun subskribo/stampo, PDF kun pasvorto, formularaj kampoj kaj arto kun enmetita teksto.
+
+En Android, la rekomenditaj limoj estas 40 MB por traduki, 20 MB da referencoj kaj 60 MB entute, forigeblaj en pli bona komputilo. Kaj la plej honesta limo el ĉiuj: la kompleta aŭtomata rondo, de PDF ĝis elŝutita libro, ankoraŭ ne estas testita de komenco ĝis fino kun vera API-ŝlosilo.
 
 ## Rajtoj kaj fontoj
 
-Ne metu en la deponejon originalajn PDF, kompletajn tradukitajn librojn, eltiritan tekston, arton, AI-ŝlosilojn aŭ personajn datumojn. Neniu elŝuto de protektitaj libroj per Soulseek/P2P, neniu preteriro de ensaluto/paywall, neniu ignorado de robots.txt.
+Persona tradukilo: eniras nur dosiero, kiun la persono alŝutas. Ne estas elŝutilo de Scribd, Vault, Soulseek/P2P nek ajna rompo de ensaluto, pagmuro aŭ `robots.txt`; vortprovizo nur el dosierujoj rajtigitaj de la persono kaj el oficialaj aŭ malfermaj fontoj, kun registrita deveno. Ne inkluzivu en ĉi tiu deponejo originalajn PDF-ojn, kompletajn tradukitajn librojn, eltiritan tekston, libroarton, ŝlosilojn de artefarita inteligenteco aŭ personajn datumojn.
 
-## Rubik's Cube Human Rights
+## Versioj kaj ŝanĝoj
 
-Rubik's Cube Human Rights estas la ĵazbando de Gustavo (guca0), aŭtoro de «Rubik's Cube Human Rights - The RPG!». La Kapro-Viro prezentas la Tradukilon kaj la muziko de la bando ludas en la retejo.
+La retejo naskiĝis kaj estis refarita plurfoje la 06/12/2026: HTML-MVP, publika API, metodo Savage Worlds, vida novelo de la Kapro-Viro, pura reverko nur kun alŝuto, alŝuta breto en Android, Google Translate en la interfaco, README-oj en 33 lingvoj, .nfo-dosieroj kun la QR de Patreon nur en GitHub kaj la manifesto supre. La kompleta historio, versio post versio el la veraj commit-oj, estas en [CHANGELOG.md](CHANGELOG.md).
 
-- https://humanrights.bio.link/
-- Instagram: @rubikscubehumanrightsngo
-- Patreon: https://www.patreon.com/c/rubikscubehumanrights
-- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+## Vojmapo
+
+- Testi la kompletan aŭtomatan rondon kun vera API-ŝlosilo, de PDF ĝis presita libro.
+- Publikigi la REST Worker-on en sen-servila servo kaj ligi la publikan URL-on en la dokumentaro.
+- Paĝ-post-paĝa aranĝo pli fidela al la originalo, kun la arto reen sur la ĝusta paĝo.
+- APK/TWA por Android, se iam bezonate — por nun, HTML/PWA sufiĉas.
+
+## Dokumentaro
+
+- [Produkta specifo](docs/especificacao.md)
+- [API](docs/API.md)
+- [Ŝanĝoj kaj versioj](CHANGELOG.md)
+- [README.nfo](README.nfo) kaj [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stilo de hakista grupo, kun la QR de Patreon en ASCII
 
 ## Permesilo
 
@@ -93,7 +111,7 @@ MIT. Vidu [LICENSE](LICENSE).
 
 ### Kiu estas Rubik's Cube Human Rights
 
-Ĵazbando kiu faras CARNAVAL-muzikon kaj RPG LET'S PLAY-koloriglibrojn — mangaa serio ĉe DriveThruRPG, pagu kiom vi volas, por presi kaj kolorigi aŭskultante la bandon. Carnaval 2024–2027-albumoj, distribuataj de RouteNote.
+Ĵazbando, kiu faras muzikon de CARNAVAL kaj kolorlibrojn de RPG LET'S PLAY — mangaa serio en DriveThruRPG, pay what you want, por presi kaj kolorigi aŭskultante la bandon. Albumoj Carnaval 2024–2027, distribuitaj de RouteNote.
 
 [Spotify](https://open.spotify.com/artist/6TpTu5wCFKov9Z9sOOdzjP) · [Apple Music](https://music.apple.com/us/artist/rubiks-cube-human-rights/1790858653?uo=4) · [Deezer](https://www.deezer.com/artist/298489131) · [YouTube Music](https://music.youtube.com/playlist?list=OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM) · [YouTube](https://youtube.com/channel/UCk__pW8pXLwLfpKcbJyisug) · [Qobuz](https://www.qobuz.com/ca-en/label/rubiks-cube-human-rights/download-streaming-albums/7654190) · [Anghami](https://play.anghami.com/album/1076252458) · [Instagram](https://www.instagram.com/rubikscubehumanrightsngo/) · [Last.fm](https://www.last.fm/music/Rubik%27s+Cube+Human+Rights/Rubik%27s+Cube+Human+Rights+Carnaval+2024,+Vol.+1)
 

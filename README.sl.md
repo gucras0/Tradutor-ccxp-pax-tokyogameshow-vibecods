@@ -1,10 +1,10 @@
 <div align="center">
 
-# Prevajalnik RPG-knjig
+# Prevajalnik knjig RPG / RPG Book Translator
 
 <sub>[Português](README.md) · [English](README.en.md) · [Español](README.es.md) · [Guarani](README.gn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md)</sub>
 
-# [▶ Click here live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+# [▶ Kliknite tukaj za živo predstavitev](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -14,25 +14,23 @@
 
 ---
 
-Odprtokodna HTML-spletna stran/PWA za prevajanje knjig igranja vlog v brskalniku telefona, objavljena na GitHub Pages, z glosarjem, preverjanjem izrazov in izvozom Markdown.
+Odprtokodna spletna stran/PWA v HTML, ki prevaja knjige RPG v brskalniku mobilnega telefona: oseba vstavi PDF, izbere kateri koli jezik in prejme prevedeno knjigo za tiskanje in za soočenje s kolonializmom. Objavljeno na GitHub Pages, brez namestitve česar koli. Namen je osvoboditi ljudi.
 
-https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+> izdelali guca0, Rubik's Cube Human Rights, Claude, Muse in Google AI.
+> Uporabi svojo umetno inteligenco za prevajanje RPG in ne za korupcijske sheme.
+> Patreon: https://www.patreon.com/c/rubikscubehumanrights — umetna inteligenca stane dva klavirja na mesec.
+> »Companhia das Letras bo to še uporabljala.«
 
-> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
-> Uporabi svojo UI za prevajanje RPG, ne za korupcijske sheme.
+## Zakaj prevajati pomeni osvobajati
 
-Rubik's Cube Human Rights: https://humanrights.bio.link/
-Patreon: https://www.patreon.com/c/rubikscubehumanrights
+Knjiga RPG se zdi samo igra, a pokaže celotno ograjo: kdor ne bere vsiljenega jezika, ostane zunaj šole, sodišča, pogodbe, priročnika in igre. Kdor obvladuje ta jezik, ukazuje; kdor ga ne obvladuje, uboga, plača ali čaka na izdajo, ki morda nikoli ne pride. Mnogi ljudje niti ne vedo, kje so na zemljevidu, ločeni po jeziku in denarju, kot na sodobni suženjski kmetiji. Zgodilo se je povsod: v [Bosni](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) so bili popolnoma medsebojno razumljivi standardi — bosanščina, hrvaščina in srbščina — po Jugoslaviji politično ločeni; na [Tajvanu](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) je po japonski kolonizaciji Kuomintang med vojaškim stanjem vsilil samo mandarinščino in zatiral hokkien, hakka in domorodne formoške jezike; v [Braziliji](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) je bilo več kot tisoč domorodnih jezikov iz časa stika drastično zmanjšanih zaradi vsiljene portugalščine, v glotocidu; na [Kitajskem](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) država spodbuja putonghua nad medsebojno nerazumljivimi različicami; na [Irskem](https://en.wikipedia.org/wiki/Irish_language) je bila irščina do 19. stoletja prvi jezik večine, danes pa jo UNESCO razvršča kot zagotovo ogroženo.
 
-## Zakaj je prevajanje osvoboditev
+Z domorodnimi ljudstvi je bilo tako po vsem svetu. Guaraní, avañe'ẽ, ima okoli 6,5 milijona govorcev, je soupradni v Paragvaju — in tudi v Boliviji, v Corrientesu, v Tacuruju in v Mercosurju —, a je bil v paragvajskih državnih šolah več kot sto let zatiran in prepovedan ter španščini izenačen šele leta 1992 ([Wikipedija](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Ohranjati guaraní živ ne pomeni hraniti ga v muzeju: pomeni knjigo, igro in znanje, ki prihajajo v guaraníju, ne da bi moral govorec zapustiti lasten jezik. Velja za kateri koli malo znan domorodni jezik, tukaj prosto zapisan. V avtorjevi pripovedi se to danes nadaljuje v bordelu v São Paulu, ki sežge CPF tistih, ki vstopijo, kjer se »progerije« rodijo, živijo in umrejo in si mora oseba kupiti drugo identiteto, pod oblastjo mojstrov progerij, ki govorijo druge jezike, da ne opozorijo sosedov urbanih ujetništev — če oblast govori jezik, ki ga ujetnik ne razume, knjiga v jeziku osebe zlomi ujetništvo.
 
-Knjiga RPG je videti kot igra, a pokaže vso ograjo: kdor ne bere vsiljenega jezika, ostane zunaj šole, sodišča, pogodbe, priročnika in igre. Kdor ta jezik obvlada, ukazuje; kdor ne, uboga, plača ali čaka izdajo, ki morda nikoli ne pride. Mnogi niti ne vedo, kje so na zemljevidu, ločeni po jeziku in denarju kot na sodobni suženjski kmetiji. Povsod: v [Bosni](https://en.wikipedia.org/wiki/Languages_of_Bosnia_and_Herzegovina) so bili popolnoma medsebojno razumljivi standardi — bosanski, hrvaški in srbski — po Jugoslaviji politično ločeni; na [Tajvanu](https://en.wikipedia.org/wiki/Language_policy_in_Taiwan_during_martial_law) je po japonski kolonizaciji Kuomintang pod vojnim stanjem vsilil le mandarinščino in zatiral hokkien, hakka in formozanske avtohtone jezike; v [Braziliji](https://pt.wikipedia.org/wiki/L%C3%ADnguas_do_Brasil) je bilo več kot tisoč avtohtonih jezikov ob stiku drastično zmanjšanih zaradi vsiljene portugalščine, glotocid; na [Kitajskem](https://en.wikipedia.org/wiki/Promotion_of_Standard_Chinese) država spodbuja putonghua nad medsebojno nerazumljivimi različicami; na [Irskem](https://en.wikipedia.org/wiki/Irish_language) je bila irščina prvi jezik večine do 19. stoletja, danes pa jo UNESCO uvršča med zagotovo ogrožene.
-
-Avtohtona ljudstva so to doživela povsod. Guaraní, avañe'ẽ, ima okoli 6,5 milijona govorcev in je souredni v Paragvaju — tudi v Boliviji, Corrientesu, Tacuruju in Mercosurju —, a so ga v paragvajskih državnih šolah več kot sto let zatirali in prepovedovali ter šele leta 1992 izenačili s španščino ([Wikipedija](https://pt.wikipedia.org/wiki/L%C3%ADngua_guarani)). Ohranjati ga živega ni dati ga v muzej: knjige, igre in znanje pridejo v guaraníju, ne da bi govorci opustili svoj jezik. Enako velja za vsak malo znan avtohton jezik, prosto vpisan tukaj. V avtorjevi pripovedi se to danes nadaljuje v bordelu v São Paulu, ki sežge CPF vsakogar, ki vstopi, kjer se »progerije« rodijo, živijo in umrejo in mora oseba kupiti drugo identiteto, pod oblastjo mojstrov progerij, ki govorijo druge jezike, da ne opozorijo sosedov urbanih ujetništv — če oblast govori jezik, ki ga ujetnik ne razume, knjiga v jeziku osebe zlomi ujetništvo.
-
-Psihologija je znana: govoriti kolonizatorjev jezik, kot da si bližje človeku, s ponotranjenim sramom in manjvrednostjo (Fanon, 1952); in kdo šteje za ljudi, sorodstvo in osebo (Vilaça, 1992). To je polica Galeano (1971), Darcy Ribeiro (1995), Krenak (2019) ter Kopenawa in Albert (2015). V institucionalni analizi, arheogenealogiji jezikovne mikromoči (Foucault, 1969; 1975), moč ni le vojska in zakon: kroži v šolskem urniku, izpitu, sodnem obrazcu, založniškem katalogu in seznamu jezikov v meniju. Ta prevajalnik deluje na tej majhni ravni: vsak jezik prosto vpisan, referenčne knjige in glosarji kot avtoriteta besedišča, PDF noter in tiskana knjiga ven v tvojem jeziku, brez prošnje metropoli za dovoljenje.
+Psihologija tega je znana: govoriti jezik kolonizatorja, kot da bi bil bližje temu, da si človek, s ponotranjenim sramom in manjvrednostjo (Fanon, 1952); in kdo šteje kot človek, sorodnik in oseba (Vilaça, 1992). To je knjižna polica Galeana (1971), Darcyja Ribeira (1995), Krenaka (2019) ter Kopenawa in Alberta (2015). V institucionalni analizi, arheogenealogiji jezikovne mikromoči (Foucault, 1969; 1975), moč ni samo vojska in zakon: kroži v šolskem urniku, na izpitu, v sodnem obrazcu, v katalogu založbe in na seznamu jezikov menija. Ta prevajalnik se dotakne te majhne ravni: kateri koli prosto zapisan jezik, referenčne knjige in glosarji kot avtoriteta besedišča, PDF vstopi in natisnjena knjiga izstopi v tvojem jeziku, ne da bi prosil metropolo za dovoljenje.
 
 ### Reference
+
 - FANON, Frantz. *Peau noire, masques blancs*. Paris: Seuil, 1952.
 - FOUCAULT, Michel. *L'archéologie du savoir*. Paris: Gallimard, 1969.
 - FOUCAULT, Michel. *Surveiller et punir*. Paris: Gallimard, 1975.
@@ -50,40 +48,58 @@ Psihologija je znana: govoriti kolonizatorjev jezik, kot da si bližje človeku,
 
 ## Kako deluje
 
-Stran je vizualni roman na enem zaslonu: Kozji mož predstavi projekt in vodi skozi vsak korak. Samo ena možnost — »Imam srečo«: naloži PDF, v plavajoči stranski vrstici označi, kaj se prevaja in kaj je referenca, izberi kateri koli jezik, tudi malo znan avtohtoni jezik, in pritisni gumb. Vmesnik prevaja Google Translate. Namen je osvoboditi ljudi: vstavi PDF, prejmi prevedeno knjigo, jo natisni in se sooči s kolonializmom.
+Spletna stran je vizualni roman na enem zaslonu: Kozji mož — iz jazz skupine Rubik's Cube Human Rights, ki je prišel pomagati pri težavi prevajanja knjige RPG, tistem, kar oseba uporablja, da ga hvali — predstavi projekt in vodi skozi 5 zaslonov (predstavitev, umetna inteligenca, datoteke, jeziki in zaključni obred), z drugačnim Kozjim možem za vsako stopnjo. Jezik vmesnika prihaja iz sistema/brskalnika, z izbirnikom v spodnjem kotu (vključno s Tajvanom) in prevodom vmesnika prek Google Translate. V ozadju glasba zadnjih albumov Carnaval 2027, s preskakovanjem skladb, krajših od 2 minut.
 
-## Metoda
+Samo ena možnost na vrhu: **»Imam srečo«**. Oseba naloži datoteke (samo nalaganje — brez Scribda, Driva ali povezave), vsako v lebdeči vrstici označi kot **Prevedi** ali **Referenca**, izbere kateri koli prosto zapisan jezik — vključno z malo znanim domorodnim jezikom; predlogi: portugalščina, japonščina, angleščina, španščina — in pritisne gumb. V Androidu se vrstica za nalaganje začne zložena, da ne pokrije zaslona.
 
-- uradni viri določajo terminologijo;
-- nikoli ne izmisli izraza;
-- prevajaj po delih, z shranjenim napredkom;
-- glosar z izvorom vsakega izraza;
-- poenotenje med poglavji;
-- preverjanje napačnih izrazov, šivov in manjkajočih strani;
-- postavitev nazaj v knjigo, stran za stranjo.
+Metoda je metoda prevajanja knjig z viri: izvirniki in obstoječi uradni prevodi so edini vir terminologije, nič izumljanja izrazov. Za prevod modula SWADE na primer potrebuješ osnovno knjigo, kompendije in preostanek že prevedenih knjig serije — kjer je glosar v nasprotju z uradno knjigo (v tem primeru SWADE Edição Aventura PT-BR), velja knjiga. Aplikacija izvleče besedilo stran za stranjo v brskalniku, sestavi glosar iz referenc in uradnih/odprtih virov (vključno z glosarji forumov, kot namig pod uradno knjigo), prevaja po delih s poreklom izraz za izrazom, revidira, poenoti med poglavji in izvozi **prevedeni PDF** ter **ZIP s celotnim Markdownom, razdeljenim po poglavjih**, poročila in projekt za nadaljevanje pozneje. Mehanski del teče lokalno na mobilnem telefonu; prevod prihaja od umetne inteligence, ki jo izbere oseba. Preden se besedilo vrne v knjigo, je tu še končno preverjanje ujemanja, dodano 06. 12. 2026: popravi člen in svojilni zaimek pred izrazom iz glosarja z označenim spolom (“seu Tensão Máxima” → “sua Tensão Máxima”).
 
-Metoda uporablja druge knjige kot referenco za prevod in besedišče.
+## Možnosti umetne inteligence
 
-## UI
+Na zaslonu umetne inteligence so samo gumbi Gemini, Claude, ChatGPT in Muse, ki se odprejo v istem zavihku (vrnitev vrne v vizualni roman), in »Že sem se prijavil, nadaljuj«. Bodimo iskreni: sama prijava ne avtomatizira ničesar znotraj umetne inteligence osebe — samodejni tek potrebuje njen **lastni ključ API**, prilepljen v napredno možnost istega zaslona. Motor sprejema tudi ponudnike, združljive z OpenAI, in lokalno umetno inteligenco v omrežju (Ollama/LM Studio). Vsaka možnost prejme isti paket: metodo, glosar, prepovedane izraze, oznake strani in obliko izhoda; po odgovoru aplikacija preveri, preden sprejme del.
 
-Tvoja UI: Gemini, Claude, ChatGPT, Muse, tvoj API-ključ ali kopiraj/prilepi. Sama prijava ničesar ne avtomatizira; polna avtomatizacija zahteva tvoj API-ključ. API za drugo programsko opremo: JavaScript-modul, iframe s postMessage in REST prek serverless Workerja; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+## API za drugo programsko opremo
 
-## Poštene omejitve
+Katera koli programska oprema lahko uporablja Prevajalnik prek modula JavaScript, iframe s `postMessage` ali REST prek brezstrežniškega Workerja. Odkritje je v `api/v1/info.json`, pogodba REST v `api/v1/openapi.json` in celoten vodnik v [docs/API.md](docs/API.md).
 
-Dobro: izbirljivo besedilo, poglavja, en ali dva stolpca. S preverjanjem: goste tabele, zemljevidi, listi likov, umetnost z besedilom. OCR potreben: skeniran PDF. Android: 40 MB za prevod, 20 MB referenc, 60 MB skupaj, omejitve je mogoče odstraniti na boljšem računalniku. Polni samodejni tek je treba še preizkusiti s pravim ključem.
+```js
+import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
+```
+
+GitHub Pages streže spletno stran, modul in dokumente odkritja; ker je Pages statično gostovanje in ne izvaja POST, končne točke REST tečejo prek kode v `worker/`, ko je objavljena na brezstrežniški storitvi — ta namestitev še ni bila narejena, zato javni URL REST ne obstaja. API ne hrani knjig ne ključev in ne prevaja sam: pripravi dele, pozive, preverjanje, poenotenje, poreklo in izvoz; prevod prihaja od umetne inteligence tistega, ki uporablja.
+
+## Iskrene omejitve
+
+Ni vsak PDF enake kakovosti.
+
+- Deluje dobro: knjiga z izbirnim besedilom, poglavji, enim ali dvema stolpcema, preprostimi/srednjimi tabelami in umetnostjo, ločeno od besedila.
+- Deluje s preverjanjem: goste tabele, stranske škatle, kazalo, list lika/obrazec, zemljevidi in besedilo okoli umetnosti.
+- Potrebuje OCR: skeniran PDF ali samo slika.
+- Ne obljublja enakega: manga/stripi, formule, koda, pogodba s podpisom/žigom, PDF z geslom, polja obrazca in umetnost z vgrajenim besedilom.
+
+V Androidu so priporočene omejitve 40 MB za prevajanje, 20 MB referenc in 60 MB skupaj, odstranljive na boljšem računalniku. In najbolj iskrena omejitev od vseh: celoten samodejni tek, od PDF do prenesene knjige, še ni bil preizkušen od začetka do konca s pravim ključem API.
 
 ## Pravice in viri
 
-V repozitorij ne dajaj izvirnih PDF-jev, celih prevedenih knjig, izvlečenega besedila, umetnosti, ključev UI ali osebnih podatkov. Brez prenašanja zaščitenih knjig prek Soulseek/P2P, brez obhoda prijave/plačilnega zidu, brez ignoriranja robots.txt.
+Osebno orodje za prevajanje: vstopi samo datoteka, ki jo oseba naloži. Ni prenašalnika Scribd, Vault, Soulseek/P2P niti kakršnega koli prebijanja prijave, plačilnega zidu ali `robots.txt`; besedišče samo iz map, ki jih oseba dovoli, in iz uradnih ali odprtih virov, z zabeleženim poreklom. V ta repozitorij ne vključuj izvirnih PDF-jev, celotnih prevedenih knjig, izvlečenega besedila, umetnosti knjige, ključev umetne inteligence ali osebnih podatkov.
 
-## Rubik's Cube Human Rights
+## Različice in spremembe
 
-Rubik's Cube Human Rights je jazz zasedba Gustava (guca0), avtorica »Rubik's Cube Human Rights - The RPG!«. Kozji mož predstavi Prevajalnik, glasba zasedbe pa igra na strani.
+Spletna stran se je rodila in bila večkrat predelana 6. 12. 2026: HTML MVP, javni API, metoda Savage Worlds, vizualni roman Kozjega moža, čisto prepisovanje samo z nalaganjem, vrstica za nalaganje v Androidu, Google Translate v vmesniku, README v 33 jezikih, datoteke .nfo s QR Patreon samo na GitHubu in zgornji manifest. Celotna zgodovina, različica za različico iz pravih commitov, je v [CHANGELOG.md](CHANGELOG.md).
 
-- https://humanrights.bio.link/
-- Instagram: @rubikscubehumanrightsngo
-- Patreon: https://www.patreon.com/c/rubikscubehumanrights
-- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+## Načrt
+
+- Preizkusiti celoten samodejni tek s pravim ključem API, od PDF do natisnjene knjige.
+- Objaviti Worker REST na brezstrežniški storitvi in povezati javni URL v dokumentaciji.
+- Postavitev stran za stranjo, zvestejša izvirniku, z umetnostjo nazaj na pravi strani.
+- APK/TWA za Android, če bo kdaj treba — za zdaj HTML/PWA zadostuje.
+
+## Dokumentacija
+
+- [Specifikacija izdelka](docs/especificacao.md)
+- [API](docs/API.md)
+- [Spremembe in različice](CHANGELOG.md)
+- [README.nfo](README.nfo) in [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), v slogu hekerske skupine, s QR Patreon v ASCII
 
 ## Licenca
 
@@ -95,7 +111,7 @@ MIT. Glej [LICENSE](LICENSE).
 
 ### Kdo je Rubik's Cube Human Rights
 
-Jazz skupina, ki ustvarja glasbo CARNAVAL in pobarvanke RPG LET'S PLAY — serijo mang na DriveThruRPG, plačaj kolikor želiš, za tiskanje in barvanje ob poslušanju skupine. Albumi Carnaval 2024–2027, distribucija RouteNote.
+Jazz skupina, ki dela glasbo KARNEVALA in pobarvanke RPG LET'S PLAY — serijo mang na DriveThruRPG, pay what you want, za tiskanje in barvanje ob poslušanju skupine. Albumi Carnaval 2024–2027, ki jih distribuira RouteNote.
 
 [Spotify](https://open.spotify.com/artist/6TpTu5wCFKov9Z9sOOdzjP) · [Apple Music](https://music.apple.com/us/artist/rubiks-cube-human-rights/1790858653?uo=4) · [Deezer](https://www.deezer.com/artist/298489131) · [YouTube Music](https://music.youtube.com/playlist?list=OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM) · [YouTube](https://youtube.com/channel/UCk__pW8pXLwLfpKcbJyisug) · [Qobuz](https://www.qobuz.com/ca-en/label/rubiks-cube-human-rights/download-streaming-albums/7654190) · [Anghami](https://play.anghami.com/album/1076252458) · [Instagram](https://www.instagram.com/rubikscubehumanrightsngo/) · [Last.fm](https://www.last.fm/music/Rubik%27s+Cube+Human+Rights/Rubik%27s+Cube+Human+Rights+Carnaval+2024,+Vol.+1)
 
