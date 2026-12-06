@@ -6,7 +6,7 @@
   <title>Tradutor de Livros RPG</title>
   <meta name="description" content="Traduza livros de RPG no navegador, com glossário, conferência de termos e exportação em Markdown.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/app.css">
+  <link rel="stylesheet" href="assets/app.css?v=ux-tudo-em-um">
 </head>
 <body>
   <main class="app">
@@ -27,15 +27,445 @@
       <p id="seniorStatus" class="status"></p>
     </header>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando"><span>Modo “Estou com sorte”</span></h2>
+      <h2 class="stage-title"><img class="goat-dancer" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando"><span>Modo “Estou com sorte”</span></h2>
       <p><strong>1.</strong> Escolha a IA na etapa 4 e faça login nela. <strong>2.</strong> Coloque o PDF original e, se tiver, o PDF oficial traduzido ou o glossário. <strong>3.</strong> Aperte “Estou com sorte”: ele pesquisa informações online, monta o glossário, traduz, audita, uniformiza e baixa o livro sozinho.</p>
+      <label>Língua da tradução — escreva qualquer língua
+        <input id="targetLanguage" list="allLanguages" value="português brasileiro" placeholder="Ex.: português, japonês, guarani, yanomami...">
+      </label>
+      <datalist id="allLanguages"><option value="português brasileiro"></option>
+<option value="japonês"></option>
+<option value="inglês"></option>
+<option value="espanhol"></option>
+<option value="italiano"></option>
+<option value="alemão"></option>
+<option value="árabe"></option>
+<option value="chinês simplificado"></option>
+<option value="coreano"></option>
+<option value="francês"></option>
+<option value="russo"></option>
+<option value="hindi"></option>
+<option value="guarani"></option>
+<option value="nheengatu"></option>
+<option value="tupi"></option>
+<option value="kaingang"></option>
+<option value="terena"></option>
+<option value="guajajara"></option>
+<option value="ticuna"></option>
+<option value="macuxi"></option>
+<option value="yanomami"></option>
+<option value="xavante"></option>
+<option value="kayapó"></option>
+<option value="munduruku"></option>
+<option value="sateré-mawé"></option>
+<option value="tukano"></option>
+<option value="baniwa"></option>
+<option value="kubeo"></option>
+<option value="desana"></option>
+<option value="piratapuia"></option>
+<option value="wanano"></option>
+<option value="arapaso"></option>
+<option value="makuna"></option>
+<option value="tuyuka"></option>
+<option value="baré"></option>
+<option value="warekena"></option>
+<option value="kuripako"></option>
+<option value="piapoco"></option>
+<option value="achagua"></option>
+<option value="sikuani"></option>
+<option value="puinave"></option>
+<option value="nukak"></option>
+<option value="kakua"></option>
+<option value="hupda"></option>
+<option value="yuhup"></option>
+<option value="dâw"></option>
+<option value="nadëb"></option>
+<option value="maku"></option>
+<option value="aikanã"></option>
+<option value="kwazá"></option>
+<option value="salamãi"></option>
+<option value="canoé"></option>
+<option value="jabuti"></option>
+<option value="aricapu"></option>
+<option value="tupari"></option>
+<option value="makurap"></option>
+<option value="wayoro"></option>
+<option value="akuntsu"></option>
+<option value="cinta larga"></option>
+<option value="surui"></option>
+<option value="zoró"></option>
+<option value="gavião"></option>
+<option value="arara"></option>
+<option value="karitiana"></option>
+<option value="urueu-wau-wau"></option>
+<option value="amondawa"></option>
+<option value="tenharim"></option>
+<option value="parintintin"></option>
+<option value="kawahiva"></option>
+<option value="apiaká"></option>
+<option value="kayabi"></option>
+<option value="juruna"></option>
+<option value="asurini"></option>
+<option value="araweté"></option>
+<option value="parakanã"></option>
+<option value="tapirapé"></option>
+<option value="karajá"></option>
+<option value="javaé"></option>
+<option value="xambioá"></option>
+<option value="inỹ"></option>
+<option value="kraho"></option>
+<option value="krahô"></option>
+<option value="apinajé"></option>
+<option value="krikati"></option>
+<option value="pukobyê"></option>
+<option value="gavião pukobyê"></option>
+<option value="ramkokamekra"></option>
+<option value="canela"></option>
+<option value="xikrin"></option>
+<option value="kayapó xikrin"></option>
+<option value="a'uwe"></option>
+<option value="bororo"></option>
+<option value="umutina"></option>
+<option value="bakairi"></option>
+<option value="kalapalo"></option>
+<option value="kuikuro"></option>
+<option value="matipu"></option>
+<option value="nahukuá"></option>
+<option value="mehinako"></option>
+<option value="waurá"></option>
+<option value="yawalapiti"></option>
+<option value="kamayurá"></option>
+<option value="aweti"></option>
+<option value="trumaí"></option>
+<option value="ikpeng"></option>
+<option value="txikão"></option>
+<option value="suyá"></option>
+<option value="kisêdjê"></option>
+<option value="panará"></option>
+<option value="tapayuna"></option>
+<option value="beiço de pau"></option>
+<option value="irantxe"></option>
+<option value="myky"></option>
+<option value="enawenê-nawê"></option>
+<option value="nambikwara"></option>
+<option value="sabanê"></option>
+<option value="mamaindê"></option>
+<option value="neg ar otê"></option>
+<option value="kithãulhu"></option>
+<option value="sawentesu"></option>
+<option value="halotesu"></option>
+<option value="wakalitesu"></option>
+<option value="alantesu"></option>
+<option value="wasusu"></option>
+<option value="sararé"></option>
+<option value="katitãurlu"></option>
+<option value="enawene"></option>
+<option value="pareci"></option>
+<option value="haliti"></option>
+<option value="irantxe manoki"></option>
+<option value="rikbaktsa"></option>
+<option value="cinta-larga"></option>
+<option value="arara do rio branco"></option>
+<option value="zoró pangyjej"></option>
+<option value="gavião ikooro"></option>
+<option value="surui paiter"></option>
+<option value="waiwai"></option>
+<option value="wai wai"></option>
+<option value="hixkaryana"></option>
+<option value="katuena"></option>
+<option value="mawayana"></option>
+<option value="tunayana"></option>
+<option value="sikiana"></option>
+<option value="tiriyó"></option>
+<option value="apalai"></option>
+<option value="wayana"></option>
+<option value="akurio"></option>
+<option value="kaxuyana"></option>
+<option value="waiãpi"></option>
+<option value="emerillon"></option>
+<option value="palikur"></option>
+<option value="karipuna"></option>
+<option value="galibi"></option>
+<option value="galibi marworno"></option>
+<option value="aruaque"></option>
+<option value="lokono"></option>
+<option value="wapichana"></option>
+<option value="atarí"></option>
+<option value="taurepang"></option>
+<option value="pemon"></option>
+<option value="arekuna"></option>
+<option value="kamarakoto"></option>
+<option value="ingarikó"></option>
+<option value="patamona"></option>
+<option value="akawaio"></option>
+<option value="macushi"></option>
+<option value="wapishana"></option>
+<option value="ye'kuana"></option>
+<option value="maquiritare"></option>
+<option value="sanumá"></option>
+<option value="ninam"></option>
+<option value="yanomam"></option>
+<option value="waiká"></option>
+<option value="xiriana"></option>
+<option value="arutani"></option>
+<option value="sapé"></option>
+<option value="hotí"></option>
+<option value="pumé"></option>
+<option value="yaruro"></option>
+<option value="wothuja"></option>
+<option value="piaroa"></option>
+<option value="sáliba"></option>
+<option value="amorua"></option>
+<option value="guahibo"></option>
+<option value="cuiva"></option>
+<option value="baniva"></option>
+<option value="kurripako"></option>
+<option value="tariana"></option>
+<option value="tariano"></option>
+<option value="desano"></option>
+<option value="piratapuyo"></option>
+<option value="kotiria"></option>
+<option value="cubeo"></option>
+<option value="koreguaje"></option>
+<option value="siona"></option>
+<option value="secoya"></option>
+<option value="cofán"></option>
+<option value="waorani"></option>
+<option value="huaorani"></option>
+<option value="záparo"></option>
+<option value="arabella"></option>
+<option value="iquito"></option>
+<option value="yameo"></option>
+<option value="omagua"></option>
+<option value="cocama"></option>
+<option value="cocamilla"></option>
+<option value="shipibo"></option>
+<option value="shipibo-konibo"></option>
+<option value="ashaninka"></option>
+<option value="ashéninka"></option>
+<option value="nomatsiguenga"></option>
+<option value="matsigenka"></option>
+<option value="machiguenga"></option>
+<option value="yine"></option>
+<option value="piro"></option>
+<option value="amarakaeri"></option>
+<option value="harakmbut"></option>
+<option value="ese eja"></option>
+<option value="takana"></option>
+<option value="cavineña"></option>
+<option value="araona"></option>
+<option value="chácobo"></option>
+<option value="pacahuara"></option>
+<option value="yaminahua"></option>
+<option value="amahuaca"></option>
+<option value="cashinahua"></option>
+<option value="kaxinawá"></option>
+<option value="huni kuin"></option>
+<option value="shanenawa"></option>
+<option value="katukina"></option>
+<option value="yawanawá"></option>
+<option value="nukini"></option>
+<option value="poyanawa"></option>
+<option value="arara do acre"></option>
+<option value="shawãdawa"></option>
+<option value="juma"></option>
+<option value="kaxarari"></option>
+<option value="apurinã"></option>
+<option value="pupỹkary"></option>
+<option value="jamamadi"></option>
+<option value="jarawara"></option>
+<option value="paumari"></option>
+<option value="deni"></option>
+<option value="kulina"></option>
+<option value="madiha"></option>
+<option value="kanamari"></option>
+<option value="katukina do rio biá"></option>
+<option value="tsuhun-djapá"></option>
+<option value="matsés"></option>
+<option value="mayoruna"></option>
+<option value="marubo"></option>
+<option value="korubo"></option>
+<option value="matis"></option>
+<option value="kulina pano"></option>
+<option value="kaxibo"></option>
+<option value="kakataibo"></option>
+<option value="cashibo"></option>
+<option value="isconahua"></option>
+<option value="quechua"></option>
+<option value="quíchua"></option>
+<option value="aimará"></option>
+<option value="aymara"></option>
+<option value="mapudungun"></option>
+<option value="mapuche"></option>
+<option value="guaraní"></option>
+<option value="mbya guarani"></option>
+<option value="kaiowá"></option>
+<option value="ñandeva"></option>
+<option value="ava guarani"></option>
+<option value="chiriguano"></option>
+<option value="tapiété"></option>
+<option value="wichí"></option>
+<option value="qom"></option>
+<option value="toba"></option>
+<option value="pilagá"></option>
+<option value="mocoví"></option>
+<option value="abipón"></option>
+<option value="charrúa"></option>
+<option value="minuano"></option>
+<option value="chaná"></option>
+<option value="querandí"></option>
+<option value="tehuelche"></option>
+<option value="aonikenk"></option>
+<option value="selk'nam"></option>
+<option value="ona"></option>
+<option value="yagán"></option>
+<option value="yámana"></option>
+<option value="kawésqar"></option>
+<option value="alacaluf"></option>
+<option value="haush"></option>
+<option value="manek'enk"></option>
+<option value="puelche"></option>
+<option value="het"></option>
+<option value="rankülche"></option>
+<option value="pehuenche"></option>
+<option value="huilliche"></option>
+<option value="cuncos"></option>
+<option value="chono"></option>
+<option value="diaguita"></option>
+<option value="kakán"></option>
+<option value="atacameño"></option>
+<option value="kunza"></option>
+<option value="likan antai"></option>
+<option value="colla"></option>
+<option value="quechua boliviano"></option>
+<option value="aymara boliviano"></option>
+<option value="chipaya"></option>
+<option value="uru"></option>
+<option value="puquina"></option>
+<option value="kallawaya"></option>
+<option value="mochica"></option>
+<option value="yunga"></option>
+<option value="quingnam"></option>
+<option value="culle"></option>
+<option value="seco"></option>
+<option value="jívaro"></option>
+<option value="shuar"></option>
+<option value="achuar"></option>
+<option value="awajún"></option>
+<option value="aguaruna"></option>
+<option value="wampís"></option>
+<option value="huambisa"></option>
+<option value="candoshi"></option>
+<option value="shapra"></option>
+<option value="murato"></option>
+<option value="taushiro"></option>
+<option value="omurano"></option>
+<option value="munichi"></option>
+<option value="chamicuro"></option>
+<option value="aguano"></option>
+<option value="maynas"></option>
+<option value="jebero"></option>
+<option value="shiwilu"></option>
+<option value="lamista"></option>
+<option value="quechua lamista"></option>
+<option value="yagua"></option>
+<option value="peba"></option>
+<option value="curripaco"></option>
+<option value="mandahuaca"></option>
+<option value="yavitero"></option>
+<option value="maipure"></option>
+<option value="macaguane"></option>
+<option value="hitnu"></option>
+<option value="tunebo"></option>
+<option value="uwa"></option>
+<option value="barí"></option>
+<option value="motilón"></option>
+<option value="yukpa"></option>
+<option value="chimila"></option>
+<option value="kogui"></option>
+<option value="kogi"></option>
+<option value="ika"></option>
+<option value="arhuaco"></option>
+<option value="wiwa"></option>
+<option value="damana"></option>
+<option value="kankuamo"></option>
+<option value="wayuu"></option>
+<option value="guajiro"></option>
+<option value="paraujano"></option>
+<option value="añú"></option>
+<option value="dobokubi"></option>
+<option value="etén"></option>
+<option value="malayo"></option>
+<option value="zenú"></option>
+<option value="emberá"></option>
+<option value="emberá chamí"></option>
+<option value="emberá katío"></option>
+<option value="emberá dobidá"></option>
+<option value="waunana"></option>
+<option value="cuna"></option>
+<option value="guna"></option>
+<option value="tule"></option>
+<option value="ngäbe"></option>
+<option value="buglé"></option>
+<option value="bribri"></option>
+<option value="cabécar"></option>
+<option value="boruca"></option>
+<option value="térraba"></option>
+<option value="huetar"></option>
+<option value="chorotega"></option>
+<option value="nicarao"></option>
+<option value="pipil"></option>
+<option value="nahuat"></option>
+<option value="lenca"></option>
+<option value="miskito"></option>
+<option value="sumo"></option>
+<option value="ulwa"></option>
+<option value="rama"></option>
+<option value="garífuna"></option>
+<option value="maya"></option>
+<option value="maia"></option>
+<option value="yucateco"></option>
+<option value="itzá"></option>
+<option value="mopán"></option>
+<option value="lacandón"></option>
+<option value="chol"></option>
+<option value="chontal"></option>
+<option value="tzeltal"></option>
+<option value="tzotzil"></option>
+<option value="tojolabal"></option>
+<option value="chuj"></option>
+<option value="qanjobal"></option>
+<option value="akateko"></option>
+<option value="popti"></option>
+<option value="mam"></option>
+<option value="teko"></option>
+<option value="awakateko"></option>
+<option value="ixil"></option>
+<option value="kiche"></option>
+<option value="kaqchikel"></option>
+<option value="tzutujil"></option>
+<option value="sakapulteko"></option>
+<option value="uspanteko"></option>
+<option value="achi"></option>
+<option value="poqomchi"></option>
+<option value="poqomam"></option>
+<option value="qeqchi"></option>
+<option value="kekchi"></option>
+<option value="chorti"></option>
+<option value="pocomam"></option>
+<option value="xinca"></option>
+<option value="garifuna"></option>
+<option value="taíno"></option>
+<option value="arawak"></option>
+<option value="caribe"></option>
+<option value="kalinago"></option></datalist>
+      <p class="help"><strong>O que faz:</strong> aceita qualquer língua escrita, inclusive línguas indígenas pouco conhecidas. Depois coloque o PDF e aperte “Estou com sorte”.</p>
       <label class="file">PDF original <input id="simpleOriginalPdf" type="file" accept="application/pdf"></label>
       <label class="file">PDF oficial traduzido <input id="simpleOfficialPdf" type="file" accept="application/pdf"></label>
       <label class="file">Glossário pronto <input id="simpleGlossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
       <button id="makeBookBtn">Modo “Estou com sorte”</button>
       <p class="help"><strong>O que faz:</strong> lê os PDFs, monta o glossário da fonte oficial, traduz tudo com a IA escolhida, audita, uniformiza e baixa o livro traduzido em PDF página por página e o Markdown inteiro dividido por capítulos em ZIP.</p>
       <div class="ritual-progress" aria-live="polite">
-        <img class="goat-dancer ritual-goat" src="assets/cabra-anime-dancando.svg" alt="Cabra anime dançando ao lado da barra de progresso">
+        <img class="goat-dancer ritual-goat" width="72" height="72" style="width:72px;height:72px;flex:0 0 72px" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Cabra anime dançando ao lado da barra de progresso">
         <div class="ritual-track">
           <div class="ritual-label"><span id="ritualLabel">Aguardando a abertura do ritual</span><span id="ritualPercent">0%</span></div>
           <div class="ritual-bar" role="progressbar" aria-label="Progresso até o livro ficar pronto" aria-valuemin="0" aria-valuemax="100"><div id="ritualFill" class="ritual-fill"></div></div>
@@ -44,9 +474,10 @@
       </div>
       <p id="simpleStatus" class="status">A cabra está pronta para dançar.</p>
     </section>
-    <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-1" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 1"><span>1. Livro em PDF</span></h2>
-      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-1.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 1"><figcaption>Tutorial em quadrinhos: escolha o PDF original do livro que você quer traduzir.</figcaption></figure>
+    <details class="advanced"><summary>Etapas avançadas, tutorial e conferências</summary>
+<section>
+      <h2 class="stage-title"><img class="goat-dancer stage-1" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 1"><span>1. Livro em PDF</span></h2>
+      <figure class="tutorial-comic"><img loading="lazy" src="assets/tutorial-bosnia-etapa-1.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 1"><figcaption>Tutorial em quadrinhos: escolha o PDF original do livro que você quer traduzir.</figcaption></figure>
       <label class="file">Escolher PDF <input id="pdfFile" type="file" accept="application/pdf"></label>
       <p id="pdfStatus" class="status">Nenhum PDF escolhido.</p>
       <label>Páginas por parte <input id="pagesPerPart" type="number" min="1" max="30" value="5"></label>
@@ -54,8 +485,8 @@
       <p class="help"><strong>O que faz:</strong> lê o PDF escolhido e separa o texto página por página, sem enviar o livro para fora do aparelho.</p>
     </section>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-2" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 2"><span>2. Glossário</span></h2>
-      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-2.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 2"><figcaption>Tutorial em quadrinhos: o glossário e o PDF oficial traduzido mandam nos termos; nada de inventar termo.</figcaption></figure>
+      <h2 class="stage-title"><img class="goat-dancer stage-2" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 2"><span>2. Glossário</span></h2>
+      <figure class="tutorial-comic"><img loading="lazy" src="assets/tutorial-bosnia-etapa-2.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 2"><figcaption>Tutorial em quadrinhos: o glossário e o PDF oficial traduzido mandam nos termos; nada de inventar termo.</figcaption></figure>
       <p>CSV ou Markdown simples: termo original, tradução obrigatória, termos proibidos separados por ;, fonte, gênero opcional e tipo de fonte opcional.</p>
       <label class="file">Importar glossário <input id="glossaryFile" type="file" accept=".csv,.md,.txt,text/plain,text/csv"></label>
       <textarea id="glossaryText" rows="7" placeholder="Seasoned,Experiente,Calejado,SWADE Edição Aventura PT-BR,,livro-oficial"></textarea>
@@ -63,11 +494,11 @@
       <p class="help"><strong>O que faz:</strong> guarda os termos obrigatórios e proibidos para todas as etapas seguirem a mesma tradução.</p>
       <p id="glossaryStatus" class="status">Nenhum glossário carregado.</p>
     </section>
-    <section><h2 class="stage-title"><img class="goat-dancer stage-3" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 3"><span>3. Partes</span></h2>
-      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-3.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 3"><figcaption>Tutorial em quadrinhos: o livro é dividido em partes para traduzir sem perder páginas nem ordem.</figcaption></figure><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
+    <section><h2 class="stage-title"><img class="goat-dancer stage-3" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 3"><span>3. Partes</span></h2>
+      <figure class="tutorial-comic"><img loading="lazy" src="assets/tutorial-bosnia-etapa-3.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 3"><figcaption>Tutorial em quadrinhos: o livro é dividido em partes para traduzir sem perder páginas nem ordem.</figcaption></figure><div id="parts" class="parts"><p class="status">Extraia um PDF para criar as partes.</p></div></section>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-4" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 4"><span>4. Traduzir por copiar/colar</span></h2>
-      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-4.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 4"><figcaption>Tutorial em quadrinhos: faça login na IA escolhida; com chave de API, a tradução roda automaticamente.</figcaption></figure>
+      <h2 class="stage-title"><img class="goat-dancer stage-4" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 4"><span>4. Traduzir por copiar/colar</span></h2>
+      <figure class="tutorial-comic"><img loading="lazy" src="assets/tutorial-bosnia-etapa-4.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 4"><figcaption>Tutorial em quadrinhos: faça login na IA escolhida; com chave de API, a tradução roda automaticamente.</figcaption></figure>
       <label>Escolher IA
         <select id="aiProvider">
           <option value="gemini">Google Gemini</option>
@@ -108,8 +539,8 @@
       <pre id="qaReport" class="report">Sem conferência ainda.</pre>
     </section>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-5" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 5"><span>5. Método Savage Worlds</span></h2>
-      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-5.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 5"><figcaption>Tutorial em quadrinhos: audite e uniformize pelo método Savage Worlds, com procedência e concordância conferidas.</figcaption></figure>
+      <h2 class="stage-title"><img class="goat-dancer stage-5" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 5"><span>5. Método Savage Worlds</span></h2>
+      <figure class="tutorial-comic"><img loading="lazy" src="assets/tutorial-bosnia-etapa-5.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 5"><figcaption>Tutorial em quadrinhos: audite e uniformize pelo método Savage Worlds, com procedência e concordância conferidas.</figcaption></figure>
       <p>Hierarquia de fontes, procedência, conflitos, uniformização, concordância, costuras, estrutura, diagnóstico do PDF e registro de alinhamento página por página.</p>
       <button id="automateBtn">Rodar automação completa</button>
       <p class="help"><strong>O que faz:</strong> roda tudo na ordem certa: audita, uniformiza os termos proibidos, audita de novo e baixa um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido.</p>
@@ -124,8 +555,8 @@
       <pre id="auditReport" class="report">Sem auditoria ainda.</pre>
     </section>
     <section>
-      <h2 class="stage-title"><img class="goat-dancer stage-6" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 6"><span>6. Exportar e retomar</span></h2>
-      <figure class="tutorial-comic"><img src="assets/tutorial-bosnia-etapa-6.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 6"><figcaption>Tutorial em quadrinhos: baixe o livro em PDF e o Markdown inteiro dividido por capítulos em ZIP.</figcaption></figure>
+      <h2 class="stage-title"><img class="goat-dancer stage-6" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando na etapa 6"><span>6. Exportar e retomar</span></h2>
+      <figure class="tutorial-comic"><img loading="lazy" src="assets/tutorial-bosnia-etapa-6.svg" alt="História em quadrinhos com personagens da Bósnia explicando a etapa 6"><figcaption>Tutorial em quadrinhos: baixe o livro em PDF e o Markdown inteiro dividido por capítulos em ZIP.</figcaption></figure>
       <button id="exportPdfBtn" disabled>Baixar livro traduzido em PDF</button>
       <p class="help"><strong>O que faz:</strong> monta o livro traduzido em PDF, página por página e em duas colunas.</p>
       <button id="exportZipBtn" disabled>Baixar livro inteiro em Markdown (.zip)</button>
@@ -143,6 +574,7 @@
       <p class="help"><strong>Ordem boa de uso:</strong> traduzir as partes → Auditar → Uniformizar → auditar de novo → baixar procedência e alinhamento → exportar Markdown e projeto JSON.</p>
     </section>
     <footer><p>Limites: PDF escaneado precisa OCR; tabela muito densa, mapa e arte com texto embutido exigem conferência visual. Não suba livros protegidos para o repositório.</p></footer>
+  </details>
   </main>
   <script type="module" src="assets/app.js"></script>
 </body>
