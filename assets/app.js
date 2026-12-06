@@ -142,3 +142,11 @@ function showUploadedFileNames(){
   });
 }
 showUploadedFileNames();
+
+function moveLoginToTop(){
+  const slot=document.getElementById('loginSlot');
+  if(!slot) return;
+  const ids=['aiProvider','openAiBtn','copyOpenAiBtn','aiModel','aiKey','aiEndpoint','rememberKey','translatePartBtn','translateAllBtn','aiStatus'];
+  ids.forEach(id=>{ const el=document.getElementById(id); if(el){ const wrap=el.closest('label')||el; slot.appendChild(wrap); } });
+}
+moveLoginToTop();
