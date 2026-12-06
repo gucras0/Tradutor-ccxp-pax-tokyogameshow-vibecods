@@ -49,8 +49,8 @@ $('saveTranslationBtn').onclick=()=>{const p=state.parts[state.activePart]; if(!
 $('exportMdBtn').onclick=()=>download('livro-traduzido.md', exportMarkdown(state));
 $('exportReportBtn').onclick=()=>download('relatorio-traducao.md', exportReport(state));
 
-function providerOptions(){
-  return { provider:$('aiProvider').value, apiKey:$('aiKey').value.trim(), model:$('aiModel').value.trim(), endpoint:$('aiEndpoint').value.trim() };
+function providerOptions(){ const targetLanguage=document.getElementById('targetLanguage')?.value || 'português brasileiro';
+  return {targetLanguage,  provider:$('aiProvider').value, apiKey:$('aiKey').value.trim(), model:$('aiModel').value.trim(), endpoint:$('aiEndpoint').value.trim() };
 }
 function rememberKey(){
   if($('rememberKey').checked && $('aiKey').value) sessionStorage.setItem('tradutor-ai-key', $('aiKey').value);

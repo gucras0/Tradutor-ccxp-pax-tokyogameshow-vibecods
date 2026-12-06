@@ -552,12 +552,12 @@ export async function researchOnlineSources(query, options = {}) {
   return sources.sort((a, b) => a.rank - b.rank);
 }
 
-export function buildGlossaryPrompt(originalText = '', officialText = '', onlineSources = []) {
-  return `Monte um glossário de tradução usando somente os textos abaixo. Não invente termos.\n\nFormato de saída, uma linha por termo:\ntermo original,tradução obrigatória,termos proibidos separados por ;,fonte,gênero,tipo de fonte\n\nRegras:\n- O texto oficial traduzido manda na terminologia.\n- Se não houver prova no texto oficial, não inclua o termo.\n- Marque a fonte como livro oficial traduzido e o tipo como livro-oficial.\n- Responda só com as linhas do glossário.\n\nFONTES ONLINE PESQUISADAS AUTOMATICAMENTE (só nomes, grafias e contexto; nunca vencem o texto oficial):\n${onlineSources.map(s=>`- ${s.title}: ${s.url} — ${s.snippet}`).join('\n') || '- nenhuma'}\n\nTEXTO ORIGINAL:\n${String(originalText).slice(0, 60000)}\n\nTEXTO OFICIAL TRADUZIDO:\n${String(officialText).slice(0, 60000)}`;
+export function buildGlossaryPrompt(originalText = '', officialText = '', onlineSources = [], targetLanguage = 'português brasileiro') {
+  return `Monte um glossário de tradução para ${targetLanguage} usando somente os textos abaixo. Não invente termos.\n\nFormato de saída, uma linha por termo:\ntermo original,tradução obrigatória,termos proibidos separados por ;,fonte,gênero,tipo de fonte\n\nRegras:\n- O texto oficial traduzido manda na terminologia.\n- Se não houver prova no texto oficial, não inclua o termo.\n- Marque a fonte como livro oficial traduzido e o tipo como livro-oficial.\n- Responda só com as linhas do glossário.\n\nFONTES ONLINE PESQUISADAS AUTOMATICAMENTE (só nomes, grafias e contexto; nunca vencem o texto oficial):\n${onlineSources.map(s=>`- ${s.title}: ${s.url} — ${s.snippet}`).join('\n') || '- nenhuma'}\n\nTEXTO ORIGINAL:\n${String(originalText).slice(0, 60000)}\n\nTEXTO OFICIAL TRADUZIDO:\n${String(officialText).slice(0, 60000)}`;
 }
 
 export async function generateGlossaryWithProvider(options = {}) {
-  const text = await translateWithProvider({ ...options, prompt: buildGlossaryPrompt(options.originalText, options.officialText, options.onlineSources || []) });
+  const text = await translateWithProvider({ ...options, prompt: buildGlossaryPrompt(options.originalText, options.officialText, options.onlineSources || [], options.targetLanguage || 'português brasileiro') });
   return parseGlossary(text);
 }
 
