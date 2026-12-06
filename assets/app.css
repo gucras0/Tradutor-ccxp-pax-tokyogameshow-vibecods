@@ -126,3 +126,18 @@ body.vn-single .spotify-bg{width:132px;height:74px}
 .simple-ai{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .simple-ai button{min-height:44px}
 body.vn-single #loginSlot label,body.vn-single #loginSlot #openAiBtn,body.vn-single #loginSlot #copyOpenAiBtn,body.vn-single #loginSlot #aiStatus{display:none!important}
+
+
+/* Melhoria visual: menos sobreposição, mais contraste */
+body.vn-single .vn-stage{padding-bottom:118px}
+body.vn-single .vn-goat{width:38vw;max-width:175px;max-height:44svh}
+body.vn-single .vn-goat.small{width:35vw;max-width:160px;filter:hue-rotate(55deg) saturate(1.25)}
+body.vn-single .vn-choices{width:min(460px,82vw);bottom:calc(100% + 8px)}
+body.vn-single .vn-dialogue{padding-right:118px}
+body.vn-single #vnControls label{display:block;background:#fff;color:#2b1b2e;border:2px solid #7a3b5d;border-radius:14px;padding:9px 11px;font-weight:800}
+body.vn-single #vnControls input[type=file]{background:#fff;color:#2b1b2e;padding:6px}
+body.vn-single .vn-menu{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding-right:104px}
+body.vn-single .vn-menu button{flex:0 0 auto}
+body.vn-single .spotify-bg{width:176px;height:99px}
+#languageCornerBtn{right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:104px;font-size:.86rem}
+@media(max-width:520px){body.vn-single .spotify-bg{width:148px;height:83px}body.vn-single .vn-dialogue{padding-right:104px}}
