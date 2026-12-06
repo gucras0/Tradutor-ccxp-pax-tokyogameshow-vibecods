@@ -399,7 +399,7 @@ window.multiFiles=[];window.hasTranslateFile=()=>window.multiFiles.some(x=>x.rol
 (function multiFileRoles(){
  const label=document.getElementById('simpleOriginalPdf')?.closest('label'); if(!label)return;
  const box=document.createElement('div');box.className='multi-files';
- box.innerHTML='<strong>Adicionar múltiplos arquivos</strong><input id="multiFilesInput" type="file" multiple accept="application/pdf,.md,.txt,.csv"><div id="multiFilesList"></div><small>Marque cada arquivo: referência ou arquivo a ser traduzido.</small>';
+ box.innerHTML='<strong>Adicionar múltiplos arquivos</strong><input id="multiFilesInput" type="file" multiple accept="application/pdf,.md,.txt,.csv"><div id="multiFilesList"></div><small>Marque cada arquivo: referência ou arquivo a ser traduzido. Por exemplo, para traduzir um módulo de SWADE, você precisa do livro básico e dos compêndios, assim como o resto dos livros da linha que já foram traduzidos.</small>';
  label.appendChild(box);
  box.addEventListener('click',e=>{if(e.target.closest('select'))e.preventDefault();});
  box.querySelector('input').addEventListener('change',e=>{
