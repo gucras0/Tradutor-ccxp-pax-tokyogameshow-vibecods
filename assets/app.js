@@ -240,7 +240,7 @@ document.getElementById('targetLanguage')?.addEventListener('change',translatePa
 
 document.querySelectorAll('.flag-btn').forEach(btn=>btn.addEventListener('click',()=>{
  const lang=btn.dataset.language; const target=document.getElementById('targetLanguage'); if(target){target.value=lang; target.dispatchEvent(new Event('change'));}
- const flag=document.getElementById('flagScreen'); if(flag)flag.style.display='none';
+ const flag=document.getElementById('flagScreen'); if(flag)flag.classList.add('language-hidden');
 }));
 
 async function vnChat(){
@@ -292,7 +292,7 @@ document.getElementById('customLanguageBtn')?.addEventListener('click',()=>{
  const ai=document.getElementById('customAi')?.value?.trim();
  if(lang){ const target=document.getElementById('targetLanguage'); if(target){target.value=lang; target.dispatchEvent(new Event('change'));} }
  if(ai){ const provider=document.getElementById('aiProvider'); if(provider){ [...provider.options].forEach(o=>{ if(o.textContent.toLowerCase().includes(ai.toLowerCase())) provider.value=o.value; }); } }
- const flag=document.getElementById('flagScreen'); if(flag)flag.style.display='none';
+ const flag=document.getElementById('flagScreen'); if(flag)flag.classList.add('language-hidden');
 });
 
 let musicPlayer=null,musicReady=false,musicWanted=false,musicAlbumIndex=0;
@@ -346,9 +346,9 @@ function detectWebsiteLanguage(){
 }
 (function setupLanguageAccessibility(){
   const btn=document.createElement('button'); btn.id='languageCornerBtn'; btn.type='button'; btn.textContent='🌐 Língua'; btn.setAttribute('aria-label','Escolher língua'); btn.setAttribute('aria-haspopup','dialog');
-  btn.onclick=()=>{ const flag=document.getElementById('flagScreen'); if(flag){flag.style.display='flex'; flag.querySelector('.flag-btn')?.focus();} };
+  btn.onclick=()=>{ const flag=document.getElementById('flagScreen'); if(flag){flag.classList.remove('language-hidden'); flag.querySelector('.flag-btn')?.focus();} };
   document.body.appendChild(btn);
   const lang=detectWebsiteLanguage(); const target=document.getElementById('targetLanguage');
   if(target){ target.value=lang; target.dispatchEvent(new Event('change')); }
-  const flag=document.getElementById('flagScreen'); if(flag)flag.style.display='none';
+  const flag=document.getElementById('flagScreen'); if(flag)flag.classList.add('language-hidden');
 })();
