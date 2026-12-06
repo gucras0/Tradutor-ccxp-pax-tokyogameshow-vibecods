@@ -74,3 +74,24 @@ body.vn-single .vn-chat{grid-template-columns:1fr auto;margin:0}
 body.vn-single .vn-chat button{width:auto;min-height:44px}
 body.vn-single .spotify-bg{position:fixed;right:8px;top:8px;width:150px;height:74px;margin:0;z-index:45;border-radius:12px}
 @media(max-height:700px){body.vn-single .vn-goat{max-height:25svh}body.vn-single .vn-dialogue{max-height:70svh}body.vn-single .band-logo{width:54px;height:54px}}
+
+/* Emulação de visual novel */
+.flag-grid{align-items:start}.flag-btn{height:92px;min-height:92px;border-radius:18px}
+body.vn-single .visual-novel{background:linear-gradient(180deg,rgb(255 255 255/.08),rgb(0 0 0/.18)),linear-gradient(180deg,#9fd3ff 0,#ffe9c9 58%,#5b2144 100%)}
+body.vn-single .vn-stage{align-items:flex-end;justify-content:center}
+body.vn-single .vn-goat{width:44vw;max-width:230px;height:auto;aspect-ratio:4/5;max-height:52svh;border:0;border-radius:0;box-shadow:none;background:transparent}
+body.vn-single .vn-dialogue{position:relative;background:rgb(12 8 18/.88);border:0;border-top:2px solid rgb(255 255 255/.75);border-radius:0;min-height:36svh;max-height:58svh;font-family:Georgia,serif;cursor:pointer}
+body.vn-single .vn-page{display:none}
+body.vn-single .vn-name{align-self:flex-start;background:transparent;color:#ffd54f;padding:0;border-radius:0;font-size:1.15rem}
+body.vn-single #vnText{min-height:4.2em}
+body.vn-single #vnText::after{content:' ▼';color:#ffd54f;animation:vn-blink 1s steps(2) infinite}
+@keyframes vn-blink{50%{opacity:.15}}
+body.vn-single .game-hud,body.vn-single .vn-chat{display:none!important}
+body.vn-single .vn-choices{position:absolute;left:14px;right:14px;bottom:calc(100% + 18px);z-index:5}
+body.vn-single .vn-choice{background:rgb(12 8 18/.86);color:#fff;border:2px solid #fff;border-radius:999px}
+body.vn-single .vn-menu{justify-content:center;margin-top:auto}
+body.vn-single .vn-menu button{width:auto;background:transparent;border:0;color:#fff;min-height:34px;padding:5px 7px;font-size:.86rem;text-decoration:underline}
+body.vn-single #vnControls label{color:#fff}
+body.vn-single #vnControls input,body.vn-single #vnControls select{background:rgb(255 255 255/.96);color:#21180f}
+body.vn-single #loginSlot label:has(#aiModel),body.vn-single #loginSlot label:has(#aiEndpoint),body.vn-single #loginSlot label:has(#rememberKey){display:none!important}
+body.vn-single .spotify-bg{width:132px;height:74px;opacity:.94}

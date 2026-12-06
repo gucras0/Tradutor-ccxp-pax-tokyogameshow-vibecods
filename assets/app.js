@@ -182,7 +182,7 @@ const visualNovelLines=[
 let vnIndex=0;
 function renderVisualNovel(){
   const name=document.getElementById('vnName'); const text=document.getElementById('vnText'); if(!name||!text)return;
-  name.textContent=visualNovelLines[vnIndex][0]; text.textContent=visualNovelLines[vnIndex][1];
+  name.textContent=visualNovelLines[vnIndex][0]; startVnTypewriter(visualNovelLines[vnIndex][1]);
   const vn=document.querySelector('.visual-novel'); vn?.classList.toggle('speaking-man',name.textContent.includes('Homem')); vn?.classList.toggle('speaking-woman',name.textContent.includes('Mulher'));
   const controls=document.getElementById('vnControls'); const storage=document.getElementById('vnControlStorage');
   if(controls&&storage){ vnControlGroups.flat().forEach(el=>storage.appendChild(el)); (vnControlGroups[vnIndex]||[]).forEach(el=>controls.appendChild(el)); }
@@ -277,9 +277,14 @@ document.getElementById('customLanguageBtn')?.addEventListener('click',()=>{
  document.getElementById('flagScreen')?.remove();
 });
 
-function spotifyAutoplay(){ const frame=document.querySelector('.spotify-bg'); if(frame && !frame.src.includes('autoplay=1')) frame.src=frame.src+'&autoplay=1'; }
-document.addEventListener('click',spotifyAutoplay,{once:true});
-document.addEventListener('touchstart',spotifyAutoplay,{once:true,passive:true});
+let musicPlayer=null,musicReady=false,musicWanted=false;
+function startBandMusic(){ musicWanted=true; if(musicReady&&musicPlayer){ musicPlayer.playVideoAt(6); } }
+window.onYouTubeIframeAPIReady=function(){
+  musicPlayer=new YT.Player('musicPlayer',{events:{onReady:event=>{ musicReady=true; event.target.cuePlaylist({listType:'playlist',list:'OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM',index:6}); if(musicWanted) setTimeout(()=>event.target.playVideoAt(6),350); }}});
+};
+(function loadYouTubeApi(){ const tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api'; document.head.appendChild(tag); })();
+document.addEventListener('click',startBandMusic,{once:true});
+document.addEventListener('touchstart',startBandMusic,{once:true,passive:true});
 
 const vnBacklog=[];
 function vnPageLabel(){ const el=document.getElementById('vnPage'); if(el)el.textContent=`Página ${vnIndex+1} de ${visualNovelLines.length}`; }
@@ -297,4 +302,17 @@ document.getElementById('simpleOriginalPdf')?.addEventListener('change',event=>{
   document.getElementById('vnName').textContent='Homem Cabra';
   document.getElementById('vnText').textContent=`Obrigado! Recebi “${file.name}”. Vou guardar esse PDF como arquivo de referência e avançar a página.`;
   setTimeout(()=>{ vnIndex=3; renderVisualNovel(); document.getElementById('vnText').textContent=`Obrigado pelo PDF “${file.name}”. Agora me diga: de que língua para qual língua eu traduzo? Exemplo: inglês para português brasileiro.`; },1200);
+});
+
+let vnTypeTimer=null,vnFullText='';
+function startVnTypewriter(full){
+  const el=document.getElementById('vnText'); if(!el)return;
+  vnFullText=full; el.textContent=''; clearInterval(vnTypeTimer); let i=0;
+  vnTypeTimer=setInterval(()=>{ i++; el.textContent=full.slice(0,i); if(i>=full.length)clearInterval(vnTypeTimer); },14);
+}
+document.querySelector('.vn-dialogue')?.addEventListener('click',event=>{
+  if(event.target.closest('button,input,select,label,a,textarea'))return;
+  const el=document.getElementById('vnText');
+  if(el && el.textContent.length<vnFullText.length){ clearInterval(vnTypeTimer); el.textContent=vnFullText; return; }
+  document.getElementById('vnNextBtn')?.click();
 });
