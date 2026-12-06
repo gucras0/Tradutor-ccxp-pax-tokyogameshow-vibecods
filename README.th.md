@@ -1,0 +1,52 @@
+# ตัวแปลหนังสือ RPG
+
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Slovenščina](README.sl.md) | [Українська](README.uk.md) | [Azərbaycanca](README.az.md) | [Italiano](README.it.md) | [Rumantsch](README.rm.md) | [فارسی](README.fa.md) | [Afrikaans](README.af.md) | [isiZulu](README.zu.md) | [isiXhosa](README.xh.md) | [Bahasa Indonesia](README.id.md) | [Esperanto](README.eo.md) | [Svenska](README.sv.md) | [Gaeilge](README.ga.md) | [Basa Jawa](README.jv.md) | [繁體中文（台灣）](README.zh-TW.md) | [हिन्दी](README.hi.md) | [한국어](README.ko.md) | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | [ไทย](README.th.md) | [Polski](README.pl.md) | [Nederlands](README.nl.md)
+
+เว็บไซต์/PWA HTML โอเพนซอร์สสำหรับแปลหนังสือสวมบทบาทในเบราว์เซอร์โทรศัพท์ เผยแพร่บน GitHub Pages พร้อมอภิธานศัพท์ การตรวจคำศัพท์ และการส่งออก Markdown
+
+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
+> ใช้ AI ของคุณแปล RPG ไม่ใช่เพื่อแผนทุจริต
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+## วิธีใช้
+
+เว็บไซต์เป็นวิชวลโนเวลหน้าจอเดียว: มนุษย์แพะแนะนำโครงการและนำทางทุกขั้นตอน มีตัวเลือกเดียว — «ฉันโชคดี»: อัปโหลด PDF ทำเครื่องหมายในแถบข้างลอยว่าอะไรจะแปลและอะไรเป็นข้อมูลอ้างอิง เลือกภาษาใดก็ได้ รวมถึงภาษาพื้นเมืองที่ไม่ค่อยรู้จัก แล้วกดปุ่ม อินเทอร์เฟซแปลด้วย Google Translate เป้าหมายคือปลดปล่อยผู้คน: ใส่ PDF รับหนังสือที่แปลแล้ว พิมพ์ออกมา และเผชิญลัทธิล่าอาณานิคม
+
+## วิธี
+
+- แหล่งทางการกำหนดคำศัพท์;
+- ไม่สร้างคำศัพท์ขึ้นเองเด็ดขาด;
+- แปลเป็นส่วน ๆ บันทึกความคืบหน้า;
+- อภิธานศัพท์พร้อมที่มาของแต่ละคำ;
+- ทำให้สม่ำเสมอระหว่างบท;
+- ตรวจคำผิด รอยต่อ และหน้าที่หายไป;
+- จัดหน้าใหม่ลงหนังสือทีละหน้า
+
+## AI
+
+AI ของคุณ: Gemini, Claude, ChatGPT, Muse, คีย์ API ของคุณ หรือคัดลอก/วาง การเข้าสู่ระบบอย่างเดียวไม่ทำให้อัตโนมัติ การอัตโนมัติเต็มรูปแบบต้องใช้คีย์ API ของคุณ API: โมดูล JavaScript, iframe พร้อม postMessage และ REST ผ่าน Worker; api/v1/info.json, api/v1/openapi.json, docs/API.md
+
+## ข้อจำกัดอย่างตรงไปตรงมา
+
+ดี: ข้อความเลือกได้ บท หนึ่งหรือสองคอลัมน์ ต้องตรวจ: ตารางแน่น แผนที่ แผ่นตัวละคร งานศิลปะมีข้อความ ต้องใช้ OCR: PDF สแกน Android: แปล 40 MB อ้างอิง 20 MB รวม 60 MB ยกเลิกขีดจำกัดได้บนคอมพิวเตอร์ที่ดีกว่า
+
+## สิทธิ์และแหล่งที่มา
+
+อย่าใส่ PDF ต้นฉบับ หนังสือแปลทั้งเล่ม ข้อความที่สกัด งานศิลปะ คีย์ AI หรือข้อมูลส่วนตัวลงที่เก็บ ไม่ดาวน์โหลดหนังสือที่ได้รับการคุ้มครองผ่าน Soulseek/P2P ไม่ข้ามการเข้าสู่ระบบ/paywall ไม่ละเลย robots.txt
+
+## Rubik's Cube Human Rights
+
+Rubik's Cube Human Rights คือวงแจ๊สของ Gustavo (guca0) ผู้เขียน «Rubik's Cube Human Rights - The RPG!» มนุษย์แพะแนะนำตัวแปลและเพลงของวงเล่นบนเว็บไซต์
+
+- https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+
+## สัญญาอนุญาต
+
+MIT ดู [LICENSE](LICENSE)

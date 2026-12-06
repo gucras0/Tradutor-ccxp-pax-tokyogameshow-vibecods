@@ -1,0 +1,52 @@
+# Trình Dịch Sách RPG
+
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Slovenščina](README.sl.md) | [Українська](README.uk.md) | [Azərbaycanca](README.az.md) | [Italiano](README.it.md) | [Rumantsch](README.rm.md) | [فارسی](README.fa.md) | [Afrikaans](README.af.md) | [isiZulu](README.zu.md) | [isiXhosa](README.xh.md) | [Bahasa Indonesia](README.id.md) | [Esperanto](README.eo.md) | [Svenska](README.sv.md) | [Gaeilge](README.ga.md) | [Basa Jawa](README.jv.md) | [繁體中文（台灣）](README.zh-TW.md) | [हिन्दी](README.hi.md) | [한국어](README.ko.md) | [Türkçe](README.tr.md) | [Tiếng Việt](README.vi.md) | [ไทย](README.th.md) | [Polski](README.pl.md) | [Nederlands](README.nl.md)
+
+Trang/PWA HTML mã nguồn mở để dịch sách nhập vai trong trình duyệt điện thoại, xuất bản trên GitHub Pages, với bảng thuật ngữ, kiểm tra thuật ngữ và xuất Markdown.
+
+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
+> Dùng AI của bạn để dịch RPG, không phải cho âm mưu tham nhũng.
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+## Cách hoạt động
+
+Trang là tiểu thuyết hình ảnh một màn hình: Người Dê giới thiệu dự án và hướng dẫn từng bước. Chỉ một lựa chọn — «Tôi may mắn»: tải PDF lên, đánh dấu trong thanh bên nổi cái gì được dịch và cái gì là tham khảo, chọn bất kỳ ngôn ngữ nào, kể cả ngôn ngữ bản địa ít được biết, và nhấn nút. Giao diện được dịch bằng Google Translate. Mục đích là giải phóng mọi người: đưa PDF vào, nhận sách đã dịch, in ra và đối mặt với chủ nghĩa thực dân.
+
+## Phương pháp
+
+- nguồn chính thức quyết định thuật ngữ;
+- không bao giờ bịa thuật ngữ;
+- dịch theo phần, tiến độ được lưu;
+- bảng thuật ngữ với nguồn gốc mỗi thuật ngữ;
+- thống nhất giữa các chương;
+- kiểm tra thuật ngữ sai, mối nối và trang thiếu;
+- dàn trang lại vào sách, từng trang.
+
+## AI
+
+AI của bạn: Gemini, Claude, ChatGPT, Muse, khóa API của bạn hoặc sao chép/dán. Chỉ đăng nhập không tự động hóa gì; tự động hóa hoàn toàn cần khóa API của bạn. API: mô-đun JavaScript, iframe với postMessage và REST qua Worker serverless; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+
+## Giới hạn trung thực
+
+Tốt: văn bản chọn được, chương, một hoặc hai cột. Cần kiểm tra: bảng dày, bản đồ, phiếu nhân vật, tranh có chữ. Cần OCR: PDF quét. Android: dịch 40 MB, tham khảo 20 MB, tổng 60 MB, có thể bỏ giới hạn trên máy tính tốt hơn.
+
+## Quyền và nguồn
+
+Đừng đưa PDF gốc, sách dịch trọn vẹn, văn bản trích xuất, tranh, khóa AI hay dữ liệu cá nhân vào kho. Không tải sách được bảo vệ qua Soulseek/P2P, không vượt đăng nhập/paywall, không bỏ qua robots.txt.
+
+## Rubik's Cube Human Rights
+
+Rubik's Cube Human Rights là ban nhạc jazz của Gustavo (guca0), tác giả «Rubik's Cube Human Rights - The RPG!». Người Dê giới thiệu Trình Dịch và nhạc của ban phát trên trang.
+
+- https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+
+## Giấy phép
+
+MIT. Xem [LICENSE](LICENSE).
