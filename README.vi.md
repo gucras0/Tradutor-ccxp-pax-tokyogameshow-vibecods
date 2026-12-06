@@ -60,6 +60,7 @@ Visual novel một màn hình: Người Dê — của ban nhạc jazz Rubik's Cu
 **Dịch những gì:** sách RPG dạng PDF, manga, truyện tranh và phụ đề (SRT, VTT và ASS).
 
 - **Sách:** dàn trang từng trang theo kích thước và số trang của bản gốc, các cột được phát hiện từ hình học (1, 2 hoặc 3), tranh nhúng được trích ra và đặt lại đúng chỗ, tiêu đề, danh sách, hộp và bảng thành các khối, phông chữ điều chỉnh từng trang không tràn và ghi công chỉ ở trang ghi công. Tiêu chuẩn bằng hoặc tốt hơn các sách dàn thủ công trong dự án này; nơi nào suy giảm, màn hình cảnh báo và báo cáo căn chỉnh từng trang nêu chi tiết — không bao giờ giả vờ bằng nhau.
+- **Sách thật:** phông chữ gốc trích xuất từ PDF và nhúng lại khi có thể (nếu không sẽ ánh xạ sang phông gần nhất, và báo cáo nói rõ trường hợp nào), chữ trên tranh/bìa đúng vị trí, ngắt từ bằng dấu gạch nối và căn đều hai bên trong ngôn ngữ đích, chữ cái đầu lớn, đường kẻ, đầu trang và số trang theo kiểu đã phát hiện, lề và màu tiêu đề của bản gốc, bảng theo độ rộng đã phát hiện, chú thích cuối trang, mục lục/chỉ mục và tham chiếu chéo nhấp được với số đã tính lại, dấu trang và siêu dữ liệu PDF, và kiểm tra hình ảnh tự động từng trang với các điểm khác biệt được đánh dấu trong báo cáo.
 - **Manga:** hình ảnh hoặc CBZ đánh dấu Dịch qua OCR trong trình duyệt, bong bóng đọc từ phải sang trái, dịch theo lô và vẽ lại; ra CBZ + PDF + báo cáo. Manga đã dịch sang tiếng Anh vẫn phải→trái: hãy chọn Manga ở công tắc đọc, vì tự động theo ngôn ngữ có thể sai.
 - **Truyện tranh phương Tây:** đọc từ trái sang phải và màu nền bong bóng lấy mẫu từ bản gốc — hộp dẫn truyện vàng vẫn vàng, nền tối có chữ trắng. Manga và truyện tranh cùng tồn tại; công tắc là Tự động (tiếng Nhật = manga, còn lại = truyện tranh; khi ngôn ngữ ở chế độ phát hiện, thăm dò chữ viết ở trang đầu: kana/kanji = manga, Latinh = truyện tranh) hoặc thủ công, và lựa chọn thủ công luôn thắng.
 - Ở cả hai, lời thoại được viết lại trong bong bóng, nhưng **từ tượng thanh vẽ trong cảnh không bị xóa hay che**: tranh nguyên vẹn, ghi chú nhỏ có dấu sao bên cạnh và bản dịch ở chân trang.
@@ -86,7 +87,7 @@ GitHub Pages phục vụ trang, mô-đun và khám phá; vì Pages là tĩnh và
 
 ## Mã và kiểm thử
 
-Mã sạch, không chắp vá: một động cơ dàn trang duy nhất (`assets/layout.js`) cho sách, manga, truyện tranh và phụ đề, các mẫu dàn trang tái sử dụng được và các mô-đun riêng cho API, xuất, sách nói, phụ đề, ZIP và CDN. Kiểm thử trong `tests/` dùng dữ liệu tổng hợp với hạt giống cố định (tên, địa chỉ, hóa đơn và số tiền giả, tham chiếu Mockaroo/Faker) và tài liệu kiểm thử đánh dấu **SAMPLE/VOID**, để không bao giờ nhầm với tài liệu thật — không dữ liệu thật trong fixture. `?v=limites`: 270 KB → 2 KB.
+Mã sạch, không chắp vá: một động cơ dàn trang duy nhất (`assets/layout.js`) cho sách, manga, truyện tranh và phụ đề, các mẫu dàn trang tái sử dụng được và các mô-đun riêng cho API, xuất, sách nói, phụ đề, ZIP và CDN. Kiểm thử trong `tests/` dùng dữ liệu tổng hợp với hạt giống cố định (tên, địa chỉ, hóa đơn và số tiền giả, tham chiếu Mockaroo/Faker) và tài liệu kiểm thử đánh dấu **SAMPLE/VOID**, để không bao giờ nhầm với tài liệu thật — không dữ liệu thật trong fixture. `?v=livro-real`: 270 KB → 2 KB.
 
 ## Giới hạn trung thực
 

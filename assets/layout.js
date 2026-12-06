@@ -17,14 +17,42 @@ export function normalizePage(page = {}) {
     width: page.width || 595.28, height: page.height || 841.89,
     columns: page.columns || null, // null = detectar/declarar no layout
     blocks: page.blocks || [], images: page.images || [], boxes: page.boxes || [],
-    fonts: page.fonts || [], originalItems: page.originalItems || [],
+    fonts: page.fonts || [], fontFiles: page.fontFiles || [], language: page.language || '',
+    originalItems: page.originalItems || [], marginX: page.marginX || null,
+    marginY: page.marginY || null, headingColor: page.headingColor || null,
     footerNotes: page.footerNotes || [], number: page.number || null
   };
 }
 export const textBlock = (type, text, extra = {}) => ({ type, text: String(text || ''), ...extra });
 
-// ---------- texto: quebra e ajuste (antes duplicado em 3 módulos) ----------
-export function wrapLines(text, maxWidth, measure) {
+// ---------- texto: quebra, hifenização e ajuste ----------
+// Hifenização por padrões silábicos pt/en/es (vogais/ditongos/grupos
+// consonantais): quebra só com >=2 letras antes e >=3 depois do hífen.
+export function langCode(language = '') {
+  const l = String(language).toLowerCase();
+  if (/portug|pt\b|brasil/.test(l)) return 'pt';
+  if (/espa|spanish|castel|es\b/.test(l)) return 'es';
+  if (/ingl|english|en\b/.test(l)) return 'en';
+  return 'pt';
+}
+const VOWELS = 'aeiouáéíóúâêôãõàèìòùäëïöüæœ';
+export function hyphenationPoints(word, language = 'pt') {
+  const w = String(word).toLowerCase().replace(/[^a-záéíóúâêôãõàèìòùäëïöüçñ]/gi, '');
+  if (w.length < 6) return [];
+  const points = [];
+  const isV = c => VOWELS.includes(c);
+  for (let i = 2; i <= w.length - 3; i++) {
+    const before = w[i - 1], at = w[i], after = w[i + 1] || '';
+    // vogal|consoante+vogal (ca-sa), consoante|consoante+vogal em grupo
+    // inseparável (li-vro, a-brir), vogal+vogal hiato (sa-úde) em pt/es.
+    if (isV(before) && !isV(at) && isV(after)) points.push(i);
+    else if (!isV(before) && 'lr'.includes(at) && isV(after) && 'bcdfgptv'.includes(before)) points.push(i - 1 >= 2 ? i - 1 : i);
+    else if (language !== 'en' && isV(before) && isV(at) && !'iu'.includes(at)) points.push(i);
+    else if (!isV(before) && !isV(at) && isV(after) && before !== at) points.push(i);
+  }
+  return [...new Set(points)].filter(i => i >= 2 && i <= w.length - 3).sort((a, b) => a - b);
+}
+export function wrapLines(text, maxWidth, measure, options = {}) {
   const lines = [];
   for (const paragraph of String(text).split('\n')) {
     const words = paragraph.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
@@ -32,8 +60,23 @@ export function wrapLines(text, maxWidth, measure) {
     let line = '';
     for (const word of words) {
       const trial = line ? `${line} ${word}` : word;
-      if (measure(trial) > maxWidth && line) { lines.push(line); line = word; }
-      else line = trial;
+      if (measure(trial) <= maxWidth || !line) { line = trial; continue; }
+      // Não coube: tenta hifenizar a palavra no fim da linha (livro real
+      // hifeniza; sem isso a coluna justificada abre buracos).
+      let placedWord = false;
+      if (options.hyphenate !== false) {
+        const points = hyphenationPoints(word, langCode(options.language));
+        for (const point of [...points].reverse()) {
+          const head = `${line} ${word.slice(0, point)}-`;
+          if (measure(head) <= maxWidth) {
+            lines.push(head);
+            line = word.slice(point);
+            placedWord = true;
+            break;
+          }
+        }
+      }
+      if (!placedWord) { lines.push(line); line = word; }
     }
     if (line) lines.push(line);
   }
@@ -71,6 +114,8 @@ export function parseMarkdownBlocks(markdown = '') {
       table.push(line.replace(/^\||\|$/g, '').split('|').map(c => stripInline(c.trim())).join('   '));
       continue;
     }
+    const footnote = line.match(/^\[\^(\d+)\]:\s*(.+)/);
+    if (footnote) { flush(); blocks.push(textBlock('footnote', stripInline(footnote[2]), { note: footnote[1] })); continue; }
     const quote = line.match(/^>\s*(.+)/);
     if (quote) { flush(); blocks.push(textBlock('box', stripInline(quote[1]))); continue; }
     const item = line.match(/^[-*]\s+(.+)/) || line.match(/^\d+[.)]\s+(.+)/);
@@ -86,8 +131,10 @@ export function parseMarkdownBlocks(markdown = '') {
   flush();
   return blocks;
 }
+const SUPERSCRIPT = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 export function stripInline(text = '') {
   return String(text)
+    .replace(/\[\^(\d+)\]/g, (_, n) => [...n].map(d => SUPERSCRIPT[d]).join(''))
     .replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')
     .replace(/`([^`]+)`/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
 }
@@ -141,13 +188,25 @@ const BLOCK_STYLE = {
   table: { scale: 0.88, bold: false, spaceBefore: 0.3, spaceAfter: 0.6 },
   box: { scale: 0.95, bold: false, spaceBefore: 0.4, spaceAfter: 0.6 }
 };
+const size0 = page => page.maxFont ?? 10.5;
 export function layoutBookPage(page, measure, options = {}) {
-  const margin = options.margin ?? page.margin ?? Math.max(30, page.width * 0.07);
+  const margin = options.margin ?? page.margin ?? page.marginX ?? Math.max(30, page.width * 0.07);
   const gutter = options.gutter ?? 20;
   const columns = page.columns || options.columns || 2;
   const columnWidth = (page.width - margin * 2 - gutter * (columns - 1)) / columns;
-  const top = margin, bottom = page.height - margin - 14;
-  const exclusions = (page.images || []).filter(img => img.width > 40 && img.height > 40);
+  const top = page.marginY ?? margin;
+  const footnotes = page.blocks.filter(b => b.type === 'footnote');
+  const footnoteSpace = footnotes.length ? 16 + footnotes.length * size0(page) * 1.5 : 0;
+  const bottom = page.height - margin - 14 - footnoteSpace;
+  const language = options.language || page.language || 'português';
+  // Arte de fundo (capa/contracapa/ilustração de página inteira) NÃO exclui
+  // texto: livro real escreve sobre ela. Só arte parcial desvia a coluna.
+  const isBackground = img => img.width * img.height > page.width * page.height * 0.55;
+  const exclusions = (page.images || []).filter(img => img.width > 40 && img.height > 40 && !isBackground(img));
+  // Fundo de página inteira em miolo (textura) não é capa: capa é arte
+  // grande com pouco texto original (ou declarada).
+  const cover = (page.images || []).some(isBackground)
+    && (page.cover || (page.originalItems || []).length < 25);
   const blocked = (x, y, w, h) => exclusions.some(img =>
     x < img.x + img.width && x + w > img.x && y < img.y + img.height && y + h > img.y);
   const slotsPerColumn = size => {
@@ -160,27 +219,111 @@ export function layoutBookPage(page, measure, options = {}) {
     }
     return slots;
   };
-  // Expande blocos em linhas com estilo, tentando a maior fonte que cabe.
+  // Larguras de coluna da tabela: as do original quando detectadas
+  // (block.columnWidths, frações), senão proporcionais ao conteúdo.
+  const tableWidths = (block, totalWidth) => {
+    const cols = Math.max(1, ...block.rows.map(r => r.length));
+    let fractions = block.columnWidths?.length === cols ? block.columnWidths : null;
+    if (!fractions) {
+      const weights = Array.from({ length: cols }, (_, c) =>
+        Math.max(3, ...block.rows.map(r => Math.min(28, (r[c] || '').length))));
+      const sum = weights.reduce((a, b) => a + b, 0);
+      fractions = weights.map(w => w / sum);
+    }
+    const sum = fractions.reduce((a, b) => a + b, 0);
+    return fractions.map(f => Math.max(24, (f / sum) * totalWidth));
+  };
   const expand = size => {
     const out = [];
-    for (const block of page.blocks) {
+    let afterHeading = false;
+    for (const block of page.blocks.filter(b => b.type !== 'footnote')) {
       const style = BLOCK_STYLE[block.type] || BLOCK_STYLE.paragraph;
       const blockSize = size * style.scale * (block.type === 'heading' && block.level > 1 ? 0.85 : 1);
       if (style.spaceBefore && out.length) out.push({ text: '', size: blockSize * style.spaceBefore, bold: false });
       const width = block.type === 'heading' && columns > 1 && block.level === 1
         ? page.width - margin * 2 : columnWidth;
       if (block.type === 'table' && block.rows?.length) {
-        for (const row of block.rows) out.push({ text: row.join('   '), cells: row, size: blockSize, bold: false, type: 'table' });
-      } else for (const line of wrapLines(block.text, width, t => measure(t, blockSize, style.bold))) {
-        out.push({ text: line, size: blockSize, bold: style.bold, wide: width > columnWidth, type: block.type, level: block.level });
+        const widths = tableWidths(block, width);
+        for (const row of block.rows) {
+          const cellLines = row.map((cell, c) =>
+            wrapLines(cell, widths[c] - 6, t => measure(t, blockSize, false) * 1.18, { language }));
+          const height = Math.max(1, ...cellLines.map(l => l.length));
+          for (let k = 0; k < height; k++) {
+            out.push({ text: cellLines.map(l => l[k] || '').join('   '), cells: row,
+              cellLines: cellLines.map(l => l[k] || ''), columnWidths: widths,
+              size: blockSize, bold: false, type: 'table', width });
+          }
+        }
+      } else {
+        // Capitular: primeiro parágrafo após título (ou da página) abre com
+        // letra grande de 3 linhas, como livro impresso.
+        const dropCap = block.type === 'paragraph' && (afterHeading || !out.some(l => l.text))
+          && /^[A-Za-zÁÉÍÓÚÂÊÔÃÕÀÇ]/.test(block.text) && block.text.length > 120;
+        const text = dropCap ? block.text.slice(1) : block.text;
+        const capWidth = dropCap ? blockSize * 2.1 : 0;
+        const lines = [];
+        let rest = text;
+        if (dropCap) {
+          // 3 primeiras linhas mais estreitas, ao lado da capitular.
+          for (let k = 0; k < 3 && rest; k++) {
+            const wrapped = wrapLines(rest, width - capWidth, t => measure(t, blockSize, style.bold), { language });
+            if (!wrapped.length) break;
+            lines.push(wrapped[0]);
+            rest = rest.slice(wrapped[0].replace(/-$/, '').length).trimStart();
+            if (wrapped.length === 1) rest = '';
+          }
+          if (rest) lines.push(...wrapLines(rest, width, t => measure(t, blockSize, style.bold), { language }));
+        } else lines.push(...wrapLines(text, width, t => measure(t, blockSize, style.bold), { language }));
+        lines.forEach((line, i) => out.push({
+          text: line, size: blockSize, bold: style.bold, wide: width > columnWidth,
+          type: block.type, level: block.level, width,
+          justify: block.type === 'paragraph' && i < lines.length - 1,
+          indent: (dropCap && i < 3 ? capWidth : 0)
+            + (block.type === 'paragraph' && i === 0 && !dropCap && !afterHeading && out.some(l => l.text) ? blockSize * 1.2 : 0),
+          dropCap: dropCap && i === 0 ? block.text[0] : null
+        }));
+        if (block.type === 'heading' && block.level === 1) {
+          // Filete sob o título de capítulo, no estilo de livro.
+          out.push({ text: '', size: blockSize * 0.35, bold: false, type: 'rule', width });
+        }
       }
+      afterHeading = block.type === 'heading';
       if (style.spaceAfter) out.push({ text: '', size: blockSize * style.spaceAfter, bold: false });
     }
     return out;
   };
+  // Capa/contracapa: texto sobre a arte nas posições dos blocos originais.
+  const overlaySlots = () => {
+    const items = [...(page.originalItems || [])].filter(i => i.text?.trim())
+      .sort((a, b) => a.y - b.y || a.x - b.x);
+    const bands = [];
+    for (const item of items) {
+      const band = bands.find(b => Math.abs(b.y - item.y) < Math.max(4, item.height * 0.7));
+      if (band) { band.x = Math.min(band.x, item.x); band.width = Math.max(band.width, item.x + item.width - band.x); }
+      else bands.push({ x: item.x, y: item.y, width: item.width });
+    }
+    return bands.length >= 2 ? bands : null;
+  };
   let size = options.maxFont ?? page.maxFont ?? 10.5, placed = [], fits = false;
   for (; size >= 5.5; size -= 0.5) {
     const lines = expand(size);
+    if (cover) {
+      const bands = overlaySlots();
+      if (bands) {
+        // Linhas de texto nas faixas originais; excedentes descem em
+        // sequência a partir da última faixa, ainda sobre a arte.
+        let bandIndex = 0, extraY = bands[bands.length - 1].y + size * 1.4;
+        placed = lines.map(line => {
+          if (!line.text) return { ...line, x: margin, y: extraY };
+          const band = bands[Math.min(bandIndex++, bands.length - 1)];
+          const y = bandIndex <= bands.length ? band.y : (extraY += size * 1.35);
+          return { ...line, x: band.x, y, width: Math.max(band.width, columnWidth), overlay: true };
+        });
+        fits = placed.every(l => l.y < page.height - margin);
+        if (fits || size === 5.5) break;
+        continue;
+      }
+    }
     const slots = slotsPerColumn(size);
     if (lines.length <= slots.length) {
       placed = lines.map((line, i) => ({ ...line, x: line.wide ? margin : slots[i].x, y: slots[i].y }));
@@ -191,8 +334,97 @@ export function layoutBookPage(page, measure, options = {}) {
       placed = lines.slice(0, slots.length).map((line, i) => ({ ...line, x: line.wide ? margin : slots[i].x, y: slots[i].y }));
     }
   }
-  return { placed, fontSize: size, columns, columnWidth, margin, fits,
-    overflowLines: fits ? 0 : expand(5.5).length - slotsPerColumn(5.5).length };
+  return { placed, fontSize: size, columns, columnWidth, margin, fits, cover, footnotes,
+    overflowLines: fits ? 0 : Math.max(0, expand(5.5).filter(l => l.text).length - placed.filter(l => l.text).length) };
+}
+
+// Margens/sangria detectadas da mancha de texto original (percentis,
+// robusto a cabeçalho/número fora da mancha).
+export function detectMargins(items = [], pageWidth = 595, pageHeight = 842) {
+  const usable = items.filter(i => i.text?.trim() && i.width > 0);
+  if (usable.length < 12) return null;
+  const pct = (values, q) => values.sort((a, b) => a - b)[Math.min(values.length - 1, Math.floor(values.length * q))];
+  const marginX = Math.max(24, Math.min(pageWidth * 0.16, pct(usable.map(i => i.x), 0.05)));
+  const right = pct(usable.map(i => i.x + i.width), 0.95);
+  const marginY = Math.max(28, Math.min(pageHeight * 0.14, pct(usable.map(i => i.y), 0.05)));
+  return { marginX: Math.round(Math.min(marginX, pageWidth - right || marginX)), marginY: Math.round(marginY) };
+}
+// Cor exata dominante dos títulos originais (itens grandes com cor).
+export function detectHeadingColor(items = []) {
+  const colored = items.filter(i => i.color && i.height >= 13);
+  if (!colored.length) return null;
+  const counts = new Map();
+  for (const item of colored) {
+    const key = item.color.map(c => Math.round((c > 1 ? c / 255 : c) * 20) / 20).join(',');
+    counts.set(key, (counts.get(key) || 0) + item.text.length);
+  }
+  const [best] = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  return best ? best[0].split(',').map(Number) : null;
+}
+
+// Larguras de coluna de tabela do original: inícios x repetidos em
+// linhas com 3+ células na mesma faixa y viram frações da mancha.
+export function detectTableWidths(items = [], pageWidth = 595) {
+  const bands = new Map();
+  for (const item of items.filter(i => i.text?.trim())) {
+    const key = Math.round(item.y / 6);
+    if (!bands.has(key)) bands.set(key, []);
+    bands.get(key).push(item);
+  }
+  const starts = [];
+  for (const band of bands.values()) {
+    if (band.length < 3) continue;
+    for (const item of band) starts.push(item.x);
+  }
+  if (starts.length < 9) return null;
+  const clusters = [];
+  for (const x of starts.sort((a, b) => a - b)) {
+    const cluster = clusters.find(c => Math.abs(c.x - x) < 14);
+    if (cluster) cluster.count++;
+    else clusters.push({ x, count: 1 });
+  }
+  const cols = clusters.filter(c => c.count >= 3).sort((a, b) => a.x - b.x);
+  if (cols.length < 2 || cols.length > 8) return null;
+  const widths = cols.map((c, i) => (cols[i + 1]?.x ?? pageWidth * 0.93) - c.x);
+  const sum = widths.reduce((a, b) => a + b, 0);
+  return sum > 0 ? widths.map(w => w / sum) : null;
+}
+
+// Cabeçalho/número de página no estilo detectado do original: posição e
+// tamanho dos itens fora da mancha de texto (topo/rodapé).
+export function detectFurniture(page = {}) {
+  const margin = Math.max(30, (page.width || 595) * 0.07);
+  const items = (page.originalItems || []).filter(i => i.text?.trim());
+  const header = items.filter(i => i.y < margin).sort((a, b) => a.x - b.x);
+  const footer = items.filter(i => i.y > (page.height || 842) - margin * 1.15);
+  const numberItem = footer.find(i => /^\d{1,4}$/.test(i.text.trim()))
+    || header.find(i => /^\d{1,4}$/.test(i.text.trim()));
+  return {
+    headerText: header.filter(i => i !== numberItem).map(i => i.text.trim()).join(' '),
+    headerY: header[0]?.y ?? null, headerSize: header[0]?.height || 8,
+    numberX: numberItem ? numberItem.x + numberItem.width / 2 : null,
+    numberY: numberItem?.y ?? null, numberSize: numberItem?.height || 9
+  };
+}
+
+// Conferência visual automática página a página vs original: métricas e
+// divergências marcadas (não é olho humano, é medição declarada).
+export function comparePageVisual(page, layout, imagesPlaced = 0) {
+  const orig = page.originalItems || [];
+  const origChars = orig.reduce((n, i) => n + (i.text?.length || 0), 0);
+  const placedChars = layout.placed.reduce((n, l) => n + (l.text?.length || 0), 0);
+  const origSizes = orig.map(i => i.height).filter(h => h > 4 && h < 30).sort((a, b) => a - b);
+  const origFont = origSizes.length ? origSizes[Math.floor(origSizes.length / 2)] : null;
+  const imagesTotal = (page.images || []).length;
+  const divergences = [];
+  if (!layout.fits) divergences.push(`texto não coube (${layout.overflowLines} linhas excedentes)`);
+  if (imagesTotal && imagesPlaced < imagesTotal) divergences.push(`arte ${imagesPlaced}/${imagesTotal} recolocada`);
+  if (origFont && Math.abs(layout.fontSize - origFont) > 2.5)
+    divergences.push(`fonte ${layout.fontSize}pt vs ~${origFont.toFixed(1)}pt do original`);
+  if (origChars > 200 && placedChars < origChars * 0.55)
+    divergences.push(`texto colocado ${placedChars}/${origChars} caracteres do original (tradução curta ou perda)`);
+  if (layout.cover && !orig.length) divergences.push('capa sem posições originais: texto sobre arte em posição aproximada');
+  return { origChars, placedChars, origFont, imagesPlaced, imagesTotal, divergences };
 }
 
 // ---------- balão (mangá/quadrinhos) e legenda ----------
@@ -265,27 +497,74 @@ export function applyTemplate(page, templateName) {
 
 // ---------- renderizador PDF a partir do documento ----------
 export async function renderPdfDocument(doc, pdfLib, options = {}) {
-  const { PDFDocument, StandardFonts, rgb } = pdfLib;
+  const { PDFDocument, StandardFonts, rgb, PDFName, PDFString, PDFArray, PDFDict, PDFNumber } = pdfLib;
   const pdf = await PDFDocument.create();
+  // Metadados de livro de verdade (título/autor/assunto/língua).
+  try {
+    pdf.setTitle(doc.title || 'Livro traduzido');
+    pdf.setAuthor(options.author || "Rubik's Cube Human Rights");
+    pdf.setSubject(options.subject || 'Livro traduzido página por página com o Tradutor de Livros RPG');
+    pdf.setKeywords(options.keywords || ['tradução', 'RPG', 'livro']);
+    pdf.setProducer('Tradutor de Livros RPG');
+    pdf.setCreator('Tradutor de Livros RPG');
+    if (options.language || doc.pages[0]?.language) pdf.setLanguage(langCode(options.language || doc.pages[0].language));
+  } catch { /* metadado é bônus */ }
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const mono = await pdf.embedFont(StandardFonts.Courier);
   const oblique = await pdf.embedFont(StandardFonts.HelveticaOblique);
   const serif = await pdf.embedFont(StandardFonts.TimesRoman);
   const serifBold = await pdf.embedFont(StandardFonts.TimesRomanBold);
-  // Fonte embutida do original não é reembutível sem fontkit; mapeia a
-  // família detectada para a padrão mais próxima (serifada/sem serifa/mono).
-  const pageFont = page => {
+  // 1) Fonte original extraída do PDF e reembutida (fontkit lazy via
+  // options.fontkit); sem ela, ou sem glifo p/ o texto traduzido, cai no
+  // mapeamento p/ padrão próxima — o relatório diz qual foi usada.
+  const embeddedFonts = new Map();
+  if (options.fontkit) {
+    try { pdf.registerFontkit(options.fontkit.default || options.fontkit); } catch { /* segue sem */ }
+    const seen = new Set();
+    for (const page of doc.pages) for (const file of page.fontFiles || []) {
+      if (!file?.data?.length || seen.has(file.name)) continue;
+      seen.add(file.name);
+      try {
+        embeddedFonts.set(file.name, {
+          font: await pdf.embedFont(file.data, { subset: true }),
+          bold: /bold|black|heavy/i.test(file.name), italic: /italic|oblique/i.test(file.name)
+        });
+      } catch { /* fonte não embutível: fallback mapeado */ }
+    }
+  }
+  const mappedFont = page => {
     const names = (page.fonts || []).join(' ').toLowerCase();
-    if (/courier|mono|consol/.test(names)) return { regular: mono, bold: mono };
-    if (/times|serif|garamond|georgia|book|roman|palatino/.test(names)) return { regular: serif, bold: serifBold };
-    return { regular: font, bold };
+    if (/courier|mono|consol/.test(names)) return { regular: mono, bold: mono, source: 'mapeada mono' };
+    if (/times|serif|garamond|georgia|book|roman|palatino/.test(names)) return { regular: serif, bold: serifBold, source: 'mapeada serifada' };
+    return { regular: font, bold, source: 'mapeada sem serifa' };
   };
-  const measure = (text, size, isBold) => (isBold ? bold : font).widthOfTextAtSize(safeText(text), size);
+  const pageFonts = page => {
+    const files = (page.fontFiles || []).map(f => embeddedFonts.get(f.name)).filter(Boolean);
+    if (files.length) {
+      const regular = files.find(f => !f.bold && !f.italic) || files[0];
+      const boldFile = files.find(f => f.bold) || regular;
+      return { regular: regular.font, bold: boldFile.font, source: `original reembutida (${(page.fontFiles || []).map(f => f.name).join(', ')})`, embedded: true };
+    }
+    return mappedFont(page);
+  };
+  const canEncode = (f, text) => {
+    try { f.encodeText(text); return true; } catch { return false; }
+  };
   const report = [];
+  const headingTargets = []; // {title, level, pageIndex}
+  const pdfPages = [];
+  let lastHeading = doc.title || '';
   for (const [index, page] of doc.pages.entries()) {
     const pdfPage = pdf.addPage([page.width, page.height]);
-    // Arte primeiro, na posição original.
+    pdfPages.push(pdfPage);
+    const fonts = pageFonts(page);
+    const measure = (text, size, isBold) => {
+      const f = isBold ? fonts.bold : fonts.regular;
+      const t = fonts.embedded && canEncode(f, text) ? text : safeText(text);
+      try { return f.widthOfTextAtSize(t, size); }
+      catch { return (isBold ? bold : font).widthOfTextAtSize(safeText(text), size); }
+    };
     for (const image of page.images || []) {
       if (!image.bytes) { report.push(`Página ${index + 1}: arte sem bytes extraídos (${image.name || 'imagem'}), não recolocada.`); continue; }
       try {
@@ -296,7 +575,6 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         });
       } catch { report.push(`Página ${index + 1}: arte não embutível (${image.name || 'imagem'}).`); }
     }
-    // Caixas/fundos vetoriais do original, atrás do texto.
     for (const box of page.boxes || []) {
       const toRgb = c => Array.isArray(c) && c.length >= 3
         ? rgb(Math.min(1, c[0] > 1 ? c[0] / 255 : c[0]), Math.min(1, c[1] > 1 ? c[1] / 255 : c[1]), Math.min(1, c[2] > 1 ? c[2] / 255 : c[2])) : null;
@@ -306,35 +584,83 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
           borderWidth: box.stroke ? 0.7 : 0, opacity: box.fill ? 0.55 : 1 });
       } catch { /* caixa inválida não derruba a página */ }
     }
-    const layout = layoutBookPage(page, measure, options);
+    const layout = layoutBookPage(page, measure, { ...options, language: options.language || page.language });
     const imagesPlaced = (page.images || []).filter(img => img.bytes).length;
     const imagesTotal = (page.images || []).length;
-    // Relatório de alinhamento página por página: o critério é igual ou
-    // melhor que os livros diagramados à mão (mesmo nº/tamanho de página,
-    // arte na posição, fonte ajustada sem vazar); onde degradou, diz aqui.
-    report.push(`Página ${index + 1}: ${Math.round(page.width)}x${Math.round(page.height)}pt, ${layout.columns} coluna(s), fonte ${layout.fontSize}pt, arte ${imagesPlaced}/${imagesTotal} recolocada(s)${layout.fits ? ', coube sem vazar' : `, NÃO coube (${layout.overflowLines} linhas excedentes)`}.`);
-    if (!layout.fits) report.push(`Página ${index + 1}: texto não coube nem em 5.5pt (${layout.overflowLines} linhas excedentes) — conferir.`);
+    report.push(`Página ${index + 1}: ${Math.round(page.width)}x${Math.round(page.height)}pt, ${layout.columns} coluna(s), fonte ${layout.fontSize}pt (${fonts.source}), arte ${imagesPlaced}/${imagesTotal} recolocada(s)${layout.cover ? ', texto sobre arte de fundo' : ''}${layout.fits ? ', coube sem vazar' : `, NÃO coube (${layout.overflowLines} linhas excedentes)`}.`);
+    const drawLine = line => {
+      const f = line.type === 'table' ? mono : line.type === 'box' ? oblique
+        : line.bold ? fonts.bold : fonts.regular;
+      const useEmbedded = fonts.embedded && f !== mono && f !== oblique && canEncode(f, line.text);
+      // Ligaduras tipográficas (fi/fl) só quando a fonte tem o glifo.
+      let text = useEmbedded ? line.text : safeText(line.text);
+      if (useEmbedded) {
+        const ligatured = text.replace(/fi/g, 'ﬁ').replace(/fl/g, 'ﬂ');
+        if (canEncode(f, ligatured)) text = ligatured;
+      }
+      const drawFont = fonts.embedded && !useEmbedded && f !== mono && f !== oblique ? (line.bold ? bold : font) : f;
+      const headingRgb = page.headingColor?.length >= 3
+        ? rgb(page.headingColor[0], page.headingColor[1], page.headingColor[2]) : rgb(0.45, 0.08, 0.08);
+      const color = line.type === 'heading' ? headingRgb : rgb(0.08, 0.06, 0.04);
+      const x = line.x + (line.indent || 0);
+      const y = page.height - line.y - line.size;
+      if (line.justify && line.width && text.includes(' ')) {
+        // Justificação de verdade: distribui o espaço entre palavras.
+        const words = text.split(' ');
+        const natural = drawFont.widthOfTextAtSize(text, line.size);
+        const target = line.width - (line.indent || 0);
+        const extra = Math.max(0, target - natural) / Math.max(1, words.length - 1);
+        let cx = x;
+        for (const word of words) {
+          pdfPage.drawText(word, { x: cx, y, size: line.size, font: drawFont, color });
+          cx += drawFont.widthOfTextAtSize(word, line.size) + drawFont.widthOfTextAtSize(' ', line.size) + extra;
+        }
+      } else {
+        pdfPage.drawText(text, { x, y, size: line.size, font: drawFont, color });
+      }
+      if (line.dropCap) {
+        const capSize = line.size * 3.1;
+        const capFont = fonts.embedded && canEncode(fonts.bold, line.dropCap) ? fonts.bold : serifBold;
+        pdfPage.drawText(line.dropCap, { x: line.x, y: page.height - line.y - capSize + line.size * 0.55,
+          size: capSize, font: capFont, color: rgb(0.45, 0.08, 0.08) });
+      }
+    };
     for (const line of layout.placed) {
+      if (line.type === 'rule') {
+        const w = line.width || layout.columnWidth;
+        pdfPage.drawLine({ start: { x: layout.margin, y: page.height - line.y },
+          end: { x: layout.margin + w, y: page.height - line.y },
+          color: rgb(0.45, 0.08, 0.08), thickness: 0.8 });
+        continue;
+      }
       if (!line.text) continue;
-      pdfPage.drawText(safeText(line.text), {
-        x: line.x, y: page.height - line.y - line.size, size: line.size,
-        font: line.type === 'table' ? mono : line.type === 'box' ? oblique : line.bold ? pageFont(page).bold : pageFont(page).regular,
-        color: line.type === 'heading' ? rgb(0.45, 0.08, 0.08) : rgb(0.08, 0.06, 0.04)
-      });
+      if (line.type === 'heading') {
+        lastHeading = line.text;
+        headingTargets.push({ title: line.text, level: line.level || 1, pageIndex: index, y: line.y });
+      }
+      if (line.type === 'table' && line.cellLines && line.columnWidths) {
+        let cx = line.x;
+        line.cellLines.forEach((cell, c) => {
+          if (cell) pdfPage.drawText(safeText(cell), { x: cx + 3, y: page.height - line.y - line.size,
+            size: line.size, font: mono, color: rgb(0.08, 0.06, 0.04) });
+          cx += line.columnWidths[c];
+        });
+      } else drawLine(line);
     }
-    // Grade da tabela: retângulo + divisórias das células colocadas.
-    const tableLines = layout.placed.filter(l => l.type === 'table' && l.cells?.length);
+    // Grade da tabela nas larguras reais das colunas.
+    const tableLines = layout.placed.filter(l => l.type === 'table' && l.columnWidths);
     if (tableLines.length) {
-      const x0 = Math.min(...tableLines.map(l => l.x)) - 4;
-      const x1 = x0 + layout.columnWidth;
+      const x0 = Math.min(...tableLines.map(l => l.x)) - 2;
+      const widths = tableLines[0].columnWidths;
+      const x1 = x0 + widths.reduce((a, b) => a + b, 0);
       const yTop = Math.min(...tableLines.map(l => l.y)) - 3;
       const yBottom = Math.max(...tableLines.map(l => l.y + l.size)) + 3;
-      const cols = Math.max(...tableLines.map(l => l.cells.length));
       try {
         pdfPage.drawRectangle({ x: x0, y: page.height - yBottom, width: x1 - x0, height: yBottom - yTop,
           borderColor: rgb(0.45, 0.35, 0.25), borderWidth: 0.7 });
-        for (let c = 1; c < cols; c++) {
-          const gx = x0 + ((x1 - x0) / cols) * c;
+        let gx = x0;
+        for (const w of widths.slice(0, -1)) {
+          gx += w;
           pdfPage.drawLine({ start: { x: gx, y: page.height - yTop }, end: { x: gx, y: page.height - yBottom },
             color: rgb(0.65, 0.55, 0.45), thickness: 0.5 });
         }
@@ -344,15 +670,14 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         }
       } catch { /* grade é enfeite, nunca derruba */ }
     }
-    // Comparação automática página a página vs original.
-    const origChars = (page.originalItems || []).reduce((n, i) => n + (i.text?.length || 0), 0);
-    const placedChars = layout.placed.reduce((n, l) => n + (l.text?.length || 0), 0);
-    if (origChars || (page.boxes || []).length || (page.fonts || []).length) {
-      report.push(`Página ${index + 1} vs original: texto ${placedChars}/${origChars} caracteres, arte ${imagesPlaced}/${imagesTotal}, caixas vetoriais ${(page.boxes || []).length} redesenhada(s), fontes originais: ${(page.fonts || []).join(', ') || 'não detectadas'} (mapeadas p/ padrão próxima).`);
+    // Conferência visual automática vs original, divergências marcadas.
+    const cmp = comparePageVisual(page, layout, imagesPlaced);
+    if (cmp.origChars || (page.boxes || []).length || (page.fonts || []).length) {
+      report.push(`Página ${index + 1} vs original: texto ${cmp.placedChars}/${cmp.origChars} caracteres, arte ${imagesPlaced}/${imagesTotal}, caixas vetoriais ${(page.boxes || []).length} redesenhada(s), fonte ${fonts.source}.`);
+      for (const d of cmp.divergences) report.push(`Página ${index + 1} ⚠ divergência: ${d}.`);
     }
+    page._placed = layout.placed; // p/ links de sumário na 2ª passada
     if (options.sample || page.sample) {
-      // Documento sintético de teste: marca d'água SAMPLE/VOID em diagonal,
-      // para nunca confundir com documento real nem ser utilizável como tal.
       const label = options.sampleLabel || 'SAMPLE - VOID';
       pdfPage.drawText(label, {
         x: page.width / 2 - bold.widthOfTextAtSize(label, 54) / 2,
@@ -360,8 +685,6 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         color: rgb(0.85, 0.25, 0.2), opacity: 0.28, rotate: pdfLib.degrees(35)
       });
     }
-    // Rodapé de crédito só na página de créditos (critério dos livros
-    // diagramados à mão), nunca em todas as páginas.
     if (options.creditFooter && index === (options.creditsPage ?? 1)) {
       const credit = safeText(options.creditFooter);
       pdfPage.drawText(credit, {
@@ -369,11 +692,108 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         size: 7, font, color: rgb(0.35, 0.25, 0.18)
       });
     }
-    const number = String(page.number ?? index + 1);
-    pdfPage.drawText(number, {
-      x: page.width / 2 - bold.widthOfTextAtSize(number, 9) / 2, y: 24,
-      size: 9, font: bold, color: rgb(0.35, 0.25, 0.18)
-    });
+    // Notas de rodapé: filete curto + notas miúdas acima do número.
+    if (layout.footnotes?.length) {
+      const noteSize = Math.max(7, layout.fontSize * 0.78);
+      let noteY = layout.margin + 16 + (layout.footnotes.length - 1) * noteSize * 1.5;
+      pdfPage.drawLine({ start: { x: layout.margin, y: noteY + noteSize * 1.6 },
+        end: { x: layout.margin + layout.columnWidth * 0.45, y: noteY + noteSize * 1.6 },
+        color: rgb(0.45, 0.35, 0.25), thickness: 0.6 });
+      for (const note of layout.footnotes) {
+        const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${safeText(note.text)}`;
+        pdfPage.drawText(label.slice(0, 150), { x: layout.margin, y: noteY, size: noteSize,
+          font: oblique, color: rgb(0.25, 0.2, 0.16) });
+        noteY -= noteSize * 1.5;
+      }
+    }
+    // Cabeçalho e número no estilo/posição detectados do original.
+    // Capa (primeira página sobre arte) não leva número nem cabeçalho.
+    const furniture = detectFurniture(page);
+    if (!layout.cover && index > 0 && (furniture.headerText || lastHeading)) {
+      const header = safeText(options.headerText || lastHeading).slice(0, 70);
+      const hSize = Math.min(9, Math.max(7, furniture.headerSize || 8));
+      pdfPage.drawText(header, { x: layout.margin, y: page.height - (furniture.headerY ?? layout.margin * 0.55) - hSize,
+        size: hSize, font: oblique, color: rgb(0.4, 0.3, 0.22) });
+    }
+    const number = layout.cover && index === 0 ? '' : String(page.number ?? index + 1);
+    const nSize = Math.min(11, Math.max(8, furniture.numberSize || 9));
+    const nx = furniture.numberX ?? page.width / 2;
+    const ny = furniture.numberY != null ? page.height - furniture.numberY - nSize : 24;
+    if (number) pdfPage.drawText(number, { x: nx - bold.widthOfTextAtSize(number, nSize) / 2, y: ny,
+      size: nSize, font: bold, color: rgb(0.35, 0.25, 0.18) });
+  }
+  // 6) Sumário/índice clicáveis: linha "Título .... N" vira link p/ a
+  // página real do título (número recalculado no relatório), e os
+  // títulos viram marcadores (outline) do PDF.
+  const normalizeTitle = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  let tocLinks = 0;
+  doc.pages.forEach((page, index) => {
+    for (const line of page._placed || []) {
+      // Referência cruzada no texto: "página N" / "page N" / "pág. N".
+      const crossRef = line.text?.match(/\b(?:página|pagina|pág\.|page)\s+(\d{1,4})\b/i);
+      if (crossRef && Number(crossRef[1]) >= 1 && Number(crossRef[1]) <= doc.pages.length
+        && Number(crossRef[1]) - 1 !== index) {
+        try {
+          const targetIndex = Number(crossRef[1]) - 1;
+          const annot = pdf.context.flateStream('', {
+            Type: 'Annot', Subtype: 'Link',
+            Rect: [line.x, page.height - line.y - line.size - 2, line.x + (line.width || 200), page.height - line.y + 2],
+            Border: [0, 0, 0],
+            Dest: [pdfPages[targetIndex].ref, 'XYZ', null, doc.pages[targetIndex].height, null]
+          });
+          const annotRef = pdf.context.register(annot);
+          const existing = pdfPages[index].node.Annots();
+          if (existing) existing.push(annotRef);
+          else pdfPages[index].node.set(PDFName.of('Annots'), pdf.context.obj([annotRef]));
+          tocLinks++;
+        } catch { /* bônus */ }
+      }
+      const match = line.text?.match(/^(.{3,}?)[\s.·…]{2,}(\d{1,4})\s*$/);
+      if (!match) continue;
+      const target = headingTargets.find(h => normalizeTitle(h.title) === normalizeTitle(match[1])
+        || normalizeTitle(match[1]).startsWith(normalizeTitle(h.title)));
+      if (!target || target.pageIndex === index) continue;
+      try {
+        const annot = pdf.context.flateStream('', {
+          Type: 'Annot', Subtype: 'Link',
+          Rect: [line.x, page.height - line.y - line.size - 2, line.x + (line.width || 200), page.height - line.y + 2],
+          Border: [0, 0, 0],
+          Dest: [pdfPages[target.pageIndex].ref, 'XYZ', null, doc.pages[target.pageIndex].height - target.y, null]
+        });
+        const annotRef = pdf.context.register(annot);
+        const existing = pdfPages[index].node.Annots();
+        if (existing) existing.push(annotRef);
+        else pdfPages[index].node.set(PDFName.of('Annots'), pdf.context.obj([annotRef]));
+        tocLinks++;
+        if (Number(match[2]) !== target.pageIndex + 1)
+          report.push(`Sumário: "${match[1].trim()}" apontava p/ ${match[2]}, recalculado p/ página ${target.pageIndex + 1} (link clicável).`);
+      } catch { /* link é bônus, nunca derruba */ }
+    }
+    delete page._placed;
+  });
+  if (headingTargets.length) {
+    try {
+      const outlineRef = pdf.context.nextRef();
+      const itemRefs = headingTargets.map(() => pdf.context.nextRef());
+      headingTargets.forEach((h, i) => {
+        const dict = pdf.context.obj({
+          Title: PDFString.of(safeText(h.title).slice(0, 80)),
+          Parent: outlineRef,
+          Dest: [pdfPages[h.pageIndex].ref, 'XYZ', null, doc.pages[h.pageIndex].height - h.y, null],
+          ...(i > 0 ? { Prev: itemRefs[i - 1] } : {}),
+          ...(i < headingTargets.length - 1 ? { Next: itemRefs[i + 1] } : {})
+        });
+        pdf.context.assign(itemRefs[i], dict);
+      });
+      pdf.context.assign(outlineRef, pdf.context.obj({
+        Type: 'Outlines', First: itemRefs[0], Last: itemRefs[itemRefs.length - 1],
+        Count: headingTargets.length
+      }));
+      pdf.catalog.set(PDFName.of('Outlines'), outlineRef);
+      pdf.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
+      report.push(`Marcadores do PDF: ${headingTargets.length} título(s); links de sumário/índice clicáveis: ${tocLinks}.`);
+    } catch { report.push('Marcadores do PDF não gerados (estrutura recusada).'); }
   }
   return { pdfBytes: await pdf.save(), report };
 }

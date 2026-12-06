@@ -2,12 +2,12 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, parseJsonArray, translateWithProvider } from './api.js?v=limites';
-import { createZip } from './zip.js?v=limites';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=limites';
-import { layoutBubble, wrapLines } from './layout.js?v=limites';
+import { applyConcordance, parseJsonArray, translateWithProvider } from './api.js?v=livro-real';
+import { createZip } from './zip.js?v=livro-real';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=livro-real';
+import { layoutBubble, wrapLines } from './layout.js?v=livro-real';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=limites';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=livro-real';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });

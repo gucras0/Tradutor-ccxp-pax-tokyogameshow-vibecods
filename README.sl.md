@@ -60,6 +60,7 @@ Vizualna novela na enem zaslonu: Kozji človek — iz jazz skupine Rubik's Cube 
 **Kaj prevaja:** knjige iger vlog v PDF, mango, stripe in podnapise (SRT, VTT in ASS).
 
 - **Knjiga:** postavitev stran za stranjo v velikosti in številu strani izvirnika, stolpci zaznani iz geometrije (1, 2 ali 3), vgrajena grafika izvlečena in vrnjena na mesto, naslovi, seznami, okvirji in tabele kot bloki, pisava prilagojena strani brez prelivanja in zasluga samo na strani z zaslugami. Standard je enak knjigam, postavljenim ročno v tem projektu, ali boljši od njih; kjer kakovost pade, zaslon opozori in poročilo o poravnavi po straneh podrobno opiše — nikoli se ne pretvarja, da je enako.
+- **Prava knjiga:** izvirna pisava, izvlečena iz PDF-ja in znova vdelana, kadar je mogoče (sicer preslikana, poročilo pa pove, kaj velja), besedilo nad umetnostjo/platnico na svojem mestu, deljenje besed in obojestranska poravnava v ciljnem jeziku, inicialka, črta, glava in številka strani v zaznanem slogu, robovi in barva naslovov izvirnika, tabele v zaznanih širinah, opombe pod črto, klikljivo kazalo/indeks in navzkrižne reference s preračunanimi številkami, zaznamki in metapodatki PDF-ja ter samodejno vizualno preverjanje stran za stranjo z odstopanji, označenimi v poročilu.
 - **Manga:** slike ali CBZ, označeni Prevedi, gredo skozi OCR v brskalniku, oblački se berejo od desne proti levi, prevod v serijah in risanje nazaj; izide CBZ + PDF + poročilo. Manga, že prevedena v angleščino, ostane desno→levo: izberite Mango v stikalu branja, ker samodejna izbira po jeziku lahko zgreši.
 - **Zahodni stripi:** branje od leve proti desni in barva ozadja oblačka vzorčena iz izvirnika — rumeni pripovedni okvir ostane rumen, temno ozadje dobi belo besedilo. Manga in stripi sobivata; stikalo je Samodejno (japonščina = manga, ostalo = stripi; pri jeziku zaznavanja preizkus pisave na prvi strani: kana/kanji = manga, latinica = stripi) ali ročno in ročna izbira vedno vlada.
 - Pri obeh se govor prepiše v oblaček, a **onomatopoeja, narisana v prizoru, se ne izbriše in ne pokrije**: grafika nedotaknjena, majhna opomba z zvezdico ob strani in prevod v nogi strani.
@@ -86,7 +87,7 @@ GitHub Pages streže spletno mesto, modul in odkrivanje; ker je Pages statičen 
 
 ## Koda in testi
 
-Čista koda, brez improvizacij: en sam motor postavitve (`assets/layout.js`) za knjigo, mango, stripe in podnapise, predloge postavitve za ponovno uporabo in ločeni moduli za API, izvoz, zvočno knjigo, podnapise, ZIP in CDN. Testi v `tests/` uporabljajo sintetične podatke s fiksnim semenom (lažna imena, naslove, račune in zneske, sklic Mockaroo/Faker) in testni dokument, označen **SAMPLE/VOID**, da se nikoli ne zamenja s pravim dokumentom — nobenih pravih podatkov v testnih datotekah. `?v=limites`: 270 KB → 2 KB.
+Čista koda, brez improvizacij: en sam motor postavitve (`assets/layout.js`) za knjigo, mango, stripe in podnapise, predloge postavitve za ponovno uporabo in ločeni moduli za API, izvoz, zvočno knjigo, podnapise, ZIP in CDN. Testi v `tests/` uporabljajo sintetične podatke s fiksnim semenom (lažna imena, naslove, račune in zneske, sklic Mockaroo/Faker) in testni dokument, označen **SAMPLE/VOID**, da se nikoli ne zamenja s pravim dokumentom — nobenih pravih podatkov v testnih datotekah. `?v=livro-real`: 270 KB → 2 KB.
 
 ## Iskrene omejitve
 

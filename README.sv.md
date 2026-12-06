@@ -60,6 +60,7 @@ Visuell roman på en enda skärm: Getmannen — från jazzbandet Rubik's Cube Hu
 **Vad den översätter:** rollspelsböcker i PDF, manga, serier och undertexter (SRT, VTT och ASS).
 
 - **Bok:** sättning sida för sida i originalets storlek och sidantal, spalter upptäckta från geometrin (1, 2 eller 3), inbäddad konst extraherad och satt tillbaka på plats, titlar, listor, rutor och tabeller som block, typsnitt anpassat per sida utan översvämning och erkännande bara på sidan med uppgifter. Standarden är lika med eller bättre än de handsatta böckerna i detta projekt; där den försämras varnar skärmen och justeringsrapporten per sida beskriver det — den låtsas aldrig vara likadan.
+- **Äkta bok:** originaltypsnittet extraherat ur PDF:en och återinbäddat när det går (annars mappat, och rapporten säger vilket), text över konst/omslag på plats, avstavning och marginaljustering på målspråket, anfång, linje, sidhuvud och sidnummer i den upptäckta stilen, originalets marginaler och titelfärg, tabeller i de upptäckta bredderna, fotnoter, klickbar innehållsförteckning/register och korshänvisningar med omräknade nummer, PDF-bokmärken och metadata samt automatisk visuell kontroll sida för sida med avvikelser markerade i rapporten.
 - **Manga:** bilder eller CBZ markerade Översätt går genom OCR i webbläsaren, pratbubblor lästa från höger till vänster, översättning i partier och ritning tillbaka; ut kommer CBZ + PDF + rapport. Manga som redan översatts till engelska förblir höger→vänster: välj Manga på läskontakten, eftersom automatiken efter språk kan ta fel.
 - **Västerländsk serie:** läsning från vänster till höger och pratbubblans bakgrundsfärg provtagen från originalet — gul berättarruta förblir gul, mörk bakgrund får vit text. Manga och serie samexisterar; kontakten är Automatisk (japanska = manga, resten = serie; med språk på upptäckt, skriftprov på första sidan: kana/kanji = manga, latinskt = serie) eller manuell, och det manuella valet bestämmer alltid.
 - I båda skrivs talet om i pratbubblan, men det **i scenen ritade ljudordet raderas inte och täcks inte**: konst intakt, liten not med asterisk bredvid och översättning längst ner på sidan.
@@ -86,7 +87,7 @@ GitHub Pages tjänar sida, modul och upptäckt; eftersom Pages är statiskt och 
 
 ## Kod och tester
 
-Ren kod, utan lappar: enda sättningsmotor (`assets/layout.js`) för bok, manga, serie och undertexter, återanvändbara sättningsmallar och åtskilda moduler för API, export, ljudbok, undertexter, ZIP och CDN. Tester i `tests/` använder syntetiska data med fast frö (falska namn, adresser, fakturor och belopp, referens Mockaroo/Faker) och testdokument markerat **SAMPLE/VOID**, för att aldrig förväxla det med ett verkligt dokument — inga verkliga data i testdata. `?v=limites`: 270 KB → 2 KB.
+Ren kod, utan lappar: enda sättningsmotor (`assets/layout.js`) för bok, manga, serie och undertexter, återanvändbara sättningsmallar och åtskilda moduler för API, export, ljudbok, undertexter, ZIP och CDN. Tester i `tests/` använder syntetiska data med fast frö (falska namn, adresser, fakturor och belopp, referens Mockaroo/Faker) och testdokument markerat **SAMPLE/VOID**, för att aldrig förväxla det med ett verkligt dokument — inga verkliga data i testdata. `?v=livro-real`: 270 KB → 2 KB.
 
 ## Ärliga begränsningar
 

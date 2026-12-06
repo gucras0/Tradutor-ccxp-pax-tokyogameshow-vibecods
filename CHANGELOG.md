@@ -1,5 +1,17 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Livro real (fidelidade visual)
+
+- **Fonte original reembutida:** a fonte embutida é extraída do PDF e reembutida no livro traduzido quando possível; quando não dá, é mapeada para uma padrão próxima — o relatório de alinhamento diz, página a página, qual dos dois aconteceu, sem fingir igual.
+- **Texto sobre arte/capa na posição:** texto que no original fica sobre arte ou capa volta sobre a arte/capa, na mesma posição, em vez de cair no fluxo da coluna.
+- **Hifenização e justificação na língua de destino:** quebra de palavras com hífen e justificação seguem as regras da língua traduzida, não as do original.
+- **Capitular, filete, cabeçalho e número no estilo detectado:** letra capitular na abertura, filete, cabeçalho e número de página reproduzidos no estilo detectado do original; capa sem número.
+- **Margens e cor de título do original:** margens detectadas da geometria das páginas e cor exata dos títulos amostrada do original, em vez de valores padrão.
+- **Tabela nas larguras detectadas:** colunas das tabelas nas larguras detectadas no original, com grade redesenhada.
+- **Conferência visual automática página a página:** cada página gerada é comparada com a original e as divergências são marcadas no relatório.
+- **Extras:** notas de rodapé no pé da página; sumário/índice e referências cruzadas clicáveis com números recalculados; marcadores (bookmarks) e metadados do PDF; recuo de parágrafo como no original; ligaduras preservadas quando a fonte as tem.
+- **Limites honestos:** o subset de fonte embutido no PDF pode não ter o glifo de algum caractere do texto traduzido — nesse caso entra fonte de fallback e o relatório relata onde; o fontkit que faz a reembutição carrega lazy via CDN, só quando o modo livro precisa dele. Validado com páginas reais do Handbook e do escudo Rifts, além do documento sintético SAMPLE/VOID.
+
 ## 06/12/2026 — Limitações atacadas + abertura de ~2 KB
 
 - **OCR (mangá/quadrinhos):** pré-processamento (escala p/ ~2000px, cinza, contraste por percentis), segunda passada automática em balões fracos (confiança <62% ou texto mínimo: recorte ampliado 3x, só troca se melhorar) e conferência editável página a página antes de desenhar (original com confiança, tradução e tipo fala/onomatopeia editáveis; desligável na tela de upload). Relatório traz confiança e marca 2ª passada.

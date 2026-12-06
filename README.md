@@ -60,6 +60,7 @@ Visual novel de tela única: o Homem Cabra — da banda de jazz Rubik's Cube Hum
 **O que traduz:** livro de RPG em PDF, mangá, quadrinhos e legendas (SRT, VTT e ASS).
 
 - **Livro:** diagramação página por página no tamanho e no número de páginas do original, colunas detectadas da geometria (1, 2 ou 3), arte embutida extraída e recolocada na posição, títulos, listas, caixas e tabelas como blocos, fonte ajustada por página sem vazar e crédito só na página de créditos. O padrão é igual ou melhor que os livros diagramados à mão neste projeto; onde degradar, a tela avisa e o relatório de alinhamento por página detalha — nunca finge igual.
+- **Livro real:** fonte original extraída do PDF e reembutida quando possível (senão mapeada, relatório diz qual), texto sobre arte/capa na posição, hifenização e justificação na língua de destino, capitular, filete, cabeçalho e número no estilo detectado, margens e cor de título do original, tabela nas larguras detectadas, notas de rodapé, sumário/índice e referências cruzadas clicáveis com números recalculados, marcadores e metadados do PDF, e conferência visual automática página a página com divergências marcadas no relatório.
 - **Mangá:** imagens ou CBZ marcados Traduzir passam por OCR no navegador, balões lidos da direita para a esquerda, tradução em lote e desenho de volta; sai CBZ + PDF + relatório. Mangá já traduzido em inglês continua direita→esquerda: escolha Mangá na chave de leitura, porque o automático pela língua pode errar.
 - **Quadrinhos ocidental:** leitura da esquerda para a direita e cor do fundo do balão amostrada do original — caixa de narração amarela continua amarela, fundo escuro ganha texto branco. Mangá e quadrinhos coexistem; a chave é Automático (japonês = mangá, resto = quadrinhos; com língua em detectar, sondagem do roteiro na primeira página: kana/kanji = mangá, latino = quadrinhos) ou manual, e a escolha manual sempre manda.
 - Nos dois, a fala é reescrita no balão, mas a **onomatopeia desenhada na cena não é apagada nem coberta**: arte intacta, notinha com asterisco ao lado e tradução no rodapé da página.
@@ -86,7 +87,7 @@ O GitHub Pages serve site, módulo e descoberta; como Pages é estático e não 
 
 ## Código e testes
 
-Código limpo, sem gambiarra: motor de diagramação único (`assets/layout.js`) para livro, mangá, quadrinhos e legendas, templates de layout reutilizáveis e módulos separados para API, exportação, audiolivro, legendas, ZIP e CDN. Testes em `tests/` usam dados sintéticos com seed fixa (nomes, endereços, faturas e valores falsos, referência Mockaroo/Faker) e documento de teste marcado **SAMPLE/VOID**, para nunca confundir com documento real — nenhum dado real em fixture. `?v=limites`: 270 KB → 2 KB.
+Código limpo, sem gambiarra: motor de diagramação único (`assets/layout.js`) para livro, mangá, quadrinhos e legendas, templates de layout reutilizáveis e módulos separados para API, exportação, audiolivro, legendas, ZIP e CDN. Testes em `tests/` usam dados sintéticos com seed fixa (nomes, endereços, faturas e valores falsos, referência Mockaroo/Faker) e documento de teste marcado **SAMPLE/VOID**, para nunca confundir com documento real — nenhum dado real em fixture. `?v=livro-real`: 270 KB → 2 KB.
 
 ## Limites honestos
 

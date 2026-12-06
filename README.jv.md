@@ -60,6 +60,7 @@ Novel visual sak layar: Wong Wedhus — saka band jazz Rubik's Cube Human Rights
 **Sing diterjemahake:** buku RPG ing PDF, manga, komik, lan subtitle (SRT, VTT, lan ASS).
 
 - **Buku:** tata letak kaca demi kaca ing ukuran lan cacah kaca asli, kolom dideteksi saka geometri (1, 2, utawa 3), seni sing nempel diekstrak lan dipasang bali ing posisine, judhul, daftar, kothak, lan tabel minangka blok, fon diatur per kaca tanpa luber, lan kredit mung ing kaca kredit. Standare padha utawa luwih apik tinimbang buku sing ditata tangan ing proyek iki; ing ngendi mudhun, layar ngelingake lan laporan penyelarasan per kaca njlentrehake — ora tau ethok-ethok padha.
+- **Buku nyata:** font asli dijupuk saka PDF lan disematake maneh yen bisa (yen ora, dipetakake, lan laporan ngandhakake endi), teks ing ndhuwur seni/sampul ing posisine, pemenggalan lan perataan kiwa-tengen ing basa tujuan, huruf wiwitan gedhe, garis, kop lan nomer kaca ing gaya sing kadeteksi, margin lan warna judhul asli, tabel ing ambane sing kadeteksi, cathetan sikil, daftar isi/indeks lan rujukan silang sing bisa diklik kanthi nomer sing dietung maneh, penanda lan metadata PDF, lan pamriksan visual otomatis kaca demi kaca kanthi beda ditandhani ing laporan.
 - **Manga:** gambar utawa CBZ sing ditandhani Terjemahake ngliwati OCR ing peramban, balon diwaca saka tengen menyang kiwa, diterjemahake berkelompok, lan digambar bali; metu CBZ + PDF + laporan. Manga sing wis diterjemahake ing basa Inggris tetep tengen→kiwa: pilih Manga ing sakelar wacan, amarga otomatis miturut basa bisa kliru.
 - **Komik Kulon:** wacan saka kiwa menyang tengen lan warna latar balon dijupuk contone saka asli — kothak narasi kuning tetep kuning, latar peteng entuk teks putih. Manga lan komik urip bebarengan; sakelare Otomatis (Jepang = manga, sisa = komik; kanthi basa ing deteksi, penelusuran aksara ing kaca kapisan: kana/kanji = manga, Latin = komik) utawa manual, lan pilihan manual tansah menang.
 - Ing kalorone, pocapan ditulis ulang ing balon, nanging **onomatope sing digambar ing adegan ora dibusak utawa ditutupi**: seni wutuh, cathetan cilik kanthi lintang ing sandhinge, lan terjemahan ing sikil kaca.
@@ -86,7 +87,7 @@ GitHub Pages nyajikake situs, modul, lan panemon; amarga Pages statis lan ora ng
 
 ## Kode lan pengujian
 
-Kode resik, tanpa tambalan asal-asalan: mesin tata letak siji (`assets/layout.js`) kanggo buku, manga, komik, lan takarir, templat tata letak sing bisa digunakake maneh, lan modul kapisah kanggo API, ekspor, buku audio, takarir, ZIP, lan CDN. Pengujian ing `tests/` nggunakake data sintetis kanthi winih tetep (jeneng, alamat, faktur, lan nilai palsu, referensi Mockaroo/Faker) lan dokumen uji bertandha **SAMPLE/VOID**, supaya ora tau kliru karo dokumen asli — ora ana data asli ing fixture. `?v=limites`: 270 KB → 2 KB.
+Kode resik, tanpa tambalan asal-asalan: mesin tata letak siji (`assets/layout.js`) kanggo buku, manga, komik, lan takarir, templat tata letak sing bisa digunakake maneh, lan modul kapisah kanggo API, ekspor, buku audio, takarir, ZIP, lan CDN. Pengujian ing `tests/` nggunakake data sintetis kanthi winih tetep (jeneng, alamat, faktur, lan nilai palsu, referensi Mockaroo/Faker) lan dokumen uji bertandha **SAMPLE/VOID**, supaya ora tau kliru karo dokumen asli — ora ana data asli ing fixture. `?v=livro-real`: 270 KB → 2 KB.
 
 ## Wates sing jujur
 

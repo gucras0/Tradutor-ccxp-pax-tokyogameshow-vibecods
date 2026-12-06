@@ -8,7 +8,8 @@ const CDN = {
   tesseract: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js',
   tesseractWorker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
   tesseractCore: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5',
-  tessdata: 'https://tessdata.projectnaptha.com/4.0.0'
+  tessdata: 'https://tessdata.projectnaptha.com/4.0.0',
+  fontkit: 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm'
 };
 const cache = new Map();
 function load(key, pick = mod => mod) {
@@ -21,6 +22,8 @@ export async function loadPdfJs() {
   return pdfjs;
 }
 export const loadPdfLib = () => load('pdfLib');
+// fontkit só quando exporta PDF com fonte original p/ reembutir (lazy).
+export const loadFontkit = () => load('fontkit', mod => mod.default || mod);
 export const loadJsZip = () => load('jsZip', mod => mod.default);
 export const loadTesseract = () => load('tesseract', mod => mod.default);
 export const tesseractPaths = () => ({

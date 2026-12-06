@@ -60,6 +60,7 @@ Tek ekranlı görsel roman: Rubik's Cube Human Rights caz grubundan, kişinin on
 **Neyi çevirir:** PDF rol yapma oyunu kitapları, manga, çizgi roman ve altyazılar (SRT, VTT ve ASS).
 
 - **Kitap:** özgünün boyutunda ve sayfa sayısında sayfa sayfa dizgi, geometriden algılanan sütunlar (1, 2 veya 3), gömülü sanat çıkarılıp yerine konur, başlıklar, listeler, kutular ve tablolar blok olarak, yazı tipi taşmadan sayfa başına ayarlanır ve kredi yalnızca kredi sayfasında. Standart, bu projede elle dizilmiş kitaplara eşit veya onlardan iyidir; kötüleştiği yerde ekran uyarır ve sayfa hizalama raporu ayrıntı verir — asla eşitmiş gibi yapmaz.
+- **Gerçek kitap:** PDF'den çıkarılan özgün yazı tipi mümkün olduğunda yeniden gömülür (aksi hâlde eşlenir ve rapor hangisi olduğunu söyler), sanat/kapak üzerindeki metin yerinde, hedef dilde hece bölme ve iki yana yaslama, büyük baş harf, çizgi, algılanan stilde üst bilgi ve sayfa numarası, özgünün kenar boşlukları ve başlık rengi, algılanan genişliklerde tablolar, dipnotlar, yeniden hesaplanmış numaralarla tıklanabilir içindekiler/dizin ve çapraz başvurular, PDF yer imleri ve üst verileri ve farkların raporda işaretlendiği sayfa sayfa otomatik görsel denetim.
 - **Manga:** Çevir olarak işaretlenen görseller veya CBZ tarayıcıda OCR'dan geçer, konuşma balonları sağdan sola okunur, toplu çeviri ve geri çizim; CBZ + PDF + rapor çıkar. İngilizceye zaten çevrilmiş manga sağ→sol kalır: okuma anahtarında Manga'yı seçin, çünkü dile göre otomatik seçim yanılabilir.
 - **Batı çizgi romanı:** soldan sağa okuma ve balon arka plan rengi özgünden örneklenir — sarı anlatım kutusu sarı kalır, koyu arka plan beyaz metin alır. Manga ve çizgi roman birlikte var olur; anahtar Otomatik (Japonca = manga, geri kalan = çizgi roman; dil algılamada iken ilk sayfada yazı yoklaması: kana/kanji = manga, Latin = çizgi roman) veya elle, ve elle seçim her zaman geçerlidir.
 - İkisinde de konuşma balona yeniden yazılır, ama **sahnede çizilmiş yansıma sözcük silinmez ve örtülmez**: sanat dokunulmamış, yanında yıldızlı küçük not ve sayfa altında çeviri.
@@ -86,7 +87,7 @@ GitHub Pages siteyi, modülü ve keşfi sunar; Pages durağan olduğu ve POST ç
 
 ## Kod ve testler
 
-Temiz kod, geçici çözümsüz: kitap, manga, çizgi roman ve altyazılar için tek dizgi motoru (`assets/layout.js`), yeniden kullanılabilir dizgi şablonları ve API, dışa aktarma, sesli kitap, altyazılar, ZIP ve CDN için ayrı modüller. `tests/` içindeki testler sabit tohumlu yapay veriler (sahte adlar, adresler, faturalar ve değerler, Mockaroo/Faker başvurusu) ve **SAMPLE/VOID** işaretli test belgesi kullanır, gerçek belgeyle asla karıştırmamak için — test düzeneklerinde gerçek veri yok. `?v=limites`: 270 KB → 2 KB.
+Temiz kod, geçici çözümsüz: kitap, manga, çizgi roman ve altyazılar için tek dizgi motoru (`assets/layout.js`), yeniden kullanılabilir dizgi şablonları ve API, dışa aktarma, sesli kitap, altyazılar, ZIP ve CDN için ayrı modüller. `tests/` içindeki testler sabit tohumlu yapay veriler (sahte adlar, adresler, faturalar ve değerler, Mockaroo/Faker başvurusu) ve **SAMPLE/VOID** işaretli test belgesi kullanır, gerçek belgeyle asla karıştırmamak için — test düzeneklerinde gerçek veri yok. `?v=livro-real`: 270 KB → 2 KB.
 
 ## Dürüst sınırlar
 

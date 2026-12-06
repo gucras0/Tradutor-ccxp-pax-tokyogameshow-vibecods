@@ -60,6 +60,7 @@ Visuel roman på én skærm: Gedemanden — fra jazzbandet Rubik's Cube Human Ri
 **Hvad den oversætter:** rollespilsbøger i PDF, manga, tegneserier og undertekster (SRT, VTT og ASS).
 
 - **Bog:** opsætning side for side i originalens størrelse og sidetal, spalter opdaget fra geometrien (1, 2 eller 3), indlejret kunst udtrukket og sat tilbage på plads, titler, lister, bokse og tabeller som blokke, skrift tilpasset pr. side uden overløb og kredit kun på kreditsiden. Standarden er lig med eller bedre end de håndopsatte bøger i dette projekt; hvor den forringes, advarer skærmen, og justeringsrapporten pr. side uddyber det — den lader aldrig, som om den er ens.
+- **Ægte bog:** originalskriften udtrukket fra PDF'en og genindlejret, når det er muligt (ellers kortlagt, og rapporten siger hvilket), tekst over kunst/omslag på plads, orddeling og lige marginer på målsproget, initial, streg, sidehoved og sidetal i den opdagede stil, originalens marginer og titelfarve, tabeller i de opdagede bredder, fodnoter, klikbar indholdsfortegnelse/register og krydshenvisninger med genberegnede tal, PDF-bogmærker og metadata samt automatisk visuel kontrol side for side med afvigelser markeret i rapporten.
 - **Manga:** billeder eller CBZ markeret Oversæt går gennem OCR i browseren, talebobler læst fra højre til venstre, oversættelse i partier og tegning tilbage; ud kommer CBZ + PDF + rapport. Manga, der allerede er oversat til engelsk, forbliver højre→venstre: vælg Manga på læsekontakten, fordi automatikken efter sprog kan tage fejl.
 - **Vestlig tegneserie:** læsning fra venstre til højre og taleboblens baggrundsfarve prøvet fra originalen — gul fortælleboks forbliver gul, mørk baggrund får hvid tekst. Manga og tegneserie eksisterer side om side; kontakten er Automatisk (japansk = manga, resten = tegneserie; med sprog på opdagelse, skriftprøve på første side: kana/kanji = manga, latinsk = tegneserie) eller manuel, og det manuelle valg bestemmer altid.
 - I begge omskrives talen i taleboblen, men den **i scenen tegnede lydord slettes ikke og dækkes ikke**: kunst intakt, lille note med stjerne ved siden af og oversættelse nederst på siden.
@@ -86,7 +87,7 @@ GitHub Pages tjener side, modul og opdagelse; da Pages er statisk og ikke udfør
 
 ## Kode og tests
 
-Ren kode, uden lapperier: eneste opsætningsmotor (`assets/layout.js`) til bog, manga, tegneserie og undertekster, genbrugelige opsætningsskabeloner og adskilte moduler til API, eksport, lydbog, undertekster, ZIP og CDN. Tests i `tests/` bruger syntetiske data med fast frø (falske navne, adresser, fakturaer og beløb, reference Mockaroo/Faker) og testdokument markeret **SAMPLE/VOID**, for aldrig at forveksle det med et virkeligt dokument — ingen virkelige data i testdata. `?v=limites`: 270 KB → 2 KB.
+Ren kode, uden lapperier: eneste opsætningsmotor (`assets/layout.js`) til bog, manga, tegneserie og undertekster, genbrugelige opsætningsskabeloner og adskilte moduler til API, eksport, lydbog, undertekster, ZIP og CDN. Tests i `tests/` bruger syntetiske data med fast frø (falske navne, adresser, fakturaer og beløb, reference Mockaroo/Faker) og testdokument markeret **SAMPLE/VOID**, for aldrig at forveksle det med et virkeligt dokument — ingen virkelige data i testdata. `?v=livro-real`: 270 KB → 2 KB.
 
 ## Ærlige grænser
 

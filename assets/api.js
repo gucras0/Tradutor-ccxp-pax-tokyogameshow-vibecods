@@ -2,12 +2,12 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib } from './cdn.js?v=limites';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=limites';
-import { createZip, bytesToBase64 } from './zip.js?v=limites';
-import { exportDocument } from './exportar.js?v=limites';
-import { splitChapters } from './audiolivro.js?v=limites';
-import { AI_PROVIDERS } from './providers.js?v=limites';
+import { loadPdfJs, loadPdfLib, loadFontkit } from './cdn.js?v=livro-real';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=livro-real';
+import { createZip, bytesToBase64 } from './zip.js?v=livro-real';
+import { exportDocument } from './exportar.js?v=livro-real';
+import { splitChapters } from './audiolivro.js?v=livro-real';
+import { AI_PROVIDERS } from './providers.js?v=livro-real';
 export { AI_PROVIDERS };
 export { createZip };
 export const API_VERSION = '1.7.0';
@@ -158,15 +158,41 @@ export async function extractPdfDocument(input) {
         fontName: item.fontName || '', fontFamily: style.fontFamily || '' };
     });
     const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
+    const fontFiles = await extractPageFonts(page, textContent).catch(() => []);
     const { columns, text } = itemsToText(items, viewport.width);
     pages.push(text);
-    const { images, boxes } = await extractPageArt(pdfjsLib, page, viewport).catch(() => ({ images: [], boxes: [] }));
+    const { images, boxes, textColors } = await extractPageArt(pdfjsLib, page, viewport)
+      .catch(() => ({ images: [], boxes: [], textColors: [] }));
+    items.forEach((item, i) => { if (textColors[i]) item.color = textColors[i]; });
     if (!images.length) warnings.push(`Página ${number}: nenhuma arte embutida extraída.`);
-    layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, boxes, fonts, number });
+    layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, boxes, fonts, fontFiles, tableColumnWidths: detectTableWidths(items, viewport.width),
+      margins: detectMargins(items, viewport.width, viewport.height),
+      headingColor: detectHeadingColor(items), number });
     page.cleanup();
   }
   await pdf.destroy();
   return { pages, pageSizes, layoutPages, warnings };
+}
+
+// Fontes originais embutidas no PDF (bytes via PDF.js commonObjs), p/
+// reembutir no livro traduzido com fontkit. Subset pode não ter glifo do
+// texto traduzido — o render confere e cai no mapeamento, relatando.
+async function extractPageFonts(page, textContent) {
+  await page.getOperatorList().catch(() => null); // força carregar fontes
+  const files = [];
+  for (const name of Object.keys(textContent.styles || {})) {
+    const font = await new Promise(resolve => {
+      try {
+        const loaded = page.commonObjs.get(name, resolve);
+        if (loaded) resolve(loaded);
+      } catch { resolve(null); }
+      setTimeout(() => resolve(null), 800);
+    });
+    if (font?.data?.length && font.data.length < 4_000_000) {
+      files.push({ name: font.name || name, data: font.data });
+    }
+  }
+  return files;
 }
 
 // Arte embutida: operator list + matriz de transformação corrente.
@@ -174,7 +200,7 @@ export async function extractPdfDocument(input) {
 async function extractPageArt(pdfjsLib, page, viewport) {
   const ops = await page.getOperatorList();
   const { OPS } = pdfjsLib;
-  const images = [], boxes = [];
+  const images = [], boxes = [], textColors = [];
   let matrix = [1, 0, 0, 1, 0, 0], fillColor = null, strokeColor = null, pendingPath = null;
   const stack = [];
   const multiply = (m, n) => [
@@ -210,6 +236,10 @@ async function extractPageArt(pdfjsLib, page, viewport) {
       }
       pendingPath = null;
     }
+    else if (fn === OPS.showText || fn === OPS.showSpacedText) {
+      // Cor exata do texto na ordem de desenho (≈ ordem dos itens).
+      textColors.push(fillColor ? [...fillColor] : null);
+    }
     else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
       const width = Math.abs(matrix[0]), height = Math.abs(matrix[3]);
       if (width < 24 || height < 24) continue;
@@ -224,7 +254,7 @@ async function extractPageArt(pdfjsLib, page, viewport) {
       });
     }
   }
-  return { images, boxes: boxes.slice(0, 80) };
+  return { images, boxes: boxes.slice(0, 80), textColors };
 }
 async function imageToPngBytes(image) {
   if (typeof document === 'undefined' || !image.data) return null;
@@ -672,8 +702,13 @@ export function buildBookDocument(project = {}) {
       return {
         width: size.width, height: size.height, number: index + 1,
         columns: geometry.columns || 2, images: geometry.images || [], boxes: geometry.boxes || [],
-        fonts: geometry.fonts || [], originalItems: geometry.items || [],
-        blocks: parseMarkdownBlocks(pagesText[index] || '')
+        fonts: geometry.fonts || [], fontFiles: geometry.fontFiles || [],
+        language: project.targetLanguage || '', originalItems: geometry.items || [],
+        marginX: geometry.margins?.marginX, marginY: geometry.margins?.marginY,
+        headingColor: geometry.headingColor || null,
+        blocks: parseMarkdownBlocks(pagesText[index] || '').map(block =>
+          block.type === 'table' && geometry.tableColumnWidths
+            ? { ...block, columnWidths: geometry.tableColumnWidths } : block)
       };
     })
   });
@@ -683,8 +718,9 @@ export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude
 
 export async function exportPdfBook(project = {}) {
   const pdfLib = await loadPdfLib();
+  const fontkit = await loadFontkit().catch(() => null);
   const { pdfBytes, report } = await renderPdfDocument(buildBookDocument(project), pdfLib,
-    { creditFooter: CREDIT_FOOTER, creditsPage: 1 });
+    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, language: project.targetLanguage });
   project.layoutReport = report;
   return pdfBytes;
 }

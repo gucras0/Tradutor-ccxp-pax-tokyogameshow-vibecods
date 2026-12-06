@@ -60,6 +60,7 @@ Single-screen visual novel: the Goat Man — from the jazz band Rubik's Cube Hum
 **What it translates:** RPG books in PDF, manga, comics and subtitles (SRT, VTT and ASS).
 
 - **Book:** page-by-page layout at the original size and page count, columns detected from the geometry (1, 2 or 3), embedded art extracted and put back in place, titles, lists, boxes and tables as blocks, font fitted per page with no overflow and credit only on the credits page. The standard is equal to or better than the hand-laid-out books in this project; where it degrades, the screen warns and the per-page alignment report details it — it never pretends to be identical.
+- **Real book:** original font extracted from the PDF and re-embedded when possible (otherwise mapped, and the report says which), text over art/cover in position, hyphenation and justification in the target language, drop cap, rule, header and page number in the detected style, margins and title color from the original, tables at the detected widths, footnotes, clickable table of contents/index and cross-references with recalculated numbers, PDF bookmarks and metadata, and automatic page-by-page visual checking with divergences marked in the report.
 - **Manga:** images or CBZ marked Translate go through OCR in the browser, balloons read right to left, batch translation and drawing back in; out come CBZ + PDF + report. Manga already translated into English stays right→left: choose Manga on the reading toggle, because automatic detection by language can get it wrong.
 - **Western comics:** left-to-right reading and balloon background color sampled from the original — a yellow narration box stays yellow, a dark background gets white text. Manga and comics coexist; the toggle is Automatic (Japanese = manga, the rest = comics; with language set to detect, a script probe on the first page: kana/kanji = manga, Latin = comics) or manual, and the manual choice always wins.
 - In both, speech is rewritten in the balloon, but **onomatopoeia drawn into the scene is neither erased nor covered**: art intact, a small asterisk note beside it and the translation at the foot of the page.
@@ -86,7 +87,7 @@ GitHub Pages serves the site, module and discovery; since Pages is static and do
 
 ## Code and tests
 
-Clean code, no hacks: a single layout engine (`assets/layout.js`) for books, manga, comics and subtitles, reusable layout templates and separate modules for API, export, audiobook, subtitles, ZIP and CDN. Tests in `tests/` use synthetic data with a fixed seed (fake names, addresses, invoices and amounts, Mockaroo/Faker reference) and a test document marked **SAMPLE/VOID**, so it is never confused with a real document — no real data in fixtures. `?v=limites`: 270 KB → 2 KB.
+Clean code, no hacks: a single layout engine (`assets/layout.js`) for books, manga, comics and subtitles, reusable layout templates and separate modules for API, export, audiobook, subtitles, ZIP and CDN. Tests in `tests/` use synthetic data with a fixed seed (fake names, addresses, invoices and amounts, Mockaroo/Faker reference) and a test document marked **SAMPLE/VOID**, so it is never confused with a real document — no real data in fixtures. `?v=livro-real`: 270 KB → 2 KB.
 
 ## Honest limits
 

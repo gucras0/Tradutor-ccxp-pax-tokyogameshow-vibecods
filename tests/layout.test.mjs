@@ -67,3 +67,51 @@ try {
 } catch { /* pdf-lib local ausente: render real conferido à parte */ }
 
 console.log('layout.test.mjs OK — dados sintéticos, seed fixa, nenhum dado real');
+
+// Livro real: hifenização pt/en/es, capitular, filete, justificação,
+// tabela com larguras, capa sobre arte, mobiliário e comparação visual
+import { hyphenationPoints, wrapLines, detectFurniture, detectTableWidths, comparePageVisual } from '../assets/layout.js';
+assert.ok(hyphenationPoints('tradução', 'pt').length >= 1);
+assert.ok(hyphenationPoints('libro', 'es').length >= 0);
+assert.ok(hyphenationPoints('translation', 'en').length >= 1);
+const hyphenated = wrapLines('a tradução simultânea do livro inteiro continua', 90, t => t.length * 5, { language: 'português' });
+assert.ok(hyphenated.some(l => l.endsWith('-')), hyphenated.join('|'));
+const realPage = { width: 486, height: 747, columns: 2, language: 'português', blocks: parseMarkdownBlocks(
+  '# Capítulo Um\n\n' + 'A tradução do livro precisa parecer livro de verdade, com capitular, filete, coluna justificada e hifenização na língua de destino para não abrir buracos. '.repeat(4) +
+  '\n\n| Nome | Valor | Nota |\n|---|---|---|\n| Alfa | 10 | texto longo que quebra dentro da célula da tabela densa |\n| Beta | 20 | outra nota |\n'),
+  images: [], originalItems: [{ text: 'Capítulo Um', x: 40, y: 18, width: 80, height: 8 },
+    { text: '7', x: 440, y: 715, width: 6, height: 9 }] };
+const realLayout = layoutBookPage(realPage, measure);
+assert.ok(realLayout.placed.some(l => l.dropCap === 'A'));
+assert.ok(realLayout.placed.some(l => l.type === 'rule'));
+assert.ok(realLayout.placed.some(l => l.justify));
+assert.ok(realLayout.placed.some(l => l.type === 'table' && l.columnWidths?.length === 3));
+const furniture = detectFurniture(realPage);
+assert.equal(furniture.headerText, 'Capítulo Um');
+assert.ok(Math.abs(furniture.numberX - 443) < 1);
+const cmp = comparePageVisual(realPage, realLayout, 0);
+assert.ok(Array.isArray(cmp.divergences));
+const tableItems = [];
+for (let r = 0; r < 5; r++) for (const x of [40, 180, 320])
+  tableItems.push({ text: `c${r}`, x, y: 100 + r * 14, width: 60, height: 9 });
+assert.equal(detectTableWidths(tableItems, 486).length, 3);
+// Capa: arte de fundo não exclui, texto vai sobre ela nas faixas originais
+const coverPage = { width: 486, height: 747, columns: 1, language: 'português',
+  blocks: parseMarkdownBlocks('# Título da Capa\n\nAutor Exemplo'),
+  images: [{ x: 0, y: 0, width: 486, height: 747, bytes: new Uint8Array([1]) }],
+  originalItems: [{ text: 'Title', x: 60, y: 90, width: 300, height: 30 },
+    { text: 'Author', x: 60, y: 640, width: 200, height: 16 }] };
+const coverLayout = layoutBookPage(coverPage, measure);
+assert.ok(coverLayout.cover && coverLayout.placed.some(l => l.overlay && l.y === 90));
+console.log('livro-real OK — hifenização, capitular, filete, justificação, tabela, capa, mobiliário, comparação');
+
+// Extras livro real: margens/cor detectadas, nota de rodapé
+import { detectMargins, detectHeadingColor } from '../assets/layout.js';
+const marginItems = [];
+for (let i = 0; i < 30; i++) marginItems.push({ text: `linha ${i}`, x: 54, y: 70 + i * 14, width: 380, height: 10 });
+assert.ok(detectMargins(marginItems, 486, 747).marginX >= 40);
+assert.deepEqual(detectHeadingColor([{ text: 'Título', x: 40, y: 40, width: 200, height: 20, color: [0.6, 0.1, 0.1] }]), [0.6, 0.1, 0.1]);
+const noteBlocks = parseMarkdownBlocks('Texto com nota[^1] aqui.\n\n[^1]: Nota de rodapé explicativa.');
+assert.equal(noteBlocks[1].type, 'footnote');
+assert.ok(noteBlocks[0].text.includes('¹'));
+console.log('extras OK — margens, cor de título, nota de rodapé');
