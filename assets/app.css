@@ -176,3 +176,5 @@ body.vn-single .vn-dialogue{padding-bottom:calc(54px + env(safe-area-inset-botto
 .scribd-plugin input[type="url"]{visibility:visible!important;opacity:1!important}
 .scribd-plugin,.scribd-plugin strong,.scribd-plugin input{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
 .vn-dialogue,.vn-text{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+#simpleOriginalPdf,#multiFilesInput{display:block!important;width:100%;min-height:52px;pointer-events:auto!important;background:#fff;color:#111;border-radius:12px;padding:10px;box-sizing:border-box}
+.vn-dialogue{max-height:72svh!important;overflow-y:auto!important}

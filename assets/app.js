@@ -328,8 +328,7 @@ document.getElementById('simpleOriginalPdf')?.addEventListener('change',event=>{
 
 function startVnTypewriter(full){
   const el=document.getElementById('vnText'); if(!el)return;
-  vnFullText=full; if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=full;return;} el.textContent=''; clearInterval(vnTypeTimer); let i=0;
-  vnTypeTimer=setInterval(()=>{ i++; el.textContent=full.slice(0,i); if(i>=full.length)clearInterval(vnTypeTimer); },14);
+  vnFullText=full; clearInterval(vnTypeTimer); el.textContent=full;
 }
 document.querySelector('.vn-dialogue')?.addEventListener('click',event=>{
   if(event.target.closest('button,input,select,label,a,textarea'))return;
