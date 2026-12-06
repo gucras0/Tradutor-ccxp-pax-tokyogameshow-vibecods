@@ -28,8 +28,27 @@ export const textBlock = (type, text, extra = {}) => ({ type, text: String(text 
 // ---------- texto: quebra, hifenização e ajuste ----------
 // Hifenização por padrões silábicos pt/en/es (vogais/ditongos/grupos
 // consonantais): quebra só com >=2 letras antes e >=3 depois do hífen.
+export function isRtlLanguage(language = '') {
+  return /hebra|עברית|hebrew|^he\b|árabe|arab|persa|farsi|urdu/i.test(String(language));
+}
+// Ordem visual p/ desenhar RTL no PDF (pdf-lib desenha na ordem dada):
+// segmentos por direção invertidos, caracteres RTL invertidos.
+export function toVisualOrder(text = '') {
+  const str = String(text);
+  if (!/[\u0590-\u05ff\u0600-\u06ff]/.test(str)) return str;
+  const tokens = str.split(/(\s+)/).filter(t => t !== '');
+  const isRtl = t => /[\u0590-\u05ff\u0600-\u06ff]/.test(t);
+  const segments = [];
+  for (const token of tokens) {
+    const rtl = isRtl(token);
+    if (segments.length && segments[segments.length - 1].rtl === rtl) segments[segments.length - 1].text += token;
+    else segments.push({ rtl, text: token });
+  }
+  return segments.reverse().map(seg => seg.rtl ? [...seg.text].reverse().join('') : seg.text).join('');
+}
 export function langCode(language = '') {
   const l = String(language).toLowerCase();
+  if (/hebra|עברית|hebrew|^he\b/.test(l)) return 'he';
   if (/portug|pt\b|brasil/.test(l)) return 'pt';
   if (/espa|spanish|castel|es\b/.test(l)) return 'es';
   if (/ingl|english|en\b/.test(l)) return 'en';
@@ -38,7 +57,7 @@ export function langCode(language = '') {
 const VOWELS = 'aeiouáéíóúâêôãõàèìòùäëïöüæœ';
 export function hyphenationPoints(word, language = 'pt') {
   const w = String(word).toLowerCase().replace(/[^a-záéíóúâêôãõàèìòùäëïöüçñ]/gi, '');
-  if (w.length < 6) return [];
+  if (w.length < 6 || /[\u0590-\u05ff]/.test(word)) return []; // hebraico não hifeniza assim
   const points = [];
   const isV = c => VOWELS.includes(c);
   for (let i = 2; i <= w.length - 3; i++) {
@@ -199,6 +218,7 @@ export function layoutBookPage(page, measure, options = {}) {
   const footnoteSpace = footnotes.length ? 16 + footnotes.length * size0(page) * 1.5 : 0;
   const bottom = page.height - margin - 14 - footnoteSpace;
   const language = options.language || page.language || 'português';
+  const rtl = isRtlLanguage(language);
   // Arte de fundo (capa/contracapa/ilustração de página inteira) NÃO exclui
   // texto: livro real escreve sobre ela. Só arte parcial desvia a coluna.
   const isBackground = img => img.width * img.height > page.width * page.height * 0.55;
@@ -212,7 +232,9 @@ export function layoutBookPage(page, measure, options = {}) {
   const slotsPerColumn = size => {
     const lineH = size * 1.28, slots = [];
     for (let c = 0; c < columns; c++) {
-      const x = margin + c * (columnWidth + gutter);
+      // RTL: primeira coluna é a da direita.
+      const col = rtl ? columns - 1 - c : c;
+      const x = margin + col * (columnWidth + gutter);
       for (let y = top; y + lineH <= bottom; y += lineH) {
         if (!blocked(x, y, columnWidth, lineH)) slots.push({ x, y, column: c });
       }
@@ -251,13 +273,13 @@ export function layoutBookPage(page, measure, options = {}) {
           for (let k = 0; k < height; k++) {
             out.push({ text: cellLines.map(l => l[k] || '').join('   '), cells: row,
               cellLines: cellLines.map(l => l[k] || ''), columnWidths: widths,
-              size: blockSize, bold: false, type: 'table', width });
+              size: blockSize, bold: false, type: 'table', width, rtl });
           }
         }
       } else {
         // Capitular: primeiro parágrafo após título (ou da página) abre com
         // letra grande de 3 linhas, como livro impresso.
-        const dropCap = block.type === 'paragraph' && (afterHeading || !out.some(l => l.text))
+        const dropCap = !rtl && block.type === 'paragraph' && (afterHeading || !out.some(l => l.text))
           && /^[A-Za-zÁÉÍÓÚÂÊÔÃÕÀÇ]/.test(block.text) && block.text.length > 120;
         const text = dropCap ? block.text.slice(1) : block.text;
         const capWidth = dropCap ? blockSize * 2.1 : 0;
@@ -280,7 +302,7 @@ export function layoutBookPage(page, measure, options = {}) {
           justify: block.type === 'paragraph' && i < lines.length - 1,
           indent: (dropCap && i < 3 ? capWidth : 0)
             + (block.type === 'paragraph' && i === 0 && !dropCap && !afterHeading && out.some(l => l.text) ? blockSize * 1.2 : 0),
-          dropCap: dropCap && i === 0 ? block.text[0] : null
+          dropCap: dropCap && i === 0 ? block.text[0] : null, rtl
         }));
         if (block.type === 'heading' && block.level === 1) {
           // Filete sob o título de capítulo, no estilo de livro.
@@ -334,7 +356,7 @@ export function layoutBookPage(page, measure, options = {}) {
       placed = lines.slice(0, slots.length).map((line, i) => ({ ...line, x: line.wide ? margin : slots[i].x, y: slots[i].y }));
     }
   }
-  return { placed, fontSize: size, columns, columnWidth, margin, fits, cover, footnotes,
+  return { placed, fontSize: size, columns, columnWidth, margin, fits, cover, footnotes, rtl,
     overflowLines: fits ? 0 : Math.max(0, expand(5.5).filter(l => l.text).length - placed.filter(l => l.text).length) };
 }
 
@@ -445,7 +467,12 @@ export function visibleLength(text = '') {
   return String(text).replace(/\{[^}]*\}/g, '').replace(/<[^>]+>/g, '').length;
 }
 // Legenda: até 2 linhas de ~42 caracteres visíveis, rebalanceada.
-export function layoutSubtitle(text = '', maxChars = 42, maxLines = 2) {
+export function layoutSubtitle(text = '', maxChars = 42, maxLines = 2, options = {}) {
+  const out = layoutSubtitleInner(text, maxChars, maxLines);
+  // Destino RTL (hebraico): marca de incorporação p/ player alinhar à direita.
+  return options.rtl && out ? out.split('\n').map(l => `\u202B${l}\u202C`).join('\n') : out;
+}
+function layoutSubtitleInner(text = '', maxChars = 42, maxLines = 2) {
   const flat = String(text).replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
   if (!flat) return '';
   if (visibleLength(flat) <= maxChars) return flat;
@@ -515,6 +542,15 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const oblique = await pdf.embedFont(StandardFonts.HelveticaOblique);
   const serif = await pdf.embedFont(StandardFonts.TimesRoman);
   const serifBold = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  // Hebraico: fonte padrão não tem glifo; Noto Sans Hebrew lazy (options).
+  let hebrew = null, hebrewBold = null;
+  if (options.hebrewFonts && (options.fontkit?.default || options.fontkit)) {
+    try {
+      pdf.registerFontkit(options.fontkit.default || options.fontkit);
+      hebrew = await pdf.embedFont(options.hebrewFonts.regular, { subset: true });
+      hebrewBold = await pdf.embedFont(options.hebrewFonts.bold, { subset: true });
+    } catch { hebrew = hebrewBold = null; }
+  }
   // 1) Fonte original extraída do PDF e reembutida (fontkit lazy via
   // options.fontkit). Teste com PDF real (Handbook Rifts) mostrou:
   // subset de livro em inglês NÃO tem glifo de ã/ç/é, e encodeText do
@@ -594,7 +630,20 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const fontRuns = (fonts, text, isBold) => {
     const entry = isBold ? fonts.bold : fonts.regular;
     const fallback = isBold ? fonts.fallbackBold : fonts.fallbackRegular;
-    if (!entry.coverage) return [{ text: safeText(text), font: entry.font }];
+    if (!entry.coverage) {
+      if (hebrew && /[\u0590-\u05ff]/.test(text)) {
+        const runs = [];
+        for (const ch of String(text)) {
+          const isHeb = /[\u0590-\u05ff]/.test(ch);
+          const runFont = isHeb ? (isBold ? hebrewBold : hebrew) : entry.font;
+          const runText = isHeb ? ch : safeText(ch);
+          if (runs.length && runs[runs.length - 1].font === runFont) runs[runs.length - 1].text += runText;
+          else runs.push({ text: runText, font: runFont });
+        }
+        return runs;
+      }
+      return [{ text: safeText(text), font: entry.font }];
+    }
     const runs = [];
     for (const ch of String(text)) {
       const covered = ch !== ' ' && entry.coverage.has(ch.codePointAt(0));
@@ -645,11 +694,14 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       const headingRgb = page.headingColor?.length >= 3
         ? rgb(page.headingColor[0], page.headingColor[1], page.headingColor[2]) : rgb(0.45, 0.08, 0.08);
       const color = line.type === 'heading' ? headingRgb : rgb(0.08, 0.06, 0.04);
-      const x = line.x + (line.indent || 0);
+      const naturalW = measure(line.text, line.size, line.bold);
+      const x = line.rtl
+        ? line.x + (line.width || layout.columnWidth) - naturalW - (line.indent || 0)
+        : line.x + (line.indent || 0);
       const y = page.height - line.y - line.size;
       const fixed = line.type === 'table' ? mono : line.type === 'box' ? oblique : null;
       // Ligaduras fi/fl só se a fonte original tiver o glifo.
-      let text = line.text;
+      let text = line.rtl ? toVisualOrder(line.text) : line.text;
       const entry = line.bold ? fonts.bold : fonts.regular;
       if (!fixed && entry.coverage?.has(0xFB01)) text = text.replace(/fi/g, 'ﬁ');
       if (!fixed && entry.coverage?.has(0xFB02)) text = text.replace(/fl/g, 'ﬂ');
@@ -668,6 +720,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         const words = text.split(' ');
         const natural = measure(text, line.size, line.bold);
         const target = line.width - (line.indent || 0);
+        if (line.rtl) { /* x já é a borda direita menos largura natural; justifica p/ esquerda */ }
         const extra = Math.max(0, target - natural) / Math.max(1, words.length - 1);
         const spaceWidth = measure(' ', line.size, line.bold);
         let cx = x;
@@ -701,11 +754,21 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       }
       if (line.type === 'table' && line.cellLines && line.columnWidths) {
         let cx = line.x;
-        line.cellLines.forEach((cell, c) => {
-          if (cell) pdfPage.drawText(safeText(cell), { x: cx + 3, y: page.height - line.y - line.size,
-            size: line.size, font: mono, color: rgb(0.08, 0.06, 0.04) });
+        const order = line.cellLines.map((cell, c) => c);
+        if (line.rtl) order.reverse();
+        for (const c of order) {
+          const cell = line.cellLines[c];
+          if (cell) {
+            const runs = fontRuns(fonts, line.rtl ? toVisualOrder(cell) : cell, false);
+            let rx = line.rtl ? cx + line.columnWidths[c] - 3 - runsWidth(runs, line.size) : cx + 3;
+            for (const run of runs) {
+              if (run.text) pdfPage.drawText(run.text, { x: rx, y: page.height - line.y - line.size,
+                size: line.size, font: run.font, color: rgb(0.08, 0.06, 0.04) });
+              rx += runsWidth([run], line.size);
+            }
+          }
           cx += line.columnWidths[c];
-        });
+        }
       } else drawLine(line);
     }
     // Grade da tabela nas larguras reais das colunas.

@@ -12,8 +12,8 @@
 // Abertura ~2 KB; app/motores/imagens sob demanda.
 let started=false;
 function start(scene){if(started)return;started=true;window.__scene=scene||0;
- const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=concordancia-tipo';document.head.append(css);
- import('./assets/app.js?v=concordancia-tipo');}
+ const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=hebraico';document.head.append(css);
+ import('./assets/app.js?v=hebraico');}
 document.getElementById('next').onclick=()=>start(1);
 addEventListener('pointerdown',()=>start(0),{once:true});
 requestIdleCallback?requestIdleCallback(()=>start(0),{timeout:1200}):setTimeout(()=>start(0),1200);

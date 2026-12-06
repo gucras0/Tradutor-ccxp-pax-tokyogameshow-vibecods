@@ -1,7 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=concordancia-tipo';
+import { createZip } from './zip.js?v=hebraico';
+import { isRtlLanguage } from './layout.js?v=hebraico';
+const dirOf = language => isRtlLanguage(language) ? 'rtl' : 'ltr';
 
 export const EXPORT_FORMATS = [
   { id: 'pdf', label: 'PDF (diagramado, para imprimir)', ext: 'pdf', mime: 'application/pdf' },
@@ -75,7 +77,7 @@ export function exportHtml(doc, { language = 'pt-BR' } = {}) {
       .map(img => `<img alt="Arte da página ${page.number ?? i + 1}" src="data:image/${img.format === 'png' ? 'png' : 'jpeg'};base64,${bytesToBase64(img.bytes)}">`).join('\n');
     return `<section class="pagina" id="pagina-${page.number ?? i + 1}">\n${images}\n${page.blocks.map(b => blockHtml(b)).join('\n')}\n</section>`;
   }).join('\n');
-  return `<!doctype html>\n<html lang="${escapeXml(language)}">\n<head>\n<meta charset="utf-8">\n` +
+  return `<!doctype html>\n<html lang="${escapeXml(language)}" dir="${dirOf(language)}">\n<head>\n<meta charset="utf-8">\n` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${escapeXml(doc.title || 'Livro traduzido')}</title>\n` +
     `<style>body{font-family:Georgia,serif;max-width:46em;margin:auto;padding:1em;line-height:1.5}` +
     `.pagina{border-bottom:1px solid #ccc;padding:1em 0}img{max-width:100%}table{border-collapse:collapse}` +
@@ -164,13 +166,13 @@ export function exportEpub(doc, { language = 'pt-BR', identifier } = {}) {
       manifest.push(`<item id="arte-${imageIndex}" href="${name}" media-type="image/${ext === 'png' ? 'png' : 'jpeg'}"/>`);
       return `<p><img alt="Arte da página ${page.number ?? i + 1}" src="${name}"/></p>`;
     }).join('\n');
-    const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}">` +
+    const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
       `<head><title>Página ${page.number ?? i + 1}</title></head><body>${images}${page.blocks.map(b => blockHtml(b)).join('\n')}</body></html>`;
     files.push({ name: `OEBPS/${pageName}`, data: content });
     manifest.push(`<item id="pagina-${i + 1}" href="${pageName}" media-type="application/xhtml+xml"/>`);
     spine.push(`<itemref idref="pagina-${i + 1}"/>`);
   });
-  const nav = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${escapeXml(language)}">` +
+  const nav = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
     `<head><title>Sumário</title></head><body><nav epub:type="toc"><ol>` +
     doc.pages.map((page, i) => `<li><a href="pagina-${String(i + 1).padStart(3, '0')}.xhtml">Página ${page.number ?? i + 1}</a></li>`).join('') +
     `</ol></nav></body></html>`;
@@ -180,7 +182,7 @@ export function exportEpub(doc, { language = 'pt-BR', identifier } = {}) {
     `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">${escapeXml(id)}</dc:identifier>` +
     `<dc:title>${escapeXml(doc.title || 'Livro traduzido')}</dc:title><dc:language>${escapeXml(language)}</dc:language>` +
     `<meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta></metadata>` +
-    `<manifest>${manifest.join('')}</manifest><spine>${spine.join('')}</spine></package>`;
+    `<manifest>${manifest.join('')}</manifest><spine page-progression-direction="${dirOf(language)}">${spine.join('')}</spine></package>`;
   files.push({ name: 'META-INF/container.xml', data: `<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>` });
   files.push({ name: 'OEBPS/content.opf', data: opf });
   return createZip(files);

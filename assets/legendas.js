@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=concordancia-tipo';
-import {layoutSubtitle,visibleLength} from './layout.js?v=concordancia-tipo';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=hebraico';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=hebraico';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=concordancia-tipo';
+export { isSubtitleFile } from './tipos.js?v=hebraico';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
@@ -87,18 +87,19 @@ function parseAss(clean, format) {
 
 export const wrapSubtitle = layoutSubtitle;
 
-export function exportSubtitles(doc) {
+export function exportSubtitles(doc, options = {}) {
+  const wrap = text => layoutSubtitle(text, 42, 2, { rtl: options.rtl });
   if (doc.format === 'ass' || doc.format === 'ssa') {
     return doc.blocks.map(block => {
       if (block.type !== 'cue') return block.text;
       const parts = [...block.parts];
-      parts[block.fields.indexOf('text')] = wrapSubtitle(block.text).replace(/\n/g, '\\N');
+      parts[block.fields.indexOf('text')] = wrap(block.text).replace(/\n/g, '\\N');
       return `Dialogue: ${parts.join(',')}`;
     }).join('\n') + '\n';
   }
   const chunks = doc.blocks.map(block => {
     if (block.type !== 'cue') return block.text;
-    let body = wrapSubtitle(block.text);
+    let body = wrap(block.text);
     if (block.voiceTag && block.speaker) body = `<v ${block.speaker}>${body}</v>`;
     const timing = `${block.start} --> ${block.end}${block.settings ? ` ${block.settings}` : ''}`;
     return [block.id, timing, body].filter(part => part !== '' && part != null).join('\n');
@@ -125,7 +126,7 @@ export async function makeSubtitles(files, options = {}) {
       options.onProgress?.({phase: 'traduzindo', batch: batch + 1, total: totalBatches, file: file.name});
       const context = cues.slice(Math.max(0, batch * batchSize - 5), batch * batchSize).map(c => c.original);
       const glossaryText = (options.glossary || []).map(t => `${t.original} = ${t.translation}`).join('; ');
-      const prompt = `Traduza estas falas de legenda de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}. Fala curta de legenda: no máximo ~42 caracteres por linha, até 2 linhas por fala, natural e fácil de ler no tempo da cena. Mantenha nomes consistentes${glossaryText ? `. Glossário: ${glossaryText}` : ''}. NÃO traduza nem remova tags como <i>, </i>, {\\an8}; mantenha-as no mesmo lugar. Se houver nome de falante no início, mantenha. Contexto das falas anteriores (não traduza, só contexto): ${JSON.stringify(context)}. Responda SÓ um JSON array de strings com exatamente ${slice.length} itens, mesma ordem.\n${JSON.stringify(slice.map(c => c.text))}`;
+      const prompt = `Traduza estas falas de legenda de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}. Fala curta de legenda: no máximo ~42 caracteres por linha, até 2 linhas por fala, natural e fácil de ler no tempo da cena. Se o destino for hebraico/RTL, escreva em ordem lógica, sem marcas de direção. Mantenha nomes consistentes${glossaryText ? `. Glossário: ${glossaryText}` : ''}. NÃO traduza nem remova tags como <i>, </i>, {\\an8}; mantenha-as no mesmo lugar. Se houver nome de falante no início, mantenha. Contexto das falas anteriores (não traduza, só contexto): ${JSON.stringify(context)}. Responda SÓ um JSON array de strings com exatamente ${slice.length} itens, mesma ordem.\n${JSON.stringify(slice.map(c => c.text))}`;
       let translated = null;
       try {
         const raw = await translateWithProvider({...options, prompt});
@@ -150,7 +151,7 @@ export async function makeSubtitles(files, options = {}) {
       '',
       ...cues.map((cue, i) => `${i + 1}. [${cue.start} --> ${cue.end}]${cue.speaker ? ` ${cue.speaker}:` : ''}${failed.has(cue) ? ' SEM TRADUÇÃO — conferir' : ''}\n   Original: ${cue.original.replace(/\n/g, ' / ')}\n   Tradução: ${wrapSubtitle(cue.text).replace(/\n/g, ' / ')}`)
     ].join('\n') + '\n';
-    results.push({name: `${base}-traduzido.${doc.format}`, text: exportSubtitles(doc), reportName: `relatorio-legendas-${base}.md`, report, cues: cues.length, failed: failed.size});
+    results.push({name: `${base}-traduzido.${doc.format}`, text: exportSubtitles(doc, { rtl: isRtlLanguage(options.targetLanguage || '') }), reportName: `relatorio-legendas-${base}.md`, report, cues: cues.length, failed: failed.size});
   }
   if (!results.length) throw new Error('Nenhum arquivo de legenda (.srt, .vtt, .ass) marcado Traduzir.');
   return {files: results, cues: results.reduce((n, r) => n + r.cues, 0), failed: results.reduce((n, r) => n + r.failed, 0)};

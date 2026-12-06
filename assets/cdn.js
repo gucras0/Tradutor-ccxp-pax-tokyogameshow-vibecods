@@ -9,7 +9,9 @@ const CDN = {
   tesseractWorker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
   tesseractCore: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5',
   tessdata: 'https://tessdata.projectnaptha.com/4.0.0',
-  fontkit: 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm'
+  fontkit: 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm',
+  hebrewFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf',
+  hebrewFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf'
 };
 const cache = new Map();
 function load(key, pick = mod => mod) {
@@ -24,6 +26,12 @@ export async function loadPdfJs() {
 export const loadPdfLib = () => load('pdfLib');
 // fontkit só quando exporta PDF com fonte original p/ reembutir (lazy).
 export const loadFontkit = () => load('fontkit', mod => mod.default || mod);
+// Fonte hebraica (Noto Sans Hebrew, OFL) só ao exportar PDF p/ hebraico.
+export async function loadHebrewFonts() {
+  const [regular, bold] = await Promise.all([CDN.hebrewFont, CDN.hebrewFontBold]
+    .map(url => fetch(url).then(r => { if (!r.ok) throw new Error('fonte hebraica'); return r.arrayBuffer(); })));
+  return { regular: new Uint8Array(regular), bold: new Uint8Array(bold) };
+}
 export const loadJsZip = () => load('jsZip', mod => mod.default);
 export const loadTesseract = () => load('tesseract', mod => mod.default);
 export const tesseractPaths = () => ({

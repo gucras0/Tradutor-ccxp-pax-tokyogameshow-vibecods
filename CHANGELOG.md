@@ -1,5 +1,14 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Suporte ao hebraico (עברית)
+
+- **Interface:** hebraico no seletor de língua (Google Translate `he` + textos próprios do Homem Cabra em hebraico), sugestão “hebraico” nas línguas e página em RTL (`dir=rtl`) ao escolher.
+- **OCR:** Tesseract `heb` para mangá/comic em hebraico; direção automática RTL e sondagem de roteiro reconhece hebraico.
+- **Livro RTL:** destino hebraico diagrama da direita para a esquerda — primeira coluna à direita, linhas alinhadas à direita, tabela com colunas invertidas, sem capitular/hifenização latina, ordem visual bidi ao desenhar e fonte Noto Sans Hebrew (OFL, lazy via CDN) para os glifos que a fonte padrão não tem.
+- **Legendas RTL:** destino hebraico sai com marca de incorporação RTL por linha (SRT/VTT/ASS), tempos intactos; prompt pede ordem lógica.
+- **Exportações:** HTML/EPUB com `dir=rtl` e EPUB com progressão de página RTL.
+- **README.he.md** completo: 34 línguas em paridade, navegação atualizada em todas.
+
 ## 06/12/2026 — Concordância completa + primeira escolha pelo tipo
 
 - **Concordância além do artigo colado:** motor novo (`assets/concordancia.js`) corrige a janela inteira do sintagma ao redor do termo do glossário — determinantes e adjetivos antes (com distância: “seu antiga Tensão Máxima” → “sua antiga…”), adjetivo/particípio depois (“Canhão de Trilho Média” → “Médio”; “foi alcançado” → “foi alcançada”), predicativo após cópula/relativo, pronome de retomada, singular/plural inclusive numeral forçando o plural do termo (“dois Canhão” → “dois Canhões”) e maiúsculas de título/tabela. Só mexe em classe conhecida em posição segura: “a média do Canhão de Trilho é alta” e “média distância” ficam intactos (falsos positivos conferidos em teste com casos reais do Rifts + SAMPLE). Relatório do livro, das legendas e do mangá/comic lista cada correção.

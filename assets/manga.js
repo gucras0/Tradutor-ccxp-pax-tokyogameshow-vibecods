@@ -2,12 +2,12 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=concordancia-tipo';
-import { createZip } from './zip.js?v=concordancia-tipo';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=concordancia-tipo';
-import { layoutBubble, wrapLines } from './layout.js?v=concordancia-tipo';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=hebraico';
+import { createZip } from './zip.js?v=hebraico';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=hebraico';
+import { layoutBubble, wrapLines } from './layout.js?v=hebraico';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=concordancia-tipo';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=hebraico';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -17,7 +17,7 @@ const OCR_LANGS = [
   [/japon|日本|japanese/i, 'jpn+jpn_vert'], [/ingl|english/i, 'eng'], [/portug/i, 'por'],
   [/espanhol|español|spanish/i, 'spa'], [/franc|français/i, 'fra'], [/alem|deutsch|german/i, 'deu'],
   [/corean|한국|korean/i, 'kor'], [/chin|中文|chinese/i, 'chi_sim'], [/taiwan|台灣|繁體/i, 'chi_tra'],
-  [/russo|русск|russian/i, 'rus'], [/italian/i, 'ita'], [/árabe|arab/i, 'ara'], [/hindi|हिन्दी/i, 'hin']
+  [/russo|русск|russian/i, 'rus'], [/italian/i, 'ita'], [/árabe|arab/i, 'ara'], [/hindi|हिन्दी/i, 'hin'], [/hebra|עברית|hebrew/i, 'heb']
 ];
 export function ocrLanguageFor(sourceLanguage = '') {
   if (/detectar|auto/i.test(sourceLanguage) || !sourceLanguage) return 'jpn+eng';
@@ -27,12 +27,12 @@ export function ocrLanguageFor(sourceLanguage = '') {
 // Agrupa linhas OCR (bbox {x0,y0,x1,y1}, text) em balões por proximidade.
 export function resolveDirection(direction = 'auto', sourceLanguage = '') {
   if (direction === 'rtl' || direction === 'ltr') return direction;
-  return /japon|日本|japanese/i.test(sourceLanguage) ? 'rtl' : 'ltr';
+  return /japon|日本|japanese|hebra|עברית|hebrew/i.test(sourceLanguage) ? 'rtl' : 'ltr';
 }
 
 // Sondagem de roteiro: kana/kanji predominante => mangá (rtl); latino => quadrinhos (ltr).
 export function scriptDirection(text = '') {
-  const jp = (String(text).match(/[\u3040-\u30ff\u4e00-\u9fff]/g) || []).length;
+  const jp = (String(text).match(/[\u3040-\u30ff\u4e00-\u9fff\u0590-\u05ff]/g) || []).length;
   const latin = (String(text).match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) || []).length;
   if (!jp && !latin) return null;
   return jp >= latin ? 'rtl' : 'ltr';

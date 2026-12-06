@@ -2,13 +2,13 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit } from './cdn.js?v=concordancia-tipo';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=concordancia-tipo';
-import { createZip, bytesToBase64 } from './zip.js?v=concordancia-tipo';
-import { exportDocument } from './exportar.js?v=concordancia-tipo';
-import { splitChapters } from './audiolivro.js?v=concordancia-tipo';
-import { AI_PROVIDERS } from './providers.js?v=concordancia-tipo';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=concordancia-tipo';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=hebraico';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=hebraico';
+import { createZip, bytesToBase64 } from './zip.js?v=hebraico';
+import { exportDocument } from './exportar.js?v=hebraico';
+import { splitChapters } from './audiolivro.js?v=hebraico';
+import { AI_PROVIDERS } from './providers.js?v=hebraico';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=hebraico';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { createZip };
@@ -721,8 +721,10 @@ export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude
 export async function exportPdfBook(project = {}) {
   const pdfLib = await loadPdfLib();
   const fontkit = await loadFontkit().catch(() => null);
+  const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
+    ? await loadHebrewFonts().catch(() => null) : null;
   const { pdfBytes, report } = await renderPdfDocument(buildBookDocument(project), pdfLib,
-    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, language: project.targetLanguage });
+    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, language: project.targetLanguage });
   project.layoutReport = report;
   return pdfBytes;
 }
@@ -734,7 +736,7 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
   for (const format of formats) {
     if (format === 'pdf') files.push({ name: 'livro-traduzido.pdf', data: await exportPdfBook(project), mime: 'application/pdf' });
     else if (format === 'markdown') files.push({ name: 'livro-inteiro-markdown.zip', data: exportMarkdownZip(project).zipBytes, mime: 'application/zip' });
-    else files.push(exportDocument(doc, format, options));
+    else files.push(exportDocument(doc, format, { language: project.targetLanguage || 'pt-BR', ...options }));
   }
   return files;
 }
