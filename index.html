@@ -6,7 +6,7 @@
   <title>Tradutor de Livros RPG</title>
   <meta name="description" content="Traduza livros de RPG no navegador, com glossário, conferência de termos e exportação em Markdown.">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="assets/app.css?v=ux-tudo-em-um">
+  <link rel="stylesheet" href="assets/app.css?v=vn-tela-unica">
 </head>
 <body>
   <div class="flag-screen" id="flagScreen"><div class="flag-card"><h2>Escolha sua língua / Choose your language</h2><p>Toque numa bandeira para entrar.</p><div class="flag-grid"><button class="flag-btn" data-language="português brasileiro"><span>🇧🇷</span>Português</button><button class="flag-btn" data-language="japonês"><span>🇯🇵</span>日本語</button><button class="flag-btn" data-language="inglês"><span>🇺🇸</span>English</button><button class="flag-btn" data-language="espanhol"><span>🇪🇸</span>Español</button><button class="flag-btn" data-language="italiano"><span>🇮🇹</span>Italiano</button><button class="flag-btn" data-language="alemão"><span>🇩🇪</span>Deutsch</button><button class="flag-btn" data-language="árabe"><span>🇸🇦</span>العربية</button><button class="flag-btn" data-language="chinês simplificado"><span>🇨🇳</span>中文</button><button class="flag-btn" data-language="chinês tradicional de Taiwan"><span>🇹🇼</span>台灣中文</button><button class="flag-btn" data-language="coreano"><span>🇰🇷</span>한국어</button><button class="flag-btn" data-language="francês"><span>🇫🇷</span>Français</button><button class="flag-btn" data-language="russo"><span>🇷🇺</span>Русский</button><button class="flag-btn" data-language="hindi"><span>🇮🇳</span>हिन्दी</button><button class="flag-btn" data-language="guarani"><span>🏳️</span>Guarani</button><div class="custom-planet"><p>Não achou sua língua? Escreva a sua língua e traga a sua IA. Estamos pensando em todo o planeta.</p><input id="customLanguage" type="text" placeholder="Sua língua: ex. yanomami, quéchua, suaíli"><input id="customAi" type="text" placeholder="Sua IA: ex. Gemini, Claude, ChatGPT, DeepSeek"><button id="customLanguageBtn" type="button">Entrar com minha língua e minha IA</button></div></div></div></div>
@@ -19,13 +19,6 @@
       Doe no meu <a href="https://www.patreon.com/c/rubikscubehumanrights" target="_blank" rel="noopener">Patreon</a>: a IA custa dois pianos por mês.<br>
       Meu website: <a href="https://humanrights.bio.link/" target="_blank" rel="noopener">humanrights.bio.link</a>.<br>
       A Companhia das Letras ainda vai usar isso.</p>
-      <button id="seniorBtn">Versão letra grande e passo a passo</button>
-      <p class="help"><strong>O que faz:</strong> deixa a letra bem grande, os botões maiores e mostra uma etapa de cada vez, explicando embaixo de cada botão o que ele faz.</p>
-      <div class="senior-nav">
-        <button id="seniorPrevBtn">Etapa anterior</button>
-        <button id="seniorNextBtn">Próxima etapa</button>
-      </div>
-      <p id="seniorStatus" class="status"></p>
     </header>
     <section>
       <h2 class="stage-title"><img class="goat-dancer" width="64" height="64" style="width:64px;height:64px;flex:0 0 64px" src="assets/cabra-anime-dancando.svg" alt="Pessoa com cabeça de cabra em estilo anime dançando"><span>Modo “Estou com sorte”</span></h2>
@@ -35,11 +28,11 @@
           <img class="vn-goat" src="assets/cabra-anime-dancando.svg" alt="Mulher cabra querendo traduzir seu livro de RPG">
           <img class="vn-goat small" src="assets/cabra-anime-dancando.svg" alt="Homem cabra ajudando a traduzir o livro de RPG">
         </div>
-        <div class="vn-dialogue"><div class="vn-page" id="vnPage">Página 1</div><div class="vn-name" id="vnName">Mulher Cabra</div><div id="vnText">Eu quero muito traduzir meu livro de RPG!</div><div class="vn-menu"><button id="vnBackBtn" type="button">Voltar</button><button class="vn-next" id="vnNextBtn" type="button">Próxima página</button><button id="vnSaveBtn" type="button">Salvar</button><button id="vnLoadBtn" type="button">Carregar</button><button id="vnLogBtn" type="button">Histórico</button><button id="vnAutoBtn" type="button">Auto</button></div><div class="game-hud" id="gameHud"></div><div class="vn-choices">
+        <div class="vn-dialogue"><div class="vn-page" id="vnPage">Página 1</div><div class="vn-name" id="vnName">Homem Cabra</div><div id="vnText">Eu sou Rubik's Cube Human Rights. Eu tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG — aquilo que você usa para louvar-me. Quer que eu guie você página por página?</div><div id="vnControls"></div><div class="vn-menu"><button id="vnBackBtn" type="button">Voltar</button><button class="vn-next" id="vnNextBtn" type="button">Próxima página</button><button id="vnSaveBtn" type="button">Salvar</button><button id="vnLoadBtn" type="button">Carregar</button><button id="vnLogBtn" type="button">Histórico</button><button id="vnAutoBtn" type="button">Auto</button></div><div class="game-hud" id="gameHud"></div><div class="vn-choices">
       <button class="vn-choice" data-quest="Introduzir o livro" data-reply="Boa escolha! Agora introduza o livro de RPG.">Quero traduzir meu livro</button>
       <button class="vn-choice" data-quest="Escolher idiomas" data-reply="Perfeito. Escolha o idioma do livro e a língua da tradução.">Escolher idiomas</button>
       <button class="vn-choice" data-quest="Apertar Estou com sorte" data-reply="Então aperte Estou com sorte e veja a barra ritual encher.">Estou com sorte</button>
-    </div><div class="vn-chat"><input id="vnChatInput" type="text" placeholder="Fale com a Mulher Cabra: traduz meu livro"><button id="vnChatBtn" type="button">Conversar</button></div></div>
+    </div><div class="vn-chat"><input id="vnChatInput" type="text" placeholder="Responda ao Homem Cabra"><button id="vnChatBtn" type="button">Conversar</button></div></div>
       </div>
       <button id="wizardBtn" type="button">Fazer cada etapa como Wizard de instalação</button>
       <div id="wizardBox" class="wizard-box" hidden><h3 id="wizardTitle"></h3><p id="wizardText"></p><button id="wizardBackBtn" type="button">Voltar</button> <button id="wizardNextBtn" type="button">Próximo</button></div>
@@ -600,7 +593,7 @@
     <footer><p>Limites: PDF escaneado precisa OCR; tabela muito densa, mapa e arte com texto embutido exigem conferência visual. Não suba livros protegidos para o repositório.</p></footer>
   </details>
   </main>
-  <script type="module" src="assets/app.js"></script>
-<iframe class="spotify-bg" title="YouTube Rubik's Cube Human Rights música inteira" src="https://www.youtube.com/embed/videoseries?list=OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM&autoplay=1" width="100%" height="152" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+  <script type="module" src="assets/app.js?v=vn-tela-unica"></script>
+<iframe class="spotify-bg" title="YouTube Rubik's Cube Human Rights — Now you and your friend, come here (4:33)" src="https://www.youtube.com/embed/videoseries?list=OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM&index=7&autoplay=1" width="100%" height="152" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
 </body>
 </html>
