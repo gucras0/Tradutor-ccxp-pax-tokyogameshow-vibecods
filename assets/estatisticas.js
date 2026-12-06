@@ -121,8 +121,9 @@ const table = (title, obj) => {
 };
 const funnelHtml = funil => {
   const max = Math.max(1, ...(funil || []).map(f => f.total));
+  const visitas = (funil || [])[0]?.total || 0;
   return '<h2>Funil: visita → tipo → começou → terminou → exportou</h2>' +
-    (funil || []).map(f => `<div class="row"><span>${esc(f.etapa)}</span><span class="bar"><i style="width:${Math.round(f.total / max * 100)}%"></i></span><b>${f.total}${max && f.etapa !== 'visita' ? ` (${Math.round(f.total / max * 100)}%)` : ''}</b></div>`).join('');
+    (funil || []).map(f => `<div class="row"><span>${esc(f.etapa)}</span><span class="bar"><i style="width:${Math.round(f.total / max * 100)}%"></i></span><b>${f.total}${f.etapa !== 'visita' ? ` (${f.total}/${visitas}${visitas ? ` = ${(f.total / visitas * 100).toFixed(2)}% das visitas` : ''})` : ''}</b></div>`).join('');
 };
 
 export function statsPanelHtml(stats) {
@@ -131,9 +132,10 @@ export function statsPanelHtml(stats) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Estatísticas — Tradutor de Livros RPG</title>
 <style>body{font-family:Georgia,serif;background:#17243d;color:#fff;max-width:760px;margin:auto;padding:20px}h1{color:#f4c542}table{width:100%;border-collapse:collapse;background:rgba(255,255,255,.08)}td{padding:8px;border-bottom:1px solid rgba(255,255,255,.2)}td:last-child{text-align:right}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.card{background:rgba(255,255,255,.1);border-radius:14px;padding:14px}.card b{font-size:2em;display:block;color:#f4c542}.row{display:grid;grid-template-columns:170px 1fr auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.15)}.bar{background:rgba(255,255,255,.12);border-radius:99px;height:16px;overflow:hidden}.bar i{display:block;height:100%;background:#f4c542;border-radius:99px}a{color:#f4c542}</style></head>
-<body><h1>📊 Estatísticas do Tradutor</h1>
+<body><img src="https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/homem-cabra-etapa-5.svg" alt="Homem Cabra com papéis e gráficos das estatísticas" loading="lazy" style="width:min(320px,80vw);border-radius:18px;display:block;margin:auto">
+<h1>📊 Estatísticas do Tradutor</h1>
 <p>Período exato dos dados: <b>${stats.periodo ? `${stats.periodo.inicio} a ${stats.periodo.fim}` : 'sem dados ainda (0 eventos)'}</b>. Números crus, zeros incluídos, percentuais sempre com numerador/denominador.</p>
-<p>Contadores agregados e anônimos. Sem IP, sem nome, sem fingerprint, sem conteúdo de livro, sem chave, sem localização precisa — só país agregado.</p>
+<p>Contadores agregados e anônimos. Sem IP, sem nome, sem fingerprint, sem conteúdo de livro, sem chave, sem localização precisa — só país agregado. Aviso honesto: acessos simultâneos podem subcontar um pouco (o contador é soma simples, sem maquiagem).</p>
 <div class="cards">
 <div class="card"><b>${e.visita || 0}</b>visitas</div>
 <div class="card"><b>${e.comecou || 0}</b>começaram</div>
