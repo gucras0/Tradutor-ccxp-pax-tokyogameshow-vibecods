@@ -29,7 +29,7 @@ function render(){
  $('back').disabled=state.scene===0;
  $('next').textContent=state.scene===4?'Estou com sorte':'Próxima página';
  const c=$('controls');c.replaceChildren();
- if(state.scene===0){c.append(button('Quero traduzir meu livro',()=>go(1)),button('Escolher idiomas',()=>go(3),'secondary'),button('Estou com sorte',()=>go(4),'secondary'))}
+ if(state.scene===0){c.append(button('Quero traduzir meu livro',()=>go(1)))}
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
@@ -53,11 +53,7 @@ function fileControls(c){
  const card=el('div',null,'card');card.append(el('strong','Adicionar múltiplos arquivos'));
  const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv';
  input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
- card.append(input,el('small','Marque cada arquivo: referência ou arquivo a ser traduzido.'));
- for(const item of state.files){
-  const row=el('div',null,'file-row');row.append(el('span',item.file.name));
-  const select=el('select');select.innerHTML='<option value="traduzir">Arquivo a ser traduzido</option><option value="referencia">Arquivo de referência</option>';select.value=item.role;select.onchange=()=>item.role=select.value;row.append(select);card.append(row);
- }
+ card.append(input,el('small','Na barra lateral flutuante, escolha o que traduzir e o que é referência.'));
  c.append(card);
 }
 async function start(){
