@@ -1,6 +1,6 @@
 # Traduttore di Libri GDR
 
-[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Slovenščina](README.sl.md) | [Українська](README.uk.md) | [Azərbaycanca](README.az.md) | [Italiano](README.it.md) | [Rumantsch](README.rm.md) | [فارسی](README.fa.md) | [Afrikaans](README.af.md) | [isiZulu](README.zu.md) | [isiXhosa](README.xh.md) | [Bahasa Indonesia](README.id.md) | [Esperanto](README.eo.md) | [Svenska](README.sv.md) | [Gaeilge](README.ga.md) | [Basa Jawa](README.jv.md)
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Slovenščina](README.sl.md) | [Українська](README.uk.md) | [Azərbaycanca](README.az.md) | [Italiano](README.it.md) | [Rumantsch](README.rm.md) | [فارسی](README.fa.md) | [Afrikaans](README.af.md) | [isiZulu](README.zu.md) | [isiXhosa](README.xh.md) | [Bahasa Indonesia](README.id.md) | [Esperanto](README.eo.md) | [Svenska](README.sv.md) | [Gaeilge](README.ga.md) | [Basa Jawa](README.jv.md) | [繁體中文（台灣）](README.zh-TW.md)
 
 Sito/PWA open-source in HTML per tradurre libri di gioco di ruolo nel browser del telefono, pubblicato su GitHub Pages, con glossario, controllo dei termini ed esportazione Markdown.
 
