@@ -216,3 +216,8 @@ async function vnChat(){
 }
 document.getElementById('vnChatBtn')?.addEventListener('click',vnChat);
 document.getElementById('vnChatInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')vnChat();});
+
+let gameState=JSON.parse(localStorage.getItem('tradutor-vn-game')||'{"hearts":1,"level":1,"quest":"Fazer login na IA"}');
+function renderGame(){ const el=document.getElementById('gameHud'); if(el)el.innerHTML=`<span>❤️ ${gameState.hearts}</span><span>Nível ${gameState.level}</span><span>Missão: ${gameState.quest}</span>`; localStorage.setItem('tradutor-vn-game',JSON.stringify(gameState)); }
+document.querySelectorAll('.vn-choice').forEach(btn=>btn.addEventListener('click',()=>{ gameState.hearts++; gameState.level++; gameState.quest=btn.dataset.quest; renderGame(); const t=document.getElementById('vnText'); if(t)t.textContent=btn.dataset.reply; }));
+renderGame();
