@@ -4,7 +4,7 @@ Histórico do site e do repositório, agrupado a partir dos commits reais (todos
 
 ## 06/12/2026 — Modo quadrinhos (ocidental) + mangá
 
-- Os dois modos coexistem, com chave de direção na tela de upload: Automático (japonês = mangá, direita→esquerda; resto = quadrinhos, esquerda→direita), Mangá ou Quadrinhos manual. Manhwa/manhua caem em quadrinhos no automático. Com língua em "detectar automaticamente", uma sondagem OCR jpn+eng na primeira página decide pelo roteiro predominante (kana/kanji = mangá RTL; latino = quadrinhos LTR).
+- Os dois modos coexistem, com chave de direção na tela de upload: Automático (japonês = mangá, direita→esquerda; resto = quadrinhos, esquerda→direita), Mangá ou Quadrinhos manual. Manhwa/manhua caem em quadrinhos no automático. Mangá já traduzido em inglês continua direita→esquerda: a chave na tela avisa esse caso e a escolha manual sempre manda sobre a detecção. Com língua em "detectar automaticamente", uma sondagem OCR jpn+eng na primeira página decide pelo roteiro predominante (kana/kanji = mangá RTL; latino = quadrinhos LTR).
 - Cor do fundo do balão amostrada dos pixels ao redor antes de apagar: caixa de narração amarela continua amarela, balão colorido mantém a cor; fundo escuro ganha texto branco.
 - Onomatopeia continua intacta, com asterisco ao lado e tradução no rodapé, nos dois modos.
 
