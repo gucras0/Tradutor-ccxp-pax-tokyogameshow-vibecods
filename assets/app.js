@@ -291,3 +291,10 @@ document.getElementById('vnLoadBtn')?.addEventListener('click',()=>{vnIndex=Math
 document.getElementById('vnLogBtn')?.addEventListener('click',()=>{const t=document.getElementById('vnText'); if(t)t.textContent=vnBacklog.slice(-5).join(' | ');});
 document.getElementById('vnAutoBtn')?.addEventListener('click',()=>{if(vnIndex<1){vnIndex=1;renderVisualNovel();}});
 renderVisualNovel();
+
+document.getElementById('simpleOriginalPdf')?.addEventListener('change',event=>{
+  const file=event.target.files?.[0]; if(!file || vnIndex!==2) return;
+  document.getElementById('vnName').textContent='Homem Cabra';
+  document.getElementById('vnText').textContent=`Obrigado! Recebi “${file.name}”. Vou guardar esse PDF como arquivo de referência e avançar a página.`;
+  setTimeout(()=>{ vnIndex=3; renderVisualNovel(); document.getElementById('vnText').textContent=`Obrigado pelo PDF “${file.name}”. Agora me diga: de que língua para qual língua eu traduzo? Exemplo: inglês para português brasileiro.`; },1200);
+});
