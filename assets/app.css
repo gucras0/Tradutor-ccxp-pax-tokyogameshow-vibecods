@@ -166,3 +166,6 @@ body.vn-single .vn-dialogue{padding-bottom:calc(54px + env(safe-area-inset-botto
 .multi-file-row{display:grid;grid-template-columns:1fr;gap:6px;margin-top:10px}
 .drive-plugin{margin-top:12px;padding:12px;border:2px solid #111;border-radius:14px;background:#fff;color:#111}
 .drive-plugin iframe{width:100%;height:320px;border:0}
+.scribd-plugin input,.drive-plugin input,.multi-files input{display:block!important;width:100%;min-height:48px;pointer-events:auto!important;position:relative;z-index:5}
+.scribd-plugin button,.drive-plugin button,.multi-files select,.vn-choices button,.vn-menu button{pointer-events:auto!important;position:relative;z-index:6}
+.visual-novel::before,.vn-stage,.band-logo{pointer-events:none!important}
