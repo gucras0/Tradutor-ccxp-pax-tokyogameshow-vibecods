@@ -1,4 +1,4 @@
-import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, extractPdfDocument, generateGlossaryWithProvider, makeBook, exportMarkdownZip, exportPdfBook, installPostMessageApi, fullAudit, uniformizeProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
+import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, extractPdfDocument, generateGlossaryWithProvider, makeBook, exportMarkdownZip, exportPdfBook, researchOnlineSources, installPostMessageApi, fullAudit, uniformizeProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
 installPostMessageApi();
 
 const $ = id => document.getElementById(id);
@@ -85,7 +85,7 @@ $('makeBookBtn').onclick=async()=>{
   if(!original){ $('simpleStatus').textContent='Coloque o PDF original primeiro.'; return; }
   rememberKey();
   try{
-    setRitualProgress(5,'Abertura do ritual: lendo o PDF original'); $('simpleStatus').textContent='Etapa 1: lendo o PDF original... a cabra está dançando.';
+    setRitualProgress(5,'Estou com sorte: pesquisando online e lendo o PDF'); $('simpleStatus').textContent='Modo Estou com sorte: pesquisando informações online e lendo o PDF original...'; const onlineSources=await researchOnlineSources(original.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' ')).catch(()=>[]); $('onlineSources').innerHTML=onlineSources.length?'<strong>Fontes pesquisadas online:</strong><br>'+onlineSources.map(s=>`<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">${escapeHtml(s.title)}</a>`).join('<br>'):'Nenhuma fonte online aberta encontrada; sigo com os PDFs e o glossário.';
     const doc=await extractPdfDocument(original);
     state.pages=doc.pages; state.pageSizes=doc.pageSizes; state.pdfName=original.name;
     if(glossaryFile){
@@ -94,7 +94,7 @@ $('makeBookBtn').onclick=async()=>{
     } else if(official){
       setRitualProgress(18,'Fonte oficial: montando o glossário'); $('simpleStatus').textContent='Etapa 2: lendo o PDF oficial traduzido e montando o glossário...';
       const officialDoc=await extractPdfDocument(official);
-      state.glossary=await generateGlossaryWithProvider({...providerOptions(),originalText:state.pages.join('\n'),officialText:officialDoc.pages.join('\n')});
+      state.glossary=await generateGlossaryWithProvider({...providerOptions(),onlineSources,originalText:state.pages.join('\n'),officialText:officialDoc.pages.join('\n')});
       setRitualProgress(30,'Glossário consagrado pela fonte oficial'); $('simpleStatus').textContent=`Glossário montado da fonte oficial: ${state.glossary.length} termo(s).`;
     }
     makeParts(); save(); render();

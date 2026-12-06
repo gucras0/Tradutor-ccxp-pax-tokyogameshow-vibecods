@@ -2,7 +2,7 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-export const API_VERSION = '1.5.0';
+export const API_VERSION = '1.6.0';
 export const API_NAME = 'tradutor-livros-rpg';
 
 export function parseGlossary(text = '') {
@@ -520,12 +520,44 @@ export async function automateTranslation(project, options = {}) {
 }
 
 
-export function buildGlossaryPrompt(originalText = '', officialText = '') {
-  return `Monte um glossário de tradução usando somente os textos abaixo. Não invente termos.\n\nFormato de saída, uma linha por termo:\ntermo original,tradução obrigatória,termos proibidos separados por ;,fonte,gênero,tipo de fonte\n\nRegras:\n- O texto oficial traduzido manda na terminologia.\n- Se não houver prova no texto oficial, não inclua o termo.\n- Marque a fonte como livro oficial traduzido e o tipo como livro-oficial.\n- Responda só com as linhas do glossário.\n\nTEXTO ORIGINAL:\n${String(originalText).slice(0, 60000)}\n\nTEXTO OFICIAL TRADUZIDO:\n${String(officialText).slice(0, 60000)}`;
+
+export async function researchOnlineSources(query, options = {}) {
+  const q = String(query || '').trim();
+  if (!q) return [];
+  const fetchFn = options.fetch || globalThis.fetch;
+  const sources = [];
+  const add = (title, url, snippet, sourceType = 'catalogo') => {
+    if (title && url && !sources.some(s => s.url === url)) sources.push({ title, url, snippet: snippet || '', sourceType, rank: sourceRank(sourceType), researchedAt: new Date().toISOString() });
+  };
+  const jobs = [
+    (async () => {
+      for (const lang of ['pt', 'en']) {
+        const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`;
+        const data = await (await fetchFn(url)).json();
+        for (const item of data?.query?.search || []) add(item.title, `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(item.title.replaceAll(' ', '_'))}`, String(item.snippet || '').replace(/<[^>]+>/g, ''), 'catalogo');
+      }
+    })(),
+    (async () => {
+      const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=pt&format=json&origin=*`;
+      const data = await (await fetchFn(url)).json();
+      for (const item of (data?.search || []).slice(0, 3)) add(item.label, item.concepturi || `https://www.wikidata.org/wiki/${item.id}`, item.description || '', 'catalogo');
+    })(),
+    (async () => {
+      const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=3`;
+      const data = await (await fetchFn(url)).json();
+      for (const item of data?.docs || []) add(item.title, `https://openlibrary.org${item.key}`, [item.author_name?.join(', '), item.first_publish_year].filter(Boolean).join(' — '), 'catalogo');
+    })()
+  ];
+  await Promise.allSettled(jobs);
+  return sources.sort((a, b) => a.rank - b.rank);
+}
+
+export function buildGlossaryPrompt(originalText = '', officialText = '', onlineSources = []) {
+  return `Monte um glossário de tradução usando somente os textos abaixo. Não invente termos.\n\nFormato de saída, uma linha por termo:\ntermo original,tradução obrigatória,termos proibidos separados por ;,fonte,gênero,tipo de fonte\n\nRegras:\n- O texto oficial traduzido manda na terminologia.\n- Se não houver prova no texto oficial, não inclua o termo.\n- Marque a fonte como livro oficial traduzido e o tipo como livro-oficial.\n- Responda só com as linhas do glossário.\n\nFONTES ONLINE PESQUISADAS AUTOMATICAMENTE (só nomes, grafias e contexto; nunca vencem o texto oficial):\n${onlineSources.map(s=>`- ${s.title}: ${s.url} — ${s.snippet}`).join('\n') || '- nenhuma'}\n\nTEXTO ORIGINAL:\n${String(originalText).slice(0, 60000)}\n\nTEXTO OFICIAL TRADUZIDO:\n${String(officialText).slice(0, 60000)}`;
 }
 
 export async function generateGlossaryWithProvider(options = {}) {
-  const text = await translateWithProvider({ ...options, prompt: buildGlossaryPrompt(options.originalText, options.officialText) });
+  const text = await translateWithProvider({ ...options, prompt: buildGlossaryPrompt(options.originalText, options.officialText, options.onlineSources || []) });
   return parseGlossary(text);
 }
 
