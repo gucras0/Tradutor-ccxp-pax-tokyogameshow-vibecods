@@ -14,7 +14,6 @@ select,input[type=text],input[type=password]{width:100%;padding:12px;border-radi
 .ritual-progress{display:flex;align-items:center;gap:14px;margin:16px 0;padding:14px;border:1px solid var(--border);border-radius:18px;background:rgb(0 0 0/.05)}.ritual-goat{width:92px;height:92px;flex:0 0 auto}.ritual-track{flex:1}.ritual-label{display:flex;justify-content:space-between;gap:12px;font-weight:800;margin-bottom:8px}.ritual-bar{height:24px;border:2px solid var(--border);border-radius:999px;overflow:hidden;background:rgb(0 0 0/.12)}.ritual-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#8f1d22,#d4a017,#2e7d32);transition:width .45s ease}.ritual-steps{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:.82rem;margin-top:8px;flex-wrap:wrap}.ritual-steps span.active{color:var(--accent);font-weight:900}
 .tutorial-comic{margin:14px 0}.tutorial-comic img{width:100%;height:auto;display:block;border:2px solid var(--border);border-radius:16px}.tutorial-comic figcaption{color:var(--muted);margin-top:8px;line-height:1.45}
 img{max-width:100%}.stage-title{align-items:center}.stage-title .goat-dancer{width:64px!important;height:64px!important;max-width:64px;flex:0 0 64px}.ritual-goat{width:82px!important;height:82px!important;max-width:82px}.ritual-label{gap:18px}.ritual-bar{display:block;min-height:24px;background:rgb(0 0 0/.22)}.ritual-steps{gap:10px 14px}.tutorial-comic{overflow:hidden}.tutorial-comic img{width:100%;max-width:100%;height:auto}
-body.senior{font-size:22px;line-height:1.65}body.senior .app{max-width:980px}body.senior section,body.senior header{padding:28px;border-width:3px}body.senior button,body.senior .file{font-size:1.25rem;padding:18px 24px;margin:10px 8px 10px 0}body.senior .help{font-size:1.2rem;color:var(--text);background:rgb(212 160 23/.16);border-left:8px solid #d4a017;padding:12px 14px;border-radius:12px}body.senior textarea,body.senior select,body.senior input{font-size:1.2rem}body.senior .tutorial-comic figcaption{font-size:1.25rem;color:var(--text);font-weight:700}body.senior .senior-only{display:block}.senior-only{display:none}.senior-nav{display:none;gap:12px;flex-wrap:wrap;margin:14px 0}body.senior .senior-nav{display:flex}
 .advanced{margin:18px 0}.advanced>summary{cursor:pointer;font-weight:900;padding:16px;border:2px solid var(--border);border-radius:16px;background:var(--surface)}#targetLanguage{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid var(--border);font-size:1.1rem}.ritual-steps span{margin-right:10px}
 .uploaded-file-name{display:inline-block;margin-left:10px;font-weight:800;color:var(--accent);overflow-wrap:anywhere}#sourceLanguage{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid var(--border);font-size:1.1rem}
 .reference-file-badge{display:inline-block;margin-left:10px;padding:4px 10px;border:2px solid #d4a017;border-radius:999px;background:rgb(212 160 23/.18);font-weight:900}
@@ -50,3 +49,28 @@ label,input,select,textarea,button{width:100%;max-width:100%}button{min-height:5
 /* Visual novel página por página */
 .visual-novel{min-height:92svh;display:flex;flex-direction:column;justify-content:flex-end;padding:0;border-radius:0;border:0;background:linear-gradient(180deg,#bfe3ff 0,#ffe9c9 52%,#7a3b5d 100%)}
 .vn-stage{flex:1;align-items:flex-end;padding:18px 8px 0}.vn-dialogue{margin:0;border-radius:24px 24px 0 0;min-height:34svh}.vn-name{display:inline-block;background:#ffd54f;color:#2b1b2e;padding:6px 14px;border-radius:999px}.vn-menu{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.vn-menu button{width:auto;min-height:40px;padding:8px 12px}.vn-page{font-weight:900;color:#ffd54f}
+/* Tela única simples: só a visual novel */
+body.vn-single{height:100svh;overflow:hidden;padding:0;background:#20142b}
+body.vn-single .app{max-width:none;width:100%;height:100svh;padding:0;margin:0}
+body.vn-single header,body.vn-single footer,body.vn-single .advanced,body.vn-single main>section:not(:first-of-type){display:none!important}
+body.vn-single main>section:first-of-type{height:100svh;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent}
+body.vn-single main>section:first-of-type>*:not(.visual-novel){display:none!important}
+body.vn-single .visual-novel{height:100svh;min-height:0;margin:0}
+body.vn-single .vn-stage{position:relative;min-height:0;padding-top:8px}
+body.vn-single .band-logo{position:absolute;left:10px;top:10px;width:74px;height:74px;object-fit:cover;margin:0;border:2px solid #fff;z-index:3}
+body.vn-single .vn-goat{max-height:34svh;transition:transform .25s,filter .25s}
+body.vn-single .visual-novel.speaking-woman .vn-goat:first-of-type,body.vn-single .visual-novel.speaking-man .vn-goat.small{transform:translateY(-8px) scale(1.05);filter:none}
+body.vn-single .visual-novel.speaking-woman .vn-goat.small,body.vn-single .visual-novel.speaking-man .vn-goat:first-of-type{filter:brightness(.72)}
+body.vn-single .vn-dialogue{display:flex;flex-direction:column;gap:8px;max-height:62svh;overflow:hidden;padding:12px 14px calc(10px + env(safe-area-inset-bottom))}
+body.vn-single #vnText{font-size:1.02rem;line-height:1.38}
+body.vn-single #vnControls{overflow-y:auto;min-height:0;padding-right:2px}
+body.vn-single #vnControls label{margin:6px 0}
+body.vn-single #vnControls input,body.vn-single #vnControls select{padding:9px}
+body.vn-single #vnControls button,body.vn-single .vn-choice{min-height:42px;padding:9px 12px;margin:4px 0}
+body.vn-single #loginSlot #copyOpenAiBtn,body.vn-single #loginSlot #aiModel,body.vn-single #loginSlot #aiEndpoint,body.vn-single #loginSlot #translatePartBtn,body.vn-single #loginSlot #translateAllBtn,body.vn-single #loginSlot label:has(#rememberKey){display:none!important}
+body.vn-single .game-hud{margin:0;padding:7px;font-size:.86rem}
+body.vn-single .vn-choices{gap:6px;margin:0}
+body.vn-single .vn-chat{grid-template-columns:1fr auto;margin:0}
+body.vn-single .vn-chat button{width:auto;min-height:44px}
+body.vn-single .spotify-bg{position:fixed;right:8px;top:8px;width:150px;height:74px;margin:0;z-index:45;border-radius:12px}
+@media(max-height:700px){body.vn-single .vn-goat{max-height:25svh}body.vn-single .vn-dialogue{max-height:70svh}body.vn-single .band-logo{width:54px;height:54px}}
