@@ -395,3 +395,4 @@ function detectWebsiteLanguage(){
     anchor.appendChild(box); }
 })();
 document.querySelectorAll('.vn-goat').forEach(img=>img.alt='Homem Cabra');
+setInterval(()=>{const img=document.querySelector('.vn-goat:not(.small)');if(img){const src=`assets/homem-cabra-etapa-${vnIndex+1}.svg`;if(!img.src.endsWith(src))img.src=src;}},250);
