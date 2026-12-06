@@ -641,11 +641,36 @@ export async function exportPdfBook(project = {}) {
   return pdf.save();
 }
 
+export function finalConcordanceCheck(project) {
+  const pairs = [['o', 'a'], ['um', 'uma'], ['seu', 'sua'], ['do', 'da'], ['no', 'na'], ['ao', 'à'], ['este', 'esta'], ['esse', 'essa'], ['aquele', 'aquela']];
+  const before = concordanceIssues(exportMarkdown(project), project.glossary || []);
+  let fixes = 0;
+  for (const part of project.parts || []) {
+    let text = part.translation || '';
+    for (const term of normalizeGlossary(project.glossary || [])) {
+      if (!['m', 'f', 'masculino', 'feminino'].includes(term.gender)) continue;
+      for (const [masc, fem] of pairs) {
+        const wrong = term.gender.startsWith('f') ? masc : fem;
+        const right = term.gender.startsWith('f') ? fem : masc;
+        text = text.replace(new RegExp(`\\b${wrong}(\\s+${escapeRegExp(term.translation)}\\b)`, 'gi'), (matched, rest) => {
+          fixes++;
+          return matchCase(right, matched) + rest;
+        });
+      }
+    }
+    part.translation = text;
+  }
+  const after = concordanceIssues(exportMarkdown(project), project.glossary || []);
+  return { before, fixes, after, ok: after.length === 0 };
+}
+
 export async function makeBook(project, options = {}) {
   const translation = await automateTranslation(project, options);
+  options.onProgress?.({ phase: 'concordancia', part: 1, total: 1 });
+  const concordance = finalConcordanceCheck(project);
   const pdfBytes = await exportPdfBook(project);
   const markdownZip = exportMarkdownZip(project);
-  return { ...translation, pdfBytes, markdownZip };
+  return { ...translation, concordance, pdfBytes, markdownZip };
 }
 
 

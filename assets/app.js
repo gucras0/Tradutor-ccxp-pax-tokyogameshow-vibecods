@@ -78,7 +78,7 @@ async function start(){
    else glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,onlineSources:online,originalText:pages.join('\n'),officialText:text,targetLanguage:state.target}).catch(()=>[]));
   }
   const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});project.pageSizes=sizes;
-  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,onProgress:({part,total})=>{state.progress=35+part/total*60;render()}});
+  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;render()}});
   download('livro-traduzido.pdf',result.pdfBytes,'application/pdf');
   download('livro-inteiro-markdown.zip',result.markdownZip.zipBytes,'application/zip');
   state.progress=100;state.status='Livro pronto para imprimir. Baixei o PDF e o Markdown inteiro em ZIP.';render();
