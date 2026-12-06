@@ -65,7 +65,7 @@ Visuel roman på én skærm: Gedemanden — fra jazzbandet Rubik's Cube Human Ri
 
 ### Eksportér og lyt
 
-- **Eksportér bogen som:** opsat PDF, DOCX, EPUB, HTML, Markdown-ZIP (hel bog delt i kapitler, rapporter, oprindelse, justering og projekt til at genoptage) og TXT — valgt på den afsluttende skærm, alle fra samme dokument, indlejret kunst med.
+- **Eksportér bogen som:** opsat PDF, DOCX, EPUB, MOBI, HTML, Markdown-ZIP (hel bog delt i kapitler, rapporter, oprindelse, justering og projekt til at genoptage) og TXT — valgt på den afsluttende skærm, alle fra samme dokument, indlejret kunst med.
 - **Lydbog:** synlig på den afsluttende skærm ved siden af eksporten, selv før oversættelse; bagefter læser den den oversatte bog i kapitler med apparatets stemmer — lytte, pause, fortsætte, skifte kapitel, hastighed, tonehøjde og fortællermanuskript i Markdown/TXT. ⚠ Advarsel på skærmen: læsningen bruger dit apparats stemme; nedhentning af MP3 kun med TTS-tjeneste og din egen nøgle — browseren laver ikke lydfilen.
 
 ## AI-muligheder

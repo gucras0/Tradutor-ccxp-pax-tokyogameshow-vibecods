@@ -65,7 +65,7 @@ Visuele roman op één scherm: de Geitenman — van de jazzband Rubik's Cube Hum
 
 ### Exporteren en luisteren
 
-- **Het boek exporteren als:** opgemaakte PDF, DOCX, EPUB, HTML, Markdown-ZIP (heel boek verdeeld in hoofdstukken, rapporten, herkomst, uitlijning en project om te hervatten) en TXT — gekozen op het afsluitende scherm, allemaal uit hetzelfde document, ingebedde kunst erbij.
+- **Het boek exporteren als:** opgemaakte PDF, DOCX, EPUB, MOBI, HTML, Markdown-ZIP (heel boek verdeeld in hoofdstukken, rapporten, herkomst, uitlijning en project om te hervatten) en TXT — gekozen op het afsluitende scherm, allemaal uit hetzelfde document, ingebedde kunst erbij.
 - **Luisterboek:** zichtbaar op het afsluitende scherm naast de export, zelfs vóór het vertalen; daarna leest het het vertaalde boek per hoofdstuk met de stemmen van het apparaat — luisteren, pauzeren, doorgaan, hoofdstuk wisselen, snelheid, toonhoogte en vertelscript in Markdown/TXT. ⚠ Waarschuwing op het scherm: het lezen gebruikt de stem van je apparaat; MP3 downloaden alleen met TTS-dienst en eigen sleutel — de browser maakt het audiobestand niet.
 
 ## AI-opties

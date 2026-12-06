@@ -65,7 +65,7 @@ Novela visual peteĩ pantalla añónteva: Ava Kavaju — banda de jazz Rubik's C
 
 ### Ñeguenohẽ ha ñehendu
 
-- **Eguenohẽ aranduka:** PDF diagramado, DOCX, EPUB, HTML, Markdown ZIP (aranduka tuichakue oñemboja'óva capítulo-kuérape, informe, procedencia, alineación ha proyecto oñepyrũ jey hag̃ua) ha TXT-pe — ojeiporavóva pantalla pahápe, mayma peteĩ documento-gui, arte oĩva ryepýpe oñondive.
+- **Eguenohẽ aranduka:** PDF diagramado, DOCX, EPUB, MOBI, HTML, Markdown ZIP (aranduka tuichakue oñemboja'óva capítulo-kuérape, informe, procedencia, alineación ha proyecto oñepyrũ jey hag̃ua) ha TXT-pe — ojeiporavóva pantalla pahápe, mayma peteĩ documento-gui, arte oĩva ryepýpe oñondive.
 - **Audiolibro:** ojehecha pantalla pahápe ñeguenohẽ ykére, ombohasa mboyve jepe; upéi omoñe'ẽ aranduka ombohasapyréva capítulo capítulo aparato ñe'ẽ ndive — ehendu, emombyta, ehasa tenonde, emoambue capítulo, pya'e, tono ha narración guion Markdown/TXT-pe. ⚠ Ñemomandu'a pantalla-pe: ñemoñe'ẽ oiporu nde aparato ñe'ẽ; MP3 oguejy hag̃ua servicio TTS ha nde clave añónte — navegador ndojapói audio archivo.
 
 ## IA jeiporavo

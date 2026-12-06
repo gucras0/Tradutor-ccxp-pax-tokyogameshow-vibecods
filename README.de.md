@@ -65,7 +65,7 @@ Visueller Roman auf einem einzigen Bildschirm: Der Ziegenmann — von der Jazzba
 
 ### Exportieren und hören
 
-- **Das Buch exportieren als:** gesetztes PDF, DOCX, EPUB, HTML, Markdown-ZIP (ganzes Buch nach Kapiteln geteilt, Berichte, Herkunft, Ausrichtung und Projekt zum Fortsetzen) und TXT — auf dem abschließenden Bildschirm gewählt, alle aus demselben Dokument, eingebettete Kunst dabei.
+- **Das Buch exportieren als:** gesetztes PDF, DOCX, EPUB, MOBI, HTML, Markdown-ZIP (ganzes Buch nach Kapiteln geteilt, Berichte, Herkunft, Ausrichtung und Projekt zum Fortsetzen) und TXT — auf dem abschließenden Bildschirm gewählt, alle aus demselben Dokument, eingebettete Kunst dabei.
 - **Hörbuch:** auf dem abschließenden Bildschirm neben dem Export sichtbar, sogar vor dem Übersetzen; danach liest es das übersetzte Buch nach Kapiteln mit den Stimmen des Geräts — hören, pausieren, fortsetzen, Kapitel wechseln, Geschwindigkeit, Tonhöhe und Erzählskript in Markdown/TXT. ⚠ Warnung auf dem Bildschirm: Das Lesen benutzt die Stimme deines Geräts; MP3 herunterladen nur mit TTS-Dienst und eigenem Schlüssel — der Browser erzeugt die Audiodatei nicht.
 
 ## KI-Optionen

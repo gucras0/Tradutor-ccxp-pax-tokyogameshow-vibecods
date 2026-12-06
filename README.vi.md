@@ -65,7 +65,7 @@ Visual novel một màn hình: Người Dê — của ban nhạc jazz Rubik's Cu
 
 ### Xuất và nghe
 
-- **Xuất sách thành:** PDF đã dàn trang, DOCX, EPUB, HTML, Markdown ZIP (toàn bộ sách chia theo chương, báo cáo, nguồn gốc, căn chỉnh và dự án để tiếp tục) và TXT — chọn ở màn hình cuối, tất cả từ cùng một tài liệu, tranh nhúng đi kèm.
+- **Xuất sách thành:** PDF đã dàn trang, DOCX, EPUB, MOBI, HTML, Markdown ZIP (toàn bộ sách chia theo chương, báo cáo, nguồn gốc, căn chỉnh và dự án để tiếp tục) và TXT — chọn ở màn hình cuối, tất cả từ cùng một tài liệu, tranh nhúng đi kèm.
 - **Sách nói:** hiện ở màn hình cuối cạnh phần xuất, ngay cả trước khi dịch; sau đó đọc sách đã dịch theo chương bằng giọng của thiết bị — nghe, tạm dừng, tiếp tục, đổi chương, tốc độ, cao độ và kịch bản dẫn truyện Markdown/TXT. ⚠ Cảnh báo trên màn hình: việc đọc dùng giọng của thiết bị của bạn; tải MP3 chỉ với dịch vụ TTS và khóa của bạn — trình duyệt không tạo tệp âm thanh.
 
 ## Tùy chọn AI

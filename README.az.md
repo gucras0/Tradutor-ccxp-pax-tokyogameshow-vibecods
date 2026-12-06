@@ -65,7 +65,7 @@ Tək ekranlı vizual novella: Keçi Adam — Rubik's Cube Human Rights caz qrupu
 
 ### İxrac və dinləmə
 
-- **Kitabı ixrac edin:** tərtib olunmuş PDF, DOCX, EPUB, HTML, Markdown ZIP (fəsillərə bölünmüş bütün kitab, hesabatlar, mənşə, uyğunlaşdırma və davam etmək üçün layihə) və TXT — son ekranda seçilir, hamısı eyni sənəddən, daxili qrafika birlikdə.
+- **Kitabı ixrac edin:** tərtib olunmuş PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (fəsillərə bölünmüş bütün kitab, hesabatlar, mənşə, uyğunlaşdırma və davam etmək üçün layihə) və TXT — son ekranda seçilir, hamısı eyni sənəddən, daxili qrafika birlikdə.
 - **Audiokitab:** tərcümədən əvvəl də son ekranda ixracın yanında görünür; sonra tərcümə olunmuş kitabı cihazın səsləri ilə fəsillərlə oxuyur — dinləmək, fasilə, davam etmək, fəsil dəyişmək, sürət, ton və Markdown/TXT-də nəql ssenarisi. ⚠ Ekranda xəbərdarlıq: oxuma cihazınızın səsindən istifadə edir; MP3 yalnız TTS xidməti və öz açarınızla endirilə bilər — brauzer audio faylı yaratmır.
 
 ## Süni intellekt seçimləri

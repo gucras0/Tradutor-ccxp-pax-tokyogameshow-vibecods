@@ -65,7 +65,7 @@ Novela visual de pantalla única: el Hombre Cabra — de la banda de jazz Rubik'
 
 ### Exportar y escuchar
 
-- **Exportar el libro en:** PDF maquetado, DOCX, EPUB, HTML, Markdown ZIP (libro entero dividido por capítulos, informes, procedencia, alineación y proyecto para retomar) y TXT — elegidos en la pantalla final, todos del mismo documento, con el arte incrustado incluido.
+- **Exportar el libro en:** PDF maquetado, DOCX, EPUB, MOBI, HTML, Markdown ZIP (libro entero dividido por capítulos, informes, procedencia, alineación y proyecto para retomar) y TXT — elegidos en la pantalla final, todos del mismo documento, con el arte incrustado incluido.
 - **Audiolibro:** visible en la pantalla final junto a la exportación, incluso antes de traducir; después lee el libro traducido por capítulos con las voces del aparato — escuchar, pausar, continuar, cambiar de capítulo, velocidad, tono y guion de narración en Markdown/TXT. ⚠ Advertencia en pantalla: la lectura usa la voz de tu aparato; descargar MP3 solo con un servicio de TTS y tu propia clave — el navegador no genera el archivo de audio.
 
 ## Opciones de IA

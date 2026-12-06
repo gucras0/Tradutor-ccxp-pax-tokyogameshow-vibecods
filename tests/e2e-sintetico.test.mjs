@@ -43,9 +43,9 @@ for (const format of ['docx', 'epub', 'html', 'txt', 'markdown']) {
 }
 const zip = api.exportMarkdownZip(project);
 check('Markdown ZIP por capítulos', () => assert.ok(zip.zipBytes.length > 100 && zip.chapters.length >= 1));
-check('formatos declarados incluem pdf/docx/epub/html/markdown/txt', () => {
+check('formatos declarados incluem pdf/docx/epub/mobi/html/markdown/txt', () => {
   const ids = EXPORT_FORMATS.map(f => f.id || f);
-  for (const f of ['pdf', 'docx', 'epub', 'html', 'markdown', 'txt']) assert.ok(ids.includes(f), f);
+  for (const f of ['pdf', 'docx', 'epub', 'mobi', 'html', 'markdown', 'txt']) assert.ok(ids.includes(f), f);
 });
 
 // 3. Mangá/quadrinhos: direção, ordem e parse fala/onomatopeia

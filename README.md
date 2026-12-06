@@ -65,7 +65,7 @@ Visual novel de tela única: o Homem Cabra — da banda de jazz Rubik's Cube Hum
 
 ### Exportar e ouvir
 
-- **Exportar o livro em:** PDF diagramado, DOCX, EPUB, HTML, Markdown ZIP (livro inteiro dividido por capítulos, relatórios, procedência, alinhamento e projeto para retomar) e TXT — escolhidos na tela final, todos do mesmo documento, arte embutida junto.
+- **Exportar o livro em:** PDF diagramado, DOCX, EPUB, MOBI, HTML, Markdown ZIP (livro inteiro dividido por capítulos, relatórios, procedência, alinhamento e projeto para retomar) e TXT — escolhidos na tela final, todos do mesmo documento, arte embutida junto.
 - **Audiolivro:** visível na tela final junto da exportação, mesmo antes de traduzir; depois lê o livro traduzido por capítulos com as vozes do aparelho — ouvir, pausar, continuar, trocar de capítulo, velocidade, tom e roteiro de narração em Markdown/TXT. ⚠ Advertência na tela: a leitura usa a voz do seu aparelho; baixar MP3 só com serviço de TTS e chave sua — o navegador não gera o arquivo de áudio.
 
 ## Opções de IA

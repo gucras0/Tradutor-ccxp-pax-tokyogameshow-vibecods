@@ -65,7 +65,7 @@ Inoveli ebonwayo yesikrini esisodwa: iNdoda yeMbuzi — evela eqenjini le-jazz i
 
 ### Thumela futhi ulalele
 
-- **Thumela incwadi ku:** i-PDF ehleliwe, DOCX, EPUB, HTML, Markdown ZIP (incwadi yonke ihlukaniswe ngezahluko, imibiko, umsuka, ukuhambisana nephrojekthi yokuqhubeka) ne-TXT — kukhethwe esikrinini sokugcina, konke kudokhumenti efanayo, ubuciko obufakiwe ndawonye.
+- **Thumela incwadi ku:** i-PDF ehleliwe, DOCX, EPUB, MOBI, HTML, Markdown ZIP (incwadi yonke ihlukaniswe ngezahluko, imibiko, umsuka, ukuhambisana nephrojekthi yokuqhubeka) ne-TXT — kukhethwe esikrinini sokugcina, konke kudokhumenti efanayo, ubuciko obufakiwe ndawonye.
 - **Incwadi elalelwayo:** ibonakala esikrinini sokugcina eduze nokuthumela, ngisho ngaphambi kokuhumusha; bese ifunda incwadi ehunyushiwe ngezahluko ngamazwi edivayisi — lalela, misa kancane, qhubeka, shintsha isahluko, isivinini, iphimbo nombhalo wokulandisa ku-Markdown/TXT. ⚠ Isixwayiso esikrinini: ukufunda kusebenzisa izwi ledivayisi yakho; ukulanda i-MP3 ngesevisi ye-TTS nokhiye wakho kuphela — isiphequluli asilidali ifayela lomsindo.
 
 ## Izinketho zobuhlakani bokwenziwa

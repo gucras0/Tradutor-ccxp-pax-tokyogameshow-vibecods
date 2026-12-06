@@ -65,7 +65,7 @@ Inoveli ebonwayo yesikrini esinye: iNdoda yeBhokhwe — evela kwiqela le-jazz i-
 
 ### Thumela kwaye umamele
 
-- **Thumela incwadi ku:** i-PDF eyiliweyo, DOCX, EPUB, HTML, Markdown ZIP (incwadi yonke yahlulwe ngezahluko, iingxelo, imvelaphi, ukulungelelaniswa neprojekthi yokuqhubeka) ne-TXT — kukhethwe kwisikrini sokugqibela, konke kuxwebhu olunye, ubugcisa obufakiweyo kunye.
+- **Thumela incwadi ku:** i-PDF eyiliweyo, DOCX, EPUB, MOBI, HTML, Markdown ZIP (incwadi yonke yahlulwe ngezahluko, iingxelo, imvelaphi, ukulungelelaniswa neprojekthi yokuqhubeka) ne-TXT — kukhethwe kwisikrini sokugqibela, konke kuxwebhu olunye, ubugcisa obufakiweyo kunye.
 - **Incwadi emanyelwayo:** ibonakala kwisikrini sokugqibela ecaleni kokuthumela, nangaphambi kokuguqulela; emva koko ifunda incwadi eguqulelweyo ngezahluko ngamazwi esixhobo — mamela, yima kancinane, qhubeka, tshintsha isahluko, isantya, iphimbo nombhalo wokubalisa kwi-Markdown/TXT. ⚠ Isilumkiso esikrinini: ukufunda kusebenzisa ilizwi lesixhobo sakho; ukukhuphela i-MP3 ngenkonzo ye-TTS nesitshixo sakho kuphela — isikhangeli asiyenzi ifayile yesandi.
 
 ## Ukhetho lobukrelekrele bokwenziwa

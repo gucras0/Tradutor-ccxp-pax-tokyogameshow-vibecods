@@ -65,7 +65,7 @@ Novella visuala d'in sulet visur: l'Um-Chavra — da la band da jazz Rubik's Cub
 
 ### Exportar e tadlar
 
-- **Exportar il cudesch en:** PDF cun layout, DOCX, EPUB, HTML, Markdown ZIP (entir cudesch dividì per chapitels, rapports, provenienza, allineament e project per cuntinuar) e TXT — tscherni sin il visur final, tuts dal medem document, art integrada ensemen.
+- **Exportar il cudesch en:** PDF cun layout, DOCX, EPUB, MOBI, HTML, Markdown ZIP (entir cudesch dividì per chapitels, rapports, provenienza, allineament e project per cuntinuar) e TXT — tscherni sin il visur final, tuts dal medem document, art integrada ensemen.
 - **Audiocudesch:** visibel sin il visur final sper l'export, schizunt avant translatar; suenter legia el il cudesch translatà per chapitels cun las vuschs da l'apparat — tadlar, pausar, cuntinuar, midar chapitel, sveltezza, tun e script da narraziun en Markdown/TXT. ⚠ Avertiment sin il visur: la lectura dovra la vusch da voss apparat; telechargiar MP3 mo cun in servetsch TTS e vossa clav — il navigatur na generescha betg la datoteca d'audio.
 
 ## Opziuns d'IA

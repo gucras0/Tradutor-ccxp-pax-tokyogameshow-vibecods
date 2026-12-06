@@ -65,7 +65,7 @@ Tek ekranlı görsel roman: Rubik's Cube Human Rights caz grubundan, kişinin on
 
 ### Dışa aktar ve dinle
 
-- **Kitabı şuraya dışa aktar:** dizgili PDF, DOCX, EPUB, HTML, Markdown ZIP (bölümlere ayrılmış bütün kitap, raporlar, köken, hizalama ve devam projesi) ve TXT — son ekranda seçilir, hepsi aynı belgeden, gömülü sanat birlikte.
+- **Kitabı şuraya dışa aktar:** dizgili PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (bölümlere ayrılmış bütün kitap, raporlar, köken, hizalama ve devam projesi) ve TXT — son ekranda seçilir, hepsi aynı belgeden, gömülü sanat birlikte.
 - **Sesli kitap:** çeviriden önce bile son ekranda dışa aktarmanın yanında görünür; sonra çevrilmiş kitabı aygıtın sesleriyle bölümler halinde okur — dinle, duraklat, sürdür, bölüm değiştir, hız, perde ve Markdown/TXT anlatım betiği. ⚠ Ekranda uyarı: okuma aygıtınızın sesini kullanır; MP3 indirme yalnızca TTS hizmeti ve kendi anahtarınızla — tarayıcı ses dosyasını üretmez.
 
 ## Yapay zekâ seçenekleri

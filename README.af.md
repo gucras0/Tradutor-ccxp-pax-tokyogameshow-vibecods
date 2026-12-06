@@ -65,7 +65,7 @@ Visuele roman op een skerm: die Bokman — van die jazzgroep Rubik's Cube Human 
 
 ### Uitvoer en luister
 
-- **Voer die boek uit in:** uitgelegde PDF, DOCX, EPUB, HTML, Markdown ZIP (hele boek volgens hoofstukke verdeel, verslae, herkoms, belyning en projek om voort te gaan) en TXT — gekies op die finale skerm, almal uit dieselfde dokument, ingebedde kuns saam.
+- **Voer die boek uit in:** uitgelegde PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (hele boek volgens hoofstukke verdeel, verslae, herkoms, belyning en projek om voort te gaan) en TXT — gekies op die finale skerm, almal uit dieselfde dokument, ingebedde kuns saam.
 - **Oudioboek:** sigbaar op die finale skerm langs die uitvoer, selfs voor vertaling; daarna lees dit die vertaalde boek volgens hoofstukke met die toestel se stemme — luister, pouseer, gaan voort, verander hoofstuk, spoed, toonhoogte en vertel-skrif in Markdown/TXT. ⚠ Waarskuwing op die skerm: die lees gebruik jou toestel se stem; MP3 aflaai net met ’n TTS-diens en jou eie sleutel — die blaaier genereer nie die oudiolêer nie.
 
 ## KI-opsies

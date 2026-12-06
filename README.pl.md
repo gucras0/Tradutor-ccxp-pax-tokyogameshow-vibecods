@@ -65,7 +65,7 @@ Powieść wizualna na jednym ekranie: Człowiek Koza — z zespołu jazzowego Ru
 
 ### Eksport i słuchanie
 
-- **Eksportuj książkę do:** złożonego PDF, DOCX, EPUB, HTML, Markdown ZIP (cała książka podzielona na rozdziały, raporty, pochodzenie, wyrównanie i projekt do wznowienia) i TXT — wybierane na ekranie końcowym, wszystkie z tego samego dokumentu, osadzona grafika razem.
+- **Eksportuj książkę do:** złożonego PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (cała książka podzielona na rozdziały, raporty, pochodzenie, wyrównanie i projekt do wznowienia) i TXT — wybierane na ekranie końcowym, wszystkie z tego samego dokumentu, osadzona grafika razem.
 - **Audiobook:** widoczny na ekranie końcowym obok eksportu, jeszcze przed tłumaczeniem; potem czyta przetłumaczoną książkę rozdziałami głosami urządzenia — słuchać, pauza, kontynuować, zmienić rozdział, prędkość, ton i scenariusz narracji w Markdown/TXT. ⚠ Ostrzeżenie na ekranie: czytanie używa głosu twojego urządzenia; pobrać MP3 można tylko z usługą TTS i twoim kluczem — przeglądarka nie generuje pliku audio.
 
 ## Opcje AI

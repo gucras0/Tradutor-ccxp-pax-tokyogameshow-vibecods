@@ -65,7 +65,7 @@ Single-screen visual novel: the Goat Man — from the jazz band Rubik's Cube Hum
 
 ### Export and listen
 
-- **Export the book as:** laid-out PDF, DOCX, EPUB, HTML, Markdown ZIP (the whole book split by chapters, reports, provenance, alignment and the project to resume) and TXT — chosen on the final screen, all from the same document, embedded art included.
+- **Export the book as:** laid-out PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (the whole book split by chapters, reports, provenance, alignment and the project to resume) and TXT — chosen on the final screen, all from the same document, embedded art included.
 - **Audiobook:** visible on the final screen next to the export options, even before translating; afterwards it reads the translated book by chapters with the device voices — listen, pause, resume, switch chapters, speed, pitch and a narration script in Markdown/TXT. ⚠ Warning on screen: playback uses your device voice; downloading MP3 only with a TTS service and your own key — the browser does not generate the audio file.
 
 ## AI options

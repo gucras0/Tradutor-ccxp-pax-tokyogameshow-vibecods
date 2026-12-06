@@ -65,7 +65,7 @@ Unuekrana vida novelo: la Kapro-Viro — el la ĵazbando Rubik's Cube Human Righ
 
 ### Eksporti kaj aŭskulti
 
-- **Eksporti la libron en:** aranĝita PDF, DOCX, EPUB, HTML, Markdown ZIP (tuta libro dividita laŭ ĉapitroj, raportoj, deveno, vicigo kaj projekto por daŭrigi) kaj TXT — elektitaj sur la fina ekrano, ĉiuj el la sama dokumento, enmetita arto kune.
+- **Eksporti la libron en:** aranĝita PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (tuta libro dividita laŭ ĉapitroj, raportoj, deveno, vicigo kaj projekto por daŭrigi) kaj TXT — elektitaj sur la fina ekrano, ĉiuj el la sama dokumento, enmetita arto kune.
 - **Aŭdlibro:** videbla sur la fina ekrano apud la eksportado, eĉ antaŭ tradukado; poste ĝi legas la tradukitan libron laŭ ĉapitroj per la voĉoj de la aparato — aŭskulti, paŭzi, daŭrigi, ŝanĝi ĉapitron, rapido, tonalto kaj rakonta skripto en Markdown/TXT. ⚠ Averto sur la ekrano: la legado uzas la voĉon de via aparato; elŝuti MP3 nur per TTS-servo kaj via propra ŝlosilo — la retumilo ne generas la aŭddosieron.
 
 ## Opcioj de artefarita inteligenteco

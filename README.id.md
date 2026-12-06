@@ -65,7 +65,7 @@ Novel visual satu layar: Manusia Kambing — dari band jazz Rubik's Cube Human R
 
 ### Ekspor dan dengar
 
-- **Ekspor buku ke:** PDF tertata, DOCX, EPUB, HTML, Markdown ZIP (seluruh buku dibagi per bab, laporan, asal-usul, penyelarasan, dan proyek untuk dilanjutkan), dan TXT — dipilih di layar akhir, semuanya dari dokumen yang sama, seni tertanam ikut.
+- **Ekspor buku ke:** PDF tertata, DOCX, EPUB, MOBI, HTML, Markdown ZIP (seluruh buku dibagi per bab, laporan, asal-usul, penyelarasan, dan proyek untuk dilanjutkan), dan TXT — dipilih di layar akhir, semuanya dari dokumen yang sama, seni tertanam ikut.
 - **Buku audio:** terlihat di layar akhir di samping ekspor, bahkan sebelum menerjemahkan; sesudahnya membaca buku terjemahan per bab dengan suara perangkat — dengar, jeda, lanjutkan, ganti bab, kecepatan, nada, dan naskah narasi Markdown/TXT. ⚠ Peringatan di layar: pembacaan menggunakan suara perangkat Anda; mengunduh MP3 hanya dengan layanan TTS dan kunci Anda — peramban tidak membuat berkas audio.
 
 ## Opsi AI

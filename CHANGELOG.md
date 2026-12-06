@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Exportação MOBI
+
+- **MOBI (Kindle antigo)** no seletor da tela final: gerador PalmDB + PalmDOC/MOBI + EXTH em JS puro (`assets/exportar.js`), HTML simples UTF-8 sem compressão, sem CDN nova. Formato legado — Kindle atual prefere EPUB. Validado com dados sintéticos SAMPLE por parser próprio no teste (estrutura, headers e texto recuperável); sem kindlegen/ebook-convert no ambiente para conferir abertura.
+
 ## 06/12/2026 — Worker REST publicado na Cloudflare
 
 - API REST no ar em https://tradutor-livros-rpg-api.guca0.workers.dev (Worker `tradutor-livros-rpg-api`, subdomínio `guca0.workers.dev`), conferida ao vivo com `GET /v1/info` e `POST /v1/glossary/parse`. READMEs das 33 línguas, `docs/API.md` e `api/v1/info.json` atualizados com a URL real.

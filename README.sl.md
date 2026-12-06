@@ -65,7 +65,7 @@ Vizualna novela na enem zaslonu: Kozji človek — iz jazz skupine Rubik's Cube 
 
 ### Izvoz in poslušanje
 
-- **Izvozite knjigo v:** postavljeni PDF, DOCX, EPUB, HTML, Markdown ZIP (cela knjiga, razdeljena po poglavjih, poročila, poreklo, poravnava in projekt za nadaljevanje) in TXT — izbrani na končnem zaslonu, vsi iz istega dokumenta, vgrajena grafika skupaj.
+- **Izvozite knjigo v:** postavljeni PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (cela knjiga, razdeljena po poglavjih, poročila, poreklo, poravnava in projekt za nadaljevanje) in TXT — izbrani na končnem zaslonu, vsi iz istega dokumenta, vgrajena grafika skupaj.
 - **Zvočna knjiga:** vidna na končnem zaslonu ob izvozu, še pred prevajanjem; potem bere prevedeno knjigo po poglavjih z glasovi naprave — poslušati, premor, nadaljevati, zamenjati poglavje, hitrost, ton in scenarij pripovedovanja v Markdown/TXT. ⚠ Opozorilo na zaslonu: branje uporablja glas vaše naprave; prenesti MP3 je mogoče samo s storitvijo TTS in vašim ključem — brskalnik ne ustvari zvočne datoteke.
 
 ## Možnosti umetne inteligence

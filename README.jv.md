@@ -65,7 +65,7 @@ Novel visual sak layar: Wong Wedhus — saka band jazz Rubik's Cube Human Rights
 
 ### Ekspor lan ngrungokake
 
-- **Ekspor buku menyang:** PDF tertata, DOCX, EPUB, HTML, Markdown ZIP (buku wutuh dibagi per bab, laporan, asal-usul, penyelarasan, lan proyek kanggo diterusake), lan TXT — dipilih ing layar pungkasan, kabeh saka dokumen sing padha, seni sing nempel melu.
+- **Ekspor buku menyang:** PDF tertata, DOCX, EPUB, MOBI, HTML, Markdown ZIP (buku wutuh dibagi per bab, laporan, asal-usul, penyelarasan, lan proyek kanggo diterusake), lan TXT — dipilih ing layar pungkasan, kabeh saka dokumen sing padha, seni sing nempel melu.
 - **Buku audio:** katon ing layar pungkasan ing sandhinge ekspor, malah sadurunge nerjemahake; sabanjure maca buku terjemahan per bab kanthi swara piranti — ngrungokake, ngaso, nerusake, ngganti bab, kacepetan, nada, lan naskah narasi Markdown/TXT. ⚠ Pènget ing layar: wacan nggunakake swara piranti sampeyan; ngundhuh MP3 mung kanthi layanan TTS lan kunci sampeyan — peramban ora gawe berkas audio.
 
 ## Pilihan AI

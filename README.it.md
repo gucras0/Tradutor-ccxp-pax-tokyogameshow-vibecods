@@ -65,7 +65,7 @@ Romanzo visivo a schermo unico: l'Uomo Capra — della band jazz Rubik's Cube Hu
 
 ### Esportare e ascoltare
 
-- **Esportare il libro in:** PDF impaginato, DOCX, EPUB, HTML, Markdown ZIP (libro intero diviso per capitoli, rapporti, provenienza, allineamento e progetto per riprendere) e TXT — scelti nella schermata finale, tutti dallo stesso documento, arte incorporata inclusa.
+- **Esportare il libro in:** PDF impaginato, DOCX, EPUB, MOBI, HTML, Markdown ZIP (libro intero diviso per capitoli, rapporti, provenienza, allineamento e progetto per riprendere) e TXT — scelti nella schermata finale, tutti dallo stesso documento, arte incorporata inclusa.
 - **Audiolibro:** visibile nella schermata finale accanto all'esportazione, anche prima di tradurre; dopo legge il libro tradotto per capitoli con le voci dell'apparecchio — ascoltare, mettere in pausa, continuare, cambiare capitolo, velocità, tono e copione di narrazione in Markdown/TXT. ⚠ Avvertenza sullo schermo: la lettura usa la voce del tuo apparecchio; scaricare MP3 solo con servizio TTS e chiave tua — il browser non genera il file audio.
 
 ## Opzioni di IA

@@ -1,12 +1,13 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
-// PDF fica no renderPdfDocument; aqui DOCX, EPUB, HTML, Markdown e TXT,
-// sem CDN nova — DOCX/EPUB são ZIP de XML montados com assets/zip.js.
-import { createZip } from './zip.js?v=audiolivro-visivel';
+// PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
+// sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
+import { createZip } from './zip.js?v=mobi';
 
 export const EXPORT_FORMATS = [
   { id: 'pdf', label: 'PDF (diagramado, para imprimir)', ext: 'pdf', mime: 'application/pdf' },
   { id: 'docx', label: 'DOCX (Word)', ext: 'docx', mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
   { id: 'epub', label: 'EPUB (e-reader)', ext: 'epub', mime: 'application/epub+zip' },
+  { id: 'mobi', label: 'MOBI (Kindle antigo)', ext: 'mobi', mime: 'application/x-mobipocket-ebook' },
   { id: 'html', label: 'HTML', ext: 'html', mime: 'text/html;charset=utf-8' },
   { id: 'markdown', label: 'Markdown (ZIP por capítulos)', ext: 'zip', mime: 'application/zip' },
   { id: 'txt', label: 'TXT (texto puro)', ext: 'txt', mime: 'text/plain;charset=utf-8' }
@@ -185,6 +186,102 @@ export function exportEpub(doc, { language = 'pt-BR', identifier } = {}) {
   return createZip(files);
 }
 
+// ---------- MOBI (PalmDB + PalmDOC/MOBI + EXTH, JS puro, sem compressão) ----------
+// Formato legado: Kindle atual prefere EPUB; MOBI serve para aparelhos antigos.
+// Texto em HTML simples UTF-8, registros de 4096 bytes, sem imagens embutidas.
+function mobiHtml(doc) {
+  const pages = doc.pages.map((page, i) =>
+    (i ? '<mbp:pagebreak/>' : '') + page.blocks.map(b => blockHtml(b)).join('\n')).join('\n');
+  return `<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">` +
+    `<title>${escapeXml(doc.title || 'Livro traduzido')}</title></head><body>` +
+    `<h1>${escapeXml(doc.title || 'Livro traduzido')}</h1>\n${pages}\n</body></html>`;
+}
+export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
+  const encoder = new TextEncoder();
+  const title = String(doc.title || 'Livro traduzido');
+  const text = encoder.encode(mobiHtml(doc));
+  const RECORD_SIZE = 4096;
+  const textRecords = [];
+  for (let i = 0; i < text.length; i += RECORD_SIZE) textRecords.push(text.subarray(i, i + RECORD_SIZE));
+  if (!textRecords.length) textRecords.push(new Uint8Array(0));
+  const fcisIndex = textRecords.length + 1, flisIndex = fcisIndex + 1;
+
+  // EXTH: autor (100) e título atualizado (503), registros alinhados a 4 bytes.
+  const exthRecords = [[100, author], [503, title]].map(([type, value]) => {
+    const data = encoder.encode(value);
+    const length = 8 + data.length, padded = Math.ceil(length / 4) * 4;
+    const record = new Uint8Array(padded), view = new DataView(record.buffer);
+    view.setUint32(0, type); view.setUint32(4, length); record.set(data, 8);
+    return record;
+  });
+  const exthLength = 12 + exthRecords.reduce((n, r) => n + r.length, 0);
+  const MOBI_LENGTH = 232;
+  const fullName = encoder.encode(title);
+  const record0 = new Uint8Array(16 + MOBI_LENGTH + exthLength + fullName.length);
+  const v = new DataView(record0.buffer);
+  // PalmDOC header (16 bytes): compressão 1 = nenhuma.
+  v.setUint16(0, 1); v.setUint32(4, text.length);
+  v.setUint16(8, textRecords.length); v.setUint16(10, RECORD_SIZE);
+  // MOBI header.
+  const m = 16;
+  record0.set(encoder.encode('MOBI'), m);
+  v.setUint32(m + 4, MOBI_LENGTH); v.setUint32(m + 8, 2); // tipo livro
+  v.setUint32(m + 12, 65001); // UTF-8
+  v.setUint32(m + 16, 0x54524144); // uid 'TRAD'
+  v.setUint32(m + 20, 6); // versão do arquivo
+  for (const off of [24, 28, 32, 36, 40, 44, 48, 52, 56, 60]) v.setUint32(m + off, 0xFFFFFFFF);
+  v.setUint32(m + 64, fcisIndex); // primeiro registro não-livro
+  v.setUint32(m + 68, 16 + MOBI_LENGTH + exthLength); // offset do nome completo
+  v.setUint32(m + 72, fullName.length);
+  v.setUint32(m + 76, 0x0416); // locale pt-BR
+  v.setUint32(m + 88, 6); // versão mínima
+  v.setUint32(m + 92, 0xFFFFFFFF); // sem imagens
+  v.setUint32(m + 112, 0x40); // EXTH presente
+  v.setUint32(m + 148, 0xFFFFFFFF); v.setUint32(m + 152, 0xFFFFFFFF); // sem DRM
+  v.setUint16(m + 164, 1); v.setUint16(m + 166, textRecords.length);
+  v.setUint32(m + 168, 1);
+  v.setUint32(m + 172, fcisIndex); v.setUint32(m + 176, 1);
+  v.setUint32(m + 180, flisIndex); v.setUint32(m + 184, 1);
+  v.setUint32(m + 196, 0xFFFFFFFF);
+  // EXTH header + registros, depois o nome completo.
+  const e = 16 + MOBI_LENGTH;
+  record0.set(encoder.encode('EXTH'), e);
+  v.setUint32(e + 4, exthLength); v.setUint32(e + 8, exthRecords.length);
+  let pos = e + 12;
+  for (const record of exthRecords) { record0.set(record, pos); pos += record.length; }
+  record0.set(fullName, pos);
+
+  const fcis = new Uint8Array(44), fv = new DataView(fcis.buffer);
+  fcis.set(encoder.encode('FCIS')); fv.setUint32(4, 20); fv.setUint32(8, 16);
+  fv.setUint32(12, 1); fv.setUint32(20, text.length); fv.setUint32(28, 32);
+  fv.setUint32(32, 8); fv.setUint32(36, 1); fv.setUint32(40, 1);
+  const flis = new Uint8Array(44), lv = new DataView(flis.buffer);
+  flis.set(encoder.encode('FLIS')); lv.setUint32(4, 8); lv.setUint32(8, 65);
+  lv.setUint32(20, 0xFFFFFFFF); lv.setUint32(24, 1); lv.setUint32(28, 3);
+  lv.setUint32(32, 3); lv.setUint32(36, 1); lv.setUint32(40, 0xFFFFFFFF);
+  const records = [record0, ...textRecords, fcis, flis,
+    new Uint8Array([0xE9, 0x8E, 0x0D, 0x0A])]; // EOF
+
+  // PalmDB header (78 bytes) + tabela de registros + gap de 2 bytes.
+  const headerLength = 78 + records.length * 8 + 2;
+  const total = headerLength + records.reduce((n, r) => n + r.length, 0);
+  const out = new Uint8Array(total), ov = new DataView(out.buffer);
+  const name = encoder.encode(title.normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^\x20-\x7E]/g, '')).subarray(0, 31);
+  out.set(name, 0);
+  const macTime = Math.floor(Date.now() / 1000) + 2082844800; // época 1904
+  ov.setUint32(36, macTime); ov.setUint32(40, macTime);
+  out.set(encoder.encode('BOOK'), 60); out.set(encoder.encode('MOBI'), 64);
+  ov.setUint16(76, records.length);
+  let offset = headerLength;
+  records.forEach((record, i) => {
+    ov.setUint32(78 + i * 8, offset);
+    ov.setUint32(78 + i * 8 + 4, i); // atributos 0 + uid sequencial
+    out.set(record, offset); offset += record.length;
+  });
+  return out;
+}
+
 // Um formato -> {name, data, mime}. PDF e Markdown ZIP têm caminho próprio
 // no api.js (renderPdfDocument / exportMarkdownZip); aqui os demais.
 export function exportDocument(doc, format, options = {}) {
@@ -194,6 +291,7 @@ export function exportDocument(doc, format, options = {}) {
   const encoder = new TextEncoder();
   const data = format === 'docx' ? exportDocx(doc)
     : format === 'epub' ? exportEpub(doc, options)
+    : format === 'mobi' ? exportMobi(doc, options)
     : format === 'html' ? encoder.encode(exportHtml(doc, options))
     : format === 'txt' ? encoder.encode(exportTxt(doc))
     : format === 'markdown' ? encoder.encode(exportMarkdownDoc(doc))

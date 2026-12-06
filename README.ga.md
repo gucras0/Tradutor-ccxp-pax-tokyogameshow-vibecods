@@ -65,7 +65,7 @@ Tá síceolaíocht seo ar eolas: teanga an choilíneora a labhairt amhail is dá
 
 ### Easpórtáil agus éisteacht
 
-- **Easpórtáil an leabhar i:** PDF leagtha amach, DOCX, EPUB, HTML, Markdown ZIP (leabhar iomlán roinnte de réir caibidlí, tuarascálacha, bunús, ailíniú agus tionscadal le leanúint ar aghaidh) agus TXT — roghnaithe ar an scáileán deiridh, gach ceann ón doiciméad céanna, ealaín leabaithe in éineacht.
+- **Easpórtáil an leabhar i:** PDF leagtha amach, DOCX, EPUB, MOBI, HTML, Markdown ZIP (leabhar iomlán roinnte de réir caibidlí, tuarascálacha, bunús, ailíniú agus tionscadal le leanúint ar aghaidh) agus TXT — roghnaithe ar an scáileán deiridh, gach ceann ón doiciméad céanna, ealaín leabaithe in éineacht.
 - **Closleabhar:** infheicthe ar an scáileán deiridh in aice leis an easpórtáil, fiú roimh aistriú; ansin léann sé an leabhar aistrithe de réir caibidlí le glórtha an ghléis — éisteacht, sos, leanúint, caibidil a athrú, luas, tuinairde agus script insinte i Markdown/TXT. ⚠ Foláireamh ar an scáileán: úsáideann an léamh glór do ghléis; MP3 a íoslódáil le seirbhís TTS agus d’eochair féin amháin — ní ghineann an brabhsálaí an comhad fuaime.
 
 ## Roghanna intleachta saorga

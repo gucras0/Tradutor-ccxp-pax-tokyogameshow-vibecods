@@ -4,7 +4,7 @@
 import assert from 'node:assert';
 import { seededRandom, syntheticBookPage } from './synthetic.mjs';
 import { createDocument, parseMarkdownBlocks } from '../assets/layout.js';
-import { exportDocument, exportDocx, exportEpub, exportHtml, exportTxt } from '../assets/exportar.js';
+import { exportDocument, exportDocx, exportEpub, exportHtml, exportMobi, exportTxt } from '../assets/exportar.js';
 
 const rand = seededRandom(42);
 const doc = createDocument({
@@ -39,8 +39,32 @@ assert.ok(html.startsWith('<!doctype html>') && html.includes('<table>') && html
 const txt = exportTxt(doc);
 assert.ok(txt.includes('--- página 1 ---') && txt.includes('SAMPLE'));
 
-for (const format of ['docx', 'epub', 'html', 'txt', 'markdown']) {
+// MOBI: parser próprio confere PalmDB/PalmDOC/MOBI/EXTH e texto recuperável
+// (sem kindlegen/ebook-convert no ambiente; Kindle atual prefere EPUB).
+const mobi = exportMobi(doc);
+const mv = new DataView(mobi.buffer, mobi.byteOffset, mobi.byteLength);
+const ascii = (off, len) => new TextDecoder('latin1').decode(mobi.subarray(off, off + len));
+assert.equal(ascii(60, 4), 'BOOK'); assert.equal(ascii(64, 4), 'MOBI');
+const nRecords = mv.getUint16(76);
+const offsets = Array.from({ length: nRecords }, (_, i) => mv.getUint32(78 + i * 8));
+assert.ok(offsets.every((o, i) => o > 0 && (i === 0 || o > offsets[i - 1])));
+const rec0 = offsets[0], rv = new DataView(mobi.buffer, mobi.byteOffset + rec0);
+assert.equal(rv.getUint16(0), 1, 'PalmDOC sem compressão');
+const textLength = rv.getUint32(4), nText = rv.getUint16(8);
+assert.equal(rv.getUint16(10), 4096);
+assert.equal(ascii(rec0 + 16, 4), 'MOBI');
+assert.equal(rv.getUint32(16 + 12), 65001, 'UTF-8');
+assert.equal(rv.getUint32(16 + 112) & 0x40, 0x40, 'EXTH presente');
+const exth = rec0 + 16 + rv.getUint32(16 + 4);
+assert.equal(ascii(exth, 4), 'EXTH');
+assert.ok(ascii(exth, rv.getUint32(16 + rv.getUint32(16 + 4) + 4)).includes('SAMPLE'));
+const recovered = new TextDecoder().decode(Buffer.concat(
+  Array.from({ length: nText }, (_, i) => mobi.subarray(offsets[i + 1], offsets[i + 2]))).subarray(0, textLength));
+assert.ok(recovered.includes('SAMPLE') && recovered.includes('<table>'));
+assert.deepEqual([...mobi.subarray(offsets[nRecords - 1])], [0xE9, 0x8E, 0x0D, 0x0A], 'EOF');
+
+for (const format of ['docx', 'epub', 'mobi', 'html', 'txt', 'markdown']) {
   const file = exportDocument(doc, format);
   assert.ok(file.data.length > 100 && file.name.startsWith('livro-traduzido.'), format);
 }
-console.log('exportar.test.mjs OK — DOCX/EPUB/HTML/TXT/Markdown sintéticos SAMPLE');
+console.log('exportar.test.mjs OK — DOCX/EPUB/MOBI/HTML/TXT/Markdown sintéticos SAMPLE');

@@ -65,7 +65,7 @@ Roman visuel en un seul écran : l'Homme Chèvre — du groupe de jazz Rubik's C
 
 ### Exporter et écouter
 
-- **Exporter le livre en :** PDF mis en page, DOCX, EPUB, HTML, Markdown ZIP (livre entier divisé par chapitres, rapports, provenance, alignement et projet pour reprendre) et TXT — choisis sur l'écran final, tous depuis le même document, illustrations intégrées incluses.
+- **Exporter le livre en :** PDF mis en page, DOCX, EPUB, MOBI, HTML, Markdown ZIP (livre entier divisé par chapitres, rapports, provenance, alignement et projet pour reprendre) et TXT — choisis sur l'écran final, tous depuis le même document, illustrations intégrées incluses.
 - **Livre audio :** visible sur l'écran final à côté de l'export, même avant de traduire ; ensuite il lit le livre traduit par chapitres avec les voix de l'appareil — écouter, mettre en pause, continuer, changer de chapitre, vitesse, hauteur et script de narration en Markdown/TXT. ⚠ Avertissement à l'écran : la lecture utilise la voix de votre appareil ; télécharger un MP3 uniquement avec un service de TTS et votre propre clé — le navigateur ne génère pas le fichier audio.
 
 ## Options d'IA

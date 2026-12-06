@@ -65,7 +65,7 @@ Visuell roman på en enda skärm: Getmannen — från jazzbandet Rubik's Cube Hu
 
 ### Exportera och lyssna
 
-- **Exportera boken som:** satt PDF, DOCX, EPUB, HTML, Markdown-ZIP (hel bok delad i kapitel, rapporter, ursprung, justering och projekt för att återuppta) och TXT — valda på den avslutande skärmen, alla från samma dokument, inbäddad konst med.
+- **Exportera boken som:** satt PDF, DOCX, EPUB, MOBI, HTML, Markdown-ZIP (hel bok delad i kapitel, rapporter, ursprung, justering och projekt för att återuppta) och TXT — valda på den avslutande skärmen, alla från samma dokument, inbäddad konst med.
 - **Ljudbok:** synlig på den avslutande skärmen bredvid exporten, även före översättning; efteråt läser den den översatta boken i kapitel med apparatens röster — lyssna, pausa, fortsätta, byta kapitel, hastighet, tonhöjd och berättarmanus i Markdown/TXT. ⚠ Varning på skärmen: läsningen använder din apparats röst; nedladdning av MP3 bara med TTS-tjänst och din egen nyckel — webbläsaren skapar inte ljudfilen.
 
 ## AI-alternativ
