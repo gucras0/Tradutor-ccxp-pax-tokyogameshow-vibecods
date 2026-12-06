@@ -2,12 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit } from './cdn.js?v=fonte-reembutida';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=fonte-reembutida';
-import { createZip, bytesToBase64 } from './zip.js?v=fonte-reembutida';
-import { exportDocument } from './exportar.js?v=fonte-reembutida';
-import { splitChapters } from './audiolivro.js?v=fonte-reembutida';
-import { AI_PROVIDERS } from './providers.js?v=fonte-reembutida';
+import { loadPdfJs, loadPdfLib, loadFontkit } from './cdn.js?v=concordancia-tipo';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=concordancia-tipo';
+import { createZip, bytesToBase64 } from './zip.js?v=concordancia-tipo';
+import { exportDocument } from './exportar.js?v=concordancia-tipo';
+import { splitChapters } from './audiolivro.js?v=concordancia-tipo';
+import { AI_PROVIDERS } from './providers.js?v=concordancia-tipo';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=concordancia-tipo';
+export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { createZip };
 export const API_VERSION = '1.7.0';
@@ -135,7 +137,7 @@ export function exportReport(project) {
   return `# Relatório de tradução\n\nPDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n\n` +
     project.parts.map((part, i) =>
       `## Parte ${i + 1} · páginas ${part.start}–${part.end}\nStatus: ${part.status}\n\n${part.report || 'Sem conferência.'}`
-    ).join('\n\n');
+    ).join('\n\n') + '\n\n' + correctionsReport(project.concordanceCorrections || []) + '\n';
 }
 
 // Extrai texto COM geometria (posição/fonte), colunas detectadas e arte
@@ -401,21 +403,6 @@ export function uniformizeProject(project) {
     part.status = qa.ok ? 'conferida' : 'com problema';
   }
   return { substitutions, recommendations: resolved.recommendations, remaining: findRejectedVariants(project) };
-}
-
-export function concordanceIssues(text = '', glossary = []) {
-  const issues = [];
-  const masculine = ['o', 'um', 'seu', 'do', 'no', 'ao', 'este', 'esse', 'aquele'];
-  const feminine = ['a', 'uma', 'sua', 'da', 'na', 'à', 'esta', 'essa', 'aquela'];
-  for (const term of normalizeGlossary(glossary)) {
-    if (!['m', 'f', 'masculino', 'feminino'].includes(term.gender)) continue;
-    const wrong = term.gender.startsWith('f') ? masculine : feminine;
-    for (const article of wrong) {
-      const pattern = new RegExp(`\\b${article}\\s+${escapeRegExp(term.translation)}\\b`, 'gi');
-      if (pattern.test(text)) issues.push(`Possível concordância errada: "${article} ${term.translation}" (${term.gender}).`);
-    }
-  }
-  return issues;
 }
 
 function countMatches(text, pattern) {
@@ -739,33 +726,11 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
   return files;
 }
 
-// Concordância final sobre uma lista de textos (livro, balões, legendas) —
-// antes mangá/legendas montavam um projeto falso só para reusar isto.
-export function applyConcordance(texts = [], glossary = []) {
-  const pairs = [['o', 'a'], ['um', 'uma'], ['seu', 'sua'], ['do', 'da'], ['no', 'na'], ['ao', 'à'], ['este', 'esta'], ['esse', 'essa'], ['aquele', 'aquela']];
-  const before = concordanceIssues(texts.join('\n'), glossary);
-  let fixes = 0;
-  const corrected = texts.map(text => {
-    let out = String(text || '');
-    for (const term of normalizeGlossary(glossary)) {
-      if (!['m', 'f', 'masculino', 'feminino'].includes(term.gender)) continue;
-      for (const [masc, fem] of pairs) {
-        const wrong = term.gender.startsWith('f') ? masc : fem;
-        const right = term.gender.startsWith('f') ? fem : masc;
-        out = out.replace(new RegExp(`\\b${wrong}(\\s+${escapeRegExp(term.translation)}\\b)`, 'gi'), (matched, rest) => {
-          fixes++;
-          return matchCase(right, matched) + rest;
-        });
-      }
-    }
-    return out;
-  });
-  const after = concordanceIssues(corrected.join('\n'), glossary);
-  return { texts: corrected, before, fixes, after, ok: after.length === 0 };
-}
+// Concordância final: motor em concordancia.js (janela inteira do sintagma).
 export function finalConcordanceCheck(project) {
   const result = applyConcordance((project.parts || []).map(part => part.translation || ''), project.glossary || []);
   (project.parts || []).forEach((part, i) => { part.translation = result.texts[i]; });
+  project.concordanceCorrections = result.corrections;
   return result;
 }
 // Parse tolerante de JSON array devolvido pela IA (antes duplicado em

@@ -1,5 +1,11 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Concordância completa + primeira escolha pelo tipo
+
+- **Concordância além do artigo colado:** motor novo (`assets/concordancia.js`) corrige a janela inteira do sintagma ao redor do termo do glossário — determinantes e adjetivos antes (com distância: “seu antiga Tensão Máxima” → “sua antiga…”), adjetivo/particípio depois (“Canhão de Trilho Média” → “Médio”; “foi alcançado” → “foi alcançada”), predicativo após cópula/relativo, pronome de retomada, singular/plural inclusive numeral forçando o plural do termo (“dois Canhão” → “dois Canhões”) e maiúsculas de título/tabela. Só mexe em classe conhecida em posição segura: “a média do Canhão de Trilho é alta” e “média distância” ficam intactos (falsos positivos conferidos em teste com casos reais do Rifts + SAMPLE). Relatório do livro, das legendas e do mangá/comic lista cada correção.
+- **Auditoria de concordância do próprio site:** interface pt/en/ja/es, README em português e descrições conferidos; corrigidos “livro de RPG” → “livros de RPG” na abertura, “tu aparato” → “tu dispositivo” no espanhol, “Quadrinhos ocidental” → “Quadrinhos ocidentais” e “sua ia/rpg” → “sua IA/RPG” no README.
+- **Primeira escolha pelo tipo, sem redundância:** a pessoa escolhe primeiro **Livro de RPG / Mangá / Comic (quadrinhos) / Legenda** e o fluxo inteiro segue só aquele tipo — upload aceita os formatos dele (referência continua livre), textos só os pertinentes, direção já decidida pela escolha (mangá direita→esquerda, comic esquerda→direita; seletor redundante removido), exportações e audiolivro só no livro. Homem Cabra, IA/chave, línguas, referência e “Estou com sorte” mantidos; abertura continua ~2 KB.
+
 ## 06/12/2026 — Fonte reembutida testada com PDF real (Handbook Rifts)
 
 - **Bug achado e corrigido:** sem `fontExtraProperties` o PDF.js não entregava os bytes da fonte e a reembutição nunca acontecia no site (caía sempre no mapeamento).

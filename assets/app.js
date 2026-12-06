@@ -1,10 +1,10 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=fonte-reembutida';
-import {isMangaFile,isSubtitleFile,measuredLimits} from './tipos.js?v=fonte-reembutida';
+import {AI_PROVIDERS} from './providers.js?v=concordancia-tipo';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=concordancia-tipo';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=fonte-reembutida`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=concordancia-tipo`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -17,13 +17,13 @@ if(!$('language')){const sel=el0('select');sel.id='language';sel.setAttribute('a
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
  const credits=el0('p');credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção.</small>';
  $('dialogue').append(credits);}
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,comicDirection:'auto',reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
-const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help you translate. I translate: RPG books in PDF, manga, comics and SRT, VTT and ASS subtitles. This method uses other books as reference for translation and vocabulary. At the end you export PDF, DOCX, EPUB, MOBI, HTML, Markdown or TXT, and can listen to the audiobook by chapters. ⚠ Warning: the audiobook uses your device voice; MP3 only with a TTS service and your own key. Step by step?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、翻訳を手伝いに来ました。翻訳できるもの：PDFのRPGの本、マンガ、コミック、SRT・VTT・ASS字幕。この方法は他の本を翻訳と語彙の参考に使います。最後にPDF、DOCX、EPUB、MOBI、HTML、Markdown、TXTで書き出し、章ごとにオーディオブックも聞けます。⚠ 注意：オーディオブックは端末の声を使います。MP3はTTSサービスと自分のキーが必要です。','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar a traducir. Traduzco: libros de RPG en PDF, manga, cómics y subtítulos SRT, VTT y ASS. Este método usa otros libros como referencia para la traducción y el vocabulario. Al final exportas PDF, DOCX, EPUB, MOBI, HTML, Markdown o TXT, y puedes escuchar el audiolibro por capítulos. ⚠ Advertencia: el audiolibro usa la voz de tu aparato; MP3 solo con servicio TTS y tu propia clave.','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
+const I18N={en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',scenes:['I am Rubik’s Cube Human Rights, I have a jazz band and I came to help you translate. I translate: RPG books in PDF, manga, comics and SRT, VTT and ASS subtitles. This method uses other books as reference for translation and vocabulary. At the end you export PDF, DOCX, EPUB, MOBI, HTML, Markdown or TXT, and can listen to the audiobook by chapters. ⚠ Warning: the audiobook uses your device voice; MP3 only with a TTS service and your own key. Step by step? First: what do you want to translate?','First: which AI will help you? Tap an AI to log in, then come back.','Upload the books. In the floating sidebar, choose what to translate and what is reference.','From which language to which language? Any language on the planet, including little-known Indigenous languages.','Shall we begin? You add the PDF and leave with the translated book to print.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',scenes:['私はRubik’s Cube Human Rightsです。ジャズバンドを持ち、翻訳を手伝いに来ました。翻訳できるもの：PDFのRPGの本、マンガ、コミック、SRT・VTT・ASS字幕。この方法は他の本を翻訳と語彙の参考に使います。最後にPDF、DOCX、EPUB、MOBI、HTML、Markdown、TXTで書き出し、章ごとにオーディオブックも聞けます。⚠ 注意：オーディオブックは端末の声を使います。MP3はTTSサービスと自分のキーが必要です。まず、何を翻訳しますか？','まず、どのAIを使いますか？タップしてログインしてください。','本をアップロードしてください。浮かぶバーで翻訳と参考を選べます。','どの言語からどの言語へ？知られていない先住民の言語も書けます。','始めましょうか？PDFを入れると、印刷できる翻訳本が出ます。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',scenes:['Soy Rubik’s Cube Human Rights, tengo una banda de jazz y vine a ayudar a traducir. Traduzco: libros de RPG en PDF, manga, cómics y subtítulos SRT, VTT y ASS. Este método usa otros libros como referencia para la traducción y el vocabulario. Al final exportas PDF, DOCX, EPUB, MOBI, HTML, Markdown o TXT, y puedes escuchar el audiolibro por capítulos. ⚠ Advertencia: el audiolibro usa la voz de tu dispositivo; MP3 solo con servicio TTS y tu propia clave. Primero: ¿qué quieres traducir?','Primero: ¿qué IA te acompañará? Toca una para iniciar sesión.','Sube los libros. En la barra flotante elige qué traducir y qué es referencia.','¿De qué lengua a qué lengua? Cualquiera, incluso lenguas indígenas poco conocidas.','¿Empezamos? Pones el PDF y sales con el libro traducido para imprimir.']}};
 let ui=null;
 const scenes=[
- 'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução. Traduzo: livro de RPG em PDF, mangá, quadrinhos e legendas SRT, VTT e ASS — aquilo que você usa para louvar-me. Este método usa outros livros como referência para a tradução e para o vocabulário. No fim você exporta em PDF, DOCX, EPUB, MOBI, HTML, Markdown ou TXT, e ainda ouve o audiolivro por capítulos. ⚠ Advertência: o audiolivro usa a voz do seu aparelho; MP3 só com serviço de TTS e chave sua. Vamos passo a passo?',
+ 'Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução. Traduzo: livros de RPG em PDF, mangá, quadrinhos e legendas SRT, VTT e ASS — aquilo que você usa para louvar-me. Este método usa outros livros como referência para a tradução e para o vocabulário. No fim você exporta em PDF, DOCX, EPUB, MOBI, HTML, Markdown ou TXT, e ainda ouve o audiolivro por capítulos. ⚠ Advertência: o audiolivro usa a voz do seu aparelho; MP3 só com serviço de TTS e chave sua. Vamos passo a passo? Primeiro: o que você quer traduzir?',
  'Primeiro: qual IA vai te acompanhar? Toque numa IA para fazer login. Depois volte e aperte “Já fiz login, continuar”.',
- 'Agora faça upload dos livros. Na barra lateral flutuante, escolha o que traduzir e o que é referência. Por exemplo, para traduzir um módulo de SWADE, você precisa do livro básico e dos compêndios, assim como o resto dos livros da linha que já foram traduzidos.',
+ 'Agora faça upload. Na barra lateral flutuante, escolha o que traduzir e o que é referência. Por exemplo, para traduzir um módulo de SWADE, você precisa do livro básico e dos compêndios, assim como o resto dos livros da linha que já foram traduzidos.',
  'De qual língua para qual língua eu traduzo? Pode escrever qualquer língua do planeta, inclusive língua indígena pouco conhecida.',
  'Posso começar o ritual? Você coloca o arquivo e sai com tudo traduzido — livro para imprimir e enfrentar o colonialismo, mangá, quadrinhos ou legenda —, exporta no formato que quiser e ouve o audiolivro por capítulos.'
 ];
@@ -96,7 +96,7 @@ function render(){
  $('back').disabled=state.scene===0;
  $('next').textContent=state.scene===4?(ui?ui.lucky:'Estou com sorte'):(ui?ui.next:'Próxima página');
  const c=$('controls');c.replaceChildren();
- if(state.scene===0)c.append(button(ui?ui.want:'Quero traduzir meu livro',()=>go(1)));
+ if(state.scene===0){const grid=el('div',null,'grid');for(const [id,t] of Object.entries(TYPES))grid.append(button(t.label,()=>{state.type=id;go(1)}));c.append(grid)}
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
@@ -105,12 +105,16 @@ function render(){
   c.append(grid,button(ui?ui.login:'Já fiz login, continuar',()=>go(2),'secondary'),d);
  }
  if(state.scene===2){
-  const card=el('div',null,'card');card.append(el('strong','Upload do livro, do mangá/quadrinhos (PDF, imagens ou CBZ), das legendas (SRT, VTT ou ASS) e dos arquivos de referência'));
-  const input=el('input');input.type='file';input.multiple=true;input.accept='application/pdf,.md,.txt,.csv,.cbz,.zip,.srt,.vtt,.ass,.ssa,image/png,image/jpeg,image/webp';
+  const t=TYPES[state.type||'livro'];
+  const card=el('div',null,'card');card.append(el('strong',t.upload));
+  const input=el('input');input.type='file';input.multiple=true;input.accept=t.accept+','+REFERENCE_ACCEPT;
   input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
-  const dirLabel=el('label',null,'card');dirLabel.append(el('strong','Leitura: Automático / Mangá (direita→esquerda, mesmo traduzido) / Quadrinhos (esquerda→direita)'));const dir=el('select');dir.innerHTML='<option value="auto">Automático (japonês ou kana/kanji = mangá; resto = quadrinhos)</option><option value="rtl">Mangá — direita→esquerda, mesmo já traduzido em inglês</option><option value="ltr">Quadrinhos — esquerda→direita</option>';dir.value=state.comicDirection;dir.onchange=()=>state.comicDirection=dir.value;dirLabel.append(dir,el('small','Atenção: mangá já traduzido em inglês continua direita→esquerda — nesse caso escolha Mangá, porque o Automático pela língua pode errar. Sua escolha manual manda; a detecção automática é só sugestão.'));
-  const reviewLabel=el('label');const reviewToggle=el('input');reviewToggle.type='checkbox';reviewToggle.checked=state.reviewOcr;reviewToggle.onchange=()=>state.reviewOcr=reviewToggle.checked;reviewLabel.append(reviewToggle,document.createTextNode(' Conferir OCR/tradução de cada página antes de desenhar (mangá/quadrinhos)'));
-  card.append(input,reviewLabel,el('small','Legendas: SRT, VTT ou ASS marcados Traduzir entram no modo legendas (tempos intactos, fala curta de até 2 linhas, mesmo formato na saída).'),el('small','Mangá e quadrinhos: imagens ou CBZ marcados Traduzir entram no modo quadrinhos (OCR nos balões; mangá lê da direita para a esquerda, quadrinhos ocidental da esquerda para a direita; onomatopeia fica na arte com notinha e rodapé). Tudo que você enviar aparece na barra lateral flutuante. Lá você escolhe o que traduzir.'),el('small','Limites recomendados no celular Android (na barra lateral dá para tirar os limites para computadores melhores): arquivos para traduzir até 40 MB, referências até 20 MB, total até 60 MB. Passando disso pode dar memória insuficiente; feche outras abas, tire referências e traduza por partes, por capítulos.'));c.append(card,dirLabel);
+  card.append(input,el('small',t.hint),el('small','Tudo que você enviar aparece na barra lateral flutuante, onde você marca Traduzir ou Referência. Limites recomendados estão lá e dá para tirar num computador melhor.'));
+  if(t.direction){
+   const reviewLabel=el('label');const reviewToggle=el('input');reviewToggle.type='checkbox';reviewToggle.checked=state.reviewOcr;reviewToggle.onchange=()=>state.reviewOcr=reviewToggle.checked;reviewLabel.append(reviewToggle,document.createTextNode(' Conferir OCR/tradução de cada página antes de desenhar'));
+   card.append(reviewLabel);
+  }
+  c.append(card);
  }
  if(state.scene===3)for(const [label,key] of [['Língua do livro','source'],['Língua da tradução','target']]){
   const card=el('div',null,'card');card.append(el('strong',label));
@@ -124,7 +128,8 @@ function render(){
    labelEl.append(box,document.createTextNode(' '+label));formatsCard.append(labelEl);
   }
   if(state.review)c.append(renderReviewCard());
-  c.append(formatsCard,renderAudiobookCard());
+  if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard());
+  else c.append(el('div',TYPES[state.type].hint,'card'));
   const p=el('progress');p.max=100;p.value=state.progress;
   c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
@@ -153,7 +158,7 @@ async function start(){
   state.status='Carregando o motor de tradução...';render();
   const api=await load('api');
   const {createProject,extractPdfDocument,makeBook,researchOnlineSources}=api;
-  if(translate.some(isSubtitleFile)){
+  if(state.type==='legenda'||(!state.type&&translate.some(isSubtitleFile))){
    state.status='Modo legendas: lendo falas...';state.progress=5;render();
    const glossary=await loadGlossary(api,refs);
    const {makeSubtitles}=await load('legendas');
@@ -161,12 +166,12 @@ async function start(){
    for(const out of result.files){download(out.name,new TextEncoder().encode(out.text),'text/plain;charset=utf-8');download(out.reportName,new TextEncoder().encode(out.report),'text/markdown')}
    state.progress=100;state.status=`Legendas prontas: ${result.cues} fala(s)${result.failed?`, ${result.failed} sem tradução para conferir no relatório`:''}. Baixei no mesmo formato, com os tempos intactos.`;render();return;
   }
-  if(translate.some(isMangaFile)){
+  if(state.type==='manga'||state.type==='comic'||(!state.type&&translate.some(isMangaFile))){
    state.status='Modo mangá/quadrinhos: lendo páginas...';state.progress=5;render();
    const glossary=await loadGlossary(api,refs);
    const phases={detectando:'Detectando mangá ou quadrinhos',ocr:'OCR dos balões (contraste + 2ª passada nos fracos)',traduzindo:'Traduzindo balões',revisando:'Confira o OCR/tradução',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF'};
    const {makeManga}=await load('manga');
-   const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,direction:state.comicDirection,onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
+   const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
    download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');
    if(result.pdfBytes)download('quadrinhos-traduzidos.pdf',result.pdfBytes,'application/pdf');
    download('relatorio-quadrinhos.md',new TextEncoder().encode(result.reportText),'text/markdown');

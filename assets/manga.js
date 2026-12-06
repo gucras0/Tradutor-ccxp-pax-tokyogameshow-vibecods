@@ -2,12 +2,12 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, parseJsonArray, translateWithProvider } from './api.js?v=fonte-reembutida';
-import { createZip } from './zip.js?v=fonte-reembutida';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=fonte-reembutida';
-import { layoutBubble, wrapLines } from './layout.js?v=fonte-reembutida';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=concordancia-tipo';
+import { createZip } from './zip.js?v=concordancia-tipo';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=concordancia-tipo';
+import { layoutBubble, wrapLines } from './layout.js?v=concordancia-tipo';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=fonte-reembutida';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=concordancia-tipo';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -313,6 +313,7 @@ export async function makeManga(files, options = {}) {
         });
         // Concordância final antes de desenhar de volta.
         const corrected = applyConcordance(bubbles.map(b => b.translation), options.glossary || []);
+        if (corrected.corrections.length) report.push(correctionsReport(corrected.corrections), '');
         bubbles.forEach((b, i) => { b.translation = corrected.texts[i]; });
       }
       if (bubbles.length && options.onReview) {

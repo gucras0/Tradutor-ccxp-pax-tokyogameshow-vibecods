@@ -1,8 +1,8 @@
-import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js?v=fonte-reembutida';
-import {layoutSubtitle,visibleLength} from './layout.js?v=fonte-reembutida';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=concordancia-tipo';
+import {layoutSubtitle,visibleLength} from './layout.js?v=concordancia-tipo';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=fonte-reembutida';
+export { isSubtitleFile } from './tipos.js?v=concordancia-tipo';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
@@ -145,6 +145,8 @@ export async function makeSubtitles(files, options = {}) {
       `# Relatório de legendas — ${file.name}`,
       '',
       `Formato: ${doc.format.toUpperCase()} · Falas: ${cues.length} · Sem tradução (conferir): ${failed.size} · Linhas longas (>42): ${longCues.length} · Correções de concordância: ${concordance.fixes}`,
+      '',
+      correctionsReport(concordance.corrections),
       '',
       ...cues.map((cue, i) => `${i + 1}. [${cue.start} --> ${cue.end}]${cue.speaker ? ` ${cue.speaker}:` : ''}${failed.has(cue) ? ' SEM TRADUÇÃO — conferir' : ''}\n   Original: ${cue.original.replace(/\n/g, ' / ')}\n   Tradução: ${wrapSubtitle(cue.text).replace(/\n/g, ' / ')}`)
     ].join('\n') + '\n';

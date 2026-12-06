@@ -77,7 +77,7 @@
 
 ## 供其他软件使用的 API
 
-任何软件都可以通过 JavaScript 模块、带 `postMessage` 的 iframe 或通过无服务器 Worker 的 REST 使用这个翻译器。发现信息在 `api/v1/info.json`，契约在 `api/v1/openapi.json`，指南在 [docs/API.md](docs/API.md)，版本 1.7.0。 REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
+任何软件都可以通过 JavaScript 模块、带 `postMessage` 的 iframe 或通过无服务器 Worker 的 REST 使用这个翻译器。发现信息在 `api/v1/info.json`，契约在 `api/v1/openapi.json`，指南在 [docs/API.md](docs/API.md; “Canhão de Trilho Média” → “Canhão de Trilho Médio”)，版本 1.7.0。 REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
