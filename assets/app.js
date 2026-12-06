@@ -161,7 +161,7 @@ function moveLoginToTop(){
 moveLoginToTop();
 
 const visualNovelLines=[
- ['Mulher Cabra','Oi! Eu sou a IA da visual novel. Quer traduzir seu livro de RPG? Exemplo: um livro em inglês virando português.'],
+ ['Homem Cabra','Eu sou Rubik\'s Cube Human Rights. Eu tenho uma banda de jazz e vim ajudar você com seu problema de tradução de livro de RPG — aquilo que você usa para louvar-me.'],
  ['Homem Cabra','Etapa 1: faça login na IA. Exemplo: escolha Gemini, Claude ou ChatGPT e aperte abrir login.'],
  ['Mulher Cabra','Etapa 2: introduza o livro. Exemplo: escolha o PDF original; o nome aparece do lado do clique.'],
  ['Homem Cabra','Etapa 3: escolha os idiomas. Exemplo: idioma do livro inglês; língua da tradução português brasileiro, japonês ou guarani.'],
