@@ -74,13 +74,13 @@ IA pantalla-pe oĩ botón Gemini, Claude, ChatGPT ha Muse añónte, ojepe'áva p
 
 ## API ambue software-pe g̃uarã
 
-Oimeraẽva software ikatu oiporu Mbohasaha módulo JavaScript, iframe `postMessage` ndive térã REST Worker serverless rupi. Jehecha `api/v1/info.json`-pe, contrato `api/v1/openapi.json`-pe, guía [docs/API.md](docs/API.md)-pe, versión 1.7.0.
+Oimeraẽva software ikatu oiporu Mbohasaha módulo JavaScript, iframe `postMessage` ndive térã REST Worker serverless rupi. Jehecha `api/v1/info.json`-pe, contrato `api/v1/openapi.json`-pe, guía [docs/API.md](docs/API.md)-pe, versión 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages ome'ẽ sitio, módulo ha jehecha; Pages estático ha ndojapói POST, upévare REST omba'apo código `worker/`-pe oñemoĩramo servicio serverless-pe — upe ñemoĩ nojejapói gueteri, upévare ndaipóri URL REST público. API ndoñangarekói aranduka térã clave ha nombohasái ijehegui: ombosako'i pehẽngue, porandu, jehechakuaa, ñembojoja, procedencia, diagramación ha ñeguenohẽ; mbohasa ou oiporúva IA-gui.
+GitHub Pages ome'ẽ sitio, módulo ha jehecha; Pages estático ha ndojapói POST, upévare REST omba'apo código `worker/`-pe oñemoĩramo servicio serverless-pe — upe ñemoĩ ojejapo 06/12/2026 Cloudflare-pe, REST público https://tradutor-livros-rpg-api.guca0.workers.dev-pe. API ndoñangarekói aranduka térã clave ha nombohasái ijehegui: ombosako'i pehẽngue, porandu, jehechakuaa, ñembojoja, procedencia, diagramación ha ñeguenohẽ; mbohasa ou oiporúva IA-gui.
 
 ## Código ha jehechakuaa
 
@@ -111,7 +111,7 @@ Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, m
 ## Tape tenonderã
 
 - Ehechakuaa ronda automática tuichakue clave de API añetegua ndive, PDF-gui aranduka oñemohendáva kuatiápe peve, ha OCR/audiolibro Android-pe.
-- Emoĩ Worker REST servicio serverless-pe ha embojoaju URL público kuatia ñemombe'u-pe.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA Android-pe g̃uarã, oikotevẽramo peteĩ ára — ko'ãga HTML/PWA ha'e porã.
 
 ## Kuatia ñemombe'u

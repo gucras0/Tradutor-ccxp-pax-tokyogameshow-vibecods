@@ -74,13 +74,13 @@ Sur l'écran de l'IA, il n'y a que les boutons Gemini, Claude, ChatGPT et Muse, 
 
 ## API pour d'autres logiciels
 
-N'importe quel logiciel peut utiliser le Traducteur par module JavaScript, iframe avec `postMessage` ou REST via un Worker sans serveur. Découverte dans `api/v1/info.json`, contrat dans `api/v1/openapi.json`, guide dans [docs/API.md](docs/API.md), version 1.7.0.
+N'importe quel logiciel peut utiliser le Traducteur par module JavaScript, iframe avec `postMessage` ou REST via un Worker sans serveur. Découverte dans `api/v1/info.json`, contrat dans `api/v1/openapi.json`, guide dans [docs/API.md](docs/API.md), version 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages sert le site, le module et la découverte ; comme Pages est statique et n'exécute pas POST, le REST tourne par le code dans `worker/` une fois publié sur un service sans serveur — ce déploiement n'a pas encore été fait, donc il n'existe pas d'URL REST publique. L'API ne garde ni livres ni clés et ne traduit pas seule : elle prépare parties, instructions, vérification, uniformisation, provenance, mise en page et export ; la traduction vient de l'IA de la personne qui l'utilise.
+GitHub Pages sert le site, le module et la découverte ; comme Pages est statique et n'exécute pas POST, le REST tourne par le code dans `worker/` une fois publié sur un service sans serveur — ce déploiement a été fait le 06/12/2026 sur Cloudflare, REST publique sur https://tradutor-livros-rpg-api.guca0.workers.dev. L'API ne garde ni livres ni clés et ne traduit pas seule : elle prépare parties, instructions, vérification, uniformisation, provenance, mise en page et export ; la traduction vient de l'IA de la personne qui l'utilise.
 
 ## Code et tests
 
@@ -111,7 +111,7 @@ Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, AP
 ## Feuille de route
 
 - Tester l'exécution automatique complète avec une vraie clé d'API, du PDF au livre imprimé, et OCR/livre audio sur Android.
-- Publier le Worker REST sur un service sans serveur et brancher l'URL publique dans la documentation.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA pour Android, si un jour il le faut — pour l'instant, HTML/PWA suffit.
 
 ## Documentation

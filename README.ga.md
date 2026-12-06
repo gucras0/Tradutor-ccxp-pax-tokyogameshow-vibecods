@@ -74,13 +74,13 @@ Ar scáileán na hintleachta saorga níl ach na cnaipí Gemini, Claude, ChatGPT 
 
 ## API do bhogearraí eile
 
-Is féidir le haon bhogearra an tAistritheoir a úsáid trí mhodúl JavaScript, iframe le `postMessage` nó REST trí Worker gan fhreastalaí. Fionnachtain in `api/v1/info.json`, conradh in `api/v1/openapi.json`, treoir in [docs/API.md](docs/API.md), leagan 1.7.0.
+Is féidir le haon bhogearra an tAistritheoir a úsáid trí mhodúl JavaScript, iframe le `postMessage` nó REST trí Worker gan fhreastalaí. Fionnachtain in `api/v1/info.json`, conradh in `api/v1/openapi.json`, treoir in [docs/API.md](docs/API.md), leagan 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-Freastalaíonn GitHub Pages ar an suíomh, ar an modúl agus ar an bhfionnachtain; ós rud é go bhfuil Pages statach agus nach rithfidh sé POST, ritheann REST tríd an gcód in `worker/` nuair a fhoilsítear i seirbhís gan fhreastalaí é — níl an imscaradh sin déanta fós, mar sin níl aon URL REST poiblí ann. Ní stórálann an API leabhair ná eochracha agus ní aistríonn sé leis féin: ullmhaíonn sé codanna, leidí, seiceáil, aonfhoirmiú, bunús, leagan amach agus easpórtáil; tagann an t-aistriúchán ó intleacht shaorga an úsáideora.
+Freastalaíonn GitHub Pages ar an suíomh, ar an modúl agus ar an bhfionnachtain; ós rud é go bhfuil Pages statach agus nach rithfidh sé POST, ritheann REST tríd an gcód in `worker/` nuair a fhoilsítear i seirbhís gan fhreastalaí é — rinneadh an t-imscaradh sin ar 06/12/2026 ar Cloudflare, REST poiblí ag https://tradutor-livros-rpg-api.guca0.workers.dev. Ní stórálann an API leabhair ná eochracha agus ní aistríonn sé leis féin: ullmhaíonn sé codanna, leidí, seiceáil, aonfhoirmiú, bunús, leagan amach agus easpórtáil; tagann an t-aistriúchán ó intleacht shaorga an úsáideora.
 
 ## Cód agus tástálacha
 
@@ -111,7 +111,7 @@ Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTM
 ## Treochlár
 
 - An rith uathoibríoch iomlán a thástáil le heochair API fíor, ón PDF go dtí an leabhar clóite, agus OCR/closleabhar ar Android.
-- An Worker REST a fhoilsiú i seirbhís gan fhreastalaí agus an URL poiblí a nascadh sa doiciméadacht.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA do Android, má theastaíonn sé lá éigin — faoi láthair is leor HTML/PWA.
 
 ## Doiciméadacht

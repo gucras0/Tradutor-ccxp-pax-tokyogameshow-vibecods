@@ -74,13 +74,13 @@ Na tela da IA há só os botões Gemini, Claude, ChatGPT e Muse, que abrem na me
 
 ## API para outros softwares
 
-Qualquer software pode usar o Tradutor por módulo JavaScript, iframe com `postMessage` ou REST via Worker serverless. Descoberta em `api/v1/info.json`, contrato em `api/v1/openapi.json`, guia em [docs/API.md](docs/API.md), versão 1.7.0.
+Qualquer software pode usar o Tradutor por módulo JavaScript, iframe com `postMessage` ou REST via Worker serverless. Descoberta em `api/v1/info.json`, contrato em `api/v1/openapi.json`, guia em [docs/API.md](docs/API.md), versão 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-O GitHub Pages serve site, módulo e descoberta; como Pages é estático e não executa POST, a REST roda pelo código em `worker/` quando publicado num serviço serverless — esse deploy ainda não foi feito, então não existe URL REST pública. A API não guarda livros nem chaves e não traduz sozinha: prepara partes, prompts, conferência, uniformização, procedência, diagramação e exportação; a tradução vem da IA de quem usa.
+O GitHub Pages serve site, módulo e descoberta; como Pages é estático e não executa POST, a REST roda pelo código em `worker/` quando publicado num serviço serverless — esse deploy foi feito em 06/12/2026 na Cloudflare, REST pública em https://tradutor-livros-rpg-api.guca0.workers.dev. A API não guarda livros nem chaves e não traduz sozinha: prepara partes, prompts, conferência, uniformização, procedência, diagramação e exportação; a tradução vem da IA de quem usa.
 
 ## Código e testes
 
@@ -111,7 +111,7 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 ## Roadmap
 
 - Testar a rodada automática completa com chave de API real, do PDF ao livro impresso, e OCR/audiolivro no Android.
-- Publicar o Worker REST num serviço serverless e ligar a URL pública na documentação.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA para Android, se um dia precisar — por enquanto, HTML/PWA basta.
 
 ## Documentação

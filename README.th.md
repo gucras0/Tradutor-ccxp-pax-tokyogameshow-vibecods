@@ -74,13 +74,13 @@
 
 ## API สำหรับซอฟต์แวร์อื่น
 
-ซอฟต์แวร์ใดก็ใช้เครื่องมือแปลนี้ได้ผ่านโมดูล JavaScript, iframe ที่มี `postMessage` หรือ REST ผ่าน Worker แบบเซิร์ฟเวอร์เลส การค้นพบอยู่ที่ `api/v1/info.json` สัญญาอยู่ที่ `api/v1/openapi.json` คู่มืออยู่ที่ [docs/API.md](docs/API.md) รุ่น 1.7.0
+ซอฟต์แวร์ใดก็ใช้เครื่องมือแปลนี้ได้ผ่านโมดูล JavaScript, iframe ที่มี `postMessage` หรือ REST ผ่าน Worker แบบเซิร์ฟเวอร์เลส การค้นพบอยู่ที่ `api/v1/info.json` สัญญาอยู่ที่ `api/v1/openapi.json` คู่มืออยู่ที่ [docs/API.md](docs/API.md) รุ่น 1.7.0 REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages ให้บริการเว็บไซต์ โมดูล และเอกสารค้นพบ เนื่องจาก Pages เป็นแบบคงที่และไม่รัน POST, REST จึงทำงานด้วยโค้ดใน `worker/` เมื่อเผยแพร่บนบริการเซิร์ฟเวอร์เลส — การติดตั้งนั้นยังไม่ได้ทำ จึงไม่มี URL REST สาธารณะ API ไม่เก็บหนังสือหรือคีย์ และไม่แปลเอง: เตรียมส่วน พรอมป์ การตรวจ การทำให้เป็นแบบเดียวกัน ที่มา การจัดวาง และการส่งออก การแปลมาจาก AI ของผู้ใช้
+GitHub Pages ให้บริการเว็บไซต์ โมดูล และเอกสารค้นพบ เนื่องจาก Pages เป็นแบบคงที่และไม่รัน POST, REST จึงทำงานด้วยโค้ดใน `worker/` เมื่อเผยแพร่บนบริการเซิร์ฟเวอร์เลส — การติดตั้งนั้นทำเมื่อ 06/12/2026 บน Cloudflare, REST สาธารณะที่ https://tradutor-livros-rpg-api.guca0.workers.dev API ไม่เก็บหนังสือหรือคีย์ และไม่แปลเอง: เตรียมส่วน พรอมป์ การตรวจ การทำให้เป็นแบบเดียวกัน ที่มา การจัดวาง และการส่งออก การแปลมาจาก AI ของผู้ใช้
 
 ## โค้ดและการทดสอบ
 
@@ -111,7 +111,7 @@ GitHub Pages ให้บริการเว็บไซต์ โมดูล
 ## แผนงาน
 
 - ทดสอบรอบอัตโนมัติเต็มรูปแบบด้วยคีย์ API จริง จาก PDF ถึงหนังสือพิมพ์ และ OCR/หนังสือเสียงบน Android
-- เผยแพร่ Worker REST บนบริการเซิร์ฟเวอร์เลส และเชื่อม URL สาธารณะในเอกสาร
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA สำหรับ Android หากสักวันจำเป็น — ตอนนี้ HTML/PWA ก็พอ
 
 ## เอกสาร

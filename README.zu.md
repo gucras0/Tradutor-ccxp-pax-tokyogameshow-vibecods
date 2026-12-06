@@ -74,13 +74,13 @@ Esikrinini sobuhlakani bokwenziwa kunezinkinobho ze-Gemini, Claude, ChatGPT ne-M
 
 ## I-API yezinye izinhlelo
 
-Noma yiluphi uhlelo lungasebenzisa Umhumushi ngemojuli ye-JavaScript, i-iframe ene-`postMessage` noma i-REST nge-Worker engenaseva. Ukutholakala ku-`api/v1/info.json`, inkontileka ku-`api/v1/openapi.json`, umhlahlandlela ku-[docs/API.md](docs/API.md), inguqulo 1.7.0.
+Noma yiluphi uhlelo lungasebenzisa Umhumushi ngemojuli ye-JavaScript, i-iframe ene-`postMessage` noma i-REST nge-Worker engenaseva. Ukutholakala ku-`api/v1/info.json`, inkontileka ku-`api/v1/openapi.json`, umhlahlandlela ku-[docs/API.md](docs/API.md), inguqulo 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-I-GitHub Pages isebenzela isayithi, imojuli nokutholakala; njengoba i-Pages imile futhi ingasebenzisi i-POST, i-REST isebenza ngekhodi eku-`worker/` lapho ishicilelwa kusevisi engenaseva — lokho kuthunyelwa akukenziwa, ngakho ayikho i-URL ye-REST yomphakathi. I-API ayigcini zincwadi noma okhiye futhi ayihumushi yodwa: ilungisa izingxenye, iziyalelo, ukuhlola, ukwenza kufane, umsuka, ukuhlelwa nokuthumela; ukuhumusha kuvela ebuhlakanini bokwenziwa bomsebenzisi.
+I-GitHub Pages isebenzela isayithi, imojuli nokutholakala; njengoba i-Pages imile futhi ingasebenzisi i-POST, i-REST isebenza ngekhodi eku-`worker/` lapho ishicilelwa kusevisi engenaseva — lokho kuthunyelwa kwenziwa ngomhla ka-06/12/2026 ku-Cloudflare, i-REST yomphakathi ku-https://tradutor-livros-rpg-api.guca0.workers.dev. I-API ayigcini zincwadi noma okhiye futhi ayihumushi yodwa: ilungisa izingxenye, iziyalelo, ukuhlola, ukwenza kufane, umsuka, ukuhlelwa nokuthumela; ukuhumusha kuvela ebuhlakanini bokwenziwa bomsebenzisi.
 
 ## Ikhodi nokuhlola
 
@@ -111,7 +111,7 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 ## Imephu yendlela
 
 - Ukuhlola ukusebenza okuzenzakalelayo okuphelele ngokhiye we-API wangempela, kusuka ku-PDF kuya encwadini ephrintiwe, ne-OCR/incwadi elalelwayo ku-Android.
-- Ukushicilela i-Worker ye-REST kusevisi engenaseva nokuxhumanisa i-URL yomphakathi emibhalweni.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - I-APK/TWA ye-Android, uma kudingeka ngolunye usuku — okwamanje i-HTML/PWA yanele.
 
 ## Imibhalo

@@ -74,13 +74,13 @@ AI पर्दे पर केवल Gemini, Claude, ChatGPT और Muse ब�
 
 ## अन्य सॉफ़्टवेयर के लिए API
 
-कोई भी सॉफ़्टवेयर JavaScript मॉड्यूल, `postMessage` वाले iframe या सर्वरलेस Worker द्वारा REST से इस अनुवादक का उपयोग कर सकता है। खोज `api/v1/info.json` में, अनुबंध `api/v1/openapi.json` में, मार्गदर्शिका [docs/API.md](docs/API.md) में, संस्करण 1.7.0।
+कोई भी सॉफ़्टवेयर JavaScript मॉड्यूल, `postMessage` वाले iframe या सर्वरलेस Worker द्वारा REST से इस अनुवादक का उपयोग कर सकता है। खोज `api/v1/info.json` में, अनुबंध `api/v1/openapi.json` में, मार्गदर्शिका [docs/API.md](docs/API.md) में, संस्करण 1.7.0। REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages साइट, मॉड्यूल और खोज दस्तावेज़ देता है; चूँकि Pages स्थिर है और POST नहीं चलाता, REST `worker/` के कोड से चलता है जब वह किसी सर्वरलेस सेवा पर प्रकाशित हो — वह तैनाती अभी नहीं हुई है, इसलिए कोई सार्वजनिक REST URL नहीं है। API न पुस्तकें रखता है न कुंजियाँ और स्वयं अनुवाद नहीं करता: भाग, प्रॉम्प्ट, जाँच, एकरूपता, उत्पत्ति, लेआउट और निर्यात तैयार करता है; अनुवाद उपयोगकर्ता के AI से आता है।
+GitHub Pages साइट, मॉड्यूल और खोज दस्तावेज़ देता है; चूँकि Pages स्थिर है और POST नहीं चलाता, REST `worker/` के कोड से चलता है जब वह किसी सर्वरलेस सेवा पर प्रकाशित हो — वह तैनाती 06/12/2026 को Cloudflare पर हुई, सार्वजनिक REST https://tradutor-livros-rpg-api.guca0.workers.dev पर है। API न पुस्तकें रखता है न कुंजियाँ और स्वयं अनुवाद नहीं करता: भाग, प्रॉम्प्ट, जाँच, एकरूपता, उत्पत्ति, लेआउट और निर्यात तैयार करता है; अनुवाद उपयोगकर्ता के AI से आता है।
 
 ## कोड और परीक्षण
 
@@ -111,7 +111,7 @@ GitHub Pages साइट, मॉड्यूल और खोज दस्त�
 ## रोडमैप
 
 - वास्तविक API कुंजी के साथ पूर्ण स्वचालित दौर का परीक्षण, PDF से छपी पुस्तक तक, और Android पर OCR/ऑडियोबुक।
-- REST Worker को सर्वरलेस सेवा पर प्रकाशित करना और सार्वजनिक URL को दस्तावेज़ीकरण में जोड़ना।
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - Android के लिए APK/TWA, यदि किसी दिन ज़रूरत पड़े — अभी के लिए HTML/PWA काफ़ी है।
 
 ## दस्तावेज़ीकरण

@@ -74,13 +74,13 @@
 
 ## API لبرامج أخرى
 
-يمكن لأي برنامج استخدام المترجم عبر وحدة JavaScript، أو iframe مع `postMessage`، أو REST عبر Worker بلا خادم. الاكتشاف في `api/v1/info.json`، والعقد في `api/v1/openapi.json`، والدليل في [docs/API.md](docs/API.md)، الإصدار 1.7.0.
+يمكن لأي برنامج استخدام المترجم عبر وحدة JavaScript، أو iframe مع `postMessage`، أو REST عبر Worker بلا خادم. الاكتشاف في `api/v1/info.json`، والعقد في `api/v1/openapi.json`، والدليل في [docs/API.md](docs/API.md)، الإصدار 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-يقدّم GitHub Pages الموقع والوحدة والاكتشاف؛ ولأن Pages ثابت ولا ينفذ POST، تعمل REST عبر الكود في `worker/` عند نشره على خدمة بلا خادم — لم يتم هذا النشر بعد، فلا يوجد URL REST عام. لا تحفظ API كتبًا ولا مفاتيح ولا تترجم وحدها: تجهز الأجزاء والطلبات والتحقق والتوحيد والمصدر والتنسيق والتصدير؛ وتأتي الترجمة من ذكاء من يستخدمها الاصطناعي.
+يقدّم GitHub Pages الموقع والوحدة والاكتشاف؛ ولأن Pages ثابت ولا ينفذ POST، تعمل REST عبر الكود في `worker/` عند نشره على خدمة بلا خادم — تم هذا النشر في 06/12/2026 على Cloudflare، وREST العامة على https://tradutor-livros-rpg-api.guca0.workers.dev. لا تحفظ API كتبًا ولا مفاتيح ولا تترجم وحدها: تجهز الأجزاء والطلبات والتحقق والتوحيد والمصدر والتنسيق والتصدير؛ وتأتي الترجمة من ذكاء من يستخدمها الاصطناعي.
 
 ## الكود والاختبارات
 
@@ -111,7 +111,7 @@ import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-c
 ## خارطة الطريق
 
 - اختبار الجولة التلقائية الكاملة بمفتاح API حقيقي، من PDF إلى الكتاب المطبوع، وOCR/الكتاب الصوتي على Android.
-- نشر Worker REST على خدمة بلا خادم وربط URL العام في الوثائق.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA لـAndroid، إذا لزم يومًا — حاليًا يكفي HTML/PWA.
 
 ## الوثائق

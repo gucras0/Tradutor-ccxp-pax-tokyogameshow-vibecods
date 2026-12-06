@@ -74,13 +74,13 @@ Süni intellekt ekranında yalnız Gemini, Claude, ChatGPT və Muse düymələri
 
 ## Digər proqram təminatı üçün API
 
-İstənilən proqram təminatı Tərcüməçidən JavaScript modulu, `postMessage` ilə iframe və ya serversiz Worker vasitəsilə REST ilə istifadə edə bilər. Kəşf `api/v1/info.json`-da, müqavilə `api/v1/openapi.json`-da, bələdçi [docs/API.md](docs/API.md)-də, versiya 1.7.0.
+İstənilən proqram təminatı Tərcüməçidən JavaScript modulu, `postMessage` ilə iframe və ya serversiz Worker vasitəsilə REST ilə istifadə edə bilər. Kəşf `api/v1/info.json`-da, müqavilə `api/v1/openapi.json`-da, bələdçi [docs/API.md](docs/API.md)-də, versiya 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages saytı, modulu və kəşfi təqdim edir; Pages statik olduğu və POST icra etmədiyi üçün REST serversiz xidmətdə yayımlandıqda `worker/`-dəki kod vasitəsilə işləyir — həmin yerləşdirmə hələ edilməyib, buna görə ictimai REST URL-i yoxdur. API kitabları və ya açarları saxlamır və özü tərcümə etmir: hissələri, sorğuları, yoxlamanı, unifikasiyanı, mənşəyi, tərtibatı və ixracı hazırlayır; tərcümə istifadə edən şəxsin süni intellektindən gəlir.
+GitHub Pages saytı, modulu və kəşfi təqdim edir; Pages statik olduğu və POST icra etmədiyi üçün REST serversiz xidmətdə yayımlandıqda `worker/`-dəki kod vasitəsilə işləyir — həmin yerləşdirmə 06.12.2026 tarixində Cloudflare-də edilib, ictimai REST https://tradutor-livros-rpg-api.guca0.workers.dev ünvanındadır. API kitabları və ya açarları saxlamır və özü tərcümə etmir: hissələri, sorğuları, yoxlamanı, unifikasiyanı, mənşəyi, tərtibatı və ixracı hazırlayır; tərcümə istifadə edən şəxsin süni intellektindən gəlir.
 
 ## Kod və testlər
 
@@ -111,7 +111,7 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 ## Yol xəritəsi
 
 - Tam avtomatik gedişi real API açarı ilə, PDF-dən çap olunmuş kitaba qədər, və OCR/audiokitabı Android-də sınaqdan keçirmək.
-- REST Worker-i serversiz xidmətdə yayımlamaq və ictimai URL-i sənədlərdə bağlamaq.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - Android üçün APK/TWA, nə vaxtsa lazım olarsa — hələlik HTML/PWA kifayətdir.
 
 ## Sənədlər

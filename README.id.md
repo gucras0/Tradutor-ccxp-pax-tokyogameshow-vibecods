@@ -74,13 +74,13 @@ Di layar AI hanya ada tombol Gemini, Claude, ChatGPT, dan Muse, yang terbuka di 
 
 ## API untuk perangkat lunak lain
 
-Perangkat lunak apa pun dapat menggunakan Penerjemah lewat modul JavaScript, iframe dengan `postMessage`, atau REST lewat Worker serverless. Penemuan di `api/v1/info.json`, kontrak di `api/v1/openapi.json`, panduan di [docs/API.md](docs/API.md), versi 1.7.0.
+Perangkat lunak apa pun dapat menggunakan Penerjemah lewat modul JavaScript, iframe dengan `postMessage`, atau REST lewat Worker serverless. Penemuan di `api/v1/info.json`, kontrak di `api/v1/openapi.json`, panduan di [docs/API.md](docs/API.md), versi 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages menyajikan situs, modul, dan penemuan; karena Pages statis dan tidak menjalankan POST, REST berjalan lewat kode di `worker/` ketika diterbitkan di layanan serverless — penyebaran itu belum dilakukan, jadi tidak ada URL REST publik. API tidak menyimpan buku maupun kunci dan tidak menerjemahkan sendiri: ia menyiapkan bagian, prompt, pemeriksaan, penyeragaman, asal-usul, tata letak, dan ekspor; terjemahannya berasal dari AI pengguna.
+GitHub Pages menyajikan situs, modul, dan penemuan; karena Pages statis dan tidak menjalankan POST, REST berjalan lewat kode di `worker/` ketika diterbitkan di layanan serverless — penyebaran itu dilakukan pada 06/12/2026 di Cloudflare, REST publik di https://tradutor-livros-rpg-api.guca0.workers.dev. API tidak menyimpan buku maupun kunci dan tidak menerjemahkan sendiri: ia menyiapkan bagian, prompt, pemeriksaan, penyeragaman, asal-usul, tata letak, dan ekspor; terjemahannya berasal dari AI pengguna.
 
 ## Kode dan pengujian
 
@@ -111,7 +111,7 @@ Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik,
 ## Peta jalan
 
 - Menguji putaran otomatis lengkap dengan kunci API asli, dari PDF sampai buku cetak, dan OCR/buku audio di Android.
-- Menerbitkan Worker REST di layanan serverless dan menyambungkan URL publik dalam dokumentasi.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA untuk Android, jika suatu hari perlu — untuk sementara, HTML/PWA cukup.
 
 ## Dokumentasi

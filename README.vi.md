@@ -74,13 +74,13 @@ Visual novel một màn hình: Người Dê — của ban nhạc jazz Rubik's Cu
 
 ## API cho phần mềm khác
 
-Bất kỳ phần mềm nào cũng có thể dùng Trình dịch qua mô-đun JavaScript, iframe với `postMessage` hoặc REST qua Worker serverless. Khám phá ở `api/v1/info.json`, hợp đồng ở `api/v1/openapi.json`, hướng dẫn ở [docs/API.md](docs/API.md), phiên bản 1.7.0.
+Bất kỳ phần mềm nào cũng có thể dùng Trình dịch qua mô-đun JavaScript, iframe với `postMessage` hoặc REST qua Worker serverless. Khám phá ở `api/v1/info.json`, hợp đồng ở `api/v1/openapi.json`, hướng dẫn ở [docs/API.md](docs/API.md), phiên bản 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages phục vụ trang, mô-đun và khám phá; vì Pages là tĩnh và không chạy POST, REST chạy bằng mã trong `worker/` khi được xuất bản trên dịch vụ serverless — việc triển khai đó chưa được làm, nên không có URL REST công khai. API không lưu sách hay khóa và không tự dịch: nó chuẩn bị các phần, prompt, kiểm tra, thống nhất, nguồn gốc, dàn trang và xuất; bản dịch đến từ AI của người dùng.
+GitHub Pages phục vụ trang, mô-đun và khám phá; vì Pages là tĩnh và không chạy POST, REST chạy bằng mã trong `worker/` khi được xuất bản trên dịch vụ serverless — việc triển khai đó đã được làm ngày 06/12/2026 trên Cloudflare, REST công khai tại https://tradutor-livros-rpg-api.guca0.workers.dev. API không lưu sách hay khóa và không tự dịch: nó chuẩn bị các phần, prompt, kiểm tra, thống nhất, nguồn gốc, dàn trang và xuất; bản dịch đến từ AI của người dùng.
 
 ## Mã và kiểm thử
 
@@ -111,7 +111,7 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 ## Lộ trình
 
 - Kiểm thử vòng tự động đầy đủ với khóa API thật, từ PDF đến sách in, và OCR/sách nói trên Android.
-- Xuất bản Worker REST trên dịch vụ serverless và nối URL công khai trong tài liệu.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA cho Android, nếu một ngày cần — hiện tại, HTML/PWA là đủ.
 
 ## Tài liệu

@@ -74,13 +74,13 @@ På AI-skärmen finns bara knapparna Gemini, Claude, ChatGPT och Muse, som öppn
 
 ## API för annan programvara
 
-Vilken programvara som helst kan använda Översättaren genom JavaScript-modul, iframe med `postMessage` eller REST genom serverlös Worker. Upptäckt i `api/v1/info.json`, avtal i `api/v1/openapi.json`, guide i [docs/API.md](docs/API.md), version 1.7.0.
+Vilken programvara som helst kan använda Översättaren genom JavaScript-modul, iframe med `postMessage` eller REST genom serverlös Worker. Upptäckt i `api/v1/info.json`, avtal i `api/v1/openapi.json`, guide i [docs/API.md](docs/API.md), version 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages tjänar sida, modul och upptäckt; eftersom Pages är statiskt och inte kör POST, körs REST genom koden i `worker/` när den publiceras på en serverlös tjänst — den publiceringen har ännu inte gjorts, så det finns ingen offentlig REST-URL. API:n sparar inga böcker eller nycklar och översätter inte ensam: den förbereder delar, instruktioner, kontroll, likriktning, ursprung, sättning och export; översättningen kommer från AI:n hos den som använder den.
+GitHub Pages tjänar sida, modul och upptäckt; eftersom Pages är statiskt och inte kör POST, körs REST genom koden i `worker/` när den publiceras på en serverlös tjänst — den publiceringen gjordes 06/12/2026 på Cloudflare, offentlig REST på https://tradutor-livros-rpg-api.guca0.workers.dev. API:n sparar inga böcker eller nycklar och översätter inte ensam: den förbereder delar, instruktioner, kontroll, likriktning, ursprung, sättning och export; översättningen kommer från AI:n hos den som använder den.
 
 ## Kod och tester
 
@@ -111,7 +111,7 @@ Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig
 ## Färdplan
 
 - Testa den fullständiga automatiska körningen med verklig API-nyckel, från PDF till tryckt bok, och OCR/ljudbok på Android.
-- Publicera REST-Worker på en serverlös tjänst och ansluta den offentliga URL:en i dokumentationen.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA för Android, om det en dag behövs — tills vidare räcker HTML/PWA.
 
 ## Dokumentation

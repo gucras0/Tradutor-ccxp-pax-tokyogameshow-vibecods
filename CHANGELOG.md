@@ -1,8 +1,12 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Worker REST publicado na Cloudflare
+
+- API REST no ar em https://tradutor-livros-rpg-api.guca0.workers.dev (Worker `tradutor-livros-rpg-api`, subdomínio `guca0.workers.dev`), conferida ao vivo com `GET /v1/info` e `POST /v1/glossary/parse`. READMEs das 33 línguas, `docs/API.md` e `api/v1/info.json` atualizados com a URL real.
+
 ## 06/12/2026 — READMEs com todas as informações do site
 
-- READMEs das 33 línguas reorganizados sem redundância e com paridade de estrutura: Homem Cabra/visual novel, upload e limites, método com fontes e concordância, modos livro/mangá/quadrinhos/legendas, exportação em PDF/DOCX/EPUB/HTML/Markdown/TXT, audiolivro com advertência, IA/chave, API/Worker não publicado, código limpo e testes sintéticos SAMPLE/VOID, limites honestos, direitos/fontes, backup/restauração, manifesto colonial, banda e streaming.
+- READMEs das 33 línguas reorganizados sem redundância e com paridade de estrutura: Homem Cabra/visual novel, upload e limites, método com fontes e concordância, modos livro/mangá/quadrinhos/legendas, exportação em PDF/DOCX/EPUB/HTML/Markdown/TXT, audiolivro com advertência, IA/chave, API/Worker (publicado depois, ver topo), código limpo e testes sintéticos SAMPLE/VOID, limites honestos, direitos/fontes, backup/restauração, manifesto colonial, banda e streaming.
 
 ## 06/12/2026 — Audiolivro visível na tela final
 

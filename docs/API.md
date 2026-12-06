@@ -4,7 +4,7 @@ Qualquer software pode usar o Tradutor de três jeitos:
 
 1. **Módulo JavaScript** — para sites, apps web, Electron, Node com o arquivo baixado e outros ambientes JS.
 2. **Iframe + `postMessage`** — para outro site embutir o Tradutor e chamar métodos sem acessar o DOM dele.
-3. **REST** — código de Worker pronto em `worker/` para publicar os mesmos métodos como endpoints HTTP JSON. O GitHub Pages é hospedagem estática e não executa POST; por isso a REST precisa desse Worker publicado em um serviço serverless.
+3. **REST** — Worker publicado na Cloudflare em https://tradutor-livros-rpg-api.guca0.workers.dev (código em `worker/`), mesmos métodos como endpoints HTTP JSON. O GitHub Pages é hospedagem estática e não executa POST; por isso a REST roda nesse Worker.
 
 Descoberta da API:
 
@@ -99,18 +99,19 @@ O arquivo `worker/worker.mjs` expõe:
 
 Todas as respostas são JSON e incluem CORS para uso por outros softwares. A API não guarda livros, não recebe chave de IA e não traduz sozinha: ela prepara partes, prompts, conferência e exportação. A tradução continua vindo da IA escolhida pelo usuário ou pelo software cliente.
 
-### Publicar o Worker (1 passo, com a sua conta Cloudflare)
+### Worker publicado
 
-O Worker está pronto e testado localmente (bundle e rotas `/v1/info` e `/v1/projects` conferidos em 06/12/2026); falta só publicar numa conta Cloudflare do dono do projeto — sem isso não existe URL REST pública, e nenhuma URL deve ser inventada. Não precisa de segredo nem chave: a API não guarda nada.
+Publicado em 06/12/2026 na conta Cloudflare do dono do projeto: **https://tradutor-livros-rpg-api.guca0.workers.dev**. Conferido ao vivo: `GET /v1/info` respondeu `{"ok":true,"api":"tradutor-livros-rpg","version":"1.7.0"}` e `POST /v1/glossary/parse` respondeu o glossário parseado. Não precisa de segredo nem chave: a API não guarda nada.
+
+Para republicar/atualizar (bundle do `worker/worker.mjs` + upload pela API da Cloudflare ou Wrangler):
 
 ```bash
 git clone https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods.git
 cd Tradutor-ccxp-pax-tokyogameshow-vibecods/worker
-npx wrangler login    # abre o navegador para entrar na SUA conta Cloudflare (grátis)
-npx wrangler deploy   # publica usando o wrangler.toml que já está nesta pasta
+npx wrangler login    # entra na SUA conta Cloudflare (grátis)
+npx wrangler deploy   # publica usando o wrangler.toml desta pasta
+curl https://tradutor-livros-rpg-api.guca0.workers.dev/v1/info
 ```
-
-O `wrangler deploy` imprime a URL real no formato `https://tradutor-livros-rpg-api.<seu-subdominio>.workers.dev`. Confira com `curl https://tradutor-livros-rpg-api.<seu-subdominio>.workers.dev/v1/info` e só então divulgue essa URL (atualize `api/v1/info.json` e esta página com ela).
 
 ## Método Savage Worlds na API v1.1
 

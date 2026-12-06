@@ -74,13 +74,13 @@ Na zaslonu umetne inteligence so samo gumbi Gemini, Claude, ChatGPT in Muse, ki 
 
 ## API za drugo programsko opremo
 
-Vsaka programska oprema lahko uporablja Prevajalnika prek modula JavaScript, iframe s `postMessage` ali REST prek brezstrežniškega Workerja. Odkrivanje v `api/v1/info.json`, pogodba v `api/v1/openapi.json`, vodnik v [docs/API.md](docs/API.md), različica 1.7.0.
+Vsaka programska oprema lahko uporablja Prevajalnika prek modula JavaScript, iframe s `postMessage` ali REST prek brezstrežniškega Workerja. Odkrivanje v `api/v1/info.json`, pogodba v `api/v1/openapi.json`, vodnik v [docs/API.md](docs/API.md), različica 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages streže spletno mesto, modul in odkrivanje; ker je Pages statičen in ne izvaja POST, REST teče prek kode v `worker/`, ko je objavljen na brezstrežniški storitvi — ta namestitev še ni bila narejena, zato javni URL REST ne obstaja. API ne hrani knjig ali ključev in ne prevaja sam: pripravi dele, poizvedbe, preverbo, poenotenje, poreklo, postavitev in izvoz; prevod prihaja od umetne inteligence tistega, ki uporablja.
+GitHub Pages streže spletno mesto, modul in odkrivanje; ker je Pages statičen in ne izvaja POST, REST teče prek kode v `worker/`, ko je objavljen na brezstrežniški storitvi — ta namestitev je bila narejena 06.12.2026 na Cloudflare, javni REST na https://tradutor-livros-rpg-api.guca0.workers.dev. API ne hrani knjig ali ključev in ne prevaja sam: pripravi dele, poizvedbe, preverbo, poenotenje, poreklo, postavitev in izvoz; prevod prihaja od umetne inteligence tistega, ki uporablja.
 
 ## Koda in testi
 
@@ -111,7 +111,7 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 ## Načrt
 
 - Preizkusiti polni samodejni tek s pravim ključem API, od PDF do natisnjene knjige, ter OCR/zvočno knjigo na Androidu.
-- Objaviti Worker REST na brezstrežniški storitvi in povezati javni URL v dokumentaciji.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA za Android, če bo kdaj treba — za zdaj HTML/PWA zadostuje.
 
 ## Dokumentacija

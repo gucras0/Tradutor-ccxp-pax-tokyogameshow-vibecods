@@ -74,13 +74,13 @@ AI 화면에는 Gemini, Claude, ChatGPT, Muse 버튼만 있으며, 같은 탭에
 
 ## 다른 소프트웨어를 위한 API
 
-어떤 소프트웨어든 JavaScript 모듈, `postMessage`가 있는 iframe, 또는 서버리스 Worker를 통한 REST로 이 번역기를 쓸 수 있습니다. 발견 정보는 `api/v1/info.json`, 계약은 `api/v1/openapi.json`, 가이드는 [docs/API.md](docs/API.md), 버전 1.7.0입니다.
+어떤 소프트웨어든 JavaScript 모듈, `postMessage`가 있는 iframe, 또는 서버리스 Worker를 통한 REST로 이 번역기를 쓸 수 있습니다. 발견 정보는 `api/v1/info.json`, 계약은 `api/v1/openapi.json`, 가이드는 [docs/API.md](docs/API.md), 버전 1.7.0입니다. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages는 사이트, 모듈, 발견 문서를 제공합니다. Pages는 정적이고 POST를 실행하지 않으므로, REST는 서버리스 서비스에 게시될 때 `worker/`의 코드로 돕니다 — 그 배포는 아직 이루어지지 않았으므로 공개 REST URL은 없습니다. API는 책도 키도 저장하지 않고, 스스로 번역하지도 않습니다. 부분, 프롬프트, 검사, 통일, 출처, 조판, 내보내기를 준비합니다. 번역은 쓰는 사람의 AI에서 옵니다.
+GitHub Pages는 사이트, 모듈, 발견 문서를 제공합니다. Pages는 정적이고 POST를 실행하지 않으므로, REST는 서버리스 서비스에 게시될 때 `worker/`의 코드로 돕니다 — 그 배포는 2026년 12월 6일 Cloudflare에서 이루어졌으며, 공개 REST는 https://tradutor-livros-rpg-api.guca0.workers.dev 입니다. API는 책도 키도 저장하지 않고, 스스로 번역하지도 않습니다. 부분, 프롬프트, 검사, 통일, 출처, 조판, 내보내기를 준비합니다. 번역은 쓰는 사람의 AI에서 옵니다.
 
 ## 코드와 테스트
 
@@ -111,7 +111,7 @@ GitHub Pages는 사이트, 모듈, 발견 문서를 제공합니다. Pages는 �
 ## 로드맵
 
 - 실제 API 키로 완전한 자동 실행을 PDF에서 인쇄된 책까지 테스트하고, Android에서 OCR/오디오북을 테스트하기.
-- REST Worker를 서버리스 서비스에 게시하고 공개 URL을 문서에 연결하기.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - Android용 APK/TWA, 언젠가 필요해지면 — 지금은 HTML/PWA로 충분합니다.
 
 ## 문서

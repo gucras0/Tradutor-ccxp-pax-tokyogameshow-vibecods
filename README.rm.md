@@ -74,13 +74,13 @@ Sin il visur d'intelligenza artifiziala datti mo ils buttuns Gemini, Claude, Cha
 
 ## API per auter software
 
-Mintga software po duvrar il Traductur tras in modul JavaScript, iframe cun `postMessage` u REST tras in Worker senza server. Scuvrida en `api/v1/info.json`, contract en `api/v1/openapi.json`, guida en [docs/API.md](docs/API.md), versiun 1.7.0.
+Mintga software po duvrar il Traductur tras in modul JavaScript, iframe cun `postMessage` u REST tras in Worker senza server. Scuvrida en `api/v1/info.json`, contract en `api/v1/openapi.json`, guida en [docs/API.md](docs/API.md), versiun 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages serva pagina, modul e scuvrida; perquai che Pages è static e n'exequescha betg POST, curra REST tras il code en `worker/` cur publitgà en in servetsch senza server — quest deploy n'è anc betg fatg, uschia na datti nagin URL REST public. L'API na salva nagins cudeschs u clavs e na translatescha betg suletta: ella prepara parts, prompts, verificaziun, uniformaziun, provenienza, layout ed export; la translaziun vegn da l'intelligenza artifiziala da tgi che dovra.
+GitHub Pages serva pagina, modul e scuvrida; perquai che Pages è static e n'exequescha betg POST, curra REST tras il code en `worker/` cur publitgà en in servetsch senza server — quest deploy è vegnì fatg ils 06-12-2026 sin Cloudflare, REST public sin https://tradutor-livros-rpg-api.guca0.workers.dev. L'API na salva nagins cudeschs u clavs e na translatescha betg suletta: ella prepara parts, prompts, verificaziun, uniformaziun, provenienza, layout ed export; la translaziun vegn da l'intelligenza artifiziala da tgi che dovra.
 
 ## Code e tests
 
@@ -111,7 +111,7 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 ## Roadmap
 
 - Testar la runda automatica cumpletta cun ina clav d'API reala, dal PDF al cudesch stampà, ed OCR/audiocudesch sin Android.
-- Publitgar il Worker REST en in servetsch senza server e colliar l'URL public en la documentaziun.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA per Android, sch'igl dovra in di — per il mument basta HTML/PWA.
 
 ## Documentaziun

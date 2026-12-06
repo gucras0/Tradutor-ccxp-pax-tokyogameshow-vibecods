@@ -74,13 +74,13 @@
 
 ## API برای نرم‌افزارهای دیگر
 
-هر نرم‌افزاری می‌تواند از مترجم از طریق ماژول JavaScript، iframe با `postMessage` یا REST از طریق Worker بدون‌سرور استفاده کند. کشف در `api/v1/info.json`، قرارداد در `api/v1/openapi.json`، راهنما در [docs/API.md](docs/API.md)، نسخهٔ 1.7.0.
+هر نرم‌افزاری می‌تواند از مترجم از طریق ماژول JavaScript، iframe با `postMessage` یا REST از طریق Worker بدون‌سرور استفاده کند. کشف در `api/v1/info.json`، قرارداد در `api/v1/openapi.json`، راهنما در [docs/API.md](docs/API.md)، نسخهٔ 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages سایت، ماژول و کشف را ارائه می‌دهد؛ چون Pages ایستا است و POST اجرا نمی‌کند، REST از طریق کد در `worker/` اجرا می‌شود وقتی روی سرویسی بدون‌سرور منتشر شود — آن استقرار هنوز انجام نشده، پس URL عمومی REST وجود ندارد. API کتاب‌ها یا کلیدها را نگه نمی‌دارد و خودش ترجمه نمی‌کند: بخش‌ها، درخواست‌ها، بررسی، یکدست‌سازی، منشأ، صفحه‌آرایی و صادرات را آماده می‌کند؛ ترجمه از هوش مصنوعی کسی که استفاده می‌کند می‌آید.
+GitHub Pages سایت، ماژول و کشف را ارائه می‌دهد؛ چون Pages ایستا است و POST اجرا نمی‌کند، REST از طریق کد در `worker/` اجرا می‌شود وقتی روی سرویسی بدون‌سرور منتشر شود — آن استقرار در 06/12/2026 روی Cloudflare انجام شد، REST عمومی در https://tradutor-livros-rpg-api.guca0.workers.dev. API کتاب‌ها یا کلیدها را نگه نمی‌دارد و خودش ترجمه نمی‌کند: بخش‌ها، درخواست‌ها، بررسی، یکدست‌سازی، منشأ، صفحه‌آرایی و صادرات را آماده می‌کند؛ ترجمه از هوش مصنوعی کسی که استفاده می‌کند می‌آید.
 
 ## کد و آزمون‌ها
 
@@ -111,7 +111,7 @@ GitHub Pages سایت، ماژول و کشف را ارائه می‌دهد؛ چ�
 ## نقشهٔ راه
 
 - آزمودن اجرای خودکار کامل با کلید API واقعی، از PDF تا کتاب چاپ‌شده، و OCR/کتاب صوتی روی Android.
-- منتشر کردن Worker REST روی سرویسی بدون‌سرور و وصل کردن URL عمومی در مستندات.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA برای Android، اگر روزی لازم شود — فعلاً HTML/PWA کافی است.
 
 ## مستندات

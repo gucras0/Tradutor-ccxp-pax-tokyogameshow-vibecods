@@ -74,13 +74,13 @@
 
 ## 給其他軟體的 API
 
-任何軟體都可以用 JavaScript 模組、帶 `postMessage` 的 iframe，或經無伺服器 Worker 的 REST 來使用翻譯器。探索在 `api/v1/info.json`，合約在 `api/v1/openapi.json`，指南在 [docs/API.md](docs/API.md)，版本 1.7.0。
+任何軟體都可以用 JavaScript 模組、帶 `postMessage` 的 iframe，或經無伺服器 Worker 的 REST 來使用翻譯器。探索在 `api/v1/info.json`，合約在 `api/v1/openapi.json`，指南在 [docs/API.md](docs/API.md)，版本 1.7.0。 REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執行 POST，REST 經 `worker/` 中的程式碼運行，當它發佈到無伺服器服務時——該部署尚未完成，所以沒有公開的 REST URL。API 不保存書籍或金鑰，也不會自己翻譯：它準備分段、提示、檢查、統一、出處、排版與匯出；翻譯來自使用者的人工智慧。
+GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執行 POST，REST 經 `worker/` 中的程式碼運行，當它發佈到無伺服器服務時— 該部署已於2026年12月6日在Cloudflare完成，公開REST地址為https://tradutor-livros-rpg-api.guca0.workers.dev。API 不保存書籍或金鑰，也不會自己翻譯：它準備分段、提示、檢查、統一、出處、排版與匯出；翻譯來自使用者的人工智慧。
 
 ## 程式碼與測試
 
@@ -111,7 +111,7 @@ GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執
 ## 路線圖
 
 - 用真實 API 金鑰測試完整的自動回合，從 PDF 到印刷書，以及 Android 上的 OCR／有聲書。
-- 把 REST Worker 發佈到無伺服器服務，並在文件中連結公開 URL。
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - Android 的 APK/TWA，如果有一天需要——目前 HTML/PWA 就夠了。
 
 ## 文件

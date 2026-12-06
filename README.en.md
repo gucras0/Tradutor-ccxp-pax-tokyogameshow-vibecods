@@ -74,13 +74,13 @@ The AI screen has only the Gemini, Claude, ChatGPT and Muse buttons, which open 
 
 ## API for other software
 
-Any software can use the Translator through a JavaScript module, an iframe with `postMessage`, or REST through a serverless Worker. Discovery in `api/v1/info.json`, contract in `api/v1/openapi.json`, guide in [docs/API.md](docs/API.md), version 1.7.0.
+Any software can use the Translator through a JavaScript module, an iframe with `postMessage`, or REST through a serverless Worker. Discovery in `api/v1/info.json`, contract in `api/v1/openapi.json`, guide in [docs/API.md](docs/API.md), version 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages serves the site, module and discovery; since Pages is static and does not run POST, the REST runs through the code in `worker/` once published on a serverless service — that deploy has not been done yet, so there is no public REST URL. The API stores no books or keys and does not translate by itself: it prepares parts, prompts, checking, uniformization, provenance, layout and export; the translation comes from the user's AI.
+GitHub Pages serves the site, module and discovery; since Pages is static and does not run POST, the REST runs through the code in `worker/` once published on a serverless service — that deploy was done on 2026-12-06 on Cloudflare, public REST at https://tradutor-livros-rpg-api.guca0.workers.dev. The API stores no books or keys and does not translate by itself: it prepares parts, prompts, checking, uniformization, provenance, layout and export; the translation comes from the user's AI.
 
 ## Code and tests
 
@@ -111,7 +111,7 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 ## Roadmap
 
 - Test the full automatic run with a real API key, from PDF to printed book, and OCR/audiobook on Android.
-- Publish the REST Worker on a serverless service and wire the public URL into the documentation.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA for Android, if ever needed — for now, HTML/PWA is enough.
 
 ## Documentation

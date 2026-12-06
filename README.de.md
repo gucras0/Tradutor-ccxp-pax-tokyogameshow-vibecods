@@ -74,13 +74,13 @@ Auf dem KI-Bildschirm gibt es nur die Knöpfe Gemini, Claude, ChatGPT und Muse, 
 
 ## API für andere Software
 
-Jede Software kann den Übersetzer über JavaScript-Modul, iframe mit `postMessage` oder REST über einen serverlosen Worker benutzen. Entdeckung in `api/v1/info.json`, Vertrag in `api/v1/openapi.json`, Anleitung in [docs/API.md](docs/API.md), Version 1.7.0.
+Jede Software kann den Übersetzer über JavaScript-Modul, iframe mit `postMessage` oder REST über einen serverlosen Worker benutzen. Entdeckung in `api/v1/info.json`, Vertrag in `api/v1/openapi.json`, Anleitung in [docs/API.md](docs/API.md), Version 1.7.0. REST: https://tradutor-livros-rpg-api.guca0.workers.dev.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages liefert Seite, Modul und Entdeckung; da Pages statisch ist und kein POST ausführt, läuft REST über den Code in `worker/`, wenn er auf einem serverlosen Dienst veröffentlicht wird — diese Veröffentlichung ist noch nicht geschehen, also gibt es keine öffentliche REST-URL. Die API speichert keine Bücher oder Schlüssel und übersetzt nicht allein: Sie bereitet Teile, Anweisungen, Prüfung, Vereinheitlichung, Herkunft, Satz und Export vor; die Übersetzung kommt von der KI der Person, die sie benutzt.
+GitHub Pages liefert Seite, Modul und Entdeckung; da Pages statisch ist und kein POST ausführt, läuft REST über den Code in `worker/`, wenn er auf einem serverlosen Dienst veröffentlicht wird — diese Veröffentlichung geschah am 06.12.2026 auf Cloudflare, öffentliche REST unter https://tradutor-livros-rpg-api.guca0.workers.dev. Die API speichert keine Bücher oder Schlüssel und übersetzt nicht allein: Sie bereitet Teile, Anweisungen, Prüfung, Vereinheitlichung, Herkunft, Satz und Export vor; die Übersetzung kommt von der KI der Person, die sie benutzt.
 
 ## Code und Tests
 
@@ -111,7 +111,7 @@ Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öf
 ## Roadmap
 
 - Den vollständigen automatischen Lauf mit echtem API-Schlüssel testen, vom PDF zum gedruckten Buch, und OCR/Hörbuch auf Android.
-- Den REST-Worker auf einem serverlosen Dienst veröffentlichen und die öffentliche URL in der Dokumentation anschließen.
+- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
 - APK/TWA für Android, falls es eines Tages nötig ist — vorläufig genügt HTML/PWA.
 
 ## Dokumentation
