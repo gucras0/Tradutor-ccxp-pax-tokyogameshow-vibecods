@@ -169,3 +169,6 @@ body.vn-single .vn-dialogue{padding-bottom:calc(54px + env(safe-area-inset-botto
 .scribd-plugin input,.drive-plugin input,.multi-files input{display:block!important;width:100%;min-height:48px;pointer-events:auto!important;position:relative;z-index:5}
 .scribd-plugin button,.drive-plugin button,.multi-files select,.vn-choices button,.vn-menu button{pointer-events:auto!important;position:relative;z-index:6}
 .visual-novel::before,.vn-stage,.band-logo{pointer-events:none!important}
+.scribd-plugin{display:block!important}
+.scribd-plugin input[type="url"]{display:block!important;width:100%!important;min-height:56px!important;padding:14px 16px!important;border:3px solid #111!important;border-radius:999px!important;background:#fff!important;color:#111!important;font-size:1rem!important;box-sizing:border-box!important}
+.scribd-plugin button{width:100%;min-height:52px}
