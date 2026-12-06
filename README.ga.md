@@ -1,0 +1,52 @@
+# Aistritheoir Leabhar RPG
+
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Slovenščina](README.sl.md) | [Українська](README.uk.md) | [Azərbaycanca](README.az.md) | [Italiano](README.it.md) | [Rumantsch](README.rm.md) | [فارسی](README.fa.md) | [Afrikaans](README.af.md) | [isiZulu](README.zu.md) | [isiXhosa](README.xh.md) | [Bahasa Indonesia](README.id.md) | [Esperanto](README.eo.md) | [Svenska](README.sv.md) | [Gaeilge](README.ga.md)
+
+Suíomh/PWA HTML foinse oscailte chun leabhair cluiche ról a aistriú i mbrabhsálaí an fhóin, foilsithe ar GitHub Pages, le gluais, seiceáil téarmaí agus easpórtáil Markdown.
+
+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
+> Úsáid do AI chun RPG a aistriú, ní le haghaidh scéimeanna éillithe.
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+## Conas a oibríonn sé
+
+Is úrscéal amhairc ar scáileán amháin an suíomh: cuireann an Fear Gabhar an tionscadal i láthair agus treoraíonn sé gach céim. Rogha amháin — «Tá ádh orm»: uaslódáil an PDF, marcáil sa bharra taoibh ar snámh cad a aistrítear agus cad is tagairt ann, roghnaigh aon teanga, fiú teanga dhúchasach nach bhfuil mórán eolais uirthi, agus brúigh an cnaipe. Aistrítear an comhéadan le Google Translate. Is é an aidhm daoine a shaoradh: cuir an PDF isteach, faigh an leabhar aistrithe, priontáil é agus tabhair aghaidh ar an gcoilíneachas.
+
+## Modh
+
+- rialaíonn foinsí oifigiúla an téarmeolaíocht;
+- ná cum téarma riamh;
+- aistrigh ina gcodanna, dul chun cinn sábháilte;
+- gluais le bunús gach téarma;
+- aonfhoirmeacht idir caibidlí;
+- seiceáil téarmaí míchearta, fuálacha agus leathanaigh ar iarraidh;
+- leagan amach ar ais sa leabhar, leathanach ar leathanach.
+
+## AI
+
+Do AI féin: Gemini, Claude, ChatGPT, Muse, d'eochair API féin nó cóipeáil/greamaigh. Ní uathoibríonn logáil isteach amháin aon rud; teastaíonn d'eochair API féin le haghaidh uathoibriú iomlán. API: modúl JavaScript, iframe le postMessage agus REST trí Worker; api/v1/info.json, api/v1/openapi.json, docs/API.md.
+
+## Teorainneacha macánta
+
+Maith: téacs inroghnaithe, caibidlí, colún amháin nó dhá cheann. Le seiceáil: táblaí dlútha, léarscáileanna, bileoga carachtar, ealaín le téacs. OCR ag teastáil: PDF scanáilte. Android: 40 MB le haistriú, 20 MB tagairtí, 60 MB san iomlán, is féidir teorainneacha a bhaint ar ríomhaire níos fearr.
+
+## Cearta agus foinsí
+
+Ná cuir PDFanna bunaidh, leabhair aistrithe iomlána, téacs eastósctha, ealaín, eochracha AI nó sonraí pearsanta sa repo. Gan íoslódáil leabhar cosanta trí Soulseek/P2P, gan dul timpeall logáil isteach/paywall, gan neamhaird a dhéanamh de robots.txt.
+
+## Rubik's Cube Human Rights
+
+Is é Rubik's Cube Human Rights banna snagcheoil Gustavo (guca0), údar «Rubik's Cube Human Rights - The RPG!». Cuireann an Fear Gabhar an tAistritheoir i láthair agus seinneann ceol an bhanna ar an suíomh.
+
+- https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+
+## Ceadúnas
+
+MIT. Féach [LICENSE](LICENSE).

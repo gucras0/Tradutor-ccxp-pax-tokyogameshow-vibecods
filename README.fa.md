@@ -1,0 +1,52 @@
+# مترجم کتاب‌های RPG
+
+[Português](README.md) | [English](README.en.md) | [Español](README.es.md) | [Guarani](README.gn.md) | [Français](README.fr.md) | [العربية](README.ar.md) | [Dansk](README.da.md) | [Deutsch](README.de.md) | [中文](README.zh.md) | [日本語](README.ja.md) | [Русский](README.ru.md) | [Slovenščina](README.sl.md) | [Українська](README.uk.md) | [Azərbaycanca](README.az.md) | [Italiano](README.it.md) | [Rumantsch](README.rm.md) | [فارسی](README.fa.md) | [Afrikaans](README.af.md) | [isiZulu](README.zu.md) | [isiXhosa](README.xh.md) | [Bahasa Indonesia](README.id.md) | [Esperanto](README.eo.md) | [Svenska](README.sv.md) | [Gaeilge](README.ga.md)
+
+وب‌سایت/PWA متن‌باز HTML برای ترجمه کتاب‌های نقش‌آفرینی در مرورگر تلفن، منتشرشده در GitHub Pages، با واژه‌نامه، بررسی اصطلاحات و خروجی Markdown.
+
+https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+
+> guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI.
+> هوش مصنوعی‌ات را برای ترجمه RPG به کار ببر، نه برای طرح‌های فساد.
+
+Rubik's Cube Human Rights: https://humanrights.bio.link/
+Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+## چگونه کار می‌کند
+
+سایت یک رمان تصویری تک‌صفحه‌ای است: مرد بزی پروژه را معرفی می‌کند و در هر گام راهنمایی می‌کند. فقط یک گزینه — «شانس می‌آورم»: PDF را بارگذاری کن، در نوار شناور مشخص کن چه ترجمه شود و چه مرجع است، هر زبانی را انتخاب کن، حتی زبان بومی کم‌شناخته، و دکمه را بزن. رابط با Google Translate ترجمه می‌شود. هدف آزاد کردن مردم است: PDF را بگذار، کتاب ترجمه‌شده را بگیر، چاپ کن و با استعمار روبه‌رو شو.
+
+## روش
+
+- منابع رسمی اصطلاحات را تعیین می‌کنند؛
+- هرگز اصطلاحی اختراع نکن؛
+- بخش‌بخش ترجمه کن، پیشرفت ذخیره می‌شود؛
+- واژه‌نامه با منشأ هر اصطلاح؛
+- یکدست‌سازی میان فصل‌ها؛
+- بررسی اصطلاحات اشتباه، درزها و صفحات گمشده؛
+- صفحه‌آرایی در کتاب، صفحه به صفحه.
+
+## هوش مصنوعی
+
+هوش مصنوعی خودت: Gemini، Claude، ChatGPT، Muse، کلید API خودت یا کپی/چسباندن. ورود تنها چیزی را خودکار نمی‌کند؛ خودکارسازی کامل کلید API خودت را می‌خواهد. API: ماژول JavaScript، iframe با postMessage و REST از راه Worker؛ api/v1/info.json، api/v1/openapi.json، docs/API.md.
+
+## محدودیت‌های صادقانه
+
+خوب: متن قابل انتخاب، فصل‌ها، یک یا دو ستون. با بررسی: جدول‌های متراکم، نقشه‌ها، برگه شخصیت، هنر با متن. OCR لازم است: PDF اسکن‌شده. Android: ‏40 MB ترجمه، 20 MB مرجع، 60 MB کل، محدودیت‌ها روی رایانه بهتر برداشته می‌شوند.
+
+## حقوق و منابع
+
+PDF اصلی، کتاب ترجمه‌شده کامل، متن استخراج‌شده، هنر، کلید هوش مصنوعی یا داده شخصی در مخزن نگذار. دانلود کتاب محافظت‌شده با Soulseek/P2P، دور زدن ورود/دیوار پرداخت و نادیده گرفتن robots.txt ممنوع است.
+
+## Rubik's Cube Human Rights
+
+Rubik's Cube Human Rights گروه جاز Gustavo (guca0) و نویسنده «Rubik's Cube Human Rights - The RPG!» است. مرد بزی مترجم را معرفی می‌کند و موسیقی گروه در سایت پخش می‌شود.
+
+- https://humanrights.bio.link/
+- Instagram: @rubikscubehumanrightsngo
+- Patreon: https://www.patreon.com/c/rubikscubehumanrights
+- [README.nfo](README.nfo) · [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)
+
+## مجوز
+
+MIT. ببین [LICENSE](LICENSE).
