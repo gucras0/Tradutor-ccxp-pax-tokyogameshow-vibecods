@@ -48,58 +48,78 @@ Tâm lý học của chuyện này đã rõ: nói ngôn ngữ của kẻ thực 
 
 ## Cách hoạt động
 
-Trang này là một visual novel một màn hình: Người Dê — của ban nhạc jazz Rubik's Cube Human Rights, người đến giúp với vấn đề dịch sách RPG, thứ người ta dùng để ca ngợi anh ta — giới thiệu dự án và dẫn dắt qua 5 màn hình (giới thiệu, AI, tệp, ngôn ngữ và nghi lễ cuối cùng), với một Người Dê khác nhau ở mỗi giai đoạn. Ngôn ngữ giao diện đến từ hệ thống/trình duyệt, với bộ chọn ở góc dưới (bao gồm Đài Loan) và giao diện được dịch bằng Google Dịch. Ở nền, nhạc từ các album Carnaval 2027 mới nhất, bỏ qua các bản dưới 2 phút.
+Visual novel một màn hình: Người Dê — của ban nhạc jazz Rubik's Cube Human Rights, người đến giúp với vấn đề dịch sách RPG, thứ người ta dùng để ca ngợi anh ta — giới thiệu dự án và dẫn dắt qua 5 màn hình (giới thiệu, AI, tệp, ngôn ngữ và nghi lễ cuối cùng), với một Người Dê khác nhau ở mỗi giai đoạn. Phần mở đầu đã thông báo sách, manga, truyện tranh, phụ đề, xuất mọi định dạng và sách nói. Ngôn ngữ giao diện đến từ hệ thống/trình duyệt, với bộ chọn ở góc dưới (kể cả Đài Loan) và giao diện được dịch bằng Google Dịch. Ở nền, nhạc từ các album Carnaval 2027 mới nhất, bỏ qua các bản dưới 2 phút, vì bản ngắn không sinh tiền bản quyền.
 
-Chỉ một tùy chọn ở trên cùng: **“Tôi cảm thấy may mắn”**. Người dùng tải tệp lên (chỉ tải lên — không Scribd, Drive hay liên kết), đánh dấu mỗi tệp trong thanh nổi là **Dịch** hoặc **Tham khảo**, chọn bất kỳ ngôn ngữ nào viết tự do — kể cả ngôn ngữ bản địa ít được biết đến; gợi ý: tiếng Bồ Đào Nha, tiếng Nhật, tiếng Anh, tiếng Tây Ban Nha — và nhấn nút. Trên Android, thanh tải lên bắt đầu thu gọn để không che màn hình.
+- Chỉ một tùy chọn ở trên cùng: **“Tôi đang may mắn”**. Chỉ tải lên — không Scribd, Drive hay liên kết. Người dùng gửi các tệp, đánh dấu từng tệp trên thanh nổi là **Dịch** hoặc **Tham khảo**, chọn bất kỳ ngôn ngữ nào viết tự do — kể cả ngôn ngữ bản địa ít được biết đến; gợi ý: tiếng Bồ Đào Nha, tiếng Nhật, tiếng Anh, tiếng Tây Ban Nha — và nhấn nút.
+- Trên Android, thanh tải lên bắt đầu thu gọn để không che màn hình. Giới hạn khuyến nghị: 40 MB để dịch, 20 MB tham khảo và 60 MB tổng cộng, có thể gỡ trên máy tính tốt hơn; vượt qua đó có thể thiếu bộ nhớ, nên hãy dịch từng phần.
+- Phương pháp có nguồn: bản gốc và các bản dịch chính thức hiện có là nguồn thuật ngữ duy nhất, không bịa thuật ngữ. Ví dụ, với một mô-đun SWADE, đưa vào sách cơ bản, các tuyển tập và phần còn lại của dòng đã dịch — nơi bảng thuật ngữ xung đột với sách chính thức (SWADE Edição Aventura PT-BR), sách thắng. Bảng thuật ngữ từ diễn đàn vào như manh mối, dưới sách chính thức.
+- Ứng dụng trích xuất từng trang trong trình duyệt, dựng bảng thuật ngữ từ tài liệu tham khảo và các nguồn chính thức/mở, dịch từng phần với nguồn gốc từng thuật ngữ, kiểm toán, thống nhất giữa các chương và làm **kiểm tra hòa hợp cuối cùng** trước khi đặt văn bản trở lại (ví dụ, “seu Tensão Máxima” thành “sua Tensão Máxima”). Cơ chế chạy tại chỗ; bản dịch đến từ AI của người dùng.
 
-Phương pháp là dịch sách bằng nguồn: bản gốc và các bản dịch chính thức hiện có là nguồn thuật ngữ duy nhất, không bịa thuật ngữ. Ví dụ, để dịch một mô-đun SWADE, bạn cần sách cơ bản, các sách đồng hành và phần còn lại của các sách trong dòng đã được dịch — khi một bảng thuật ngữ xung đột với sách chính thức (trong trường hợp này là SWADE Edição Aventura PT-BR), sách thắng. Ứng dụng trích xuất văn bản từng trang trong trình duyệt, xây dựng bảng thuật ngữ từ các tài liệu tham khảo và từ các nguồn chính thức/mở (bao gồm bảng thuật ngữ diễn đàn, như một manh mối dưới sách chính thức), dịch theo từng phần với xuất xứ từng thuật ngữ, kiểm tra, thống nhất giữa các chương và xuất **PDF đã dịch** cùng một **ZIP chứa toàn bộ Markdown chia theo chương**, các báo cáo và dự án để tiếp tục sau. Phần cơ học chạy cục bộ trên điện thoại; bản dịch đến từ AI do người dùng chọn. Trước khi đưa văn bản trở lại sách, có một bước kiểm tra hòa hợp cuối cùng, được thêm vào ngày 06/12/2026: nó sửa mạo từ và từ sở hữu trước thuật ngữ bảng chú giải có giống được đánh dấu (“seu Tensão Máxima” → “sua Tensão Máxima”). Chế độ manga và chế độ truyện tranh phương Tây (06/12/2026) cùng tồn tại: hình ảnh hoặc CBZ được đánh dấu Dịch đi qua OCR trong trình duyệt, dịch theo lô và vẽ lại, cho ra CBZ + PDF + báo cáo; công tắc hướng trên màn hình tải lên điều khiển thứ tự đọc — tự động (tiếng Nhật = manga phải→trái, còn lại = truyện tranh phương Tây trái→phải) hoặc thủ công; lời thoại bị xóa và viết lại trong bong bóng với màu nền bong bóng được lấy mẫu từ bản gốc (hộp dẫn truyện màu vàng vẫn giữ màu vàng), nhưng từ tượng thanh vẽ trong cảnh KHÔNG bị xóa cũng KHÔNG bị che — tranh giữ nguyên vẹn và bản dịch vào dưới dạng ghi chú nhỏ có dấu sao ở bên cạnh và danh sách ở chân trang. Chế độ phụ đề (06/12/2026): SRT, VTT hoặc ASS được đánh dấu Dịch sẽ được dịch từng câu theo lô kèm ngữ cảnh, thời gian giữ nguyên, tối đa 2 dòng ngắn mỗi câu, kiểm tra hòa hợp cuối cùng và xuất cùng định dạng + báo cáo. Dàn trang (06/12/2026): một động cơ duy nhất cho sách, manga, truyện tranh và phụ đề — PDF trở lại từng trang với kích thước gốc, với các cột được phát hiện từ hình học, hình ảnh nhúng được trích xuất và đặt lại vào vị trí, phông chữ được điều chỉnh theo từng trang và báo cáo về những gì không vừa hoặc không trích xuất được; không hứa giống hệt bản gốc. Xuất (06/12/2026): sách ra dưới dạng PDF đã dàn trang, DOCX, EPUB, HTML, Markdown ZIP và TXT, chọn ở màn hình cuối, tất cả từ cùng một tài liệu; PDF theo tiêu chuẩn của sách dàn trang thủ công (từng trang, kích thước gốc, tranh đặt lại chỗ, ghi công chỉ ở trang ghi công) kèm báo cáo căn chỉnh từng trang về bất cứ thứ gì bị giảm chất lượng. Sách nói (06/12/2026): hiện trên màn hình cuối cạnh phần xuất ngay cả trước khi dịch, đọc sách đã dịch theo từng chương bằng giọng của thiết bị (nghe, tạm dừng, chuyển chương, tốc độ/cao độ và kịch bản đọc); cảnh báo trên màn hình — tải MP3 chỉ bằng dịch vụ TTS và khóa của riêng bạn, trình duyệt không tạo tệp âm thanh.
+### Chế độ
+
+- **Sách:** dàn trang từng trang theo kích thước và số trang của bản gốc, các cột được phát hiện từ hình học (1, 2 hoặc 3), tranh nhúng được trích ra và đặt lại đúng chỗ, tiêu đề, danh sách, hộp và bảng thành các khối, phông chữ điều chỉnh từng trang không tràn và ghi công chỉ ở trang ghi công. Tiêu chuẩn bằng hoặc tốt hơn các sách dàn thủ công trong dự án này; nơi nào suy giảm, màn hình cảnh báo và báo cáo căn chỉnh từng trang nêu chi tiết — không bao giờ giả vờ bằng nhau.
+- **Manga:** hình ảnh hoặc CBZ đánh dấu Dịch qua OCR trong trình duyệt, bong bóng đọc từ phải sang trái, dịch theo lô và vẽ lại; ra CBZ + PDF + báo cáo. Manga đã dịch sang tiếng Anh vẫn phải→trái: hãy chọn Manga ở công tắc đọc, vì tự động theo ngôn ngữ có thể sai.
+- **Truyện tranh phương Tây:** đọc từ trái sang phải và màu nền bong bóng lấy mẫu từ bản gốc — hộp dẫn truyện vàng vẫn vàng, nền tối có chữ trắng. Manga và truyện tranh cùng tồn tại; công tắc là Tự động (tiếng Nhật = manga, còn lại = truyện tranh; khi ngôn ngữ ở chế độ phát hiện, thăm dò chữ viết ở trang đầu: kana/kanji = manga, Latinh = truyện tranh) hoặc thủ công, và lựa chọn thủ công luôn thắng.
+- Ở cả hai, lời thoại được viết lại trong bong bóng, nhưng **từ tượng thanh vẽ trong cảnh không bị xóa hay che**: tranh nguyên vẹn, ghi chú nhỏ có dấu sao bên cạnh và bản dịch ở chân trang.
+- **Phụ đề:** SRT, VTT hoặc ASS/SSA đánh dấu Dịch, từng lời thoại theo lô có ngữ cảnh, thời gian và thứ tự nguyên vẹn, các kiểu và thẻ chính được giữ, tối đa 2 dòng ngắn mỗi lời thoại, kiểm tra hòa hợp cuối cùng và ra cùng định dạng + báo cáo.
+
+### Xuất và nghe
+
+- **Xuất sách thành:** PDF đã dàn trang, DOCX, EPUB, HTML, Markdown ZIP (toàn bộ sách chia theo chương, báo cáo, nguồn gốc, căn chỉnh và dự án để tiếp tục) và TXT — chọn ở màn hình cuối, tất cả từ cùng một tài liệu, tranh nhúng đi kèm.
+- **Sách nói:** hiện ở màn hình cuối cạnh phần xuất, ngay cả trước khi dịch; sau đó đọc sách đã dịch theo chương bằng giọng của thiết bị — nghe, tạm dừng, tiếp tục, đổi chương, tốc độ, cao độ và kịch bản dẫn truyện Markdown/TXT. ⚠ Cảnh báo trên màn hình: việc đọc dùng giọng của thiết bị của bạn; tải MP3 chỉ với dịch vụ TTS và khóa của bạn — trình duyệt không tạo tệp âm thanh.
 
 ## Tùy chọn AI
 
-Trên màn hình AI chỉ có các nút Gemini, Claude, ChatGPT và Muse, mở trong cùng một tab (quay lại sẽ trở về visual novel), và “Tôi đã đăng nhập, tiếp tục”. Hãy thành thật: chỉ đăng nhập thôi không tự động hóa gì bên trong AI của người dùng — lượt chạy tự động cần **khóa API riêng** của họ, dán vào tùy chọn nâng cao trên cùng màn hình. Động cơ cũng chấp nhận các nhà cung cấp tương thích OpenAI và AI mạng cục bộ (Ollama/LM Studio). Mọi tùy chọn nhận cùng một gói: phương pháp, bảng thuật ngữ, thuật ngữ bị cấm, dấu trang và định dạng đầu ra; sau phản hồi, ứng dụng kiểm tra trước khi chấp nhận phần đó.
+Ở màn hình AI chỉ có các nút Gemini, Claude, ChatGPT và Muse, mở trong cùng thẻ (quay lại trở về visual novel), và “Tôi đã đăng nhập, tiếp tục”. Chỉ đăng nhập không tự động hóa gì bên trong AI của người dùng: vòng tự động cần **khóa API của chính cô ấy**, ở tùy chọn nâng cao của cùng màn hình. Động cơ cũng chấp nhận các nhà cung cấp tương thích OpenAI và AI cục bộ trên mạng (Ollama/LM Studio). Mọi tùy chọn nhận cùng một gói — phương pháp, bảng thuật ngữ, thuật ngữ cấm, dấu trang và định dạng đầu ra — và câu trả lời được kiểm tra trước khi chấp nhận phần đó.
 
 ## API cho phần mềm khác
 
-Bất kỳ phần mềm nào cũng có thể dùng Trình dịch qua mô-đun JavaScript, iframe với `postMessage` hoặc REST qua Worker serverless. Khám phá nằm ở `api/v1/info.json`, hợp đồng REST ở `api/v1/openapi.json` và hướng dẫn đầy đủ ở [docs/API.md](docs/API.md).
+Bất kỳ phần mềm nào cũng có thể dùng Trình dịch qua mô-đun JavaScript, iframe với `postMessage` hoặc REST qua Worker serverless. Khám phá ở `api/v1/info.json`, hợp đồng ở `api/v1/openapi.json`, hướng dẫn ở [docs/API.md](docs/API.md), phiên bản 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages phục vụ trang, mô-đun và các tài liệu khám phá; vì Pages là lưu trữ tĩnh và không chạy POST, các điểm cuối REST chạy qua mã trong `worker/` khi được xuất bản trên một dịch vụ serverless — việc triển khai đó chưa được thực hiện, nên không có URL REST công khai. API không lưu sách hay khóa và không tự dịch: nó chuẩn bị các phần, prompt, kiểm tra, thống nhất, xuất xứ và xuất bản; bản dịch đến từ AI của người dùng.
+GitHub Pages phục vụ trang, mô-đun và khám phá; vì Pages là tĩnh và không chạy POST, REST chạy bằng mã trong `worker/` khi được xuất bản trên dịch vụ serverless — việc triển khai đó chưa được làm, nên không có URL REST công khai. API không lưu sách hay khóa và không tự dịch: nó chuẩn bị các phần, prompt, kiểm tra, thống nhất, nguồn gốc, dàn trang và xuất; bản dịch đến từ AI của người dùng.
+
+## Mã và kiểm thử
+
+Mã sạch, không chắp vá: một động cơ dàn trang duy nhất (`assets/layout.js`) cho sách, manga, truyện tranh và phụ đề, các mẫu dàn trang tái sử dụng được và các mô-đun riêng cho API, xuất, sách nói, phụ đề, ZIP và CDN. Kiểm thử trong `tests/` dùng dữ liệu tổng hợp với hạt giống cố định (tên, địa chỉ, hóa đơn và số tiền giả, tham chiếu Mockaroo/Faker) và tài liệu kiểm thử đánh dấu **SAMPLE/VOID**, để không bao giờ nhầm với tài liệu thật — không dữ liệu thật trong fixture.
 
 ## Giới hạn trung thực
 
-Không phải PDF nào cũng có cùng chất lượng.
+Không phải PDF nào cũng cùng chất lượng.
 
-- Hoạt động tốt: sách có văn bản chọn được, chương, một hoặc hai cột, bảng đơn giản/trung bình và hình ảnh tách khỏi văn bản.
-- Hoạt động với kiểm tra: bảng dày, hộp bên, mục lục, phiếu nhân vật/biểu mẫu, bản đồ và văn bản quanh hình ảnh.
-- Cần OCR: PDF quét hoặc chỉ có hình ảnh.
-- Không hứa giống hệt: manga/truyện tranh, công thức, mã, hợp đồng có chữ ký/dấu, PDF có mật khẩu, trường biểu mẫu và hình ảnh có văn bản nhúng.
-
-Trên Android, các giới hạn khuyến nghị là 40 MB để dịch, 20 MB tham khảo và 60 MB tổng cộng, có thể gỡ bỏ trên máy tính tốt hơn. Và giới hạn trung thực nhất: lượt chạy tự động đầy đủ, từ PDF đến sách đã tải xuống, vẫn chưa được kiểm tra từ đầu đến cuối với một khóa API thật.
+- Hoạt động tốt: sách có văn bản chọn được, các chương, một hoặc hai cột, bảng đơn giản/trung bình và tranh tách khỏi văn bản.
+- Hoạt động với kiểm tra: bảng dày, hộp bên, mục lục, phiếu/biểu mẫu, bản đồ và văn bản quanh tranh — tranh vector, phông nhúng, hộp có nền và bảng phức tạp được xấp xỉ và vào báo cáo.
+- Cần OCR: PDF quét hoặc chỉ có hình ảnh; OCR và gom bong bóng là heuristic, và văn bản trên tranh cần kiểm tra qua báo cáo.
+- Không hứa bằng nhau: công thức, mã, hợp đồng có chữ ký/dấu, PDF có mật khẩu, trường biểu mẫu và tranh có văn bản nhúng.
+- Vòng tự động đầy đủ vẫn chưa kiểm thử đầu-cuối với khóa API thật, và OCR/sách nói chưa kiểm thử trực tiếp trên Android của tác giả.
 
 ## Quyền và nguồn
 
-Công cụ dịch cá nhân: chỉ tệp người dùng tải lên mới vào. Không có trình tải Scribd, Vault, Soulseek/P2P hay bất kỳ cách phá đăng nhập, tường phí hoặc `robots.txt` nào; từ vựng chỉ từ các thư mục người dùng cho phép và từ các nguồn chính thức hoặc mở, với xuất xứ được ghi lại. Không đưa vào kho này PDF gốc, sách dịch hoàn chỉnh, văn bản đã trích xuất, hình ảnh sách, khóa AI hoặc dữ liệu cá nhân.
+Công cụ dịch cá nhân: chỉ tệp người dùng tải lên mới vào. Không có trình tải Scribd, Vault, Soulseek/P2P hay phá đăng nhập, tường phí hoặc `robots.txt`; từ vựng chỉ từ các tệp người dùng cho phép và các nguồn chính thức hoặc mở, với nguồn gốc được ghi lại. Không đưa vào kho này PDF gốc, sách dịch hoàn chỉnh, văn bản trích xuất, tranh sách, khóa AI hay dữ liệu cá nhân.
+
+## Sao lưu và khôi phục
+
+Nếu trang sập, dự án được tái xuất bản từ bản sao lưu của kho: giải nén, tải thư mục kho lên một kho mới và bật Settings → Pages → Deploy from branch `main`, thư mục gốc. Các bản sao lưu đã kiểm tra nằm ngoài kho, với tổng kiểm tra.
 
 ## Phiên bản và thay đổi
 
-Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML, API công khai, phương pháp Savage Worlds, visual novel Người Dê, viết lại sạch chỉ tải lên, thanh tải lên Android, Google Dịch trong giao diện, README bằng 33 ngôn ngữ, tệp .nfo với QR Patreon chỉ trên GitHub và tuyên ngôn ở trên. Lịch sử đầy đủ, từng phiên bản từ các commit thật, nằm ở [CHANGELOG.md](CHANGELOG.md).
+Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML, API công khai, phương pháp Savage Worlds, visual novel Người Dê, viết lại sạch chỉ tải lên, thanh tải lên trên Android, Google Dịch trong giao diện, README bằng 33 ngôn ngữ, tuyên ngôn thuộc địa, kiểm tra hòa hợp, manga, truyện tranh, phụ đề, dàn trang thống nhất không chắp vá, xuất mọi định dạng và sách nói. Lịch sử đầy đủ, từ các commit thật, ở [CHANGELOG.md](CHANGELOG.md).
 
 ## Lộ trình
 
-- Kiểm tra lượt chạy tự động đầy đủ với một khóa API thật, từ PDF đến sách in.
-- Xuất bản Worker REST trên một dịch vụ serverless và nối URL công khai vào tài liệu.
-- Dàn trang từng trang trung thực hơn với bản gốc, với hình ảnh trở lại đúng trang.
-- APK/TWA cho Android, nếu một ngày cần — hiện tại HTML/PWA là đủ.
+- Kiểm thử vòng tự động đầy đủ với khóa API thật, từ PDF đến sách in, và OCR/sách nói trên Android.
+- Xuất bản Worker REST trên dịch vụ serverless và nối URL công khai trong tài liệu.
+- APK/TWA cho Android, nếu một ngày cần — hiện tại, HTML/PWA là đủ.
 
 ## Tài liệu
 
 - [Đặc tả sản phẩm](docs/especificacao.md)
 - [API](docs/API.md)
 - [Thay đổi và phiên bản](CHANGELOG.md)
-- [README.nfo](README.nfo) và [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), phong cách nhóm hacker, với QR Patreon dạng ASCII
+- [README.nfo](README.nfo) và [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), phong cách nhóm hacker, với QR Patreon bằng ASCII
 
 ## Giấy phép
 

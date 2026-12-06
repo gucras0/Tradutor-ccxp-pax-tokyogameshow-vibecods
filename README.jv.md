@@ -48,50 +48,70 @@ Psikologine iki wis dikenal: ngomong basane penjajah kaya-kaya luwih cedhak dadi
 
 ## Kepriye carane mlaku
 
-Situs iki visual novel layar siji: Wong Wedhus — saka band jazz Rubik's Cube Human Rights, sing teka nulungi masalah terjemahan buku RPG, bab sing digunakake wong kanggo muji dheweke — ngenalake proyek lan nuntun ing 5 layar (pambuka, AI, berkas, basa lan ritual pungkasan), kanthi Wong Wedhus beda saben tahap. Basa antarmuka asale saka sistem/browser, kanthi pamilih ing pojok ngisor (kalebu Taiwan) lan terjemahan antarmuka dening Google Translate. Ing latar, musik album Carnaval 2027 paling anyar, nglumpati trek kurang saka 2 menit.
+Novel visual sak layar: Wong Wedhus — saka band jazz Rubik's Cube Human Rights, sing teka nulungi masalah terjemahan buku RPG, bab sing digunakake wong kanggo muji dheweke — ngenalake proyek lan nuntun ing 5 layar (pambuka, AI, berkas, basa, lan ritual pungkasan), kanthi Wong Wedhus beda saben tahap. Pambukane wis ngumumake buku, manga, komik, takarir, ekspor ing kabeh format, lan buku audio. Basa antarmuka asale saka sistem/peramban, kanthi pamilih ing pojok ngisor (kalebu Taiwan) lan antarmuka diterjemahake Google Translate. Ing latar mburi, musik saka album Carnaval 2027 paling anyar, ngliwati trek kurang saka 2 menit, amarga trek cendhak ora ngasilake royalti.
 
-Pilihan siji wae ing ndhuwur: **“Aku lagi beja”**. Wonge ngunggah berkas (mung unggah — tanpa Scribd, Drive utawa pranala), menehi tandha saben siji ing bar ngambang minangka **Terjemahake** utawa **Referensi**, milih basa apa wae ditulis kanthi bebas — kalebu basa pribumi sing kurang dikenal; saran: basa Portugis, Jepang, Inggris, Spanyol — lan mencet tombol. Ing Android bar unggahan wiwitane dilipet supaya ora nutupi layar.
+- Mung siji pilihan ing ndhuwur: **“Aku lagi beja”**. Mung unggah — ora ana Scribd, Drive, utawa tautan. Wonge ngirim berkas, nandhani saben siji ing bar ngambang minangka **Terjemahake** utawa **Referensi**, milih basa apa wae sing ditulis bebas — kalebu basa pribumi sing kurang dikenal; saran: Portugis, Jepang, Inggris, Spanyol — lan mencet tombolle.
+- Ing Android bar unggahan miwiti kalingkup supaya ora nutupi layar. Wates sing disaranake: 40 MB kanggo diterjemahake, 20 MB referensi, lan 60 MB total, bisa dicopot ing komputer sing luwih apik; ngluwihi iku memori bisa kurang, mula terjemahna per bagean.
+- Metode kanthi sumber: asli lan terjemahan resmi sing ana iku siji-sijine sumber terminologi, ora ngarang istilah. Contone, kanggo modul SWADE, mlebu buku dhasar, kompendium, lan sisa lini sing wis diterjemahake — ing ngendi glosarium tabrakan karo buku resmi (SWADE Edição Aventura PT-BR), buku sing menang. Glosarium forum mlebu minangka pitunjuk, ing ngisor buku resmi.
+- Aplikasi ngekstrak kaca demi kaca ing peramban, nyusun glosarium saka referensi lan sumber resmi/mbuka, nerjemahake per bagean kanthi asal-usul istilah demi istilah, ngaudit, nyeragamake antar bab, lan nindakake **pemeriksaan keselarasan pungkasan** sadurunge masang teks bali (contone, “seu Tensão Máxima” dadi “sua Tensão Máxima”). Mekanike mlaku lokal; terjemahane asale saka AI-ne wong iku.
 
-Metodene yaiku terjemahan buku kanthi sumber: asli lan terjemahan resmi sing ana iku siji-sijine sumber terminologi, ora ngarang istilah. Kanggo nerjemahake modul SWADE, umpamane, kowe butuh buku dhasar, kompendium lan sisa buku seri sing wis diterjemahake — ing ngendi glosarium konflik karo buku resmi (ing kasus iki SWADE Edição Aventura PT-BR), buku sing menang. Aplikasi ngekstrak teks kaca demi kaca ing browser, nyusun glosarium saka referensi lan saka sumber resmi/mbuka (kalebu glosarium forum, minangka pitunjuk ing ngisor buku resmi), nerjemahake per bagean kanthi asal-usul istilah demi istilah, ngaudit, nyeragamake antarane bab lan ngekspor **PDF terjemahan** ditambah **ZIP kanthi Markdown wutuh dipisah per bab**, laporan lan proyek kanggo diterusake mengko. Bagean mekanik mlaku lokal ing HP; terjemahan asale saka AI sing dipilih wonge. Sadurunge teks dibalekake menyang buku, ana pamriksa pungkasan babagan keselarasan, ditambahake tanggal 06/12/2026: ndandani artikel lan tembung ganti duweke sadurunge istilah glosarium sing jenderé ditandhani (“seu Tensão Máxima” → “sua Tensão Máxima”). Mode manga lan mode komik Kulon (06/12/2026) urip bebarengan: gambar utawa CBZ sing ditandhani Terjemahake liwat OCR ing browser, terjemahan saklompok lan digambar maneh, metu CBZ + PDF + laporan; saklar arah ing layar unggahan ngatur urutan maca — otomatis (Jepang = manga tengen→kiwa, liyane = komik Kulon kiwa→tengen) utawa manual; wicara dibusak lan ditulis maneh ing balon kanthi werna latar balon dijupuk conto saka asline (kothak narasi kuning tetep kuning), nanging onomatope sing digambar ing adegan ORA dibusak lan ORA ditutupi — gambare tetep utuh lan terjemahane mlebu minangka cathetan cilik bintang ing sandhinge lan dhaptar ing sikil kaca. Mode subtitle (06/12/2026): SRT, VTT utawa ASS sing ditandhani Terjemahake diterjemahake baris demi baris ing kelompok kanthi konteks, wektu ora owah, nganti 2 baris cendhak saben baris, pamriksan kesesuaian pungkasan lan output ing format sing padha + laporan. Tata letak (06/12/2026): mesin siji kanggo buku, manga, komik lan subtitle — PDF bali kaca demi kaca kanthi ukuran asli, kanthi kolom sing dideteksi saka geometri, gambar sing nempel diekstrak lan dibalekake menyang posisine, font disetel saben kaca lan laporan babagan sing ora muat utawa ora bisa diekstrak; ora njanjekake padha persis karo asline. Ekspor (06/12/2026): buku metu minangka PDF sing ditata, DOCX, EPUB, HTML, Markdown ZIP lan TXT, dipilih ing layar pungkasan, kabeh saka dokumen sing padha; PDF ngetutake standar buku sing ditata nganggo tangan (kaca demi kaca, ukuran asli, seni dibalekake, kredit mung ing kaca kredit) kanthi laporan penyelarasan saben kaca babagan apa wae sing mudhun. Buku audio (06/12/2026): katon ing layar pungkasan ing sandhinge ekspor sanajan sadurunge nerjemahake, maca buku terjemahan saben bab nganggo swara piranti (ngrungokake, ngaso, ganti bab, kacepetan/nada lan naskah narasi); pepenget ing layar — ngundhuh MP3 mung nganggo layanan TTS lan kunci sampeyan dhewe, peramban ora gawe berkas audione.
+### Mode
+
+- **Buku:** tata letak kaca demi kaca ing ukuran lan cacah kaca asli, kolom dideteksi saka geometri (1, 2, utawa 3), seni sing nempel diekstrak lan dipasang bali ing posisine, judhul, daftar, kothak, lan tabel minangka blok, fon diatur per kaca tanpa luber, lan kredit mung ing kaca kredit. Standare padha utawa luwih apik tinimbang buku sing ditata tangan ing proyek iki; ing ngendi mudhun, layar ngelingake lan laporan penyelarasan per kaca njlentrehake — ora tau ethok-ethok padha.
+- **Manga:** gambar utawa CBZ sing ditandhani Terjemahake ngliwati OCR ing peramban, balon diwaca saka tengen menyang kiwa, diterjemahake berkelompok, lan digambar bali; metu CBZ + PDF + laporan. Manga sing wis diterjemahake ing basa Inggris tetep tengen→kiwa: pilih Manga ing sakelar wacan, amarga otomatis miturut basa bisa kliru.
+- **Komik Kulon:** wacan saka kiwa menyang tengen lan warna latar balon dijupuk contone saka asli — kothak narasi kuning tetep kuning, latar peteng entuk teks putih. Manga lan komik urip bebarengan; sakelare Otomatis (Jepang = manga, sisa = komik; kanthi basa ing deteksi, penelusuran aksara ing kaca kapisan: kana/kanji = manga, Latin = komik) utawa manual, lan pilihan manual tansah menang.
+- Ing kalorone, pocapan ditulis ulang ing balon, nanging **onomatope sing digambar ing adegan ora dibusak utawa ditutupi**: seni wutuh, cathetan cilik kanthi lintang ing sandhinge, lan terjemahan ing sikil kaca.
+- **Takarir:** SRT, VTT, utawa ASS/SSA sing ditandhani Terjemahake, pocapan demi pocapan ing kelompok kanthi konteks, wektu lan urutan wutuh, gaya lan tag utama dijaga, nganti 2 baris cendhak saben pocapan, pemeriksaan keselarasan pungkasan, lan metu ing format sing padha + laporan.
+
+### Ekspor lan ngrungokake
+
+- **Ekspor buku menyang:** PDF tertata, DOCX, EPUB, HTML, Markdown ZIP (buku wutuh dibagi per bab, laporan, asal-usul, penyelarasan, lan proyek kanggo diterusake), lan TXT — dipilih ing layar pungkasan, kabeh saka dokumen sing padha, seni sing nempel melu.
+- **Buku audio:** katon ing layar pungkasan ing sandhinge ekspor, malah sadurunge nerjemahake; sabanjure maca buku terjemahan per bab kanthi swara piranti — ngrungokake, ngaso, nerusake, ngganti bab, kacepetan, nada, lan naskah narasi Markdown/TXT. ⚠ Pènget ing layar: wacan nggunakake swara piranti sampeyan; ngundhuh MP3 mung kanthi layanan TTS lan kunci sampeyan — peramban ora gawe berkas audio.
 
 ## Pilihan AI
 
-Ing layar AI mung ana tombol Gemini, Claude, ChatGPT lan Muse, sing mbukak ing tab sing padha (bali mulih menyang visual novel), lan “Aku wis mlebu, terusake”. Ayo jujur: mlebu dhewe ora ngotomatisasi apa-apa ing njero AI-ne wong — putaran otomatis butuh **kunci API-ne dhewe** wong iku, ditempelake ing pilihan lanjutan ing layar sing padha. Mesin uga nampa panyedhiya sing kompatibel karo OpenAI lan AI lokal ing jaringan (Ollama/LM Studio). Saben pilihan nampa paket sing padha: metode, glosarium, istilah sing dilarang, tandha kaca lan format output; sawise wangsulan, aplikasi mriksa sadurunge nampa bagean.
+Ing layar AI mung ana tombol Gemini, Claude, ChatGPT, lan Muse, sing mbukak ing tab sing padha (bali menyang novel visual), lan “Aku wis mlebu, terusake”. Mlebu wae ora ngotomatisake apa-apa ing njero AI-ne wong iku: putaran otomatis mbutuhake **kunci API-ne dhewe**, ing pilihan lanjutan ing layar sing padha. Mesine uga nampa panyedhiya sing kompatibel karo OpenAI lan AI lokal ing jaringan (Ollama/LM Studio). Saben pilihan nampa paket sing padha — metode, glosarium, istilah terlarang, tandha kaca, lan format metu — lan wangsulane dipriksa sadurunge nampa bagean iku.
 
 ## API kanggo piranti lunak liyane
 
-Piranti lunak apa wae bisa nggunakake Penerjemah liwat modul JavaScript, iframe kanthi `postMessage` utawa REST liwat Worker serverless. Panemuan ana ing `api/v1/info.json`, kontrak REST ing `api/v1/openapi.json` lan pandhuan lengkap ing [docs/API.md](docs/API.md).
+Piranti lunak apa wae bisa nggunakake Penerjemah liwat modul JavaScript, iframe kanthi `postMessage`, utawa REST liwat Worker serverless. Panemon ing `api/v1/info.json`, kontrak ing `api/v1/openapi.json`, pandhuan ing [docs/API.md](docs/API.md), versi 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages nglayani situs, modul lan dokumen panemuan; amarga Pages iku hosting statis lan ora nglakokake POST, endpoint REST mlaku liwat kode ing `worker/` nalika diterbitake ing layanan serverless — deploy iku durung ditindakake, mula ora ana URL REST publik. API ora nyimpen buku utawa kunci lan ora nerjemahake dhewe: nyiapake bagean, prompt, pamriksa, penyeragaman, asal-usul lan ekspor; terjemahan asale saka AI-ne sing nggunakake.
+GitHub Pages nyajikake situs, modul, lan panemon; amarga Pages statis lan ora nglakokake POST, REST mlaku liwat kode ing `worker/` nalika diterbitake ing layanan serverless — panyebaran iku durung ditindakake, mula ora ana URL REST publik. API ora nyimpen buku utawa kunci lan ora nerjemahake dhewe: nyiapake bagean, prompt, pemeriksaan, penyeragaman, asal-usul, tata letak, lan ekspor; terjemahane asale saka AI-ne pangguna.
+
+## Kode lan pengujian
+
+Kode resik, tanpa tambalan asal-asalan: mesin tata letak siji (`assets/layout.js`) kanggo buku, manga, komik, lan takarir, templat tata letak sing bisa digunakake maneh, lan modul kapisah kanggo API, ekspor, buku audio, takarir, ZIP, lan CDN. Pengujian ing `tests/` nggunakake data sintetis kanthi winih tetep (jeneng, alamat, faktur, lan nilai palsu, referensi Mockaroo/Faker) lan dokumen uji bertandha **SAMPLE/VOID**, supaya ora tau kliru karo dokumen asli — ora ana data asli ing fixture.
 
 ## Wates sing jujur
 
-Dudu PDF apa wae kanthi kualitas sing padha.
+Ora kabeh PDF kanthi kualitas sing padha.
 
-- Mlaku apik: buku kanthi teks bisa dipilih, bab, siji utawa rong kolom, tabel prasaja/sedheng lan seni kapisah saka teks.
-- Mlaku kanthi pamriksa: tabel kandhel, kothak sisih, indeks, lembar/formulir, peta lan teks ngubengi seni.
-- Butuh OCR: PDF pindai utawa mung gambar.
-- Ora janji padha: manga/komik, rumus, kode, kontrak kanthi tandha tangan/cap, PDF kanthi sandhi, kolom formulir lan seni kanthi teks sing nempel.
-
-Ing Android, wates sing disaranake 40 MB kanggo diterjemahake, 20 MB referensi lan 60 MB total, bisa dicopot ing komputer sing luwih apik. Lan wates paling jujur kabeh: putaran otomatis lengkap, saka PDF nganti buku sing diundhuh, durung dites wiwit nganti pungkasan kanthi kunci API nyata.
+- Mlaku apik: buku kanthi teks sing bisa dipilih, bab, siji utawa rong kolom, tabel prasaja/sedheng, lan seni kapisah saka teks.
+- Mlaku kanthi pemeriksaan: tabel padhet, kothak sisih, daftar isi, lembar/formulir, peta, lan teks ing saubenge seni — seni vektor, fon sing nempel, kothak berlatar, lan tabel rumit dicedhaki lan mlebu laporan.
+- Mbutuhake OCR: PDF asil pindai utawa mung gambar; OCR lan pengelompokan balon iku heuristik, lan teks ing ndhuwur seni mbutuhake pemeriksaan liwat laporan.
+- Ora janji padha: rumus, kode, kontrak kanthi tandha tangan/cap, PDF kanthi sandhi, kolom formulir, lan seni kanthi teks sing nempel.
+- Putaran otomatis lengkap isih tanpa uji ujung menyang ujung kanthi kunci API asli, lan OCR/buku audio tanpa uji langsung ing Android penulis.
 
 ## Hak lan sumber
 
-Piranti terjemahan pribadi: mung berkas sing diunggah wonge sing mlebu. Ora ana pangundhuh Scribd, Vault, Soulseek/P2P utawa nembus login, paywall utawa `robots.txt`; kosakata mung saka folder sing diidinake wonge lan saka sumber resmi utawa mbuka, kanthi asal-usul kacathet. Aja nglebokake ing repositori iki PDF asli, buku terjemahan lengkap, teks sing diekstrak, seni buku, kunci AI utawa data pribadi.
+Piranti terjemahan pribadi: mung berkas sing diunggah wonge sing mlebu. Ora ana pangundhuh Scribd, Vault, Soulseek/P2P utawa nembus mlebu, paywall, utawa `robots.txt`; kosakata mung saka berkas sing diidinake wonge lan saka sumber resmi utawa mbuka, kanthi asal-usul kacathet. Aja nglebokake ing repositori iki PDF asli, buku terjemahan lengkap, teks sing diekstrak, seni buku, kunci AI, utawa data pribadi.
+
+## Cadangan lan pemulihan
+
+Yen kaca tiba, proyek diterbitake maneh saka cadangan repositori: bukak kemasan, unggah folder repositori menyang repositori anyar, lan aktifake Settings → Pages → Deploy from branch `main`, folder akar. Cadangan sing kapriksa ana ing njaba repositori, kanthi gunggung priksa.
 
 ## Versi lan owah-owahan
 
-Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP nganggo HTML, API publik, metode Savage Worlds, visual novel Wong Wedhus, nulis ulang resik mung kanthi unggah, bar unggahan ing Android, Google Translate ing antarmuka, README ing 33 basa, berkas .nfo kanthi QR Patreon mung ing GitHub lan manifesto ing ndhuwur. Sejarah lengkap, versi demi versi saka commit nyata, ana ing [CHANGELOG.md](CHANGELOG.md).
+Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Wong Wedhus, nulis ulang resik mung kanthi unggah, bar unggahan ing Android, Google Translate ing antarmuka, README ing 33 basa, manifesto kolonial, pemeriksaan keselarasan, manga, komik, takarir, tata letak siji tanpa tambalan asal-asalan, ekspor ing format apa wae, lan buku audio. Sejarah lengkap, saka commit asli, ana ing [CHANGELOG.md](CHANGELOG.md).
 
 ## Peta dalan
 
-- Nguji putaran otomatis lengkap kanthi kunci API nyata, saka PDF nganti buku cithak.
+- Nguji putaran otomatis lengkap kanthi kunci API asli, saka PDF nganti buku cithak, lan OCR/buku audio ing Android.
 - Nerbitake Worker REST ing layanan serverless lan nyambungake URL publik ing dokumentasi.
-- Tata letak kaca demi kaca luwih setya marang asli, kanthi seni bali ing kaca sing bener.
 - APK/TWA kanggo Android, yen sawijining dina perlu — sauntara, HTML/PWA cukup.
 
 ## Dokumentasi
@@ -99,7 +119,7 @@ Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP nganggo HTM
 - [Spesifikasi produk](docs/especificacao.md)
 - [API](docs/API.md)
 - [Owah-owahan lan versi](CHANGELOG.md)
-- [README.nfo](README.nfo) lan [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), gaya kelompok hacker, kanthi QR Patreon nganggo ASCII
+- [README.nfo](README.nfo) lan [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), gaya kelompok hacker, kanthi QR Patreon ing ASCII
 
 ## Lisensi
 

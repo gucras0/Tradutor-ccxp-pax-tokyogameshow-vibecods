@@ -48,50 +48,70 @@ Bunun psixologiyası məlumdur: müstəmləkəçinin dilində danışmaq, sanki 
 
 ## Necə işləyir
 
-Sayt tək ekranlı vizual novelladır: Keçi Adam — Rubik's Cube Human Rights caz qrupundan, RPG kitab tərcüməsi probleminə kömək etməyə gəlmiş, şəxsin onu tərifləmək üçün istifadə etdiyi şey — layihəni təqdim edir və 5 ekranda bələdçilik edir (təqdimat, süni intellekt, fayllar, dillər və son ritual), hər mərhələdə fərqli Keçi Adamla. İnterfeys dili sistemdən/brauzerdən gəlir, aşağı küncdə seçici (Tayvan daxil olmaqla) və Google Translate vasitəsilə interfeys tərcüməsi ilə. Arxa planda son Carnaval 2027 albomlarının musiqisi, 2 dəqiqədən qısa trekləri keçərək.
+Tək ekranlı vizual novella: Keçi Adam — Rubik's Cube Human Rights caz qrupundan, RPG kitab tərcüməsi probleminə kömək etməyə gəlmiş, şəxsin onu tərifləmək üçün istifadə etdiyi şey — layihəni təqdim edir və 5 ekranda bələdçilik edir (təqdimat, süni intellekt, fayllar, dillər və son ritual), hər mərhələdə fərqli Keçi Adamla. Açılış artıq kitabı, manqanı, komiksləri, subtitrləri, bütün formatlarda ixracı və audiokitabı elan edir. İnterfeys dili sistemdən/brauzerdən gəlir, aşağı küncdə seçici (Tayvan daxil olmaqla) və Google Tərcümə vasitəsilə interfeys tərcüməsi ilə. Arxa planda son Carnaval 2027 albomlarının musiqisi, 2 dəqiqədən qısa trekləri keçərək, çünki qısa trek qonorar gətirmir.
 
-Yuxarıda yalnız bir seçim: **«Şanslıyam»**. Şəxs faylları yükləyir (yalnız yükləmə — Scribd, Drive və ya keçid yoxdur), hər birini üzən paneldə **Tərcümə et** və ya **İstinad** kimi işarələyir, sərbəst yazılan istənilən dili seçir — az tanınan yerli dil daxil olmaqla; təkliflər: portuqal, yapon, ingilis, ispan — və düyməni basır. Android-də yükləmə paneli ekranı örtməmək üçün yığılmış başlayır.
+- Yuxarıda yalnız bir seçim: **«Şanslıyam»**. Yalnız yükləmə — Scribd, Drive və ya keçid yoxdur. Şəxs faylları göndərir, hər birini üzən paneldə **Tərcümə et** və ya **İstinad** kimi işarələyir, sərbəst yazılan istənilən dili seçir — az tanınan yerli dil daxil olmaqla; təkliflər: portuqal, yapon, ingilis, ispan — və düyməni basır.
+- Android-də yükləmə paneli ekranı örtməmək üçün yığılmış başlayır. Tövsiyə olunan məhdudiyyətlər: tərcümə üçün 40 MB, istinadlar üçün 20 MB və cəmi 60 MB, daha yaxşı kompüterdə çıxarıla bilər; bundan artıq olarsa yaddaş çatmaya bilər, ona görə hissə-hissə tərcümə edin.
+- Mənbələrlə metod: orijinallar və mövcud rəsmi tərcümələr terminologiyanın yeganə mənbəyidir, termin uydurmaq yoxdur. Məsələn, SWADE modulu üçün əsas kitab, kompendiumlar və xəttin artıq tərcümə olunmuş qalanı daxil olur — qlossari rəsmi kitabla ziddiyyət təşkil edərsə (SWADE Edição Aventura PT-BR), kitab qalib gəlir. Forum qlossariləri rəsmi kitabdan aşağı ipucu kimi daxil olur.
+- Tətbiq brauzerdə səhifə-səhifə çıxarır, istinadlardan və rəsmi/açıq mənbələrdən qlossarini qurur, hissə-hissə termin-termin mənşə ilə tərcümə edir, audit edir, fəsillər arasında unifikasiya edir və mətni geri qoymazdan əvvəl **son uzlaşma yoxlamasını** edir (məsələn, «seu Tensão Máxima» «sua Tensão Máxima» olur). Mexanika lokal işləyir; tərcümə şəxsin süni intellektindən gəlir.
 
-Metod mənbələrlə kitab tərcüməsidir: orijinallar və mövcud rəsmi tərcümələr terminologiyanın yeganə mənbəyidir, termin uydurmaq yoxdur. Məsələn, SWADE modulunu tərcümə etmək üçün əsas kitab, kompendiumlar və xəttin artıq tərcümə olunmuş qalan kitabları lazımdır — qlossari rəsmi kitabla ziddiyyət təşkil edərsə (bu halda SWADE Edição Aventura PT-BR), kitab qalib gəlir. Tətbiq brauzerdə mətni səhifə-səhifə çıxarır, istinadlardan və rəsmi/açıq mənbələrdən qlossarini qurur (forum qlossariləri daxil olmaqla, rəsmi kitabdan aşağı ipucu kimi), hissə-hissə termin-termin mənşə ilə tərcümə edir, audit edir, fəsillər arasında unifikasiya edir və **tərcümə olunmuş PDF** üstəgəl **fəsillərə bölünmüş tam Markdown ilə ZIP**, hesabatlar və sonra davam etmək üçün layihəni ixrac edir. Mexaniki hissə telefonda lokal işləyir; tərcümə şəxsin seçdiyi süni intellektdən gəlir. Mətn kitaba qaytarılmazdan əvvəl, 06.12.2026 tarixində əlavə edilmiş son uzlaşma yoxlaması var: cinsi qeyd olunmuş lüğət terminindən əvvəl artikl və mənsubiyyət sözünü düzəldir (“seu Tensão Máxima” → “sua Tensão Máxima”). Manqa və Qərb komiksləri rejimi (06.12.2026): **Tərcümə et** kimi işarələnmiş şəkillər və ya CBZ brauzerdə OCR-dan keçir, toplu tərcümə və geri çəkmə, çıxışda CBZ + PDF + hesabat; yükləmə ekranındakı istiqamət açarı oxuma ardıcıllığını müəyyən edir — avtomatik (yaponca = manqa sağdan sola, qalanı = Qərb komiksləri soldan sağa) və ya əl ilə; danışıq silinir və fon rəngi orijinaldan götürülən balonda yenidən yazılır (sarı nəql qutusu sarı qalır), lakin səhnədə çəkilmiş onomatopeya SİLİNMİR və ÖRTÜLMÜR — rəsm toxunulmaz qalır, tərcümə isə yanında ulduzcuq olan kiçik qeyd və səhifənin aşağısında siyahı kimi daxil olur. Subtitr rejimi (06.12.2026): Tərcümə kimi işarələnmiş SRT, VTT və ya ASS kontekstli partiyalarla sətir-sətir tərcümə olunur, vaxtlar toxunulmaz qalır, hər replika üçün 2 qısa sətirə qədər, son uzlaşma yoxlaması və eyni formatda çıxış + hesabat. Tərtibat (06.12.2026): kitab, manqa, komiks və subtitrlər üçün vahid mühərrik — PDF səhifə-səhifə orijinal ölçüdə qayıdır, həndəsədən aşkar edilən sütunlarla, çıxarılıb yerinə qoyulan daxili qrafika ilə, hər səhifə üçün uyğunlaşdırılan şriftlə və sığmayan və ya çıxarıla bilməyənlərin hesabatı ilə; orijinalla eyni olmağı vəd etmir. İxrac (06.12.2026): kitab tərtib olunmuş PDF, DOCX, EPUB, HTML, Markdown ZIP və TXT kimi çıxır, son ekranda seçilir, hamısı eyni sənəddən; PDF əl ilə tərtib olunmuş kitabların meyarına uyğundur (səhifə-səhifə, orijinal ölçü, şəkil yerinə qoyulur, kredit yalnız kredit səhifəsində) və pisləşən hər şey haqqında səhifə-səhifə uyğunlaşdırma hesabatı ilə. Audiokitab (06.12.2026): tərcümədən əvvəl də son ekranda ixracın yanında görünür, tərcümə olunmuş kitabı cihazın səsi ilə fəsillərlə oxuyur (dinləmək, fasilə, fəsil dəyişmək, sürət/ton və nəql ssenarisi); ekranda xəbərdarlıq — MP3 yalnız TTS xidməti və öz açarınızla endirilə bilər, brauzer audio faylı yaratmır.
+### Rejimlər
+
+- **Kitab:** orijinalın ölçüsündə və səhifə sayında səhifə-səhifə tərtibat, həndəsədən aşkar edilən sütunlar (1, 2 və ya 3), daxili qrafika çıxarılıb yerinə qoyulur, başlıqlar, siyahılar, qutular və cədvəllər bloklar kimi, şrift daşmadan səhifə üzrə uyğunlaşdırılır və kredit yalnız kredit səhifəsində. Standart bu layihədə əl ilə tərtib olunmuş kitablara bərabərdir və ya onlardan yaxşıdır; keyfiyyət düşdüyü yerdə ekran xəbərdarlıq edir və səhifə-səhifə uyğunlaşdırma hesabatı təfərrüat verir — heç vaxt bərabər kimi göstərmir.
+- **Manqa:** Tərcümə et kimi işarələnmiş şəkillər və ya CBZ brauzerdə OCR-dan keçir, balonlar sağdan sola oxunur, toplu tərcümə və geri çəkmə; CBZ + PDF + hesabat çıxır. İngilis dilinə artıq tərcümə olunmuş manqa sağdan→sola qalır: oxuma açarında Manqa seçin, çünki dilə görə avtomatik seçim səhv edə bilər.
+- **Qərb komiksləri:** soldan sağa oxuma və balon fonunun rəngi orijinaldan götürülür — sarı nəql qutusu sarı qalır, tünd fon ağ mətn alır. Manqa və komikslər birgə mövcuddur; açar Avtomatik (yaponca = manqa, qalanı = komikslər; dil aşkarlamada olanda birinci səhifədə yazı yoxlaması: kana/kanci = manqa, latın = komikslər) və ya əl ilədir və əl seçimi həmişə qalib gəlir.
+- Hər ikisində danışıq balonda yenidən yazılır, lakin **səhnədə çəkilmiş onomatopeya silinmir və örtülmür**: qrafika toxunulmazdır, yanında ulduzcuq olan kiçik qeyd və səhifənin aşağısında tərcümə.
+- **Subtitrlər:** Tərcümə et kimi işarələnmiş SRT, VTT və ya ASS/SSA, replika-replika kontekstli partiyalarla, vaxtlar və ardıcıllıq toxunulmaz, əsas üslublar və teqlər qorunur, hər replika üçün 2 qısa sətirə qədər, son uzlaşma və eyni formatda çıxış + hesabat.
+
+### İxrac və dinləmə
+
+- **Kitabı ixrac edin:** tərtib olunmuş PDF, DOCX, EPUB, HTML, Markdown ZIP (fəsillərə bölünmüş bütün kitab, hesabatlar, mənşə, uyğunlaşdırma və davam etmək üçün layihə) və TXT — son ekranda seçilir, hamısı eyni sənəddən, daxili qrafika birlikdə.
+- **Audiokitab:** tərcümədən əvvəl də son ekranda ixracın yanında görünür; sonra tərcümə olunmuş kitabı cihazın səsləri ilə fəsillərlə oxuyur — dinləmək, fasilə, davam etmək, fəsil dəyişmək, sürət, ton və Markdown/TXT-də nəql ssenarisi. ⚠ Ekranda xəbərdarlıq: oxuma cihazınızın səsindən istifadə edir; MP3 yalnız TTS xidməti və öz açarınızla endirilə bilər — brauzer audio faylı yaratmır.
 
 ## Süni intellekt seçimləri
 
-Süni intellekt ekranında yalnız Gemini, Claude, ChatGPT və Muse düymələri var, eyni nişanda açılır (geri qayıtmaq vizual novellaya qaytarır), və «Artıq daxil olmuşam, davam et». Dürüst olaq: təkcə daxil olmaq şəxsin süni intellektinin içində heç nəyi avtomatlaşdırmır — avtomatik gediş onun **öz API açarını** tələb edir, eyni ekranın qabaqcıl seçimində yapışdırılmış. Mühərrik həmçinin OpenAI uyğun təchizatçıları və şəbəkədə lokal süni intellekti (Ollama/LM Studio) qəbul edir. Hər seçim eyni paketi alır: metod, qlossari, qadağan olunmuş terminlər, səhifə işarələri və çıxış formatı; cavabdan sonra tətbiq hissəni qəbul etməzdən əvvəl yoxlayır.
+Süni intellekt ekranında yalnız Gemini, Claude, ChatGPT və Muse düymələri var, eyni nişanda açılır (geri qayıtmaq vizual novellaya qaytarır), və «Artıq daxil olmuşam, davam et». Təkcə daxil olmaq şəxsin süni intellektinin içində heç nəyi avtomatlaşdırmır: avtomatik gediş onun **öz API açarını** tələb edir, eyni ekranın qabaqcıl seçimində. Mühərrik həmçinin OpenAI ilə uyğun təchizatçıları və şəbəkədə lokal süni intellekti (Ollama/LM Studio) qəbul edir. Hər seçim eyni paketi alır — metod, qlossari, qadağan olunmuş terminlər, səhifə işarələri və çıxış formatı — və cavab hissə qəbul edilməzdən əvvəl yoxlanılır.
 
 ## Digər proqram təminatı üçün API
 
-İstənilən proqram təminatı Tərcüməçidən JavaScript modulu, `postMessage` ilə iframe və ya serverless Worker vasitəsilə REST ilə istifadə edə bilər. Kəşf `api/v1/info.json`-da, REST müqaviləsi `api/v1/openapi.json`-da və tam bələdçi [docs/API.md](docs/API.md)-dədir.
+İstənilən proqram təminatı Tərcüməçidən JavaScript modulu, `postMessage` ilə iframe və ya serversiz Worker vasitəsilə REST ilə istifadə edə bilər. Kəşf `api/v1/info.json`-da, müqavilə `api/v1/openapi.json`-da, bələdçi [docs/API.md](docs/API.md)-də, versiya 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages saytı, modulu və kəşf sənədlərini təqdim edir; Pages statik hostinq olduğu və POST icra etmədiyi üçün REST son nöqtələri serverless xidmətdə yayımlandıqda `worker/`-dəki kod vasitəsilə işləyir — həmin yerləşdirmə hələ edilməyib, buna görə ictimai REST URL-i yoxdur. API kitabları və ya açarları saxlamır və özü tərcümə etmir: hissələri, sorğuları, yoxlamanı, unifikasiyanı, mənşəyi və ixracı hazırlayır; tərcümə istifadə edən şəxsin süni intellektindən gəlir.
+GitHub Pages saytı, modulu və kəşfi təqdim edir; Pages statik olduğu və POST icra etmədiyi üçün REST serversiz xidmətdə yayımlandıqda `worker/`-dəki kod vasitəsilə işləyir — həmin yerləşdirmə hələ edilməyib, buna görə ictimai REST URL-i yoxdur. API kitabları və ya açarları saxlamır və özü tərcümə etmir: hissələri, sorğuları, yoxlamanı, unifikasiyanı, mənşəyi, tərtibatı və ixracı hazırlayır; tərcümə istifadə edən şəxsin süni intellektindən gəlir.
+
+## Kod və testlər
+
+Təmiz kod, müvəqqəti həllər olmadan: kitab, manqa, komikslər və subtitrlər üçün vahid tərtibat mühərriki (`assets/layout.js`), təkrar istifadə olunan tərtibat şablonları və API, ixrac, audiokitab, subtitrlər, ZIP və CDN üçün ayrı modullar. `tests/`-dəki testlər sabit toxumlu sintetik məlumatlardan (saxta adlar, ünvanlar, hesab-fakturalar və məbləğlər, Mockaroo/Faker istinadı) və heç vaxt real sənədlə qarışdırılmaması üçün **SAMPLE/VOID** işarələnmiş test sənədindən istifadə edir — test fayllarında heç bir real məlumat yoxdur.
 
 ## Dürüst məhdudiyyətlər
 
 Hər PDF eyni keyfiyyətdə deyil.
 
-- Yaxşı işləyir: seçilə bilən mətn, fəsillər, bir və ya iki sütun, sadə/orta cədvəllər və mətndən ayrılmış rəsm olan kitab.
-- Yoxlama ilə işləyir: sıx cədvəllər, yan qutular, məzmun cədvəli, vərəq/forma, xəritələr və rəsm ətrafında mətn.
-- OCR lazımdır: skan edilmiş və ya yalnız şəkil PDF.
-- Eyni vəd etmir: manqa/komiks, düsturlar, kod, imza/möhürlü müqavilə, parollu PDF, forma sahələri və daxili mətnli rəsm.
-
-Android-də tövsiyə olunan məhdudiyyətlər tərcümə üçün 40 MB, istinadlar üçün 20 MB və cəmi 60 MB-dir, daha yaxşı kompüterdə çıxarıla bilər. Və ən dürüst məhdudiyyət: tam avtomatik gediş, PDF-dən yüklənmiş kitaba qədər, hələ real API açarı ilə əvvəldən sona qədər sınaqdan keçirilməyib.
+- Yaxşı işləyir: seçilə bilən mətn, fəsillər, bir və ya iki sütun, sadə/orta cədvəllər və mətndən ayrılmış qrafika olan kitab.
+- Yoxlama ilə işləyir: sıx cədvəllər, yan qutular, məzmun, vərəq/forma, xəritələr və qrafika ətrafında mətn — vektor qrafikası, daxili şriftlər, fonlu qutular və mürəkkəb cədvəllər təqribi olur və hesabata gedir.
+- OCR lazımdır: skan edilmiş və ya yalnız şəkil PDF; OCR və balon qruplaşdırması evristikdir, qrafika üzərində mətn hesabatla yoxlama tələb edir.
+- Eyni vəd etmir: düsturlar, kod, imza/möhürlü müqavilə, parollu PDF, forma sahələri və daxili mətnli qrafika.
+- Tam avtomatik gediş hələ real API açarı ilə əvvəldən sona test olmadan, OCR/audiokitab isə müəllifin Android-ində canlı test olmadan.
 
 ## Hüquqlar və mənbələr
 
-Şəxsi tərcümə aləti: yalnız şəxsin yüklədiyi fayl girir. Scribd, Vault, Soulseek/P2P endiricisi, nə də giriş, paywall və ya `robots.txt` keçidi yoxdur; lüğət yalnız şəxs tərəfindən icazə verilən qovluqlardan və rəsmi və ya açıq mənbələrdən, qeydə alınmış mənşə ilə. Bu repoya orijinal PDF-lər, tam tərcümə olunmuş kitablar, çıxarılmış mətn, kitab rəsmləri, süni intellekt açarları və ya şəxsi məlumatlar daxil etməyin.
+Şəxsi tərcümə aləti: yalnız şəxsin yüklədiyi fayl daxil olur. Scribd, Vault, Soulseek/P2P endiricisi, nə də giriş, ödəniş divarı və ya `robots.txt` keçidi yoxdur; lüğət yalnız şəxs tərəfindən icazə verilən fayllardan və rəsmi və ya açıq mənbələrdən, qeydə alınmış mənşə ilə. Bu repoya orijinal PDF-lər, tam tərcümə olunmuş kitablar, çıxarılmış mətn, kitab qrafikası, süni intellekt açarları və ya şəxsi məlumatlar daxil etməyin.
+
+## Ehtiyat nüsxə və bərpa
+
+Səhifə düşərsə, layihə repo ehtiyat nüsxəsindən yenidən yayımlanır: açmaq, repo qovluğunu yeni repoya yükləmək və Settings → Pages → Deploy from branch `main`, kök qovluğu aktivləşdirmək. Yoxlanılmış ehtiyat nüsxələr repo xaricində, yoxlama cəmi ilə qalır.
 
 ## Versiyalar və dəyişikliklər
 
-Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MVP, ictimai API, Savage Worlds metodu, Keçi Adam vizual novellası, yalnız yükləmə ilə təmiz yenidən yazma, Android-də yükləmə paneli, interfeysdə Google Translate, 33 dildə README-lər, yalnız GitHub-da Patreon QR ilə .nfo faylları və yuxarıdakı manifest. Tam tarix, real commit-lərdən versiya-versiya, [CHANGELOG.md](CHANGELOG.md)-dədir.
+Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MVP, ictimai API, Savage Worlds metodu, Keçi Adam vizual novellası, yalnız yükləmə ilə təmiz yenidən yazma, Android-də yükləmə paneli, interfeysdə Google Tərcümə, 33 dildə README-lər, kolonial manifest, uzlaşma yoxlaması, manqa, komikslər, subtitrlər, müvəqqəti həllərsiz vahid tərtibat, istənilən formatda ixrac və audiokitab. Tam tarix, real təsdiqlərdən, [CHANGELOG.md](CHANGELOG.md)-dədir.
 
 ## Yol xəritəsi
 
-- Tam avtomatik gedişi real API açarı ilə sınaqdan keçirmək, PDF-dən çap olunmuş kitaba qədər.
-- REST Worker-i serverless xidmətdə yayımlamaq və ictimai URL-i sənədlərdə bağlamaq.
-- Orijinala daha sadiq səhifə-səhifə tərtibat, rəsm düzgün səhifəyə qayıtmış.
+- Tam avtomatik gedişi real API açarı ilə, PDF-dən çap olunmuş kitaba qədər, və OCR/audiokitabı Android-də sınaqdan keçirmək.
+- REST Worker-i serversiz xidmətdə yayımlamaq və ictimai URL-i sənədlərdə bağlamaq.
 - Android üçün APK/TWA, nə vaxtsa lazım olarsa — hələlik HTML/PWA kifayətdir.
 
 ## Sənədlər

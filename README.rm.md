@@ -48,62 +48,82 @@ La psicologia da quai è enconuschenta: discurrer la lingua dal colonisatur sco 
 
 ## Co funcziuna quai
 
-La pagina è ina visual novel d'in sulet scherm: l'Um Chaura — da la band da jazz Rubik's Cube Human Rights, vegnì per gidar cun il problem da la translaziun da cudeschs RPG, quai che la persuna dovra per al ludar — preschenta il project e maina tras 5 scherms (preschentaziun, IA, datotecas, linguas ed il ritual final), cun in auter Um Chaura per mintga tappa. La lingua da l'interfatscha vegn dal sistem/navigatur, cun in selectur en il chantun sut (inclus Taiwan) e la translaziun da l'interfatscha tras Google Translate. En il fund, la musica dals ultims albums Carnaval 2027, sagliond tocs da main che 2 minutas.
+Novella visuala d'in sulet visur: l'Um-Chavra — da la band da jazz Rubik's Cube Human Rights, ch'è vegnì per gidar cun il problem da translatar cudeschs RPG, quai che la persuna dovra per al ludar — preschenta il project e maina tras 5 visurs (preschentaziun, intelligenza artifiziala, datotecas, linguas e ritual final), cun in auter Um-Chavra per mintga fasa. L'avertura annunzia gia cudesch, manga, comics, suttitels, export en tut ils formats ed audiocudesch. La lingua da l'interfatscha vegn dal sistem/navigatur, cun in selector en il chantun sut (incl. Taiwan) e translaziun da l'interfatscha tras Google Translate. En il fund, musica dals davos albums Carnaval 2027, siglind sur tocs cun main che 2 minutas, perquai ch'in toc curt na porta naginas tantiemas.
 
-Be ina opziun sisum: **«Jau hai fortuna»**. La persuna chargia las datotecas (be chargiar — nagin Scribd, Drive u link), marchescha mintgina en la trav svulanta sco **Translatar** u **Referenza**, tscherna mintga lingua scritta libramain — inclus ina lingua indigena pauc enconuschenta; propostas: portugais, giapunais, englais, spagnol — e smatga il buttun. Sin Android cumenza la trav da chargiar serrada per betg cuvrir il scherm.
+- Mo ina opziun sisum: **“Jau hai fortuna”**. Mo chargiar si — nagin Scribd, Drive u link. La persuna trametta las datotecas, marchescha mintgina en la trav flottanta sco **Translatar** u **Referenza**, tscherna mintga lingua scritta libramain — incl. ina lingua indigena pauc enconuschenta; propostas: portugais, giapunais, englais, spagnol — e smatga il buttun.
+- Sin Android cumenza la trav da chargiar si serrada per betg cuvrir il visur. Limits recumandads: 40 MB per translatar, 20 MB da referenzas e 60 MB en tut, allontanabels sin in meglier computer; sur quai po mancar memoria, translatai pia en parts.
+- Metoda cun funtaunas: originals e translaziuns uffizialas existentas èn l'unica funtauna da terminologia, nagin term inventà. Per in modul da SWADE, per exempel, entran il cudesch da basa, ils compendis ed il rest da la lingia gia translatada — nua ch'in glossari cuntradi al cudesch uffizial (SWADE Edição Aventura PT-BR), vala il cudesch. Glossaris da forums entran sco indizi, sut il cudesch uffizial.
+- L'app extragia pagina per pagina en il navigatur, cumpona il glossari da las referenzas e da funtaunas uffizialas/avertas, translatescha en parts cun provenienza term per term, examinescha, uniformescha tranter chapitels e fa la **verificaziun finala da concordanza** avant che remetter il text (per exempel, “seu Tensão Máxima” daventa “sua Tensão Máxima”). La mecanica curra localmain; la translaziun vegn da l'intelligenza artifiziala da la persuna.
 
-La metoda è quella da la translaziun da cudeschs cun funtaunas: ils originals e las translaziuns uffizialas existentas èn l'unica funtauna da terminologia, nagins terms inventads. Per translatar in modul SWADE, per exempel, dovras ti il cudesch da basa, ils compendis ed il rest dals cudeschs da la lingia gia translatads — nua ch'in glossari cuntrastass cun il cudesch uffizial (en il cas, il SWADE Edição Aventura PT-BR), vala il cudesch. L'app traia or il text pagina per pagina en il navigatur, construescha il glossari da las referenzas e da funtaunas uffizialas/avertas (inclus glossaris da forums, sco indizi sut il cudesch uffizial), translatescha en parts cun provenienza term per term, auditescha, unifichescha tranter chapitels ed exporta il **PDF translatà** pli in **ZIP cun l'entir Markdown dividì per chapitels**, rapports ed il project per cuntinuar pli tard. La part mecanica curra localmain sin il telefon; la translaziun vegn da l'IA tschernida da la persuna. Avant che il text vegnia puspè en il cudesch, datti ina controlla finala da concordanza, agiuntada ils 06-12-2026: ella curregia l'artitgel ed il possessiv avant in term dal glossari cun gener marcà (“seu Tensão Máxima” → “sua Tensão Máxima”). Modus manga e comics occidentals (06-12-2026): maletgs u CBZ marcads sco **Translatar** passan tras OCR en il navigatur, translaziun en bloc e dissegnar enavos, cun sortida CBZ + PDF + rapport; in interruptur da direcziun sin il scherm da chargiar decida l'urden da leger — automatic (giapunais = manga da dretg a sanester, il rest = comics occidentals da sanester a dretg) u manual; il pled vegn stizzà e scrit danovamain en la bulla, da la quala la colur da fund vegn pruvada da l'original (ina chascha da narraziun melna resta melna), ma l'onomatopeia dissegnada en la scena vegn BETG stizzada ni cuverta — l'art resta intact e la translaziun entra sco pitschna nota cun asterisc dasperas e glista al pe da la pagina. Modus sutitels (06-12-2026): SRT, VTT u ASS marcads per translatar vegnan translatads lingia per lingia en pacs cun context, temps intacts, fin 2 lingias curtas per replica, controlla finala da concordanza e output en il medem format + rapport. Layout (06-12-2026): in motor unic per cudesch, manga, comics e suttitels — il PDF returna pagina per pagina en la grondezza originala, cun colonnas detectadas da la geometria, art incorporada extrata e remessa en sia posiziun, scrittira adattada per pagina ed in rapport da quai che n'ha betg gì plaz u n'ha betg pudì vegnir extrà; el n'empermetta betg d'esser identic a l'original. Export (06.12.2026): il cudesch sorta sco PDF layoutà, DOCX, EPUB, HTML, Markdown ZIP e TXT, tscherni sin il davos scherm, tuts dal medem document; il PDF suonda il criteri dals cudeschs layoutads a maun (pagina per pagina, grondezza originala, art remess en plaza, credit mo sin la pagina da credits) cun in rapport d'allineament per pagina da quai ch'è sa degradà. Cudesch auditiv (06/12/2026): visibel sin il scherm final sper l'export gia avant la translaziun, el legia il cudesch translatà per chapitels cun la vusch da l'apparat (tadlar, pausa, midar chapitel, sveltezza/tun e script da narraziun); avertiment sin il scherm — telechargiar MP3 be cun in servetsch TTS e tia atgna clav, il navigatur na generescha betg la datoteca d'audio.
+### Modus
+
+- **Cudesch:** layout pagina per pagina en la grondezza ed il dumber da paginas da l'original, columnas detectadas da la geometria (1, 2 u 3), art integrada extragia e remessa en posiziun, titels, glistas, chaschinas e tabellas sco blocs, scrittura adattada per pagina senza surcurrer e credit mo sin la pagina da credits. Il standard è egual u meglier ch'ils cudeschs fatgs a maun en quest project; nua ch'el sa degrada, il visur avertescha ed il rapport d'allineament per pagina dat detagls — el na fa mai sco sch'el fiss egual.
+- **Manga:** maletgs u CBZ marchads Translatar passan tras OCR en il navigatur, bavels da pleds legids da dretg a sanester, translaziun en bloc e redesegn; sorta CBZ + PDF + rapport. Manga gia translatà en englais resta dretg→sanester: tscherni Manga en il interruttore da lectura, perquai che l'automatic tenor la lingua po far errur.
+- **Comics occidentals:** lectura da sanester a dretg e colur dal fund dal bavel pruvada da l'original — chaschina da narraziun melna resta melna, fund stgir survegn text alv. Manga e comics coexistan; l'interruttore è Automatic (giapunais = manga, rest = comics; cun lingua en detectar, sondagi dal script sin l'emprima pagina: kana/kanji = manga, latin = comics) u manual, e la tscherna manuala cumonda adina.
+- En tuts dus vegn il pled rescrit en il bavel, ma l'**onomatopeia dissegnada en la scena na vegn betg stizzada u cuvridà**: art intacta, notizcha cun asterisc speras e translaziun en il pe da la pagina.
+- **Suttitels:** SRT, VTT u ASS/SSA marchads Translatar, pled per pled en blocs cun context, temps ed urden intacts, stils ed etichettas principalas mantegnids, fin a 2 lingias curtas per pled, concordanza finala e sortida en il medem format + rapport.
+
+### Exportar e tadlar
+
+- **Exportar il cudesch en:** PDF cun layout, DOCX, EPUB, HTML, Markdown ZIP (entir cudesch dividì per chapitels, rapports, provenienza, allineament e project per cuntinuar) e TXT — tscherni sin il visur final, tuts dal medem document, art integrada ensemen.
+- **Audiocudesch:** visibel sin il visur final sper l'export, schizunt avant translatar; suenter legia el il cudesch translatà per chapitels cun las vuschs da l'apparat — tadlar, pausar, cuntinuar, midar chapitel, sveltezza, tun e script da narraziun en Markdown/TXT. ⚠ Avertiment sin il visur: la lectura dovra la vusch da voss apparat; telechargiar MP3 mo cun in servetsch TTS e vossa clav — il navigatur na generescha betg la datoteca d'audio.
 
 ## Opziuns d'IA
 
-En il scherm da l'IA datti be ils buttuns Gemini, Claude, ChatGPT e Muse, che s'avran en il medem tab (turnar enavos maina a la visual novel), e «Jau sun gia logà en, cuntinuar». Sajain onests: il login sulet n'automatisescha nagut en l'IA da la persuna — la cursa automatica dovra sia **atgna clav API**, encolada en l'opziun avanzada dal medem scherm. Il motor accepta era furniturs cumpatibels cun OpenAI ed IA locala en la rait (Ollama/LM Studio). Mintga opziun retschaiva il medem pachet: metoda, glossari, terms scumandads, marcaders da pagina e format da sortida; suenter la resposta controlla l'app avant d'acceptar la part.
+Sin il visur d'intelligenza artifiziala datti mo ils buttuns Gemini, Claude, ChatGPT e Muse, ch'avran en la medema tab (turnar maina enavos a la novella visuala), e “Jau sun gia logà, cuntinuar”. Logar sulet n'automatisescha nagut entaifer l'intelligenza artifiziala da la persuna: la runda automatica dovra sia **clav d'API atgna**, en l'opziun avanzada dal medem visur. Il motor accepta er proveders cumpatibels cun OpenAI ed intelligenza artifiziala locala en la rait (Ollama/LM Studio). Mintga opziun survegn il medem pachet — metoda, glossari, terms scumandads, marcaders da pagina e format da sortida — e la resposta vegn verifitgada avant d'acceptar la part.
 
 ## API per auter software
 
-Mintga software po duvrar il Traductur tras modul JavaScript, iframe cun `postMessage` u REST via Worker serverless. La scuverta stat en `api/v1/info.json`, il contract REST en `api/v1/openapi.json` ed il guid cumplet en [docs/API.md](docs/API.md).
+Mintga software po duvrar il Traductur tras in modul JavaScript, iframe cun `postMessage` u REST tras in Worker senza server. Scuvrida en `api/v1/info.json`, contract en `api/v1/openapi.json`, guida en [docs/API.md](docs/API.md), versiun 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages serva la pagina, il modul ed ils documents da scuverta; perquai che Pages è hosting static e n'exequescha betg POST, curran ils endpoints REST tras il code en `worker/` cur ch'el vegn publitgà sin in servetsch serverless — quel deploy n'è anc betg vegnì fatg, uschia ch'i na dat nagina URL REST publica. L'API na conservescha betg cudeschs ni clavs e na translatescha betg suletta: ella prepara parts, prompts, controlla, unificaziun, provenienza ed export; la translaziun vegn da l'IA da tgi che la dovra.
+GitHub Pages serva pagina, modul e scuvrida; perquai che Pages è static e n'exequescha betg POST, curra REST tras il code en `worker/` cur publitgà en in servetsch senza server — quest deploy n'è anc betg fatg, uschia na datti nagin URL REST public. L'API na salva nagins cudeschs u clavs e na translatescha betg suletta: ella prepara parts, prompts, verificaziun, uniformaziun, provenienza, layout ed export; la translaziun vegn da l'intelligenza artifiziala da tgi che dovra.
+
+## Code e tests
+
+Code net, senza soluziuns improvisadas: in sulet motor da layout (`assets/layout.js`) per cudesch, manga, comics e suttitels, models da layout reutilisabels e moduls separads per API, export, audiocudesch, suttitels, ZIP e CDN. Tests en `tests/` dovran datas sinteticas cun sem fix (nums, adressas, quintanzas e valurs faussas, referenza Mockaroo/Faker) ed in document da test marcà **SAMPLE/VOID**, per mai confunder cun in document real — naginas datas realas en fixtures da test.
 
 ## Limits onests
 
-Igl n'è betg mintga PDF cun la medema qualitad.
+Betg mintga PDF cun la medema qualitad.
 
-- Funcziuna bain: cudesch cun text selecziunabel, chapitels, ina u duas colonnas, tabellas simplas/mesas ed art separada dal text.
-- Funcziuna cun controlla: tabellas spessas, chaschas lateralas, register, fegl/formular, chartas e text enturn l'art.
-- Dovra OCR: PDF scannà u be maletg.
-- Na promess betg il medem: manga/comics, furmlas, code, contract cun suttascripziun/bul, PDF cun pled-clav, champs da formular ed art cun text integrà.
-
-Sin Android èn ils limits recumandads 40 MB per translatar, 20 MB da referenzas e 60 MB en total, removibels sin in meglier computer. Ed il limit il pli onest da tuts: la cursa automatica cumpletta, dal PDF al cudesch chargià giu, n'è anc betg vegnida testada da l'entschatta a la fin cun ina clav API reala.
+- Funcziuna bain: cudesch cun text selecziunabel, chapitels, ina u duas columnas, tabellas simplas/mesas ed art separada dal text.
+- Funcziuna cun verificaziun: tabellas densas, chaschinas lateralas, index, formular, cartas e text enturn art — art vectoriala, scrittiras integradas, chaschinas cun fund e tabellas cumplexas vegnan approximadas e van en il rapport.
+- Dovra OCR: PDF scannà u mo maletg; OCR e gruppar bavels èn euristics, e text sur art pretenda verificaziun tras il rapport.
+- Na empermetta betg egualitad: formulas, code, contract cun suttascripziun/bul, PDF cun pled-clav, champs da formular ed art cun text integrà.
+- Runda automatica cumpletta anc senza test da l'entschatta a la fin cun ina clav d'API reala, ed OCR/audiocudesch senza test viv sin l'Android da l'autur.
 
 ## Dretgs e funtaunas
 
-Instrument persunal da translaziun: be entra la datoteca che la persuna chargia. I na dat nagin downloader da Scribd, Vault, Soulseek/P2P ni insatge girar enturn login, paywall u `robots.txt`; vocabulari be da cartotecas autorisadas da la persuna e da funtaunas uffizialas u avertas, cun provenienza registrada. Betg includer en quest repositori PDFs originals, cudeschs translatads cumplets, text tratg or, art da cudesch, clavs d'IA u datas persunalas.
+Instrument persunal da translaziun: mo entra datoteca che la persuna chargia si. I na dat nagin telechargiader da Scribd, Vault, Soulseek/P2P e nagin rumper login, paywall u `robots.txt`; vocabulari mo da datotecas autorisadas da la persuna e da funtaunas uffizialas u avertas, cun provenienza registrada. Betg includai en quest repositori PDFs originals, cudeschs translatads cumplets, text extragì, art da cudesch, clavs d'intelligenza artifiziala u datas persunalas.
+
+## Backup e restauraziun
+
+Sche la pagina croda, vegn il project republitgà d'in backup dal repositori: decomprimer, chargiar si la mappa dal repositori en in repositori nov ed activar Settings → Pages → Deploy from branch `main`, mappa da ragisch. Ils backups verifitgads restan ordaifer il repositori, cun summa da controlla.
 
 ## Versiuns e midaments
 
-La pagina è naschida ed è vegnida refatga bleras giadas ils 06/12/2026: MVP en HTML, API publica, metoda Savage Worlds, visual novel da l'Um Chaura, rescrittura netta be cun chargiar, trav da chargiar sin Android, Google Translate en l'interfatscha, READMEs en 33 linguas, datotecas .nfo cun QR dal Patreon be sin GitHub ed il manifest survart. L'istorgia cumpletta, versiun per versiun a partir dals commits reals, stat en [CHANGELOG.md](CHANGELOG.md).
+La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTML, API publica, metoda Savage Worlds, novella visuala da l'Um-Chavra, rescripziun netta mo cun chargiar si, trav da chargiar si sin Android, Google Translate en l'interfatscha, READMEs en 33 linguas, manifest colonial, verificaziun da concordanza, manga, comics, suttitels, layout unic senza soluziuns improvisadas, export en mintga format ed audiocudesch. Istorgia cumpletta, dals commits reals, en [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-- Testar la cursa automatica cumpletta cun ina clav API reala, dal PDF al cudesch stampà.
-- Publitgar il Worker REST sin in servetsch serverless e liar l'URL publica en la documentaziun.
-- Impaginaziun pagina per pagina pli fidaivla a l'original, cun l'art puspè sin la pagina gista.
-- APK/TWA per Android, sche insacura duess basegnar — per ussa basta HTML/PWA.
+- Testar la runda automatica cumpletta cun ina clav d'API reala, dal PDF al cudesch stampà, ed OCR/audiocudesch sin Android.
+- Publitgar il Worker REST en in servetsch senza server e colliar l'URL public en la documentaziun.
+- APK/TWA per Android, sch'igl dovra in di — per il mument basta HTML/PWA.
 
 ## Documentaziun
 
 - [Specificaziun dal product](docs/especificacao.md)
 - [API](docs/API.md)
 - [Midaments e versiuns](CHANGELOG.md)
-- [README.nfo](README.nfo) e [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stil gruppa da hackers, cun il QR dal Patreon en ASCII
+- [README.nfo](README.nfo) e [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stil da gruppa hacker, cun il QR da Patreon en ASCII
 
 ## Licenza
 
-MIT. Guarda [LICENSE](LICENSE).
+MIT. Guardai [LICENSE](LICENSE).
 
 ---
 

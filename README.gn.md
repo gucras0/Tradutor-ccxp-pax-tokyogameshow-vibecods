@@ -48,58 +48,78 @@ Kóva psicología ojeikuaa: oñe'ẽ colonizador ñe'ẽme ha'ete og̃uahẽ hag
 
 ## Mba'éichapa omba'apo
 
-Site ha'e peteĩ novela visual peteĩ pantalla añónteva: Ava Kavaju — banda de jazz Rubik's Cube Human Rights-gua, ouva oipytyvõ hag̃ua aranduka RPG mbohasa apañuãime, upe tapicha oiporúva omomba'e hag̃ua chupe — ohechauka proyecto ha omotenonde 5 pantalla-pe (ñemombe'u, IA, archivo, ñe'ẽ ha ritual paha), peteĩ Ava Kavaju iñambuéva peteĩteĩ etapa-pe. Interfaz ñe'ẽ ou sistema/navegador-gui, peteĩ jeiporavo ijykére yvy gotyo (Taiwan avei) ha interfaz mbohasa Google Translate rupi. Ijykére, música álbum paha Carnaval 2027-gua, ohasáva pista 2 minuto-gui michĩvéva.
+Novela visual peteĩ pantalla añónteva: Ava Kavaju — banda de jazz Rubik's Cube Human Rights-gua, ouva oipytyvõ hag̃ua aranduka RPG mbohasa apañuãime, upe tapicha oiporúva omomba'e hag̃ua chupe — ohechauka proyecto ha omotenonde 5 pantalla-pe (ñemombe'u, IA, archivo, ñe'ẽ ha ritual paha), peteĩ Ava Kavaju iñambuéva peteĩteĩ etapa-pe. Ñepyrũ omombe'u ma aranduka, manga, kuatia ñe'ẽ, subtítulo, ñeguenohẽ opa formato-pe ha audiolibro. Interfaz ñe'ẽ ou sistema/navegador-gui, peteĩ jeiporavo ijykére yvy gotyo (Taiwan avei) ha interfaz mbohasa Google Translate rupi. Ijykére, música álbum paha Carnaval 2027-gua, ohasáva pista 2 minuto-gui michĩvéva, pista mbyky ndoguerúigui regalía.
 
-Peteĩ jeiporavo añónte yvate: **“Arekóma suerte”**. Tapicha omoĩ archivo-kuéra (ñemoĩ añónte — Scribd, Drive térã enlace'ỹre), omoha'anga peteĩteĩ barra flotante-pe **Mbohasa** térã **Referencia** ramo, oiporavo oimeraẽva ñe'ẽ ojehaíva sãsópe — peteĩ ñe'ẽ indígena ojeikuaa sa'íva jepe; oñemombe'úva: portugués, japonés, inglés, castellano — ha oikutu botón. Android-pe barra ñemoĩ rehegua oñepyrũ oñemboty ani hag̃ua omo'ã pantalla.
+- Peteĩ jeiporavo añónte yvate: **“Arekóma suerte”**. Ñemoĩ añónte — Scribd, Drive térã enlace'ỹre. Tapicha ogueraha archivo-kuéra, omoha'anga peteĩteĩ barra flotante-pe **Mbohasa** térã **Referencia** ramo, oiporavo oimeraẽva ñe'ẽ ojehaíva sãsópe — peteĩ ñe'ẽ indígena ojeikuaa sa'íva jepe; oñemombe'úva: portugués, japonés, inglés, castellano — ha oikutu botón.
+- Android-pe barra ñemoĩ rehegua oñepyrũ oñemboty ani hag̃ua omo'ã pantalla. Pahápe oñemombe'úva: 40 MB mbohasa hag̃ua, 20 MB referencia ha 60 MB mayma, ikatúva oñenohẽ computadora iporãvévape; upe ári ikatu ofalta memoria, upévare embohasa pehẽnguépe.
+- Método fuente ndive: original ha traducción oficial oĩmava ha'e añónte terminología fuente, mba'eve término oñemboheko'ỹre. Peteĩ módulo SWADE-pe g̃uarã, techapyrã, oike aranduka básico, compendio-kuéra ha ambue línea oñembohasámava — glosario oñorairõramo aranduka oficial ndive (SWADE Edição Aventura PT-BR), ovale aranduka. Glosario foro-gua oike pista ramo, aranduka oficial iguýpe.
+- App oguenohẽ página por página navegador-pe, omoĩ glosario referencia ha fuente oficial/ojepe'áva-gui, ombohasa pehẽnguépe procedencia término por término ndive, ojesareko, ombojoja capítulo-kuéra apytépe ha ojapo **jehechakuaa paha ñembojoja rehegua** texto oñemoĩ jevy mboyve (techapyrã, “seu Tensão Máxima” oiko “sua Tensão Máxima”). Mecánica omba'apo localmente; mbohasa ou tapicha IA-gui.
 
-Método ha'e aranduka mbohasa fuente ndive: original ha traducción oficial oĩmava ha'e añónte terminología fuente, mba'eve término oñemboheko'ỹre. Embohasa hag̃ua peteĩ módulo SWADE, techapyrã, tekotevẽ aranduka básico, compendio-kuéra ha ambue aranduka línea-gua oñembohasámava — glosario oñorairõramo aranduka oficial ndive (ko kásope, SWADE Edição Aventura PT-BR), ovale aranduka. App oguenohẽ texto página por página navegador-pe, omoĩ glosario referencia ha fuente oficial/ojepe'áva-gui (glosario foro-gua avei, pista ramo aranduka oficial iguýpe), ombohasa pehẽnguépe procedencia término por término ndive, ojesareko, ombojoja capítulo-kuéra apytépe ha oguenohẽ **PDF ombohasapyréva** ha peteĩ **ZIP Markdown tuichakue oñemboja'óva capítulo-kuérape**, informe ha proyecto oñepyrũ jey hag̃ua rire. Pehẽngue mecánico omba'apo localmente puhoe-pe; mbohasa ou tapicha oiporavova IA-gui. Ñe'ẽ oñemoĩ jevy mboyve arandukápe oĩ peteĩ jehechakuaa paha ñembojoja rehegua, oñemoĩva 06/12/2026-pe: omyatyrõ artículo ha posesivo peteĩ ñe'ẽ glosario pegua género orekóva mboyve (“seu Tensão Máxima” → “sua Tensão Máxima”). Manga reko ha kuatia ñe'ẽ occidental (06/12/2026), oiko oñondive: ta'anga térã CBZ oñemoha'angáva Mbohasa ramo ohasa OCR navegador-pe, mbohasa lote-pe ha oñemboguejy jevy, osẽvo CBZ + PDF + informe; ñemoñe'ẽ dirección ha'e peteĩ llave pantalla ñemoĩ reheguápe — automática (japonés = manga, akatúa→asu; ambue = kuatia ñe'ẽ, asu→akatúa) térã manual —, globo fondo color oñembojoja original-gui (caja narración sa'yju opyta sa'yju), ñe'ẽ oñembogue ha ojehai jevy globo-pe, ha katu onomatopeya oñembosako'íva escena-pe NO oñemboguéi ha noñemo'ãi — arte opyta intacto ha mbohasa oike peteĩ nota michĩva asterisco ndive ijykére ha lista página ipýpe. Modo subtítulo (06/12/2026): SRT, VTT térã ASS Traduzir-ramo oñembohasa ñe'ẽngue ñe'ẽngue lote-pe contexto ndive, tiempo oñeñangareko, 2 línea mbyky peve peteĩ ñe'ẽme, concordancia jehecha paha ha osẽ formato peteĩme + informe. Diagramación (06/12/2026): peteĩ motor añónte aranduka, manga, historieta ha subtítulo-pe g̃uarã — PDF ojevýta página página tamaño original-pe, columna oñekuaáva geometría-gui ndive, arte oĩva ryepýpe oñenohẽva ha oñemoĩ jeýva hendápe, letra oñemohendáva página página ha informe umi noikeiva térã ndaikatúiva oñenohẽ rehegua; ndojerurei oikoha originalichaite. Exportación (06/12/2026): aranduka osẽ PDF diagramado, DOCX, EPUB, HTML, Markdown ZIP ha TXT-pe, ojeiporavóva pantalla pahápe, mayma peteĩ documento-gui; PDF oho criterio aranduka ojejapóva po-pe rehegua (página por página, tamaño original, arte oñemoĩ jey, crédito créditos-pe año) informe de alineación página por página reheve. Audiolibro (06/12/2026): ojehecha pantalla pahápe exportación ykére ombohasa mboyve jepe, omoñe'ẽ aranduka ombohasapyréva capítulo capítulo aparato ñe'ẽ ndive (ohendu, omombyta, omoambue capítulo, pya'e/tono ha narración guion); advertencia pantalla-pe: MP3 oguejy hag̃ua TTS servicio ha ne clave añónte, navegador ndojapói audio archivo.
+### Modo-kuéra
+
+- **Aranduka:** diagramación página por página tamaño ha página papapy original-pe, columna oñekuaáva geometría-gui (1, 2 térã 3), arte oĩva ryepýpe oñenohẽva ha oñemoĩ jeýva hendápe, título, lista, caja ha tabla bloque ramo, letra oñemohendáva página página osẽ'ỹre ha crédito crédito página-pe año. Criterio ha'e aranduka ojejapóva po-pe ko proyecto-pe térã iporãve; moõpa oguejy, pantalla omomandu'a ha informe de alineación página por página omombe'u — araka'eve ndojehechaukái ojogua ramo.
+- **Manga:** ta'anga térã CBZ oñemoha'angáva Mbohasa ramo ohasa OCR navegador-pe, globo oñemoñe'ẽ akatúa→asu, mbohasa lote-pe ha oñemboguejy jevy; osẽ CBZ + PDF + informe. Manga oñembohasámava inglés-pe opyta akatúa→asu: eiporavo Manga llave ñemoñe'ẽ reheguápe, automática ñe'ẽ rupi ikatúgui ojejavy.
+- **Kuatia ñe'ẽ occidental:** ñemoñe'ẽ asu→akatúa ha globo fondo color oñembojoja original-gui — caja narración sa'yju opyta sa'yju, fondo pytũ ohupyty texto morotĩ. Manga ha kuatia ñe'ẽ oiko oñondive; llave ha'e Automático (japonés = manga, ambue = kuatia ñe'ẽ; ñe'ẽ oñekuaa hag̃ua oĩramo, jehecha escritura rehegua página peteĩme: kana/kanji = manga, latino = kuatia ñe'ẽ) térã manual, ha jeiporavo manual omotenonde tapia.
+- Mokõive-pe, ñe'ẽ ojehai jevy globo-pe, ha katu **onomatopeya oñembosako'íva escena-pe noñemboguéi ha noñemo'ãi**: arte opyta intacto, nota michĩva asterisco ndive ijykére ha mbohasa página ipýpe.
+- **Subtítulo:** SRT, VTT térã ASS/SSA oñemoha'angáva Mbohasa ramo, ñe'ẽngue ñe'ẽngue lote-pe contexto ndive, tiempo ha orden intacto, estilo ha etiqueta tuichavéva oñeñangareko, 2 línea mbyky peve peteĩ ñe'ẽme, ñembojoja paha ha osẽ formato peteĩme + informe.
+
+### Ñeguenohẽ ha ñehendu
+
+- **Eguenohẽ aranduka:** PDF diagramado, DOCX, EPUB, HTML, Markdown ZIP (aranduka tuichakue oñemboja'óva capítulo-kuérape, informe, procedencia, alineación ha proyecto oñepyrũ jey hag̃ua) ha TXT-pe — ojeiporavóva pantalla pahápe, mayma peteĩ documento-gui, arte oĩva ryepýpe oñondive.
+- **Audiolibro:** ojehecha pantalla pahápe ñeguenohẽ ykére, ombohasa mboyve jepe; upéi omoñe'ẽ aranduka ombohasapyréva capítulo capítulo aparato ñe'ẽ ndive — ehendu, emombyta, ehasa tenonde, emoambue capítulo, pya'e, tono ha narración guion Markdown/TXT-pe. ⚠ Ñemomandu'a pantalla-pe: ñemoñe'ẽ oiporu nde aparato ñe'ẽ; MP3 oguejy hag̃ua servicio TTS ha nde clave añónte — navegador ndojapói audio archivo.
 
 ## IA jeiporavo
 
-IA pantalla-pe oĩ botón Gemini, Claude, ChatGPT ha Muse añónte, ojepe'áva peteĩ pestaña-pe (jevy ogueraha novela visual-pe), ha “Aikéma, ahasa tenonde”. Ñañe'ẽ añetegua: jeike añónte ndojapói mba'eve automático tapicha IA ipype — ronda automática tekotevẽ **clave de API** tee, oñemoĩva jeiporavo avanzado peteĩ pantalla-pe. Motor ohechakuaa avei proveedor OpenAI ndive oñembojojáve ha IA local red-pe (Ollama/LM Studio). Opa jeiporavo ohupyty peteĩ paquete: método, glosario, término oñembojehe'áva, página marca ha salida formato; respuesta rire, app ojesareko omoneĩ mboyve pehẽngue.
+IA pantalla-pe oĩ botón Gemini, Claude, ChatGPT ha Muse añónte, ojepe'áva peteĩ pestaña-pe (jevy ogueraha novela visual-pe), ha “Aikéma, ahasa tenonde”. Jeike añónte ndojapói mba'eve automático tapicha IA ipype: ronda automática tekotevẽ **clave de API tee**, jeiporavo avanzado peteĩ pantalla-pe. Motor ohechakuaa avei proveedor OpenAI ndive oñembojojáve ha IA local red-pe (Ollama/LM Studio). Opa jeiporavo ohupyty peteĩ paquete — método, glosario, término oñembojehe'áva, página marca ha salida formato — ha respuesta ojehechakuaa pehẽngue oñemoneĩ mboyve.
 
 ## API ambue software-pe g̃uarã
 
-Oimeraẽva software ikatu oiporu Mbohasaha módulo JavaScript rupi, iframe `postMessage` ndive térã REST Worker serverless rupi. Ñemboguata oĩ `api/v1/info.json`-pe, contrato REST `api/v1/openapi.json`-pe ha guía tuichakue [docs/API.md](docs/API.md)-pe.
+Oimeraẽva software ikatu oiporu Mbohasaha módulo JavaScript, iframe `postMessage` ndive térã REST Worker serverless rupi. Jehecha `api/v1/info.json`-pe, contrato `api/v1/openapi.json`-pe, guía [docs/API.md](docs/API.md)-pe, versión 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages ome'ẽ site, módulo ha kuatia ñemboguata rehegua; Pages ha'égui alojamiento estático ha ndojapói POST, endpoint REST omba'apo código `worker/`-pe oñemoĩramo peteĩ servicio serverless-pe — upe despliegue ndojejapói gueteri, upévare ndaipóri URL REST público. API ndoñongatúi aranduka térã clave ha ndombohasái ijehegui: omohenda pehẽngue, prompt, ñesareko, ñembojoja, procedencia ha ñeguenohẽ; mbohasa ou máva oiporúva IA-gui.
+GitHub Pages ome'ẽ sitio, módulo ha jehecha; Pages estático ha ndojapói POST, upévare REST omba'apo código `worker/`-pe oñemoĩramo servicio serverless-pe — upe ñemoĩ nojejapói gueteri, upévare ndaipóri URL REST público. API ndoñangarekói aranduka térã clave ha nombohasái ijehegui: ombosako'i pehẽngue, porandu, jehechakuaa, ñembojoja, procedencia, diagramación ha ñeguenohẽ; mbohasa ou oiporúva IA-gui.
+
+## Código ha jehechakuaa
+
+Código ipotĩva, mba'eve oñemboheko rei'ỹre: peteĩ motor diagramación añónte (`assets/layout.js`) aranduka, manga, kuatia ñe'ẽ ha subtítulo-pe g̃uarã, plantilla diagramación ojeiporu jeýva ha módulo iñambuéva API, ñeguenohẽ, audiolibro, subtítulo, ZIP ha CDN-pe g̃uarã. Jehechakuaa `tests/`-pe oiporu dato sintético semilla fija ndive (téra, dirección, factura ha valor apu, referencia Mockaroo/Faker) ha documento jehechakuaa oñemoha'angáva **SAMPLE/VOID**, ani hag̃ua araka'eve oñembojoja documento añetegua ndive — mba'eve dato añetegua archivo jehechakuaa-pe.
 
 ## Pahápe añetegua
 
 Ndaha'éi oimeraẽva PDF peteĩ calidad ndive.
 
-- Omba'apo porã: aranduka texto ojeiporavokuaáva ndive, capítulo, peteĩ térã mokõi columna, tabla michĩ/mbytegua ha arte oñemboyke texto-gui.
-- Omba'apo ñesareko ndive: tabla hypy'ũva, caja ijykére, índice, ficha/formulario, mapa ha texto arte jere.
-- Tekotevẽ OCR: PDF oñemohendáva ta'anga ramo térã ta'anga añónte.
-- Ndoñe'ẽi peteĩcha: manga/cómic, fórmula, código, contrato firma/sello ndive, PDF clave ndive, formulario campo ha arte texto oñemoĩva ndive.
-
-Android-pe, pahápe oñemombe'úva ha'e 40 MB embohasa hag̃ua, 20 MB referencia ha 60 MB tuichakue, oñeguenohẽkuaáva peteĩ computadora iporãvévape. Ha pahápe añetegua tuichavéva: ronda automática tuichakue, PDF-gui aranduka oñeguenohẽva peve, ndoñeha'ãi gueteri ipaha peve peteĩ clave de API añetegua ndive.
+- Omba'apo porã: aranduka texto ojeiporavokuaáva, capítulo, peteĩ térã mokõi columna, tabla simple/medio ha arte oñemboyke texto-gui ndive.
+- Omba'apo jehechakuaa ndive: tabla ipypukúva, caja ijykére, índice, ficha/formulario, mapa ha texto arte jerére — arte vectorial, letra oĩva ryepýpe, caja fondo ndive ha tabla iñapañuãiva oñembojoja ha oho informe-pe.
+- Tekotevẽ OCR: PDF oñeskanéava térã ta'anga añónte; OCR ha globo ñembojoja ha'e heurístico, ha texto arte ári tekotevẽ jehechakuaa informe rupi.
+- Ndojerurei ojogua: fórmula, código, contrato firma/sello ndive, PDF clave ndive, formulario campo ha arte texto oĩva ryepýpe ndive.
+- Ronda automática tuichakue ndaipóri gueteri jehechakuaa peteĩ punta ambue peve clave de API añetegua ndive, ha OCR/audiolibro jehechakuaa oikovéva'ỹre autor Android-pe.
 
 ## Teko ha moõguipa
 
-Tembiporu personal mbohasa rehegua: oike archivo tapicha omoĩva añónte. Ndaipóri descargador Scribd, Vault, Soulseek/P2P térã oimeraẽva jeike, paywall térã `robots.txt` ñembohasa; vocabulario carpeta tapicha omoneĩva ha fuente oficial térã ojepe'áva-gui añónte, procedencia oñemoĩva ndive. Ani remoĩ ko repositorio-pe PDF original, aranduka ombohasapyréva tuichakue, texto oñeguenohẽva, aranduka arte, IA clave térã dato personal.
+Mba'e mbohasa tapicha-pe g̃uarã: oike archivo tapicha omoĩva añónte. Ndaipóri oguejýva Scribd, Vault, Soulseek/P2P térã ohasáva jeike, paywall térã `robots.txt` ári; vocabulario archivo tapicha omoneĩvagui ha fuente oficial térã ojepe'ávagui añónte, procedencia ojehaíva ndive. Ani emoĩ ko repositorio-pe PDF original, aranduka ombohasapyréva tuichakue, texto oñenohẽva, aranduka arte, IA clave térã dato personal.
+
+## Copia ñeñangareko ha ñemoĩ jey
+
+Página ho'áramo, proyecto oñemoĩ jevy repositorio copia ñeñangareko-gui: epe'a, emoĩ repositorio carpeta repositorio pyahu-pe ha embohasa Settings → Pages → Deploy from branch `main`, carpeta raíz. Copia ñeñangareko ojehechakuaáva opyta repositorio okápe, suma de verificación ndive.
 
 ## Versión ha ñemoambue
 
-Site onase ha ojejapo jey heta jey 06/12/2026-pe: MVP HTML-pe, API público, método Savage Worlds, novela visual Ava Kavaju rehegua, ñemoambue potĩ ñemoĩ añónte ndive, barra ñemoĩ rehegua Android-pe, Google Translate interfaz-pe, README 33 ñe'ẽme, archivo .nfo Patreon QR ndive GitHub-pe añónte ha manifiesto yvate oĩva. Historia tuichakue, versión por versión commit añetegua-gui, oĩ [CHANGELOG.md](CHANGELOG.md)-pe.
+Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, método Savage Worlds, Ava Kavaju novela visual, jehai jevy ipotĩva ñemoĩ añónte ndive, barra ñemoĩ rehegua Android-pe, Google Translate interfaz-pe, README 33 ñe'ẽme, manifiesto colonial, jehechakuaa ñembojoja rehegua, manga, kuatia ñe'ẽ, subtítulo, diagramación peteĩ añónte mba'eve oñemboheko rei'ỹre, ñeguenohẽ oimeraẽva formato-pe ha audiolibro. Historia tuichakue, commit añetegua-gui, [CHANGELOG.md](CHANGELOG.md)-pe.
 
 ## Tape tenonderã
 
-- Eha'ã ronda automática tuichakue peteĩ clave de API añetegua ndive, PDF-gui aranduka oñemohendáva kuatiápe peve.
-- Emoĩ Worker REST peteĩ servicio serverless-pe ha embojoaju URL público documentación-pe.
-- Ñemohenda página por página original ndive oñembojoja porãvéva, arte ojevy hag̃ua página añeteguápe.
-- APK/TWA Android-pe g̃uarã, oikotevẽramo araka'e — ko'ãga, HTML/PWA og̃uahẽ.
+- Ehechakuaa ronda automática tuichakue clave de API añetegua ndive, PDF-gui aranduka oñemohendáva kuatiápe peve, ha OCR/audiolibro Android-pe.
+- Emoĩ Worker REST servicio serverless-pe ha embojoaju URL público kuatia ñemombe'u-pe.
+- APK/TWA Android-pe g̃uarã, oikotevẽramo peteĩ ára — ko'ãga HTML/PWA ha'e porã.
 
 ## Kuatia ñemombe'u
 
-- [Producto especificación](docs/especificacao.md)
+- [Producto ñemombe'u](docs/especificacao.md)
 - [API](docs/API.md)
 - [Ñemoambue ha versión](CHANGELOG.md)
-- [README.nfo](README.nfo) ha [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), estilo grupo hacker, Patreon QR ASCII-pe ndive
+- [README.nfo](README.nfo) ha [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), grupo hacker reko, Patreon QR ASCII-pe ndive
 
 ## Licencia
 

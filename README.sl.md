@@ -48,50 +48,70 @@ Psihologija tega je znana: govoriti jezik kolonizatorja, kot da bi bil bližje t
 
 ## Kako deluje
 
-Spletna stran je vizualni roman na enem zaslonu: Kozji mož — iz jazz skupine Rubik's Cube Human Rights, ki je prišel pomagati pri težavi prevajanja knjige RPG, tistem, kar oseba uporablja, da ga hvali — predstavi projekt in vodi skozi 5 zaslonov (predstavitev, umetna inteligenca, datoteke, jeziki in zaključni obred), z drugačnim Kozjim možem za vsako stopnjo. Jezik vmesnika prihaja iz sistema/brskalnika, z izbirnikom v spodnjem kotu (vključno s Tajvanom) in prevodom vmesnika prek Google Translate. V ozadju glasba zadnjih albumov Carnaval 2027, s preskakovanjem skladb, krajših od 2 minut.
+Vizualna novela na enem zaslonu: Kozji človek — iz jazz skupine Rubik's Cube Human Rights, ki je prišel pomagati pri težavi prevajanja knjig RPG, tistem, kar človek uporablja, da bi ga hvalil — predstavi projekt in vodi skozi 5 zaslonov (predstavitev, umetna inteligenca, datoteke, jeziki in končni obred), z drugim Kozjim človekom na vsaki stopnji. Začetek že napove knjigo, mango, stripe, podnapise, izvoz v vseh oblikah in zvočno knjigo. Jezik vmesnika prihaja iz sistema/brskalnika, z izbirnikom v spodnjem kotu (vključno s Tajvanom) in prevodom vmesnika prek Googlovega prevajalnika. V ozadju glasba najnovejših albumov Carnaval 2027, s preskakovanjem skladb, krajših od 2 minut, ker kratka skladba ne prinaša tantiem.
 
-Samo ena možnost na vrhu: **»Imam srečo«**. Oseba naloži datoteke (samo nalaganje — brez Scribda, Driva ali povezave), vsako v lebdeči vrstici označi kot **Prevedi** ali **Referenca**, izbere kateri koli prosto zapisan jezik — vključno z malo znanim domorodnim jezikom; predlogi: portugalščina, japonščina, angleščina, španščina — in pritisne gumb. V Androidu se vrstica za nalaganje začne zložena, da ne pokrije zaslona.
+- Samo ena možnost na vrhu: **»Imam srečo«**. Samo nalaganje — brez Scribd, Drive ali povezave. Oseba pošlje datoteke, vsako v lebdeči vrstici označi kot **Prevedi** ali **Sklic**, izbere kateri koli prosto vpisan jezik — vključno z malo znanim domorodnim jezikom; predlogi: portugalščina, japonščina, angleščina, španščina — in pritisne gumb.
+- Na Androidu se vrstica za nalaganje začne zložena, da ne zakriva zaslona. Priporočene meje: 40 MB za prevajanje, 20 MB sklicev in 60 MB skupaj, odstranljive na boljšem računalniku; nad tem lahko zmanjka pomnilnika, zato prevajajte po delih.
+- Metoda z viri: izvirniki in obstoječi uradni prevodi so edini vir terminologije, nobenega izmišljanja izrazov. Za modul SWADE na primer vstopijo osnovna knjiga, kompendiji in preostanek že prevedene linije — kjer je glosar v sporu z uradno knjigo (SWADE Edição Aventura PT-BR), velja knjiga. Glosarji s forumov vstopijo kot namig, pod uradno knjigo.
+- Aplikacija izvleče stran za stranjo v brskalniku, sestavi glosar iz sklicev ter uradnih/odprtih virov, prevaja po delih s poreklom izraz za izrazom, revidira, poenoti med poglavji in naredi **končno preverbo ujemanja**, preden besedilo vrne na mesto (na primer »seu Tensão Máxima« postane »sua Tensão Máxima«). Mehanika teče lokalno; prevod prihaja od umetne inteligence osebe.
 
-Metoda je metoda prevajanja knjig z viri: izvirniki in obstoječi uradni prevodi so edini vir terminologije, nič izumljanja izrazov. Za prevod modula SWADE na primer potrebuješ osnovno knjigo, kompendije in preostanek že prevedenih knjig serije — kjer je glosar v nasprotju z uradno knjigo (v tem primeru SWADE Edição Aventura PT-BR), velja knjiga. Aplikacija izvleče besedilo stran za stranjo v brskalniku, sestavi glosar iz referenc in uradnih/odprtih virov (vključno z glosarji forumov, kot namig pod uradno knjigo), prevaja po delih s poreklom izraz za izrazom, revidira, poenoti med poglavji in izvozi **prevedeni PDF** ter **ZIP s celotnim Markdownom, razdeljenim po poglavjih**, poročila in projekt za nadaljevanje pozneje. Mehanski del teče lokalno na mobilnem telefonu; prevod prihaja od umetne inteligence, ki jo izbere oseba. Preden se besedilo vrne v knjigo, je tu še končno preverjanje ujemanja, dodano 06. 12. 2026: popravi člen in svojilni zaimek pred izrazom iz glosarja z označenim spolom (“seu Tensão Máxima” → “sua Tensão Máxima”). Način mange in zahodnih stripov (06. 12. 2026): slike ali CBZ, označeni kot **Prevedi**, gredo skozi OCR v brskalniku, prevajanje v svežnju in risanje nazaj, izid pa so CBZ + PDF + poročilo; stikalo za smer na zaslonu za nalaganje določi vrstni red branja — samodejno (japonščina = manga od desne proti levi, ostalo = zahodni strip od leve proti desni) ali ročno; govor se izbriše in ponovno napiše v oblaček, katerega barva ozadja se vzorči iz izvirnika (rumen okvirček za pripoved ostane rumen); vendar onomatopeja, narisana v prizoru, se NE izbriše in NE prekrije — umetnina ostane nedotaknjena, prevod pa vstopi kot majhna opomba z zvezdico ob strani in seznam na dnu strani. Način podnapisov (06. 12. 2026): SRT, VTT ali ASS, označeni za prevod, se prevajajo vrstico za vrstico v paketih s kontekstom, časi nespremenjeni, do 2 kratki vrstici na repliko, končno preverjanje ujemanja in izhod v isti obliki + poročilo. Postavitev (06. 12. 2026): en sam motor za knjigo, mango, stripe in podnapise — PDF se vrne stran za stranjo v izvirni velikosti, s stolpci, zaznanimi iz geometrije, vgrajeno umetnino, izvlečeno in postavljeno nazaj na svoje mesto, pisavo, prilagojeno po straneh, in poročilom o tem, kar se ni prilegalo ali česar ni bilo mogoče izvleči; ne obljublja, da bo enaka izvirniku. Izvoz (06.12.2026): knjiga izide kot oblikovan PDF, DOCX, EPUB, HTML, Markdown ZIP in TXT, izbrano na zadnjem zaslonu, vse iz istega dokumenta; PDF sledi merilu ročno oblikovanih knjig (stran za stranjo, izvirna velikost, umetnost nazaj na mesto, zasluge samo na strani z zaslugami) s poročilom o poravnavi za vsako stran o tem, kar se je poslabšalo. Zvočna knjiga (06.12.2026): vidna na končnem zaslonu ob izvozu že pred prevajanjem, prevedeno knjigo bere po poglavjih z glasom naprave (poslušanje, premor, menjava poglavja, hitrost/ton in scenarij pripovedovanja); opozorilo na zaslonu — MP3 je mogoče prenesti le s storitvijo TTS in lastnim ključem, brskalnik zvočne datoteke ne ustvari.
+### Načini
+
+- **Knjiga:** postavitev stran za stranjo v velikosti in številu strani izvirnika, stolpci zaznani iz geometrije (1, 2 ali 3), vgrajena grafika izvlečena in vrnjena na mesto, naslovi, seznami, okvirji in tabele kot bloki, pisava prilagojena strani brez prelivanja in zasluga samo na strani z zaslugami. Standard je enak knjigam, postavljenim ročno v tem projektu, ali boljši od njih; kjer kakovost pade, zaslon opozori in poročilo o poravnavi po straneh podrobno opiše — nikoli se ne pretvarja, da je enako.
+- **Manga:** slike ali CBZ, označeni Prevedi, gredo skozi OCR v brskalniku, oblački se berejo od desne proti levi, prevod v serijah in risanje nazaj; izide CBZ + PDF + poročilo. Manga, že prevedena v angleščino, ostane desno→levo: izberite Mango v stikalu branja, ker samodejna izbira po jeziku lahko zgreši.
+- **Zahodni stripi:** branje od leve proti desni in barva ozadja oblačka vzorčena iz izvirnika — rumeni pripovedni okvir ostane rumen, temno ozadje dobi belo besedilo. Manga in stripi sobivata; stikalo je Samodejno (japonščina = manga, ostalo = stripi; pri jeziku zaznavanja preizkus pisave na prvi strani: kana/kanji = manga, latinica = stripi) ali ročno in ročna izbira vedno vlada.
+- Pri obeh se govor prepiše v oblaček, a **onomatopoeja, narisana v prizoru, se ne izbriše in ne pokrije**: grafika nedotaknjena, majhna opomba z zvezdico ob strani in prevod v nogi strani.
+- **Podnapisi:** SRT, VTT ali ASS/SSA, označeni Prevedi, izjava za izjavo v serijah s kontekstom, časi in vrstni red nedotaknjeni, glavni slogi in oznake ohranjeni, do 2 kratki vrstici na izjavo, končno ujemanje in izhod v isti obliki + poročilo.
+
+### Izvoz in poslušanje
+
+- **Izvozite knjigo v:** postavljeni PDF, DOCX, EPUB, HTML, Markdown ZIP (cela knjiga, razdeljena po poglavjih, poročila, poreklo, poravnava in projekt za nadaljevanje) in TXT — izbrani na končnem zaslonu, vsi iz istega dokumenta, vgrajena grafika skupaj.
+- **Zvočna knjiga:** vidna na končnem zaslonu ob izvozu, še pred prevajanjem; potem bere prevedeno knjigo po poglavjih z glasovi naprave — poslušati, premor, nadaljevati, zamenjati poglavje, hitrost, ton in scenarij pripovedovanja v Markdown/TXT. ⚠ Opozorilo na zaslonu: branje uporablja glas vaše naprave; prenesti MP3 je mogoče samo s storitvijo TTS in vašim ključem — brskalnik ne ustvari zvočne datoteke.
 
 ## Možnosti umetne inteligence
 
-Na zaslonu umetne inteligence so samo gumbi Gemini, Claude, ChatGPT in Muse, ki se odprejo v istem zavihku (vrnitev vrne v vizualni roman), in »Že sem se prijavil, nadaljuj«. Bodimo iskreni: sama prijava ne avtomatizira ničesar znotraj umetne inteligence osebe — samodejni tek potrebuje njen **lastni ključ API**, prilepljen v napredno možnost istega zaslona. Motor sprejema tudi ponudnike, združljive z OpenAI, in lokalno umetno inteligenco v omrežju (Ollama/LM Studio). Vsaka možnost prejme isti paket: metodo, glosar, prepovedane izraze, oznake strani in obliko izhoda; po odgovoru aplikacija preveri, preden sprejme del.
+Na zaslonu umetne inteligence so samo gumbi Gemini, Claude, ChatGPT in Muse, ki se odprejo v istem zavihku (vrnitev vrne v vizualno novelo), in »Že sem prijavljen, nadaljuj«. Sama prijava ničesar ne avtomatizira znotraj umetne inteligence osebe: samodejni tek potrebuje njen **lastni ključ API**, v napredni možnosti istega zaslona. Motor sprejema tudi ponudnike, združljive z OpenAI, in lokalno umetno inteligenco v omrežju (Ollama/LM Studio). Vsaka možnost prejme isti paket — metodo, glosar, prepovedane izraze, oznake strani in obliko izhoda — in odgovor se preveri, preden se del sprejme.
 
 ## API za drugo programsko opremo
 
-Katera koli programska oprema lahko uporablja Prevajalnik prek modula JavaScript, iframe s `postMessage` ali REST prek brezstrežniškega Workerja. Odkritje je v `api/v1/info.json`, pogodba REST v `api/v1/openapi.json` in celoten vodnik v [docs/API.md](docs/API.md).
+Vsaka programska oprema lahko uporablja Prevajalnika prek modula JavaScript, iframe s `postMessage` ali REST prek brezstrežniškega Workerja. Odkrivanje v `api/v1/info.json`, pogodba v `api/v1/openapi.json`, vodnik v [docs/API.md](docs/API.md), različica 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages streže spletno stran, modul in dokumente odkritja; ker je Pages statično gostovanje in ne izvaja POST, končne točke REST tečejo prek kode v `worker/`, ko je objavljena na brezstrežniški storitvi — ta namestitev še ni bila narejena, zato javni URL REST ne obstaja. API ne hrani knjig ne ključev in ne prevaja sam: pripravi dele, pozive, preverjanje, poenotenje, poreklo in izvoz; prevod prihaja od umetne inteligence tistega, ki uporablja.
+GitHub Pages streže spletno mesto, modul in odkrivanje; ker je Pages statičen in ne izvaja POST, REST teče prek kode v `worker/`, ko je objavljen na brezstrežniški storitvi — ta namestitev še ni bila narejena, zato javni URL REST ne obstaja. API ne hrani knjig ali ključev in ne prevaja sam: pripravi dele, poizvedbe, preverbo, poenotenje, poreklo, postavitev in izvoz; prevod prihaja od umetne inteligence tistega, ki uporablja.
+
+## Koda in testi
+
+Čista koda, brez improvizacij: en sam motor postavitve (`assets/layout.js`) za knjigo, mango, stripe in podnapise, predloge postavitve za ponovno uporabo in ločeni moduli za API, izvoz, zvočno knjigo, podnapise, ZIP in CDN. Testi v `tests/` uporabljajo sintetične podatke s fiksnim semenom (lažna imena, naslove, račune in zneske, sklic Mockaroo/Faker) in testni dokument, označen **SAMPLE/VOID**, da se nikoli ne zamenja s pravim dokumentom — nobenih pravih podatkov v testnih datotekah.
 
 ## Iskrene omejitve
 
 Ni vsak PDF enake kakovosti.
 
-- Deluje dobro: knjiga z izbirnim besedilom, poglavji, enim ali dvema stolpcema, preprostimi/srednjimi tabelami in umetnostjo, ločeno od besedila.
-- Deluje s preverjanjem: goste tabele, stranske škatle, kazalo, list lika/obrazec, zemljevidi in besedilo okoli umetnosti.
-- Potrebuje OCR: skeniran PDF ali samo slika.
-- Ne obljublja enakega: manga/stripi, formule, koda, pogodba s podpisom/žigom, PDF z geslom, polja obrazca in umetnost z vgrajenim besedilom.
-
-V Androidu so priporočene omejitve 40 MB za prevajanje, 20 MB referenc in 60 MB skupaj, odstranljive na boljšem računalniku. In najbolj iskrena omejitev od vseh: celoten samodejni tek, od PDF do prenesene knjige, še ni bil preizkušen od začetka do konca s pravim ključem API.
+- Deluje dobro: knjiga z izbirljivim besedilom, poglavji, enim ali dvema stolpcema, preprostimi/srednjimi tabelami in grafiko, ločeno od besedila.
+- Deluje s preverbo: goste tabele, stranski okvirji, kazalo, kartica/obrazec, zemljevidi in besedilo okoli grafike — vektorska grafika, vgrajene pisave, okvirji z ozadjem in zapletene tabele se približajo in gredo v poročilo.
+- Potrebuje OCR: skenirani PDF ali samo slika; OCR in združevanje oblačkov sta hevristična, besedilo nad grafiko pa zahteva preverbo po poročilu.
+- Ne obljublja enakega: formule, koda, pogodba s podpisom/žigom, PDF z geslom, polja obrazca in grafika z vgrajenim besedilom.
+- Polni samodejni tek še brez testa od konca do konca s pravim ključem API, OCR/zvočna knjiga pa brez živega testa na Androidu avtorja.
 
 ## Pravice in viri
 
-Osebno orodje za prevajanje: vstopi samo datoteka, ki jo oseba naloži. Ni prenašalnika Scribd, Vault, Soulseek/P2P niti kakršnega koli prebijanja prijave, plačilnega zidu ali `robots.txt`; besedišče samo iz map, ki jih oseba dovoli, in iz uradnih ali odprtih virov, z zabeleženim poreklom. V ta repozitorij ne vključuj izvirnih PDF-jev, celotnih prevedenih knjig, izvlečenega besedila, umetnosti knjige, ključev umetne inteligence ali osebnih podatkov.
+Osebno orodje za prevajanje: vstopi samo datoteka, ki jo oseba naloži. Ni prenašalnika Scribd, Vault, Soulseek/P2P in nobenega obhoda prijave, plačilnega zidu ali `robots.txt`; besedišče samo iz datotek, ki jih oseba dovoli, in iz uradnih ali odprtih virov, z zabeleženim poreklom. V ta repozitorij ne vključujte izvirnih PDF, celih prevedenih knjig, izvlečenega besedila, grafike knjig, ključev umetne inteligence ali osebnih podatkov.
+
+## Varnostna kopija in obnovitev
+
+Če stran pade, se projekt znova objavi iz varnostne kopije repozitorija: razpakirati, naložiti mapo repozitorija v nov repozitorij in omogočiti Settings → Pages → Deploy from branch `main`, korenska mapa. Preverjene varnostne kopije ležijo zunaj repozitorija, s kontrolno vsoto.
 
 ## Različice in spremembe
 
-Spletna stran se je rodila in bila večkrat predelana 6. 12. 2026: HTML MVP, javni API, metoda Savage Worlds, vizualni roman Kozjega moža, čisto prepisovanje samo z nalaganjem, vrstica za nalaganje v Androidu, Google Translate v vmesniku, README v 33 jezikih, datoteke .nfo s QR Patreon samo na GitHubu in zgornji manifest. Celotna zgodovina, različica za različico iz pravih commitov, je v [CHANGELOG.md](CHANGELOG.md).
+Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, javni API, metoda Savage Worlds, vizualna novela Kozjega človeka, čisti prepis samo z nalaganjem, vrstica za nalaganje na Androidu, Googlov prevajalnik v vmesniku, README v 33 jezikih, kolonialni manifest, preverba ujemanja, manga, stripi, podnapisi, ena postavitev brez improvizacij, izvoz v kateri koli obliki in zvočna knjiga. Celotna zgodovina, iz pravih potrditev, v [CHANGELOG.md](CHANGELOG.md).
 
 ## Načrt
 
-- Preizkusiti celoten samodejni tek s pravim ključem API, od PDF do natisnjene knjige.
+- Preizkusiti polni samodejni tek s pravim ključem API, od PDF do natisnjene knjige, ter OCR/zvočno knjigo na Androidu.
 - Objaviti Worker REST na brezstrežniški storitvi in povezati javni URL v dokumentaciji.
-- Postavitev stran za stranjo, zvestejša izvirniku, z umetnostjo nazaj na pravi strani.
 - APK/TWA za Android, če bo kdaj treba — za zdaj HTML/PWA zadostuje.
 
 ## Dokumentacija

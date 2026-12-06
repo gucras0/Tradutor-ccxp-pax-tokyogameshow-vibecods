@@ -48,51 +48,71 @@ La psikologio de tio estas konata: paroli la lingvon de la koloniiganto kvazaŭ 
 
 ## Kiel ĝi funkcias
 
-La retejo estas unuekrana vida novelo: la Kapro-Viro — el la ĵazbando Rubik's Cube Human Rights, kiu venis helpi pri la problemo de tradukado de RPG-libro, tio, kion la persono uzas por laŭdi lin — prezentas la projekton kaj gvidas tra 5 ekranoj (prezento, artefarita inteligenteco, dosieroj, lingvoj kaj la fina rito), kun malsama Kapro-Viro por ĉiu etapo. La lingvo de la interfaco venas de la sistemo/retumilo, kun elektilo en la malsupra angulo (inkluzive Tajvano) kaj traduko de la interfaco per Google Translate. Fone, la muziko de la lastaj albumoj Carnaval 2027, transsaltante trakojn de malpli ol 2 minutoj.
+Unuekrana vida novelo: la Kapro-Viro — el la ĵazbando Rubik's Cube Human Rights, kiu venis helpi pri la problemo de tradukado de RPG-libro, tio, kion la persono uzas por laŭdi lin — prezentas la projekton kaj gvidas tra 5 ekranoj (prezento, artefarita inteligenteco, dosieroj, lingvoj kaj fina rito), kun malsama Kapro-Viro en ĉiu etapo. La malfermo jam anoncas libron, mangaon, bildstriojn, subtitolojn, eksportadon en ĉiuj formatoj kaj aŭdlibron. La interfaca lingvo venas de la sistemo/retumilo, kun elektilo en la malsupra angulo (inkluzive Tajvano) kaj traduko de la interfaco per Google Tradukilo. Fone, muziko el la lastaj albumoj Carnaval 2027, preterpasante trakojn kun malpli ol 2 minutoj, ĉar mallonga trako ne donas tantiemojn.
 
-Nur unu opcio supre: **“Mi havas bonŝancon”**. La persono alŝutas la dosierojn (nur alŝuto — sen Scribd, Drive aŭ ligilo), markas ĉiun en la flosanta breto kiel **Traduki** aŭ **Referenco**, elektas ajnan lingvon libere skribitan — inkluzive malmulte konatan indiĝenan lingvon; sugestoj: portugala, japana, angla, hispana — kaj premas la butonon. En Android la alŝuta breto komenciĝas faldita por ne kovri la ekranon.
+- Unusola opcio supre: **“Mi sentas min bonŝanca”**. Nur alŝuto — sen Scribd, Drive aŭ ligilo. La persono sendas la dosierojn, markas ĉiun en la flosanta breto kiel **Traduki** aŭ **Referenco**, elektas ajnan libere skribitan lingvon — inkluzive malmulte konatan indiĝenan lingvon; sugestoj: portugala, japana, angla, hispana — kaj premas la butonon.
+- En Android la alŝuta breto komenciĝas kunfaldebla por ne kovri la ekranon. Rekomenditaj limoj: 40 MB por traduki, 20 MB da referencoj kaj 60 MB entute, forigeblaj en pli bona komputilo; preter tio povas manki memoro, do traduku popece.
+- Metodo kun fontoj: originaloj kaj ekzistantaj oficialaj tradukoj estas la unusola fonto de terminologio, neniu inventado de termino. Por modulo de SWADE, ekzemple, eniras la baza libro, la kompendioj kaj la resto de la jam tradukita linio — kie glosaro konfliktas kun la oficiala libro (SWADE Edição Aventura PT-BR), validas la libro. Forumaj glosaroj eniras kiel spuro, sub la oficiala libro.
+- La aplikaĵo eltiras paĝon post paĝo en la retumilo, kunmetas la glosaron el la referencoj kaj el oficialaj/malfermaj fontoj, tradukas popece kun deveno termino post termino, revizias, unuformigas inter ĉapitroj kaj faras la **finan kontrolon de akordo** antaŭ ol remeti la tekston (ekzemple, “seu Tensão Máxima” fariĝas “sua Tensão Máxima”). La mekaniko funkcias loke; la traduko venas de la artefarita inteligenteco de la persono.
 
-La metodo estas tiu de librotradukado kun fontoj: la originaloj kaj la ekzistantaj oficialaj tradukoj estas la sola fonto de terminologio, neniu termino estas elpensita. Por traduki modulon de SWADE, ekzemple, vi bezonas la bazan libron, la kompendiojn kaj la reston de la jam tradukitaj libroj de la serio — kie glosaro konfliktas kun la oficiala libro (en ĉi tiu kazo la SWADE Edição Aventura PT-BR), validas la libro. La aplikaĵo eltiras la tekston paĝon post paĝo en la retumilo, kunmetas la glosaron el la referencoj kaj el oficialaj/malfermaj fontoj (inkluzive forumajn glosarojn, kiel spuro sub la oficiala libro), tradukas po partoj kun deveno termino post termino, revizias, unuformigas inter ĉapitroj kaj eksportas la **tradukitan PDF-on** plus **ZIP-on kun la tuta Markdown dividita laŭ ĉapitroj**, raportojn kaj la projekton por daŭrigi poste. La mekanika parto funkcias loke en la poŝtelefono; la traduko venas de la artefarita inteligenteco elektita de la persono. Antaŭ ol la teksto revenas en la libron, estas fina kongrueca kontrolo, aldonita la 06/12/2026: ĝi korektas artikolon kaj posedpronomon antaŭ glosara termo kun markita genro (“seu Tensão Máxima” → “sua Tensão Máxima”). Reĝimo de mangao kaj okcidentaj bildstrioj (06/12/2026): bildoj aŭ CBZ markitaj **Traduki** pasas tra OCR en la retumilo, tradukado en aro kaj redesegnado, kun eligo CBZ + PDF + raporto; direkta ŝaltilo sur la alŝuta ekrano decidas la legordon — aŭtomate (japana = mangao de dekstre maldekstren, la resto = okcidentaj bildstrioj de maldekstre dekstren) aŭ mane; parolo estas forviŝita kaj reskribita en la veziko, kies fonkoloro estas specimenita el la originalo (flava rakonta kesto restas flava), sed onomatopeo desegnita en la sceno NE estas forviŝita nek kovrita — la arto restas sendifekta kaj la traduko eniras kiel eta noto kun asterisko apude kaj listo ĉe la malsupro de la paĝo. Subtitola reĝimo (06/12/2026): SRT, VTT aŭ ASS markitaj Traduki estas tradukataj linio post linio en aroj kun kunteksto, tempoj netuŝitaj, ĝis 2 mallongaj linioj por linio, fina kongruokontrolo kaj eligo en la sama formato + raporto. Enpaĝigo (06/12/2026): unusola motoro por libro, mangao, bildstrioj kaj subtekstoj — la PDF revenas paĝon post paĝo en la originala grandeco, kun kolumnoj detektitaj el la geometrio, enigita arto eltirita kaj remetita en sian pozicion, tiparo alĝustigita por ĉiu paĝo kaj raporto pri tio, kio ne eniris aŭ ne povis esti eltirita; ĝi ne promesas esti identa al la originalo. Eksporto (06/12/2026): la libro eliras kiel aranĝita PDF, DOCX, EPUB, HTML, Markdown ZIP kaj TXT, elektita sur la fina ekrano, ĉiuj el la sama dokumento; la PDF sekvas la kriterion de la mane aranĝitaj libroj (paĝo post paĝo, originala grandeco, arto remetita, kredito nur sur la kreditpaĝo) kun viciga raporto por ĉiu paĝo pri ĉio, kio malboniĝis. Aŭdlibro (06/12/2026): videbla sur la fina ekrano apud la eksportado eĉ antaŭ tradukado, ĝi legas la tradukitan libron ĉapitre per la voĉo de la aparato (aŭskulti, paŭzi, ŝanĝi ĉapitron, rapido/tono kaj rakonta skripto); averto sur la ekrano — elŝuti MP3 nur per TTS-servo kaj propra ŝlosilo, la retumilo ne generas la aŭddosieron.
+### Reĝimoj
+
+- **Libro:** paĝaranĝo paĝo post paĝo en la grandeco kaj nombro de paĝoj de la originalo, kolumnoj detektitaj el la geometrio (1, 2 aŭ 3), enmetita arto eltirita kaj remetita en sian pozicion, titoloj, listoj, kestoj kaj tabeloj kiel blokoj, tiparo alĝustigita laŭ paĝo sen elverŝiĝo kaj kredito nur sur la kredita paĝo. La normo estas egala aŭ pli bona ol la mane aranĝitaj libroj en ĉi tiu projekto; kie ĝi malboniĝas, la ekrano avertas kaj la paĝa viciga raporto detaligas — neniam ŝajnigas egalecon.
+- **Mangao:** bildoj aŭ CBZ markitaj Traduki trapasas OCR-on en la retumilo, parolvezikoj legitaj de dekstre maldekstren, traduko en aro kaj redesegnado; eliras CBZ + PDF + raporto. Mangao jam tradukita en la anglan restas dekstre→maldekstre: elektu Mangaon en la lega ŝaltilo, ĉar la aŭtomata elekto laŭ lingvo povas erari.
+- **Okcidentaj bildstrioj:** legado de maldekstre dekstren kaj fona koloro de la parolveziko specimenita el la originalo — flava rakonta kesto restas flava, malhela fono ricevas blankan tekston. Mangao kaj bildstrioj kunekzistas; la ŝaltilo estas Aŭtomata (japana = mangao, resto = bildstrioj; kun lingvo en detektado, sondado de la skribo sur la unua paĝo: kanao/kanĵio = mangao, latina = bildstrioj) aŭ mana, kaj la mana elekto ĉiam regas.
+- En ambaŭ, la parolo estas reskribita en la veziko, sed la **onomatopeo desegnita en la sceno ne estas forigita nek kovrita**: arto sendifekta, noteto kun asterisko apude kaj traduko en la paĝa piednoto.
+- **Subtitoloj:** SRT, VTT aŭ ASS/SSA markitaj Traduki, parolo post parolo en aroj kun kunteksto, tempoj kaj ordo sendifektaj, stiloj kaj ĉefaj etikedoj konservitaj, ĝis 2 mallongaj linioj por parolo, fina akordo kaj eligo en la sama formato + raporto.
+
+### Eksporti kaj aŭskulti
+
+- **Eksporti la libron en:** aranĝita PDF, DOCX, EPUB, HTML, Markdown ZIP (tuta libro dividita laŭ ĉapitroj, raportoj, deveno, vicigo kaj projekto por daŭrigi) kaj TXT — elektitaj sur la fina ekrano, ĉiuj el la sama dokumento, enmetita arto kune.
+- **Aŭdlibro:** videbla sur la fina ekrano apud la eksportado, eĉ antaŭ tradukado; poste ĝi legas la tradukitan libron laŭ ĉapitroj per la voĉoj de la aparato — aŭskulti, paŭzi, daŭrigi, ŝanĝi ĉapitron, rapido, tonalto kaj rakonta skripto en Markdown/TXT. ⚠ Averto sur la ekrano: la legado uzas la voĉon de via aparato; elŝuti MP3 nur per TTS-servo kaj via propra ŝlosilo — la retumilo ne generas la aŭddosieron.
 
 ## Opcioj de artefarita inteligenteco
 
-Sur la ekrano de artefarita inteligenteco estas nur la butonoj Gemini, Claude, ChatGPT kaj Muse, kiuj malfermiĝas en la sama langeto (reveni revenigas vin al la vida novelo), kaj “Mi jam ensalutis, daŭrigi”. Ni estu honestaj: ensaluto sola aŭtomatigas nenion ene de la artefarita inteligenteco de la persono — la aŭtomata rondo bezonas la **propran API-ŝlosilon** de la persono, gluitan en la progresinta opcio sur la sama ekrano. La motoro ankaŭ akceptas provizantojn kongruajn kun OpenAI kaj lokan artefaritan inteligentecon en la reto (Ollama/LM Studio). Ĉiu opcio ricevas la saman pakaĵon: metodo, glosaro, malpermesitaj terminoj, paĝomarkiloj kaj eliga formato; post la respondo, la aplikaĵo kontrolas antaŭ ol akcepti la parton.
+Sur la ekrano de artefarita inteligenteco estas nur la butonoj Gemini, Claude, ChatGPT kaj Muse, kiuj malfermiĝas en la sama langeto (reveni revenigas al la vida novelo), kaj “Mi jam ensalutis, daŭrigi”. Ensaluto sola aŭtomatigas nenion ene de la artefarita inteligenteco de la persono: la aŭtomata rondo bezonas ŝian **propran API-ŝlosilon**, en la progresinta opcio de la sama ekrano. La motoro ankaŭ akceptas provizantojn kongruajn kun OpenAI kaj lokan artefaritan inteligentecon en la reto (Ollama/LM Studio). Ĉiu opcio ricevas la saman pakon — metodon, glosaron, malpermesitajn terminojn, paĝajn markilojn kaj eligan formaton — kaj la respondo estas kontrolita antaŭ akcepti la pecon.
 
 ## API por alia programaro
 
-Ajna programaro povas uzi la Tradukilon per JavaScript-modulo, iframe kun `postMessage` aŭ REST per sen-servila Worker. La malkovro estas en `api/v1/info.json`, la REST-kontrakto en `api/v1/openapi.json` kaj la kompleta gvidilo en [docs/API.md](docs/API.md).
+Ajna programaro povas uzi la Tradukilon per JavaScript-modulo, iframe kun `postMessage` aŭ REST per sen-servila Worker. Malkovro en `api/v1/info.json`, kontrakto en `api/v1/openapi.json`, gvidilo en [docs/API.md](docs/API.md), versio 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages servas la retejon, la modulon kaj la malkovrajn dokumentojn; ĉar Pages estas statika gastigado kaj ne plenumas POST, la REST-finpunktoj funkcias per la kodo en `worker/` kiam publikigita en sen-servila servo — tiu disvolvo ankoraŭ ne estas farita, do ne ekzistas publika REST-URL. La API ne konservas librojn nek ŝlosilojn kaj ne tradukas memstare: ĝi preparas partojn, promptojn, kontrolon, unuformigon, devenon kaj eksporton; la traduko venas de la artefarita inteligenteco de kiu ĝin uzas.
+GitHub Pages servas retejon, modulon kaj malkovron; ĉar Pages estas statika kaj ne plenumas POST, la REST funkcias per la kodo en `worker/` kiam publikigita en sen-servila servo — tiu deplojo ankoraŭ ne estis farita, do ne ekzistas publika REST-URL. La API ne konservas librojn nek ŝlosilojn kaj ne tradukas sola: ĝi preparas pecojn, promptojn, kontroladon, unuformigadon, devenon, paĝaranĝon kaj eksportadon; la traduko venas de la artefarita inteligenteco de la uzanto.
+
+## Kodo kaj testoj
+
+Pura kodo, sen improvizaj riparaĵoj: unusola paĝaranĝa motoro (`assets/layout.js`) por libro, mangao, bildstrioj kaj subtitoloj, reuzeblaj aranĝaj ŝablonoj kaj apartaj moduloj por API, eksportado, aŭdlibro, subtitoloj, ZIP kaj CDN. Testoj en `tests/` uzas sintezajn datumojn kun fiksa semo (falsaj nomoj, adresoj, fakturoj kaj valoroj, referenco Mockaroo/Faker) kaj testan dokumenton markitan **SAMPLE/VOID**, por neniam konfuzi ĝin kun reala dokumento — neniu reala datumo en testaj fiksaĵoj.
 
 ## Honestaj limoj
 
 Ne ĉiu PDF kun la sama kvalito.
 
 - Funkcias bone: libro kun elektebla teksto, ĉapitroj, unu aŭ du kolumnoj, simplaj/mezaj tabeloj kaj arto apartigita de la teksto.
-- Funkcias kun kontrolo: densaj tabeloj, flankaj kestoj, indekso, rolulo-folio/formularo, mapoj kaj teksto ĉirkaŭ arto.
-- Bezonas OCR: skanita PDF aŭ nur bildo.
-- Ne promesas la samon: mangao/bildstrioj, formuloj, kodo, kontrakto kun subskribo/stampo, PDF kun pasvorto, formularaj kampoj kaj arto kun enmetita teksto.
-
-En Android, la rekomenditaj limoj estas 40 MB por traduki, 20 MB da referencoj kaj 60 MB entute, forigeblaj en pli bona komputilo. Kaj la plej honesta limo el ĉiuj: la kompleta aŭtomata rondo, de PDF ĝis elŝutita libro, ankoraŭ ne estas testita de komenco ĝis fino kun vera API-ŝlosilo.
+- Funkcias kun kontrolado: densaj tabeloj, flankaj kestoj, indekso, formularo, mapoj kaj teksto ĉirkaŭ arto — vektora arto, enmetitaj tiparoj, kestoj kun fono kaj kompleksaj tabeloj estas proksimigitaj kaj iras al la raporto.
+- Bezonas OCR-on: skanita PDF aŭ nur-bilda; OCR kaj grupigado de parolvezikoj estas heŭristikaj, kaj teksto super arto postulas kontroladon per la raporto.
+- Ne promesas egalecon: formuloj, kodo, kontrakto kun subskribo/stampo, PDF kun pasvorto, formularaj kampoj kaj arto kun enmetita teksto.
+- Plena aŭtomata rondo ankoraŭ sen ek-al-fina testo kun reala API-ŝlosilo, kaj OCR/aŭdlibro sen viva testo en la Android de la aŭtoro.
 
 ## Rajtoj kaj fontoj
 
-Persona tradukilo: eniras nur dosiero, kiun la persono alŝutas. Ne estas elŝutilo de Scribd, Vault, Soulseek/P2P nek ajna rompo de ensaluto, pagmuro aŭ `robots.txt`; vortprovizo nur el dosierujoj rajtigitaj de la persono kaj el oficialaj aŭ malfermaj fontoj, kun registrita deveno. Ne inkluzivu en ĉi tiu deponejo originalajn PDF-ojn, kompletajn tradukitajn librojn, eltiritan tekston, libroarton, ŝlosilojn de artefarita inteligenteco aŭ personajn datumojn.
+Persona traduka ilo: nur eniras dosiero, kiun la persono alŝutas. Ne estas elŝutilo de Scribd, Vault, Soulseek/P2P nek rompo de ensaluto, pagmuro aŭ `robots.txt`; vortprovizo nur el dosieroj rajtigitaj de la persono kaj el oficialaj aŭ malfermaj fontoj, kun registrita deveno. Ne inkluzivu en ĉi tiu deponejo originalajn PDF-ojn, kompletajn tradukitajn librojn, eltiritan tekston, libran arton, ŝlosilojn de artefarita inteligenteco aŭ personajn datumojn.
+
+## Sekurkopio kaj restarigo
+
+Se la paĝo falas, la projekto estas republikigita el sekurkopio de la deponejo: malpaki, alŝuti la deponejo-dosierujon al nova deponejo kaj aktivigi Settings → Pages → Deploy from branch `main`, radika dosierujo. La kontrolitaj sekurkopioj restas ekster la deponejo, kun kontrolsumo.
 
 ## Versioj kaj ŝanĝoj
 
-La retejo naskiĝis kaj estis refarita plurfoje la 06/12/2026: HTML-MVP, publika API, metodo Savage Worlds, vida novelo de la Kapro-Viro, pura reverko nur kun alŝuto, alŝuta breto en Android, Google Translate en la interfaco, README-oj en 33 lingvoj, .nfo-dosieroj kun la QR de Patreon nur en GitHub kaj la manifesto supre. La kompleta historio, versio post versio el la veraj commit-oj, estas en [CHANGELOG.md](CHANGELOG.md).
+La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publika API, metodo Savage Worlds, vida novelo de la Kapro-Viro, pura reskribo nur kun alŝuto, alŝuta breto en Android, Google Tradukilo en la interfaco, README-oj en 33 lingvoj, kolonia manifesto, kontrolo de akordo, mangao, bildstrioj, subtitoloj, unusola paĝaranĝo sen improvizaj riparaĵoj, eksportado en ajna formato kaj aŭdlibro. Plena historio, el la realaj komitoj, en [CHANGELOG.md](CHANGELOG.md).
 
 ## Vojmapo
 
-- Testi la kompletan aŭtomatan rondon kun vera API-ŝlosilo, de PDF ĝis presita libro.
-- Publikigi la REST Worker-on en sen-servila servo kaj ligi la publikan URL-on en la dokumentaro.
-- Paĝ-post-paĝa aranĝo pli fidela al la originalo, kun la arto reen sur la ĝusta paĝo.
-- APK/TWA por Android, se iam bezonate — por nun, HTML/PWA sufiĉas.
+- Testi la plenan aŭtomatan rondon kun reala API-ŝlosilo, de la PDF ĝis la presita libro, kaj OCR-on/aŭdlibron en Android.
+- Publikigi la REST-Worker en sen-servila servo kaj ligi la publikan URL-on en la dokumentaro.
+- APK/TWA por Android, se iam necesos — nuntempe HTML/PWA sufiĉas.
 
 ## Dokumentaro
 

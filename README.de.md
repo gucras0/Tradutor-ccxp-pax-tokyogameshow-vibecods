@@ -48,58 +48,78 @@ Die Psychologie davon ist bekannt: die Sprache des Kolonisators zu sprechen, als
 
 ## Wie es funktioniert
 
-Die Website ist eine Visual Novel auf einem einzigen Bildschirm: Der Ziegenmann — von der Jazzband Rubik's Cube Human Rights, der gekommen ist, um beim Problem der Übersetzung von RPG-Büchern zu helfen, dem, womit die Person ihn lobpreist — stellt das Projekt vor und führt in 5 Bildschirmen (Vorstellung, KI, Dateien, Sprachen und das abschließende Ritual), mit einem anderen Ziegenmann für jede Etappe. Die Sprache der Oberfläche kommt vom System/Browser, mit einer Auswahl in der unteren Ecke (einschließlich Taiwan) und Übersetzung der Oberfläche durch Google Translate. Im Hintergrund die Musik der letzten Carnaval-2027-Alben, wobei Titel mit weniger als 2 Minuten übersprungen werden.
+Visueller Roman auf einem einzigen Bildschirm: Der Ziegenmann — von der Jazzband Rubik's Cube Human Rights, der gekommen ist, um beim Problem der Übersetzung von RPG-Büchern zu helfen, dem, womit die Leute ihn loben — stellt das Projekt vor und führt durch 5 Bildschirme (Vorstellung, KI, Dateien, Sprachen und abschließendes Ritual), mit einem anderen Ziegenmann in jeder Etappe. Die Eröffnung kündigt schon Bücher, Manga, Comics, Untertitel, Export in allen Formaten und Hörbuch an. Die Sprache der Oberfläche kommt vom System/Browser, mit Auswahl in der unteren Ecke (einschließlich Taiwan) und Übersetzung der Oberfläche durch Google Übersetzer. Im Hintergrund Musik von den neuesten Carnaval-2027-Alben, wobei Stücke unter 2 Minuten übersprungen werden, weil ein kurzes Stück keine Tantiemen bringt.
 
-Nur eine Option oben: **„Ich habe Glück“**. Die Person lädt die Dateien hoch (nur Upload — kein Scribd, Drive oder Link), markiert jede in der schwebenden Leiste als **Übersetzen** oder **Referenz**, wählt eine beliebige frei geschriebene Sprache — einschließlich einer wenig bekannten indigenen Sprache; Vorschläge: Portugiesisch, Japanisch, Englisch, Spanisch — und drückt den Knopf. Unter Android beginnt die Upload-Leiste eingeklappt, um den Bildschirm nicht zu verdecken.
+- Nur eine Option oben: **„Auf gut Glück“**. Nur Hochladen — kein Scribd, Drive oder Link. Die Person sendet die Dateien, markiert jede in der schwebenden Leiste als **Übersetzen** oder **Referenz**, wählt jede frei geschriebene Sprache — auch eine wenig bekannte indigene Sprache; Vorschläge: Portugiesisch, Japanisch, Englisch, Spanisch — und drückt den Knopf.
+- Auf Android beginnt die Hochladeleiste eingeklappt, um den Bildschirm nicht zu verdecken. Empfohlene Grenzen: 40 MB zum Übersetzen, 20 MB Referenzen und 60 MB insgesamt, auf einem besseren Rechner entfernbar; darüber kann der Speicher fehlen, also in Teilen übersetzen.
+- Methode mit Quellen: Originale und vorhandene offizielle Übersetzungen sind die einzige Quelle der Terminologie, niemals einen Begriff erfinden. Für ein SWADE-Modul kommen zum Beispiel das Grundbuch, die Begleitbände und der Rest der schon übersetzten Reihe hinein — wo ein Glossar dem offiziellen Buch widerspricht (SWADE Edição Aventura PT-BR), gilt das Buch. Forumsglossare kommen als Spur hinein, unterhalb des offiziellen Buchs.
+- Die App extrahiert Seite für Seite im Browser, baut das Glossar aus den Referenzen und aus offiziellen/offenen Quellen, übersetzt in Teilen mit Herkunft Begriff für Begriff, prüft, vereinheitlicht zwischen Kapiteln und macht die **abschließende Übereinstimmungsprüfung**, bevor der Text zurückgesetzt wird (zum Beispiel wird „seu Tensão Máxima“ zu „sua Tensão Máxima“). Die Mechanik läuft lokal; die Übersetzung kommt von der KI der Person.
 
-Die Methode ist die der Buchübersetzung mit Quellen: Die Originale und die bestehenden offiziellen Übersetzungen sind die einzige Quelle der Terminologie, keine erfundenen Begriffe. Um zum Beispiel ein SWADE-Modul zu übersetzen, braucht man das Grundbuch, die Kompendien und den Rest der bereits übersetzten Bücher der Reihe — wo ein Glossar mit dem offiziellen Buch in Konflikt gerät (in diesem Fall dem SWADE Edição Aventura PT-BR), gilt das Buch. Die App extrahiert den Text Seite für Seite im Browser, erstellt das Glossar aus den Referenzen und aus offiziellen/offenen Quellen (einschließlich Foren-Glossaren, als Hinweis unterhalb des offiziellen Buchs), übersetzt in Teilen mit Herkunftsnachweis Begriff für Begriff, prüft, vereinheitlicht zwischen den Kapiteln und exportiert das **übersetzte PDF** plus eine **ZIP-Datei mit dem vollständigen, in Kapitel unterteilten Markdown**, Berichte und das Projekt, um später weiterzumachen. Der mechanische Teil läuft lokal auf dem Handy; die Übersetzung kommt von der von der Person gewählten KI. Bevor der Text zurück ins Buch kommt, gibt es eine abschließende Übereinstimmungsprüfung, hinzugefügt am 06.12.2026: Sie korrigiert Artikel und Possessiv vor einem Glossarbegriff mit markiertem Genus (“seu Tensão Máxima” → “sua Tensão Máxima”). Manga-Modus und westliche Comics (06.12.2026), nebeneinander: Als Übersetzen markierte Bilder oder CBZ durchlaufen OCR im Browser, Stapelübersetzung und Zurückzeichnen, Ausgabe CBZ + PDF + Bericht; die Leserichtung ist ein Schalter auf dem Upload-Bildschirm — automatisch (Japanisch = Manga, rechts→links; der Rest = Comics, links→rechts) oder manuell —, die Hintergrundfarbe der Sprechblase wird aus dem Original abgetastet (eine gelbe Erzählbox bleibt gelb), Sprache wird gelöscht und in der Blase neu geschrieben, aber in die Szene gezeichnete Lautmalerei wird NICHT gelöscht oder abgedeckt — die Kunst bleibt intakt und die Übersetzung kommt als kleine Notiz mit Sternchen daneben und Liste am Fuß der Seite hinein. Untertitelmodus (06.12.2026): Als Übersetzen markierte SRT-, VTT- oder ASS-Dateien werden Zeile für Zeile in Stapeln mit Kontext übersetzt, Zeitangaben unverändert, bis zu 2 kurze Zeilen pro Zeile, abschließende Kongruenzprüfung und Ausgabe im selben Format + Bericht. Layout (06.12.2026): eine einzige Engine für Buch, Manga, Comics und Untertitel — das PDF kommt Seite für Seite in Originalgröße zurück, mit aus der Geometrie erkannten Spalten, extrahierter und wieder an ihre Position gesetzter eingebetteter Kunst, pro Seite angepasster Schrift und einem Bericht darüber, was nicht gepasst hat oder nicht extrahiert werden konnte; es verspricht nicht, mit dem Original identisch zu sein. Export (06.12.2026): Das Buch kommt als gesetztes PDF, DOCX, EPUB, HTML, Markdown ZIP und TXT heraus, auf dem letzten Bildschirm gewählt, alle aus demselben Dokument; das PDF folgt dem Maßstab der von Hand gesetzten Bücher (Seite für Seite, Originalgröße, Kunst zurückgesetzt, Credit nur auf der Credit-Seite) mit einem Ausrichtungsbericht pro Seite über alles, was schlechter wurde. Hörbuch (06.12.2026): auf dem Endbildschirm neben dem Export sichtbar, auch vor dem Übersetzen; es liest das übersetzte Buch kapitelweise mit der Gerätestimme (hören, pausieren, Kapitel wechseln, Tempo/Tonhöhe und Sprechskript); Warnung auf dem Bildschirm — MP3 nur mit TTS-Dienst und eigenem Schlüssel, der Browser erzeugt die Audiodatei nicht.
+### Modi
+
+- **Buch:** Satz Seite für Seite in Größe und Seitenzahl des Originals, Spalten aus der Geometrie erkannt (1, 2 oder 3), eingebettete Kunst extrahiert und an ihren Platz zurückgesetzt, Titel, Listen, Kästen und Tabellen als Blöcke, Schrift pro Seite ohne Überlauf angepasst und Anerkennung nur auf der Seite mit den Angaben. Der Maßstab ist gleich oder besser als die von Hand gesetzten Bücher in diesem Projekt; wo er schlechter wird, warnt der Bildschirm und der Ausrichtungsbericht pro Seite führt es aus — er tut niemals so, als wäre es gleich.
+- **Manga:** Bilder oder CBZ, die als Übersetzen markiert sind, laufen durch OCR im Browser, Sprechblasen von rechts nach links gelesen, Übersetzung in Stapeln und Zurückzeichnen; heraus kommen CBZ + PDF + Bericht. Schon ins Englische übersetzter Manga bleibt rechts→links: Manga am Leseschalter wählen, weil die Automatik nach Sprache sich irren kann.
+- **Westliche Comics:** Lesen von links nach rechts und Hintergrundfarbe der Sprechblase aus dem Original abgetastet — ein gelber Erzählkasten bleibt gelb, dunkler Hintergrund bekommt weißen Text. Manga und Comics bestehen nebeneinander; der Schalter ist Automatisch (Japanisch = Manga, Rest = Comics; bei Sprache auf Erkennen eine Schriftprobe auf der ersten Seite: Kana/Kanji = Manga, Lateinisch = Comics) oder manuell, und die manuelle Wahl befiehlt immer.
+- Bei beiden wird die Rede in der Sprechblase neu geschrieben, aber die **in die Szene gezeichnete Lautmalerei wird weder gelöscht noch verdeckt**: Kunst unversehrt, kleine Notiz mit Sternchen daneben und Übersetzung am Fuß der Seite.
+- **Untertitel:** SRT, VTT oder ASS/SSA, die als Übersetzen markiert sind, Zeile für Zeile in Stapeln mit Zusammenhang, Zeiten und Reihenfolge unversehrt, Hauptstile und -markierungen erhalten, bis zu 2 kurze Zeilen pro Untertitel, abschließende Übereinstimmung und Ausgabe im selben Format + Bericht.
+
+### Exportieren und hören
+
+- **Das Buch exportieren als:** gesetztes PDF, DOCX, EPUB, HTML, Markdown-ZIP (ganzes Buch nach Kapiteln geteilt, Berichte, Herkunft, Ausrichtung und Projekt zum Fortsetzen) und TXT — auf dem abschließenden Bildschirm gewählt, alle aus demselben Dokument, eingebettete Kunst dabei.
+- **Hörbuch:** auf dem abschließenden Bildschirm neben dem Export sichtbar, sogar vor dem Übersetzen; danach liest es das übersetzte Buch nach Kapiteln mit den Stimmen des Geräts — hören, pausieren, fortsetzen, Kapitel wechseln, Geschwindigkeit, Tonhöhe und Erzählskript in Markdown/TXT. ⚠ Warnung auf dem Bildschirm: Das Lesen benutzt die Stimme deines Geräts; MP3 herunterladen nur mit TTS-Dienst und eigenem Schlüssel — der Browser erzeugt die Audiodatei nicht.
 
 ## KI-Optionen
 
-Auf dem KI-Bildschirm gibt es nur die Knöpfe Gemini, Claude, ChatGPT und Muse, die sich im selben Tab öffnen (Zurückkehren führt zur Visual Novel zurück), und „Ich habe mich schon eingeloggt, weiter“. Seien wir ehrlich: Ein Login allein automatisiert nichts innerhalb der KI der Person — der automatische Durchlauf braucht ihren **eigenen API-Schlüssel**, eingefügt in die erweiterte Option desselben Bildschirms. Die Engine akzeptiert auch mit OpenAI kompatible Anbieter und lokale KI im Netzwerk (Ollama/LM Studio). Jede Option erhält dasselbe Paket: Methode, Glossar, verbotene Begriffe, Seitenmarkierungen und Ausgabeformat; nach der Antwort prüft die App, bevor sie den Teil annimmt.
+Auf dem KI-Bildschirm gibt es nur die Knöpfe Gemini, Claude, ChatGPT und Muse, die im selben Reiter öffnen (Zurückkehren führt zum visuellen Roman zurück), und „Ich habe mich schon angemeldet, weiter“. Anmelden allein automatisiert nichts in der KI der Person: Der automatische Lauf braucht ihren **eigenen API-Schlüssel**, in der erweiterten Option desselben Bildschirms. Die Maschine nimmt auch mit OpenAI verträgliche Anbieter und lokale KI im Netz an (Ollama/LM Studio). Jede Option bekommt dasselbe Paket — Methode, Glossar, verbotene Begriffe, Seitenmarken und Ausgabeformat — und die Antwort wird geprüft, bevor der Teil angenommen wird.
 
 ## API für andere Software
 
-Jede Software kann den Übersetzer über ein JavaScript-Modul, ein iframe mit `postMessage` oder REST über einen serverlosen Worker nutzen. Die Entdeckung befindet sich in `api/v1/info.json`, der REST-Vertrag in `api/v1/openapi.json` und die vollständige Anleitung in [docs/API.md](docs/API.md).
+Jede Software kann den Übersetzer über JavaScript-Modul, iframe mit `postMessage` oder REST über einen serverlosen Worker benutzen. Entdeckung in `api/v1/info.json`, Vertrag in `api/v1/openapi.json`, Anleitung in [docs/API.md](docs/API.md), Version 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages liefert die Website, das Modul und die Entdeckungsdokumente; da Pages statisches Hosting ist und kein POST ausführt, laufen die REST-Endpunkte über den Code in `worker/`, wenn er auf einem serverlosen Dienst veröffentlicht wird — dieses Deployment wurde noch nicht gemacht, also gibt es keine öffentliche REST-URL. Die API speichert weder Bücher noch Schlüssel und übersetzt nicht allein: Sie bereitet Teile, Prompts, Prüfung, Vereinheitlichung, Herkunftsnachweis und Export vor; die Übersetzung kommt von der KI der nutzenden Person.
+GitHub Pages liefert Seite, Modul und Entdeckung; da Pages statisch ist und kein POST ausführt, läuft REST über den Code in `worker/`, wenn er auf einem serverlosen Dienst veröffentlicht wird — diese Veröffentlichung ist noch nicht geschehen, also gibt es keine öffentliche REST-URL. Die API speichert keine Bücher oder Schlüssel und übersetzt nicht allein: Sie bereitet Teile, Anweisungen, Prüfung, Vereinheitlichung, Herkunft, Satz und Export vor; die Übersetzung kommt von der KI der Person, die sie benutzt.
+
+## Code und Tests
+
+Sauberer Code, ohne Bastelei: einzige Satzmaschine (`assets/layout.js`) für Buch, Manga, Comics und Untertitel, wiederverwendbare Satzvorlagen und getrennte Module für API, Export, Hörbuch, Untertitel, ZIP und CDN. Tests in `tests/` benutzen synthetische Daten mit fester Saat (falsche Namen, Adressen, Rechnungen und Beträge, Referenz Mockaroo/Faker) und ein Testdokument, das mit **SAMPLE/VOID** markiert ist, um es nie mit einem echten Dokument zu verwechseln — keine echten Daten in Testdaten.
 
 ## Ehrliche Grenzen
 
-Nicht jedes PDF hat dieselbe Qualität.
+Nicht jedes PDF mit derselben Qualität.
 
-- Funktioniert gut: Buch mit auswählbarem Text, Kapiteln, einer oder zwei Spalten, einfachen/mittleren Tabellen und vom Text getrennter Kunst.
-- Funktioniert mit Prüfung: dichte Tabellen, Seitenkästen, Inhaltsverzeichnis, Charakterbogen/Formular, Karten und Text um Kunst herum.
-- Braucht OCR: gescanntes PDF oder nur Bild.
-- Verspricht nicht Gleichheit: Manga/Comics, Formeln, Code, Vertrag mit Unterschrift/Stempel, PDF mit Passwort, Formularfelder und Kunst mit eingebettetem Text.
-
-Unter Android sind die empfohlenen Grenzen 40 MB zum Übersetzen, 20 MB Referenzen und 60 MB insgesamt, auf einem besseren Computer entfernbar. Und die ehrlichste Grenze von allen: Der vollständige automatische Durchlauf, vom PDF bis zum heruntergeladenen Buch, wurde noch nicht von Anfang bis Ende mit einem echten API-Schlüssel getestet.
+- Funktioniert gut: Buch mit auswählbarem Text, Kapiteln, einer oder zwei Spalten, einfachen/mittleren Tabellen und von Text getrennter Kunst.
+- Funktioniert mit Prüfung: dichte Tabellen, Seitenkästen, Inhaltsverzeichnis, Bogen/Formular, Karten und Text um Kunst herum — Vektorkunst, eingebettete Schriften, Kästen mit Hintergrund und komplexe Tabellen werden angenähert und gehen in den Bericht.
+- Braucht OCR: gescanntes PDF oder nur Bild; OCR und Gruppierung der Sprechblasen sind heuristisch, und Text über Kunst verlangt Prüfung durch den Bericht.
+- Verspricht nicht Gleichheit: Formeln, Code, Vertrag mit Unterschrift/Stempel, PDF mit Passwort, Formularfelder und Kunst mit eingebettetem Text.
+- Vollständiger automatischer Lauf noch ohne Test von Anfang bis Ende mit echtem API-Schlüssel, und OCR/Hörbuch ohne Live-Test auf dem Android des Autors.
 
 ## Rechte und Quellen
 
-Persönliches Übersetzungswerkzeug: Nur eine Datei, die die Person hochlädt, kommt hinein. Es gibt keinen Downloader für Scribd, Vault, Soulseek/P2P und kein Umgehen von Login, Paywall oder `robots.txt`; Wortschatz nur aus von der Person autorisierten Ordnern und aus offiziellen oder offenen Quellen, mit aufgezeichneter Herkunft. Füge in dieses Repository keine Original-PDFs, vollständigen übersetzten Bücher, extrahierten Text, Buchkunst, KI-Schlüssel oder persönlichen Daten ein.
+Persönliches Übersetzungswerkzeug: Nur die Datei kommt hinein, die die Person hochlädt. Es gibt keinen Scribd-Herunterlader, Vault, Soulseek/P2P und kein Umgehen von Anmeldung, Bezahlschranke oder `robots.txt`; Wortschatz nur aus von der Person erlaubten Dateien und aus offiziellen oder offenen Quellen, mit aufgezeichneter Herkunft. Nimm in dieses Repository keine Original-PDFs, vollständigen übersetzten Bücher, extrahierten Text, Buchkunst, KI-Schlüssel oder persönlichen Daten auf.
+
+## Sicherung und Wiederherstellung
+
+Wenn die Seite fällt, wird das Projekt aus einer Sicherung des Repositorys wieder veröffentlicht: entpacken, den Repository-Ordner in ein neues Repository hochladen und Settings → Pages → Deploy from branch `main`, Wurzelordner, aktivieren. Geprüfte Sicherungen bleiben außerhalb des Repositorys, mit Prüfsumme.
 
 ## Versionen und Änderungen
 
-Die Website wurde am 06.12.2026 geboren und mehrmals neu gemacht: HTML-MVP, öffentliche API, Savage-Worlds-Methode, Visual Novel des Ziegenmanns, sauberes Neuschreiben nur mit Upload, Upload-Leiste unter Android, Google Translate in der Oberfläche, READMEs in 33 Sprachen, .nfo-Dateien mit Patreon-QR nur auf GitHub und das obige Manifest. Die vollständige Geschichte, Version für Version aus den echten Commits, steht in [CHANGELOG.md](CHANGELOG.md).
+Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öffentliche API, Savage-Worlds-Methode, visueller Roman des Ziegenmanns, saubere Neuschreibung nur mit Hochladen, Hochladeleiste auf Android, Google Übersetzer in der Oberfläche, READMEs in 33 Sprachen, koloniales Manifest, Übereinstimmungsprüfung, Manga, Comics, Untertitel, einziger Satz ohne Basteleien, Export in jedem Format und Hörbuch. Vollständige Geschichte, aus den echten Commits, in [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-- Den vollständigen automatischen Durchlauf mit einem echten API-Schlüssel testen, vom PDF bis zum gedruckten Buch.
-- Den REST-Worker auf einem serverlosen Dienst veröffentlichen und die öffentliche URL in der Dokumentation verknüpfen.
-- Seitentreueres Layout Seite für Seite am Original, mit der Kunst zurück auf der richtigen Seite.
-- APK/TWA für Android, falls es eines Tages nötig ist — vorerst genügt HTML/PWA.
+- Den vollständigen automatischen Lauf mit echtem API-Schlüssel testen, vom PDF zum gedruckten Buch, und OCR/Hörbuch auf Android.
+- Den REST-Worker auf einem serverlosen Dienst veröffentlichen und die öffentliche URL in der Dokumentation anschließen.
+- APK/TWA für Android, falls es eines Tages nötig ist — vorläufig genügt HTML/PWA.
 
 ## Dokumentation
 
 - [Produktspezifikation](docs/especificacao.md)
 - [API](docs/API.md)
 - [Änderungen und Versionen](CHANGELOG.md)
-- [README.nfo](README.nfo) und [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), im Stil einer Hackergruppe, mit dem Patreon-QR in ASCII
+- [README.nfo](README.nfo) und [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), Stil einer Piratengruppe, mit dem Patreon-QR in ASCII
 
 ## Lizenz
 

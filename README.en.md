@@ -48,55 +48,75 @@ The psychology is well known: speaking the colonizer's language as if that made 
 
 ## How it works
 
-The site is a single-screen visual novel: the Goat Man — from the jazz band Rubik's Cube Human Rights, who came to help with the RPG book translation problem, the thing people use to praise him — presents the project and guides you through 5 screens (presentation, AI, files, languages and the final ritual), with a different Goat Man at each stage. The interface language comes from the system/browser, with a selector in the bottom corner (including Taiwan) and the interface translated by Google Translate. In the background, music from the latest Carnaval 2027 albums, skipping tracks under 2 minutes.
+Single-screen visual novel: the Goat Man — from the jazz band Rubik's Cube Human Rights, who came to help with the RPG book translation problem, the thing people use to praise him — presents the project and guides you through 5 screens (presentation, AI, files, languages and final ritual), with a different Goat Man at each stage. The opening already announces books, manga, comics, subtitles, export in every format and audiobooks. The interface language comes from the system/browser, with a selector in the bottom corner (including Taiwan) and interface translation by Google Translate. In the background, music from the latest Carnaval 2027 albums, skipping tracks under 2 minutes, because short tracks earn no royalties.
 
-One option only at the top: **“I'm Feeling Lucky”**. You upload your files (upload only — no Scribd, Drive or links), mark each one in the floating sidebar as **Translate** or **Reference**, choose any language typed freely — including little-known indigenous languages; suggestions: Portuguese, Japanese, English, Spanish — and press the button. On Android the uploads sidebar starts collapsed so it does not cover the screen.
+- Just one option at the top: **“I'm Feeling Lucky”**. Upload only — no Scribd, Drive or links. You send the files, mark each one in the floating bar as **Translate** or **Reference**, choose any language typed freely — including little-known indigenous languages; suggestions: Portuguese, Japanese, English, Spanish — and press the button.
+- On Android the uploads bar starts collapsed so it does not cover the screen. Recommended limits: 40 MB to translate, 20 MB of references and 60 MB in total, removable on a better computer; beyond that memory may run out, so translate in parts.
+- Source-based method: originals and existing official translations are the only terminology source; never invent a term. For a SWADE module, for example, you add the core book, the companions and the rest of the already-translated line — where a glossary conflicts with the official book (SWADE Edição Aventura PT-BR), the book wins. Forum glossaries come in as leads, below the official book.
+- The app extracts page by page in the browser, builds the glossary from the references and from official/open sources, translates in parts with term-by-term provenance, audits, uniformizes across chapters and runs the **final agreement check** before putting the text back (for example, “seu Tensão Máxima” becomes “sua Tensão Máxima”). The mechanics run locally; the translation comes from your AI.
 
-The method is book translation from sources: the originals and the existing official translations are the only terminology source; never invent a term. To translate a SWADE module, for example, you need the core book, the companions and the rest of the already-translated books in the line — where a glossary conflicts with the official book (here, SWADE Edição Aventura PT-BR), the book wins. The app extracts text page by page in the browser, builds the glossary from your references and from official/open sources (including forum glossaries, as a lead below the official book), translates in parts with term-by-term provenance, audits, uniformizes across chapters and exports the **translated PDF** plus a **ZIP with the full Markdown split by chapters**, reports and the project to resume later. Before the text goes back into the book, there is a final agreement check, added on 2026-12-06: it fixes articles and possessives before glossary terms with marked gender (for example, Portuguese “seu Tensão Máxima” becomes “sua Tensão Máxima”). The mechanical part runs locally on the phone; the translation comes from the AI you choose. Manga mode and Western comics (2026-12-06), coexisting: images or CBZ marked Translate go through OCR in the browser, batch translation and drawing back in, outputting CBZ + PDF + report; reading direction is a toggle on the upload screen — automatic (Japanese = manga, right→left; everything else = comics, left→right) or manual —, the balloon background color is sampled from the original (a yellow narration box stays yellow), speech is erased and rewritten in the balloon, but onomatopoeia drawn into the scene is NOT erased or covered — the art stays intact and the translation goes in as a small note with an asterisk beside it and a list at the foot of the page. Subtitle mode (06/12/2026): SRT, VTT or ASS marked Translate are translated cue by cue in batches with context, timings untouched, up to 2 short lines per cue, final agreement check, and output in the same format + report. Layout (06/12/2026): a single engine for books, manga, comics and subtitles — the PDF comes back page by page at the original size, with columns detected from the geometry, embedded art extracted and put back in place, font adjusted per page and a report of what did not fit or could not be extracted; it does not promise to be identical to the original. Export (2026-12-06): the book comes out as laid-out PDF, DOCX, EPUB, HTML, Markdown ZIP and TXT, chosen on the final screen, all from the same document; the PDF follows the hand-laid-out books' standard (page by page, original size, art put back, credit only on the credits page) with a per-page alignment report of anything that degraded. Audiobook (06/12/2026): visible on the final screen next to the export options even before translating, it reads the translated book by chapters with the device voice (listen, pause, switch chapters, speed/pitch and narration script); warning on screen — downloading MP3 only with a TTS service and your own key, the browser does not generate the audio file.
+### Modes
+
+- **Book:** page-by-page layout at the original size and page count, columns detected from the geometry (1, 2 or 3), embedded art extracted and put back in place, titles, lists, boxes and tables as blocks, font fitted per page with no overflow and credit only on the credits page. The standard is equal to or better than the hand-laid-out books in this project; where it degrades, the screen warns and the per-page alignment report details it — it never pretends to be identical.
+- **Manga:** images or CBZ marked Translate go through OCR in the browser, balloons read right to left, batch translation and drawing back in; out come CBZ + PDF + report. Manga already translated into English stays right→left: choose Manga on the reading toggle, because automatic detection by language can get it wrong.
+- **Western comics:** left-to-right reading and balloon background color sampled from the original — a yellow narration box stays yellow, a dark background gets white text. Manga and comics coexist; the toggle is Automatic (Japanese = manga, the rest = comics; with language set to detect, a script probe on the first page: kana/kanji = manga, Latin = comics) or manual, and the manual choice always wins.
+- In both, speech is rewritten in the balloon, but **onomatopoeia drawn into the scene is neither erased nor covered**: art intact, a small asterisk note beside it and the translation at the foot of the page.
+- **Subtitles:** SRT, VTT or ASS/SSA marked Translate, cue by cue in batches with context, timings and order intact, main styles and tags preserved, up to 2 short lines per cue, final agreement check and output in the same format + report.
+
+### Export and listen
+
+- **Export the book as:** laid-out PDF, DOCX, EPUB, HTML, Markdown ZIP (the whole book split by chapters, reports, provenance, alignment and the project to resume) and TXT — chosen on the final screen, all from the same document, embedded art included.
+- **Audiobook:** visible on the final screen next to the export options, even before translating; afterwards it reads the translated book by chapters with the device voices — listen, pause, resume, switch chapters, speed, pitch and a narration script in Markdown/TXT. ⚠ Warning on screen: playback uses your device voice; downloading MP3 only with a TTS service and your own key — the browser does not generate the audio file.
 
 ## AI options
 
-The AI screen has only the Gemini, Claude, ChatGPT and Muse buttons, which open in the same tab (Back returns to the visual novel), and “I already logged in, continue”. Let us be honest: logging in alone does not automate anything inside your AI — the automatic run needs your **own API key**, pasted in the advanced option on the same screen. The engine also accepts OpenAI-compatible providers and local-network AI (Ollama/LM Studio). Every option receives the same package: method, glossary, forbidden terms, page markers and output format; after the reply, the app checks before accepting the part.
+The AI screen has only the Gemini, Claude, ChatGPT and Muse buttons, which open in the same tab (going back returns to the visual novel), and “I already logged in, continue”. Logging in alone automates nothing inside your AI: the automatic run needs your **own API key**, in the advanced option on the same screen. The engine also accepts OpenAI-compatible providers and local-network AI (Ollama/LM Studio). Every option receives the same package — method, glossary, forbidden terms, page markers and output format — and the reply is checked before the part is accepted.
 
 ## API for other software
 
-Any software can use the Translator through a JavaScript module, an iframe with `postMessage`, or REST through a serverless Worker. Discovery lives in `api/v1/info.json`, the REST contract in `api/v1/openapi.json` and the full guide in [docs/API.md](docs/API.md).
+Any software can use the Translator through a JavaScript module, an iframe with `postMessage`, or REST through a serverless Worker. Discovery in `api/v1/info.json`, contract in `api/v1/openapi.json`, guide in [docs/API.md](docs/API.md), version 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages serves the site, the module and the discovery documents; since Pages is static hosting and does not run POST, the REST endpoints run through the code in `worker/` once published on a serverless service — that deploy has not been done yet, so there is no public REST URL. The API stores no books or keys and does not translate by itself: it prepares parts, prompts, checking, uniformization, provenance and export; the translation comes from the user's AI.
+GitHub Pages serves the site, module and discovery; since Pages is static and does not run POST, the REST runs through the code in `worker/` once published on a serverless service — that deploy has not been done yet, so there is no public REST URL. The API stores no books or keys and does not translate by itself: it prepares parts, prompts, checking, uniformization, provenance, layout and export; the translation comes from the user's AI.
+
+## Code and tests
+
+Clean code, no hacks: a single layout engine (`assets/layout.js`) for books, manga, comics and subtitles, reusable layout templates and separate modules for API, export, audiobook, subtitles, ZIP and CDN. Tests in `tests/` use synthetic data with a fixed seed (fake names, addresses, invoices and amounts, Mockaroo/Faker reference) and a test document marked **SAMPLE/VOID**, so it is never confused with a real document — no real data in fixtures.
 
 ## Honest limits
 
 Not every PDF works with the same quality.
 
-- Works well: selectable text, chapters, one or two columns, simple/medium tables, art separate from text.
-- Works with checking: dense tables, side boxes, index, character sheets/forms, maps and text around art.
-- Needs OCR: scanned or image-only PDFs.
-- Does not promise identical pages: manga/comics, formulas, code, signed contracts, password PDFs, form fields and art with embedded text.
-
-On Android the recommended limits are 40 MB to translate, 20 MB of references and 60 MB total, removable on a better computer. And the most honest limit of all: the full automatic run, from PDF to downloaded book, has not yet been tested end to end with a real API key.
+- Works well: a book with selectable text, chapters, one or two columns, simple/medium tables and art separate from the text.
+- Works with checking: dense tables, side boxes, index, character sheet/form, maps and text around art — vector art, embedded fonts, boxes with backgrounds and complex tables are approximated and go into the report.
+- Needs OCR: a scanned or image-only PDF; OCR and balloon grouping are heuristic, and text over art requires checking against the report.
+- Does not promise identical: formulas, code, contracts with signatures/stamps, password PDFs, form fields and art with embedded text.
+- The full automatic run has not yet been tested end to end with a real API key, and OCR/audiobook have not been tested live on the author's Android.
 
 ## Rights and sources
 
-A personal translation tool: only files you upload go in. There is no Scribd downloader, Vault, Soulseek/P2P or any bypassing of logins, paywalls or `robots.txt`; vocabulary comes only from folders you authorize and from official or open sources, with provenance recorded. Do not include in this repository original PDFs, complete translated books, extracted text, book art, AI keys or personal data.
+A personal translation tool: only files you upload go in. There is no Scribd downloader, Vault, Soulseek/P2P, nor any bypassing of logins, paywalls or `robots.txt`; vocabulary only from files you authorize and from official or open sources, with provenance recorded. Do not include in this repository original PDFs, complete translated books, extracted text, book art, AI keys or personal data.
+
+## Backup and restore
+
+If the page goes down, the project is republished from a repository backup: unzip it, upload the repository folder to a new repository and enable Settings → Pages → Deploy from branch `main`, root folder. Checked backups stay outside the repository, with a checksum.
 
 ## Versions and changes
 
-The site was born and rebuilt several times on 2026-12-06: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, Android uploads sidebar, Google Translate in the interface, READMEs in 33 languages, .nfo files with the Patreon QR on GitHub only, and the manifesto above. The full history, version by version from the real commits, is in [CHANGELOG.md](CHANGELOG.md).
+The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 33 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-- Test the full automatic run with a real API key, from PDF to printed book.
-- Publish the REST Worker on a serverless service and wire the public URL into the docs.
-- Page-by-page typesetting closer to the original, with art back on the right page.
-- Android APK/TWA if ever needed — for now, HTML/PWA is enough.
+- Test the full automatic run with a real API key, from PDF to printed book, and OCR/audiobook on Android.
+- Publish the REST Worker on a serverless service and wire the public URL into the documentation.
+- APK/TWA for Android, if ever needed — for now, HTML/PWA is enough.
 
 ## Documentation
 
-- [Product specification](docs/especificacao.md) (Portuguese)
+- [Product specification](docs/especificacao.md)
 - [API](docs/API.md)
 - [Changes and versions](CHANGELOG.md)
 - [README.nfo](README.nfo) and [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), hacker-group style, with the Patreon QR in ASCII

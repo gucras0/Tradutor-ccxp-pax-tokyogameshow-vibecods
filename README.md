@@ -1,6 +1,6 @@
 <div align="center">
 
-# Tradutor de Livros RPG / RPG Book Translator
+# Tradutor de Livros RPG
 
 <sub>[Português](README.md) · [English](README.en.md) · [Español](README.es.md) · [Guarani](README.gn.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md)</sub>
 
@@ -48,50 +48,70 @@ A psicologia disso é conhecida: falar a língua do colonizador como se fosse fi
 
 ## Como funciona
 
-O site é uma visual novel de tela única: o Homem Cabra — da banda de jazz Rubik's Cube Human Rights, que veio ajudar com o problema de tradução de livro de RPG, aquilo que a pessoa usa para louvá-lo — apresenta o projeto e guia em 5 telas (apresentação, IA, arquivos, idiomas e o ritual final), com um Homem Cabra diferente por etapa. A língua da interface vem do sistema/navegador, com seletor no canto inferior (incluindo Taiwan) e tradução da interface pelo Google Tradutor. Ao fundo, a música dos últimos álbuns Carnaval 2027, pulando faixas com menos de 2 minutos.
+Visual novel de tela única: o Homem Cabra — da banda de jazz Rubik's Cube Human Rights, que veio ajudar com o problema de tradução de livro de RPG, aquilo que a pessoa usa para louvá-lo — apresenta o projeto e guia em 5 telas (apresentação, IA, arquivos, idiomas e ritual final), com um Homem Cabra diferente por etapa. A abertura já anuncia livro, mangá, quadrinhos, legendas, exportação em todos os formatos e audiolivro. A língua da interface vem do sistema/navegador, com seletor no canto inferior (incluindo Taiwan) e tradução da interface pelo Google Tradutor. Ao fundo, música dos últimos álbuns Carnaval 2027, pulando faixas com menos de 2 minutos, porque faixa curta não rende royalties.
 
-Uma opção só no topo: **“Estou com sorte”**. A pessoa faz upload dos arquivos (só upload — sem Scribd, Drive ou link), marca cada um na barra flutuante como **Traduzir** ou **Referência**, escolhe qualquer língua escrita livremente — inclusive língua indígena pouco conhecida; sugestões: português, japonês, inglês, espanhol — e aperta o botão. No Android a barra de uploads começa recolhida para não cobrir a tela.
+- Uma opção só no topo: **“Estou com sorte”**. Só upload — sem Scribd, Drive ou link. A pessoa envia os arquivos, marca cada um na barra flutuante como **Traduzir** ou **Referência**, escolhe qualquer língua escrita livremente — inclusive língua indígena pouco conhecida; sugestões: português, japonês, inglês, espanhol — e aperta o botão.
+- No Android a barra de uploads começa recolhida para não cobrir a tela. Limites recomendados: 40 MB para traduzir, 20 MB de referências e 60 MB no total, removíveis num computador melhor; passando disso pode faltar memória, então traduza por partes.
+- Método com fontes: originais e traduções oficiais existentes são a única fonte de terminologia, nada de inventar termo. Para um módulo de SWADE, por exemplo, entram o livro básico, os compêndios e o resto da linha já traduzida — onde glossário conflitar com o livro oficial (SWADE Edição Aventura PT-BR), vale o livro. Glossários de fóruns entram como pista, abaixo do livro oficial.
+- O app extrai página por página no navegador, monta o glossário das referências e de fontes oficiais/abertas, traduz por partes com procedência termo a termo, audita, uniformiza entre capítulos e faz a **verificação final de concordância** antes de colocar o texto de volta (por exemplo, “seu Tensão Máxima” vira “sua Tensão Máxima”). A mecânica roda local; a tradução vem da IA da pessoa.
 
-O método é o da tradução de livros com fontes: os originais e as traduções oficiais existentes são a única fonte de terminologia, nada de inventar termo. Para traduzir um módulo de SWADE, por exemplo, você precisa do livro básico, dos compêndios e do resto dos livros da linha já traduzidos — onde um glossário conflitar com o livro oficial (no caso, o SWADE Edição Aventura PT-BR), vale o livro. O app extrai o texto página por página no navegador, monta o glossário das referências e de fontes oficiais/abertas (inclusive glossários de fóruns, como pista abaixo do livro oficial), traduz por partes com procedência termo a termo, audita, uniformiza entre capítulos e exporta o **PDF traduzido** mais um **ZIP com o Markdown inteiro dividido por capítulos**, relatórios e o projeto para retomar depois. Antes de colocar o texto de volta no livro, há uma verificação final de concordância, adicionada em 06/12/2026: corrige artigo e possessivo antes de termo do glossário com gênero marcado (por exemplo, “seu Tensão Máxima” vira “sua Tensão Máxima”). A parte mecânica roda local no celular; a tradução vem da IA escolhida pela pessoa. Modo mangá e quadrinhos ocidental (06/12/2026), coexistindo: imagens ou CBZ marcados Traduzir passam por OCR no navegador, tradução em lote e desenho de volta, saindo CBZ + PDF + relatório; a direção de leitura é uma chave na tela de upload — automática (japonês = mangá, direita→esquerda; resto = quadrinhos, esquerda→direita) ou manual —, a cor do fundo do balão é amostrada do original (caixa de narração amarela continua amarela), a fala é apagada e reescrita no balão, mas a onomatopeia desenhada na cena NÃO é apagada nem coberta — a arte fica intacta e a tradução entra como notinha com asterisco ao lado e lista no rodapé da página. Modo legendas (06/12/2026): SRT, VTT ou ASS marcados Traduzir são traduzidos fala por fala em lotes com contexto, tempos intactos, até 2 linhas curtas por fala, verificação de concordância final e saída no mesmo formato + relatório. Diagramação (06/12/2026): motor único para livro, mangá, quadrinhos e legendas — o PDF volta página por página no tamanho original, com colunas detectadas da geometria, arte embutida extraída e recolocada na posição, fonte ajustada por página e relatório do que não coube ou não deu para extrair; não promete idêntico ao original. Exportação (06/12/2026): o livro sai em PDF diagramado, DOCX, EPUB, HTML, Markdown ZIP e TXT, escolhidos na tela final, todos do mesmo documento; o PDF segue o critério dos livros diagramados à mão (página por página, tamanho original, arte recolocada, crédito só nos créditos) com relatório de alinhamento por página do que degradou. Audiolivro (06/12/2026): visível na tela final junto da exportação mesmo antes de traduzir, lê o livro traduzido por capítulos com a voz do aparelho (ouvir, pausar, trocar de capítulo, velocidade/tom e roteiro de narração); advertência na tela — baixar MP3 só com serviço de TTS e chave da pessoa, o navegador não gera o arquivo de áudio.
+### Modos
+
+- **Livro:** diagramação página por página no tamanho e no número de páginas do original, colunas detectadas da geometria (1, 2 ou 3), arte embutida extraída e recolocada na posição, títulos, listas, caixas e tabelas como blocos, fonte ajustada por página sem vazar e crédito só na página de créditos. O padrão é igual ou melhor que os livros diagramados à mão neste projeto; onde degradar, a tela avisa e o relatório de alinhamento por página detalha — nunca finge igual.
+- **Mangá:** imagens ou CBZ marcados Traduzir passam por OCR no navegador, balões lidos da direita para a esquerda, tradução em lote e desenho de volta; sai CBZ + PDF + relatório. Mangá já traduzido em inglês continua direita→esquerda: escolha Mangá na chave de leitura, porque o automático pela língua pode errar.
+- **Quadrinhos ocidental:** leitura da esquerda para a direita e cor do fundo do balão amostrada do original — caixa de narração amarela continua amarela, fundo escuro ganha texto branco. Mangá e quadrinhos coexistem; a chave é Automático (japonês = mangá, resto = quadrinhos; com língua em detectar, sondagem do roteiro na primeira página: kana/kanji = mangá, latino = quadrinhos) ou manual, e a escolha manual sempre manda.
+- Nos dois, a fala é reescrita no balão, mas a **onomatopeia desenhada na cena não é apagada nem coberta**: arte intacta, notinha com asterisco ao lado e tradução no rodapé da página.
+- **Legendas:** SRT, VTT ou ASS/SSA marcados Traduzir, fala por fala em lotes com contexto, tempos e ordem intactos, estilos e tags principais preservados, até 2 linhas curtas por fala, concordância final e saída no mesmo formato + relatório.
+
+### Exportar e ouvir
+
+- **Exportar o livro em:** PDF diagramado, DOCX, EPUB, HTML, Markdown ZIP (livro inteiro dividido por capítulos, relatórios, procedência, alinhamento e projeto para retomar) e TXT — escolhidos na tela final, todos do mesmo documento, arte embutida junto.
+- **Audiolivro:** visível na tela final junto da exportação, mesmo antes de traduzir; depois lê o livro traduzido por capítulos com as vozes do aparelho — ouvir, pausar, continuar, trocar de capítulo, velocidade, tom e roteiro de narração em Markdown/TXT. ⚠ Advertência na tela: a leitura usa a voz do seu aparelho; baixar MP3 só com serviço de TTS e chave sua — o navegador não gera o arquivo de áudio.
 
 ## Opções de IA
 
-Na tela da IA há só os botões Gemini, Claude, ChatGPT e Muse, que abrem na mesma aba (voltar retorna à visual novel), e “Já fiz login, continuar”. Sejamos honestos: login sozinho não automatiza nada dentro da IA da pessoa — a rodada automática precisa da **chave de API própria** dela, colada na opção avançada da mesma tela. O motor também aceita provedores compatíveis com OpenAI e IA local na rede (Ollama/LM Studio). Toda opção recebe o mesmo pacote: método, glossário, termos proibidos, marcadores de página e formato de saída; depois da resposta, o app confere antes de aceitar a parte.
+Na tela da IA há só os botões Gemini, Claude, ChatGPT e Muse, que abrem na mesma aba (voltar retorna à visual novel), e “Já fiz login, continuar”. Login sozinho não automatiza nada dentro da IA da pessoa: a rodada automática precisa da **chave de API própria** dela, na opção avançada da mesma tela. O motor também aceita provedores compatíveis com OpenAI e IA local na rede (Ollama/LM Studio). Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
 
 ## API para outros softwares
 
-Qualquer software pode usar o Tradutor por módulo JavaScript, iframe com `postMessage` ou REST via Worker serverless. A descoberta fica em `api/v1/info.json`, o contrato REST em `api/v1/openapi.json` e o guia completo em [docs/API.md](docs/API.md).
+Qualquer software pode usar o Tradutor por módulo JavaScript, iframe com `postMessage` ou REST via Worker serverless. Descoberta em `api/v1/info.json`, contrato em `api/v1/openapi.json`, guia em [docs/API.md](docs/API.md), versão 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-O GitHub Pages serve o site, o módulo e os documentos de descoberta; como Pages é hospedagem estática e não executa POST, os endpoints REST rodam pelo código em `worker/` quando publicado num serviço serverless — esse deploy ainda não foi feito, então não existe URL REST pública. A API não guarda livros nem chaves e não traduz sozinha: prepara partes, prompts, conferência, uniformização, procedência e exportação; a tradução vem da IA de quem usa.
+O GitHub Pages serve site, módulo e descoberta; como Pages é estático e não executa POST, a REST roda pelo código em `worker/` quando publicado num serviço serverless — esse deploy ainda não foi feito, então não existe URL REST pública. A API não guarda livros nem chaves e não traduz sozinha: prepara partes, prompts, conferência, uniformização, procedência, diagramação e exportação; a tradução vem da IA de quem usa.
+
+## Código e testes
+
+Código limpo, sem gambiarra: motor de diagramação único (`assets/layout.js`) para livro, mangá, quadrinhos e legendas, templates de layout reutilizáveis e módulos separados para API, exportação, audiolivro, legendas, ZIP e CDN. Testes em `tests/` usam dados sintéticos com seed fixa (nomes, endereços, faturas e valores falsos, referência Mockaroo/Faker) e documento de teste marcado **SAMPLE/VOID**, para nunca confundir com documento real — nenhum dado real em fixture.
 
 ## Limites honestos
 
 Não é qualquer PDF com a mesma qualidade.
 
 - Funciona bem: livro com texto selecionável, capítulos, uma ou duas colunas, tabelas simples/médias e arte separada do texto.
-- Funciona com conferência: tabelas densas, caixas laterais, índice, ficha/formulário, mapas e texto ao redor de arte.
-- Precisa OCR: PDF escaneado ou só imagem.
-- Não promete igual: mangá/quadrinhos, fórmulas, código, contrato com assinatura/carimbo, PDF com senha, campos de formulário e arte com texto embutido.
-
-No Android, os limites recomendados são 40 MB para traduzir, 20 MB de referências e 60 MB no total, removíveis num computador melhor. E o limite mais honesto de todos: a rodada automática completa, do PDF ao livro baixado, ainda não foi testada de ponta a ponta com uma chave de API real.
+- Funciona com conferência: tabelas densas, caixas laterais, índice, ficha/formulário, mapas e texto ao redor de arte — arte vetorial, fontes embutidas, caixas com fundo e tabelas complexas são aproximadas e vão ao relatório.
+- Precisa OCR: PDF escaneado ou só imagem; OCR e agrupamento de balões são heurísticos, e texto sobre arte exige conferência pelo relatório.
+- Não promete igual: fórmulas, código, contrato com assinatura/carimbo, PDF com senha, campos de formulário e arte com texto embutido.
+- Rodada automática completa ainda sem teste de ponta a ponta com chave de API real, e OCR/audiolivro sem teste ao vivo no Android do autor.
 
 ## Direitos e fontes
 
-Ferramenta pessoal de tradução: só entra arquivo que a pessoa faz upload. Não há baixador de Scribd, Vault, Soulseek/P2P nem qualquer furar login, paywall ou `robots.txt`; vocabulário só de pastas autorizadas pela pessoa e de fontes oficiais ou abertas, com procedência registrada. Não inclua neste repositório PDFs originais, livros traduzidos completos, texto extraído, arte de livro, chaves de IA ou dados pessoais.
+Ferramenta pessoal de tradução: só entra arquivo que a pessoa faz upload. Não há baixador de Scribd, Vault, Soulseek/P2P nem furar login, paywall ou `robots.txt`; vocabulário só de arquivos autorizados pela pessoa e de fontes oficiais ou abertas, com procedência registrada. Não inclua neste repositório PDFs originais, livros traduzidos completos, texto extraído, arte de livro, chaves de IA ou dados pessoais.
+
+## Backup e restauração
+
+Se a página cair, o projeto se republica a partir de um backup do repositório: descompactar, subir a pasta do repositório para um repositório novo e ativar Settings → Pages → Deploy from branch `main`, pasta raiz. Os backups conferidos ficam fora do repositório, com soma de verificação.
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 33 línguas, arquivos .nfo com QR do Patreon só no GitHub e o manifesto acima. O histórico completo, versão por versão a partir dos commits reais, está em [CHANGELOG.md](CHANGELOG.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 33 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-- Testar a rodada automática completa com uma chave de API real, do PDF ao livro impresso.
+- Testar a rodada automática completa com chave de API real, do PDF ao livro impresso, e OCR/audiolivro no Android.
 - Publicar o Worker REST num serviço serverless e ligar a URL pública na documentação.
-- Diagramação página por página mais fiel ao original, com a arte de volta na página certa.
 - APK/TWA para Android, se um dia precisar — por enquanto, HTML/PWA basta.
 
 ## Documentação

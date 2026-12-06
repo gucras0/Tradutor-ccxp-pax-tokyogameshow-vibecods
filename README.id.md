@@ -48,58 +48,78 @@ Psikologinya dikenal: berbicara bahasa penjajah seolah-olah itu membuat seseoran
 
 ## Cara kerja
 
-Situs ini adalah novel visual satu layar: Manusia Kambing — dari band jazz Rubik's Cube Human Rights, yang datang untuk membantu masalah penerjemahan buku RPG, hal yang digunakan orang untuk memujanya — memperkenalkan proyek dan memandu dalam 5 layar (perkenalan, AI, berkas, bahasa, dan ritual akhir), dengan Manusia Kambing yang berbeda untuk setiap tahap. Bahasa antarmuka berasal dari sistem/peramban, dengan pemilih di sudut bawah (termasuk Taiwan) dan penerjemahan antarmuka oleh Google Terjemahan. Di latar belakang, musik dari album-album Carnaval 2027 terbaru, melewati lagu-lagu yang kurang dari 2 menit.
+Novel visual satu layar: Manusia Kambing — dari band jazz Rubik's Cube Human Rights, yang datang untuk membantu masalah penerjemahan buku RPG, hal yang digunakan orang untuk memujanya — memperkenalkan proyek dan memandu dalam 5 layar (perkenalan, AI, berkas, bahasa, dan ritual akhir), dengan Manusia Kambing yang berbeda untuk setiap tahap. Pembukaannya sudah mengumumkan buku, manga, komik, takarir, ekspor dalam semua format, dan buku audio. Bahasa antarmuka berasal dari sistem/peramban, dengan pemilih di sudut bawah (termasuk Taiwan) dan antarmuka diterjemahkan oleh Google Translate. Di latar belakang, musik dari album Carnaval 2027 terbaru, melewati trek berdurasi kurang dari 2 menit, karena trek pendek tidak menghasilkan royalti.
 
-Hanya satu opsi di atas: **“Saya sedang beruntung”**. Orang mengunggah berkas (hanya unggah — tanpa Scribd, Drive, atau tautan), menandai masing-masing di bilah mengambang sebagai **Terjemahkan** atau **Referensi**, memilih bahasa apa pun yang ditulis secara bebas — termasuk bahasa pribumi yang kurang dikenal; saran: Portugis, Jepang, Inggris, Spanyol — dan menekan tombol. Di Android, bilah unggahan mulai terlipat agar tidak menutupi layar.
+- Hanya satu pilihan di atas: **“Saya sedang beruntung”**. Hanya unggah — tanpa Scribd, Drive, atau tautan. Orang itu mengirim berkas, menandai masing-masing di bilah melayang sebagai **Terjemahkan** atau **Referensi**, memilih bahasa apa pun yang ditulis bebas — termasuk bahasa pribumi yang kurang dikenal; saran: Portugis, Jepang, Inggris, Spanyol — dan menekan tombolnya.
+- Di Android bilah unggahan mulai terlipat agar tidak menutupi layar. Batas yang disarankan: 40 MB untuk diterjemahkan, 20 MB referensi, dan 60 MB total, dapat dilepas di komputer yang lebih baik; melebihi itu memori bisa kurang, jadi terjemahkan per bagian.
+- Metode dengan sumber: naskah asli dan terjemahan resmi yang ada adalah satu-satunya sumber terminologi, tidak mengarang istilah. Misalnya, untuk modul SWADE, masuklah buku dasar, kompendium, dan sisa lini yang sudah diterjemahkan — di mana glosarium bertentangan dengan buku resmi (SWADE Edição Aventura PT-BR), bukulah yang berlaku. Glosarium forum masuk sebagai petunjuk, di bawah buku resmi.
+- Aplikasi mengekstrak halaman demi halaman di peramban, menyusun glosarium dari referensi dan sumber resmi/terbuka, menerjemahkan per bagian dengan asal-usul istilah demi istilah, mengaudit, menyeragamkan antarbab, dan melakukan **pemeriksaan keselarasan akhir** sebelum menaruh teks kembali (misalnya, “seu Tensão Máxima” menjadi “sua Tensão Máxima”). Mekanikanya berjalan lokal; terjemahannya berasal dari AI orang itu.
 
-Metodenya adalah metode penerjemahan buku dengan sumber: naskah asli dan terjemahan resmi yang ada adalah satu-satunya sumber terminologi, tidak mengarang istilah. Untuk menerjemahkan modul SWADE, misalnya, Anda memerlukan buku dasar, kompendium, dan sisa buku-buku seri yang sudah diterjemahkan — di mana glosarium bertentangan dengan buku resmi (dalam hal ini SWADE Edição Aventura PT-BR), bukulah yang berlaku. Aplikasi mengekstrak teks halaman demi halaman di peramban, menyusun glosarium dari referensi dan dari sumber resmi/terbuka (termasuk glosarium forum, sebagai petunjuk di bawah buku resmi), menerjemahkan dalam bagian-bagian dengan asal-usul istilah demi istilah, mengaudit, menyeragamkan antar bab, dan mengekspor **PDF yang diterjemahkan** ditambah **ZIP dengan seluruh Markdown yang dibagi menurut bab**, laporan, dan proyek untuk dilanjutkan nanti. Bagian mekanis berjalan secara lokal di ponsel; terjemahannya berasal dari AI yang dipilih orang tersebut. Sebelum teks dikembalikan ke buku, ada pemeriksaan kesesuaian akhir, ditambahkan pada 06/12/2026: ia memperbaiki artikel dan kata ganti milik sebelum istilah glosarium bergender ditandai (“seu Tensão Máxima” → “sua Tensão Máxima”). Mode manga dan komik Barat (06/12/2026): gambar atau CBZ yang ditandai **Terjemahkan** melewati OCR di peramban, penerjemahan dalam batch dan digambar kembali, keluarannya CBZ + PDF + laporan; sakelar arah di layar unggahan menentukan urutan membaca — otomatis (Jepang = manga dari kanan ke kiri, sisanya = komik Barat dari kiri ke kanan) atau manual; ucapan dihapus dan ditulis ulang di balon, yang warna latarnya diambil sampelnya dari aslinya (kotak narasi kuning tetap kuning), tetapi onomatope yang digambar dalam adegan TIDAK dihapus dan TIDAK ditutupi — karya tetap utuh dan terjemahannya masuk sebagai catatan kecil dengan tanda bintang di sampingnya dan daftar di kaki halaman. Mode subtitle (06/12/2026): SRT, VTT, atau ASS yang ditandai Terjemahkan diterjemahkan baris demi baris dalam kelompok dengan konteks, waktu tidak berubah, hingga 2 baris pendek per baris, pemeriksaan kesesuaian akhir, dan keluaran dalam format yang sama + laporan. Penataan letak (06/12/2026): satu mesin untuk buku, manga, komik, dan takarir — PDF kembali halaman demi halaman dalam ukuran asli, dengan kolom yang terdeteksi dari geometri, seni tertanam yang diekstrak dan dikembalikan ke posisinya, fon yang disesuaikan per halaman, dan laporan tentang apa yang tidak muat atau tidak dapat diekstrak; tidak menjanjikan identik dengan aslinya. Ekspor (06/12/2026): buku keluar sebagai PDF yang ditata, DOCX, EPUB, HTML, Markdown ZIP, dan TXT, dipilih di layar akhir, semuanya dari dokumen yang sama; PDF mengikuti standar buku yang ditata manual (halaman demi halaman, ukuran asli, seni dikembalikan, kredit hanya di halaman kredit) dengan laporan penyelarasan per halaman tentang apa pun yang menurun. Buku audio (06/12/2026): terlihat di layar akhir di samping ekspor bahkan sebelum menerjemahkan, membaca buku terjemahan per bab dengan suara perangkat (dengarkan, jeda, ganti bab, kecepatan/nada dan naskah narasi); peringatan di layar — unduh MP3 hanya dengan layanan TTS dan kunci Anda sendiri, peramban tidak membuat berkas audionya.
+### Mode
+
+- **Buku:** tata letak halaman demi halaman dalam ukuran dan jumlah halaman asli, kolom terdeteksi dari geometri (1, 2, atau 3), seni tertanam diekstrak dan ditaruh kembali di posisinya, judul, daftar, kotak, dan tabel sebagai blok, fon disesuaikan per halaman tanpa meluap, dan kredit hanya di halaman kredit. Standarnya sama dengan atau lebih baik dari buku yang ditata manual dalam proyek ini; di mana menurun, layar memperingatkan dan laporan penyelarasan per halaman merincinya — tidak pernah berpura-pura sama.
+- **Manga:** gambar atau CBZ yang ditandai Terjemahkan melewati OCR di peramban, balon dibaca dari kanan ke kiri, diterjemahkan berkelompok, dan digambar kembali; keluar CBZ + PDF + laporan. Manga yang sudah diterjemahkan ke bahasa Inggris tetap kanan→kiri: pilih Manga pada sakelar bacaan, karena otomatis menurut bahasa bisa keliru.
+- **Komik Barat:** bacaan dari kiri ke kanan dan warna latar balon diambil contohnya dari asli — kotak narasi kuning tetap kuning, latar gelap mendapat teks putih. Manga dan komik hidup berdampingan; sakelarnya Otomatis (Jepang = manga, sisanya = komik; dengan bahasa pada deteksi, penelusuran aksara pada halaman pertama: kana/kanji = manga, Latin = komik) atau manual, dan pilihan manual selalu berlaku.
+- Pada keduanya, ucapan ditulis ulang di balon, tetapi **onomatope yang digambar dalam adegan tidak dihapus maupun ditutupi**: seni utuh, catatan kecil bertanda bintang di samping, dan terjemahan di kaki halaman.
+- **Takarir:** SRT, VTT, atau ASS/SSA yang ditandai Terjemahkan, ucapan demi ucapan dalam kelompok dengan konteks, waktu dan urutan utuh, gaya dan tag utama dipertahankan, hingga 2 baris pendek per ucapan, pemeriksaan keselarasan akhir, dan keluar dalam format yang sama + laporan.
+
+### Ekspor dan dengar
+
+- **Ekspor buku ke:** PDF tertata, DOCX, EPUB, HTML, Markdown ZIP (seluruh buku dibagi per bab, laporan, asal-usul, penyelarasan, dan proyek untuk dilanjutkan), dan TXT — dipilih di layar akhir, semuanya dari dokumen yang sama, seni tertanam ikut.
+- **Buku audio:** terlihat di layar akhir di samping ekspor, bahkan sebelum menerjemahkan; sesudahnya membaca buku terjemahan per bab dengan suara perangkat — dengar, jeda, lanjutkan, ganti bab, kecepatan, nada, dan naskah narasi Markdown/TXT. ⚠ Peringatan di layar: pembacaan menggunakan suara perangkat Anda; mengunduh MP3 hanya dengan layanan TTS dan kunci Anda — peramban tidak membuat berkas audio.
 
 ## Opsi AI
 
-Di layar AI hanya ada tombol Gemini, Claude, ChatGPT, dan Muse, yang terbuka di tab yang sama (kembali membawa Anda kembali ke novel visual), dan “Saya sudah masuk, lanjutkan”. Mari jujur: masuk saja tidak mengotomatiskan apa pun di dalam AI orang tersebut — putaran otomatis memerlukan **kunci API miliknya sendiri**, yang ditempel di opsi lanjutan pada layar yang sama. Mesinnya juga menerima penyedia yang kompatibel dengan OpenAI dan AI lokal di jaringan (Ollama/LM Studio). Setiap opsi menerima paket yang sama: metode, glosarium, istilah terlarang, penanda halaman, dan format keluaran; setelah jawaban, aplikasi memeriksa sebelum menerima bagian tersebut.
+Di layar AI hanya ada tombol Gemini, Claude, ChatGPT, dan Muse, yang terbuka di tab yang sama (kembali lagi ke novel visual), dan “Saya sudah masuk, lanjutkan”. Masuk saja tidak mengotomatiskan apa pun di dalam AI orang itu: putaran otomatis memerlukan **kunci API miliknya sendiri**, pada opsi lanjutan di layar yang sama. Mesinnya juga menerima penyedia yang kompatibel dengan OpenAI dan AI lokal di jaringan (Ollama/LM Studio). Setiap opsi menerima paket yang sama — metode, glosarium, istilah terlarang, penanda halaman, dan format keluaran — dan jawabannya diperiksa sebelum menerima bagian itu.
 
 ## API untuk perangkat lunak lain
 
-Perangkat lunak apa pun dapat menggunakan Penerjemah melalui modul JavaScript, iframe dengan `postMessage`, atau REST melalui Worker serverless. Penemuannya ada di `api/v1/info.json`, kontrak REST di `api/v1/openapi.json`, dan panduan lengkapnya di [docs/API.md](docs/API.md).
+Perangkat lunak apa pun dapat menggunakan Penerjemah lewat modul JavaScript, iframe dengan `postMessage`, atau REST lewat Worker serverless. Penemuan di `api/v1/info.json`, kontrak di `api/v1/openapi.json`, panduan di [docs/API.md](docs/API.md), versi 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages melayani situs, modul, dan dokumen penemuan; karena Pages adalah hosting statis dan tidak menjalankan POST, titik akhir REST berjalan melalui kode di `worker/` ketika diterbitkan di layanan serverless — penyebaran itu belum dilakukan, jadi tidak ada URL REST publik. API tidak menyimpan buku atau kunci dan tidak menerjemahkan sendiri: ia menyiapkan bagian, prompt, pemeriksaan, penyeragaman, asal-usul, dan ekspor; terjemahannya berasal dari AI siapa yang menggunakannya.
+GitHub Pages menyajikan situs, modul, dan penemuan; karena Pages statis dan tidak menjalankan POST, REST berjalan lewat kode di `worker/` ketika diterbitkan di layanan serverless — penyebaran itu belum dilakukan, jadi tidak ada URL REST publik. API tidak menyimpan buku maupun kunci dan tidak menerjemahkan sendiri: ia menyiapkan bagian, prompt, pemeriksaan, penyeragaman, asal-usul, tata letak, dan ekspor; terjemahannya berasal dari AI pengguna.
+
+## Kode dan pengujian
+
+Kode bersih, tanpa tambalan asal-asalan: mesin tata letak tunggal (`assets/layout.js`) untuk buku, manga, komik, dan takarir, templat tata letak yang dapat dipakai ulang, dan modul terpisah untuk API, ekspor, buku audio, takarir, ZIP, dan CDN. Pengujian di `tests/` menggunakan data sintetis dengan benih tetap (nama, alamat, faktur, dan nilai palsu, referensi Mockaroo/Faker) dan dokumen uji bertanda **SAMPLE/VOID**, agar tidak pernah tertukar dengan dokumen asli — tidak ada data asli dalam fixture.
 
 ## Batasan yang jujur
 
 Tidak semua PDF dengan kualitas yang sama.
 
-- Bekerja dengan baik: buku dengan teks yang dapat dipilih, bab, satu atau dua kolom, tabel sederhana/sedang, dan karya seni yang terpisah dari teks.
-- Bekerja dengan pemeriksaan: tabel padat, kotak samping, indeks, lembar karakter/formulir, peta, dan teks di sekitar karya seni.
-- Memerlukan OCR: PDF hasil pindaian atau hanya gambar.
-- Tidak menjanjikan hal yang sama: manga/komik, rumus, kode, kontrak dengan tanda tangan/cap, PDF dengan kata sandi, kolom formulir, dan karya seni dengan teks tertanam.
-
-Di Android, batas yang disarankan adalah 40 MB untuk menerjemahkan, 20 MB referensi, dan 60 MB total, yang dapat dihapus di komputer yang lebih baik. Dan batas yang paling jujur dari semuanya: putaran otomatis lengkap, dari PDF hingga buku yang diunduh, belum diuji dari ujung ke ujung dengan kunci API yang sebenarnya.
+- Bekerja baik: buku dengan teks yang dapat dipilih, bab, satu atau dua kolom, tabel sederhana/sedang, dan seni terpisah dari teks.
+- Bekerja dengan pemeriksaan: tabel padat, kotak samping, daftar isi, lembar/formulir, peta, dan teks di sekitar seni — seni vektor, fon tertanam, kotak berlatar, dan tabel rumit didekati dan masuk laporan.
+- Memerlukan OCR: PDF hasil pindaian atau hanya gambar; OCR dan pengelompokan balon bersifat heuristik, dan teks di atas seni memerlukan pemeriksaan lewat laporan.
+- Tidak menjanjikan sama: rumus, kode, kontrak dengan tanda tangan/cap, PDF dengan kata sandi, kolom formulir, dan seni dengan teks tertanam.
+- Putaran otomatis lengkap masih tanpa uji ujung ke ujung dengan kunci API asli, dan OCR/buku audio tanpa uji langsung di Android penulis.
 
 ## Hak dan sumber
 
-Alat penerjemahan pribadi: hanya berkas yang diunggah orang yang masuk. Tidak ada pengunduh Scribd, Vault, Soulseek/P2P, atau menembus login, paywall, atau `robots.txt` apa pun; kosakata hanya dari folder yang diizinkan oleh orang tersebut dan dari sumber resmi atau terbuka, dengan asal-usul yang tercatat. Jangan masukkan ke repositori ini PDF asli, buku terjemahan lengkap, teks yang diekstrak, karya seni buku, kunci AI, atau data pribadi.
+Alat penerjemahan pribadi: hanya berkas yang diunggah orang itu yang masuk. Tidak ada pengunduh Scribd, Vault, Soulseek/P2P maupun menembus masuk, paywall, atau `robots.txt`; kosakata hanya dari berkas yang diizinkan orang itu dan dari sumber resmi atau terbuka, dengan asal-usul tercatat. Jangan masukkan ke repositori ini PDF asli, buku terjemahan lengkap, teks terekstrak, seni buku, kunci AI, atau data pribadi.
+
+## Cadangan dan pemulihan
+
+Jika halamannya jatuh, proyek diterbitkan ulang dari cadangan repositori: buka kemasan, unggah folder repositori ke repositori baru, dan aktifkan Settings → Pages → Deploy from branch `main`, folder akar. Cadangan yang terperiksa berada di luar repositori, dengan jumlah periksa.
 
 ## Versi dan perubahan
 
-Situs ini lahir dan dibuat ulang beberapa kali pada 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Manusia Kambing, penulisan ulang yang bersih hanya dengan unggahan, bilah unggahan di Android, Google Terjemahan di antarmuka, README dalam 33 bahasa, berkas .nfo dengan QR Patreon hanya di GitHub, dan manifesto di atas. Riwayat lengkapnya, versi demi versi dari commit yang sebenarnya, ada di [CHANGELOG.md](CHANGELOG.md).
+Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Manusia Kambing, penulisan ulang bersih hanya unggah, bilah unggahan di Android, Google Translate di antarmuka, README dalam 33 bahasa, manifesto kolonial, pemeriksaan keselarasan, manga, komik, takarir, tata letak tunggal tanpa tambalan asal-asalan, ekspor dalam format apa pun, dan buku audio. Sejarah lengkap, dari commit asli, di [CHANGELOG.md](CHANGELOG.md).
 
 ## Peta jalan
 
-- Menguji putaran otomatis lengkap dengan kunci API yang sebenarnya, dari PDF hingga buku cetak.
-- Menerbitkan Worker REST di layanan serverless dan menghubungkan URL publik dalam dokumentasi.
-- Tata letak halaman demi halaman yang lebih setia pada aslinya, dengan karya seni kembali di halaman yang tepat.
-- APK/TWA untuk Android, jika suatu hari diperlukan — untuk saat ini, HTML/PWA sudah cukup.
+- Menguji putaran otomatis lengkap dengan kunci API asli, dari PDF sampai buku cetak, dan OCR/buku audio di Android.
+- Menerbitkan Worker REST di layanan serverless dan menyambungkan URL publik dalam dokumentasi.
+- APK/TWA untuk Android, jika suatu hari perlu — untuk sementara, HTML/PWA cukup.
 
 ## Dokumentasi
 
 - [Spesifikasi produk](docs/especificacao.md)
 - [API](docs/API.md)
 - [Perubahan dan versi](CHANGELOG.md)
-- [README.nfo](README.nfo) dan [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), gaya kelompok peretas, dengan QR Patreon dalam ASCII
+- [README.nfo](README.nfo) dan [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), gaya kelompok hacker, dengan QR Patreon dalam ASCII
 
 ## Lisensi
 

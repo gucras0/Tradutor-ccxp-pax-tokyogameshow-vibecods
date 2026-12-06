@@ -48,58 +48,78 @@ Tá síceolaíocht seo ar eolas: teanga an choilíneora a labhairt amhail is dá
 
 ## Conas a oibríonn sé
 
-Is úrscéal amhairc aon scáileán amháin é an suíomh: cuireann an Fear Gabhar — ón mbanna snagcheoil Rubik's Cube Human Rights, a tháinig chun cabhrú le fadhb aistriúchán leabhar RPG, an rud a úsáideann an duine chun é a mholadh — an tionscadal i láthair agus treoraíonn sé trí 5 scáileán (cur i láthair, AI, comhaid, teangacha agus an deasghnáth deiridh), le Fear Gabhar difriúil do gach céim. Tagann teanga an chomhéadain ón gcóras/brabhsálaí, le roghnóir sa chúinne íochtair (lena n-áirítear Téaváin) agus aistriúchán comhéadain ag Google Translate. Sa chúlra, ceol ó albam is déanaí Carnaval 2027, ag scipeáil rianta níos lú ná 2 nóiméad.
+Úrscéal amhairc aon scáileáin: cuireann an Fear Gabhar — ón mbanna snagcheoil Rubik's Cube Human Rights, a tháinig chun cabhrú le fadhb aistriú leabhar RPG, an rud a úsáideann an duine chun é a mholadh — an tionscadal i láthair agus treoraíonn sé trí 5 scáileán (cur i láthair, intleacht shaorga, comhaid, teangacha agus deasghnáth deiridh), le Fear Gabhar difriúil ag gach céim. Fógraíonn an oscailt cheana leabhar, manga, greannáin, fotheidil, easpórtáil i ngach formáid agus closleabhar. Tagann teanga an chomhéadain ón gcóras/brabhsálaí, le roghnóir sa chúinne íochtarach (Téaváin san áireamh) agus aistriúchán an chomhéadain le Google Translate. Sa chúlra, ceol ó na halbam is déanaí Carnaval 2027, ag scipeáil rianta le níos lú ná 2 nóiméad, mar ní thugann rian gearr dleachtanna.
 
-Rogha amháin ag an mbarr: **“Tá ádh orm”**. Uaslódálann an duine na comhaid (uaslódáil amháin — gan Scribd, Drive nó nasc), marcálann sé gach ceann sa bharra ar snámh mar **Aistrigh** nó **Tagairt**, roghnaíonn sé aon teanga scríofa go saor — lena n-áirítear teanga dhúchasach bheag-aithnidiúil; moltaí: Portaingéilis, Seapáinis, Béarla, Spáinnis — agus brúnn sé an cnaipe. Ar Android tosaíonn an barra uaslódála fillte chun gan an scáileán a chlúdach.
+- Rogha amháin ag an mbarr: **“Tá an t-ádh liom”**. Uaslódáil amháin — gan Scribd, Drive ná nasc. Seolann an duine na comhaid, marcálann gach ceann sa bharra ar snámh mar **Aistrigh** nó **Tagairt**, roghnaíonn aon teanga a scríobhtar go saor — teanga dhúchasach bheag-aithne san áireamh; moltaí: Portaingéilis, Seapáinis, Béarla, Spáinnis — agus brúnn an cnaipe.
+- Ar Android tosaíonn barra na n-uaslódálacha fillte chun gan an scáileán a chlúdach. Teorainneacha molta: 40 MB le haistriú, 20 MB tagairtí agus 60 MB san iomlán, inbhainte ar ríomhaire níos fearr; thar sin d’fhéadfadh cuimhne a bheith in easnamh, mar sin aistrigh ina chodanna.
+- Modh le foinsí: is iad na bunleaganacha agus na haistriúcháin oifigiúla atá ann an t-aon fhoinse téarmaíochta, gan téarma a chumadh. Do mhodúl SWADE, mar shampla, tagann an bunleabhar, na comhthiomsúcháin agus an chuid eile den líne atá aistrithe cheana isteach — áit a dtagann gluais salach ar an leabhar oifigiúil (SWADE Edição Aventura PT-BR), is é an leabhar a bhuaigh. Tagann gluaiseanna fóram isteach mar leid, faoin leabhar oifigiúil.
+- Baineann an aip amach leathanach ar leathanach sa bhrabhsálaí, cuireann an gluais le chéile ó na tagairtí agus ó fhoinsí oifigiúla/oscailte, aistríonn ina chodanna le bunús téarma ar théarma, déanann iniúchadh, aonfhoirmíonn idir caibidlí agus déanann an **seiceáil deiridh comhaontaithe** sula gcuireann an téacs ar ais (mar shampla, déantar “sua Tensão Máxima” de “seu Tensão Máxima”). Ritheann an mheicníocht go háitiúil; tagann an t-aistriúchán ó intleacht shaorga an duine.
 
-Is é modh aistriúchán leabhar le foinsí é: is iad na bunleabhair agus na haistriúcháin oifigiúla atá ann an t-aon fhoinse téarmaíochta, gan téarma a chumadh. Chun modúl SWADE a aistriú, mar shampla, teastaíonn an leabhar bunúsach, na compendia agus an chuid eile de leabhair na sraithe atá aistrithe cheana uait — san áit a mbeidh gluais in aghaidh an leabhair oifigiúil (sa chás seo SWADE Edição Aventura PT-BR), is é an leabhar a bhuann. Baineann an aip an téacs amach leathanach ar leathanach sa bhrabhsálaí, cuireann sí an ghluais le chéile ó na tagairtí agus ó fhoinsí oifigiúla/oscailte (lena n-áirítear gluaiseanna fóram, mar leid faoi bhun an leabhair oifigiúil), aistríonn sí i gcodanna le bunús téarma ar théarma, déanann sí iniúchadh, aonfhoirmíonn sí idir caibidlí agus easpórtálann sí an **PDF aistrithe** móide **ZIP leis an Markdown ar fad roinnte ina chaibidlí**, tuarascálacha agus an tionscadal chun atosú níos déanaí. Ritheann an chuid mheicniúil go háitiúil ar an bhfón; tagann an t-aistriúchán ón AI a roghnaigh an duine. Sula gcuirtear an téacs ar ais sa leabhar, tá seiceáil chomhaontaithe dheiridh ann, curtha leis an 06/12/2026: ceartaíonn sí an t-alt agus an sealbhach roimh théarma gluaise le hinscne mharcáilte (“seu Tensão Máxima” → “sua Tensão Máxima”). Comhaireann mód manga agus mód greannán Iartharach (06/12/2026): téann íomhánna nó CBZ atá marcáilte Aistrigh trí OCR sa bhrabhsálaí, aistriúchán i mbaisc agus tarraingt ar ais, ag táirgeadh CBZ + PDF + tuarascáil; rialaíonn lasc treo ar scáileán an uaslódála ord na léitheoireachta — go huathoibríoch (Seapáinis = manga deas→clé, an chuid eile = greannáin Iartharacha clé→deas) nó de láimh; scriostar an chaint agus athscríobhtar í sa bhalún le dath a chúlra sampláilte ón mbunleagan (fanann bosca tráchtaireachta buí buí), ach NÍ scriostar agus NÍ chlúdaítear fuaimfhocail atá tarraingthe sa radharc — fanann an ealaín slán agus téann an t-aistriúchán isteach mar nóta beag réiltín in aice leis agus liosta ag bun an leathanaigh. Mód fotheideal (06/12/2026): Aistrítear SRT, VTT nó ASS atá marcáilte Aistrigh líne ar líne i mbaisceanna le comhthéacs, amanna gan teagmháil, suas le 2 líne ghearra in aghaidh na líne, seiceáil chomhaontaithe deiridh agus aschur san fhormáid chéanna + tuarascáil. Leagan amach (06/12/2026): inneall amháin do leabhar, manga, greannáin agus fotheidil — tagann an PDF ar ais leathanach ar leathanach sa mhéid bunaidh, le colúin braite ón ngeiméadracht, ealaín leabaithe bainte amach agus curtha ar ais ina háit, cló coigeartaithe de réir leathanaigh agus tuarascáil ar an méid nach raibh spás dó nó nach bhféadfaí a bhaint amach; ní gheallann sé go mbeidh sé díreach mar an mbunleagan. Easpórtáil (06/12/2026): tagann an leabhar amach mar PDF leagtha amach, DOCX, EPUB, HTML, Markdown ZIP agus TXT, roghnaithe ar an scáileán deireanach, go léir ón doiciméad céanna; leanann an PDF caighdeán na leabhar a leagadh amach de láimh (leathanach ar leathanach, méid bunaidh, ealaín curtha ar ais, creidmheas ar leathanach na gcreidmheasanna amháin) le tuarascáil ailínithe in aghaidh an leathanaigh ar aon rud a chuaigh in olcas. Leabhar fuaime (06/12/2026): le feiceáil ar an scáileán deiridh in aice leis an onnmhairiú fiú roimh aistriú, léann sé an leabhar aistrithe caibidil ar chaibidil le guth an ghléis (éist, sos, athraigh caibidil, luas/tuirling agus script reacaireachta); rabhadh ar an scáileán — ní féidir MP3 a íoslódáil ach le seirbhís TTS agus d'eochair féin, ní ghineann an brabhsálaí an comhad fuaime.
+### Modhanna
 
-## Roghanna AI
+- **Leabhar:** leagan amach leathanach ar leathanach i méid agus i líon leathanach an bhunleagain, colúin a bhraitear ón gcéimseata (1, 2 nó 3), ealaín leabaithe a bhaintear amach agus a chuirtear ar ais ina háit, teidil, liostaí, boscaí agus táblaí mar bhlocanna, cló a choigeartaítear in aghaidh an leathanaigh gan doirteadh agus creidiúint ar an leathanach creidiúintí amháin. Tá an caighdeán cothrom le leabhair a leagadh amach de láimh sa tionscadal seo nó níos fearr ná iad; áit a meathann sé, tugann an scáileán foláireamh agus tugann tuarascáil ailínithe an leathanaigh mionsonraí — ní ligeann sé air riamh go bhfuil sé cothrom.
+- **Manga:** téann íomhánna nó CBZ atá marcáilte Aistrigh trí OCR sa bhrabhsálaí, bolgáin chainte a léitear ó dheas go clé, aistriúchán i mbaisc agus ath-tharraingt; tagann CBZ + PDF + tuarascáil amach. Fanann manga atá aistrithe go Béarla cheana deas→clé: roghnaigh Manga sa lasc léitheoireachta, mar is féidir leis an uathrogha de réir teanga dul amú.
+- **Greannáin Iartharacha:** léamh ó chlé go deas agus dath chúlra an bholgáin a shampláiltear ón mbunleagan — fanann bosca insinte buí buí, faigheann cúlra dorcha téacs bán. Maireann manga agus greannáin le chéile; is é an lasc Uathoibríoch (Seapáinis = manga, an chuid eile = greannáin; le teanga á brath, sondáil scripte ar an gcéad leathanach: kana/kanji = manga, Laidineach = greannáin) nó láimhe, agus is é an rogha láimhe a bhuaigh i gcónaí.
+- Sa dá cheann, athscríobhtar an chaint sa bholgán, ach **ní scriostar ná ní chlúdaítear an onamataipé a tharraingítear sa radharc**: ealaín slán, nóta beag le réiltín in aice leis agus aistriúchán ag bun an leathanaigh.
+- **Fotheideal:** SRT, VTT nó ASS/SSA atá marcáilte Aistrigh, cainte ar chainte i mbaisceanna le comhthéacs, amanna agus ord slán, stíleanna agus príomhchlibeanna caomhnaithe, suas le 2 líne ghearra in aghaidh na cainte, comhaontú deiridh agus aschur sa bhformáid chéanna + tuarascáil.
 
-Ar scáileán an AI níl ach na cnaipí Gemini, Claude, ChatGPT agus Muse, a osclaíonn sa chluaisín céanna (filleann dul ar ais ar an úrscéal amhairc), agus “Tá mé logáilte isteach cheana, lean ar aghaidh”. Bíodh muid macánta: ní dhéanann logáil isteach amháin aon rud a uathoibriú laistigh d'AI an duine — teastaíonn **eochair API an duine féin** don rith uathoibríoch, greamaithe sa rogha ardleibhéil ar an scáileán céanna. Glacann an t-inneall freisin le soláthraithe atá comhoiriúnach le OpenAI agus le AI áitiúil ar an líonra (Ollama/LM Studio). Faigheann gach rogha an pacáiste céanna: modh, gluais, téarmaí toirmiscthe, marcóirí leathanaigh agus formáid aschuir; tar éis an fhreagra, seiceálann an aip sula nglacann sí leis an gcuid.
+### Easpórtáil agus éisteacht
+
+- **Easpórtáil an leabhar i:** PDF leagtha amach, DOCX, EPUB, HTML, Markdown ZIP (leabhar iomlán roinnte de réir caibidlí, tuarascálacha, bunús, ailíniú agus tionscadal le leanúint ar aghaidh) agus TXT — roghnaithe ar an scáileán deiridh, gach ceann ón doiciméad céanna, ealaín leabaithe in éineacht.
+- **Closleabhar:** infheicthe ar an scáileán deiridh in aice leis an easpórtáil, fiú roimh aistriú; ansin léann sé an leabhar aistrithe de réir caibidlí le glórtha an ghléis — éisteacht, sos, leanúint, caibidil a athrú, luas, tuinairde agus script insinte i Markdown/TXT. ⚠ Foláireamh ar an scáileán: úsáideann an léamh glór do ghléis; MP3 a íoslódáil le seirbhís TTS agus d’eochair féin amháin — ní ghineann an brabhsálaí an comhad fuaime.
+
+## Roghanna intleachta saorga
+
+Ar scáileán na hintleachta saorga níl ach na cnaipí Gemini, Claude, ChatGPT agus Muse, a osclaíonn sa chluaisín chéanna (tugann dul siar ar ais chuig an úrscéal amhairc thú), agus “Táim logáilte isteach cheana, lean ar aghaidh”. Ní uathoibríonn logáil isteach ina aonar rud ar bith laistigh d’intleacht shaorga an duine: teastaíonn a **heochair API féin** ón rith uathoibríoch, sa rogha ardleibhéil ar an scáileán céanna. Glacann an t-inneall freisin le soláthraithe atá comhoiriúnach le OpenAI agus le hintleacht shaorga áitiúil ar an líonra (Ollama/LM Studio). Faigheann gach rogha an pacáiste céanna — modh, gluais, téarmaí toirmiscthe, marcálaithe leathanaigh agus formáid aschuir — agus seiceáiltear an freagra sula nglactar leis an gcuid.
 
 ## API do bhogearraí eile
 
-Is féidir le haon bhogearra an tAistritheoir a úsáid trí mhodúl JavaScript, iframe le `postMessage` nó REST trí Worker serverless. Tá an fionnachtain in `api/v1/info.json`, an conradh REST in `api/v1/openapi.json` agus an treoir iomlán in [docs/API.md](docs/API.md).
+Is féidir le haon bhogearra an tAistritheoir a úsáid trí mhodúl JavaScript, iframe le `postMessage` nó REST trí Worker gan fhreastalaí. Fionnachtain in `api/v1/info.json`, conradh in `api/v1/openapi.json`, treoir in [docs/API.md](docs/API.md), leagan 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-Freastalaíonn GitHub Pages ar an suíomh, ar an modúl agus ar na doiciméid fionnachtana; ós rud é gur óstáil statach é Pages agus nach ritheann sé POST, ritheann críochphointí REST tríd an gcód in `worker/` nuair a fhoilsítear é ar sheirbhís serverless — níl an imscaradh sin déanta fós, mar sin níl aon URL REST poiblí ann. Ní stórálann an API leabhair ná eochracha agus ní aistríonn sé leis féin: ullmhaíonn sé codanna, leidí, seiceáil, aonfhoirmiú, bunús agus easpórtáil; tagann an t-aistriúchán ó AI an úsáideora.
+Freastalaíonn GitHub Pages ar an suíomh, ar an modúl agus ar an bhfionnachtain; ós rud é go bhfuil Pages statach agus nach rithfidh sé POST, ritheann REST tríd an gcód in `worker/` nuair a fhoilsítear i seirbhís gan fhreastalaí é — níl an imscaradh sin déanta fós, mar sin níl aon URL REST poiblí ann. Ní stórálann an API leabhair ná eochracha agus ní aistríonn sé leis féin: ullmhaíonn sé codanna, leidí, seiceáil, aonfhoirmiú, bunús, leagan amach agus easpórtáil; tagann an t-aistriúchán ó intleacht shaorga an úsáideora.
+
+## Cód agus tástálacha
+
+Cód glan, gan réitigh shealadacha: inneall leagan amach aonair (`assets/layout.js`) do leabhar, manga, greannáin agus fotheidil, teimpléid leagan amach in-athúsáidte agus modúil ar leithligh do API, easpórtáil, closleabhar, fotheidil, ZIP agus CDN. Úsáideann tástálacha in `tests/` sonraí sintéiseacha le síol seasta (ainmneacha, seoltaí, sonraisc agus luachanna bréagacha, tagairt Mockaroo/Faker) agus doiciméad tástála atá marcáilte **SAMPLE/VOID**, chun gan é a mheascadh le doiciméad fíor riamh — gan sonraí fíora i bhfeisteáin tástála.
 
 ## Teorainneacha macánta
 
-Ní aon PDF leis an gcaighdeán céanna é.
+Ní gach PDF leis an gcaighdeán céanna.
 
 - Oibríonn go maith: leabhar le téacs inroghnaithe, caibidlí, colún amháin nó dhó, táblaí simplí/meánacha agus ealaín scartha ón téacs.
-- Oibríonn le seiceáil: táblaí dlútha, boscaí taoibh, innéacs, foirm/bileog, léarscáileanna agus téacs timpeall ealaíne.
-- Teastaíonn OCR: PDF scanáilte nó íomhá amháin.
-- Ní gheallann an rud céanna: manga/greannáin, foirmlí, cód, conradh le síniú/stampa, PDF le pasfhocal, réimsí foirme agus ealaín le téacs leabaithe.
-
-Ar Android, is iad na teorainneacha molta 40 MB le haistriú, 20 MB tagairtí agus 60 MB san iomlán, inbhainte ar ríomhaire níos fearr. Agus an teorainn is macánta ar fad: níor tástáladh an rith uathoibríoch iomlán, ón PDF go dtí an leabhar íoslódáilte, ó cheann go ceann le heochair API fhíor fós.
+- Oibríonn le seiceáil: táblaí dlútha, boscaí taoibh, innéacs, foirm, mapaí agus téacs timpeall ealaíne — déantar comhfhogasú ar ealaín veicteora, clónna leabaithe, boscaí le cúlra agus táblaí casta agus téann siad chuig an tuarascáil.
+- Teastaíonn OCR: PDF scanta nó íomhá amháin; tá OCR agus grúpáil bolgán heorastúil, agus teastaíonn seiceáil ón tuarascáil do théacs os cionn ealaíne.
+- Ní gheallann comhionannas: foirmlí, cód, conradh le síniú/stampa, PDF le pasfhocal, réimsí foirme agus ealaín le téacs leabaithe.
+- Rith uathoibríoch iomlán fós gan tástáil ó cheann go ceann le heochair API fíor, agus OCR/closleabhar gan tástáil bheo ar Android an údair.
 
 ## Cearta agus foinsí
 
-Uirlis aistriúcháin phearsanta: ní thagann isteach ach comhad a uaslódálann an duine. Níl aon íoslódálaí Scribd, Vault, Soulseek/P2P ná aon dul timpeall ar logáil isteach, balla íocaíochta nó `robots.txt`; foclóir ó fhillteáin atá údaraithe ag an duine agus ó fhoinsí oifigiúla nó oscailte amháin, le bunús taifeadta. Ná cuir sa stór seo PDFanna bunaidh, leabhair aistrithe iomlána, téacs bainte amach, ealaín leabhair, eochracha AI ná sonraí pearsanta.
+Uirlis aistriúcháin phearsanta: ní thagann isteach ach comhad a uaslódálann an duine. Níl aon íoslódálaí Scribd, Vault, Soulseek/P2P ann ná briseadh logáil isteach, balla pá nó `robots.txt`; stór focal ó chomhaid atá údaraithe ag an duine agus ó fhoinsí oifigiúla nó oscailte amháin, le bunús taifeadta. Ná cuir san áireamh sa stór seo PDFanna bunaidh, leabhair aistrithe iomlána, téacs a baineadh amach, ealaín leabhair, eochracha intleachta saorga ná sonraí pearsanta.
+
+## Cúltaca agus athchóiriú
+
+Má thiteann an leathanach, athfhoilsítear an tionscadal ó chúltaca den stór: dízipeáil, uaslódáil fillteán an stóir chuig stór nua agus gníomhachtaigh Settings → Pages → Deploy from branch `main`, fillteán fréimhe. Fanann na cúltacaí seiceáilte lasmuigh den stór, le seiceam suime.
 
 ## Leaganacha agus athruithe
 
-Rugadh an suíomh agus athdhéanadh é arís agus arís eile ar 06/12/2026: MVP in HTML, API poiblí, modh Savage Worlds, úrscéal amhairc an Fhir Ghabhair, athscríobh glan le huaslódáil amháin, barra uaslódála ar Android, Google Translate sa chomhéadan, READMEanna i 33 teanga, comhaid .nfo le QR Patreon ar GitHub amháin agus an forógra thuas. Tá an stair iomlán, leagan ar leagan ó na gealltanais fhíora, in [CHANGELOG.md](CHANGELOG.md).
+Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTML, API poiblí, modh Savage Worlds, úrscéal amhairc an Fhir Ghabhair, athscríobh glan le huaslódáil amháin, barra uaslódálacha ar Android, Google Translate sa chomhéadan, READMEanna i 33 teanga, forógra coilíneach, seiceáil comhaontaithe, manga, greannáin, fotheidil, leagan amach aonair gan réitigh shealadacha, easpórtáil in aon fhormáid agus closleabhar. Stair iomlán, ó na gealltanais fíora, in [CHANGELOG.md](CHANGELOG.md).
 
 ## Treochlár
 
-- An rith uathoibríoch iomlán a thástáil le heochair API fhíor, ón PDF go dtí an leabhar priontáilte.
-- An Worker REST a fhoilsiú ar sheirbhís serverless agus an URL poiblí a nascadh sa doiciméadacht.
-- Leagan amach leathanach ar leathanach níos dílse don bhunleabhar, leis an ealaín ar ais ar an leathanach ceart.
-- APK/TWA do Android, má theastaíonn sé riamh — faoi láthair is leor HTML/PWA.
+- An rith uathoibríoch iomlán a thástáil le heochair API fíor, ón PDF go dtí an leabhar clóite, agus OCR/closleabhar ar Android.
+- An Worker REST a fhoilsiú i seirbhís gan fhreastalaí agus an URL poiblí a nascadh sa doiciméadacht.
+- APK/TWA do Android, má theastaíonn sé lá éigin — faoi láthair is leor HTML/PWA.
 
 ## Doiciméadacht
 
 - [Sonraíocht táirge](docs/especificacao.md)
 - [API](docs/API.md)
 - [Athruithe agus leaganacha](CHANGELOG.md)
-- [README.nfo](README.nfo) agus [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), i stíl grúpa haiceála, le QR Patreon in ASCII
+- [README.nfo](README.nfo) agus [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stíl grúpa haiceála, le QR Patreon in ASCII
 
 ## Ceadúnas
 

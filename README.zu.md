@@ -48,62 +48,82 @@ Isayikholoji yalokhu iyaziwa: ukukhuluma ulimi lomkoloni sengathi kusondela ekub
 
 ## Isebenza kanjani
 
-Iwebhusayithi iyinoveli ebonwayo yesikrini esisodwa: Indoda Yembuzi — yeqembu le-jazz i-Rubik's Cube Human Rights, eyafika ukuzosiza ngenkinga yokuhumusha incwadi ye-RPG, lokho umuntu akusebenzisela ukuyidumisa — yethula iphrojekthi futhi iqondise ezikrinini ezi-5 (isethulo, ubuhlakani bokwenziwa, amafayela, izilimi kanye nesiko lokugcina), ngeNdoda Yembuzi ehlukile esigabeni ngasinye. Ulimi lwesikhombimsebenzisi luvela ohlelweni/esipheqululini, ngesikhethi ekhoneni elingaphansi (kufaka phakathi iTaiwan) nokuhunyushwa kwesikhombimsebenzisi yi-Google Translate. Ngemuva, umculo wama-albhamu akamuva e-Carnaval 2027, eqa izingoma ezingaphansi kwemizuzu emi-2.
+Inoveli ebonwayo yesikrini esisodwa: iNdoda yeMbuzi — evela eqenjini le-jazz i-Rubik's Cube Human Rights, eze ukuzosiza ngenkinga yokuhumusha incwadi ye-RPG, lokho umuntu akusebenzisela ukuyidumisa — yethula iphrojekthi futhi ihole ezikrinini ezi-5 (ukwethula, ubuhlakani bokwenziwa, amafayela, izilimi nomkhosi wokugcina), kuneNdoda yeMbuzi ehlukile esigabeni ngasinye. Ukuvula sekumemezela incwadi, i-manga, amakhathuni, imibhalo engezansi, ukuthumela ngawo wonke amafomethi nencwadi elalelwayo. Ulimi lwesixhumi esibonakalayo luvela ohlelweni/isiphequluli, kunesikhethi ekhoneni elingezansi (kuhlanganise ne-Taiwan) nokuhunyushwa kwesixhumi esibonakalayo nge-Google Translate. Ngemuva, umculo wama-albhamu akamuva e-Carnaval 2027, weqa izingoma ezingaphansi kwemizuzu emi-2, ngoba ingoma emfushane ayilethi izimali zobunikazi.
 
-Inketho eyodwa kuphela phezulu: **“Nginenhlanhla”**. Umuntu ulayisha amafayela (ukulayisha kuphela — akukho Scribd, Drive noma isixhumanisi), amaka ngalinye kubha entantayo njengokuthi **Humusha** noma **Inkomba**, akhethe noma yiluphi ulimi olubhalwe ngokukhululeka — kufaka phakathi ulimi lomdabu olungaziwa kakhulu; iziphakamiso: isiPutukezi, isiJapane, isiNgisi, isiSpanish — bese ecindezela inkinobho. Ku-Android ibha yokulayisha iqala igoqiwe ukuze ingasibekeli isikrini.
+- Inketho eyodwa kuphela phezulu: **“Ngizizwa nginenhlanhla”**. Ukulayisha kuphela — akukho Scribd, Drive noma isixhumanisi. Umuntu uthumela amafayela, amaka ngalinye kubha entantayo njengokuthi **Humusha** noma **Isinkomba**, akhethe noma yiluphi ulimi olubhalwa ngokukhululekile — kuhlanganise nolimi lwendabuko olwaziwa kancane; iziphakamiso: isiPutukezi, isiJapane, isiNgisi, isiSpanishi — bese ecindezela inkinobho.
+- Ku-Android ibha yokulayisha iqala igoqiwe ukuze ingasibeki isikrini. Imikhawulo enconywayo: 40 MB ukuhumusha, 20 MB yezinkomba no-60 MB sezizonke, engasuswa kukhompyutha engcono; ngaphezu kwalokho inkumbulo ingase ishode, ngakho humusha ngezingxenye.
+- Indlela enemithombo: okwangempela nezihumusho ezisemthethweni ezikhona kuwukuphela komthombo wamagama asetshenziswayo, akukho gama elisungulwayo. Ngemojuli ye-SWADE, ngokwesibonelo, kungena incwadi eyisisekelo, amaqoqo nolunye uchungechunge olusuvele luhunyushiwe — lapho uhlu lwamagama luphikisana nencwadi esemthethweni (SWADE Edição Aventura PT-BR), kusebenza incwadi. Uhlu lwamagama lwezinkundla lungena njengomkhondo, ngaphansi kwencwadi esemthethweni.
+- Uhlelo lokusebenza lukhipha ikhasi ngekhasi esipheqululini, luhlanganisa uhlu lwamagama ezinkombeni nasemithonjeni esemthethweni/evulekile, luhumusha ngezingxenye ngomsuka wegama ngegama, luhlola, lwenze kufane phakathi kwezahluko futhi lenze **ukuhlola kokugcina kokuvumelana** ngaphambi kokubuyisela umbhalo (ngokwesibonelo, “seu Tensão Máxima” kuba “sua Tensão Máxima”). Indlela yokusebenza isebenza endaweni; ukuhumusha kuvela ebuhlakanini bokwenziwa bomuntu.
 
-Indlela iyileyo yokuhumusha izincwadi ngemithombo: okwangempela nezinguqulo ezisemthethweni ezikhona kuwukuphela komthombo wamagama, alikho igama elisungulwayo. Ukuhumusha imodyuli ye-SWADE, ngokwesibonelo, udinga incwadi eyisisekelo, ama-compendium kanye nezincwadi ezisele zochungechunge esezihunyushiwe — lapho isichazamazwi siphikisana nencwadi esemthethweni (kulokhu i-SWADE Edição Aventura PT-BR), incwadi iyasebenza. Uhlelo lukhipha umbhalo ikhasi ngekhasi esipheqululini, luhlanganisa isichazamazwi ezinkombeni nasemithonjeni esemthethweni/evulekile (kufaka phakathi izichazamazwi zeforamu, njengomkhondo ngaphansi kwencwadi esemthethweni), luhumusha ngezingxenye ngomsuka wegama ngegama, luhlola, lwenze kufane phakathi kwezahluko futhi lukhiphe **i-PDF ehunyushiwe** kanye **ne-ZIP ene-Markdown yonke ehlukaniswe ngezahluko**, imibiko kanye nephrojekthi yokuqhubeka kamuva. Ingxenye yomshini isebenza endaweni efonini; ukuhumusha kuvela ebuhlakanini bokwenziwa obukhethwe ngumuntu. Ngaphambi kokuba umbhalo ubuyiselwe encwadini, kunokuhlola kokugcina kokuvumelana, okwengezwe ngomhla ka-06/12/2026: kulungisa i-athikili nesabizwana sobunikazi ngaphambi kwegama lesichazamazwi elinobulili obumakiwe (“seu Tensão Máxima” → “sua Tensão Máxima”). Imodi ye-manga namakhomikhi aseNtshonalanga (06/12/2026): izithombe noma ama-CBZ amakwe ngokuthi **Humusha** adlula ku-OCR esipheqululini, ukuhumusha ngamaqoqo nokudweba kabusha, kuphuma i-CBZ + PDF + umbiko; iswishi yesiqondiso esikrinini sokulayisha inquma ukulandelana kokufunda — ngokuzenzakalelayo (isiJapane = i-manga ukusuka kwesokudla kuya kwesokunxele, okunye = amakhomikhi aseNtshonalanga ukusuka kwesokunxele kuya kwesokudla) noma ngesandla; inkulumo iyasulwa futhi ibhalwe kabusha ebhamuzeni, umbala wasemuva walo othathwe kweyokuqala (ibhokisi lokulandisa eliphuzi lihlala liphuzi), kodwa i-onomatopoeia edwetshwe endaweni AYISULWA futhi AYISIBEKELWA — ubuciko buhlala bungathintekile futhi ukuhumusha kungena njengenothi elincane elinenkanyezi eceleni kanye nohlu phansi ekhasini. Imodi yemibhalo engezansi (06/12/2026): I-SRT, VTT noma i-ASS emakwe ukuthi ihunyushwe ihunyushwa umugqa ngomugqa ngamaqoqo anomongo, izikhathi zingathintwanga, kufika emigqeni emifushane emi-2 ngomugqa ngamunye, ukuhlolwa kokugcina kokuvumelana kanye nokukhipha ngefomethi efanayo + umbiko. Ukuhleleka kwamakhasi (06/12/2026): injini eyodwa yencwadi, i-manga, amakhomikhi nemibhalo engezansi — i-PDF ibuyela ikhasi ngekhasi ngosayizi wokuqala, namakholomu atholwa kusuka ku-jiyomethri, ubuciko obufakiwe obukhishiwe babuyiselwa endaweni yabo, ifonti elungiswa ngekhasi ngalinye kanye nombiko walokho okungangeni noma okungakwazanga ukukhishwa; ayithembisi ukufana nokokuqala. Ukuthekelisa (06/12/2026): incwadi iphuma njenge-PDF ehleliwe, DOCX, EPUB, HTML, Markdown ZIP ne-TXT, kukhethwa esikrinini sokugcina, konke kusuka kudokhumenti efanayo; i-PDF ilandela izinga lezincwadi ezihlelwe ngesandla (ikhasi ngekhasi, usayizi wokuqala, ubuciko bubuyiselwe, ikhredithi ekhasini lekhredithi kuphela) nombiko wokuqondanisa ngekhasi ngalinye nganoma yini eyehlile. Incwadi elalelwayo (06/12/2026): ibonakala esikrinini sokugcina eduze kokuthumela ngaphandle ngisho nangaphambi kokuhumusha, ifunda incwadi ehunyushiwe ngezahluko ngezwi ledivayisi (lalela, misa kancane, shintsha isahluko, ijubane/iphimbo nombhalo wokulandisa); isixwayiso esikrinini — ukulanda i-MP3 kuphela ngesevisi ye-TTS nokhiye wakho, isiphequluli asilidali ifayela lomsindo.
+### Izindlela
+
+- **Incwadi:** ukuhlelwa kwekhasi ngekhasi ngosayizi nenani lamakhasi okwangempela, amakholomu atholwa kujometri (1, 2 noma 3), ubuciko obufakiwe bukhishiwe futhi babuyiselwa endaweni yabo, izihloko, uhlu, amabhokisi namathebula njengamabhulokhi, ifonti ilungiswa ngekhasi ngaphandle kokuchichima futhi ukubonga kusekhasini lokubonga kuphela. Izinga lilingana noma lingcono kunezincwadi ezihlelwe ngesandla kule phrojekthi; lapho lehlisa khona, isikrini siyaxwayisa futhi umbiko wokuhambisana kwekhasi unemininingwane — awuzenzi sengathi uyalingana.
+- **I-Manga:** izithombe noma i-CBZ emakwe ngokuthi Humusha idlula ku-OCR esipheqululini, amabhamuza enkulumo afundwa ukusuka kwesokudla kuya kwesokunxele, ukuhumusha ngenqwaba nokudweba kabusha; kuphuma i-CBZ + PDF + umbiko. I-manga eseyihunyushelwe esiNgisini ihlala kwesokudla→kwesokunxele: khetha i-Manga kuswishi yokufunda, ngoba ukuzikhethela ngolimi kungaphutha.
+- **Amakhathuni aseNtshonalanga:** ukufunda ukusuka kwesokunxele kuya kwesokudla nombala wangemuva webhamuza othathwe kokwangempela — ibhokisi lokulandisa eliphuzi lihlala liphuzi, ingemuva elimnyama lithola umbhalo omhlophe. I-manga namakhathuni kuhlala ndawonye; iswishi ithi Okuzenzakalelayo (isiJapane = manga, okunye = amakhathuni; ngolimi ekutholeni, ukuhlola umbhalo ekhasini lokuqala: i-kana/kanji = manga, isiLatini = amakhathuni) noma ngesandla, futhi ukukhetha ngesandla kuhlala kuphethe.
+- Kokubili, inkulumo ibhalwa kabusha ebhamuzeni, kodwa **igama elilingisa umsindo elidwetshwe esigcawini alisuswa futhi alimbozwa**: ubuciko bungathintekile, inothi elincane nenkanyezi eduze kwalo nokuhumusha ezansi kwekhasi.
+- **Imibhalo engezansi:** i-SRT, VTT noma ASS/SSA emakwe ngokuthi Humusha, inkulumo ngenkulumo ngamaqoqo anomongo, izikhathi nokulandelana kungathintekile, izitayela namathegi amakhulu kugcinwe, kufika emigqeni emi-2 emifushane ngenkulumo ngayinye, ukuvumelana kokugcina nokuphuma ngefomethi efanayo + umbiko.
+
+### Thumela futhi ulalele
+
+- **Thumela incwadi ku:** i-PDF ehleliwe, DOCX, EPUB, HTML, Markdown ZIP (incwadi yonke ihlukaniswe ngezahluko, imibiko, umsuka, ukuhambisana nephrojekthi yokuqhubeka) ne-TXT — kukhethwe esikrinini sokugcina, konke kudokhumenti efanayo, ubuciko obufakiwe ndawonye.
+- **Incwadi elalelwayo:** ibonakala esikrinini sokugcina eduze nokuthumela, ngisho ngaphambi kokuhumusha; bese ifunda incwadi ehunyushiwe ngezahluko ngamazwi edivayisi — lalela, misa kancane, qhubeka, shintsha isahluko, isivinini, iphimbo nombhalo wokulandisa ku-Markdown/TXT. ⚠ Isixwayiso esikrinini: ukufunda kusebenzisa izwi ledivayisi yakho; ukulanda i-MP3 ngesevisi ye-TTS nokhiye wakho kuphela — isiphequluli asilidali ifayela lomsindo.
 
 ## Izinketho zobuhlakani bokwenziwa
 
-Esikrinini sobuhlakani bokwenziwa kunezinkinobho ze-Gemini, Claude, ChatGPT ne-Muse kuphela, ezivuleka kuthebhu efanayo (ukubuyela kukubuyisela kunoveli ebonwayo), kanye nokuthi “Sengingene, qhubeka”. Masibe qotho: ukungena kukodwa akwenzi lutho ngokuzenzakalelayo ngaphakathi kobuhlakani bokwenziwa bomuntu — umjikelezo ozenzakalelayo udinga **ukhiye we-API womuntu uqobo**, onamathiselwe enkethweni ethuthukile esikrinini esifanayo. Injini iphinde yamukele abahlinzeki abahambisana ne-OpenAI kanye nobuhlakani bokwenziwa bendawo kunethiwekhi (Ollama/LM Studio). Inketho ngayinye ithola iphakheji efanayo: indlela, isichazamazwi, amagama avinjelwe, izimpawu zekhasi kanye nefomethi yokukhipha; ngemva kwempendulo, uhlelo luhlola ngaphambi kokwamukela ingxenye.
+Esikrinini sobuhlakani bokwenziwa kunezinkinobho ze-Gemini, Claude, ChatGPT ne-Muse kuphela, ezivuleka kuthebhu efanayo (ukubuyela emuva kukubuyisela kunoveli ebonwayo), kanye nokuthi “Sengingenile, qhubeka”. Ukungena kukodwa akuzenzeli lutho ngaphakathi kobuhlakani bokwenziwa bomuntu: ukusebenza okuzenzakalelayo kudinga **ukhiye wakhe we-API**, enkethweni ethuthukisiwe yesikrini esifanayo. Injini yamukela nabahlinzeki abahambisana ne-OpenAI nobuhlakani bokwenziwa bendawo kunethiwekhi (Ollama/LM Studio). Inketho ngayinye ithola iphakheji elifanayo — indlela, uhlu lwamagama, amagama avinjelwe, izimpawu zekhasi nefomethi yokuphuma — futhi impendulo iyahlolwa ngaphambi kokwamukela ingxenye.
 
 ## I-API yezinye izinhlelo
 
-Noma yiluphi uhlelo lungasebenzisa Umhumushi ngemodyuli ye-JavaScript, i-iframe ene-`postMessage` noma i-REST nge-Worker engenaseva. Ukutholakala kuku-`api/v1/info.json`, inkontileka ye-REST ku-`api/v1/openapi.json` kanye nomhlahlandlela ophelele ku-[docs/API.md](docs/API.md).
+Noma yiluphi uhlelo lungasebenzisa Umhumushi ngemojuli ye-JavaScript, i-iframe ene-`postMessage` noma i-REST nge-Worker engenaseva. Ukutholakala ku-`api/v1/info.json`, inkontileka ku-`api/v1/openapi.json`, umhlahlandlela ku-[docs/API.md](docs/API.md), inguqulo 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-I-GitHub Pages isebenzela iwebhusayithi, imodyuli kanye nemibhalo yokutholakala; njengoba i-Pages iyindawo yokusingatha emile futhi ayisebenzisi i-POST, izindawo zokugcina ze-REST zisebenza ngekhodi ku-`worker/` lapho ishicilelwa kusevisi engenaseva — lokho kuthunyelwa akukakenziwa, ngakho akukho URL ye-REST yomphakathi. I-API ayigcini izincwadi noma okhiye futhi ayihumushi yodwa: ilungisa izingxenye, izikhuthazo, ukuhlola, ukufanisa, umsuka nokukhipha; ukuhumusha kuvela ebuhlakanini bokwenziwa balowo olisebenzisayo.
+I-GitHub Pages isebenzela isayithi, imojuli nokutholakala; njengoba i-Pages imile futhi ingasebenzisi i-POST, i-REST isebenza ngekhodi eku-`worker/` lapho ishicilelwa kusevisi engenaseva — lokho kuthunyelwa akukenziwa, ngakho ayikho i-URL ye-REST yomphakathi. I-API ayigcini zincwadi noma okhiye futhi ayihumushi yodwa: ilungisa izingxenye, iziyalelo, ukuhlola, ukwenza kufane, umsuka, ukuhlelwa nokuthumela; ukuhumusha kuvela ebuhlakanini bokwenziwa bomsebenzisi.
+
+## Ikhodi nokuhlola
+
+Ikhodi ehlanzekile, ngaphandle kwezixazululo zesikhashana: injini eyodwa yokuhlela (`assets/layout.js`) yencwadi, i-manga, amakhathuni nemibhalo engezansi, izifanekiso zokuhlela ezisebenziseka kabusha namamojuli ahlukene e-API, ukuthumela, incwadi elalelwayo, imibhalo engezansi, i-ZIP ne-CDN. Ukuhlola ku-`tests/` kusebenzisa idatha yokwenziwa enembewu engashintshi (amagama, amakheli, ama-invoyisi namanani angamanga, isinkomba se-Mockaroo/Faker) nedokhumenti yokuhlola emakwe **SAMPLE/VOID**, ukuze ingalokothi ididaniswe nedokhumenti yangempela — ayikho idatha yangempela ezintweni zokuhlola.
 
 ## Imikhawulo eqotho
 
-Akuyona yonke i-PDF enekhwalithi efanayo.
+Akuyona yonke i-PDF enezinga elifanayo.
 
-- Isebenza kahle: incwadi enombhalo okhethekayo, izahluko, ikholomu eyodwa noma amabili, amathebula alula/aphakathi kanye nobuciko obuhlukile embhalweni.
-- Isebenza nokuhlola: amathebula aminyene, amabhokisi aseceleni, inkomba, ishidi lomlingiswa/ifomu, amamephu kanye nombhalo ozungeze ubuciko.
-- Idinga i-OCR: i-PDF eskeniwe noma isithombe kuphela.
-- Ayithembisi okufanayo: i-manga/amahlaya, amafomula, ikhodi, isivumelwano esinesiginesha/isitembu, i-PDF enephasiwedi, izinkundla zefomu kanye nobuciko bombhalo oshumekiwe.
-
-Ku-Android, imikhawulo enconywayo ingama-40 MB okuhumusha, ama-20 MB ezinkomba kanye nama-60 MB esewonke, asuswayo kukhompyutha engcono. Futhi umkhawulo oqotho kunayo yonke: umjikelezo ophelele ozenzakalelayo, kusuka ku-PDF kuya encwadini elandiwe, awukahlolwa kusuka ekuqaleni kuya ekugcineni ngokhiye we-API wangempela.
+- Isebenza kahle: incwadi enombhalo okhethekayo, izahluko, ikholomu eyodwa noma emibili, amathebula alula/aphakathi nobuciko obuhlukaniswe nombhalo.
+- Isebenza nokuhlola: amathebula aminyene, amabhokisi aseceleni, inkomba, ifomu, amamephu nombhalo ozungeze ubuciko — ubuciko be-vector, amafonti afakiwe, amabhokisi anengemuva namathebula ayinkimbinkimbi kuyalinganiselwa futhi kuya embikweni.
+- Idinga i-OCR: i-PDF eskeniwe noma isithombe kuphela; i-OCR nokuhlanganisa amabhamuza kuyindlela yokulinganisa, futhi umbhalo phezu kobuciko udinga ukuhlolwa ngombiko.
+- Ayithembisi ukulingana: amafomula, ikhodi, inkontileka enesiginesha/isitembu, i-PDF enephasiwedi, izinkambu zefomu nobuciko obunombhalo ofakiwe.
+- Ukusebenza okuzenzakalelayo okuphelele kusengakahlolwa kusukela ekuqaleni kuya ekugcineni ngokhiye we-API wangempela, futhi i-OCR/incwadi elalelwayo ngaphandle kokuhlola okubukhoma ku-Android wombhali.
 
 ## Amalungelo nemithombo
 
-Ithuluzi lokuhumusha lomuntu siqu: kungena ifayela elilayishwe ngumuntu kuphela. Akukho silandi se-Scribd, Vault, Soulseek/P2P noma ukwephula ukungena, i-paywall noma i-`robots.txt`; isilulumagama sivela emafoldeni agunyazwe ngumuntu nasemithonjeni esemthethweni noma evulekile kuphela, nomsuka orekhodiwe. Ungafaki kule ndawo yokugcina ama-PDF angempela, izincwadi ezihunyushwe ngokuphelele, umbhalo okhishiwe, ubuciko bencwadi, okhiye bobuhlakani bokwenziwa noma idatha yomuntu siqu.
+Ithuluzi lokuhumusha lomuntu siqu: kungena ifayela umuntu alilayishayo kuphela. Akukho silandi se-Scribd, Vault, Soulseek/P2P futhi akukho ukwephula ukungena, udonga lokukhokha noma i-`robots.txt`; amagama avela kumafayela agunyazwe umuntu nasemithonjeni esemthethweni noma evulekile kuphela, nomsuka orekhodiwe. Ungafaki kule ndawo yokugcina ama-PDF angempela, izincwadi ezihunyushiwe eziphelele, umbhalo okhishiwe, ubuciko bencwadi, okhiye bobuhlakani bokwenziwa noma idatha yomuntu siqu.
+
+## Ukwenza ikhophi nokubuyisela
+
+Uma ikhasi liwa, iphrojekthi ishicilelwa kabusha kusuka kukhophi yendawo yokugcina: vula, layisha ifolda yendawo yokugcina endaweni entsha yokugcina futhi wenze kusebenze i-Settings → Pages → Deploy from branch `main`, ifolda yomsuka. Amakhophi ahloliwe ahlala ngaphandle kwendawo yokugcina, anesamba sokuhlola.
 
 ## Izinguqulo nezinguquko
 
-Iwebhusayithi yazalwa futhi yenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP ye-HTML, i-API yomphakathi, indlela ye-Savage Worlds, inoveli ebonwayo yeNdoda Yembuzi, ukubhalwa kabusha okuhlanzekile ngokulayisha kuphela, ibha yokulayisha ku-Android, i-Google Translate kusikhombimsebenzisi, ama-README ngezilimi ezingama-33, amafayela e-.nfo ane-QR ye-Patreon ku-GitHub kuphela kanye nombhalo wenkolelo ongenhla. Umlando ophelele, inguqulo ngenguqulo kusuka kuma-commit angempela, uku-[CHANGELOG.md](CHANGELOG.md).
+Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP ku-HTML, i-API yomphakathi, indlela ye-Savage Worlds, inoveli ebonwayo yeNdoda yeMbuzi, ukubhala kabusha okuhlanzekile ngokulayisha kuphela, ibha yokulayisha ku-Android, i-Google Translate esixhumini esibonakalayo, ama-README ngezilimi ezingu-33, isimemezelo sobukoloni, ukuhlola kokuvumelana, i-manga, amakhathuni, imibhalo engezansi, ukuhlelwa okukodwa ngaphandle kwezixazululo zesikhashana, ukuthumela nganoma iyiphi ifomethi nencwadi elalelwayo. Umlando ophelele, ovela ekuthunyelweni kwangempela, ku-[CHANGELOG.md](CHANGELOG.md).
 
 ## Imephu yendlela
 
-- Ukuhlola umjikelezo ophelele ozenzakalelayo ngokhiye we-API wangempela, kusuka ku-PDF kuya encwadini ephrintiwe.
+- Ukuhlola ukusebenza okuzenzakalelayo okuphelele ngokhiye we-API wangempela, kusuka ku-PDF kuya encwadini ephrintiwe, ne-OCR/incwadi elalelwayo ku-Android.
 - Ukushicilela i-Worker ye-REST kusevisi engenaseva nokuxhumanisa i-URL yomphakathi emibhalweni.
-- Ukubekwa kwekhasi ngekhasi okuthembeke kakhulu kokwangempela, nobuciko bubuyele ekhasini elifanele.
-- I-APK/TWA ye-Android, uma kudingeka ngolunye usuku — okwamanje, i-HTML/PWA yanele.
+- I-APK/TWA ye-Android, uma kudingeka ngolunye usuku — okwamanje i-HTML/PWA yanele.
 
 ## Imibhalo
 
 - [Ukucaciswa komkhiqizo](docs/especificacao.md)
 - [API](docs/API.md)
 - [Izinguquko nezinguqulo](CHANGELOG.md)
-- [README.nfo](README.nfo) kanye ne-[RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), isitayela seqembu labagqekezi, ne-QR ye-Patreon ku-ASCII
+- [README.nfo](README.nfo) ne-[RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), isitayela seqembu labagqekezi, ne-QR ye-Patreon ku-ASCII
 
 ## Ilayisensi
 
-MIT. Bheka [LICENSE](LICENSE).
+MIT. Bona [LICENSE](LICENSE).
 
 ---
 

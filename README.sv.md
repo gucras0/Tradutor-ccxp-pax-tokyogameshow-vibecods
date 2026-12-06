@@ -48,58 +48,78 @@ Psykologin i detta är känd: att tala kolonisatörens språk som om det vore at
 
 ## Hur det fungerar
 
-Webbplatsen är en visual novel på en enda skärm: Getmannen — från jazzbandet Rubik's Cube Human Rights, som kom för att hjälpa till med problemet att översätta rollspelsböcker, det som personen använder för att prisa honom — presenterar projektet och vägleder genom 5 skärmar (presentation, AI, filer, språk och den slutliga ritualen), med en annan Getman för varje steg. Gränssnittets språk kommer från systemet/webbläsaren, med en väljare i nedre hörnet (inklusive Taiwan) och översättning av gränssnittet via Google Översätt. I bakgrunden, musiken från de senaste Carnaval 2027-albumen, med spår kortare än 2 minuter överhoppade.
+Visuell roman på en enda skärm: Getmannen — från jazzbandet Rubik's Cube Human Rights, som kom för att hjälpa till med problemet att översätta RPG-böcker, det som folk använder för att prisa honom — presenterar projektet och leder genom 5 skärmar (presentation, AI, filer, språk och avslutande ritual), med en annan Getman i varje steg. Öppningen tillkännager redan böcker, manga, serier, undertexter, export i alla format och ljudbok. Gränssnittets språk kommer från systemet/webbläsaren, med väljare i nedre hörnet (inklusive Taiwan) och översättning av gränssnittet med Google Översätt. I bakgrunden musik från de senaste Carnaval 2027-albumen, där spår under 2 minuter hoppas över, eftersom ett kort spår inte ger royalties.
 
-Ett enda alternativ längst upp: **”Jag har tur”**. Personen laddar upp filerna (bara uppladdning — ingen Scribd, Drive eller länk), markerar varje fil i den flytande balken som **Översätt** eller **Referens**, väljer vilket språk som helst fritt skrivet — inklusive ett lite känt ursprungsspråk; förslag: portugisiska, japanska, engelska, spanska — och trycker på knappen. På Android börjar uppladdningsbalken infälld för att inte täcka skärmen.
+- Bara ett alternativ högst upp: **“Jag har tur”**. Bara uppladdning — ingen Scribd, Drive eller länk. Personen skickar filerna, markerar var och en i den flytande listen som **Översätt** eller **Referens**, väljer vilket fritt skrivet språk som helst — även ett föga känt ursprungsspråk; förslag: portugisiska, japanska, engelska, spanska — och trycker på knappen.
+- På Android börjar uppladdningslisten ihopfälld för att inte täcka skärmen. Rekommenderade gränser: 40 MB att översätta, 20 MB referenser och 60 MB totalt, borttagbara på en bättre dator; däröver kan minnet ta slut, så översätt i delar.
+- Metod med källor: original och befintliga officiella översättningar är den enda källan till terminologi, hitta aldrig på en term. För en SWADE-modul kommer till exempel grundboken, följeslagarna och resten av den redan översatta linjen in — där en ordlista strider mot den officiella boken (SWADE Edição Aventura PT-BR) gäller boken. Ordlistor från forum kommer in som spår, under den officiella boken.
+- Appen extraherar sida för sida i webbläsaren, bygger ordlistan från referenserna och från officiella/öppna källor, översätter i delar med ursprung term för term, granskar, likriktar mellan kapitel och gör den **avslutande överensstämmelsekontrollen** innan texten sätts tillbaka (till exempel blir “seu Tensão Máxima” “sua Tensão Máxima”). Mekaniken körs lokalt; översättningen kommer från personens AI.
 
-Metoden är den för boköversättning med källor: originalen och de befintliga officiella översättningarna är den enda källan till terminologi, inget påhittande av termer. För att översätta en SWADE-modul, till exempel, behöver du grundboken, kompendierna och resten av seriens böcker som redan är översatta — där en ordlista strider mot den officiella boken (i detta fall SWADE Edição Aventura PT-BR) gäller boken. Appen extraherar texten sida för sida i webbläsaren, bygger ordlistan från referenserna och från officiella/öppna källor (inklusive forumordlistor, som en ledtråd under den officiella boken), översätter i delar med ursprung term för term, granskar, uniformerar mellan kapitel och exporterar den **översatta PDF-filen** plus en **ZIP med hela Markdown-texten uppdelad i kapitel**, rapporter och projektet för att återuppta senare. Den mekaniska delen körs lokalt på mobilen; översättningen kommer från den AI som personen valt. Innan texten sätts tillbaka i boken finns en slutlig överensstämmelsekontroll, tillagd 06/12/2026: den rättar artikel och possessiv före en ordlisteterm med markerat genus (“seu Tensão Máxima” → “sua Tensão Máxima”). Manga- och västerländskt serieläge (06/12/2026) samexisterar: bilder eller CBZ markerade Översätt går genom OCR i webbläsaren, översättning i sats och ritning tillbaka, och ger CBZ + PDF + rapport; en riktningsbrytare på uppladdningsskärmen styr läsordningen — automatiskt (japanska = manga höger→vänster, resten = västerländska serier vänster→höger) eller manuellt; tal raderas och skrivs om i pratbubblan med dess bakgrundsfärg samplad från originalet (en gul berättarruta förblir gul), men onomatopoeia ritade i scenen raderas INTE och täcks INTE över — konsten förblir intakt och översättningen läggs som en liten asterisknot bredvid och en lista i sidfoten. Textningsläge (06/12/2026): SRT, VTT eller ASS markerade Översätt översätts replik för replik i satser med sammanhang, tider orörda, upp till 2 korta rader per replik, slutlig överensstämmelsekontroll och utdata i samma format + rapport. Layout (06/12/2026): en enda motor för bok, manga, serier och textning — PDF:en kommer tillbaka sida för sida i originalstorlek, med kolumner som upptäcks från geometrin, inbäddad konst som extraheras och sätts tillbaka på sin plats, typsnitt som justeras per sida och en rapport om vad som inte fick plats eller inte kunde extraheras; den lovar inte att vara identisk med originalet. Export (06/12/2026): boken kommer ut som layoutad PDF, DOCX, EPUB, HTML, Markdown ZIP och TXT, valt på sista skärmen, alla från samma dokument; PDF:en följer standarden från de handlayoutade böckerna (sida för sida, originalstorlek, konst tillbaka på plats, kredit endast på kreditsidan) med en justeringsrapport per sida över allt som försämrades. Ljudbok (06/12/2026): synlig på slutskärmen bredvid exporten även före översättning, den läser den översatta boken kapitelvis med enhetens röst (lyssna, pausa, byt kapitel, hastighet/tonhöjd och uppläsningsmanus); varning på skärmen — MP3 kan bara laddas ned med en TTS-tjänst och din egen nyckel, webbläsaren skapar inte ljudfilen.
+### Lägen
+
+- **Bok:** sättning sida för sida i originalets storlek och sidantal, spalter upptäckta från geometrin (1, 2 eller 3), inbäddad konst extraherad och satt tillbaka på plats, titlar, listor, rutor och tabeller som block, typsnitt anpassat per sida utan översvämning och erkännande bara på sidan med uppgifter. Standarden är lika med eller bättre än de handsatta böckerna i detta projekt; där den försämras varnar skärmen och justeringsrapporten per sida beskriver det — den låtsas aldrig vara likadan.
+- **Manga:** bilder eller CBZ markerade Översätt går genom OCR i webbläsaren, pratbubblor lästa från höger till vänster, översättning i partier och ritning tillbaka; ut kommer CBZ + PDF + rapport. Manga som redan översatts till engelska förblir höger→vänster: välj Manga på läskontakten, eftersom automatiken efter språk kan ta fel.
+- **Västerländsk serie:** läsning från vänster till höger och pratbubblans bakgrundsfärg provtagen från originalet — gul berättarruta förblir gul, mörk bakgrund får vit text. Manga och serie samexisterar; kontakten är Automatisk (japanska = manga, resten = serie; med språk på upptäckt, skriftprov på första sidan: kana/kanji = manga, latinskt = serie) eller manuell, och det manuella valet bestämmer alltid.
+- I båda skrivs talet om i pratbubblan, men det **i scenen ritade ljudordet raderas inte och täcks inte**: konst intakt, liten not med asterisk bredvid och översättning längst ner på sidan.
+- **Undertexter:** SRT, VTT eller ASS/SSA markerade Översätt, replik för replik i partier med sammanhang, tider och ordning intakta, huvudstilar och -märken bevarade, upp till 2 korta rader per replik, avslutande överensstämmelse och utdata i samma format + rapport.
+
+### Exportera och lyssna
+
+- **Exportera boken som:** satt PDF, DOCX, EPUB, HTML, Markdown-ZIP (hel bok delad i kapitel, rapporter, ursprung, justering och projekt för att återuppta) och TXT — valda på den avslutande skärmen, alla från samma dokument, inbäddad konst med.
+- **Ljudbok:** synlig på den avslutande skärmen bredvid exporten, även före översättning; efteråt läser den den översatta boken i kapitel med apparatens röster — lyssna, pausa, fortsätta, byta kapitel, hastighet, tonhöjd och berättarmanus i Markdown/TXT. ⚠ Varning på skärmen: läsningen använder din apparats röst; nedladdning av MP3 bara med TTS-tjänst och din egen nyckel — webbläsaren skapar inte ljudfilen.
 
 ## AI-alternativ
 
-På AI-skärmen finns bara knapparna Gemini, Claude, ChatGPT och Muse, som öppnas i samma flik (att gå tillbaka återvänder till visual novel), och ”Jag har redan loggat in, fortsätt”. Låt oss vara ärliga: inloggning ensam automatiserar ingenting inne i personens AI — den automatiska körningen behöver personens **egen API-nyckel**, inklistrad i det avancerade alternativet på samma skärm. Motorn accepterar också OpenAI-kompatibla leverantörer och lokal AI i nätverket (Ollama/LM Studio). Varje alternativ får samma paket: metod, ordlista, förbjudna termer, sidmarkörer och utdataformat; efter svaret kontrollerar appen innan den accepterar delen.
+På AI-skärmen finns bara knapparna Gemini, Claude, ChatGPT och Muse, som öppnar i samma flik (att gå tillbaka återvänder till den visuella romanen), och “Jag har redan loggat in, fortsätt”. Att logga in ensamt automatiserar ingenting i personens AI: den automatiska körningen behöver hennes **egen API-nyckel**, i det avancerade alternativet på samma skärm. Motorn accepterar också leverantörer förenliga med OpenAI och lokal AI på nätverket (Ollama/LM Studio). Varje alternativ får samma paket — metod, ordlista, förbjudna termer, sidmärken och utdataformat — och svaret kontrolleras innan delen accepteras.
 
 ## API för annan programvara
 
-Vilken programvara som helst kan använda Översättaren via JavaScript-modul, iframe med `postMessage` eller REST via serverless Worker. Upptäckten finns i `api/v1/info.json`, REST-kontraktet i `api/v1/openapi.json` och den fullständiga guiden i [docs/API.md](docs/API.md).
+Vilken programvara som helst kan använda Översättaren genom JavaScript-modul, iframe med `postMessage` eller REST genom serverlös Worker. Upptäckt i `api/v1/info.json`, avtal i `api/v1/openapi.json`, guide i [docs/API.md](docs/API.md), version 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages betjänar webbplatsen, modulen och upptäcktsdokumenten; eftersom Pages är statisk hosting och inte kör POST, körs REST-slutpunkterna av koden i `worker/` när den publiceras på en serverless-tjänst — den distributionen har ännu inte gjorts, så det finns ingen offentlig REST-URL. API:t lagrar varken böcker eller nycklar och översätter inte själv: det förbereder delar, prompter, kontroll, uniformering, ursprung och export; översättningen kommer från användarens AI.
+GitHub Pages tjänar sida, modul och upptäckt; eftersom Pages är statiskt och inte kör POST, körs REST genom koden i `worker/` när den publiceras på en serverlös tjänst — den publiceringen har ännu inte gjorts, så det finns ingen offentlig REST-URL. API:n sparar inga böcker eller nycklar och översätter inte ensam: den förbereder delar, instruktioner, kontroll, likriktning, ursprung, sättning och export; översättningen kommer från AI:n hos den som använder den.
+
+## Kod och tester
+
+Ren kod, utan lappar: enda sättningsmotor (`assets/layout.js`) för bok, manga, serie och undertexter, återanvändbara sättningsmallar och åtskilda moduler för API, export, ljudbok, undertexter, ZIP och CDN. Tester i `tests/` använder syntetiska data med fast frö (falska namn, adresser, fakturor och belopp, referens Mockaroo/Faker) och testdokument markerat **SAMPLE/VOID**, för att aldrig förväxla det med ett verkligt dokument — inga verkliga data i testdata.
 
 ## Ärliga begränsningar
 
 Det är inte vilken PDF som helst med samma kvalitet.
 
-- Fungerar bra: bok med valbar text, kapitel, en eller två kolumner, enkla/medelstora tabeller och konst skild från texten.
-- Fungerar med kontroll: täta tabeller, sidoboxar, index, formulär/blankett, kartor och text runt konst.
-- Behöver OCR: skannad PDF eller bara bild.
-- Lovar inte samma sak: manga/serier, formler, kod, kontrakt med underskrift/stämpel, PDF med lösenord, formulärfält och konst med inbäddad text.
-
-På Android är de rekommenderade gränserna 40 MB att översätta, 20 MB referenser och 60 MB totalt, borttagbara på en bättre dator. Och den ärligaste gränsen av alla: den fullständiga automatiska körningen, från PDF till nedladdad bok, har ännu inte testats från början till slut med en riktig API-nyckel.
+- Fungerar bra: bok med valbar text, kapitel, en eller två spalter, enkla/medelstora tabeller och konst skild från texten.
+- Fungerar med kontroll: täta tabeller, sidorutor, innehållsförteckning, blad/formulär, kartor och text runt konst — vektorkonst, inbäddade typsnitt, rutor med bakgrund och komplexa tabeller approximeras och går till rapporten.
+- Behöver OCR: skannad PDF eller bara bild; OCR och gruppering av pratbubblor är heuristiska, och text över konst kräver kontroll genom rapporten.
+- Lovar inte likadant: formler, kod, avtal med underskrift/stämpel, PDF med lösenord, formulärfält och konst med inbäddad text.
+- Fullständig automatisk körning ännu utan test från början till slut med verklig API-nyckel, och OCR/ljudbok utan levande test på författarens Android.
 
 ## Rättigheter och källor
 
-Personligt översättningsverktyg: bara filer som personen laddar upp kommer in. Det finns ingen nedladdare för Scribd, Vault, Soulseek/P2P och inget kringgående av inloggning, betalvägg eller `robots.txt`; vokabulär bara från mappar som personen godkänt och från officiella eller öppna källor, med registrerat ursprung. Lägg inte in i detta arkiv original-PDF:er, fullständiga översatta böcker, extraherad text, bokkonst, AI-nycklar eller personuppgifter.
+Personligt översättningsverktyg: bara filen som personen laddar upp kommer in. Det finns ingen Scribd-nedladdare, Vault, Soulseek/P2P och ingen kringgång av inloggning, betalvägg eller `robots.txt`; ordförråd bara från filer som personen tillåter och från officiella eller öppna källor, med registrerat ursprung. Ta inte med i detta arkiv original-PDF:er, fullständiga översatta böcker, extraherad text, bokkonst, AI-nycklar eller personliga data.
+
+## Säkerhetskopia och återställning
+
+Om sidan faller återpubliceras projektet från en säkerhetskopia av arkivet: packa upp, ladda upp arkivmappen till ett nytt arkiv och aktivera Settings → Pages → Deploy from branch `main`, rotmapp. Kontrollerade säkerhetskopior förblir utanför arkivet, med kontrollsumma.
 
 ## Versioner och ändringar
 
-Webbplatsen föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metoden, Getmannens visual novel, ren omskrivning bara med uppladdning, uppladdningsbalk på Android, Google Översätt i gränssnittet, README-filer på 33 språk, .nfo-filer med Patreon-QR bara på GitHub och manifestet ovan. Den fullständiga historiken, version för version utifrån de verkliga commitarna, finns i [CHANGELOG.md](CHANGELOG.md).
+Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metod, visuell roman om Getmannen, ren omskrivning bara med uppladdning, uppladdningslist på Android, Google Översätt i gränssnittet, README:er på 33 språk, kolonialt manifest, överensstämmelsekontroll, manga, serie, undertexter, enda sättning utan lappar, export i vilket format som helst och ljudbok. Fullständig historia, från de verkliga commits, i [CHANGELOG.md](CHANGELOG.md).
 
 ## Färdplan
 
-- Testa den fullständiga automatiska körningen med en riktig API-nyckel, från PDF till tryckt bok.
-- Publicera REST-Workern på en serverless-tjänst och koppla den offentliga URL:en i dokumentationen.
-- Sidlayout sida för sida trognare originalet, med konsten tillbaka på rätt sida.
-- APK/TWA för Android, om det någonsin behövs — för tillfället räcker HTML/PWA.
+- Testa den fullständiga automatiska körningen med verklig API-nyckel, från PDF till tryckt bok, och OCR/ljudbok på Android.
+- Publicera REST-Worker på en serverlös tjänst och ansluta den offentliga URL:en i dokumentationen.
+- APK/TWA för Android, om det en dag behövs — tills vidare räcker HTML/PWA.
 
 ## Dokumentation
 
 - [Produktspecifikation](docs/especificacao.md)
 - [API](docs/API.md)
 - [Ändringar och versioner](CHANGELOG.md)
-- [README.nfo](README.nfo) och [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), i hackergruppsstil, med Patreon-QR-koden i ASCII
+- [README.nfo](README.nfo) och [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stil som piratgrupp, med Patreon-QR i ASCII
 
 ## Licens
 

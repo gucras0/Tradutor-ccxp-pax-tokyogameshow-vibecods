@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — READMEs com todas as informações do site
+
+- READMEs das 33 línguas reorganizados sem redundância e com paridade de estrutura: Homem Cabra/visual novel, upload e limites, método com fontes e concordância, modos livro/mangá/quadrinhos/legendas, exportação em PDF/DOCX/EPUB/HTML/Markdown/TXT, audiolivro com advertência, IA/chave, API/Worker não publicado, código limpo e testes sintéticos SAMPLE/VOID, limites honestos, direitos/fontes, backup/restauração, manifesto colonial, banda e streaming.
+
 ## 06/12/2026 — Audiolivro visível na tela final
 
 - O cartão **Audiolivro** agora aparece na tela final junto da exportação mesmo antes de traduzir, explicando que lê o livro traduzido por capítulos (ouvir, pausar, trocar de capítulo, velocidade/tom e roteiro de narração depois da tradução) e com a advertência visível: a leitura usa a voz do aparelho; baixar MP3 só com serviço de TTS e chave da pessoa — o navegador não gera o arquivo de áudio. Antes o cartão só nascia depois da tradução, então ninguém via a opção. Imports versionados `?v=audiolivro-visivel`.

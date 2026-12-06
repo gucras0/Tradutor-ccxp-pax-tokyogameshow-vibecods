@@ -48,50 +48,70 @@ Die sielkunde hiervan is bekend: om die koloniseerder se taal te praat asof dit 
 
 ## Hoe dit werk
 
-Die webwerf is 'n visual novel op een skerm: die Bokman — van die jazzgroep Rubik's Cube Human Rights, wat gekom het om met die probleem van RPG-boekvertaling te help, dit wat die persoon gebruik om hom te loof — stel die projek voor en lei deur 5 skerms (voorstelling, KI, lêers, tale en die finale ritueel), met 'n ander Bokman vir elke stap. Die koppelvlaktaal kom van die stelsel/blaaier, met 'n kieser in die onderste hoek (insluitend Taiwan) en vertaling van die koppelvlak deur Google Translate. Op die agtergrond, die musiek van die jongste Carnaval 2027-albums, wat snitte van minder as 2 minute oorslaan.
+Visuele roman op een skerm: die Bokman — van die jazzgroep Rubik's Cube Human Rights, wat kom help het met die probleem van RPG-boekvertaling, dit wat die persoon gebruik om hom te prys — stel die projek voor en lei deur 5 skerms (voorstelling, kunsmatige intelligensie, lêers, tale en finale ritueel), met ’n ander Bokman by elke stadium. Die opening kondig reeds boek, manga, strokiesprente, onderskrifte, uitvoer in alle formate en oudioboek aan. Die koppelvlak se taal kom van die stelsel/blaaier, met ’n keurder in die onderste hoek (Taiwan ingesluit) en vertaling van die koppelvlak deur Google Translate. Op die agtergrond, musiek van die jongste Carnaval 2027-albums, wat snitte met minder as 2 minute oorslaan, omdat ’n kort snit geen tantieme oplewer nie.
 
-Slegs een opsie boaan: **“Ek voel gelukkig”**. Die persoon laai die lêers op (slegs oplaai — geen Scribd, Drive of skakel nie), merk elkeen in die swewende balk as **Vertaal** of **Verwysing**, kies enige taal wat vryelik geskryf word — insluitend 'n min bekende inheemse taal; voorstelle: Portugees, Japannees, Engels, Spaans — en druk die knoppie. Op Android begin die oplaai-balk toegevou sodat dit nie die skerm bedek nie.
+- Net een opsie bo: **“Ek voel gelukkig”**. Net oplaai — geen Scribd, Drive of skakel nie. Die persoon stuur die lêers, merk elkeen in die swewende balk as **Vertaal** of **Verwysing**, kies enige taal wat vrylik geskryf word — insluitend ’n min bekende inheemse taal; voorstelle: Portugees, Japannees, Engels, Spaans — en druk die knoppie.
+- Op Android begin die oplaai-balk ingevou sodat dit nie die skerm bedek nie. Aanbevole perke: 40 MB om te vertaal, 20 MB verwysings en 60 MB in totaal, verwyderbaar op ’n beter rekenaar; daarbo kan geheue ontbreek, vertaal dus in dele.
+- Metode met bronne: oorspronklikes en bestaande amptelike vertalings is die enigste bron van terminologie, geen term word uitgedink nie. Vir ’n SWADE-module kom byvoorbeeld die basisboek, die kompendiums en die res van die reeds vertaalde reeks in — waar ’n glossarium met die amptelike boek bots (SWADE Edição Aventura PT-BR), geld die boek. Forumglossariums kom as leidraad in, onder die amptelike boek.
+- Die toepassing onttrek bladsy vir bladsy in die blaaier, stel die glossarium uit die verwysings en uit amptelike/oop bronne saam, vertaal in dele met herkoms term vir term, ouditeer, uniformiseer tussen hoofstukke en doen die **finale ooreenkomsbeheer** voordat die teks teruggeplaas word (byvoorbeeld, “seu Tensão Máxima” word “sua Tensão Máxima”). Die meganika loop plaaslik; die vertaling kom van die persoon se kunsmatige intelligensie.
 
-Die metode is dié van boekvertaling met bronne: die oorspronklikes en die bestaande amptelike vertalings is die enigste bron van terminologie, geen term word uitgedink nie. Om byvoorbeeld 'n SWADE-module te vertaal, het jy die basiese boek, die kompendia en die res van die reeds vertaalde boeke in die reeks nodig — waar 'n glossarium met die amptelike boek bots (in hierdie geval die SWADE Edição Aventura PT-BR), geld die boek. Die app onttrek die teks bladsy vir bladsy in die blaaier, stel die glossarium saam uit die verwysings en uit amptelike/oop bronne (insluitend forumglossaria, as leidraad onder die amptelike boek), vertaal in dele met herkoms term vir term, ouditeer, uniformiseer tussen hoofstukke en voer die **vertaalde PDF** uit plus 'n **ZIP met die hele Markdown verdeel in hoofstukke**, verslae en die projek om later voort te sit. Die meganiese deel loop plaaslik op die foon; die vertaling kom van die KI wat die persoon gekies het. Voordat die teks terug in die boek gaan, is daar 'n finale ooreenstemmingskontrole, bygevoeg op 06/12/2026: dit korrigeer die lidwoord en besitlike voornaamwoord voor 'n glossariumterm met gemerkte geslag (“seu Tensão Máxima” → “sua Tensão Máxima”). Manga- en Westerse strokiesprentmodus (06/12/2026): beelde of CBZ's wat as **Vertaal** gemerk is, gaan deur OCR in die blaaier, vertaling in bondels en terugteken, met CBZ + PDF + verslag as uitset; 'n rigtingskakelaar op die oplaaiskerm bepaal die leesvolgorde — outomaties (Japannees = manga van regs na links, die res = Westerse strokiesprente van links na regs) of handmatig; spraak word uitgevee en herskryf in die borrel, waarvan die agtergrondkleur uit die oorspronklike gemonster word ('n geel vertelblok bly geel), maar onomatopee wat in die toneel geteken is, word NIE uitgevee of bedek nie — die kuns bly ongeskonde en die vertaling kom in as 'n klein nota met 'n asterisk langsaan en 'n lys onderaan die bladsy. Onderskrifmodus (06/12/2026): SRT, VTT of ASS wat as Vertaal gemerk is, word reël vir reël in bondels met konteks vertaal, tye ongeskonde, tot 2 kort reëls per reël, finale ooreenstemmingskontrole en uitvoer in dieselfde formaat + verslag. Uitleg (06/12/2026): een enkele enjin vir boek, manga, strokiesprente en onderskrifte — die PDF kom bladsy vir bladsy in die oorspronklike grootte terug, met kolomme wat uit die meetkunde opgespoor word, ingebedde kuns wat onttrek en op sy plek teruggeplaas word, lettertipe wat per bladsy aangepas word en 'n verslag van wat nie gepas het of nie onttrek kon word nie; dit belowe nie om identies aan die oorspronklike te wees nie. Uitvoer (06/12/2026): die boek kom uit as uitgelêde PDF, DOCX, EPUB, HTML, Markdown ZIP en TXT, gekies op die laaste skerm, almal uit dieselfde dokument; die PDF volg die maatstaf van die handuitgelêde boeke (bladsy vir bladsy, oorspronklike grootte, kuns teruggeplaas, krediet net op die kredietbladsy) met 'n belyningsverslag per bladsy van enigiets wat verswak het. Oudioboek (06/12/2026): sigbaar op die eindskerm langs die uitvoer selfs voor vertaling, dit lees die vertaalde boek hoofstuk vir hoofstuk met die toestelstem (luister, pouseer, wissel hoofstuk, spoed/toonhoogte en vertelingscript); waarskuwing op die skerm — MP3 kan net met 'n TTS-diens en jou eie sleutel afgelaai word, die blaaier genereer nie die klanklêer nie.
+### Modusse
+
+- **Boek:** uitleg bladsy vir bladsy in die grootte en aantal bladsye van die oorspronklike, kolomme uit die geometrie bespeur (1, 2 of 3), ingebedde kuns onttrek en teruggeplaas in posisie, titels, lyste, bokse en tabelle as blokke, lettertipe per bladsy aangepas sonder oorloop en krediet net op die kredietbladsy. Die standaard is gelyk aan of beter as die handuitgelegde boeke in hierdie projek; waar dit verswak, waarsku die skerm en die bladsybelyningsverslag gee besonderhede — dit maak nooit asof dit gelyk is nie.
+- **Manga:** beelde of CBZ wat as Vertaal gemerk is, gaan deur OCR in die blaaier, spraakborrels van regs na links gelees, vertaling in lot en terugtekening; CBZ + PDF + verslag kom uit. Manga wat reeds in Engels vertaal is, bly regs→links: kies Manga in die leesskakelaar, omdat die outomatiese keuse volgens taal kan fouteer.
+- **Westerse strokiesprente:** lees van links na regs en agtergrondkleur van die borrel uit die oorspronklike gemonster — geel vertelboks bly geel, donker agtergrond kry wit teks. Manga en strokiesprente bestaan saam; die skakelaar is Outomaties (Japannees = manga, res = strokiesprente; met taal op bespeur, skrifsondering op die eerste bladsy: kana/kanji = manga, Latyn = strokiesprente) of handmatig, en die handmatige keuse geld altyd.
+- In albei word die spraak in die borrel oorgeskryf, maar die **onomatopee wat in die toneel geteken is, word nie uitgevee of bedek nie**: kuns ongeskonde, notatjie met asterisk langsaan en vertaling in die bladsy se voetnoot.
+- **Onderskrifte:** SRT, VTT of ASS/SSA wat as Vertaal gemerk is, spraak vir spraak in lotte met konteks, tye en volgorde ongeskonde, style en hoofetikette bewaar, tot 2 kort reëls per spraak, finale ooreenkoms en uitvoer in dieselfde formaat + verslag.
+
+### Uitvoer en luister
+
+- **Voer die boek uit in:** uitgelegde PDF, DOCX, EPUB, HTML, Markdown ZIP (hele boek volgens hoofstukke verdeel, verslae, herkoms, belyning en projek om voort te gaan) en TXT — gekies op die finale skerm, almal uit dieselfde dokument, ingebedde kuns saam.
+- **Oudioboek:** sigbaar op die finale skerm langs die uitvoer, selfs voor vertaling; daarna lees dit die vertaalde boek volgens hoofstukke met die toestel se stemme — luister, pouseer, gaan voort, verander hoofstuk, spoed, toonhoogte en vertel-skrif in Markdown/TXT. ⚠ Waarskuwing op die skerm: die lees gebruik jou toestel se stem; MP3 aflaai net met ’n TTS-diens en jou eie sleutel — die blaaier genereer nie die oudiolêer nie.
 
 ## KI-opsies
 
-Op die KI-skerm is daar slegs die knoppies Gemini, Claude, ChatGPT en Muse, wat in dieselfde oortjie oopmaak (terugkeer bring jou terug na die visual novel), en “Ek het reeds aangemeld, gaan voort”. Kom ons wees eerlik: aanmelding alleen outomatiseer niks binne die persoon se KI nie — die outomatiese rondte het die persoon se **eie API-sleutel** nodig, geplak in die gevorderde opsie op dieselfde skerm. Die enjin aanvaar ook verskaffers wat met OpenAI versoenbaar is en plaaslike KI op die netwerk (Ollama/LM Studio). Elke opsie ontvang dieselfde pakket: metode, glossarium, verbode terme, bladsymerkers en uitvoerformaat; ná die antwoord kontroleer die app voordat dit die deel aanvaar.
+Op die kunsmatige-intelligensie-skerm is daar net die knoppies Gemini, Claude, ChatGPT en Muse, wat in dieselfde oortjie oopmaak (terugkeer bring jou terug na die visuele roman), en “Ek het reeds aangemeld, gaan voort”. Aanmelding alleen outomatiseer niks binne die persoon se kunsmatige intelligensie nie: die outomatiese lopie benodig haar **eie API-sleutel**, in die gevorderde opsie van dieselfde skerm. Die enjin aanvaar ook verskaffers wat met OpenAI versoenbaar is en plaaslike kunsmatige intelligensie op die netwerk (Ollama/LM Studio). Elke opsie ontvang dieselfde pakket — metode, glossarium, verbode terme, bladsymerkers en uitvoerformaat — en die antwoord word nagegaan voordat die deel aanvaar word.
 
 ## API vir ander sagteware
 
-Enige sagteware kan die Vertaler gebruik deur 'n JavaScript-module, iframe met `postMessage` of REST deur 'n serverless Worker. Die ontdekking is in `api/v1/info.json`, die REST-kontrak in `api/v1/openapi.json` en die volledige gids in [docs/API.md](docs/API.md).
+Enige sagteware kan die Vertaler gebruik deur ’n JavaScript-module, iframe met `postMessage` of REST via ’n bedienerlose Worker. Ontdekking in `api/v1/info.json`, kontrak in `api/v1/openapi.json`, gids in [docs/API.md](docs/API.md), weergawe 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages bedien die webwerf, die module en die ontdekkingsdokumente; aangesien Pages statiese hosting is en nie POST uitvoer nie, loop die REST-eindpunte deur die kode in `worker/` wanneer dit op 'n serverless diens gepubliseer word — daardie ontplooiing is nog nie gedoen nie, so daar is geen openbare REST-URL nie. Die API stoor nie boeke of sleutels nie en vertaal nie op sy eie nie: dit berei dele, prompts, kontrole, uniformisering, herkoms en uitvoer voor; die vertaling kom van die KI van wie dit gebruik.
+GitHub Pages bedien webwerf, module en ontdekking; aangesien Pages staties is en nie POST uitvoer nie, loop REST deur die kode in `worker/` wanneer dit op ’n bedienerlose diens gepubliseer word — daardie ontplooiing is nog nie gedoen nie, dus bestaan daar geen openbare REST-URL nie. Die API stoor geen boeke of sleutels nie en vertaal nie alleen nie: dit berei dele, aanwysings, nagaan, uniformisering, herkoms, uitleg en uitvoer voor; die vertaling kom van die gebruiker se kunsmatige intelligensie.
+
+## Kode en toetse
+
+Skoon kode, sonder lapwerk: een uitlegenjin (`assets/layout.js`) vir boek, manga, strokiesprente en onderskrifte, herbruikbare uitlegsjablone en afsonderlike modules vir API, uitvoer, oudioboek, onderskrifte, ZIP en CDN. Toetse in `tests/` gebruik sintetiese data met vaste saad (vals name, adresse, fakture en waardes, verwysing Mockaroo/Faker) en ’n toetsdokument gemerk **SAMPLE/VOID**, om dit nooit met ’n werklike dokument te verwar nie — geen werklike data in toetsfiksture nie.
 
 ## Eerlike perke
 
-Dit is nie elke PDF met dieselfde gehalte nie.
+Nie elke PDF met dieselfde gehalte nie.
 
-- Werk goed: boek met selekteerbare teks, hoofstukke, een of twee kolomme, eenvoudige/middelmatige tabelle en kuns apart van die teks.
-- Werk met kontrole: digte tabelle, sykassies, indeks, karakterblad/vorm, kaarte en teks rondom kuns.
-- Het OCR nodig: geskandeerde PDF of slegs beeld.
-- Belowe nie dieselfde nie: manga/strokiesprente, formules, kode, kontrak met handtekening/stempel, PDF met wagwoord, vormvelde en kuns met ingebedde teks.
-
-Op Android is die aanbevole perke 40 MB om te vertaal, 20 MB verwysings en 60 MB in totaal, verwyderbaar op 'n beter rekenaar. En die eerlikste perk van almal: die volledige outomatiese rondte, van PDF tot afgelaaide boek, is nog nie van begin tot einde met 'n regte API-sleutel getoets nie.
+- Werk goed: boek met selekteerbare teks, hoofstukke, een of twee kolomme, eenvoudige/medium tabelle en kuns wat van die teks geskei is.
+- Werk met nagaan: digte tabelle, sykantbokse, inhoudsopgawe, vorm, kaarte en teks rondom kuns — vektorkuns, ingebedde lettertipes, bokse met agtergrond en komplekse tabelle word benader en gaan na die verslag.
+- Benodig OCR: geskandeerde PDF of net beeld; OCR en borrelgroepering is heuristies, en teks oor kuns vereis nagaan deur die verslag.
+- Belowe nie gelykheid nie: formules, kode, kontrak met handtekening/stempel, PDF met wagwoord, vormvelde en kuns met ingebedde teks.
+- Volledige outomatiese lopie nog sonder end-tot-end-toets met ’n werklike API-sleutel, en OCR/oudioboek sonder lewende toets op die outeur se Android.
 
 ## Regte en bronne
 
-Persoonlike vertaalhulpmiddel: slegs lêers wat die persoon oplaai, kom in. Daar is geen aflaaiër vir Scribd, Vault, Soulseek/P2P nie en geen omseiling van aanmelding, paywall of `robots.txt` nie; woordeskat slegs uit vouers wat deur die persoon gemagtig is en uit amptelike of oop bronne, met aangetekende herkoms. Moenie oorspronklike PDF's, volledige vertaalde boeke, onttrekte teks, boekkuns, KI-sleutels of persoonlike data in hierdie repository insluit nie.
+Persoonlike vertaalhulpmiddel: net ’n lêer wat die persoon oplaai, kom in. Daar is geen Scribd-, Vault-, Soulseek/P2P-aflaaier nie en geen deurbreek van aanmelding, betaalmuur of `robots.txt` nie; woordeskat net uit lêers wat deur die persoon gemagtig is en uit amptelike of oop bronne, met herkoms aangeteken. Moenie in hierdie bewaarplek oorspronklike PDF’s, volledige vertaalde boeke, onttrekte teks, boekkuns, sleutels van kunsmatige intelligensie of persoonlike data insluit nie.
+
+## Rugsteun en herstel
+
+As die bladsy val, word die projek uit ’n rugsteun van die bewaarplek herpubliseer: uitpak, die bewaarpleklêergids na ’n nuwe bewaarplek oplaai en Settings → Pages → Deploy from branch `main`, wortellêergids, aktiveer. Die nagegane rugsteune bly buite die bewaarplek, met kontrolesom.
 
 ## Weergawes en veranderinge
 
-Die webwerf is verskeie kere op 06/12/2026 gebore en oorgemaak: HTML-MVP, openbare API, Savage Worlds-metode, visual novel van die Bokman, skoon herskrywing slegs met oplaai, oplaai-balk op Android, Google Translate in die koppelvlak, README's in 33 tale, .nfo-lêers met die Patreon-QR slegs op GitHub en die manifesto hierbo. Die volledige geskiedenis, weergawe vir weergawe uit die werklike commits, is in [CHANGELOG.md](CHANGELOG.md).
+Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, openbare API, Savage Worlds-metode, visuele roman van die Bokman, skoon herskrywing net met oplaai, oplaai-balk op Android, Google Translate in die koppelvlak, README’s in 33 tale, koloniale manifes, ooreenkomsbeheer, manga, strokiesprente, onderskrifte, een uitleg sonder lapwerk, uitvoer in enige formaat en oudioboek. Volledige geskiedenis, uit die werklike verbintenisse, in [CHANGELOG.md](CHANGELOG.md).
 
 ## Padkaart
 
-- Toets die volledige outomatiese rondte met 'n regte API-sleutel, van PDF tot gedrukte boek.
-- Publiseer die REST Worker op 'n serverless diens en koppel die openbare URL in die dokumentasie.
-- Bladsy-vir-bladsy-uitleg getrouer aan die oorspronklike, met die kuns terug op die regte bladsy.
+- Die volledige outomatiese lopie met ’n werklike API-sleutel toets, van die PDF tot die gedrukte boek, en OCR/oudioboek op Android.
+- Die REST-Worker op ’n bedienerlose diens publiseer en die openbare URL in die dokumentasie koppel.
 - APK/TWA vir Android, as dit eendag nodig is — vir eers is HTML/PWA genoeg.
 
 ## Dokumentasie
@@ -99,7 +119,7 @@ Die webwerf is verskeie kere op 06/12/2026 gebore en oorgemaak: HTML-MVP, openba
 - [Produkspesifikasie](docs/especificacao.md)
 - [API](docs/API.md)
 - [Veranderinge en weergawes](CHANGELOG.md)
-- [README.nfo](README.nfo) en [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), hacker-groepstyl, met die Patreon-QR in ASCII
+- [README.nfo](README.nfo) en [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), styl van ’n kraakgroep, met die Patreon-QR in ASCII
 
 ## Lisensie
 

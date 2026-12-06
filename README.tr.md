@@ -48,62 +48,82 @@ Bunun psikolojisi bilinir: içselleştirilmiş utanç ve aşağılık duygusuyla
 
 ## Nasıl çalışır
 
-Site tek ekranlı bir görsel romandır: caz grubu Rubik's Cube Human Rights'tan Keçi Adam — RPG kitabı çevirisi sorununa yardım etmeye gelen, kişinin onu övmek için kullandığı şey — projeyi sunar ve 5 ekranda (sunum, yapay zekâ, dosyalar, diller ve son ayin) yol gösterir, her aşamada farklı bir Keçi Adam ile. Arayüz dili sistemden/tarayıcıdan gelir, alt köşede bir seçici (Tayvan dahil) ve Google Çeviri ile çevrilen arayüz vardır. Arka planda en yeni Carnaval 2027 albümlerinin müziği çalar, 2 dakikadan kısa parçalar atlanır.
+Tek ekranlı görsel roman: Rubik's Cube Human Rights caz grubundan, kişinin onu övmek için kullandığı şey olan RPG kitabı çevirisi sorununa yardım etmeye gelen Keçi Adam, projeyi sunar ve 5 ekranda yol gösterir (sunum, yapay zekâ, dosyalar, diller ve son ayin), her aşamada farklı bir Keçi Adam ile. Açılış zaten kitabı, mangayı, çizgi romanı, altyazıları, tüm biçimlerde dışa aktarmayı ve sesli kitabı duyurur. Arayüz dili sistemden/tarayıcıdan gelir, alt köşede bir seçici (Tayvan dahil) ve Google Translate ile arayüz çevirisi vardır. Arka planda, son Carnaval 2027 albümlerinden müzik, 2 dakikadan kısa parçaları atlayarak, çünkü kısa parça telif getirmez.
 
-Üstte tek bir seçenek: **“Kendimi şanslı hissediyorum”**. Kişi dosyaları yükler (yalnızca yükleme — Scribd, Drive veya bağlantı yok), her birini yüzen çubukta **Çevir** veya **Başvuru** olarak işaretler, özgürce yazılan herhangi bir dili seçer — az bilinen yerli dil dahil; öneriler: Portekizce, Japonca, İngilizce, İspanyolca — ve düğmeye basar. Android'de yükleme çubuğu ekranı kapatmaması için kapalı başlar.
+- Üstte tek seçenek: **“Kendimi şanslı hissediyorum”**. Yalnızca yükleme — Scribd, Drive veya bağlantı yok. Kişi dosyaları gönderir, her birini yüzen çubukta **Çevir** veya **Başvuru** olarak işaretler, özgürce yazılan herhangi bir dili seçer — az bilinen bir yerli dil dahil; öneriler: Portekizce, Japonca, İngilizce, İspanyolca — ve düğmeye basar.
+- Android'de yükleme çubuğu ekranı kaplamamak için kapalı başlar. Önerilen sınırlar: çevirmek için 40 MB, başvuru için 20 MB ve toplam 60 MB, daha iyi bir bilgisayarda kaldırılabilir; bunun ötesinde bellek eksik olabilir, bu yüzden parçalar halinde çevirin.
+- Kaynaklı yöntem: özgünler ve var olan resmî çeviriler terminolojinin tek kaynağıdır, terim uydurulmaz. Örneğin bir SWADE modülü için temel kitap, derlemeler ve zaten çevrilmiş serinin geri kalanı girer — sözlük resmî kitapla (SWADE Edição Aventura PT-BR) çelişirse kitap geçerlidir. Forum sözlükleri ipucu olarak girer, resmî kitabın altında.
+- Uygulama tarayıcıda sayfa sayfa çıkarır, sözlüğü başvurulardan ve resmî/açık kaynaklardan kurar, parçalar halinde terim terim kökenle çevirir, denetler, bölümler arasında tekbiçimleştirir ve metni geri koymadan önce **son uyum denetimini** yapar (örneğin “seu Tensão Máxima”, “sua Tensão Máxima” olur). Düzenek yerelde çalışır; çeviri kişinin yapay zekâsından gelir.
 
-Yöntem, kaynaklarla kitap çevirisidir: asıllar ve var olan resmî çeviriler tek terim kaynağıdır, terim uydurmak yoktur. Örneğin bir SWADE modülünü çevirmek için temel kitaba, yoldaş kitaplara ve dizinin çoktan çevrilmiş geri kalan kitaplarına ihtiyacınız vardır — bir sözlükçe resmî kitapla (bu durumda SWADE Edição Aventura PT-BR) çeliştiğinde kitap geçerlidir. Uygulama metni tarayıcıda sayfa sayfa çıkarır, başvuru kaynaklarından ve resmî/açık kaynaklardan (resmî kitabın altında bir ipucu olarak forum sözlükçeleri dahil) sözlükçeyi oluşturur, terim terim köken belirterek parçalar hâlinde çevirir, denetler, bölümler arasında tekbiçimli hâle getirir ve **çevrilmiş PDF** ile **bölümlere ayrılmış Markdown'ın tamamını içeren bir ZIP**, raporlar ve daha sonra sürdürmek için projeyi dışa aktarır. Mekanik kısım telefonda yerel olarak çalışır; çeviri kişinin seçtiği yapay zekâdan gelir. Metin kitaba geri konulmadan önce, 06/12/2026 tarihinde eklenen son bir uyum denetimi vardır: cinsiyeti işaretlenmiş bir sözlük teriminden önce artikeli ve iyelik sözcüğünü düzeltir (“seu Tensão Máxima” → “sua Tensão Máxima”). Manga modu ile Batı çizgi romanı modu (06/12/2026) bir arada bulunur: Çevir olarak işaretlenen görseller veya CBZ tarayıcıda OCR'dan geçer, toplu çeviri yapılır ve geri çizilir; CBZ + PDF + rapor çıkar; yükleme ekranındaki yön anahtarı okuma sırasını belirler — otomatik (Japonca = manga sağ→sol, geri kalanı = Batı çizgi romanı sol→sağ) veya elle; konuşma silinip balonda yeniden yazılır, balonun arka plan rengi aslından örneklenir (sarı anlatım kutusu sarı kalır), ancak sahnede çizilmiş yansıma sözcükler SİLİNMEZ ve üzeri KAPATILMAZ — çizim olduğu gibi kalır ve çeviri yanına yıldızlı küçük bir not ve sayfanın altında bir liste olarak girer. Altyazı modu (06/12/2026): Çevir olarak işaretlenen SRT, VTT veya ASS, bağlamla birlikte gruplar hâlinde satır satır çevrilir, zamanlar değişmez, satır başına en fazla 2 kısa satır, son uyum kontrolü ve aynı biçimde çıktı + rapor. Sayfa düzeni (06/12/2026): kitap, manga, çizgi roman ve altyazı için tek motor — PDF özgün boyutunda sayfa sayfa geri döner; sütunlar geometriden algılanır, gömülü görseller çıkarılıp yerine geri konur, yazı tipi sayfa sayfa ayarlanır ve sığmayan ya da çıkarılamayanların raporu verilir; aslıyla bire bir aynı olacağını vaat etmez. Dışa aktarma (06/12/2026): kitap, son ekranda seçilen, hepsi aynı belgeden düzenlenmiş PDF, DOCX, EPUB, HTML, Markdown ZIP ve TXT olarak çıkar; PDF, elle düzenlenen kitapların ölçütünü izler (sayfa sayfa, orijinal boyut, sanat yerine konur, kredi yalnızca kredi sayfasında) ve bozulan her şey hakkında sayfa başına hizalama raporuyla. Sesli kitap (06/12/2026): çeviriden önce bile son ekranda dışa aktarmanın yanında görünür, çevrilen kitabı cihaz sesiyle bölüm bölüm okur (dinleme, duraklatma, bölüm değiştirme, hız/perde ve anlatım metni); ekranda uyarı — MP3 yalnızca TTS hizmeti ve kendi anahtarınızla indirilebilir, tarayıcı ses dosyasını oluşturmaz.
+### Modlar
+
+- **Kitap:** özgünün boyutunda ve sayfa sayısında sayfa sayfa dizgi, geometriden algılanan sütunlar (1, 2 veya 3), gömülü sanat çıkarılıp yerine konur, başlıklar, listeler, kutular ve tablolar blok olarak, yazı tipi taşmadan sayfa başına ayarlanır ve kredi yalnızca kredi sayfasında. Standart, bu projede elle dizilmiş kitaplara eşit veya onlardan iyidir; kötüleştiği yerde ekran uyarır ve sayfa hizalama raporu ayrıntı verir — asla eşitmiş gibi yapmaz.
+- **Manga:** Çevir olarak işaretlenen görseller veya CBZ tarayıcıda OCR'dan geçer, konuşma balonları sağdan sola okunur, toplu çeviri ve geri çizim; CBZ + PDF + rapor çıkar. İngilizceye zaten çevrilmiş manga sağ→sol kalır: okuma anahtarında Manga'yı seçin, çünkü dile göre otomatik seçim yanılabilir.
+- **Batı çizgi romanı:** soldan sağa okuma ve balon arka plan rengi özgünden örneklenir — sarı anlatım kutusu sarı kalır, koyu arka plan beyaz metin alır. Manga ve çizgi roman birlikte var olur; anahtar Otomatik (Japonca = manga, geri kalan = çizgi roman; dil algılamada iken ilk sayfada yazı yoklaması: kana/kanji = manga, Latin = çizgi roman) veya elle, ve elle seçim her zaman geçerlidir.
+- İkisinde de konuşma balona yeniden yazılır, ama **sahnede çizilmiş yansıma sözcük silinmez ve örtülmez**: sanat dokunulmamış, yanında yıldızlı küçük not ve sayfa altında çeviri.
+- **Altyazılar:** Çevir olarak işaretlenen SRT, VTT veya ASS/SSA, bağlamla toplu halde konuşma konuşma, süreler ve sıra dokunulmamış, biçemler ve ana etiketler korunmuş, konuşma başına en çok 2 kısa satır, son uyum ve aynı biçimde çıktı + rapor.
+
+### Dışa aktar ve dinle
+
+- **Kitabı şuraya dışa aktar:** dizgili PDF, DOCX, EPUB, HTML, Markdown ZIP (bölümlere ayrılmış bütün kitap, raporlar, köken, hizalama ve devam projesi) ve TXT — son ekranda seçilir, hepsi aynı belgeden, gömülü sanat birlikte.
+- **Sesli kitap:** çeviriden önce bile son ekranda dışa aktarmanın yanında görünür; sonra çevrilmiş kitabı aygıtın sesleriyle bölümler halinde okur — dinle, duraklat, sürdür, bölüm değiştir, hız, perde ve Markdown/TXT anlatım betiği. ⚠ Ekranda uyarı: okuma aygıtınızın sesini kullanır; MP3 indirme yalnızca TTS hizmeti ve kendi anahtarınızla — tarayıcı ses dosyasını üretmez.
 
 ## Yapay zekâ seçenekleri
 
-Yapay zekâ ekranında yalnızca Gemini, Claude, ChatGPT ve Muse düğmeleri vardır; bunlar aynı sekmede açılır (geri dönmek görsel romana döndürür) ve “Zaten giriş yaptım, devam et” bulunur. Dürüst olalım: tek başına giriş yapmak kişinin yapay zekâsının içinde hiçbir şeyi otomatikleştirmez — otomatik çalıştırma, aynı ekrandaki gelişmiş seçeneğe yapıştırılan **kendi API anahtarını** gerektirir. Motor ayrıca OpenAI uyumlu sağlayıcıları ve yerel ağ yapay zekâsını (Ollama/LM Studio) kabul eder. Her seçenek aynı paketi alır: yöntem, sözlükçe, yasak terimler, sayfa işaretleri ve çıktı biçimi; yanıttan sonra uygulama parçayı kabul etmeden önce denetler.
+Yapay zekâ ekranında yalnızca Gemini, Claude, ChatGPT ve Muse düğmeleri vardır, aynı sekmede açılırlar (geri dönmek görsel romana döndürür), ve “Zaten giriş yaptım, devam et”. Tek başına giriş yapmak kişinin yapay zekâsının içinde hiçbir şeyi otomatikleştirmez: otomatik tur, aynı ekranın gelişmiş seçeneğinde **kendi API anahtarını** gerektirir. Motor ayrıca OpenAI ile uyumlu sağlayıcıları ve ağdaki yerel yapay zekâyı (Ollama/LM Studio) kabul eder. Her seçenek aynı paketi alır — yöntem, sözlük, yasak terimler, sayfa işaretleri ve çıktı biçimi — ve bölüm kabul edilmeden önce yanıt denetlenir.
 
 ## Diğer yazılımlar için API
 
-Herhangi bir yazılım, Çevirmen'i JavaScript modülü, `postMessage` ile iframe veya sunucusuz Worker üzerinden REST yoluyla kullanabilir. Keşif `api/v1/info.json` içinde, REST sözleşmesi `api/v1/openapi.json` içinde ve tam kılavuz [docs/API.md](docs/API.md) içindedir.
+Herhangi bir yazılım Çevirmeni JavaScript modülü, `postMessage` ile iframe veya sunucusuz Worker üzerinden REST ile kullanabilir. Keşif `api/v1/info.json` içinde, sözleşme `api/v1/openapi.json` içinde, kılavuz [docs/API.md](docs/API.md) içinde, sürüm 1.7.0.
 
 ```js
 import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 ```
 
-GitHub Pages siteyi, modülü ve keşif belgelerini sunar; Pages statik barındırma olduğu ve POST çalıştırmadığı için REST uç noktaları, `worker/` içindeki kod bir sunucusuz hizmette yayımlandıktan sonra çalışır — bu dağıtım henüz yapılmadı, dolayısıyla herkese açık bir REST URL'si yoktur. API kitapları ya da anahtarları saklamaz ve kendi kendine çevirmez: parçaları, istemleri, denetimi, tekbiçimlileştirmeyi, kökeni ve dışa aktarmayı hazırlar; çeviri kullananın yapay zekâsından gelir.
+GitHub Pages siteyi, modülü ve keşfi sunar; Pages durağan olduğu ve POST çalıştırmadığı için REST, sunucusuz bir hizmette yayımlandığında `worker/` içindeki kodla çalışır — bu dağıtım henüz yapılmadı, bu yüzden genel bir REST URL'si yoktur. API kitap veya anahtar saklamaz ve tek başına çevirmez: parçaları, istemleri, denetimi, tekbiçimleştirmeyi, kökeni, dizgiyi ve dışa aktarmayı hazırlar; çeviri kullananın yapay zekâsından gelir.
+
+## Kod ve testler
+
+Temiz kod, geçici çözümsüz: kitap, manga, çizgi roman ve altyazılar için tek dizgi motoru (`assets/layout.js`), yeniden kullanılabilir dizgi şablonları ve API, dışa aktarma, sesli kitap, altyazılar, ZIP ve CDN için ayrı modüller. `tests/` içindeki testler sabit tohumlu yapay veriler (sahte adlar, adresler, faturalar ve değerler, Mockaroo/Faker başvurusu) ve **SAMPLE/VOID** işaretli test belgesi kullanır, gerçek belgeyle asla karıştırmamak için — test düzeneklerinde gerçek veri yok.
 
 ## Dürüst sınırlar
 
-Her PDF aynı kalitede çalışmaz.
+Aynı nitelikte her PDF değil.
 
-- İyi çalışır: seçilebilir metin, bölümler, bir veya iki sütun, basit/orta tablolar ve metinden ayrı görseller içeren kitap.
-- Denetimle çalışır: yoğun tablolar, yan kutular, dizin, karakter kâğıdı/form, haritalar ve görsel çevresindeki metin.
-- OCR gerekir: taranmış veya yalnızca görüntüden oluşan PDF.
-- Aynı olacağını vaat etmez: manga/çizgi roman, formüller, kod, imza/mühürlü sözleşme, parolalı PDF, form alanları ve gömülü metinli görseller.
-
-Android'de önerilen sınırlar çevirmek için 40 MB, başvurular için 20 MB ve toplam 60 MB'dır; daha iyi bir bilgisayarda kaldırılabilir. Ve en dürüst sınır: PDF'den indirilen kitaba kadar tam otomatik çalıştırma, gerçek bir API anahtarıyla uçtan uca henüz test edilmedi.
+- İyi çalışır: seçilebilir metinli kitap, bölümler, bir veya iki sütun, basit/orta tablolar ve metinden ayrı sanat.
+- Denetimle çalışır: yoğun tablolar, yan kutular, içindekiler, form, haritalar ve sanat çevresinde metin — vektör sanatı, gömülü yazı tipleri, arka planlı kutular ve karmaşık tablolar yaklaşıklanır ve rapora gider.
+- OCR gerekir: taranmış PDF veya yalnızca görsel; OCR ve balon gruplama sezgiseldir ve sanat üstündeki metin raporla denetim gerektirir.
+- Eşitlik sözü vermez: formüller, kod, imzalı/damgalı sözleşme, parolalı PDF, form alanları ve gömülü metinli sanat.
+- Tam otomatik tur henüz gerçek API anahtarıyla uçtan uca test edilmedi ve OCR/sesli kitap yazarın Android'inde canlı test edilmedi.
 
 ## Haklar ve kaynaklar
 
-Kişisel çeviri aracı: yalnızca kişinin yüklediği dosya girer. Scribd indiricisi, Vault, Soulseek/P2P ya da giriş, ödeme duvarı veya `robots.txt` aşmak diye bir şey yoktur; sözcük dağarcığı yalnızca kişinin yetkilendirdiği klasörlerden ve resmî veya açık kaynaklardan, kökeni kaydedilerek gelir. Bu depoya asıl PDF'leri, tamamlanmış çevrilmiş kitapları, çıkarılmış metni, kitap görsellerini, yapay zekâ anahtarlarını veya kişisel verileri koymayın.
+Kişisel çeviri aracı: yalnızca kişinin yüklediği dosya girer. Scribd, Vault, Soulseek/P2P indiricisi yok ve giriş, ödeme duvarı veya `robots.txt` aşmak yok; sözcük dağarcığı yalnızca kişinin yetkilendirdiği dosyalardan ve resmî veya açık kaynaklardan, kökeni kaydedilerek. Bu depoya özgün PDF'ler, bütün çevrilmiş kitaplar, çıkarılmış metin, kitap sanatı, yapay zekâ anahtarları veya kişisel veriler koymayın.
+
+## Yedekleme ve geri yükleme
+
+Sayfa düşerse proje deponun bir yedeğinden yeniden yayımlanır: açmak, depo klasörünü yeni bir depoya yüklemek ve Settings → Pages → Deploy from branch `main`, kök klasörü etkinleştirmek. Denetlenmiş yedekler deponun dışında, sağlama toplamıyla kalır.
 
 ## Sürümler ve değişiklikler
 
-Site 06/12/2026'da doğdu ve birkaç kez yeniden yapıldı: HTML MVP, herkese açık API, Savage Worlds yöntemi, Keçi Adam görsel romanı, yalnızca yüklemeyle temiz yeniden yazım, Android yükleme çubuğu, arayüzde Google Çeviri, 33 dilde README'ler, yalnızca GitHub'da Patreon QR'lı .nfo dosyaları ve yukarıdaki manifesto. Gerçek commit'lerden sürüm sürüm tam tarih [CHANGELOG.md](CHANGELOG.md) içindedir.
+Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, genel API, Savage Worlds yöntemi, Keçi Adam görsel romanı, yalnızca yüklemeyle temiz yeniden yazım, Android'de yükleme çubuğu, arayüzde Google Translate, 33 dilde README'ler, sömürge manifestosu, uyum denetimi, manga, çizgi roman, altyazılar, geçici çözümsüz tek dizgi, herhangi bir biçimde dışa aktarma ve sesli kitap. Gerçek gönderimlerden tam tarihçe [CHANGELOG.md](CHANGELOG.md) içinde.
 
 ## Yol haritası
 
-- Gerçek bir API anahtarıyla tam otomatik çalıştırmayı PDF'den basılı kitaba test etmek.
-- REST Worker'ı bir sunucusuz hizmette yayımlamak ve herkese açık URL'yi belgelere bağlamak.
-- Görselin doğru sayfaya döndüğü, aslına daha sadık sayfa sayfa dizgi.
-- Bir gün gerekirse Android için APK/TWA — şimdilik HTML/PWA yeter.
+- Tam otomatik turu gerçek API anahtarıyla, PDF'den basılı kitaba, ve OCR/sesli kitabı Android'de test etmek.
+- REST Worker'ı sunucusuz bir hizmette yayımlamak ve genel URL'yi belgelere bağlamak.
+- Android için APK/TWA, bir gün gerekirse — şimdilik HTML/PWA yeter.
 
 ## Belgeler
 
 - [Ürün belirtimi](docs/especificacao.md)
 - [API](docs/API.md)
 - [Değişiklikler ve sürümler](CHANGELOG.md)
-- [README.nfo](README.nfo) ve [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), hacker grubu tarzı, ASCII Patreon QR'ı ile
+- [README.nfo](README.nfo) ve [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), korsan grubu biçemi, ASCII'de Patreon QR'ı ile
 
 ## Lisans
 
-MIT. [LICENSE](LICENSE) dosyasına bakın.
+MIT. Bakın [LICENSE](LICENSE).
 
 ---
 
