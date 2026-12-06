@@ -111,3 +111,13 @@ body.vn-single .vn-choices{bottom:calc(100% + 10px);z-index:20}
 body.vn-single .vn-goat{border-radius:28px;object-position:top}
 body.vn-single .spotify-bg{width:168px;height:84px;right:8px;top:8px}
 #languageCornerBtn{bottom:calc(72px + env(safe-area-inset-bottom));z-index:80}
+
+/* Retângulos menores, como jogo */
+body.vn-single .vn-choices{left:50%;right:auto;transform:translateX(-50%);width:min(520px,86vw)}
+body.vn-single .vn-choice{min-height:38px;padding:7px 12px;font-size:.95rem}
+body.vn-single .vn-dialogue{min-height:24svh;max-height:46svh;padding:10px 14px calc(8px + env(safe-area-inset-bottom))}
+body.vn-single .vn-goat{width:34vw;max-width:150px;max-height:38svh}
+body.vn-single .vn-goat.small{width:31vw;max-width:138px}
+body.vn-single .band-logo{width:56px;height:56px}
+body.vn-single .spotify-bg{width:132px;height:74px}
+#languageCornerBtn{min-height:40px;padding:7px 10px;bottom:calc(58px + env(safe-area-inset-bottom))}
