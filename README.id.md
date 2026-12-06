@@ -86,7 +86,7 @@ GitHub Pages menyajikan situs, modul, dan penemuan; karena Pages statis dan tida
 
 ## Kode dan pengujian
 
-Kode bersih, tanpa tambalan asal-asalan: mesin tata letak tunggal (`assets/layout.js`) untuk buku, manga, komik, dan takarir, templat tata letak yang dapat dipakai ulang, dan modul terpisah untuk API, ekspor, buku audio, takarir, ZIP, dan CDN. Pengujian di `tests/` menggunakan data sintetis dengan benih tetap (nama, alamat, faktur, dan nilai palsu, referensi Mockaroo/Faker) dan dokumen uji bertanda **SAMPLE/VOID**, agar tidak pernah tertukar dengan dokumen asli — tidak ada data asli dalam fixture. `?v=leve`: 270 KB → 80 KB.
+Kode bersih, tanpa tambalan asal-asalan: mesin tata letak tunggal (`assets/layout.js`) untuk buku, manga, komik, dan takarir, templat tata letak yang dapat dipakai ulang, dan modul terpisah untuk API, ekspor, buku audio, takarir, ZIP, dan CDN. Pengujian di `tests/` menggunakan data sintetis dengan benih tetap (nama, alamat, faktur, dan nilai palsu, referensi Mockaroo/Faker) dan dokumen uji bertanda **SAMPLE/VOID**, agar tidak pernah tertukar dengan dokumen asli — tidak ada data asli dalam fixture. `?v=limites`: 270 KB → 2 KB.
 
 ## Batasan yang jujur
 

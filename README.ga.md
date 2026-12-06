@@ -86,7 +86,7 @@ Freastalaíonn GitHub Pages ar an suíomh, ar an modúl agus ar an bhfionnachtai
 
 ## Cód agus tástálacha
 
-Cód glan, gan réitigh shealadacha: inneall leagan amach aonair (`assets/layout.js`) do leabhar, manga, greannáin agus fotheidil, teimpléid leagan amach in-athúsáidte agus modúil ar leithligh do API, easpórtáil, closleabhar, fotheidil, ZIP agus CDN. Úsáideann tástálacha in `tests/` sonraí sintéiseacha le síol seasta (ainmneacha, seoltaí, sonraisc agus luachanna bréagacha, tagairt Mockaroo/Faker) agus doiciméad tástála atá marcáilte **SAMPLE/VOID**, chun gan é a mheascadh le doiciméad fíor riamh — gan sonraí fíora i bhfeisteáin tástála. `?v=leve`: 270 KB → 80 KB.
+Cód glan, gan réitigh shealadacha: inneall leagan amach aonair (`assets/layout.js`) do leabhar, manga, greannáin agus fotheidil, teimpléid leagan amach in-athúsáidte agus modúil ar leithligh do API, easpórtáil, closleabhar, fotheidil, ZIP agus CDN. Úsáideann tástálacha in `tests/` sonraí sintéiseacha le síol seasta (ainmneacha, seoltaí, sonraisc agus luachanna bréagacha, tagairt Mockaroo/Faker) agus doiciméad tástála atá marcáilte **SAMPLE/VOID**, chun gan é a mheascadh le doiciméad fíor riamh — gan sonraí fíora i bhfeisteáin tástála. `?v=limites`: 270 KB → 2 KB.
 
 ## Teorainneacha macánta
 

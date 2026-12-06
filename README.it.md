@@ -86,7 +86,7 @@ GitHub Pages serve sito, modulo e scoperta; poiché Pages è statico e non esegu
 
 ## Codice e test
 
-Codice pulito, senza rattoppi: motore di impaginazione unico (`assets/layout.js`) per libro, manga, fumetto e sottotitoli, modelli di impaginazione riutilizzabili e moduli separati per API, esportazione, audiolibro, sottotitoli, ZIP e CDN. I test in `tests/` usano dati sintetici con seme fisso (nomi, indirizzi, fatture e valori falsi, riferimento Mockaroo/Faker) e documento di test segnato **SAMPLE/VOID**, per non confonderlo mai con un documento reale — nessun dato reale nei dati di test. `?v=leve`: 270 KB → 80 KB.
+Codice pulito, senza rattoppi: motore di impaginazione unico (`assets/layout.js`) per libro, manga, fumetto e sottotitoli, modelli di impaginazione riutilizzabili e moduli separati per API, esportazione, audiolibro, sottotitoli, ZIP e CDN. I test in `tests/` usano dati sintetici con seme fisso (nomi, indirizzi, fatture e valori falsi, riferimento Mockaroo/Faker) e documento di test segnato **SAMPLE/VOID**, per non confonderlo mai con un documento reale — nessun dato reale nei dati di test. `?v=limites`: 270 KB → 2 KB.
 
 ## Limiti onesti
 

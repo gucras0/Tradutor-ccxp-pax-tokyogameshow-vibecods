@@ -86,7 +86,7 @@ GitHub Pages tjänar sida, modul och upptäckt; eftersom Pages är statiskt och 
 
 ## Kod och tester
 
-Ren kod, utan lappar: enda sättningsmotor (`assets/layout.js`) för bok, manga, serie och undertexter, återanvändbara sättningsmallar och åtskilda moduler för API, export, ljudbok, undertexter, ZIP och CDN. Tester i `tests/` använder syntetiska data med fast frö (falska namn, adresser, fakturor och belopp, referens Mockaroo/Faker) och testdokument markerat **SAMPLE/VOID**, för att aldrig förväxla det med ett verkligt dokument — inga verkliga data i testdata. `?v=leve`: 270 KB → 80 KB.
+Ren kod, utan lappar: enda sättningsmotor (`assets/layout.js`) för bok, manga, serie och undertexter, återanvändbara sättningsmallar och åtskilda moduler för API, export, ljudbok, undertexter, ZIP och CDN. Tester i `tests/` använder syntetiska data med fast frö (falska namn, adresser, fakturor och belopp, referens Mockaroo/Faker) och testdokument markerat **SAMPLE/VOID**, för att aldrig förväxla det med ett verkligt dokument — inga verkliga data i testdata. `?v=limites`: 270 KB → 2 KB.
 
 ## Ärliga begränsningar
 

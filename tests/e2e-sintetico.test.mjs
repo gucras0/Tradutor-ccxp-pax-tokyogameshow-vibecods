@@ -106,8 +106,38 @@ import { readFileSync } from 'node:fs';
 const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
   assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
-  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=leve`\)/);
+  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=limites`\)/);
 });
+
+// 8. Limitações atacadas: OCR, MP3, MOBI com imagem, limites medidos
+const { enhancePixels, isWeakBubble } = await import('../assets/manga.js');
+const px = new Uint8ClampedArray([30,30,30,255, 220,220,220,255, 120,120,120,255, 200,200,200,255]);
+enhancePixels(px);
+check('OCR pré-processamento escurece texto e clareia fundo', () => assert.ok(px[0] < 30 && px[4] > 220));
+check('balão fraco detectado por confiança', () => assert.ok(isWeakBubble({ text: 'oi', confidence: 40 }) && !isWeakBubble({ text: 'olá mundo', confidence: 95 })));
+const { synthesizeMp3, isMp3Bytes } = await import('../assets/audiolivro.js');
+const fakeMp3 = new Uint8Array([0xFF, 0xFB, 0x90, 0x00, 1, 2, 3, 4]);
+const mp3 = await synthesizeMp3(chapters, { provider: 'chatgpt', apiKey: 'sample', fetchImpl: async () => ({ ok: true, arrayBuffer: async () => fakeMp3.buffer }) });
+check('MP3 gerado via TTS (mock SAMPLE) tem frame válido', () => assert.ok(isMp3Bytes(mp3) && mp3.length >= fakeMp3.length));
+await assert.rejects(() => synthesizeMp3(chapters, { provider: 'gemini', apiKey: 'x' }), /ChatGPT/);
+results.push('PASS MP3 com Gemini recusa com erro claro');
+const { measuredLimits } = await import('../assets/tipos.js');
+check('limites medidos por memória do aparelho', () => {
+  assert.equal(measuredLimits({ deviceMemory: 2 }).total, 30);
+  assert.equal(measuredLimits({ deviceMemory: 8 }).total, 120);
+  assert.equal(measuredLimits({}).total, 60);
+});
+const docImg = api.buildBookDocument(project);
+docImg.pages[0].images = [{ name: 'arte-sample', format: 'png', bytes: new Uint8Array([137,80,78,71,13,10,26,10,1,2,3]), x: 0, y: 0, width: 100, height: 80 }];
+const mobiImg = exportDocument(docImg, 'mobi');
+check('MOBI embute imagem (recindex + registro)', () => {
+  const text = new TextDecoder('latin1').decode(mobiImg.data);
+  assert.match(text, /recindex="00001"/);
+  assert.ok(mobiImg.data.length > exportDocument(doc, 'mobi').data.length);
+});
+
+const indexSrc = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+check('abertura ~2 KB (index+crítico)', () => assert.ok(Buffer.byteLength(indexSrc) <= 2100, `${Buffer.byteLength(indexSrc)} bytes`));
 
 console.log(results.join('\n'));
 console.log(`\nTOTAL: ${results.length} verificações PASS — dados sintéticos SAMPLE/VOID, sem chave real, sem OCR real, sem TTS real.`);

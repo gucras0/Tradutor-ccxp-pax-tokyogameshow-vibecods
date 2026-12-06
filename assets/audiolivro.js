@@ -1,9 +1,9 @@
 // Audiolivro a partir do documento traduzido: divisão em capítulos e
 // trechos (puro, testável em node), roteiro de narração exportável e
 // leitor com speechSynthesis do navegador (vozes do aparelho).
-// Download de áudio NÃO é prometido: speechSynthesis não é gravável de
-// forma confiável via MediaRecorder; quem quiser MP3 usa o roteiro
-// exportado numa API TTS com a própria chave.
+// MP3 real: TTS com a chave da pessoa (endpoint OpenAI-compatível
+// /audio/speech), gerado trecho a trecho e concatenado. speechSynthesis
+// do aparelho continua só para ouvir na tela (não é gravável).
 
 const clean = text => String(text || '')
   .replace(/<!--[\s\S]*?-->/g, '')
@@ -118,3 +118,38 @@ export function createAudiobookPlayer(chapters, { synth, language = 'pt-BR', rat
     setLanguage(value) { state.language = value; }
   };
 }
+
+// Gera MP3 de verdade com a chave da pessoa. Provedores com endpoint
+// OpenAI-compatível (ChatGPT/OpenAI e compatíveis); Gemini/Claude/Muse
+// não têm /audio/speech aqui — erro claro em vez de promessa.
+export async function synthesizeMp3(chapters, { provider, apiKey, endpoint, model = 'tts-1', voice = 'alloy', fetchImpl = fetch, onProgress } = {}) {
+  const endpoints = {
+    chatgpt: 'https://api.openai.com/v1/audio/speech',
+    openrouter: 'https://openrouter.ai/api/v1/audio/speech',
+    custom: endpoint ? endpoint.replace(/\/chat\/completions$/, '/audio/speech') : ''
+  };
+  const url = endpoints[provider];
+  if (!url) throw new Error('MP3 precisa de chave ChatGPT/OpenAI (ou API compatível com /audio/speech). Com Gemini/Claude/Muse, ouça na tela ou baixe o roteiro.');
+  if (!apiKey) throw new Error('Falta sua chave de API para gerar o MP3.');
+  const chunks = chapters.flatMap(c => c.chunks);
+  if (!chunks.length) throw new Error('Nada para narrar ainda: traduza o livro primeiro.');
+  const parts = [];
+  for (const [i, text] of chunks.entries()) {
+    onProgress?.({ chunk: i + 1, total: chunks.length });
+    const response = await fetchImpl(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model, voice, input: text, response_format: 'mp3' })
+    });
+    if (!response.ok) throw new Error(`TTS respondeu ${response.status}: ${(await response.text().catch(() => '')).slice(0, 160)}`);
+    parts.push(new Uint8Array(await response.arrayBuffer()));
+  }
+  const total = parts.reduce((n, part) => n + part.length, 0);
+  const mp3 = new Uint8Array(total);
+  let offset = 0;
+  for (const part of parts) { mp3.set(part, offset); offset += part.length; }
+  return mp3;
+}
+export const isMp3Bytes = bytes => bytes?.length > 3 &&
+  ((bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) || // ID3
+   (bytes[0] === 0xFF && (bytes[1] & 0xE0) === 0xE0)); // frame sync

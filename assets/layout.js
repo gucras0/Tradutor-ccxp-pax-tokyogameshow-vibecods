@@ -16,7 +16,8 @@ export function normalizePage(page = {}) {
   return {
     width: page.width || 595.28, height: page.height || 841.89,
     columns: page.columns || null, // null = detectar/declarar no layout
-    blocks: page.blocks || [], images: page.images || [],
+    blocks: page.blocks || [], images: page.images || [], boxes: page.boxes || [],
+    fonts: page.fonts || [], originalItems: page.originalItems || [],
     footerNotes: page.footerNotes || [], number: page.number || null
   };
 }
@@ -168,7 +169,9 @@ export function layoutBookPage(page, measure, options = {}) {
       if (style.spaceBefore && out.length) out.push({ text: '', size: blockSize * style.spaceBefore, bold: false });
       const width = block.type === 'heading' && columns > 1 && block.level === 1
         ? page.width - margin * 2 : columnWidth;
-      for (const line of wrapLines(block.text, width, t => measure(t, blockSize, style.bold))) {
+      if (block.type === 'table' && block.rows?.length) {
+        for (const row of block.rows) out.push({ text: row.join('   '), cells: row, size: blockSize, bold: false, type: 'table' });
+      } else for (const line of wrapLines(block.text, width, t => measure(t, blockSize, style.bold))) {
         out.push({ text: line, size: blockSize, bold: style.bold, wide: width > columnWidth, type: block.type, level: block.level });
       }
       if (style.spaceAfter) out.push({ text: '', size: blockSize * style.spaceAfter, bold: false });
@@ -268,6 +271,16 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const mono = await pdf.embedFont(StandardFonts.Courier);
   const oblique = await pdf.embedFont(StandardFonts.HelveticaOblique);
+  const serif = await pdf.embedFont(StandardFonts.TimesRoman);
+  const serifBold = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  // Fonte embutida do original não é reembutível sem fontkit; mapeia a
+  // família detectada para a padrão mais próxima (serifada/sem serifa/mono).
+  const pageFont = page => {
+    const names = (page.fonts || []).join(' ').toLowerCase();
+    if (/courier|mono|consol/.test(names)) return { regular: mono, bold: mono };
+    if (/times|serif|garamond|georgia|book|roman|palatino/.test(names)) return { regular: serif, bold: serifBold };
+    return { regular: font, bold };
+  };
   const measure = (text, size, isBold) => (isBold ? bold : font).widthOfTextAtSize(safeText(text), size);
   const report = [];
   for (const [index, page] of doc.pages.entries()) {
@@ -283,6 +296,16 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         });
       } catch { report.push(`Página ${index + 1}: arte não embutível (${image.name || 'imagem'}).`); }
     }
+    // Caixas/fundos vetoriais do original, atrás do texto.
+    for (const box of page.boxes || []) {
+      const toRgb = c => Array.isArray(c) && c.length >= 3
+        ? rgb(Math.min(1, c[0] > 1 ? c[0] / 255 : c[0]), Math.min(1, c[1] > 1 ? c[1] / 255 : c[1]), Math.min(1, c[2] > 1 ? c[2] / 255 : c[2])) : null;
+      try {
+        pdfPage.drawRectangle({ x: box.x, y: page.height - box.y - box.height, width: box.width, height: box.height,
+          color: toRgb(box.fill) || undefined, borderColor: toRgb(box.stroke) || undefined,
+          borderWidth: box.stroke ? 0.7 : 0, opacity: box.fill ? 0.55 : 1 });
+      } catch { /* caixa inválida não derruba a página */ }
+    }
     const layout = layoutBookPage(page, measure, options);
     const imagesPlaced = (page.images || []).filter(img => img.bytes).length;
     const imagesTotal = (page.images || []).length;
@@ -295,9 +318,37 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       if (!line.text) continue;
       pdfPage.drawText(safeText(line.text), {
         x: line.x, y: page.height - line.y - line.size, size: line.size,
-        font: line.type === 'table' ? mono : line.type === 'box' ? oblique : line.bold ? bold : font,
+        font: line.type === 'table' ? mono : line.type === 'box' ? oblique : line.bold ? pageFont(page).bold : pageFont(page).regular,
         color: line.type === 'heading' ? rgb(0.45, 0.08, 0.08) : rgb(0.08, 0.06, 0.04)
       });
+    }
+    // Grade da tabela: retângulo + divisórias das células colocadas.
+    const tableLines = layout.placed.filter(l => l.type === 'table' && l.cells?.length);
+    if (tableLines.length) {
+      const x0 = Math.min(...tableLines.map(l => l.x)) - 4;
+      const x1 = x0 + layout.columnWidth;
+      const yTop = Math.min(...tableLines.map(l => l.y)) - 3;
+      const yBottom = Math.max(...tableLines.map(l => l.y + l.size)) + 3;
+      const cols = Math.max(...tableLines.map(l => l.cells.length));
+      try {
+        pdfPage.drawRectangle({ x: x0, y: page.height - yBottom, width: x1 - x0, height: yBottom - yTop,
+          borderColor: rgb(0.45, 0.35, 0.25), borderWidth: 0.7 });
+        for (let c = 1; c < cols; c++) {
+          const gx = x0 + ((x1 - x0) / cols) * c;
+          pdfPage.drawLine({ start: { x: gx, y: page.height - yTop }, end: { x: gx, y: page.height - yBottom },
+            color: rgb(0.65, 0.55, 0.45), thickness: 0.5 });
+        }
+        for (const l of tableLines.slice(1)) {
+          const gy = page.height - l.y + 2;
+          pdfPage.drawLine({ start: { x: x0, y: gy }, end: { x: x1, y: gy }, color: rgb(0.75, 0.65, 0.55), thickness: 0.4 });
+        }
+      } catch { /* grade é enfeite, nunca derruba */ }
+    }
+    // Comparação automática página a página vs original.
+    const origChars = (page.originalItems || []).reduce((n, i) => n + (i.text?.length || 0), 0);
+    const placedChars = layout.placed.reduce((n, l) => n + (l.text?.length || 0), 0);
+    if (origChars || (page.boxes || []).length || (page.fonts || []).length) {
+      report.push(`Página ${index + 1} vs original: texto ${placedChars}/${origChars} caracteres, arte ${imagesPlaced}/${imagesTotal}, caixas vetoriais ${(page.boxes || []).length} redesenhada(s), fontes originais: ${(page.fonts || []).join(', ') || 'não detectadas'} (mapeadas p/ padrão próxima).`);
     }
     if (options.sample || page.sample) {
       // Documento sintético de teste: marca d'água SAMPLE/VOID em diagonal,

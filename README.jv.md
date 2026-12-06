@@ -86,7 +86,7 @@ GitHub Pages nyajikake situs, modul, lan panemon; amarga Pages statis lan ora ng
 
 ## Kode lan pengujian
 
-Kode resik, tanpa tambalan asal-asalan: mesin tata letak siji (`assets/layout.js`) kanggo buku, manga, komik, lan takarir, templat tata letak sing bisa digunakake maneh, lan modul kapisah kanggo API, ekspor, buku audio, takarir, ZIP, lan CDN. Pengujian ing `tests/` nggunakake data sintetis kanthi winih tetep (jeneng, alamat, faktur, lan nilai palsu, referensi Mockaroo/Faker) lan dokumen uji bertandha **SAMPLE/VOID**, supaya ora tau kliru karo dokumen asli — ora ana data asli ing fixture. `?v=leve`: 270 KB → 80 KB.
+Kode resik, tanpa tambalan asal-asalan: mesin tata letak siji (`assets/layout.js`) kanggo buku, manga, komik, lan takarir, templat tata letak sing bisa digunakake maneh, lan modul kapisah kanggo API, ekspor, buku audio, takarir, ZIP, lan CDN. Pengujian ing `tests/` nggunakake data sintetis kanthi winih tetep (jeneng, alamat, faktur, lan nilai palsu, referensi Mockaroo/Faker) lan dokumen uji bertandha **SAMPLE/VOID**, supaya ora tau kliru karo dokumen asli — ora ana data asli ing fixture. `?v=limites`: 270 KB → 2 KB.
 
 ## Wates sing jujur
 

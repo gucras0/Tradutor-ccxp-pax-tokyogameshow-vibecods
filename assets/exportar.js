@@ -1,7 +1,7 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=leve';
+import { createZip } from './zip.js?v=limites';
 
 export const EXPORT_FORMATS = [
   { id: 'pdf', label: 'PDF (diagramado, para imprimir)', ext: 'pdf', mime: 'application/pdf' },
@@ -188,10 +188,22 @@ export function exportEpub(doc, { language = 'pt-BR', identifier } = {}) {
 
 // ---------- MOBI (PalmDB + PalmDOC/MOBI + EXTH, JS puro, sem compressão) ----------
 // Formato legado: Kindle atual prefere EPUB; MOBI serve para aparelhos antigos.
-// Texto em HTML simples UTF-8, registros de 4096 bytes, sem imagens embutidas.
+// Texto em HTML simples UTF-8, registros de 4096 bytes; arte embutida
+// como registros de imagem após o texto (<img recindex>), capa no EXTH.
+function mobiImages(doc) {
+  const images = [];
+  for (const page of doc.pages) for (const img of page.images || []) {
+    if (img.bytes?.length) images.push(img.bytes);
+  }
+  return images;
+}
 function mobiHtml(doc) {
-  const pages = doc.pages.map((page, i) =>
-    (i ? '<mbp:pagebreak/>' : '') + page.blocks.map(b => blockHtml(b)).join('\n')).join('\n');
+  let imageIndex = 0;
+  const pages = doc.pages.map((page, i) => {
+    const imgs = (page.images || []).filter(img => img.bytes?.length)
+      .map(() => `<p><img recindex="${String(++imageIndex).padStart(5, '0')}"/></p>`).join('\n');
+    return (i ? '<mbp:pagebreak/>' : '') + imgs + page.blocks.map(b => blockHtml(b)).join('\n');
+  }).join('\n');
   return `<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">` +
     `<title>${escapeXml(doc.title || 'Livro traduzido')}</title></head><body>` +
     `<h1>${escapeXml(doc.title || 'Livro traduzido')}</h1>\n${pages}\n</body></html>`;
@@ -204,16 +216,23 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   const textRecords = [];
   for (let i = 0; i < text.length; i += RECORD_SIZE) textRecords.push(text.subarray(i, i + RECORD_SIZE));
   if (!textRecords.length) textRecords.push(new Uint8Array(0));
-  const fcisIndex = textRecords.length + 1, flisIndex = fcisIndex + 1;
+  const images = mobiImages(doc);
+  const firstImageIndex = textRecords.length + 1;
+  const fcisIndex = firstImageIndex + images.length, flisIndex = fcisIndex + 1;
 
   // EXTH: autor (100) e título atualizado (503), registros alinhados a 4 bytes.
   const exthRecords = [[100, author], [503, title]].map(([type, value]) => {
     const data = encoder.encode(value);
     const length = 8 + data.length, padded = Math.ceil(length / 4) * 4;
     const record = new Uint8Array(padded), view = new DataView(record.buffer);
-    view.setUint32(0, type); view.setUint32(4, length); record.set(data, 8);
+    view.setUint32(0, type); view.setUint32(4, padded); record.set(data, 8); // length inclui padding (parser real exige)
     return record;
   });
+  if (images.length) for (const type of [201, 202]) { // capa = 1ª imagem (offset 0)
+    const record = new Uint8Array(12), view = new DataView(record.buffer);
+    view.setUint32(0, type); view.setUint32(4, 12); view.setUint32(8, 0);
+    exthRecords.push(record);
+  }
   const exthLength = 12 + exthRecords.reduce((n, r) => n + r.length, 0);
   const MOBI_LENGTH = 232;
   const fullName = encoder.encode(title);
@@ -235,14 +254,14 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   v.setUint32(m + 72, fullName.length);
   v.setUint32(m + 76, 0x0416); // locale pt-BR
   v.setUint32(m + 88, 6); // versão mínima
-  v.setUint32(m + 92, 0xFFFFFFFF); // sem imagens
+  v.setUint32(m + 92, images.length ? firstImageIndex : 0xFFFFFFFF); // 1º registro de imagem
   v.setUint32(m + 112, 0x40); // EXTH presente
   v.setUint32(m + 148, 0xFFFFFFFF); v.setUint32(m + 152, 0xFFFFFFFF); // sem DRM
   v.setUint16(m + 164, 1); v.setUint16(m + 166, textRecords.length);
   v.setUint32(m + 168, 1);
   v.setUint32(m + 172, fcisIndex); v.setUint32(m + 176, 1);
   v.setUint32(m + 180, flisIndex); v.setUint32(m + 184, 1);
-  v.setUint32(m + 196, 0xFFFFFFFF);
+  for (const off of [188, 192, 196, 200, 204, 208, 212, 216, 220, 228]) v.setUint32(m + off, 0xFFFFFFFF); // sem NCX/índices
   // EXTH header + registros, depois o nome completo.
   const e = 16 + MOBI_LENGTH;
   record0.set(encoder.encode('EXTH'), e);
@@ -259,7 +278,7 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   flis.set(encoder.encode('FLIS')); lv.setUint32(4, 8); lv.setUint32(8, 65);
   lv.setUint32(20, 0xFFFFFFFF); lv.setUint32(24, 1); lv.setUint32(28, 3);
   lv.setUint32(32, 3); lv.setUint32(36, 1); lv.setUint32(40, 0xFFFFFFFF);
-  const records = [record0, ...textRecords, fcis, flis,
+  const records = [record0, ...textRecords, ...images, fcis, flis,
     new Uint8Array([0xE9, 0x8E, 0x0D, 0x0A])]; // EOF
 
   // PalmDB header (78 bytes) + tabela de registros + gap de 2 bytes.

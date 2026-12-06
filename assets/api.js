@@ -2,12 +2,12 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib } from './cdn.js?v=leve';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=leve';
-import { createZip, bytesToBase64 } from './zip.js?v=leve';
-import { exportDocument } from './exportar.js?v=leve';
-import { splitChapters } from './audiolivro.js?v=leve';
-import { AI_PROVIDERS } from './providers.js?v=leve';
+import { loadPdfJs, loadPdfLib } from './cdn.js?v=limites';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js?v=limites';
+import { createZip, bytesToBase64 } from './zip.js?v=limites';
+import { exportDocument } from './exportar.js?v=limites';
+import { splitChapters } from './audiolivro.js?v=limites';
+import { AI_PROVIDERS } from './providers.js?v=limites';
 export { AI_PROVIDERS };
 export { createZip };
 export const API_VERSION = '1.7.0';
@@ -153,13 +153,16 @@ export async function extractPdfDocument(input) {
     const items = textContent.items.filter(item => item.str?.trim()).map(item => {
       const [, , , , x, y] = item.transform;
       const fontSize = Math.hypot(item.transform[2], item.transform[3]) || item.height || 10;
-      return { text: item.str, x, y: viewport.height - y - fontSize, width: item.width, height: fontSize, fontSize };
+      const style = textContent.styles?.[item.fontName] || {};
+      return { text: item.str, x, y: viewport.height - y - fontSize, width: item.width, height: fontSize, fontSize,
+        fontName: item.fontName || '', fontFamily: style.fontFamily || '' };
     });
+    const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
     const { columns, text } = itemsToText(items, viewport.width);
     pages.push(text);
-    const images = await extractPageImages(pdfjsLib, page, viewport).catch(() => []);
+    const { images, boxes } = await extractPageArt(pdfjsLib, page, viewport).catch(() => ({ images: [], boxes: [] }));
     if (!images.length) warnings.push(`Página ${number}: nenhuma arte embutida extraída.`);
-    layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, number });
+    layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, boxes, fonts, number });
     page.cleanup();
   }
   await pdf.destroy();
@@ -168,11 +171,11 @@ export async function extractPdfDocument(input) {
 
 // Arte embutida: operator list + matriz de transformação corrente.
 // Converte para PNG via canvas quando há DOM; sem canvas, registra e avisa.
-async function extractPageImages(pdfjsLib, page, viewport) {
+async function extractPageArt(pdfjsLib, page, viewport) {
   const ops = await page.getOperatorList();
   const { OPS } = pdfjsLib;
-  const images = [];
-  let matrix = [1, 0, 0, 1, 0, 0];
+  const images = [], boxes = [];
+  let matrix = [1, 0, 0, 1, 0, 0], fillColor = null, strokeColor = null, pendingPath = null;
   const stack = [];
   const multiply = (m, n) => [
     m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3],
@@ -184,6 +187,29 @@ async function extractPageImages(pdfjsLib, page, viewport) {
     if (fn === OPS.save) stack.push(matrix);
     else if (fn === OPS.restore) matrix = stack.pop() || [1, 0, 0, 1, 0, 0];
     else if (fn === OPS.transform) matrix = multiply(args, matrix);
+    else if (fn === OPS.setFillRGBColor) fillColor = [...args];
+    else if (fn === OPS.setStrokeRGBColor) strokeColor = [...args];
+    else if (fn === OPS.constructPath) {
+      const coords = args[1] || [];
+      if (coords.length >= 4) {
+        const xs = [], ys = [];
+        for (let k = 0; k + 1 < coords.length; k += 2) {
+          xs.push(matrix[0] * coords[k] + matrix[2] * coords[k + 1] + matrix[4]);
+          ys.push(matrix[1] * coords[k] + matrix[3] * coords[k + 1] + matrix[5]);
+        }
+        pendingPath = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+      }
+    }
+    else if ((fn === OPS.fill || fn === OPS.stroke || fn === OPS.fillStroke || fn === OPS.closeFillStroke) && pendingPath) {
+      const w = pendingPath.x1 - pendingPath.x0, h = pendingPath.y1 - pendingPath.y0;
+      // Caixa/fundo de verdade (não glifo nem linha fina de tabela isolada):
+      // linhas finas também entram — viram grade no relatório/render.
+      if (w > 24 && h > 2 && w < viewport.width * 0.98 && h < viewport.height * 0.98) {
+        boxes.push({ x: pendingPath.x0, y: viewport.height - pendingPath.y1, width: w, height: h,
+          fill: fn === OPS.stroke ? null : fillColor, stroke: fn === OPS.fill ? null : strokeColor });
+      }
+      pendingPath = null;
+    }
     else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
       const width = Math.abs(matrix[0]), height = Math.abs(matrix[3]);
       if (width < 24 || height < 24) continue;
@@ -198,7 +224,7 @@ async function extractPageImages(pdfjsLib, page, viewport) {
       });
     }
   }
-  return images;
+  return { images, boxes: boxes.slice(0, 80) };
 }
 async function imageToPngBytes(image) {
   if (typeof document === 'undefined' || !image.data) return null;
@@ -645,7 +671,8 @@ export function buildBookDocument(project = {}) {
       const size = project.pageSizes?.[index] || geometry;
       return {
         width: size.width, height: size.height, number: index + 1,
-        columns: geometry.columns || 2, images: geometry.images || [],
+        columns: geometry.columns || 2, images: geometry.images || [], boxes: geometry.boxes || [],
+        fonts: geometry.fonts || [], originalItems: geometry.items || [],
         blocks: parseMarkdownBlocks(pagesText[index] || '')
       };
     })

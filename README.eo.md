@@ -86,7 +86,7 @@ GitHub Pages servas retejon, modulon kaj malkovron; ĉar Pages estas statika kaj
 
 ## Kodo kaj testoj
 
-Pura kodo, sen improvizaj riparaĵoj: unusola paĝaranĝa motoro (`assets/layout.js`) por libro, mangao, bildstrioj kaj subtitoloj, reuzeblaj aranĝaj ŝablonoj kaj apartaj moduloj por API, eksportado, aŭdlibro, subtitoloj, ZIP kaj CDN. Testoj en `tests/` uzas sintezajn datumojn kun fiksa semo (falsaj nomoj, adresoj, fakturoj kaj valoroj, referenco Mockaroo/Faker) kaj testan dokumenton markitan **SAMPLE/VOID**, por neniam konfuzi ĝin kun reala dokumento — neniu reala datumo en testaj fiksaĵoj. `?v=leve`: 270 KB → 80 KB.
+Pura kodo, sen improvizaj riparaĵoj: unusola paĝaranĝa motoro (`assets/layout.js`) por libro, mangao, bildstrioj kaj subtitoloj, reuzeblaj aranĝaj ŝablonoj kaj apartaj moduloj por API, eksportado, aŭdlibro, subtitoloj, ZIP kaj CDN. Testoj en `tests/` uzas sintezajn datumojn kun fiksa semo (falsaj nomoj, adresoj, fakturoj kaj valoroj, referenco Mockaroo/Faker) kaj testan dokumenton markitan **SAMPLE/VOID**, por neniam konfuzi ĝin kun reala dokumento — neniu reala datumo en testaj fiksaĵoj. `?v=limites`: 270 KB → 2 KB.
 
 ## Honestaj limoj
 

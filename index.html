@@ -1,28 +1,20 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tradutor de Livros RPG</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/app.css?v=leve">
-</head>
-<body>
-<main id="app">
-<iframe id="music" title="Rubik's Cube Human Rights — Carnaval 2027" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-<section id="stage"><img id="goat" src="assets/homem-cabra-etapa-1.svg" alt="Homem Cabra"></section>
-<section id="dialogue">
-<span id="speaker">Homem Cabra</span>
-<p id="text"></p>
+<title>Tradutor de Livros RPG</title><style>body{margin:0;font-family:Georgia,serif;background:#17243d;color:#fff}#app{height:100svh;display:flex;flex-direction:column;background:linear-gradient(#87b7d9,#f3dfba)}#stage{flex:1;display:flex;align-items:center;justify-content:center}#goat{width:min(88vw,520px);max-height:100%;border-radius:24px}#dialogue{background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px}#speaker{background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}button{min-height:52px;border:0;border-radius:999px;padding:12px;background:#f4c542;color:#17243d;font-weight:700;font:inherit;cursor:pointer}#nav{display:flex;gap:8px;margin-top:14px}#nav button{flex:1}.secondary{background:#fff}</style></head>
+<body><main id="app">
+<section id="stage"><img id="goat" alt="Homem Cabra"></section>
+<section id="dialogue"><span id="speaker">Homem Cabra</span>
+<p id="text">Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução. Traduzo: livro de RPG em PDF, mangá, quadrinhos e legendas SRT, VTT e ASS — aquilo que você usa para louvar-me.</p>
 <div id="controls"></div>
-<nav id="nav"><button id="back" class="secondary">Voltar</button><button id="next">Próxima página</button></nav>
-<p><small>Feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção.</small></p>
-</section>
-<select id="language" aria-label="Língua">
-<option data-lang="pt-BR">português brasileiro</option><option data-lang="ja">日本語</option><option data-lang="en">English</option><option data-lang="es">Español</option><option data-lang="it">Italiano</option><option data-lang="de">Deutsch</option><option data-lang="ar">العربية</option><option data-lang="zh-CN">中文</option><option data-lang="zh-TW">台灣中文</option><option data-lang="ko">한국어</option><option data-lang="fr">Français</option><option data-lang="ru">Русский</option><option data-lang="hi">हिन्दी</option><option data-lang="gn">Guarani</option>
-</select>
-<datalist id="languages"><option value="português brasileiro"><option value="japonês"><option value="inglês"><option value="espanhol"><option value="guarani"><option value="yanomami"><option value="quéchua"><option value="suaíli"></datalist>
-</main>
-<script type="module" src="assets/app.js?v=leve"></script>
-</body>
-</html>
+<nav id="nav"><button id="back" class="secondary" disabled>Voltar</button><button id="next">Próxima página</button></nav>
+</section></main>
+<script>
+// Abertura ~2 KB; app/motores/imagens sob demanda.
+let started=false;
+function start(scene){if(started)return;started=true;window.__scene=scene||0;
+ const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=limites';document.head.append(css);
+ import('./assets/app.js?v=limites');}
+document.getElementById('next').onclick=()=>start(1);
+addEventListener('pointerdown',()=>start(0),{once:true});
+requestIdleCallback?requestIdleCallback(()=>start(0),{timeout:1200}):setTimeout(()=>start(0),1200);
+</script></body></html>

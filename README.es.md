@@ -86,7 +86,7 @@ GitHub Pages sirve el sitio, el módulo y el descubrimiento; como Pages es está
 
 ## Código y pruebas
 
-Código limpio, sin parches: motor de maquetación único (`assets/layout.js`) para libro, manga, historieta y subtítulos, plantillas de maquetación reutilizables y módulos separados para API, exportación, audiolibro, subtítulos, ZIP y CDN. Las pruebas en `tests/` usan datos sintéticos con semilla fija (nombres, direcciones, facturas y valores falsos, referencia Mockaroo/Faker) y documento de prueba marcado **SAMPLE/VOID**, para nunca confundirlo con un documento real — ningún dato real en los datos de prueba. `?v=leve`: 270 KB → 80 KB.
+Código limpio, sin parches: motor de maquetación único (`assets/layout.js`) para libro, manga, historieta y subtítulos, plantillas de maquetación reutilizables y módulos separados para API, exportación, audiolibro, subtítulos, ZIP y CDN. Las pruebas en `tests/` usan datos sintéticos con semilla fija (nombres, direcciones, facturas y valores falsos, referencia Mockaroo/Faker) y documento de prueba marcado **SAMPLE/VOID**, para nunca confundirlo con un documento real — ningún dato real en los datos de prueba. `?v=limites`: 270 KB → 2 KB.
 
 ## Límites honestos
 

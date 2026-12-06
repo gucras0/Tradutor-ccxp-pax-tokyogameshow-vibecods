@@ -86,7 +86,7 @@ I-GitHub Pages isebenzela isayithi, imojuli nokutholakala; njengoba i-Pages imil
 
 ## Ikhodi nokuhlola
 
-Ikhodi ehlanzekile, ngaphandle kwezixazululo zesikhashana: injini eyodwa yokuhlela (`assets/layout.js`) yencwadi, i-manga, amakhathuni nemibhalo engezansi, izifanekiso zokuhlela ezisebenziseka kabusha namamojuli ahlukene e-API, ukuthumela, incwadi elalelwayo, imibhalo engezansi, i-ZIP ne-CDN. Ukuhlola ku-`tests/` kusebenzisa idatha yokwenziwa enembewu engashintshi (amagama, amakheli, ama-invoyisi namanani angamanga, isinkomba se-Mockaroo/Faker) nedokhumenti yokuhlola emakwe **SAMPLE/VOID**, ukuze ingalokothi ididaniswe nedokhumenti yangempela — ayikho idatha yangempela ezintweni zokuhlola. `?v=leve`: 270 KB → 80 KB.
+Ikhodi ehlanzekile, ngaphandle kwezixazululo zesikhashana: injini eyodwa yokuhlela (`assets/layout.js`) yencwadi, i-manga, amakhathuni nemibhalo engezansi, izifanekiso zokuhlela ezisebenziseka kabusha namamojuli ahlukene e-API, ukuthumela, incwadi elalelwayo, imibhalo engezansi, i-ZIP ne-CDN. Ukuhlola ku-`tests/` kusebenzisa idatha yokwenziwa enembewu engashintshi (amagama, amakheli, ama-invoyisi namanani angamanga, isinkomba se-Mockaroo/Faker) nedokhumenti yokuhlola emakwe **SAMPLE/VOID**, ukuze ingalokothi ididaniswe nedokhumenti yangempela — ayikho idatha yangempela ezintweni zokuhlola. `?v=limites`: 270 KB → 2 KB.
 
 ## Imikhawulo eqotho
 

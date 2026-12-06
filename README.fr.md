@@ -86,7 +86,7 @@ GitHub Pages sert le site, le module et la découverte ; comme Pages est statiqu
 
 ## Code et tests
 
-Code propre, sans bricolage : moteur de mise en page unique (`assets/layout.js`) pour livre, manga, bande dessinée et sous-titres, modèles de mise en page réutilisables et modules séparés pour API, export, livre audio, sous-titres, ZIP et CDN. Les tests dans `tests/` utilisent des données synthétiques à graine fixe (faux noms, adresses, factures et montants, référence Mockaroo/Faker) et un document de test marqué **SAMPLE/VOID**, pour ne jamais le confondre avec un document réel — aucune donnée réelle dans les données de test. `?v=leve`: 270 KB → 80 KB.
+Code propre, sans bricolage : moteur de mise en page unique (`assets/layout.js`) pour livre, manga, bande dessinée et sous-titres, modèles de mise en page réutilisables et modules séparés pour API, export, livre audio, sous-titres, ZIP et CDN. Les tests dans `tests/` utilisent des données synthétiques à graine fixe (faux noms, adresses, factures et montants, référence Mockaroo/Faker) et un document de test marqué **SAMPLE/VOID**, pour ne jamais le confondre avec un document réel — aucune donnée réelle dans les données de test. `?v=limites`: 270 KB → 2 KB.
 
 ## Limites honnêtes
 

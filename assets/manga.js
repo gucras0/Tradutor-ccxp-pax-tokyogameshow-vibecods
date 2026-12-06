@@ -2,12 +2,12 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, parseJsonArray, translateWithProvider } from './api.js?v=leve';
-import { createZip } from './zip.js?v=leve';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=leve';
-import { layoutBubble, wrapLines } from './layout.js?v=leve';
+import { applyConcordance, parseJsonArray, translateWithProvider } from './api.js?v=limites';
+import { createZip } from './zip.js?v=limites';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=limites';
+import { layoutBubble, wrapLines } from './layout.js?v=limites';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=leve';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=limites';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -40,7 +40,7 @@ export function scriptDirection(text = '') {
 
 export function groupBubbles(lines = [], pageWidth = 1000, direction = 'rtl') {
   const clean = lines.filter(l => l.text?.trim() && l.bbox)
-    .map(l => ({ text: l.text.trim(), bbox: { ...l.bbox } }));
+    .map(l => ({ text: l.text.trim(), bbox: { ...l.bbox }, confidence: l.confidence ?? null }));
   const bubbles = [];
   for (const line of clean) {
     const h = Math.max(10, line.bbox.y1 - line.bbox.y0);
@@ -61,6 +61,8 @@ export function groupBubbles(lines = [], pageWidth = 1000, direction = 'rtl') {
     const vertical = b.lines.some(l => (l.bbox.y1 - l.bbox.y0) > (l.bbox.x1 - l.bbox.x0) * 2);
     b.lines.sort((a, c) => vertical ? c.bbox.x0 - a.bbox.x0 : a.bbox.y0 - c.bbox.y0);
     b.text = b.lines.map(l => l.text).join(vertical ? '' : ' ').replace(/\s+/g, ' ').trim();
+    const confs = b.lines.map(l => l.confidence).filter(c => c != null);
+    b.confidence = confs.length ? Math.min(...confs) : null;
     delete b.lines;
   }
   return sortReadingOrder(bubbles, direction);
@@ -116,6 +118,64 @@ export function parseBubbleTranslation(raw, count) {
     ? { text: item, type: 'fala' }
     : { text: String(item.text ?? item.traducao ?? ''), type: /onomat|sfx|som/i.test(item.type || item.tipo || '') ? 'onomatopeia' : 'fala' });
   return items.every(i => i.text.trim()) ? items : null;
+}
+
+// Pré-processamento OCR: cinza + esticar contraste (percentis 2/98) +
+// binarização suave. Puro sobre pixels, testável sem canvas.
+export function enhancePixels(data) {
+  const gray = [];
+  for (let i = 0; i < data.length; i += 4) gray.push(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+  const sorted = [...gray].sort((a, b) => a - b);
+  const lo = sorted[Math.floor(sorted.length * 0.02)] ?? 0;
+  const hi = sorted[Math.floor(sorted.length * 0.98)] ?? 255;
+  const range = Math.max(1, hi - lo);
+  for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+    let v = Math.max(0, Math.min(255, ((gray[j] - lo) / range) * 255));
+    v = v < 140 ? v * 0.55 : 140 + (v - 140) * 1.35; // empurra texto p/ preto, fundo p/ branco
+    v = Math.max(0, Math.min(255, v));
+    data[i] = data[i + 1] = data[i + 2] = v; data[i + 3] = 255;
+  }
+  return data;
+}
+export const isWeakBubble = b => (b.confidence != null && b.confidence < 62) || b.text.replace(/\W/g, '').length <= 1;
+// Escala páginas pequenas (OCR gosta de ~2000px) e aplica contraste.
+// Devolve {canvas, scale} para mapear bbox de volta ao original.
+function preprocessCanvas(source, targetWidth = 2000) {
+  const scale = Math.min(2.5, Math.max(1, targetWidth / source.width));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(source.width * scale); canvas.height = Math.round(source.height * scale);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+  try {
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    enhancePixels(img.data); ctx.putImageData(img, 0, 0);
+  } catch { /* canvas contaminado: OCR no escalado mesmo */ }
+  return { canvas, scale };
+}
+const scaleLines = (lines, scale) => lines.map(l => ({
+  text: l.text, confidence: l.confidence,
+  bbox: { x0: l.bbox.x0 / scale, y0: l.bbox.y0 / scale, x1: l.bbox.x1 / scale, y1: l.bbox.y1 / scale }
+}));
+// Segunda passada num balão fraco: recorta com margem, amplia 3x, contraste
+// forte e reconhece de novo; só troca se a confiança melhorar.
+async function retryWeakBubble(worker, source, bubble) {
+  const pad = 18, x = Math.max(0, bubble.bbox.x0 - pad), y = Math.max(0, bubble.bbox.y0 - pad);
+  const w = Math.min(source.width - x, bubble.bbox.x1 - bubble.bbox.x0 + pad * 2);
+  const h = Math.min(source.height - y, bubble.bbox.y1 - bubble.bbox.y0 + pad * 2);
+  if (w < 8 || h < 8) return false;
+  const crop = document.createElement('canvas'); crop.width = w; crop.height = h;
+  crop.getContext('2d').drawImage(source, x, y, w, h, 0, 0, w, h);
+  const { canvas } = preprocessCanvas(crop, Math.max(900, w * 3));
+  const { data } = await worker.recognize(canvas);
+  const lines = (data.lines || []).filter(l => l.text?.trim());
+  if (!lines.length) return false;
+  const text = lines.map(l => l.text.trim()).join(' ').replace(/\s+/g, ' ').trim();
+  const confidence = Math.min(...lines.map(l => l.confidence ?? 0));
+  if (text && (bubble.confidence == null || confidence > bubble.confidence)) {
+    bubble.text = text; bubble.confidence = confidence; bubble.retried = true; return true;
+  }
+  return false;
 }
 
 async function loadPages(files) {
@@ -232,9 +292,14 @@ export async function makeManga(files, options = {}) {
     for (const [index, page] of pages.entries()) {
       progress('ocr', index + 1, pages.length);
       const canvas = await pageCanvas(page);
-      const { data } = await worker.recognize(canvas);
-      const lines = (data.lines || []).map(l => ({ text: l.text, bbox: l.bbox }));
+      const pre = preprocessCanvas(canvas);
+      const { data } = await worker.recognize(pre.canvas);
+      const lines = scaleLines((data.lines || []).map(l => ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale);
       const bubbles = groupBubbles(lines, canvas.width, direction);
+      for (const bubble of bubbles.filter(isWeakBubble)) {
+        progress('ocr', index + 1, pages.length);
+        await retryWeakBubble(worker, canvas, bubble).catch(() => false);
+      }
       if (bubbles.length) {
         progress('traduzindo', index + 1, pages.length);
         const glossaryText = (options.glossary || []).map(t => `${t.original} = ${t.translation}`).join('; ');
@@ -249,6 +314,16 @@ export async function makeManga(files, options = {}) {
         // Concordância final antes de desenhar de volta.
         const corrected = applyConcordance(bubbles.map(b => b.translation), options.glossary || []);
         bubbles.forEach((b, i) => { b.translation = corrected.texts[i]; });
+      }
+      if (bubbles.length && options.onReview) {
+        progress('revisando', index + 1, pages.length);
+        const reviewed = await options.onReview(bubbles.map(b => ({ ...b })), index + 1, pages.length);
+        if (Array.isArray(reviewed)) reviewed.forEach((r, i) => {
+          if (!bubbles[i]) return;
+          if (r.text != null) bubbles[i].text = String(r.text);
+          if (r.translation != null) bubbles[i].translation = String(r.translation);
+          if (r.type) bubbles[i].type = r.type;
+        });
       }
       progress('desenhando', index + 1, pages.length);
       const ctx = canvas.getContext('2d');
@@ -266,7 +341,7 @@ export async function makeManga(files, options = {}) {
       outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`, canvas: finalCanvas });
       report.push(`## Página ${index + 1} (${page.name})`, '');
       if (!bubbles.length) report.push('- Nenhum texto detectado pelo OCR.', '');
-      bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}] ${b.text} → ${b.translation}${b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}`));
+      bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}]${b.confidence != null ? ` (OCR ${Math.round(b.confidence)}%${b.retried ? ', 2ª passada' : ''})` : ''} ${b.text} → ${b.translation}${b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}`));
       report.push('');
     }
   } finally { await worker.terminate().catch(() => {}); }

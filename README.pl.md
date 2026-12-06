@@ -86,7 +86,7 @@ GitHub Pages obsługuje witrynę, moduł i wykrywanie; ponieważ Pages jest stat
 
 ## Kod i testy
 
-Czysty kod, bez prowizorek: jeden silnik składu (`assets/layout.js`) dla książki, mangi, komiksów i napisów, szablony składu wielokrotnego użytku i osobne moduły dla API, eksportu, audiobooka, napisów, ZIP i CDN. Testy w `tests/` używają danych syntetycznych ze stałym ziarnem (fałszywe nazwy, adresy, faktury i kwoty, odniesienie Mockaroo/Faker) i dokumentu testowego oznaczonego **SAMPLE/VOID**, by nigdy nie pomylić z prawdziwym dokumentem — żadnych prawdziwych danych w plikach testowych. `?v=leve`: 270 KB → 80 KB.
+Czysty kod, bez prowizorek: jeden silnik składu (`assets/layout.js`) dla książki, mangi, komiksów i napisów, szablony składu wielokrotnego użytku i osobne moduły dla API, eksportu, audiobooka, napisów, ZIP i CDN. Testy w `tests/` używają danych syntetycznych ze stałym ziarnem (fałszywe nazwy, adresy, faktury i kwoty, odniesienie Mockaroo/Faker) i dokumentu testowego oznaczonego **SAMPLE/VOID**, by nigdy nie pomylić z prawdziwym dokumentem — żadnych prawdziwych danych w plikach testowych. `?v=limites`: 270 KB → 2 KB.
 
 ## Uczciwe ograniczenia
 

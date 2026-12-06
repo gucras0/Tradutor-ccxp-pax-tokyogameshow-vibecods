@@ -1,5 +1,14 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Limitações atacadas + abertura de ~2 KB
+
+- **OCR (mangá/quadrinhos):** pré-processamento (escala p/ ~2000px, cinza, contraste por percentis), segunda passada automática em balões fracos (confiança <62% ou texto mínimo: recorte ampliado 3x, só troca se melhorar) e conferência editável página a página antes de desenhar (original com confiança, tradução e tipo fala/onomatopeia editáveis; desligável na tela de upload). Relatório traz confiança e marca 2ª passada.
+- **Diagramação:** caixas/fundos vetoriais e cores extraídos da operator list e redesenhados atrás do texto; famílias de fonte embutidas detectadas e mapeadas p/ padrão próxima (serifada/sem serifa/mono — reembutir a fonte original exigiria fontkit); grade desenhada nas tabelas; comparação automática página a página vs original no relatório (caracteres, arte, caixas, fontes).
+- **Audiolivro MP3 real:** botão gera MP3 de verdade via TTS com a chave ChatGPT/OpenAI da pessoa (trecho a trecho, concatenado); Gemini/Claude/Muse recusam com erro claro. Advertência atualizada. Voz offline no navegador não entrou (modelo pesado p/ Android) — ouvir na tela segue com a voz do aparelho.
+- **MOBI com imagens:** arte embutida como registros de imagem + capa no EXTH. Validado com parser real (pacote Python `mobi`/kindleunpack, só no teste): extraiu HTML + imagem; o parser achou e corrigiu 3 bugs de header (EXTH padding, NCX, flags).
+- **Limites medidos:** recomendação escala pela memória/núcleos que o navegador expõe (2 GB→30 MB total, 8 GB→120 MB), exibida na barra; continua removível.
+- **Abertura ~2 KB:** `index.html`+crítico = 2.035 bytes medidos (antes: abertura completa 270 KB; etapa leve intermediária 80 KB). App, CSS completo, imagens, música, seletor de língua e créditos carregam sob demanda (clique ou idle). Sem minificação opaca do código-fonte.
+
 ## 06/12/2026 — Abertura leve (reescrita enxuta, sem perder função)
 
 - A abertura carrega só a visual novel: `app.js` + `providers.js` + `tipos.js` (fontes únicas de provedores de IA e classificação de arquivo). Motores (`api`, `layout`, `manga`, `legendas`, `exportar`, `audiolivro`) e CDN (PDF.js/Tesseract/JSZip) só entram sob demanda, via dynamic import versionado `?v=leve`, no clique de começar/ouvir; a ponte `postMessage` também carrega a API só quando chega mensagem.
