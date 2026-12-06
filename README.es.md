@@ -53,6 +53,12 @@ Rubik's Cube Human Rights es la banda de jazz de Gustavo (guca0), autora de «Ru
 
 MIT. Ver [LICENSE](LICENSE).
 
+### Quem é Rubik's Cube Human Rights / Who is Rubik's Cube Human Rights
+
+Rubik's Cube Human Rights é uma banda de jazz que faz música de CARNAVAL e livros de colorir de RPG LET'S PLAY. No DriveThruRPG publica a série de mangás/livros de colorir do RPG (já no décimo primeiro volume), em pay what you want, para xerocar, imprimir e colorir ouvindo a música da banda. Discografia: álbuns Carnaval 2024, 2025, 2026 e 2027, com títulos longos sobre o carro stingray da DEFCON, a intervenção do PNUD na Bósnia e a língua portuguesa. Distribuição pela RouteNote para os serviços de streaming abaixo. Página: https://humanrights.bio.link/ — Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
+Rubik's Cube Human Rights is a jazz band that makes CARNAVAL music and RPG LET'S PLAY coloring books. On DriveThruRPG it publishes its RPG manga/coloring-book series (already at the eleventh volume), pay what you want, to xerox, print and color while listening to the band's music. Discography: Carnaval 2024, 2025, 2026 and 2027 albums, with long titles about the DEFCON stingray car, the UNDP intervention in Bosnia and the Portuguese language. Distributed by RouteNote to the streaming services below. Page: https://humanrights.bio.link/ — Patreon: https://www.patreon.com/c/rubikscubehumanrights
+
 ## Streaming — Rubik's Cube Human Rights
 
 - [Spotify](https://open.spotify.com/artist/6TpTu5wCFKov9Z9sOOdzjP)
