@@ -295,10 +295,14 @@ document.getElementById('customLanguageBtn')?.addEventListener('click',()=>{
  const flag=document.getElementById('flagScreen'); if(flag)flag.style.display='none';
 });
 
-let musicPlayer=null,musicReady=false,musicWanted=false;
-function startBandMusic(){ musicWanted=true; if(musicReady&&musicPlayer){ musicPlayer.playVideoAt(6); } }
+let musicPlayer=null,musicReady=false,musicWanted=false,musicAlbumIndex=0;
+const latestAlbums=['OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo','OLAK5uy_mVBM5zKXIdI09c7vXqo_Rowvt45oLJoSI','OLAK5uy_k28qjCC4zFdS9VVwLF751aZ5HzD_COLC8'];
+function startBandMusic(){ musicWanted=true; if(musicReady&&musicPlayer){ musicPlayer.playVideoAt(0); } }
 window.onYouTubeIframeAPIReady=function(){
-  musicPlayer=new YT.Player('musicPlayer',{events:{onReady:event=>{ musicReady=true; event.target.cuePlaylist({listType:'playlist',list:'OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM',index:6}); if(musicWanted) setTimeout(()=>event.target.playVideoAt(6),350); }}});
+  musicPlayer=new YT.Player('musicPlayer',{events:{
+    onReady:event=>{ musicReady=true; event.target.cuePlaylist({listType:'playlist',list:latestAlbums[0],index:0}); if(musicWanted) setTimeout(()=>event.target.playVideoAt(0),350); },
+    onStateChange:event=>{ if(event.data===YT.PlayerState.ENDED && musicAlbumIndex<latestAlbums.length-1){ const playlist=event.target.getPlaylist?.()||[]; const index=event.target.getPlaylistIndex?.()||0; if(index>=playlist.length-1){ musicAlbumIndex++; event.target.loadPlaylist({listType:'playlist',list:latestAlbums[musicAlbumIndex],index:0}); } } }
+  }});
 };
 (function loadYouTubeApi(){ const tag=document.createElement('script'); tag.src='https://www.youtube.com/iframe_api'; document.head.appendChild(tag); })();
 document.addEventListener('click',startBandMusic,{once:true});
