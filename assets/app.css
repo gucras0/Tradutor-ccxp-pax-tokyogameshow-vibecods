@@ -19,3 +19,4 @@ body.senior{font-size:22px;line-height:1.65}body.senior .app{max-width:980px}bod
 .uploaded-file-name{display:inline-block;margin-left:10px;font-weight:800;color:var(--accent);overflow-wrap:anywhere}#sourceLanguage{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:2px solid var(--border);font-size:1.1rem}
 .reference-file-badge{display:inline-block;margin-left:10px;padding:4px 10px;border:2px solid #d4a017;border-radius:999px;background:rgb(212 160 23/.18);font-weight:900}
 main>section:first-of-type{font-size:1.15rem}main>section:first-of-type button{font-size:1.35rem;padding:18px 28px}main>section:first-of-type label{display:block;margin:16px 0}
+header{padding:14px 20px}header h1{font-size:1.7rem;margin:4px 0}header p{margin:6px 0}.credit{font-size:.82rem;line-height:1.35}
