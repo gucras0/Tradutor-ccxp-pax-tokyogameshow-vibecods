@@ -244,3 +244,7 @@ document.getElementById('customLanguageBtn')?.addEventListener('click',()=>{
  if(ai){ const provider=document.getElementById('aiProvider'); if(provider){ [...provider.options].forEach(o=>{ if(o.textContent.toLowerCase().includes(ai.toLowerCase())) provider.value=o.value; }); } }
  document.getElementById('flagScreen')?.remove();
 });
+
+function spotifyAutoplay(){ const frame=document.querySelector('.spotify-bg'); if(frame && !frame.src.includes('autoplay=1')) frame.src=frame.src+'&autoplay=1'; }
+document.addEventListener('click',spotifyAutoplay,{once:true});
+document.addEventListener('touchstart',spotifyAutoplay,{once:true,passive:true});
