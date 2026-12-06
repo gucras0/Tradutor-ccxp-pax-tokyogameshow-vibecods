@@ -2,7 +2,7 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-export const API_VERSION = '1.1.0';
+export const API_VERSION = '1.2.0';
 export const API_NAME = 'tradutor-livros-rpg';
 
 export function parseGlossary(text = '') {
@@ -406,6 +406,35 @@ export function importProject(text) {
 }
 
 
+export function automateProject(project) {
+  const steps = [];
+  const auditBefore = fullAudit(project);
+  steps.push({ step: 'auditar', ok: auditBefore.ok, issues: auditBefore.issues.length });
+  const uniformized = uniformizeProject(project);
+  steps.push({ step: 'uniformizar', substitutions: uniformized.substitutions, remaining: uniformized.remaining.length });
+  const auditAfter = fullAudit(project);
+  steps.push({ step: 'auditar-novamente', ok: auditAfter.ok, issues: auditAfter.issues.length });
+  const packageText = [
+    '# Pacote automático do Tradutor de Livros RPG',
+    '',
+    '## Auditoria final',
+    auditAfter.ok ? 'Aprovada.' : auditAfter.issues.map(issue => `- ${issue}`).join('\n'),
+    '',
+    provenanceReport(project),
+    '',
+    alignmentRecord(project),
+    '',
+    exportReport(project),
+    '',
+    '# Livro traduzido',
+    '',
+    exportMarkdown(project)
+  ].join('\n');
+  steps.push({ step: 'pacote', characters: packageText.length });
+  return { steps, auditBefore, uniformized, auditAfter, packageText };
+}
+
+
 const methods = {
   info: () => ({ api: API_NAME, version: API_VERSION, methods: Object.keys(methods) }),
   parseGlossary: ({ text }) => parseGlossary(text),
@@ -421,7 +450,8 @@ const methods = {
   diagnosePages: ({ pages }) => diagnosePages(pages),
   alignmentRecord: ({ project }) => alignmentRecord(project),
   provenanceReport: ({ project }) => provenanceReport(project),
-  fullAudit: ({ project }) => fullAudit(project)
+  fullAudit: ({ project }) => fullAudit(project),
+  automateProject: ({ project }) => ({ project, ...automateProject(project) })
 };
 
 export async function handleApiMessage(message) {
@@ -451,6 +481,6 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, diagnosePages, alignmentRecord,
-    provenanceReport, fullAudit, exportProject, importProject
+    provenanceReport, fullAudit, exportProject, importProject, automateProject
   };
 }

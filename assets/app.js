@@ -1,4 +1,4 @@
-import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, installPostMessageApi, fullAudit, uniformizeProject, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
+import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, installPostMessageApi, fullAudit, uniformizeProject, automateProject, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
 installPostMessageApi();
 
 const $ = id => document.getElementById(id);
@@ -50,6 +50,7 @@ $('exportMdBtn').onclick=()=>download('livro-traduzido.md', exportMarkdown(state
 $('exportReportBtn').onclick=()=>download('relatorio-traducao.md', exportReport(state));
 $('auditBtn').onclick=()=>{ const audit=fullAudit(state); $('auditReport').textContent=[audit.ok?'Auditoria aprovada.':'Auditoria encontrou problemas:', '', 'Diagnóstico:', JSON.stringify(audit.diagnosis,null,2), '', 'Problemas:', ...(audit.issues.length?audit.issues:['Nenhum.'])].join('\n'); };
 $('uniformizeBtn').onclick=()=>{ const result=uniformizeProject(state); save(); render(); $('auditReport').textContent=`Uniformização feita: ${result.substitutions} substituição(ões).\nVariantes rejeitadas restantes: ${result.remaining.length}.\nRecomendações aplicadas: ${result.recommendations.length}.`; };
+$('automateBtn').onclick=()=>{ const result=automateProject(state); save(); render(); $('auditReport').textContent=['Automação completa executada.',`Problemas antes: ${result.auditBefore.issues.length}`,`Substituições: ${result.uniformized.substitutions}`,`Problemas depois: ${result.auditAfter.issues.length}`,result.auditAfter.ok?'Auditoria final aprovada.':'Ainda há problemas para revisar.'].join('\n'); download('pacote-automatico-tradutor.md', result.packageText); };
 $('provenanceBtn').onclick=()=>download('procedencia-e-recomendacoes.md', provenanceReport(state));
 $('alignmentBtn').onclick=()=>download('registro-de-alinhamento.md', alignmentRecord(state));
 $('exportProjectBtn').onclick=()=>download('projeto-tradutor.json', exportProject(state), 'application/json;charset=utf-8');

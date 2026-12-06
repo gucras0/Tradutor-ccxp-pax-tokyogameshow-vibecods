@@ -115,3 +115,8 @@ O treinamento da tradução de Savage Worlds virou funções determinísticas:
 - `exportProject(project)` / `importProject(text)` — salvar e retomar sem reler o livro.
 
 No site, a seção **5. Método Savage Worlds** expõe auditoria, uniformização, procedência e alinhamento. A seção **6. Exportar e retomar** exporta/importa o projeto JSON.
+
+
+## Automação completa v1.2
+
+`automateProject(project)` roda a sequência inteira: auditar → uniformizar → auditar novamente → montar um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido. No site, o botão **Rodar automação completa** executa essa sequência e baixa `pacote-automatico-tradutor.md`. Cada etapa do site mostra a cabra anime dançando.

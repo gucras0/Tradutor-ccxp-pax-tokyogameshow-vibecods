@@ -14,7 +14,8 @@ import {
   diagnosePages,
   alignmentRecord,
   provenanceReport,
-  fullAudit
+  fullAudit,
+  automateProject
 } from '../assets/api.js';
 
 const cors = {
@@ -71,6 +72,10 @@ export default {
           return json({ ok: true, report: provenanceReport(body.project) });
         case '/v1/alignment':
           return json({ ok: true, report: alignmentRecord(body.project) });
+        case '/v1/automate': {
+          const result = automateProject(body.project);
+          return json({ ok: true, project: body.project, ...result });
+        }
         default:
           return json({ ok: false, error: { message: 'Rota não encontrada.' } }, 404);
       }
