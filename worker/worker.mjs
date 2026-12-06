@@ -6,7 +6,15 @@ import {
   buildPrompt,
   qaTranslation,
   exportMarkdown,
-  exportReport
+  exportReport,
+  auditGlossary,
+  resolveGlossaryConflicts,
+  findRejectedVariants,
+  uniformizeProject,
+  diagnosePages,
+  alignmentRecord,
+  provenanceReport,
+  fullAudit
 } from '../assets/api.js';
 
 const cors = {
@@ -47,6 +55,22 @@ export default {
           return json({ ok: true, markdown: exportMarkdown(body.project) });
         case '/v1/export/report':
           return json({ ok: true, report: exportReport(body.project) });
+        case '/v1/glossary/audit':
+          return json({ ok: true, audit: auditGlossary(body.glossary) });
+        case '/v1/glossary/resolve':
+          return json({ ok: true, ...resolveGlossaryConflicts(body.glossary) });
+        case '/v1/uniformize': {
+          const result = uniformizeProject(body.project);
+          return json({ ok: true, project: body.project, ...result });
+        }
+        case '/v1/diagnose':
+          return json({ ok: true, diagnosis: diagnosePages(body.pages) });
+        case '/v1/audit':
+          return json({ ok: true, audit: fullAudit(body.project) });
+        case '/v1/provenance':
+          return json({ ok: true, report: provenanceReport(body.project) });
+        case '/v1/alignment':
+          return json({ ok: true, report: alignmentRecord(body.project) });
         default:
           return json({ ok: false, error: { message: 'Rota não encontrada.' } }, 404);
       }

@@ -1,4 +1,4 @@
-import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, installPostMessageApi } from './api.js';
+import { parseGlossary, makeParts as makeApiParts, buildPrompt, qaTranslation, extractPdfPages, installPostMessageApi, fullAudit, uniformizeProject, provenanceReport, alignmentRecord, exportProject, importProject, exportMarkdown, exportReport } from './api.js';
 installPostMessageApi();
 
 const $ = id => document.getElementById(id);
@@ -6,9 +6,9 @@ const state = JSON.parse(localStorage.getItem('tradutor-livros-rpg') || '{"pages
 let pdfFile = null;
 
 function save(){ localStorage.setItem('tradutor-livros-rpg', JSON.stringify(state)); }
-function download(name, text){
+function download(name, text, type='text/markdown;charset=utf-8'){
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+  a.href=URL.createObjectURL(new Blob([text],{type}));
   a.download=name; a.click(); URL.revokeObjectURL(a.href);
 }
 function makeParts(){
@@ -46,8 +46,14 @@ $('glossaryFile').addEventListener('change',async e=>{const f=e.target.files[0];
 $('loadGlossaryBtn').onclick=()=>{state.glossary=parseGlossary($('glossaryText').value); save(); render();};
 $('copyPromptBtn').onclick=async()=>{await navigator.clipboard.writeText($('promptText').value); const p=state.parts[state.activePart]; if(p){p.status='prompt copiado'; save(); render();}};
 $('saveTranslationBtn').onclick=()=>{const p=state.parts[state.activePart]; if(!p)return; p.translation=$('translationText').value; p.report=qa(p); p.status=p.report.startsWith('Conferência básica aprovada')?'conferida':'com problema'; save(); render();};
-$('exportMdBtn').onclick=()=>download('livro-traduzido.md', state.parts.map(p=>p.translation).join('\n\n'));
-$('exportReportBtn').onclick=()=>download('relatorio-traducao.md', `# Relatório de tradução\n\nPDF: ${state.pdfName}\nPáginas: ${state.pages.length}\nTermos no glossário: ${state.glossary.length}\n\n`+state.parts.map((p,i)=>`## Parte ${i+1} · páginas ${p.start}–${p.end}\nStatus: ${p.status}\n\n${p.report||'Sem conferência.'}`).join('\n\n'));
+$('exportMdBtn').onclick=()=>download('livro-traduzido.md', exportMarkdown(state));
+$('exportReportBtn').onclick=()=>download('relatorio-traducao.md', exportReport(state));
+$('auditBtn').onclick=()=>{ const audit=fullAudit(state); $('auditReport').textContent=[audit.ok?'Auditoria aprovada.':'Auditoria encontrou problemas:', '', 'Diagnóstico:', JSON.stringify(audit.diagnosis,null,2), '', 'Problemas:', ...(audit.issues.length?audit.issues:['Nenhum.'])].join('\n'); };
+$('uniformizeBtn').onclick=()=>{ const result=uniformizeProject(state); save(); render(); $('auditReport').textContent=`Uniformização feita: ${result.substitutions} substituição(ões).\nVariantes rejeitadas restantes: ${result.remaining.length}.\nRecomendações aplicadas: ${result.recommendations.length}.`; };
+$('provenanceBtn').onclick=()=>download('procedencia-e-recomendacoes.md', provenanceReport(state));
+$('alignmentBtn').onclick=()=>download('registro-de-alinhamento.md', alignmentRecord(state));
+$('exportProjectBtn').onclick=()=>download('projeto-tradutor.json', exportProject(state), 'application/json;charset=utf-8');
+$('projectFile').addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f)return; const project=importProject(await f.text()); Object.assign(state, project); save(); render(); $('auditReport').textContent='Projeto importado e pronto para retomar.'; });
 $('clearBtn').onclick=()=>{localStorage.removeItem('tradutor-livros-rpg'); location.reload();};
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();

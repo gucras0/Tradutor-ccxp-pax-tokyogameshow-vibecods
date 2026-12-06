@@ -2,7 +2,7 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-export const API_VERSION = '1.0.0';
+export const API_VERSION = '1.1.0';
 export const API_NAME = 'tradutor-livros-rpg';
 
 export function parseGlossary(text = '') {
@@ -17,7 +17,9 @@ export function parseGlossary(text = '') {
         original: cols[0] || '',
         translation: cols[1] || '',
         forbidden: (cols[2] || '').split(';').map(term => term.trim()).filter(Boolean),
-        source: cols[3] || ''
+        source: cols[3] || '',
+        gender: (cols[4] || '').toLowerCase(),
+        sourceType: (cols[5] || '').toLowerCase()
       };
     })
     .filter(term => term.original && term.translation);
@@ -30,7 +32,9 @@ export function normalizeGlossary(glossary = []) {
     original: String(term.original || ''),
     translation: String(term.translation || ''),
     forbidden: Array.isArray(term.forbidden) ? term.forbidden.map(String) : [],
-    source: String(term.source || '')
+    source: String(term.source || ''),
+    gender: String(term.gender || '').toLowerCase(),
+    sourceType: String(term.sourceType || '').toLowerCase()
   })).filter(term => term.original && term.translation);
 }
 
@@ -61,7 +65,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum glossário carregado.';
-  return `Traduza o trecho abaixo para ${targetLanguage}, sem resumir e sem inventar termos.\n\nRegras:\n- Fontes oficiais e glossário mandam na terminologia.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n- Preserve títulos, listas, tabelas e dados como d4 e 2d6+2.\n- Responda só com a tradução em Markdown.\n\nGlossário:\n${glossaryText}\n\nTrecho:\n${part.source}`;
+  return `Traduza o trecho abaixo para ${targetLanguage}, sem resumir e sem inventar termos.\n\nHierarquia de fontes:\n1. Original manda no sentido.\n2. Livro oficial traduzido e suplementos oficiais mandam na terminologia.\n3. Glossário do usuário vem depois.\n4. Notas de trabalho são a fonte mais fraca.\n\nRegras:\n- Em conflito, a fonte mais alta vence; no Savage Worlds, o SWADE PT-BR vence glossário colado.\n- Verifique o termo no contexto exato; busca solta não é prova.\n- Termo sem fonte fica provisório e marcado, nunca inventado como oficial.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos substituídos.\n- Responda só com a tradução em Markdown.\n\nGlossário:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
 
 export function qaTranslation(part, glossary = []) {
@@ -81,6 +85,7 @@ export function qaTranslation(part, glossary = []) {
       issues.push(`Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
+  issues.push(...structureIssues(part), ...englishResidueIssues(translation), ...concordanceIssues(translation, terms));
   if (translation.trim().length < Math.max(80, String(part.source || '').length * 0.25)) {
     issues.push('Tradução vazia ou curta demais para o trecho.');
   }
@@ -139,6 +144,268 @@ export async function extractPdfPages(input) {
   return pages;
 }
 
+export const SOURCE_RANKS = {
+  'livro-oficial': 100,
+  'suplemento-oficial': 90,
+  'srd-oficial': 80,
+  'glossario-oficial': 70,
+  'glossario-usuario': 60,
+  'pagina-oficial': 50,
+  'catalogo': 40,
+  'wikipedia': 30,
+  'nota': 10,
+  'ia': 0
+};
+
+export function sourceRank(term = {}) {
+  if (term.sourceType && term.sourceType in SOURCE_RANKS) return SOURCE_RANKS[term.sourceType];
+  const source = String(term.source || '').toLowerCase();
+  if (/swade|edição aventura|edicao aventura|retropunk|livro oficial/.test(source)) return 100;
+  if (/compêndio|compendio|suplemento/.test(source)) return 90;
+  if (/srd/.test(source)) return 80;
+  if (/glossário|glossario/.test(source)) return 60;
+  if (/wikipédia|wikipedia/.test(source)) return 30;
+  if (/nota/.test(source)) return 10;
+  return source ? 20 : 0;
+}
+
+export function auditGlossary(glossary = []) {
+  const terms = normalizeGlossary(glossary);
+  const issues = [];
+  const byOriginal = new Map();
+  for (const term of terms) {
+    const key = term.original.toLowerCase();
+    if (!byOriginal.has(key)) byOriginal.set(key, []);
+    byOriginal.get(key).push(term);
+    if (!term.source) issues.push(`Sem procedência: ${term.original} = ${term.translation} deve ficar provisório até achar a fonte.`);
+    if (term.forbidden.some(item => item.toLowerCase() === term.translation.toLowerCase())) {
+      issues.push(`Conflito interno: ${term.translation} está como tradução e termo proibido de ${term.original}.`);
+    }
+  }
+  for (const [original, entries] of byOriginal) {
+    const translations = [...new Set(entries.map(entry => entry.translation))];
+    if (translations.length > 1) issues.push(`Conflito de glossário: ${original} tem ${translations.join(' / ')}.`);
+  }
+  return { ok: issues.length === 0, issues, terms: terms.map(term => ({ ...term, rank: sourceRank(term) })) };
+}
+
+export function resolveGlossaryConflicts(glossary = []) {
+  const terms = normalizeGlossary(glossary);
+  const groups = new Map();
+  for (const term of terms) {
+    const key = term.original.toLowerCase();
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(term);
+  }
+  const resolved = [];
+  const recommendations = [];
+  for (const entries of groups.values()) {
+    const sorted = [...entries].sort((a, b) => sourceRank(b) - sourceRank(a));
+    const winner = sorted[0];
+    const rejected = sorted.slice(1).filter(entry => entry.translation !== winner.translation);
+    resolved.push({
+      ...winner,
+      forbidden: [...new Set([...(winner.forbidden || []), ...rejected.map(entry => entry.translation)])]
+    });
+    if (rejected.length) {
+      recommendations.push({
+        original: winner.original,
+        chosen: winner.translation,
+        rejected: rejected.map(entry => entry.translation),
+        basis: winner.source || 'fonte de maior hierarquia',
+        rank: sourceRank(winner)
+      });
+    }
+  }
+  return { glossary: resolved, recommendations };
+}
+
+function escapeRegExp(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function matchCase(replacement, matched) {
+  if (matched === matched.toUpperCase()) return replacement.toUpperCase();
+  if (matched[0] === matched[0]?.toUpperCase()) return replacement[0].toUpperCase() + replacement.slice(1);
+  return replacement;
+}
+
+export function findRejectedVariants(projectOrText, glossary = []) {
+  const text = typeof projectOrText === 'string'
+    ? projectOrText
+    : (projectOrText.parts || []).map(part => part.translation || '').join('\n\n');
+  const terms = normalizeGlossary(glossary.length ? glossary : projectOrText.glossary || []);
+  const findings = [];
+  for (const term of terms) {
+    for (const forbidden of term.forbidden) {
+      const matches = text.match(new RegExp(escapeRegExp(forbidden), 'gi')) || [];
+      if (matches.length) findings.push({ original: term.original, forbidden, replacement: term.translation, count: matches.length });
+    }
+  }
+  return findings;
+}
+
+export function uniformizeProject(project) {
+  const resolved = resolveGlossaryConflicts(project.glossary || []);
+  project.glossary = resolved.glossary;
+  let substitutions = 0;
+  for (const part of project.parts || []) {
+    let text = part.translation || '';
+    for (const term of project.glossary) {
+      for (const forbidden of term.forbidden) {
+        text = text.replace(new RegExp(escapeRegExp(forbidden), 'gi'), matched => {
+          substitutions++;
+          return matchCase(term.translation, matched);
+        });
+      }
+    }
+    part.translation = text;
+    const qa = qaTranslation(part, project.glossary);
+    part.report = qa.report;
+    part.status = qa.ok ? 'conferida' : 'com problema';
+  }
+  return { substitutions, recommendations: resolved.recommendations, remaining: findRejectedVariants(project) };
+}
+
+export function concordanceIssues(text = '', glossary = []) {
+  const issues = [];
+  const masculine = ['o', 'um', 'seu', 'do', 'no', 'ao', 'este', 'esse', 'aquele'];
+  const feminine = ['a', 'uma', 'sua', 'da', 'na', 'à', 'esta', 'essa', 'aquela'];
+  for (const term of normalizeGlossary(glossary)) {
+    if (!['m', 'f', 'masculino', 'feminino'].includes(term.gender)) continue;
+    const wrong = term.gender.startsWith('f') ? masculine : feminine;
+    for (const article of wrong) {
+      const pattern = new RegExp(`\\b${article}\\s+${escapeRegExp(term.translation)}\\b`, 'gi');
+      if (pattern.test(text)) issues.push(`Possível concordância errada: "${article} ${term.translation}" (${term.gender}).`);
+    }
+  }
+  return issues;
+}
+
+function countMatches(text, pattern) {
+  return (String(text || '').match(pattern) || []).length;
+}
+
+export function structureIssues(part = {}) {
+  const issues = [];
+  const source = String(part.source || '');
+  const translation = String(part.translation || '');
+  const checks = [
+    ['títulos', /^#{1,6}\s/gm],
+    ['itens de lista', /^\s*[-*]\s/gm],
+    ['linhas de tabela', /^\|.*\|$/gm],
+    ['dados', /\b\d*d\d+(?:[+-]\d+)?\b/gi]
+  ];
+  for (const [label, pattern] of checks) {
+    const before = countMatches(source, pattern);
+    const after = countMatches(translation, pattern);
+    if (before && after < before) issues.push(`Estrutura: ${label} caíram de ${before} para ${after}.`);
+  }
+  const sourceNumbers = source.match(/\b\d+(?:[.,]\d+)?\b/g) || [];
+  const translationNumbers = new Set(translation.match(/\b\d+(?:[.,]\d+)?\b/g) || []);
+  const missingNumbers = [...new Set(sourceNumbers.filter(number => !translationNumbers.has(number)))];
+  if (missingNumbers.length) issues.push(`Números do original não encontrados na tradução: ${missingNumbers.slice(0, 12).join(', ')}.`);
+  return issues;
+}
+
+export function englishResidueIssues(text = '') {
+  const words = ['the', 'and', 'with', 'from', 'this', 'that', 'when', 'your', 'you', 'are', 'for', 'not', 'damage', 'armor', 'weapon'];
+  const found = words.filter(word => new RegExp(`\\b${word}\\b`, 'i').test(text));
+  return found.length ? [`Possível resíduo em inglês: ${found.join(', ')}.`] : [];
+}
+
+export function seamIssues(project = {}) {
+  const issues = [];
+  const markers = [];
+  const paragraphs = new Map();
+  for (const [index, part] of (project.parts || []).entries()) {
+    const found = [...String(part.translation || '').matchAll(/<!-- página (\d+) -->/g)].map(match => Number(match[1]));
+    markers.push(...found);
+    for (let page = part.start; page <= part.end; page++) {
+      if (!found.includes(page)) issues.push(`Costura: parte ${index + 1} sem marcador da página ${page}.`);
+    }
+    for (const paragraph of String(part.translation || '').split(/\n{2,}/).map(item => item.trim()).filter(item => item.length > 80)) {
+      if (paragraphs.has(paragraph)) issues.push(`Costura: parágrafo duplicado nas partes ${paragraphs.get(paragraph) + 1} e ${index + 1}.`);
+      else paragraphs.set(paragraph, index);
+    }
+  }
+  const sorted = [...markers].sort((a, b) => a - b);
+  if (markers.some((page, index) => page !== sorted[index])) issues.push('Costura: marcadores de página fora de ordem.');
+  const duplicates = markers.filter((page, index) => markers.indexOf(page) !== index);
+  if (duplicates.length) issues.push(`Costura: páginas duplicadas: ${[...new Set(duplicates)].join(', ')}.`);
+  return issues;
+}
+
+export function diagnosePages(pages = []) {
+  const lengths = pages.map(page => String(page || '').trim().length);
+  const empty = lengths.filter(length => length < 20).length;
+  const short = lengths.filter(length => length >= 20 && length < 300).length;
+  const dense = pages.filter(page => (String(page).match(/\|/g) || []).length >= 12 || (String(page).match(/\b\d+\b/g) || []).length >= 80).length;
+  const average = lengths.length ? Math.round(lengths.reduce((sum, length) => sum + length, 0) / lengths.length) : 0;
+  const warnings = [];
+  if (empty) warnings.push(`${empty} página(s) quase sem texto: arte, capa ou PDF escaneado/OCR.`);
+  if (short) warnings.push(`${short} página(s) curtas: conferir arte, caixas e texto ao redor de imagens.`);
+  if (dense) warnings.push(`${dense} página(s) densas: tabelas/números pedem conferência visual.`);
+  return { pages: pages.length, averageCharacters: average, empty, short, dense, warnings };
+}
+
+export function alignmentRecord(project = {}) {
+  const lines = ['# Registro de alinhamento', '', `PDF: ${project.pdfName || ''}`, ''];
+  for (const [index, part] of (project.parts || []).entries()) {
+    for (let page = part.start; page <= part.end; page++) {
+      lines.push(`- Página ${page}: parte ${index + 1}, status ${part.status}, origem ${(project.pages?.[page - 1] || '').length} caracteres.`);
+    }
+  }
+  return lines.join('\n');
+}
+
+export function provenanceReport(project = {}) {
+  const audit = auditGlossary(project.glossary || []);
+  const resolved = resolveGlossaryConflicts(project.glossary || []);
+  const lines = ['# Procedência e recomendações', '', '## Glossário'];
+  for (const term of audit.terms) {
+    lines.push(`- ${term.original} = ${term.translation} — fonte: ${term.source || 'SEM FONTE'} — hierarquia ${term.rank}${term.forbidden.length ? ` — proibido: ${term.forbidden.join(', ')}` : ''}`);
+  }
+  lines.push('', '## Recomendações de conflito');
+  if (!resolved.recommendations.length) lines.push('- Nenhum conflito resolvido automaticamente.');
+  for (const item of resolved.recommendations) {
+    lines.push(`- ${item.original}: usar ${item.chosen}; rejeitar ${item.rejected.join(', ')}; base: ${item.basis}.`);
+  }
+  lines.push('', '## Problemas do glossário');
+  lines.push(...(audit.issues.length ? audit.issues.map(issue => `- ${issue}`) : ['- Nenhum.']));
+  return lines.join('\n');
+}
+
+export function fullAudit(project = {}) {
+  const glossary = auditGlossary(project.glossary || []);
+  const rejected = findRejectedVariants(project);
+  const seams = seamIssues(project);
+  const diagnosis = diagnosePages(project.pages || []);
+  const partIssues = (project.parts || []).flatMap((part, index) =>
+    qaTranslation(part, project.glossary || []).issues.map(issue => `Parte ${index + 1}: ${issue}`)
+  );
+  const issues = [
+    ...glossary.issues,
+    ...rejected.map(item => `Variante rejeitada: ${item.forbidden} aparece ${item.count}x; usar ${item.replacement}.`),
+    ...seams,
+    ...partIssues
+  ];
+  return { ok: issues.length === 0, issues, diagnosis, rejected, seams };
+}
+
+export function exportProject(project) {
+  return JSON.stringify(project, null, 2);
+}
+
+export function importProject(text) {
+  const project = JSON.parse(text);
+  if (!Array.isArray(project.pages) || !Array.isArray(project.parts)) throw new TypeError('Projeto JSON inválido.');
+  project.glossary = normalizeGlossary(project.glossary || []);
+  project.activePart = Number(project.activePart) || 0;
+  return project;
+}
+
+
 const methods = {
   info: () => ({ api: API_NAME, version: API_VERSION, methods: Object.keys(methods) }),
   parseGlossary: ({ text }) => parseGlossary(text),
@@ -146,7 +413,15 @@ const methods = {
   buildPrompt: ({ part, glossary, options }) => buildPrompt(part, glossary, options),
   qaTranslation: ({ part, glossary }) => qaTranslation(part, glossary),
   exportMarkdown: ({ project }) => exportMarkdown(project),
-  exportReport: ({ project }) => exportReport(project)
+  exportReport: ({ project }) => exportReport(project),
+  auditGlossary: ({ glossary }) => auditGlossary(glossary),
+  resolveGlossaryConflicts: ({ glossary }) => resolveGlossaryConflicts(glossary),
+  findRejectedVariants: ({ project, glossary }) => findRejectedVariants(project, glossary),
+  uniformizeProject: ({ project }) => ({ project, ...uniformizeProject(project) }),
+  diagnosePages: ({ pages }) => diagnosePages(pages),
+  alignmentRecord: ({ project }) => alignmentRecord(project),
+  provenanceReport: ({ project }) => provenanceReport(project),
+  fullAudit: ({ project }) => fullAudit(project)
 };
 
 export async function handleApiMessage(message) {
@@ -172,6 +447,10 @@ if (typeof window !== 'undefined') {
   window.TradutorLivrosRPG = {
     API_NAME, API_VERSION, parseGlossary, normalizeGlossary, makeParts,
     buildPrompt, qaTranslation, createProject, setTranslation,
-    exportMarkdown, exportReport, extractPdfPages, handleApiMessage
+    exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
+    SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
+    findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
+    englishResidueIssues, seamIssues, diagnosePages, alignmentRecord,
+    provenanceReport, fullAudit, exportProject, importProject
   };
 }

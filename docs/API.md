@@ -95,3 +95,23 @@ O arquivo `worker/worker.mjs` expõe:
 - `POST /v1/export/report` — `{ "project": {} }`
 
 Todas as respostas são JSON e incluem CORS para uso por outros softwares. A API não guarda livros, não recebe chave de IA e não traduz sozinha: ela prepara partes, prompts, conferência e exportação. A tradução continua vindo da IA escolhida pelo usuário ou pelo software cliente.
+
+## Método Savage Worlds na API v1.1
+
+O treinamento da tradução de Savage Worlds virou funções determinísticas:
+
+- `auditGlossary(glossary)` — procedência, conflitos e termos sem fonte.
+- `resolveGlossaryConflicts(glossary)` — fonte de maior hierarquia vence; no Savage Worlds, SWADE PT-BR vence glossário colado.
+- `findRejectedVariants(project)` — procura variantes rejeitadas, inclusive em caixa alta.
+- `uniformizeProject(project)` — substitui variantes proibidas e reconfere as partes.
+- `concordanceIssues(text, glossary)` — artigos/pronomes ao redor de termos com gênero informado.
+- `structureIssues(part)` — títulos, listas, tabelas, dados e números preservados.
+- `englishResidueIssues(text)` — palavras comuns em inglês que sobraram.
+- `seamIssues(project)` — marcadores fora de ordem, páginas duplicadas/faltando e parágrafos duplicados entre partes.
+- `diagnosePages(pages)` — páginas vazias/curtas/densas e risco de OCR/tabela.
+- `alignmentRecord(project)` — página original ligada à parte e ao status.
+- `provenanceReport(project)` — de onde veio cada termo e recomendações de conflito.
+- `fullAudit(project)` — auditoria completa do projeto.
+- `exportProject(project)` / `importProject(text)` — salvar e retomar sem reler o livro.
+
+No site, a seção **5. Método Savage Worlds** expõe auditoria, uniformização, procedência e alinhamento. A seção **6. Exportar e retomar** exporta/importa o projeto JSON.

@@ -7,7 +7,7 @@ Site/PWA open-source em HTML para traduzir livros de RPG no navegador do celular
 
 ## Estado do projeto
 
-MVP inicial em HTML/CSS/JavaScript: escolher PDF, extrair texto por página no navegador, importar glossário, traduzir por partes no modo copiar/colar, conferir termos e exportar Markdown + relatório. Para publicar, ative GitHub Pages na branch `main`, pasta raiz.
+MVP em HTML/CSS/JavaScript: escolher PDF, extrair texto por página no navegador, importar glossário, traduzir por partes no modo copiar/colar, auditar pelo método Savage Worlds, uniformizar termos, conferir procedência/costuras/estrutura e exportar Markdown, relatórios e projeto JSON para retomar.
 
 ## Ideia
 
