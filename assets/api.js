@@ -2,7 +2,7 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-export const API_VERSION = '1.4.0';
+export const API_VERSION = '1.5.0';
 export const API_NAME = 'tradutor-livros-rpg';
 
 export function parseGlossary(text = '') {
@@ -607,7 +607,123 @@ export async function exportPdfBook(project = {}) {
 export async function makeBook(project, options = {}) {
   const translation = await automateTranslation(project, options);
   const pdfBytes = await exportPdfBook(project);
-  return { ...translation, pdfBytes };
+  const markdownZip = exportMarkdownZip(project);
+  return { ...translation, pdfBytes, markdownZip };
+}
+
+
+function slugify(text = '') {
+  return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'capitulo';
+}
+
+export function splitMarkdownChapters(projectOrText) {
+  const text = typeof projectOrText === 'string' ? projectOrText : exportMarkdown(projectOrText);
+  const lines = text.split(/\r?\n/);
+  const headingPattern = /^(#{1,2})\s+(.+)$/;
+  const chapterWord = /\b(capítulo|capitulo|chapter|parte|livro|introdução|introducao|introduction|apêndice|apendice|appendix|índice|indice|index)\b/i;
+  let starts = [];
+  lines.forEach((line, index) => {
+    const match = line.match(headingPattern);
+    if (match && (match[1].length === 1 || chapterWord.test(match[2]))) starts.push({ index, title: match[2].trim() });
+  });
+  if (!starts.length) {
+    const parts = typeof projectOrText === 'string' ? [] : projectOrText.parts || [];
+    if (parts.length) return parts.map((part, index) => ({
+      title: `Parte ${index + 1} · páginas ${part.start}-${part.end}`,
+      filename: `${String(index + 1).padStart(2, '0')}-parte-${part.start}-${part.end}.md`,
+      text: part.translation || ''
+    }));
+    return [{ title: 'Livro inteiro', filename: '01-livro-inteiro.md', text }];
+  }
+  const chapters = [];
+  if (starts[0].index > 0 && lines.slice(0, starts[0].index).join('\n').trim()) {
+    chapters.push({ title: 'Início', text: lines.slice(0, starts[0].index).join('\n').trim() });
+  }
+  starts.forEach((start, index) => {
+    const end = starts[index + 1]?.index ?? lines.length;
+    chapters.push({ title: start.title, text: lines.slice(start.index, end).join('\n').trim() });
+  });
+  return chapters.map((chapter, index) => ({
+    ...chapter,
+    filename: `${String(index + 1).padStart(2, '0')}-${slugify(chapter.title)}.md`
+  }));
+}
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+export function createZip(files = []) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = encoder.encode(file.name);
+    const data = typeof file.data === 'string' ? encoder.encode(file.data) : file.data;
+    const crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0x0800, true);
+    local.setUint16(8, 0, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, data.length, true);
+    local.setUint32(22, data.length, true);
+    local.setUint16(26, name.length, true);
+    chunks.push(new Uint8Array(local.buffer), name, data);
+    const header = new DataView(new ArrayBuffer(46));
+    header.setUint32(0, 0x02014b50, true);
+    header.setUint16(4, 20, true);
+    header.setUint16(6, 20, true);
+    header.setUint16(8, 0x0800, true);
+    header.setUint16(10, 0, true);
+    header.setUint32(16, crc, true);
+    header.setUint32(20, data.length, true);
+    header.setUint32(24, data.length, true);
+    header.setUint16(28, name.length, true);
+    header.setUint32(42, offset, true);
+    central.push(new Uint8Array(header.buffer), name);
+    offset += 30 + name.length + data.length;
+  }
+  const centralSize = central.reduce((sum, chunk) => sum + chunk.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, centralSize, true);
+  end.setUint32(16, offset, true);
+  const all = [...chunks, ...central, new Uint8Array(end.buffer)];
+  const zip = new Uint8Array(all.reduce((sum, chunk) => sum + chunk.length, 0));
+  let position = 0;
+  for (const chunk of all) { zip.set(chunk, position); position += chunk.length; }
+  return zip;
+}
+
+export function exportMarkdownZip(project = {}) {
+  const chapters = splitMarkdownChapters(project);
+  const files = [
+    { name: 'livro-inteiro.md', data: exportMarkdown(project) },
+    ...chapters.map(chapter => ({ name: `capitulos/${chapter.filename}`, data: chapter.text })),
+    { name: 'relatorio-traducao.md', data: exportReport(project) },
+    { name: 'procedencia-e-recomendacoes.md', data: provenanceReport(project) },
+    { name: 'registro-de-alinhamento.md', data: alignmentRecord(project) },
+    { name: 'projeto-tradutor.json', data: exportProject(project) }
+  ];
+  return { chapters, files: files.map(file => file.name), zipBytes: createZip(files) };
 }
 
 
@@ -630,7 +746,9 @@ const methods = {
   automateProject: ({ project }) => ({ project, ...automateProject(project) }),
   aiProviders: () => AI_PROVIDERS,
   buildGlossaryPrompt: ({ originalText, officialText }) => buildGlossaryPrompt(originalText, officialText),
-  translatedPages: ({ project }) => translatedPages(project)
+  translatedPages: ({ project }) => translatedPages(project),
+  splitMarkdownChapters: ({ project }) => splitMarkdownChapters(project),
+  exportMarkdownZip: ({ project }) => { const result = exportMarkdownZip(project); return { chapters: result.chapters, files: result.files, zipBase64: btoa(String.fromCharCode(...result.zipBytes)) }; }
 };
 
 export async function handleApiMessage(message) {
@@ -660,6 +778,6 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, diagnosePages, alignmentRecord,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }

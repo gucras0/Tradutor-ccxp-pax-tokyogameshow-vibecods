@@ -130,3 +130,8 @@ A pessoa pode fazer login nas IAs oficiais pelo site: Gemini, Claude, ChatGPT, O
 ## Modo simples v1.4
 
 O fluxo simples é: logar na IA, colocar os PDFs e apertar **Fazer o livro**. O site lê o PDF original, lê o PDF oficial traduzido quando houver, monta o glossário só da fonte oficial, traduz todas as partes com a IA escolhida, audita, uniformiza e baixa `livro-traduzido.pdf` página por página em duas colunas, junto do pacote de conferência. Sem chave de API, o login no chat continua disponível no modo copiar/colar.
+
+
+## Markdown inteiro e capítulos em ZIP v1.5
+
+`splitMarkdownChapters(project)` tira o Markdown inteiro e divide por capítulos usando títulos principais e títulos de capítulo/parte/introdução/apêndice/índice; se não houver títulos, divide pelas partes traduzidas. `exportMarkdownZip(project)` baixa um `.zip` com `livro-inteiro.md`, pasta `capitulos/` com um `.md` por capítulo, relatório, procedência, alinhamento e projeto JSON. No modo simples, a automação completa baixa o PDF do livro e esse ZIP de Markdown automaticamente.
