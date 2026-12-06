@@ -1,5 +1,14 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Diagramação única e refatoração sem gambiarras
+
+- Motor de diagramação único (`assets/layout.js`): documento unificado (páginas, blocos, arte, balões, legendas) diagrama livro, mangá, quadrinhos e legendas; renderizador PDF a partir do mesmo documento.
+- Livro: extração agora guarda geometria (posição/fonte), detecta 1/2/3 colunas, extrai arte embutida por página e recoloca na posição original, fonte ajustada por página, títulos/listas/tabelas como blocos, relatório de arte não extraída e texto que não coube. Não promete idêntico ao original.
+- Gambiarras eliminadas: URLs de CDN espalhadas (agora `assets/cdn.js`), quebra de linha duplicada em 3 módulos, parse de JSON duplicado, projeto falso só para concordância em mangá/legendas, glossário carregado 3× no app, ZIP dentro do api.js, `btoa` com spread estourando pilha, fontes online ordenadas ao contrário.
+- Templates de layout reutilizáveis no motor (`TEMPLATES`/`applyTemplate`: livro 1/2/3 colunas, caixa, tabela, fatura, contrato, balão, legenda — referência Canva/Gamma) e marca d'água **SAMPLE/VOID** em documento sintético de teste, para nunca confundir com documento real.
+- Testes com dados sintéticos (`tests/synthetic.mjs` + `tests/layout.test.mjs`, seed fixa, referência Mockaroo/Faker): nomes, endereços, faturas e valores falsos nas páginas/balões/legendas de teste — nenhum dado real em fixture.
+- API v1.7.0: `extractPdfDocument` devolve também `layoutPages` e `warnings`; novos `applyConcordance` e `parseJsonArray`; métodos antigos intactos.
+
 Histórico do site e do repositório, agrupado a partir dos commits reais (todos em 06/12/2026, o dia em que o projeto nasceu e foi refeito várias vezes). Site: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 
 ## 06/12/2026 — Modo legendas

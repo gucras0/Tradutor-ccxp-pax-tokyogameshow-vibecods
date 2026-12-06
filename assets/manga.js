@@ -2,7 +2,10 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { createProject, createZip, finalConcordanceCheck, translateWithProvider } from './api.js';
+import { applyConcordance, parseJsonArray, translateWithProvider } from './api.js';
+import { createZip } from './zip.js';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js';
+import { layoutBubble, wrapLines } from './layout.js';
 
 export const IMAGE_RE = /\.(png|jpe?g|webp|gif|bmp)$/i;
 export const isMangaFile = file => IMAGE_RE.test(file.name) || /\.(cbz|zip)$/i.test(file.name) || file.type?.startsWith('image/');
@@ -105,27 +108,15 @@ function sampleCanvasColor(ctx, x, y, w, h) {
   } catch { return sampleBubbleColor([]); }
 }
 
-export function wrapText(text, maxWidth, measure) {
-  const words = String(text).split(/\s+/).filter(Boolean);
-  const lines = []; let line = '';
-  for (const word of words) {
-    const trial = line ? `${line} ${word}` : word;
-    if (measure(trial) > maxWidth && line) { lines.push(line); line = word; } else line = trial;
-  }
-  if (line) lines.push(line);
-  return lines.length ? lines : [''];
-}
+export const wrapText = (text, maxWidth, measure) => wrapLines(text, maxWidth, measure);
 
 export function parseBubbleTranslation(raw, count) {
-  try {
-    const match = String(raw).match(/\[[\s\S]*\]/);
-    const parsed = JSON.parse(match ? match[0] : raw);
-    if (!Array.isArray(parsed)) return null;
-    const items = parsed.map(item => typeof item === 'string'
-      ? { text: item, type: 'fala' }
-      : { text: String(item.text ?? item.traducao ?? ''), type: /onomat|sfx|som/i.test(item.type || item.tipo || '') ? 'onomatopeia' : 'fala' });
-    return items.length === count && items.every(i => i.text.trim()) ? items : null;
-  } catch { return null; }
+  const parsed = parseJsonArray(raw, count);
+  if (!parsed) return null;
+  const items = parsed.map(item => typeof item === 'string'
+    ? { text: item, type: 'fala' }
+    : { text: String(item.text ?? item.traducao ?? ''), type: /onomat|sfx|som/i.test(item.type || item.tipo || '') ? 'onomatopeia' : 'fala' });
+  return items.every(i => i.text.trim()) ? items : null;
 }
 
 async function loadPages(files) {
@@ -134,13 +125,12 @@ async function loadPages(files) {
     if (IMAGE_RE.test(file.name) || file.type?.startsWith('image/')) {
       pages.push({ name: file.name, blob: file });
     } else if (/\.(cbz|zip)$/i.test(file.name)) {
-      const JSZip = (await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm')).default;
+      const JSZip = await loadJsZip();
       const zip = await JSZip.loadAsync(file);
       const names = Object.keys(zip.files).filter(n => IMAGE_RE.test(n) && !zip.files[n].dir).sort(naturalCompare);
       for (const name of names) pages.push({ name, blob: await zip.files[name].async('blob') });
     } else if (/\.pdf$/i.test(file.name)) {
-      const pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+      const pdfjsLib = await loadPdfJs();
       const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
       for (let i = 1; i <= pdf.numPages; i++) {
         const page = await pdf.getPage(i);
@@ -175,21 +165,16 @@ function roundRect(ctx, x, y, w, h, r) {
 
 function drawBubble(ctx, bubble) {
   const pad = Math.max(6, (bubble.bbox.x1 - bubble.bbox.x0) * 0.08);
-  const x = bubble.bbox.x0 - pad, y = bubble.bbox.y0 - pad;
-  const w = bubble.bbox.x1 - bubble.bbox.x0 + pad * 2, h = bubble.bbox.y1 - bubble.bbox.y0 + pad * 2;
-  const bg = sampleCanvasColor(ctx, x, y, w, h);
-  ctx.fillStyle = bg.css; roundRect(ctx, x, y, w, h, Math.min(24, h / 3)); ctx.fill();
-  let size = Math.max(12, Math.min(42, h / 2.2));
-  let lines = [];
-  while (size > 9) {
-    ctx.font = `600 ${size}px "Comic Sans MS","Segoe UI",system-ui,sans-serif`;
-    lines = wrapText(bubble.translation, w - pad * 2, t => ctx.measureText(t).width);
-    if (lines.length * size * 1.25 <= h - pad) break;
-    size -= 2;
-  }
+  const box = { x: bubble.bbox.x0 - pad, y: bubble.bbox.y0 - pad,
+    width: bubble.bbox.x1 - bubble.bbox.x0 + pad * 2, height: bubble.bbox.y1 - bubble.bbox.y0 + pad * 2 };
+  const bg = sampleCanvasColor(ctx, box.x, box.y, box.width, box.height);
+  ctx.fillStyle = bg.css; roundRect(ctx, box.x, box.y, box.width, box.height, Math.min(24, box.height / 3)); ctx.fill();
+  const layout = layoutBubble(bubble.translation, box,
+    (text, size) => { ctx.font = `600 ${size}px "Comic Sans MS","Segoe UI",system-ui,sans-serif`; return ctx.measureText(text).width; },
+    { pad });
+  ctx.font = `600 ${layout.size}px "Comic Sans MS","Segoe UI",system-ui,sans-serif`;
   ctx.fillStyle = bg.dark ? '#fff' : '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const startY = y + h / 2 - ((lines.length - 1) * size * 1.25) / 2;
-  lines.forEach((line, i) => ctx.fillText(line, x + w / 2, startY + i * size * 1.25));
+  layout.lines.forEach((line, i) => ctx.fillText(line, layout.centerX, layout.startY + i * layout.lineH));
 }
 
 function drawSfxNote(ctx, bubble, marker, pageWidth) {
@@ -229,26 +214,18 @@ export async function makeManga(files, options = {}) {
   if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/ZIP ou PDF).');
   let direction = resolveDirection(options.direction, options.sourceLanguage);
   const probe = (!options.direction || options.direction === 'auto') && (/detectar|auto/i.test(options.sourceLanguage || '') || !options.sourceLanguage);
-  const Tesseract = (await import('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js')).default;
+  const Tesseract = await loadTesseract();
   if (probe) {
     // Língua desconhecida: OCR rápido jpn+eng na 1ª página decide pelo roteiro.
     progress('detectando', 1, pages.length);
-    const probeWorker = await Tesseract.createWorker('jpn+eng', 1, {
-      workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
-      corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5',
-      langPath: 'https://tessdata.projectnaptha.com/4.0.0'
-    });
+    const probeWorker = await Tesseract.createWorker('jpn+eng', 1, tesseractPaths());
     try {
       const { data } = await probeWorker.recognize(await pageCanvas(pages[0]));
       direction = scriptDirection(data.text || '') || direction;
     } catch { /* mantém automático por língua */ } finally { await probeWorker.terminate().catch(() => {}); }
   }
   const kind = direction === 'rtl' ? 'mangá' : 'quadrinhos';
-  const worker = await Tesseract.createWorker(probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng') : ocrLanguageFor(options.sourceLanguage), 1, {
-    workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
-    corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5',
-    langPath: 'https://tessdata.projectnaptha.com/4.0.0'
-  });
+  const worker = await Tesseract.createWorker(probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng') : ocrLanguageFor(options.sourceLanguage), 1, tesseractPaths());
   const report = [`# Relatório do modo ${kind}`, '',
     'Balão de fala: texto apagado e tradução dentro. Onomatopeia/texto fora de balão: arte intacta, notinha com asterisco ao lado e lista no rodapé da página. Confira onomatopeias e texto sobre arte.', ''];
   const outPages = [];
@@ -271,10 +248,8 @@ export async function makeManga(files, options = {}) {
           b.untranslated = !items;
         });
         // Concordância final antes de desenhar de volta.
-        const temp = createProject({ pages: [kind], glossary: options.glossary || [] });
-        temp.parts = bubbles.map(b => ({ source: b.text, translation: b.translation }));
-        finalConcordanceCheck(temp);
-        bubbles.forEach((b, i) => { b.translation = temp.parts[i].translation; });
+        const corrected = applyConcordance(bubbles.map(b => b.translation), options.glossary || []);
+        bubbles.forEach((b, i) => { b.translation = corrected.texts[i]; });
       }
       progress('desenhando', index + 1, pages.length);
       const ctx = canvas.getContext('2d');
@@ -302,7 +277,7 @@ export async function makeManga(files, options = {}) {
   const cbzBytes = createZip(cbzFiles);
   let pdfBytes = null;
   try {
-    const { PDFDocument } = await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js');
+    const { PDFDocument } = await loadPdfLib();
     const pdf = await PDFDocument.create();
     for (const [i, p] of outPages.entries()) {
       const img = await pdf.embedJpg(cbzFiles[i].data);

@@ -62,6 +62,19 @@ function render(){
   c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
 }
+
+// Glossário das referências (antes copiado nos 3 fluxos). generate=true só
+// no livro: referência sem termos vira glossário gerado pela IA.
+async function loadGlossary(refs,{generate=false,online=[],originalText=''}={}){
+ const glossary=[];
+ for(const f of refs){
+  const text=/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text().catch(()=>'');
+  const terms=parseGlossary(text);
+  if(terms.length)glossary.push(...terms);
+  else if(generate)glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
+ }
+ return glossary;
+}
 function go(n){state.scene=Math.max(0,Math.min(4,n));render()}
 async function start(){
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);
@@ -71,16 +84,14 @@ async function start(){
  try{
   if(translate.some(isSubtitleFile)){
    state.status='Modo legendas: lendo falas...';state.progress=5;render();
-   let glossary=[];
-   for(const f of refs){const text=/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text().catch(()=> '');glossary.push(...parseGlossary(text))}
+   const glossary=await loadGlossary(refs);
    const result=await makeSubtitles(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,onProgress:({phase,batch,total,file})=>{state.progress=Math.round(batch/total*95);state.status=phase==='concordancia'?`Verificação final de concordância — ${file}...`:`Traduzindo legendas — lote ${batch} de ${total} (${file})...`;render()}});
    for(const out of result.files){download(out.name,new TextEncoder().encode(out.text),'text/plain;charset=utf-8');download(out.reportName,new TextEncoder().encode(out.report),'text/markdown')}
    state.progress=100;state.status=`Legendas prontas: ${result.cues} fala(s)${result.failed?`, ${result.failed} sem tradução para conferir no relatório`:''}. Baixei no mesmo formato, com os tempos intactos.`;render();return;
   }
   if(translate.some(isMangaFile)){
    state.status='Modo mangá/quadrinhos: lendo páginas...';state.progress=5;render();
-   let glossary=[];
-   for(const f of refs){const text=/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text().catch(()=> '');glossary.push(...parseGlossary(text))}
+   const glossary=await loadGlossary(refs);
    const phases={detectando:'Detectando mangá ou quadrinhos',ocr:'OCR dos balões',traduzindo:'Traduzindo balões',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF'};
    const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,direction:state.comicDirection,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
    download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');
@@ -89,17 +100,12 @@ async function start(){
    state.progress=100;state.status=`${result.direction==='rtl'?'Mangá':'Quadrinhos'} pronto: ${result.pages} página(s). Baixei CBZ${result.pdfBytes?', PDF':''} e relatório. Confira onomatopeias no rodapé de cada página.`;render();return;
   }
   state.status='Lendo os livros e pesquisando fontes abertas...';state.progress=10;render();
-  const pages=[],sizes=[];
-  for(const f of translate){const d=await extractPdfDocument(f);pages.push(...d.pages);sizes.push(...d.pageSizes)}
+  const pages=[],sizes=[],layoutPages=[];
+  for(const f of translate){const d=await extractPdfDocument(f);pages.push(...d.pages);sizes.push(...d.pageSizes);layoutPages.push(...(d.layoutPages||[]))}
   const online=await researchOnlineSources(translate[0].name.replace(/\.pdf$/i,'')).catch(()=>[]);
-  let glossary=[];
-  for(const f of refs){
-   const text=/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text();
-   const terms=parseGlossary(text);
-   if(terms.length)glossary.push(...terms);
-   else glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,onlineSources:online,originalText:pages.join('\n'),officialText:text,targetLanguage:state.target}).catch(()=>[]));
-  }
-  const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});project.pageSizes=sizes;
+  const glossary=await loadGlossary(refs,{generate:true,online,originalText:pages.join('\n')});
+  const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});
+  project.pageSizes=sizes;project.layoutPages=layoutPages;
   const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;render()}});
   download('livro-traduzido.pdf',result.pdfBytes,'application/pdf');
   download('livro-inteiro-markdown.zip',result.markdownZip.zipBytes,'application/zip');

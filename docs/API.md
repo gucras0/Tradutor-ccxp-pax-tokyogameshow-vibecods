@@ -51,6 +51,9 @@ Métodos exportados:
 - `exportMarkdown(project)`
 - `exportReport(project)`
 - `extractPdfPages(fileOrArrayBuffer)`
+- `extractPdfDocument(fileOrArrayBuffer)` — texto + `pageSizes` + `layoutPages` (geometria, colunas detectadas, arte embutida) + `warnings`
+- `exportPdfBook(project)` — diagrama pelo motor único: tamanho original, colunas, arte recolocada, fonte por página; relatório em `project.layoutReport`
+- `applyConcordance(texts, glossary)` / `parseJsonArray(raw, expected)`
 - `handleApiMessage(message)`
 
 ## 2. Iframe + postMessage

@@ -2,7 +2,11 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-export const API_VERSION = '1.6.0';
+import { loadPdfJs, loadPdfLib } from './cdn.js';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText } from './layout.js';
+import { createZip, bytesToBase64 } from './zip.js';
+export { createZip };
+export const API_VERSION = '1.7.0';
 export const API_NAME = 'tradutor-livros-rpg';
 
 export function parseGlossary(text = '') {
@@ -130,23 +134,84 @@ export function exportReport(project) {
     ).join('\n\n');
 }
 
+// Extrai texto COM geometria (posição/fonte), colunas detectadas e arte
+// embutida por página — antes jogava tudo fora e sobrava texto corrido.
 export async function extractPdfDocument(input) {
-  const pdfjsLib = await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs');
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs';
+  const pdfjsLib = await loadPdfJs();
   const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data }).promise;
-  const pages = [];
-  const pageSizes = [];
+  const pages = [], pageSizes = [], layoutPages = [], warnings = [];
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);
     const viewport = page.getViewport({ scale: 1 });
     pageSizes.push({ width: viewport.width, height: viewport.height });
     const textContent = await page.getTextContent();
-    pages.push(textContent.items.map(item => item.str).join(' ').replace(/\s+/g, ' ').trim());
+    const items = textContent.items.filter(item => item.str?.trim()).map(item => {
+      const [, , , , x, y] = item.transform;
+      const fontSize = Math.hypot(item.transform[2], item.transform[3]) || item.height || 10;
+      return { text: item.str, x, y: viewport.height - y - fontSize, width: item.width, height: fontSize, fontSize };
+    });
+    const { columns, text } = itemsToText(items, viewport.width);
+    pages.push(text);
+    const images = await extractPageImages(pdfjsLib, page, viewport).catch(() => []);
+    if (!images.length) warnings.push(`Página ${number}: nenhuma arte embutida extraída.`);
+    layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, number });
     page.cleanup();
   }
   await pdf.destroy();
-  return { pages, pageSizes };
+  return { pages, pageSizes, layoutPages, warnings };
+}
+
+// Arte embutida: operator list + matriz de transformação corrente.
+// Converte para PNG via canvas quando há DOM; sem canvas, registra e avisa.
+async function extractPageImages(pdfjsLib, page, viewport) {
+  const ops = await page.getOperatorList();
+  const { OPS } = pdfjsLib;
+  const images = [];
+  let matrix = [1, 0, 0, 1, 0, 0];
+  const stack = [];
+  const multiply = (m, n) => [
+    m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3],
+    m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3],
+    m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]
+  ];
+  for (let i = 0; i < ops.fnArray.length; i++) {
+    const fn = ops.fnArray[i], args = ops.argsArray[i];
+    if (fn === OPS.save) stack.push(matrix);
+    else if (fn === OPS.restore) matrix = stack.pop() || [1, 0, 0, 1, 0, 0];
+    else if (fn === OPS.transform) matrix = multiply(args, matrix);
+    else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
+      const width = Math.abs(matrix[0]), height = Math.abs(matrix[3]);
+      if (width < 24 || height < 24) continue;
+      const image = fn === OPS.paintInlineImageXObject ? args[0]
+        : await new Promise(resolve => page.objs.get(args[0], resolve));
+      const bytes = image ? await imageToPngBytes(image) : null;
+      images.push({
+        name: String(args[0] || 'imagem'), format: 'png', bytes,
+        x: Math.min(matrix[4], matrix[4] + matrix[0]),
+        y: viewport.height - Math.max(matrix[5], matrix[5] + matrix[3]),
+        width, height
+      });
+    }
+  }
+  return images;
+}
+async function imageToPngBytes(image) {
+  if (typeof document === 'undefined' || !image.data) return null;
+  const { width, height, data, kind } = image;
+  const canvas = document.createElement('canvas');
+  canvas.width = width; canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  const rgba = ctx.createImageData(width, height);
+  const channels = kind === 3 ? 4 : kind === 2 ? 3 : 1; // RGBA_32BPP / RGB_24BPP / GRAYSCALE_1BPP aprox.
+  for (let i = 0; i < width * height; i++) {
+    if (channels === 4) rgba.data.set(data.subarray(i * 4, i * 4 + 4), i * 4);
+    else if (channels === 3) { rgba.data.set(data.subarray(i * 3, i * 3 + 3), i * 4); rgba.data[i * 4 + 3] = 255; }
+    else { const v = data[i] ?? 255; rgba.data.set([v, v, v, 255], i * 4); }
+  }
+  ctx.putImageData(rgba, 0, 0);
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
 }
 
 export async function extractPdfPages(input) {
@@ -529,7 +594,7 @@ export async function researchOnlineSources(query, options = {}) {
   const fetchFn = options.fetch || globalThis.fetch;
   const sources = [];
   const add = (title, url, snippet, sourceType = 'catalogo') => {
-    if (title && url && !sources.some(s => s.url === url)) sources.push({ title, url, snippet: snippet || '', sourceType, rank: sourceRank(sourceType), researchedAt: new Date().toISOString() });
+    if (title && url && !sources.some(s => s.url === url)) sources.push({ title, url, snippet: snippet || '', sourceType, rank: sourceRank({ sourceType }), researchedAt: new Date().toISOString() });
   };
   const jobs = [
     (async () => {
@@ -554,7 +619,7 @@ export async function researchOnlineSources(query, options = {}) {
   const forumQuery = encodeURIComponent(`${q} glossário tradução termos`);
   add('Buscar glossário em fóruns de RPG', `https://duckduckgo.com/?q=${forumQuery}+site%3Areddit.com+OR+site%3Arpg.net+OR+site%3Aenworld.org+OR+site%3Aforum.rpg.net`, 'Fóruns online: fonte fraca, só pista; livro oficial e glossário de referência vencem.', 'nota');
   add('Buscar glossário na web aberta', `https://duckduckgo.com/?q=${forumQuery}`, 'Busca aberta por glossários públicos; conferir procedência antes de usar.', 'nota');
-  return sources.sort((a, b) => a.rank - b.rank);
+  return sources.sort((a, b) => b.rank - a.rank);
 }
 
 export function buildGlossaryPrompt(originalText = '', officialText = '', onlineSources = [], targetLanguage = 'português brasileiro') {
@@ -574,94 +639,70 @@ export function translatedPages(project = {}) {
   return pages;
 }
 
-function cleanMarkdown(text = '') {
-  return String(text)
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/gm, '')
-    .replace(/\|/g, '  ')
-    .trim();
-}
-
+// Diagrama de volta pelo motor único: tamanho original, colunas detectadas
+// na extração, arte recolocada, fonte ajustada por página. Sem geometria
+// (projeto antigo/importado), cai para 2 colunas no tamanho salvo.
 export async function exportPdfBook(project = {}) {
-  const { PDFDocument, StandardFonts, rgb } = await import('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js');
-  const pdf = await PDFDocument.create();
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const pdfLib = await loadPdfLib();
   const pagesText = translatedPages(project);
   const total = Math.max(project.pages?.length || 0, pagesText.length);
-  for (let index = 0; index < total; index++) {
-    const size = project.pageSizes?.[index] || { width: 595.28, height: 841.89 };
-    const page = pdf.addPage([size.width, size.height]);
-    const text = cleanMarkdown(pagesText[index] || '');
-    const margin = 42;
-    const gutter = 22;
-    const columnWidth = (size.width - margin * 2 - gutter) / 2;
-    const top = size.height - margin;
-    const bottom = margin + 18;
-    let fontSize = 10;
-    let lines = [];
-    const wrap = () => {
-      lines = [];
-      for (const paragraph of text.split(/\n{2,}/)) {
-        const words = paragraph.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
-        let line = '';
-        for (const word of words) {
-          const trial = line ? `${line} ${word}` : word;
-          if (font.widthOfTextAtSize(trial, fontSize) > columnWidth && line) {
-            lines.push(line);
-            line = word;
-          } else line = trial;
-        }
-        if (line) lines.push(line);
-        lines.push('');
-      }
-    };
-    while (fontSize > 5.5) {
-      wrap();
-      const capacity = Math.floor((top - bottom) / (fontSize * 1.28)) * 2;
-      if (lines.length <= capacity) break;
-      fontSize -= 0.5;
-    }
-    wrap();
-    const perColumn = Math.ceil(lines.length / 2);
-    [lines.slice(0, perColumn), lines.slice(perColumn)].forEach((column, columnIndex) => {
-      let y = top;
-      const x = margin + columnIndex * (columnWidth + gutter);
-      for (const line of column) {
-        if (line) page.drawText(line, { x, y, size: fontSize, font, color: rgb(0.08, 0.06, 0.04) });
-        y -= fontSize * 1.28;
-      }
-    });
-    page.drawText(String(index + 1), { x: size.width / 2 - 4, y: 24, size: 9, font: bold, color: rgb(0.35, 0.25, 0.18) });
-  }
-  return pdf.save();
+  const doc = createDocument({
+    kind: 'livro', title: project.pdfName || '',
+    pages: Array.from({ length: total }, (_, index) => {
+      const geometry = project.layoutPages?.[index] || {};
+      const size = project.pageSizes?.[index] || geometry;
+      return {
+        width: size.width, height: size.height, number: index + 1,
+        columns: geometry.columns || 2, images: geometry.images || [],
+        blocks: parseMarkdownBlocks(pagesText[index] || '')
+      };
+    })
+  });
+  const { pdfBytes, report } = await renderPdfDocument(doc, pdfLib);
+  project.layoutReport = report;
+  return pdfBytes;
 }
 
-export function finalConcordanceCheck(project) {
+// Concordância final sobre uma lista de textos (livro, balões, legendas) —
+// antes mangá/legendas montavam um projeto falso só para reusar isto.
+export function applyConcordance(texts = [], glossary = []) {
   const pairs = [['o', 'a'], ['um', 'uma'], ['seu', 'sua'], ['do', 'da'], ['no', 'na'], ['ao', 'à'], ['este', 'esta'], ['esse', 'essa'], ['aquele', 'aquela']];
-  const before = concordanceIssues(exportMarkdown(project), project.glossary || []);
+  const before = concordanceIssues(texts.join('\n'), glossary);
   let fixes = 0;
-  for (const part of project.parts || []) {
-    let text = part.translation || '';
-    for (const term of normalizeGlossary(project.glossary || [])) {
+  const corrected = texts.map(text => {
+    let out = String(text || '');
+    for (const term of normalizeGlossary(glossary)) {
       if (!['m', 'f', 'masculino', 'feminino'].includes(term.gender)) continue;
       for (const [masc, fem] of pairs) {
         const wrong = term.gender.startsWith('f') ? masc : fem;
         const right = term.gender.startsWith('f') ? fem : masc;
-        text = text.replace(new RegExp(`\\b${wrong}(\\s+${escapeRegExp(term.translation)}\\b)`, 'gi'), (matched, rest) => {
+        out = out.replace(new RegExp(`\\b${wrong}(\\s+${escapeRegExp(term.translation)}\\b)`, 'gi'), (matched, rest) => {
           fixes++;
           return matchCase(right, matched) + rest;
         });
       }
     }
-    part.translation = text;
-  }
-  const after = concordanceIssues(exportMarkdown(project), project.glossary || []);
-  return { before, fixes, after, ok: after.length === 0 };
+    return out;
+  });
+  const after = concordanceIssues(corrected.join('\n'), glossary);
+  return { texts: corrected, before, fixes, after, ok: after.length === 0 };
+}
+export function finalConcordanceCheck(project) {
+  const result = applyConcordance((project.parts || []).map(part => part.translation || ''), project.glossary || []);
+  (project.parts || []).forEach((part, i) => { part.translation = result.texts[i]; });
+  return result;
+}
+// Parse tolerante de JSON array devolvido pela IA (antes duplicado em
+// mangá e legendas, cada um com sua regex).
+export function parseJsonArray(raw, expected = null) {
+  const text = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+  const start = text.indexOf('['), end = text.lastIndexOf(']');
+  if (start < 0 || end < start) return null;
+  try {
+    const parsed = JSON.parse(text.slice(start, end + 1));
+    if (!Array.isArray(parsed)) return null;
+    return expected == null || parsed.length === expected ? parsed : null;
+  } catch { return null; }
 }
 
 export async function makeBook(project, options = {}) {
@@ -712,69 +753,6 @@ export function splitMarkdownChapters(projectOrText) {
   }));
 }
 
-const CRC_TABLE = (() => {
-  const table = new Uint32Array(256);
-  for (let n = 0; n < 256; n++) {
-    let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-    table[n] = c >>> 0;
-  }
-  return table;
-})();
-
-function crc32(bytes) {
-  let crc = 0xffffffff;
-  for (const byte of bytes) crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-export function createZip(files = []) {
-  const encoder = new TextEncoder();
-  const chunks = [];
-  const central = [];
-  let offset = 0;
-  for (const file of files) {
-    const name = encoder.encode(file.name);
-    const data = typeof file.data === 'string' ? encoder.encode(file.data) : file.data;
-    const crc = crc32(data);
-    const local = new DataView(new ArrayBuffer(30));
-    local.setUint32(0, 0x04034b50, true);
-    local.setUint16(4, 20, true);
-    local.setUint16(6, 0x0800, true);
-    local.setUint16(8, 0, true);
-    local.setUint32(14, crc, true);
-    local.setUint32(18, data.length, true);
-    local.setUint32(22, data.length, true);
-    local.setUint16(26, name.length, true);
-    chunks.push(new Uint8Array(local.buffer), name, data);
-    const header = new DataView(new ArrayBuffer(46));
-    header.setUint32(0, 0x02014b50, true);
-    header.setUint16(4, 20, true);
-    header.setUint16(6, 20, true);
-    header.setUint16(8, 0x0800, true);
-    header.setUint16(10, 0, true);
-    header.setUint32(16, crc, true);
-    header.setUint32(20, data.length, true);
-    header.setUint32(24, data.length, true);
-    header.setUint16(28, name.length, true);
-    header.setUint32(42, offset, true);
-    central.push(new Uint8Array(header.buffer), name);
-    offset += 30 + name.length + data.length;
-  }
-  const centralSize = central.reduce((sum, chunk) => sum + chunk.length, 0);
-  const end = new DataView(new ArrayBuffer(22));
-  end.setUint32(0, 0x06054b50, true);
-  end.setUint16(8, files.length, true);
-  end.setUint16(10, files.length, true);
-  end.setUint32(12, centralSize, true);
-  end.setUint32(16, offset, true);
-  const all = [...chunks, ...central, new Uint8Array(end.buffer)];
-  const zip = new Uint8Array(all.reduce((sum, chunk) => sum + chunk.length, 0));
-  let position = 0;
-  for (const chunk of all) { zip.set(chunk, position); position += chunk.length; }
-  return zip;
-}
-
 export function exportMarkdownZip(project = {}) {
   const chapters = splitMarkdownChapters(project);
   const files = [
@@ -810,7 +788,7 @@ const methods = {
   buildGlossaryPrompt: ({ originalText, officialText }) => buildGlossaryPrompt(originalText, officialText),
   translatedPages: ({ project }) => translatedPages(project),
   splitMarkdownChapters: ({ project }) => splitMarkdownChapters(project),
-  exportMarkdownZip: ({ project }) => { const result = exportMarkdownZip(project); return { chapters: result.chapters, files: result.files, zipBase64: btoa(String.fromCharCode(...result.zipBytes)) }; }
+  exportMarkdownZip: ({ project }) => { const result = exportMarkdownZip(project); return { chapters: result.chapters, files: result.files, zipBase64: bytesToBase64(result.zipBytes) }; }
 };
 
 export async function handleApiMessage(message) {
@@ -840,6 +818,6 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, diagnosePages, alignmentRecord,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook, splitMarkdownChapters, createZip, exportMarkdownZip
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }

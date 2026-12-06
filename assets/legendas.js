@@ -1,4 +1,6 @@
-import {createProject,finalConcordanceCheck,translateWithProvider} from './api.js';
+import {applyConcordance,parseJsonArray,translateWithProvider} from './api.js';
+import {layoutSubtitle,visibleLength} from './layout.js';
+export {visibleLength};
 
 export const isSubtitleFile = file => /\.(srt|vtt|ass|ssa)$/i.test(file?.name || '');
 
@@ -83,41 +85,7 @@ function parseAss(clean, format) {
   return {format, blocks, cues: blocks.filter(b => b.type === 'cue')};
 }
 
-export function visibleLength(text = '') {
-  return String(text).replace(/\{[^}]*\}/g, '').replace(/<[^>]+>/g, '').length;
-}
-
-export function wrapSubtitle(text = '', maxChars = 42, maxLines = 2) {
-  const flat = String(text).replace(/\s*\n\s*/g, ' ').replace(/\s+/g, ' ').trim();
-  if (!flat) return '';
-  if (visibleLength(flat) <= maxChars) return flat;
-  const words = flat.split(' ');
-  const lines = [];
-  let line = '';
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (visibleLength(candidate) <= maxChars || !line) line = candidate;
-    else { lines.push(line); line = word; }
-  }
-  if (line) lines.push(line);
-  if (lines.length <= maxLines) return lines.join('\n');
-  // Rebalance into maxLines choosing the split with the shortest longest line
-  // (may still exceed maxChars on very long cues; caller reports those).
-  if (maxLines === 2) {
-    let best = null;
-    for (let i = 1; i < words.length; i++) {
-      const a = words.slice(0, i).join(' ');
-      const b = words.slice(i).join(' ');
-      const score = Math.max(visibleLength(a), visibleLength(b));
-      if (!best || score < best.score) best = {score, lines: [a, b]};
-    }
-    return best.lines.join('\n');
-  }
-  const perLine = Math.ceil(words.length / maxLines);
-  const balanced = [];
-  for (let i = 0; i < maxLines; i++) balanced.push(words.slice(i * perLine, (i + 1) * perLine).join(' '));
-  return balanced.filter(Boolean).join('\n');
-}
+export const wrapSubtitle = layoutSubtitle;
 
 export function exportSubtitles(doc) {
   if (doc.format === 'ass' || doc.format === 'ssa') {
@@ -139,15 +107,8 @@ export function exportSubtitles(doc) {
 }
 
 export function parseTranslationBatch(raw, expected) {
-  const text = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
-  const start = text.indexOf('[');
-  const end = text.lastIndexOf(']');
-  if (start < 0 || end < start) return null;
-  try {
-    const parsed = JSON.parse(text.slice(start, end + 1));
-    if (!Array.isArray(parsed) || parsed.length !== expected) return null;
-    return parsed.map(item => typeof item === 'string' ? item : String(item?.text || ''));
-  } catch { return null; }
+  const parsed = parseJsonArray(raw, expected);
+  return parsed ? parsed.map(item => typeof item === 'string' ? item : String(item?.text || '')) : null;
 }
 
 export async function makeSubtitles(files, options = {}) {
@@ -176,10 +137,8 @@ export async function makeSubtitles(files, options = {}) {
       });
     }
     options.onProgress?.({phase: 'concordancia', batch: totalBatches, total: totalBatches, file: file.name});
-    const project = createProject({pages: ['legendas'], glossary: options.glossary || []});
-    project.parts = cues.map(cue => ({translation: cue.text}));
-    const concordance = finalConcordanceCheck(project);
-    cues.forEach((cue, i) => { cue.text = project.parts[i].translation; });
+    const concordance = applyConcordance(cues.map(cue => cue.text), options.glossary || []);
+    cues.forEach((cue, i) => { cue.text = concordance.texts[i]; });
     const longCues = cues.filter(cue => wrapSubtitle(cue.text).split('\n').some(line => visibleLength(line) > 42));
     const base = file.name.replace(/\.[^.]+$/, '');
     const report = [
