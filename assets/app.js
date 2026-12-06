@@ -199,3 +199,20 @@ document.querySelectorAll('.flag-btn').forEach(btn=>btn.addEventListener('click'
  const lang=btn.dataset.language; const target=document.getElementById('targetLanguage'); if(target){target.value=lang; target.dispatchEvent(new Event('change'));}
  document.getElementById('flagScreen')?.remove();
 }));
+
+async function vnChat(){
+ const input=document.getElementById('vnChatInput'); const textEl=document.getElementById('vnText'); const nameEl=document.getElementById('vnName');
+ const msg=input?.value?.trim(); if(!msg||!textEl)return;
+ nameEl.textContent='Mulher Cabra';
+ if(/traduz|estou com sorte|faz o livro/i.test(msg)){ textEl.textContent='Certo! Vou apertar “Estou com sorte” e fazer a automação.'; document.getElementById('makeBookBtn')?.click(); return; }
+ const options=providerOptions();
+ if(options.apiKey){
+   textEl.textContent='Pensando...';
+   try{ textEl.textContent=await translateWithProvider(`Você é a Mulher Cabra de uma visual novel leve. Converse com o usuário e ajude a traduzir o livro de RPG dele. Responda curto, no idioma do usuário. Usuário: ${msg}`,options); }
+   catch(e){ textEl.textContent='Não consegui falar com a IA agora. Confira o login/chave e tente de novo.'; }
+ } else {
+   textEl.textContent='Eu converso e faço a automação. Primeiro faça login na IA ou coloque a chave dela; depois diga “traduz meu livro”.';
+ }
+}
+document.getElementById('vnChatBtn')?.addEventListener('click',vnChat);
+document.getElementById('vnChatInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')vnChat();});
