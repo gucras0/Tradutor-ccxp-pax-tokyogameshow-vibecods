@@ -63,6 +63,16 @@ $('translatePartBtn').onclick=async()=>{ const part=state.parts[state.activePart
 $('translateAllBtn').onclick=async()=>{ rememberKey(); $('aiStatus').textContent='Automação de tradução iniciada...'; try{ const result=await automateTranslation(state,{...providerOptions(),onProgress:({part,total,status})=>{$('aiStatus').textContent=`Parte ${part}/${total}: ${status}. A cabra segue dançando.`;}}); save(); render(); $('auditReport').textContent=`Tradução automática terminada. Problemas finais: ${result.automation.auditAfter.issues.length}.`; download('pacote-automatico-tradutor.md', result.automation.packageText); $('aiStatus').textContent='Todas as partes processadas, auditadas, uniformizadas e empacotadas.'; }catch(error){ save(); render(); $('aiStatus').textContent=`Automação parou: ${error.message} O progresso foi salvo; dá para continuar ou usar login + copiar/colar.`; } };
 const savedKey=sessionStorage.getItem('tradutor-ai-key'); if(savedKey){ $('aiKey').value=savedKey; $('rememberKey').checked=true; }
 
+
+function setRitualProgress(percent, label){
+  const value=Math.max(0,Math.min(100,Math.round(percent)));
+  $('ritualFill').style.width=`${value}%`;
+  $('ritualPercent').textContent=`${value}%`;
+  $('ritualLabel').textContent=label;
+  document.querySelectorAll('.ritual-steps span').forEach((step,index)=>{
+    step.classList.toggle('active', value >= [0,15,30,55,85,100][index]);
+  });
+}
 function downloadBytes(name, bytes, type='application/pdf'){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([bytes],{type}));
@@ -75,25 +85,25 @@ $('makeBookBtn').onclick=async()=>{
   if(!original){ $('simpleStatus').textContent='Coloque o PDF original primeiro.'; return; }
   rememberKey();
   try{
-    $('simpleStatus').textContent='Etapa 1: lendo o PDF original... a cabra está dançando.';
+    setRitualProgress(5,'Abertura do ritual: lendo o PDF original'); $('simpleStatus').textContent='Etapa 1: lendo o PDF original... a cabra está dançando.';
     const doc=await extractPdfDocument(original);
     state.pages=doc.pages; state.pageSizes=doc.pageSizes; state.pdfName=original.name;
     if(glossaryFile){
       state.glossary=parseGlossary(await glossaryFile.text());
-      $('simpleStatus').textContent=`Glossário carregado: ${state.glossary.length} termo(s).`;
+      setRitualProgress(30,'Glossário recebido'); $('simpleStatus').textContent=`Glossário carregado: ${state.glossary.length} termo(s).`;
     } else if(official){
-      $('simpleStatus').textContent='Etapa 2: lendo o PDF oficial traduzido e montando o glossário...';
+      setRitualProgress(18,'Fonte oficial: montando o glossário'); $('simpleStatus').textContent='Etapa 2: lendo o PDF oficial traduzido e montando o glossário...';
       const officialDoc=await extractPdfDocument(official);
       state.glossary=await generateGlossaryWithProvider({...providerOptions(),originalText:state.pages.join('\n'),officialText:officialDoc.pages.join('\n')});
-      $('simpleStatus').textContent=`Glossário montado da fonte oficial: ${state.glossary.length} termo(s).`;
+      setRitualProgress(30,'Glossário consagrado pela fonte oficial'); $('simpleStatus').textContent=`Glossário montado da fonte oficial: ${state.glossary.length} termo(s).`;
     }
     makeParts(); save(); render();
-    $('simpleStatus').textContent='Etapa 3: traduzindo o livro inteiro com a IA escolhida...';
-    const result=await makeBook(state,{...providerOptions(),onProgress:({part,total,status})=>{$('simpleStatus').textContent=`Traduzindo parte ${part}/${total}: ${status}.`;}});
+    setRitualProgress(35,'Tradução em andamento'); $('simpleStatus').textContent='Etapa 3: traduzindo o livro inteiro com a IA escolhida...';
+    const result=await makeBook(state,{...providerOptions(),onProgress:({part,total,status})=>{setRitualProgress(35 + (part/total)*50,`Tradução: parte ${part} de ${total}`); $('simpleStatus').textContent=`Traduzindo parte ${part}/${total}: ${status}.`;}});
     save(); render();
     downloadBytes('livro-traduzido.pdf', result.pdfBytes);
     download('pacote-automatico-tradutor.md', result.automation.packageText);
-    $('simpleStatus').textContent=`Pronto: livro em PDF gerado. Problemas finais na auditoria: ${result.automation.auditAfter.issues.length}.`;
+    setRitualProgress(100,'Fechamento do ritual: livro pronto'); $('simpleStatus').textContent=`Pronto: livro em PDF gerado. Problemas finais na auditoria: ${result.automation.auditAfter.issues.length}.`;
   }catch(error){
     save(); render();
     $('simpleStatus').textContent=`Parou aqui: ${error.message} Se foi falta de chave/API, faça login na IA e use copiar/colar nas etapas abaixo; o progresso ficou salvo.`;
