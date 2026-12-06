@@ -172,3 +172,5 @@ body.vn-single .vn-dialogue{padding-bottom:calc(54px + env(safe-area-inset-botto
 .scribd-plugin{display:block!important}
 .scribd-plugin input[type="url"]{display:block!important;width:100%!important;min-height:56px!important;padding:14px 16px!important;border:3px solid #111!important;border-radius:999px!important;background:#fff!important;color:#111!important;font-size:1rem!important;box-sizing:border-box!important}
 .scribd-plugin button{width:100%;min-height:52px}
+.scribd-plugin{visibility:visible!important;opacity:1!important;position:sticky;top:0;z-index:20;background:#fff}
+.scribd-plugin input[type="url"]{visibility:visible!important;opacity:1!important}
