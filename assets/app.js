@@ -342,7 +342,7 @@ document.querySelector('.vn-dialogue')?.addEventListener('click',event=>{
 function detectWebsiteLanguage(){
   const map={pt:'português brasileiro',ja:'japonês',en:'inglês',es:'espanhol',it:'italiano',de:'alemão',ar:'árabe',ko:'coreano',fr:'francês',ru:'russo',hi:'hindi',gn:'guarani'};
   for(const raw of navigator.languages||[navigator.language]){ const code=(raw||'').toLowerCase(); if(code.startsWith('zh-tw')||code.startsWith('zh-hk')||code.startsWith('zh-mo'))return 'chinês tradicional de Taiwan'; if(code.startsWith('zh'))return 'chinês simplificado'; const found=map[code.split('-')[0]]; if(found)return found; }
-  return 'inglês';
+  const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''; if(tz.startsWith('America/Sao_Paulo')||tz.startsWith('America/Fortaleza')||tz.startsWith('America/Recife'))return 'português brasileiro'; if(tz==='Asia/Taipei')return 'chinês tradicional de Taiwan'; if(tz==='Asia/Tokyo')return 'japonês'; return 'inglês';
 }
 (function setupLanguageAccessibility(){
   document.getElementById('flagScreen')?.remove();
