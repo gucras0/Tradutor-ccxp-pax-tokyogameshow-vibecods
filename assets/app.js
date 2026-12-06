@@ -161,11 +161,12 @@ function moveLoginToTop(){
 moveLoginToTop();
 
 const visualNovelLines=[
- ['Mulher Cabra','Eu quero muito traduzir meu livro de RPG!'],
- ['Homem Cabra','Primeiro fazemos login na IA. Depois introduzimos o livro.'],
- ['Mulher Cabra','Escolhemos os idiomas — qualquer língua, até indígena pouco conhecida.'],
- ['Homem Cabra','Colocamos os arquivos de treinamento da IA de tradução, marcados como referência.'],
- ['Mulher Cabra','Apertamos “Estou com sorte” e a barra ritual enche até o livro sair.']
+ ['Mulher Cabra','Oi! Eu sou a IA da visual novel. Quer traduzir seu livro de RPG? Exemplo: um livro em inglês virando português.'],
+ ['Homem Cabra','Etapa 1: faça login na IA. Exemplo: escolha Gemini, Claude ou ChatGPT e aperte abrir login.'],
+ ['Mulher Cabra','Etapa 2: introduza o livro. Exemplo: escolha o PDF original; o nome aparece do lado do clique.'],
+ ['Homem Cabra','Etapa 3: escolha os idiomas. Exemplo: idioma do livro inglês; língua da tradução português brasileiro, japonês ou guarani.'],
+ ['Mulher Cabra','Etapa 4: arquivos de treinamento da IA de tradução. Exemplo: PDF oficial, glossário e fóruns online como pista; referência vence.'],
+ ['Homem Cabra','Etapa 5: aperte “Estou com sorte”. A barra ritual enche e sai PDF + Markdown em ZIP.']
 ];
 let vnIndex=0;
 function renderVisualNovel(){ const name=document.getElementById('vnName'); const text=document.getElementById('vnText'); if(!name||!text)return; name.textContent=visualNovelLines[vnIndex][0]; text.textContent=visualNovelLines[vnIndex][1]; }
@@ -221,3 +222,17 @@ let gameState=JSON.parse(localStorage.getItem('tradutor-vn-game')||'{"hearts":1,
 function renderGame(){ const el=document.getElementById('gameHud'); if(el)el.innerHTML=`<span>❤️ ${gameState.hearts}</span><span>Nível ${gameState.level}</span><span>Missão: ${gameState.quest}</span>`; localStorage.setItem('tradutor-vn-game',JSON.stringify(gameState)); }
 document.querySelectorAll('.vn-choice').forEach(btn=>btn.addEventListener('click',()=>{ gameState.hearts++; gameState.level++; gameState.quest=btn.dataset.quest; renderGame(); const t=document.getElementById('vnText'); if(t)t.textContent=btn.dataset.reply; }));
 renderGame();
+
+let wizardStep=0;
+const wizardSteps=[
+ ['Bem-vindo ao instalador do livro','Exemplo: vamos transformar um PDF de RPG em livro traduzido. Aperte Próximo.'],
+ ['1. Login na IA','Escolha a IA e faça login. Exemplo: Gemini, Claude, ChatGPT.'],
+ ['2. Introduzir o livro','Escolha o PDF original. O nome aparece do lado do clique.'],
+ ['3. Escolher idiomas','Exemplo: inglês para português brasileiro, japonês, Taiwan ou guarani.'],
+ ['4. Arquivos de treinamento','Adicione vários arquivos de referência: PDF oficial, glossário, textos. Fóruns são pista.'],
+ ['5. Estou com sorte','Aperte o botão final. A barra ritual enche até sair o livro.']
+];
+function renderWizard(){ const box=document.getElementById('wizardBox'); if(!box)return; box.hidden=false; document.getElementById('wizardTitle').textContent=wizardSteps[wizardStep][0]; document.getElementById('wizardText').textContent=wizardSteps[wizardStep][1]; }
+document.getElementById('wizardBtn')?.addEventListener('click',()=>{wizardStep=0;renderWizard();});
+document.getElementById('wizardNextBtn')?.addEventListener('click',()=>{wizardStep=Math.min(wizardStep+1,wizardSteps.length-1);renderWizard(); if(wizardStep===wizardSteps.length-1)document.getElementById('makeBookBtn')?.scrollIntoView({behavior:'smooth'});});
+document.getElementById('wizardBackBtn')?.addEventListener('click',()=>{wizardStep=Math.max(wizardStep-1,0);renderWizard();});
