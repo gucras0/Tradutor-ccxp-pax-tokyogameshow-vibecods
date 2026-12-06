@@ -104,3 +104,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 
 #languageCornerBtn{width:auto;max-width:46vw}
 
+
+/* Visual novel recompilada: escolhas e língua visíveis */
+body.vn-single .vn-dialogue{overflow:visible;min-height:30svh;max-height:52svh}
+body.vn-single .vn-choices{bottom:calc(100% + 10px);z-index:20}
+body.vn-single .vn-goat{border-radius:28px;object-position:top}
+body.vn-single .spotify-bg{width:168px;height:84px;right:8px;top:8px}
+#languageCornerBtn{bottom:calc(72px + env(safe-area-inset-bottom));z-index:80}
