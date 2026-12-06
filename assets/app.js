@@ -159,3 +159,38 @@ function moveLoginToTop(){
   ids.forEach(id=>{ const el=document.getElementById(id); if(el){ const wrap=el.closest('label')||el; slot.appendChild(wrap); } });
 }
 moveLoginToTop();
+
+const visualNovelLines=[
+ ['Cabra Mestra','Eu quero muito traduzir meu livro de RPG!'],
+ ['Cabra Aprendiz','Primeiro fazemos login na IA. Depois introduzimos o livro.'],
+ ['Cabra Mestra','Escolhemos os idiomas — qualquer língua, até indígena pouco conhecida.'],
+ ['Cabra Aprendiz','Colocamos os arquivos de treinamento da IA de tradução, marcados como referência.'],
+ ['Cabra Mestra','Apertamos “Estou com sorte” e a barra ritual enche até o livro sair.']
+];
+let vnIndex=0;
+function renderVisualNovel(){ const name=document.getElementById('vnName'); const text=document.getElementById('vnText'); if(!name||!text)return; name.textContent=visualNovelLines[vnIndex][0]; text.textContent=visualNovelLines[vnIndex][1]; }
+document.getElementById('vnNextBtn')?.addEventListener('click',()=>{ vnIndex=(vnIndex+1)%visualNovelLines.length; renderVisualNovel(); });
+renderVisualNovel();
+const pageTranslations={
+ 'português brasileiro':{title:'Tradutor de Livros RPG',lucky:'Estou com sorte',login:'Primeiro faça login na IA.'},
+ 'inglês':{title:'RPG Book Translator',lucky:'I’m Feeling Lucky',login:'First, log in to the AI.'},
+ 'japonês':{title:'RPGブック翻訳者',lucky:'運試し',login:'まずAIにログインしてください。'},
+ 'espanhol':{title:'Traductor de libros de rol',lucky:'Voy a tener suerte',login:'Primero inicia sesión en la IA.'},
+ 'italiano':{title:'Traduttore di libri di ruolo',lucky:'Mi sento fortunato',login:'Prima accedi all’IA.'},
+ 'alemão':{title:'RPG-Buchübersetzer',lucky:'Auf gut Glück',login:'Melde dich zuerst bei der KI an.'},
+ 'árabe':{title:'مترجم كتب ألعاب تقمص الأدوار',lucky:'أشعر بالحظ',login:'سجّل الدخول إلى الذكاء الاصطناعي أولاً.'},
+ 'chinês simplificado':{title:'RPG书籍翻译器',lucky:'手气不错',login:'请先登录AI。'},
+ 'coreano':{title:'RPG 책 번역기',lucky:'운이 좋아요',login:'먼저 AI에 로그인하세요.'},
+ 'francês':{title:'Traducteur de livres de jeu de rôle',lucky:'J’ai de la chance',login:'Connectez-vous d’abord à l’IA.'},
+ 'russo':{title:'Переводчик книг RPG',lucky:'Мне повезёт',login:'Сначала войдите в ИИ.'},
+ 'hindi':{title:'RPG पुस्तक अनुवादक',lucky:'मैं भाग्यशाली हूँ',login:'पहले AI में लॉग इन करें।'},
+ 'guarani':{title:'Aranduka RPG ñe’ẽasa',lucky:'Che raperã',login:'Ñepyrũrã eike AI-pe.'}
+};
+function translatePageLanguage(){
+ const lang=document.getElementById('targetLanguage')?.value?.trim().toLowerCase();
+ const t=pageTranslations[lang]; if(!t)return;
+ document.title=t.title; const h1=document.querySelector('h1'); if(h1)h1.textContent=t.title;
+ const btn=document.getElementById('makeBookBtn'); if(btn)btn.textContent=t.lucky;
+ const login=document.querySelector('.login-top p strong'); if(login)login.textContent=t.login;
+}
+document.getElementById('targetLanguage')?.addEventListener('change',translatePageLanguage);
