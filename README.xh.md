@@ -50,3 +50,17 @@ I-Rubik's Cube Human Rights liqela le-jazz likaGustavo (guca0), umbhali we-«Rub
 ## Ilayisensi
 
 MIT. Jonga [LICENSE](LICENSE).
+
+## Streaming — Rubik's Cube Human Rights
+
+- [Spotify](https://open.spotify.com/artist/6TpTu5wCFKov9Z9sOOdzjP)
+- [Apple Music / iTunes](https://music.apple.com/us/artist/rubiks-cube-human-rights/1790858653?uo=4)
+- [Deezer](https://www.deezer.com/artist/298489131)
+- [YouTube Music](https://music.youtube.com/playlist?list=OLAK5uy_loo9g5go1DV0dzWZta7rjRMWSqnDaHLiM)
+- [YouTube](https://youtube.com/channel/UCk__pW8pXLwLfpKcbJyisug)
+- [Qobuz](https://www.qobuz.com/ca-en/label/rubiks-cube-human-rights/download-streaming-albums/7654190)
+- [Anghami](https://play.anghami.com/album/1076252458)
+- [Instagram](https://www.instagram.com/rubikscubehumanrightsngo/)
+- [Last.fm](https://www.last.fm/music/Rubik%27s+Cube+Human+Rights/Rubik%27s+Cube+Human+Rights+Carnaval+2024,+Vol.+1)
+
+RouteNote: Amazon Music, Tidal, Boomplay, Pandora, Napster, KKBOX, FLO, Claro Música, Melon, Bugs!, AWA, NetEase, Kuack Media, JioSaavn, iHeartRadio, Nuuday, Tencent (QQ Music, Kugou, Kuwo, JOOX), Vibe, LINE MUSIC, CapCut, SoundCloud, TikTok, Facebook, Shazam, Resso, Zing MP3, Kanjian.
