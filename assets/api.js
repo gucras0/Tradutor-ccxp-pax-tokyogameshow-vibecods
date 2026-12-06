@@ -549,6 +549,9 @@ export async function researchOnlineSources(query, options = {}) {
     })()
   ];
   await Promise.allSettled(jobs);
+  const forumQuery = encodeURIComponent(`${q} glossário tradução termos`);
+  add('Buscar glossário em fóruns de RPG', `https://duckduckgo.com/?q=${forumQuery}+site%3Areddit.com+OR+site%3Arpg.net+OR+site%3Aenworld.org+OR+site%3Aforum.rpg.net`, 'Fóruns online: fonte fraca, só pista; livro oficial e glossário de referência vencem.', 'nota');
+  add('Buscar glossário na web aberta', `https://duckduckgo.com/?q=${forumQuery}`, 'Busca aberta por glossários públicos; conferir procedência antes de usar.', 'nota');
   return sources.sort((a, b) => a.rank - b.rank);
 }
 
