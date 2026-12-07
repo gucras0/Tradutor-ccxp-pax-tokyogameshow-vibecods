@@ -172,3 +172,23 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 #station-bar[hidden]{display:none}
 
 .uploads[hidden]{display:none}
+
+/* UX Android limpo: hierarquia clara — menu, cena, fala, ação.
+   Um primário por tela, secundário discreto, tipos em 2 colunas. */
+@media(max-width:560px){
+ #station-bar{background:#0a1020;border-bottom:1px solid #f4c54266}
+ #station-bar button{border-radius:14px;background:#f4c542}
+ #station-bar button:last-of-type{background:#b91c1c;color:#fff}
+ .uploads{background:#0a1020;border-bottom:1px solid #f4c54266}
+ .uploads>button{border-radius:14px}
+ #dialogue{background:#0a1020f5;border-top:2px solid #f4c542}
+ #speaker{font-size:.82rem;letter-spacing:.04em;text-transform:uppercase}
+ #text{max-width:62ch}
+ #controls .grid{grid-template-columns:1fr 1fr;gap:8px}
+ #controls .grid button{min-height:52px;border-radius:16px;padding:10px 8px;line-height:1.15}
+ .card{box-shadow:0 2px 10px #0003}
+ #nav #back{background:transparent;color:#fff;border:2px solid #ffffff55}
+ #nav #next{border-radius:16px;box-shadow:0 4px 14px #f4c54244}
+ #language-box{background:#0a1020}
+ #credits-end{background:#0a1020}
+}

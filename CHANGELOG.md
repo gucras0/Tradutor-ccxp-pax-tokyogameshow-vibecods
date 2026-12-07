@@ -2,6 +2,7 @@
 ## 07/12/2026 — Android retrato: nada cobrindo o texto
 
 - **Bolha de uploads fora do caminho:** no Android em retrato ela deixou de flutuar sobre a cena e o texto. Agora é uma faixa no fluxo da página, entre o painel e a cena: recolhida é só um botão grande; aberta, rola por dentro e empurra a cena, sem cobrir diálogo, botões, seletor de idioma nem rodapé.
+- **UX Android limpo:** hierarquia menu → cena → fala → ação, um botão primário por tela, voltar discreto, tipos em duas colunas.
 - **Sem redundância:** Aprender fica só no menu inicial (fora da grade de tipos) e a barra de uploads vazia não ocupa as primeiras telas — aparece com arquivo ou na tela de upload.
 - **Menu inicial no lugar dele:** os botões Traduzir, Aprender e outra versão ficam só na primeira tela, não no topo de todas.
 - **Reorganização retrato:** escala visual enxuta (cena, rodapé e espaçamentos menores, mais conteúdo por tela) com toque grande (44–52px) e texto legível para terceira idade, diálogo com rolagem própria, navegação grudada embaixo do diálogo, painel e idioma quebrando linha sem estourar, rodapé compacto no fluxo. Música de um player só, scroll e manifesto intactos.
