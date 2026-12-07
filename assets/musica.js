@@ -80,7 +80,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
     box.append(holder);
     const initPlayer = () => {
       player = new win.YT.Player('music', {
-        width: 260, height: 92,
+        width: 144, height: 54,
         playerVars: { listType: 'playlist', list: playlist, autoplay: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1 },
         events: {
           onReady: () => {

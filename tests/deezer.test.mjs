@@ -21,3 +21,9 @@ assert.match(src, /setShuffle/, 'aleatório dentro do álbum');
 assert.match(src, /loadDeezer/, 'Deezer só se o YouTube falhar');
 assert.ok(src.indexOf('function load()') < src.indexOf('loadDeezer(); }, 10000'), 'YouTube carrega primeiro');
 console.log('deezer.test.mjs OK — YouTube principal, últimos 3 álbuns, Deezer reserva invisível');
+// Bolha do player: canto discreto, menor, não cobre diálogo/botões (retrato).
+const css = readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
+assert.match(css, /#music-box\{position:absolute;top:6px;right:6px;[^}]*width:144px;max-width:38vw;[^}]*pointer-events:none\}/, 'player pequeno no canto, toque passa');
+assert.match(css, /#music-box\{width:128px;max-width:34vw\}#music\{height:48px\}/, 'retrato Android: 128x48');
+assert.match(src, /width: 144, height: 54/, 'player YouTube no mesmo tamanho da bolha');
+console.log('bolha player OK — 128x48 no retrato, canto superior, sem cobrir diálogo/botões');
