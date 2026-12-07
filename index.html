@@ -4,15 +4,15 @@
 <body><main id="app">
 <section id="stage"><img id="goat" alt="Cena ficcional gerada por IA em Moema"></section>
 <section id="dialogue"><span id="speaker">Vygotsky, em Moema</span>
-<p id="text">Chegando em Moema, tour imobiliário, ficção gerada por IA: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Pablo Escobar, Muse e IAs olham a tela. Traduzo livro de RPG, mangá, comic e legendas. Língua imposta fecha portas; a sua abre.</p>
+<p id="text">Chegando em Moema, tour imobiliário, ficção gerada por IA: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Pablo Escobar, Muse e IAs olham a tela. Traduzo livros de RPG, mangás, comics e legendas. Língua imposta fecha portas; a sua abre.</p>
 <div id="controls"></div>
 <nav id="nav"><button id="back" class="secondary" disabled>Voltar</button><button id="next">Próxima página</button></nav>
 </section></main>
 <script>
 let started=false;
 function start(scene){if(started)return;started=true;window.__scene=scene||0;
- const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=bib1';document.head.append(css);
- import('./assets/app.js?v=bib1');}
+ const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=conc1';document.head.append(css);
+ import('./assets/app.js?v=conc1');}
 document.getElementById('next').onclick=()=>start(1);
 addEventListener('pointerdown',()=>{window.__interacted=true;start(0)},{once:true});addEventListener('keydown',()=>window.__interacted=true,{once:true});
 requestIdleCallback?requestIdleCallback(()=>start(0),{timeout:1200}):setTimeout(()=>start(0),1200);

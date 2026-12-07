@@ -689,7 +689,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     const layout = layoutBookPage(page, measure, { ...options, language: options.language || page.language });
     const imagesPlaced = (page.images || []).filter(img => img.bytes).length;
     const imagesTotal = (page.images || []).length;
-    report.push(`Página ${index + 1}: ${Math.round(page.width)}x${Math.round(page.height)}pt, ${layout.columns} coluna(s), fonte ${layout.fontSize}pt (${fonts.source}), arte ${imagesPlaced}/${imagesTotal} recolocada(s)${layout.cover ? ', texto sobre arte de fundo' : ''}${layout.fits ? ', coube sem vazar' : `, NÃO coube (${layout.overflowLines} linhas excedentes)`}.`);
+    report.push(`Página ${index + 1}: ${Math.round(page.width)}x${Math.round(page.height)}pt, ${layout.columns} ${layout.columns===1?'coluna':'colunas'}, fonte ${layout.fontSize}pt (${fonts.source}), arte ${imagesPlaced}/${imagesTotal} ${imagesPlaced===1?'recolocada':'recolocadas'}${layout.cover ? ', texto sobre arte de fundo' : ''}${layout.fits ? ', coube sem vazar' : `, NÃO coube (${layout.overflowLines} linhas excedentes)`}.`);
     const drawLine = line => {
       const headingRgb = page.headingColor?.length >= 3
         ? rgb(page.headingColor[0], page.headingColor[1], page.headingColor[2]) : rgb(0.45, 0.08, 0.08);
@@ -797,7 +797,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     // Conferência visual automática vs original, divergências marcadas.
     const cmp = comparePageVisual(page, layout, imagesPlaced);
     if (cmp.origChars || (page.boxes || []).length || (page.fonts || []).length) {
-      report.push(`Página ${index + 1} vs original: texto ${cmp.placedChars}/${cmp.origChars} caracteres, arte ${imagesPlaced}/${imagesTotal}, caixas vetoriais ${(page.boxes || []).length} redesenhada(s), fonte ${fonts.source}.`);
+      report.push(`Página ${index + 1} vs original: texto ${cmp.placedChars}/${cmp.origChars} caracteres, arte ${imagesPlaced}/${imagesTotal}, caixas vetoriais ${(page.boxes || []).length} ${(page.boxes||[]).length===1?'redesenhada':'redesenhadas'}, fonte ${fonts.source}.`);
       for (const d of cmp.divergences) report.push(`Página ${index + 1} ⚠ divergência: ${d}.`);
     }
     if (fonts.embedded && fonts.missing.size) {
@@ -919,7 +919,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       }));
       pdf.catalog.set(PDFName.of('Outlines'), outlineRef);
       pdf.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
-      report.push(`Marcadores do PDF: ${headingTargets.length} título(s); links de sumário/índice clicáveis: ${tocLinks}.`);
+      report.push(`Marcadores do PDF: ${headingTargets.length} ${headingTargets.length===1?'título':'títulos'}; links de sumário/índice clicáveis: ${tocLinks}.`);
     } catch { report.push('Marcadores do PDF não gerados (estrutura recusada).'); }
   }
   return { pdfBytes: await pdf.save(), report };

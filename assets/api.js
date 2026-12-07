@@ -466,9 +466,10 @@ export function diagnosePages(pages = []) {
   const dense = pages.filter(page => (String(page).match(/\|/g) || []).length >= 12 || (String(page).match(/\b\d+\b/g) || []).length >= 80).length;
   const average = lengths.length ? Math.round(lengths.reduce((sum, length) => sum + length, 0) / lengths.length) : 0;
   const warnings = [];
-  if (empty) warnings.push(`${empty} página(s) quase sem texto: arte, capa ou PDF escaneado/OCR.`);
-  if (short) warnings.push(`${short} página(s) curtas: conferir arte, caixas e texto ao redor de imagens.`);
-  if (dense) warnings.push(`${dense} página(s) densas: tabelas/números pedem conferência visual.`);
+  const pag = (n, adj) => `${n} ${n === 1 ? 'página' : 'páginas'} ${adj}`;
+  if (empty) warnings.push(`${pag(empty, 'quase sem texto')}: arte, capa ou PDF escaneado/OCR.`);
+  if (short) warnings.push(`${pag(short, short === 1 ? 'curta' : 'curtas')}: conferir arte, caixas e texto ao redor de imagens.`);
+  if (dense) warnings.push(`${pag(dense, dense === 1 ? 'densa' : 'densas')}: tabelas e números pedem conferência visual.`);
   return { pages: pages.length, averageCharacters: average, empty, short, dense, warnings };
 }
 

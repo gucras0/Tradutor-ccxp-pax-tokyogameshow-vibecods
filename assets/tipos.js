@@ -12,7 +12,7 @@ export function measuredLimits({ deviceMemory, hardwareConcurrency, jsHeapLimit 
   if (gb && gb <= 2) return { translate: 20, reference: 10, total: 30, measured: `${gb} GB de memória do aparelho` };
   if (gb && gb >= 8) return { translate: 80, reference: 40, total: 120, measured: `${gb} GB de memória do aparelho` };
   if (gb && gb >= 4) return { translate: 60, reference: 30, total: 90, measured: `${gb} GB de memória do aparelho` };
-  if (hardwareConcurrency && hardwareConcurrency <= 2) return { translate: 25, reference: 12, total: 40, measured: `${hardwareConcurrency} núcleo(s)` };
+  if (hardwareConcurrency && hardwareConcurrency <= 2) return { translate: 25, reference: 12, total: 40, measured: `${hardwareConcurrency} ${hardwareConcurrency===1?'núcleo':'núcleos'}` };
   return { translate: 40, reference: 20, total: 60, measured: null };
 }
 
@@ -24,12 +24,12 @@ export const TYPES = {
     hint: 'O livro sai diagramado página por página, no formato que você escolher no fim — e com audiolivro por capítulos.' },
   manga: { label: 'Mangá', accept: 'application/pdf,.cbz,.zip,image/png,image/jpeg,image/webp', direction: 'rtl', audiobook: false, formats: false,
     upload: 'Upload do mangá (imagens, CBZ ou PDF) e dos arquivos de referência',
-    hint: 'Leitura da direita para a esquerda, mesmo já traduzido em inglês. OCR nos balões, fala reescrita dentro, onomatopeia na arte com notinha e rodapé. Sai CBZ + PDF + relatório.' },
+    hint: 'Leitura da direita para a esquerda, mesmo quando o mangá já vem traduzido em inglês. OCR nos balões, fala reescrita dentro, onomatopeia na arte com notinha e rodapé. Sai CBZ + PDF + relatório.' },
   comic: { label: 'Comic (quadrinhos)', accept: 'application/pdf,.cbz,.zip,image/png,image/jpeg,image/webp', direction: 'ltr', audiobook: false, formats: false,
-    upload: 'Upload do comic/quadrinhos (imagens, CBZ ou PDF) e dos arquivos de referência',
+    upload: 'Upload do comic (quadrinhos: imagens, CBZ ou PDF) e dos arquivos de referência',
     hint: 'Leitura da esquerda para a direita, cor do balão amostrada do original. OCR nos balões, fala reescrita dentro, onomatopeia na arte com notinha e rodapé. Sai CBZ + PDF + relatório.' },
   legenda: { label: 'Legenda', accept: '.srt,.vtt,.ass,.ssa', direction: null, audiobook: false, formats: false,
     upload: 'Upload das legendas (SRT, VTT ou ASS) e dos arquivos de referência',
-    hint: 'Tempos e ordem intactos, fala curta de até 2 linhas, saída no mesmo formato + relatório.' }
+    hint: 'Tempos e ordem intactos, falas curtas de até 2 linhas, saída no mesmo formato + relatório.' }
 };
 export const REFERENCE_ACCEPT = 'application/pdf,.md,.txt,.csv';

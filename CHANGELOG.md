@@ -1,4 +1,7 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Concordância do texto do site, na voz do manifesto
+
+- Auditoria de concordância em todas as telas e línguas da interface (pt, en, es, ja, he e rótulos de língua), sem mexer no manifesto: plurais preguiçosos com “(s)” fora (página/páginas, capítulo/capítulos, fala/falas, referência importada/referências importadas, coluna/colunas, título/títulos, núcleo/núcleos), verbo e adjetivo acompanhando o número (“1 página degradou”, “Mangá pronto” × “Quadrinhos prontos”), gênero e artigo corrigidos (“apartamento de classe média”, “cenas impossíveis e ficcionais”, “falas curtas”), imperativo masculino neutralizado no hebraico e no árabe. As cinco cenas em português foram reescritas no ritmo do manifesto — frase direta, quem impõe fecha, quem traduz abre, sem pedir licença à metrópole — mantendo fatos, humor e ficção assumida. Cache `conc1`, SW v28.
 ## 07/12/2026 — Biblioteca local no navegador (ideia do Paperless que roda no GitHub Pages)
 
 - Referências e glossários já subidos ficam salvos no IndexedDB do navegador da pessoa (texto extraído + metadados), com busca no texto, reusar como referência na próxima tradução sem reupload, exportar/importar em arquivo JSON e apagar. Guardar manual na barra de uploads e automático ao usar referência numa tradução. Nada sai do aparelho, zero KV; aviso visível de que limpar os dados do site apaga a biblioteca. Paperless-ngx em si ficou de fora: servidor pesado não roda no GitHub Pages. Cache `bib1`, SW v27.
