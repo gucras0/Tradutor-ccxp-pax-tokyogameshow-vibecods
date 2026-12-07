@@ -137,10 +137,23 @@ export function enhancePixels(data) {
   }
   return data;
 }
-export const isWeakBubble = b => (b.confidence != null && b.confidence < 62) || b.text.replace(/\W/g, '').length <= 1;
+export const isWeakBubble = b => (b.confidence != null && b.confidence < 75) || b.text.replace(/\W/g, '').length <= 1;
 // Escala páginas pequenas (OCR gosta de ~2000px) e aplica contraste.
 // Devolve {canvas, scale} para mapear bbox de volta ao original.
-function preprocessCanvas(source, targetWidth = 2000) {
+// Nitidez (unsharp simples) depois do contraste: letra pequena de balão
+// ganha borda sem virar serrilha. Puro sobre pixels, testável.
+export function sharpenPixels(data,width,height){
+ const src=new Uint8ClampedArray(data);
+ for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
+  const i=(y*width+x)*4;
+  for(let c=0;c<3;c++){
+   const v=src[i+c]*1.6-(src[i-4+c]+src[i+4+c]+src[i-width*4+c]+src[i+width*4+c])*0.15;
+   data[i+c]=Math.max(0,Math.min(255,v));
+  }
+ }
+ return data;
+}
+function preprocessCanvas(source, targetWidth = 2600) {
   const scale = Math.min(2.5, Math.max(1, targetWidth / source.width));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(source.width * scale); canvas.height = Math.round(source.height * scale);
@@ -149,7 +162,7 @@ function preprocessCanvas(source, targetWidth = 2000) {
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
   try {
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    enhancePixels(img.data); ctx.putImageData(img, 0, 0);
+    enhancePixels(img.data); sharpenPixels(img.data,canvas.width,canvas.height); ctx.putImageData(img, 0, 0);
   } catch { /* canvas contaminado: OCR no escalado mesmo */ }
   return { canvas, scale };
 }
@@ -167,11 +180,22 @@ async function retryWeakBubble(worker, source, bubble) {
   const crop = document.createElement('canvas'); crop.width = w; crop.height = h;
   crop.getContext('2d').drawImage(source, x, y, w, h, 0, 0, w, h);
   const { canvas } = preprocessCanvas(crop, Math.max(900, w * 3));
-  const { data } = await worker.recognize(canvas);
-  const lines = (data.lines || []).filter(l => l.text?.trim());
-  if (!lines.length) return false;
-  const text = lines.map(l => l.text.trim()).join(' ').replace(/\s+/g, ' ').trim();
-  const confidence = Math.min(...lines.map(l => l.confidence ?? 0));
+  // Duas variantes: normal e invertida (balão escuro com letra clara).
+  const inverted = document.createElement('canvas'); inverted.width = canvas.width; inverted.height = canvas.height;
+  const ictx = inverted.getContext('2d'); ictx.filter = 'invert(1)'; ictx.drawImage(canvas, 0, 0);
+  let best = null;
+  await worker.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
+  for (const variant of [canvas, inverted]) {
+    const { data } = await worker.recognize(variant);
+    const lines = (data.lines || []).filter(l => l.text?.trim());
+    if (!lines.length) continue;
+    const candidate = { text: lines.map(l => l.text.trim()).join(' ').replace(/\s+/g, ' ').trim(),
+      confidence: Math.min(...lines.map(l => l.confidence ?? 0)) };
+    if (!best || candidate.confidence > best.confidence) best = candidate;
+  }
+  await worker.setParameters({ tessedit_pageseg_mode: '11' }).catch(() => {});
+  if (!best) return false;
+  const { text, confidence } = best;
   if (text && (bubble.confidence == null || confidence > bubble.confidence)) {
     bubble.text = text; bubble.confidence = confidence; bubble.retried = true; return true;
   }
@@ -285,6 +309,8 @@ export async function makeManga(files, options = {}) {
   }
   const kind = direction === 'rtl' ? 'mangá' : 'quadrinhos';
   const worker = await Tesseract.createWorker(probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng') : ocrLanguageFor(options.sourceLanguage), 1, tesseractPaths());
+  // Balão é texto esparso na página (PSM 11), não bloco de livro.
+  await worker.setParameters({ tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' }).catch(() => {});
   const report = [`# Relatório do modo ${kind}`, '',
     'Balão de fala: texto apagado e tradução dentro. Onomatopeia/texto fora de balão: arte intacta, notinha com asterisco ao lado e lista no rodapé da página. Confira onomatopeias e texto sobre arte.', ''];
   const outPages = [];

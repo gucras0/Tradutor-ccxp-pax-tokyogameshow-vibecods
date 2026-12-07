@@ -1,13 +1,13 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=aprender1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=aprender1';
-import {createFilm} from './filme.js?v=aprender1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=aprender1';
-import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=aprender1';
+import {AI_PROVIDERS} from './providers.js?v=tudo1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=tudo1';
+import {createFilm} from './filme.js?v=tudo1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=tudo1';
+import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=tudo1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=aprender1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=tudo1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -31,7 +31,7 @@ const statsQueue=[];let statsTimer=null;
 function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
 function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';statsQueue.push({event,aparelho,...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false}};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false}};
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
@@ -254,6 +254,75 @@ function renderLearnCard(){
  card.append(graph);
  return card;
 }
+// Revisão lado a lado, glossário vivo, conferência e memória local:
+// depois de traduzir (ou retomar), a pessoa confere parte por parte,
+// edita e reexporta sem traduzir de novo.
+function renderBookToolsCard(){
+ const wrap=el('div');
+ const mem=el('div',null,'card');
+ mem.append(el('strong','Memória e retomar'),
+  el('small',`Memória de tradução neste aparelho: ${state.memoryCount} ${plural(state.memoryCount,'trecho guardado','trechos guardados')} — trecho igual não é traduzido de novo. ⚠ Limpar os dados do site apaga memória e retomada; exporte para guardar.`));
+ const memRow=el('div',null,'grid');
+ memRow.append(button('Exportar memória',async()=>{const m=await load('memoria');download('memoria-traducao.json',new TextEncoder().encode(m.exportMemory(await m.memoryStore.list())),'application/json')},'secondary'),
+  button('Apagar memória',async()=>{const m=await load('memoria');await m.memoryStore.clear().catch(()=>{});state.memoryCount=0;render()},'secondary'));
+ const memImport=el('input');memImport.type='file';memImport.accept='.json,application/json';
+ memImport.onchange=async()=>{try{const m=await load('memoria');const segs=m.parseMemoryImport(await memImport.files[0].text());await m.memoryStore.saveAll(segs);state.memoryCount=(await m.memoryStore.list()).length;state.status=`Memória importada: ${segs.length} ${plural(segs.length,'trecho','trechos')}.`}catch(e){state.status=e.message}render()};
+ mem.append(memRow,el('small','Importar memória exportada:'),memImport);
+ if(state.resume&&!state.project){
+  mem.append(el('p',`Trabalho guardado neste aparelho: ${state.resume.project?.pdfName||'livro'} (${new Date(state.resume.savedAt).toLocaleString()}).`),
+   button('Retomar onde parou',async()=>{
+    state.project=state.resume.project;state.type=state.resume.type||'livro';state.source=state.resume.source;state.target=state.resume.target;state.formats=state.resume.formats||state.formats;
+    const api=await load('api');state.chapters=api.splitChapters(api.translatedPages(state.project));
+    state.status='Retomado. Confira lado a lado, edite e reexporte — ou aperte Estou com sorte para continuar traduzindo o que falta.';render();
+   }));
+ }
+ wrap.append(mem);
+ if(!state.project)return wrap;
+ const project=state.project;
+ const review=el('div',null,'card');
+ review.append(el('strong','Revisão lado a lado — original × tradução'),
+  el('small','Edite a tradução e salve: a memória aprende o trecho corrigido. Depois reexporte sem traduzir de novo.'));
+ project.parts.forEach((part,i)=>{
+  const row=el('div',null,'upload-row');
+  row.append(el('strong',`Parte ${i+1} · páginas ${part.start}–${part.end} · ${part.status}`));
+  const original=el('textarea');original.rows=5;original.readOnly=true;original.value=part.source;
+  const edited=el('textarea');edited.rows=5;edited.value=part.translation||'';
+  row.append(el('small','Original'),original,el('small','Tradução (editável)'),edited,
+   button('Salvar edição',async()=>{
+    const api=await load('api'),m=await load('memoria');
+    api.setTranslation(project,i,edited.value);
+    await m.memoryStore.saveAll(m.segmentsFromProject(project,state.target)).catch(()=>{});
+    state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;
+    await m.resumeStore.save(m.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
+    state.chapters=api.splitChapters(api.translatedPages(project));
+    state.status=`Parte ${i+1} salva e guardada na memória.`;render();
+   },'secondary'));
+  review.append(row);
+ });
+ review.append(button('Reexportar nos formatos marcados',async()=>{
+  try{const api=await load('api');state.status='Reexportando…';render();
+   const files=await api.exportBookFormats(project,state.formats.length?state.formats:['pdf']);
+   for(const f of files)download(f.name,f.data,f.mime);
+   state.status=`Reexportado: ${files.map(f=>f.name).join(', ')}.`;
+  }catch(e){state.status=e.message}render();
+ }));
+ wrap.append(review);
+ // Glossário vivo + conferência, calculados na hora do projeto atual.
+ const tools=el('div',null,'card');tools.append(el('strong','Glossário vivo e conferência'));
+ const glossBox=el('div'),checkBox=el('div');
+ tools.append(glossBox,checkBox);
+ load('memoria').then(m=>{
+  if(!glossBox.isConnected)return;
+  const occ=m.glossaryOccurrences(project);
+  glossBox.replaceChildren(el('small',occ.length?'Onde cada termo aparece:':'Sem glossário neste projeto.'),
+   ...occ.map(o=>el('small',`${o.original} = ${o.translation}: ${o.occurrences}x no original${o.pages.length?` (p. ${o.pages.map(p=>p.page).join(', ')})`:''}, ${o.translatedCount}x na tradução${o.forbidden.length?` · proibido presente: ${o.forbidden.map(f=>f.term).join(', ')}`:''}`)));
+  const issues=m.checkNumbersNamesTerms(project);
+  checkBox.replaceChildren(el('small',issues.length?`Conferência de números, nomes e termos — ${issues.length} ${plural(issues.length,'ponto','pontos')} para olhar:`:'Conferência de números, nomes e termos: nada sumiu.'),
+   ...issues.slice(0,30).map(i=>el('small','⚠ '+i)));
+ }).catch(()=>{});
+ wrap.append(tools);
+ return wrap;
+}
 function render(){
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
@@ -301,7 +370,7 @@ function render(){
   }
   if(state.review)c.append(renderReviewCard());
   if(state.type==='aprender')c.append(renderLearnCard());
-  else if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard());
+  else if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard(),renderBookToolsCard());
   else c.append(el('div',TYPES[state.type].hint,'card'));
   const p=el('progress');p.max=100;p.value=state.progress;
   c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
@@ -361,9 +430,17 @@ async function start(){
   const online=await researchOnlineSources(translate[0].name.replace(/\.pdf$/i,'')).catch(()=>[]);
   const glossary=await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')});
   const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});
-  project.pageSizes=sizes;project.layoutPages=layoutPages;
-  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;render()}});
-  state.chapters=result.chapters||[];for(const file of result.exports){download(file.name,file.data,file.mime);stats('exportou',{tipo:'livro',formato:file.name.split('.').pop()})}stats('terminou',{tipo:'livro'});
+  project.pageSizes=sizes;project.layoutPages=layoutPages;project.targetLanguage=state.target;
+  const memoria=await load('memoria');
+  const reused=memoria.applyMemory(project,await memoria.memoryStore.list().catch(()=>[]),state.target);
+  if(reused)state.status=`Memória local reaproveitou ${reused} ${plural(reused,'parte','partes')} já traduzida${reused===1?'':'s'}. Traduzindo o resto…`;
+  state.project=project;
+  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});render()}});
+  state.chapters=result.chapters||[];
+  await memoria.memoryStore.saveAll(memoria.segmentsFromProject(project,state.target)).catch(()=>{});
+  state.memoryCount=(await memoria.memoryStore.list().catch(()=>[])).length;
+  await memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
+  for(const file of result.exports){download(file.name,file.data,file.mime);stats('exportou',{tipo:'livro',formato:file.name.split('.').pop()})}stats('terminou',{tipo:'livro'});
   const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
   state.progress=100;state.status=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${degraded?` Atenção: ${degraded} ${plural(degraded,'página degradou','páginas degradaram')} na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`;render();
  }catch(e){stats('erro',{tipo:state.type||'livro',etapa:/ocr|tesseract/i.test(e.message)?'ocr':/memor|allocation/i.test(e.message)?'leitura':'traducao'});state.status=/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`;render()}
@@ -380,5 +457,6 @@ addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradu
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
+load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});
 load('aprender').then(m=>m.graphStore.load()).then(g=>{state.learn.graph=g;if(state.type==='aprender')render()}).catch(()=>{});
 render();

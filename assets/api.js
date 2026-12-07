@@ -11,6 +11,7 @@ import { AI_PROVIDERS } from './providers.js?v=musica16';
 import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=musica16';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
+export { splitChapters };
 export { createZip };
 export const API_VERSION = '1.7.0';
 export const API_NAME = 'tradutor-livros-rpg';
