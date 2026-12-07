@@ -20,7 +20,7 @@ assert.equal(mergeGraph(g,round).nodes.length,2);
 assert.throws(()=>parseGraphImport('{"format":"outro","nodes":[]}'));
 console.log('aprender.test.mjs OK');
 // Revisão espaçada, flashcards, prova, citação, mapa e sessão.
-import {scheduleReview,dueNodes,nextDue,makeFlashcards,exportFlashcardsTsv,exportFlashcardsJson,buildExamPrompt,buildExamCheckPrompt,scoreExam,parseCitations,findExcerpt,layoutGraph,serializeSession,parseSession} from '../assets/aprender.js';
+import {scheduleReview,dueNodes,nextDue,makeFlashcards,exportFlashcardsTsv,exportFlashcardsJson,buildExamPrompt,buildExamCheckPrompt,scoreExam,parseCitations,findExcerpt,layoutGraph,serializeSession,parseSession,masteryOf,graphMastery,reviewQueue,reviewForecast,buildHintPrompt,buildPlanPromptV2,buildRetestPrompt,makeClozeCards,parseFlashcardsTsv,auditCitations,sessionSummary,goalTrail,findBookExample,makeErrorLesson,buildChapterSummaryPrompt,chapterSummaryMarkdown,buildAskPrompt,chapterProgress,dailyReviewProgress} from '../assets/aprender.js';
 const now=Date.UTC(2026,11,7);
 const g2=createGraph();scheduleReview(g2,'Estágios',2,now);
 assert.equal(g2.nodes[0].intervalDays,1);assert.equal(dueNodes(g2,now).length,0);assert.equal(dueNodes(g2,now+86400000).length,1);
@@ -39,4 +39,27 @@ const laid=layoutGraph(g);assert.equal(laid.length,2);assert.ok(laid.every(n=>n.
 const sess=serializeSession({phase:'passo',passos:[{titulo:'Estágios'}],passo:0},{topic:'combate'});
 assert.equal(parseSession(sess).topic,'combate');assert.equal(parseSession({format:'x'}),null);
 assert.match(buildDiagnosticPrompt({...ctx,language:'guarani'}),/ensinando em guarani/);
+// Além do básico + trilha/exemplo/erro/resumo/citação/progresso.
+assert.ok(masteryOf(g2.nodes[0],now)>=0);assert.ok(graphMastery(g2,now).total===1);
+assert.ok(Array.isArray(reviewQueue(g2,now+86400000)));assert.equal(reviewForecast(g2,now).overdue,0);
+assert.match(buildHintPrompt(ctx,{titulo:'Estágios',exercicio:'x'},1),/dica de nível 1/);
+assert.match(buildPlanPromptV2(ctx,'não sei'),/erroComum/);
+assert.match(buildRetestPrompt(ctx,[{capitulo:'A',acertou:false},{capitulo:'B',acertou:true}]),/só estes capítulos errados/);
+const cloze=makeClozeCards([{titulo:'Estágios',explicacao:'Estágios sobem com avanço.',fonte:'SWADE PT-BR.pdf, p. 42'}]);
+assert.match(cloze[0].front,/\{\{c1::Estágios\}\}/);
+assert.equal(parseFlashcardsTsv(exportFlashcardsTsv(cards))[0].front,cards[0].front);
+assert.equal(auditCitations('[SWADE PT-BR.pdf, p. 42]',ctx.sources)[0].ok,true);
+assert.equal(auditCitations('[inventado.pdf, p. 1]',ctx.sources)[0].ok,false);
+assert.equal(sessionSummary(sess,g2,now).total,1);
+const trail=goalTrail([{titulo:'Estágios',minutos:5},{titulo:'Ferir'}],g,'mestrar');
+assert.equal(trail.percent,100);assert.equal(trail.next,'');
+assert.match(findBookExample(ctx.sources,'Experiente').example,/Experiente é um Estágio/);
+assert.equal(findBookExample(ctx.sources,'inexistente'),null);
+const g3=createGraph();const lesson=makeErrorLesson(g3,{concept:'Estágios',error:'confundi',correction:'Experiente é Estágio'});
+assert.equal(g3.nodes[0].status,'aprendendo');assert.match(lesson.flashcard.back,/Experiente/);
+assert.match(buildChapterSummaryPrompt(ctx,'Estágios'),/450 palavras/);
+assert.match(chapterSummaryMarkdown('Estágios','resumo curto'),/Resumo de 1 página/);
+assert.match(buildAskPrompt(ctx,'o que é Experiente?'),/não achou nas fontes/);
+assert.equal(chapterProgress([{titulo:'Estágios'}],g,now).length,1);
+assert.ok(dailyReviewProgress(g2,now).percent>=0);
 console.log('aprender extras OK');

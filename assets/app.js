@@ -34,7 +34,7 @@ const statsQueue=[];let statsTimer=null;
 function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,...(aparelho?{aparelho}:{}),...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:''},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:''};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:''};
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
@@ -312,14 +312,17 @@ function renderLearnCard(){
   audioInput.onchange=async()=>{try{const l=await load('local-ia');state.status='Transcrevendo no aparelho (Whisper local, ~40–150 MB na primeira vez)…';render();const text=await l.transcribeLocal(audioInput.files[0],{onProgress:m=>{state.status=m;render()}});state.learnTopic=(state.learnTopic+' '+text.slice(0,200)).trim();state.status='Transcrição local: '+text.slice(0,500)}catch(e){state.status='Parou aqui: '+e.message}render()};
   localBox.append(localRow,el('small','Transcrever áudio local (Whisper, sem sair do aparelho):'),audioInput);
   card.append(localBox);
-  if(L.session?.passos?.length)card.append(button('Continuar de onde parou',()=>{Object.assign(L,{phase:L.session.phase==='fim'?'fim':(L.session.phase||'passo'),perguntas:L.session.perguntas||[],respostas:L.session.respostas||'',nivel:L.session.nivel||'',passos:L.session.passos,passo:L.session.passo||0,previsao:L.session.previsao||'',resposta:L.session.resposta||'',retorno:L.session.retorno||'',exam:L.session.exam||null,ctx:null});state.learnTopic=L.session.topic||state.learnTopic;state.learnGoal=L.session.goal||state.learnGoal;state.learnLanguage=L.session.language||state.learnLanguage;state.status='Sessão retomada neste aparelho.';render()}));
+  if(L.session?.passos?.length){const sumBox=el('div');card.append(sumBox);
+  load('aprender').then(learn=>{if(!sumBox.isConnected)return;const sum=learn.sessionSummary(L.session,L.graph);
+   if(sum)sumBox.replaceChildren(el('small',`Você parou em ${sum.percent}%${sum.nextTitle?` — próximo: ${sum.nextTitle}`:''} · domínio ${sum.mastery}%${sum.due?` · ${sum.due} ${plural(sum.due,'revisão vencida','revisões vencidas')}`:''}.`))}).catch(()=>{});
+  card.append(button('Continuar de onde parou',()=>{Object.assign(L,{phase:L.session.phase==='fim'?'fim':(L.session.phase||'passo'),perguntas:L.session.perguntas||[],respostas:L.session.respostas||'',nivel:L.session.nivel||'',passos:L.session.passos,passo:L.session.passo||0,previsao:L.session.previsao||'',resposta:L.session.resposta||'',retorno:L.session.retorno||'',exam:L.session.exam||null,ctx:null});state.learnTopic=L.session.topic||state.learnTopic;state.learnGoal=L.session.goal||state.learnGoal;state.learnLanguage=L.session.language||state.learnLanguage;state.status='Sessão retomada neste aparelho.';render()}))}
  }
  if(L.phase==='diagnostico'){
   if(L.nivel)card.append(el('p',L.nivel));
   L.perguntas.forEach((q,i)=>card.append(el('p',`${i+1}. ${q}`)));
   card.append(area(L.respostas,v=>L.respostas=v,'Suas respostas, do seu jeito…'),
    button('Montar meu caminho',busy(async()=>{
-    const {data}=await learnAsk((await load('aprender')).buildPlanPrompt,L.respostas);
+    const {data}=await learnAsk((await load('aprender')).buildPlanPromptV2,L.respostas);
     L.nivel=data.nivel||L.nivel;L.passos=data.passos||[];L.passo=0;L.phase=L.passos.length?'passo':'fim';
     state.status=L.passos.length?`Onde o entendimento para: ${L.nivel}`:'A IA não montou passos. Tente de novo.';
    })));
@@ -328,6 +331,7 @@ function renderLearnCard(){
  if(step&&['passo','explicacao','retorno','pratica','pratica-retorno'].includes(L.phase)){
   card.append(el('strong',`Passo ${L.passo+1} de ${L.passos.length}: ${step.titulo}`));
   if(step.fonte)card.append(el('small',`Fonte: ${step.fonte}`));
+  if(step.preRequisito||step.erroComum||step.minutos)card.append(el('small',[step.preRequisito?`Pré-requisito: ${step.preRequisito}`:'',step.erroComum?`Erro comum: ${step.erroComum}`:'',step.minutos?`~${step.minutos} min`:''].filter(Boolean).join(' · ')));
  }
  if(L.phase==='passo'&&step)card.append(el('p',step.pergunta),
   area(L.previsao,v=>L.previsao=v,'Sua previsão, antes da explicação…'),
@@ -345,6 +349,7 @@ function renderLearnCard(){
    const {learn,data}=await learnAsk((await load('aprender')).buildCheckPrompt,step,L.resposta);
    L.retorno=data.retorno||'';
    learn.recordNode(L.graph,{title:step.titulo,status:data.entendeu?'aprendido':'aprendendo',topic:state.learnTopic});learn.scheduleReview(L.graph,step.titulo,data.entendeu?2:0);
+   if(!data.entendeu)L.errorLessons.push(learn.makeErrorLesson(L.graph,{concept:step.titulo,error:L.resposta,correction:data.retorno||''}));
    if(L.passo>0)learn.linkNodes(L.graph,L.passos[L.passo-1].titulo,step.titulo);
    await saveGraph(learn);L.phase='retorno';
   })))}
@@ -359,11 +364,18 @@ function renderLearnCard(){
   card.append(row);
  }
  if(L.phase==='pratica'&&step)card.append(el('p',step.exercicio||''),
+  ...(L.hint?[el('small',`Dica ${L.hintLevel}/3: ${L.hint}`)]:[]),
+  button('Pedir uma dica',busy(async()=>{
+   if(!state.apiKey)throw new Error('Para a dica com a sua IA, coloque sua chave de API na etapa da IA.');
+   L.hintLevel=Math.min(3,(L.hintLevel||0)+1);
+   const {data}=await learnAsk((await load('aprender')).buildHintPrompt,step,L.hintLevel);
+   L.hint=data.dica||'';
+  }),'secondary'),
   area(L.resposta,v=>L.resposta=v,'Sua resposta do exercício…'),
   button('Conferir a prática',busy(async()=>{
    const {learn,data}=await learnAsk((await load('aprender')).buildPracticeCheckPrompt,step,L.resposta);
    L.retorno=data.retorno||'';
-   learn.scheduleReview(L.graph,step.titulo,data.acertou?3:1);await saveGraph(learn);
+   learn.scheduleReview(L.graph,step.titulo,data.acertou?3:1);if(!data.acertou)L.errorLessons.push(learn.makeErrorLesson(L.graph,{concept:step.titulo,error:L.resposta,correction:data.retorno||''}));await saveGraph(learn);
    L.phase='pratica-retorno';
   })));
  if(L.phase==='pratica-retorno'&&step){
@@ -378,17 +390,73 @@ function renderLearnCard(){
  tools.append(el('strong','Revisar, flashcards e prova'),
   el('small','Conceito aprendido volta para revisão antes de você esquecer. Flashcards exportam em TSV (Anki) e JSON. A prova é só prática, com nota por capítulo. Tudo neste aparelho.'));
  const due=L.graph.nodes.filter(n=>n.dueAt&&n.dueAt<=Date.now());
+ const masteryBox=el('div');tools.append(masteryBox);
+ load('aprender').then(learn=>{if(!masteryBox.isConnected)return;
+  const m=learn.graphMastery(L.graph),f=learn.reviewForecast(L.graph);
+  masteryBox.replaceChildren(el('small',m.total?`Domínio estimado: ${m.percent}% (${m.learned}/${m.total} aprendidos)${m.weakest.length?` · reforçar: ${m.weakest.map(w=>`${w.title} ${w.mastery}%`).join(', ')}`:''}`:'Domínio aparece depois do primeiro conceito.'),
+   el('small',`Revisões: ${f.overdue} vencidas · ${f.next7} nos próximos 7 dias · ${f.next30} em 30 dias.`));
+ }).catch(()=>{});
  tools.append(el('small',due.length?`${due.length} ${plural(due.length,'conceito esperando revisão','conceitos esperando revisão')} agora.`:'Nenhuma revisão vencida agora.'));
  const trow=el('div',null,'grid');
  if(due.length)trow.append(button('Revisar agora',()=>{L.reviewTitle=due[0].title;L.phase='revisao';L.resposta='';render()}));
  trow.append(button('Flashcards TSV (Anki)',async()=>{const learn=await load('aprender');download('flashcards-aprender.tsv',new TextEncoder().encode(learn.exportFlashcardsTsv(learn.makeFlashcards(L.passos,L.graph))),'text/tab-separated-values')},'secondary'),
-  button('Flashcards JSON',async()=>{const learn=await load('aprender');download('flashcards-aprender.json',new TextEncoder().encode(learn.exportFlashcardsJson(learn.makeFlashcards(L.passos,L.graph))),'application/json')},'secondary'));
+  button('Flashcards JSON',async()=>{const learn=await load('aprender');download('flashcards-aprender.json',new TextEncoder().encode(learn.exportFlashcardsJson(learn.makeFlashcards(L.passos,L.graph))),'application/json')},'secondary'),
+  button('Flashcards cloze TSV',async()=>{const learn=await load('aprender');download('flashcards-cloze.tsv',new TextEncoder().encode(learn.exportFlashcardsTsv(learn.makeClozeCards(L.passos))),'text/tab-separated-values')},'secondary'));
  if(L.passos.length||L.graph.nodes.length)trow.append(button('Modo prova',busy(async()=>{
    if(!state.apiKey)throw new Error('Para a prova com a sua IA, coloque sua chave de API na etapa da IA.');
    const {data}=await learnAsk((await load('aprender')).buildExamPrompt,L.passos.length?L.passos:L.graph.nodes.map(n=>({titulo:n.title})));
    L.exam={perguntas:data.perguntas||[],respostas:'',resultados:null,score:null};L.phase='prova';
   }),'secondary'));
- tools.append(trow);card.append(tools);
+ tools.append(trow);
+ const trailBox=el('div');tools.append(trailBox);
+ load('aprender').then(learn=>{if(!trailBox.isConnected)return;
+  const trail=learn.goalTrail(L.passos,L.graph,state.learnGoal);
+  const chapters=learn.chapterProgress(L.passos,L.graph);
+  const daily=learn.dailyReviewProgress(L.graph);
+  trailBox.replaceChildren(
+   el('strong',`Trilha do objetivo${state.learnGoal?`: ${state.learnGoal}`:''} — ${trail.percent}%`),
+   ...trail.milestones.map(m=>el('small',`${m.done?'●':'○'} ${m.step}. ${m.title}${m.minutos?` (~${m.minutos} min)`:''}`)),
+   ...(chapters.length?[el('small',`Progresso por capítulo: ${chapters.map(c=>`${c.title} ${c.percent}%`).join(' · ')}`)]:[]),
+   el('small',`Revisão do dia: ${daily.percent}% (${daily.reviewedToday} feitas, ${daily.due} vencidas).`),
+   ...(L.errorLessons.length?[el('small',`Erros que viraram lição: ${L.errorLessons.map(e=>e.concept).join(', ')} — voltam na revisão.` )]:[]));
+ }).catch(()=>{});
+ const askBox=el('div',null,'library');
+ askBox.append(el('strong','Perguntar ao livro (só com citação)'),
+  el('small','A IA só responde com o que está nas fontes subidas, citando página. Se não estiver lá, ela diz que não achou — sem completar de memória.'));
+ const askInput=el('input');askInput.placeholder='Sua pergunta sobre o livro…';askInput.value=L.askQuestion;
+ askInput.oninput=()=>L.askQuestion=askInput.value;
+ askBox.append(askInput,button('Perguntar com citação',busy(async()=>{
+   if(!state.apiKey)throw new Error('Para perguntar com a sua IA, coloque sua chave de API na etapa da IA.');
+   if(!L.askQuestion.trim())throw new Error('Escreva a pergunta primeiro.');
+   const {learn,data}=await learnAsk((await load('aprender')).buildAskPrompt,L.askQuestion);
+   L.askAnswer=data.resposta||'';
+   if(!L.sources?.length)L.sources=await learnSources(await load('api'));
+   const audit=learn.auditCitations(L.askAnswer,L.sources);
+   const bad=audit.filter(a=>!a.ok);
+   if(bad.length)L.askAnswer+=` ⚠ Citação para conferir: ${bad.map(b=>`${b.raw} (${b.problem})`).join(', ')}.`;
+  }),'secondary'));
+ if(L.askAnswer)askBox.append(el('p',L.askAnswer));
+ tools.append(askBox);
+ if(L.passos.length){
+  const summaryRow=el('div',null,'grid');
+  summaryRow.append(button('Resumo de 1 página do passo atual',busy(async()=>{
+    if(!state.apiKey)throw new Error('Para o resumo com a sua IA, coloque sua chave de API na etapa da IA.');
+    const chapter=(L.passos[L.passo]||L.passos[0]).titulo;
+    const {learn,data}=await learnAsk((await load('aprender')).buildChapterSummaryPrompt,chapter);
+    download(`resumo-1-pagina-${chapter.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.md`,
+     new TextEncoder().encode(learn.chapterSummaryMarkdown(chapter,data.resumo||'')),'text/markdown');
+    state.status=`Resumo de 1 página de “${chapter}” baixado.`;
+   }),'secondary'),
+   button('Exemplo do próprio livro',busy(async()=>{
+    const learn=await load('aprender');
+    if(!L.sources?.length)L.sources=await learnSources(await load('api'));
+    const chapter=(L.passos[L.passo]||L.passos[0]).titulo;
+    const found=learn.findBookExample(L.sources,chapter);
+    L.askAnswer=found?`Exemplo do livro — ${found.file}${found.page?`, p. ${found.page}`:''}: “${found.example}”`:`Não achei “${chapter}” literal nas fontes subidas.`;
+   }),'secondary'));
+  tools.append(summaryRow);
+ }
+ card.append(tools);
  if(L.phase==='revisao'){
   const node=L.graph.nodes.find(n=>n.title===L.reviewTitle)||due[0];
   if(node){card.append(el('strong',`Revisão: ${node.title}`),el('p','Tente lembrar sem olhar. Depois diga como foi, com honestidade — é isso que marca a próxima volta.'),
@@ -411,6 +479,11 @@ function renderLearnCard(){
    card.append(el('p',`Nota: ${L.exam.score.nota} (${L.exam.score.acertos} de ${L.exam.score.total}). ${L.exam.resumo||''}`));
    for(const [cap,s] of Object.entries(L.exam.score.porCapitulo))card.append(el('small',`${cap}: nota ${s.nota} (${s.acertos}/${s.total})`));
    for(const r of L.exam.resultados)card.append(el('small',`${r.acertou?'✓':'✗'} ${r.capitulo} — ${r.retorno||''}`));
+   if(L.exam.resultados.some(r=>!r.acertou))card.append(button('Refazer só os capítulos errados',busy(async()=>{
+    if(!state.apiKey)throw new Error('Para refazer a prova com a sua IA, coloque sua chave de API na etapa da IA.');
+    const {data}=await learnAsk((await load('aprender')).buildRetestPrompt,L.exam.resultados);
+    L.exam={perguntas:data.perguntas||[],respostas:'',resultados:null,score:null};
+   }),'secondary'));
   }
  }
  // Grafo de conhecimento local: conceitos do livro e ligações entre eles.

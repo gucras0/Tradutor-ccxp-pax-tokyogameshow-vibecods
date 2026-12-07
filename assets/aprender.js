@@ -185,3 +185,148 @@ export const sessionStore={
  save:session=>tx('readwrite',s=>s.put(session,'sessao')),
  clear:()=>tx('readwrite',s=>s.delete('sessao')),
 };
+
+// --- Além do básico: domínio, previsão de revisão, dicas, cloze, auditoria
+// de citação e resumo para continuar. Tudo local, sem gastar IA à toa.
+// Domínio estimado por conceito a partir de status/FSRS (0-100).
+export function masteryOf(node,now=Date.now()){
+ if(!node)return 0;
+ const elapsed=node.reviewedAt?Math.max(0,(now-node.reviewedAt)/DAY):0;
+ const retrievability=node.stability?Math.pow(1+elapsed/(9*node.stability),-1):(node.status==='aprendido'?0.7:0.3);
+ const stabilityScore=Math.min(1,(node.stability||0)/30);
+ return Math.round(100*Math.max(0,Math.min(1,retrievability*0.7+stabilityScore*0.3)));
+}
+export function graphMastery(graph,now=Date.now()){
+ const nodes=graph?.nodes||[];
+ if(!nodes.length)return {percent:0,learned:0,total:0,weakest:[]};
+ const scored=nodes.map(n=>({title:n.title,mastery:masteryOf(n,now),status:n.status}));
+ return {percent:Math.round(scored.reduce((s,x)=>s+x.mastery,0)/nodes.length),
+  learned:nodes.filter(n=>n.status==='aprendido').length,total:nodes.length,
+  weakest:scored.sort((a,b)=>a.mastery-b.mastery).slice(0,3)};
+}
+// Fila de revisão: quem está mais perto de esquecer vem primeiro.
+export function reviewQueue(graph,now=Date.now()){
+ return dueNodes(graph,now).map(n=>({...n,mastery:masteryOf(n,now)}))
+  .sort((a,b)=>a.mastery-b.mastery||a.dueAt-b.dueAt);
+}
+// Previsão honesta: quantas revisões vencem nos próximos 7/30 dias.
+export function reviewForecast(graph,now=Date.now()){
+ const nodes=(graph?.nodes||[]).filter(n=>n.dueAt);
+ return {overdue:nodes.filter(n=>n.dueAt<=now).length,
+  next7:nodes.filter(n=>n.dueAt>now&&n.dueAt<=now+7*DAY).length,
+  next30:nodes.filter(n=>n.dueAt>now&&n.dueAt<=now+30*DAY).length};
+}
+// Dica progressiva: ajuda sem entregar a resposta (nível 1 leve, 3 forte).
+export function buildHintPrompt(ctx,step,level=1){
+ return `${base(ctx)}\n\nA pessoa travou no passo "${step.titulo}" (${step.exercicio||step.pergunta||''}). Dê uma dica de nível ${Math.min(3,Math.max(1,level))} de 3: ${level<=1?'só aponte onde olhar no livro, com citação':level===2?'mostre o caminho em passos, sem o resultado':'quase entregue, faltando só o último passo'}. Nunca humilhe.\nResponda SÓ JSON:\n{"dica":"dica curta com citação [arquivo, p. N] quando houver"}`;
+}
+// Plano melhor: pré-requisito, domínio inicial e erro comum por passo.
+export function buildPlanPromptV2(ctx,answers){
+ return `${base(ctx)}\n\nRespostas do diagnóstico (\"não sei\" é resposta válida e valiosa):\n${answers}\n\nMonte o caminho. Responda SÓ JSON:\n{"nivel":"onde o entendimento para, em uma frase","passos":[{"titulo":"conceito","fonte":"arquivo e página/trecho","pergunta":"previsão antes da explicação","preRequisito":"conceito anterior necessário ou vazio","dominioInicial":0,"erroComum":"erro que quase todo mundo comete aqui","minutos":5}]}\nDe 3 a 6 passos em ordem de pré-requisito, um conceito só por passo, dominioInicial de 0 a 100 pelo diagnóstico.`;
+}
+// Prova focada: refazer só os capítulos errados, dificuldade misturada.
+export function buildRetestPrompt(ctx,resultados=[]){
+ const wrong=[...new Set(resultados.filter(r=>!r.acertou).map(r=>r.capitulo).filter(Boolean))];
+ return buildExamPrompt(ctx,wrong.map(titulo=>({titulo})))
+  +`\nRefaça só estes capítulos errados, perguntas novas e diferentes das anteriores, misturando fácil, média e desafio: ${wrong.join('; ')||'nenhum'}.`;
+}
+// Flashcards cloze: esconde o termo central da explicação (Anki {{c1::...}}).
+export function makeClozeCards(passos=[]){
+ const cards=[];
+ for(const s of passos||[]){
+  if(!s?.titulo||!s.explicacao)continue;
+  const term=s.titulo.split(/\s+/).slice(0,3).join(' ');
+  const text=s.explicacao.includes(term)?s.explicacao.replace(term,`{{c1::${term}}}`):`{{c1::${s.titulo}}} — ${s.explicacao}`;
+  cards.push({front:text,back:[s.titulo,s.fonte?`Fonte: ${s.fonte}`:''].filter(Boolean).join('\n'),tags:['tradutor-aprender','cloze']});
+ }
+ return cards;
+}
+export function parseFlashcardsTsv(text){
+ return String(text||'').split(/\r?\n/).filter(Boolean).map(line=>{
+  const [front,back,tags]=line.split('\t');
+  return {front:(front||'').replace(/<br>/g,'\n'),back:(back||'').replace(/<br>/g,'\n'),tags:(tags||'').split(/\s+/).filter(Boolean)};
+ }).filter(c=>c.front);
+}
+// Auditoria de citação: arquivo existe? página existe? Sem fingir.
+export function auditCitations(text,sources=[]){
+ return parseCitations(text).map(citation=>{
+  const excerpt=findExcerpt(sources,citation);
+  return {...citation,ok:!!excerpt&&(!citation.page||excerpt.page===citation.page),
+   problem:!excerpt?'arquivo não está nas fontes subidas':citation.page&&excerpt.page!==citation.page?'página não achada na fonte':''};
+ });
+}
+// Resumo para continuar: onde parou, quanto falta, revisão vencida.
+export function sessionSummary(session,graph,now=Date.now()){
+ if(!session)return null;
+ const total=session.passos?.length||0,step=Math.min(session.passo||0,total);
+ return {topic:session.topic||'',phase:session.phase||'',step,total,
+  percent:total?Math.round(100*step/total):0,
+  nextTitle:session.passos?.[step]?.titulo||'',
+  due:reviewForecast(graph,now).overdue,
+  mastery:graphMastery(graph,now).percent};
+}
+
+// Trilha do objetivo: marcos do caminho até o que a pessoa quer fazer.
+export function goalTrail(passos=[],graph=null,goal=''){
+ const learned=new Set((graph?.nodes||[]).filter(n=>n.status==='aprendido').map(n=>n.title));
+ const milestones=(passos||[]).map((s,i)=>({step:i+1,title:s.titulo,done:learned.has(s.titulo),
+  preRequisito:s.preRequisito||'',minutos:s.minutos||null}));
+ return {goal:goal||'',milestones,
+  percent:milestones.length?Math.round(100*milestones.filter(m=>m.done).length/milestones.length):0,
+  next:milestones.find(m=>!m.done)?.title||''};
+}
+export function buildGoalTrailPrompt(ctx,passos=[]){
+ return `${base(ctx)}\n\nMonte a trilha até o objetivo "${ctx.goal||'entender de verdade'}" a partir destes passos: ${(passos||[]).map(s=>s.titulo).join('; ')}.\nResponda SÓ JSON:\n{"marcos":[{"titulo":"marco","consegue":"o que a pessoa consegue fazer ao chegar aqui, com citação [arquivo, p. N]"}]}`;
+}
+// Exemplo tirado do próprio livro: frase da fonte que contém o conceito.
+export function findBookExample(sources,concept){
+ const needle=String(concept||'').toLowerCase();if(!needle)return null;
+ for(const src of sources||[]){
+  const pages=String(src.text||'').split(/\[p\. (\d+)\]/);
+  for(let i=1;i<pages.length;i+=2){
+   const sentence=(pages[i+1]||'').split(/(?<=[.!?…])\s+/).find(s=>s.toLowerCase().includes(needle));
+   if(sentence)return {file:src.name,page:Number(pages[i]),example:sentence.trim().slice(0,400)};
+  }
+  const sentence=String(src.text||'').split(/(?<=[.!?…])\s+/).find(s=>s.toLowerCase().includes(needle));
+  if(sentence)return {file:src.name,page:null,example:sentence.trim().slice(0,400)};
+ }
+ return null;
+}
+// Erro vira lição: registra no grafo para revisar e vira flashcard.
+export function makeErrorLesson(graph,{concept='',error='',correction=''}={}){
+ const title=clean(concept)||'Erro para revisar';
+ scheduleReview(graph,title,0);
+ return {concept:title,error:clean(error),correction:clean(correction),
+  flashcard:{front:`Onde você tropeçou em ${title}?`,back:[error,correction].filter(Boolean).join('\n'),tags:['tradutor-aprender','erro']}};
+}
+export function buildErrorLessonPrompt(ctx,step,answer,retorno){
+ return `${base(ctx)}\n\nA pessoa errou no passo "${step.titulo}". Resposta: ${answer}\nRetorno dado: ${retorno}\nTransforme o erro em lição curta, sem humilhar, com citação.\nResponda SÓ JSON:\n{"licao":"o que o erro ensina, em poucas frases, com citação [arquivo, p. N]","regra":"regra curta para não repetir"}`;
+}
+// Resumo de 1 página por capítulo, exportável (cabe numa folha A4).
+export function buildChapterSummaryPrompt(ctx,chapter){
+ return `${base(ctx)}\n\nResuma o capítulo/conceito "${chapter}" em no máximo 450 palavras, para caber numa página: ideia central, regras que importam, erro comum e um exemplo, tudo com citação [arquivo, p. N]. Só o que está nas fontes.\nResponda SÓ JSON:\n{"resumo":"texto do resumo com citações"}`;
+}
+export function chapterSummaryMarkdown(title,summary){
+ const words=String(summary||'').trim().split(/\s+/).filter(Boolean);
+ const fitted=words.length>450?words.slice(0,450).join(' ')+'…':String(summary||'').trim();
+ return `# Resumo de 1 página — ${title}\n\n${fitted}\n\n---\nResumo gerado a partir das fontes subidas, com citação. Confira no livro: o livro oficial manda.\n`;
+}
+// Perguntar só com citação: sem fonte, a resposta honesta é "não achei".
+export function buildAskPrompt(ctx,question){
+ return `${base(ctx)}\n\nPergunta da pessoa: ${question}\nResponda SOMENTE com o que está nas fontes, citando [arquivo, p. N] em cada afirmação. Se não estiver nas fontes, diga exatamente que não achou nas fontes subidas — não complete de memória.\nResponda SÓ JSON:\n{"resposta":"resposta curta com citações, ou a frase de não achei","achou":true}`;
+}
+// Progresso % por capítulo e revisão do dia.
+export function chapterProgress(passos=[],graph=null,now=Date.now()){
+ const byTitle=new Map((graph?.nodes||[]).map(n=>[n.title,n]));
+ return (passos||[]).map(s=>({title:s.titulo,
+  percent:byTitle.has(s.titulo)?masteryOf(byTitle.get(s.titulo),now):(s.dominioInicial||0),
+  status:byTitle.get(s.titulo)?.status||'não começado'}));
+}
+export function dailyReviewProgress(graph,now=Date.now()){
+ const start=new Date(now);start.setHours(0,0,0,0);
+ const nodes=graph?.nodes||[];
+ const reviewedToday=nodes.filter(n=>n.reviewedAt&&n.reviewedAt>=start.getTime()).length;
+ const due=nodes.filter(n=>n.dueAt&&n.dueAt<=now).length;
+ const total=reviewedToday+due;
+ return {reviewedToday,due,percent:total?Math.round(100*reviewedToday/total):100};
+}
