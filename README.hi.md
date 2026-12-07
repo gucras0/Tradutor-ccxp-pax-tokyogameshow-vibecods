@@ -126,7 +126,7 @@ GitHub Pages साइट, मॉड्यूल और खोज दस्त�
 
 - [उत्पाद विनिर्देश](docs/especificacao.md)
 - [API](docs/API.md)
-- **आधिकारिक खुले RPG SRD:** आधिकारिक खुले SRD एक ही जगह: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn और Cairn। आधिकारिक स्रोत खोलें, अंश कॉपी करके संदर्भ के रूप में सहेजें — आधिकारिक पुस्तक और शब्दावली के नीचे, वही निर्णायक हैं। Savage Worlds का कोई खुला SRD नहीं है: केवल Pinnacle का प्रशंसक लाइसेंस, पुस्तक की नकल किए बिना; अपना SWADE अपलोड करें।
+- **आधिकारिक खुले RPG SRD:** आधिकारिक खुले SRD एक ही जगह: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn और Cairn। आधिकारिक स्रोत खोलें, अंश कॉपी करके संदर्भ के रूप में सहेजें — आधिकारिक पुस्तक और शब्दावली के नीचे, वही निर्णायक हैं। Savage Worlds का कोई खुला SRD नहीं है: केवल Pinnacle का प्रशंसक लाइसेंस, पुस्तक की नकल किए बिना; अपना SWADE अपलोड करें। Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - [परिवर्तन और संस्करण](CHANGELOG.md)
 - [README.nfo](README.nfo) और [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), हैकर समूह शैली, ASCII में Patreon QR के साथ
 

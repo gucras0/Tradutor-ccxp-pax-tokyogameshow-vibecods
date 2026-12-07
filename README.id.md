@@ -126,7 +126,7 @@ Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik,
 
 - [Spesifikasi produk](docs/especificacao.md)
 - [API](docs/API.md)
-- **SRD RPG terbuka resmi:** Satu tempat dengan SRD terbuka resmi: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn, dan Cairn. Buka sumber resmi, salin kutipan, simpan sebagai referensi — di bawah buku resmi dan glosarium, yang berkuasa. Savage Worlds tidak punya SRD terbuka: hanya lisensi penggemar Pinnacle, tanpa menggandakan buku; unggah SWADE Anda.
+- **SRD RPG terbuka resmi:** Satu tempat dengan SRD terbuka resmi: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn, dan Cairn. Buka sumber resmi, salin kutipan, simpan sebagai referensi — di bawah buku resmi dan glosarium, yang berkuasa. Savage Worlds tidak punya SRD terbuka: hanya lisensi penggemar Pinnacle, tanpa menggandakan buku; unggah SWADE Anda. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - [Perubahan dan versi](CHANGELOG.md)
 - [README.nfo](README.nfo) dan [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), gaya kelompok hacker, dengan QR Patreon dalam ASCII
 

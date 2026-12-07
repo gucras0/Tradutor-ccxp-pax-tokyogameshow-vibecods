@@ -202,6 +202,14 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
    uma coluna, hierarquia clara, um primário por tela, sem redundância.
    A historinha é skin opcional (body.skin-historia). */
 body.skin-utilitaria #app{background:#f6f1e7}
+#capas-fundo{display:none}
+body.skin-utilitaria #capas-fundo{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+body.skin-utilitaria #capas-fundo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
+body.skin-utilitaria #capas-fundo:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(246,241,231,.52),rgba(246,241,231,.68))}
+body.skin-utilitaria #capas-fundo img.on{opacity:.85}
+@media(prefers-reduced-motion:reduce){body.skin-utilitaria #capas-fundo img{transition:none}}
+body.skin-utilitaria #dialogue,body.skin-utilitaria #language-box,body.skin-utilitaria #credits-end{position:relative;z-index:2}
+body.skin-utilitaria #text{background:rgba(246,241,231,.82);border-radius:14px;padding:10px 12px}
 body.skin-utilitaria #stage{display:none!important}
 body.skin-utilitaria #dialogue{background:transparent;color:#17243d;border-top:0;padding:16px}
 body.skin-utilitaria #speaker{background:#17243d;color:#f4c542}

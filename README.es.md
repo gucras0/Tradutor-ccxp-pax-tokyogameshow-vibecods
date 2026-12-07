@@ -126,7 +126,7 @@ El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API públ
 
 - [Especificación del producto](docs/especificacao.md)
 - [API](docs/API.md)
-- **SRD de RPG abiertos oficiales:** Un solo lugar con los SRD abiertos oficiales: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn y Cairn. Abre la fuente oficial, copia el fragmento y guárdalo como referencia — por debajo del libro oficial y del glosario, que mandan. Savage Worlds no tiene SRD abierto: solo licencia de fan de Pinnacle, sin reproducir el libro; sube tu SWADE.
+- **SRD de RPG abiertos oficiales:** Un solo lugar con los SRD abiertos oficiales: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn y Cairn. Abre la fuente oficial, copia el fragmento y guárdalo como referencia — por debajo del libro oficial y del glosario, que mandan. Savage Worlds no tiene SRD abierto: solo licencia de fan de Pinnacle, sin reproducir el libro; sube tu SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - [Cambios y versiones](CHANGELOG.md)
 - [README.nfo](README.nfo) y [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), estilo grupo pirata informático, con el QR de Patreon en ASCII
 

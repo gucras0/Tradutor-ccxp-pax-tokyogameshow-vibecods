@@ -126,7 +126,7 @@ GitHub Pages обслуживает сайт, модуль и обнаружен
 
 - [Спецификация продукта](docs/especificacao.md)
 - [API](docs/API.md)
-- **Официальные открытые SRD ролевых игр:** Одно место с официальными открытыми SRD: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn и Cairn. Откройте официальный источник, скопируйте фрагмент и сохраните как справку — ниже официальной книги и глоссария, которые главнее. У Savage Worlds нет открытого SRD: только фанатская лицензия Pinnacle, без воспроизведения книги; загрузите свой SWADE.
+- **Официальные открытые SRD ролевых игр:** Одно место с официальными открытыми SRD: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn и Cairn. Откройте официальный источник, скопируйте фрагмент и сохраните как справку — ниже официальной книги и глоссария, которые главнее. У Savage Worlds нет открытого SRD: только фанатская лицензия Pinnacle, без воспроизведения книги; загрузите свой SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - [Изменения и версии](CHANGELOG.md)
 - [README.nfo](README.nfo) и [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), в стиле хакерской группы, с QR Patreon в ASCII
 

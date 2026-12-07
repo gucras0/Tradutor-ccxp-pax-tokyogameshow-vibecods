@@ -1,4 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
+- **Capas dos álbuns da banda rodiziando de pano de fundo** no utilitário (5 capas Carnaval 2027/2026, CDN leve 500px, crossfade 8s, véu claro, cartão opaco e texto legível no Android; sem movimento se a pessoa pediu menos movimento). Antes era o logo sob véu de 93% — invisível.
+
+## 07/12/2026 — SRDs antigos e todos os abertos verificáveis
+
+- Catálogo SRD ampliado num lugar só: **antigos** D&D 3.5 e d20 Modern (OGL, arquivo do documento oficial), Pathfinder 1e PRD e Starfinder 1e (OGL, Archives of Nethys), Fate antigo (Spirit of the Century/Dresden nos termos de busca), **OpenD6** (OGL), Fudge (OGL), True20 (OGL), GUMSHOE (CC BY 3.0), Dungeon World (CC BY 3.0), Traveller Mongoose 1e (OGL, arquivo) e BRP (BRP-OGL Chaosium). **2d20 (Modiphius)** entra marcado honesto: SRD gratuito, mas sem licença aberta de cópia — uso pelo programa World Builders/licença comercial, igual Savage Worlds. Livro oficial e glossário continuam mandando.
 ## 07/12/2026 — SRDs abertos oficiais
 
 - **Capa do CD da banda de fundo** no site utilitário: arte leve (SVG da banda já no site) sob véu claro, texto legível e contraste mantidos no Android; skin com historinha intacta.

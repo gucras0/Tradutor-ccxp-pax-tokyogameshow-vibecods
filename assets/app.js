@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=srd1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=srd1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=srd1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=srd1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=srd1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=srd1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=srd1';
+import {AI_PROVIDERS} from './providers.js?v=srd2';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=srd2';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=srd2';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=srd2';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=srd2';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=srd2';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=srd2';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=srd1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=srd2`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -22,7 +22,13 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
  const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a id="band-link" href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" id="uniao-link" href="funcionalidades.html?lang=pt-BR">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md" id="privacy-link">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a> · <button type="button" id="story-toggle" class="story-btn">skin com historinha</button></small>';
  end.append(credits);$('app').append(end);
- const uniaoBtn=$('uniao-link');if(uniaoBtn)uniaoBtn.onclick=e=>{e.preventDefault();toggleSkin()};}
+ // Capas dos álbuns da banda rodiziando de pano de fundo (utilitário):
+// CDN leve 500px, véu claro por cima no CSS, cartão opaco legível.
+if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
+ for(const h of ['23fbe1ece825cecbe4dfc1c513922840','ff4a5c6860134b583d97c44901a17f09','e2d15418faad75028cac32c06d7d8232','d143dcd9ed1827fdc95941e3eaeb24cf','9fdfc971ab5e390226ac559b801f4b94']){const im=el0('img');im.src=`https://cdn-images.dzcdn.net/images/cover/${h}/500x500-000000-80-0-0.jpg`;im.alt='';im.loading='lazy';im.decoding='async';cf.append(im)}
+ $('app').prepend(cf);let capa=0;cf.children[0].classList.add('on');
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||!document.body.classList.contains('skin-utilitaria'))return;cf.children[capa].classList.remove('on');capa=(capa+1)%cf.children.length;cf.children[capa].classList.add('on')},8000)}
+const uniaoBtn=$('uniao-link');if(uniaoBtn)uniaoBtn.onclick=e=>{e.preventDefault();toggleSkin()};}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
 // Sem barra de botões no topo: botão sem explicação confunde e
@@ -196,7 +202,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=srd1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=srd2')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -934,7 +940,7 @@ function renderLegalCard(){
 function renderSrdCard(){
  const card=el('div',null,'card');
  card.append(el('strong','SRDs de RPG abertos oficiais'),
-  el('small','Referências abertas oficiais (D&D CC, Pathfinder ORC, Fate, Blades, Ironsworn, Cairn): abra a fonte, copie o trecho e guarde como referência. Livro oficial e glossário mandam; SRD fica abaixo deles. Savage Worlds não tem SRD aberto — só licença de fã, sem reproduzir o livro; suba o seu SWADE.'));
+  el('small','Referências abertas oficiais, atuais e antigas (D&D 5e/3.5, d20 Modern, Pathfinder/Starfinder atuais e 1e, Fate, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller, BRP, Blades, Ironsworn, Cairn): abra a fonte, copie o trecho e guarde como referência. Livro oficial e glossário mandam; SRD fica abaixo deles. Savage Worlds e 2d20 não têm SRD aberto de cópia — só licença própria, sem reproduzir o livro.'));
  const query=el('input');query.placeholder='Buscar sistema ou termo (ex.: Fate, Pathfinder)…';query.value=state.srdQuery;
  const links=el('div',null,'grid');const select=el('select');
  card.append(query,links,select);

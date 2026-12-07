@@ -126,7 +126,7 @@ Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTM
 
 - [Sonraíocht táirge](docs/especificacao.md)
 - [API](docs/API.md)
-- **SRDanna RPG oscailte oifigiúla:** Áit amháin leis na SRDanna oscailte oifigiúla: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn agus Cairn. Oscail an fhoinse oifigiúil, cóipeáil an sliocht agus sábháil mar thagairt — faoin leabhar oifigiúil agus an gluais, a rialaíonn. Níl SRD oscailte ag Savage Worlds: ceadúnas lucht leanúna Pinnacle amháin, gan an leabhar a atáirgeadh; uaslódáil do SWADE.
+- **SRDanna RPG oscailte oifigiúla:** Áit amháin leis na SRDanna oscailte oifigiúla: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn agus Cairn. Oscail an fhoinse oifigiúil, cóipeáil an sliocht agus sábháil mar thagairt — faoin leabhar oifigiúil agus an gluais, a rialaíonn. Níl SRD oscailte ag Savage Worlds: ceadúnas lucht leanúna Pinnacle amháin, gan an leabhar a atáirgeadh; uaslódáil do SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - [Athruithe agus leaganacha](CHANGELOG.md)
 - [README.nfo](README.nfo) agus [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stíl grúpa haiceála, le QR Patreon in ASCII
 
