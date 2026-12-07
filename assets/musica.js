@@ -1,31 +1,12 @@
-// Música de fundo: UM player só.
-//
-// YouTube IFrame API com um dos últimos 3 álbuns Carnaval 2027
-// sorteado, shuffle, loop, faixa <2min pulada. Autoplay MUDO já na
-// abertura (regra do Chrome: som sem interação é bloqueado; mudo
-// sempre toca). A primeira interação natural (escolher tipo, botão,
-// tecla) só DESMUTA — unMute+setVolume(100)+playVideo síncrono no
-// gesto, nunca recarregar playlist/cue (bug do botão vermelho).
-// PWA instalado na tela inicial (standalone): som direto.
-//
-// Sem som (07/12): desmutar antes de o player estar TOCANDO era
-// revertido pelo mute:1, e a trava "uma vez só" impedia retry —
-// resultado: rolando mudo para sempre. Correção: só confirma o
-// desmutar quando isMuted()===false tocando; até lá, cada clique
-// tenta de novo síncrono, o watchdog retenta e, se algo pausar
-// (estado PAUSED depois de querer som), playVideo retoma. Player
-// carrega já na abertura (não no idle) para estar pronto no clique.
-//
-// Pausou logo que abriu (07/12): player 165x135 nos créditos é
-// pequeno demais p/ autoplay do YouTube (mínimo visível 200x200) e
-// o watchdog DESLIGAVA ao ver PLAYING mudo — pausa seguinte (Chrome/
-// YouTube, anúncio, fora de foco) ficava sem ninguém retomar.
-// Correção: player 200x200 visível no rodapé persistente, allow=
-// autoplay no iframe, watchdog PERMANENTE conferindo getPlayerState
-// e playVideo (mudo antes do clique, com som depois) sempre que não
-// estiver PLAYING/BUFFERING; PAUSED/CUED/UNSTARTED retoma na hora.
-//
-// Sem segundo player: o Spotify dos créditos virou só link (app.js).
+// Música de fundo: UM player só (YouTube IFrame API), um dos últimos
+// 3 álbuns Carnaval 2027 sorteado, shuffle/loop, faixa <2min pulada.
+// Autoplay mudo na abertura em player visível 200x200 no rodapé
+// persistente (menor que isso o YouTube pausa); primeira interação
+// só desmuta (unMute+setVolume+playVideo, nunca recarrega playlist),
+// repetindo até confirmar isMuted()===false tocando. Watchdog
+// permanente: se pausar a qualquer hora, retoma (mudo antes do
+// clique, com som depois). PWA instalado: som direto. Spotify é só
+// link nos créditos — segundo player quebrava o autoplay.
 export const SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C';
 export const PLAYLISTS = [
   'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders

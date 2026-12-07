@@ -10,7 +10,7 @@
 // o autoplay for bloqueado (bloqueio NÃO marca falha permanente).
 export const FILM_IMAGES = ['moema-1-chegada', 'moema-2-sala', 'moema-3-cozinha', 'moema-4-quarto', 'moema-5-saida', 'moema-estatisticas'];
 export const FILM_SCENE_MS = 30000;
-export const FILM_VERSION = 'musica16';
+export const FILM_VERSION = 'musica19';
 
 export const FILM_BASE = 'https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';
 export function filmSources(name, base = FILM_BASE) {
@@ -20,7 +20,7 @@ export function filmSources(name, base = FILM_BASE) {
   ];
 }
 
-export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `assets/${name}.svg`, sceneMs = FILM_SCENE_MS, doc = document, win = window } = {}) {
+export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `assets/${name}.svg`, doc = document, win = window } = {}) {
   if (!stage || !img || !images.length) return null;
   const reduced = !!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const video = doc.createElement('video');
@@ -50,7 +50,6 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
   video.setAttribute('aria-label', 'Filme das cenas de Moema: toque para pausar ou retomar');
 
   let scene = 0, manualPause = reduced, failed = false, blocked = false;
-  let timer = null;
   const paused = () => manualPause || doc.hidden || failed;
 
   function tryPlay() {
@@ -79,10 +78,8 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
     if (blocked && !manualPause) { toggle.textContent = '▶'; toggle.classList.add('show'); }
     if (paused()) video.pause?.();
   }
-  // Sem avanço automático: a cena acompanha a página/texto atual e o
-  // vídeo de 15s gira em loop nela. Trocar sozinho dessincronizava a legenda.
+  // Sem avanço automático: cena acompanha a página; loop de 15s nela.
   function schedule() { paint(); tryPlay(); }
-  function freeze() { paint(); }
   let loadedScene = -1;
   function setScene(i) {
     const next = ((i % images.length) + images.length) % images.length;
@@ -118,7 +115,7 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
     if (blocked && !manualPause) { blocked = false; flashIcon('▶'); schedule(); return; }
     manualPause = !manualPause;
     flashIcon(manualPause ? '⏸' : '▶');
-    if (manualPause) { video.pause?.(); freeze(); }
+    if (manualPause) { video.pause?.(); paint(); }
     else schedule();
   }
   video.addEventListener?.('keydown', e => {
@@ -134,7 +131,7 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
     if (Math.hypot((e.clientX || 0) - downX, (e.clientY || 0) - downY) > 10) return; // arrastar p/ scrollar não pausa
     toggleFilm();
   });
-  doc.addEventListener('visibilitychange', () => doc.hidden ? freeze() : schedule());
+  doc.addEventListener('visibilitychange', () => doc.hidden ? paint() : schedule());
   setScene(0);
 
   return {
@@ -142,7 +139,7 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
     toggle: toggleFilm,
     get blocked() { return blocked; },
     get manualPause() { return manualPause; },
-    pause() { manualPause = true; freeze(); },
+    pause() { manualPause = true; paint(); },
     resume() { manualPause = false; schedule(); },
     get index() { return scene; },
     get paused() { return paused(); },
