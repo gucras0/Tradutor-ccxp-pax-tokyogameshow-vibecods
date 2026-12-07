@@ -16,19 +16,20 @@ assert.deepEqual(m.DEEZER_ROTATION, [1140508301, 1125531792, 1034471432], 'reser
 assert.match(m.deezerWidgetUrl(1140508301), /^https:\/\/widget\.deezer\.com\/widget\/dark\/album\/1140508301\?autoplay=true$/);
 const src = readFileSync(new URL('../assets/musica.js', import.meta.url), 'utf8');
 assert.doesNotMatch(src, /playBtn|nextBtn|⏸ Música|▶ Música/, 'sem botões nossos');
-assert.match(src, /iframe_api/, 'YouTube IFrame API');
+assert.match(src, /open\.spotify\.com\/embed\/iframe-api/, 'Spotify embed principal');
+assert.match(src, /4FcsvqnYYddP4p4T5T4K4C/, 'playlist do Gustavo');
 assert.match(src, /autoplay: 1,\s*\n?\s*mute: interacted \? 0 : 1/, 'autoplay mudo na abertura');
 assert.doesNotMatch(src, /\.loadPlaylist|\.cuePlaylist/, 'desmutar nunca recarrega playlist (bug botão vermelho)');
-assert.match(src, /player\.unMute\?\.\(\); player\.setVolume\?\.\(100\); player\.playVideo\(\);/, 'toque só desmuta');
+assert.match(src, /ytPlayer\.unMute\?\.\(\); ytPlayer\.setVolume\?\.\(100\); ytPlayer\.playVideo\(\);/, 'toque só desmuta');
 assert.match(src, /pointerdown/, 'primeira interação desmuta');
-assert.match(src, /load\(\); \/\/ já tocando mudo/, 'sem toque, já tocando mudo');
+assert.match(src, /loadSpotify\(\);/, 'Spotify carrega na abertura');
 console.log('deezer.test.mjs OK — YouTube principal, últimos 3 álbuns, Deezer reserva invisível');
 // Bolha do player: canto discreto, menor, não cobre diálogo/botões (retrato).
 const css = readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
-assert.match(css, /#music-box\{position:absolute;top:6px;right:6px;[^}]*width:144px;max-width:38vw;[^}]*pointer-events:none\}/, 'player pequeno no canto, toque passa');
-assert.match(css, /#music-box\{width:128px;max-width:34vw\}#music\{height:48px\}/, 'retrato Android: 128x48');
-assert.match(css, /#music\{pointer-events:auto;width:100%;height:54px/, 'iframe no tamanho da bolha');
-console.log('bolha player OK — 128x48 no retrato, canto superior, sem cobrir diálogo/botões');
+assert.match(css, /#music-box\{position:absolute;top:6px;right:6px;[^}]*width:300px;max-width:80vw;[^}]*pointer-events:none\}/, 'player no canto, toque passa');
+assert.match(css, /#music-box\{width:min\(280px,72vw\)\}#music\{height:80px\}/, 'retrato Android: embed Spotify 80px');
+assert.match(css, /#music\{pointer-events:auto;width:100%;height:80px/, 'iframe no tamanho da bolha');
+console.log('bolha player OK — Spotify no canto, sem cobrir diálogo/botões');
 assert.match(css, /orientation:portrait\)\{[\s\S]*#dialogue\{flex:0 1 auto;max-height:58svh\}/, 'diálogo em faixa própria no retrato');
 assert.match(css, /#language\{position:static;flex:0 0 auto;width:100%/, 'seletor de língua sem cobrir texto/botões');
 assert.match(css, /\.uploads\{top:62px;bottom:auto/, 'uploads abaixo da bolha, longe dos botões');

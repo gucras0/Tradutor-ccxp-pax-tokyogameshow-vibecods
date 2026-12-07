@@ -10,7 +10,7 @@
 // o autoplay for bloqueado (bloqueio NÃO marca falha permanente).
 export const FILM_IMAGES = ['moema-1-chegada', 'moema-2-sala', 'moema-3-cozinha', 'moema-4-quarto', 'moema-5-saida', 'moema-estatisticas'];
 export const FILM_SCENE_MS = 30000;
-export const FILM_VERSION = 'musica4';
+export const FILM_VERSION = 'musica5';
 
 export const FILM_BASE = 'https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';
 export function filmSources(name, base = FILM_BASE) {

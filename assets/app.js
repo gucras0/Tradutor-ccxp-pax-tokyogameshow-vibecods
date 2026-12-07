@@ -1,12 +1,12 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=musica4';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica4';
-import {createFilm} from './filme.js?v=musica4';
-import {createMusic} from './musica.js?v=musica4';
+import {AI_PROVIDERS} from './providers.js?v=musica5';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica5';
+import {createFilm} from './filme.js?v=musica5';
+import {createMusic} from './musica.js?v=musica5';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=musica4`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=musica5`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
