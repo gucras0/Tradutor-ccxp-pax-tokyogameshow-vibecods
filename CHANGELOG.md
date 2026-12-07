@@ -1,4 +1,7 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Player de fundo nos créditos, sem bolha
+
+- **Ao invés de bolha:** player da música de fundo incorporado no final do diálogo, junto aos créditos e depois do link Estatísticas (onde estava o Spotify), rolando automático (autoplay mudo, primeira interação só desmuta), intocável (`pointer-events:none` no player e no iframe — tocar nele não pausa), um player só, scroll Android mantido.
 ## 07/12/2026 — Scroll Android corrigido
 
 - **Página não scrollava no Android:** fragmento CSS inválido quebrava a regra do `#dialogue` e o diálogo não encolhia no flex. **Correção:** fragmento removido, diálogo `flex:1;min-height:0;overflow-y:auto;touch-action:pan-y` (retrato: palco 42svh, diálogo ocupa o resto e rola), vídeo/palco `touch-action:pan-y`, arrastar sobre o vídeo não pausa o filme, bolha da música continua `pointer-events:none`.

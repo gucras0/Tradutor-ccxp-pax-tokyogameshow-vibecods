@@ -27,7 +27,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   const bg = doc.createElement('div'); bg.id = 'music-bg';
   bg.style.pointerEvents = 'none'; // toque passa à página: só desmuta, nunca pausa o player
   bg.title = "Rubik's Cube Human Rights — música de fundo";
-  (bgMount || doc.getElementById('app') || doc.body)?.append(bg);
+  (bgMount || doc.getElementById('dialogue') || doc.body)?.append(bg); // final dos créditos, depois da Estatística
   let player = null, ready = false, playing = false, skips = 0, loaded = false;
   function unmute() {
     if (!ready || !player) return;
@@ -40,7 +40,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
     bg.append(holder);
     const initPlayer = () => {
       player = new win.YT.Player('music-bg-player', {
-        width: 128, height: 48,
+        width: '100%', height: 180,
         playerVars: { listType: 'playlist', list: pickPlaylist(rng), autoplay: 1,
           mute: interacted ? 0 : 1, playsinline: 1, rel: 0, controls: 0,
           disablekb: 1, enablejsapi: 1, origin: win.location?.origin },

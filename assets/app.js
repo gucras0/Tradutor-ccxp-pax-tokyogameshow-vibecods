@@ -1,12 +1,12 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=musica13';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica13';
-import {createFilm} from './filme.js?v=musica13';
-import {createMusic} from './musica.js?v=musica13';
+import {AI_PROVIDERS} from './providers.js?v=musica14';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica14';
+import {createFilm} from './filme.js?v=musica14';
+import {createMusic} from './musica.js?v=musica14';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=musica13`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=musica14`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -21,7 +21,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  $('dialogue').append(credits);}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
-const music=createMusic();
+const music=createMusic({bgMount:$('dialogue')}); // incorporado no final dos créditos
 const film=createFilm({stage:$('stage'),img:$('goat')});
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
 function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,aparelho,...extra}),keepalive:true}).catch(()=>{})}catch{}}
