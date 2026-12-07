@@ -2,12 +2,12 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=moema-gif';
-import { createZip } from './zip.js?v=moema-gif';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=moema-gif';
-import { layoutBubble, wrapLines } from './layout.js?v=moema-gif';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=moema-video';
+import { createZip } from './zip.js?v=moema-video';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=moema-video';
+import { layoutBubble, wrapLines } from './layout.js?v=moema-video';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=moema-gif';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=moema-video';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });

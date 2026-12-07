@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 06/12/2026 — Vídeo real animado, loop perfeito
+
+- **Animação de verdade, não zoom:** cada uma das 6 cenas de Moema virou vídeo animado por IA (personagens respiram/piscam, luz da tela), arquivo de **loop de 15s exatos** por cena, movimento sempre pra frente sem rebobinar: câmera passando pelos rostos, todos se olhando, voltando ao enquadramento inicial, crossfade dos últimos 2s nos primeiros 2s — começa e termina no mesmo lugar, emenda invisível; estilo psicodélico lofi (cores/luz derretendo sutil). No site cada cena toca em loop por ~30s; 6 cenas = ~3min e repete. MP4 leve (640px, sem faixa de som, muted, playsinline, lazy; único som é a música da banda), vídeo é a imagem principal de cada página e das Estatísticas, imagem estática como poster/fallback, botão **⏸/▶ Filme**, pausa com aba oculta e `prefers-reduced-motion` estático.
+
 ## 06/12/2026 — Filme corrigido: 30s por cena, ~3min de loop
 
 - **Correção:** o filme ficava atrás da imagem principal opaca, a 55% de opacidade e trocando a cada 12s — invisível no Android. Agora as 6 cenas são a própria imagem principal em HTML5: cada cena fica **~30 segundos** com movimento contínuo visível (câmera lenta pan/zoom estilo jogo Flash antigo, respiro, luz da tela piscando), crossfade pra próxima, loop total de **~3 minutos** e repete, também nas Estatísticas. Botão **⏸/▶ Filme**, pausa com aba oculta e `prefers-reduced-motion` estático. Abertura continua ~2 KB.

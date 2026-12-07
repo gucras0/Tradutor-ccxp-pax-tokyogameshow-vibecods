@@ -2,13 +2,13 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=moema-gif';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=moema-gif';
-import { createZip, bytesToBase64 } from './zip.js?v=moema-gif';
-import { exportDocument } from './exportar.js?v=moema-gif';
-import { splitChapters } from './audiolivro.js?v=moema-gif';
-import { AI_PROVIDERS } from './providers.js?v=moema-gif';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=moema-gif';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=moema-video';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=moema-video';
+import { createZip, bytesToBase64 } from './zip.js?v=moema-video';
+import { exportDocument } from './exportar.js?v=moema-video';
+import { splitChapters } from './audiolivro.js?v=moema-video';
+import { AI_PROVIDERS } from './providers.js?v=moema-video';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=moema-video';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { createZip };

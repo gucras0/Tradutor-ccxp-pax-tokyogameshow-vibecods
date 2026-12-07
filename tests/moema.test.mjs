@@ -17,11 +17,11 @@ console.log('moema.test.mjs OK — 6 imagens, ficção creditada, abertura',Buff
 const filme=read('assets/filme.js');
 assert.match(filme,/FILM_IMAGES/);assert.match(filme,/prefers-reduced-motion/);
 assert.match(filme,/visibilitychange/);assert.match(filme,/film-toggle/);
-assert.match(filme,/FILM_SCENE_MS = 30000/,'30s por cena');assert.match(filme,/preload\(\(i \+ 1\)/,'preload só da próxima cena');
-assert.match(css,/@keyframes film-pan0/);assert.match(css,/animation:film-pan0 30s/);assert.match(css,/transition:opacity 2.5s/);assert.match(css,/film-flicker/);
+assert.match(filme,/FILM_SCENE_MS = 30000/,'30s por cena');assert.match(filme,/video\.loop = true/);assert.match(filme,/video\.muted = true/);
+assert.match(css,/film-flicker/);assert.match(filme,/crossfade/);assert.match(filme,/15s exatos/);assert.match(filme,/video-\${images\[i\]}\.js/);for(const i of images)assert.ok(statSync(new URL(`assets/video-${i}.js`,root)).size>400000,'video loop '+i);
 assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(app,/createFilm/);assert.match(app,/film\?\.setScene\(state\.scene\)/);
-assert.match(stats,/id="film"/);assert.match(stats,/film-toggle/);assert.match(stats,/kenburns/);
+assert.match(stats,/id="film"/);assert.match(stats,/film-toggle/);assert.match(stats,/film-video/);assert.match(stats,/30000/);
 const {createFilm,FILM_IMAGES,FILM_SCENE_MS}=await import('../assets/filme.js');
 assert.equal(FILM_IMAGES.length,6);assert.equal(FILM_SCENE_MS*6,180000,'loop total ~3min');
 console.log('filme em loop OK — 6 cenas, pausa/reduced-motion/aba oculta, preload progressivo');

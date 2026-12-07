@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=moema-gif';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=moema-gif';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=moema-video';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=moema-video';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=moema-gif';
+export { isSubtitleFile } from './tipos.js?v=moema-video';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
