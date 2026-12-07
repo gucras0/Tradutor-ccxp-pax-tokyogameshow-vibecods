@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=fundo1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=fundo1';
-import { createZip, bytesToBase64 } from './zip.js?v=fundo1';
-import { exportDocument } from './exportar.js?v=fundo1';
-import { splitChapters } from './audiolivro.js?v=fundo1';
-import { AI_PROVIDERS } from './providers.js?v=fundo1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=fundo1';
-import { srdSearchLinks } from './srd.js?v=fundo1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=loop1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=loop1';
+import { createZip, bytesToBase64 } from './zip.js?v=loop1';
+import { exportDocument } from './exportar.js?v=loop1';
+import { splitChapters } from './audiolivro.js?v=loop1';
+import { AI_PROVIDERS } from './providers.js?v=loop1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=loop1';
+import { srdSearchLinks } from './srd.js?v=loop1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -606,6 +606,74 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
   return data.choices?.[0]?.message?.content || '';
 }
 
+
+// Loop verificar-corrigir: traduzir -> auditar (glossário, concordância,
+// estrutura, marcadores) -> corrigir só o que falhou -> auditar de novo,
+// até passar ou bater o limite de rodadas. Gasto mínimo da chave da
+// pessoa: primeiro a correção local e grátis (uniformizar termos
+// proibidos + concordância); a IA só é chamada nas partes que ainda
+// tiverem problema, e a correção dela só entra se o número de
+// problemas cair — nunca piora o texto nem entra em giro infinito.
+export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
+  const terms = normalizeGlossary(glossary);
+  const haystack = `${part.source || ''}\n${part.translation || ''}\n${issues.join('\n')}`.toLowerCase();
+  const relevant = terms.filter(term =>
+    haystack.includes(term.original.toLowerCase()) ||
+    haystack.includes(term.translation.toLowerCase()) ||
+    term.forbidden.some(f => haystack.includes(f.toLowerCase())));
+  const glossaryText = relevant.map(term =>
+    `- ${term.original} = ${term.translation}` +
+    (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
+    (term.source ? ` [fonte: ${term.source}]` : '')
+  ).join('\n') || '- Nenhum termo do glossário neste trecho.';
+  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${part.source}\n\nTradução atual:\n${part.translation}`;
+}
+
+export async function verifyFixLoop(project, options = {}) {
+  const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 2));
+  const rounds = [];
+  let aiCalls = 0;
+  const auditParts = () => (project.parts || []).map((part, index) => ({
+    index, issues: part.translation ? qaTranslation(part, project.glossary || []).issues : []
+  }));
+  const totalIssues = list => list.reduce((sum, item) => sum + item.issues.length, 0);
+  options.onProgress?.({ phase: 'auditando', round: 0, part: 0, total: (project.parts || []).length });
+  // Rodada 0: correção local e grátis antes de gastar qualquer chave.
+  uniformizeProject(project);
+  finalConcordanceCheck(project);
+  let current = auditParts();
+  rounds.push({ round: 0, phase: 'local', issues: totalIssues(current), aiCalls: 0 });
+  for (let round = 1; round <= maxRounds; round++) {
+    const failing = current.filter(item => item.issues.length);
+    if (!failing.length) break;
+    if (!options.provider || !options.apiKey) break;
+    let improved = 0;
+    for (const item of failing) {
+      const part = project.parts[item.index];
+      options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length });
+      const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
+      let fixed = '';
+      try { fixed = await translateWithProvider({ ...options, prompt }); aiCalls++; }
+      catch { aiCalls++; continue; }
+      if (!fixed.trim()) continue;
+      const candidate = { ...part, translation: fixed };
+      const candidateIssues = qaTranslation(candidate, project.glossary || []).issues;
+      if (candidateIssues.length < item.issues.length) {
+        part.translation = fixed;
+        improved++;
+      }
+    }
+    uniformizeProject(project);
+    finalConcordanceCheck(project);
+    current = auditParts();
+    rounds.push({ round, phase: 'ia', issues: totalIssues(current), aiCalls, improved });
+    if (!improved) break;
+  }
+  const issues = current.flatMap(item => item.issues.map(issue => `Parte ${item.index + 1}: ${issue}`));
+  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, maxRounds, issues };
+  return project.verifyFix;
+}
+
 export async function automateTranslation(project, options = {}) {
   const results = [];
   for (const [index, part] of (project.parts || []).entries()) {
@@ -621,7 +689,8 @@ export async function automateTranslation(project, options = {}) {
     results.push({ part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues });
     options.onProgress?.({ part: index + 1, total: project.parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
   }
-  return { results, automation: automateProject(project) };
+  const loop = await verifyFixLoop(project, options);
+  return { results, loop, automation: automateProject(project) };
 }
 
 
@@ -845,6 +914,7 @@ const methods = {
   provenanceReport: ({ project }) => provenanceReport(project),
   fullAudit: ({ project }) => fullAudit(project),
   automateProject: ({ project }) => ({ project, ...automateProject(project) }),
+  buildFixPrompt: ({ part, issues, glossary, options }) => buildFixPrompt(part, issues, glossary, options),
   aiProviders: () => AI_PROVIDERS,
   buildGlossaryPrompt: ({ originalText, officialText }) => buildGlossaryPrompt(originalText, officialText),
   translatedPages: ({ project }) => translatedPages(project),
@@ -878,7 +948,7 @@ if (typeof window !== 'undefined') {
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
-    englishResidueIssues, seamIssues, diagnosePages, alignmentRecord,
+    englishResidueIssues, seamIssues, diagnosePages, alignmentRecord, buildFixPrompt, verifyFixLoop,
     provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }

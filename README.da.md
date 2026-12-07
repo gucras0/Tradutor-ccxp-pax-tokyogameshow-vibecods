@@ -127,6 +127,7 @@ Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig A
 - [Produktspecifikation](docs/especificacao.md)
 - [API](docs/API.md)
 - **Officielle åbne RPG-SRD'er:** Ét sted med de officielle åbne SRD'er: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn og Cairn. Åbn den officielle kilde, kopiér uddraget og gem det som reference — under den officielle bog og ordlisten, som bestemmer. Savage Worlds har ingen åben SRD: kun Pinnacles fanlicens, uden at gengive bogen; upload din SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
+- **Verificér-og-ret-løkke:** reviderer ordliste og overensstemmelse, retter kun det, der fejlede (gratis lokal rettelse først; AI kun på dele med problemer, med din nøgle) og reviderer igen, til det består eller rammer grænsen; fremskridtstavle pr. del: afventer, oversætter, reviderer/retter, færdig.
 - [Ændringer og versioner](CHANGELOG.md)
 - [README.nfo](README.nfo) og [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stil som piratgruppe, med Patreon-QR i ASCII
 

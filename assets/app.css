@@ -253,3 +253,10 @@ html.a11y-contraste body.skin-utilitaria #text,html.a11y-contraste body.skin-uti
 html.a11y-contraste body.skin-utilitaria #dialogue a{color:#7dd3fc}
 @media(max-width:560px){body.skin-utilitaria #dialogue{margin:6px;padding:12px}}
 body.skin-utilitaria .project-hub{background:#fff;color:#111}
+.part-board{background:#fff;color:#111}
+.part-grid{display:flex;flex-wrap:wrap;gap:6px}
+.part-chip{border-radius:999px;padding:6px 10px;font-size:.85em;line-height:1.2;border:1px solid #999;background:#f4f4f4;color:#111}
+.part-traduzindo{background:#fff3bf;border-color:#b8860b}
+.part-auditando{background:#ffe3e3;border-color:#c92a2a}
+.part-corrigindo{background:#e7f5ff;border-color:#1971c2}
+.part-pronto{background:#d3f9d8;border-color:#2b8a3e}

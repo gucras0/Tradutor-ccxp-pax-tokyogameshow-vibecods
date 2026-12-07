@@ -127,6 +127,7 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 - [Ukucaciswa komkhiqizo](docs/especificacao.md)
 - [API](docs/API.md)
 - **Ama-SRD e-RPG avulekile asemthethweni:** Indawo eyodwa nama-SRD avulekile asemthethweni: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ne-Cairn. Vula umthombo osemthethweni, kopisha isiqeshana usigcine njengenkomba — ngaphansi kwencwadi esemthethweni ne-glossary, okuyikho okubusayo. I-Savage Worlds ayinayo i-SRD evulekile: ilayisensi yabalandeli ye-Pinnacle kuphela, ngaphandle kokukhiqiza incwadi; layisha i-SWADE yakho. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
+- **Umjikelezo wokuqinisekisa-ukulungisa:** uhlola uhlu lwamagama nokuvumelana, ulungisa okwehlulekile kuphela (ukulungisa kwendawo kwamahhala kuqala; i-AI ezingxenyeni ezinezinkinga kuphela, ngokhiye wakho) bese uhlola futhi kuze kuphumelele noma kufike emkhawulweni; ibhodi lenqubekela phambili ngengxenye: ilindile, iyahumusha, iyahlola/iyalungisa, isilungile.
 - [Izinguquko nezinguqulo](CHANGELOG.md)
 - [README.nfo](README.nfo) ne-[RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), isitayela seqembu labagqekezi, ne-QR ye-Patreon ku-ASCII
 

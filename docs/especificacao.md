@@ -45,6 +45,7 @@ O APK sozinho não vira o Muse. O que ele faz é carregar o treinamento e obriga
 - PDF saída: gerador local de PDF com layout em duas colunas e ajuste de fonte por página.
 - IA: adaptadores separados para provedores com chave do usuário e modo copiar/colar sem chave.
 - QA determinístico: busca de termos rejeitados, maiúsculas/títulos/tabelas, contagem de marcadores de página, costuras, concordância simples.
+- Loop verificar-corrigir: depois de traduzir, audita glossário/concordância/estrutura; correção local grátis primeiro (uniformizar + concordância), IA da pessoa só nas partes com problema (máx. 2 rodadas, correção só entra se melhorar); quadro de progresso por parte (pendente, traduzindo, auditando/corrigindo, pronto).
 - Backup: exportar/importar projeto em .zip sem incluir segredos.
 
 ## Treinamento que vai dentro do app
