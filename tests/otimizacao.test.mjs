@@ -9,3 +9,7 @@ assert.ok(sw.includes("e.request.mode==='navigate'"),'fallback só navegação')
 assert.ok(app.includes('dataset.src')&&app.includes('Math.random()'),'capas sob demanda, rodízio por abertura');
 assert.ok(app.includes("setAttribute('aria-label',i.placeholder)"));
 console.log('otimizacao ok — instalação leve, capas sob demanda, offline json');
+assert.ok(app.includes('Ver exemplo pronto (sem chave)')&&app.includes('loadSample'));
+assert.ok(app.includes('const HELP=[')&&app.includes('help-line'));
+assert.ok(app.includes('navigator.share')&&app.includes('navigator.clipboard'));
+console.log('exemplo/ajuda/compartilhar ok');

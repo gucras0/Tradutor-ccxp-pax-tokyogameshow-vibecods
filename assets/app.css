@@ -237,3 +237,5 @@ button.term-highlight{display:inline;min-height:44px;padding:2px 8px;margin:0 1p
 
 .project-hub{border:2px solid #c9a227}
 .status-card{border-left:6px solid #b91c1c;font-weight:600}
+
+.help-line{display:block;opacity:.85;margin:4px 0 10px}

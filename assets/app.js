@@ -186,7 +186,7 @@ function renderUploads(){
    render();
   },'secondary'),
   button('Exportar biblioteca',()=>download('biblioteca-local-tradutor.json',new TextEncoder().encode(exportLibrary(state.library)),'application/json'),'secondary'),
-  button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'));
+  button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'),button('Compartilhar',shareSite,'secondary'));
  const importInput=el('input');importInput.type='file';importInput.accept='.json,application/json';
  importInput.onchange=async()=>{try{const items=parseLibraryImport(await importInput.files[0].text());for(const i of items)await library.save(i);state.library=await library.list();state.libraryStatus=`${items.length} ${plural(items.length,'referência importada','referências importadas')}.`}catch(e){state.libraryStatus=e.message}render()};
  lib.append(libRow,el('small','Importar biblioteca exportada:'),importInput);
@@ -983,7 +983,7 @@ function renderProjectHub(){
  card.append(prog,el('small',total?`Progresso: ${progressTotal}/${total} (partes traduzidas + conceitos aprendidos)`:'Progresso: comece pelo menu inicial.'));
  const row=el('div',null,'grid');
  row.append(button('Exportar relatório visual (HTML)',()=>exportVisualReport(),'secondary'),
-  button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'));
+  button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'),button('Compartilhar',shareSite,'secondary'));
  card.append(row);
  return card;
 }
@@ -1101,6 +1101,27 @@ function explainStatus(msg){
  return m;
 }
 addEventListener('unhandledrejection',e=>{state.status='Parou aqui: '+(e.reason?.message||e.reason||'erro inesperado');render()});
+
+// Ajuda de uma frase por tela, compartilhar num toque e exemplo pronto
+// sem chave: a pessoa vê o resultado antes de subir livro ou colar chave.
+const HELP=['Toque num tipo para começar, ou veja o exemplo pronto sem chave.','Login é opcional; a chave só automatiza, e fica só nesta aba.','Marque Traduzir no livro e Referência nos glossários e livros da linha.','Escolha de que língua para que língua; qualquer língua vale.','Confira o projeto, exporte no formato que quiser ou aprenda com o livro.'];
+async function shareSite(){
+ const data={title:'Tradutor de Livros RPG',text:'Traduz livro de RPG, mangá, comic e legenda no navegador, com a sua IA.',url:location.href.split('?')[0]};
+ try{if(navigator.share){await navigator.share(data);return}
+  await navigator.clipboard.writeText(data.url);state.status='Link copiado: é só colar onde quiser compartilhar.'}
+ catch(e){if(e.name!=='AbortError')state.status='Não consegui compartilhar agora: copie o endereço da barra do navegador.'}
+ render();
+}
+async function loadSample(){
+ const api=await load('api');
+ const pages=['# The Seasoned Knight\n\nThe seasoned knight rolled a Wild Die and kept the best result. Armor Piercing 2 (AP 2) cut through the old shield.','## The Village\n\nAt dawn the village bell rang twice. The knight, now Experiente in the tongue of the valley, promised to return before winter.'];
+ const project=api.createProject({pages,pdfName:'exemplo-pronto-sem-chave.pdf',glossary:[{original:'Seasoned',translation:'Experiente',forbidden:['Calejado'],source:'exemplo pronto',sourceType:'livro-oficial'},{original:'Wild Die',translation:'Dado Selvagem',forbidden:[],source:'exemplo pronto',sourceType:'livro-oficial'}]});
+ api.setTranslation(project,0,'<!-- página 1 -->\n# O Cavaleiro Experiente\n\nO cavaleiro experiente rolou um Dado Selvagem e ficou com o melhor resultado. Penetração de Armadura 2 (PA 2) atravessou o escudo velho.\n\n<!-- página 2 -->\n## A Vila\n\nAo amanhecer, o sino da vila tocou duas vezes. O cavaleiro, agora experiente na língua do vale, prometeu voltar antes do inverno.');
+ state.project=project;state.type='livro';state.source='inglês';state.target='português brasileiro';
+ state.chapters=api.splitChapters(api.translatedPages(project));
+ state.progress=100;state.status='Exemplo pronto, sem chave: glossário mandando (Seasoned = Experiente), tradução conferida e exportável abaixo. Para o seu livro, volte e escolha o tipo.';
+ go(4);
+}
 function render(){
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
@@ -1111,9 +1132,9 @@ function render(){
   $('text').textContent=t('u'+(state.scene+1),['O que você quer fazer? Escolha um tipo para começar.','Escolha sua IA. Login é opcional; a chave só entra para automatizar.','Envie os arquivos e marque Traduzir ou Referência.','Escolha as línguas.','Confira, exporte ou comece a aprender.'][state.scene])}$('back').textContent=t('back','Voltar');
  $('back').disabled=state.scene===0;
  $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):(storySkin?t('next','Próxima página'):t('resume','Continuar'));
- const c=$('controls');c.replaceChildren();
+ const c=$('controls');c.replaceChildren();c.append(el('small',HELP[state.scene],'help-line'));
  if(state.status&&state.scene!==4){const st=el('div',explainStatus(state.status),'card status-card');st.setAttribute('role','status');st.setAttribute('aria-live','polite');c.append(st)}
- if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)});b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}c.append(grid)}
+ if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)});b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}c.append(grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary'))}
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
