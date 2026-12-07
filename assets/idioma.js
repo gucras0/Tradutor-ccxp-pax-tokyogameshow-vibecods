@@ -81,7 +81,7 @@ export const isRtlCode=code=>['he','ar','fa','ur'].includes(code.slice(0,2));
 // das páginas: dicionário vazio, texto original. Falha de rede/offline
 // sem cache: volta vazio e a página fica em português, sem quebrar.
 const dictionaries=new Map();
-export async function loadDictionary(code,{base='assets/i18n/',version='bolha1',fetchFn=fetch}={}){
+export async function loadDictionary(code,{base='assets/i18n/',version='menu1',fetchFn=fetch}={}){
  if(code==='pt-BR')return {};
  if(dictionaries.has(code))return dictionaries.get(code);
  try{

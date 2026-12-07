@@ -1,17 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=bolha1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=bolha1';
-import {createFilm} from './filme.js?v=bolha1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=bolha1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=bolha1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=bolha1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=bolha1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=bolha1';
+import {AI_PROVIDERS} from './providers.js?v=menu1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=menu1';
+import {createFilm} from './filme.js?v=menu1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=menu1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=menu1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=menu1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=menu1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=menu1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=bolha1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=menu1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -25,25 +25,13 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  end.append(credits);$('app').append(end);}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
-// Painel estação espacial: simples, rápido, pouco toque — três botões
-// grandes sempre à mão (Traduzir, Aprender, outra versão) e luz de
-// status online/offline. Um toque cai direto no upload, sem atravessar
-// as cenas. Rótulos já traduzidos pelo dicionário próprio.
-if(!$('station-bar')){
- const bar=el0('nav');bar.id='station-bar';bar.setAttribute('aria-label','Atalhos');
- const mk=(label,fn)=>{const b=el0('button');b.type='button';b.textContent=label;b.onclick=fn;return b};
- const status=el0('span');status.id='station-status';
- const paintStatus=()=>{const slow=navigator.connection&&/2g/.test(navigator.connection.effectiveType||'');status.textContent=!navigator.onLine?'● offline ✓':slow?'● conexão fraca ✓':'● online ✓';status.className=navigator.onLine?'on':'off';status.title='Salvo automático neste aparelho. Sem cadastro e sem chave para ver.'};
- paintStatus();addEventListener('online',paintStatus);addEventListener('offline',paintStatus);
- const resumeBtn=mk('Continuar de onde parou',()=>go(4));
- resumeBtn.id='station-resume';resumeBtn.hidden=true;
- bar.append(resumeBtn,
-  mk('Traduzir',()=>{state.type=null;go(0)}),
-  mk('Aprender com o livro',()=>{state.type='aprender';go(2)}),
-  mk('botão da união soviética',()=>{location.href=$('uniao-link')?.href||'funcionalidades.html'}),
-  status);
- $('app').prepend(bar);
-}
+// Sem barra de botões no topo: botão sem explicação confunde e
+// duplica o menu. Cada coisa mora no seu menu — Traduzir (livro,
+// mangá, comic, legenda) e Aprender com o livro no menu inicial
+// (cena 0), continuar de onde parou nos cartões de livro/Aprender,
+// e o botão da união soviética nos créditos, ligando esta versão
+// funcional (com historinha) à versão sem historinha que explica
+// cada função (funcionalidades.html), ida e volta com o idioma.
 createMusic({bgMount:$('credits-end')}); // persistente fora do diálogo: cena não move nem recarrega
 const film=createFilm({stage:$('stage'),img:$('goat')});
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
@@ -135,7 +123,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=bolha1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=menu1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -919,7 +907,6 @@ function explainStatus(msg){
 }
 addEventListener('unhandledrejection',e=>{state.status='Parou aqui: '+(e.reason?.message||e.reason||'erro inesperado');render()});
 function render(){
- const sb=$('station-bar');if(sb)sb.hidden=state.scene!==0; // Traduzir/Aprender/outra versão são do menu inicial, não do topo de todas as telas
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
  film?.setScene(state.scene);
@@ -928,7 +915,7 @@ function render(){
  $('back').disabled=state.scene===0;
  $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):t('next','Próxima página');
  const c=$('controls');c.replaceChildren();
- if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES).filter(([id])=>id!=='aprender'))grid.append(button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)}));c.append(grid)}
+ if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)});b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}c.append(grid)}
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
@@ -981,7 +968,6 @@ function render(){
  }
  if(dlg.scrollTop!==scrollTop)dlg.scrollTop=scrollTop;
  try{localStorage.setItem('tradutor-estado-v1',JSON.stringify({scene:state.scene,type:state.type,source:state.source,target:state.target,learnTopic:state.learnTopic,learnGoal:state.learnGoal,formats:state.formats}))}catch{}
- const rb=$('station-resume');if(rb)rb.hidden=!(state.resume||state.learn.session);
 }
 
 // Glossário das referências (antes copiado nos 3 fluxos). generate=true só
@@ -1064,7 +1050,7 @@ function paintLanguage(){
  const sl=$('stats-link');if(sl)sl.textContent=t('statistics','Estatísticas');
  const band=$('band-link');if(band)band.textContent=t('bandSite','Website da banda');
  const priv=$('privacy-link');if(priv)priv.textContent=t('privacy','Privacidade (LGPD)');
- const uniao=$('uniao-link');if(uniao)uniao.textContent=t('soviet','botão da união soviética');
+ const uniao=$('uniao-link');if(uniao){uniao.textContent=t('soviet','botão da união soviética');uniao.title=dict.f80||'Versão sem historinha: cada função explicada direto. Aperta de novo lá e volta para esta, a funcional.';uniao.setAttribute('aria-label',`${uniao.textContent} — ${uniao.title}`)}
  render();
  translateDom(document.body,ptMap);
 }

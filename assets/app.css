@@ -106,17 +106,10 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 .uniao-btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;margin:4px 2px;border-radius:999px;background:#b91c1c;color:#fff!important;font-weight:800;text-decoration:none;border:2px solid #7f1d1d}
 .diagram-box{display:grid;gap:8px;margin-top:10px}.diagram-preview svg{width:100%;height:auto;display:block;border:1px solid #e3d5a8;border-radius:14px;background:#fff8df}
 
-/* Painel estação espacial: barra fina, botões grandes, luz de status */
-#station-bar{order:-1;flex:0 0 auto;display:flex;gap:8px;align-items:center;background:rgba(10,16,32,.98);border-bottom:2px solid #f4c542;padding:6px 8px;position:relative;z-index:7}
-#station-bar button{flex:1;min-height:52px;padding:8px 6px;font-size:.95rem;line-height:1.15}
-#station-status{flex:0 0 auto;font-size:.8rem;font-weight:700;white-space:nowrap}
-#station-status.on{color:#7ee787}#station-status.off{color:#ffd968}
-@media(max-width:560px){#station-bar button{font-size:.85rem}#station-status{font-size:.72rem}}
 
 /* Um botão principal por tela: o amarelo grande manda, voltar é discreto */
 #nav #next{flex:2;min-height:60px;font-size:1.1rem}
 #nav #back{flex:1}
-#station-resume{background:#7ee787}
 
 /* Android retrato reorganizado: nada flutua sobre o texto. A bolha de
    uploads vira faixa própria no fluxo, entre o painel e a cena:
@@ -135,9 +128,6 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 }
 
 @media(max-width:560px){
- #station-bar{flex-wrap:wrap}
- #station-bar button{flex:1 1 30%;min-height:52px}
- #station-status{flex:1 1 100%;text-align:right}
  #language-box{flex-wrap:wrap}
  #language{flex:1 1 160px;min-height:48px}
  button{min-height:48px}
@@ -146,9 +136,6 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 /* Escala Android enxuta: mais conteúdo por tela sem perder toque nem
    legibilidade (terceira idade): texto >=15px, toque 44-52px, contraste. */
 @media(max-width:560px){
- #station-bar{padding:4px 6px;gap:6px}
- #station-bar button{min-height:48px;font-size:.82rem;padding:6px 4px}
- #station-status{font-size:.7rem}
  .uploads{padding:4px 6px;gap:6px}
  .uploads>button{min-height:48px;padding:8px 12px}
  #stage{flex:0 1 24svh;min-height:96px;padding:4px}
@@ -169,16 +156,12 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
  .uniao-btn{min-height:44px;padding:6px 12px}
 }
 
-#station-bar[hidden]{display:none}
 
 .uploads[hidden]{display:none}
 
 /* UX Android limpo: hierarquia clara — menu, cena, fala, ação.
    Um primário por tela, secundário discreto, tipos em 2 colunas. */
 @media(max-width:560px){
- #station-bar{background:#0a1020;border-bottom:1px solid #f4c54266}
- #station-bar button{border-radius:14px;background:#f4c542}
- #station-bar button:last-of-type{background:#b91c1c;color:#fff}
  .uploads{background:#0a1020;border-bottom:1px solid #f4c54266}
  .uploads>button{border-radius:14px}
  #dialogue{background:#0a1020f5;border-top:2px solid #f4c542}

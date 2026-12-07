@@ -176,9 +176,9 @@ Aprender também ganhou **trilha do objetivo** (marcos até o que a pessoa quer 
 
 ### Versão sem história
 
-Quem não quer a história abre `funcionalidades.html`: cada funcionalidade explicada direto, sem visual novel, sem personagens e sem música, em página leve que cabe no Android. No final, o botão escrito **botão da união soviética** leva à versão funcional. A versão funcional não muda por causa disso — só aponta para a página nos créditos.
+Quem não quer a história abre `funcionalidades.html`: cada funcionalidade explicada direto, sem visual novel, sem personagens e sem música, em página leve que cabe no Android. No final, o botão escrito **botão da união soviética** leva à versão funcional; nos créditos da funcional, o mesmo botão, explicado, volta para cá. Não há barra de botões no topo: Traduzir e Aprender moram no menu inicial, cada botão no seu menu e com explicação.
 
 **Idioma do sistema, tradução própria:** as duas versões abrem no idioma do sistema/navegador da pessoa, com o seletor para trocar (a escolha fica guardada no aparelho) e o botão da união soviética levando o idioma de uma versão para a outra. Nas **34 línguas** dos READMEs a tradução é **própria do site** — dicionário nosso em `assets/i18n/`, carregado sob demanda e guardado para offline. Só se o idioma da pessoa fugir das 34 é que o **Google Tradutor** entra, como reserva para esse caso.
 
 
-No Android em retrato, nada cobre o texto: a barra de uploads fica no fluxo da página, entre o painel e a cena, recolhida num botão grande; aberta, ela rola por dentro e empurra a cena, sem tapar diálogo, botões, idioma ou rodapé compacto.
+No Android em retrato, nada cobre o texto: a barra de uploads fica no fluxo da página, antes da cena, recolhida num botão grande; aberta, ela rola por dentro e empurra a cena, sem tapar diálogo, botões, idioma ou rodapé compacto.
