@@ -1,13 +1,22 @@
-// Música da banda via widget oficial do Deezer (álbum sorteado entre os últimos 3),
-// discreto, sem botões nossos de pausar/play: só a música rolando.
-// Lazy: o iframe só carrega no primeiro toque (autoplay com som exige
-// gesto). Ressalva honesta: no celular, o widget do Deezer toca prévia
-// de 30s por faixa para quem não está logado (regra do Deezer); logado
-// no Deezer, toca inteiro. Se o widget não carregar, cai para o player
-// oficial do YouTube (reserva), pulando faixa <2min (sem royalties).
+// Música da banda via player oficial do YouTube (IFrame API), últimos
+// álbuns Carnaval 2027, discreto, sem botões nossos de pausar/play: só a
+// música rolando. Lazy: só carrega no primeiro toque (autoplay com som
+// exige gesto). Faixa com menos de 2 minutos é pulada (sem royalties).
+// O Deezer ficou só como reserva invisível: se a API do YouTube não
+// carregar em 10s, entra o widget oficial do Deezer (prévia de 30s por
+// faixa no celular para quem não está logado — regra do Deezer).
+export const PLAYLISTS = [
+  'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders
+  'OLAK5uy_mVBM5zKXIdI09c7vXqo_Rowvt45oLJoSI', // Carnaval 2027 DEFCON stingray
+  'OLAK5uy_k28qjCC4zFdS9VVwLF751aZ5HzD_COLC8', // Carnaval 2027 social assistant
+];
+export const MIN_TRACK_SECONDS = 120;
+// Sorteio a cada visita só entre os últimos 3 álbuns.
+export function pickPlaylist(rng = Math.random) {
+  return PLAYLISTS[Math.min(PLAYLISTS.length - 1, Math.floor(rng() * PLAYLISTS.length))];
+}
+// Reserva invisível: Deezer (21 álbuns reais, artista 298489131).
 export const DEEZER_ARTIST_ID = 298489131; // Rubik's Cube Human Rights
-// Os 21 álbuns reais no Deezer (conferidos na API pública do Deezer).
-// O widget não embaralha: o site sorteia um álbum a cada visita.
 export const DEEZER_ALBUMS = [
   1140508301, // CARNAVAL 2027 stingray first responders (2026-09-19)
   1125531792, // Carnaval 2027 DEFCON stingray (2026-09-14)
@@ -31,21 +40,14 @@ export const DEEZER_ALBUMS = [
   760946911, // District of columbia be sharp!
   755478531, // Use this as your ringtone
 ];
-// Rodízio aleatório só entre os últimos 3 álbuns.
 export const DEEZER_ROTATION = DEEZER_ALBUMS.slice(0, 3);
 export function pickDeezerAlbum(rng = Math.random) {
   return DEEZER_ROTATION[Math.min(DEEZER_ROTATION.length - 1, Math.floor(rng() * DEEZER_ROTATION.length))];
 }
 export const deezerWidgetUrl = albumId => `https://widget.deezer.com/widget/dark/album/${albumId}?autoplay=true`;
-export const PLAYLISTS = [
-  'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray
-  'OLAK5uy_mVBM5zKXIdI09c7vXqo_Rowvt45oLJoSI', // DEFCON stingray
-  'OLAK5uy_k28qjCC4zFdS9VVwLF751aZ5HzD_COLC8', // social assistant
-];
-export const MIN_TRACK_SECONDS = 120;
 
 export function createMusic({ doc = document, win = window, rng = Math.random } = {}) {
-  const albumId = pickDeezerAlbum(rng); // sorteio a cada visita
+  const playlist = pickPlaylist(rng); // álbum sorteado a cada visita
   const box = doc.createElement('div'); box.id = 'music-box';
   doc.getElementById('app')?.prepend(box);
   let frame = null, player = null, loading = false, ready = false, playing = false, skips = 0, wantPlay = false, fellBack = false;
@@ -57,24 +59,42 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
     return false;
   }
   function apply() { if (ready && player) { if (wantPlay) player.playVideo(); else player.pauseVideo(); } }
-  // Reserva: YouTube IFrame API oficial, player mínimo sem controles.
-  function loadYouTube() {
-    if (fellBack) return; fellBack = true;
-    frame?.remove?.();
+  // Reserva invisível: widget oficial do Deezer, só se o YouTube falhar.
+  function loadDeezer() {
+    if (fellBack || ready) return; fellBack = true;
+    box.replaceChildren?.();
+    frame = doc.createElement('iframe');
+    frame.id = 'music';
+    frame.title = "Rubik's Cube Human Rights — Deezer";
+    frame.allow = 'autoplay; encrypted-media';
+    frame.setAttribute?.('allowtransparency', 'true');
+    frame.addEventListener?.('load', () => { playing = true; });
+    frame.src = deezerWidgetUrl(pickDeezerAlbum(rng));
+    box.append(frame);
+  }
+  // Principal: YouTube IFrame API oficial, player mínimo sem controles.
+  function load() {
+    if (player || loading) return; loading = true;
     const holder = doc.createElement('div'); holder.id = 'music';
     holder.title = "Rubik's Cube Human Rights — Carnaval 2027";
     box.append(holder);
     const initPlayer = () => {
       player = new win.YT.Player('music', {
         width: 260, height: 92,
-        playerVars: { listType: 'playlist', list: PLAYLISTS[0], autoplay: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1 },
+        playerVars: { listType: 'playlist', list: playlist, autoplay: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1 },
         events: {
-          onReady: () => { ready = true; apply(); },
+          onReady: () => {
+            ready = true;
+            player.setShuffle?.(true); // aleatório dentro do álbum
+            player.setLoop?.(true);
+            apply();
+          },
           onStateChange: e => {
             playing = e.data === win.YT.PlayerState.PLAYING;
             if (playing) { wantPlay = true; skipShort(); }
             if (e.data === win.YT.PlayerState.PAUSED) wantPlay = false;
           },
+          onError: loadDeezer,
         },
       });
     };
@@ -83,28 +103,16 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
     win.onYouTubeIframeAPIReady = () => { prev?.(); initPlayer(); };
     const s = doc.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
+    s.addEventListener?.('error', loadDeezer);
     doc.head.append(s);
+    // API não carregou em 10s: reserva Deezer (música não fica muda).
+    win.setTimeout?.(() => { if (!ready) loadDeezer(); }, 10000);
   }
-  function load() {
-    if (frame || loading) return; loading = true;
-    frame = doc.createElement('iframe');
-    frame.id = 'music';
-    frame.title = "Rubik's Cube Human Rights — Deezer";
-    frame.allow = 'autoplay; encrypted-media';
-    frame.setAttribute?.('allowtransparency', 'true');
-    let loaded = false;
-    frame.addEventListener?.('load', () => { loaded = true; playing = true; });
-    frame.addEventListener?.('error', loadYouTube);
-    frame.src = deezerWidgetUrl(albumId);
-    box.append(frame);
-    // Sem carregar em 10s: reserva YouTube (música não fica muda).
-    win.setTimeout?.(() => { if (!loaded) loadYouTube(); }, 10000);
-  }
-  function toggleMusic() { wantPlay = !wantPlay; if (!frame && !player) load(); else apply(); }
+  function toggleMusic() { wantPlay = !wantPlay; if (!player && !frame) load(); else apply(); }
   const startOnTouch = e => {
     if (box.contains?.(e.target)) return;
-    if (!wantPlay && !frame && !player) { wantPlay = true; load(); }
+    if (!wantPlay && !player && !frame) { wantPlay = true; load(); }
   };
   win.addEventListener?.('pointerdown', startOnTouch, { once: true });
-  return { load, toggle: toggleMusic, get player() { return player; }, get frame() { return frame; }, get wantPlay() { return wantPlay; }, get playing() { return playing; }, get fellBack() { return fellBack; }, get albumId() { return albumId; } };
+  return { load, toggle: toggleMusic, get player() { return player; }, get frame() { return frame; }, get wantPlay() { return wantPlay; }, get playing() { return playing; }, get fellBack() { return fellBack; }, get playlist() { return playlist; } };
 }

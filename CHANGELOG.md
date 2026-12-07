@@ -1,4 +1,7 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — YouTube de volta como player principal
+
+- **Player oficial do YouTube (IFrame API) de volta como principal** — estava melhor que o Deezer, cuja prévia de 30s deslogado não servia: últimos 3 álbuns Carnaval 2027 sorteados a cada visita, aleatório dentro do álbum, faixa com menos de 2 minutos pulada (sem royalties), sem botões nossos de pausar/play, só a música rolando, lazy no primeiro toque. **Deezer ficou só como reserva invisível** se a API do YouTube não carregar em 10s.
 ## 07/12/2026 — Música no Deezer, álbum sorteado
 
 - **Widget oficial do Deezer** no lugar do player do YouTube: discreto no canto, sem botões nossos de pausar/play, só a música rolando, lazy no primeiro toque. Como o widget não embaralha, **o site sorteia um dos últimos 3 álbuns** (dos 21 reais) de Rubik's Cube Human Rights (artista 298489131, conferidos na API pública do Deezer) a cada visita.
