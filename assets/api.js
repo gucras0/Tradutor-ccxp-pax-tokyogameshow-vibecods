@@ -2,13 +2,13 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=uniao2';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=uniao2';
-import { createZip, bytesToBase64 } from './zip.js?v=uniao2';
-import { exportDocument } from './exportar.js?v=uniao2';
-import { splitChapters } from './audiolivro.js?v=uniao2';
-import { AI_PROVIDERS } from './providers.js?v=uniao2';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=uniao2';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=diagrama1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=diagrama1';
+import { createZip, bytesToBase64 } from './zip.js?v=diagrama1';
+import { exportDocument } from './exportar.js?v=diagrama1';
+import { splitChapters } from './audiolivro.js?v=diagrama1';
+import { AI_PROVIDERS } from './providers.js?v=diagrama1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=diagrama1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };

@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=uniao2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=uniao2';
-import {createFilm} from './filme.js?v=uniao2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=uniao2';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=uniao2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=uniao2';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=uniao2';
+import {AI_PROVIDERS} from './providers.js?v=diagrama1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=diagrama1';
+import {createFilm} from './filme.js?v=diagrama1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=diagrama1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=diagrama1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=diagrama1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=diagrama1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=uniao2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=diagrama1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -21,7 +21,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  sel.innerHTML=[['pt-BR','português brasileiro'],['ja','日本語'],['en','English'],['es','Español'],['it','Italiano'],['de','Deutsch'],['ar','العربية'],['zh-CN','中文'],['zh-TW','台灣中文'],['ko','한국어'],['fr','Français'],['ru','Русский'],['hi','हिन्दी'],['gn','Guarani'],['he','עברית']].map(([v,t])=>`<option data-lang="${v}">${t}</option>`).join('');
  box.append(lab,sel);$('app').append(box);
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
- const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Imagens do tour em Moema geradas por IA, uma diferente para cada momento: cenas impossíveis e ficcionais, não são fotos reais nem encontros históricos. Estatísticas anônimas e agregadas (visitas, tipos, línguas, formatos, erros e países) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a>. <a class="uniao-btn" href="funcionalidades.html">botão da união soviética</a> aperta e vai para a outra versão, sem história, cada funcionalidade explicada direto; aperta de novo lá e volta para esta. Dá para desligar a estatística e apagar tudo que fica neste aparelho na barra de uploads. <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md">Privacidade (LGPD), sem juridiquês</a>. <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a>.</small>';
+ const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" href="funcionalidades.html">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a></small>';
  end.append(credits);$('app').append(end);}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
@@ -111,7 +111,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=uniao2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=diagrama1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -505,6 +505,25 @@ function renderLearnCard(){
    g.addEventListener('click',jump);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jump()}});
    svg.append(g)}
   graph.append(el('small','Mapa clicável: toque num conceito para ir à lição ou revisar.'),svg);
+ }
+ // Diagramas do Aprender: mapa de conceitos e fluxo do livro, exportáveis
+ // em SVG (vetor) e PNG, gerados no aparelho a partir do grafo local.
+ if(L.graph.nodes.length||L.passos.length){
+  const diagramBox=el('div',null,'diagram-box');
+  diagramBox.append(el('strong','Diagrama dos conceitos'),
+   el('small','Mapa ou fluxo do que você está aprendendo, para guardar, imprimir ou mostrar. Sai em SVG e PNG, gerado aqui no aparelho — sem inventar conceito: desenha só o grafo e os passos da lição.'));
+  const preview=el('div',null,'diagram-preview');diagramBox.append(preview);
+  const draw=async type=>{const d=await load('diagramas');
+   return d.buildDiagram({graph:L.graph,passos:L.passos,topic:state.learnTopic,goal:state.learnGoal,type})};
+  load('diagramas').then(async d=>{if(preview.isConnected)preview.innerHTML=d.diagramSvg(await draw('mapa'))}).catch(()=>{});
+  const drow=el('div',null,'grid');
+  for(const [label,type,ext] of [['Mapa SVG','mapa','svg'],['Mapa PNG','mapa','png'],['Fluxo SVG','fluxo','svg'],['Fluxo PNG','fluxo','png']])
+   drow.append(button(label,busy(async()=>{const d=await load('diagramas');const diagram=await draw(type);
+    preview.innerHTML=d.diagramSvg(diagram);
+    if(ext==='svg')download(d.diagramFileName(diagram,'svg'),new TextEncoder().encode(d.diagramSvg(diagram)),'image/svg+xml');
+    else download(d.diagramFileName(diagram,'png'),await d.diagramPngBytes(diagram),'image/png');
+    state.status=`Diagrama ${type} baixado em ${ext.toUpperCase()}.`}),'secondary'));
+  diagramBox.append(drow);graph.append(diagramBox);
  }
  const title=id=>L.graph.nodes.find(n=>n.id===id)?.title||id;
  for(const e of L.graph.edges)graph.append(el('small',`${title(e.from)} → ${title(e.to)}`));

@@ -1,9 +1,14 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Diagramas no Aprender (SVG e PNG)
+
+- **Diagrama dos conceitos:** na aba Aprender, o grafo vira **mapa** (conceitos em volta do tema, aprendido × aprendendo) ou **fluxo** (na ordem da lição, pré-requisito nomeado), com prévia na tela e download em **SVG e PNG**, gerado no aparelho a partir do grafo local e dos passos — sem gastar IA, sem inventar conceito nem termo; glossário e livro oficial continuam mandando. Bonito no Android, toque grande.
+- **Rodapé curto:** só créditos e links — Patreon, website da banda, Estatísticas, botão da união soviética, Privacidade (LGPD) e playlist. Texto longo fora, cabe no Android.
+- **Código redondo:** abertura continua ~2 KB (2.294 bytes), diagramas entram lazy pelo mesmo carregador dos outros motores, rewrite/limpeza no final da implementação como regra. Música de um player só, scroll, rodapé compacto e manifesto intactos. READMEs das 34 línguas com a frase nova traduzida, paridade mantida. Cache `diagrama1`, SW v39.
 ## 07/12/2026 — Versão sem história e botão da união soviética
 
 - **Outra versão, direta:** `funcionalidades.html` explica cada funcionalidade sem história, sem visual novel, sem personagens e sem música — livro de RPG, mangá/comic, legendas, Aprender, glossário (que continua mandando), biblioteca/memória, revisão/anotações, leitor/dicionário, exportar/imprimir/ouvir, IA/chave/IA local, referência jurídica e privacidade/acessibilidade/offline/estatísticas. Leve, Android, toque grande, contraste e foco visível.
 - No final da página, um botão escrito **botão da união soviética** leva à versão funcional (`index.html`). A versão funcional fica intacta — ganhou, nos créditos, o mesmo botão da união soviética: aperta vai para a outra versão, aperta de novo volta. Música de um player só, scroll, rodapé compacto e manifesto intactos.
-- READMEs das 34 línguas com o link novo traduzido, paridade mantida. Limpeza/rewrite limpo no final da implementação, como regra. Cache `uniao2`, SW v38 (página nova no pré-cache offline).
+- READMEs das 34 línguas com o link novo traduzido, paridade mantida. Limpeza/rewrite limpo no final da implementação, como regra. Cache `diagrama1`, SW v38 (página nova no pré-cache offline).
 ## 07/12/2026 — Ler tocando, anotações, dicionário, A4, projeto único, jurídico, acessibilidade e offline
 
 - **Ler tocando na palavra:** glossário responde primeiro (livro oficial manda), depois memória, depois original × tradução. **Anotações de revisão tipo Plannotator:** marcar trecho, comentar (erro/termo/estilo/dúvida) e mandar todas as notas para a IA corrigir de uma vez; correção troca o trecho, nota sem trecho exato continua aberta e contada. Anotações locais, exportar Markdown/JSON, importar, viajam no projeto.
@@ -12,7 +17,7 @@
 - **Projeto em arquivo único:** livro, glossário, memória, biblioteca e anotações num JSON só para outra pessoa continuar — sem chave de API, com aviso de que contém o texto.
 - **Referência jurídica brasileira pública:** busca nas fontes oficiais (LexML, Planalto, Senado, Câmara), leis conhecidas por URN LexML conferida, artigo colado vira referência com artigo e linhas numeradas verificáveis — **abaixo do livro oficial e do glossário**, sem aconselhamento jurídico.
 - **Acessibilidade:** fonte para dislexia (só baixa se ligar), contraste alto, texto grande, menos movimento, voz da interface com a voz do aparelho. **Offline de verdade:** pré-cache enxuto de telas/motores/cenas (tutorial pesado fora, ~1,5 MB de SVG a menos), botão “Guardar para usar offline”, CDN versionado em cache de execução; vídeo/música seguem de rede, dito na tela.
-- Rodapé compacto, música de um player só, scroll e manifesto intactos. Abertura 2.288 bytes. READMEs das 34 línguas com a frase nova traduzida, paridade de 145 linhas. Limpeza/rewrite limpo no final da implementação, como regra. Cache `extra1`, SW v36.
+- Rodapé compacto, música de um player só, scroll e manifesto intactos. Abertura 2.294 bytes. READMEs das 34 línguas com a frase nova traduzida, paridade de 145 linhas. Limpeza/rewrite limpo no final da implementação, como regra. Cache `extra1`, SW v36.
 - **Aprender além do básico:** diagnóstico com pré-requisito/domínio inicial/erro comum por passo, dica progressiva (1–3) sem entregar a resposta, domínio estimado e previsão de revisões (7/30 dias), fila por quem está mais perto de esquecer, flashcards cloze e importar TSV, auditoria de citação, refazer só capítulos errados, resumo de onde parou — e **trilha do objetivo, exemplo do próprio livro, erro que vira lição, resumo de 1 página por capítulo exportável, perguntar só com citação e progresso % por capítulo/revisão do dia**.
 ## 07/12/2026 — Leitor foliate-js, busca Pagefind local, Lanczos e manga-ocr opcional
 

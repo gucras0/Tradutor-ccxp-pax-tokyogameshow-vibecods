@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=uniao2';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=uniao2';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=diagrama1';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=diagrama1';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=uniao2';
+export { isSubtitleFile } from './tipos.js?v=diagrama1';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
