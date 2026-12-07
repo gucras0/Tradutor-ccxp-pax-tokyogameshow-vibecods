@@ -13,7 +13,8 @@ const index = readFileSync(new URL('index.html', root), 'utf8');
 assert.match(index, /rel="manifest"/, 'manifest no head da abertura');
 assert.ok(index.length < 2600, 'abertura segue ~2KB: ' + index.length);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
-assert.match(sw, /addAll\(SHELL\)/, 'SW pré-cacheia shell/manifest/ícones');
+assert.match(sw, /precache\(\)/, 'SW pré-cacheia shell/motores/cenas (offline)');
+assert.match(sw, /assets\/app\.js\?v=extra1/, 'SW guarda o motor principal para offline');
 assert.match(sw, /manifest\.webmanifest/);
 // Música: iframe simples, src no gesto ou 3s, recarrega no 1º toque.
 const m = await import('../assets/musica.js');

@@ -1,4 +1,13 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Ler tocando, anotações, dicionário, A4, projeto único, jurídico, acessibilidade e offline
+
+- **Ler tocando na palavra:** glossário responde primeiro (livro oficial manda), depois memória, depois original × tradução. **Anotações de revisão tipo Plannotator:** marcar trecho, comentar (erro/termo/estilo/dúvida) e mandar todas as notas para a IA corrigir de uma vez; correção troca o trecho, nota sem trecho exato continua aberta e contada. Anotações locais, exportar Markdown/JSON, importar, viajam no projeto.
+- **Dicionário do livro:** verbete por termo do glossário com exemplos do próprio livro, ocorrências e proibidos; baixa em Markdown.
+- **Impressão A4 frente e verso:** margem interna espelhada para encadernar (20/25/30 mm), capítulo em página nova, número de página.
+- **Projeto em arquivo único:** livro, glossário, memória, biblioteca e anotações num JSON só para outra pessoa continuar — sem chave de API, com aviso de que contém o texto.
+- **Referência jurídica brasileira pública:** busca nas fontes oficiais (LexML, Planalto, Senado, Câmara), leis conhecidas por URN LexML conferida, artigo colado vira referência com artigo e linhas numeradas verificáveis — **abaixo do livro oficial e do glossário**, sem aconselhamento jurídico.
+- **Acessibilidade:** fonte para dislexia (só baixa se ligar), contraste alto, texto grande, menos movimento, voz da interface com a voz do aparelho. **Offline de verdade:** pré-cache enxuto de telas/motores/cenas (tutorial pesado fora, ~1,5 MB de SVG a menos), botão “Guardar para usar offline”, CDN versionado em cache de execução; vídeo/música seguem de rede, dito na tela.
+- Rodapé compacto, música de um player só, scroll e manifesto intactos. Abertura 2.288 bytes. READMEs das 34 línguas com a frase nova traduzida, paridade de 145 linhas. Limpeza/rewrite limpo no final da implementação, como regra. Cache `extra1`, SW v36.
 ## 07/12/2026 — Leitor foliate-js, busca Pagefind local, Lanczos e manga-ocr opcional
 
 - **Ler aqui mesmo:** EPUB/MOBI/CBZ abrem com **foliate-js** lazy — só baixa quando a pessoa abre um livro, arquivo não sai do aparelho. **Busca estática tipo Pagefind** na biblioteca (índice invertido local, sem modelo). Página pequena de mangá/comic ganha **upscale Lanczos** leve. **manga-ocr (~117 MB)** é só opção com aviso, nunca padrão. Código limpo só no final, quando tudo estiver decidido — igual manutenção de carro: primeiro implementar/decidir, depois o rewrite final. Cache `leitor1`, SW v35.

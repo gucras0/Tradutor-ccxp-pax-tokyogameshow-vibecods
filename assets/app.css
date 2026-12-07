@@ -90,3 +90,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .graph-node{cursor:pointer}
 .graph-node:focus-visible{outline:3px solid #f4c542;outline-offset:2px}
 .graph-label{font-size:10px;fill:#3a2f14}
+
+/* Acessibilidade: dislexia, contraste, texto grande, menos movimento */
+html.a11y-dislexia body,html.a11y-dislexia button,html.a11y-dislexia input,html.a11y-dislexia select,html.a11y-dislexia textarea{font-family:OpenDyslexic,Verdana,Tahoma,sans-serif;letter-spacing:.04em;word-spacing:.08em;line-height:1.6}
+html.a11y-grande{font-size:118%}
+html.a11y-contraste #dialogue,html.a11y-contraste #credits-end,html.a11y-contraste #language-box{background:#000}
+html.a11y-contraste .card,html.a11y-contraste .upload-row{background:#fff;color:#000;border:2px solid #000}
+html.a11y-contraste button{background:#ffe600;color:#000;border:2px solid #000}
+html.a11y-contraste button.secondary{background:#fff;color:#000}
+html.a11y-contraste a{color:#7dd3fc;text-decoration:underline}
+html.a11y-contraste .card a{color:#0033cc}
+html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{transition:none!important;scroll-behavior:auto!important}
+/* Leitor ao tocar + dicionário: parágrafos tocáveis, verbetes legíveis */
+.tap-para{cursor:pointer;padding:8px;border-radius:10px}
+.tap-para:hover,.tap-para:focus-visible{background:#fff3cf;outline:3px solid #b8860b}
+.verbete{border-top:1px solid #e3d5a8;padding:8px 0}

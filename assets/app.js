@@ -1,14 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=leitor1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=leitor1';
-import {createFilm} from './filme.js?v=leitor1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=leitor1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=leitor1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=leitor1';
+import {AI_PROVIDERS} from './providers.js?v=extra1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=extra1';
+import {createFilm} from './filme.js?v=extra1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=extra1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=extra1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=extra1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=extra1';
+let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=leitor1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=extra1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -32,7 +34,7 @@ const statsQueue=[];let statsTimer=null;
 function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,...(aparelho?{aparelho}:{}),...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:''},learnLanguage:''};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:''},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:''};
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
@@ -109,7 +111,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=leitor1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=extra1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -118,11 +120,45 @@ function renderUploads(){
   button('Apagar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    await Promise.allSettled([library.clear(),m.memoryStore.clear(),m.resumeStore.clear(),learn.graphStore.clear(),learn.sessionStore.clear()]);
-   state.library=[];state.memoryCount=0;state.resume=null;state.learn.graph=learn.createGraph();state.learn.session=null;
+   state.library=[];state.memoryCount=0;state.resume=null;state.annotations=[];saveAnnotations();state.learn.graph=learn.createGraph();state.learn.session=null;
    state.libraryStatus='Apagado: biblioteca, memória, retomada e grafo saíram deste aparelho.';render();
   },'secondary'));
  priv.append(privRow,el('small','A chave de API nunca é guardada: vive só na aba aberta e vai direto para a IA que você escolheu. O livro também: só para essa IA, em trechos.'));
  bar.append(priv);
+ // Acessibilidade + offline: preferências neste aparelho, voz do aparelho.
+ const acc=el('div',null,'library');
+ acc.append(el('strong','Acessibilidade'),
+  el('small','Fonte amigável à dislexia, contraste alto, texto grande e menos movimento. Fica guardado só neste aparelho.'));
+ const mkA11y=(label,key)=>{const l=el('label');const t=el('input');t.type='checkbox';t.checked=!!a11y[key];
+  t.onchange=()=>{a11y=saveA11y(localStorage,{...a11y,[key]:t.checked});applyA11y(a11y);render()};
+  l.append(t,document.createTextNode(' '+label));return l};
+ acc.append(mkA11y('Fonte para dislexia','dislexia'),mkA11y('Contraste alto','contraste'),
+  mkA11y('Texto grande','grande'),mkA11y('Menos movimento','movimento'),
+  mkA11y('Ler a tela em voz alta ao trocar de cena','voz'));
+ const voiceRow=el('div',null,'grid');
+ voiceRow.append(button('Ouvir esta tela',()=>speakInterface(`${$('speaker').textContent}. ${$('text').textContent} ${state.status||''}`),'secondary'),
+  button('Parar a voz',()=>stopInterfaceVoice(),'secondary'));
+ acc.append(voiceRow);
+ const off=el('div',null,'library');
+ off.append(el('strong','Offline de verdade'),
+  el('small',navigator.onLine?'Você está online agora. Guarde o site no aparelho e ele abre sem internet depois: telas, motores e biblioteca local. Vídeo das cenas e música continuam precisando de rede.':'Você está offline: o site guardado neste aparelho continua abrindo. Biblioteca, memória e grafo locais seguem aqui.'));
+ if(state.offlineStatus)off.append(el('small',state.offlineStatus));
+ off.append(button('Guardar para usar offline',async()=>{
+   try{
+    if(!('serviceWorker' in navigator))throw new Error('Este navegador não guarda site offline.');
+    const reg=await navigator.serviceWorker.ready;
+    const sw=reg.active||navigator.serviceWorker.controller;
+    if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
+    state.offlineStatus='Guardando telas e motores neste aparelho…';renderUploads();
+    const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
+     ch.port1.onmessage=e=>resolve(e.data);setTimeout(()=>reject(new Error('Demorou demais para guardar.')),30000);
+     sw.postMessage({type:'precache'},[ch.port2])});
+    state.offlineStatus=reply?.ok?`Guardado: ${reply.cached} arquivos neste aparelho. Sem internet, o site abre igual.`:'Não deu para guardar tudo agora.';
+   }catch(e){state.offlineStatus=e.message}
+   render();
+  },'secondary'));
+ acc.append(off);
+ bar.append(acc);
 }
 // Audiolivro sempre visível na tela final, junto da exportação: antes de
 // traduzir explica o que faz e mostra a advertência; depois da tradução
@@ -425,6 +461,256 @@ function renderReaderCard(){
  card.append(input,mount,el('small','Busca estática local na biblioteca:'),searchInput,results);
  return card;
 }
+
+// Leitor com tradução ao tocar + dicionário do livro + impressão A4 +
+// projeto em arquivo único (leitura.js). Glossário manda na consulta.
+async function tapLookup(word){
+ const leitura=await load('leitura'),m=await load('memoria');
+ const memory=await m.memoryStore.list().catch(()=>[]);
+ state.tapWord=word;
+ state.tapResult=leitura.lookupTerm(word,{glossary:state.project?.glossary||[],memory,pairs:leitura.alignedPairs(state.project)});
+ render();
+}
+function wordAtPoint(event){
+ const sel=getSelection();const selected=sel?.toString().trim();
+ if(selected&&selected.length<80)return selected;
+ const range=document.caretRangeFromPoint?.(event.clientX,event.clientY);
+ const node=range?.startContainer;
+ if(node?.nodeType===3){
+  const text=node.textContent;let i=range.startOffset;
+  const isWord=c=>/[\p{L}\p{N}'-]/u.test(c||'');
+  while(i>0&&isWord(text[i-1]))i--;
+  let j=i;while(j<text.length&&isWord(text[j]))j++;
+  return text.slice(i,j);
+ }
+ return '';
+}
+function renderTapReaderCard(project){
+ const card=el('div',null,'card');
+ card.append(el('strong','Ler tocando: tradução da palavra'),
+  el('small','Toque numa palavra da tradução: primeiro o glossário responde (o livro oficial manda), depois a memória, depois o trecho original × tradução.'));
+ const searchRow=el('div',null,'grid');
+ const input=el('input');input.placeholder='Ou digite a palavra…';input.value=state.tapWord;
+ input.oninput=()=>state.tapWord=input.value;
+ searchRow.append(input,button('Consultar',()=>tapLookup(state.tapWord),'secondary'));
+ card.append(searchRow);
+ if(state.tapResult){
+  const r=state.tapResult,box=el('div',null,'verbete');
+  if(!r.found)box.append(el('p',`“${r.word}” não apareceu no glossário, na memória nem no livro. Termo sem fonte fica provisório — nada de inventar.`));
+  else{
+   if(r.original||r.translation)box.append(el('strong',`${r.original} = ${r.translation}`));
+   box.append(el('small',`Fonte da resposta: ${r.source}${r.termSource?` · termo de: ${r.termSource}`:''}${r.forbidden?.length?` · não usar: ${r.forbidden.join(', ')}`:''}`));
+   for(const ex of r.examples)box.append(el('small',`Original${ex.page?` (p. ${ex.page})`:''}: ${ex.source}`),el('small',`Tradução: ${ex.translation}`));
+  }
+  card.append(box);
+ }
+ const pairsBox=el('div');
+ load('leitura').then(leitura=>{
+  if(!pairsBox.isConnected)return;
+  const pairs=leitura.alignedPairs(project).filter(x=>x.translation).slice(0,60);
+  pairsBox.replaceChildren(...pairs.map(pair=>{
+   const para=el('p',pair.translation,'tap-para');para.tabIndex=0;
+   para.title='Toque numa palavra';
+   para.onclick=e=>{const w=wordAtPoint(e);if(w)tapLookup(w)};
+   para.onkeydown=e=>{if(e.key==='Enter')tapLookup(getSelection()?.toString()||pair.translation.split(/\s+/)[0])};
+   return para;
+  }));
+ }).catch(()=>{});
+ card.append(pairsBox);
+ return card;
+}
+function renderDictionaryCard(project){
+ const card=el('div',null,'card');
+ card.append(el('strong','Dicionário do livro'),
+  el('small','Cada termo do glossário vira verbete, com exemplos do próprio livro. Onde conflitar com o livro oficial, vale o livro.'));
+ const search=el('input');search.type='search';search.placeholder='Procurar verbete…';search.value=state.dictQuery;
+ search.oninput=()=>{state.dictQuery=search.value;render();const n=document.querySelector('[data-dict-search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
+ search.dataset.dictSearch='1';card.append(search);
+ const box=el('div');card.append(box);
+ load('leitura').then(leitura=>{
+  if(!box.isConnected)return;
+  const entries=leitura.buildDictionary(project)
+   .filter(e=>!state.dictQuery.trim()||leitura.norm(e.original+' '+e.translation).includes(leitura.norm(state.dictQuery)));
+  box.replaceChildren(el('small',entries.length?`${entries.length} ${plural(entries.length,'verbete','verbetes')}.`:'Nenhum verbete: glossário vazio ou busca sem resultado.'),
+   ...entries.slice(0,80).map(e=>{
+    const v=el('div',null,'verbete');
+    v.append(el('strong',`${e.original} = ${e.translation}`),
+     el('small',`${e.occurrences}x no original · ${e.translatedCount}x na tradução${e.source?` · fonte: ${e.source}`:''}${e.forbidden.length?` · não usar: ${e.forbidden.join(', ')}`:''}`));
+    for(const ex of e.examples.slice(0,2))v.append(el('small',`“${ex.source}”`),...(ex.translation?[el('small',`“${ex.translation}”`)]:[]));
+    return v;
+   }));
+ }).catch(()=>{});
+ card.append(button('Baixar dicionário (.md)',async()=>{
+  const leitura=await load('leitura');
+  download('dicionario-do-livro.md',new TextEncoder().encode(leitura.dictionaryMarkdown(leitura.buildDictionary(project),{title:`Dicionário — ${project.pdfName||'livro'}`})),'text/markdown');
+ },'secondary'));
+ return card;
+}
+function renderPrintCard(project){
+ const card=el('div',null,'card');
+ card.append(el('strong','Imprimir: caderno A4 frente e verso'),
+  el('small','Margem interna maior para encadernar, espelhada frente/verso, capítulo em página nova e número de página. Imprima virando na borda longa e confira a primeira folha.'));
+ const gutter=el('select');
+ gutter.innerHTML='<option value="20">Margem interna 20 mm (grampo)</option><option value="25">Margem interna 25 mm (espiral)</option><option value="30">Margem interna 30 mm (brochura)</option>';
+ gutter.value=String(state.gutterMm);gutter.onchange=()=>state.gutterMm=Number(gutter.value);
+ card.append(gutter);
+ const row=el('div',null,'grid');
+ const build=async()=>{
+  const leitura=await load('leitura'),api=await load('api');
+  const chapters=state.chapters.length?state.chapters:api.splitChapters(api.translatedPages(project));
+  return leitura.printHtml({title:(project.pdfName||'Livro traduzido').replace(/\.pdf$/i,''),chapters,gutterMm:state.gutterMm,duplex:true});
+ };
+ row.append(button('Abrir para imprimir',async()=>{
+   const html=await build();const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+   const win=open(url,'_blank');if(!win)download('livro-a4-frente-verso.html',new TextEncoder().encode(html),'text/html');
+   state.status='Caderno A4 aberto: imprimir frente e verso, borda longa.';render();
+  }),
+  button('Baixar HTML de impressão',async()=>download('livro-a4-frente-verso.html',new TextEncoder().encode(await build()),'text/html'),'secondary'));
+ card.append(row);
+ return card;
+}
+function renderShareProjectCard(){
+ const card=el('div',null,'card');
+ card.append(el('strong','Compartilhar projeto em arquivo único'),
+  el('small','Um arquivo só com livro, glossário, memória e biblioteca, para outra pessoa continuar de onde você parou. ⚠ Contém o texto do livro: compartilhe só com quem pode ler. Chave de API nunca entra.'));
+ const row=el('div',null,'grid');
+ row.append(button('Baixar projeto (.json)',async()=>{
+   const leitura=await load('leitura'),m=await load('memoria');
+   download('projeto-tradutor.json',new TextEncoder().encode(leitura.exportProjectBundle({
+    project:state.project,memory:await m.memoryStore.list().catch(()=>[]),library:state.library,
+    type:state.type||'livro',source:state.source,target:state.target,formats:state.formats,annotations:state.annotations})),'application/json');
+   state.status='Projeto baixado num arquivo só, sem chave de API.';render();
+  },'secondary'));
+ const input=el('input');input.type='file';input.accept='.json,application/json';
+ input.onchange=async()=>{
+  try{
+   const leitura=await load('leitura'),m=await load('memoria'),api=await load('api');
+   const bundle=leitura.parseProjectBundle(await input.files[0].text());
+   if(bundle.project){state.project=bundle.project;state.chapters=api.splitChapters(api.translatedPages(bundle.project))}
+   state.type=bundle.type||state.type;state.source=bundle.source||state.source;
+   state.target=bundle.target||state.target;state.formats=bundle.formats.length?bundle.formats:state.formats;
+   if(bundle.memory.length&&!autoSaveOff(localStorage))await m.memoryStore.saveAll(bundle.memory.map(s=>({id:s.id||m.segmentId(s.source,s.target||state.target),...s}))).catch(()=>{});
+   for(const item of bundle.library)if(!autoSaveOff(localStorage))await library.save(makeItem(item)).catch(()=>{});
+   state.library=await library.list().catch(()=>state.library);
+   if(bundle.annotations?.length){const ids=new Set(state.annotations.map(a=>a.id));state.annotations.push(...bundle.annotations.filter(a=>!ids.has(a.id)));saveAnnotations()}
+   state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;
+   state.status='Projeto importado: livro, glossário, memória e biblioteca no lugar. Continue de onde a outra pessoa parou.';
+  }catch(e){state.status=e.message}
+  render();
+ };
+ card.append(row,el('small','Importar projeto de outra pessoa:'),input);
+ return card;
+}
+
+function saveAnnotations(){try{localStorage.setItem('tradutor-anotacoes-v1',JSON.stringify(state.annotations))}catch{}}
+function renderAnnotationsCard(project){
+ const card=el('div',null,'card');
+ const open=state.annotations.filter(a=>a.status!=='resolvida');
+ card.append(el('strong',`Anotações de revisão (${open.length} ${plural(open.length,'aberta','abertas')})`),
+  el('small','Marque um trecho da tradução, comente o que está errado e mande todas as notas para a sua IA corrigir de uma vez só. As anotações ficam neste aparelho; exporte para guardar ou mandar para outra pessoa.'));
+ const excerpt=el('textarea');excerpt.rows=3;excerpt.placeholder='Trecho marcado (selecione no leitor acima e aperte “Usar seleção”, ou cole aqui)…';
+ excerpt.value=state.noteExcerpt;excerpt.oninput=()=>state.noteExcerpt=excerpt.value;
+ const comment=el('textarea');comment.rows=2;comment.placeholder='Comentário: o que corrigir e por quê…';
+ comment.value=state.noteComment;comment.oninput=()=>state.noteComment=comment.value;
+ const kind=el('select');
+ kind.innerHTML='<option value="erro">Erro</option><option value="termo">Termo do glossário</option><option value="estilo">Estilo</option><option value="duvida">Dúvida</option>';
+ kind.value=state.noteKind;kind.onchange=()=>state.noteKind=kind.value;
+ const row=el('div',null,'grid');
+ row.append(button('Usar seleção',()=>{const sel=getSelection()?.toString().trim();
+   if(sel){state.noteExcerpt=sel;render()}else{state.status='Selecione um trecho no leitor tocável acima primeiro.';render()}},'secondary'),
+  button('Adicionar anotação',async()=>{
+   try{const leitura=await load('leitura');
+    state.annotations.push(leitura.makeAnnotation({excerpt:state.noteExcerpt,comment:state.noteComment,kind:state.noteKind}));
+    state.noteExcerpt='';state.noteComment='';saveAnnotations();
+    state.status='Anotação guardada neste aparelho.';
+   }catch(e){state.status=e.message}
+   render();
+  }));
+ card.append(excerpt,comment,kind,row);
+ for(const a of state.annotations){
+  const box=el('div',null,'verbete');
+  box.append(el('strong',`[${a.kind}] ${a.status}`),el('small',`“${a.excerpt}”`),el('small',a.comment));
+  if(a.correction)box.append(el('small',`Correção: “${a.correction}”`));
+  box.append(button('Apagar nota',()=>{state.annotations=state.annotations.filter(x=>x.id!==a.id);saveAnnotations();render()},'secondary'));
+  card.append(box);
+ }
+ const actions=el('div',null,'grid');
+ actions.append(button('Enviar notas para a IA corrigir de uma vez',async()=>{
+   if(!open.length){state.status='Nenhuma anotação aberta para corrigir.';render();return}
+   if(!state.apiKey){state.status='Para a IA corrigir, coloque sua chave de API na etapa da IA. A chave é sua e continua sua.';render();return}
+   try{
+    const leitura=await load('leitura'),api=await load('api'),m=await load('memoria');
+    state.status=`Mandando ${open.length} ${plural(open.length,'nota','notas')} para a sua IA corrigir de uma vez…`;render();
+    const reply=await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,
+     prompt:leitura.buildAnnotationFixPrompt(project,state.annotations)});
+    const result=leitura.applyAnnotationFixes(project,state.annotations,leitura.parseAnnotationFixes(reply));
+    saveAnnotations();
+    state.chapters=api.splitChapters(api.translatedPages(project));
+    if(!autoSaveOff(localStorage)){
+     await m.memoryStore.saveAll(m.segmentsFromProject(project,state.target)).catch(()=>{});
+     await m.resumeStore.save(m.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
+    }
+    state.status=`Correções aplicadas: ${result.applied}. ${result.missing?`${result.missing} ${plural(result.missing,'nota não achou o trecho exato e continua aberta','notas não acharam o trecho exato e continuam abertas')} — confira e ajuste o trecho marcado.`:'Todas as notas resolvidas.'} Reexporte nos formatos marcados quando quiser.`;
+   }catch(e){state.status=`Parou aqui: ${e.message}`}
+   render();
+  }),
+  button('Exportar anotações (.md)',async()=>{const leitura=await load('leitura');
+   download('anotacoes-revisao.md',new TextEncoder().encode(leitura.annotationsMarkdown(state.annotations)),'text/markdown')},'secondary'),
+  button('Exportar anotações (.json)',async()=>{const leitura=await load('leitura');
+   download('anotacoes-revisao.json',new TextEncoder().encode(leitura.exportAnnotations(state.annotations)),'application/json')},'secondary'));
+ const input=el('input');input.type='file';input.accept='.json,application/json';
+ input.onchange=async()=>{try{const leitura=await load('leitura');
+   const imported=leitura.parseAnnotationsImport(await input.files[0].text());
+   const ids=new Set(state.annotations.map(a=>a.id));
+   state.annotations.push(...imported.filter(a=>!ids.has(a.id)));saveAnnotations();
+   state.status=`${imported.length} ${plural(imported.length,'anotação importada','anotações importadas')}.`;
+  }catch(e){state.status=e.message}render()};
+ card.append(actions,el('small','Importar anotações de outra pessoa:'),input);
+ return card;
+}
+
+function renderLegalCard(){
+ const card=el('div',null,'card');
+ card.append(el('strong','Referência jurídica brasileira pública'),
+  el('small','Busque a legislação nas fontes oficiais, copie o artigo e guarde como referência com artigo e linha verificáveis. Hierarquia: livro oficial e glossário mandam; legislação pública fica abaixo deles. Não é aconselhamento jurídico.'));
+ const query=el('input');query.placeholder='Buscar lei, artigo ou tema (ex.: LGPD art. 7)…';query.value=state.legalQuery;
+ query.oninput=()=>state.legalQuery=query.value;
+ const links=el('div',null,'grid');
+ card.append(query,links);
+ load('juridico').then(j=>{
+  if(!links.isConnected)return;
+  const paint=()=>{
+   links.replaceChildren(...j.legalSearchLinks(state.legalQuery).map(link=>{
+    const a=el('a',link.name);a.href=link.url;a.target='_blank';a.rel='noopener';return a;
+   }),...j.KNOWN_LAWS.map(law=>{
+    const a=el('a',law.name);a.href=j.lexmlUrl(law.urn);a.target='_blank';a.rel='noopener';return a;
+   }));
+  };
+  query.oninput=()=>{state.legalQuery=query.value;paint()};
+  paint();
+ }).catch(()=>{});
+ const law=el('input');law.placeholder='Nome da lei (ex.: LGPD — Lei nº 13.709/2018)';law.value=state.legalLaw;law.oninput=()=>state.legalLaw=law.value;
+ const url=el('input');url.placeholder='URL oficial (LexML, Planalto, Senado, Câmara)';url.value=state.legalUrl;url.oninput=()=>state.legalUrl=url.value;
+ const text=el('textarea');text.rows=5;text.placeholder='Cole aqui o artigo copiado da fonte oficial…';
+ text.value=state.legalText;text.oninput=()=>state.legalText=text.value;
+ card.append(law,url,text,button('Guardar como referência verificável',async()=>{
+  try{
+   if(!state.legalText.trim())throw new Error('Cole o artigo da fonte oficial primeiro — sem texto, não há linha para verificar.');
+   const j=await load('juridico');
+   const ref=j.legalReferenceText({law:state.legalLaw,url:state.legalUrl,text:state.legalText});
+   const name=`juridico-${(state.legalLaw||'legislacao').toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,60)}.md`;
+   const item=makeItem({name,text:ref.text});
+   await library.save(item).catch(()=>{});
+   state.library=await library.list().catch(()=>state.library);
+   if(!state.files.some(x=>x.libraryId===item.id))
+    state.files.push({file:new File([ref.text],name,{type:'text/markdown'}),role:'referencia',libraryId:item.id,libraryText:ref.text});
+   const arts=ref.articles.map(a=>`art. ${a.article} (linha ${a.startLine})`).join(', ');
+   state.status=`Referência jurídica guardada (${ref.lines} linhas${arts?`; ${arts}`:''}), abaixo do livro oficial e do glossário.`;
+  }catch(e){state.status=e.message}
+  render();
+ },'secondary'));
+ return card;
+}
 function renderBookToolsCard(){
  const wrap=el('div');
  const mem=el('div',null,'card');
@@ -457,7 +743,7 @@ function renderBookToolsCard(){
     state.status='Retomado. Confira lado a lado, edite e reexporte — ou aperte Estou com sorte para continuar traduzindo o que falta.';render();
    }));
  }
- wrap.append(mem);
+ wrap.append(mem,renderShareProjectCard(),renderLegalCard());
  if(!state.project)return wrap;
  const project=state.project;
  const review=el('div',null,'card');
@@ -501,7 +787,7 @@ function renderBookToolsCard(){
   checkBox.replaceChildren(el('small',issues.length?`Conferência de números, nomes e termos — ${issues.length} ${plural(issues.length,'ponto','pontos')} para olhar:`:'Conferência de números, nomes e termos: nada sumiu.'),
    ...issues.slice(0,30).map(i=>el('small','⚠ '+i)));
  }).catch(()=>{});
- wrap.append(tools);
+ wrap.append(tools,renderTapReaderCard(project),renderAnnotationsCard(project),renderDictionaryCard(project),renderPrintCard(project));
  return wrap;
 }
 function render(){
@@ -582,7 +868,7 @@ async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}=
  }
  return glossary;
 }
-function go(n){state.scene=Math.max(0,Math.min(4,n));render()}
+function go(n){state.scene=Math.max(0,Math.min(4,n));render();if(a11y.voz)speakInterface(`${$('speaker').textContent}. ${$('text').textContent}`)}
 async function start(){
  if(state.type==='aprender')return startLearn();
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);

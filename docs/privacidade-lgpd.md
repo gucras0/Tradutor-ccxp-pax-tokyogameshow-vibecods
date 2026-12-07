@@ -100,3 +100,13 @@ antes se quiser guardar.
 
 Dúvida ou pedido sobre privacidade: abra uma issue no repositório.
 Sem dado pessoal na issue, por favor — issue é pública.
+
+## Leitura, anotações, acessibilidade e offline
+
+Anotações de revisão e preferências de acessibilidade (fonte, contraste,
+texto grande, movimento, voz) ficam só neste aparelho e entram no
+**Apagar tudo**. O arquivo único de projeto contém o texto do livro,
+glossário, memória, biblioteca e anotações — quem baixa decide com quem
+compartilha; chave de API nunca entra nele. Guardar o site para offline
+pré-cacheia telas e motores no navegador; nenhum dado novo sai do
+aparelho por isso.
