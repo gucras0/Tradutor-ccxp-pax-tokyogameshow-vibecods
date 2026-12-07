@@ -23,4 +23,6 @@ assert.doesNotMatch(css,/station/,'sem CSS da barra do topo');
 assert.match(app,/for\(const \[id,ty\] of Object\.entries\(TYPES\)\)/,'livro, mangá, comic, legenda e Aprender no menu inicial');
 assert.doesNotMatch(app,/filter\(\(\[id\]\)=>id!=='aprender'\)/,'Aprender de volta ao menu inicial');
 assert.match(app,/bar\.hidden=!state\.files\.length&&state\.scene<2/,'uploads vazio fora das primeiras telas');
+assert.match(css,/body\.skin-utilitaria #dialogue\{background:rgba\(246,241,231,\.96\)/,'todo texto com fundo opaco sobre as capas');
+assert.match(css,/\.help-line\{opacity:1;color:#333;background:#fff/,'ajuda com fundo e contraste');
 console.log('android-retrato.test.mjs OK — nada cobrindo o texto, escala enxuta');

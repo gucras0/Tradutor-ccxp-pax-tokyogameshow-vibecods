@@ -29,6 +29,7 @@ small{color:#4b5563}
 .langbox select{min-height:52px;font:inherit;font-size:16px;border-radius:999px;border:0;padding:10px 16px;background:#f4c542;color:#17243d;font-weight:700;max-width:100%}
 [dir=rtl] main{text-align:right}
 [dir=rtl] ul{padding-left:0;padding-right:1.2em}
+main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;padding:14px 16px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -162,7 +163,7 @@ small{color:#4b5563}
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 34 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=otim1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=fundo1';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();
