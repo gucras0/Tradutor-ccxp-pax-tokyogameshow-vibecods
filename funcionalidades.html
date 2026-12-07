@@ -100,6 +100,8 @@ small{color:#4b5563}
 <li data-i18n="f57">Revisão lado a lado, original × tradução, com edição salva e reexportação sem retraduzir.</li>
 <li data-i18n="f58">Anotações de revisão: marcar o trecho, comentar (erro, termo, estilo, dúvida) e mandar todas as notas para a IA corrigir de uma vez.</li>
 <li data-i18n="f59">Relatórios de procedência, alinhamento e divergências para conferir antes de imprimir.</li>
+<li data-i18n="f92">Relatório visual exportável: tradução e aprendizado viram slides HTML bonitos num arquivo só, para mostrar, guardar ou imprimir.</li>
+<li data-i18n="f99">Revisão CAT no celular: original em cima com glossário destacado e tocável, tradução editável embaixo e prévia da memória de tradução.</li>
 </ul></section>
 <section id="leitor"><h2 data-i18n="f60">Leitor e dicionário do livro</h2>
 <ul>
@@ -138,6 +140,14 @@ small{color:#4b5563}
 <li data-i18n="f87">Depois: livro inteiro de ponta a ponta, OCR em página real, audiolivro e MP3 com chave própria, e os modelos locais opcionais em aparelho de verdade.</li>
 <li data-i18n="f88">Fora do roadmap: servidor pesado, baixar livro protegido e robô de WhatsApp. Só o que roda no GitHub Pages, no navegador da pessoa.</li>
 </ul>
+<h3 data-i18n="f93">Como usar, passo a passo</h3>
+<ol>
+<li data-i18n="f94">1. Escolha o tipo no menu inicial: livro de RPG, mangá, comic, legenda ou Aprender com o livro.</li>
+<li data-i18n="f95">2. Escolha sua IA e, se quiser automatizar, coloque sua chave — ela fica só na aba.</li>
+<li data-i18n="f96">3. Envie os arquivos e marque Traduzir ou Referência; referência oficial manda no glossário.</li>
+<li data-i18n="f97">4. Escolha as línguas e aperte Estou com sorte; confira lado a lado e exporte no formato que quiser.</li>
+<li data-i18n="f98">5. Para aprender: escreva tema e objetivo, responda ao diagnóstico e siga os passos; o grafo e a revisão ficam no aparelho.</li>
+</ol>
 <p><a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues">GitHub — tickets</a></p></section>
 <div class="final">
 <p data-i18n="f80">Explicado. Aperta e vai para a outra versão — com história, a funcional, que traduz, ensina, diagrama e imprime. Aperta de novo lá e volta:</p>
@@ -150,7 +160,7 @@ small{color:#4b5563}
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 34 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=obs1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=util1';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();

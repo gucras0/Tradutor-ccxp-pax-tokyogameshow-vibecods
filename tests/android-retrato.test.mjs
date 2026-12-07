@@ -14,7 +14,7 @@ assert.match(mobile,/#dialogue\{flex:1 1 auto;min-height:0;overflow-y:auto;touch
 assert.match(mobile,/#credits-end\{flex:0 0 auto;max-height:148px\}/,'rodapé compacto no fluxo');
 assert.doesNotMatch(mobile,/\.uploads\{position:fixed/,'sem bolha fixa cobrindo texto');
 assert.match(css,/#music-bg iframe\{width:200px;height:200px/,'música intacta');
-assert.match(mobile,/#stage\{flex:0 1 24svh/,'cena menor, mais conteúdo');
+assert.match(css,/body\.skin-utilitaria #stage\{display:none/,'padrão utilitário sem cena');assert.match(css,/body\.skin-historia #stage/,'historinha é skin opcional');
 assert.match(mobile,/#text\{font-size:1\.02rem/,'texto legível terceira idade');
 assert.match(mobile,/#music-bg\{flex:0 0 96px/,'player visual menor, iframe 200 intacto');
 assert.match(mobile,/#credits-end\{max-height:104px/,'rodapé mais compacto');

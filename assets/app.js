@@ -1,17 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=obs1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=obs1';
-import {createFilm} from './filme.js?v=obs1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=obs1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=obs1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=obs1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=obs1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=obs1';
+import {AI_PROVIDERS} from './providers.js?v=util1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=util1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=util1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=util1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=util1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=util1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=util1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=obs1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=util1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -21,7 +20,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
  box.append(lab,sel);$('app').append(box);
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
- const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a id="band-link" href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" id="uniao-link" href="funcionalidades.html?lang=pt-BR">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md" id="privacy-link">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a></small>';
+ const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a id="band-link" href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" id="uniao-link" href="funcionalidades.html?lang=pt-BR">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md" id="privacy-link">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a> · <button type="button" id="story-toggle" class="story-btn">skin com historinha</button></small>';
  end.append(credits);$('app').append(end);
  const uniaoBtn=$('uniao-link');if(uniaoBtn)uniaoBtn.onclick=e=>{e.preventDefault();toggleSkin()};}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
@@ -78,7 +77,18 @@ function paintSkin(){
  const btn=skinEl.querySelector('.skin-toggle');if(btn)btn.textContent=t('soviet','botão da união soviética');
 }
 createMusic({bgMount:$('credits-end')}); // persistente fora do diálogo: cena não move nem recarrega
-const film=createFilm({stage:$('stage'),img:$('goat')});
+// Padrão utilitário direto; visual novel é skin opcional.
+let storySkin=false;try{storySkin=localStorage.getItem('tradutor-skin-v1')==='historia'}catch{}
+let film=null;
+async function applyStorySkin(){
+ document.body.classList.toggle('skin-historia',storySkin);
+ document.body.classList.toggle('skin-utilitaria',!storySkin);
+ const stage=$('stage');if(stage)stage.hidden=!storySkin;
+ const btn=$('story-toggle');if(btn){btn.textContent=t('storySkin','skin com historinha');btn.setAttribute('aria-pressed',String(storySkin))}
+ if(storySkin&&!film){const m=await load('filme');film=m.createFilm({stage:$('stage'),img:$('goat')});film.setScene(state.scene)}
+}
+const storyBtn=$('story-toggle');
+if(storyBtn)storyBtn.onclick=async()=>{storySkin=!storySkin;try{localStorage.setItem('tradutor-skin-v1',storySkin?'historia':'utilitario')}catch{}await applyStorySkin();render()};
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
 // Eventos em lote (economia de KV): junta por 3s e manda um POST só;
 // ao sair da página, descarrega o que tiver.
@@ -116,6 +126,14 @@ async function exportObsidian(){
  const graph=state.learn.graph?.nodes?.length?state.learn.graph:await learn.graphStore.load().catch(()=>state.learn.graph);
  const files=buildObsidianVault({library:state.library,graph});
  download('cofre-obsidian-tradutor.zip',createZip(files),'application/zip');
+}
+
+// Relatório visual: tradução + aprendizado em slides HTML num
+// arquivo só (assets/relatorio.js sob demanda).
+async function exportVisualReport(){
+ const r=await load('relatorio');
+ const html=r.buildVisualReport({project:state.project,learn:{graph:state.learn.graph,passos:state.learn.passos,exam:state.learn.exam,topic:state.learnTopic,goal:state.learnGoal},libraryCount:state.library.length,annotations:state.annotations});
+ download('relatorio-visual-tradutor.html',new TextEncoder().encode(html),'text/html;charset=utf-8');
 }
 function renderUploads(){
  let bar=$('uploads');
@@ -178,7 +196,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=obs1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=util1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -637,6 +655,7 @@ function renderLearnCard(){
  const row=el('div',null,'grid');
  row.append(button('Exportar grafo',async()=>{const learn=await load('aprender');download('grafo-aprendizado.json',new TextEncoder().encode(learn.exportGraph(L.graph)),'application/json')},'secondary'),
    button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'),
+   button('Exportar relatório visual (HTML)',()=>exportVisualReport(),'secondary'),
   button('Apagar grafo',async()=>{const learn=await load('aprender');await learn.graphStore.clear().catch(()=>{});await learn.sessionStore.clear().catch(()=>{});L.graph=learn.createGraph();L.session=null;render()},'secondary'));
  const importInput=el('input');importInput.type='file';importInput.accept='.json,application/json';
  importInput.onchange=async()=>{try{const learn=await load('aprender');L.graph=learn.mergeGraph(L.graph,learn.parseGraphImport(await importInput.files[0].text()));await saveGraph(learn);state.status='Grafo importado e juntado ao seu.'}catch(e){state.status=e.message}render()};
@@ -911,6 +930,24 @@ function renderLegalCard(){
  },'secondary'));
  return card;
 }
+
+// Projeto único: glossário, memória e biblioteca com os mesmos
+// nomes em todo o site, progresso visível e exportar no mesmo lugar.
+function renderProjectHub(){
+ const card=el('div',null,'card project-hub');
+ const parts=state.project?.parts||[],done=parts.filter(x=>x.translation).length;
+ const nodes=state.learn.graph?.nodes||[],learned=nodes.filter(n=>n.status==='aprendido').length;
+ const total=parts.length+nodes.length,progressTotal=done+learned;
+ card.append(el('strong','Projeto'),
+  el('small',`Glossário: ${state.project?.glossary?.length||0} termos · Memória: ${state.memoryCount} trechos · Biblioteca: ${state.library.length} referências`));
+ const prog=el('progress');prog.max=Math.max(1,total);prog.value=progressTotal;prog.setAttribute('aria-label','Progresso do projeto');
+ card.append(prog,el('small',total?`Progresso: ${progressTotal}/${total} (partes traduzidas + conceitos aprendidos)`:'Progresso: comece pelo menu inicial.'));
+ const row=el('div',null,'grid');
+ row.append(button('Exportar relatório visual (HTML)',()=>exportVisualReport(),'secondary'),
+  button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'));
+ card.append(row);
+ return card;
+}
 function renderBookToolsCard(){
  const wrap=el('div');
  const mem=el('div',null,'card');
@@ -918,7 +955,8 @@ function renderBookToolsCard(){
   el('small',`Memória de tradução neste aparelho: ${state.memoryCount} ${plural(state.memoryCount,'trecho guardado','trechos guardados')} — trecho igual não é traduzido de novo. ⚠ Limpar os dados do site apaga memória e retomada; exporte para guardar.`));
  const memRow=el('div',null,'grid');
  memRow.append(button('Exportar memória',async()=>{const m=await load('memoria');download('memoria-traducao.json',new TextEncoder().encode(m.exportMemory(await m.memoryStore.list())),'application/json')},'secondary'),
-  button('Apagar memória',async()=>{const m=await load('memoria');await m.memoryStore.clear().catch(()=>{});state.memoryCount=0;render()},'secondary'));
+  button('Apagar memória',async()=>{const m=await load('memoria');await m.memoryStore.clear().catch(()=>{});state.memoryCount=0;render()},'secondary'),
+  button('Exportar relatório visual (HTML)',()=>exportVisualReport(),'secondary'));
  const memImport=el('input');memImport.type='file';memImport.accept='.json,application/json';
  memImport.onchange=async()=>{try{const m=await load('memoria');const segs=m.parseMemoryImport(await memImport.files[0].text());await m.memoryStore.saveAll(segs);state.memoryCount=(await m.memoryStore.list()).length;state.status=`Memória importada: ${segs.length} ${plural(segs.length,'trecho','trechos')}.`}catch(e){state.status=e.message}render()};
  mem.append(memRow,el('small','Importar memória exportada:'),memImport);
@@ -947,14 +985,36 @@ function renderBookToolsCard(){
  if(!state.project)return wrap;
  const project=state.project;
  const review=el('div',null,'card');
- review.append(el('strong','Revisão lado a lado — original × tradução'),
-  el('small','Edite a tradução e salve: a memória aprende o trecho corrigido. Depois reexporte sem traduzir de novo.'));
+ review.append(el('strong','Revisão CAT — original em cima, tradução embaixo'),
+  el('small','Glossário destacado e tocável no original, prévia da memória embaixo da tradução. Edite e salve: a memória aprende o trecho corrigido.'));
  project.parts.forEach((part,i)=>{
   const row=el('div',null,'upload-row');
   row.append(el('strong',`Parte ${i+1} · páginas ${part.start}–${part.end} · ${part.status}`));
-  const original=el('textarea');original.rows=5;original.readOnly=true;original.value=part.source;
+  // GUI CAT no celular: original em cima (glossário destacado e
+  // tocável), tradução editável embaixo, prévia da memória.
+  const original=el('div',null,'cat-original');
+  const termInfo=el('small',null,'cat-term-info');
+  const terms=(project.glossary||[]).filter(g=>g.original&&part.source.toLowerCase().includes(g.original.toLowerCase()))
+   .sort((a,b)=>b.original.length-a.original.length);
+  if(terms.length){
+   const pattern=new RegExp('('+terms.map(g=>g.original.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+   for(const piece of part.source.split(pattern)){
+    const hit=terms.find(g=>g.original.toLowerCase()===piece.toLowerCase());
+    if(hit){const b=button(piece,()=>{termInfo.textContent=`${hit.original} = ${hit.translation}${hit.source?` · fonte: ${hit.source}`:' · glossário manda; livro oficial acima dele'}`},'term-highlight');b.title=`${hit.original} = ${hit.translation}`;original.append(b)}
+    else original.append(document.createTextNode(piece));
+   }
+  }else original.textContent=part.source;
   const edited=el('textarea');edited.rows=5;edited.value=part.translation||'';
-  row.append(el('small','Original'),original,el('small','Tradução (editável)'),edited,
+  const memoryPreview=el('div',null,'cat-memory');
+  load('memoria').then(async m=>{
+   if(!memoryPreview.isConnected)return;
+   const segs=await m.memoryStore.list().catch(()=>[]);
+   const hits=segs.filter(sg=>sg.source&&sg.translation&&sg.source.length>12&&(part.source.includes(sg.source)||sg.source.includes(part.source.slice(0,80)))).slice(0,3);
+   if(!hits.length){memoryPreview.append(el('small','Memória: nenhuma prévia para esta parte.'));return}
+   memoryPreview.append(el('strong','Prévia da memória'));
+   for(const sg of hits)memoryPreview.append(el('small',sg.translation.slice(0,240)),button('Usar prévia',()=>{edited.value=sg.translation},'secondary'));
+  }).catch(()=>{});
+  row.append(el('small','Original (toque num termo destacado)'),original,termInfo,el('small','Tradução (editável)'),edited,memoryPreview,
    button('Salvar edição',async()=>{
     const api=await load('api'),m=await load('memoria');
     api.setTranslation(project,i,edited.value);
@@ -1005,12 +1065,15 @@ addEventListener('unhandledrejection',e=>{state.status='Parou aqui: '+(e.reason?
 function render(){
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
- film?.setScene(state.scene);
- const goat=$('goat');goat.alt=ALTS[state.scene];$('speaker').textContent=t('speaker'+(state.scene+1),SPEAKERS[state.scene]);
- $('text').textContent=t('scene'+(state.scene+1),scenes[state.scene]);$('back').textContent=t('back','Voltar');
+ if(storySkin){film?.setScene(state.scene);const goat=$('goat');goat.alt=ALTS[state.scene];
+  $('speaker').textContent=t('speaker'+(state.scene+1),SPEAKERS[state.scene]);
+  $('text').textContent=t('scene'+(state.scene+1),scenes[state.scene])}
+ else{$('speaker').textContent=`Tradutor de Livros RPG · ${state.scene+1}/5`;
+  $('text').textContent=t('u'+(state.scene+1),['O que você quer fazer? Escolha um tipo para começar.','Escolha sua IA. Login é opcional; a chave só entra para automatizar.','Envie os arquivos e marque Traduzir ou Referência.','Escolha as línguas.','Confira, exporte ou comece a aprender.'][state.scene])}$('back').textContent=t('back','Voltar');
  $('back').disabled=state.scene===0;
- $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):t('next','Próxima página');
+ $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):(storySkin?t('next','Próxima página'):t('resume','Continuar'));
  const c=$('controls');c.replaceChildren();
+ if(state.status&&state.scene!==4){const st=el('div',explainStatus(state.status),'card status-card');st.setAttribute('role','status');st.setAttribute('aria-live','polite');c.append(st)}
  if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)});b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}c.append(grid)}
  if(state.scene===1){
   const grid=el('div',null,'grid');
@@ -1041,6 +1104,7 @@ function render(){
   const input=el('input');input.value=state[key];input.setAttribute('list','languages');input.oninput=()=>state[key]=input.value;card.append(input);c.append(card);
  }
  if(state.scene===4){
+  c.append(renderProjectHub());
   const formatsCard=el('div',null,'card formats-card');
   formatsCard.append(el('strong','Exportar o livro em:'),el('small','Marque um ou mais formatos. O PDF é o livro diagramado para imprimir; os outros são para ler, editar e guardar.'));
   const formatsTable=el('div',null,'formats-table');formatsTable.setAttribute('role','group');formatsTable.setAttribute('aria-label','Formatos de exportação');
@@ -1140,13 +1204,14 @@ $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
 // Nas 34 línguas, tradução própria do site (dicionário em assets/i18n);
 // só fora das 34 entra o Google Tradutor como reserva. O seletor
 // continua: trocar guarda a escolha neste aparelho.
-const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca", "exportObsidian": "Exportar cofre Obsidian (.zip)"};
+const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca", "exportObsidian": "Exportar cofre Obsidian (.zip)", "exportReport": "Exportar relatório visual (HTML)", "storySkin": "skin com historinha"};
 let ptMap={};
 function paintLanguage(){
  const sl=$('stats-link');if(sl)sl.textContent=t('statistics','Estatísticas');
  const band=$('band-link');if(band)band.textContent=t('bandSite','Website da banda');
  const priv=$('privacy-link');if(priv)priv.textContent=t('privacy','Privacidade (LGPD)');
  const uniao=$('uniao-link');if(uniao){uniao.textContent=t('soviet','botão da união soviética');uniao.title=dict.f80||'Skin sem historinha: cada função explicada direto, sem sair do aplicativo. Aperta de novo e volta a skin com história.';uniao.setAttribute('aria-label',`${uniao.textContent} — ${uniao.title}`)}
+ const stb=$('story-toggle');if(stb)stb.textContent=t('storySkin','skin com historinha');
  render();paintSkin();
  translateDom(document.body,ptMap);
 }
@@ -1195,4 +1260,4 @@ stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});
 load('aprender').then(async m=>{state.learn.graph=await m.graphStore.load();state.learn.session=await m.sessionStore.load().catch(()=>null);if(state.type==='aprender')render()}).catch(()=>{});
-render();
+applyStorySkin();render();

@@ -197,3 +197,35 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 .graph-map{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .graph-map:active{cursor:grabbing}
 .graph-node{cursor:pointer}
+
+/* UX Android limpo, padrão utilitário direto (sem visual novel):
+   uma coluna, hierarquia clara, um primário por tela, sem redundância.
+   A historinha é skin opcional (body.skin-historia). */
+body.skin-utilitaria #app{background:#f6f1e7}
+body.skin-utilitaria #stage{display:none!important}
+body.skin-utilitaria #dialogue{background:transparent;color:#17243d;border-top:0;padding:16px}
+body.skin-utilitaria #speaker{background:#17243d;color:#f4c542}
+body.skin-utilitaria #text{font-family:system-ui,sans-serif;font-size:1.08rem;max-width:62ch}
+body.skin-utilitaria .card{border:1px solid #d8cfba;box-shadow:0 1px 4px #17243d14}
+body.skin-utilitaria #nav{background:#f6f1e7}
+body.skin-utilitaria #nav #back{background:#fff;color:#17243d;border:2px solid #17243d}
+body.skin-utilitaria .uploads{background:#fff;color:#17243d;border-bottom:1px solid #d8cfba}
+body.skin-utilitaria .uploads .library small{color:#444}
+body.skin-historia #stage{display:flex}
+.story-btn{min-height:44px;padding:6px 14px;border-radius:999px;background:transparent;color:#ffd968;border:2px solid #f4c542;font:inherit;font-weight:700;cursor:pointer}
+body.skin-historia .story-btn{background:#f4c542;color:#17243d}
+@media(max-width:560px){
+ body.skin-utilitaria #dialogue{padding:12px}
+ body.skin-utilitaria #controls .grid{grid-template-columns:1fr 1fr}
+ body.skin-utilitaria #controls .grid button{border-radius:16px}
+ #language-box,#credits-end{border-top:1px solid #f4c54266}
+}
+
+/* GUI CAT celular: original cima, tradução baixo, termo tocável */
+.cat-original{white-space:pre-wrap;overflow-wrap:anywhere;background:#fffdf4;border:2px solid #e3d5a8;border-radius:14px;padding:12px;line-height:1.55;max-height:38svh;overflow-y:auto;touch-action:pan-y}
+button.term-highlight{display:inline;min-height:44px;padding:2px 8px;margin:0 1px;border-radius:8px;background:#fff3cf;border-bottom:3px solid #b8860b;font:inherit;font-weight:700}
+.cat-term-info{font-weight:700;color:#7a5c00}
+.cat-memory{display:grid;gap:6px;background:#f6f1e7;border:1px dashed #c9a227;border-radius:14px;padding:10px}
+
+.project-hub{border:2px solid #c9a227}
+.status-card{border-left:6px solid #b91c1c;font-weight:600}

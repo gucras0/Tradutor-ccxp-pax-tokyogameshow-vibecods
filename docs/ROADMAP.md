@@ -7,6 +7,16 @@
 - Tradução própria em 34 línguas, abertura de cerca de 2 KB, suíte de testes verde.
 - Nenhum ticket aberto na última verificação (07/12/2026).
 
+## Como usar, passo a passo
+
+1. Escolha o tipo no menu inicial: livro de RPG, mangá, comic, legenda ou Aprender com o livro.
+2. Escolha sua IA e, se quiser automatizar, coloque sua chave — ela fica só na aba.
+3. Envie os arquivos e marque Traduzir ou Referência; referência oficial manda no glossário.
+4. Escolha as línguas e aperte **Estou com sorte**; confira lado a lado e exporte no formato que quiser.
+5. Para aprender: escreva tema e objetivo, responda ao diagnóstico e siga os passos; grafo e revisão ficam no aparelho.
+
+Padrão utilitário direto, sem historinha; a visual novel é skin opcional no rodapé, e o botão da união soviética explica cada função e este roadmap.
+
 ## Agora — teste da comunidade
 
 - Android de verdade: livro pequeno com chave nova, uma página de mangá ou comic, uma legenda, Aprender com o livro.

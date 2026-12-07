@@ -1,4 +1,17 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Revisão CAT e coerência
+
+- **GUI CAT no celular:** original em cima com **glossário destacado e tocável**, tradução editável embaixo e **prévia da memória** com botão de usar.
+- **Coerência do software inteiro:** **projeto único** com glossário, memória e biblioteca sempre com os mesmos nomes, **progresso visível** no cartão do projeto, **exportar sempre no mesmo lugar** (relatório visual e cofre Obsidian) e **erro sempre do mesmo jeito** (mesma caixa de status explicando o que houve e o que fazer, em qualquer tela). Fluxo: menu inicial, tipo, IA, arquivos, línguas, conferir/exportar; estados da parte (pendente, traduzida, conferida, com problema) e das skins (utilitária padrão, historinha opcional, explicativa do botão da união soviética) sem sinônimo solto.
+
+## 07/12/2026 — Padrão utilitário, historinha opcional
+
+- **Interface Android refeita, limpa e sem redundância:** o padrão agora é **utilitário direto** — sem visual novel, uma coluna, um botão principal por tela, cada botão no seu menu. A **visual novel virou skin opcional** (botão “skin com historinha” no rodapé; aperta de novo e volta). O **botão da união soviética** continua explicando cada função e o roadmap na skin sem historinha. Música da banda no rodapé compacto, manifesto do README e glossário intactos.
+
+## 07/12/2026 — Relatório visual em slides
+
+- **Relatório visual exportável:** tradução e aprendizado viram **slides HTML bonitos num arquivo só** (capa, números crus com barras, parte a parte, glossário, aprendizado, próximo passo), com navegação por toque/teclado e impressão. Botão nas ferramentas do livro e no grafo do Aprender; gerado no aparelho.
+
 ## 07/12/2026 — Grafo interativo
 
 - **Mapa do grafo interativo:** tocar num nó abre a lição ou a revisão, arrastar move o nó, arrastar o fundo desloca, pinça/roda/botões dão zoom, recentrar volta, e o mapa atual exporta em SVG. O visualizador de diagramas (mapa/fluxo SVG/PNG) continua igual.
