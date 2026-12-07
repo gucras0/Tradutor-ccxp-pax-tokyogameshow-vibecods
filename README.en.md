@@ -76,7 +76,7 @@ The visit is a real-estate tour that never happened: Piaget, Vygotsky, Freud, Lu
 
 ## AI options
 
-The AI screen has only the Gemini, Claude, ChatGPT, IBM Watson and Muse buttons, which open in the same tab (going back returns to the visual novel), and “I already logged in, continue”. Logging in alone automates nothing inside your AI: the automatic run needs your **own API key**, in the advanced option on the same screen. The engine also accepts OpenAI-compatible providers and local-network AI (Ollama/LM Studio). Every option receives the same package — method, glossary, forbidden terms, page markers and output format — and the reply is checked before the part is accepted.
+The AI screen has only the Gemini, Claude, ChatGPT, IBM Watson, NVIDIA and Muse buttons, which open in the same tab (going back returns to the visual novel), and “I already logged in, continue”. Logging in alone automates nothing inside your AI: the automatic run needs your **own API key**, in the advanced option on the same screen. The engine also accepts OpenAI-compatible providers and local-network AI (Ollama/LM Studio). Every option receives the same package — method, glossary, forbidden terms, page markers and output format — and the reply is checked before the part is accepted.
 
 ## API for other software
 

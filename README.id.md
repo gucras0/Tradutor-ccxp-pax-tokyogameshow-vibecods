@@ -76,7 +76,7 @@ Kunjungan ini adalah tur properti yang tidak pernah ada: Piaget, Vygotsky, Freud
 
 ## Opsi AI
 
-Di layar AI hanya ada tombol Gemini, Claude, ChatGPT, IBM Watson, dan Muse, yang terbuka di tab yang sama (kembali lagi ke novel visual), dan “Saya sudah masuk, lanjutkan”. Masuk saja tidak mengotomatiskan apa pun di dalam AI orang itu: putaran otomatis memerlukan **kunci API miliknya sendiri**, pada opsi lanjutan di layar yang sama. Mesinnya juga menerima penyedia yang kompatibel dengan OpenAI dan AI lokal di jaringan (Ollama/LM Studio). Setiap opsi menerima paket yang sama — metode, glosarium, istilah terlarang, penanda halaman, dan format keluaran — dan jawabannya diperiksa sebelum menerima bagian itu.
+Di layar AI hanya ada tombol Gemini, Claude, ChatGPT, IBM Watson, NVIDIA, dan Muse, yang terbuka di tab yang sama (kembali lagi ke novel visual), dan “Saya sudah masuk, lanjutkan”. Masuk saja tidak mengotomatiskan apa pun di dalam AI orang itu: putaran otomatis memerlukan **kunci API miliknya sendiri**, pada opsi lanjutan di layar yang sama. Mesinnya juga menerima penyedia yang kompatibel dengan OpenAI dan AI lokal di jaringan (Ollama/LM Studio). Setiap opsi menerima paket yang sama — metode, glosarium, istilah terlarang, penanda halaman, dan format keluaran — dan jawabannya diperiksa sebelum menerima bagian itu.
 
 ## API untuk perangkat lunak lain
 

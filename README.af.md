@@ -76,7 +76,7 @@ Die besoek is 'n eiendomsagent-toer wat nooit bestaan het nie: Piaget, Vygotsky,
 
 ## KI-opsies
 
-Op die kunsmatige-intelligensie-skerm is daar net die knoppies Gemini, Claude, ChatGPT, IBM Watson en Muse, wat in dieselfde oortjie oopmaak (terugkeer bring jou terug na die visuele roman), en “Ek het reeds aangemeld, gaan voort”. Aanmelding alleen outomatiseer niks binne die persoon se kunsmatige intelligensie nie: die outomatiese lopie benodig haar **eie API-sleutel**, in die gevorderde opsie van dieselfde skerm. Die enjin aanvaar ook verskaffers wat met OpenAI versoenbaar is en plaaslike kunsmatige intelligensie op die netwerk (Ollama/LM Studio). Elke opsie ontvang dieselfde pakket — metode, glossarium, verbode terme, bladsymerkers en uitvoerformaat — en die antwoord word nagegaan voordat die deel aanvaar word.
+Op die kunsmatige-intelligensie-skerm is daar net die knoppies Gemini, Claude, ChatGPT, IBM Watson, NVIDIA en Muse, wat in dieselfde oortjie oopmaak (terugkeer bring jou terug na die visuele roman), en “Ek het reeds aangemeld, gaan voort”. Aanmelding alleen outomatiseer niks binne die persoon se kunsmatige intelligensie nie: die outomatiese lopie benodig haar **eie API-sleutel**, in die gevorderde opsie van dieselfde skerm. Die enjin aanvaar ook verskaffers wat met OpenAI versoenbaar is en plaaslike kunsmatige intelligensie op die netwerk (Ollama/LM Studio). Elke opsie ontvang dieselfde pakket — metode, glossarium, verbode terme, bladsymerkers en uitvoerformaat — en die antwoord word nagegaan voordat die deel aanvaar word.
 
 ## API vir ander sagteware
 

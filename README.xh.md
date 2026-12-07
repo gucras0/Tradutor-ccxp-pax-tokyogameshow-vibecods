@@ -76,7 +76,7 @@ Utyelelo lukhenketho lwezindlu olungazange lubekho: uPiaget, uVygotsky, uFreud, 
 
 ## Ukhetho lobukrelekrele bokwenziwa
 
-Kwisikrini sobukrelekrele bokwenziwa kukho amaqhosha e-Gemini, Claude, ChatGPT, IBM Watson ne-Muse kuphela, avuleka kwithebhu enye (ukubuyela umva kukubuyisela kwinoveli ebonwayo), kunye nokuthi “Sendiloggile, qhubeka”. Ukungena kukodwa akuzenzeli nto ngaphakathi kobukrelekrele bokwenziwa bomntu: ukusebenza okuzenzekelayo kufuna **isitshixo sakhe se-API**, kukhetho oluphambili lwesikrini esinye. Injini yamkela nababoneleli abahambelana ne-OpenAI nobukrelekrele bokwenziwa basekhaya kuthungelwano (Ollama/LM Studio). Ukhetho ngalunye lufumana iphakheji enye — indlela, uluhlu lwamagama, amagama avaliweyo, iimpawu zephepha nefomathi yokuphuma — kwaye impendulo iyajongwa phambi kokwamkela inxalenye.
+Kwisikrini sobukrelekrele bokwenziwa kukho amaqhosha e-Gemini, Claude, ChatGPT, IBM Watson, NVIDIA ne-Muse kuphela, avuleka kwithebhu enye (ukubuyela umva kukubuyisela kwinoveli ebonwayo), kunye nokuthi “Sendiloggile, qhubeka”. Ukungena kukodwa akuzenzeli nto ngaphakathi kobukrelekrele bokwenziwa bomntu: ukusebenza okuzenzekelayo kufuna **isitshixo sakhe se-API**, kukhetho oluphambili lwesikrini esinye. Injini yamkela nababoneleli abahambelana ne-OpenAI nobukrelekrele bokwenziwa basekhaya kuthungelwano (Ollama/LM Studio). Ukhetho ngalunye lufumana iphakheji enye — indlela, uluhlu lwamagama, amagama avaliweyo, iimpawu zephepha nefomathi yokuphuma — kwaye impendulo iyajongwa phambi kokwamkela inxalenye.
 
 ## I-API yezinye iisoftware
 

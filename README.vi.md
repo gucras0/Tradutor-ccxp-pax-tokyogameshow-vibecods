@@ -76,7 +76,7 @@ Chuyến thăm này là một tour bất động sản chưa từng tồn tại:
 
 ## Tùy chọn AI
 
-Ở màn hình AI chỉ có các nút Gemini, Claude, ChatGPT, IBM Watson và Muse, mở trong cùng thẻ (quay lại trở về visual novel), và “Tôi đã đăng nhập, tiếp tục”. Chỉ đăng nhập không tự động hóa gì bên trong AI của người dùng: vòng tự động cần **khóa API của chính cô ấy**, ở tùy chọn nâng cao của cùng màn hình. Động cơ cũng chấp nhận các nhà cung cấp tương thích OpenAI và AI cục bộ trên mạng (Ollama/LM Studio). Mọi tùy chọn nhận cùng một gói — phương pháp, bảng thuật ngữ, thuật ngữ cấm, dấu trang và định dạng đầu ra — và câu trả lời được kiểm tra trước khi chấp nhận phần đó.
+Ở màn hình AI chỉ có các nút Gemini, Claude, ChatGPT, IBM Watson, NVIDIA và Muse, mở trong cùng thẻ (quay lại trở về visual novel), và “Tôi đã đăng nhập, tiếp tục”. Chỉ đăng nhập không tự động hóa gì bên trong AI của người dùng: vòng tự động cần **khóa API của chính cô ấy**, ở tùy chọn nâng cao của cùng màn hình. Động cơ cũng chấp nhận các nhà cung cấp tương thích OpenAI và AI cục bộ trên mạng (Ollama/LM Studio). Mọi tùy chọn nhận cùng một gói — phương pháp, bảng thuật ngữ, thuật ngữ cấm, dấu trang và định dạng đầu ra — và câu trả lời được kiểm tra trước khi chấp nhận phần đó.
 
 ## API cho phần mềm khác
 

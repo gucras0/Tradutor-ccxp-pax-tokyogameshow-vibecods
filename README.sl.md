@@ -76,7 +76,7 @@ Obisk je ogled nepremičnine, ki ga nikoli ni bilo: Piaget, Vygotsky, Freud, Lur
 
 ## Možnosti umetne inteligence
 
-Na zaslonu umetne inteligence so samo gumbi Gemini, Claude, ChatGPT, IBM Watson in Muse, ki se odprejo v istem zavihku (vrnitev vrne v vizualno novelo), in »Že sem prijavljen, nadaljuj«. Sama prijava ničesar ne avtomatizira znotraj umetne inteligence osebe: samodejni tek potrebuje njen **lastni ključ API**, v napredni možnosti istega zaslona. Motor sprejema tudi ponudnike, združljive z OpenAI, in lokalno umetno inteligenco v omrežju (Ollama/LM Studio). Vsaka možnost prejme isti paket — metodo, glosar, prepovedane izraze, oznake strani in obliko izhoda — in odgovor se preveri, preden se del sprejme.
+Na zaslonu umetne inteligence so samo gumbi Gemini, Claude, ChatGPT, IBM Watson, NVIDIA in Muse, ki se odprejo v istem zavihku (vrnitev vrne v vizualno novelo), in »Že sem prijavljen, nadaljuj«. Sama prijava ničesar ne avtomatizira znotraj umetne inteligence osebe: samodejni tek potrebuje njen **lastni ključ API**, v napredni možnosti istega zaslona. Motor sprejema tudi ponudnike, združljive z OpenAI, in lokalno umetno inteligenco v omrežju (Ollama/LM Studio). Vsaka možnost prejme isti paket — metodo, glosar, prepovedane izraze, oznake strani in obliko izhoda — in odgovor se preveri, preden se del sprejme.
 
 ## API za drugo programsko opremo
 

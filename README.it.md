@@ -76,7 +76,7 @@ La visita è un tour immobiliare che non è mai esistito: Piaget, Vygotsky, Freu
 
 ## Opzioni di IA
 
-Nella schermata dell'IA ci sono solo i pulsanti Gemini, Claude, ChatGPT, IBM Watson e Muse, che aprono nella stessa scheda (tornare indietro ritorna al romanzo visivo), e «Ho già fatto l'accesso, continua». L'accesso da solo non automatizza niente dentro l'IA della persona: la corsa automatica ha bisogno della sua **propria chiave API**, nell'opzione avanzata della stessa schermata. Il motore accetta anche fornitori compatibili con OpenAI e IA locale in rete (Ollama/LM Studio). Ogni opzione riceve lo stesso pacchetto — metodo, glossario, termini proibiti, marcatori di pagina e formato di uscita — e la risposta viene controllata prima di accettare la parte.
+Nella schermata dell'IA ci sono solo i pulsanti Gemini, Claude, ChatGPT, IBM Watson, NVIDIA e Muse, che aprono nella stessa scheda (tornare indietro ritorna al romanzo visivo), e «Ho già fatto l'accesso, continua». L'accesso da solo non automatizza niente dentro l'IA della persona: la corsa automatica ha bisogno della sua **propria chiave API**, nell'opzione avanzata della stessa schermata. Il motore accetta anche fornitori compatibili con OpenAI e IA locale in rete (Ollama/LM Studio). Ogni opzione riceve lo stesso pacchetto — metodo, glossario, termini proibiti, marcatori di pagina e formato di uscita — e la risposta viene controllata prima di accettare la parte.
 
 ## API per altri software
 

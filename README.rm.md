@@ -76,7 +76,7 @@ La visita è in tur d'immobiglias che n'ha mai existì: Piaget, Vygotsky, Freud,
 
 ## Opziuns d'IA
 
-Sin il visur d'intelligenza artifiziala datti mo ils buttuns Gemini, Claude, ChatGPT, IBM Watson e Muse, ch'avran en la medema tab (turnar maina enavos a la novella visuala), e “Jau sun gia logà, cuntinuar”. Logar sulet n'automatisescha nagut entaifer l'intelligenza artifiziala da la persuna: la runda automatica dovra sia **clav d'API atgna**, en l'opziun avanzada dal medem visur. Il motor accepta er proveders cumpatibels cun OpenAI ed intelligenza artifiziala locala en la rait (Ollama/LM Studio). Mintga opziun survegn il medem pachet — metoda, glossari, terms scumandads, marcaders da pagina e format da sortida — e la resposta vegn verifitgada avant d'acceptar la part.
+Sin il visur d'intelligenza artifiziala datti mo ils buttuns Gemini, Claude, ChatGPT, IBM Watson, NVIDIA e Muse, ch'avran en la medema tab (turnar maina enavos a la novella visuala), e “Jau sun gia logà, cuntinuar”. Logar sulet n'automatisescha nagut entaifer l'intelligenza artifiziala da la persuna: la runda automatica dovra sia **clav d'API atgna**, en l'opziun avanzada dal medem visur. Il motor accepta er proveders cumpatibels cun OpenAI ed intelligenza artifiziala locala en la rait (Ollama/LM Studio). Mintga opziun survegn il medem pachet — metoda, glossari, terms scumandads, marcaders da pagina e format da sortida — e la resposta vegn verifitgada avant d'acceptar la part.
 
 ## API per auter software
 

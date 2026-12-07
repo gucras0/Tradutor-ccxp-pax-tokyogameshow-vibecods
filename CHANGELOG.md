@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — NVIDIA como provedor
+
+- **Espaço pra chave da NVIDIA na primeira página:** no seletor da chave (item 3 do caminho KISS) entrou **NVIDIA** ao lado de Gemini, Claude, ChatGPT, IBM Watson e Muse. A chave é a `nvapi-` do build.nvidia.com, fica só na aba e vai direto do navegador para `integrate.api.nvidia.com/v1/chat/completions` (compatível com OpenAI), modelo padrão `meta/llama-3-3-70b-instruct`, com o mesmo pacote de sempre: glossário mandando, marcadores, loop verificar-corrigir. Erro de chave/créditos e bloqueio do navegador (CORS) são explicados na cara, sem fingir tradução. Lista de provedores atualizada nas 34 línguas e nos 34 READMEs, manifesto intacto, teste novo `nvidia.test.mjs`. Cache `nvidia1`, SW v65.
+
 ## 07/12/2026 — Mangá em lote (bulk) + biblioteca em par de idiomas
 
 - **Módulo de mangá em lote:** vários capítulos de uma vez — CBZ, ZIP ou PDF por capítulo, imagens soltas num capítulo só, ou um ZIP com uma pasta por capítulo. Fila capítulo por capítulo com progresso (capítulo, página e percentual), um CBZ baixado por capítulo assim que fica pronto e relatório da fila no fim; capítulo que falha não derruba o resto, fica no relatório para tentar de novo. Balões de páginas seguidas vão juntos numa chamada só à IA da pessoa (antes: uma por página), só com o glossário que aparece naquele lote; balão repetido sai da memória/cache sem gastar a chave de novo. Memória do Android: OCR, tradução e desenho em fases, canvas solto página a página e página pronta guardada em bytes — nenhum canvas vivo acumula no lote (e o PDF não duplica mais a primeira página).

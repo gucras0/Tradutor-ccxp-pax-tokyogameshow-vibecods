@@ -76,7 +76,7 @@ Besöket är en mäklarvisning som aldrig har funnits: Piaget, Vygotsky, Freud, 
 
 ## AI-alternativ
 
-På AI-skärmen finns bara knapparna Gemini, Claude, ChatGPT, IBM Watson och Muse, som öppnar i samma flik (att gå tillbaka återvänder till den visuella romanen), och “Jag har redan loggat in, fortsätt”. Att logga in ensamt automatiserar ingenting i personens AI: den automatiska körningen behöver hennes **egen API-nyckel**, i det avancerade alternativet på samma skärm. Motorn accepterar också leverantörer förenliga med OpenAI och lokal AI på nätverket (Ollama/LM Studio). Varje alternativ får samma paket — metod, ordlista, förbjudna termer, sidmärken och utdataformat — och svaret kontrolleras innan delen accepteras.
+På AI-skärmen finns bara knapparna Gemini, Claude, ChatGPT, IBM Watson, NVIDIA och Muse, som öppnar i samma flik (att gå tillbaka återvänder till den visuella romanen), och “Jag har redan loggat in, fortsätt”. Att logga in ensamt automatiserar ingenting i personens AI: den automatiska körningen behöver hennes **egen API-nyckel**, i det avancerade alternativet på samma skärm. Motorn accepterar också leverantörer förenliga med OpenAI och lokal AI på nätverket (Ollama/LM Studio). Varje alternativ får samma paket — metod, ordlista, förbjudna termer, sidmärken och utdataformat — och svaret kontrolleras innan delen accepteras.
 
 ## API för annan programvara
 

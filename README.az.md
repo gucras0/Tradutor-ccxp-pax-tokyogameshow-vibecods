@@ -76,7 +76,7 @@ Bu ziyarət heç vaxt mövcud olmamış bir daşınmaz əmlak turudur: Piaget, V
 
 ## Süni intellekt seçimləri
 
-Süni intellekt ekranında yalnız Gemini, Claude, ChatGPT, IBM Watson və Muse düymələri var, eyni nişanda açılır (geri qayıtmaq vizual novellaya qaytarır), və «Artıq daxil olmuşam, davam et». Təkcə daxil olmaq şəxsin süni intellektinin içində heç nəyi avtomatlaşdırmır: avtomatik gediş onun **öz API açarını** tələb edir, eyni ekranın qabaqcıl seçimində. Mühərrik həmçinin OpenAI ilə uyğun təchizatçıları və şəbəkədə lokal süni intellekti (Ollama/LM Studio) qəbul edir. Hər seçim eyni paketi alır — metod, qlossari, qadağan olunmuş terminlər, səhifə işarələri və çıxış formatı — və cavab hissə qəbul edilməzdən əvvəl yoxlanılır.
+Süni intellekt ekranında yalnız Gemini, Claude, ChatGPT, IBM Watson, NVIDIA və Muse düymələri var, eyni nişanda açılır (geri qayıtmaq vizual novellaya qaytarır), və «Artıq daxil olmuşam, davam et». Təkcə daxil olmaq şəxsin süni intellektinin içində heç nəyi avtomatlaşdırmır: avtomatik gediş onun **öz API açarını** tələb edir, eyni ekranın qabaqcıl seçimində. Mühərrik həmçinin OpenAI ilə uyğun təchizatçıları və şəbəkədə lokal süni intellekti (Ollama/LM Studio) qəbul edir. Hər seçim eyni paketi alır — metod, qlossari, qadağan olunmuş terminlər, səhifə işarələri və çıxış formatı — və cavab hissə qəbul edilməzdən əvvəl yoxlanılır.
 
 ## Digər proqram təminatı üçün API
 

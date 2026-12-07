@@ -76,7 +76,7 @@ La visite est un tour d’agence immobilière qui n’a jamais existé : Piaget,
 
 ## Options d'IA
 
-Sur l'écran de l'IA, il n'y a que les boutons Gemini, Claude, ChatGPT, IBM Watson et Muse, qui ouvrent dans le même onglet (revenir ramène au roman visuel), et « Je me suis déjà connecté, continuer ». Se connecter seul n'automatise rien dans l'IA de la personne : l'exécution automatique a besoin de sa **propre clé d'API**, dans l'option avancée du même écran. Le moteur accepte aussi les fournisseurs compatibles OpenAI et l'IA locale sur le réseau (Ollama/LM Studio). Chaque option reçoit le même paquet — méthode, glossaire, termes interdits, marqueurs de page et format de sortie — et la réponse est vérifiée avant d'accepter la partie.
+Sur l'écran de l'IA, il n'y a que les boutons Gemini, Claude, ChatGPT, IBM Watson, NVIDIA et Muse, qui ouvrent dans le même onglet (revenir ramène au roman visuel), et « Je me suis déjà connecté, continuer ». Se connecter seul n'automatise rien dans l'IA de la personne : l'exécution automatique a besoin de sa **propre clé d'API**, dans l'option avancée du même écran. Le moteur accepte aussi les fournisseurs compatibles OpenAI et l'IA locale sur le réseau (Ollama/LM Studio). Chaque option reçoit le même paquet — méthode, glossaire, termes interdits, marqueurs de page et format de sortie — et la réponse est vérifiée avant d'accepter la partie.
 
 ## API pour d'autres logiciels
 

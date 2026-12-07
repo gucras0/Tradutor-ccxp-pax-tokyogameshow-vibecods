@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=fila1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=fila1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=fila1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=fila1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=fila1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=fila1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback} from './idioma.js?v=fila1';
+import {AI_PROVIDERS} from './providers.js?v=nvidia1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=nvidia1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=nvidia1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=nvidia1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=nvidia1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=nvidia1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback} from './idioma.js?v=nvidia1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=fila1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=nvidia1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -225,7 +225,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=fila1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=nvidia1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1175,7 +1175,7 @@ function render(){
   const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;
   key.placeholder='Sua chave de API';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value.trim();
   const provider=el('select');provider.setAttribute('aria-label','IA da chave');
-  for(const id of ['gemini','claude','chatgpt','watson','muse']){const o=el('option',AI_PROVIDERS[id].name);o.value=id;provider.append(o)}
+  for(const id of ['gemini','claude','chatgpt','watson','nvidia','muse']){const o=el('option',AI_PROVIDERS[id].name);o.value=id;provider.append(o)}
   provider.value=state.provider;provider.onchange=()=>{state.provider=provider.value;render()};
   const project=el('input');project.autocomplete='off';project.spellcheck=false;
   project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();
@@ -1199,7 +1199,7 @@ function render(){
  }
  if(state.scene===1){
   const grid=el('div',null,'grid');
-  for(const id of ['gemini','claude','chatgpt','watson','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl},'secondary'));
+  for(const id of ['gemini','claude','chatgpt','watson','nvidia','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl},'secondary'));
   const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
   const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;keyCard.append(key);
   if(state.provider==='watson'){const project=el('input');project.autocomplete='off';project.spellcheck=false;project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();project.setAttribute('aria-label','Project ID do IBM Watson');keyCard.append(el('small','IBM Watson pede também o Project ID do projeto watsonx.ai:'),project)}

@@ -76,7 +76,7 @@ Het bezoek is een makelaarsrondleiding die nooit heeft bestaan: Piaget, Vygotsky
 
 ## AI-opties
 
-Op het AI-scherm staan alleen de knoppen Gemini, Claude, ChatGPT, IBM Watson en Muse, die in hetzelfde tabblad openen (terugkeren keert terug naar de visuele roman), en “Ik ben al ingelogd, doorgaan”. Inloggen alleen automatiseert niets in de AI van de persoon: de automatische run heeft haar **eigen API-sleutel** nodig, in de geavanceerde optie van hetzelfde scherm. De motor aanvaardt ook met OpenAI verenigbare aanbieders en lokale AI op het netwerk (Ollama/LM Studio). Elke optie krijgt hetzelfde pakket — methode, woordenlijst, verboden termen, paginamarkeringen en uitvoerformaat — en het antwoord wordt gecontroleerd voordat het deel wordt aanvaard.
+Op het AI-scherm staan alleen de knoppen Gemini, Claude, ChatGPT, IBM Watson, NVIDIA en Muse, die in hetzelfde tabblad openen (terugkeren keert terug naar de visuele roman), en “Ik ben al ingelogd, doorgaan”. Inloggen alleen automatiseert niets in de AI van de persoon: de automatische run heeft haar **eigen API-sleutel** nodig, in de geavanceerde optie van hetzelfde scherm. De motor aanvaardt ook met OpenAI verenigbare aanbieders en lokale AI op het netwerk (Ollama/LM Studio). Elke optie krijgt hetzelfde pakket — methode, woordenlijst, verboden termen, paginamarkeringen en uitvoerformaat — en het antwoord wordt gecontroleerd voordat het deel wordt aanvaard.
 
 ## API voor andere software
 

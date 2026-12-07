@@ -76,7 +76,7 @@ A visita é um tour de imobiliária que nunca existiu: Piaget, Vygotsky, Freud, 
 
 ## Opções de IA
 
-Na tela da IA há só os botões Gemini, Claude, ChatGPT, IBM Watson e Muse, que abrem na mesma aba (voltar retorna à visual novel), e “Já fiz login, continuar”. Login sozinho não automatiza nada dentro da IA da pessoa: a rodada automática precisa da **chave de API própria** dela, na opção avançada da mesma tela. O motor também aceita provedores compatíveis com OpenAI e IA local na rede (Ollama/LM Studio). Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
+Na tela da IA há só os botões Gemini, Claude, ChatGPT, IBM Watson, NVIDIA e Muse, que abrem na mesma aba (voltar retorna à visual novel), e “Já fiz login, continuar”. Login sozinho não automatiza nada dentro da IA da pessoa: a rodada automática precisa da **chave de API própria** dela, na opção avançada da mesma tela. O motor também aceita provedores compatíveis com OpenAI e IA local na rede (Ollama/LM Studio). Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
 
 ## API para outros softwares
 

@@ -136,7 +136,7 @@
  "f66": "Cahier A4 recto verso, avec marge intérieure pour relier.",
  "f67": "Livre audio par chapitres avec la voix de l'appareil ; vrai MP3 seulement avec votre propre clé TTS, avec avertissement à l'écran.",
  "f68": "IA, clé et IA locale",
- "f69": "Gemini, Claude, ChatGPT, IBM Watson et Muse : la clé est à vous, elle reste seulement dans l'onglet, n'est jamais gardée ni envoyée au site.",
+ "f69": "Gemini, Claude, ChatGPT, IBM Watson, NVIDIA et Muse : la clé est à vous, elle reste seulement dans l'onglet, n'est jamais gardée ni envoyée au site.",
  "f70": "IA locale optionnelle (Transformers.js, WebLLM, Whisper, voix Kokoro) : elle ne télécharge un modèle que si vous appuyez, avec le poids annoncé avant.",
  "f71": "API publique pour préparer parties, prompts, audit et paquets — elle ne traduit pas toute seule et ne garde ni livre ni clé.",
  "f72": "Référence juridique brésilienne",

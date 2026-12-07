@@ -76,7 +76,7 @@ Kunjungan iki kaya tur agen properti sing ora tau ana: Piaget, Vygotsky, Freud, 
 
 ## Pilihan AI
 
-Ing layar AI mung ana tombol Gemini, Claude, ChatGPT, IBM Watson, lan Muse, sing mbukak ing tab sing padha (bali menyang novel visual), lan “Aku wis mlebu, terusake”. Mlebu wae ora ngotomatisake apa-apa ing njero AI-ne wong iku: putaran otomatis mbutuhake **kunci API-ne dhewe**, ing pilihan lanjutan ing layar sing padha. Mesine uga nampa panyedhiya sing kompatibel karo OpenAI lan AI lokal ing jaringan (Ollama/LM Studio). Saben pilihan nampa paket sing padha — metode, glosarium, istilah terlarang, tandha kaca, lan format metu — lan wangsulane dipriksa sadurunge nampa bagean iku.
+Ing layar AI mung ana tombol Gemini, Claude, ChatGPT, IBM Watson, NVIDIA, lan Muse, sing mbukak ing tab sing padha (bali menyang novel visual), lan “Aku wis mlebu, terusake”. Mlebu wae ora ngotomatisake apa-apa ing njero AI-ne wong iku: putaran otomatis mbutuhake **kunci API-ne dhewe**, ing pilihan lanjutan ing layar sing padha. Mesine uga nampa panyedhiya sing kompatibel karo OpenAI lan AI lokal ing jaringan (Ollama/LM Studio). Saben pilihan nampa paket sing padha — metode, glosarium, istilah terlarang, tandha kaca, lan format metu — lan wangsulane dipriksa sadurunge nampa bagean iku.
 
 ## API kanggo piranti lunak liyane
 

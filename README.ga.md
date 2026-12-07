@@ -76,7 +76,7 @@ Is turas eastáit réadaigh nach raibh ann riamh é an chuairt: Piaget, Vygotsky
 
 ## Roghanna intleachta saorga
 
-Ar scáileán na hintleachta saorga níl ach na cnaipí Gemini, Claude, ChatGPT, IBM Watson agus Muse, a osclaíonn sa chluaisín chéanna (tugann dul siar ar ais chuig an úrscéal amhairc thú), agus “Táim logáilte isteach cheana, lean ar aghaidh”. Ní uathoibríonn logáil isteach ina aonar rud ar bith laistigh d’intleacht shaorga an duine: teastaíonn a **heochair API féin** ón rith uathoibríoch, sa rogha ardleibhéil ar an scáileán céanna. Glacann an t-inneall freisin le soláthraithe atá comhoiriúnach le OpenAI agus le hintleacht shaorga áitiúil ar an líonra (Ollama/LM Studio). Faigheann gach rogha an pacáiste céanna — modh, gluais, téarmaí toirmiscthe, marcálaithe leathanaigh agus formáid aschuir — agus seiceáiltear an freagra sula nglactar leis an gcuid.
+Ar scáileán na hintleachta saorga níl ach na cnaipí Gemini, Claude, ChatGPT, IBM Watson, NVIDIA agus Muse, a osclaíonn sa chluaisín chéanna (tugann dul siar ar ais chuig an úrscéal amhairc thú), agus “Táim logáilte isteach cheana, lean ar aghaidh”. Ní uathoibríonn logáil isteach ina aonar rud ar bith laistigh d’intleacht shaorga an duine: teastaíonn a **heochair API féin** ón rith uathoibríoch, sa rogha ardleibhéil ar an scáileán céanna. Glacann an t-inneall freisin le soláthraithe atá comhoiriúnach le OpenAI agus le hintleacht shaorga áitiúil ar an líonra (Ollama/LM Studio). Faigheann gach rogha an pacáiste céanna — modh, gluais, téarmaí toirmiscthe, marcálaithe leathanaigh agus formáid aschuir — agus seiceáiltear an freagra sula nglactar leis an gcuid.
 
 ## API do bhogearraí eile
 

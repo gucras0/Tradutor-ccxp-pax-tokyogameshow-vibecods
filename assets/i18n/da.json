@@ -136,7 +136,7 @@
  "f66": "A4-hæfte for- og bagside, med indvendig margin til indbinding.",
  "f67": "Lydbog i kapitler med enhedens stemme; rigtig MP3 kun med din egen TTS-nøgle, med advarsel på skærmen.",
  "f68": "AI, nøgle og lokal AI",
- "f69": "Gemini, Claude, ChatGPT, IBM Watson og Muse: nøglen er din, bliver kun i fanen, gemmes aldrig og sendes aldrig til sitet.",
+ "f69": "Gemini, Claude, ChatGPT, IBM Watson, NVIDIA og Muse: nøglen er din, bliver kun i fanen, gemmes aldrig og sendes aldrig til sitet.",
  "f70": "Valgfri lokal AI (Transformers.js, WebLLM, Whisper, Kokoro-stemme): downloader kun en model, hvis du trykker, med vægten oplyst på forhånd.",
  "f71": "Offentlig API til at forberede dele, prompts, revision og pakker — den oversætter ikke selv og gemmer hverken bog eller nøgle.",
  "f72": "Brasiliansk juridisk reference",

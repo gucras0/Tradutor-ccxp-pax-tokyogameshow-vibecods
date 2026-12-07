@@ -76,7 +76,7 @@ La visita es un tour inmobiliario que nunca existió: Piaget, Vygotsky, Freud, L
 
 ## Opciones de IA
 
-En la pantalla de la IA solo están los botones Gemini, Claude, ChatGPT, IBM Watson y Muse, que abren en la misma pestaña (volver regresa a la novela visual), y «Ya inicié sesión, continuar». Iniciar sesión por sí solo no automatiza nada dentro de la IA de la persona: la corrida automática necesita su **propia clave de API**, en la opción avanzada de la misma pantalla. El motor también acepta proveedores compatibles con OpenAI e IA local en la red (Ollama/LM Studio). Toda opción recibe el mismo paquete — método, glosario, términos prohibidos, marcadores de página y formato de salida — y la respuesta se comprueba antes de aceptar la parte.
+En la pantalla de la IA solo están los botones Gemini, Claude, ChatGPT, IBM Watson, NVIDIA y Muse, que abren en la misma pestaña (volver regresa a la novela visual), y «Ya inicié sesión, continuar». Iniciar sesión por sí solo no automatiza nada dentro de la IA de la persona: la corrida automática necesita su **propia clave de API**, en la opción avanzada de la misma pantalla. El motor también acepta proveedores compatibles con OpenAI e IA local en la red (Ollama/LM Studio). Toda opción recibe el mismo paquete — método, glosario, términos prohibidos, marcadores de página y formato de salida — y la respuesta se comprueba antes de aceptar la parte.
 
 ## API para otros programas
 

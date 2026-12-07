@@ -76,7 +76,7 @@ La vizito estas nemoveblaĵa rondiro, kiu neniam ekzistis: Piaget, Vygotsky, Fre
 
 ## Opcioj de artefarita inteligenteco
 
-Sur la ekrano de artefarita inteligenteco estas nur la butonoj Gemini, Claude, ChatGPT, IBM Watson kaj Muse, kiuj malfermiĝas en la sama langeto (reveni revenigas al la vida novelo), kaj “Mi jam ensalutis, daŭrigi”. Ensaluto sola aŭtomatigas nenion ene de la artefarita inteligenteco de la persono: la aŭtomata rondo bezonas ŝian **propran API-ŝlosilon**, en la progresinta opcio de la sama ekrano. La motoro ankaŭ akceptas provizantojn kongruajn kun OpenAI kaj lokan artefaritan inteligentecon en la reto (Ollama/LM Studio). Ĉiu opcio ricevas la saman pakon — metodon, glosaron, malpermesitajn terminojn, paĝajn markilojn kaj eligan formaton — kaj la respondo estas kontrolita antaŭ akcepti la pecon.
+Sur la ekrano de artefarita inteligenteco estas nur la butonoj Gemini, Claude, ChatGPT, IBM Watson, NVIDIA kaj Muse, kiuj malfermiĝas en la sama langeto (reveni revenigas al la vida novelo), kaj “Mi jam ensalutis, daŭrigi”. Ensaluto sola aŭtomatigas nenion ene de la artefarita inteligenteco de la persono: la aŭtomata rondo bezonas ŝian **propran API-ŝlosilon**, en la progresinta opcio de la sama ekrano. La motoro ankaŭ akceptas provizantojn kongruajn kun OpenAI kaj lokan artefaritan inteligentecon en la reto (Ollama/LM Studio). Ĉiu opcio ricevas la saman pakon — metodon, glosaron, malpermesitajn terminojn, paĝajn markilojn kaj eligan formaton — kaj la respondo estas kontrolita antaŭ akcepti la pecon.
 
 ## API por alia programaro
 

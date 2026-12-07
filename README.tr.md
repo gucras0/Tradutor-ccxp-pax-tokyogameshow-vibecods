@@ -76,7 +76,7 @@ Bu ziyaret, hiç var olmamış bir emlak turu: Piaget, Vygotsky, Freud, Luria, L
 
 ## Yapay zekâ seçenekleri
 
-Yapay zekâ ekranında yalnızca Gemini, Claude, ChatGPT, IBM Watson ve Muse düğmeleri vardır, aynı sekmede açılırlar (geri dönmek görsel romana döndürür), ve “Zaten giriş yaptım, devam et”. Tek başına giriş yapmak kişinin yapay zekâsının içinde hiçbir şeyi otomatikleştirmez: otomatik tur, aynı ekranın gelişmiş seçeneğinde **kendi API anahtarını** gerektirir. Motor ayrıca OpenAI ile uyumlu sağlayıcıları ve ağdaki yerel yapay zekâyı (Ollama/LM Studio) kabul eder. Her seçenek aynı paketi alır — yöntem, sözlük, yasak terimler, sayfa işaretleri ve çıktı biçimi — ve bölüm kabul edilmeden önce yanıt denetlenir.
+Yapay zekâ ekranında yalnızca Gemini, Claude, ChatGPT, IBM Watson, NVIDIA ve Muse düğmeleri vardır, aynı sekmede açılırlar (geri dönmek görsel romana döndürür), ve “Zaten giriş yaptım, devam et”. Tek başına giriş yapmak kişinin yapay zekâsının içinde hiçbir şeyi otomatikleştirmez: otomatik tur, aynı ekranın gelişmiş seçeneğinde **kendi API anahtarını** gerektirir. Motor ayrıca OpenAI ile uyumlu sağlayıcıları ve ağdaki yerel yapay zekâyı (Ollama/LM Studio) kabul eder. Her seçenek aynı paketi alır — yöntem, sözlük, yasak terimler, sayfa işaretleri ve çıktı biçimi — ve bölüm kabul edilmeden önce yanıt denetlenir.
 
 ## Diğer yazılımlar için API
 

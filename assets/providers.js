@@ -12,6 +12,7 @@ export const AI_PROVIDERS = {
   qwen: { name: 'Qwen', chatUrl: 'https://chat.qwen.ai/', api: null, defaultModel: '' },
   kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' },
   watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true },
+  nvidia: { name: 'NVIDIA', chatUrl: 'https://build.nvidia.com/', api: 'openai-compatible', endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions', defaultModel: 'meta/llama-3.3-70b-instruct', maxTokens: 8192 },
   muse: { name: 'Muse', chatUrl: 'https://muse.ai/', api: null, defaultModel: '' },
   custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' }
 };

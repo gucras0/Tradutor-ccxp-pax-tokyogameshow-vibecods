@@ -76,7 +76,7 @@ Ukuvakasha kungukuvakasha kwezindlu okungakaze kube khona: uPiaget, uVygotsky, u
 
 ## Izinketho zobuhlakani bokwenziwa
 
-Esikrinini sobuhlakani bokwenziwa kunezinkinobho ze-Gemini, Claude, ChatGPT, IBM Watson ne-Muse kuphela, ezivuleka kuthebhu efanayo (ukubuyela emuva kukubuyisela kunoveli ebonwayo), kanye nokuthi “Sengingenile, qhubeka”. Ukungena kukodwa akuzenzeli lutho ngaphakathi kobuhlakani bokwenziwa bomuntu: ukusebenza okuzenzakalelayo kudinga **ukhiye wakhe we-API**, enkethweni ethuthukisiwe yesikrini esifanayo. Injini yamukela nabahlinzeki abahambisana ne-OpenAI nobuhlakani bokwenziwa bendawo kunethiwekhi (Ollama/LM Studio). Inketho ngayinye ithola iphakheji elifanayo — indlela, uhlu lwamagama, amagama avinjelwe, izimpawu zekhasi nefomethi yokuphuma — futhi impendulo iyahlolwa ngaphambi kokwamukela ingxenye.
+Esikrinini sobuhlakani bokwenziwa kunezinkinobho ze-Gemini, Claude, ChatGPT, IBM Watson, NVIDIA ne-Muse kuphela, ezivuleka kuthebhu efanayo (ukubuyela emuva kukubuyisela kunoveli ebonwayo), kanye nokuthi “Sengingenile, qhubeka”. Ukungena kukodwa akuzenzeli lutho ngaphakathi kobuhlakani bokwenziwa bomuntu: ukusebenza okuzenzakalelayo kudinga **ukhiye wakhe we-API**, enkethweni ethuthukisiwe yesikrini esifanayo. Injini yamukela nabahlinzeki abahambisana ne-OpenAI nobuhlakani bokwenziwa bendawo kunethiwekhi (Ollama/LM Studio). Inketho ngayinye ithola iphakheji elifanayo — indlela, uhlu lwamagama, amagama avinjelwe, izimpawu zekhasi nefomethi yokuphuma — futhi impendulo iyahlolwa ngaphambi kokwamukela ingxenye.
 
 ## I-API yezinye izinhlelo
 

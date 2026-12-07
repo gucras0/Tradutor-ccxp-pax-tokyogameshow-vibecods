@@ -76,7 +76,7 @@ Pe jehechauka ha'e peteĩ tour inmobiliaria-gua ndoikóiva araka'eve: Piaget, Vy
 
 ## IA jeiporavo
 
-IA pantalla-pe oĩ botón Gemini, Claude, ChatGPT, IBM Watson ha Muse añónte, ojepe'áva peteĩ pestaña-pe (jevy ogueraha novela visual-pe), ha “Aikéma, ahasa tenonde”. Jeike añónte ndojapói mba'eve automático tapicha IA ipype: ronda automática tekotevẽ **clave de API tee**, jeiporavo avanzado peteĩ pantalla-pe. Motor ohechakuaa avei proveedor OpenAI ndive oñembojojáve ha IA local red-pe (Ollama/LM Studio). Opa jeiporavo ohupyty peteĩ paquete — método, glosario, término oñembojehe'áva, página marca ha salida formato — ha respuesta ojehechakuaa pehẽngue oñemoneĩ mboyve.
+IA pantalla-pe oĩ botón Gemini, Claude, ChatGPT, IBM Watson, NVIDIA ha Muse añónte, ojepe'áva peteĩ pestaña-pe (jevy ogueraha novela visual-pe), ha “Aikéma, ahasa tenonde”. Jeike añónte ndojapói mba'eve automático tapicha IA ipype: ronda automática tekotevẽ **clave de API tee**, jeiporavo avanzado peteĩ pantalla-pe. Motor ohechakuaa avei proveedor OpenAI ndive oñembojojáve ha IA local red-pe (Ollama/LM Studio). Opa jeiporavo ohupyty peteĩ paquete — método, glosario, término oñembojehe'áva, página marca ha salida formato — ha respuesta ojehechakuaa pehẽngue oñemoneĩ mboyve.
 
 ## API ambue software-pe g̃uarã
 

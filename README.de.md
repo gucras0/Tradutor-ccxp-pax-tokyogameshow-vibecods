@@ -76,7 +76,7 @@ Der Besuch ist eine Maklertour, die es nie gab: Piaget, Vygotsky, Freud, Luria, 
 
 ## KI-Optionen
 
-Auf dem KI-Bildschirm gibt es nur die Knöpfe Gemini, Claude, ChatGPT, IBM Watson und Muse, die im selben Reiter öffnen (Zurückkehren führt zum visuellen Roman zurück), und „Ich habe mich schon angemeldet, weiter“. Anmelden allein automatisiert nichts in der KI der Person: Der automatische Lauf braucht ihren **eigenen API-Schlüssel**, in der erweiterten Option desselben Bildschirms. Die Maschine nimmt auch mit OpenAI verträgliche Anbieter und lokale KI im Netz an (Ollama/LM Studio). Jede Option bekommt dasselbe Paket — Methode, Glossar, verbotene Begriffe, Seitenmarken und Ausgabeformat — und die Antwort wird geprüft, bevor der Teil angenommen wird.
+Auf dem KI-Bildschirm gibt es nur die Knöpfe Gemini, Claude, ChatGPT, IBM Watson, NVIDIA und Muse, die im selben Reiter öffnen (Zurückkehren führt zum visuellen Roman zurück), und „Ich habe mich schon angemeldet, weiter“. Anmelden allein automatisiert nichts in der KI der Person: Der automatische Lauf braucht ihren **eigenen API-Schlüssel**, in der erweiterten Option desselben Bildschirms. Die Maschine nimmt auch mit OpenAI verträgliche Anbieter und lokale KI im Netz an (Ollama/LM Studio). Jede Option bekommt dasselbe Paket — Methode, Glossar, verbotene Begriffe, Seitenmarken und Ausgabeformat — und die Antwort wird geprüft, bevor der Teil angenommen wird.
 
 ## API für andere Software
 

@@ -76,7 +76,7 @@ Besøget er en ejendomsmæglerrundvisning, der aldrig har fundet sted: Piaget, V
 
 ## AI-muligheder
 
-På AI-skærmen er der kun knapperne Gemini, Claude, ChatGPT, IBM Watson og Muse, som åbner i samme fane (at gå tilbage vender tilbage til den visuelle roman), og “Jeg er allerede logget ind, fortsæt”. At logge ind alene automatiserer intet i personens AI: det automatiske forløb har brug for hendes **egen API-nøgle**, i den avancerede mulighed på samme skærm. Motoren accepterer også udbydere, der er forenelige med OpenAI, og lokal AI på netværket (Ollama/LM Studio). Hver mulighed får samme pakke — metode, ordliste, forbudte udtryk, sidemærker og uddataformat — og svaret kontrolleres, før delen accepteres.
+På AI-skærmen er der kun knapperne Gemini, Claude, ChatGPT, IBM Watson, NVIDIA og Muse, som åbner i samme fane (at gå tilbage vender tilbage til den visuelle roman), og “Jeg er allerede logget ind, fortsæt”. At logge ind alene automatiserer intet i personens AI: det automatiske forløb har brug for hendes **egen API-nøgle**, i den avancerede mulighed på samme skærm. Motoren accepterer også udbydere, der er forenelige med OpenAI, og lokal AI på netværket (Ollama/LM Studio). Hver mulighed får samme pakke — metode, ordliste, forbudte udtryk, sidemærker og uddataformat — og svaret kontrolleres, før delen accepteres.
 
 ## API til anden software
 

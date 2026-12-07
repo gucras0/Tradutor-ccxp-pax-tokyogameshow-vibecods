@@ -76,7 +76,7 @@ Wizyta to zwiedzanie z biurem nieruchomości, które nigdy się nie odbyło: Pia
 
 ## Opcje AI
 
-Na ekranie AI są tylko przyciski Gemini, Claude, ChatGPT, IBM Watson i Muse, które otwierają się w tej samej karcie (powrót wraca do powieści wizualnej), oraz „Już się zalogowałem, kontynuuj”. Samo logowanie niczego nie automatyzuje wewnątrz AI osoby: automatyczny przebieg potrzebuje jej **własnego klucza API**, w opcji zaawansowanej tego samego ekranu. Silnik przyjmuje też dostawców zgodnych z OpenAI i lokalne AI w sieci (Ollama/LM Studio). Każda opcja otrzymuje ten sam pakiet — metodę, glosariusz, zakazane terminy, znaczniki stron i format wyjścia — a odpowiedź jest sprawdzana, zanim część zostanie przyjęta.
+Na ekranie AI są tylko przyciski Gemini, Claude, ChatGPT, IBM Watson, NVIDIA i Muse, które otwierają się w tej samej karcie (powrót wraca do powieści wizualnej), oraz „Już się zalogowałem, kontynuuj”. Samo logowanie niczego nie automatyzuje wewnątrz AI osoby: automatyczny przebieg potrzebuje jej **własnego klucza API**, w opcji zaawansowanej tego samego ekranu. Silnik przyjmuje też dostawców zgodnych z OpenAI i lokalne AI w sieci (Ollama/LM Studio). Każda opcja otrzymuje ten sam pakiet — metodę, glosariusz, zakazane terminy, znaczniki stron i format wyjścia — a odpowiedź jest sprawdzana, zanim część zostanie przyjęta.
 
 ## API dla innego oprogramowania
 

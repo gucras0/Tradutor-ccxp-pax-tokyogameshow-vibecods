@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=fila1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=fila1';
-import { createZip, bytesToBase64 } from './zip.js?v=fila1';
-import { exportDocument } from './exportar.js?v=fila1';
-import { splitChapters } from './audiolivro.js?v=fila1';
-import { AI_PROVIDERS } from './providers.js?v=fila1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=fila1';
-import { srdSearchLinks } from './srd.js?v=fila1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=nvidia1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=nvidia1';
+import { createZip, bytesToBase64 } from './zip.js?v=nvidia1';
+import { exportDocument } from './exportar.js?v=nvidia1';
+import { splitChapters } from './audiolivro.js?v=nvidia1';
+import { AI_PROVIDERS } from './providers.js?v=nvidia1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=nvidia1';
+import { srdSearchLinks } from './srd.js?v=nvidia1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -669,13 +669,15 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
   }
   const url = endpoint || config.endpoint;
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
-  response = await fetchImpl(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], temperature: 0.2 })
-  });
+  try {
+    response = await fetchImpl(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], temperature: 0.2, ...(config.maxTokens ? { max_tokens: config.maxTokens } : {}) })
+    });
+  } catch { throw new Error(`${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.`); }
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error?.message || `${config.name} respondeu ${response.status}.`);
+  if (!response.ok) throw new Error(data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
   return data.choices?.[0]?.message?.content || '';
 }
 

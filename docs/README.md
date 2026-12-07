@@ -12,7 +12,7 @@ o manual, não a história.
    O tipo sai do arquivo: PDF é livro, CBZ/imagem é mangá, SRT/VTT/ASS
    é legenda. Todo o resto mora em **“Mais opções”**.
 2. **Chave de API:** Gemini, Claude, ChatGPT, **IBM Watson
-   (watsonx.ai)** ou Muse no seletor da primeira página. O Watson pede
+   (watsonx.ai)**, **NVIDIA** ou Muse no seletor da primeira página. O Watson pede
    também o **Project ID** do projeto watsonx — o campo abre só quando
    ele é escolhido. Chave e Project ID ficam só na aba, nunca são
    guardados nem enviados para o site; vão direto do navegador para a
@@ -48,13 +48,14 @@ o manual, não a história.
   conferência, uniformização, loop verificar-corrigir, diagramação e
   exportação. A API não guarda livro nem chave e não traduz sozinha:
   quem traduz é a IA de quem usa, com a chave dela — inclusive IBM
-  Watson, passando `provider: 'watson'` e `projectId`.
+  Watson (`provider: 'watson'` + `projectId`) e NVIDIA
+  (`provider: 'nvidia'`, chave `nvapi-` do build.nvidia.com).
 - **[../CHANGELOG.md](../CHANGELOG.md)** — cada versão, o que mudou e
   por quê, com cache e service worker de cada entrega.
 - **Testes:** `tests/*.test.mjs`, um arquivo por comportamento,
   rodando com `node tests/<nome>.test.mjs` — incluindo
   `tests/watson-ibm.test.mjs` (token IAM, Project ID, campo só com
-  Watson) e a suíte sintética de ponta a ponta.
+  Watson) e `tests/nvidia.test.mjs` (endpoint, modelo, chave só na aba) e a suíte sintética de ponta a ponta.
 
 ## Regras que valem em todo documento
 
