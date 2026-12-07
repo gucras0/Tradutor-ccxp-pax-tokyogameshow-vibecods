@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=aprender2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=aprender2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=aprender2';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=aprender2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=aprender2';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=aprender2';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=aprender2';
+import {AI_PROVIDERS} from './providers.js?v=botoes1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=botoes1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=botoes1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=botoes1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=botoes1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=botoes1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=botoes1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=aprender2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=botoes1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -143,6 +143,9 @@ const scenes=[
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 const plural=(n,singular,pluralForm)=>n===1?singular:pluralForm; // concordância de número nas mensagens
+// Um caminho principal por tela: o secundário mora recolhido aqui,
+// num toque só — nada some, só sai da frente do botão amarelo.
+const moreOptions=(label,...nodes)=>{const d=el('details',null,'more-options');d.append(el('summary',label),...nodes);return d};
 function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 // Cofre Obsidian: biblioteca + grafo em Markdown ligado + Canvas,
@@ -209,7 +212,7 @@ function renderUploads(){
  importInput.onchange=async()=>{try{const items=parseLibraryImport(await importInput.files[0].text());for(const i of items)await library.save(i);state.library=await library.list();state.libraryStatus=`${items.length} ${plural(items.length,'referência importada','referências importadas')}.`}catch(e){state.libraryStatus=e.message}render()};
  lib.append(libRow,el('small','Importar biblioteca exportada:'),importInput);
  if(state.libraryStatus)lib.append(el('small',state.libraryStatus));
- bar.append(lib);
+ const uploadsMore=moreOptions('Mais opções: biblioteca, privacidade e acessibilidade');uploadsMore.append(lib);bar.append(uploadsMore);
 
  // Privacidade neste aparelho (LGPD): interruptores e direitos da pessoa.
  const priv=el('div',null,'library');
@@ -222,7 +225,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=aprender2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=botoes1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -235,7 +238,7 @@ function renderUploads(){
    state.libraryStatus='Apagado: biblioteca, memória, retomada e grafo saíram deste aparelho.';render();
   },'secondary'));
  priv.append(privRow,el('small','A chave de API nunca é guardada: vive só na aba aberta e vai direto para a IA que você escolheu. O livro também: só para essa IA, em trechos.'));
- bar.append(priv);
+ uploadsMore.append(priv);
  // Acessibilidade + offline: preferências neste aparelho, voz do aparelho.
  const acc=el('div',null,'library');
  acc.append(el('strong','Acessibilidade'),
@@ -269,7 +272,7 @@ function renderUploads(){
    render();
   },'secondary'));
  acc.append(off);
- bar.append(acc);
+ uploadsMore.append(acc);
 }
 // Audiolivro sempre visível na tela final, junto da exportação: antes de
 // traduzir explica o que faz e mostra a advertência; depois da tradução
@@ -294,7 +297,7 @@ function renderAudiobookCard(){
  const script=async format=>{const {narrationScript}=await load('audiolivro');download(`roteiro-narracao.${format}`,new TextEncoder().encode(narrationScript(state.chapters,{format})),format==='md'?'text/markdown':'text/plain')};
  scriptRow.append(button('Roteiro de narração (.md)',()=>script('md'),'secondary'),button('Roteiro (.txt)',()=>script('txt'),'secondary'),
   button('Voz local Kokoro sem chave (~80–330 MB)',async()=>{try{const l=await load('local-ia');const out=await l.kokoroMp3(state.chapters,{onProgress:m=>{state.status=m;render()}});download('audiolivro-local.'+out.ext,out.bytes,out.type);state.status='Audiolivro local pronto, sem chave.'}catch(e){state.status='Parou aqui: '+e.message}render()},'secondary'),
-  button('Baixar MP3 (TTS com sua chave)',async()=>{try{const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});download('audiolivro.mp3',mp3,'audio/mpeg');stats('mp3',{tipo:'livro',formato:'mp3'});state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()}));
+  button('Baixar MP3 (TTS com sua chave)',async()=>{try{const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});download('audiolivro.mp3',mp3,'audio/mpeg');stats('mp3',{tipo:'livro',formato:'mp3'});state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()},'secondary'));
  audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,el('strong',AUDIOBOOK_WARNING));
  return audio;
 }
@@ -429,7 +432,7 @@ function renderLearnCard(){
   const audioInput=el('input');audioInput.type='file';audioInput.accept='audio/*';
   audioInput.onchange=async()=>{try{const l=await load('local-ia');state.status='Transcrevendo no aparelho (Whisper local, ~40–150 MB na primeira vez)…';render();const text=await l.transcribeLocal(audioInput.files[0],{onProgress:m=>{state.status=m;render()}});state.learnTopic=(state.learnTopic+' '+text.slice(0,200)).trim();state.status='Transcrição local: '+text.slice(0,500)}catch(e){state.status='Parou aqui: '+e.message}render()};
   localBox.append(localRow,el('small','Transcrever áudio local (Whisper, sem sair do aparelho):'),audioInput);
-  card.append(localBox);
+  card.append(moreOptions('Mais opções: IA local sem chave e transcrever áudio',localBox));
   if(L.session?.passos?.length){const sumBox=el('div');card.append(sumBox);
   load('aprender').then(learn=>{if(!sumBox.isConnected)return;const sum=learn.sessionSummary(L.session,L.graph);
    if(sum)sumBox.replaceChildren(el('small',`Você parou em ${sum.percent}%${sum.nextTitle?` — próximo: ${sum.nextTitle}`:''} · domínio ${sum.mastery}%${sum.due?` · ${sum.due} ${plural(sum.due,'revisão vencida','revisões vencidas')}`:''}.`))}).catch(()=>{});
@@ -484,7 +487,7 @@ function renderLearnCard(){
  if(L.phase==='pratica'&&step)card.append(el('p',step.exercicio||''),
   ...(L.hint?[el('small',`Dica ${L.hintLevel}/3: ${L.hint}`)]:[]),
   button('Pedir uma dica',busy(async()=>{
-   if(!state.apiKey)throw new Error('Para a dica com a sua IA, coloque sua chave de API na etapa da IA.');
+   if(!state.apiKey&&!state.localAsk)throw new Error('Para a dica com a sua IA, coloque sua chave de API na etapa da IA.');
    L.hintLevel=Math.min(3,(L.hintLevel||0)+1);
    const {data}=await learnAsk((await load('aprender')).buildHintPrompt,step,L.hintLevel);
    L.hint=data.dica||'';
@@ -521,7 +524,7 @@ function renderLearnCard(){
   button('Flashcards JSON',async()=>{const learn=await load('aprender');download('flashcards-aprender.json',new TextEncoder().encode(learn.exportFlashcardsJson(learn.makeFlashcards(L.passos,L.graph))),'application/json')},'secondary'),
   button('Flashcards cloze TSV',async()=>{const learn=await load('aprender');download('flashcards-cloze.tsv',new TextEncoder().encode(learn.exportFlashcardsTsv(learn.makeClozeCards(L.passos))),'text/tab-separated-values')},'secondary'));
  if(L.passos.length||L.graph.nodes.length)trow.append(button('Modo prova',busy(async()=>{
-   if(!state.apiKey)throw new Error('Para a prova com a sua IA, coloque sua chave de API na etapa da IA.');
+   if(!state.apiKey&&!state.localAsk)throw new Error('Para a prova com a sua IA, coloque sua chave de API na etapa da IA.');
    const {data}=await learnAsk((await load('aprender')).buildExamPrompt,L.passos.length?L.passos:L.graph.nodes.map(n=>({titulo:n.title})));
    L.exam={perguntas:data.perguntas||[],respostas:'',resultados:null,score:null};L.phase='prova';
   }),'secondary'));
@@ -544,7 +547,7 @@ function renderLearnCard(){
  const askInput=el('input');askInput.placeholder='Sua pergunta sobre o livro…';askInput.value=L.askQuestion;
  askInput.oninput=()=>L.askQuestion=askInput.value;
  askBox.append(askInput,button('Perguntar com citação',busy(async()=>{
-   if(!state.apiKey)throw new Error('Para perguntar com a sua IA, coloque sua chave de API na etapa da IA.');
+   if(!state.apiKey&&!state.localAsk)throw new Error('Para perguntar com a sua IA, coloque sua chave de API na etapa da IA.');
    if(!L.askQuestion.trim())throw new Error('Escreva a pergunta primeiro.');
    const {learn,data}=await learnAsk((await load('aprender')).buildAskPrompt,L.askQuestion);
    L.askAnswer=data.resposta||'';
@@ -558,7 +561,7 @@ function renderLearnCard(){
  if(L.passos.length){
   const summaryRow=el('div',null,'grid');
   summaryRow.append(button('Resumo de 1 página do passo atual',busy(async()=>{
-    if(!state.apiKey)throw new Error('Para o resumo com a sua IA, coloque sua chave de API na etapa da IA.');
+    if(!state.apiKey&&!state.localAsk)throw new Error('Para o resumo com a sua IA, coloque sua chave de API na etapa da IA.');
     const chapter=(L.passos[L.passo]||L.passos[0]).titulo;
     const {learn,data}=await learnAsk((await load('aprender')).buildChapterSummaryPrompt,chapter);
     download(`resumo-1-pagina-${chapter.toLowerCase().replace(/[^a-z0-9]+/g,'-')}.md`,
@@ -574,7 +577,6 @@ function renderLearnCard(){
    }),'secondary'));
   tools.append(summaryRow);
  }
- card.append(tools);
  if(L.phase==='revisao'){
   const node=L.graph.nodes.find(n=>n.title===L.reviewTitle)||due[0];
   if(node){card.append(el('strong',`Revisão: ${node.title}`),el('p','Tente lembrar sem olhar. Depois diga como foi, com honestidade — é isso que marca a próxima volta.'),
@@ -598,7 +600,7 @@ function renderLearnCard(){
    for(const [cap,s] of Object.entries(L.exam.score.porCapitulo))card.append(el('small',`${cap}: nota ${s.nota} (${s.acertos}/${s.total})`));
    for(const r of L.exam.resultados)card.append(el('small',`${r.acertou?'✓':'✗'} ${r.capitulo} — ${r.retorno||''}`));
    if(L.exam.resultados.some(r=>!r.acertou))card.append(button('Refazer só os capítulos errados',busy(async()=>{
-    if(!state.apiKey)throw new Error('Para refazer a prova com a sua IA, coloque sua chave de API na etapa da IA.');
+    if(!state.apiKey&&!state.localAsk)throw new Error('Para refazer a prova com a sua IA, coloque sua chave de API na etapa da IA.');
     const {data}=await learnAsk((await load('aprender')).buildRetestPrompt,L.exam.resultados);
     L.exam={perguntas:data.perguntas||[],respostas:'',resultados:null,score:null};
    }),'secondary'));
@@ -693,7 +695,7 @@ function renderLearnCard(){
  const importInput=el('input');importInput.type='file';importInput.accept='.json,application/json';
  importInput.onchange=async()=>{try{const learn=await load('aprender');L.graph=learn.mergeGraph(L.graph,learn.parseGraphImport(await importInput.files[0].text()));await saveGraph(learn);state.status='Grafo importado e juntado ao seu.'}catch(e){state.status=e.message}render()};
  graph.append(row,el('small','Importar grafo exportado:'),importInput);
- card.append(graph);
+ card.append(moreOptions('Mais opções do Aprender: revisar, flashcards, prova, grafo e diagramas',tools,graph));
  return card;
 }
 // Revisão lado a lado, glossário vivo, conferência e memória local:
@@ -889,12 +891,12 @@ function renderAnnotationsCard(project){
  const actions=el('div',null,'grid');
  actions.append(button('Enviar notas para a IA corrigir de uma vez',async()=>{
    if(!open.length){state.status='Nenhuma anotação aberta para corrigir.';render();return}
-   if(!state.apiKey){state.status='Para a IA corrigir, coloque sua chave de API na etapa da IA. A chave é sua e continua sua.';render();return}
+   if(!state.apiKey&&!state.localAsk){state.status='Para a IA corrigir, coloque sua chave de API na etapa da IA ou carregue a IA local no Aprender. A chave é sua e continua sua.';render();return}
    try{
     const leitura=await load('leitura'),api=await load('api'),m=await load('memoria');
     state.status=`Mandando ${open.length} ${plural(open.length,'nota','notas')} para a sua IA corrigir de uma vez…`;render();
-    const reply=await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,
-     prompt:leitura.buildAnnotationFixPrompt(project,state.annotations)});
+    const prompt=leitura.buildAnnotationFixPrompt(project,state.annotations);
+    const reply=state.localAsk?await state.localAsk(prompt):await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt});
     const result=leitura.applyAnnotationFixes(project,state.annotations,leitura.parseAnnotationFixes(reply));
     saveAnnotations();
     state.chapters=api.splitChapters(api.translatedPages(project));
@@ -1006,10 +1008,6 @@ function renderProjectHub(){
   el('small',`Glossário: ${state.project?.glossary?.length||0} termos · Memória: ${state.memoryCount} trechos · Biblioteca: ${state.library.length} referências`));
  const prog=el('progress');prog.max=Math.max(1,total);prog.value=progressTotal;prog.setAttribute('aria-label','Progresso do projeto');
  card.append(prog,el('small',total?`Progresso: ${progressTotal}/${total} (partes traduzidas + conceitos aprendidos)`:'Progresso: comece pelo menu inicial.'));
- const row=el('div',null,'grid');
- row.append(button('Exportar relatório visual (HTML)',()=>exportVisualReport(),'secondary'),
-  button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'),button('Compartilhar',shareSite,'secondary'));
- card.append(row);
  return card;
 }
 function renderBookToolsCard(){
@@ -1159,13 +1157,13 @@ function render(){
  $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):(storySkin?t('next','Próxima página'):t('resume','Continuar'));
  const c=$('controls');c.replaceChildren();c.append(el('small',HELP[state.scene],'help-line'));
  if(state.status||state.scene===4){const st=el('div',explainStatus(state.status)||'Pronto. Um botão principal por tela: siga o amarelo.','card status-card');st.setAttribute('role','status');st.setAttribute('aria-live','polite');c.append(st)}
- if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)});b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}c.append(grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary'))}
+ if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)});b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}c.append(grid,moreOptions('Mais opções: exemplo pronto e compartilhar',button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')))}
  if(state.scene===1){
   const grid=el('div',null,'grid');
-  for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
-  const d=el('details');d.append(el('summary','Automação completa com chave de API (opcional)'));
-  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;d.append(key);
-  c.append(grid,button(t('login','Já fiz login, continuar'),()=>go(2),'secondary'),d);
+  for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl},'secondary'));
+  const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
+  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;keyCard.append(key,el('small','Cole a chave e aperte o botão amarelo Continuar. Sem chave dá para ver tudo; automatizar precisa da sua chave, que fica só nesta aba.'));
+  c.append(keyCard,moreOptions('Mais opções: entrar na IA pelo chat',grid,button(t('login','Já fiz login, continuar'),()=>go(2),'secondary')));
  }
  if(state.scene===2){
   const t=TYPES[state.type||'livro'];
@@ -1205,8 +1203,8 @@ function render(){
   paintFormats();formatsCard.append(formatsTable,formatSummary);
   if(state.review)c.append(renderReviewCard());
   if(state.type==='aprender')c.append(renderLearnCard());
-  else if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard(),renderReaderCard(),renderBookToolsCard());
-  if(state.type==='legenda')c.append(renderSubtitleToolsCard());
+  else if((state.type||'livro')==='livro')c.append(formatsCard,moreOptions('Mais opções do livro: audiolivro, leitor, revisão e ferramentas',renderAudiobookCard(),renderReaderCard(),renderBookToolsCard()));
+  if(state.type==='legenda')c.append(moreOptions('Mais opções: oficina de legendas',renderSubtitleToolsCard()));
   else c.append(el('div',TYPES[state.type].hint,'card'));
   const agentsCard=renderAgents();if(agentsCard)c.append(agentsCard);
   const board=renderPartBoard();if(board)c.append(board);

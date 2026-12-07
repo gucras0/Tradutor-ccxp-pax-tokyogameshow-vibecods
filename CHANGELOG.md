@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Um caminho principal por tela
+
+- Varredura dos botões principais: opção demais saiu da frente. Exemplo/compartilhar, entrar na IA pelo chat, biblioteca/privacidade/acessibilidade, audiolivro/leitor/ferramentas do livro, oficina de legendas e ferramentas do Aprender agora moram recolhidos em **“Mais opções”**, num toque só — nada foi apagado. Na tela da IA, a chave ficou visível e o login virou secundário; o botão amarelo é o caminho. A IA local já carregada também deixou de ser recusada nas ações do Aprender e nas anotações. Cache `botoes1`, SW v57.
+
 ## 07/12/2026 — Botão “Começar a aprender” corrigido
 
 - Apertar “Começar a aprender” sem chave ou sem tema só mudava um aviso fora da vista no Android: parecia que o botão não fazia nada. Agora o aviso aparece com rolagem até ele, explicando o que falta e onde resolver.

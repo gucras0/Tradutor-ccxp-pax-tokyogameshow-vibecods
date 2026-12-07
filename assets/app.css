@@ -290,3 +290,12 @@ body.skin-utilitaria .project-hub{background:#fff;color:#111}
 @media(max-width:560px){.board-col{flex-basis:min(76vw,230px)}.workload-row{grid-template-columns:70px 1fr auto}.board-seg{min-width:18px}}
 html.a11y-contraste .board-col,html.a11y-contraste .board-workload{background:#fff;border:2px solid #000}
 html.a11y-contraste .board-card{border:2px solid #000}
+
+/* Mais opções: secundário recolhido num toque, caminho principal limpo */
+.more-options{display:grid;gap:10px}
+.more-options>summary{display:flex;align-items:center;min-height:52px;padding:12px 16px;border:2px solid #17243d;border-radius:16px;background:#fff;color:#17243d;font-weight:700;cursor:pointer;list-style:none}
+.more-options>summary::-webkit-details-marker{display:none}
+.more-options>summary:after{content:'▸';margin-left:auto;font-size:1.2rem}
+.more-options[open]>summary:after{content:'▾'}
+.more-options>summary:focus-visible{outline:3px solid #f4c542;outline-offset:2px}
+.uploads .more-options>summary{background:#fff}
