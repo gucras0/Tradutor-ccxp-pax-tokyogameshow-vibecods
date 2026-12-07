@@ -1,30 +1,47 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=diagrama1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=diagrama1';
-import {createFilm} from './filme.js?v=diagrama1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=diagrama1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=diagrama1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=diagrama1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=diagrama1';
+import {AI_PROVIDERS} from './providers.js?v=idioma2';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=idioma2';
+import {createFilm} from './filme.js?v=idioma2';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=idioma2';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=idioma2';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=idioma2';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=idioma2';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=idioma2';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=diagrama1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=idioma2`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
 if(!document.querySelector('link[rel=manifest]')){const m=el0('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}
 function el0(tag){return document.createElement(tag)}
-const LANG_LABEL={'pt-BR':'Selecione seu idioma',ja:'言語を選択',en:'Select your language',es:'Selecciona tu idioma',it:'Seleziona la tua lingua',de:'Wähle deine Sprache',ar:'اختيار لغتك','zh-CN':'选择你的语言','zh-TW':'選擇你的語言',ko:'언어를 선택하세요',fr:'Choisissez votre langue',ru:'Выберите язык',hi:'अपनी भाषा चुनें',gn:"Eiporavo nde ñe'ẽ",he:'בחירת השפה שלך'};
-if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('label');lab.id='language-label';lab.htmlFor='language';lab.textContent=LANG_LABEL['pt-BR'];const sel=el0('select');sel.id='language';sel.setAttribute('aria-label','Língua');
- sel.innerHTML=[['pt-BR','português brasileiro'],['ja','日本語'],['en','English'],['es','Español'],['it','Italiano'],['de','Deutsch'],['ar','العربية'],['zh-CN','中文'],['zh-TW','台灣中文'],['ko','한국어'],['fr','Français'],['ru','Русский'],['hi','हिन्दी'],['gn','Guarani'],['he','עברית']].map(([v,t])=>`<option data-lang="${v}">${t}</option>`).join('');
+if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('label');lab.id='language-label';lab.htmlFor='language';lab.textContent=languageLabel('pt-BR');const sel=el0('select');sel.id='language';sel.setAttribute('aria-label','Língua');
+ sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
  box.append(lab,sel);$('app').append(box);
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
- const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" href="funcionalidades.html">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a></small>';
+ const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a id="band-link" href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" id="uniao-link" href="funcionalidades.html?lang=pt-BR">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md" id="privacy-link">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a></small>';
  end.append(credits);$('app').append(end);}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
+// Painel estação espacial: simples, rápido, pouco toque — três botões
+// grandes sempre à mão (Traduzir, Aprender, outra versão) e luz de
+// status online/offline. Um toque cai direto no upload, sem atravessar
+// as cenas. Rótulos já traduzidos pelo dicionário próprio.
+if(!$('station-bar')){
+ const bar=el0('nav');bar.id='station-bar';bar.setAttribute('aria-label','Atalhos');
+ const mk=(label,fn)=>{const b=el0('button');b.type='button';b.textContent=label;b.onclick=fn;return b};
+ const status=el0('span');status.id='station-status';
+ const paintStatus=()=>{status.textContent=navigator.onLine?'● online':'● offline';status.className=navigator.onLine?'on':'off'};
+ paintStatus();addEventListener('online',paintStatus);addEventListener('offline',paintStatus);
+ bar.append(
+  mk('Traduzir',()=>{state.type=null;go(0)}),
+  mk('Aprender com o livro',()=>{state.type='aprender';go(2)}),
+  mk('botão da união soviética',()=>{location.href=$('uniao-link')?.href||'funcionalidades.html'}),
+  status);
+ $('app').prepend(bar);
+}
 createMusic({bgMount:$('credits-end')}); // persistente fora do diálogo: cena não move nem recarrega
 const film=createFilm({stage:$('stage'),img:$('goat')});
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
@@ -38,8 +55,7 @@ const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
-const I18N={he:{next:'הדף הבא',back:'חזרה',lucky:'אני מרגיש בר מזל',want:'אני רוצה לתרגם את הספר שלי',login:'נכנסתי, להמשיך',speakers:['ויגוצקי, בסלון במואמה','Muse ובינות מלאכותיות אחרות','פרויד (ולוריה לצידו)','פיאז׳ה','לנין, סטלין, ולדימיר, פבלו אסקובר וקים איל-סונג'],scenes:['הגענו לסיור נדל״ן בדירה במואמה — סצנה בלתי אפשרית ובדיונית שנוצרה בבינה מלאכותית, לא צילום אמיתי. שפה נלמדת עם אחרים, וכשכופים שפה אחת, סוגרים דלתות. כאן פותחים: ספר RPG ב-PDF, מנגה, קומיקס או כתוביות SRT, VTT ו-ASS. מה מתרגמים?','אני Muse, עם שאר הבינות המלאכותיות. אפשר להיכנס לאחת מאיתנו ולחזור; לאוטומציה מלאה צריך מפתח API משלך — המפתח נשאר אצלך, לא בסלון.','מעלים את הקובץ לתרגום ואת ספרי המקור לאוצר המילים. בתת־המודע של כל מונח מסתתר ספר רשמי; בסרגל הצף מסמנים תרגום או מקור.','לומדים צעד אחר צעד, בכל שפה — גם שפה ילידית מעט מוכרת, גוארני או עברית מימין לשמאל. מאיזו שפה לאיזו שפה?','קים איל-סונג, מנהיג אנטי-יפני, הוא דמות בדיונית גם כן; בבדיון של הרומן החזותי הזה, אפילו ה-FSB בא לבקש לשנות את המראה. אף אחד כאן לא מצווה על השפה שלך. לוחצים ״אני מרגיש בר מזל״ ומקבלים PDF, DOCX, EPUB, MOBI, HTML, Markdown או TXT, ספר שמע לפי פרקים וסטטיסטיקה ציבורית מצטברת. ⚠ קול המכשיר להאזנה; MP3 רק עם TTS ומפתח משלך.']},en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',speakers:['Vygotsky, arriving in Moema','Muse and the other AIs','Freud (with Luria in the kitchen)','Piaget','Lenin, Stalin, Vladimir, Pablo Escobar and Kim Il-sung'],scenes:['Arriving for a real-estate tour of a middle-class apartment in Moema — an impossible, fictional AI-generated scene, not a real photo. Language is learned with other people; impose one language and doors close. Here we open them: RPG book PDF, manga, comics, or SRT, VTT and ASS subtitles. What do you want to translate?','Muse here, with my fellow AIs staring at the screen. Log in to one of us and come back; full automation needs your own API key, which stays yours — nobody in this room gets it.','Upload what you will translate and the reference books for vocabulary. Every term has an official book hiding in its unconscious; mark Translate or Reference in the floating sidebar.','We learn step by step, in any language — including little-known Indigenous languages, Guarani, or right-to-left Hebrew. From which language to which language?','Kim Il-sung, anti-Japanese leader, is fictional set dressing too; in the fiction of this visual novel, even the FSB came asking to change the look. Nobody here gets to command your language. Press “I feel lucky” and you get a PDF, DOCX, EPUB, MOBI, HTML, Markdown or TXT file, an audiobook by chapters, and public aggregate Statistics. ⚠ Listening uses your device voice; MP3 needs TTS and your own key.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',speakers:['モエマのリビングのヴィゴツキー','Museと他のAIたち','フロイト（キッチンにルリア）','ピアジェ','レーニン、スターリン、ウラジーミル、パブロ・エスコバル、金日成'],scenes:['モエマの中流家庭のアパート見学ツアーに到着しました。AI生成の不可能で架空の場面で、本物の写真ではありません。言葉は人と学ぶもの。一つの言語を押しつけると扉が閉まります。ここでは開けます：PDFのRPG本、マンガ、コミック、SRT・VTT・ASS字幕。何を翻訳しますか？','Museです。他のAIと画面を見つめています。どれかにログインして戻ってください。完全自動化には自分のAPIキーが必要で、キーはあなたのものです。','翻訳するファイルと、語彙の参考書をアップロードしてください。用語の無意識には公式の本が隠れています。浮かぶバーで翻訳／参考を選んでください。','一歩ずつ、どの言語でも学べます。知られていない先住民の言語、グアラニー、右から左のヘブライ語も。どの言語からどの言語へ？','抗日指導者の金日成も架空の登場です。このビジュアルノベルのフィクションでは、FSBまで見た目を変えてくれと頼みに来ました。ここでは誰もあなたの言葉を命令しません。「運に任せる」を押すと、PDF、DOCX、EPUB、MOBI、HTML、Markdown、TXT、章ごとのオーディオブック、公開の集計Statisticsが出ます。⚠ 音声は端末の声、MP3はTTSと自分のキーが必要です。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',speakers:['Vygotsky, llegando a Moema','Muse y las demás IA','Freud (con Luria en la cocina)','Piaget','Lenin, Stalin, Vladimir, Pablo Escobar y Kim Il-sung'],scenes:['Llegamos al tour inmobiliario de un apartamento de clase media en Moema: escena imposible y ficticia generada por IA, no una foto real. La lengua se aprende con otros; imponer una sola cierra puertas. Aquí las abrimos: libro de RPG en PDF, manga, cómic o subtítulos SRT, VTT y ASS. ¿Qué quieres traducir?','Soy Muse, con mis colegas IA mirando la pantalla. Inicia sesión en una y vuelve; la automatización completa necesita tu propia clave de API, y la clave sigue siendo tuya.','Sube lo que vas a traducir y los libros de referencia para el vocabulario. En el inconsciente de cada término se esconde un libro oficial; marca Traducir o Referencia en la barra flotante.','Se aprende paso a paso, en cualquier lengua: indígena poco conocida, guaraní o hebreo de derecha a izquierda. ¿De qué lengua a qué lengua?','Kim Il-sung, líder antijaponés, también es figuración ficticia; en la ficción de esta visual novel, hasta el FSB vino a pedir que cambiaran el visual. Aquí nadie manda en tu lengua. Aprieta “Voy a tener suerte” y recibes el libro en PDF, DOCX, EPUB, MOBI, HTML, Markdown o TXT, el audiolibro por capítulos y las Estadísticas públicas agregadas. ⚠ Escuchar usa la voz de tu dispositivo; MP3 solo con TTS y tu clave.']}};
-let ui=null;
+let dict={};const t=(key,fallback)=>dict[key]||fallback;
 const scenes=[
  'Chegamos: na calçada, diante da porta, a turma de terno encara o tablet brilhante das IAs de pelúcia. Tour de imobiliária num apartamento de classe média em Moema — cena impossível, ficção gerada por IA, não é foto real nem encontro histórico. Eu, Vygotsky, na porta, digo o óbvio que o poder finge esquecer: língua se aprende com os outros. Quem impõe uma língua só fecha a escola, o tribunal, o contrato e a brincadeira; quem traduz abre a porta. Aqui a gente abre: livro de RPG em PDF, mangá, comic ou legenda SRT, VTT e ASS, na sua língua — ou aprender com o livro, passo a passo, sem pedir licença à metrópole. A banda Rubik’s Cube Human Rights assina embaixo. Primeiro: o que você quer traduzir?',
  'Muse falando, já dentro da sala: fileira de ternos e fardas diante da tela de gráficos, robô e IA de pelúcia no canto, todo mundo grudado na tela como quem olha outra dimensão. O corretor jurou que a sala tinha vista; era só o portal. Toque numa IA para fazer login e volte; para automatizar tudo, coloque a sua chave de API na opção avançada. A chave é sua e continua sua — ninguém nesta sala, nem Freud interpretando, fica com ela. Quem domina a ferramenta manda; aqui a ferramenta fica na sua mão.',
@@ -111,7 +127,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=diagrama1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=idioma2')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -886,18 +902,18 @@ function render(){
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
  film?.setScene(state.scene);
- const goat=$('goat');goat.alt=ALTS[state.scene];$('speaker').textContent=(ui?.speakers||SPEAKERS)[state.scene];
- $('text').textContent=(ui?ui.scenes:scenes)[state.scene];$('back').textContent=ui?ui.back:'Voltar';
+ const goat=$('goat');goat.alt=ALTS[state.scene];$('speaker').textContent=t('speaker'+(state.scene+1),SPEAKERS[state.scene]);
+ $('text').textContent=t('scene'+(state.scene+1),scenes[state.scene]);$('back').textContent=t('back','Voltar');
  $('back').disabled=state.scene===0;
- $('next').textContent=state.scene===4?(state.type==='aprender'?'Começar a aprender':(ui?ui.lucky:'Estou com sorte')):(ui?ui.next:'Próxima página');
+ $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):t('next','Próxima página');
  const c=$('controls');c.replaceChildren();
- if(state.scene===0){const grid=el('div',null,'grid');for(const [id,t] of Object.entries(TYPES))grid.append(button(t.label,()=>{state.type=id;stats('tipo',{tipo:id});go(1)}));c.append(grid)}
+ if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES))grid.append(button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)}));c.append(grid)}
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
   const d=el('details');d.append(el('summary','Automação completa com chave de API (opcional)'));
   const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;d.append(key);
-  c.append(grid,button(ui?ui.login:'Já fiz login, continuar',()=>go(2),'secondary'),d);
+  c.append(grid,button(t('login','Já fiz login, continuar'),()=>go(2),'secondary'),d);
  }
  if(state.scene===2){
   const t=TYPES[state.type||'livro'];
@@ -1014,11 +1030,59 @@ async function start(){
 }
 $('back').onclick=()=>go(state.scene-1);
 $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
-$('language').onchange=e=>{state.target=e.target.value;const sl=$('stats-link');if(sl){const en=e.target.selectedOptions[0].dataset.lang?.startsWith('en');sl.textContent=en?'Statistics':'Estatísticas';sl.href='https://tradutor-livros-rpg-api.guca0.workers.dev/statistics?lang='+(en?'en':'pt')}const lang=e.target.selectedOptions[0].dataset.lang||'pt-BR';const ll=$('language-label');if(ll)ll.textContent=LANG_LABEL[lang]||LANG_LABEL[lang.slice(0,2)]||LANG_LABEL['pt-BR'];document.documentElement.lang=lang;document.documentElement.dir=['he','ar','fa','ur'].includes(lang.slice(0,2))?'rtl':'ltr';ui=I18N[lang.slice(0,2)]||null;render();const code=lang==='zh-TW'?'zh-TW':lang.slice(0,2);if(code!=='pt'){location.hash=`googtrans(pt|${code})`;if(!window.googleTranslateElementInit){const d=el('div');d.id='google_translate_element';d.style.display='none';document.body.append(d);window.googleTranslateElementInit=()=>new google.translate.TranslateElement({pageLanguage:'pt',autoDisplay:false},'google_translate_element');const sc=el('script');sc.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';document.body.append(sc)}else location.reload()}};
-const detected=(navigator.language||'pt-BR').toLowerCase();
-const map={'pt':'português brasileiro','ja':'日本語','en':'English','es':'Español','it':'Italiano','de':'Deutsch','ar':'العربية','zh-tw':'台灣中文','zh':'中文','ko':'한국어','fr':'Français','ru':'Русский','hi':'हिन्दी'};
-const found=Object.entries(map).find(([k])=>detected.startsWith(k));
-if(found){$('language').value=found[1];state.target=found[1];const ll=$('language-label');const dl=$('language').selectedOptions[0]?.dataset.lang;if(ll&&dl)ll.textContent=LANG_LABEL[dl]||ll.textContent}
+// Idioma: entra no idioma do sistema/navegador (ou no ?lang= do botão
+// da união soviética, ou na escolha guardada) e aplica de verdade.
+// Nas 34 línguas, tradução própria do site (dicionário em assets/i18n);
+// só fora das 34 entra o Google Tradutor como reserva. O seletor
+// continua: trocar guarda a escolha neste aparelho.
+const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca"};
+let ptMap={};
+function paintLanguage(){
+ const sl=$('stats-link');if(sl)sl.textContent=t('statistics','Estatísticas');
+ const band=$('band-link');if(band)band.textContent=t('bandSite','Website da banda');
+ const priv=$('privacy-link');if(priv)priv.textContent=t('privacy','Privacidade (LGPD)');
+ const uniao=$('uniao-link');if(uniao)uniao.textContent=t('soviet','botão da união soviética');
+ render();
+ translateDom(document.body,ptMap);
+}
+async function applyLanguage(code,{save=false}={}){
+ state.target=languageName(code);
+ const sel=$('language');
+ if(sel){
+  if(![...sel.options].some(o=>o.dataset.lang===code)){
+   const extra=document.createElement('option');
+   extra.dataset.lang=code;extra.value=state.target;extra.textContent=state.target;
+   sel.append(extra);
+  }
+  sel.value=state.target;
+ }
+ const ll=$('language-label');if(ll)ll.textContent=languageLabel(code);
+ document.documentElement.lang=code;
+ document.documentElement.dir=isRtlCode(code)?'rtl':'ltr';
+ const sl=$('stats-link');
+ if(sl)sl.href='https://tradutor-livros-rpg-api.guca0.workers.dev/statistics?lang='+(code.startsWith('en')?'en':'pt');
+ const uniao=$('uniao-link');if(uniao)uniao.href=`funcionalidades.html?lang=${code}`;
+ if(save)try{localStorage.setItem(LANGUAGE_STORAGE_KEY,code)}catch{}
+ if(isOwnLanguage(code)){
+  dict=await loadDictionary(code);
+  ptMap={};
+  for(const [key,pt] of Object.entries(PT_LABELS))if(dict[key])ptMap[pt]=dict[key];
+  paintLanguage();
+ }else{
+  dict={};ptMap={};paintLanguage();
+  applyGoogleFallback(code); // fora das 34: reserva, só nesse caso
+ }
+}
+$('language').onchange=e=>{
+ const code=e.target.selectedOptions[0]?.dataset.lang||'pt-BR';
+ applyLanguage(code,{save:true});
+};
+// Botões e cartões nascem depois (render): traduz o texto exato conhecido.
+new MutationObserver(()=>{if(Object.keys(ptMap).length)translateDom(document.body,ptMap)})
+ .observe(document.body,{childList:true,subtree:true});
+applyLanguage(detectLanguage({search:location.search,
+ stored:(()=>{try{return localStorage.getItem(LANGUAGE_STORAGE_KEY)}catch{return null}})(),
+ languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

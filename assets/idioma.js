@@ -1,0 +1,132 @@
+// Idioma da interface, compartilhado pelas duas versões (com história e
+// sem história): entra no idioma do sistema/navegador, o seletor troca e
+// a escolha fica guardada no aparelho. O botão da união soviética leva o
+// idioma junto (?lang=), para a outra versão abrir na mesma língua.
+// Tradução própria do site, nas 34 línguas dos READMEs: dicionário nosso
+// em assets/i18n/<código>.json, carregado sob demanda, funciona offline
+// depois de guardado. Só se o idioma fugir das 34 é que entra o Google
+// Tradutor, como reserva para esse caso — nunca nas 34.
+export const LANGUAGE_STORAGE_KEY='tradutor-idioma';
+export const LANGUAGES=[
+ {code:'pt-BR',name:'português brasileiro',label:'Selecione seu idioma'},
+ {code:'en',name:'English',label:'Select your language'},
+ {code:'es',name:'Español',label:'Selecciona tu idioma'},
+ {code:'gn',name:'Guarani',label:"Eiporavo nde ñe'ẽ"},
+ {code:'fr',name:'Français',label:'Choisissez votre langue'},
+ {code:'ar',name:'العربية',label:'اختيار لغتك'},
+ {code:'da',name:'Dansk',label:'Vælg dit sprog'},
+ {code:'de',name:'Deutsch',label:'Wähle deine Sprache'},
+ {code:'zh-CN',name:'中文',label:'选择你的语言'},
+ {code:'ja',name:'日本語',label:'言語を選択'},
+ {code:'ru',name:'Русский',label:'Выберите язык'},
+ {code:'sl',name:'Slovenščina',label:'Izberite svoj jezik'},
+ {code:'uk',name:'Українська',label:'Оберіть свою мову'},
+ {code:'az',name:'Azərbaycanca',label:'Dilinizi seçin'},
+ {code:'it',name:'Italiano',label:'Seleziona la tua lingua'},
+ {code:'rm',name:'Rumantsch',label:'Tscherna tia lingua'},
+ {code:'fa',name:'فارسی',label:'زبان خود را انتخاب کنید'},
+ {code:'af',name:'Afrikaans',label:'Kies jou taal'},
+ {code:'zu',name:'isiZulu',label:'Khetha ulimi lwakho'},
+ {code:'xh',name:'isiXhosa',label:'Khetha ulwimi lwakho'},
+ {code:'id',name:'Bahasa Indonesia',label:'Pilih bahasa Anda'},
+ {code:'eo',name:'Esperanto',label:'Elektu vian lingvon'},
+ {code:'sv',name:'Svenska',label:'Välj ditt språk'},
+ {code:'ga',name:'Gaeilge',label:'Roghnaigh do theanga'},
+ {code:'jv',name:'Basa Jawa',label:'Pilih basa sampeyan'},
+ {code:'zh-TW',name:'台灣中文',label:'選擇你的語言'},
+ {code:'hi',name:'हिन्दी',label:'अपनी भाषा चुनें'},
+ {code:'ko',name:'한국어',label:'언어를 선택하세요'},
+ {code:'tr',name:'Türkçe',label:'Dilinizi seçin'},
+ {code:'vi',name:'Tiếng Việt',label:'Chọn ngôn ngữ của bạn'},
+ {code:'th',name:'ไทย',label:'เลือกภาษาของคุณ'},
+ {code:'pl',name:'Polski',label:'Wybierz swój język'},
+ {code:'nl',name:'Nederlands',label:'Kies je taal'},
+ {code:'he',name:'עברית',label:'בחירת השפה שלך'},
+];
+const byCode=new Map(LANGUAGES.map(l=>[l.code,l]));
+export function normalizeLanguage(tag){
+ if(!tag||typeof tag!=='string')return null;
+ const t=tag.trim().toLowerCase().replace('_','-');
+ if(!t)return null;
+ if(t.startsWith('zh-tw')||t.startsWith('zh-hk')||t.startsWith('zh-mo')||t.includes('hant'))return 'zh-TW';
+ if(t.startsWith('zh'))return 'zh-CN';
+ if(t.startsWith('pt'))return 'pt-BR';
+ const base=t.split('-')[0];
+ return byCode.has(base)?base:null;
+}
+// Prioridade: ?lang= (veio pelo botão da união soviética) > escolha
+// guardada no seletor > idiomas do sistema/navegador, na ordem deles >
+// português brasileiro.
+export function detectLanguage({search='',stored=null,languages=[]}={}){
+ let fromUrl=null;
+ try{fromUrl=new URLSearchParams(search).get('lang')}catch{}
+ for(const candidate of [fromUrl,stored,...languages]){
+  const code=normalizeLanguage(candidate);
+  if(code)return code;
+  // Fugiu das 34: devolve o código mesmo assim; quem aplica usa o
+  // Google Tradutor como reserva só para esse idioma.
+  const base=typeof candidate==='string'?candidate.trim().toLowerCase().split(/[-_]/)[0]:'';
+  if(/^[a-z]{2,3}$/.test(base)&&candidate) return base;
+ }
+ return 'pt-BR';
+}
+export const isOwnLanguage=code=>byCode.has(code);
+export const languageName=code=>{
+ if(byCode.has(code))return byCode.get(code).name;
+ try{return new Intl.DisplayNames([code],{type:'language'}).of(code)||code}catch{return code}
+};
+export const languageLabel=code=>byCode.get(code)?.label||'Selecione seu idioma';
+export const isRtlCode=code=>['he','ar','fa','ur'].includes(code.slice(0,2));
+// Dicionário próprio da língua, sob demanda. Português é a língua-fonte
+// das páginas: dicionário vazio, texto original. Falha de rede/offline
+// sem cache: volta vazio e a página fica em português, sem quebrar.
+const dictionaries=new Map();
+export async function loadDictionary(code,{base='assets/i18n/',version='idioma2',fetchFn=fetch}={}){
+ if(code==='pt-BR')return {};
+ if(dictionaries.has(code))return dictionaries.get(code);
+ try{
+  const res=await fetchFn(`${base}${code}.json?v=${version}`);
+  const dict=res.ok?await res.json():{};
+  dictionaries.set(code,dict);
+  return dict;
+ }catch{return {}}
+}
+// Traduz nós de texto exatos pelo mapa pt→tradução, guardando o
+// original para trocar de língua sem recarregar a página.
+const originals=new WeakMap();
+export function translateDom(root,ptMap){
+ if(!root)return;
+ const walker=root.ownerDocument.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ const nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const node of nodes){
+  if(!originals.has(node))originals.set(node,node.nodeValue);
+  const original=originals.get(node);
+  const trimmed=original.trim();
+  if(!trimmed)continue;
+  const translated=ptMap[trimmed];
+  node.nodeValue=translated?original.replace(trimmed,translated):original;
+ }
+}
+
+// Reserva fora das 34: Google Tradutor da página, só para idioma que
+// não tem dicionário próprio. Nas 34 ele nunca é chamado.
+export function applyGoogleFallback(code,{doc=document,loc=location}={}){
+ if(isOwnLanguage(code))return false;
+ loc.hash=`googtrans(pt|${code})`;
+ if(!doc.defaultView.googleTranslateElementInit){
+  const holder=doc.createElement('div');
+  holder.id='google_translate_element';holder.style.display='none';
+  doc.body.append(holder);
+  doc.defaultView.googleTranslateElementInit=()=>
+   new doc.defaultView.google.translate.TranslateElement(
+    {pageLanguage:'pt',autoDisplay:false},'google_translate_element');
+  const script=doc.createElement('script');
+  script.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+  doc.body.append(script);
+ }else if(doc.documentElement.classList.contains('translated-ltr')||
+          doc.documentElement.classList.contains('translated-rtl')){
+  loc.reload();
+ }
+ return true;
+}

@@ -1,4 +1,11 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Idioma do sistema e tradução própria nas 34 línguas
+
+- **Entra no seu idioma:** a página funcional e a página sem história abrem no **idioma do sistema/navegador**, com o seletor para trocar — a escolha fica guardada no aparelho. O **botão da união soviética** leva o idioma junto (`?lang=`), então a outra versão abre na mesma língua, ida e volta.
+- **Tradução própria, sem Google nas 34:** cenas, botões, rodapé e a página de funcionalidades traduzidos pelo **dicionário do próprio site** (`assets/i18n/`), nas **34 línguas** dos READMEs, carregado sob demanda e pré-cacheado para offline. O seletor cresceu de 15 para as 34.
+- **Reserva fora das 34:** se o idioma do sistema fugir das 34, aí sim o **Google Tradutor** entra como reserva, só para esse caso.
+- **Painel estação espacial:** barra fina no topo com três botões grandes — Traduzir, Aprender com o livro e botão da união soviética — e luz de status online/offline. Simples, rápido, pouco toque: um toque cai direto onde precisa, sem atravessar as cenas.
+- Abertura continua ~2 KB (2.290 bytes), música de um player só, scroll, rodapé compacto, glossário e manifesto intactos. READMEs das 34 línguas com a frase nova traduzida, paridade mantida. Cache `idioma2`, SW v41.
 ## 07/12/2026 — Diagramas no Aprender (SVG e PNG)
 
 - **Diagrama dos conceitos:** na aba Aprender, o grafo vira **mapa** (conceitos em volta do tema, aprendido × aprendendo) ou **fluxo** (na ordem da lição, pré-requisito nomeado), com prévia na tela e download em **SVG e PNG**, gerado no aparelho a partir do grafo local e dos passos — sem gastar IA, sem inventar conceito nem termo; glossário e livro oficial continuam mandando. Bonito no Android, toque grande.
