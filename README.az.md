@@ -76,7 +76,7 @@ Bu ziyarət heç vaxt mövcud olmamış bir daşınmaz əmlak turudur: Piaget, V
 
 ## Süni intellekt seçimləri
 
-Süni intellekt ekranında yalnız Gemini, Claude, ChatGPT və Muse düymələri var, eyni nişanda açılır (geri qayıtmaq vizual novellaya qaytarır), və «Artıq daxil olmuşam, davam et». Təkcə daxil olmaq şəxsin süni intellektinin içində heç nəyi avtomatlaşdırmır: avtomatik gediş onun **öz API açarını** tələb edir, eyni ekranın qabaqcıl seçimində. Mühərrik həmçinin OpenAI ilə uyğun təchizatçıları və şəbəkədə lokal süni intellekti (Ollama/LM Studio) qəbul edir. Hər seçim eyni paketi alır — metod, qlossari, qadağan olunmuş terminlər, səhifə işarələri və çıxış formatı — və cavab hissə qəbul edilməzdən əvvəl yoxlanılır.
+Süni intellekt ekranında yalnız Gemini, Claude, ChatGPT, IBM Watson və Muse düymələri var, eyni nişanda açılır (geri qayıtmaq vizual novellaya qaytarır), və «Artıq daxil olmuşam, davam et». Təkcə daxil olmaq şəxsin süni intellektinin içində heç nəyi avtomatlaşdırmır: avtomatik gediş onun **öz API açarını** tələb edir, eyni ekranın qabaqcıl seçimində. Mühərrik həmçinin OpenAI ilə uyğun təchizatçıları və şəbəkədə lokal süni intellekti (Ollama/LM Studio) qəbul edir. Hər seçim eyni paketi alır — metod, qlossari, qadağan olunmuş terminlər, səhifə işarələri və çıxış formatı — və cavab hissə qəbul edilməzdən əvvəl yoxlanılır.
 
 ## Digər proqram təminatı üçün API
 
@@ -124,7 +124,7 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 
 ## Sənədlər
 
-- [Məhsul spesifikasiyası](docs/especificacao.md)
+- [Məhsul spesifikasiyası](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **Rəsmi açıq RPG SRD-ləri:** Rəsmi açıq SRD-lərin bir yeri: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn və Cairn. Rəsmi mənbəni açın, parçanı köçürüb istinad kimi saxlayın — rəsmi kitab və lüğətdən aşağıda, onlar hökm edir. Savage Worlds-un açıq SRD-si yoxdur: yalnız Pinnacle fan lisenziyası, kitabı çoxaltmadan; öz SWADE-nizi yükləyin. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Yoxla-düzəlt döngəsi:** lüğəti və uyğunluğu yoxlayır, yalnız uğursuz olanı düzəldir (əvvəl pulsuz yerli düzəliş; AI yalnız problemli hissələrdə, açarınla) və keçənə və ya həddə çatana qədər yenidən yoxlayır; hissə-hissə irəliləyiş lövhəsi: gözləyir, tərcümə olunur, yoxlanılır/düzəldilir, hazır. Agentlər ekranı: tərəqqi çubuğu və real vaxtda dəyişən sənəd, süni intellektinizin planlaşdırmaq, tərcümə etmək, audit etmək və düzəltmək rolları ilə. Hissə lövhəsi sütunlarda, səhifələrə görə vaxt xətti və hər rolun yükü ilə.

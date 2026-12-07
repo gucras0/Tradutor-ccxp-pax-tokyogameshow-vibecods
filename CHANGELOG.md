@@ -1,5 +1,13 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Documentação organizada
+
+- **Índice novo em `docs/README.md`:** tudo explicado por pergunta — quero usar (primeira página KISS, chave e Project ID do Watson), quero entender (especificação e guia da comunidade, privacidade/LGPD, roadmap) e quero programar (API, changelog, testes) — com as regras que valem em todo documento. Manifesto e introdução dos READMEs intactos. O guia da comunidade foi atualizado para o fluxo atual de um botão só e o título quebrado da exportação Obsidian foi consertado. Link do índice nos 34 READMEs, paridade mantida.
+
+## 07/12/2026 — IBM Watson (watsonx.ai)
+
+- **Espaço pra chave do Watson da IBM na primeira página:** no seletor da chave (item 3 do caminho KISS) entrou **IBM Watson (watsonx.ai)** ao lado de Gemini, Claude, ChatGPT e Muse. Escolhendo ele, abre um campo a mais, o **Project ID** do projeto watsonx — a IBM pede os dois; chave e Project ID ficam só na aba, nunca guardados. Por dentro, a chave da IBM Cloud troca por token IAM de curta duração (cache só na memória da aba) e a tradução vai pro chat do watsonx.ai (região us-south, modelo `ibm/granite-3-3-8b-instruct`), com o mesmo pacote de sempre: glossário mandando, marcadores, loop verificar-corrigir. Sem Project ID, o botão explica o que falta em vez de falhar calado. Cache `watson1`, SW v61.
+
 ## 07/12/2026 — Um botão só
 
 - **Simplificado:** a tela inicial virou um caminho único — upload do livro, upload do glossário/referências (opcional), chave de API, língua da tradução e um botão amarelo **“Traduzir — o livro sai na outra língua”** (tipo detectado do arquivo: PDF livro, CBZ/imagem mangá, SRT/VTT/ASS legenda). Todo o resto — escolher tipo, Aprender, exemplo pronto, compartilhar, formatos, ferramentas — mora recolhido em **“Mais opções”**, nada apagado. Cache `unico2`, SW v60.

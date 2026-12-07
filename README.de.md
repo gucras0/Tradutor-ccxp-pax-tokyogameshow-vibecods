@@ -76,7 +76,7 @@ Der Besuch ist eine Maklertour, die es nie gab: Piaget, Vygotsky, Freud, Luria, 
 
 ## KI-Optionen
 
-Auf dem KI-Bildschirm gibt es nur die Knöpfe Gemini, Claude, ChatGPT und Muse, die im selben Reiter öffnen (Zurückkehren führt zum visuellen Roman zurück), und „Ich habe mich schon angemeldet, weiter“. Anmelden allein automatisiert nichts in der KI der Person: Der automatische Lauf braucht ihren **eigenen API-Schlüssel**, in der erweiterten Option desselben Bildschirms. Die Maschine nimmt auch mit OpenAI verträgliche Anbieter und lokale KI im Netz an (Ollama/LM Studio). Jede Option bekommt dasselbe Paket — Methode, Glossar, verbotene Begriffe, Seitenmarken und Ausgabeformat — und die Antwort wird geprüft, bevor der Teil angenommen wird.
+Auf dem KI-Bildschirm gibt es nur die Knöpfe Gemini, Claude, ChatGPT, IBM Watson und Muse, die im selben Reiter öffnen (Zurückkehren führt zum visuellen Roman zurück), und „Ich habe mich schon angemeldet, weiter“. Anmelden allein automatisiert nichts in der KI der Person: Der automatische Lauf braucht ihren **eigenen API-Schlüssel**, in der erweiterten Option desselben Bildschirms. Die Maschine nimmt auch mit OpenAI verträgliche Anbieter und lokale KI im Netz an (Ollama/LM Studio). Jede Option bekommt dasselbe Paket — Methode, Glossar, verbotene Begriffe, Seitenmarken und Ausgabeformat — und die Antwort wird geprüft, bevor der Teil angenommen wird.
 
 ## API für andere Software
 
@@ -124,7 +124,7 @@ Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öf
 
 ## Dokumentation
 
-- [Produktspezifikation](docs/especificacao.md)
+- [Produktspezifikation](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **Offizielle offene RPG-SRDs:** Ein Ort mit den offiziellen offenen SRDs: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn und Cairn. Offizielle Quelle öffnen, Ausschnitt kopieren und als Referenz speichern — unter dem offiziellen Buch und dem Glossar, die bestimmen. Savage Worlds hat kein offenes SRD: nur Pinnacles Fan-Lizenz, ohne das Buch zu reproduzieren; lade dein SWADE hoch. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Prüfen-und-Korrigieren-Schleife:** prüft Glossar und Kongruenz, korrigiert nur Fehlgeschlagenes (kostenlose lokale Korrektur zuerst; KI nur bei Problemteilen, mit deinem Schlüssel) und prüft erneut, bis es besteht oder das Limit erreicht; Fortschrittstafel pro Teil: ausstehend, übersetzt, prüft/korrigiert, fertig. Agentenbildschirm: Fortschrittsbalken und Dokument, das sich in Echtzeit verändert, mit den Rollen Planen, Übersetzen, Prüfen und Korrigieren Ihrer KI. Teile-Tafel in Spalten, mit Zeitleiste nach Seiten und Arbeitslast jeder Rolle.

@@ -76,7 +76,7 @@ RPG 책은 그저 게임처럼 보이지만 울타리 전체를 보여줍니다.
 
 ## AI 선택지
 
-AI 화면에는 Gemini, Claude, ChatGPT, Muse 버튼만 있으며, 같은 탭에서 열리고(뒤로 가면 비주얼 노벨로 돌아옵니다), “이미 로그인했어요, 계속하기”가 있습니다. 로그인만으로는 그 사람의 AI 안에서 아무것도 자동화되지 않습니다. 자동 실행에는 같은 화면의 고급 옵션에 있는 그녀 **자신의 API 키**가 필요합니다. 엔진은 OpenAI 호환 제공자와 네트워크상의 로컬 AI(Ollama/LM Studio)도 받아들입니다. 모든 선택지는 같은 꾸러미 — 방법, 용어집, 금지 용어, 페이지 표시, 출력 형식 — 를 받고, 답변은 그 부분을 받아들이기 전에 검사됩니다.
+AI 화면에는 Gemini, Claude, ChatGPT, IBM Watson, Muse 버튼만 있으며, 같은 탭에서 열리고(뒤로 가면 비주얼 노벨로 돌아옵니다), “이미 로그인했어요, 계속하기”가 있습니다. 로그인만으로는 그 사람의 AI 안에서 아무것도 자동화되지 않습니다. 자동 실행에는 같은 화면의 고급 옵션에 있는 그녀 **자신의 API 키**가 필요합니다. 엔진은 OpenAI 호환 제공자와 네트워크상의 로컬 AI(Ollama/LM Studio)도 받아들입니다. 모든 선택지는 같은 꾸러미 — 방법, 용어집, 금지 용어, 페이지 표시, 출력 형식 — 를 받고, 답변은 그 부분을 받아들이기 전에 검사됩니다.
 
 ## 다른 소프트웨어를 위한 API
 
@@ -124,7 +124,7 @@ GitHub Pages는 사이트, 모듈, 발견 문서를 제공합니다. Pages는 �
 
 ## 문서
 
-- [제품 사양](docs/especificacao.md)
+- [제품 사양](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **공식 오픈 RPG SRD:** 공식 오픈 SRD를 한곳에: D&D(CC BY 4.0), Pathfinder/Starfinder(ORC), Fate, Blades in the Dark, Ironsworn, Cairn. 공식 출처를 열고 발췌를 복사해 참고로 저장하세요 — 공식 책과 용어집 아래이며, 그것들이 우선합니다. Savage Worlds에는 오픈 SRD가 없습니다. Pinnacle 팬 라이선스뿐이며 책 복제는 불가합니다. 본인 SWADE를 업로드하세요. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **검증-수정 루프:** 용어집과 일치를 감사하고 실패한 것만 수정합니다(무료 로컬 수정 먼저; AI는 문제 있는 부분만, 당신의 키로). 통과하거나 한도에 닿을 때까지 다시 감사합니다. 부분별 진행 보드: 대기, 번역 중, 감사/수정 중, 완료. 에이전트 화면: 진행률 표시줄과 실시간으로 변경되는 문서, 계획, 번역, 감사 및 수정하는 AI의 역할과 함께. 부분 보드는 열 형식으로, 페이지별 타임라인과 각 역할의 작업량 포함.

@@ -76,7 +76,7 @@ La vizito estas nemoveblaĵa rondiro, kiu neniam ekzistis: Piaget, Vygotsky, Fre
 
 ## Opcioj de artefarita inteligenteco
 
-Sur la ekrano de artefarita inteligenteco estas nur la butonoj Gemini, Claude, ChatGPT kaj Muse, kiuj malfermiĝas en la sama langeto (reveni revenigas al la vida novelo), kaj “Mi jam ensalutis, daŭrigi”. Ensaluto sola aŭtomatigas nenion ene de la artefarita inteligenteco de la persono: la aŭtomata rondo bezonas ŝian **propran API-ŝlosilon**, en la progresinta opcio de la sama ekrano. La motoro ankaŭ akceptas provizantojn kongruajn kun OpenAI kaj lokan artefaritan inteligentecon en la reto (Ollama/LM Studio). Ĉiu opcio ricevas la saman pakon — metodon, glosaron, malpermesitajn terminojn, paĝajn markilojn kaj eligan formaton — kaj la respondo estas kontrolita antaŭ akcepti la pecon.
+Sur la ekrano de artefarita inteligenteco estas nur la butonoj Gemini, Claude, ChatGPT, IBM Watson kaj Muse, kiuj malfermiĝas en la sama langeto (reveni revenigas al la vida novelo), kaj “Mi jam ensalutis, daŭrigi”. Ensaluto sola aŭtomatigas nenion ene de la artefarita inteligenteco de la persono: la aŭtomata rondo bezonas ŝian **propran API-ŝlosilon**, en la progresinta opcio de la sama ekrano. La motoro ankaŭ akceptas provizantojn kongruajn kun OpenAI kaj lokan artefaritan inteligentecon en la reto (Ollama/LM Studio). Ĉiu opcio ricevas la saman pakon — metodon, glosaron, malpermesitajn terminojn, paĝajn markilojn kaj eligan formaton — kaj la respondo estas kontrolita antaŭ akcepti la pecon.
 
 ## API por alia programaro
 
@@ -124,7 +124,7 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 
 ## Dokumentaro
 
-- [Produkta specifo](docs/especificacao.md)
+- [Produkta specifo](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **Oficialaj malfermaj RPG-SRD-oj:** Unu loko kun la oficialaj malfermaj SRD-oj: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn kaj Cairn. Malfermu la oficialan fonton, kopiu la eltiraĵon kaj konservu kiel referencon — sub la oficiala libro kaj glosaro, kiuj decidas. Savage Worlds havas neniun malferman SRD-on: nur fan-licenco de Pinnacle, sen reprodukti la libron; alŝutu vian SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Buklo kontroli-korekti:** revizias glosaron kaj akordon, korektas nur malsukcesintan (unue senpaga loka korektado; AI nur ĉe problemaj partoj, per via ŝlosilo) kaj revizias denove ĝis sukceso aŭ limo; progres-tabulo po parto: atendanta, tradukanta, revizianta/korektanta, preta. Ekrano de agentoj: progresbreto kaj dokumento ŝanĝiĝanta en reala tempo, kun la roloj plani, traduki, revizii kaj korekti de via AI. Parta tabulo en kolumoj, kun templinio laŭ paĝoj kaj ŝarĝo de ĉiu rolo.

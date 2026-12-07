@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=unico2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=unico2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=unico2';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=unico2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=unico2';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=unico2';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=unico2';
+import {AI_PROVIDERS} from './providers.js?v=watson1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=watson1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=watson1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=watson1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=watson1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=watson1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=watson1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=unico2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=watson1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -122,7 +122,7 @@ function flushStats(force=false){try{
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
 setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
 addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.length>=25)flushStats(true)});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0}};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0}};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
@@ -225,7 +225,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=unico2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=watson1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -391,7 +391,7 @@ async function learnAsk(build,...args){
  }
  state.learn.ctx.graph=state.learn.graph;
  const prompt=build(state.learn.ctx,...args);
- const text=state.localAsk?await state.localAsk(prompt):await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt});
+ const text=state.localAsk?await state.localAsk(prompt):await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,prompt});
  return {learn,data:learn.parseLearnJson(text)};
 }
 async function saveGraph(learn){if(!autoSaveOff(localStorage))await learn.graphStore.save(state.learn.graph).catch(()=>{})}
@@ -896,7 +896,7 @@ function renderAnnotationsCard(project){
     const leitura=await load('leitura'),api=await load('api'),m=await load('memoria');
     state.status=`Mandando ${open.length} ${plural(open.length,'nota','notas')} para a sua IA corrigir de uma vez…`;render();
     const prompt=leitura.buildAnnotationFixPrompt(project,state.annotations);
-    const reply=state.localAsk?await state.localAsk(prompt):await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt});
+    const reply=state.localAsk?await state.localAsk(prompt):await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,prompt});
     const result=leitura.applyAnnotationFixes(project,state.annotations,leitura.parseAnnotationFixes(reply));
     saveAnnotations();
     state.chapters=api.splitChapters(api.translatedPages(project));
@@ -1175,19 +1175,23 @@ function render(){
   const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;
   key.placeholder='Sua chave de API';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value.trim();
   const provider=el('select');provider.setAttribute('aria-label','IA da chave');
-  for(const id of ['gemini','claude','chatgpt','muse']){const o=el('option',AI_PROVIDERS[id].name);o.value=id;provider.append(o)}
-  provider.value=state.provider;provider.onchange=()=>state.provider=provider.value;
+  for(const id of ['gemini','claude','chatgpt','watson','muse']){const o=el('option',AI_PROVIDERS[id].name);o.value=id;provider.append(o)}
+  provider.value=state.provider;provider.onchange=()=>{state.provider=provider.value;render()};
+  const project=el('input');project.autocomplete='off';project.spellcheck=false;
+  project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();
+  project.setAttribute('aria-label','Project ID do IBM Watson');
   const target=el('input');target.value=state.target;target.setAttribute('list','languages');
   target.setAttribute('aria-label','Língua da tradução');target.oninput=()=>state.target=target.value;
   const goBtn=button('Traduzir — o livro sai na outra língua',()=>{
    if(!state.files.some(x=>x.role==='traduzir')){showStatus('Falta o livro: faça o upload no item 1 aqui em cima.');return}
    if(!state.apiKey){showStatus('Falta sua chave de API: cole aqui em cima. Ela fica só nesta aba e automatiza a tradução inteira.');return}
+   if(state.provider==='watson'&&!state.watsonProjectId){showStatus('Falta o Project ID do IBM Watson: cole no campo que abriu abaixo da chave. Chave e Project ID ficam só nesta aba.');return}
    if(!state.type)state.type='livro';
    go(4);start();
   });
   card.append(el('small','1. Upload do livro'),input,
    el('small','2. Glossário e referências (opcional — livro básico, compêndios, glossário: eles mandam nos termos)'),refInput,
-   el('small','3. Sua chave de API'),provider,key,
+   el('small','3. Sua chave de API'),provider,key,...(state.provider==='watson'?[el('small','Project ID do IBM Watson (watsonx.ai) — junto da chave, só nesta aba'),project]:[]),
    el('small','4. Língua da tradução'),target,goBtn,
    el('small','Um botão só: traduz, audita o glossário, corrige e baixa o livro diagramado.'));
   const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)},'secondary');b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}
@@ -1195,9 +1199,11 @@ function render(){
  }
  if(state.scene===1){
   const grid=el('div',null,'grid');
-  for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl},'secondary'));
+  for(const id of ['gemini','claude','chatgpt','watson','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl},'secondary'));
   const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
-  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;keyCard.append(key,el('small','Cole a chave e aperte o botão amarelo Continuar. Sem chave dá para ver tudo; automatizar precisa da sua chave, que fica só nesta aba.'));
+  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;keyCard.append(key);
+  if(state.provider==='watson'){const project=el('input');project.autocomplete='off';project.spellcheck=false;project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();project.setAttribute('aria-label','Project ID do IBM Watson');keyCard.append(el('small','IBM Watson pede também o Project ID do projeto watsonx.ai:'),project)}
+  keyCard.append(el('small','Cole a chave e aperte o botão amarelo Continuar. Sem chave dá para ver tudo; automatizar precisa da sua chave, que fica só nesta aba.'));
   c.append(keyCard,moreOptions('Mais opções: entrar na IA pelo chat',grid,button(t('login','Já fiz login, continuar'),()=>go(2),'secondary')));
  }
  if(state.scene===2){
@@ -1262,7 +1268,7 @@ async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}=
   if(text.trim()&&!ref.libraryId&&!autoSaveOff(localStorage))library.save(makeItem({name:f.name,size:f.size,type:f.type,text})).then(async()=>{state.library=await library.list().catch(()=>state.library)}).catch(()=>{});
   const terms=parseGlossary(text);
   if(terms.length)glossary.push(...terms);
-  else if(generate)glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
+  else if(generate)glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
  }
  return glossary;
 }
@@ -1412,7 +1418,7 @@ async function start(){
    state.status='Modo legendas: lendo falas...';state.progress=5;render();
    const glossary=await loadGlossary(api,refs);
    const {makeSubtitles}=await load('legendas');
-   const result=await makeSubtitles(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,onProgress:({phase,batch,total,file})=>{state.progress=Math.round(batch/total*95);state.status=phase==='concordancia'?`Verificação final de concordância — ${file}...`:`Traduzindo legendas — lote ${batch} de ${total} (${file})...`;render()}});
+   const result=await makeSubtitles(translate,{provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,sourceLanguage:state.source,targetLanguage:state.target,glossary,onProgress:({phase,batch,total,file})=>{state.progress=Math.round(batch/total*95);state.status=phase==='concordancia'?`Verificação final de concordância — ${file}...`:`Traduzindo legendas — lote ${batch} de ${total} (${file})...`;render()}});
    for(const out of result.files){download(out.name,new TextEncoder().encode(out.text),'text/plain;charset=utf-8');download(out.reportName,new TextEncoder().encode(out.report),'text/markdown')}
    stats('terminou',{tipo:'legenda'});stats('exportou',{tipo:'legenda',formato:(translate[0]?.name.match(/\.(srt|vtt|ass|ssa)$/i)?.[1]||'srt').replace('ssa','ass')});state.progress=100;state.status=`Legendas prontas: ${result.cues} ${plural(result.cues,'fala','falas')}${result.failed?`, ${result.failed} ${plural(result.failed,'fala sem tradução','falas sem tradução')} para conferir no relatório`:''}. Baixei no mesmo formato, com os tempos intactos.`;render();return;
   }
@@ -1421,7 +1427,7 @@ async function start(){
    const glossary=await loadGlossary(api,refs);
    const phases={detectando:'Detectando mangá ou quadrinhos',ocr:'OCR dos balões (contraste + 2ª passada nos fracos)',traduzindo:'Traduzindo balões',revisando:'Confira o OCR/tradução',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF'};
    const {makeManga}=await load('manga');
-   const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,title:translate[0]?.name?.replace(/\.[^.]+$/,''),direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
+   const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,sourceLanguage:state.source,targetLanguage:state.target,glossary,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,title:translate[0]?.name?.replace(/\.[^.]+$/,''),direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
    download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');
    if(result.pdfBytes)download('quadrinhos-traduzidos.pdf',result.pdfBytes,'application/pdf');
    download('relatorio-quadrinhos.md',new TextEncoder().encode(result.reportText),'text/markdown');
@@ -1438,7 +1444,7 @@ async function start(){
   const reused=memoria.applyMemory(project,await memoria.memoryStore.list().catch(()=>[]),state.target);
   if(reused)state.status=`Memória local reaproveitou ${reused} ${plural(reused,'parte','partes')} já traduzida${reused===1?'':'s'}. Traduzindo o resto…`;
   state.project=project;
-  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase,round,issues,status})=>{agentEvent(phase==='loop'?'corrigir':phase==='auditando'||phase==='concordancia'?'auditar':'traduzir',phase==='loop'?`corrigindo a parte ${part} (rodada ${round}, ${issues} problemas)`:phase==='auditando'?'auditando glossário e concordância':phase==='concordancia'?'conferindo concordância final':status==='conferida'?`parte ${part} pronta`:status==='com problema'?`parte ${part} com problema, vai pra auditoria`:`traduzindo a parte ${part}`,part,total);const bp=state.project?.parts?.[part-1];if(bp){if(phase==='loop')bp._board='corrigindo';else if(status==='traduzindo')bp._board='traduzindo';else if(status==='conferida')bp._board='pronto';else if(status==='com problema')bp._board='auditando'}if(phase==='auditando'){state.progress=92;state.status='Auditando glossário e concordância de todas as partes…';for(const q of state.project?.parts||[])if(q.translation&&q._board!=='pronto')q._board='auditando'}else if(phase==='loop'){state.progress=94;state.status=`Loop verificar-corrigir, rodada ${round}: corrigindo a parte ${part} (${issues} ${plural(issues,'problema','problemas')} na auditoria)…`}else if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;if(!autoSaveOff(localStorage))memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});render()}});
+  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase,round,issues,status})=>{agentEvent(phase==='loop'?'corrigir':phase==='auditando'||phase==='concordancia'?'auditar':'traduzir',phase==='loop'?`corrigindo a parte ${part} (rodada ${round}, ${issues} problemas)`:phase==='auditando'?'auditando glossário e concordância':phase==='concordancia'?'conferindo concordância final':status==='conferida'?`parte ${part} pronta`:status==='com problema'?`parte ${part} com problema, vai pra auditoria`:`traduzindo a parte ${part}`,part,total);const bp=state.project?.parts?.[part-1];if(bp){if(phase==='loop')bp._board='corrigindo';else if(status==='traduzindo')bp._board='traduzindo';else if(status==='conferida')bp._board='pronto';else if(status==='com problema')bp._board='auditando'}if(phase==='auditando'){state.progress=92;state.status='Auditando glossário e concordância de todas as partes…';for(const q of state.project?.parts||[])if(q.translation&&q._board!=='pronto')q._board='auditando'}else if(phase==='loop'){state.progress=94;state.status=`Loop verificar-corrigir, rodada ${round}: corrigindo a parte ${part} (${issues} ${plural(issues,'problema','problemas')} na auditoria)…`}else if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;if(!autoSaveOff(localStorage))memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});render()}});
   for(const q of project.parts)q._board=q.status==='com problema'?'auditando':'pronto';
   state.chapters=result.chapters||[];
   if(!autoSaveOff(localStorage))await memoria.memoryStore.saveAll(memoria.segmentsFromProject(project,state.target)).catch(()=>{});

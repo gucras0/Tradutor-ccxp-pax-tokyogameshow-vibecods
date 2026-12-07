@@ -76,7 +76,7 @@ La visita è in tur d'immobiglias che n'ha mai existì: Piaget, Vygotsky, Freud,
 
 ## Opziuns d'IA
 
-Sin il visur d'intelligenza artifiziala datti mo ils buttuns Gemini, Claude, ChatGPT e Muse, ch'avran en la medema tab (turnar maina enavos a la novella visuala), e “Jau sun gia logà, cuntinuar”. Logar sulet n'automatisescha nagut entaifer l'intelligenza artifiziala da la persuna: la runda automatica dovra sia **clav d'API atgna**, en l'opziun avanzada dal medem visur. Il motor accepta er proveders cumpatibels cun OpenAI ed intelligenza artifiziala locala en la rait (Ollama/LM Studio). Mintga opziun survegn il medem pachet — metoda, glossari, terms scumandads, marcaders da pagina e format da sortida — e la resposta vegn verifitgada avant d'acceptar la part.
+Sin il visur d'intelligenza artifiziala datti mo ils buttuns Gemini, Claude, ChatGPT, IBM Watson e Muse, ch'avran en la medema tab (turnar maina enavos a la novella visuala), e “Jau sun gia logà, cuntinuar”. Logar sulet n'automatisescha nagut entaifer l'intelligenza artifiziala da la persuna: la runda automatica dovra sia **clav d'API atgna**, en l'opziun avanzada dal medem visur. Il motor accepta er proveders cumpatibels cun OpenAI ed intelligenza artifiziala locala en la rait (Ollama/LM Studio). Mintga opziun survegn il medem pachet — metoda, glossari, terms scumandads, marcaders da pagina e format da sortida — e la resposta vegn verifitgada avant d'acceptar la part.
 
 ## API per auter software
 
@@ -124,7 +124,7 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 
 ## Documentaziun
 
-- [Specificaziun dal product](docs/especificacao.md)
+- [Specificaziun dal product](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **SRD da RPG averts uffizials:** In lieu cun ils SRD averts uffizials: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Avra la funtauna uffiziala, copia il toc e salva sco referenza — sut il cudesch uffizial ed il glossari, ch'els cumondan. Savage Worlds n'ha nagin SRD avert: mo licenza da fans da Pinnacle, senza reproducir il cudesch; chargia si tes SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Cicul verifitgar-corriger:** controlla glossari e concordanza, corriga be quai ch'è fallì (emprim correctura locala gratuita; IA be tar parts cun problems, cun tia clav) e controlla puspè fin a passar u fin al limit; tavla da progress per part: spetga, translatescha, controlla/corriga, pront. Ecran dals agents: barra da progress e document che sa mida en temp real, cun las rollas da planifitgar, translatar, controllar e curreger da tia IA. Tavla da parts en columnas, cun lingia dal temp tenor paginas e chargia da mintga rolla.

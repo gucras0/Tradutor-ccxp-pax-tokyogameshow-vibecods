@@ -76,7 +76,7 @@ Obisk je ogled nepremičnine, ki ga nikoli ni bilo: Piaget, Vygotsky, Freud, Lur
 
 ## Možnosti umetne inteligence
 
-Na zaslonu umetne inteligence so samo gumbi Gemini, Claude, ChatGPT in Muse, ki se odprejo v istem zavihku (vrnitev vrne v vizualno novelo), in »Že sem prijavljen, nadaljuj«. Sama prijava ničesar ne avtomatizira znotraj umetne inteligence osebe: samodejni tek potrebuje njen **lastni ključ API**, v napredni možnosti istega zaslona. Motor sprejema tudi ponudnike, združljive z OpenAI, in lokalno umetno inteligenco v omrežju (Ollama/LM Studio). Vsaka možnost prejme isti paket — metodo, glosar, prepovedane izraze, oznake strani in obliko izhoda — in odgovor se preveri, preden se del sprejme.
+Na zaslonu umetne inteligence so samo gumbi Gemini, Claude, ChatGPT, IBM Watson in Muse, ki se odprejo v istem zavihku (vrnitev vrne v vizualno novelo), in »Že sem prijavljen, nadaljuj«. Sama prijava ničesar ne avtomatizira znotraj umetne inteligence osebe: samodejni tek potrebuje njen **lastni ključ API**, v napredni možnosti istega zaslona. Motor sprejema tudi ponudnike, združljive z OpenAI, in lokalno umetno inteligenco v omrežju (Ollama/LM Studio). Vsaka možnost prejme isti paket — metodo, glosar, prepovedane izraze, oznake strani in obliko izhoda — in odgovor se preveri, preden se del sprejme.
 
 ## API za drugo programsko opremo
 
@@ -124,7 +124,7 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 
 ## Dokumentacija
 
-- [Specifikacija izdelka](docs/especificacao.md)
+- [Specifikacija izdelka](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **Uradni odprti SRD-ji za igre vlog:** Eno mesto z uradnimi odprtimi SRD-ji: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn in Cairn. Odprite uradni vir, kopirajte odlomek in ga shranite kot referenco — pod uradno knjigo in glosarjem, ki odločata. Savage Worlds nima odprtega SRD-ja: samo Pinnacleova licenca za oboževalce, brez reproduciranja knjige; naložite svoj SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Zanka preveri-popravi:** pregleda glosar in ujemanje, popravi samo neuspešno (najprej brezplačen lokalni popravek; AI samo pri problematičnih delih, s tvojim ključem) in pregleda znova do uspeha ali meje; tabla napredka po delih: čaka, prevaja, pregleduje/popravlja, končano. Zaslon agentov: vrstica napredka in dokument, ki se spreminja v realnem času, z vlogami vaše umetne inteligence: načrtovati, prevajati, revidirati in popravljati. Tabla delov v stolpcih, s časovnico po straneh in obremenitvijo vsake vloge.

@@ -85,7 +85,7 @@
  "f66": "Zeszyt A4 dwustronny, z wewnętrznym marginesem do oprawy.",
  "f67": "Audiobook w rozdziałach głosem urządzenia; prawdziwe MP3 tylko z twoim kluczem TTS, z ostrzeżeniem na ekranie.",
  "f68": "AI, klucz i lokalna AI",
- "f69": "Gemini, Claude, ChatGPT i Muse: klucz jest twój, zostaje tylko w karcie, nigdy nie jest zapisywany ani wysyłany na stronę.",
+ "f69": "Gemini, Claude, ChatGPT, IBM Watson i Muse: klucz jest twój, zostaje tylko w karcie, nigdy nie jest zapisywany ani wysyłany na stronę.",
  "f7": "Ucz się",
  "f70": "Opcjonalna lokalna AI (Transformers.js, WebLLM, Whisper, głos Kokoro): pobiera model tylko, jeśli naciśniesz, z wagą podaną wcześniej.",
  "f71": "Publiczne API do przygotowywania części, promptów, audytu i pakietów — samo nie tłumaczy ani nie zapisuje książki ani klucza.",

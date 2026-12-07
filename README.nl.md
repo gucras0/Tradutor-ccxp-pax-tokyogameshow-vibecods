@@ -76,7 +76,7 @@ Het bezoek is een makelaarsrondleiding die nooit heeft bestaan: Piaget, Vygotsky
 
 ## AI-opties
 
-Op het AI-scherm staan alleen de knoppen Gemini, Claude, ChatGPT en Muse, die in hetzelfde tabblad openen (terugkeren keert terug naar de visuele roman), en “Ik ben al ingelogd, doorgaan”. Inloggen alleen automatiseert niets in de AI van de persoon: de automatische run heeft haar **eigen API-sleutel** nodig, in de geavanceerde optie van hetzelfde scherm. De motor aanvaardt ook met OpenAI verenigbare aanbieders en lokale AI op het netwerk (Ollama/LM Studio). Elke optie krijgt hetzelfde pakket — methode, woordenlijst, verboden termen, paginamarkeringen en uitvoerformaat — en het antwoord wordt gecontroleerd voordat het deel wordt aanvaard.
+Op het AI-scherm staan alleen de knoppen Gemini, Claude, ChatGPT, IBM Watson en Muse, die in hetzelfde tabblad openen (terugkeren keert terug naar de visuele roman), en “Ik ben al ingelogd, doorgaan”. Inloggen alleen automatiseert niets in de AI van de persoon: de automatische run heeft haar **eigen API-sleutel** nodig, in de geavanceerde optie van hetzelfde scherm. De motor aanvaardt ook met OpenAI verenigbare aanbieders en lokale AI op het netwerk (Ollama/LM Studio). Elke optie krijgt hetzelfde pakket — methode, woordenlijst, verboden termen, paginamarkeringen en uitvoerformaat — en het antwoord wordt gecontroleerd voordat het deel wordt aanvaard.
 
 ## API voor andere software
 
@@ -124,7 +124,7 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 
 ## Documentatie
 
-- [Productspecificatie](docs/especificacao.md)
+- [Productspecificatie](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **Officiële open RPG-SRD's:** Eén plek met de officiële open SRD's: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn en Cairn. Open de officiële bron, kopieer het fragment en bewaar als referentie — onder het officiële boek en de woordenlijst, die bepalen. Savage Worlds heeft geen open SRD: alleen Pinnacle-fanlicentie, zonder het boek te reproduceren; upload je SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Verifieer-en-herstel-lus:** controleert woordenlijst en overeenstemming, herstelt alleen wat faalde (gratis lokaal herstel eerst; AI alleen op probleemdelen, met jouw sleutel) en controleert opnieuw tot slagen of limiet; voortgangsbord per deel: wachtend, vertalend, controlerend/herstellend, klaar. Agentenscherm: voortgangsbalk en document dat in realtime verandert, met de rollen plannen, vertalen, controleren en corrigeren van je AI. Delenbord in kolommen, met tijdlijn per pagina's en werklast van elke rol.

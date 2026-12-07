@@ -136,7 +136,7 @@
  "f66": "Caderno A4 frente e verso, com margem interna para encadernar.",
  "f67": "Audiolivro por capítulos com a voz do aparelho; MP3 de verdade só com chave de TTS sua, com aviso na tela.",
  "f68": "IA, chave e IA local",
- "f69": "Gemini, Claude, ChatGPT e Muse: a chave é sua, fica só na aba, nunca é guardada nem enviada para o site.",
+ "f69": "Gemini, Claude, ChatGPT, IBM Watson e Muse: a chave é sua, fica só na aba, nunca é guardada nem enviada para o site.",
  "f70": "IA local opcional (Transformers.js, WebLLM, Whisper, voz Kokoro): só baixa modelo se você apertar, com o peso avisado antes.",
  "f71": "API pública para preparar partes, prompts, auditoria e pacotes — ela não traduz sozinha nem guarda livro ou chave.",
  "f72": "Referência jurídica brasileira",

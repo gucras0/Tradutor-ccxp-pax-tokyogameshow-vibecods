@@ -76,7 +76,7 @@ Besøget er en ejendomsmæglerrundvisning, der aldrig har fundet sted: Piaget, V
 
 ## AI-muligheder
 
-På AI-skærmen er der kun knapperne Gemini, Claude, ChatGPT og Muse, som åbner i samme fane (at gå tilbage vender tilbage til den visuelle roman), og “Jeg er allerede logget ind, fortsæt”. At logge ind alene automatiserer intet i personens AI: det automatiske forløb har brug for hendes **egen API-nøgle**, i den avancerede mulighed på samme skærm. Motoren accepterer også udbydere, der er forenelige med OpenAI, og lokal AI på netværket (Ollama/LM Studio). Hver mulighed får samme pakke — metode, ordliste, forbudte udtryk, sidemærker og uddataformat — og svaret kontrolleres, før delen accepteres.
+På AI-skærmen er der kun knapperne Gemini, Claude, ChatGPT, IBM Watson og Muse, som åbner i samme fane (at gå tilbage vender tilbage til den visuelle roman), og “Jeg er allerede logget ind, fortsæt”. At logge ind alene automatiserer intet i personens AI: det automatiske forløb har brug for hendes **egen API-nøgle**, i den avancerede mulighed på samme skærm. Motoren accepterer også udbydere, der er forenelige med OpenAI, og lokal AI på netværket (Ollama/LM Studio). Hver mulighed får samme pakke — metode, ordliste, forbudte udtryk, sidemærker og uddataformat — og svaret kontrolleres, før delen accepteres.
 
 ## API til anden software
 
@@ -124,7 +124,7 @@ Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig A
 
 ## Dokumentation
 
-- [Produktspecifikation](docs/especificacao.md)
+- [Produktspecifikation](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **Officielle åbne RPG-SRD'er:** Ét sted med de officielle åbne SRD'er: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn og Cairn. Åbn den officielle kilde, kopiér uddraget og gem det som reference — under den officielle bog og ordlisten, som bestemmer. Savage Worlds har ingen åben SRD: kun Pinnacles fanlicens, uden at gengive bogen; upload din SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Verificér-og-ret-løkke:** reviderer ordliste og overensstemmelse, retter kun det, der fejlede (gratis lokal rettelse først; AI kun på dele med problemer, med din nøgle) og reviderer igen, til det består eller rammer grænsen; fremskridtstavle pr. del: afventer, oversætter, reviderer/retter, færdig. Agentskærm: fremskridtslinje og dokument, der ændrer sig i realtid, med din AI's roller: at planlægge, oversætte, revidere og rette. Del-tavle i kolonner, med tidslinje efter sider og hver rolles arbejdsbyrde.

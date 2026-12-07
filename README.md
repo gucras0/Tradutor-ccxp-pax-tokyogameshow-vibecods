@@ -76,7 +76,7 @@ A visita é um tour de imobiliária que nunca existiu: Piaget, Vygotsky, Freud, 
 
 ## Opções de IA
 
-Na tela da IA há só os botões Gemini, Claude, ChatGPT e Muse, que abrem na mesma aba (voltar retorna à visual novel), e “Já fiz login, continuar”. Login sozinho não automatiza nada dentro da IA da pessoa: a rodada automática precisa da **chave de API própria** dela, na opção avançada da mesma tela. O motor também aceita provedores compatíveis com OpenAI e IA local na rede (Ollama/LM Studio). Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
+Na tela da IA há só os botões Gemini, Claude, ChatGPT, IBM Watson e Muse, que abrem na mesma aba (voltar retorna à visual novel), e “Já fiz login, continuar”. Login sozinho não automatiza nada dentro da IA da pessoa: a rodada automática precisa da **chave de API própria** dela, na opção avançada da mesma tela. O motor também aceita provedores compatíveis com OpenAI e IA local na rede (Ollama/LM Studio). Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
 
 ## API para outros softwares
 
@@ -124,7 +124,7 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 
 ## Documentação
 
-- [Especificação do produto](docs/especificacao.md)
+- [Especificação do produto](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **SRDs de RPG abertos oficiais:** Um lugar só com os SRDs abertos oficiais: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Abra a fonte oficial, copie o trecho e guarde como referência — abaixo do livro oficial e do glossário, que mandam. Savage Worlds não tem SRD aberto: só licença de fã da Pinnacle, sem reproduzir o livro; suba o seu SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Loop verificar-corrigir:** audita glossário e concordância, corrige só o que falhou (local grátis primeiro; IA só nas partes com problema, com a sua chave) e audita de novo até passar ou bater o limite; quadro de progresso por parte: pendente, traduzindo, auditando/corrigindo, pronto. Tela dos agentes: barra de progresso e documento mudando em tempo real, com os papéis planejar, traduzir, auditar e corrigir da sua IA. Quadro de partes em colunas, com linha do tempo por páginas e carga de cada papel.

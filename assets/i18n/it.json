@@ -137,7 +137,7 @@
  "f66": "Fascicolo A4 fronte-retro, con margine interno per la rilegatura.",
  "f67": "Audiolibro per capitoli con la voce del dispositivo; MP3 vero solo con una tua chiave TTS, con avviso sullo schermo.",
  "f68": "IA, chiave e IA locale",
- "f69": "Gemini, Claude, ChatGPT e Muse: la chiave è tua, resta solo nella scheda, non viene mai salvata né inviata al sito.",
+ "f69": "Gemini, Claude, ChatGPT, IBM Watson e Muse: la chiave è tua, resta solo nella scheda, non viene mai salvata né inviata al sito.",
  "f70": "IA locale opzionale (Transformers.js, WebLLM, Whisper, voce Kokoro): scarica un modello solo se premi, con il peso dichiarato prima.",
  "f71": "API pubblica per preparare parti, prompt, verifica e pacchetti — non traduce da sola né conserva libro o chiave.",
  "f72": "Riferimento giuridico brasiliano",

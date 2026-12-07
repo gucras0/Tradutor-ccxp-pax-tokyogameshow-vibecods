@@ -76,7 +76,7 @@ Kunjungan iki kaya tur agen properti sing ora tau ana: Piaget, Vygotsky, Freud, 
 
 ## Pilihan AI
 
-Ing layar AI mung ana tombol Gemini, Claude, ChatGPT, lan Muse, sing mbukak ing tab sing padha (bali menyang novel visual), lan “Aku wis mlebu, terusake”. Mlebu wae ora ngotomatisake apa-apa ing njero AI-ne wong iku: putaran otomatis mbutuhake **kunci API-ne dhewe**, ing pilihan lanjutan ing layar sing padha. Mesine uga nampa panyedhiya sing kompatibel karo OpenAI lan AI lokal ing jaringan (Ollama/LM Studio). Saben pilihan nampa paket sing padha — metode, glosarium, istilah terlarang, tandha kaca, lan format metu — lan wangsulane dipriksa sadurunge nampa bagean iku.
+Ing layar AI mung ana tombol Gemini, Claude, ChatGPT, IBM Watson, lan Muse, sing mbukak ing tab sing padha (bali menyang novel visual), lan “Aku wis mlebu, terusake”. Mlebu wae ora ngotomatisake apa-apa ing njero AI-ne wong iku: putaran otomatis mbutuhake **kunci API-ne dhewe**, ing pilihan lanjutan ing layar sing padha. Mesine uga nampa panyedhiya sing kompatibel karo OpenAI lan AI lokal ing jaringan (Ollama/LM Studio). Saben pilihan nampa paket sing padha — metode, glosarium, istilah terlarang, tandha kaca, lan format metu — lan wangsulane dipriksa sadurunge nampa bagean iku.
 
 ## API kanggo piranti lunak liyane
 
@@ -124,7 +124,7 @@ Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API p
 
 ## Dokumentasi
 
-- [Spesifikasi produk](docs/especificacao.md)
+- [Spesifikasi produk](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **SRD RPG mbukak resmi:** Siji panggonan karo SRD mbukak resmi: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn, lan Cairn. Bukak sumber resmi, salin kutipan, simpen dadi referensi — ing ngisor buku resmi lan glosarium, sing kuwasa. Savage Worlds ora duwe SRD mbukak: mung lisensi penggemar Pinnacle, tanpa nggandakake buku; unggah SWADE sampeyan. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Loop verifikasi-ndandani:** ngaudit glosarium lan kesesuaian, ndandani sing gagal wae (ndandani lokal gratis dhisik; AI mung ing bagean masalah, nganggo kuncimu) lan ngaudit maneh nganti lulus utawa wates; papan kemajuan saben bagean: ngenteni, nerjemahake, ngaudit/ndandani, rampung. Layar agen: garis kemajuan lan dokumen sing owah ing wektu nyata, kanthi peran ngrancang, nerjemahake, ngaudit, lan ndandani saka AI sampeyan. Papan bagean ing kolom, kanthi garis wektu miturut kaca lan beban kerja saben peran.

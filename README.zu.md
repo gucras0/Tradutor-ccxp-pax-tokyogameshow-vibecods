@@ -76,7 +76,7 @@ Ukuvakasha kungukuvakasha kwezindlu okungakaze kube khona: uPiaget, uVygotsky, u
 
 ## Izinketho zobuhlakani bokwenziwa
 
-Esikrinini sobuhlakani bokwenziwa kunezinkinobho ze-Gemini, Claude, ChatGPT ne-Muse kuphela, ezivuleka kuthebhu efanayo (ukubuyela emuva kukubuyisela kunoveli ebonwayo), kanye nokuthi “Sengingenile, qhubeka”. Ukungena kukodwa akuzenzeli lutho ngaphakathi kobuhlakani bokwenziwa bomuntu: ukusebenza okuzenzakalelayo kudinga **ukhiye wakhe we-API**, enkethweni ethuthukisiwe yesikrini esifanayo. Injini yamukela nabahlinzeki abahambisana ne-OpenAI nobuhlakani bokwenziwa bendawo kunethiwekhi (Ollama/LM Studio). Inketho ngayinye ithola iphakheji elifanayo — indlela, uhlu lwamagama, amagama avinjelwe, izimpawu zekhasi nefomethi yokuphuma — futhi impendulo iyahlolwa ngaphambi kokwamukela ingxenye.
+Esikrinini sobuhlakani bokwenziwa kunezinkinobho ze-Gemini, Claude, ChatGPT, IBM Watson ne-Muse kuphela, ezivuleka kuthebhu efanayo (ukubuyela emuva kukubuyisela kunoveli ebonwayo), kanye nokuthi “Sengingenile, qhubeka”. Ukungena kukodwa akuzenzeli lutho ngaphakathi kobuhlakani bokwenziwa bomuntu: ukusebenza okuzenzakalelayo kudinga **ukhiye wakhe we-API**, enkethweni ethuthukisiwe yesikrini esifanayo. Injini yamukela nabahlinzeki abahambisana ne-OpenAI nobuhlakani bokwenziwa bendawo kunethiwekhi (Ollama/LM Studio). Inketho ngayinye ithola iphakheji elifanayo — indlela, uhlu lwamagama, amagama avinjelwe, izimpawu zekhasi nefomethi yokuphuma — futhi impendulo iyahlolwa ngaphambi kokwamukela ingxenye.
 
 ## I-API yezinye izinhlelo
 
@@ -124,7 +124,7 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 
 ## Imibhalo
 
-- [Ukucaciswa komkhiqizo](docs/especificacao.md)
+- [Ukucaciswa komkhiqizo](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **Ama-SRD e-RPG avulekile asemthethweni:** Indawo eyodwa nama-SRD avulekile asemthethweni: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ne-Cairn. Vula umthombo osemthethweni, kopisha isiqeshana usigcine njengenkomba — ngaphansi kwencwadi esemthethweni ne-glossary, okuyikho okubusayo. I-Savage Worlds ayinayo i-SRD evulekile: ilayisensi yabalandeli ye-Pinnacle kuphela, ngaphandle kokukhiqiza incwadi; layisha i-SWADE yakho. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Umjikelezo wokuqinisekisa-ukulungisa:** uhlola uhlu lwamagama nokuvumelana, ulungisa okwehlulekile kuphela (ukulungisa kwendawo kwamahhala kuqala; i-AI ezingxenyeni ezinezinkinga kuphela, ngokhiye wakho) bese uhlola futhi kuze kuphumelele noma kufike emkhawulweni; ibhodi lenqubekela phambili ngengxenye: ilindile, iyahumusha, iyahlola/iyalungisa, isilungile. Isikrini sama-ejenti: ibha yenqubekela phambili kanye nedokhumenti eshintsha ngesikhathi sangempela, nezindima ze-AI yakho zokuhlela, ukuhumusha, ukucwaninga nokulungisa. Ibhodi lezingxenye kumakholomu, nomugqa wesikhathi ngokwamakhasi kanye nomthwalo wendima ngayinye.

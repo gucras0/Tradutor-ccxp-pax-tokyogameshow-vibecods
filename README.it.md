@@ -76,7 +76,7 @@ La visita è un tour immobiliare che non è mai esistito: Piaget, Vygotsky, Freu
 
 ## Opzioni di IA
 
-Nella schermata dell'IA ci sono solo i pulsanti Gemini, Claude, ChatGPT e Muse, che aprono nella stessa scheda (tornare indietro ritorna al romanzo visivo), e «Ho già fatto l'accesso, continua». L'accesso da solo non automatizza niente dentro l'IA della persona: la corsa automatica ha bisogno della sua **propria chiave API**, nell'opzione avanzata della stessa schermata. Il motore accetta anche fornitori compatibili con OpenAI e IA locale in rete (Ollama/LM Studio). Ogni opzione riceve lo stesso pacchetto — metodo, glossario, termini proibiti, marcatori di pagina e formato di uscita — e la risposta viene controllata prima di accettare la parte.
+Nella schermata dell'IA ci sono solo i pulsanti Gemini, Claude, ChatGPT, IBM Watson e Muse, che aprono nella stessa scheda (tornare indietro ritorna al romanzo visivo), e «Ho già fatto l'accesso, continua». L'accesso da solo non automatizza niente dentro l'IA della persona: la corsa automatica ha bisogno della sua **propria chiave API**, nell'opzione avanzata della stessa schermata. Il motore accetta anche fornitori compatibili con OpenAI e IA locale in rete (Ollama/LM Studio). Ogni opzione riceve lo stesso pacchetto — metodo, glossario, termini proibiti, marcatori di pagina e formato di uscita — e la risposta viene controllata prima di accettare la parte.
 
 ## API per altri software
 
@@ -124,7 +124,7 @@ Il sito è nato ed è stato rifatto più volte il 06/12/2026: MVP in HTML, API p
 
 ## Documentazione
 
-- [Specifica del prodotto](docs/especificacao.md)
+- [Specifica del prodotto](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **SRD di GDR aperti ufficiali:** Un unico posto con gli SRD aperti ufficiali: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Apri la fonte ufficiale, copia il brano e salvalo come riferimento — sotto il libro ufficiale e il glossario, che comandano. Savage Worlds non ha un SRD aperto: solo licenza fan Pinnacle, senza riprodurre il libro; carica il tuo SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Ciclo verifica-correggi:** verifica glossario e concordanza, corregge solo ciò che è fallito (correzione locale gratuita prima; IA solo sulle parti con problemi, con la tua chiave) e riverifica fino a passare o al limite; tabellone di progresso per parte: in attesa, traduzione, verifica/correzione, pronto. Schermata degli agenti: barra di avanzamento e documento che cambia in tempo reale, con i ruoli pianificare, tradurre, verificare e correggere della tua IA. Tabellone delle parti in colonne, con linea del tempo per pagine e carico di ogni ruolo.

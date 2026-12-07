@@ -85,7 +85,7 @@
  "f66": "A4-häfte fram- och baksida, med inre marginal för inbindning.",
  "f67": "Ljudbok i kapitel med enhetens röst; riktig MP3 endast med din egen TTS-nyckel, med varning på skärmen.",
  "f68": "AI, nyckel och lokal AI",
- "f69": "Gemini, Claude, ChatGPT och Muse: nyckeln är din, stannar bara i fliken, sparas aldrig och skickas aldrig till webbplatsen.",
+ "f69": "Gemini, Claude, ChatGPT, IBM Watson och Muse: nyckeln är din, stannar bara i fliken, sparas aldrig och skickas aldrig till webbplatsen.",
  "f7": "Lär dig",
  "f70": "Valfri lokal AI (Transformers.js, WebLLM, Whisper, Kokoro-röst): laddar bara ner en modell om du trycker, med vikten angiven i förväg.",
  "f71": "Offentligt API för att förbereda delar, prompts, granskning och paket — det översätter inte självt och sparar varken bok eller nyckel.",

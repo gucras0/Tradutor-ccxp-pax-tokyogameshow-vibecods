@@ -76,7 +76,7 @@
 
 ## AI 选项
 
-在 AI 画面上只有 Gemini、Claude、ChatGPT 和 Muse 按钮，它们在同一个标签页中打开（返回会回到视觉小说），还有“我已经登录，继续”。仅靠登录并不能在使用者的 AI 内部自动化任何事：自动运行需要她**自己的 API 密钥**，在同一画面的高级选项里。引擎也接受与 OpenAI 兼容的提供商和网络上的本地 AI（Ollama/LM Studio）。每个选项都收到同一个包——方法、词汇表、禁用术语、页面标记和输出格式——回复在接受该部分之前会先被检查。
+在 AI 画面上只有 Gemini、Claude、ChatGPT, IBM Watson 和 Muse 按钮，它们在同一个标签页中打开（返回会回到视觉小说），还有“我已经登录，继续”。仅靠登录并不能在使用者的 AI 内部自动化任何事：自动运行需要她**自己的 API 密钥**，在同一画面的高级选项里。引擎也接受与 OpenAI 兼容的提供商和网络上的本地 AI（Ollama/LM Studio）。每个选项都收到同一个包——方法、词汇表、禁用术语、页面标记和输出格式——回复在接受该部分之前会先被检查。
 
 ## 供其他软件使用的 API
 
@@ -124,7 +124,7 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 
 ## 文档
 
-- [产品规格](docs/especificacao.md)
+- [产品规格](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **官方开放 RPG SRD:** 一个地方汇集官方开放 SRD：D&D（CC BY 4.0）、Pathfinder/Starfinder（ORC）、Fate、Blades in the Dark、Ironsworn 和 Cairn。打开官方来源，复制片段并存为参考——低于官方书籍和术语表，它们说了算。Savage Worlds 没有开放 SRD：只有 Pinnacle 的粉丝许可，不得复制书籍；请上传你的 SWADE。 Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **验证-修复循环：**审计术语表与一致性，只修复失败之处（先免费本地修复；AI 只处理有问题的部分，用你的密钥），再次审计直至通过或达到上限；按部分进度板：待处理、翻译中、审计/修复中、完成。 代理屏幕：进度条和实时变化的文档，包含您的 AI 的规划、翻译、审核和修正角色。 部分看板以列呈现，附按页数的时间轴与每个角色的工作量。

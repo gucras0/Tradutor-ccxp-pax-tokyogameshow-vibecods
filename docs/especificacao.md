@@ -122,7 +122,7 @@ O app deve procurar vocabulário antes de traduzir, com procedência registrada 
 ## Guia da comunidade — cada detalhe, sem juridiquês
 
 ### O fluxo, do começo ao fim
-Você abre o site no celular e cai numa visual novel: cinco telas, uma figura falando em cada uma. Na primeira você diz o que quer traduzir — livro de RPG, mangá, comic ou legenda — e dali em diante o site só mostra o que serve para aquele tipo, sem tela sobrando. Na segunda, você entra na sua IA (Gemini, Claude, ChatGPT ou Muse) e, se quiser a rodada automática, cola sua própria chave de API na opção avançada; a chave fica com você, ninguém aqui guarda chave de ninguém. Na terceira você sobe os arquivos. Na quarta, escreve as línguas — qualquer uma, escrita livremente, inclusive língua indígena pouco conhecida. Na quinta, aperta "Estou com sorte" e espera o livro sair do outro lado. Cada tela tem um caminho principal, o botão amarelo; o resto mora recolhido em “Mais opções”, num toque só, sem apagar função nenhuma.
+Você abre o site no celular e cai direto no caminho, KISS: **1)** upload do livro, **2)** glossário e referências (opcional — livro básico, compêndios e glossário mandam nos termos), **3)** sua chave de API, escolhendo a IA no seletor (Gemini, Claude, ChatGPT, IBM Watson ou Muse; o Watson abre um campo a mais, o Project ID do watsonx.ai), **4)** a língua da tradução — qualquer uma, escrita livremente, inclusive língua indígena pouco conhecida — e **5)** um botão amarelo: **“Traduzir — o livro sai na outra língua”**. O tipo sai do arquivo (PDF livro, CBZ/imagem mangá, SRT/VTT/ASS legenda) e a chave fica com você, só na aba: ninguém aqui guarda chave de ninguém. Todo o resto — tipo na mão, Aprender, exemplo pronto, formatos, ferramentas — mora recolhido em **“Mais opções”**, num toque só, sem apagar função nenhuma. A visual novel continua existindo como skin opcional (“skin com historinha” no rodapé), e o botão da união soviética troca para a versão sem história explicando cada função.
 
 ### Traduzir e Referência não são a mesma coisa
 Na barra flutuante de uploads, cada arquivo é marcado como **Traduzir** (é ele que vai virar outro livro) ou **Referência** (é ele que manda no vocabulário). Referência é o livro básico, os compêndios e o resto da linha já traduzida: se um glossário qualquer brigar com o livro oficial, vale o livro oficial. Termo não se inventa aqui.
@@ -175,7 +175,8 @@ E há **referência jurídica brasileira pública**: busca nas fontes oficiais (
 
 Aprender também ganhou **trilha do objetivo** (marcos até o que a pessoa quer fazer, com percentual), **exemplo tirado do próprio livro** com página, **erro que vira lição** (errou, o conceito volta na revisão e vira flashcard), **resumo de 1 página por capítulo** exportável, **perguntar ao livro só com citação** (sem fonte, a resposta honesta é que não achou; citação inventada é apontada na auditoria) e **progresso por capítulo e revisão do dia**, além de domínio estimado, previsão de revisões, dica progressiva sem entregar a resposta, flashcards cloze e refazer só os capítulos errados da prova.
 
-#**Exportação Obsidian:** biblioteca e grafo viram cofre Markdown ligado (`[[wikilinks]]`, índice, `Biblioteca/`, `Conceitos/`) com mapa em Canvas (`.canvas`), num ZIP gerado no aparelho.
+### Exportação Obsidian
+ biblioteca e grafo viram cofre Markdown ligado (`[[wikilinks]]`, índice, `Biblioteca/`, `Conceitos/`) com mapa em Canvas (`.canvas`), num ZIP gerado no aparelho.
 
 ### Versão sem história
 

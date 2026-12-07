@@ -137,7 +137,7 @@
  "f66": "A4-Heft, Vorder- und Rückseite, mit Innenrand zum Binden.",
  "f67": "Hörbuch nach Kapiteln mit der Stimme des Geräts; echtes MP3 nur mit deinem eigenen TTS-Schlüssel, mit Hinweis auf dem Bildschirm.",
  "f68": "KI, Schlüssel und lokale KI",
- "f69": "Gemini, Claude, ChatGPT und Muse: Der Schlüssel gehört dir, bleibt nur im Tab, wird nie gespeichert oder an die Website gesendet.",
+ "f69": "Gemini, Claude, ChatGPT, IBM Watson und Muse: Der Schlüssel gehört dir, bleibt nur im Tab, wird nie gespeichert oder an die Website gesendet.",
  "f70": "Optionale lokale KI (Transformers.js, WebLLM, Whisper, Kokoro-Stimme): Lädt ein Modell nur herunter, wenn du drückst, mit vorher angegebener Größe.",
  "f71": "Öffentliche API zur Vorbereitung von Teilen, Prompts, Prüfung und Paketen — sie übersetzt nicht allein und speichert weder Buch noch Schlüssel.",
  "f72": "Brasilianische juristische Referenz",

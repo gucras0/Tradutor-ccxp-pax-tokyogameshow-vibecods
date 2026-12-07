@@ -76,7 +76,7 @@ Chuyến thăm này là một tour bất động sản chưa từng tồn tại:
 
 ## Tùy chọn AI
 
-Ở màn hình AI chỉ có các nút Gemini, Claude, ChatGPT và Muse, mở trong cùng thẻ (quay lại trở về visual novel), và “Tôi đã đăng nhập, tiếp tục”. Chỉ đăng nhập không tự động hóa gì bên trong AI của người dùng: vòng tự động cần **khóa API của chính cô ấy**, ở tùy chọn nâng cao của cùng màn hình. Động cơ cũng chấp nhận các nhà cung cấp tương thích OpenAI và AI cục bộ trên mạng (Ollama/LM Studio). Mọi tùy chọn nhận cùng một gói — phương pháp, bảng thuật ngữ, thuật ngữ cấm, dấu trang và định dạng đầu ra — và câu trả lời được kiểm tra trước khi chấp nhận phần đó.
+Ở màn hình AI chỉ có các nút Gemini, Claude, ChatGPT, IBM Watson và Muse, mở trong cùng thẻ (quay lại trở về visual novel), và “Tôi đã đăng nhập, tiếp tục”. Chỉ đăng nhập không tự động hóa gì bên trong AI của người dùng: vòng tự động cần **khóa API của chính cô ấy**, ở tùy chọn nâng cao của cùng màn hình. Động cơ cũng chấp nhận các nhà cung cấp tương thích OpenAI và AI cục bộ trên mạng (Ollama/LM Studio). Mọi tùy chọn nhận cùng một gói — phương pháp, bảng thuật ngữ, thuật ngữ cấm, dấu trang và định dạng đầu ra — và câu trả lời được kiểm tra trước khi chấp nhận phần đó.
 
 ## API cho phần mềm khác
 
@@ -124,7 +124,7 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 
 ## Tài liệu
 
-- [Đặc tả sản phẩm](docs/especificacao.md)
+- [Đặc tả sản phẩm](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **SRD RPG mở chính thức:** Một nơi với các SRD mở chính thức: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn và Cairn. Mở nguồn chính thức, sao chép đoạn trích và lưu làm tham chiếu — dưới sách chính thức và bảng thuật ngữ, chúng quyết định. Savage Worlds không có SRD mở: chỉ giấy phép người hâm mộ của Pinnacle, không sao chép sách; hãy tải SWADE của bạn lên. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Vòng lặp kiểm tra-sửa:** kiểm tra thuật ngữ và sự hòa hợp, chỉ sửa phần thất bại (sửa cục bộ miễn phí trước; AI chỉ ở phần có vấn đề, bằng khóa của bạn) và kiểm tra lại đến khi đạt hoặc giới hạn; bảng tiến độ từng phần: chờ, đang dịch, đang kiểm tra/sửa, xong. Màn hình tác nhân: thanh tiến trình và tài liệu thay đổi theo thời gian thực, với các vai trò lập kế hoạch, dịch thuật, kiểm toán và sửa chữa của AI của bạn. Bảng phần theo cột, với dòng thời gian theo trang và khối lượng công việc của mỗi vai trò.

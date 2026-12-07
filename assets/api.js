@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=unico2';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=unico2';
-import { createZip, bytesToBase64 } from './zip.js?v=unico2';
-import { exportDocument } from './exportar.js?v=unico2';
-import { splitChapters } from './audiolivro.js?v=unico2';
-import { AI_PROVIDERS } from './providers.js?v=unico2';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=unico2';
-import { srdSearchLinks } from './srd.js?v=unico2';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=watson1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=watson1';
+import { createZip, bytesToBase64 } from './zip.js?v=watson1';
+import { exportDocument } from './exportar.js?v=watson1';
+import { splitChapters } from './audiolivro.js?v=watson1';
+import { AI_PROVIDERS } from './providers.js?v=watson1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=watson1';
+import { srdSearchLinks } from './srd.js?v=watson1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -600,7 +600,27 @@ export function automateProject(project) {
 
 
 
-export async function translateWithProvider({ provider, apiKey, model, endpoint, prompt, fetchImpl = fetch } = {}) {
+// IBM Watson (watsonx.ai): a chave da IBM Cloud não vai direto na
+// inferência — troca por token IAM de curta duração (cache só na
+// memória da aba) e cada chamada leva o Project ID do projeto watsonx.
+let watsonToken = { key: '', token: '', exp: 0 };
+async function watsonIamToken(apiKey, fetchImpl) {
+  if (watsonToken.key === apiKey && watsonToken.token && Date.now() < watsonToken.exp - 300000) return watsonToken.token;
+  let response;
+  try {
+    response = await fetchImpl('https://iam.cloud.ibm.com/identity/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+      body: new URLSearchParams({ grant_type: 'urn:ibm:params:oauth:grant-type:apikey', apikey: apiKey }).toString()
+    });
+  } catch { throw new Error('IBM Watson não respondeu do navegador ao trocar a chave por token (conexão ou bloqueio CORS da IBM). Confira a chave e a conexão; se persistir, use outra IA.'); }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !data.access_token) throw new Error(data.errorMessage || data.error_message || `IBM Watson recusou a chave (${response.status}). Confira se é uma chave de API da IBM Cloud com acesso ao watsonx.ai.`);
+  watsonToken = { key: apiKey, token: data.access_token, exp: (data.expiration ? data.expiration * 1000 : Date.now() + (data.expires_in || 3600) * 1000) };
+  return watsonToken.token;
+}
+
+export async function translateWithProvider({ provider, apiKey, model, endpoint, projectId, prompt, fetchImpl = fetch } = {}) {
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
@@ -631,6 +651,21 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error?.message || `Claude respondeu ${response.status}.`);
     return data.content?.filter(block => block.type === 'text').map(block => block.text).join('') || '';
+  }
+  if (config.api === 'watsonx') {
+    if (!projectId) throw new Error('Falta o Project ID do IBM Watson (watsonx.ai): cole junto da chave, na primeira página. Ele fica só nesta aba.');
+    const token = await watsonIamToken(apiKey, fetchImpl);
+    const base = (endpoint || config.endpoint).replace(/\/$/, '');
+    try {
+      response = await fetchImpl(`${base}/ml/v1/text/chat?version=2024-03-14`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ model_id: chosenModel, project_id: projectId, messages: [{ role: 'user', content: prompt }], max_tokens: 8192, temperature: 0.2 })
+      });
+    } catch { throw new Error('IBM Watson não respondeu do navegador (conexão ou bloqueio CORS da IBM). Seu trabalho está salvo; tente de novo ou troque de IA.'); }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.errors?.[0]?.message || data.message || data.error || `IBM Watson respondeu ${response.status}. Confira o Project ID e a região do projeto.`);
+    return data.choices?.[0]?.message?.content || '';
   }
   const url = endpoint || config.endpoint;
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');

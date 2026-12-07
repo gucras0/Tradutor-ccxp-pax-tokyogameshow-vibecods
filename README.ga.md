@@ -76,7 +76,7 @@ Is turas eastáit réadaigh nach raibh ann riamh é an chuairt: Piaget, Vygotsky
 
 ## Roghanna intleachta saorga
 
-Ar scáileán na hintleachta saorga níl ach na cnaipí Gemini, Claude, ChatGPT agus Muse, a osclaíonn sa chluaisín chéanna (tugann dul siar ar ais chuig an úrscéal amhairc thú), agus “Táim logáilte isteach cheana, lean ar aghaidh”. Ní uathoibríonn logáil isteach ina aonar rud ar bith laistigh d’intleacht shaorga an duine: teastaíonn a **heochair API féin** ón rith uathoibríoch, sa rogha ardleibhéil ar an scáileán céanna. Glacann an t-inneall freisin le soláthraithe atá comhoiriúnach le OpenAI agus le hintleacht shaorga áitiúil ar an líonra (Ollama/LM Studio). Faigheann gach rogha an pacáiste céanna — modh, gluais, téarmaí toirmiscthe, marcálaithe leathanaigh agus formáid aschuir — agus seiceáiltear an freagra sula nglactar leis an gcuid.
+Ar scáileán na hintleachta saorga níl ach na cnaipí Gemini, Claude, ChatGPT, IBM Watson agus Muse, a osclaíonn sa chluaisín chéanna (tugann dul siar ar ais chuig an úrscéal amhairc thú), agus “Táim logáilte isteach cheana, lean ar aghaidh”. Ní uathoibríonn logáil isteach ina aonar rud ar bith laistigh d’intleacht shaorga an duine: teastaíonn a **heochair API féin** ón rith uathoibríoch, sa rogha ardleibhéil ar an scáileán céanna. Glacann an t-inneall freisin le soláthraithe atá comhoiriúnach le OpenAI agus le hintleacht shaorga áitiúil ar an líonra (Ollama/LM Studio). Faigheann gach rogha an pacáiste céanna — modh, gluais, téarmaí toirmiscthe, marcálaithe leathanaigh agus formáid aschuir — agus seiceáiltear an freagra sula nglactar leis an gcuid.
 
 ## API do bhogearraí eile
 
@@ -124,7 +124,7 @@ Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTM
 
 ## Doiciméadacht
 
-- [Sonraíocht táirge](docs/especificacao.md)
+- [Sonraíocht táirge](docs/especificacao.md) · [docs/README.md](docs/README.md)
 - [API](docs/API.md)
 - **SRDanna RPG oscailte oifigiúla:** Áit amháin leis na SRDanna oscailte oifigiúla: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn agus Cairn. Oscail an fhoinse oifigiúil, cóipeáil an sliocht agus sábháil mar thagairt — faoin leabhar oifigiúil agus an gluais, a rialaíonn. Níl SRD oscailte ag Savage Worlds: ceadúnas lucht leanúna Pinnacle amháin, gan an leabhar a atáirgeadh; uaslódáil do SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Lúb fíoraigh-ceartaigh:** déanann iniúchadh ar an ngluais agus ar chomhaontú, ceartaíonn ach a theip (ceartú áitiúil saor in aisce ar dtús; AI ar chodanna fadhbacha amháin, le d'eochair) agus iniúchann arís go dtí go n-éiríonn nó go sroicheann an teorainn; clár dul chun cinn de réir cuid: ag fanacht, ag aistriú, ag iniúchadh/ceartú, réidh. Scáileán na ngníomhairí: barra dul chun cinn agus doiciméad ag athrú i bhfíor-am, le róil phleanála, aistriúcháin, iniúchta agus ceartúcháin do AI. Clár codanna i gcolúin, le hamlíne de réir leathanach agus ualach oibre gach róil.

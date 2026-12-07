@@ -85,7 +85,7 @@
  "f66": "Cuadernillo A4 a doble cara, con margen interno para encuadernar.",
  "f67": "Audiolibro por capítulos con la voz del aparato; MP3 de verdad solo con clave de TTS tuya, con aviso en pantalla.",
  "f68": "IA, clave e IA local",
- "f69": "Gemini, Claude, ChatGPT y Muse: la clave es tuya, queda solo en la pestaña, nunca se guarda ni se envía al sitio.",
+ "f69": "Gemini, Claude, ChatGPT, IBM Watson y Muse: la clave es tuya, queda solo en la pestaña, nunca se guarda ni se envía al sitio.",
  "f7": "Aprender",
  "f70": "IA local opcional (Transformers.js, WebLLM, Whisper, voz Kokoro): solo descarga un modelo si aprietas, con el peso avisado antes.",
  "f71": "API pública para preparar partes, prompts, auditoría y paquetes — no traduce sola ni guarda libro ni clave.",
