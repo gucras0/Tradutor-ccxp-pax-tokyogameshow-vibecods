@@ -11,9 +11,11 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 .film-light{position:absolute;inset:12px;border-radius:24px;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 78% 38%,rgba(140,220,255,.16),transparent 55%),radial-gradient(ellipse at center,transparent 55%,rgba(23,20,45,.32) 100%)}
 .film-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#fff;background:rgba(10,16,32,.55);opacity:0;transition:opacity .25s ease;pointer-events:none}.film-icon.show{opacity:1}video.film-img{touch-action:pan-y;cursor:pointer}#stage{touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){.film-img{transition:none}}
-/* Música de fundo YouTube incorporada no final dos créditos, depois da Estatística: intocável, não pausa */
-#music-bg{position:static;width:100%;max-width:480px;height:180px;margin:14px auto 0;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px #0007;pointer-events:none}#music-bg iframe{width:100%;height:180px;border:0;display:block;pointer-events:none}
-#dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px 16px calc(92px + env(safe-area-inset-bottom));flex:1 1 auto;min-height:0;max-height:68svh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+/* Créditos+player: rodapé persistente FORA do diálogo — mudar de cena não move o player, não recarrega a música, não reseta scroll */
+#credits-end{order:60;flex:0 0 auto;display:flex;gap:10px;align-items:stretch;background:rgba(10,16,32,.98);border-top:2px solid #f4c542;padding:8px 10px calc(8px + env(safe-area-inset-bottom));position:relative;z-index:6}
+#credits-text{flex:1 1 auto;min-width:0;margin:0;max-height:135px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#music-bg{position:static;flex:0 0 min(46%,320px);height:135px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px #0007;pointer-events:none}#music-bg iframe{width:100%;height:135px;border:0;display:block;pointer-events:none}
+#dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px;flex:1 1 auto;min-height:0;max-height:68svh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}
 #text{font-size:1.12rem;line-height:1.45;margin:12px 0}
 #controls{display:grid;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}

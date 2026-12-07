@@ -1,12 +1,12 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=musica14';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica14';
-import {createFilm} from './filme.js?v=musica14';
-import {createMusic} from './musica.js?v=musica14';
+import {AI_PROVIDERS} from './providers.js?v=musica15';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica15';
+import {createFilm} from './filme.js?v=musica15';
+import {createMusic} from './musica.js?v=musica15';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=musica14`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=musica15`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -17,11 +17,11 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  sel.innerHTML=[['pt-BR','português brasileiro'],['ja','日本語'],['en','English'],['es','Español'],['it','Italiano'],['de','Deutsch'],['ar','العربية'],['zh-CN','中文'],['zh-TW','台灣中文'],['ko','한국어'],['fr','Français'],['ru','Русский'],['hi','हिन्दी'],['gn','Guarani'],['he','עברית']].map(([v,t])=>`<option data-lang="${v}">${t}</option>`).join('');
  box.append(lab,sel);$('app').append(box);
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
- const credits=el0('p');credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Imagens do tour em Moema geradas por IA, uma diferente por momento: cena impossível e ficcional, não é foto real nem encontro histórico. Estatísticas anônimas e agregadas (visitas, tipo, línguas, formato, erros, país) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a>. <a href="https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C">Playlist no Spotify</a>.</small>';
- $('dialogue').append(credits);}
+ const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Imagens do tour em Moema geradas por IA, uma diferente por momento: cena impossível e ficcional, não é foto real nem encontro histórico. Estatísticas anônimas e agregadas (visitas, tipo, línguas, formato, erros, país) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a>. <a href="https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C">Playlist no Spotify</a>.</small>';
+ end.append(credits);$('app').append(end);}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
-const music=createMusic({bgMount:$('dialogue')}); // incorporado no final dos créditos
+const music=createMusic({bgMount:$('credits-end')}); // persistente fora do diálogo: cena não move nem recarrega
 const film=createFilm({stage:$('stage'),img:$('goat')});
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
 function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,aparelho,...extra}),keepalive:true}).catch(()=>{})}catch{}}
@@ -100,6 +100,7 @@ function renderReviewCard(){
  return card;
 }
 function render(){
+ const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
  film?.setScene(state.scene);
  const goat=$('goat');goat.alt=ALTS[state.scene];$('speaker').textContent=(ui?.speakers||SPEAKERS)[state.scene];
@@ -144,6 +145,7 @@ function render(){
   const p=el('progress');p.max=100;p.value=state.progress;
   c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
+ if(dlg.scrollTop!==scrollTop)dlg.scrollTop=scrollTop;
 }
 
 // Glossário das referências (antes copiado nos 3 fluxos). generate=true só

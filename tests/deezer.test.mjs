@@ -31,7 +31,12 @@ assert.doesNotMatch(css, /#music-box|#music\{/, 'sem player Spotify nos crédito
 const appSrc2 = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 assert.match(appSrc2, /Playlist no Spotify/, 'link playlist nos créditos');
 assert.doesNotMatch(appSrc2, /createMusic\(\{mount/, 'sem segundo player montado nos créditos');
-assert.match(css, /#music-bg\{position:static;width:100%;max-width:480px;height:180px[^}]*pointer-events:none/, 'player incorporado no final dos créditos, intocável');
+assert.match(css, /#credits-end\{order:60;flex:0 0 auto;display:flex/, 'créditos+player em rodapé persistente fora do diálogo');
+assert.match(css, /#music-bg\{position:static;flex:0 0 min\(46%,320px\);height:135px[^}]*pointer-events:none/, 'player fixo nos créditos, intocável');
+assert.match(appSrc2, /bgMount:\$\('credits-end'\)/, 'player montado fora do diálogo re-renderizado');
+assert.doesNotMatch(appSrc2, /bgMount:\$\('dialogue'\)/, 'player nunca dentro do diálogo');
+assert.match(appSrc2, /scrollTop=dlg\.scrollTop/, 'render guarda scroll do diálogo');
+assert.match(appSrc2, /dlg\.scrollTop=scrollTop/, 'render restaura scroll — cena não reseta');
 assert.doesNotMatch(css, /#music-bg\{position:absolute/, 'sem bolha no canto');
 assert.match(css, /#music-bg iframe\{[^}]*pointer-events:none/, 'iframe da bolha não recebe toque (não pausa)');
 assert.match(src, /bg\.style\.pointerEvents = 'none'/, 'bolha inline pointer-events none');
@@ -43,5 +48,5 @@ assert.match(css, /video\.film-img\{touch-action:pan-y/, 'vídeo não captura ge
 assert.doesNotMatch(css, /depois do link Estatísticas\): fluxo/, 'sem fragmento CSS inválido quebrando #dialogue');
 assert.match(css, /#language-box\{order:50;[^}]*display:flex/, 'seletor de língua em faixa própria com rótulo, sem cobrir texto');
 assert.match(css, /\.uploads\{top:8px;bottom:auto/, 'uploads no canto, longe dos botões');
-assert.match(css, /#dialogue\{[^}]*padding:16px 16px calc\(92px/, 'respiro p/ nav fixa não cobrir créditos/player no fim');
+assert.match(css, /#dialogue\{[^}]*padding:16px;/, 'diálogo sem respiro de player — player fora dele');
 console.log('layout retrato OK — vídeo/diálogo/botões sem sobreposição');

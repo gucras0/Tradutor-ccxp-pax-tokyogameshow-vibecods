@@ -1,4 +1,7 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Player persistente: cena não move o player
+
+- **Mudar de cena não muda o lugar do player incorporado:** créditos + player de fundo saíram do diálogo re-renderizado e viraram rodapé persistente (`#credits-end`, fora do `#dialogue`, posição fixa no final, depois da Estatística). Trocar de cena só troca texto/controles: o DOM do player nunca é recriado nem movido, a música continua sem recarregar/resetar, e o scroll do diálogo é guardado e restaurado a cada render.
 ## 07/12/2026 — Player de fundo nos créditos, sem bolha
 
 - **Ao invés de bolha:** player da música de fundo incorporado no final do diálogo, junto aos créditos e depois do link Estatísticas (onde estava o Spotify), rolando automático (autoplay mudo, primeira interação só desmuta), intocável (`pointer-events:none` no player e no iframe — tocar nele não pausa), um player só, scroll Android mantido.
