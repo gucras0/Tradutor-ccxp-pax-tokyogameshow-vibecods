@@ -125,6 +125,7 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 ## Documentatie
 
 - [Productspecificatie](docs/especificacao.md) · [docs/README.md](docs/README.md)
+- De hele interface is vertaald in de 34 talen — knoppen, hulp, tijdelijke aanduidingen en status — met Guarani als tweede in de kiezer, na Portugees, en Engels als derde.
 - [API](docs/API.md)
 - **Officiële open RPG-SRD's:** Eén plek met de officiële open SRD's: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn en Cairn. Open de officiële bron, kopieer het fragment en bewaar als referentie — onder het officiële boek en de woordenlijst, die bepalen. Savage Worlds heeft geen open SRD: alleen Pinnacle-fanlicentie, zonder het boek te reproduceren; upload je SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Verifieer-en-herstel-lus:** controleert woordenlijst en overeenstemming, herstelt alleen wat faalde (gratis lokaal herstel eerst; AI alleen op probleemdelen, met jouw sleutel) en controleert opnieuw tot slagen of limiet; voortgangsbord per deel: wachtend, vertalend, controlerend/herstellend, klaar. Agentenscherm: voortgangsbalk en document dat in realtime verandert, met de rollen plannen, vertalen, controleren en corrigeren van je AI. Delenbord in kolommen, met tijdlijn per pagina's en werklast van elke rol.

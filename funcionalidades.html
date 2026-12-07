@@ -123,7 +123,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 <li data-i18n="f71">API pública para preparar partes, prompts, auditoria e pacotes — ela não traduz sozinha nem guarda livro ou chave.</li>
 </ul></section>
 <section id="srd"><h2 data-i18n="f100">SRDs de RPG abertos oficiais</h2>
-<p data-i18n="f101">Um lugar só com os SRDs abertos oficiais: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Abra a fonte oficial, copie o trecho e guarde como referência — abaixo do livro oficial e do glossário, que mandam. Savage Worlds não tem SRD aberto: só licença de fã da Pinnacle, sem reproduzir o livro; suba o seu SWADE.</p><p>Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.</p></section>
+<p data-i18n="f101">Um lugar só com os SRDs abertos oficiais: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Abra a fonte oficial, copie o trecho e guarde como referência — abaixo do livro oficial e do glossário, que mandam. Savage Worlds não tem SRD aberto: só licença de fã da Pinnacle, sem reproduzir o livro; suba o seu SWADE.</p><p data-i18n="y56">Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.</p></section>
 <section id="juridico"><h2 data-i18n="f72">Referência jurídica brasileira</h2>
 <p data-i18n="f73">Busca em fontes oficiais públicas (LexML, Planalto, Senado, Câmara), com artigo e linhas verificáveis. Fica abaixo do livro oficial e do glossário, e não é aconselhamento jurídico.</p></section>
 <section id="privacidade"><h2 data-i18n="f74">Privacidade, acessibilidade, offline e estatísticas</h2>
@@ -163,7 +163,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 34 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=watson1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=i18n2';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();

@@ -125,6 +125,7 @@ Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API p
 ## Dokumentasi
 
 - [Spesifikasi produk](docs/especificacao.md) · [docs/README.md](docs/README.md)
+- Kabeh antarmuka wis diterjemahake menyang 34 basa — tombol, pitulung, placeholder, lan status — Guarani nomer loro ing pemilih, sawise Portugis, lan Inggris nomer telu.
 - [API](docs/API.md)
 - **SRD RPG mbukak resmi:** Siji panggonan karo SRD mbukak resmi: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn, lan Cairn. Bukak sumber resmi, salin kutipan, simpen dadi referensi — ing ngisor buku resmi lan glosarium, sing kuwasa. Savage Worlds ora duwe SRD mbukak: mung lisensi penggemar Pinnacle, tanpa nggandakake buku; unggah SWADE sampeyan. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Loop verifikasi-ndandani:** ngaudit glosarium lan kesesuaian, ndandani sing gagal wae (ndandani lokal gratis dhisik; AI mung ing bagean masalah, nganggo kuncimu) lan ngaudit maneh nganti lulus utawa wates; papan kemajuan saben bagean: ngenteni, nerjemahake, ngaudit/ndandani, rampung. Layar agen: garis kemajuan lan dokumen sing owah ing wektu nyata, kanthi peran ngrancang, nerjemahake, ngaudit, lan ndandani saka AI sampeyan. Papan bagean ing kolom, kanthi garis wektu miturut kaca lan beban kerja saben peran.

@@ -125,6 +125,7 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 ## Dokumentacija
 
 - [Specifikacija izdelka](docs/especificacao.md) · [docs/README.md](docs/README.md)
+- Celoten vmesnik je preveden v 34 jezikov — gumbi, pomoč, ograde in stanje — z gvaranščino na drugem mestu v izbirniku, za portugalščino, in angleščino na tretjem.
 - [API](docs/API.md)
 - **Uradni odprti SRD-ji za igre vlog:** Eno mesto z uradnimi odprtimi SRD-ji: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn in Cairn. Odprite uradni vir, kopirajte odlomek in ga shranite kot referenco — pod uradno knjigo in glosarjem, ki odločata. Savage Worlds nima odprtega SRD-ja: samo Pinnacleova licenca za oboževalce, brez reproduciranja knjige; naložite svoj SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Zanka preveri-popravi:** pregleda glosar in ujemanje, popravi samo neuspešno (najprej brezplačen lokalni popravek; AI samo pri problematičnih delih, s tvojim ključem) in pregleda znova do uspeha ali meje; tabla napredka po delih: čaka, prevaja, pregleduje/popravlja, končano. Zaslon agentov: vrstica napredka in dokument, ki se spreminja v realnem času, z vlogami vaše umetne inteligence: načrtovati, prevajati, revidirati in popravljati. Tabla delov v stolpcih, s časovnico po straneh in obremenitvijo vsake vloge.

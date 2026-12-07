@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=watson1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=watson1';
-import { createZip, bytesToBase64 } from './zip.js?v=watson1';
-import { exportDocument } from './exportar.js?v=watson1';
-import { splitChapters } from './audiolivro.js?v=watson1';
-import { AI_PROVIDERS } from './providers.js?v=watson1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=watson1';
-import { srdSearchLinks } from './srd.js?v=watson1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=i18n2';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=i18n2';
+import { createZip, bytesToBase64 } from './zip.js?v=i18n2';
+import { exportDocument } from './exportar.js?v=i18n2';
+import { splitChapters } from './audiolivro.js?v=i18n2';
+import { AI_PROVIDERS } from './providers.js?v=i18n2';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=i18n2';
+import { srdSearchLinks } from './srd.js?v=i18n2';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };

@@ -125,6 +125,7 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 ## Documentation
 
 - [Product specification](docs/especificacao.md) · [docs/README.md](docs/README.md)
+- The whole interface is translated into the 34 languages — buttons, help, placeholders and status — with Guarani second in the selector, after Portuguese, and English third.
 - [API](docs/API.md)
 - **Official open RPG SRDs:** One place with the official open SRDs: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn and Cairn. Open the official source, copy the excerpt and save it as a reference — below the official book and the glossary, which rule. Savage Worlds has no open SRD: only Pinnacle's fan license, without reproducing the book; upload your SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Verify-and-fix loop:** audits glossary and agreement, fixes only what failed (free local fix first; AI only on parts with problems, with your key) and audits again until it passes or hits the limit; per-part progress board: pending, translating, auditing/fixing, done. Agents screen: progress bar and document changing in real time, with your AI's plan, translate, audit and fix roles. Part board in columns, with a timeline by pages and each role's workload.

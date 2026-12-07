@@ -125,6 +125,7 @@ Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, ope
 ## Dokumentasie
 
 - [Produkspesifikasie](docs/especificacao.md) · [docs/README.md](docs/README.md)
+- Die hele koppelvlak is in die 34 tale vertaal — knoppies, hulp, plekhouers en status — met Guarani tweede in die keuse, na Portugees, en Engels derde.
 - [API](docs/API.md)
 - **Amptelike oop RPG-SRD's:** Een plek met die amptelike oop SRD's: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn en Cairn. Maak die amptelike bron oop, kopieer die uittreksel en stoor dit as verwysing — onder die amptelike boek en woordelys, wat bepaal. Savage Worlds het geen oop SRD nie: net Pinnacle se aanhangerlisensie, sonder om die boek te reproduseer; laai jou SWADE op. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Verifieer-en-herstel-lus:** oudit woordelys en ooreenkoms, herstel net wat misluk het (gratis plaaslike herstel eerste; KI net op dele met probleme, met jou sleutel) en oudit weer tot dit slaag of die limiet tref; vorderingsbord per deel: hangende, vertaal, oudit/herstel, klaar. Agenteskerm: vorderingsbalk en dokument wat intyds verander, met jou KI se rolle beplan, vertaal, oudit en regstel. Deelbord in kolomme, met tydlyn per bladsye en elke rol se werklas.

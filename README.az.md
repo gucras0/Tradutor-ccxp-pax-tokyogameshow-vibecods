@@ -125,6 +125,7 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 ## Sənədlər
 
 - [Məhsul spesifikasiyası](docs/especificacao.md) · [docs/README.md](docs/README.md)
+- Bütün interfeys 34 dilə tərcümə olunub — düymələr, kömək, yer tutucular və vəziyyət — seçicidə portuqaldan sonra ikinci quarani, üçüncü ingilis dilidir.
 - [API](docs/API.md)
 - **Rəsmi açıq RPG SRD-ləri:** Rəsmi açıq SRD-lərin bir yeri: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn və Cairn. Rəsmi mənbəni açın, parçanı köçürüb istinad kimi saxlayın — rəsmi kitab və lüğətdən aşağıda, onlar hökm edir. Savage Worlds-un açıq SRD-si yoxdur: yalnız Pinnacle fan lisenziyası, kitabı çoxaltmadan; öz SWADE-nizi yükləyin. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Yoxla-düzəlt döngəsi:** lüğəti və uyğunluğu yoxlayır, yalnız uğursuz olanı düzəldir (əvvəl pulsuz yerli düzəliş; AI yalnız problemli hissələrdə, açarınla) və keçənə və ya həddə çatana qədər yenidən yoxlayır; hissə-hissə irəliləyiş lövhəsi: gözləyir, tərcümə olunur, yoxlanılır/düzəldilir, hazır. Agentlər ekranı: tərəqqi çubuğu və real vaxtda dəyişən sənəd, süni intellektinizin planlaşdırmaq, tərcümə etmək, audit etmək və düzəltmək rolları ilə. Hissə lövhəsi sütunlarda, səhifələrə görə vaxt xətti və hər rolun yükü ilə.

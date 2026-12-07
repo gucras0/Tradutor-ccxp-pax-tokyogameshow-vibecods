@@ -9,9 +9,9 @@
 export const LANGUAGE_STORAGE_KEY='tradutor-idioma';
 export const LANGUAGES=[
  {code:'pt-BR',name:'português brasileiro',label:'Selecione seu idioma'},
+ {code:'gn',name:'Guarani',label:"Eiporavo nde ñe'ẽ"},
  {code:'en',name:'English',label:'Select your language'},
  {code:'es',name:'Español',label:'Selecciona tu idioma'},
- {code:'gn',name:'Guarani',label:"Eiporavo nde ñe'ẽ"},
  {code:'fr',name:'Français',label:'Choisissez votre langue'},
  {code:'ar',name:'العربية',label:'اختيار لغتك'},
  {code:'da',name:'Dansk',label:'Vælg dit sprog'},
@@ -81,7 +81,7 @@ export const isRtlCode=code=>['he','ar','fa','ur'].includes(code.slice(0,2));
 // das páginas: dicionário vazio, texto original. Falha de rede/offline
 // sem cache: volta vazio e a página fica em português, sem quebrar.
 const dictionaries=new Map();
-export async function loadDictionary(code,{base='assets/i18n/',version='kv2',fetchFn=fetch}={}){
+export async function loadDictionary(code,{base='assets/i18n/',version='i18n2',fetchFn=fetch}={}){
  if(code==='pt-BR')return {};
  if(dictionaries.has(code))return dictionaries.get(code);
  try{
@@ -91,9 +91,47 @@ export async function loadDictionary(code,{base='assets/i18n/',version='kv2',fet
   return dict;
  }catch{return {}}
 }
+// Fonte pt de todas as chaves (keys.json): é dela que sai o mapa
+// pt→tradução inteiro — botão, ajuda, placeholder e status estático,
+// não só os rótulos principais. Carregada uma vez, sob demanda.
+let sourceLabels=null;
+export async function loadSourceLabels({base='assets/i18n/',version='i18n2',fetchFn=fetch}={}){
+ if(sourceLabels)return sourceLabels;
+ try{
+  const res=await fetchFn(`${base}keys.json?v=${version}`);
+  sourceLabels=res.ok?await res.json():{};
+ }catch{sourceLabels={}}
+ return sourceLabels;
+}
 // Traduz nós de texto exatos pelo mapa pt→tradução, guardando o
-// original para trocar de língua sem recarregar a página.
+// original para trocar de língua sem recarregar a página. Atributos
+// visíveis (placeholder, title, aria-label, alt) entram junto.
 const originals=new WeakMap();
+const attrOriginals=new WeakMap();
+// Padrões com {0},{1}…: texto dinâmico (contagem, página, nome de
+// arquivo) traduz sem tocar em cada lugar que monta a frase.
+const patternCache=new WeakMap();
+function patternsOf(ptMap){
+ if(!patternCache.has(ptMap)){
+  const list=[];
+  for(const [pt,tr] of Object.entries(ptMap)){
+   if(!/\{\d+\}/.test(pt))continue;
+   const rx=new RegExp('^'+pt.split(/(\{\d+\})/).map(part=>
+    /^\{\d+\}$/.test(part)?'(.+?)':part.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+'$');
+   list.push([rx,tr]);
+  }
+  patternCache.set(ptMap,list);
+ }
+ return patternCache.get(ptMap);
+}
+function translateText(text,ptMap){
+ if(ptMap[text])return ptMap[text];
+ for(const [rx,tr] of patternsOf(ptMap)){
+  const m=text.match(rx);
+  if(m)return tr.replace(/\{(\d+)\}/g,(_,n)=>m[Number(n)+1]??'');
+ }
+ return null;
+}
 export function translateDom(root,ptMap){
  if(!root)return;
  const walker=root.ownerDocument.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -104,8 +142,19 @@ export function translateDom(root,ptMap){
   const original=originals.get(node);
   const trimmed=original.trim();
   if(!trimmed)continue;
-  const translated=ptMap[trimmed];
+  const translated=translateText(trimmed,ptMap);
   node.nodeValue=translated?original.replace(trimmed,translated):original;
+ }
+ for(const el of root.querySelectorAll?.('[placeholder],[title],[aria-label],[alt]')||[]){
+  if(!attrOriginals.has(el))attrOriginals.set(el,{});
+  const saved=attrOriginals.get(el);
+  for(const attr of ['placeholder','title','aria-label','alt']){
+   const value=el.getAttribute(attr);
+   if(value==null)continue;
+   if(!(attr in saved))saved[attr]=value;
+   const original=saved[attr];
+   el.setAttribute(attr,translateText(original.trim(),ptMap)||original);
+  }
  }
 }
 

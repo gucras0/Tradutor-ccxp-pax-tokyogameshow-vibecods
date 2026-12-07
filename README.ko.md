@@ -125,6 +125,7 @@ GitHub Pages는 사이트, 모듈, 발견 문서를 제공합니다. Pages는 �
 ## 문서
 
 - [제품 사양](docs/especificacao.md) · [docs/README.md](docs/README.md)
+- 전체 인터페이스가 34개 언어로 번역되었습니다 — 버튼, 도움말, 플레이스홀더, 상태 — 선택기에서 포르투갈어 다음 과라니어가 두 번째, 영어가 세 번째입니다.
 - [API](docs/API.md)
 - **공식 오픈 RPG SRD:** 공식 오픈 SRD를 한곳에: D&D(CC BY 4.0), Pathfinder/Starfinder(ORC), Fate, Blades in the Dark, Ironsworn, Cairn. 공식 출처를 열고 발췌를 복사해 참고로 저장하세요 — 공식 책과 용어집 아래이며, 그것들이 우선합니다. Savage Worlds에는 오픈 SRD가 없습니다. Pinnacle 팬 라이선스뿐이며 책 복제는 불가합니다. 본인 SWADE를 업로드하세요. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **검증-수정 루프:** 용어집과 일치를 감사하고 실패한 것만 수정합니다(무료 로컬 수정 먼저; AI는 문제 있는 부분만, 당신의 키로). 통과하거나 한도에 닿을 때까지 다시 감사합니다. 부분별 진행 보드: 대기, 번역 중, 감사/수정 중, 완료. 에이전트 화면: 진행률 표시줄과 실시간으로 변경되는 문서, 계획, 번역, 감사 및 수정하는 AI의 역할과 함께. 부분 보드는 열 형식으로, 페이지별 타임라인과 각 역할의 작업량 포함.

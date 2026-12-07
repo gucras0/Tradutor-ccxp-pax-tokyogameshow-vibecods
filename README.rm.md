@@ -125,6 +125,7 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 ## Documentaziun
 
 - [Specificaziun dal product](docs/especificacao.md) · [docs/README.md](docs/README.md)
+- L'entira interfatscha è translatada en las 34 linguas — buttuns, agid, plazzaders e status — cun guarani sco segund en il selector, suenter il portugais, e englais sco terz.
 - [API](docs/API.md)
 - **SRD da RPG averts uffizials:** In lieu cun ils SRD averts uffizials: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Avra la funtauna uffiziala, copia il toc e salva sco referenza — sut il cudesch uffizial ed il glossari, ch'els cumondan. Savage Worlds n'ha nagin SRD avert: mo licenza da fans da Pinnacle, senza reproducir il cudesch; chargia si tes SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Cicul verifitgar-corriger:** controlla glossari e concordanza, corriga be quai ch'è fallì (emprim correctura locala gratuita; IA be tar parts cun problems, cun tia clav) e controlla puspè fin a passar u fin al limit; tavla da progress per part: spetga, translatescha, controlla/corriga, pront. Ecran dals agents: barra da progress e document che sa mida en temp real, cun las rollas da planifitgar, translatar, controllar e curreger da tia IA. Tavla da parts en columnas, cun lingia dal temp tenor paginas e chargia da mintga rolla.
