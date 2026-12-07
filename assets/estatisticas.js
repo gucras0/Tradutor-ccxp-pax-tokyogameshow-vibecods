@@ -39,26 +39,49 @@ export function statCounterKeys(ev, date = new Date()) {
   return keys;
 }
 
-export async function recordStatEvent(kv, ev, date = new Date()) {
-  const keys = statCounterKeys(ev, date);
-  await Promise.all(keys.map(async key => {
-    const atual = Number(await kv.get(key)) || 0;
-    await kv.put(key, String(atual + 1));
-  }));
-  return keys;
+// Economia de KV (plano gratuito: writes são o gargalo): todos os
+// contadores vivem num documento JSON único. Um lote de eventos =
+// 1 get + 1 put, em vez de get+put por chave de contador.
+export const COUNTERS_KEY = 'stats:counters:v1';
+const LEGACY_PREFIXES = ['ev:', 'dia:', 'tipo:', 'par:', 'formato:', 'erro:', 'aparelho:', 'pais:', 'api:'];
+
+export function statDeltas(events, date = new Date()) {
+  const deltas = {};
+  for (const ev of events) for (const key of statCounterKeys(ev, date)) deltas[key] = (deltas[key] || 0) + 1;
+  return deltas;
 }
 
-export async function readStats(kv) {
+async function loadCounters(kv) {
+  const doc = await kv.get(COUNTERS_KEY);
+  if (doc) { try { return JSON.parse(doc) || {}; } catch { return {}; } }
+  // Migração única do formato antigo (uma chave por contador): lê só
+  // contadores — nunca vídeo/ícone, que moram no mesmo KV.
   const counters = {};
   let cursor;
   do {
     const page = await kv.list({ cursor, limit: 1000 });
-    await Promise.all(page.keys.map(async ({ name }) => {
-      counters[name] = Number(await kv.get(name)) || 0;
-    }));
+    const names = page.keys.map(k => k.name).filter(n => LEGACY_PREFIXES.some(p => n.startsWith(p)));
+    await Promise.all(names.map(async name => { counters[name] = Number(await kv.get(name)) || 0; }));
     cursor = page.list_complete ? null : page.cursor;
   } while (cursor);
-  return summarizeStats(counters);
+  return counters;
+}
+
+export async function recordStatEvents(kv, events, date = new Date()) {
+  if (!events.length) return {};
+  const deltas = statDeltas(events, date);
+  const counters = await loadCounters(kv);
+  for (const [key, n] of Object.entries(deltas)) counters[key] = (counters[key] || 0) + n;
+  await kv.put(COUNTERS_KEY, JSON.stringify(counters));
+  return deltas;
+}
+
+export async function recordStatEvent(kv, ev, date = new Date()) {
+  return Object.keys(await recordStatEvents(kv, [ev], date));
+}
+
+export async function readStats(kv) {
+  return summarizeStats(await loadCounters(kv));
 }
 
 const pick = (counters, prefix) => Object.fromEntries(

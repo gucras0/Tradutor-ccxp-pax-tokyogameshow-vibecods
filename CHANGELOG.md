@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Economia de KV (alerta 50% do limite diário gratuito)
+
+- **Causa:** cada evento de estatística fazia get+put por chave de contador (até 12 operações KV por evento; writes são o gargalo do plano gratuito) e o painel de estatísticas listava o KV inteiro, incluindo vídeos/ícones. **Correção:** contadores num documento JSON único (`stats:counters:v1`, migração automática do formato antigo ignorando vídeo/ícone); eventos em lote no cliente (junta 3s, um POST) e no Worker (acumula 20s ou 50 eventos) — 1 get + 1 put por lote; painel/JSON/súmula com cache de 30s na borda; vídeos e ícones via Cache API (KV só no miss de cada datacenter, Range fatiado do cache, ETag/304, immutable). Site, vídeo e estatísticas sem mudança de comportamento; números podem atrasar até ~1 minuto. Cache `kv1`, SW v26.
+
 ## 07/12/2026 — Player pausava logo que abria (autoplay mudo)
 
 - **Causa:** player de 165×135 nos créditos é pequeno demais para o autoplay do YouTube (mínimo visível 200×200) e o watchdog desligava ao ver PLAYING mudo — a pausa seguinte ficava sem retomada. **Correção:** player 200×200 visível no rodapé persistente, `allow=autoplay`/`playsinline` no iframe, watchdog permanente (1s) conferindo `getPlayerState()` e `playVideo()` mudo antes do clique / com som depois sempre que não estiver PLAYING/BUFFERING; PAUSED/CUED/UNSTARTED retoma em 300ms. Clique/cena não movem nem pausam. Layout anterior mantido (rodapé persistente no fluxo, sem rodapé fixo novo), scroll do diálogo garantido (`overflow-y:auto;touch-action:pan-y`). Cache `musica18`, SW v24.

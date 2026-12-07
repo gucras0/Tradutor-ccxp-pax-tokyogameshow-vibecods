@@ -1,12 +1,12 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=musica19';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica19';
-import {createFilm} from './filme.js?v=musica19';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=musica19';
+import {AI_PROVIDERS} from './providers.js?v=kv1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=kv1';
+import {createFilm} from './filme.js?v=kv1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=kv1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=musica19`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=kv1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -24,7 +24,12 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 createMusic({bgMount:$('credits-end')}); // persistente fora do diálogo: cena não move nem recarrega
 const film=createFilm({stage:$('stage'),img:$('goat')});
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
-function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,aparelho,...extra}),keepalive:true}).catch(()=>{})}catch{}}
+// Eventos em lote (economia de KV): junta por 3s e manda um POST só;
+// ao sair da página, descarrega o que tiver.
+const statsQueue=[];let statsTimer=null;
+function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
+function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';statsQueue.push({event,aparelho,...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
+addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
 const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
