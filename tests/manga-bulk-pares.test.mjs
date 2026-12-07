@@ -62,3 +62,18 @@ assert.ok(manga.includes('makeMangaBulk') && manga.includes('onChapterDone'));
 const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 assert.ok(app.includes('par-original') && app.includes('par-traduzido') && app.includes('makeMangaBulk'));
 console.log('mangá bulk + par de idiomas ok');
+
+// Escala: fila de mil capítulos, retomável pulando os já prontos.
+const { queueId, queuePlan, queueSummary } = await import('../assets/fila.js');
+const mil = Array.from({ length: 1000 }, (_, i) => ({ id: queueId('manga', `capitulo ${i + 1}`, 1000 + i), title: `capitulo ${i + 1}` }));
+const doneIds = new Set(mil.slice(0, 640).map(c => c.id));
+const plan = queuePlan(mil, doneIds);
+assert.equal(plan.skipped.length, 640);
+assert.equal(plan.pending.length, 360);
+assert.equal(plan.pending[0].title, 'capitulo 641');
+assert.deepEqual(queueSummary({ done: 360, skipped: 640, total: 1000 }),
+  { done: 360, failed: 0, skipped: 640, total: 1000, remaining: 0 });
+assert.notEqual(queueId('manga', 'capitulo 1', 10), queueId('livro', 'capitulo 1', 10));
+const appFila = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
+assert.ok(appFila.includes('queueStore.doneIds') && appFila.includes('Livros em lote'));
+console.log('fila mil capítulos retomável ok');
