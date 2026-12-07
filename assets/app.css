@@ -13,9 +13,7 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 @media(prefers-reduced-motion:reduce){.film-img{transition:none}}
 /* Música de fundo YouTube: bolha pequena no canto sobre a cena, sem cobrir texto */
 #music-bg{position:absolute;top:8px;right:8px;z-index:15;width:128px;height:48px;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 8px 24px #0007;pointer-events:none}#music-bg iframe{width:128px;height:48px;border:0;display:block}
-/* Player Spotify incorporado no final da página, junto aos créditos
    (depois do link Estatísticas): fluxo normal, não cobre texto */
-#music-box{min-height:80px;position:relative;z-index:5;width:100%;margin-top:12px;padding:0 0 calc(6px + env(safe-area-inset-bottom))}#music{width:100%;height:80px;border:0;border-radius:12px;background:#000;display:block}.music-controls{display:flex;gap:4px;margin-top:4px}.music-controls button{min-height:44px;flex:1;padding:6px 8px;font-size:.85rem;touch-action:manipulation;pointer-events:auto}
 #dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px 16px calc(92px + env(safe-area-inset-bottom));max-height:68svh;overflow-y:auto}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}
 #text{font-size:1.12rem;line-height:1.45;margin:12px 0}
@@ -27,7 +25,7 @@ progress{width:100%;height:28px}small{line-height:1.4}
 .uploads{position:fixed;right:8px;top:68px;z-index:20;width:min(240px,46vw);max-height:62svh;overflow-y:auto;background:rgba(10,16,32,.94);color:#fff;border:2px solid #f4c542;border-radius:18px;padding:10px;display:grid;gap:8px;box-shadow:0 12px 34px #0007}
 .upload-row{display:grid;gap:6px;background:#fff;color:#111;border-radius:12px;padding:8px;overflow-wrap:anywhere;font-size:.86rem}
 .upload-row select{min-height:42px;padding:6px}.upload-row button{min-height:38px;padding:6px 10px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}#music{height:80px}#dialogue{max-height:58svh}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}#dialogue{max-height:58svh}}
 .uploads input[type=checkbox]{width:auto;min-height:auto}
 
 .uploads:not(.open)>:not(button){display:none}

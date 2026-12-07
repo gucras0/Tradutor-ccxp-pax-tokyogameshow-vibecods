@@ -2,13 +2,13 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=musica10';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=musica10';
-import { createZip, bytesToBase64 } from './zip.js?v=musica10';
-import { exportDocument } from './exportar.js?v=musica10';
-import { splitChapters } from './audiolivro.js?v=musica10';
-import { AI_PROVIDERS } from './providers.js?v=musica10';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=musica10';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=musica11';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=musica11';
+import { createZip, bytesToBase64 } from './zip.js?v=musica11';
+import { exportDocument } from './exportar.js?v=musica11';
+import { splitChapters } from './audiolivro.js?v=musica11';
+import { AI_PROVIDERS } from './providers.js?v=musica11';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=musica11';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { createZip };

@@ -36,7 +36,7 @@ assert.match(filme, /const showVideo = !failed/, 'pausado continua visível cong
 const musica = readFileSync(new URL('../assets/musica.js', import.meta.url), 'utf8');
 assert.match(musica, /unMute/, 'música: toque só desmuta');
 assert.doesNotMatch(musica, /playBtn|nextBtn|⏸ Música|▶ Música/, 'música sem botões de pausar/play');
-assert.match(musica, /spotify:playlist:/, 'playlist Spotify do Gustavo');
+assert.match(musica, /open\.spotify\.com\/playlist\//, 'link playlist Spotify do Gustavo');
 assert.doesNotMatch(musica, /\.loadPlaylist|\.cuePlaylist/, 'sem recarregar playlist no toque');
 assert.doesNotMatch(musica,/deezer/i,'sem Deezer morto');
 assert.match(musica, /pickPlaylist/, 'álbum sorteado a cada visita');
