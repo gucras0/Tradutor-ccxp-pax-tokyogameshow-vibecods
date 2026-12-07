@@ -10,7 +10,7 @@
 // o autoplay for bloqueado (bloqueio NÃO marca falha permanente).
 export const FILM_IMAGES = ['moema-1-chegada', 'moema-2-sala', 'moema-3-cozinha', 'moema-4-quarto', 'moema-5-saida', 'moema-estatisticas'];
 export const FILM_SCENE_MS = 30000;
-export const FILM_VERSION = 'moema-webm2';
+export const FILM_VERSION = 'moema-pausa1';
 
 export const FILM_BASE = 'https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';
 export function filmSources(name, base = FILM_BASE) {
@@ -39,9 +39,15 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
   light.className = 'film-light';
   light.setAttribute('aria-hidden', 'true');
   stage.append(light);
-  const toggle = doc.createElement('button');
-  toggle.id = 'film-toggle'; toggle.type = 'button'; toggle.className = 'secondary';
+  // Sem botão flutuante: pausa/retoma tocando na tela do vídeo, com
+  // ícone discreto que aparece por um instante como confirmação.
+  const toggle = doc.createElement('div');
+  toggle.id = 'film-icon'; toggle.className = 'film-icon';
+  toggle.setAttribute('aria-hidden', 'true');
   stage.append(toggle);
+  video.setAttribute('role', 'button');
+  video.setAttribute('tabindex', '0');
+  video.setAttribute('aria-label', 'Filme das cenas de Moema: toque para pausar ou retomar');
 
   let scene = 0, manualPause = reduced, failed = false, blocked = false;
   let timer = null;
@@ -62,14 +68,16 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
     tryPlay();
   }
   function paint() {
-    const showVideo = !paused();
+    // Pausado manualmente: o vídeo continua visível congelado no quadro
+    // atual (antes sumia e voltava a imagem estática — parecia que o
+    // botão não tinha feito nada). Imagem só se o vídeo falhar de vez.
+    const showVideo = !failed;
     video.classList.toggle('on', showVideo);
     img.classList.toggle('on', !showVideo);
     stage.classList.toggle('film-paused', paused());
-    toggle.textContent = manualPause ? '▶ Filme' : blocked ? '▶ Toque: filme' : '⏸ Filme';
-    toggle.setAttribute('aria-pressed', String(manualPause));
-    toggle.setAttribute('aria-label', manualPause || blocked ? 'Tocar o filme das cenas de Moema' : 'Pausar o filme das cenas de Moema');
-    if (!showVideo) video.pause?.();
+    video.setAttribute('aria-pressed', String(manualPause));
+    if (blocked && !manualPause) { toggle.textContent = '▶'; toggle.classList.add('show'); }
+    if (paused()) video.pause?.();
   }
   // Sem avanço automático: a cena acompanha a página/texto atual e o
   // vídeo de 15s gira em loop nela. Trocar sozinho dessincronizava a legenda.
@@ -90,20 +98,47 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
   }, true);
   video.addEventListener?.('playing', () => { blocked = false; failed = false; paint(); });
   video.addEventListener?.('canplay', tryPlay);
-  // Toque em qualquer lugar destrava autoplay bloqueado no Android.
-  const unlock = () => { if (blocked && !manualPause) { blocked = false; tryPlay(); } };
-  doc.addEventListener?.('pointerdown', unlock);
-  doc.addEventListener?.('touchend', unlock);
-  stage.addEventListener?.('click', e => { if (e.target !== toggle && blocked) unlock(); });
-  toggle.onclick = () => {
-    if (blocked && !manualPause) { unlock(); return; }
-    manualPause = !manualPause; manualPause ? freeze() : schedule();
+  // Toque fora do palco destrava autoplay bloqueado no Android. O toque
+  // NO botão ou NO vídeo não pode passar por aqui: antes o pointerdown
+  // destravava e o click seguinte pausava de novo no mesmo toque —
+  // o botão parecia morto.
+  const unlock = e => {
+    if (e?.target === toggle || e?.target === video || stage.contains?.(e?.target)) return;
+    if (blocked && !manualPause) { blocked = false; tryPlay(); }
   };
+  doc.addEventListener?.('pointerdown', unlock);
+  let iconTimer = null;
+  function flashIcon(symbol) {
+    toggle.textContent = symbol;
+    toggle.classList.add('show');
+    clearTimeout(iconTimer);
+    iconTimer = setTimeout(() => { if (!blocked) toggle.classList.remove('show'); }, 750);
+  }
+  function toggleFilm() {
+    if (blocked && !manualPause) { blocked = false; flashIcon('▶'); schedule(); return; }
+    manualPause = !manualPause;
+    flashIcon(manualPause ? '⏸' : '▶');
+    if (manualPause) { video.pause?.(); freeze(); }
+    else schedule();
+  }
+  video.addEventListener?.('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault?.(); toggleFilm(); }
+  });
+  // Tocar/clicar na tela do vídeo pausa; tocar de novo retoma.
+  video.style.cursor = 'pointer';
+  video.title = 'Toque para pausar ou retomar o filme';
+  stage.addEventListener?.('click', e => {
+    if (e.target === toggle || toggle.contains?.(e.target)) return;
+    toggleFilm();
+  });
   doc.addEventListener('visibilitychange', () => doc.hidden ? freeze() : schedule());
   setScene(0);
 
   return {
     setScene,
+    toggle: toggleFilm,
+    get blocked() { return blocked; },
+    get manualPause() { return manualPause; },
     pause() { manualPause = true; freeze(); },
     resume() { manualPause = false; schedule(); },
     get index() { return scene; },

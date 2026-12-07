@@ -71,7 +71,8 @@ export function narrationScript(chapters = [], { title = 'Livro traduzido', form
 // do trecho atual via onChunk(chapterIndex, chunkIndex, text).
 export function createAudiobookPlayer(chapters, { synth, language = 'pt-BR', rate = 1, pitch = 1, onChunk, onEnd } = {}) {
   const speech = synth || (typeof speechSynthesis !== 'undefined' ? speechSynthesis : null);
-  const state = { chapter: 0, chunk: 0, playing: false, rate, pitch, language };
+  const state = { chapter: 0, chunk: 0, playing: false, paused: false, rate, pitch, language };
+  let generation = 0; // invalida onend de fala cancelada (pausa/parar)
   const voiceFor = () => speech?.getVoices?.().find(v =>
     v.lang?.toLowerCase().startsWith(state.language.slice(0, 2).toLowerCase())) || null;
   function speakCurrent() {
@@ -86,8 +87,9 @@ export function createAudiobookPlayer(chapters, { synth, language = 'pt-BR', rat
     utterance.pitch = state.pitch;
     const voice = voiceFor();
     if (voice) utterance.voice = voice;
-    utterance.onend = () => { if (state.playing) { state.chunk++; speakCurrent(); } };
-    utterance.onerror = () => { if (state.playing) { state.chunk++; speakCurrent(); } };
+    const gen = generation;
+    utterance.onend = () => { if (gen === generation && state.playing && !state.paused) { state.chunk++; speakCurrent(); } };
+    utterance.onerror = () => { if (gen === generation && state.playing && !state.paused) { state.chunk++; speakCurrent(); } };
     speech.speak(utterance);
   }
   function nextChapter(auto = false) {
@@ -102,15 +104,18 @@ export function createAudiobookPlayer(chapters, { synth, language = 'pt-BR', rat
   }
   return {
     state,
-    play() { if (!speech) return false; state.playing = true; speech.cancel(); speakCurrent(); return true; },
-    pause() { state.playing = false; speech?.pause(); },
-    resume() { state.playing = true; speech?.resume(); },
-    stop() { state.playing = false; speech?.cancel(); },
-    next: () => { speech?.cancel(); nextChapter(); if (state.playing) speakCurrent(); },
+    play() { if (!speech) return false; generation++; state.playing = true; state.paused = false; speech.cancel(); speakCurrent(); return true; },
+    // speechSynthesis.pause()/resume() é falho no Android (resume muitas
+    // vezes não volta). Pausa de verdade = cancelar a fala atual e
+    // guardar o trecho; continuar relê o trecho atual do começo.
+    pause() { if (!state.playing) return; generation++; state.paused = true; speech?.cancel(); },
+    resume() { if (!speech || !state.playing) return; generation++; state.paused = false; speech.cancel(); speakCurrent(); },
+    stop() { generation++; state.playing = false; state.paused = false; speech?.cancel(); },
+    next: () => { generation++; speech?.cancel(); const was = state.playing && !state.paused; nextChapter(); if (was) speakCurrent(); },
     previous() {
-      speech?.cancel();
+      generation++; speech?.cancel();
       state.chapter = Math.max(0, state.chapter - 1); state.chunk = 0;
-      if (state.playing) speakCurrent();
+      if (state.playing && !state.paused) speakCurrent();
       else onChunk?.(state.chapter, 0, chapters[state.chapter]?.chunks[0]);
     },
     setRate(value) { state.rate = value; },

@@ -14,32 +14,37 @@ export function createMusic({ doc = document, win = window } = {}) {
   const box = doc.createElement('div'); box.id = 'music-box';
   const holder = doc.createElement('div'); holder.id = 'music';
   holder.title = "Rubik's Cube Human Rights — Carnaval 2027";
-  const controls = doc.createElement('div'); controls.className = 'music-controls';
-  const playBtn = doc.createElement('button'); playBtn.type = 'button'; playBtn.textContent = '▶ Música';
-  playBtn.setAttribute('aria-label', 'Tocar ou pausar a música da banda');
-  const nextBtn = doc.createElement('button'); nextBtn.type = 'button'; nextBtn.textContent = '⏭';
-  nextBtn.setAttribute('aria-label', 'Próxima faixa');
-  controls.append(playBtn, nextBtn);
-  box.append(holder, controls);
+  // Sem botões de pausar/play/próxima: só a música rolando, player
+  // mínimo e discreto. Pular faixa <2min continua interno.
+  box.append(holder);
   doc.getElementById('app')?.prepend(box);
 
-  let player = null, loading = false, playing = false, skips = 0;
+  let player = null, loading = false, ready = false, playing = false, skips = 0;
+  // Sem controles: wantPlay só marca que o primeiro toque já pediu
+  // música, para aplicar quando a API ficar pronta.
+  let wantPlay = false;
+  function paint() { /* sem controles visíveis */ }
   function skipShort() {
     const d = player?.getDuration?.() || 0;
     if (d > 0 && d < MIN_TRACK_SECONDS && skips < 50) { skips++; player.nextVideo(); return true; }
     if (d >= MIN_TRACK_SECONDS) skips = 0;
     return false;
   }
+  function apply() {
+    if (!ready || !player) return;
+    if (wantPlay) player.playVideo(); else player.pauseVideo();
+  }
   function initPlayer() {
     player = new win.YT.Player('music', {
-      width: 132, height: 74,
-      playerVars: { listType: 'playlist', list: PLAYLISTS[0], autoplay: 1, playsinline: 1, rel: 0 },
+      width: 96, height: 54,
+      playerVars: { listType: 'playlist', list: PLAYLISTS[0], autoplay: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1 },
       events: {
-        onReady: e => { e.target.playVideo(); },
+        onReady: () => { ready = true; apply(); },
         onStateChange: e => {
           playing = e.data === win.YT.PlayerState.PLAYING;
-          playBtn.textContent = playing ? '⏸ Música' : '▶ Música';
-          if (playing) skipShort();
+          if (playing) { wantPlay = true; skipShort(); }
+          if (e.data === win.YT.PlayerState.PAUSED) wantPlay = false;
+          paint();
         },
       },
     });
@@ -53,11 +58,17 @@ export function createMusic({ doc = document, win = window } = {}) {
     s.src = 'https://www.youtube.com/iframe_api';
     doc.head.append(s);
   }
-  playBtn.onclick = () => {
-    if (!player) return load();
-    playing ? player.pauseVideo() : player.playVideo();
+  function toggleMusic() {
+    wantPlay = !wantPlay;
+    paint();
+    if (!player) load(); else apply();
+  }
+  // Primeiro toque começa a música (autoplay com som exige gesto).
+  const startOnTouch = e => {
+    if (box.contains?.(e.target)) return;
+    if (!wantPlay && !player) { wantPlay = true; paint(); load(); }
   };
-  nextBtn.onclick = () => { if (!player) return load(); player.nextVideo(); };
-  win.addEventListener?.('pointerdown', load, { once: true });
-  return { load, get player() { return player; } };
+  win.addEventListener?.('pointerdown', startOnTouch, { once: true });
+  paint();
+  return { load, toggle: toggleMusic, get player() { return player; }, get wantPlay() { return wantPlay; }, get playing() { return playing; } };
 }

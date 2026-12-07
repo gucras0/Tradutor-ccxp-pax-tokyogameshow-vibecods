@@ -1,12 +1,12 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=moema-webm2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=moema-webm2';
-import {createFilm} from './filme.js?v=moema-webm2';
-import {createMusic} from './musica.js?v=moema-webm2';
+import {AI_PROVIDERS} from './providers.js?v=moema-pausa1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=moema-pausa1';
+import {createFilm} from './filme.js?v=moema-pausa1';
+import {createMusic} from './musica.js?v=moema-pausa1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=moema-webm2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=moema-pausa1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -69,8 +69,7 @@ function renderAudiobookCard(){
  }
  audio.append(el('strong',`Audiolivro (${state.chapters.length} capítulo(s)) — vozes do aparelho`));
  const now=el('p',state.audioText||state.chapters[state.audioChapter]?.chunks[0]||'');
- let player=null;
- const withPlayer=async fn=>{if(!player){const {createAudiobookPlayer}=await load('audiolivro');player=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{now.textContent='Fim do audiolivro.'}})}fn(player)};
+ const withPlayer=async fn=>{if(!state.audioPlayer){const {createAudiobookPlayer}=await load('audiolivro');state.audioPlayer=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;if(now.isConnected)now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{state.audioText='Fim do audiolivro.'}})}fn(state.audioPlayer)};
  const row=el('div',null,'grid');
  row.append(button('Ouvir',()=>{stats('audiolivro',{tipo:'livro'});withPlayer(p=>p.play())}),button('Pausar',()=>withPlayer(p=>p.pause()),'secondary'),button('Continuar',()=>withPlayer(p=>p.resume()),'secondary'),button('Capítulo anterior',()=>withPlayer(p=>p.previous()),'secondary'),button('Próximo capítulo',()=>withPlayer(p=>p.next()),'secondary'),button('Parar',()=>withPlayer(p=>p.stop()),'secondary'));
  const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value='1';rate.oninput=()=>withPlayer(p=>p.setRate(Number(rate.value)));

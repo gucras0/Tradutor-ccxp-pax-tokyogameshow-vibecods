@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Pausar tocando na tela, sem botão Filme
+
+- **Botão flutuante “Filme” removido e música sem botões de pausar/play** (só música rolando, player mínimo discreto, pular faixa <2min interno): pausar/retomar tocando/clicando na tela do vídeo, com ícone ⏸/▶ discreto por um instante (também nas Estatísticas; teclado Enter/Espaço no vídeo).
+- **Causas do “pausar não funciona” no Android:** o toque no botão passava antes pelo destrava-autoplay e o clique pausava de novo no mesmo toque; pausado, o vídeo sumia e voltava a imagem estática; na música, o primeiro toque (inclusive no botão de pausa) carregava o player com autoplay e engolia o clique; no audiolivro, cada render criava um player novo e pausar não alcançava a fala. Corrigido: toque no palco/controles não passa pelo destrava, vídeo pausado fica visível congelado, música guarda a intenção de tocar/pausar mesmo com a API carregando (sem autoplay), audiolivro com player persistente e pausa que cancela a fala (continuar relê o trecho — `speechSynthesis.pause/resume` é falho no Android).
 ## 06/12/2026 — WebM tocando de verdade no Android
 
 - Cena principal é o vídeo WebM em loop de 15s na página atual (sem slideshow de imagem estática, sem avanço automático dessincronizando a legenda, sem recarregar a cada render); pausar/retomar funciona; miniplayer de música menor no canto.
