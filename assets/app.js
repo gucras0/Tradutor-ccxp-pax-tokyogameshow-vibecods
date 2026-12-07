@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=unico1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=unico1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=unico1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=unico1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=unico1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=unico1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=unico1';
+import {AI_PROVIDERS} from './providers.js?v=unico2';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=unico2';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=unico2';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=unico2';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=unico2';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=unico2';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=unico2';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=unico1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=unico2`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -225,7 +225,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=unico1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=unico2')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1168,6 +1168,10 @@ function render(){
    const main=state.files.find(x=>x.role==='traduzir')?.file;
    if(main)state.type=isSubtitleFile(main)?'legenda':isMangaFile(main)&&!/\.pdf$/i.test(main.name)?'manga':'livro';
    render()};
+  const refInput=el('input');refInput.type='file';refInput.multiple=true;
+  refInput.accept=REFERENCE_ACCEPT;
+  refInput.setAttribute('aria-label','Upload do glossário e das referências');
+  refInput.onchange=()=>{state.files.push(...[...refInput.files].map(file=>({file,role:'referencia'})));render()};
   const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;
   key.placeholder='Sua chave de API';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value.trim();
   const provider=el('select');provider.setAttribute('aria-label','IA da chave');
@@ -1176,14 +1180,15 @@ function render(){
   const target=el('input');target.value=state.target;target.setAttribute('list','languages');
   target.setAttribute('aria-label','Língua da tradução');target.oninput=()=>state.target=target.value;
   const goBtn=button('Traduzir — o livro sai na outra língua',()=>{
-   if(!state.files.some(x=>x.role==='traduzir')){showStatus('Falta o livro: faça o upload aqui em cima. O primeiro arquivo é o livro; os outros viram referência (glossário e livros da linha).');return}
+   if(!state.files.some(x=>x.role==='traduzir')){showStatus('Falta o livro: faça o upload no item 1 aqui em cima.');return}
    if(!state.apiKey){showStatus('Falta sua chave de API: cole aqui em cima. Ela fica só nesta aba e automatiza a tradução inteira.');return}
    if(!state.type)state.type='livro';
    go(4);start();
   });
-  card.append(el('small','1. Upload do livro (o primeiro arquivo; os outros são referência)'),input,
-   el('small','2. Sua chave de API'),provider,key,
-   el('small','3. Língua da tradução'),target,goBtn,
+  card.append(el('small','1. Upload do livro'),input,
+   el('small','2. Glossário e referências (opcional — livro básico, compêndios, glossário: eles mandam nos termos)'),refInput,
+   el('small','3. Sua chave de API'),provider,key,
+   el('small','4. Língua da tradução'),target,goBtn,
    el('small','Um botão só: traduz, audita o glossário, corrige e baixa o livro diagramado.'));
   const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)},'secondary');b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}
   c.append(card,moreOptions('Mais opções: tipo, aprender, exemplo pronto e compartilhar',grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));

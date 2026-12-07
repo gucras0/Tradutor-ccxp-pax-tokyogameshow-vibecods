@@ -2,7 +2,7 @@
 
 ## 07/12/2026 — Um botão só
 
-- **Simplificado:** a tela inicial virou um caminho único — upload do livro, chave de API, língua da tradução e um botão amarelo **“Traduzir — o livro sai na outra língua”** (tipo detectado do arquivo: PDF livro, CBZ/imagem mangá, SRT/VTT/ASS legenda). Todo o resto — escolher tipo, Aprender, exemplo pronto, compartilhar, formatos, ferramentas — mora recolhido em **“Mais opções”**, nada apagado. Cache `unico1`, SW v59.
+- **Simplificado:** a tela inicial virou um caminho único — upload do livro, upload do glossário/referências (opcional), chave de API, língua da tradução e um botão amarelo **“Traduzir — o livro sai na outra língua”** (tipo detectado do arquivo: PDF livro, CBZ/imagem mangá, SRT/VTT/ASS legenda). Todo o resto — escolher tipo, Aprender, exemplo pronto, compartilhar, formatos, ferramentas — mora recolhido em **“Mais opções”**, nada apagado. Cache `unico2`, SW v60.
 
 ## 07/12/2026 — Memória no upload (Android)
 
