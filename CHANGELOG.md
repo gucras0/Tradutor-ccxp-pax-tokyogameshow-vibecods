@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Música de fundo com som (desmutar confirmado)
+
+- **Player persistente sem som:** desmutar antes de o player estar tocando era revertido pelo `mute:1` e a trava "uma vez só" impedia qualquer retry — rolando mudo para sempre. Caça a pausas: nenhum `pauseVideo`/`visibilitychange`/`blur` sobre a música (filme WebM mudo pausa só a si mesmo; Spotify é só link; render não toca no rodapé persistente). **Correção:** player carrega já na abertura (não no idle, pronto antes do clique); primeiro clique em qualquer lugar faz `unMute+setVolume(100)+playVideo` síncrono e repete a cada clique/watchdog até confirmar `isMuted()===false` tocando; se algo pausar querendo som, retoma; confirmado o som, listeners saem e clique nenhum pausa/troca/move a música. Cache `musica17`, SW v23.
+
 ## 07/12/2026 — Player persistente: cena não move o player
 
 - **Vídeo YouTube rola independente de onde clicar:** nenhum clique no site pausa, troca faixa ou recarrega o player (intocável, `pointer-events:none`, DOM persistente fora do diálogo, próxima/voltar só mudam a cena); o primeiro clique só desmuta **uma vez** (trava `unmuted`, listeners removidos).

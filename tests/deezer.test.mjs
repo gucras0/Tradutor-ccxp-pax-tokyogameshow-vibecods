@@ -17,10 +17,10 @@ assert.match(src, /autoplay: 1,\s*\n?\s*mute: interacted \? 0 : 1/, 'autoplay mu
 assert.doesNotMatch(src, /\.loadPlaylist|\.cuePlaylist/, 'desmutar nunca recarrega playlist (bug botão vermelho)');
 assert.match(src, /player\.unMute\?\.\(\); player\.setVolume\?\.\(100\); player\.playVideo\(\);/, 'toque só desmuta');
 assert.match(src, /pointerdown/, 'primeira interação desmuta');
-assert.match(src, /if \(interacted\) load\(\);/, 'fundo YouTube carrega na abertura');
+assert.match(src, /\n  load\(\); \/\/ já na abertura/, 'fundo YouTube carrega já na abertura, pronto no clique');
 assert.doesNotMatch(src, /DEEZER|deezer/, 'sem Deezer morto');
 assert.doesNotMatch(src, /'scroll'|'wheel'/, 'sem listener de scroll/wheel');
-assert.match(src, /requestIdleCallback\(load/, 'fundo no idle, não disputa com filme');
+assert.doesNotMatch(src, /requestIdleCallback/, 'sem idle: clique antes do ready perdia o gesto e o som');
 assert.match(src, /removeEventListener/, 'listeners saem após desmutar');
 assert.doesNotMatch(src, /pauseVideo/, 'nada pausa o fundo');
 assert.match(src, /music-bg/, 'bolha fundo');
@@ -57,6 +57,8 @@ assert.match(appSrc2, /\$\('next'\)\.onclick=\(\)=>state\.scene===4\?start\(\):g
 assert.doesNotMatch(appSrc2, /music\.(pause|next|load)|pauseVideo|nextVideo/,'navegação/render sem pausa nem troca de faixa');
 console.log('navegação OK — próxima/voltar não mexe na música');
 
-assert.match(src, /if \(unmuted \|\| !ready \|\| !player\) return;/,'desmuta uma vez só');
-assert.match(src, /unmuted = true;/,'trava do desmutar único');
-console.log('clique OK — YouTube rola independente, desmuta uma vez');
+assert.doesNotMatch(src, /unmuted = true/,'sem trava única que impedia retry do som');
+assert.match(src, /player\.isMuted\?\.\(\) === false/,'só confirma som com isMuted false tocando');
+assert.match(src, /PlayerState\.PAUSED && wantSound/,'se algo pausar querendo som, retoma');
+assert.match(src, /startWatchdog/,'watchdog retenta autoplay/som');
+console.log('clique OK — YouTube rola independente, desmuta até confirmar som');
