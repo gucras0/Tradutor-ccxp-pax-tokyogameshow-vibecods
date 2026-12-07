@@ -115,3 +115,8 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 #station-status{flex:0 0 auto;font-size:.8rem;font-weight:700;white-space:nowrap}
 #station-status.on{color:#7ee787}#station-status.off{color:#ffd968}
 @media(max-width:560px){#station-bar button{font-size:.85rem}#station-status{font-size:.72rem}}
+
+/* Um botão principal por tela: o amarelo grande manda, voltar é discreto */
+#nav #next{flex:2;min-height:60px;font-size:1.1rem}
+#nav #back{flex:1}
+#station-resume{background:#7ee787}

@@ -33,9 +33,11 @@ if(!$('station-bar')){
  const bar=el0('nav');bar.id='station-bar';bar.setAttribute('aria-label','Atalhos');
  const mk=(label,fn)=>{const b=el0('button');b.type='button';b.textContent=label;b.onclick=fn;return b};
  const status=el0('span');status.id='station-status';
- const paintStatus=()=>{status.textContent=navigator.onLine?'● online':'● offline';status.className=navigator.onLine?'on':'off'};
+ const paintStatus=()=>{const slow=navigator.connection&&/2g/.test(navigator.connection.effectiveType||'');status.textContent=!navigator.onLine?'● offline ✓':slow?'● conexão fraca ✓':'● online ✓';status.className=navigator.onLine?'on':'off';status.title='Salvo automático neste aparelho. Sem cadastro e sem chave para ver.'};
  paintStatus();addEventListener('online',paintStatus);addEventListener('offline',paintStatus);
- bar.append(
+ const resumeBtn=mk('Continuar de onde parou',()=>go(4));
+ resumeBtn.id='station-resume';resumeBtn.hidden=true;
+ bar.append(resumeBtn,
   mk('Traduzir',()=>{state.type=null;go(0)}),
   mk('Aprender com o livro',()=>{state.type='aprender';go(2)}),
   mk('botão da união soviética',()=>{location.href=$('uniao-link')?.href||'funcionalidades.html'}),
@@ -52,6 +54,12 @@ function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splic
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,...(aparelho?{aparelho}:{}),...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
 const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:''};
+// Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
+// conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
+// chave para ver: chave só entra na hora de automatizar a tradução.
+try{const saved=JSON.parse(localStorage.getItem('tradutor-estado-v1')||'null');
+ if(saved)for(const k of ['scene','type','source','target','learnTopic','learnGoal','formats'])
+  if(saved[k]!==undefined)state[k]=saved[k]}catch{}
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
@@ -898,6 +906,18 @@ function renderBookToolsCard(){
  wrap.append(tools,renderTapReaderCard(project),renderAnnotationsCard(project),renderDictionaryCard(project),renderPrintCard(project));
  return wrap;
 }
+// Erro explica: o que houve e o que fazer, em texto curto.
+function explainStatus(msg){
+ if(!msg)return '';
+ const m=String(msg);
+ if(/chave|api.?key|401|403/i.test(m))return m+' — Confira a chave da IA escolhida; ver o site não precisa de chave, automatizar precisa.';
+ if(/429|quota|limite|rate/i.test(m))return m+' — Limite da IA atingido: espere um pouco ou troque de IA. Seu trabalho está salvo aqui.';
+ if(/network|fetch|offline|conex/i.test(m))return m+' — Parece conexão: o site segue leve e offline, e retoma de onde parou quando voltar.';
+ if(/memória|memory|allocation/i.test(m))return m+' — Aparelho cheio: feche outras abas e traduza por partes.';
+ if(/^Parou aqui:/.test(m))return m+' — Nada se perdeu: está salvo automático neste aparelho.';
+ return m;
+}
+addEventListener('unhandledrejection',e=>{state.status='Parou aqui: '+(e.reason?.message||e.reason||'erro inesperado');render()});
 function render(){
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
@@ -956,9 +976,11 @@ function render(){
   if(state.type==='legenda')c.append(renderSubtitleToolsCard());
   else c.append(el('div',TYPES[state.type].hint,'card'));
   const p=el('progress');p.max=100;p.value=state.progress;p.setAttribute('aria-label','Andamento');
-  const statusEl=el('div',state.status||'Aguardando a abertura do ritual.');statusEl.setAttribute('role','status');statusEl.setAttribute('aria-live','polite');c.append(p,statusEl,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
+  const statusEl=el('div',explainStatus(state.status)||'Pronto. Um botão principal por tela: siga o amarelo.');statusEl.setAttribute('role','status');statusEl.setAttribute('aria-live','polite');c.append(p,statusEl,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
  if(dlg.scrollTop!==scrollTop)dlg.scrollTop=scrollTop;
+ try{localStorage.setItem('tradutor-estado-v1',JSON.stringify({scene:state.scene,type:state.type,source:state.source,target:state.target,learnTopic:state.learnTopic,learnGoal:state.learnGoal,formats:state.formats}))}catch{}
+ const rb=$('station-resume');if(rb)rb.hidden=!(state.resume||state.learn.session);
 }
 
 // Glossário das referências (antes copiado nos 3 fluxos). generate=true só

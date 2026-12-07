@@ -78,4 +78,7 @@ assert.ok(sw.includes('assets/i18n/he.json?v=idioma2'));
 assert.match(app,/station-bar/);
 assert.match(app,/mk\('Traduzir'/);
 assert.match(app,/station-status/);
+assert.match(app,/tradutor-estado-v1/);
+assert.match(app,/explainStatus/);
+assert.match(app,/station-resume/);
 console.log('idioma ok — 34 línguas próprias, Google só fora delas');
