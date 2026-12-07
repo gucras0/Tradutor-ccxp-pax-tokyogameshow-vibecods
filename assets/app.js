@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=srd2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=srd2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=srd2';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=srd2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=srd2';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=srd2';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=srd2';
+import {AI_PROVIDERS} from './providers.js?v=otim1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=otim1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=otim1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=otim1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=otim1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=otim1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=otim1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=srd2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=otim1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -25,9 +25,11 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  // Capas dos álbuns da banda rodiziando de pano de fundo (utilitário):
 // CDN leve 500px, véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
- for(const h of ['23fbe1ece825cecbe4dfc1c513922840','ff4a5c6860134b583d97c44901a17f09','e2d15418faad75028cac32c06d7d8232','d143dcd9ed1827fdc95941e3eaeb24cf','9fdfc971ab5e390226ac559b801f4b94']){const im=el0('img');im.src=`https://cdn-images.dzcdn.net/images/cover/${h}/500x500-000000-80-0-0.jpg`;im.alt='';im.loading='lazy';im.decoding='async';cf.append(im)}
- $('app').prepend(cf);let capa=0;cf.children[0].classList.add('on');
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||!document.body.classList.contains('skin-utilitaria'))return;cf.children[capa].classList.remove('on');capa=(capa+1)%cf.children.length;cf.children[capa].classList.add('on')},8000)}
+ for(const h of ['23fbe1ece825cecbe4dfc1c513922840','ff4a5c6860134b583d97c44901a17f09','e2d15418faad75028cac32c06d7d8232','d143dcd9ed1827fdc95941e3eaeb24cf','9fdfc971ab5e390226ac559b801f4b94']){const im=el0('img');im.dataset.src=`https://cdn-images.dzcdn.net/images/cover/${h}/500x500-000000-80-0-0.jpg`;im.alt='';im.decoding='async';cf.append(im)}
+ $('app').prepend(cf);let capa=Math.floor(Math.random()*cf.children.length);
+ const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
+ showCapa(capa);
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||!document.body.classList.contains('skin-utilitaria'))return;cf.children[capa].classList.remove('on');capa=(capa+1)%cf.children.length;showCapa(capa)},8000)}
 const uniaoBtn=$('uniao-link');if(uniaoBtn)uniaoBtn.onclick=e=>{e.preventDefault();toggleSkin()};}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
@@ -202,7 +204,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=srd2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=otim1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1163,6 +1165,7 @@ function render(){
   const p=el('progress');p.max=100;p.value=state.progress;p.setAttribute('aria-label','Andamento');
   const statusEl=el('div',explainStatus(state.status)||'Pronto. Um botão principal por tela: siga o amarelo.');statusEl.setAttribute('role','status');statusEl.setAttribute('aria-live','polite');c.append(p,statusEl,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
+ document.querySelectorAll('input[placeholder]:not([aria-label]),textarea[placeholder]:not([aria-label])').forEach(i=>i.setAttribute('aria-label',i.placeholder));
  if(dlg.scrollTop!==scrollTop)dlg.scrollTop=scrollTop;
  try{localStorage.setItem('tradutor-estado-v1',JSON.stringify({scene:state.scene,type:state.type,source:state.source,target:state.target,learnTopic:state.learnTopic,learnGoal:state.learnGoal,formats:state.formats}))}catch{}
 }
@@ -1182,7 +1185,7 @@ async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}=
  }
  return glossary;
 }
-function go(n){state.scene=Math.max(0,Math.min(4,n));render();if(a11y.voz)speakInterface(`${$('speaker').textContent}. ${$('text').textContent}`)}
+function go(n){state.scene=Math.max(0,Math.min(4,n));render();$('text').tabIndex=-1;$('text').focus({preventScroll:true});if(a11y.voz)speakInterface(`${$('speaker').textContent}. ${$('text').textContent}`)}
 async function start(){
  if(state.type==='aprender')return startLearn();
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);

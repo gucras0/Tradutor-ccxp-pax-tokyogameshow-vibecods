@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+
+## 07/12/2026 — Otimização sem função nova
+
+- Instalação do PWA leve: pré-cache de ~207 KB (antes ~1,8 MB + CDN na instalação); offline completo só no botão “Guardar para usar offline”. Capas da banda carregam sob demanda (atual + próxima), uma diferente a cada abertura. Dicionários JSON entram no offline e o reserva offline só responde navegação. Abertura sem erro em navegador sem `requestIdleCallback`, aviso sem JavaScript, foco e rótulos de acessibilidade nos campos.
 - **Capas dos álbuns da banda rodiziando de pano de fundo** no utilitário (5 capas Carnaval 2027/2026, CDN leve 500px, crossfade 8s, véu claro, cartão opaco e texto legível no Android; sem movimento se a pessoa pediu menos movimento). Antes era o logo sob véu de 93% — invisível.
 
 ## 07/12/2026 — SRDs antigos e todos os abertos verificáveis
