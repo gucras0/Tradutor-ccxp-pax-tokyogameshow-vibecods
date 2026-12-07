@@ -1,13 +1,13 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=conc1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=conc1';
-import {createFilm} from './filme.js?v=conc1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=conc1';
-import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=conc1';
+import {AI_PROVIDERS} from './providers.js?v=aprender1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=aprender1';
+import {createFilm} from './filme.js?v=aprender1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=aprender1';
+import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=aprender1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=conc1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=aprender1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -31,14 +31,14 @@ const statsQueue=[];let statsTimer=null;
 function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
 function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';statsQueue.push({event,aparelho,...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:''};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false}};
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
 const I18N={he:{next:'הדף הבא',back:'חזרה',lucky:'אני מרגיש בר מזל',want:'אני רוצה לתרגם את הספר שלי',login:'נכנסתי, להמשיך',speakers:['ויגוצקי, בסלון במואמה','Muse ובינות מלאכותיות אחרות','פרויד (ולוריה לצידו)','פיאז׳ה','לנין, סטלין, ולדימיר, פבלו אסקובר וקים איל-סונג'],scenes:['הגענו לסיור נדל״ן בדירה במואמה — סצנה בלתי אפשרית ובדיונית שנוצרה בבינה מלאכותית, לא צילום אמיתי. שפה נלמדת עם אחרים, וכשכופים שפה אחת, סוגרים דלתות. כאן פותחים: ספר RPG ב-PDF, מנגה, קומיקס או כתוביות SRT, VTT ו-ASS. מה מתרגמים?','אני Muse, עם שאר הבינות המלאכותיות. אפשר להיכנס לאחת מאיתנו ולחזור; לאוטומציה מלאה צריך מפתח API משלך — המפתח נשאר אצלך, לא בסלון.','מעלים את הקובץ לתרגום ואת ספרי המקור לאוצר המילים. בתת־המודע של כל מונח מסתתר ספר רשמי; בסרגל הצף מסמנים תרגום או מקור.','לומדים צעד אחר צעד, בכל שפה — גם שפה ילידית מעט מוכרת, גוארני או עברית מימין לשמאל. מאיזו שפה לאיזו שפה?','קים איל-סונג, מנהיג אנטי-יפני, הוא דמות בדיונית גם כן; בבדיון של הרומן החזותי הזה, אפילו ה-FSB בא לבקש לשנות את המראה. אף אחד כאן לא מצווה על השפה שלך. לוחצים ״אני מרגיש בר מזל״ ומקבלים PDF, DOCX, EPUB, MOBI, HTML, Markdown או TXT, ספר שמע לפי פרקים וסטטיסטיקה ציבורית מצטברת. ⚠ קול המכשיר להאזנה; MP3 רק עם TTS ומפתח משלך.']},en:{next:'Next page',back:'Back',lucky:'I feel lucky',want:'I want to translate my book',login:'I logged in, continue',speakers:['Vygotsky, arriving in Moema','Muse and the other AIs','Freud (with Luria in the kitchen)','Piaget','Lenin, Stalin, Vladimir, Pablo Escobar and Kim Il-sung'],scenes:['Arriving for a real-estate tour of a middle-class apartment in Moema — an impossible, fictional AI-generated scene, not a real photo. Language is learned with other people; impose one language and doors close. Here we open them: RPG book PDF, manga, comics, or SRT, VTT and ASS subtitles. What do you want to translate?','Muse here, with my fellow AIs staring at the screen. Log in to one of us and come back; full automation needs your own API key, which stays yours — nobody in this room gets it.','Upload what you will translate and the reference books for vocabulary. Every term has an official book hiding in its unconscious; mark Translate or Reference in the floating sidebar.','We learn step by step, in any language — including little-known Indigenous languages, Guarani, or right-to-left Hebrew. From which language to which language?','Kim Il-sung, anti-Japanese leader, is fictional set dressing too; in the fiction of this visual novel, even the FSB came asking to change the look. Nobody here gets to command your language. Press “I feel lucky” and you get a PDF, DOCX, EPUB, MOBI, HTML, Markdown or TXT file, an audiobook by chapters, and public aggregate Statistics. ⚠ Listening uses your device voice; MP3 needs TTS and your own key.']},ja:{next:'次のページ',back:'戻る',lucky:'運に任せる',want:'本を翻訳したい',login:'ログインした、続ける',speakers:['モエマのリビングのヴィゴツキー','Museと他のAIたち','フロイト（キッチンにルリア）','ピアジェ','レーニン、スターリン、ウラジーミル、パブロ・エスコバル、金日成'],scenes:['モエマの中流家庭のアパート見学ツアーに到着しました。AI生成の不可能で架空の場面で、本物の写真ではありません。言葉は人と学ぶもの。一つの言語を押しつけると扉が閉まります。ここでは開けます：PDFのRPG本、マンガ、コミック、SRT・VTT・ASS字幕。何を翻訳しますか？','Museです。他のAIと画面を見つめています。どれかにログインして戻ってください。完全自動化には自分のAPIキーが必要で、キーはあなたのものです。','翻訳するファイルと、語彙の参考書をアップロードしてください。用語の無意識には公式の本が隠れています。浮かぶバーで翻訳／参考を選んでください。','一歩ずつ、どの言語でも学べます。知られていない先住民の言語、グアラニー、右から左のヘブライ語も。どの言語からどの言語へ？','抗日指導者の金日成も架空の登場です。このビジュアルノベルのフィクションでは、FSBまで見た目を変えてくれと頼みに来ました。ここでは誰もあなたの言葉を命令しません。「運に任せる」を押すと、PDF、DOCX、EPUB、MOBI、HTML、Markdown、TXT、章ごとのオーディオブック、公開の集計Statisticsが出ます。⚠ 音声は端末の声、MP3はTTSと自分のキーが必要です。']},es:{next:'Página siguiente',back:'Volver',lucky:'Voy a tener suerte',want:'Quiero traducir mi libro',login:'Ya inicié sesión, continuar',speakers:['Vygotsky, llegando a Moema','Muse y las demás IA','Freud (con Luria en la cocina)','Piaget','Lenin, Stalin, Vladimir, Pablo Escobar y Kim Il-sung'],scenes:['Llegamos al tour inmobiliario de un apartamento de clase media en Moema: escena imposible y ficticia generada por IA, no una foto real. La lengua se aprende con otros; imponer una sola cierra puertas. Aquí las abrimos: libro de RPG en PDF, manga, cómic o subtítulos SRT, VTT y ASS. ¿Qué quieres traducir?','Soy Muse, con mis colegas IA mirando la pantalla. Inicia sesión en una y vuelve; la automatización completa necesita tu propia clave de API, y la clave sigue siendo tuya.','Sube lo que vas a traducir y los libros de referencia para el vocabulario. En el inconsciente de cada término se esconde un libro oficial; marca Traducir o Referencia en la barra flotante.','Se aprende paso a paso, en cualquier lengua: indígena poco conocida, guaraní o hebreo de derecha a izquierda. ¿De qué lengua a qué lengua?','Kim Il-sung, líder antijaponés, también es figuración ficticia; en la ficción de esta visual novel, hasta el FSB vino a pedir que cambiaran el visual. Aquí nadie manda en tu lengua. Aprieta “Voy a tener suerte” y recibes el libro en PDF, DOCX, EPUB, MOBI, HTML, Markdown o TXT, el audiolibro por capítulos y las Estadísticas públicas agregadas. ⚠ Escuchar usa la voz de tu dispositivo; MP3 solo con TTS y tu clave.']}};
 let ui=null;
 const scenes=[
- 'Chegamos: na calçada, diante da porta, a turma de terno encara o tablet brilhante das IAs de pelúcia. Tour de imobiliária num apartamento de classe média em Moema — cena impossível, ficção gerada por IA, não é foto real nem encontro histórico. Eu, Vygotsky, na porta, digo o óbvio que o poder finge esquecer: língua se aprende com os outros. Quem impõe uma língua só fecha a escola, o tribunal, o contrato e a brincadeira; quem traduz abre a porta. Aqui a gente abre: livro de RPG em PDF, mangá, comic ou legenda SRT, VTT e ASS, na sua língua, sem pedir licença à metrópole. A banda Rubik’s Cube Human Rights assina embaixo. Primeiro: o que você quer traduzir?',
+ 'Chegamos: na calçada, diante da porta, a turma de terno encara o tablet brilhante das IAs de pelúcia. Tour de imobiliária num apartamento de classe média em Moema — cena impossível, ficção gerada por IA, não é foto real nem encontro histórico. Eu, Vygotsky, na porta, digo o óbvio que o poder finge esquecer: língua se aprende com os outros. Quem impõe uma língua só fecha a escola, o tribunal, o contrato e a brincadeira; quem traduz abre a porta. Aqui a gente abre: livro de RPG em PDF, mangá, comic ou legenda SRT, VTT e ASS, na sua língua — ou aprender com o livro, passo a passo, sem pedir licença à metrópole. A banda Rubik’s Cube Human Rights assina embaixo. Primeiro: o que você quer traduzir?',
  'Muse falando, já dentro da sala: fileira de ternos e fardas diante da tela de gráficos, robô e IA de pelúcia no canto, todo mundo grudado na tela como quem olha outra dimensão. O corretor jurou que a sala tinha vista; era só o portal. Toque numa IA para fazer login e volte; para automatizar tudo, coloque a sua chave de API na opção avançada. A chave é sua e continua sua — ninguém nesta sala, nem Freud interpretando, fica com ela. Quem domina a ferramenta manda; aqui a ferramenta fica na sua mão.',
  'Freud aqui, na cozinha de azulejos, Luria ao lado conferindo o cérebro da operação entre a coifa e o corredor. Todo arquivo reprimido aparece aqui. Faça upload do que vai traduzir e dos livros de referência: no inconsciente de cada termo mora um livro oficial, e é ele que manda no vocabulário — nada de inventar termo, nada de obedecer ao chute da máquina. Na barra flutuante, marque Traduzir ou Referência. Módulo de SWADE? Entram o livro básico, os compêndios e o resto da linha já traduzida. Onde o glossário conflitar com o livro oficial, vale o livro.',
  'Piaget, sussurrando na porta do quarto, drone e robô diante da tela azul para não acordar os moradores. O corretor chamou de visita noturna; eu chamo de aprendizagem: aprende-se por etapas, construindo, e até dormindo se sonha em outra língua. Em qualquer língua do planeta — inclusive língua indígena pouco conhecida, guarani vivo, que não é peça de museu, ou hebraico da direita para a esquerda. Nenhuma lista de menu decide por você: escreva livremente, de qual língua para qual língua?',
@@ -139,6 +139,121 @@ function renderReviewCard(){
  card.append(button('Continuar e desenhar',()=>{const out=edits.map(e=>({text:e.original,translation:e.text.value,type:e.type.value}));state.review=null;resolve(out)}));
  return card;
 }
+// Aprender com o livro: diagnóstico -> passo a passo (prever, explicar,
+// conferir) -> prática separada. Fonte: livros subidos, referências e
+// biblioteca local, com citação de página/trecho. Grafo local no aparelho.
+async function learnSources(api){
+ const sources=[];
+ const addFile=async item=>{
+  const f=item.file||item;
+  if(item.libraryText){sources.push({name:f.name,text:item.libraryText});return}
+  if(/\.pdf$/i.test(f.name)){const d=await api.extractPdfDocument(f);sources.push({name:f.name,text:d.pages.map((t,i)=>`[p. ${i+1}]\n${t}`).join('\n\n')})}
+  else sources.push({name:f.name,text:await f.text().catch(()=>'')});
+ };
+ for(const x of state.files)await addFile(x);
+ for(const item of state.library)if(!sources.some(s=>s.name===item.name))sources.push({name:item.name+' (biblioteca local)',text:item.text});
+ return sources.filter(s=>s.text.trim());
+}
+async function learnAsk(build,...args){
+ const api=await load('api'),learn=await load('aprender');
+ if(!state.learn.ctx){
+  const sources=await learnSources(api);
+  state.learn.ctx={topic:state.learnTopic||state.files.find(x=>x.role==='traduzir')?.file.name||'',goal:state.learnGoal,language:state.target,sources,graph:state.learn.graph};
+ }
+ state.learn.ctx.graph=state.learn.graph;
+ const text=await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt:build(state.learn.ctx,...args)});
+ return {learn,data:learn.parseLearnJson(text)};
+}
+async function saveGraph(learn){await learn.graphStore.save(state.learn.graph).catch(()=>{})}
+async function startLearn(){
+ if(!state.apiKey){state.status='Para aprender com a sua IA, abra a etapa da IA e coloque sua chave de API. A chave é sua e continua sua.';render();return}
+ if(!state.learnTopic.trim()&&!state.files.length&&!state.library.length){state.status='Diga um tema na tela de upload, suba um livro ou guarde referências na biblioteca local.';render();return}
+ try{
+  stats('comecou',{tipo:'aprender',origem:state.source,destino:state.target});
+  state.learn={...state.learn,phase:'inicio',ctx:null,busy:true,retorno:''};
+  state.status='Lendo os livros subidos e descobrindo onde o seu entendimento para…';render();
+  const {data}=await learnAsk((await load('aprender')).buildDiagnosticPrompt);
+  state.learn.perguntas=data.perguntas||[];state.learn.nivel=data.nivel||'';state.learn.phase='diagnostico';state.learn.busy=false;
+  state.status='Responda do seu jeito, sem medo de errar: é assim que a gente acha o ponto de partida.';render();
+ }catch(e){state.learn.busy=false;state.status=`Parou aqui: ${e.message}`;render()}
+}
+function renderLearnCard(){
+ const L=state.learn,card=el('div',null,'card');
+ card.append(el('strong','Aprender com o livro'));
+ const area=(value,set,placeholder)=>{const t=el('textarea');t.rows=3;t.value=value;t.placeholder=placeholder;t.oninput=()=>set(t.value);return t};
+ const busy=fn=>async()=>{if(L.busy)return;L.busy=true;render();try{await fn()}catch(e){state.status=`Parou aqui: ${e.message}`}L.busy=false;render()};
+ if(L.phase==='inicio')card.append(el('p','A sua IA lê os livros que você subiu, as referências e a biblioteca local, descobre onde o seu entendimento para e ensina passo a passo, citando página e trecho: você prevê, ela explica, você confere. A prática é separada, e o grafo do que você aprendeu fica neste aparelho.'));
+ if(L.phase==='diagnostico'){
+  if(L.nivel)card.append(el('p',L.nivel));
+  L.perguntas.forEach((q,i)=>card.append(el('p',`${i+1}. ${q}`)));
+  card.append(area(L.respostas,v=>L.respostas=v,'Suas respostas, do seu jeito…'),
+   button('Montar meu caminho',busy(async()=>{
+    const {data}=await learnAsk((await load('aprender')).buildPlanPrompt,L.respostas);
+    L.nivel=data.nivel||L.nivel;L.passos=data.passos||[];L.passo=0;L.phase=L.passos.length?'passo':'fim';
+    state.status=L.passos.length?`Onde o entendimento para: ${L.nivel}`:'A IA não montou passos. Tente de novo.';
+   })));
+ }
+ const step=L.passos[L.passo];
+ if(step&&['passo','explicacao','retorno','pratica','pratica-retorno'].includes(L.phase)){
+  card.append(el('strong',`Passo ${L.passo+1} de ${L.passos.length}: ${step.titulo}`));
+  if(step.fonte)card.append(el('small',`Fonte: ${step.fonte}`));
+ }
+ if(L.phase==='passo'&&step)card.append(el('p',step.pergunta),
+  area(L.previsao,v=>L.previsao=v,'Sua previsão, antes da explicação…'),
+  button('Revelar a explicação',busy(async()=>{
+   const {data}=await learnAsk((await load('aprender')).buildExplainPrompt,step,L.previsao);
+   Object.assign(step,data);L.phase='explicacao';L.resposta='';
+  })));
+ if(L.phase==='explicacao'&&step)card.append(el('p',step.explicacao||''),el('p',step.conferir||''),
+  area(L.resposta,v=>L.resposta=v,'Sua resposta…'),
+  button('Conferir',busy(async()=>{
+   const {learn,data}=await learnAsk((await load('aprender')).buildCheckPrompt,step,L.resposta);
+   L.retorno=data.retorno||'';
+   learn.recordNode(L.graph,{title:step.titulo,status:data.entendeu?'aprendido':'aprendendo',topic:state.learnTopic});
+   if(L.passo>0)learn.linkNodes(L.graph,L.passos[L.passo-1].titulo,step.titulo);
+   await saveGraph(learn);L.phase='retorno';
+  })));
+ if(L.phase==='retorno'&&step){
+  card.append(el('p',L.retorno));
+  const row=el('div',null,'grid');
+  row.append(button('Prática separada',busy(async()=>{
+    const {data}=await learnAsk((await load('aprender')).buildPracticePrompt,step);
+    Object.assign(step,data);L.phase='pratica';L.resposta='';
+   }),'secondary'),
+   button(L.passo+1<L.passos.length?'Próximo passo':'Terminar',()=>{L.passo++;L.previsao='';L.retorno='';L.phase=L.passo<L.passos.length?'passo':'fim';if(L.phase==='fim')stats('terminou',{tipo:'aprender'});render()}));
+  card.append(row);
+ }
+ if(L.phase==='pratica'&&step)card.append(el('p',step.exercicio||''),
+  area(L.resposta,v=>L.resposta=v,'Sua resposta do exercício…'),
+  button('Conferir a prática',busy(async()=>{
+   const {learn,data}=await learnAsk((await load('aprender')).buildPracticeCheckPrompt,step,L.resposta);
+   L.retorno=data.retorno||'';
+   if(data.acertou){learn.recordNode(L.graph,{title:step.titulo,status:'aprendido',topic:state.learnTopic});await saveGraph(learn)}
+   L.phase='pratica-retorno';
+  })));
+ if(L.phase==='pratica-retorno'&&step){
+  card.append(el('p',L.retorno));
+  card.append(button(L.passo+1<L.passos.length?'Próximo passo':'Terminar',()=>{L.passo++;L.previsao='';L.retorno='';L.phase=L.passo<L.passos.length?'passo':'fim';if(L.phase==='fim')stats('terminou',{tipo:'aprender'});render()}));
+ }
+ if(L.phase==='fim')card.append(el('p','Caminho terminado por agora. O grafo abaixo guarda o que você aprendeu neste aparelho — exporte para continuar em outro lugar.'));
+ if(L.busy)card.append(el('small','A sua IA está pensando…'));
+ // Grafo de conhecimento local: conceitos do livro e ligações entre eles.
+ const graph=el('div',null,'library');
+ graph.append(el('strong',`Grafo do que você aprendeu (${L.graph.nodes.length})`),
+  el('small','Fica neste aparelho. ⚠ Limpar os dados do site apaga o grafo junto, então exporte para guardar.'));
+ if(!L.graph.nodes.length)graph.append(el('small','Nenhum conceito ainda. Comece a aprender e eles aparecem aqui.'));
+ for(const n of L.graph.nodes)graph.append(el('small',`${n.status==='aprendido'?'●':'○'} ${n.title} — ${n.status}`));
+ const title=id=>L.graph.nodes.find(n=>n.id===id)?.title||id;
+ for(const e of L.graph.edges)graph.append(el('small',`${title(e.from)} → ${title(e.to)}`));
+ const row=el('div',null,'grid');
+ row.append(button('Exportar grafo',async()=>{const learn=await load('aprender');download('grafo-aprendizado.json',new TextEncoder().encode(learn.exportGraph(L.graph)),'application/json')},'secondary'),
+  button('Apagar grafo',async()=>{const learn=await load('aprender');await learn.graphStore.clear().catch(()=>{});L.graph=learn.createGraph();render()},'secondary'));
+ const importInput=el('input');importInput.type='file';importInput.accept='.json,application/json';
+ importInput.onchange=async()=>{try{const learn=await load('aprender');L.graph=learn.mergeGraph(L.graph,learn.parseGraphImport(await importInput.files[0].text()));await saveGraph(learn);state.status='Grafo importado e juntado ao seu.'}catch(e){state.status=e.message}render()};
+ graph.append(row,el('small','Importar grafo exportado:'),importInput);
+ card.append(graph);
+ return card;
+}
 function render(){
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
@@ -146,7 +261,7 @@ function render(){
  const goat=$('goat');goat.alt=ALTS[state.scene];$('speaker').textContent=(ui?.speakers||SPEAKERS)[state.scene];
  $('text').textContent=(ui?ui.scenes:scenes)[state.scene];$('back').textContent=ui?ui.back:'Voltar';
  $('back').disabled=state.scene===0;
- $('next').textContent=state.scene===4?(ui?ui.lucky:'Estou com sorte'):(ui?ui.next:'Próxima página');
+ $('next').textContent=state.scene===4?(state.type==='aprender'?'Começar a aprender':(ui?ui.lucky:'Estou com sorte')):(ui?ui.next:'Próxima página');
  const c=$('controls');c.replaceChildren();
  if(state.scene===0){const grid=el('div',null,'grid');for(const [id,t] of Object.entries(TYPES))grid.append(button(t.label,()=>{state.type=id;stats('tipo',{tipo:id});go(1)}));c.append(grid)}
  if(state.scene===1){
@@ -162,13 +277,18 @@ function render(){
   const input=el('input');input.type='file';input.multiple=true;input.accept=t.accept+','+REFERENCE_ACCEPT;
   input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
   card.append(input,el('small',t.hint),el('small','Tudo que você enviar aparece na barra lateral flutuante, onde você marca Traduzir ou Referência. Limites recomendados estão lá e dá para tirar num computador melhor.'));
+  if(state.type==='aprender'){
+   const topic=el('input');topic.placeholder='Tema (ex.: regras de combate do SWADE)';topic.value=state.learnTopic;topic.oninput=()=>state.learnTopic=topic.value;
+   const goal=el('input');goal.placeholder='Seu objetivo (ex.: mestrar sem consultar o livro toda hora)';goal.value=state.learnGoal;goal.oninput=()=>state.learnGoal=goal.value;
+   card.append(el('strong','O que você quer aprender?'),topic,goal,el('small','Livro é opcional: com livro, a IA ensina a partir dele; sem livro, pelo tema.'));
+  }
   if(t.direction){
    const reviewLabel=el('label');const reviewToggle=el('input');reviewToggle.type='checkbox';reviewToggle.checked=state.reviewOcr;reviewToggle.onchange=()=>state.reviewOcr=reviewToggle.checked;reviewLabel.append(reviewToggle,document.createTextNode(' Conferir OCR/tradução de cada página antes de desenhar'));
    card.append(reviewLabel);
   }
   c.append(card);
  }
- if(state.scene===3)for(const [label,key] of [['Língua do livro','source'],['Língua da tradução','target']]){
+ if(state.scene===3)for(const [label,key] of (state.type==='aprender'?[['Língua do livro ou tema','source'],['Língua em que quer aprender','target']]:[['Língua do livro','source'],['Língua da tradução','target']])){
   const card=el('div',null,'card');card.append(el('strong',label));
   const input=el('input');input.value=state[key];input.setAttribute('list','languages');input.oninput=()=>state[key]=input.value;card.append(input);c.append(card);
  }
@@ -180,7 +300,8 @@ function render(){
    labelEl.append(box,document.createTextNode(' '+label));formatsCard.append(labelEl);
   }
   if(state.review)c.append(renderReviewCard());
-  if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard());
+  if(state.type==='aprender')c.append(renderLearnCard());
+  else if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard());
   else c.append(el('div',TYPES[state.type].hint,'card'));
   const p=el('progress');p.max=100;p.value=state.progress;
   c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
@@ -205,6 +326,7 @@ async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}=
 }
 function go(n){state.scene=Math.max(0,Math.min(4,n));render()}
 async function start(){
+ if(state.type==='aprender')return startLearn();
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);
  const refs=state.files.filter(x=>x.role==='referencia');
  if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra lateral.';render();return}
@@ -258,4 +380,5 @@ addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradu
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
+load('aprender').then(m=>m.graphStore.load()).then(g=>{state.learn.graph=g;if(state.type==='aprender')render()}).catch(()=>{});
 render();

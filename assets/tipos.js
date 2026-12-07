@@ -30,6 +30,9 @@ export const TYPES = {
     hint: 'Leitura da esquerda para a direita, cor do balão amostrada do original. OCR nos balões, fala reescrita dentro, onomatopeia na arte com notinha e rodapé. Sai CBZ + PDF + relatório.' },
   legenda: { label: 'Legenda', accept: '.srt,.vtt,.ass,.ssa', direction: null, audiobook: false, formats: false,
     upload: 'Upload das legendas (SRT, VTT ou ASS) e dos arquivos de referência',
-    hint: 'Tempos e ordem intactos, falas curtas de até 2 linhas, saída no mesmo formato + relatório.' }
+    hint: 'Tempos e ordem intactos, falas curtas de até 2 linhas, saída no mesmo formato + relatório.' },
+  aprender: { label: 'Aprender com o livro', accept: 'application/pdf,.md,.txt', direction: null, audiobook: false, formats: false,
+    upload: 'Upload do livro que você quer aprender (PDF, MD ou TXT) — ou nenhum, só o tema',
+    hint: 'A sua IA descobre onde o seu entendimento para e ensina passo a passo: você prevê, ela explica, você confere. Prática separada e grafo do que aprendeu guardado neste aparelho.' }
 };
 export const REFERENCE_ACCEPT = 'application/pdf,.md,.txt,.csv';
