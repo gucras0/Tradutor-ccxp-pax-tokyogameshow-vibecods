@@ -2,15 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=manga1';
-import { createZip } from './zip.js?v=manga1';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=manga1';
-import { layoutBubble, wrapLines } from './layout.js?v=manga1';
-import { relevantGlossary } from './pares.js?v=manga1';
-import { normalizeText } from './memoria.js?v=manga1';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=fila1';
+import { createZip } from './zip.js?v=fila1';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=fila1';
+import { layoutBubble, wrapLines } from './layout.js?v=fila1';
+import { relevantGlossary } from './pares.js?v=fila1';
+import { normalizeText } from './memoria.js?v=fila1';
+import { queueId, queuePlan } from './fila.js?v=fila1';
 
-import { IMAGE_RE } from './tipos.js?v=manga1';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=manga1';
+import { IMAGE_RE } from './tipos.js?v=fila1';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=fila1';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -512,6 +513,14 @@ export async function makeMangaBulk(files, options = {}) {
   if (!chapters) chapters = planChapters(files);
   if (!chapters.length) throw new Error('Nenhum capítulo de mangá/quadrinhos encontrado (CBZ, ZIP, PDF ou imagens).');
   const cache = options.cache || new Map();
+  // Fila retomável: capítulo já pronto neste aparelho é pulado.
+  for (const chapter of chapters)
+    chapter.id = queueId('manga', chapter.title,
+      (chapter.files || []).reduce((n, f) => n + (f.size || 0), 0) +
+      (chapter.pages || []).reduce((n, pg) => n + (pg.blob?.size || 0), 0));
+  const plan = queuePlan(chapters, options.doneIds || new Set());
+  const skipped = plan.skipped;
+  chapters = plan.pending;
   const done = [], failed = [];
   let totalPages = 0, aiCalls = 0, cached = 0;
   for (const [index, chapter] of chapters.entries()) {
@@ -519,26 +528,26 @@ export async function makeMangaBulk(files, options = {}) {
       const result = await makeManga(chapter.files || [], {
         ...options, cache, pages: chapter.pages, title: chapter.title, pdf: options.pdfPerChapter === true,
         onProgress: ({ phase, page, total }) => options.onProgress?.({
-          phase, page, total, chapter: index + 1, totalChapters: chapters.length, title: chapter.title,
-          overall: Math.round(((index + (total ? page / total : 0)) / chapters.length) * 100),
+          phase, page, total, chapter: skipped.length + index + 1, totalChapters: chapters.length + skipped.length, title: chapter.title,
+          overall: Math.round(((skipped.length + index + (total ? page / total : 0)) / (chapters.length + skipped.length)) * 100),
         }),
       });
       totalPages += result.pages; aiCalls += result.stats.aiCalls; cached += result.stats.cached;
-      const entry = { title: chapter.title, pages: result.pages, ok: true, result };
+      const entry = { id: chapter.id, title: chapter.title, pages: result.pages, ok: true, result };
       done.push(entry);
       await options.onChapterDone?.(entry, index, chapters.length);
     } catch (error) {
-      const entry = { title: chapter.title, ok: false, error: error.message };
+      const entry = { id: chapter.id, title: chapter.title, ok: false, error: error.message };
       failed.push(entry);
       await options.onChapterDone?.(entry, index, chapters.length);
     }
   }
   const reportText = ['# Relatório da fila de mangá em lote', '',
-    `${done.length} de ${chapters.length} capítulos prontos, ${totalPages} páginas, ${aiCalls} chamada(s) à sua IA, ${cached} balão(ões) reaproveitado(s) da memória/cache.`, '',
+    `${done.length} de ${chapters.length + skipped.length} capítulos prontos (${skipped.length} já prontos neste aparelho, pulados), ${totalPages} páginas, ${aiCalls} chamada(s) à sua IA, ${cached} balão(ões) reaproveitado(s) da memória/cache.`, '',
     ...done.map(c => `- ✓ ${c.title}: ${c.pages} páginas`),
     ...failed.map(c => `- ✗ ${c.title}: ${c.error} (tente de novo só este capítulo)`),
     '', ...done.flatMap(c => [`## ${c.title}`, '', c.result.reportText])].join('\n');
-  return { chapters: done, failed, totalChapters: chapters.length, totalPages, aiCalls, cached, reportText };
+  return { chapters: done, failed, skipped, totalChapters: chapters.length + skipped.length, totalPages, aiCalls, cached, reportText };
 }
 
 // Oficina de balões: mapa editável (ordem/posição), fonte de quadrinhos,

@@ -623,5 +623,12 @@
  "x371": "Thư viện cặp: tải cùng một cuốn sách hoặc chương bằng cả hai ngôn ngữ, đánh dấu Cặp: bản gốc và Cặp: bản dịch — nó trở thành bộ nhớ và bảng thuật ngữ của bản dịch.",
  "y73": "Cặp ngôn ngữ: {0} đoạn đã căn chỉnh đã trở thành bộ nhớ và {1} thuật ngữ đã vào bảng thuật ngữ.",
  "f102": "Hàng loạt: tải lên nhiều chương cùng lúc (CBZ, ZIP hoặc PDF cho mỗi chương, hoặc một ZIP chứa một thư mục cho mỗi chương). Hàng đợi dịch từng chương, tải xuống mỗi chương khi sẵn sàng và không làm mất phần còn lại nếu một chương bị lỗi.",
- "f103": "Thư viện cặp: tải cùng một cuốn sách hoặc chương bằng cả hai ngôn ngữ, đánh dấu Cặp: bản gốc và Cặp: bản dịch — nó trở thành bộ nhớ và bảng thuật ngữ của bản dịch."
+ "f103": "Thư viện cặp: tải cùng một cuốn sách hoặc chương bằng cả hai ngôn ngữ, đánh dấu Cặp: bản gốc và Cặp: bản dịch — nó trở thành bộ nhớ và bảng thuật ngữ của bản dịch.",
+ "y74": "Hàng đợi có thể tiếp tục: {0} chương đã sẵn sàng trên thiết bị này đã bị bỏ qua; còn {1} chương.",
+ "y75": "Sách theo lô: sách {0} trong {1} ({2})...",
+ "y76": "Sách theo lô đã sẵn sàng: {0} trong {1} sách. Đã tải xuống từng cuốn ngay khi xong.",
+ "x372": "Hàng đợi có thể tiếp tục được lưu trên thiết bị này: chương đã sẵn sàng không dịch lại.",
+ "f104": "Hàng đợi có thể tiếp tục được lưu trên thiết bị này: chương đã sẵn sàng không dịch lại.",
+ "y77": "Hàng đợi có thể tiếp tục: {0} cuốn sách đã sẵn sàng trên thiết bị này đã bị bỏ qua; còn {1} cuốn.",
+ "y78": "Sách bị lỗi trong hàng đợi: {0}. Đã để lại để thử lại: {1}."
 }

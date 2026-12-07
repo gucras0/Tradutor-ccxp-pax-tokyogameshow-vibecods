@@ -623,5 +623,12 @@
  "x371": "Bibliothèque en paire : téléversez le même livre ou chapitre dans les deux langues, marquez Paire : original et Paire : traduit — il devient mémoire et glossaire de la traduction.",
  "y73": "Paire de langues : {0} passages alignés sont devenus mémoire et {1} termes sont entrés dans le glossaire.",
  "f102": "Par lots : envoyez plusieurs chapitres à la fois (CBZ, ZIP ou PDF par chapitre, ou un ZIP avec un dossier par chapitre). La file traduit chapitre par chapitre, télécharge chacun dès qu'il est prêt et ne perd pas le reste si l'un échoue.",
- "f103": "Bibliothèque en paire : téléversez le même livre ou chapitre dans les deux langues, marquez Paire : original et Paire : traduit — il devient mémoire et glossaire de la traduction."
+ "f103": "Bibliothèque en paire : téléversez le même livre ou chapitre dans les deux langues, marquez Paire : original et Paire : traduit — il devient mémoire et glossaire de la traduction.",
+ "y74": "File reprenable : {0} chapitres déjà prêts sur cet appareil ont été ignorés ; il en reste {1}.",
+ "y75": "Livres par lot : livre {0} sur {1} ({2})...",
+ "y76": "Livres par lot prêts : {0} livres sur {1}. J'ai téléchargé chacun dès qu'il était prêt.",
+ "x372": "File reprenable enregistrée sur cet appareil : un chapitre prêt n'est pas retraduit.",
+ "f104": "File reprenable enregistrée sur cet appareil : un chapitre prêt n'est pas retraduit.",
+ "y77": "File reprenable : {0} livres déjà prêts sur cet appareil ont été ignorés ; il en reste {1}.",
+ "y78": "Livres en échec dans la file : {0}. Restent à réessayer : {1}."
 }

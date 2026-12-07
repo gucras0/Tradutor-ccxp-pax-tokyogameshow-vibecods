@@ -623,5 +623,12 @@
  "x371": "Para biblioteko: alŝutu la saman libron aŭ ĉapitron en ambaŭ lingvoj, marku Paro: originalo kaj Paro: tradukita — ĝi fariĝas memoro kaj glosaro de la traduko.",
  "y73": "Lingva paro: {0} vicigitaj fragmentoj fariĝis memoro kaj {1} terminoj eniris la glosaron.",
  "f102": "En aro: alŝutu plurajn ĉapitrojn samtempe (CBZ, ZIP aŭ PDF por ĉapitro, aŭ unu ZIP kun unu dosierujo por ĉapitro). La vico tradukas ĉapitron post ĉapitro, elŝutas ĉiun kiam ĝi pretas kaj ne perdas la reston se unu malsukcesas.",
- "f103": "Para biblioteko: alŝutu la saman libron aŭ ĉapitron en ambaŭ lingvoj, marku Paro: originalo kaj Paro: tradukita — ĝi fariĝas memoro kaj glosaro de la traduko."
+ "f103": "Para biblioteko: alŝutu la saman libron aŭ ĉapitron en ambaŭ lingvoj, marku Paro: originalo kaj Paro: tradukita — ĝi fariĝas memoro kaj glosaro de la traduko.",
+ "y74": "Daŭrigebla vico: {0} ĉapitroj jam pretaj en ĉi tiu aparato estis transsaltitaj; restas {1}.",
+ "y75": "Libroj en aro: libro {0} el {1} ({2})...",
+ "y76": "Libroj en aro pretaj: {0} el {1} libroj. Mi elŝutis ĉiun kiam ĝi pretiĝis.",
+ "x372": "Daŭrigebla vico konservita en ĉi tiu aparato: preta ĉapitro ne tradukiĝas denove.",
+ "f104": "Daŭrigebla vico konservita en ĉi tiu aparato: preta ĉapitro ne tradukiĝas denove.",
+ "y77": "Rekomencebla vico: {0} libroj jam pretaj en ĉi tiu aparato estis preterlasitaj; restas {1}.",
+ "y78": "Malsukcesintaj libroj en la vico: {0}. Ili restis por nova provo: {1}."
 }

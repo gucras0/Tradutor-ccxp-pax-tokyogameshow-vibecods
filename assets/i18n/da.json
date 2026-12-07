@@ -623,5 +623,12 @@
  "x371": "Bibliotek i par: upload den samme bog eller det samme kapitel på begge sprog, marker Par: original og Par: oversat — den bliver til oversættelseshukommelse og ordliste.",
  "y73": "Sprogpar: {0} justerede afsnit blev til hukommelse, og {1} termer kom i ordlisten.",
  "f102": "I batch: upload flere kapitler på én gang (CBZ, ZIP eller PDF pr. kapitel eller en ZIP med én mappe pr. kapitel). Køen oversætter kapitel for kapitel, downloader hvert enkelt, når det er klar, og mister ikke resten, hvis ét fejler.",
- "f103": "Bibliotek i par: upload den samme bog eller det samme kapitel på begge sprog, marker Par: original og Par: oversat — den bliver til oversættelseshukommelse og ordliste."
+ "f103": "Bibliotek i par: upload den samme bog eller det samme kapitel på begge sprog, marker Par: original og Par: oversat — den bliver til oversættelseshukommelse og ordliste.",
+ "y74": "Genoptagelig kø: {0} kapitler, der allerede var klar på denne enhed, blev sprunget over; {1} mangler.",
+ "y75": "Bøger i batch: bog {0} af {1} ({2})...",
+ "y76": "Batchbøger klar: {0} af {1} bøger. Jeg downloadede hver enkelt, da den var klar.",
+ "x372": "Genoptagelig kø gemt på denne enhed: et færdigt kapitel oversættes ikke igen.",
+ "f104": "Genoptagelig kø gemt på denne enhed: et færdigt kapitel oversættes ikke igen.",
+ "y77": "Genoptagelig kø: {0} bøger, der allerede er klar på denne enhed, blev sprunget over; {1} mangler.",
+ "y78": "Bøger med fejl i køen: {0}. Blev tilbage til at prøve igen: {1}."
 }

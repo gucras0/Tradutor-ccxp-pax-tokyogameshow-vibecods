@@ -623,5 +623,12 @@
  "x371": "Paired library: upload the same book or chapter in both languages, mark Pair: original and Pair: translated — it becomes translation memory and glossary.",
  "y73": "Language pair: {0} aligned passages became memory and {1} terms entered the glossary.",
  "f102": "Batch: upload several chapters at once (CBZ, ZIP, or PDF per chapter, or a ZIP with one folder per chapter). The queue translates chapter by chapter, downloads each one when it's ready, and doesn't lose the rest if one fails.",
- "f103": "Paired library: upload the same book or chapter in both languages, mark Pair: original and Pair: translated — it becomes translation memory and glossary."
+ "f103": "Paired library: upload the same book or chapter in both languages, mark Pair: original and Pair: translated — it becomes translation memory and glossary.",
+ "y74": "Resumable queue: {0} chapters already ready on this device were skipped; {1} remaining.",
+ "y75": "Books in batch: book {0} of {1} ({2})...",
+ "y76": "Batch books ready: {0} of {1} books. I downloaded each one as it finished.",
+ "x372": "Resumable queue saved on this device: a finished chapter is not translated again.",
+ "f104": "Resumable queue saved on this device: a finished chapter is not translated again.",
+ "y77": "Resumable queue: {0} books already ready on this device were skipped; {1} remaining.",
+ "y78": "Books that failed in the queue: {0}. Left to try again: {1}."
 }

@@ -623,5 +623,12 @@
  "x371": "Bibliothek im Paar: Laden Sie dasselbe Buch oder Kapitel in beiden Sprachen hoch, markieren Sie Paar: Original und Paar: übersetzt — es wird zu Übersetzungsspeicher und Glossar.",
  "y73": "Sprachpaar: {0} ausgerichtete Abschnitte wurden zu Speicher und {1} Begriffe kamen ins Glossar.",
  "f102": "Stapelweise: Lade mehrere Kapitel auf einmal hoch (CBZ, ZIP oder PDF pro Kapitel oder eine ZIP mit einem Ordner pro Kapitel). Die Warteschlange übersetzt Kapitel für Kapitel, lädt jedes herunter, sobald es fertig ist, und verliert den Rest nicht, wenn eines fehlschlägt.",
- "f103": "Bibliothek im Paar: Laden Sie dasselbe Buch oder Kapitel in beiden Sprachen hoch, markieren Sie Paar: Original und Paar: übersetzt — es wird zu Übersetzungsspeicher und Glossar."
+ "f103": "Bibliothek im Paar: Laden Sie dasselbe Buch oder Kapitel in beiden Sprachen hoch, markieren Sie Paar: Original und Paar: übersetzt — es wird zu Übersetzungsspeicher und Glossar.",
+ "y74": "Fortsetzbare Warteschlange: {0} bereits fertige Kapitel auf diesem Gerät wurden übersprungen; {1} fehlen noch.",
+ "y75": "Bücher im Stapel: Buch {0} von {1} ({2})...",
+ "y76": "Stapel-Bücher fertig: {0} von {1} Büchern. Ich habe jedes heruntergeladen, sobald es fertig war.",
+ "x372": "Fortsetzbare Warteschlange auf diesem Gerät gespeichert: Ein fertiges Kapitel wird nicht erneut übersetzt.",
+ "f104": "Fortsetzbare Warteschlange auf diesem Gerät gespeichert: Ein fertiges Kapitel wird nicht erneut übersetzt.",
+ "y77": "Fortsetzbare Warteschlange: {0} bereits fertige Bücher auf diesem Gerät wurden übersprungen; {1} fehlen noch.",
+ "y78": "Fehlgeschlagene Bücher in der Warteschlange: {0}. Blieben für einen erneuten Versuch übrig: {1}."
 }

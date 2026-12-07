@@ -623,5 +623,12 @@
  "x371": "Biblioteka w parze: wgraj tę samą książkę lub rozdział w obu językach, oznacz Para: oryginał i Para: przekład — stanie się pamięcią i glosariuszem tłumaczenia.",
  "y73": "Para językowa: {0} wyrównanych fragmentów stało się pamięcią, a {1} terminów trafiło do glosariusza.",
  "f102": "Zbiorczo: prześlij kilka rozdziałów naraz (CBZ, ZIP lub PDF na rozdział albo ZIP z jednym folderem na rozdział). Kolejka tłumaczy rozdział po rozdziale, pobiera każdy, gdy jest gotowy, i nie traci reszty, jeśli jeden się nie powiedzie.",
- "f103": "Biblioteka w parze: wgraj tę samą książkę lub rozdział w obu językach, oznacz Para: oryginał i Para: przekład — stanie się pamięcią i glosariuszem tłumaczenia."
+ "f103": "Biblioteka w parze: wgraj tę samą książkę lub rozdział w obu językach, oznacz Para: oryginał i Para: przekład — stanie się pamięcią i glosariuszem tłumaczenia.",
+ "y74": "Kolejka z możliwością wznowienia: pominięto {0} rozdziałów gotowych już na tym urządzeniu; pozostało {1}.",
+ "y75": "Książki w partii: książka {0} z {1} ({2})...",
+ "y76": "Książki w partii gotowe: {0} z {1} książek. Pobrano każdą, gdy była gotowa.",
+ "x372": "Kolejka z możliwością wznowienia zapisana na tym urządzeniu: gotowy rozdział nie jest tłumaczony ponownie.",
+ "f104": "Kolejka z możliwością wznowienia zapisana na tym urządzeniu: gotowy rozdział nie jest tłumaczony ponownie.",
+ "y77": "Kolejka z możliwością wznowienia: pominięto {0} książek już gotowych na tym urządzeniu; pozostało {1}.",
+ "y78": "Książki z błędem w kolejce: {0}. Pozostawiono do ponownej próby: {1}."
 }

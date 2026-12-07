@@ -623,5 +623,12 @@
  "x371": "Biblioteca en par: sube el mismo libro o capítulo en ambos idiomas, marca Par: original y Par: traducido — se convierte en memoria y glosario de la traducción.",
  "y73": "Par de idiomas: {0} fragmentos alineados se convirtieron en memoria y {1} términos entraron en el glosario.",
  "f102": "En lote: sube varios capítulos de una vez (CBZ, ZIP o PDF por capítulo, o un ZIP con una carpeta por capítulo). La cola traduce capítulo por capítulo, descarga cada uno cuando está listo y no pierde el resto si uno falla.",
- "f103": "Biblioteca en par: sube el mismo libro o capítulo en ambos idiomas, marca Par: original y Par: traducido — se convierte en memoria y glosario de la traducción."
+ "f103": "Biblioteca en par: sube el mismo libro o capítulo en ambos idiomas, marca Par: original y Par: traducido — se convierte en memoria y glosario de la traducción.",
+ "y74": "Cola reanudable: se omitieron {0} capítulos ya listos en este dispositivo; quedan {1}.",
+ "y75": "Libros por lotes: libro {0} de {1} ({2})...",
+ "y76": "Libros por lotes listos: {0} de {1} libros. Descargué cada uno cuando estuvo listo.",
+ "x372": "Cola reanudable guardada en este dispositivo: un capítulo listo no se vuelve a traducir.",
+ "f104": "Cola reanudable guardada en este dispositivo: un capítulo listo no se vuelve a traducir.",
+ "y77": "Cola reanudable: se omitieron {0} libros ya listos en este dispositivo; faltan {1}.",
+ "y78": "Libros con fallas en la cola: {0}. Quedaron para intentar de nuevo: {1}."
 }

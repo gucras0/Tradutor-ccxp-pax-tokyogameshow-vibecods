@@ -623,5 +623,12 @@
  "x371": "Perpustakaan berpasangan: unggah buku atau bab yang sama dalam kedua bahasa, tandai Pasangan: asli dan Pasangan: terjemahan — itu menjadi memori dan glosarium terjemahan.",
  "y73": "Pasangan bahasa: {0} segmen yang selaras menjadi memori dan {1} istilah masuk ke glosarium.",
  "f102": "Dalam batch: unggah beberapa bab sekaligus (CBZ, ZIP, atau PDF per bab, atau satu ZIP dengan satu folder per bab). Antrean menerjemahkan bab demi bab, mengunduh masing-masing saat siap, dan tidak kehilangan sisanya jika salah satu gagal.",
- "f103": "Perpustakaan berpasangan: unggah buku atau bab yang sama dalam kedua bahasa, tandai Pasangan: asli dan Pasangan: terjemahan — itu menjadi memori dan glosarium terjemahan."
+ "f103": "Perpustakaan berpasangan: unggah buku atau bab yang sama dalam kedua bahasa, tandai Pasangan: asli dan Pasangan: terjemahan — itu menjadi memori dan glosarium terjemahan.",
+ "y74": "Antrean yang dapat dilanjutkan: {0} bab yang sudah siap di perangkat ini dilewati; tersisa {1}.",
+ "y75": "Buku dalam batch: buku {0} dari {1} ({2})...",
+ "y76": "Buku dalam batch selesai: {0} dari {1} buku. Saya mengunduh setiap buku saat selesai.",
+ "x372": "Antrean yang dapat dilanjutkan tersimpan di perangkat ini: bab yang sudah siap tidak diterjemahkan lagi.",
+ "f104": "Antrean yang dapat dilanjutkan tersimpan di perangkat ini: bab yang sudah siap tidak diterjemahkan lagi.",
+ "y77": "Antrean yang dapat dilanjutkan: {0} buku yang sudah siap di perangkat ini dilewati; tersisa {1}.",
+ "y78": "Buku yang gagal dalam antrean: {0}. Ditinggalkan untuk dicoba lagi: {1}."
 }

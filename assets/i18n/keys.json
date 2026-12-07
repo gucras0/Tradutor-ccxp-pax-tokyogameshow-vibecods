@@ -623,5 +623,12 @@
  "x371": "Biblioteca em par: suba o mesmo livro ou capítulo nos dois idiomas, marque Par: original e Par: traduzido — ele vira memória e glossário da tradução.",
  "y73": "Par de idiomas: {0} trechos alinhados viraram memória e {1} termos entraram no glossário.",
  "f102": "Em lote: suba vários capítulos de uma vez (CBZ, ZIP ou PDF por capítulo, ou um ZIP com uma pasta por capítulo). A fila traduz capítulo por capítulo, baixa cada um quando fica pronto e não perde o resto se um falhar.",
- "f103": "Biblioteca em par: suba o mesmo livro ou capítulo nos dois idiomas, marque Par: original e Par: traduzido — ele vira memória e glossário da tradução."
+ "f103": "Biblioteca em par: suba o mesmo livro ou capítulo nos dois idiomas, marque Par: original e Par: traduzido — ele vira memória e glossário da tradução.",
+ "y74": "Fila retomável: {0} capítulos já prontos neste aparelho foram pulados; faltam {1}.",
+ "y75": "Livros em lote: livro {0} de {1} ({2})...",
+ "y76": "Livros em lote prontos: {0} de {1} livros. Baixei cada um quando ficou pronto.",
+ "x372": "Fila retomável guardada neste aparelho: capítulo pronto não traduz de novo.",
+ "f104": "Fila retomável guardada neste aparelho: capítulo pronto não traduz de novo.",
+ "y77": "Fila retomável: {0} livros já prontos neste aparelho foram pulados; faltam {1}.",
+ "y78": "Livros com falha na fila: {0}. Ficaram para tentar de novo: {1}."
 }

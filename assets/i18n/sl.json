@@ -623,5 +623,12 @@
  "x371": "Knjižnica v paru: naložite isto knjigo ali poglavje v obeh jezikih, označite Par: izvirnik in Par: prevedeno — postane pomnilnik in glosar prevoda.",
  "y73": "Jezikovni par: {0} poravnanih odsekov je postalo pomnilnik in {1} izrazov je vstopilo v glosar.",
  "f102": "V paketu: naložite več poglavij naenkrat (CBZ, ZIP ali PDF za vsako poglavje ali en ZIP z mapo za vsako poglavje). Vrsta prevaja poglavje za poglavjem, vsako prenese, ko je pripravljeno, in ne izgubi ostalih, če eno spodleti.",
- "f103": "Knjižnica v paru: naložite isto knjigo ali poglavje v obeh jezikih, označite Par: izvirnik in Par: prevedeno — postane pomnilnik in glosar prevoda."
+ "f103": "Knjižnica v paru: naložite isto knjigo ali poglavje v obeh jezikih, označite Par: izvirnik in Par: prevedeno — postane pomnilnik in glosar prevoda.",
+ "y74": "Vrsta, ki jo je mogoče nadaljevati: {0} že pripravljenih poglavij v tej napravi je bilo preskočenih; ostane še {1}.",
+ "y75": "Knjige v paketu: knjiga {0} od {1} ({2})...",
+ "y76": "Knjige v paketu so pripravljene: {0} od {1} knjig. Vsako sem prenesel, ko je bila pripravljena.",
+ "x372": "Nadaljevalna vrsta je shranjena v tej napravi: pripravljenega poglavja se ne prevaja znova.",
+ "f104": "Nadaljevalna vrsta je shranjena v tej napravi: pripravljenega poglavja se ne prevaja znova.",
+ "y77": "Nadaljevalna vrsta: {0} knjig, ki so že pripravljene na tej napravi, je bilo preskočenih; manjka še {1}.",
+ "y78": "Knjige z napako v vrsti: {0}. Ostale so za ponovni poskus: {1}."
 }

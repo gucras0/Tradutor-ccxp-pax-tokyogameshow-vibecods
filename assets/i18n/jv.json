@@ -623,5 +623,12 @@
  "x371": "Perpustakaan pasangan: unggah buku utawa bab sing padha ing loro basa, tandhani Pasangan: asli lan Pasangan: terjemahan — dadi memori lan glosarium terjemahan.",
  "y73": "Pasangan basa: {0} potongan sing selaras dadi memori lan {1} istilah mlebu glosarium.",
  "f102": "Ing batch: unggahna pirang-pirang bab bebarengan (CBZ, ZIP utawa PDF saben bab, utawa siji ZIP kanthi siji folder saben bab). Antrean nerjemahake bab demi bab, ngundhuh saben bab nalika wis siap lan ora kelangan sisane yen ana siji sing gagal.",
- "f103": "Perpustakaan pasangan: unggah buku utawa bab sing padha ing loro basa, tandhani Pasangan: asli lan Pasangan: terjemahan — dadi memori lan glosarium terjemahan."
+ "f103": "Perpustakaan pasangan: unggah buku utawa bab sing padha ing loro basa, tandhani Pasangan: asli lan Pasangan: terjemahan — dadi memori lan glosarium terjemahan.",
+ "y74": "Antrean sing bisa diterusake: {0} bab sing wis rampung ing piranti iki dilangkahi; isih {1} maneh.",
+ "y75": "Buku ing batch: buku {0} saka {1} ({2})...",
+ "y76": "Buku ing batch rampung: {0} saka {1} buku. Aku ngundhuh saben buku nalika rampung.",
+ "x372": "Antrean sing bisa diterusake disimpen ing piranti iki: bab sing wis rampung ora diterjemahake maneh.",
+ "f104": "Antrean sing bisa diterusake disimpen ing piranti iki: bab sing wis rampung ora diterjemahake maneh.",
+ "y77": "Antrean sing bisa diterusake: {0} buku sing wis siap ing piranti iki dilumpati; isih kari {1}.",
+ "y78": "Buku sing gagal ing antrean: {0}. Ditinggal kanggo dicoba maneh: {1}."
 }

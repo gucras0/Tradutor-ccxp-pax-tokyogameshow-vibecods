@@ -623,5 +623,12 @@
  "x371": "Leabharlann phéire: uaslódáil an leabhar nó an chaibidil chéanna sa dá theanga, marcáil Péire: bunaidh agus Péire: aistrithe — déantar cuimhne agus gluais den aistriúchán de.",
  "y73": "Péire teangacha: rinneadh cuimhne de {0} mír ailínithe agus chuaigh {1} téarma isteach sa ghluais.",
  "f102": "I mbaisc: uaslódáil roinnt caibidlí ag an am céanna (CBZ, ZIP nó PDF in aghaidh na caibidle, nó ZIP amháin le fillteán amháin in aghaidh na caibidle). Aistríonn an scuaine caibidil ar chaibidil, íoslódálann sí gach ceann nuair a bhíonn sé réidh agus ní chailleann sí an chuid eile má theipeann ar cheann.",
- "f103": "Leabharlann phéire: uaslódáil an leabhar nó an chaibidil chéanna sa dá theanga, marcáil Péire: bunaidh agus Péire: aistrithe — déantar cuimhne agus gluais den aistriúchán de."
+ "f103": "Leabharlann phéire: uaslódáil an leabhar nó an chaibidil chéanna sa dá theanga, marcáil Péire: bunaidh agus Péire: aistrithe — déantar cuimhne agus gluais den aistriúchán de.",
+ "y74": "Scuaine in-athchromtha: scipeáladh {0} caibidil a bhí réidh cheana ar an ngléas seo; tá {1} fágtha.",
+ "y75": "Leabhair i mbaisc: leabhar {0} as {1} ({2})...",
+ "y76": "Leabhair i mbaisc réidh: {0} as {1} leabhar. D'íoslódáil mé gach ceann nuair a bhí sé réidh.",
+ "x372": "Scuaine in-athchromtha sábháilte ar an ngléas seo: ní aistrítear caibidil atá réidh arís.",
+ "f104": "Scuaine in-athchromtha sábháilte ar an ngléas seo: ní aistrítear caibidil atá réidh arís.",
+ "y77": "Scuaine is féidir a atosú: scipeáladh {0} leabhar a bhí réidh cheana féin ar an ngléas seo; tá {1} fágtha.",
+ "y78": "Leabhair theipthe sa scuaine: {0}. Fágadh iad le triail a bhaint astu arís: {1}."
 }

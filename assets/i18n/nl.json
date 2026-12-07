@@ -623,5 +623,12 @@
  "x371": "Paarbibliotheek: upload hetzelfde boek of hoofdstuk in beide talen, markeer Paar: origineel en Paar: vertaald — het wordt het geheugen en de woordenlijst van de vertaling.",
  "y73": "Talenpaar: {0} uitgelijnde fragmenten werden geheugen en {1} termen kwamen in de woordenlijst.",
  "f102": "In batch: upload meerdere hoofdstukken tegelijk (CBZ, ZIP of PDF per hoofdstuk, of een ZIP met één map per hoofdstuk). De wachtrij vertaalt hoofdstuk voor hoofdstuk, downloadt elk hoofdstuk zodra het klaar is en verliest de rest niet als er één mislukt.",
- "f103": "Paarbibliotheek: upload hetzelfde boek of hoofdstuk in beide talen, markeer Paar: origineel en Paar: vertaald — het wordt het geheugen en de woordenlijst van de vertaling."
+ "f103": "Paarbibliotheek: upload hetzelfde boek of hoofdstuk in beide talen, markeer Paar: origineel en Paar: vertaald — het wordt het geheugen en de woordenlijst van de vertaling.",
+ "y74": "Hervatbare wachtrij: {0} hoofdstukken die al klaar waren op dit apparaat zijn overgeslagen; er ontbreken nog {1}.",
+ "y75": "Boeken in bulk: boek {0} van {1} ({2})...",
+ "y76": "Boeken in bulk klaar: {0} van {1} boeken. Ik heb elk boek gedownload zodra het klaar was.",
+ "x372": "Hervatbare wachtrij bewaard op dit apparaat: een klaar hoofdstuk wordt niet opnieuw vertaald.",
+ "f104": "Hervatbare wachtrij bewaard op dit apparaat: een klaar hoofdstuk wordt niet opnieuw vertaald.",
+ "y77": "Hervatbare wachtrij: {0} boeken die al klaar waren op dit apparaat zijn overgeslagen; er resteren nog {1}.",
+ "y78": "Boeken met een fout in de wachtrij: {0}. Overgebleven om opnieuw te proberen: {1}."
 }

@@ -623,5 +623,12 @@
  "x371": "Parbibliotek: ladda upp samma bok eller kapitel på båda språken, markera Par: original och Par: översatt — den blir minne och ordlista för översättningen.",
  "y73": "Språkpar: {0} anpassade segment blev minne och {1} termer lades till i ordlistan.",
  "f102": "I batch: ladda upp flera kapitel på en gång (CBZ, ZIP eller PDF per kapitel, eller en ZIP med en mapp per kapitel). Kön översätter kapitel för kapitel, laddar ner varje när det är klart och förlorar inte resten om ett misslyckas.",
- "f103": "Parbibliotek: ladda upp samma bok eller kapitel på båda språken, markera Par: original och Par: översatt — den blir minne och ordlista för översättningen."
+ "f103": "Parbibliotek: ladda upp samma bok eller kapitel på båda språken, markera Par: original och Par: översatt — den blir minne och ordlista för översättningen.",
+ "y74": "Återupptagbar kö: {0} kapitel som redan är klara på den här enheten hoppades över; {1} återstår.",
+ "y75": "Böcker i batch: bok {0} av {1} ({2})...",
+ "y76": "Böcker i batch klara: {0} av {1} böcker. Jag laddade ner var och en när den blev klar.",
+ "x372": "Återupptagbar kö sparad på den här enheten: ett klart kapitel översätts inte igen.",
+ "f104": "Återupptagbar kö sparad på den här enheten: ett klart kapitel översätts inte igen.",
+ "y77": "Återupptagbar kö: {0} böcker som redan är klara på den här enheten hoppades över; {1} återstår.",
+ "y78": "Misslyckade böcker i kön: {0}. De lämnades för att försökas igen: {1}."
 }

@@ -623,5 +623,12 @@
  "x371": "Ithala leencwadi elisibini: layisha incwadi enye okanye isahluko esinye ngeelwimi zombini, phawula Isibini: eyokuqala kunye Isibini: eguqulelweyo — iba yinkumbulo kunye negama-gama loguqulelo.",
  "y73": "Isibini seelwimi: {0} iziqwengana ezilungelelanisiweyo ziye zaba yinkumbulo kwaye {1} amagama angenile kwigama-gama.",
  "f102": "Ngeqela: layisha izahluko ezininzi ngaxeshanye (i-CBZ, i-ZIP okanye i-PDF ngesahluko ngasinye, okanye i-ZIP enefolda ngesahluko ngasinye). Umgca uguqulela isahluko ngesahluko, ukhuphela ngasinye xa silungile kwaye awuphulukani nentsalela ukuba esinye siyasilela.",
- "f103": "Ithala leencwadi elisibini: layisha incwadi enye okanye isahluko esinye ngeelwimi zombini, phawula Isibini: eyokuqala kunye Isibini: eguqulelweyo — iba yinkumbulo kunye negama-gama loguqulelo."
+ "f103": "Ithala leencwadi elisibini: layisha incwadi enye okanye isahluko esinye ngeelwimi zombini, phawula Isibini: eyokuqala kunye Isibini: eguqulelweyo — iba yinkumbulo kunye negama-gama loguqulelo.",
+ "y74": "Umgca onokuqalwa kwakhona: {0} izahluko esele zigqityiwe kule divaysi zitsityiwe; kusekho {1}.",
+ "y75": "Iincwadi ngeqela: incwadi {0} kwezi-{1} ({2})...",
+ "y76": "Iincwadi ngeqela zigqityiwe: {0} kwezi-{1} iincwadi. Ndikhuphele nganye xa igqityiwe.",
+ "x372": "Umgca onokuqalwa kwakhona ugcinwe kule divaysi: isahluko esigqityiweyo asiguqulelwa kwakhona.",
+ "f104": "Umgca onokuqalwa kwakhona ugcinwe kule divaysi: isahluko esigqityiweyo asiguqulelwa kwakhona.",
+ "y77": "Uluhlu olunokuphinda luqalwe: iincwadi ezingu-{0} esele zilungile kule sixhobo zitsibiwe; eziseleyo ngu-{1}.",
+ "y78": "Iincwadi ezisileleyo kuluhlu: {0}. Zishiyelwe ukuba ziphinde zizanywe: {1}."
 }

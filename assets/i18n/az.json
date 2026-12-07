@@ -623,5 +623,12 @@
  "x371": "Cüt kitabxana: eyni kitabı və ya fəsli hər iki dildə yükləyin, Cüt: orijinal və Cüt: tərcümə olunmuş kimi işarələyin — o, tərcümənin yaddaşına və lüğətinə çevrilir.",
  "y73": "Dil cütü: {0} uyğunlaşdırılmış hissə yaddaşa çevrildi və {1} termin lüğətə daxil oldu.",
  "f102": "Toplu şəkildə: bir neçə fəsli birdən yükləyin (hər fəsil üçün CBZ, ZIP və ya PDF, yaxud hər fəsil üçün bir qovluq olan bir ZIP). Növbə fəsilləri bir-bir tərcümə edir, hazır olduqca hər birini yükləyir və biri alınmasa, qalanını itirmir.",
- "f103": "Cüt kitabxana: eyni kitabı və ya fəsli hər iki dildə yükləyin, Cüt: orijinal və Cüt: tərcümə olunmuş kimi işarələyin — o, tərcümənin yaddaşına və lüğətinə çevrilir."
+ "f103": "Cüt kitabxana: eyni kitabı və ya fəsli hər iki dildə yükləyin, Cüt: orijinal və Cüt: tərcümə olunmuş kimi işarələyin — o, tərcümənin yaddaşına və lüğətinə çevrilir.",
+ "y74": "Davam etdirilə bilən növbə: bu cihazda artıq hazır olan {0} fəsil ötürüldü; {1} qalıb.",
+ "y75": "Toplu kitablar: {0}-ci kitab, cəmi {1} kitabdan ({2})...",
+ "y76": "Toplu kitablar hazırdır: {1} kitabdan {0}-i. Hər birini hazır olan kimi yüklədim.",
+ "x372": "Davam etdirilə bilən növbə bu cihazda saxlanılıb: hazır fəsil yenidən tərcümə olunmur.",
+ "f104": "Davam etdirilə bilən növbə bu cihazda saxlanılıb: hazır fəsil yenidən tərcümə olunmur.",
+ "y77": "Davam etdirilə bilən növbə: bu cihazda artıq hazır olan {0} kitab ötürüldü; {1} qaldı.",
+ "y78": "Növbədə xəta olan kitablar: {0}. Yenidən cəhd etmək üçün qaldılar: {1}."
 }

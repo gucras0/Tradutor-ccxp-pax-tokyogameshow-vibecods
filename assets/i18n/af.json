@@ -623,5 +623,12 @@
  "x371": "Biblioteek in paar: laai dieselfde boek of hoofstuk in albei tale op, merk Paar: oorspronklike en Paar: vertaalde — dit word geheue en woordelys van die vertaling.",
  "y73": "Taalpaar: {0} belynde uittreksels het geheue geword en {1} terme het die woordelys binnegegaan.",
  "f102": "In bondel: laai verskeie hoofstukke gelyk op (CBZ, ZIP of PDF per hoofstuk, of een ZIP met 'n vouer per hoofstuk). Die tou vertaal hoofstuk vir hoofstuk, laai elkeen af wanneer dit gereed is en verloor nie die res as een misluk nie.",
- "f103": "Biblioteek in paar: laai dieselfde boek of hoofstuk in albei tale op, merk Paar: oorspronklike en Paar: vertaalde — dit word geheue en woordelys van die vertaling."
+ "f103": "Biblioteek in paar: laai dieselfde boek of hoofstuk in albei tale op, merk Paar: oorspronklike en Paar: vertaalde — dit word geheue en woordelys van die vertaling.",
+ "y74": "Hervatbare tou: {0} hoofstukke wat reeds op hierdie toestel gereed is, is oorgeslaan; {1} ontbreek nog.",
+ "y75": "Boeke in grootmaat: boek {0} van {1} ({2})...",
+ "y76": "Boeke in grootmaat gereed: {0} van {1} boeke. Ek het elkeen afgelaai sodra dit gereed was.",
+ "x372": "Hervatbare tou op hierdie toestel gestoor: 'n voltooide hoofstuk word nie weer vertaal nie.",
+ "f104": "Hervatbare tou op hierdie toestel gestoor: 'n voltooide hoofstuk word nie weer vertaal nie.",
+ "y77": "Hervatbare tou: {0} boeke wat reeds op hierdie toestel gereed is, is oorgeslaan; {1} bly oor.",
+ "y78": "Boeke met foute in die tou: {0}. Hulle bly oor om weer te probeer: {1}."
 }

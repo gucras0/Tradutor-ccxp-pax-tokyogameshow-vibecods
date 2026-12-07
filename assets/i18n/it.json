@@ -623,5 +623,12 @@
  "x371": "Biblioteca in coppia: carica lo stesso libro o capitolo in entrambe le lingue, contrassegna Coppia: originale e Coppia: tradotto — diventa memoria e glossario della traduzione.",
  "y73": "Coppia di lingue: {0} passaggi allineati sono diventati memoria e {1} termini sono entrati nel glossario.",
  "f102": "In blocco: carica più capitoli in una volta (CBZ, ZIP o PDF per capitolo, oppure un unico ZIP con una cartella per capitolo). La coda traduce capitolo per capitolo, scarica ciascuno quando è pronto e non perde il resto se uno fallisce.",
- "f103": "Biblioteca in coppia: carica lo stesso libro o capitolo in entrambe le lingue, contrassegna Coppia: originale e Coppia: tradotto — diventa memoria e glossario della traduzione."
+ "f103": "Biblioteca in coppia: carica lo stesso libro o capitolo in entrambe le lingue, contrassegna Coppia: originale e Coppia: tradotto — diventa memoria e glossario della traduzione.",
+ "y74": "Coda riprendibile: {0} capitoli già pronti su questo dispositivo sono stati saltati; ne mancano {1}.",
+ "y75": "Libri in blocco: libro {0} di {1} ({2})...",
+ "y76": "Libri in blocco pronti: {0} libri su {1}. Ho scaricato ciascuno man mano che era pronto.",
+ "x372": "Coda riprendibile salvata su questo dispositivo: un capitolo pronto non viene tradotto di nuovo.",
+ "f104": "Coda riprendibile salvata su questo dispositivo: un capitolo pronto non viene tradotto di nuovo.",
+ "y77": "Coda riprendibile: {0} libri già pronti su questo dispositivo sono stati saltati; ne mancano {1}.",
+ "y78": "Libri con errore nella coda: {0}. Sono rimasti da riprovare: {1}."
 }
