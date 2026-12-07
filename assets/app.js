@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=sorte1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=sorte1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=sorte1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=sorte1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=sorte1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=sorte1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=sorte1';
+import {AI_PROVIDERS} from './providers.js?v=kv2';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=kv2';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=kv2';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=kv2';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=kv2';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=kv2';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=kv2';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=sorte1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=kv2`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -98,12 +98,30 @@ async function applyStorySkin(){
 const storyBtn=$('story-toggle');
 if(storyBtn)storyBtn.onclick=async()=>{storySkin=!storySkin;try{localStorage.setItem('tradutor-skin-v1',storySkin?'historia':'utilitario')}catch{}await applyStorySkin();render()};
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
-// Eventos em lote (economia de KV): junta por 3s e manda um POST só;
-// ao sair da página, descarrega o que tiver.
-const statsQueue=[];let statsTimer=null;
-function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
-function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,...(aparelho?{aparelho}:{}),...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
-addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
+// Economia de KV (escritas são o gargalo do plano gratuito): a fila
+// mora no aparelho e sai em lote grande — no máximo um POST a cada
+// 5 min por aparelho, ou 25 eventos, ou ao sair da página. Esconder
+// a aba (trocar de app no Android) não manda nada. Cada evento leva
+// o dia em que aconteceu, então atrasar o envio não muda o número:
+// só atrasa, sem maquiar. Desligar a estatística joga a fila fora.
+const STATS_QUEUE_KEY='tradutor-stats-fila-v1',STATS_SENT_KEY='tradutor-stats-ultimo-envio-v1';
+const statsQueue=(()=>{try{const q=JSON.parse(localStorage.getItem(STATS_QUEUE_KEY)||'[]');return Array.isArray(q)?q.slice(-500):[]}catch{return[]}})();
+let statsLastSent=(()=>{try{return Number(localStorage.getItem(STATS_SENT_KEY))||0}catch{return 0}})();
+function saveStatsQueue(){try{statsQueue.length?localStorage.setItem(STATS_QUEUE_KEY,JSON.stringify(statsQueue.slice(-500))):localStorage.removeItem(STATS_QUEUE_KEY)}catch{}}
+function flushStats(force=false){try{
+ if(!statsQueue.length)return;
+ if(!shouldSendStats({storage:localStorage,nav:navigator})){statsQueue.length=0;saveStatsQueue();return}
+ const now=Date.now();
+ if(!force&&statsQueue.length<25&&now-statsLastSent<300000)return; // lote ainda pequeno e envio recente: espera
+ const events=statsQueue.splice(0,200);saveStatsQueue();statsLastSent=now;
+ try{localStorage.setItem(STATS_SENT_KEY,String(now))}catch{}
+ fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true})
+  .then(r=>{if(!r.ok)throw new Error('stats')})
+  .catch(()=>{statsQueue.unshift(...events);saveStatsQueue()}); // falhou: volta pra fila, conta na próxima
+}catch{}}
+function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
+setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
+addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.length>=25)flushStats(true)});
 const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0}};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
@@ -198,13 +216,13 @@ function renderUploads(){
  priv.append(el('strong','Privacidade neste aparelho'),
   el('small','A estatística é só contador agregado e anônimo — e mesmo assim você pode desligar. Biblioteca, memória, retomada e grafo ficam só aqui; guardar sozinho também desliga. Exportar e apagar tudo é aqui, sem pedir licença.'));
  const mkToggle=(label,checked,onchange)=>{const l=el('label');const t=el('input');t.type='checkbox';t.checked=checked;t.onchange=()=>onchange(t.checked);l.append(t,document.createTextNode(' '+label));return l};
- priv.append(mkToggle('Não enviar estatística',statsOptedOut(localStorage),off=>{setStatsOptOut(localStorage,off);if(off)statsQueue.length=0;render()}),
+ priv.append(mkToggle('Não enviar estatística',statsOptedOut(localStorage),off=>{setStatsOptOut(localStorage,off);if(off){statsQueue.length=0;saveStatsQueue()}render()}),
   mkToggle('Não guardar sozinho neste aparelho',autoSaveOff(localStorage),off=>{setAutoSaveOff(localStorage,off);render()}));
  const privRow=el('div',null,'grid');
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=sorte1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=kv2')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};

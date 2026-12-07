@@ -19,7 +19,7 @@ fechadura.
 | Biblioteca local | IndexedDB do seu navegador | Para lugar nenhum | Até você apagar, exportar ou limpar os dados do site |
 | Memória de tradução e retomada | IndexedDB do seu navegador | Para lugar nenhum | Idem. Dá para desligar o guardar sozinho |
 | Grafo do Aprender com o livro | IndexedDB do seu navegador | Para lugar nenhum; suas respostas vão para a sua IA, como a conversa | Idem |
-| Estatísticas | Contadores agregados no Cloudflare KV | Um POST com evento sem nome: visita, tipo, línguas, formato, etapa do erro, aparelho na visita, país agregado | Totais agregados sem prazo; contadores por dia, 400 dias |
+| Estatísticas | Contadores agregados no Cloudflare KV | Eventos sem nome em lote (fila no aparelho, um POST a cada poucos minutos): visita, tipo, línguas, formato, etapa do erro, aparelho na visita, país agregado, dia do evento | Totais agregados sem prazo; contadores por dia, 400 dias |
 | Título do livro pesquisado | — | Nome do arquivo sem `.pdf` vira busca em Wikipédia, Wikidata, Open Library e links de fórum, para achar glossário aberto | Não guardamos; quem recebe a busca são esses sites |
 | Música de fundo | Player do YouTube incorporado | O YouTube sabe que o player tocou, como em qualquer site com vídeo dele | Regra do YouTube, não nossa |
 | Trocar a língua da interface | Google Tradutor no navegador | O Google recebe o texto da página para traduzir a interface | Regra do Google, não nossa |

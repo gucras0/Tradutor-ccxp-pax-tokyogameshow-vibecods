@@ -58,13 +58,15 @@ async function cachedBuffer(env, ctx, cacheUrl, kvKey) {
 
 // Estatísticas: eventos acumulam na memória do isolate e gravam em
 // lote (documento único: 1 get + 1 put por lote, não por evento).
-// Flush a cada 20s ou 50 eventos, o que vier primeiro.
+// Flush a cada 20s ou 200 eventos, o que vier primeiro. O lote
+// grande vem do cliente (fila no aparelho, um POST a cada 5 min);
+// aqui só junta o que cair no mesmo isolate na mesma janela.
 let pendingStats = [];
 let statsFlush = null;
 function queueStats(env, ctx, events) {
   if (!env?.STATS || !events.length) return;
   pendingStats.push(...events);
-  if (pendingStats.length >= 50) { flushStats(env, ctx); return; }
+  if (pendingStats.length >= 200) { flushStats(env, ctx); return; }
   if (statsFlush) return;
   statsFlush = new Promise(resolve => setTimeout(resolve, 20000)).then(() => flushStats(env, ctx, true));
   if (ctx?.waitUntil) ctx.waitUntil(statsFlush);
@@ -90,7 +92,7 @@ async function cachedText(ctx, cacheUrl, produce, headers) {
   const text = await produce();
   if (cache) {
     const put = cache.put(cacheUrl, new Response(text, {
-      headers: { 'Content-Type': headers['Content-Type'], 'Cache-Control': 'public, max-age=30' }
+      headers: { 'Content-Type': headers['Content-Type'], 'Cache-Control': 'public, max-age=300' }
     })).catch(() => {});
     if (ctx?.waitUntil) ctx.waitUntil(put);
   }
@@ -141,7 +143,7 @@ export default {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
         const body = await request.json().catch(() => ({}));
         const country = request.cf?.country || request.headers.get('CF-IPCountry');
-        const raw = Array.isArray(body.events) ? body.events.slice(0, 50) : [body];
+        const raw = Array.isArray(body.events) ? body.events.slice(0, 200) : [body];
         const events = raw.map(e => sanitizeStatEvent(e, country)).filter(Boolean);
         if (!events.length) return json({ ok: false, error: { message: 'Evento inválido.' } }, 400);
         queueStats(env, ctx, events);
@@ -150,19 +152,19 @@ export default {
       if (url.pathname === '/v1/stats' && request.method === 'GET') {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
         return cachedText(ctx, url.origin + '/v1/stats', async () => JSON.stringify({ ok: true, stats: await readStats(env.STATS) }),
-          { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=30' });
+          { ...cors, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
       }
       if ((['/statistics.md','/statistics.txt','/stats.md','/stats.txt'].includes(url.pathname)) && request.method === 'GET') {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
         const md = url.pathname.endsWith('.md');
         return cachedText(ctx, url.origin + url.pathname, async () => statsSummaryText(await readStats(env.STATS), md),
-          { ...cors, 'Content-Type': (md ? 'text/markdown' : 'text/plain') + '; charset=utf-8', 'Content-Disposition': `attachment; filename="sumula-estatisticas-tradutor.${md ? 'md' : 'txt'}"`, 'Cache-Control': 'public, max-age=30' });
+          { ...cors, 'Content-Type': (md ? 'text/markdown' : 'text/plain') + '; charset=utf-8', 'Content-Disposition': `attachment; filename="sumula-estatisticas-tradutor.${md ? 'md' : 'txt'}"`, 'Cache-Control': 'public, max-age=300' });
       }
       if (['/statistics','/estatisticas','/stats'].includes(url.pathname) && request.method === 'GET') {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
         const lang = url.searchParams.get('lang') || (request.headers.get('Accept-Language') || 'pt').slice(0, 2);
         return cachedText(ctx, url.origin + '/statistics?lang=' + lang, async () => statsPanelHtml(await readStats(env.STATS), lang),
-          { ...cors, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=30' });
+          { ...cors, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
       }
       if (request.method !== 'POST') return json({ ok: false, error: { message: 'Método não permitido.' } }, 405);
       const body = await request.json();

@@ -13,10 +13,17 @@ const clean = (v, list) => list.includes(v) ? v : null;
 // Quem digitar outra coisa no campo não vira contador com nome próprio.
 const lang = v => typeof v === 'string' && !/[0-9@]/.test(v) ? v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || null : null;
 
-export function sanitizeStatEvent(body = {}, country = null) {
+export function sanitizeStatEvent(body = {}, country = null, now = new Date()) {
   const event = clean(body.event, STAT_EVENTS);
   if (!event) return null;
   const out = { event };
+  // Dia em que o evento aconteceu (o cliente manda em lote atrasado
+  // para economizar KV): válido só dentro da retenção, sem futuro.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(body.dia || '')) {
+    const limite = new Date(now); limite.setUTCDate(limite.getUTCDate() - 400);
+    const amanha = new Date(now); amanha.setUTCDate(amanha.getUTCDate() + 1);
+    if (body.dia >= limite.toISOString().slice(0, 10) && body.dia <= amanha.toISOString().slice(0, 10)) out.dia = body.dia;
+  }
   const tipo = clean(body.tipo, TIPOS); if (tipo) out.tipo = tipo;
   const formato = clean(String(body.formato || '').toLowerCase(), FORMATOS); if (formato) out.formato = formato;
   const etapa = clean(body.etapa, ETAPAS); if (etapa) out.etapa = etapa;
@@ -30,7 +37,7 @@ export function sanitizeStatEvent(body = {}, country = null) {
 
 // Chaves de contador derivadas do evento já saneado.
 export function statCounterKeys(ev, date = new Date()) {
-  const dia = date.toISOString().slice(0, 10);
+  const dia = ev.dia || date.toISOString().slice(0, 10); // dia do evento, não do envio em lote
   const keys = [`ev:${ev.event}`, `dia:${dia}:${ev.event}`];
   if (ev.tipo) keys.push(`tipo:${ev.tipo}:${ev.event}`);
   if (ev.event === 'comecou' && ev.origem && ev.destino) keys.push(`par:${ev.origem}>${ev.destino}`);
@@ -168,7 +175,7 @@ export function statsPanelHtml(stats, lang = 'pt') {
 function paused(){return manual||document.hidden||failed}
 var blocked=false;function tryPlay(){if(paused())return;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){blocked=true;paint()})}
 function paint(){var show=!failed;v.style.opacity=show?'1':'0';img.style.opacity=show?'0':'1';v.setAttribute('aria-pressed',String(manual));if(blocked&&!manual){btn.textContent='▶';btn.style.opacity='1'}if(paused())v.pause()}
-function load(){failed=false;blocked=false;v.poster=base+imgs[i]+'.svg';img.src=base+imgs[i]+'.svg';var vb='https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';v.innerHTML='<source src="'+vb+imgs[i]+'.webm?v=sorte1" type="video/webm; codecs=vp9"><source src="'+vb+imgs[i]+'.mp4?v=sorte1" type="video/mp4">';v.load();tryPlay();paint()}
+function load(){failed=false;blocked=false;v.poster=base+imgs[i]+'.svg';img.src=base+imgs[i]+'.svg';var vb='https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';v.innerHTML='<source src="'+vb+imgs[i]+'.webm?v=kv2" type="video/webm; codecs=vp9"><source src="'+vb+imgs[i]+'.mp4?v=kv2" type="video/mp4">';v.load();tryPlay();paint()}
 function schedule(){clearTimeout(timer);paint();tryPlay();if(paused())return;started=Date.now();timer=setTimeout(function(){i=(i+1)%imgs.length;remaining=30000;load();schedule()},remaining)}
 function freeze(){if(timer&&started)remaining=Math.max(500,remaining-(Date.now()-started));clearTimeout(timer);timer=null;paint()}
 v.addEventListener('error',function(e){if(e.target===v||e.target===v.lastElementChild){failed=true;paint()}},true);v.addEventListener('playing',function(){blocked=false;failed=false;paint()});v.addEventListener('canplay',tryPlay);document.addEventListener('pointerdown',function(e){if(e.target===btn||e.target===v)return;if(blocked&&!manual){blocked=false;tryPlay()}});v.style.cursor='pointer';v.title='Toque para pausar ou retomar o filme';var iconTimer=null;function flash(s){btn.textContent=s;btn.style.opacity='1';clearTimeout(iconTimer);iconTimer=setTimeout(function(){if(!blocked)btn.style.opacity='0'},750)}v.setAttribute('role','button');v.setAttribute('tabindex','0');v.setAttribute('aria-label','Filme das cenas de Moema: toque para pausar ou retomar');v.addEventListener('click',function(){if(blocked&&!manual){blocked=false;flash('▶');schedule();return}manual=!manual;flash(manual?'⏸':'▶');manual?freeze():schedule()});
@@ -176,7 +183,7 @@ document.addEventListener('visibilitychange',function(){document.hidden?freeze()
 <p style="text-align:center"><small>Luria confere os números crus no hall do elevador. Imagem própria desta página, gerada por IA: cena impossível e ficcional, não é foto real nem encontro histórico.</small></p>
 <h1>📊 ${titulo}</h1>
 <p>Período exato dos dados: <b>${stats.periodo ? `${stats.periodo.inicio} a ${stats.periodo.fim}` : 'sem dados ainda (0 eventos)'}</b>. Números crus, zeros incluídos, percentuais sempre com numerador/denominador.</p>
-<p>Contadores agregados e anônimos. Sem IP, sem nome, sem fingerprint, sem conteúdo de livro, sem chave, sem localização precisa — só país agregado. Aviso honesto: acessos simultâneos podem subcontar um pouco (o contador é soma simples, sem maquiagem).</p>
+<p>Contadores agregados e anônimos. Sem IP, sem nome, sem fingerprint, sem conteúdo de livro, sem chave, sem localização precisa — só país agregado. Aviso honesto: acessos simultâneos podem subcontar um pouco e os eventos chegam em lote, então o número pode atrasar alguns minutos (o contador é soma simples, sem maquiagem).</p>
 <div class="cards">
 <div class="card"><b>${e.visita || 0}</b>visitas</div>
 <div class="card"><b>${e.comecou || 0}</b>começaram</div>
