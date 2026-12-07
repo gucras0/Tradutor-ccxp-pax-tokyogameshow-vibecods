@@ -1,0 +1,12 @@
+import assert from 'node:assert';
+import {buildIndex,searchIndex} from '../assets/busca.js';
+import {isReaderFile,MANGA_OCR_OPTION} from '../assets/leitor.js';
+import {lanczosKernel,resizeLanczosPixels} from '../assets/manga.js';
+const docs=[{name:'a.md',text:'combate dano armadura'},{name:'b.md',text:'bolo cenoura chocolate'}];
+assert.equal(searchIndex(buildIndex(docs),'dano')[0].item.name,'a.md');
+assert.ok(isReaderFile('livro.epub')&&isReaderFile('x.cbz')&&!isReaderFile('x.pdf'));
+assert.match(MANGA_OCR_OPTION.peso,/117 MB/);assert.match(MANGA_OCR_OPTION.aviso,/nunca padrão/);
+assert.equal(lanczosKernel(0),1);assert.equal(lanczosKernel(3),0);
+const px=new Uint8ClampedArray([255,0,0,255, 0,0,255,255]);
+const up=resizeLanczosPixels(px,2,1,4,2);assert.equal(up.length,4*2*4);
+console.log('leitor-busca.test.mjs OK — foliate declarado, Pagefind local, Lanczos');

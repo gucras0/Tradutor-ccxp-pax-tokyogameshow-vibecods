@@ -1,0 +1,18 @@
+import assert from 'node:assert';
+import {reorderBubble,moveBubble,enforceGlossaryNames,comicInfoXml,COMIC_FONTS} from '../assets/manga.js';
+import {parseTime,formatTime,parseSubtitles,exportSubtitles,shiftCues,fixOverlaps,cueStats,speakersOf} from '../assets/legendas.js';
+assert.deepEqual(reorderBubble([{t:1},{t:2},{t:3}],0,2).map(x=>x.t),[2,3,1]);
+const b={bbox:{x0:10,y0:10,x1:50,y1:30}};moveBubble(b,5,-2);assert.equal(b.bbox.x0,15);
+assert.equal(enforceGlossaryNames('smite neles',[{original:'smite',translation:'Ferir'}]),'Ferir neles');
+assert.match(comicInfoXml({title:'X',pages:3}),/<PageCount>3<\/PageCount>/);
+assert.ok(COMIC_FONTS.quadrinhos.includes('Comic'));
+const doc=parseSubtitles('1\n00:00:01,000 --> 00:00:03,500\nMARIA: Olá mundo\n\n2\n00:00:03,000 --> 00:00:03,400\nFala rápida demais para ler aqui agora mesmo\n','x.srt');
+shiftCues(doc,500);assert.equal(doc.cues[0].start,'00:00:01,500');
+const fixed=fixOverlaps(doc);assert.ok(fixed.fixed>=1);
+assert.ok(parseTime(doc.cues[0].end)<=parseTime(doc.cues[1].start));
+assert.ok(cueStats(doc).some(s=>s.warnings.length));
+assert.equal(formatTime(3723004),'01:02:03,004');
+const ass=parseSubtitles('[Script Info]\nTitle: x\n\n[V4+ Styles]\nFormat: Name, Fontname\nStyle: Default,Arial\n\n[Events]\nFormat: Layer, Start, End, Style, Name, Text\nDialogue: 0,0:00:01.00,0:00:03.00,Default,Maria,Olá\\N mundo\n','x.ass');
+assert.deepEqual(speakersOf(ass),['Maria']);
+shiftCues(ass,1000);assert.match(exportSubtitles(ass),/0:00:02\.00,0:00:04\.00,Default,Maria/);
+console.log('quad-legendas.test.mjs OK — balões, CBZ metadados, sincronia/CPS/ASS');

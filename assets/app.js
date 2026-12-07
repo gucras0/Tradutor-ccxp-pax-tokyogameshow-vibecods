@@ -1,14 +1,14 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=local1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=local1';
-import {createFilm} from './filme.js?v=local1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=local1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=local1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=local1';
+import {AI_PROVIDERS} from './providers.js?v=leitor1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=leitor1';
+import {createFilm} from './filme.js?v=leitor1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=leitor1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=leitor1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=leitor1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=local1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=leitor1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -109,7 +109,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=local1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=leitor1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -152,18 +152,70 @@ function renderAudiobookCard(){
  return audio;
 }
 function renderReviewCard(){
- const {bubbles,page,total,resolve}=state.review;
+ const review=state.review;
  const card=el('div',null,'card');
- card.append(el('strong',`Confira o OCR e a tradução — página ${page} de ${total} (edite antes de desenhar)`));
- const edits=bubbles.map(b=>{
-  const wrap=el('div',null,'upload-row');
-  wrap.append(el('small',`Original OCR${b.confidence!=null?` (${Math.round(b.confidence)}%${b.retried?', 2ª passada':''})`:''}: ${b.text}`));
-  const text=el('textarea');text.value=b.translation||'';text.rows=2;
-  const type=el('select');type.innerHTML='<option value="fala">Fala (desenha no balão)</option><option value="onomatopeia">Onomatopeia (arte intacta + rodapé)</option>';type.value=b.type||'fala';
-  wrap.append(text,type);card.append(wrap);
-  return {text,type,original:b.text};
+ card.append(el('strong',`Mapa de balões — página ${review.page} de ${review.total}`),
+  el('small','Revisão lado a lado: arraste para mudar a ordem de leitura (ou use ↑ ↓), mexa na posição com as setas, edite a tradução. A limpeza do texto usa a cor ao redor do balão.'));
+ const font=el('select');font.innerHTML='<option value="quadrinhos">Fonte de quadrinhos</option><option value="manga">Fonte mangá</option><option value="classica">Fonte clássica</option>';font.value=state.comicFont||'quadrinhos';font.onchange=()=>state.comicFont=font.value;
+ card.append(font);
+ const upLabel=el('label');const up=el('input');up.type='checkbox';up.checked=state.upscale!==false;up.onchange=()=>state.upscale=up.checked;
+ upLabel.append(up,document.createTextNode(' Upscale Lanczos leve em página pequena'));card.append(upLabel);
+ const ocrInput=el('input');ocrInput.type='file';ocrInput.accept='image/*';
+ ocrInput.onchange=async()=>{try{const l=await load('leitor');state.status='manga-ocr opcional (~117 MB na primeira vez)…';render();const text=await l.mangaOcrLocal(ocrInput.files[0],{onProgress:m=>{state.status=m;render()}});state.status='manga-ocr: '+text.slice(0,400)}catch(e){state.status='Parou aqui: '+e.message}render()};
+ card.append(el('small','OCR mangá especializado opcional (~117 MB, nunca padrão):'),ocrInput);
+ review.bubbles.forEach((b,i)=>{
+  const wrap=el('div',null,'upload-row');wrap.draggable=true;
+  wrap.ondragstart=e=>e.dataTransfer.setData('text/plain',String(i));
+  wrap.ondragover=e=>e.preventDefault();
+  wrap.ondrop=e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const [item]=review.bubbles.splice(from,1);review.bubbles.splice(i,0,item);render()};
+  const cols=el('div',null,'grid');
+  const original=el('small',`${i+1}. Original${b.confidence!=null?` (OCR ${Math.round(b.confidence)}%)`:''}: ${b.text}`);
+  const text=el('textarea');text.value=b.translation||'';text.rows=2;text.oninput=()=>b.translation=text.value;
+  cols.append(original,text);
+  const type=el('select');type.innerHTML='<option value="fala">Fala (desenha no balão)</option><option value="onomatopeia">Onomatopeia (arte intacta + rodapé)</option>';type.value=b.type||'fala';type.onchange=()=>b.type=type.value;
+  const row=el('div',null,'grid');
+  const swap=j=>{if(j<0||j>=review.bubbles.length)return;[review.bubbles[i],review.bubbles[j]]=[review.bubbles[j],review.bubbles[i]];render()};
+  const nudge=(dx,dy)=>{if(b.bbox)b.bbox={x0:b.bbox.x0+dx,y0:b.bbox.y0+dy,x1:b.bbox.x1+dx,y1:b.bbox.y1+dy};render()};
+  row.append(button('↑ ordem',()=>swap(i-1),'secondary'),button('↓ ordem',()=>swap(i+1),'secondary'),
+   button('← posição',()=>nudge(-12,0),'secondary'),button('→ posição',()=>nudge(12,0),'secondary'),
+   button('↑ posição',()=>nudge(0,-12),'secondary'),button('↓ posição',()=>nudge(0,12),'secondary'));
+  wrap.append(cols,type,row);card.append(wrap);
  });
- card.append(button('Continuar e desenhar',()=>{const out=edits.map(e=>({text:e.original,translation:e.text.value,type:e.type.value}));state.review=null;resolve(out)}));
+ card.append(button('Continuar e desenhar',()=>{const out=review.bubbles.map(b=>({text:b.text,originalText:b.text,translation:b.translation,type:b.type,bbox:b.bbox}));state.review=null;review.resolve(out)}));
+ return card;
+}
+// Oficina de legendas: sincronia, sobreposição, duração, CPS, falante/ASS,
+// revisão junto do vídeo local e Whisper local opcional.
+function renderSubtitleToolsCard(){
+ const card=el('div',null,'card');
+ card.append(el('strong','Oficina de legendas'),
+  el('small','Suba uma legenda para deslocar a sincronia, consertar sobreposição/duração e conferir a leitura por segundo. Com vídeo local, a fala atual aparece junto. Nada sai do aparelho.'));
+ const subInput=el('input');subInput.type='file';subInput.accept='.srt,.vtt,.ass,.ssa';
+ const videoInput=el('input');videoInput.type='file';videoInput.accept='video/*';
+ const out=el('div');
+ const show=async()=>{
+  const leg=await load('legendas');const doc=state.subtitleDoc;if(!doc)return;
+  const stats=leg.cueStats(doc);const warn=stats.filter(s=>s.warnings.length);
+  out.replaceChildren(el('small',`${doc.cues.length} falas · falantes: ${leg.speakersOf(doc).join(', ')||'—'} · ${warn.length} com aviso de leitura/duração.`),
+   ...warn.slice(0,12).map(s=>el('small',`⚠ ${s.index}. ${s.start} (${s.cps} caracteres/segundo): ${s.warnings.join('; ')}`)));
+ };
+ subInput.onchange=async()=>{try{const leg=await load('legendas');state.subtitleDoc=leg.parseSubtitles(await subInput.files[0].text(),subInput.files[0].name);state.subtitleName=subInput.files[0].name;await show()}catch(e){state.status=e.message}render()};
+ const row=el('div',null,'grid');
+ const shift=ms=>async()=>{const leg=await load('legendas');if(state.subtitleDoc){leg.shiftCues(state.subtitleDoc,ms);await show();render()}};
+ row.append(button('−0,5s sincronia',shift(-500),'secondary'),button('+0,5s sincronia',shift(500),'secondary'),
+  button('Consertar sobreposição/duração',async()=>{const leg=await load('legendas');if(state.subtitleDoc){const r=leg.fixOverlaps(state.subtitleDoc);state.status=`Sobreposição/duração: ${r.fixed} ajustes.`;await show()}render()},'secondary'),
+  button('Baixar legenda ajustada',async()=>{const leg=await load('legendas');if(state.subtitleDoc)download(state.subtitleName||'legenda.srt',new TextEncoder().encode(leg.exportSubtitles(state.subtitleDoc)),'text/plain')},'secondary'));
+ const whisperInput=el('input');whisperInput.type='file';whisperInput.accept='audio/*,video/*';
+ whisperInput.onchange=async()=>{try{const l=await load('local-ia');state.status='Transcrevendo no aparelho (Whisper local, ~40–150 MB na primeira vez)…';render();const text=await l.transcribeLocal(whisperInput.files[0],{onProgress:m=>{state.status=m;render()}});state.status='Transcrição local: '+text.slice(0,600)}catch(e){state.status='Parou aqui: '+e.message}render()};
+ card.append(el('small','Legenda:'),subInput,row,out,
+  el('small','Vídeo para revisar junto (fica no aparelho):'),videoInput,
+  el('small','Transcrever áudio/vídeo local (Whisper opcional):'),whisperInput);
+ videoInput.onchange=()=>{
+  const video=document.createElement('video');video.controls=true;video.style.width='100%';video.src=URL.createObjectURL(videoInput.files[0]);
+  const now=el('p','');
+  video.ontimeupdate=async()=>{const leg=await load('legendas');const ms=video.currentTime*1000;const cue=(state.subtitleDoc?.cues||[]).find(c=>leg.parseTime(c.start)<=ms&&ms<=leg.parseTime(c.end));now.textContent=cue?`${cue.speaker?cue.speaker+': ':''}${cue.text}`:''};
+  card.append(video,now);
+ };
  return card;
 }
 // Aprender com o livro: diagnóstico -> passo a passo (prever, explicar,
@@ -359,6 +411,20 @@ function renderLearnCard(){
 // Revisão lado a lado, glossário vivo, conferência e memória local:
 // depois de traduzir (ou retomar), a pessoa confere parte por parte,
 // edita e reexporta sem traduzir de novo.
+function renderReaderCard(){
+ const card=el('div',null,'card');
+ card.append(el('strong','Ler o livro aqui (foliate-js)'),
+  el('small','EPUB, MOBI ou CBZ abrem no navegador. O leitor só baixa quando você abre um livro; o arquivo não sai do aparelho.'));
+ const input=el('input');input.type='file';input.accept='.epub,.mobi,.azw3,.cbz,.fb2';
+ const mount=el('div');
+ input.onchange=async()=>{try{const l=await load('leitor');await l.openReader(input.files[0],mount,{onProgress:m=>{state.status=m;render()}});state.status='Livro aberto no leitor local.'}catch(e){state.status='Parou aqui: '+e.message}render()};
+ const searchInput=el('input');searchInput.type='search';searchInput.placeholder='Buscar na biblioteca (índice local tipo Pagefind)…';
+ const results=el('div');
+ searchInput.oninput=async()=>{const b=await load('busca');const hits=b.searchIndex(b.buildIndex(state.library),searchInput.value);
+  results.replaceChildren(...hits.map(h=>el('small',`${h.item.name} — ${h.snippet}`)))};
+ card.append(input,mount,el('small','Busca estática local na biblioteca:'),searchInput,results);
+ return card;
+}
 function renderBookToolsCard(){
  const wrap=el('div');
  const mem=el('div',null,'card');
@@ -492,7 +558,8 @@ function render(){
   paintFormats();formatsCard.append(formatsTable,formatSummary);
   if(state.review)c.append(renderReviewCard());
   if(state.type==='aprender')c.append(renderLearnCard());
-  else if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard(),renderBookToolsCard());
+  else if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard(),renderReaderCard(),renderBookToolsCard());
+  if(state.type==='legenda')c.append(renderSubtitleToolsCard());
   else c.append(el('div',TYPES[state.type].hint,'card'));
   const p=el('progress');p.max=100;p.value=state.progress;p.setAttribute('aria-label','Andamento');
   const statusEl=el('div',state.status||'Aguardando a abertura do ritual.');statusEl.setAttribute('role','status');statusEl.setAttribute('aria-live','polite');c.append(p,statusEl,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
@@ -540,7 +607,7 @@ async function start(){
    const glossary=await loadGlossary(api,refs);
    const phases={detectando:'Detectando mangá ou quadrinhos',ocr:'OCR dos balões (contraste + 2ª passada nos fracos)',traduzindo:'Traduzindo balões',revisando:'Confira o OCR/tradução',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF'};
    const {makeManga}=await load('manga');
-   const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
+   const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,glossary,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,title:translate[0]?.name?.replace(/\.[^.]+$/,''),direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
    download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');
    if(result.pdfBytes)download('quadrinhos-traduzidos.pdf',result.pdfBytes,'application/pdf');
    download('relatorio-quadrinhos.md',new TextEncoder().encode(result.reportText),'text/markdown');

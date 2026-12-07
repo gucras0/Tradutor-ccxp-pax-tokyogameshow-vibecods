@@ -2,12 +2,12 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=musica16';
-import { createZip } from './zip.js?v=musica16';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=musica16';
-import { layoutBubble, wrapLines } from './layout.js?v=musica16';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=leitor1';
+import { createZip } from './zip.js?v=leitor1';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=leitor1';
+import { layoutBubble, wrapLines } from './layout.js?v=leitor1';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=musica16';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=leitor1';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -246,16 +246,16 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
 
-function drawBubble(ctx, bubble) {
+function drawBubble(ctx, bubble, font) {
   const pad = Math.max(6, (bubble.bbox.x1 - bubble.bbox.x0) * 0.08);
   const box = { x: bubble.bbox.x0 - pad, y: bubble.bbox.y0 - pad,
     width: bubble.bbox.x1 - bubble.bbox.x0 + pad * 2, height: bubble.bbox.y1 - bubble.bbox.y0 + pad * 2 };
   const bg = sampleCanvasColor(ctx, box.x, box.y, box.width, box.height);
   ctx.fillStyle = bg.css; roundRect(ctx, box.x, box.y, box.width, box.height, Math.min(24, box.height / 3)); ctx.fill();
   const layout = layoutBubble(bubble.translation, box,
-    (text, size) => { ctx.font = `600 ${size}px "Comic Sans MS","Segoe UI",system-ui,sans-serif`; return ctx.measureText(text).width; },
+    (text, size) => { ctx.font = `600 ${size}px ${font||COMIC_FONTS.quadrinhos}`; return ctx.measureText(text).width; },
     { pad });
-  ctx.font = `600 ${layout.size}px "Comic Sans MS","Segoe UI",system-ui,sans-serif`;
+  ctx.font = `600 ${layout.size}px ${font||COMIC_FONTS.quadrinhos}`;
   ctx.fillStyle = bg.dark ? '#fff' : '#111'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   layout.lines.forEach((line, i) => ctx.fillText(line, layout.centerX, layout.startY + i * layout.lineH));
 }
@@ -329,7 +329,7 @@ export async function makeManga(files, options = {}) {
       if (bubbles.length) {
         progress('traduzindo', index + 1, pages.length);
         const glossaryText = (options.glossary || []).map(t => `${t.original} = ${t.translation}`).join('; ');
-        const prompt = `Traduza os balões desta página de ${kind} de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}, na ordem de leitura dada. Fala natural de quadrinhos, nomes consistentes${glossaryText ? `. Glossário: ${glossaryText}` : ''}. Marque cada item como "fala" (dentro de balão) ou "onomatopeia" (som desenhado na cena / texto fora de balão). Responda SÓ um JSON array com ${bubbles.length} objetos {"text":"tradução","type":"fala|onomatopeia"}, mesma ordem.\n${JSON.stringify(bubbles.map(b => b.text))}`;
+        const prompt = `Traduza os balões desta página de ${kind} de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}, na ordem de leitura dada. Fala natural de quadrinhos. Glossário prioritário de nomes e onomatopeias — use exatamente estes termos, o livro oficial manda${glossaryText ? `: ${glossaryText}` : ''}. Marque cada item como "fala" (dentro de balão) ou "onomatopeia" (som desenhado na cena / texto fora de balão). Responda SÓ um JSON array com ${bubbles.length} objetos {"text":"tradução","type":"fala|onomatopeia"}, mesma ordem.\n${JSON.stringify(bubbles.map(b => b.text))}`;
         let items = null;
         try { items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt }), bubbles.length); } catch { /* relatório avisa */ }
         bubbles.forEach((b, i) => {
@@ -340,17 +340,23 @@ export async function makeManga(files, options = {}) {
         // Concordância final antes de desenhar de volta.
         const corrected = applyConcordance(bubbles.map(b => b.translation), options.glossary || []);
         if (corrected.corrections.length) report.push(correctionsReport(corrected.corrections), '');
-        bubbles.forEach((b, i) => { b.translation = corrected.texts[i]; });
+        bubbles.forEach((b, i) => { b.translation = enforceGlossaryNames(corrected.texts[i], options.glossary || []); });
       }
       if (bubbles.length && options.onReview) {
         progress('revisando', index + 1, pages.length);
-        const reviewed = await options.onReview(bubbles.map(b => ({ ...b })), index + 1, pages.length);
-        if (Array.isArray(reviewed)) reviewed.forEach((r, i) => {
-          if (!bubbles[i]) return;
-          if (r.text != null) bubbles[i].text = String(r.text);
-          if (r.translation != null) bubbles[i].translation = String(r.translation);
-          if (r.type) bubbles[i].type = r.type;
-        });
+        const reviewed = await options.onReview(bubbles.map(b => ({ ...b, bbox: { ...b.bbox } })), index + 1, pages.length);
+        if (Array.isArray(reviewed) && reviewed.length) {
+          // Mapa editável: ordem e posição da revisão mandam no desenho.
+          const byText = new Map(bubbles.map(b => [b.text, b]));
+          const ordered = reviewed.map(r => {
+            const b = byText.get(r.originalText ?? r.text) || bubbles[reviewed.indexOf(r)] || { ...r };
+            if (r.translation != null) b.translation = String(r.translation);
+            if (r.type) b.type = r.type;
+            if (r.bbox) b.bbox = r.bbox;
+            return b;
+          });
+          bubbles.splice(0, bubbles.length, ...ordered);
+        }
       }
       progress('desenhando', index + 1, pages.length);
       const ctx = canvas.getContext('2d');
@@ -360,11 +366,18 @@ export async function makeManga(files, options = {}) {
           bubble.marker = sfx.length ? `*${sfx.length + 1}` : '*';
           if (sfx.length === 1) sfx[0].marker = '*1';
           sfx.push(bubble);
-        } else drawBubble(ctx, bubble);
+        } else drawBubble(ctx, bubble, COMIC_FONTS[options.font] || options.font);
       }
       // Marcadores finais (* ou *1 *2...) antes de desenhar notinhas/rodapé.
       sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width); });
-      const finalCanvas = addFooter(canvas, sfx);
+      let finalCanvas = addFooter(canvas, sfx);
+      if (options.upscale && finalCanvas.width < 1600) {
+        const nw = Math.round(finalCanvas.width * 1.5), nh = Math.round(finalCanvas.height * 1.5);
+        const src = finalCanvas.getContext('2d').getImageData(0, 0, finalCanvas.width, finalCanvas.height);
+        const up = document.createElement('canvas'); up.width = nw; up.height = nh;
+        up.getContext('2d').putImageData(new ImageData(resizeLanczosPixels(src.data, src.width, src.height, nw, nh), nw, nh), 0, 0);
+        finalCanvas = up;
+      }
       outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`, canvas: finalCanvas });
       report.push(`## Página ${index + 1} (${page.name})`, '');
       if (!bubbles.length) report.push('- Nenhum texto detectado pelo OCR.', '');
@@ -375,6 +388,11 @@ export async function makeManga(files, options = {}) {
   progress('empacotando', pages.length, pages.length);
   const cbzFiles = [];
   for (const p of outPages) cbzFiles.push({ name: p.name, data: await canvasBytes(p.canvas) });
+  // CBZ com metadados (ComicInfo.xml) e capa = primeira página.
+  if (cbzFiles.length) {
+    cbzFiles.unshift({ name: '000-capa.jpg', data: cbzFiles[0].data });
+    cbzFiles.push({ name: 'ComicInfo.xml', data: new TextEncoder().encode(comicInfoXml({ title: options.title || kind, language: options.targetLanguage || 'pt-BR', pages: outPages.length, summary: `Modo ${kind}, direção ${direction}.` })) });
+  }
   const cbzBytes = createZip(cbzFiles);
   let pdfBytes = null;
   try {
@@ -388,4 +406,58 @@ export async function makeManga(files, options = {}) {
     pdfBytes = await pdf.save();
   } catch { /* CBZ + relatório bastam */ }
   return { cbzBytes, pdfBytes, reportText: report.join('\n'), pages: outPages.length, direction, kind };
+}
+
+// Oficina de balões: mapa editável (ordem/posição), fonte de quadrinhos,
+// glossário de nomes/onomatopeias mandando e CBZ com metadados/capa.
+export const COMIC_FONTS={
+ quadrinhos:'"Comic Sans MS","Comic Neue","Segoe UI",system-ui,sans-serif',
+ manga:'"Anime Ace","Comic Sans MS","Segoe UI",system-ui,sans-serif',
+ classica:'Georgia,"Times New Roman",serif',
+};
+export function reorderBubble(bubbles,from,to){
+ const out=[...(bubbles||[])];
+ if(from<0||from>=out.length||to<0||to>=out.length)return out;
+ const [item]=out.splice(from,1);out.splice(to,0,item);return out;
+}
+export function moveBubble(bubble,dx=0,dy=0){
+ if(!bubble?.bbox)return bubble;
+ bubble.bbox={x0:bubble.bbox.x0+dx,y0:bubble.bbox.y0+dy,x1:bubble.bbox.x1+dx,y1:bubble.bbox.y1+dy};
+ return bubble;
+}
+export function enforceGlossaryNames(text,glossary=[]){
+ let out=String(text||'');
+ for(const t of glossary||[]){
+  if(!t?.original||!t?.translation||t.original===t.translation)continue;
+  out=out.split(t.original).join(t.translation);
+ }
+ return out;
+}
+const xmlEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+export function comicInfoXml({title='Traduzido',series='',language='pt-BR',pages=0,summary=''}={}){
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<ComicInfo><Title>${xmlEsc(title)}</Title><Series>${xmlEsc(series||title)}</Series><LanguageISO>${xmlEsc(language)}</LanguageISO><PageCount>${pages}</PageCount><Summary>${xmlEsc(summary)}</Summary><Notes>Traduzido no Tradutor de Livros RPG, no aparelho da pessoa. Glossário do livro oficial manda.</Notes></ComicInfo>\n`;
+}
+// Upscale leve Lanczos-3 separável para página pequena de mangá/comic.
+export function lanczosKernel(x,a=3){
+ if(x===0)return 1;if(Math.abs(x)>=a)return 0;
+ const px=Math.PI*x;return a*Math.sin(px)*Math.sin(px/a)/(px*px);
+}
+export function resizeLanczosPixels(data,width,height,newWidth,newHeight){
+ const tmp=new Float32Array(newWidth*height*4),out=new Uint8ClampedArray(newWidth*newHeight*4);
+ const pass=(src,sw,sh,dw,dh,dst)=>{
+  for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){
+   const sx=(x+0.5)*sw/dw-0.5,sy=(y+0.5)*sh/dh-0.5;
+   let r=0,g=0,b=0,al=0,sum=0;
+   for(let j=Math.floor(sy)-2;j<=Math.floor(sy)+3;j++)for(let i=Math.floor(sx)-2;i<=Math.floor(sx)+3;i++){
+    const cx=Math.max(0,Math.min(sw-1,i)),cy=Math.max(0,Math.min(sh-1,j));
+    const w=lanczosKernel(sx-i)*lanczosKernel(sy-j),at=(cy*sw+cx)*4;
+    r+=src[at]*w;g+=src[at+1]*w;b+=src[at+2]*w;al+=src[at+3]*w;sum+=w;
+   }
+   const at=(y*dw+x)*4;dst[at]=r/sum;dst[at+1]=g/sum;dst[at+2]=b/sum;dst[at+3]=al/sum;
+  }
+ };
+ pass(data,width,height,newWidth,height,tmp);
+ const outF=new Float32Array(newWidth*newHeight*4);
+ pass(tmp,newWidth,height,newWidth,newHeight,outF);
+ out.set(outF);return out;
 }

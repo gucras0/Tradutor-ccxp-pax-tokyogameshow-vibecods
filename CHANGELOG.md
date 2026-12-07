@@ -1,4 +1,11 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Leitor foliate-js, busca Pagefind local, Lanczos e manga-ocr opcional
+
+- **Ler aqui mesmo:** EPUB/MOBI/CBZ abrem com **foliate-js** lazy — só baixa quando a pessoa abre um livro, arquivo não sai do aparelho. **Busca estática tipo Pagefind** na biblioteca (índice invertido local, sem modelo). Página pequena de mangá/comic ganha **upscale Lanczos** leve. **manga-ocr (~117 MB)** é só opção com aviso, nunca padrão. Código limpo só no final, quando tudo estiver decidido — igual manutenção de carro: primeiro implementar/decidir, depois o rewrite final. Cache `leitor1`, SW v35.
+## 07/12/2026 — Oficina de mangá/comic/legenda
+
+- **Balões editáveis:** revisão lado a lado com mapa de balões — arrastar (ou ↑ ↓) muda a ordem de leitura, setas mexem a posição, fonte de quadrinhos/mangá/clássica à escolha, limpeza do texto na cor amostrada ao redor do balão. Glossário de nomes e onomatopeias prioritário no prompt e aplicado depois da tradução: **o livro oficial manda**. CBZ sai com **ComicInfo.xml** (metadados) e capa da primeira página.
+- **Oficina de legendas:** deslocar sincronia (±0,5s), consertar sobreposição e duração mínima, conferência de leitura por segundo (CPS) com avisos, falante e estilo **ASS** preservados ao ajustar, revisão junto do vídeo local (fala atual na tela) e transcrição **Whisper local** opcional. Tudo no aparelho (LGPD), rodapé compacto, música/scroll/manifesto intactos. Cache `quad1`, SW v34.
 ## 07/12/2026 — XLIFF/TMX/TBX, FSRS, busca por significado e IA local opcional
 
 - **Troca com outras ferramentas:** memória exporta/importa **XLIFF e TMX**, glossário exporta/importa **TBX**. Glossário continua prioritário: TBX importado entra como referência e **o livro oficial manda** onde conflitar; glossário vivo e auditoria de termos intactos.

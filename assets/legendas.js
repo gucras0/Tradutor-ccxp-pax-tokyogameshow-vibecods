@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=musica16';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=musica16';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=leitor1';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=leitor1';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=musica16';
+export { isSubtitleFile } from './tipos.js?v=leitor1';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
@@ -156,3 +156,54 @@ export async function makeSubtitles(files, options = {}) {
   if (!results.length) throw new Error('Nenhum arquivo de legenda (.srt, .vtt, .ass) marcado Traduzir.');
   return {files: results, cues: results.reduce((n, r) => n + r.cues, 0), failed: results.reduce((n, r) => n + r.failed, 0)};
 }
+
+// Oficina de legendas: sincronia, sobreposição, duração, leitura/segundo.
+export function parseTime(t){
+ const m=String(t||'').match(/(?:(\d+):)?(\d{1,2}):(\d{2})[,.](\d{1,3})/);
+ if(!m)return 0;
+ return ((Number(m[1]||0)*60+Number(m[2]))*60+Number(m[3]))*1000+Number(m[4].padEnd(3,'0'));
+}
+export function formatTime(ms,format='srt'){
+ const total=Math.max(0,Math.round(ms));
+ const h=Math.floor(total/3600000),m=Math.floor(total%3600000/60000),s=Math.floor(total%60000/1000),mmm=total%1000;
+ const sep=format==='ass'||format==='ssa'?'.':(format==='vtt'?'.':',');
+ const frac=format==='ass'||format==='ssa'?String(Math.floor(mmm/10)).padStart(2,'0'):String(mmm).padStart(3,'0');
+ return `${format==='ass'||format==='ssa'?h:String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}${sep}${frac}`;
+}
+export function shiftCues(doc,deltaMs){
+ for(const cue of doc.cues||[]){
+  cue.start=formatTime(parseTime(cue.start)+deltaMs,doc.format);
+  cue.end=formatTime(parseTime(cue.end)+deltaMs,doc.format);
+  syncAssParts(doc,cue);
+ }
+ return doc;
+}
+function syncAssParts(doc,cue){
+ if((doc.format==='ass'||doc.format==='ssa')&&cue.fields&&cue.parts){
+  cue.parts[cue.fields.indexOf('start')]=cue.start;
+  cue.parts[cue.fields.indexOf('end')]=cue.end;
+  if(cue.speaker&&cue.fields.includes('name'))cue.parts[cue.fields.indexOf('name')]=cue.speaker;
+ }
+}
+export function fixOverlaps(doc,{minGapMs=80,minDurationMs=800}={}){
+ const cues=[...(doc.cues||[])].sort((a,b)=>parseTime(a.start)-parseTime(b.start));
+ let fixed=0;
+ cues.forEach((cue,i)=>{
+  let start=parseTime(cue.start),end=parseTime(cue.end);
+  if(end-start<minDurationMs){end=start+minDurationMs;fixed++}
+  const next=cues[i+1];
+  if(next&&end>parseTime(next.start)-minGapMs){end=Math.max(start+minDurationMs,parseTime(next.start)-minGapMs);fixed++}
+  cue.start=formatTime(start,doc.format);cue.end=formatTime(end,doc.format);syncAssParts(doc,cue);
+ });
+ return {doc,fixed};
+}
+export function cueStats(doc){
+ return (doc.cues||[]).map((cue,i)=>{
+  const durationMs=Math.max(1,parseTime(cue.end)-parseTime(cue.start));
+  const chars=visibleLength(String(cue.text||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' '));
+  const cps=Math.round(chars/(durationMs/1000)*10)/10;
+  return {index:i+1,start:cue.start,end:cue.end,durationMs,chars,cps,speaker:cue.speaker||'',
+   warnings:[...(cps>20?['leitura rápida demais (>20 caracteres/segundo)']:[]),...(durationMs<800?['duração curta (<0,8s)']:[]),...(durationMs>7000?['duração longa (>7s)']:[])]};
+ });
+}
+export function speakersOf(doc){return [...new Set((doc.cues||[]).map(c=>c.speaker).filter(Boolean))]}
