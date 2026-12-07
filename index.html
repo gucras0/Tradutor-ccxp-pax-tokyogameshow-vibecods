@@ -2,9 +2,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tradutor de Livros RPG</title><style>body{margin:0;font-family:Georgia,serif;background:#17243d;color:#fff}#app{height:100svh;display:flex;flex-direction:column;background:linear-gradient(#87b7d9,#f3dfba)}#stage{flex:1;display:flex;align-items:center;justify-content:center}#goat{width:min(88vw,520px);max-height:100%;border-radius:24px}#dialogue{background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px}#speaker{background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}button{min-height:52px;border:0;border-radius:999px;padding:12px;background:#f4c542;color:#17243d;font-weight:700;font:inherit;cursor:pointer}#nav{display:flex;gap:8px;margin-top:14px}#nav button{flex:1}.secondary{background:#fff}</style></head>
 <body><main id="app">
-<section id="stage"><img id="goat" alt="Homem Cabra"></section>
-<section id="dialogue"><span id="speaker">Homem Cabra</span>
-<p id="text">Eu sou Rubik’s Cube Human Rights, tenho uma banda de jazz e vim ajudar você com seu problema de tradução. Traduzo: livro de RPG em PDF, mangá, quadrinhos e legendas SRT, VTT e ASS — aquilo que você usa para louvar-me.</p>
+<section id="stage"><img id="goat" alt="Cena ficcional gerada por IA em Moema"></section>
+<section id="dialogue"><span id="speaker">Vygotsky, em Moema</span>
+<p id="text">Sala em Moema, cena ficcional gerada por IA: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Pablo Escobar, Muse e outras IAs olham a tela. Traduzo livro de RPG em PDF, mangá, comic e legendas SRT, VTT e ASS. Língua imposta fecha portas; a sua abre.</p>
 <div id="controls"></div>
 <nav id="nav"><button id="back" class="secondary" disabled>Voltar</button><button id="next">Próxima página</button></nav>
 </section></main>
@@ -12,8 +12,8 @@
 // Abertura ~2 KB; app/motores/imagens sob demanda.
 let started=false;
 function start(scene){if(started)return;started=true;window.__scene=scene||0;
- const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=estatisticas';document.head.append(css);
- import('./assets/app.js?v=estatisticas');}
+ const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=moema';document.head.append(css);
+ import('./assets/app.js?v=moema');}
 document.getElementById('next').onclick=()=>start(1);
 addEventListener('pointerdown',()=>start(0),{once:true});
 requestIdleCallback?requestIdleCallback(()=>start(0),{timeout:1200}):setTimeout(()=>start(0),1200);

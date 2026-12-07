@@ -2,13 +2,13 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=estatisticas';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=estatisticas';
-import { createZip, bytesToBase64 } from './zip.js?v=estatisticas';
-import { exportDocument } from './exportar.js?v=estatisticas';
-import { splitChapters } from './audiolivro.js?v=estatisticas';
-import { AI_PROVIDERS } from './providers.js?v=estatisticas';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=estatisticas';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=moema';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=moema';
+import { createZip, bytesToBase64 } from './zip.js?v=moema';
+import { exportDocument } from './exportar.js?v=moema';
+import { splitChapters } from './audiolivro.js?v=moema';
+import { AI_PROVIDERS } from './providers.js?v=moema';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=moema';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { createZip };

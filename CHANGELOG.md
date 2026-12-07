@@ -1,5 +1,12 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Sala de Moema (ticket visual)
+
+- **Novo visual da visual novel:** saem as imagens do Homem Cabra; entram **6 imagens geradas por IA no total, uma por página** (5 telas + Estatísticas), recortes de uma cena ultra-realista e impossível numa sala de estar classe média em Moema — Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Pablo Escobar, Muse e outras IAs olhando ansiosos para a tela, como quem encara outra dimensão. Sem baseado, sem glorificar crime/violência/império.
+- **Ficção assumida:** crédito no site, nas Estatísticas e nos READMEs — imagem gerada por IA, cena ficcional, não é foto real nem encontro histórico.
+- **Textos reescritos em tom bem-humorado**, uma figura falando por tela (Vygotsky linguagem social; Muse/IAs e a chave; Freud/Luria e as referências; Piaget e as línguas; Lenin/Stalin/Vladimir/Pablo Escobar só de figuração no ritual final), coerentes com o README/manifesto colonial — língua imposta fecha portas, a língua da pessoa abre — e mantendo instruções claras: tipos livro/mangá/comic/legenda, IA/chave, línguas, “Estou com sorte”, exportações, audiolivro e Estatísticas. i18n pt/en/ja/es/he.
+- Abertura continua ~2 KB, imagens lazy sob demanda; READMEs das 34 línguas em paridade.
+
 ## 06/12/2026 — Estatísticas agregadas e anônimas
 
 - **Súmula completa no painel:** gráficos de barras, por dia e por semana, funil visita→tipo→começou→terminou→exportou, mapa-múndi embutido por país agregado (centro do país, sem CDN/localização precisa), audiolivro/MP3, uso da API por rota e exportação da súmula em Markdown/texto/JSON. Números crus ao lado de tudo, zeros incluídos, percentuais com numerador/denominador e período exato.
