@@ -39,7 +39,7 @@ small{color:#4b5563}
 <p class="lead" data-i18n="f2">São duas versões do mesmo site: esta, <strong>sem história</strong>, só explica; a outra, <strong>com história</strong>, é a funcional, onde você traduz e aprende. Sem visual novel, sem personagens, sem música aqui: só o que cada funcionalidade faz, direto. O <strong>botão da união soviética</strong> alterna entre as duas: aperta aqui, no final desta página, e vai para a versão funcional; aperta de novo lá, nos créditos, e volta para cá.</p>
 <p data-i18n="f3">O site roda no navegador, no GitHub Pages, sem instalar nada. A mecânica (extrair, diagramar, conferir, exportar) roda no seu aparelho. A tradução vem da sua IA, com a sua chave, ou de modelo local opcional. Só upload de arquivo — sem Scribd, Drive ou link de livro protegido.</p>
 <nav class="toc" aria-label="Índice das funcionalidades">
-<a href="#livro" data-i18n="f4">Livro de RPG</a><a href="#manga" data-i18n="f5">Mangá e comic</a><a href="#legenda" data-i18n="f6">Legendas</a><a href="#aprender" data-i18n="f7">Aprender</a><a href="#glossario" data-i18n="f8">Glossário</a><a href="#biblioteca" data-i18n="f9">Biblioteca e memória</a><a href="#revisao" data-i18n="f10">Revisão</a><a href="#leitor" data-i18n="f11">Leitor e dicionário</a><a href="#exportar" data-i18n="f12">Exportar e ouvir</a><a href="#ia" data-i18n="f13">IA e chave</a><a href="#juridico" data-i18n="f14">Referência jurídica</a><a href="#privacidade" data-i18n="f15">Privacidade, acessibilidade e offline</a><a href="#roadmap" data-i18n="f89">Roadmap</a>
+<a href="#livro" data-i18n="f4">Livro de RPG</a><a href="#manga" data-i18n="f5">Mangá e comic</a><a href="#legenda" data-i18n="f6">Legendas</a><a href="#aprender" data-i18n="f7">Aprender</a><a href="#glossario" data-i18n="f8">Glossário</a><a href="#biblioteca" data-i18n="f9">Biblioteca e memória</a><a href="#revisao" data-i18n="f10">Revisão</a><a href="#leitor" data-i18n="f11">Leitor e dicionário</a><a href="#exportar" data-i18n="f12">Exportar e ouvir</a><a href="#ia" data-i18n="f13">IA e chave</a><a href="#srd" data-i18n="f100">SRDs de RPG abertos oficiais</a><a href="#juridico" data-i18n="f14">Referência jurídica</a><a href="#privacidade" data-i18n="f15">Privacidade, acessibilidade e offline</a><a href="#roadmap" data-i18n="f89">Roadmap</a>
 </nav>
 <section id="livro"><h2 data-i18n="f16">Traduzir livro de RPG</h2>
 <p data-i18n="f17">Você sobe o PDF, marca o que é para <strong>Traduzir</strong> e o que é <strong>Referência</strong> (livro básico, compêndios, traduções oficiais da linha), escolhe qualquer língua escrita livremente — inclusive língua indígena pouco conhecida — e aperta <strong>“Estou com sorte”</strong>.</p>
@@ -121,6 +121,8 @@ small{color:#4b5563}
 <li data-i18n="f70">IA local opcional (Transformers.js, WebLLM, Whisper, voz Kokoro): só baixa modelo se você apertar, com o peso avisado antes.</li>
 <li data-i18n="f71">API pública para preparar partes, prompts, auditoria e pacotes — ela não traduz sozinha nem guarda livro ou chave.</li>
 </ul></section>
+<section id="srd"><h2 data-i18n="f100">SRDs de RPG abertos oficiais</h2>
+<p data-i18n="f101">Um lugar só com os SRDs abertos oficiais: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Abra a fonte oficial, copie o trecho e guarde como referência — abaixo do livro oficial e do glossário, que mandam. Savage Worlds não tem SRD aberto: só licença de fã da Pinnacle, sem reproduzir o livro; suba o seu SWADE.</p></section>
 <section id="juridico"><h2 data-i18n="f72">Referência jurídica brasileira</h2>
 <p data-i18n="f73">Busca em fontes oficiais públicas (LexML, Planalto, Senado, Câmara), com artigo e linhas verificáveis. Fica abaixo do livro oficial e do glossário, e não é aconselhamento jurídico.</p></section>
 <section id="privacidade"><h2 data-i18n="f74">Privacidade, acessibilidade, offline e estatísticas</h2>
@@ -160,7 +162,7 @@ small{color:#4b5563}
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 34 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=util1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=srd1';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();

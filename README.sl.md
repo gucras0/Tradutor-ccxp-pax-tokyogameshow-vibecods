@@ -126,6 +126,7 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 
 - [Specifikacija izdelka](docs/especificacao.md)
 - [API](docs/API.md)
+- **Uradni odprti SRD-ji za igre vlog:** Eno mesto z uradnimi odprtimi SRD-ji: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn in Cairn. Odprite uradni vir, kopirajte odlomek in ga shranite kot referenco — pod uradno knjigo in glosarjem, ki odločata. Savage Worlds nima odprtega SRD-ja: samo Pinnacleova licenca za oboževalce, brez reproduciranja knjige; naložite svoj SWADE.
 - [Spremembe in različice](CHANGELOG.md)
 - [README.nfo](README.nfo) in [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), v slogu hekerske skupine, s QR Patreon v ASCII
 

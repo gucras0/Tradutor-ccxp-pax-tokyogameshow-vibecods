@@ -126,6 +126,7 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 
 - [Produkta specifo](docs/especificacao.md)
 - [API](docs/API.md)
+- **Oficialaj malfermaj RPG-SRD-oj:** Unu loko kun la oficialaj malfermaj SRD-oj: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn kaj Cairn. Malfermu la oficialan fonton, kopiu la eltiraĵon kaj konservu kiel referencon — sub la oficiala libro kaj glosaro, kiuj decidas. Savage Worlds havas neniun malferman SRD-on: nur fan-licenco de Pinnacle, sen reprodukti la libron; alŝutu vian SWADE.
 - [Ŝanĝoj kaj versioj](CHANGELOG.md)
 - [README.nfo](README.nfo) kaj [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stilo de hakista grupo, kun la QR de Patreon en ASCII
 

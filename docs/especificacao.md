@@ -184,3 +184,5 @@ Quem não quer a história abre `funcionalidades.html`: cada funcionalidade expl
 
 
 No Android em retrato, nada cobre o texto: a barra de uploads fica no fluxo da página, antes da cena, recolhida num botão grande; aberta, ela rola por dentro e empurra a cena, sem tapar diálogo, botões, idioma ou rodapé compacto.
+
+E há **SRDs de RPG abertos oficiais num lugar só**, nas ferramentas do livro: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn, com busca e link da fonte oficial; o trecho que você copiar de lá vira referência guardada com licença e linhas numeradas, abaixo do livro oficial e do glossário. Savage Worlds não tem SRD aberto — a Pinnacle só licencia referenciar o sistema, sem reproduzir o livro — então o cartão mostra o link da licença e pede o seu SWADE como referência.

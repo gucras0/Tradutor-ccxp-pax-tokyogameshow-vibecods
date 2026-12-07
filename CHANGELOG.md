@@ -1,4 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — SRDs abertos oficiais
+
+- **Capa do CD da banda de fundo** no site utilitário: arte leve (SVG da banda já no site) sob véu claro, texto legível e contraste mantidos no Android; skin com historinha intacta.
+
+- **Um lugar só com os SRDs abertos oficiais** nas ferramentas do livro: D&D SRD 5.2.1 (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate (CC BY 3.0), Blades in the Dark (CC BY 3.0), Ironsworn (CC BY 4.0) e Cairn (CC BY-SA 4.0) — busca, link da fonte oficial e trecho colado guardado como referência com licença e linhas numeradas, **abaixo do livro oficial e do glossário**. A pesquisa online automática também traz o SRD oficial quando o sistema casa. **Savage Worlds não tem SRD aberto**: a Pinnacle só licencia referenciar o sistema (Fan License) e proíbe reproduzir o livro de regras, então entra só o link da licença e a orientação de subir o próprio SWADE.
 ## 07/12/2026 — Revisão CAT e coerência
 
 - **GUI CAT no celular:** original em cima com **glossário destacado e tocável**, tradução editável embaixo e **prévia da memória** com botão de usar.

@@ -126,6 +126,7 @@ GitHub Pages ให้บริการเว็บไซต์ โมดูล
 
 - [ข้อกำหนดผลิตภัณฑ์](docs/especificacao.md)
 - [API](docs/API.md)
+- **SRD RPG เปิดอย่างเป็นทางการ:** ที่เดียวรวม SRD เปิดอย่างเป็นทางการ: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn และ Cairn เปิดแหล่งทางการ คัดลอกตอนและบันทึกเป็นข้อมูลอ้างอิง — ต่ำกว่าหนังสือทางการและอภิธานศัพท์ซึ่งเป็นตัวตัดสิน Savage Worlds ไม่มี SRD เปิด: มีเพียงใบอนุญาตแฟนของ Pinnacle โดยไม่ทำซ้ำหนังสือ อัปโหลด SWADE ของคุณ
 - [การเปลี่ยนแปลงและรุ่น](CHANGELOG.md)
 - [README.nfo](README.nfo) และ [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo) สไตล์กลุ่มแฮกเกอร์ พร้อม QR Patreon ใน ASCII
 

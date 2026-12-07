@@ -1,0 +1,13 @@
+import assert from 'node:assert';
+import {SRD_CATALOG,srdSearchLinks,srdReferenceText} from '../assets/srd.js';
+assert.ok(SRD_CATALOG.filter(e=>e.open).length>=6);
+assert.ok(SRD_CATALOG.every(e=>e.url.startsWith('https://')&&e.license));
+const sw=SRD_CATALOG.find(e=>e.id==='savage');
+assert.equal(sw.open,false);assert.match(sw.license,/sem reproduzir/);
+assert.equal(srdSearchLinks('Fate')[0].id,'fate');
+assert.equal(srdSearchLinks('').length,SRD_CATALOG.length);
+const ref=srdReferenceText({id:'dnd',text:'Armor Class\nHit Points'});
+assert.match(ref.text,/CC BY 4\.0/);assert.match(ref.text,/abaixo do livro oficial/);assert.match(ref.text,/\[linha 2\] Hit Points/);
+assert.throws(()=>srdReferenceText({id:'savage',text:'x'}),/não há SRD aberto/);
+assert.throws(()=>srdReferenceText({id:'dnd',text:''}),/Cole o trecho/);
+console.log('srd ok');

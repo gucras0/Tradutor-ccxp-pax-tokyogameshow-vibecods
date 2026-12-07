@@ -126,6 +126,7 @@ Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öf
 
 - [Produktspezifikation](docs/especificacao.md)
 - [API](docs/API.md)
+- **Offizielle offene RPG-SRDs:** Ein Ort mit den offiziellen offenen SRDs: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn und Cairn. Offizielle Quelle öffnen, Ausschnitt kopieren und als Referenz speichern — unter dem offiziellen Buch und dem Glossar, die bestimmen. Savage Worlds hat kein offenes SRD: nur Pinnacles Fan-Lizenz, ohne das Buch zu reproduzieren; lade dein SWADE hoch.
 - [Änderungen und Versionen](CHANGELOG.md)
 - [README.nfo](README.nfo) und [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), Stil einer Piratengruppe, mit dem Patreon-QR in ASCII
 

@@ -2,13 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=util1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=util1';
-import { createZip, bytesToBase64 } from './zip.js?v=util1';
-import { exportDocument } from './exportar.js?v=util1';
-import { splitChapters } from './audiolivro.js?v=util1';
-import { AI_PROVIDERS } from './providers.js?v=util1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=util1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=srd1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=srd1';
+import { createZip, bytesToBase64 } from './zip.js?v=srd1';
+import { exportDocument } from './exportar.js?v=srd1';
+import { splitChapters } from './audiolivro.js?v=srd1';
+import { AI_PROVIDERS } from './providers.js?v=srd1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=srd1';
+import { srdSearchLinks } from './srd.js?v=srd1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -653,6 +654,7 @@ export async function researchOnlineSources(query, options = {}) {
     })()
   ];
   await Promise.allSettled(jobs);
+  for (const e of srdSearchLinks(q)) if (e.open) add(e.name, e.url, `SRD aberto oficial (${e.license}); abaixo do livro oficial e do glossário.`, 'srd-oficial');
   const forumQuery = encodeURIComponent(`${q} glossário tradução termos`);
   add('Buscar glossário em fóruns de RPG', `https://duckduckgo.com/?q=${forumQuery}+site%3Areddit.com+OR+site%3Arpg.net+OR+site%3Aenworld.org+OR+site%3Aforum.rpg.net`, 'Fóruns online: fonte fraca, só pista; livro oficial e glossário de referência vencem.', 'nota');
   add('Buscar glossário na web aberta', `https://duckduckgo.com/?q=${forumQuery}`, 'Busca aberta por glossários públicos; conferir procedência antes de usar.', 'nota');

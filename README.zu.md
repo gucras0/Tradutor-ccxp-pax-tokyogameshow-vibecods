@@ -126,6 +126,7 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 
 - [Ukucaciswa komkhiqizo](docs/especificacao.md)
 - [API](docs/API.md)
+- **Ama-SRD e-RPG avulekile asemthethweni:** Indawo eyodwa nama-SRD avulekile asemthethweni: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ne-Cairn. Vula umthombo osemthethweni, kopisha isiqeshana usigcine njengenkomba — ngaphansi kwencwadi esemthethweni ne-glossary, okuyikho okubusayo. I-Savage Worlds ayinayo i-SRD evulekile: ilayisensi yabalandeli ye-Pinnacle kuphela, ngaphandle kokukhiqiza incwadi; layisha i-SWADE yakho.
 - [Izinguquko nezinguqulo](CHANGELOG.md)
 - [README.nfo](README.nfo) ne-[RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), isitayela seqembu labagqekezi, ne-QR ye-Patreon ku-ASCII
 

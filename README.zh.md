@@ -126,6 +126,7 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 
 - [产品规格](docs/especificacao.md)
 - [API](docs/API.md)
+- **官方开放 RPG SRD:** 一个地方汇集官方开放 SRD：D&D（CC BY 4.0）、Pathfinder/Starfinder（ORC）、Fate、Blades in the Dark、Ironsworn 和 Cairn。打开官方来源，复制片段并存为参考——低于官方书籍和术语表，它们说了算。Savage Worlds 没有开放 SRD：只有 Pinnacle 的粉丝许可，不得复制书籍；请上传你的 SWADE。
 - [变更与版本](CHANGELOG.md)
 - [README.nfo](README.nfo) 和 [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)，黑客团体风格，带 ASCII 的 Patreon 二维码
 

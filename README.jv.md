@@ -126,6 +126,7 @@ Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API p
 
 - [Spesifikasi produk](docs/especificacao.md)
 - [API](docs/API.md)
+- **SRD RPG mbukak resmi:** Siji panggonan karo SRD mbukak resmi: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn, lan Cairn. Bukak sumber resmi, salin kutipan, simpen dadi referensi — ing ngisor buku resmi lan glosarium, sing kuwasa. Savage Worlds ora duwe SRD mbukak: mung lisensi penggemar Pinnacle, tanpa nggandakake buku; unggah SWADE sampeyan.
 - [Owah-owahan lan versi](CHANGELOG.md)
 - [README.nfo](README.nfo) lan [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), gaya kelompok hacker, kanthi QR Patreon ing ASCII
 

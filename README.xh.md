@@ -126,6 +126,7 @@ Isayithi yazalwa kwaye yenziwa kwakhona amaxesha amaninzi ngomhla we-06/12/2026:
 
 - [Ukucaciswa kwemveliso](docs/especificacao.md)
 - [API](docs/API.md)
+- **Ii-SRD ze-RPG ezivulekileyo ezisemthethweni:** Indawo enye enee-SRD ezivulekileyo ezisemthethweni: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ne-Cairn. Vula umthombo osemthethweni, khuphela isiqwenga usigcine njengesalathiso — ngaphantsi kwencwadi esemthethweni ne-glossary, ezilawulayo. I-Savage Worlds ayinayo i-SRD evulekileyo: ilayisensi yabalandeli ye-Pinnacle kuphela, ngaphandle kokukopa incwadi; layisha i-SWADE yakho.
 - [Iinguqu neenguqulelo](CHANGELOG.md)
 - [README.nfo](README.nfo) ne-[RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), isitayile seqela labahlaseli, ne-QR ye-Patreon kwi-ASCII
 

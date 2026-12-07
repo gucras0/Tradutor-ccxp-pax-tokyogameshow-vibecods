@@ -126,6 +126,7 @@ GitHub Pages سایت، ماژول و کشف را ارائه می‌دهد؛ چ�
 
 - [مشخصات محصول](docs/especificacao.md)
 - [API](docs/API.md)
+- **SRDهای رسمی باز RPG:** یک جا با SRDهای رسمی باز: D&D (CC BY 4.0)، Pathfinder/Starfinder (ORC)، Fate، Blades in the Dark، Ironsworn و Cairn. منبع رسمی را باز کنید، بخش را کپی و به‌عنوان مرجع ذخیره کنید — پایین‌تر از کتاب رسمی و واژه‌نامه که حاکم‌اند. Savage Worlds SRD باز ندارد: فقط مجوز هواداری Pinnacle، بدون بازنشر کتاب؛ SWADE خود را بارگذاری کنید.
 - [تغییرات و نسخه‌ها](CHANGELOG.md)
 - [README.nfo](README.nfo) و [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)، سبک گروه هکر، با QR Patreon در ASCII
 

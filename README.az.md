@@ -126,6 +126,7 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 
 - [Məhsul spesifikasiyası](docs/especificacao.md)
 - [API](docs/API.md)
+- **Rəsmi açıq RPG SRD-ləri:** Rəsmi açıq SRD-lərin bir yeri: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn və Cairn. Rəsmi mənbəni açın, parçanı köçürüb istinad kimi saxlayın — rəsmi kitab və lüğətdən aşağıda, onlar hökm edir. Savage Worlds-un açıq SRD-si yoxdur: yalnız Pinnacle fan lisenziyası, kitabı çoxaltmadan; öz SWADE-nizi yükləyin.
 - [Dəyişikliklər və versiyalar](CHANGELOG.md)
 - [README.nfo](README.nfo) və [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), haker qrupu üslubunda, ASCII-də Patreon QR ilə
 

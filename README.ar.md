@@ -126,6 +126,7 @@ import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-c
 
 - [مواصفة المنتج](docs/especificacao.md)
 - [API](docs/API.md)
+- **SRD ألعاب تقمص أدوار مفتوحة رسمية:** مكان واحد فيه SRD المفتوحة الرسمية: D&D (CC BY 4.0) وPathfinder/Starfinder (ORC) وFate وBlades in the Dark وIronsworn وCairn. افتح المصدر الرسمي وانسخ المقطع واحفظه مرجعًا — تحت الكتاب الرسمي والمسرد، وهما الحاكمان. لا يوجد SRD مفتوح لـSavage Worlds: فقط ترخيص معجبين من Pinnacle، دون إعادة نشر الكتاب؛ ارفع SWADE الخاص بك.
 - [التغييرات والإصدارات](CHANGELOG.md)
 - [README.nfo](README.nfo) و[RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)، بأسلوب مجموعة مخترقين، مع QR الخاص بـPatreon بصيغة ASCII
 

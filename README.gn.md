@@ -126,6 +126,7 @@ Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, m
 
 - [Producto ñemombe'u](docs/especificacao.md)
 - [API](docs/API.md)
+- **SRD RPG ojepe'áva oficial:** Peteĩ renda añónte SRD ojepe'áva oficial ndive: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ha Cairn. Eipe'a fuente oficial, ekopia pe tenda ha eñongatu referencia ramo — kuatia oficial ha glosario guýpe, ha'ekuéra omanda. Savage Worlds ndoguerekói SRD ojepe'áva: Pinnacle licencia fan añónte, kuatia ojapo jevy'ỹre; emoĩ nde SWADE.
 - [Ñemoambue ha versión](CHANGELOG.md)
 - [README.nfo](README.nfo) ha [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), grupo hacker reko, Patreon QR ASCII-pe ndive
 

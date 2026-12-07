@@ -126,6 +126,7 @@ Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig
 
 - [Produktspecifikation](docs/especificacao.md)
 - [API](docs/API.md)
+- **Officiella öppna RPG-SRD:er:** En plats med de officiella öppna SRD:erna: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn och Cairn. Öppna den officiella källan, kopiera utdraget och spara som referens — under den officiella boken och ordlistan, som bestämmer. Savage Worlds har ingen öppen SRD: bara Pinnacles fanlicens, utan att reproducera boken; ladda upp din SWADE.
 - [Ändringar och versioner](CHANGELOG.md)
 - [README.nfo](README.nfo) och [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stil som piratgrupp, med Patreon-QR i ASCII
 

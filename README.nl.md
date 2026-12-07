@@ -126,6 +126,7 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 
 - [Productspecificatie](docs/especificacao.md)
 - [API](docs/API.md)
+- **Officiële open RPG-SRD's:** Eén plek met de officiële open SRD's: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn en Cairn. Open de officiële bron, kopieer het fragment en bewaar als referentie — onder het officiële boek en de woordenlijst, die bepalen. Savage Worlds heeft geen open SRD: alleen Pinnacle-fanlicentie, zonder het boek te reproduceren; upload je SWADE.
 - [Wijzigingen en versies](CHANGELOG.md)
 - [README.nfo](README.nfo) en [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stijl van een piratengroep, met de Patreon-QR in ASCII
 

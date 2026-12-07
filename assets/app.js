@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=util1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=util1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=util1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=util1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=util1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=util1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=util1';
+import {AI_PROVIDERS} from './providers.js?v=srd1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=srd1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=srd1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=srd1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=srd1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=srd1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=srd1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=util1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=srd1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -96,7 +96,7 @@ const statsQueue=[];let statsTimer=null;
 function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,...(aparelho?{aparelho}:{}),...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:''};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:''};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
@@ -196,7 +196,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=util1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=srd1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -931,6 +931,37 @@ function renderLegalCard(){
  return card;
 }
 
+function renderSrdCard(){
+ const card=el('div',null,'card');
+ card.append(el('strong','SRDs de RPG abertos oficiais'),
+  el('small','Referências abertas oficiais (D&D CC, Pathfinder ORC, Fate, Blades, Ironsworn, Cairn): abra a fonte, copie o trecho e guarde como referência. Livro oficial e glossário mandam; SRD fica abaixo deles. Savage Worlds não tem SRD aberto — só licença de fã, sem reproduzir o livro; suba o seu SWADE.'));
+ const query=el('input');query.placeholder='Buscar sistema ou termo (ex.: Fate, Pathfinder)…';query.value=state.srdQuery;
+ const links=el('div',null,'grid');const select=el('select');
+ card.append(query,links,select);
+ load('srd').then(m=>{
+  if(!links.isConnected)return;
+  select.replaceChildren(...m.SRD_CATALOG.map(e=>{const o=el('option',`${e.name} — ${e.license}`);o.value=e.id;return o}));
+  select.value=state.srdId;select.onchange=()=>state.srdId=select.value;
+  const paint=()=>links.replaceChildren(...m.srdSearchLinks(state.srdQuery).map(e=>{
+   const a=el('a',`${e.name} (${e.license})`);a.href=e.searchUrl;a.target='_blank';a.rel='noopener';return a;}));
+  query.oninput=()=>{state.srdQuery=query.value;paint()};paint();
+ }).catch(()=>{});
+ const text=el('textarea');text.rows=5;text.placeholder='Cole aqui o trecho copiado da fonte oficial do SRD…';
+ text.value=state.srdText;text.oninput=()=>state.srdText=text.value;
+ card.append(text,button('Guardar SRD como referência',async()=>{
+  try{
+   const m=await load('srd');const ref=m.srdReferenceText({id:state.srdId,text:state.srdText});
+   const name=`srd-${ref.entry.id}.md`;const item=makeItem({name,text:ref.text});
+   await library.save(item).catch(()=>{});state.library=await library.list().catch(()=>state.library);
+   if(!state.files.some(x=>x.libraryId===item.id))
+    state.files.push({file:new File([ref.text],name,{type:'text/markdown'}),role:'referencia',libraryId:item.id,libraryText:ref.text});
+   state.status=`SRD guardado como referência (${ref.entry.license}, ${ref.lines} linhas), abaixo do livro oficial e do glossário.`;
+  }catch(e){state.status=e.message}
+  render();
+ },'secondary'));
+ return card;
+}
+
 // Projeto único: glossário, memória e biblioteca com os mesmos
 // nomes em todo o site, progresso visível e exportar no mesmo lugar.
 function renderProjectHub(){
@@ -981,7 +1012,7 @@ function renderBookToolsCard(){
     state.status='Retomado. Confira lado a lado, edite e reexporte — ou aperte Estou com sorte para continuar traduzindo o que falta.';render();
    }));
  }
- wrap.append(mem,renderShareProjectCard(),renderLegalCard());
+ wrap.append(mem,renderShareProjectCard(),renderSrdCard(),renderLegalCard());
  if(!state.project)return wrap;
  const project=state.project;
  const review=el('div',null,'card');

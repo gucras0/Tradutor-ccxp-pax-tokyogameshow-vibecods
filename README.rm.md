@@ -126,6 +126,7 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 
 - [Specificaziun dal product](docs/especificacao.md)
 - [API](docs/API.md)
+- **SRD da RPG averts uffizials:** In lieu cun ils SRD averts uffizials: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Avra la funtauna uffiziala, copia il toc e salva sco referenza — sut il cudesch uffizial ed il glossari, ch'els cumondan. Savage Worlds n'ha nagin SRD avert: mo licenza da fans da Pinnacle, senza reproducir il cudesch; chargia si tes SWADE.
 - [Midaments e versiuns](CHANGELOG.md)
 - [README.nfo](README.nfo) e [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stil da gruppa hacker, cun il QR da Patreon en ASCII
 

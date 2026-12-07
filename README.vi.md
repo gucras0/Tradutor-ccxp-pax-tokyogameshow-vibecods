@@ -126,6 +126,7 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 
 - [Đặc tả sản phẩm](docs/especificacao.md)
 - [API](docs/API.md)
+- **SRD RPG mở chính thức:** Một nơi với các SRD mở chính thức: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn và Cairn. Mở nguồn chính thức, sao chép đoạn trích và lưu làm tham chiếu — dưới sách chính thức và bảng thuật ngữ, chúng quyết định. Savage Worlds không có SRD mở: chỉ giấy phép người hâm mộ của Pinnacle, không sao chép sách; hãy tải SWADE của bạn lên.
 - [Thay đổi và phiên bản](CHANGELOG.md)
 - [README.nfo](README.nfo) và [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), phong cách nhóm hacker, với QR Patreon bằng ASCII
 
