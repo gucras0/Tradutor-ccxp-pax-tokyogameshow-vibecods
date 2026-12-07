@@ -613,5 +613,15 @@
  "y66": "Woordeboek — {0}",
  "y67": "{0} GB toestelgeheue",
  "y68": "{0} kern",
- "y69": "{0} kerne"
+ "y69": "{0} kerne",
+ "x368": "In bondel: laai verskeie hoofstukke gelyk op (CBZ, ZIP of PDF per hoofstuk, of een ZIP met 'n vouer per hoofstuk). Die tou vertaal hoofstuk vir hoofstuk, laai elkeen af wanneer dit gereed is en verloor nie die res as een misluk nie.",
+ "y70": "Manga in bondel: hoofstuk {0} van {1} ({2}) — {3}, bladsy {4} van {5}...",
+ "y71": "Manga in bondel gereed: {0} van {1} hoofstukke, {2} bladsye. Ek het een CBZ per hoofstuk en die touverslag afgelaai.",
+ "y72": "Hoofstukke met foute in die tou: {0}. Hulle het in die touverslag gebly om weer te probeer: {1}.",
+ "x369": "Paar: oorspronklike",
+ "x370": "Paar: vertaalde",
+ "x371": "Biblioteek in paar: laai dieselfde boek of hoofstuk in albei tale op, merk Paar: oorspronklike en Paar: vertaalde — dit word geheue en woordelys van die vertaling.",
+ "y73": "Taalpaar: {0} belynde uittreksels het geheue geword en {1} terme het die woordelys binnegegaan.",
+ "f102": "In bondel: laai verskeie hoofstukke gelyk op (CBZ, ZIP of PDF per hoofstuk, of een ZIP met 'n vouer per hoofstuk). Die tou vertaal hoofstuk vir hoofstuk, laai elkeen af wanneer dit gereed is en verloor nie die res as een misluk nie.",
+ "f103": "Biblioteek in paar: laai dieselfde boek of hoofstuk in albei tale op, merk Paar: oorspronklike en Paar: vertaalde — dit word geheue en woordelys van die vertaling."
 }

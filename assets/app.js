@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=i18n2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=i18n2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=i18n2';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=i18n2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=i18n2';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=i18n2';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback} from './idioma.js?v=i18n2';
+import {AI_PROVIDERS} from './providers.js?v=manga1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=manga1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=manga1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=manga1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=manga1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=manga1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback} from './idioma.js?v=manga1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=i18n2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=manga1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -176,7 +176,7 @@ function renderUploads(){
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
  state.files.forEach((item,i)=>{
   const row=el('div',null,'upload-row');row.append(el('span',item.file.name));
-  const select=el('select');select.innerHTML='<option value="traduzir">Traduzir</option><option value="referencia">Referência</option>';select.value=item.role;
+  const select=el('select');select.innerHTML='<option value="traduzir">Traduzir</option><option value="referencia">Referência</option><option value="par-original">Par: original</option><option value="par-traduzido">Par: traduzido</option>';select.value=item.role;
   select.onchange=()=>{item.role=select.value;render()};
   row.append(select,button('Tirar',()=>{state.files.splice(i,1);render()},'secondary'));bar.append(row);
  });
@@ -225,7 +225,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=i18n2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=manga1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1190,10 +1190,10 @@ function render(){
    go(4);start();
   });
   card.append(el('small','1. Upload do livro'),input,
-   el('small','2. Glossário e referências (opcional — livro básico, compêndios, glossário: eles mandam nos termos)'),refInput,
+   el('small','2. Glossário e referências (opcional — livro básico, compêndios, glossário: eles mandam nos termos)'),el('small','Biblioteca em par: suba o mesmo livro ou capítulo nos dois idiomas, marque Par: original e Par: traduzido — ele vira memória e glossário da tradução.'),refInput,
    el('small','3. Sua chave de API'),provider,key,...(state.provider==='watson'?[el('small','Project ID do IBM Watson (watsonx.ai) — junto da chave, só nesta aba'),project]:[]),
    el('small','4. Língua da tradução'),target,goBtn,
-   el('small','Um botão só: traduz, audita o glossário, corrige e baixa o livro diagramado.'));
+   el('small','Um botão só: traduz, audita o glossário, corrige e baixa o livro diagramado.'),el('small','Em lote: suba vários capítulos de uma vez (CBZ, ZIP ou PDF por capítulo, ou um ZIP com uma pasta por capítulo). A fila traduz capítulo por capítulo, baixa cada um quando fica pronto e não perde o resto se um falhar.'));
   const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)},'secondary');b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}
   c.append(card,moreOptions('Mais opções: tipo, aprender, exemplo pronto e compartilhar',grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
  }
@@ -1271,6 +1271,27 @@ async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}=
   else if(generate)glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
  }
  return glossary;
+}
+// Biblioteca em par de idiomas: mesmo livro/capítulo original + traduzido
+// marcados na barra de uploads. Trechos alinhados viram memória (guardada
+// no aparelho) e termos repetidos viram glossário que manda na tradução.
+async function loadPair(api){
+ const originals=state.files.filter(x=>x.role==='par-original');
+ const translateds=state.files.filter(x=>x.role==='par-traduzido');
+ if(!originals.length||!translateds.length)return null;
+ const pares=await load('pares');
+ const textOf=async item=>{const f=item.file||item;return item.libraryText??(/\.pdf$/i.test(f.name)?(await api.extractPdfDocument(f,{textOnly:true})).pages.join('\n'):await f.text().catch(()=>''))};
+ const segments=[];
+ for(let i=0;i<Math.min(originals.length,translateds.length);i++)
+  segments.push(...pares.alignPair(await textOf(originals[i]),await textOf(translateds[i]),state.target));
+ const terms=pares.glossaryFromPair(segments);
+ if(segments.length&&!autoSaveOff(localStorage)){
+  const memoria=await load('memoria');
+  await memoria.memoryStore.saveAll(segments).catch(()=>{});
+  state.memoryCount=(await memoria.memoryStore.list().catch(()=>[])).length;
+ }
+ state.pairNote=`Par de idiomas: ${segments.length} trechos alinhados viraram memória e ${terms.length} termos entraram no glossário.`;
+ return {segments,terms,cache:pares.pairCache(segments),merge:pares.mergeGlossary};
 }
 
 
@@ -1416,7 +1437,8 @@ async function start(){
   const {createProject,extractPdfDocument,makeBook,researchOnlineSources}=api;
   if(state.type==='legenda'||(!state.type&&translate.some(isSubtitleFile))){
    state.status='Modo legendas: lendo falas...';state.progress=5;render();
-   const glossary=await loadGlossary(api,refs);
+   const pair=await loadPair(api).catch(()=>null);
+   const glossary=pair?pair.merge(pair.terms,await loadGlossary(api,refs)):await loadGlossary(api,refs);
    const {makeSubtitles}=await load('legendas');
    const result=await makeSubtitles(translate,{provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,sourceLanguage:state.source,targetLanguage:state.target,glossary,onProgress:({phase,batch,total,file})=>{state.progress=Math.round(batch/total*95);state.status=phase==='concordancia'?`Verificação final de concordância — ${file}...`:`Traduzindo legendas — lote ${batch} de ${total} (${file})...`;render()}});
    for(const out of result.files){download(out.name,new TextEncoder().encode(out.text),'text/plain;charset=utf-8');download(out.reportName,new TextEncoder().encode(out.report),'text/markdown')}
@@ -1424,20 +1446,36 @@ async function start(){
   }
   if(state.type==='manga'||state.type==='comic'||(!state.type&&translate.some(isMangaFile))){
    state.status='Modo mangá/quadrinhos: lendo páginas...';state.progress=5;render();
-   const glossary=await loadGlossary(api,refs);
+   const pair=await loadPair(api).catch(()=>null);
+   const glossary=pair?pair.merge(pair.terms,await loadGlossary(api,refs)):await loadGlossary(api,refs);
+   if(pair?.segments.length)state.status=state.pairNote;
    const phases={detectando:'Detectando mangá ou quadrinhos',ocr:'OCR dos balões (contraste + 2ª passada nos fracos)',traduzindo:'Traduzindo balões',revisando:'Confira o OCR/tradução',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF'};
-   const {makeManga}=await load('manga');
-   const result=await makeManga(translate,{provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,sourceLanguage:state.source,targetLanguage:state.target,glossary,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,title:translate[0]?.name?.replace(/\.[^.]+$/,''),direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null,onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
+   const {makeManga,makeMangaBulk,planChapters}=await load('manga');
+   const mangaOptions={provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,sourceLanguage:state.source,targetLanguage:state.target,glossary,cache:pair?.cache,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null};
+   const slug=name=>name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'capitulo';
+   if(planChapters(translate).length>1||/\.(cbz|zip)$/i.test(translate[0]?.name||'')){
+    // Bulk: fila de capítulos, um CBZ baixado por capítulo pronto.
+    const result=await makeMangaBulk(translate,{...mangaOptions,
+     onChapterDone:entry=>{if(entry.ok)download(`${slug(entry.title)}-traduzido.cbz`,entry.result.cbzBytes,'application/vnd.comicbook+zip')},
+     onProgress:({phase,page,total,chapter,totalChapters,title,overall})=>{state.progress=Math.max(5,overall);state.status=`Mangá em lote: capítulo ${chapter} de ${totalChapters} (${title}) — ${phases[phase]||phase}, página ${page} de ${total}...`;render()}});
+    download('relatorio-manga-lote.md',new TextEncoder().encode(result.reportText),'text/markdown');
+    stats('terminou',{tipo:state.type||'manga'});stats('exportou',{tipo:state.type||'manga',formato:'cbz'});
+    state.progress=100;
+    state.status=`Mangá em lote pronto: ${result.chapters.length} de ${result.totalChapters} capítulos, ${result.totalPages} páginas. Baixei um CBZ por capítulo e o relatório da fila.`+(result.failed.length?` Capítulos com falha na fila: ${result.failed.length}. Ficaram no relatório da fila para tentar de novo: ${result.failed.map(f=>f.title).join(', ')}.`:'')+(pair?.segments.length?` ${state.pairNote}`:'');
+    render();return;
+   }
+   const result=await makeManga(translate,{...mangaOptions,title:translate[0]?.name?.replace(/\.[^.]+$/,''),onProgress:({phase,page,total})=>{state.progress=Math.round(page/total*95);state.status=`${phases[phase]||phase} — página ${page} de ${total}...`;render()}});
    download('quadrinhos-traduzidos.cbz',result.cbzBytes,'application/vnd.comicbook+zip');
    if(result.pdfBytes)download('quadrinhos-traduzidos.pdf',result.pdfBytes,'application/pdf');
    download('relatorio-quadrinhos.md',new TextEncoder().encode(result.reportText),'text/markdown');
-   stats('terminou',{tipo:state.type||'comic'});stats('exportou',{tipo:state.type||'comic',formato:'cbz'});if(result.pdfBytes)stats('exportou',{tipo:state.type||'comic',formato:'pdf'});state.progress=100;state.status=`${result.direction==='rtl'?'Mangá pronto':'Quadrinhos prontos'}: ${result.pages} ${plural(result.pages,'página','páginas')}. Baixei CBZ${result.pdfBytes?', PDF':''} e relatório. Confira onomatopeias no rodapé de cada página.`;render();return;
+   stats('terminou',{tipo:state.type||'comic'});stats('exportou',{tipo:state.type||'comic',formato:'cbz'});if(result.pdfBytes)stats('exportou',{tipo:state.type||'comic',formato:'pdf'});state.progress=100;state.status=`${result.direction==='rtl'?'Mangá pronto':'Quadrinhos prontos'}: ${result.pages} ${plural(result.pages,'página','páginas')}. Baixei CBZ${result.pdfBytes?', PDF':''} e relatório. Confira onomatopeias no rodapé de cada página.`+(pair?.segments.length?` ${state.pairNote}`:'');render();return;
   }
   agentEvent('planejar','lendo o livro, glossário e fontes abertas');state.status='Lendo os livros e pesquisando fontes abertas...';state.progress=10;render();
   const pages=[],sizes=[],layoutPages=[];
   for(const f of translate){const d=await extractPdfDocument(f,{onProgress:({page,total})=>{if(page%10===0||page===total){state.status=`Lendo o livro: página ${page} de ${total}…`;state.progress=10+Math.round(page/total*20);render()}}});pages.push(...d.pages);sizes.push(...d.pageSizes);layoutPages.push(...(d.layoutPages||[]))}
   const online=await researchOnlineSources(translate[0].name.replace(/\.pdf$/i,'')).catch(()=>[]);
-  const glossary=await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')});
+  const pair=await loadPair(api).catch(()=>null);
+  const glossary=pair?pair.merge(pair.terms,await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')})):await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')});
   const project=createProject({pages,glossary,pdfName:translate.map(f=>f.name).join(' + ')});
   project.pageSizes=sizes;project.layoutPages=layoutPages;project.targetLanguage=state.target;
   const memoria=await load('memoria');

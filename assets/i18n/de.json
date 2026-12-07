@@ -613,5 +613,15 @@
  "y66": "Wörterbuch — {0}",
  "y67": "{0} GB Gerätespeicher",
  "y68": "{0} Kern",
- "y69": "{0} Kerne"
+ "y69": "{0} Kerne",
+ "x368": "Stapelweise: Lade mehrere Kapitel auf einmal hoch (CBZ, ZIP oder PDF pro Kapitel oder eine ZIP mit einem Ordner pro Kapitel). Die Warteschlange übersetzt Kapitel für Kapitel, lädt jedes herunter, sobald es fertig ist, und verliert den Rest nicht, wenn eines fehlschlägt.",
+ "y70": "Manga stapelweise: Kapitel {0} von {1} ({2}) — {3}, Seite {4} von {5}...",
+ "y71": "Manga stapelweise fertig: {0} von {1} Kapiteln, {2} Seiten. Ich habe eine CBZ pro Kapitel und den Bericht der Warteschlange heruntergeladen.",
+ "y72": "Kapitel mit Fehlern in der Warteschlange: {0}. Sie blieben im Warteschlangenbericht, um es erneut zu versuchen: {1}.",
+ "x369": "Paar: Original",
+ "x370": "Paar: übersetzt",
+ "x371": "Bibliothek im Paar: Laden Sie dasselbe Buch oder Kapitel in beiden Sprachen hoch, markieren Sie Paar: Original und Paar: übersetzt — es wird zu Übersetzungsspeicher und Glossar.",
+ "y73": "Sprachpaar: {0} ausgerichtete Abschnitte wurden zu Speicher und {1} Begriffe kamen ins Glossar.",
+ "f102": "Stapelweise: Lade mehrere Kapitel auf einmal hoch (CBZ, ZIP oder PDF pro Kapitel oder eine ZIP mit einem Ordner pro Kapitel). Die Warteschlange übersetzt Kapitel für Kapitel, lädt jedes herunter, sobald es fertig ist, und verliert den Rest nicht, wenn eines fehlschlägt.",
+ "f103": "Bibliothek im Paar: Laden Sie dasselbe Buch oder Kapitel in beiden Sprachen hoch, markieren Sie Paar: Original und Paar: übersetzt — es wird zu Übersetzungsspeicher und Glossar."
 }

@@ -613,5 +613,15 @@
  "y66": "Kamus — {0}",
  "y67": "{0} GB memori piranti",
  "y68": "{0} inti",
- "y69": "{0} inti"
+ "y69": "{0} inti",
+ "x368": "Ing batch: unggahna pirang-pirang bab bebarengan (CBZ, ZIP utawa PDF saben bab, utawa siji ZIP kanthi siji folder saben bab). Antrean nerjemahake bab demi bab, ngundhuh saben bab nalika wis siap lan ora kelangan sisane yen ana siji sing gagal.",
+ "y70": "Manga ing batch: bab {0} saka {1} ({2}) — {3}, kaca {4} saka {5}...",
+ "y71": "Manga ing batch wis rampung: {0} saka {1} bab, {2} kaca. Aku ngundhuh siji CBZ saben bab lan laporan antrean.",
+ "y72": "Bab sing gagal ing antrian: {0}. Bab-bab kasebut tetep ana ing laporan antrian kanggo dicoba maneh: {1}.",
+ "x369": "Pasangan: asli",
+ "x370": "Pasangan: terjemahan",
+ "x371": "Perpustakaan pasangan: unggah buku utawa bab sing padha ing loro basa, tandhani Pasangan: asli lan Pasangan: terjemahan — dadi memori lan glosarium terjemahan.",
+ "y73": "Pasangan basa: {0} potongan sing selaras dadi memori lan {1} istilah mlebu glosarium.",
+ "f102": "Ing batch: unggahna pirang-pirang bab bebarengan (CBZ, ZIP utawa PDF saben bab, utawa siji ZIP kanthi siji folder saben bab). Antrean nerjemahake bab demi bab, ngundhuh saben bab nalika wis siap lan ora kelangan sisane yen ana siji sing gagal.",
+ "f103": "Perpustakaan pasangan: unggah buku utawa bab sing padha ing loro basa, tandhani Pasangan: asli lan Pasangan: terjemahan — dadi memori lan glosarium terjemahan."
 }

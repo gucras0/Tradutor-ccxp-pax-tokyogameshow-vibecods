@@ -613,5 +613,15 @@
  "y66": "Isichazamazwi — {0}",
  "y67": "{0} GB yenkumbulo yedivayisi",
  "y68": "{0} i-core",
- "y69": "{0} ama-core"
+ "y69": "{0} ama-core",
+ "x368": "Ngobuningi: layisha izahluko eziningi ngesikhathi esisodwa (i-CBZ, i-ZIP noma i-PDF ngesahluko ngasinye, noma i-ZIP eyodwa enefolda ngesahluko ngasinye). Uhlu lokulinda luhumusha isahluko ngesahluko, lulanda ngasinye lapho sesilungele futhi alulahlekelwa okusele uma esisodwa sehluleka.",
+ "y70": "I-manga ngobuningi: isahluko {0} kwezingu-{1} ({2}) — {3}, ikhasi {4} kwamakhasi angu-{5}...",
+ "y71": "I-manga ngobuningi isilungile: izahluko ezingu-{0} kwezingu-{1}, amakhasi angu-{2}. Ngilande i-CBZ eyodwa ngesahluko ngasinye nombiko wohlu lokulinda.",
+ "y72": "Izahluko ezihlulekile emgqeni: {0}. Zihlale embikweni womgqa ukuze zizame futhi: {1}.",
+ "x369": "Ipheya: umbhalo wokuqala",
+ "x370": "Ipheya: okuhunyushiwe",
+ "x371": "Umtapo wolwazi ngamapheya: layisha incwadi efanayo noma isahluko esifanayo ngazo zombili izilimi, maka Ipheya: umbhalo wokuqala kanye ne-Ipheya: okuhunyushiwe — kuba inkumbulo kanye nohlu lwamagama okuhumusha.",
+ "y73": "Ipheya lezilimi: {0} izingxenye ezihambisanayo zibe inkumbulo futhi amagama angu-{1} angenile ohlwini lwamagama.",
+ "f102": "Ngobuningi: layisha izahluko eziningi ngesikhathi esisodwa (i-CBZ, i-ZIP noma i-PDF ngesahluko ngasinye, noma i-ZIP eyodwa enefolda ngesahluko ngasinye). Uhlu lokulinda luhumusha isahluko ngesahluko, lulanda ngasinye lapho sesilungele futhi alulahlekelwa okusele uma esisodwa sehluleka.",
+ "f103": "Umtapo wolwazi ngamapheya: layisha incwadi efanayo noma isahluko esifanayo ngazo zombili izilimi, maka Ipheya: umbhalo wokuqala kanye ne-Ipheya: okuhunyushiwe — kuba inkumbulo kanye nohlu lwamagama okuhumusha."
 }

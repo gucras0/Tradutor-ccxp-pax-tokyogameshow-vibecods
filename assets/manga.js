@@ -2,12 +2,15 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=i18n2';
-import { createZip } from './zip.js?v=i18n2';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=i18n2';
-import { layoutBubble, wrapLines } from './layout.js?v=i18n2';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=manga1';
+import { createZip } from './zip.js?v=manga1';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=manga1';
+import { layoutBubble, wrapLines } from './layout.js?v=manga1';
+import { relevantGlossary } from './pares.js?v=manga1';
+import { normalizeText } from './memoria.js?v=manga1';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=i18n2';
+import { IMAGE_RE } from './tipos.js?v=manga1';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=manga1';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -296,121 +299,246 @@ function addFooter(canvas, sfx) {
 const canvasBytes = (canvas, type = 'image/jpeg') => new Promise(resolve =>
   canvas.toBlob(async blob => resolve(new Uint8Array(await blob.arrayBuffer())), type, 0.9));
 
+// Lote de balões: junta páginas até ~48 balões/6000 caracteres por
+// chamada à IA da pessoa (antes: 1 chamada por página). Balão repetido
+// sai do cache (memória do par de idiomas + fila), sem gastar chave.
+export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
+  const batches = []; let current = [], chars = 0;
+  for (const bubble of bubbles || []) {
+    const size = String(bubble.text || '').length;
+    if (current.length && (current.length >= maxItems || chars + size > maxChars)) {
+      batches.push(current); current = []; chars = 0;
+    }
+    current.push(bubble); chars += size;
+  }
+  if (current.length) batches.push(current);
+  return batches;
+}
+
 export async function makeManga(files, options = {}) {
   const progress = (phase, page, total) => options.onProgress?.({ phase, page, total });
-  const pages = await loadPages(files);
+  const pages = options.pages || await loadPages(files);
   if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/ZIP ou PDF).');
   let direction = resolveDirection(options.direction, options.sourceLanguage);
   const probe = (!options.direction || options.direction === 'auto') && (/detectar|auto/i.test(options.sourceLanguage || '') || !options.sourceLanguage);
   const Tesseract = await loadTesseract();
   if (probe) {
-    // Língua desconhecida: OCR rápido jpn+eng na 1ª página decide pelo roteiro.
     progress('detectando', 1, pages.length);
     const probeWorker = await Tesseract.createWorker('jpn+eng', 1, tesseractPaths());
     try {
-      const { data } = await probeWorker.recognize(await pageCanvas(pages[0]));
+      const canvas = await pageCanvas(pages[0]);
+      const { data } = await probeWorker.recognize(canvas);
+      canvas.width = canvas.height = 0;
       direction = scriptDirection(data.text || '') || direction;
     } catch { /* mantém automático por língua */ } finally { await probeWorker.terminate().catch(() => {}); }
   }
   const kind = direction === 'rtl' ? 'mangá' : 'quadrinhos';
   const worker = await Tesseract.createWorker(probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng') : ocrLanguageFor(options.sourceLanguage), 1, tesseractPaths());
-  // Balão é texto esparso na página (PSM 11), não bloco de livro.
   await worker.setParameters({ tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' }).catch(() => {});
   const report = [`# Relatório do modo ${kind}`, '',
     'Balão de fala: texto apagado e tradução dentro. Onomatopeia/texto fora de balão: arte intacta, notinha com asterisco ao lado e lista no rodapé da página. Confira onomatopeias e texto sobre arte.', ''];
-  const outPages = [];
+  const cache = options.cache || new Map();
+  const stats = { pages: pages.length, bubbles: 0, aiCalls: 0, cached: 0, untranslated: 0 };
+  // 1) OCR página a página, soltando o canvas de cada uma (Android):
+  // só os balões (texto + posição) ficam na memória.
+  const pageBubbles = [];
   try {
     for (const [index, page] of pages.entries()) {
       progress('ocr', index + 1, pages.length);
       const canvas = await pageCanvas(page);
       const pre = preprocessCanvas(canvas);
       const { data } = await worker.recognize(pre.canvas);
+      pre.canvas.width = pre.canvas.height = 0;
       const lines = scaleLines((data.lines || []).map(l => ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale);
       const bubbles = groupBubbles(lines, canvas.width, direction);
-      for (const bubble of bubbles.filter(isWeakBubble)) {
-        progress('ocr', index + 1, pages.length);
-        await retryWeakBubble(worker, canvas, bubble).catch(() => false);
-      }
-      if (bubbles.length) {
-        progress('traduzindo', index + 1, pages.length);
-        const glossaryText = (options.glossary || []).map(t => `${t.original} = ${t.translation}`).join('; ');
-        const prompt = `Traduza os balões desta página de ${kind} de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}, na ordem de leitura dada. Fala natural de quadrinhos. Glossário prioritário de nomes e onomatopeias — use exatamente estes termos, o livro oficial manda${glossaryText ? `: ${glossaryText}` : ''}. Marque cada item como "fala" (dentro de balão) ou "onomatopeia" (som desenhado na cena / texto fora de balão). Responda SÓ um JSON array com ${bubbles.length} objetos {"text":"tradução","type":"fala|onomatopeia"}, mesma ordem.\n${JSON.stringify(bubbles.map(b => b.text))}`;
-        let items = null;
-        try { items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt }), bubbles.length); } catch { /* relatório avisa */ }
-        bubbles.forEach((b, i) => {
-          b.translation = items?.[i].text || b.text;
-          b.type = items?.[i].type || 'fala';
-          b.untranslated = !items;
-        });
-        // Concordância final antes de desenhar de volta.
-        const corrected = applyConcordance(bubbles.map(b => b.translation), options.glossary || []);
-        if (corrected.corrections.length) report.push(correctionsReport(corrected.corrections), '');
-        bubbles.forEach((b, i) => { b.translation = enforceGlossaryNames(corrected.texts[i], options.glossary || []); });
-      }
-      if (bubbles.length && options.onReview) {
-        progress('revisando', index + 1, pages.length);
-        const reviewed = await options.onReview(bubbles.map(b => ({ ...b, bbox: { ...b.bbox } })), index + 1, pages.length);
-        if (Array.isArray(reviewed) && reviewed.length) {
-          // Mapa editável: ordem e posição da revisão mandam no desenho.
-          const byText = new Map(bubbles.map(b => [b.text, b]));
-          const ordered = reviewed.map(r => {
-            const b = byText.get(r.originalText ?? r.text) || bubbles[reviewed.indexOf(r)] || { ...r };
-            if (r.translation != null) b.translation = String(r.translation);
-            if (r.type) b.type = r.type;
-            if (r.bbox) b.bbox = r.bbox;
-            return b;
-          });
-          bubbles.splice(0, bubbles.length, ...ordered);
-        }
-      }
-      progress('desenhando', index + 1, pages.length);
-      const ctx = canvas.getContext('2d');
-      const sfx = [];
-      for (const bubble of bubbles) {
-        if (bubble.type === 'onomatopeia') {
-          bubble.marker = sfx.length ? `*${sfx.length + 1}` : '*';
-          if (sfx.length === 1) sfx[0].marker = '*1';
-          sfx.push(bubble);
-        } else drawBubble(ctx, bubble, COMIC_FONTS[options.font] || options.font);
-      }
-      // Marcadores finais (* ou *1 *2...) antes de desenhar notinhas/rodapé.
-      sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width); });
-      let finalCanvas = addFooter(canvas, sfx);
-      if (options.upscale && finalCanvas.width < 1600) {
-        const nw = Math.round(finalCanvas.width * 1.5), nh = Math.round(finalCanvas.height * 1.5);
-        const src = finalCanvas.getContext('2d').getImageData(0, 0, finalCanvas.width, finalCanvas.height);
-        const up = document.createElement('canvas'); up.width = nw; up.height = nh;
-        up.getContext('2d').putImageData(new ImageData(resizeLanczosPixels(src.data, src.width, src.height, nw, nh), nw, nh), 0, 0);
-        finalCanvas = up;
-      }
-      outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`, canvas: finalCanvas });
-      report.push(`## Página ${index + 1} (${page.name})`, '');
-      if (!bubbles.length) report.push('- Nenhum texto detectado pelo OCR.', '');
-      bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}]${b.confidence != null ? ` (OCR ${Math.round(b.confidence)}%${b.retried ? ', 2ª passada' : ''})` : ''} ${b.text} → ${b.translation}${b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}`));
-      report.push('');
+      for (const bubble of bubbles.filter(isWeakBubble)) await retryWeakBubble(worker, canvas, bubble).catch(() => false);
+      canvas.width = canvas.height = 0;
+      bubbles.forEach(b => { b.page = index + 1; });
+      pageBubbles.push(bubbles);
+      stats.bubbles += bubbles.length;
     }
   } finally { await worker.terminate().catch(() => {}); }
+  // 2) Tradução em lote entre páginas, com cache de repetidos e só o
+  // glossário que aparece no lote (nome e onomatopeia mandam).
+  const all = pageBubbles.flat();
+  const unique = [], seenUnique = new Set();
+  for (const bubble of all) {
+    const key = normalizeText(bubble.text);
+    const hit = cache.get(key);
+    if (hit) { bubble.translation = hit.text; bubble.type = hit.type || 'fala'; bubble.cached = true; stats.cached++; }
+    else if (!seenUnique.has(key)) { seenUnique.add(key); unique.push(bubble); }
+  }
+  for (const batch of batchBubbles(unique)) {
+    progress('traduzindo', batch[0].page, pages.length);
+    const terms = relevantGlossary(options.glossary || [], batch.map(b => b.text));
+    const glossaryText = terms.map(t => `${t.original} = ${t.translation}`).join('; ');
+    const prompt = `Traduza os balões deste lote de ${kind} de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}, na ordem de leitura dada (podem vir de páginas seguidas). Fala natural de quadrinhos. Glossário prioritário de nomes e onomatopeias — use exatamente estes termos, o livro oficial manda${glossaryText ? `: ${glossaryText}` : ''}. Marque cada item como "fala" (dentro de balão) ou "onomatopeia" (som desenhado na cena / texto fora de balão). Responda SÓ um JSON array com ${batch.length} objetos {"text":"tradução","type":"fala|onomatopeia"}, mesma ordem.\n${JSON.stringify(batch.map(b => b.text))}`;
+    let items = null;
+    try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt }), batch.length); } catch { /* relatório avisa */ }
+    batch.forEach((b, i) => {
+      b.translation = items?.[i].text || b.text;
+      b.type = items?.[i].type || 'fala';
+      b.untranslated = !items;
+      if (items) cache.set(normalizeText(b.text), { text: b.translation, type: b.type });
+    });
+  }
+  for (const bubble of all) {
+    if (bubble.translation == null) {
+      const hit = cache.get(normalizeText(bubble.text));
+      bubble.translation = hit?.text || bubble.text;
+      bubble.type = hit?.type || 'fala';
+      bubble.untranslated = !hit;
+      if (hit) { bubble.cached = true; stats.cached++; }
+    }
+    if (bubble.untranslated) stats.untranslated++;
+  }
+  const corrected = applyConcordance(all.map(b => b.translation), options.glossary || []);
+  if (corrected.corrections.length) report.push(correctionsReport(corrected.corrections), '');
+  all.forEach((b, i) => { b.translation = enforceGlossaryNames(corrected.texts[i], options.glossary || []); });
+  report.push(`Lote: ${stats.bubbles} balões, ${stats.aiCalls} chamada(s) à sua IA, ${stats.cached} reaproveitado(s) da memória/cache${stats.untranslated ? `, ${stats.untranslated} sem tradução para conferir` : ''}.`, '');
+  // 3) Desenho página a página: recarrega a imagem, desenha, codifica
+  // os bytes e solta o canvas. Nenhum canvas vivo acumula no lote.
+  const outPages = [];
+  for (const [index, page] of pages.entries()) {
+    let bubbles = pageBubbles[index];
+    if (bubbles.length && options.onReview) {
+      progress('revisando', index + 1, pages.length);
+      const reviewed = await options.onReview(bubbles.map(b => ({ ...b, bbox: { ...b.bbox } })), index + 1, pages.length);
+      if (Array.isArray(reviewed) && reviewed.length) {
+        const byText = new Map(bubbles.map(b => [b.text, b]));
+        bubbles = reviewed.map((r, i) => {
+          const b = byText.get(r.originalText ?? r.text) || bubbles[i] || { ...r };
+          if (r.translation != null) b.translation = String(r.translation);
+          if (r.type) b.type = r.type;
+          if (r.bbox) b.bbox = r.bbox;
+          return b;
+        });
+        pageBubbles[index] = bubbles;
+      }
+    }
+    progress('desenhando', index + 1, pages.length);
+    const canvas = await pageCanvas(page);
+    const ctx = canvas.getContext('2d');
+    const sfx = [];
+    for (const bubble of bubbles) {
+      if (bubble.type === 'onomatopeia') sfx.push(bubble);
+      else drawBubble(ctx, bubble, COMIC_FONTS[options.font] || options.font);
+    }
+    sfx.forEach((b, i) => { b.marker = sfx.length > 1 ? `*${i + 1}` : '*'; drawSfxNote(ctx, b, b.marker, canvas.width); });
+    let finalCanvas = addFooter(canvas, sfx);
+    if (options.upscale && finalCanvas.width < 1600) {
+      const nw = Math.round(finalCanvas.width * 1.5), nh = Math.round(finalCanvas.height * 1.5);
+      const src = finalCanvas.getContext('2d').getImageData(0, 0, finalCanvas.width, finalCanvas.height);
+      const up = document.createElement('canvas'); up.width = nw; up.height = nh;
+      up.getContext('2d').putImageData(new ImageData(resizeLanczosPixels(src.data, src.width, src.height, nw, nh), nw, nh), 0, 0);
+      if (finalCanvas !== canvas) finalCanvas.width = finalCanvas.height = 0;
+      finalCanvas = up;
+    }
+    const data = await canvasBytes(finalCanvas);
+    outPages.push({ name: `pagina-${String(index + 1).padStart(3, '0')}.jpg`, data, width: finalCanvas.width, height: finalCanvas.height });
+    finalCanvas.width = finalCanvas.height = 0;
+    if (canvas !== finalCanvas) canvas.width = canvas.height = 0;
+    report.push(`## Página ${index + 1} (${page.name})`, '');
+    if (!bubbles.length) report.push('- Nenhum texto detectado pelo OCR.', '');
+    bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}]${b.confidence != null ? ` (OCR ${Math.round(b.confidence)}%${b.retried ? ', 2ª passada' : ''})` : ''} ${b.text} → ${b.translation}${b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}${b.cached ? ' (memória)' : ''}`));
+    report.push('');
+  }
   progress('empacotando', pages.length, pages.length);
-  const cbzFiles = [];
-  for (const p of outPages) cbzFiles.push({ name: p.name, data: await canvasBytes(p.canvas) });
-  // CBZ com metadados (ComicInfo.xml) e capa = primeira página.
+  const cbzFiles = outPages.map(p => ({ name: p.name, data: p.data }));
   if (cbzFiles.length) {
     cbzFiles.unshift({ name: '000-capa.jpg', data: cbzFiles[0].data });
     cbzFiles.push({ name: 'ComicInfo.xml', data: new TextEncoder().encode(comicInfoXml({ title: options.title || kind, language: options.targetLanguage || 'pt-BR', pages: outPages.length, summary: `Modo ${kind}, direção ${direction}.` })) });
   }
   const cbzBytes = createZip(cbzFiles);
   let pdfBytes = null;
-  try {
+  if (options.pdf !== false) try {
     const { PDFDocument } = await loadPdfLib();
     const pdf = await PDFDocument.create();
-    for (const [i, p] of outPages.entries()) {
-      const img = await pdf.embedJpg(cbzFiles[i].data);
-      const page = pdf.addPage([p.canvas.width, p.canvas.height]);
-      page.drawImage(img, { x: 0, y: 0, width: p.canvas.width, height: p.canvas.height });
+    for (const p of outPages) {
+      const img = await pdf.embedJpg(p.data);
+      const page = pdf.addPage([p.width, p.height]);
+      page.drawImage(img, { x: 0, y: 0, width: p.width, height: p.height });
     }
     pdfBytes = await pdf.save();
   } catch { /* CBZ + relatório bastam */ }
-  return { cbzBytes, pdfBytes, reportText: report.join('\n'), pages: outPages.length, direction, kind };
+  return { cbzBytes, pdfBytes, reportText: report.join('\n'), pages: outPages.length, direction, kind, stats };
+}
+
+// ---- Bulk: fila de capítulos -------------------------------------------
+// Cada CBZ/ZIP/PDF é um capítulo; imagens soltas formam um capítulo só;
+// um ZIP com uma pasta por capítulo vira vários capítulos. A fila anda
+// capítulo por capítulo (memória do Android), baixa cada um quando fica
+// pronto (onChapterDone) e um capítulo que falha não derruba o resto.
+export function chapterTitle(name) {
+  return String(name || 'capitulo').replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'capitulo';
+}
+export function planChapters(files = []) {
+  const chapters = [], loose = [];
+  for (const file of files) {
+    if (IMAGE_RE.test(file.name) || file.type?.startsWith('image/')) loose.push(file);
+    else chapters.push({ title: chapterTitle(file.name), files: [file] });
+  }
+  if (loose.length) chapters.push({ title: 'paginas', files: [...loose].sort((a, b) => naturalCompare(a.name, b.name)) });
+  return chapters.sort((a, b) => naturalCompare(a.title, b.title));
+}
+export function groupPageNames(names = []) {
+  const groups = new Map();
+  for (const name of names.filter(n => IMAGE_RE.test(n)).sort(naturalCompare)) {
+    const parts = name.split('/').filter(Boolean);
+    const key = parts.length > 1 ? parts[0] : '';
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(name);
+  }
+  return [...groups.entries()].map(([folder, pages]) => ({ folder, pages }));
+}
+async function expandZipChapters(file) {
+  if (!/\.(cbz|zip)$/i.test(file.name)) return null;
+  const JSZip = await loadJsZip();
+  const zip = await JSZip.loadAsync(file);
+  const groups = groupPageNames(Object.keys(zip.files).filter(n => !zip.files[n].dir));
+  const folders = groups.filter(g => g.folder);
+  if (folders.length < 2) return null;
+  const chapters = [];
+  for (const group of folders) {
+    const pages = [];
+    for (const name of group.pages) pages.push({ name, blob: await zip.files[name].async('blob') });
+    chapters.push({ title: chapterTitle(group.folder), pages });
+  }
+  return chapters;
+}
+export async function makeMangaBulk(files, options = {}) {
+  let chapters = null;
+  if (files.length === 1) chapters = await expandZipChapters(files[0]).catch(() => null);
+  if (!chapters) chapters = planChapters(files);
+  if (!chapters.length) throw new Error('Nenhum capítulo de mangá/quadrinhos encontrado (CBZ, ZIP, PDF ou imagens).');
+  const cache = options.cache || new Map();
+  const done = [], failed = [];
+  let totalPages = 0, aiCalls = 0, cached = 0;
+  for (const [index, chapter] of chapters.entries()) {
+    try {
+      const result = await makeManga(chapter.files || [], {
+        ...options, cache, pages: chapter.pages, title: chapter.title, pdf: options.pdfPerChapter === true,
+        onProgress: ({ phase, page, total }) => options.onProgress?.({
+          phase, page, total, chapter: index + 1, totalChapters: chapters.length, title: chapter.title,
+          overall: Math.round(((index + (total ? page / total : 0)) / chapters.length) * 100),
+        }),
+      });
+      totalPages += result.pages; aiCalls += result.stats.aiCalls; cached += result.stats.cached;
+      const entry = { title: chapter.title, pages: result.pages, ok: true, result };
+      done.push(entry);
+      await options.onChapterDone?.(entry, index, chapters.length);
+    } catch (error) {
+      const entry = { title: chapter.title, ok: false, error: error.message };
+      failed.push(entry);
+      await options.onChapterDone?.(entry, index, chapters.length);
+    }
+  }
+  const reportText = ['# Relatório da fila de mangá em lote', '',
+    `${done.length} de ${chapters.length} capítulos prontos, ${totalPages} páginas, ${aiCalls} chamada(s) à sua IA, ${cached} balão(ões) reaproveitado(s) da memória/cache.`, '',
+    ...done.map(c => `- ✓ ${c.title}: ${c.pages} páginas`),
+    ...failed.map(c => `- ✗ ${c.title}: ${c.error} (tente de novo só este capítulo)`),
+    '', ...done.flatMap(c => [`## ${c.title}`, '', c.result.reportText])].join('\n');
+  return { chapters: done, failed, totalChapters: chapters.length, totalPages, aiCalls, cached, reportText };
 }
 
 // Oficina de balões: mapa editável (ordem/posição), fonte de quadrinhos,

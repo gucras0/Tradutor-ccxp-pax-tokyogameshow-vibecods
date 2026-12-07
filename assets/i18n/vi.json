@@ -613,5 +613,15 @@
  "y66": "Từ điển — {0}",
  "y67": "{0} GB bộ nhớ thiết bị",
  "y68": "{0} lõi",
- "y69": "{0} lõi"
+ "y69": "{0} lõi",
+ "x368": "Hàng loạt: tải lên nhiều chương cùng lúc (CBZ, ZIP hoặc PDF cho mỗi chương, hoặc một ZIP chứa một thư mục cho mỗi chương). Hàng đợi dịch từng chương, tải xuống mỗi chương khi sẵn sàng và không làm mất phần còn lại nếu một chương bị lỗi.",
+ "y70": "Manga hàng loạt: chương {0} trong số {1} ({2}) — {3}, trang {4} trong số {5}...",
+ "y71": "Manga hàng loạt đã sẵn sàng: {0} trong số {1} chương, {2} trang. Tôi đã tải xuống một CBZ cho mỗi chương và báo cáo hàng đợi.",
+ "y72": "Các chương bị lỗi trong hàng đợi: {0}. Chúng vẫn ở trong báo cáo hàng đợi để thử lại: {1}.",
+ "x369": "Cặp: bản gốc",
+ "x370": "Cặp: bản dịch",
+ "x371": "Thư viện cặp: tải cùng một cuốn sách hoặc chương bằng cả hai ngôn ngữ, đánh dấu Cặp: bản gốc và Cặp: bản dịch — nó trở thành bộ nhớ và bảng thuật ngữ của bản dịch.",
+ "y73": "Cặp ngôn ngữ: {0} đoạn đã căn chỉnh đã trở thành bộ nhớ và {1} thuật ngữ đã vào bảng thuật ngữ.",
+ "f102": "Hàng loạt: tải lên nhiều chương cùng lúc (CBZ, ZIP hoặc PDF cho mỗi chương, hoặc một ZIP chứa một thư mục cho mỗi chương). Hàng đợi dịch từng chương, tải xuống mỗi chương khi sẵn sàng và không làm mất phần còn lại nếu một chương bị lỗi.",
+ "f103": "Thư viện cặp: tải cùng một cuốn sách hoặc chương bằng cả hai ngôn ngữ, đánh dấu Cặp: bản gốc và Cặp: bản dịch — nó trở thành bộ nhớ và bảng thuật ngữ của bản dịch."
 }

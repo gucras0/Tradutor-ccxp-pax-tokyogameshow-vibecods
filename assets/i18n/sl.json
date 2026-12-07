@@ -613,5 +613,15 @@
  "y66": "Slovar — {0}",
  "y67": "{0} GB pomnilnika naprave",
  "y68": "{0} jedro",
- "y69": "{0} jeder"
+ "y69": "{0} jeder",
+ "x368": "V paketu: naložite več poglavij naenkrat (CBZ, ZIP ali PDF za vsako poglavje ali en ZIP z mapo za vsako poglavje). Vrsta prevaja poglavje za poglavjem, vsako prenese, ko je pripravljeno, in ne izgubi ostalih, če eno spodleti.",
+ "y70": "Manga v paketu: poglavje {0} od {1} ({2}) — {3}, stran {4} od {5}...",
+ "y71": "Manga v paketu je pripravljena: {0} od {1} poglavij, {2} strani. Prenesel sem en CBZ za vsako poglavje in poročilo o vrsti.",
+ "y72": "Poglavja z napako v čakalni vrsti: {0}. Ostala so v poročilu čakalne vrste za ponovni poskus: {1}.",
+ "x369": "Par: izvirnik",
+ "x370": "Par: prevedeno",
+ "x371": "Knjižnica v paru: naložite isto knjigo ali poglavje v obeh jezikih, označite Par: izvirnik in Par: prevedeno — postane pomnilnik in glosar prevoda.",
+ "y73": "Jezikovni par: {0} poravnanih odsekov je postalo pomnilnik in {1} izrazov je vstopilo v glosar.",
+ "f102": "V paketu: naložite več poglavij naenkrat (CBZ, ZIP ali PDF za vsako poglavje ali en ZIP z mapo za vsako poglavje). Vrsta prevaja poglavje za poglavjem, vsako prenese, ko je pripravljeno, in ne izgubi ostalih, če eno spodleti.",
+ "f103": "Knjižnica v paru: naložite isto knjigo ali poglavje v obeh jezikih, označite Par: izvirnik in Par: prevedeno — postane pomnilnik in glosar prevoda."
 }

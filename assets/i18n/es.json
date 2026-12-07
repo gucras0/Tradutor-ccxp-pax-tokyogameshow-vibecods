@@ -613,5 +613,15 @@
  "y66": "Diccionario — {0}",
  "y67": "{0} GB de memoria del dispositivo",
  "y68": "{0} núcleo",
- "y69": "{0} núcleos"
+ "y69": "{0} núcleos",
+ "x368": "En lote: sube varios capítulos de una vez (CBZ, ZIP o PDF por capítulo, o un ZIP con una carpeta por capítulo). La cola traduce capítulo por capítulo, descarga cada uno cuando está listo y no pierde el resto si uno falla.",
+ "y70": "Manga en lote: capítulo {0} de {1} ({2}) — {3}, página {4} de {5}...",
+ "y71": "Manga en lote listo: {0} de {1} capítulos, {2} páginas. Descargué un CBZ por capítulo y el informe de la cola.",
+ "y72": "Capítulos con fallo en la cola: {0}. Quedaron en el informe de la cola para intentarlo de nuevo: {1}.",
+ "x369": "Par: original",
+ "x370": "Par: traducido",
+ "x371": "Biblioteca en par: sube el mismo libro o capítulo en ambos idiomas, marca Par: original y Par: traducido — se convierte en memoria y glosario de la traducción.",
+ "y73": "Par de idiomas: {0} fragmentos alineados se convirtieron en memoria y {1} términos entraron en el glosario.",
+ "f102": "En lote: sube varios capítulos de una vez (CBZ, ZIP o PDF por capítulo, o un ZIP con una carpeta por capítulo). La cola traduce capítulo por capítulo, descarga cada uno cuando está listo y no pierde el resto si uno falla.",
+ "f103": "Biblioteca en par: sube el mismo libro o capítulo en ambos idiomas, marca Par: original y Par: traducido — se convierte en memoria y glosario de la traducción."
 }

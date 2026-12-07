@@ -613,5 +613,15 @@
  "y66": "Dizionario — {0}",
  "y67": "{0} GB di memoria del dispositivo",
  "y68": "{0} nucleo",
- "y69": "{0} nuclei"
+ "y69": "{0} nuclei",
+ "x368": "In blocco: carica più capitoli in una volta (CBZ, ZIP o PDF per capitolo, oppure un unico ZIP con una cartella per capitolo). La coda traduce capitolo per capitolo, scarica ciascuno quando è pronto e non perde il resto se uno fallisce.",
+ "y70": "Manga in blocco: capitolo {0} di {1} ({2}) — {3}, pagina {4} di {5}...",
+ "y71": "Manga in blocco pronto: {0} di {1} capitoli, {2} pagine. Ho scaricato un CBZ per capitolo e il rapporto della coda.",
+ "y72": "Capitoli con errore nella coda: {0}. Sono rimasti nel rapporto della coda per riprovare: {1}.",
+ "x369": "Coppia: originale",
+ "x370": "Coppia: tradotto",
+ "x371": "Biblioteca in coppia: carica lo stesso libro o capitolo in entrambe le lingue, contrassegna Coppia: originale e Coppia: tradotto — diventa memoria e glossario della traduzione.",
+ "y73": "Coppia di lingue: {0} passaggi allineati sono diventati memoria e {1} termini sono entrati nel glossario.",
+ "f102": "In blocco: carica più capitoli in una volta (CBZ, ZIP o PDF per capitolo, oppure un unico ZIP con una cartella per capitolo). La coda traduce capitolo per capitolo, scarica ciascuno quando è pronto e non perde il resto se uno fallisce.",
+ "f103": "Biblioteca in coppia: carica lo stesso libro o capitolo in entrambe le lingue, contrassegna Coppia: originale e Coppia: tradotto — diventa memoria e glossario della traduzione."
 }

@@ -613,5 +613,15 @@
  "y66": "Vortaro — {0}",
  "y67": "{0} GB da aparatmemoro",
  "y68": "{0} kerno",
- "y69": "{0} kernoj"
+ "y69": "{0} kernoj",
+ "x368": "En aro: alŝutu plurajn ĉapitrojn samtempe (CBZ, ZIP aŭ PDF por ĉapitro, aŭ unu ZIP kun unu dosierujo por ĉapitro). La vico tradukas ĉapitron post ĉapitro, elŝutas ĉiun kiam ĝi pretas kaj ne perdas la reston se unu malsukcesas.",
+ "y70": "Mangao en aro: ĉapitro {0} el {1} ({2}) — {3}, paĝo {4} el {5}...",
+ "y71": "Mangao en aro preta: {0} el {1} ĉapitroj, {2} paĝoj. Mi elŝutis unu CBZ por ĉapitro kaj la raporton de la vico.",
+ "y72": "Ĉapitroj kun eraro en la vico: {0}. Ili restis en la vicraporto por reprovi: {1}.",
+ "x369": "Paro: originalo",
+ "x370": "Paro: tradukita",
+ "x371": "Para biblioteko: alŝutu la saman libron aŭ ĉapitron en ambaŭ lingvoj, marku Paro: originalo kaj Paro: tradukita — ĝi fariĝas memoro kaj glosaro de la traduko.",
+ "y73": "Lingva paro: {0} vicigitaj fragmentoj fariĝis memoro kaj {1} terminoj eniris la glosaron.",
+ "f102": "En aro: alŝutu plurajn ĉapitrojn samtempe (CBZ, ZIP aŭ PDF por ĉapitro, aŭ unu ZIP kun unu dosierujo por ĉapitro). La vico tradukas ĉapitron post ĉapitro, elŝutas ĉiun kiam ĝi pretas kaj ne perdas la reston se unu malsukcesas.",
+ "f103": "Para biblioteko: alŝutu la saman libron aŭ ĉapitron en ambaŭ lingvoj, marku Paro: originalo kaj Paro: tradukita — ĝi fariĝas memoro kaj glosaro de la traduko."
 }

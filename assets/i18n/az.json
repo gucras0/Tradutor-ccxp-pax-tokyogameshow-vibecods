@@ -613,5 +613,15 @@
  "y66": "Lüğət — {0}",
  "y67": "{0} GB cihaz yaddaşı",
  "y68": "{0} nüvə",
- "y69": "{0} nüvə"
+ "y69": "{0} nüvə",
+ "x368": "Toplu şəkildə: bir neçə fəsli birdən yükləyin (hər fəsil üçün CBZ, ZIP və ya PDF, yaxud hər fəsil üçün bir qovluq olan bir ZIP). Növbə fəsilləri bir-bir tərcümə edir, hazır olduqca hər birini yükləyir və biri alınmasa, qalanını itirmir.",
+ "y70": "Toplu manqa: fəsil {0} / {1} ({2}) — {3}, səhifə {4} / {5}...",
+ "y71": "Toplu manqa hazırdır: {0} / {1} fəsil, {2} səhifə. Hər fəsil üçün bir CBZ və növbə hesabatını yüklədim.",
+ "y72": "Növbədə uğursuz olan fəsillər: {0}. Yenidən cəhd etmək üçün növbə hesabatında qaldılar: {1}.",
+ "x369": "Cüt: orijinal",
+ "x370": "Cüt: tərcümə olunmuş",
+ "x371": "Cüt kitabxana: eyni kitabı və ya fəsli hər iki dildə yükləyin, Cüt: orijinal və Cüt: tərcümə olunmuş kimi işarələyin — o, tərcümənin yaddaşına və lüğətinə çevrilir.",
+ "y73": "Dil cütü: {0} uyğunlaşdırılmış hissə yaddaşa çevrildi və {1} termin lüğətə daxil oldu.",
+ "f102": "Toplu şəkildə: bir neçə fəsli birdən yükləyin (hər fəsil üçün CBZ, ZIP və ya PDF, yaxud hər fəsil üçün bir qovluq olan bir ZIP). Növbə fəsilləri bir-bir tərcümə edir, hazır olduqca hər birini yükləyir və biri alınmasa, qalanını itirmir.",
+ "f103": "Cüt kitabxana: eyni kitabı və ya fəsli hər iki dildə yükləyin, Cüt: orijinal və Cüt: tərcümə olunmuş kimi işarələyin — o, tərcümənin yaddaşına və lüğətinə çevrilir."
 }

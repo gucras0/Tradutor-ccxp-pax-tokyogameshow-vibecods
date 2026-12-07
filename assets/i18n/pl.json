@@ -613,5 +613,15 @@
  "y66": "Słownik — {0}",
  "y67": "{0} GB pamięci urządzenia",
  "y68": "{0} rdzeń",
- "y69": "{0} rdzeni"
+ "y69": "{0} rdzeni",
+ "x368": "Zbiorczo: prześlij kilka rozdziałów naraz (CBZ, ZIP lub PDF na rozdział albo ZIP z jednym folderem na rozdział). Kolejka tłumaczy rozdział po rozdziale, pobiera każdy, gdy jest gotowy, i nie traci reszty, jeśli jeden się nie powiedzie.",
+ "y70": "Manga zbiorczo: rozdział {0} z {1} ({2}) — {3}, strona {4} z {5}...",
+ "y71": "Manga zbiorczo gotowa: {0} z {1} rozdziałów, {2} stron. Pobrano jeden CBZ na rozdział i raport kolejki.",
+ "y72": "Rozdziały z błędem w kolejce: {0}. Pozostały w raporcie kolejki, aby spróbować ponownie: {1}.",
+ "x369": "Para: oryginał",
+ "x370": "Para: przekład",
+ "x371": "Biblioteka w parze: wgraj tę samą książkę lub rozdział w obu językach, oznacz Para: oryginał i Para: przekład — stanie się pamięcią i glosariuszem tłumaczenia.",
+ "y73": "Para językowa: {0} wyrównanych fragmentów stało się pamięcią, a {1} terminów trafiło do glosariusza.",
+ "f102": "Zbiorczo: prześlij kilka rozdziałów naraz (CBZ, ZIP lub PDF na rozdział albo ZIP z jednym folderem na rozdział). Kolejka tłumaczy rozdział po rozdziale, pobiera każdy, gdy jest gotowy, i nie traci reszty, jeśli jeden się nie powiedzie.",
+ "f103": "Biblioteka w parze: wgraj tę samą książkę lub rozdział w obu językach, oznacz Para: oryginał i Para: przekład — stanie się pamięcią i glosariuszem tłumaczenia."
 }

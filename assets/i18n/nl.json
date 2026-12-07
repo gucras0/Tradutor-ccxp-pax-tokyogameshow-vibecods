@@ -613,5 +613,15 @@
  "y66": "Woordenboek — {0}",
  "y67": "{0} GB apparaatgeheugen",
  "y68": "{0} kern",
- "y69": "{0} kernen"
+ "y69": "{0} kernen",
+ "x368": "In batch: upload meerdere hoofdstukken tegelijk (CBZ, ZIP of PDF per hoofdstuk, of een ZIP met één map per hoofdstuk). De wachtrij vertaalt hoofdstuk voor hoofdstuk, downloadt elk hoofdstuk zodra het klaar is en verliest de rest niet als er één mislukt.",
+ "y70": "Manga in batch: hoofdstuk {0} van {1} ({2}) — {3}, pagina {4} van {5}...",
+ "y71": "Manga in batch klaar: {0} van {1} hoofdstukken, {2} pagina's. Ik heb één CBZ per hoofdstuk en het wachtrijrapport gedownload.",
+ "y72": "Hoofdstukken met een fout in de wachtrij: {0}. Ze bleven in het wachtrijrapport staan om het opnieuw te proberen: {1}.",
+ "x369": "Paar: origineel",
+ "x370": "Paar: vertaald",
+ "x371": "Paarbibliotheek: upload hetzelfde boek of hoofdstuk in beide talen, markeer Paar: origineel en Paar: vertaald — het wordt het geheugen en de woordenlijst van de vertaling.",
+ "y73": "Talenpaar: {0} uitgelijnde fragmenten werden geheugen en {1} termen kwamen in de woordenlijst.",
+ "f102": "In batch: upload meerdere hoofdstukken tegelijk (CBZ, ZIP of PDF per hoofdstuk, of een ZIP met één map per hoofdstuk). De wachtrij vertaalt hoofdstuk voor hoofdstuk, downloadt elk hoofdstuk zodra het klaar is en verliest de rest niet als er één mislukt.",
+ "f103": "Paarbibliotheek: upload hetzelfde boek of hoofdstuk in beide talen, markeer Paar: origineel en Paar: vertaald — het wordt het geheugen en de woordenlijst van de vertaling."
 }

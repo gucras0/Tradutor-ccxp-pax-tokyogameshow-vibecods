@@ -613,5 +613,15 @@
  "y66": "Ordbog — {0}",
  "y67": "{0} GB enhedshukommelse",
  "y68": "{0} kerne",
- "y69": "{0} kerner"
+ "y69": "{0} kerner",
+ "x368": "I batch: upload flere kapitler på én gang (CBZ, ZIP eller PDF pr. kapitel eller en ZIP med én mappe pr. kapitel). Køen oversætter kapitel for kapitel, downloader hvert enkelt, når det er klar, og mister ikke resten, hvis ét fejler.",
+ "y70": "Manga i batch: kapitel {0} af {1} ({2}) — {3}, side {4} af {5}...",
+ "y71": "Manga i batch klar: {0} af {1} kapitler, {2} sider. Jeg downloadede én CBZ pr. kapitel og kørapporten.",
+ "y72": "Kapitler med fejl i køen: {0}. De forblev i kørapporten for at prøve igen: {1}.",
+ "x369": "Par: original",
+ "x370": "Par: oversat",
+ "x371": "Bibliotek i par: upload den samme bog eller det samme kapitel på begge sprog, marker Par: original og Par: oversat — den bliver til oversættelseshukommelse og ordliste.",
+ "y73": "Sprogpar: {0} justerede afsnit blev til hukommelse, og {1} termer kom i ordlisten.",
+ "f102": "I batch: upload flere kapitler på én gang (CBZ, ZIP eller PDF pr. kapitel eller en ZIP med én mappe pr. kapitel). Køen oversætter kapitel for kapitel, downloader hvert enkelt, når det er klar, og mister ikke resten, hvis ét fejler.",
+ "f103": "Bibliotek i par: upload den samme bog eller det samme kapitel på begge sprog, marker Par: original og Par: oversat — den bliver til oversættelseshukommelse og ordliste."
 }

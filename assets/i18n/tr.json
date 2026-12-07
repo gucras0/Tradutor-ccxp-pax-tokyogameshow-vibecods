@@ -613,5 +613,15 @@
  "y66": "Sözlük — {0}",
  "y67": "{0} GB cihaz belleği",
  "y68": "{0} çekirdek",
- "y69": "{0} çekirdek"
+ "y69": "{0} çekirdek",
+ "x368": "Toplu: birkaç bölümü aynı anda yükleyin (bölüm başına CBZ, ZIP veya PDF ya da bölüm başına bir klasör içeren bir ZIP). Kuyruk bölüm bölüm çevirir, hazır olduğunda her birini indirir ve biri başarısız olursa geri kalanını kaybetmez.",
+ "y70": "Toplu manga: bölüm {0}/{1} ({2}) — {3}, sayfa {4}/{5}...",
+ "y71": "Toplu manga hazır: {0}/{1} bölüm, {2} sayfa. Bölüm başına bir CBZ ve kuyruk raporunu indirdim.",
+ "y72": "Kuyrukta başarısız olan bölümler: {0}. Yeniden denemek için kuyruk raporunda kaldılar: {1}.",
+ "x369": "Çift: orijinal",
+ "x370": "Çift: çevrilmiş",
+ "x371": "Çift kütüphanesi: aynı kitabı veya bölümü iki dilde de yükleyin, Çift: orijinal ve Çift: çevrilmiş olarak işaretleyin — çeviri belleği ve sözlüğü olur.",
+ "y73": "Dil çifti: {0} hizalanmış parça bellek oldu ve {1} terim sözlüğe girdi.",
+ "f102": "Toplu: birkaç bölümü aynı anda yükleyin (bölüm başına CBZ, ZIP veya PDF ya da bölüm başına bir klasör içeren bir ZIP). Kuyruk bölüm bölüm çevirir, hazır olduğunda her birini indirir ve biri başarısız olursa geri kalanını kaybetmez.",
+ "f103": "Çift kütüphanesi: aynı kitabı veya bölümü iki dilde de yükleyin, Çift: orijinal ve Çift: çevrilmiş olarak işaretleyin — çeviri belleği ve sözlüğü olur."
 }

@@ -32,5 +32,5 @@ assert.match(app, /loadSourceLabels/);
 assert.match(app, /\{\.\.\.PT_LABELS,\.\.\.source\}/);
 assert.match(idioma, /keys\.json\?v=\$\{version\}/);
 assert.match(idioma, /\['placeholder','title','aria-label','alt'\]/);
-assert.ok(sw.includes('assets/i18n/keys.json?v=i18n2'), 'SW guarda a fonte pt para offline');
+assert.ok(sw.includes('assets/i18n/keys.json?v=manga1'), 'SW guarda a fonte pt para offline');
 console.log(`traduções completas ok — ${Object.keys(keys).length} chaves × 34 línguas, guarani em segundo`);

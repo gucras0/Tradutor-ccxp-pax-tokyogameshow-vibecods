@@ -613,5 +613,15 @@
  "y66": "Isichazi-magama — {0}",
  "y67": "{0} GB yememori yesixhobo",
  "y68": "{0} undoqo",
- "y69": "{0} iindoqo"
+ "y69": "{0} iindoqo",
+ "x368": "Ngeqela: layisha izahluko ezininzi ngaxeshanye (i-CBZ, i-ZIP okanye i-PDF ngesahluko ngasinye, okanye i-ZIP enefolda ngesahluko ngasinye). Umgca uguqulela isahluko ngesahluko, ukhuphela ngasinye xa silungile kwaye awuphulukani nentsalela ukuba esinye siyasilela.",
+ "y70": "Imanga ngeqela: isahluko {0} ku-{1} ({2}) — {3}, iphepha {4} ku-{5}...",
+ "y71": "Imanga ngeqela ilungile: izahluko ezingu-{0} ku-{1}, amaphepha angu-{2}. Ndikhuphele i-CBZ enye ngesahluko ngasinye kunye nengxelo yomgca.",
+ "y72": "Izahluko ezisileleyo emgceni: {0}. Zihlale kwingxelo yomgca ukuze ziphinde zizame: {1}.",
+ "x369": "Isibini: eyokuqala",
+ "x370": "Isibini: eguqulelweyo",
+ "x371": "Ithala leencwadi elisibini: layisha incwadi enye okanye isahluko esinye ngeelwimi zombini, phawula Isibini: eyokuqala kunye Isibini: eguqulelweyo — iba yinkumbulo kunye negama-gama loguqulelo.",
+ "y73": "Isibini seelwimi: {0} iziqwengana ezilungelelanisiweyo ziye zaba yinkumbulo kwaye {1} amagama angenile kwigama-gama.",
+ "f102": "Ngeqela: layisha izahluko ezininzi ngaxeshanye (i-CBZ, i-ZIP okanye i-PDF ngesahluko ngasinye, okanye i-ZIP enefolda ngesahluko ngasinye). Umgca uguqulela isahluko ngesahluko, ukhuphela ngasinye xa silungile kwaye awuphulukani nentsalela ukuba esinye siyasilela.",
+ "f103": "Ithala leencwadi elisibini: layisha incwadi enye okanye isahluko esinye ngeelwimi zombini, phawula Isibini: eyokuqala kunye Isibini: eguqulelweyo — iba yinkumbulo kunye negama-gama loguqulelo."
 }

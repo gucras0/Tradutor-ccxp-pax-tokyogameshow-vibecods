@@ -613,5 +613,15 @@
  "y66": "Dicionário — {0}",
  "y67": "{0} GB de memória do aparelho",
  "y68": "{0} núcleo",
- "y69": "{0} núcleos"
+ "y69": "{0} núcleos",
+ "x368": "Em lote: suba vários capítulos de uma vez (CBZ, ZIP ou PDF por capítulo, ou um ZIP com uma pasta por capítulo). A fila traduz capítulo por capítulo, baixa cada um quando fica pronto e não perde o resto se um falhar.",
+ "y70": "Mangá em lote: capítulo {0} de {1} ({2}) — {3}, página {4} de {5}...",
+ "y71": "Mangá em lote pronto: {0} de {1} capítulos, {2} páginas. Baixei um CBZ por capítulo e o relatório da fila.",
+ "y72": "Capítulos com falha na fila: {0}. Ficaram no relatório da fila para tentar de novo: {1}.",
+ "x369": "Par: original",
+ "x370": "Par: traduzido",
+ "x371": "Biblioteca em par: suba o mesmo livro ou capítulo nos dois idiomas, marque Par: original e Par: traduzido — ele vira memória e glossário da tradução.",
+ "y73": "Par de idiomas: {0} trechos alinhados viraram memória e {1} termos entraram no glossário.",
+ "f102": "Em lote: suba vários capítulos de uma vez (CBZ, ZIP ou PDF por capítulo, ou um ZIP com uma pasta por capítulo). A fila traduz capítulo por capítulo, baixa cada um quando fica pronto e não perde o resto se um falhar.",
+ "f103": "Biblioteca em par: suba o mesmo livro ou capítulo nos dois idiomas, marque Par: original e Par: traduzido — ele vira memória e glossário da tradução."
 }

@@ -613,5 +613,15 @@
  "y66": "Dictionary — {0}",
  "y67": "{0} GB of device memory",
  "y68": "{0} core",
- "y69": "{0} cores"
+ "y69": "{0} cores",
+ "x368": "Batch: upload several chapters at once (CBZ, ZIP, or PDF per chapter, or a ZIP with one folder per chapter). The queue translates chapter by chapter, downloads each one when it's ready, and doesn't lose the rest if one fails.",
+ "y70": "Batch manga: chapter {0} of {1} ({2}) — {3}, page {4} of {5}...",
+ "y71": "Batch manga ready: {0} of {1} chapters, {2} pages. I downloaded one CBZ per chapter and the queue report.",
+ "y72": "Chapters that failed in the queue: {0}. They remained in the queue report to try again: {1}.",
+ "x369": "Pair: original",
+ "x370": "Pair: translated",
+ "x371": "Paired library: upload the same book or chapter in both languages, mark Pair: original and Pair: translated — it becomes translation memory and glossary.",
+ "y73": "Language pair: {0} aligned passages became memory and {1} terms entered the glossary.",
+ "f102": "Batch: upload several chapters at once (CBZ, ZIP, or PDF per chapter, or a ZIP with one folder per chapter). The queue translates chapter by chapter, downloads each one when it's ready, and doesn't lose the rest if one fails.",
+ "f103": "Paired library: upload the same book or chapter in both languages, mark Pair: original and Pair: translated — it becomes translation memory and glossary."
 }

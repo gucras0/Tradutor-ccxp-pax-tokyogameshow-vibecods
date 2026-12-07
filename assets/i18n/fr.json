@@ -613,5 +613,15 @@
  "y66": "Dictionnaire — {0}",
  "y67": "{0} Go de mémoire de l’appareil",
  "y68": "{0} cœur",
- "y69": "{0} cœurs"
+ "y69": "{0} cœurs",
+ "x368": "Par lots : envoyez plusieurs chapitres à la fois (CBZ, ZIP ou PDF par chapitre, ou un ZIP avec un dossier par chapitre). La file traduit chapitre par chapitre, télécharge chacun dès qu'il est prêt et ne perd pas le reste si l'un échoue.",
+ "y70": "Manga par lots : chapitre {0} sur {1} ({2}) — {3}, page {4} sur {5}...",
+ "y71": "Manga par lots prêt : {0} chapitres sur {1}, {2} pages. J'ai téléchargé un CBZ par chapitre et le rapport de la file.",
+ "y72": "Chapitres ayant échoué dans la file d'attente : {0}. Ils sont restés dans le rapport de la file d'attente pour réessayer : {1}.",
+ "x369": "Paire : original",
+ "x370": "Paire : traduit",
+ "x371": "Bibliothèque en paire : téléversez le même livre ou chapitre dans les deux langues, marquez Paire : original et Paire : traduit — il devient mémoire et glossaire de la traduction.",
+ "y73": "Paire de langues : {0} passages alignés sont devenus mémoire et {1} termes sont entrés dans le glossaire.",
+ "f102": "Par lots : envoyez plusieurs chapitres à la fois (CBZ, ZIP ou PDF par chapitre, ou un ZIP avec un dossier par chapitre). La file traduit chapitre par chapitre, télécharge chacun dès qu'il est prêt et ne perd pas le reste si l'un échoue.",
+ "f103": "Bibliothèque en paire : téléversez le même livre ou chapitre dans les deux langues, marquez Paire : original et Paire : traduit — il devient mémoire et glossaire de la traduction."
 }

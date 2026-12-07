@@ -613,5 +613,15 @@
  "y66": "Dicziunari — {0}",
  "y67": "{0} GB da memoria da l'apparat",
  "y68": "{0} nucleo",
- "y69": "{0} nucleos"
+ "y69": "{0} nucleos",
+ "x368": "En bloc: chargiai plirs chapitels sin ina giada (CBZ, ZIP u PDF per chapitel, u in ZIP cun in ordinatur per chapitel). La cua translata chapitel per chapitel, telechargia mintgin cur ch'el è pront e na perda betg il rest, sche in na reussescha betg.",
+ "y70": "Manga en bloc: chapitel {0} da {1} ({2}) — {3}, pagina {4} da {5}...",
+ "y71": "Manga en bloc pronta: {0} da {1} chapitels, {2} paginas. Jau hai telechargià in CBZ per chapitel ed il rapport da la cua.",
+ "y72": "Chapitels cun errur en la colonna: {0}. Els èn restads en il rapport da la colonna per empruvar puspè: {1}.",
+ "x369": "Pèr: original",
+ "x370": "Pèr: translatà",
+ "x371": "Biblioteca en pèr: chargia il medem cudesch u chapitel en omaduas linguas, marchescha Pèr: original e Pèr: translatà — el daventa memoria e glossari da la translaziun.",
+ "y73": "Pèr da linguas: {0} passus allineads èn daventads memoria e {1} terms èn entrads en il glossari.",
+ "f102": "En bloc: chargiai plirs chapitels sin ina giada (CBZ, ZIP u PDF per chapitel, u in ZIP cun in ordinatur per chapitel). La cua translata chapitel per chapitel, telechargia mintgin cur ch'el è pront e na perda betg il rest, sche in na reussescha betg.",
+ "f103": "Biblioteca en pèr: chargia il medem cudesch u chapitel en omaduas linguas, marchescha Pèr: original e Pèr: translatà — el daventa memoria e glossari da la translaziun."
 }

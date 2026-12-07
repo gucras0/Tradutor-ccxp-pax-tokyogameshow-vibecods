@@ -1,8 +1,8 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=i18n2';
-import { isRtlLanguage } from './layout.js?v=i18n2';
+import { createZip } from './zip.js?v=manga1';
+import { isRtlLanguage } from './layout.js?v=manga1';
 const dirOf = language => isRtlLanguage(language) ? 'rtl' : 'ltr';
 
 export const EXPORT_FORMATS = [

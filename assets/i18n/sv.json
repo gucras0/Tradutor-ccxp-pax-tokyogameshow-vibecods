@@ -613,5 +613,15 @@
  "y66": "Ordbok — {0}",
  "y67": "{0} GB enhetsminne",
  "y68": "{0} kärna",
- "y69": "{0} kärnor"
+ "y69": "{0} kärnor",
+ "x368": "I batch: ladda upp flera kapitel på en gång (CBZ, ZIP eller PDF per kapitel, eller en ZIP med en mapp per kapitel). Kön översätter kapitel för kapitel, laddar ner varje när det är klart och förlorar inte resten om ett misslyckas.",
+ "y70": "Manga i batch: kapitel {0} av {1} ({2}) — {3}, sida {4} av {5}...",
+ "y71": "Manga i batch klar: {0} av {1} kapitel, {2} sidor. Jag laddade ner en CBZ per kapitel och körapporten.",
+ "y72": "Kapitel med fel i kön: {0}. De stannade kvar i körapporten för att försöka igen: {1}.",
+ "x369": "Par: original",
+ "x370": "Par: översatt",
+ "x371": "Parbibliotek: ladda upp samma bok eller kapitel på båda språken, markera Par: original och Par: översatt — den blir minne och ordlista för översättningen.",
+ "y73": "Språkpar: {0} anpassade segment blev minne och {1} termer lades till i ordlistan.",
+ "f102": "I batch: ladda upp flera kapitel på en gång (CBZ, ZIP eller PDF per kapitel, eller en ZIP med en mapp per kapitel). Kön översätter kapitel för kapitel, laddar ner varje när det är klart och förlorar inte resten om ett misslyckas.",
+ "f103": "Parbibliotek: ladda upp samma bok eller kapitel på båda språken, markera Par: original och Par: översatt — den blir minne och ordlista för översättningen."
 }

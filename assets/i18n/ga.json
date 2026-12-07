@@ -613,5 +613,15 @@
  "y66": "Foclóir — {0}",
  "y67": "{0} GB de chuimhne an ghléis",
  "y68": "{0} croí",
- "y69": "{0} croí"
+ "y69": "{0} croí",
+ "x368": "I mbaisc: uaslódáil roinnt caibidlí ag an am céanna (CBZ, ZIP nó PDF in aghaidh na caibidle, nó ZIP amháin le fillteán amháin in aghaidh na caibidle). Aistríonn an scuaine caibidil ar chaibidil, íoslódálann sí gach ceann nuair a bhíonn sé réidh agus ní chailleann sí an chuid eile má theipeann ar cheann.",
+ "y70": "Manga i mbaisc: caibidil {0} de {1} ({2}) — {3}, leathanach {4} de {5}...",
+ "y71": "Manga i mbaisc réidh: {0} de {1} caibidil, {2} leathanach. D’íoslódáil mé CBZ amháin in aghaidh na caibidle agus tuarascáil na scuaine.",
+ "y72": "Caibidlí a theip sa scuaine: {0}. D'fhan siad i dtuarascáil na scuaine le triail a bhaint astu arís: {1}.",
+ "x369": "Péire: bunaidh",
+ "x370": "Péire: aistrithe",
+ "x371": "Leabharlann phéire: uaslódáil an leabhar nó an chaibidil chéanna sa dá theanga, marcáil Péire: bunaidh agus Péire: aistrithe — déantar cuimhne agus gluais den aistriúchán de.",
+ "y73": "Péire teangacha: rinneadh cuimhne de {0} mír ailínithe agus chuaigh {1} téarma isteach sa ghluais.",
+ "f102": "I mbaisc: uaslódáil roinnt caibidlí ag an am céanna (CBZ, ZIP nó PDF in aghaidh na caibidle, nó ZIP amháin le fillteán amháin in aghaidh na caibidle). Aistríonn an scuaine caibidil ar chaibidil, íoslódálann sí gach ceann nuair a bhíonn sé réidh agus ní chailleann sí an chuid eile má theipeann ar cheann.",
+ "f103": "Leabharlann phéire: uaslódáil an leabhar nó an chaibidil chéanna sa dá theanga, marcáil Péire: bunaidh agus Péire: aistrithe — déantar cuimhne agus gluais den aistriúchán de."
 }

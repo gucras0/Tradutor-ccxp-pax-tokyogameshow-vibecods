@@ -47,7 +47,7 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 // Página funcional: entra no idioma do sistema, dicionário próprio
-assert.match(app, /from '\.\/idioma\.js\?v=i18n2'/);
+assert.match(app, /from '\.\/idioma\.js\?v=manga1'/);
 assert.match(app, /applyLanguage\(detectLanguage\(\{search:location\.search/);
 assert.match(app, /languages:navigator\.languages/);
 assert.match(app, /dict=await loadDictionary\(code\)/);
@@ -62,7 +62,7 @@ assert.match(idioma, /if\(isOwnLanguage\(code\)\)return false/);
 // Página sem história: seletor, data-i18n, mesmo idioma, volta levando
 assert.match(page, /<select id="language"/);
 assert.match(page, /data-i18n="f1"/);
-assert.match(page, /from '\.\/assets\/idioma\.js\?v=i18n2'/);
+assert.match(page, /from '\.\/assets\/idioma\.js\?v=manga1'/);
 assert.match(page, /const dict=await loadDictionary\(code\)/);
 assert.match(page, /applyGoogleFallback\(code\)/);
 assert.match(page, /uniao-link'\)\.href=`index\.html\?lang=\$\{code\}`/);
@@ -72,9 +72,9 @@ for (const k of pageKeys) assert.ok(k in keys, `chave ${k} sem fonte`);
 
 // Abertura leve e offline com dicionários
 assert.ok(Buffer.byteLength(index) < 2600, 'abertura ~2 KB');
-assert.ok(sw.includes('assets/idioma.js?v=i18n2'));
-assert.ok(sw.includes('assets/i18n/en.json?v=i18n2'));
-assert.ok(sw.includes('assets/i18n/he.json?v=i18n2'));
+assert.ok(sw.includes('assets/idioma.js?v=manga1'));
+assert.ok(sw.includes('assets/i18n/en.json?v=manga1'));
+assert.ok(sw.includes('assets/i18n/he.json?v=manga1'));
 assert.doesNotMatch(app,/station-bar/,'sem barra de botões sem explicação no topo');
 assert.match(app,/Object\.entries\(TYPES\)/,'Traduzir e Aprender no menu inicial');
 assert.match(app,/tradutor-estado-v1/);
