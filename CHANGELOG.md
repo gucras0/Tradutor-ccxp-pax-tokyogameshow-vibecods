@@ -1,5 +1,12 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Revisão: idioma, notranslate, README e storage
+
+- **Google Tradutor só fora das 34, de verdade:** se qualquer língua do sistema/da escolha guardada estiver nas 34, usa a tradução própria; a reserva do Google só entra quando nenhuma está. `?lang=` explícito fora das 34 continua valendo.
+- **`notranslate`:** seletor de línguas, código, `pre`/`textarea` e texto marcado não são traduzidos pela interface nem pelo Google — nome de língua/marca e texto do livro da pessoa ficam intactos.
+- **README alinhado nos 34:** navegação português, **guarani em segundo**, inglês em terceiro (estava inglês/espanhol antes do guarani). Manifesto intacto, paridade mantida.
+- **Storage com prefixo da origem:** conferido por teste — toda chave `localStorage`/IndexedDB começa com `tradutor-`; `.gitignore` ganhou `*.tar.gz` (backup fora do Git). Cache `rev2`, SW v67.
+
 ## 07/12/2026 — Escola de agentes opcional no Tradutor (conector guiado)
 
 - **Usar ou não usar, a pessoa escolhe:** na primeira página, desligada por padrão, a caixa **Escola de agentes (opcional)**. Desligada, o site simples funciona como sempre, sem botão extra: upload, chave, língua e o mesmo botão amarelo. Ligada, abre só o campo da segunda chave (IA professora: Claude, ChatGPT, Gemini, Watson com Project ID ou NVIDIA) e o mesmo botão amarelo manda: a IA barata (aluna) traduz e a forte (professora) só corrige o que a auditoria apontar no loop verificar-corrigir; em mangá e legenda, a professora tenta de novo o lote que falhou. Ninguém precisa abrir a Sala de Agentes direto. Chaves só na aba. Interface nas 34 línguas (638 chaves), frase nos 34 READMEs, manifesto intacto, teste `escola-conector.test.mjs`. Cache `escola1`, SW v66.
