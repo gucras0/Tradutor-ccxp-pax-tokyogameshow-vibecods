@@ -2,7 +2,7 @@
 
 ## 06/12/2026 — Tour de Moema, imagem por momento (correção do ticket visual)
 
-- **Nada de uma imagem só recortada:** 5 imagens diferentes geradas por IA, uma por momento do tour de imobiliária — chegada na porta → andando pela sala → cozinha/corredor → sala das línguas → porta de saída, onde pessoa de terno e máscara chromakey verde entrega o arquivo com o livro traduzido. Estatísticas usa **montagem declarada** a partir da cena da sala (painel de números crus sobre a imagem), sem fingir nova cena. Textos bem-humorados por momento, crédito de ficção/IA mantido.
+- **Nada de uma imagem só recortada:** **6 páginas, cada uma com cena diferente** gerada por IA: as 5 telas do tour de imobiliária — chegada na porta → andando pela sala → cozinha/corredor → quarto com moradores dormindo (línguas, sussurrando) → porta de saída, onde pessoa de terno e máscara chromakey verde entrega o arquivo com o livro traduzido — e Estatísticas com imagem própria e distinta, a turma no hall do elevador conferindo a planta e os números crus. Nada de recorte fingindo cena nova. Textos bem-humorados por momento, crédito de ficção/IA mantido.
 
 ## 06/12/2026 — Sala de Moema (ticket visual)
 
