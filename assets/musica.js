@@ -1,7 +1,10 @@
 // Música da banda via player oficial do YouTube (IFrame API), últimos
 // álbuns Carnaval 2027, discreto, sem botões nossos de pausar/play: só a
-// música rolando. Lazy: só carrega no primeiro toque (autoplay com som
-// exige gesto). Faixa com menos de 2 minutos é pulada (sem royalties).
+// música rolando. O player pré-carrega (mudo) quando o app abre e o
+// play com som roda SÍNCRONO no toque: carregar a API no toque e chamar
+// playVideo() segundos depois, fora do gesto, é bloqueado pelo Android
+// (autoplay com som exige gesto) — foi o "música não funciona".
+// Faixa com menos de 2 minutos é pulada (sem royalties).
 // O Deezer ficou só como reserva invisível: se a API do YouTube não
 // carregar em 10s, entra o widget oficial do Deezer (prévia de 30s por
 // faixa no celular para quem não está logado — regra do Deezer).
@@ -58,7 +61,11 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
     if (d >= MIN_TRACK_SECONDS) skips = 0;
     return false;
   }
-  function apply() { if (ready && player) { if (wantPlay) player.playVideo(); else player.pauseVideo(); } }
+  function apply() {
+    if (!ready || !player) return;
+    if (wantPlay) { player.unMute?.(); player.setVolume?.(100); player.playVideo(); }
+    else player.pauseVideo();
+  }
   // Reserva invisível: widget oficial do Deezer, só se o YouTube falhar.
   function loadDeezer() {
     if (fellBack || ready) return; fellBack = true;
@@ -81,18 +88,20 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
     const initPlayer = () => {
       player = new win.YT.Player('music', {
         width: 144, height: 54,
-        playerVars: { listType: 'playlist', list: playlist, autoplay: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1 },
+        playerVars: { listType: 'playlist', list: playlist, autoplay: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
         events: {
           onReady: () => {
             ready = true;
+            player.mute?.(); // pré-carrega mudo; som só no gesto do toque
             player.setShuffle?.(true); // aleatório dentro do álbum
             player.setLoop?.(true);
-            apply();
+            if (wantPlay) apply();
           },
           onStateChange: e => {
             playing = e.data === win.YT.PlayerState.PLAYING;
             if (playing) { wantPlay = true; skipShort(); }
-            if (e.data === win.YT.PlayerState.PAUSED) wantPlay = false;
+            // PAUSED não cancela wantPlay: autoplay bloqueado emite
+            // PAUSED e o próximo toque tenta de novo (retry no gesto).
           },
           onError: loadDeezer,
         },
@@ -106,13 +115,21 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
     s.addEventListener?.('error', loadDeezer);
     doc.head.append(s);
     // API não carregou em 10s: reserva Deezer (música não fica muda).
-    win.setTimeout?.(() => { if (!ready) loadDeezer(); }, 10000);
+    win.setTimeout?.(() => { if (!ready && !player) loadDeezer(); }, 20000);
   }
   function toggleMusic() { wantPlay = !wantPlay; if (!player && !frame) load(); else apply(); }
   const startOnTouch = e => {
     if (box.contains?.(e.target)) return;
-    if (!wantPlay && !player && !frame) { wantPlay = true; load(); }
+    if (playing || fellBack) return;
+    wantPlay = true;
+    if (!player && !frame) load(); else apply(); // play síncrono no gesto
   };
-  win.addEventListener?.('pointerdown', startOnTouch, { once: true });
+  // Sem {once:true}: se o primeiro play for bloqueado, o próximo toque
+  // tenta de novo até PLAYING confirmar.
+  win.addEventListener?.('pointerdown', startOnTouch);
+  // Pré-carrega API+player (mudo) já na abertura do app, fora do caminho
+  // crítico: quando o toque vier, playVideo() roda dentro do gesto.
+  if (win.requestIdleCallback) win.requestIdleCallback(() => load(), { timeout: 3000 });
+  else win.setTimeout?.(() => load(), 1500);
   return { load, toggle: toggleMusic, get player() { return player; }, get frame() { return frame; }, get wantPlay() { return wantPlay; }, get playing() { return playing; }, get fellBack() { return fellBack; }, get playlist() { return playlist; } };
 }

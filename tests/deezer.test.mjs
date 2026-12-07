@@ -19,7 +19,11 @@ assert.doesNotMatch(src, /playBtn|nextBtn|⏸ Música|▶ Música/, 'sem botões
 assert.match(src, /iframe_api/, 'YouTube IFrame API principal');
 assert.match(src, /setShuffle/, 'aleatório dentro do álbum');
 assert.match(src, /loadDeezer/, 'Deezer só se o YouTube falhar');
-assert.ok(src.indexOf('function load()') < src.indexOf('loadDeezer(); }, 10000'), 'YouTube carrega primeiro');
+assert.ok(src.indexOf('function load()') < src.indexOf('loadDeezer(); }, 20000'), 'YouTube carrega primeiro');
+assert.match(src, /requestIdleCallback/, 'player pré-carrega mudo na abertura');
+assert.match(src, /player\.unMute/, 'som destrava no gesto');
+assert.doesNotMatch(src, /\{ once: true \}/, 'retry a cada toque até tocar');
+assert.doesNotMatch(src, /PlayerState\.PAUSED\) wantPlay = false/, 'PAUSED não cancela a intenção');
 console.log('deezer.test.mjs OK — YouTube principal, últimos 3 álbuns, Deezer reserva invisível');
 // Bolha do player: canto discreto, menor, não cobre diálogo/botões (retrato).
 const css = readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
