@@ -1,5 +1,10 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Botão “Estou com sorte” conferido e corrigido
+
+- No exemplo pronto sem chave (e em projeto retomado já traduzido), “Estou com sorte” agora exporta o livro nos formatos marcados, sem pedir livro nem chave de novo. Antes caía em “ainda falta o livro”.
+- O aviso de status aparece no topo da tela final e a página rola até ele: apertar o botão sem livro ou sem chave explica na hora, sem ficar escondido no fim da tela. Projeto retomado incompleto também é explicado.
+
 ## 07/12/2026 — Quadro de partes estilo gestão de projeto
 
 - Quadro de partes bonito, com código próprio (sem copiar template pago): colunas por estado (pendente, traduzindo, auditando, corrigindo, pronto) rolando de lado no Android, linha do tempo com largura proporcional às páginas de cada parte e carga de cada papel (planejar, traduzir, auditar, corrigir) em partes e páginas, papel ativo destacado.

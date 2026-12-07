@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=quadro1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=quadro1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=quadro1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=quadro1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=quadro1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=quadro1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=quadro1';
+import {AI_PROVIDERS} from './providers.js?v=sorte1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=sorte1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=sorte1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=sorte1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=sorte1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=sorte1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=sorte1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=quadro1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=sorte1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -204,7 +204,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=quadro1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=sorte1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1133,7 +1133,7 @@ function render(){
  $('back').disabled=state.scene===0;
  $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):(storySkin?t('next','Próxima página'):t('resume','Continuar'));
  const c=$('controls');c.replaceChildren();c.append(el('small',HELP[state.scene],'help-line'));
- if(state.status&&state.scene!==4){const st=el('div',explainStatus(state.status),'card status-card');st.setAttribute('role','status');st.setAttribute('aria-live','polite');c.append(st)}
+ if(state.status||state.scene===4){const st=el('div',explainStatus(state.status)||'Pronto. Um botão principal por tela: siga o amarelo.','card status-card');st.setAttribute('role','status');st.setAttribute('aria-live','polite');c.append(st)}
  if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)});b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}c.append(grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary'))}
  if(state.scene===1){
   const grid=el('div',null,'grid');
@@ -1186,7 +1186,7 @@ function render(){
   const agentsCard=renderAgents();if(agentsCard)c.append(agentsCard);
   const board=renderPartBoard();if(board)c.append(board);
   const p=el('progress');p.max=100;p.value=state.progress;p.setAttribute('aria-label','Andamento');
-  const statusEl=el('div',explainStatus(state.status)||'Pronto. Um botão principal por tela: siga o amarelo.');statusEl.setAttribute('role','status');statusEl.setAttribute('aria-live','polite');c.append(p,statusEl,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
+  c.append(p,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
  document.querySelectorAll('input[placeholder]:not([aria-label]),textarea[placeholder]:not([aria-label])').forEach(i=>i.setAttribute('aria-label',i.placeholder));
  if(dlg.scrollTop!==scrollTop)dlg.scrollTop=scrollTop;
@@ -1326,12 +1326,25 @@ function renderPartBoard(){
  return card;
 }
 function go(n){state.scene=Math.max(0,Math.min(4,n));render();$('text').tabIndex=-1;$('text').focus({preventScroll:true});if(a11y.voz)speakInterface(`${$('speaker').textContent}. ${$('text').textContent}`)}
+function showStatus(msg){state.status=msg;render();document.querySelector('.status-card')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 async function start(){
  if(state.type==='aprender')return startLearn();
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);
  const refs=state.files.filter(x=>x.role==='referencia');
- if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra de uploads.';render();return}
- if(!state.apiKey){state.status='Para automatizar tudo, abra a etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.';render();return}
+ // Exemplo pronto / projeto retomado já traduzido: “Estou com sorte”
+ // exporta nos formatos marcados, sem pedir livro nem chave de novo.
+ const parts=state.project?.parts||[];
+ if(!translate.length&&parts.length&&parts.every(x=>x.translation)){
+  try{showStatus('Exportando o livro já traduzido nos formatos marcados…');
+   const api=await load('api');
+   const files=await api.exportBookFormats(state.project,state.formats.length?state.formats:['pdf']);
+   for(const f of files){download(f.name,f.data,f.mime);stats('exportou',{tipo:'livro',formato:f.name.split('.').pop()})}
+   state.progress=100;showStatus(`Pronto: baixei ${files.map(f=>f.name).join(', ')}. Para o seu livro, volte ao início, escolha o tipo e faça upload marcando “Traduzir”.`);
+  }catch(e){showStatus('Parou aqui: '+e.message)}
+  return;
+ }
+ if(!translate.length){showStatus(parts.length?'Este projeto ainda tem parte sem tradução. Faça upload do livro de novo marcando “Traduzir” e coloque sua chave para continuar — ou reexporte o que já está traduzido no cartão de revisão abaixo.':'Ainda falta o livro. Volte à etapa de arquivos, faça upload e marque “Traduzir” na barra de uploads.');return}
+ if(!state.apiKey){showStatus('Para automatizar tudo, volte à etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.');return}
  try{
   stats('comecou',{tipo:state.type||'livro',origem:state.source,destino:state.target});
   agentEvent('planejar','carregando o motor e lendo os arquivos');state.status='Carregando o motor de tradução...';render();
@@ -1376,7 +1389,7 @@ async function start(){
   for(const file of result.exports){download(file.name,file.data,file.mime);stats('exportou',{tipo:'livro',formato:file.name.split('.').pop()})}stats('terminou',{tipo:'livro'});
   const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
   agentEvent('auditar','documento pronto e exportado');state.agents.active=false;state.progress=100;state.status=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${result.loop?` Loop verificar-corrigir: ${result.loop.ok?'auditoria aprovada':`${result.loop.issues.length} ${plural(result.loop.issues.length,'problema restante','problemas restantes')} no relatório`} (${result.loop.aiCalls} ${plural(result.loop.aiCalls,'chamada','chamadas')} de correção à sua IA).`:''}${degraded?` Atenção: ${degraded} ${plural(degraded,'página degradou','páginas degradaram')} na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`;render();
- }catch(e){stats('erro',{tipo:state.type||'livro',etapa:/ocr|tesseract/i.test(e.message)?'ocr':/memor|allocation/i.test(e.message)?'leitura':'traducao'});state.status=/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`;render()}
+ }catch(e){stats('erro',{tipo:state.type||'livro',etapa:/ocr|tesseract/i.test(e.message)?'ocr':/memor|allocation/i.test(e.message)?'leitura':'traducao'});showStatus(/memory|memória|allocation|out of/i.test(e.message)?'Memória insuficiente neste celular. Feche outras abas, tire livros de referência da barra lateral e traduza o PDF por partes (capítulos).':`Parou aqui: ${e.message}`)}
 }
 $('back').onclick=()=>go(state.scene-1);
 $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
