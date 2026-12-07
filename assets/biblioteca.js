@@ -1,0 +1,51 @@
+// Biblioteca local (ideia do Paperless que roda no GitHub Pages): referências
+// e glossários já subidos ficam no IndexedDB do navegador da pessoa, com
+// busca no texto extraído, para reusar na próxima tradução sem reupload.
+// Nada sai do aparelho, zero KV. Limpar os dados do site apaga — por isso
+// exportar/importar em arquivo.
+export const LIBRARY_FORMAT='tradutor-biblioteca-local-v1';
+const DB='tradutor-biblioteca',STORE='referencias';
+export const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+export function makeId(name,text){let h=5381;const s=name+'\n'+text.length+'\n'+text.slice(0,4096);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'ref-'+h.toString(36)+'-'+text.length}
+export function makeItem({name,size=0,type='',text='',addedAt=Date.now()}){
+ const clean=String(text||'');
+ return {id:makeId(name,clean),name:String(name||'referencia'),size:Number(size)||clean.length,type:String(type||''),addedAt,text:clean};
+}
+export function searchLibrary(items,query){
+ const q=normalize(query).trim();
+ if(!q)return items.map(item=>({item,snippet:item.text.slice(0,140)}));
+ const out=[];
+ for(const item of items){
+  const hay=normalize(item.name+'\n'+item.text),at=hay.indexOf(q);
+  if(at<0)continue;
+  const start=Math.max(0,at-60);
+  out.push({item,snippet:(start?'…':'')+item.text.slice(start,at+q.length+80).replace(/\s+/g,' ')+'…'});
+ }
+ return out;
+}
+export function exportLibrary(items){return JSON.stringify({format:LIBRARY_FORMAT,exportedAt:new Date().toISOString(),items},null,2)}
+export function parseLibraryImport(json){
+ const data=typeof json==='string'?JSON.parse(json):json;
+ if(!data||data.format!==LIBRARY_FORMAT||!Array.isArray(data.items))throw new Error('Arquivo não é uma biblioteca local do Tradutor.');
+ return data.items.filter(i=>i&&i.name&&typeof i.text==='string').map(i=>makeItem(i));
+}
+function openDb(){
+ return new Promise((resolve,reject)=>{
+  if(typeof indexedDB==='undefined')return reject(new Error('IndexedDB indisponível neste navegador.'));
+  const req=indexedDB.open(DB,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
+ });
+}
+async function tx(mode,fn){
+ const db=await openDb();
+ try{return await new Promise((resolve,reject)=>{const t=db.transaction(STORE,mode);const r=fn(t.objectStore(STORE));t.oncomplete=()=>resolve(r?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
+ finally{db.close()}
+}
+export const library={
+ list:async()=>{const all=await tx('readonly',s=>s.getAll());return (all||[]).sort((a,b)=>b.addedAt-a.addedAt)},
+ save:item=>tx('readwrite',s=>s.put(item)),
+ remove:id=>tx('readwrite',s=>s.delete(id)),
+ clear:()=>tx('readwrite',s=>s.clear()),
+};

@@ -42,3 +42,5 @@ textarea{width:100%;font:inherit;border:3px solid #17243d;border-radius:14px;pad
 .uploads{top:8px;bottom:auto;right:8px;max-height:40svh}
 #dialogue>p:last-child{padding-left:0}
 }
+.library{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px;margin-top:8px}
+.library input[type=search]{width:100%;box-sizing:border-box}

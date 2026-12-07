@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Biblioteca local no navegador (ideia do Paperless que roda no GitHub Pages)
+
+- Referências e glossários já subidos ficam salvos no IndexedDB do navegador da pessoa (texto extraído + metadados), com busca no texto, reusar como referência na próxima tradução sem reupload, exportar/importar em arquivo JSON e apagar. Guardar manual na barra de uploads e automático ao usar referência numa tradução. Nada sai do aparelho, zero KV; aviso visível de que limpar os dados do site apaga a biblioteca. Paperless-ngx em si ficou de fora: servidor pesado não roda no GitHub Pages. Cache `bib1`, SW v27.
+
 ## 07/12/2026 — Economia de KV (alerta 50% do limite diário gratuito)
 
 - **Causa:** cada evento de estatística fazia get+put por chave de contador (até 12 operações KV por evento; writes são o gargalo do plano gratuito) e o painel de estatísticas listava o KV inteiro, incluindo vídeos/ícones. **Correção:** contadores num documento JSON único (`stats:counters:v1`, migração automática do formato antigo ignorando vídeo/ícone); eventos em lote no cliente (junta 3s, um POST) e no Worker (acumula 20s ou 50 eventos) — 1 get + 1 put por lote; painel/JSON/súmula com cache de 30s na borda; vídeos e ícones via Cache API (KV só no miss de cada datacenter, Range fatiado do cache, ETag/304, immutable). Site, vídeo e estatísticas sem mudança de comportamento; números podem atrasar até ~1 minuto. Cache `kv1`, SW v26.

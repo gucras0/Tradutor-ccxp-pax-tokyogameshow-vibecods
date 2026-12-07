@@ -1,0 +1,13 @@
+import assert from 'node:assert';
+import {makeItem,searchLibrary,exportLibrary,parseLibraryImport,normalize} from '../assets/biblioteca.js';
+const a=makeItem({name:'SWADE PT-BR.pdf',text:'Seasoned vira Experiente. Ferir é smite.'});
+const b=makeItem({name:'glossario.csv',text:'Hovercycle,Moto Flutuante'});
+assert.equal(normalize('Referência'),'referencia');
+assert.equal(searchLibrary([a,b],'experiente')[0].item.id,a.id);
+assert.equal(searchLibrary([a,b],'moto flutuante')[0].item.id,b.id);
+assert.equal(searchLibrary([a,b],'inexistente').length,0);
+assert.equal(searchLibrary([a,b],'').length,2);
+const round=parseLibraryImport(exportLibrary([a,b]));
+assert.deepEqual(round.map(i=>i.name),[a.name,b.name]);
+assert.throws(()=>parseLibraryImport('{"format":"outro","items":[]}'));
+console.log('biblioteca.test.mjs OK');

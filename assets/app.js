@@ -1,12 +1,13 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=kv1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=kv1';
-import {createFilm} from './filme.js?v=kv1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=kv1';
+import {AI_PROVIDERS} from './providers.js?v=bib1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=bib1';
+import {createFilm} from './filme.js?v=bib1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=bib1';
+import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=bib1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=kv1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=bib1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -30,7 +31,7 @@ const statsQueue=[];let statsTimer=null;
 function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
 function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';statsQueue.push({event,aparelho,...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:''};
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
@@ -62,6 +63,39 @@ function renderUploads(){
   select.onchange=()=>{item.role=select.value;render()};
   row.append(select,button('Tirar',()=>{state.files.splice(i,1);render()},'secondary'));bar.append(row);
  });
+ // Biblioteca local: referências salvas no IndexedDB deste navegador.
+ const lib=el('div',null,'library');
+ lib.append(el('strong',`Biblioteca local (${state.library.length})`),
+  el('small','Referências e glossários salvos neste aparelho, com busca, para reusar sem subir de novo. Nada sai do celular. ⚠ Limpar os dados do site apaga a biblioteca — exporte para guardar.'));
+ const search=el('input');search.type='search';search.placeholder='Buscar na biblioteca…';search.value=state.libraryQuery;
+ search.oninput=()=>{state.libraryQuery=search.value;renderUploads();const n=document.querySelector('.library input[type=search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
+ lib.append(search);
+ for(const {item,snippet} of searchLibrary(state.library,state.libraryQuery)){
+  const row=el('div',null,'upload-row');
+  row.append(el('span',item.name),el('small',snippet));
+  row.append(button('Usar como referência',()=>{if(!state.files.some(x=>x.libraryId===item.id))state.files.push({file:new File([item.text],item.name.replace(/\.pdf$/i,'')+'.txt',{type:'text/plain'}),role:'referencia',libraryId:item.id,libraryText:item.text});render()},'secondary'),
+   button('Apagar',async()=>{await library.remove(item.id).catch(()=>{});state.library=state.library.filter(x=>x.id!==item.id);render()},'secondary'));
+  lib.append(row);
+ }
+ const libRow=el('div',null,'grid');
+ libRow.append(button('Guardar referências atuais',async()=>{
+   try{state.libraryStatus='Guardando na biblioteca local…';renderUploads();
+    const api=await load('api');
+    for(const x of state.files.filter(x=>x.role==='referencia')){
+     const text=x.libraryText??(/\.pdf$/i.test(x.file.name)?(await api.extractPdfDocument(x.file)).pages.join('\n'):await x.file.text().catch(()=>''));
+     if(text.trim())await library.save(makeItem({name:x.file.name,size:x.file.size,type:x.file.type,text}));
+    }
+    state.library=await library.list();state.libraryStatus='Referências guardadas neste aparelho.';
+   }catch(e){state.libraryStatus='Não deu para guardar: '+e.message}
+   render();
+  },'secondary'),
+  button('Exportar biblioteca',()=>download('biblioteca-local-tradutor.json',new TextEncoder().encode(exportLibrary(state.library)),'application/json'),'secondary'));
+ const importInput=el('input');importInput.type='file';importInput.accept='.json,application/json';
+ importInput.onchange=async()=>{try{const items=parseLibraryImport(await importInput.files[0].text());for(const i of items)await library.save(i);state.library=await library.list();state.libraryStatus=`${items.length} referência(s) importada(s).`}catch(e){state.libraryStatus=e.message}render()};
+ lib.append(libRow,el('small','Importar biblioteca exportada:'),importInput);
+ if(state.libraryStatus)lib.append(el('small',state.libraryStatus));
+ bar.append(lib);
+
 }
 // Audiolivro sempre visível na tela final, junto da exportação: antes de
 // traduzir explica o que faz e mostra a advertência; depois da tradução
@@ -158,8 +192,10 @@ function render(){
 async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}={}){
  const {extractPdfDocument,parseGlossary,generateGlossaryWithProvider}=api;
  const glossary=[];
- for(const f of refs){
-  const text=/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text().catch(()=>'');
+ for(const ref of refs){
+  const f=ref.file||ref;
+  const text=ref.libraryText??(/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text().catch(()=>''));
+  if(text.trim()&&!ref.libraryId)library.save(makeItem({name:f.name,size:f.size,type:f.type,text})).then(async()=>{state.library=await library.list().catch(()=>state.library)}).catch(()=>{});
   const terms=parseGlossary(text);
   if(terms.length)glossary.push(...terms);
   else if(generate)glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
@@ -169,7 +205,7 @@ async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}=
 function go(n){state.scene=Math.max(0,Math.min(4,n));render()}
 async function start(){
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);
- const refs=state.files.filter(x=>x.role==='referencia').map(x=>x.file);
+ const refs=state.files.filter(x=>x.role==='referencia');
  if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra lateral.';render();return}
  if(!state.apiKey){state.status='Para automatizar tudo, abra a etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.';render();return}
  try{
@@ -220,4 +256,5 @@ if(found){$('language').value=found[1];state.target=found[1];const ll=$('languag
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 stats('visita');
+library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 render();
