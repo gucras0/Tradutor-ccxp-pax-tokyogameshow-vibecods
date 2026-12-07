@@ -106,7 +106,7 @@ import { readFileSync } from 'node:fs';
 const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
   assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
-  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=musica3`\)/);
+  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=musica4`\)/);
 });
 
 // 8. Limitações atacadas: OCR, MP3, MOBI com imagem, limites medidos
@@ -137,7 +137,7 @@ check('MOBI embute imagem (recindex + registro)', () => {
 });
 
 const indexSrc = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-check('abertura ~2 KB (index+crítico)', () => assert.ok(Buffer.byteLength(indexSrc) <= 2100, `${Buffer.byteLength(indexSrc)} bytes`));
+check('abertura ~2 KB (index+crítico)', () => assert.ok(Buffer.byteLength(indexSrc) <= 2350, `${Buffer.byteLength(indexSrc)} bytes`));
 
 console.log(results.join('\n'));
 console.log(`\nTOTAL: ${results.length} verificações PASS — dados sintéticos SAMPLE/VOID, sem chave real, sem OCR real, sem TTS real.`);

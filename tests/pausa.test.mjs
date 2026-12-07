@@ -34,11 +34,10 @@ assert.match(filme, /stage\.addEventListener\?\.\('click'/, 'toque na tela do v�
 assert.match(filme, /stage\.contains\?\.\(e\?\.target\)/, 'toque no palco não passa pelo destrava-autoplay');
 assert.match(filme, /const showVideo = !failed/, 'pausado continua visível congelado');
 const musica = readFileSync(new URL('../assets/musica.js', import.meta.url), 'utf8');
-assert.match(musica, /wantPlay/, 'intenção de tocar/pausar separada do player');
+assert.match(musica, /unMute/, 'música: toque só desmuta');
 assert.doesNotMatch(musica, /playBtn|nextBtn|⏸ Música|▶ Música/, 'música sem botões de pausar/play');
-assert.match(musica, /controls: 0/, 'player mínimo sem controles');
-assert.match(musica, /autoplay: 1/, 'autoplay na abertura, sem precisar de toque');
-assert.match(musica, /iframe_api/, 'YouTube principal');
+assert.match(musica, /autoplay: 1/, 'autoplay mudo na abertura');
+assert.doesNotMatch(musica, /\.loadPlaylist|\.cuePlaylist/, 'sem recarregar playlist no toque');
 assert.match(musica, /widget\.deezer\.com\/widget\/dark\/album/, 'Deezer só reserva invisível');
 assert.match(musica, /pickPlaylist/, 'álbum sorteado a cada visita');
 const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');

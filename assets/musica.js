@@ -1,13 +1,3 @@
-// Música da banda via player oficial do YouTube (IFrame API), últimos
-// álbuns Carnaval 2027, discreto, sem botões nossos de pausar/play: só a
-// música rolando. O player pré-carrega (mudo) quando o app abre e o
-// play com som roda SÍNCRONO no toque: carregar a API no toque e chamar
-// playVideo() segundos depois, fora do gesto, é bloqueado pelo Android
-// (autoplay com som exige gesto) — foi o "música não funciona".
-// Faixa com menos de 2 minutos é pulada (sem royalties).
-// O Deezer ficou só como reserva invisível: se a API do YouTube não
-// carregar em 10s, entra o widget oficial do Deezer (prévia de 30s por
-// faixa no celular para quem não está logado — regra do Deezer).
 export const PLAYLISTS = [
   'OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo', // Carnaval 2027 stingray first responders
   'OLAK5uy_mVBM5zKXIdI09c7vXqo_Rowvt45oLJoSI', // Carnaval 2027 DEFCON stingray
@@ -49,67 +39,52 @@ export function pickDeezerAlbum(rng = Math.random) {
 }
 export const deezerWidgetUrl = albumId => `https://widget.deezer.com/widget/dark/album/${albumId}?autoplay=true`;
 
+// Player oficial do YouTube (IFrame API), últimos 3 álbuns sorteados,
+// bolha discreta, sem botões nossos. Autoplay MUDO toca na abertura
+// (permitido pelo Chrome); a primeira interação natural só DESMUTA:
+// unMute + setVolume + playVideo — NUNCA loadPlaylist/cue/reload, que
+// paravam o player e voltavam o botão vermelho (bug Android). PWA
+// instalado na tela inicial: autoplay com som liberado, entra desmutado.
 export function createMusic({ doc = document, win = window, rng = Math.random } = {}) {
-  const playlist = pickPlaylist(rng); // álbum sorteado a cada visita
+  const playlist = pickPlaylist(rng);
   const box = doc.createElement('div'); box.id = 'music-box';
   doc.getElementById('app')?.prepend(box);
-  let frame = null, player = null, loading = false, ready = false, playing = false, skips = 0, wantPlay = true, fellBack = false, mutedAutoplay = false;
+  const standalone = !!win.matchMedia?.('(display-mode: standalone)')?.matches || win.navigator?.standalone === true;
+  let player = null, ready = false, playing = false, skips = 0;
+  let interacted = standalone || !!win.__interacted;
 
   function skipShort() {
     const d = player?.getDuration?.() || 0;
-    if (d > 0 && d < MIN_TRACK_SECONDS && skips < 50) { skips++; player.nextVideo(); return true; }
-    if (d >= MIN_TRACK_SECONDS) skips = 0;
-    return false;
+    if (d > 0 && d < MIN_TRACK_SECONDS && skips < 50) { skips++; player.nextVideo(); }
+    else if (d >= MIN_TRACK_SECONDS) skips = 0;
   }
-  function apply() {
+  // Só desmuta. Nada de recarregar a playlist: isso parava o player.
+  function unmute() {
     if (!ready || !player) return;
-    if (wantPlay) { player.unMute?.(); player.setVolume?.(100); player.playVideo(); }
-    else player.pauseVideo();
+    player.unMute?.(); player.setVolume?.(100); player.playVideo();
   }
-  // Reserva invisível: widget oficial do Deezer, só se o YouTube falhar.
-  function loadDeezer() {
-    if (fellBack || ready) return; fellBack = true;
-    box.replaceChildren?.();
-    frame = doc.createElement('iframe');
-    frame.id = 'music';
-    frame.title = "Rubik's Cube Human Rights — Deezer";
-    frame.allow = 'autoplay; encrypted-media';
-    frame.setAttribute?.('allowtransparency', 'true');
-    frame.addEventListener?.('load', () => { playing = true; });
-    frame.src = deezerWidgetUrl(pickDeezerAlbum(rng));
-    box.append(frame);
-  }
-  // Principal: YouTube IFrame API oficial, player mínimo sem controles.
   function load() {
-    if (player || loading) return; loading = true;
+    if (player) return;
     const holder = doc.createElement('div'); holder.id = 'music';
     holder.title = "Rubik's Cube Human Rights — Carnaval 2027";
     box.append(holder);
     const initPlayer = () => {
       player = new win.YT.Player('music', {
         width: 144, height: 54,
-        playerVars: { listType: 'playlist', list: playlist, autoplay: 1, mute: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
+        playerVars: { listType: 'playlist', list: playlist, autoplay: 1,
+          mute: interacted ? 0 : 1, playsinline: 1, rel: 0, controls: 0,
+          disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
         events: {
           onReady: () => {
             ready = true;
-            player.setShuffle?.(true); // aleatório dentro do álbum
-            player.setLoop?.(true);
-            // Autoplay máximo permitido: tenta com som já na abertura
-            // (loadPlaylist, não cue). Se o navegador bloquear, o
-            // watchdog abaixo toca mudo e a 1ª interação desmuta.
-            player.loadPlaylist?.({ list: playlist, listType: 'playlist', index: 0 });
-            apply();
-            win.setTimeout?.(() => {
-              if (!playing && ready && player) { mutedAutoplay = true; player.mute?.(); player.playVideo(); }
-            }, 2500);
+            player.setShuffle?.(true); player.setLoop?.(true);
+            if (interacted) unmute();
+            else { player.mute?.(); player.playVideo(); } // mudo tocando
           },
           onStateChange: e => {
             playing = e.data === win.YT.PlayerState.PLAYING;
-            if (playing) { wantPlay = true; skipShort(); }
-            // PAUSED não cancela wantPlay: autoplay bloqueado emite
-            // PAUSED e o próximo toque tenta de novo (retry no gesto).
+            if (playing) skipShort();
           },
-          onError: loadDeezer,
         },
       });
     };
@@ -118,24 +93,15 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
     win.onYouTubeIframeAPIReady = () => { prev?.(); initPlayer(); };
     const s = doc.createElement('script');
     s.src = 'https://www.youtube.com/iframe_api';
-    s.addEventListener?.('error', loadDeezer);
     doc.head.append(s);
-    // API não carregou em 10s: reserva Deezer (música não fica muda).
-    win.setTimeout?.(() => { if (!ready && !player) loadDeezer(); }, 20000);
   }
-  function toggleMusic() { wantPlay = !wantPlay; if (!player && !frame) load(); else apply(); }
-  const startOnTouch = e => {
-    if (box.contains?.(e.target)) return;
-    if (fellBack) return;
-    if (playing && !mutedAutoplay) return;
-    wantPlay = true; mutedAutoplay = false; // 1ª interação desmuta
-    if (!player && !frame) load(); else apply(); // play síncrono no gesto
-  };
-  // Sem {once:true}: se o primeiro play for bloqueado, o próximo toque
-  // tenta de novo até PLAYING confirmar.
-  win.addEventListener?.('pointerdown', startOnTouch);
-  win.addEventListener?.('keydown', startOnTouch);
-  // Carrega já na abertura com autoplay (sem precisar de toque).
-  load();
-  return { load, toggle: toggleMusic, get player() { return player; }, get frame() { return frame; }, get wantPlay() { return wantPlay; }, get playing() { return playing; }, get fellBack() { return fellBack; }, get playlist() { return playlist; } };
+  // Qualquer interação natural desmuta síncrono, sem botão de música.
+  // Listeners no window (capture) sobrevivem a qualquer render.
+  const onInteract = () => { interacted = true; unmute(); };
+  for (const ev of ['pointerdown','touchstart','click','keydown','wheel','scroll'])
+    win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
+  load(); // já tocando mudo na abertura, sem precisar de toque
+  return { load, playlist,
+    get player() { return player; }, get ready() { return ready; },
+    get playing() { return playing; }, get interacted() { return interacted; } };
 }

@@ -39,6 +39,14 @@ export default {
     try {
       // Vídeos Moema (WebM VP9 + MP4) servidos do KV: binário não sobe
       // pelo push de texto do GitHub; range para o Android tocar direto.
+      // Ícones PWA (PNG) do KV: binário não sobe pelo push de texto.
+      if (url.pathname.startsWith('/icons/') && (request.method === 'GET' || request.method === 'HEAD')) {
+        const name = url.pathname.slice('/icons/'.length);
+        if (!/^icon-(192|512|maskable-512)\.png$/.test(name) || !env?.STATS) return json({ ok: false, error: { message: 'Ícone não encontrado.' } }, 404);
+        const buf = await env.STATS.get('icon:' + name, 'arrayBuffer');
+        if (!buf) return json({ ok: false, error: { message: 'Ícone não encontrado.' } }, 404);
+        return new Response(request.method === 'HEAD' ? null : buf, { headers: { ...cors, 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' } });
+      }
       if (url.pathname.startsWith('/videos/') && (request.method === 'GET' || request.method === 'HEAD')) {
         const name = url.pathname.slice('/videos/'.length);
         if (!/^moema-[a-z0-9-]+\.(webm|mp4)$/.test(name) || !env?.STATS) return json({ ok: false, error: { message: 'Vídeo não encontrado.' } }, 404);
