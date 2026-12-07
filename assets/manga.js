@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=rev2';
-import { createZip } from './zip.js?v=rev2';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=rev2';
-import { layoutBubble, wrapLines } from './layout.js?v=rev2';
-import { relevantGlossary } from './pares.js?v=rev2';
-import { normalizeText } from './memoria.js?v=rev2';
-import { queueId, queuePlan } from './fila.js?v=rev2';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=impressao1';
+import { createZip } from './zip.js?v=impressao1';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=impressao1';
+import { layoutBubble, wrapLines } from './layout.js?v=impressao1';
+import { relevantGlossary } from './pares.js?v=impressao1';
+import { normalizeText } from './memoria.js?v=impressao1';
+import { queueId, queuePlan } from './fila.js?v=impressao1';
 
-import { IMAGE_RE } from './tipos.js?v=rev2';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=rev2';
+import { IMAGE_RE } from './tipos.js?v=impressao1';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=impressao1';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -314,6 +314,69 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
   }
   if (current.length) batches.push(current);
   return batches;
+}
+
+// OCR de livro PDF escaneado (opcional, desligado por padrão no app):
+// só as páginas detectadas sem texto extraível, uma de cada vez —
+// renderiza, reconhece, solta o canvas, próxima (memória do Android).
+// Um worker Tesseract só, o mesmo do mangá. Erro numa página não
+// derruba o resto: volta vazia e marcada para conferir, sem inventar.
+export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize, onProgress } = {}) {
+  const results = [];
+  for (const [index, page] of (pageNumbers || []).entries()) {
+    onProgress?.({ page, index: index + 1, total: pageNumbers.length });
+    let image = null;
+    try {
+      image = await renderPage(page);
+      const data = await recognize(image, page);
+      results.push({ page, text: data?.text || '', confidence: data?.confidence ?? null });
+    } catch (error) {
+      results.push({ page, text: '', confidence: null, error: error.message });
+    } finally {
+      if (image && 'width' in image) image.width = image.height = 0; // solta o canvas já
+    }
+    await new Promise(r => setTimeout(r, 0)); // respiro pro GC entre páginas
+  }
+  return results;
+}
+export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLanguage = '', onProgress } = {}) {
+  if (!pageNumbers?.length) return [];
+  const pdfjsLib = await loadPdfJs();
+  const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data, disableFontFace: true }).promise;
+  const Tesseract = await loadTesseract();
+  // Língua automática no livro: português+inglês (o jpn+eng da sondagem
+  // de mangá não serve para página de livro); língua nomeada usa o mapa
+  // de OCR que já existe, com inglês de reserva.
+  const lang = /detectar|auto/i.test(sourceLanguage || '') || !sourceLanguage
+    ? 'por+eng' : ocrLanguageFor(sourceLanguage);
+  const worker = await Tesseract.createWorker(lang, 1, tesseractPaths());
+  try {
+    // Página de livro: segmentação automática (não a esparsa de balão).
+    await worker.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(() => {});
+    return await ocrPagesWith(pageNumbers, {
+      onProgress,
+      renderPage: async number => {
+        const page = await pdf.getPage(number);
+        try {
+          const base = page.getViewport({ scale: 1 });
+          // ~1800px de largura (≈200 dpi numa A4): OCR lê bem e o
+          // canvas de uma página só cabe na memória do celular.
+          const viewport = page.getViewport({ scale: Math.min(3, 1800 / base.width) });
+          const canvas = document.createElement('canvas');
+          canvas.width = viewport.width; canvas.height = viewport.height;
+          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          const pre = preprocessCanvas(canvas, 1800); // contraste+nitidez do mangá
+          canvas.width = canvas.height = 0;
+          return pre.canvas;
+        } finally { page.cleanup(); }
+      },
+      recognize: async canvas => (await worker.recognize(canvas)).data,
+    });
+  } finally {
+    await worker.terminate().catch(() => {});
+    await pdf.destroy().catch(() => {});
+  }
 }
 
 export async function makeManga(files, options = {}) {

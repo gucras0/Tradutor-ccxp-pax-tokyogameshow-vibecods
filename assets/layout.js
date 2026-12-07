@@ -25,6 +25,124 @@ export function normalizePage(page = {}) {
 }
 export const textBlock = (type, text, extra = {}) => ({ type, text: String(text || ''), ...extra });
 
+// ---------- opções de impressão (PDF) ----------
+// API p/ integração (app.js/api.js só repassam; padrão = saída atual,
+// exceto fonte mínima legível + reflow e margem espelhada, que são a
+// regra de impressão):
+//   minFontSize 8.5   fonte do corpo nunca encolhe abaixo disso;
+//                     excedente refluí p/ páginas de continuação.
+//   reflow true       false = excedente só relatado, sem continuação.
+//   mirroredMargins true + spineGutter 18pt: margem interna (lombada)
+//                     maior que a externa, espelhada par/ímpar como o
+//                     printHtml duplex; a mancha mantém a largura
+//                     (redistribui a margem), então o que cabia cabe.
+//   bleedMm 0         sangria em mm (3 = gráfica); bleed:true = 3mm.
+//   cropMarks false   marcas de corte; printMarks:true liga sangria
+//                     3mm + marcas + TrimBox/BleedBox de uma vez.
+//   trimBox/bleedBox  padrão: ligados quando há sangria/marcas.
+//   pureBlack true    miolo em grayscale(0) (preto puro, sem rich black).
+//   creditFooterMode  'credits-page' (padrão atual: só na página de
+//                     créditos, creditsPage = índice 0-based, 1 = pág. 2),
+//                     'none' (ou showCreditFooter:false) ou 'all'.
+//   profile           preset opcional (sem perfil = padrão seguro
+//                     acima); opção explícita sempre vence o preset:
+//                     'digital'  tela: sem margem espelhada/sangria.
+//                     'caseira'  frente-verso em casa: margem
+//                                espelhada, sem sangria/marcas.
+//                     'grafica'  sangria 3mm + marcas + Trim/BleedBox.
+//                     'booklet'  livrinho grampeado: margem espelhada
+//                                + imposição frente-verso (ordem de
+//                                caderno, completa múltiplo de 4 com
+//                                brancas no fim; fólio continua lógico).
+export const MM_PT = 72 / 25.4;
+export const PRINT_OPTION_DEFAULTS = Object.freeze({
+  minFontSize: 8.5, reflow: true, mirroredMargins: true, spineGutter: 18,
+  bleedMm: 0, cropMarks: false, trimBox: false, bleedBox: false,
+  pureBlack: true, creditFooterMode: 'credits-page', creditsPage: 1
+});
+export const PDF_PROFILES = Object.freeze({
+  digital: { label: 'Digital (tela)', mirroredMargins: false, spineGutter: 0,
+    bleedMm: 0, cropMarks: false, pureBlack: true, imposition: null },
+  caseira: { label: 'Caseira (frente e verso)', mirroredMargins: true, spineGutter: 18,
+    bleedMm: 0, cropMarks: false, pureBlack: true, imposition: null },
+  grafica: { label: 'Gráfica (sangria e marcas)', mirroredMargins: true, spineGutter: 18,
+    bleedMm: 3, cropMarks: true, trimBox: true, bleedBox: true, pureBlack: true, imposition: null },
+  booklet: { label: 'Booklet (livrinho grampeado)', mirroredMargins: true, spineGutter: 18,
+    bleedMm: 0, cropMarks: false, pureBlack: true, imposition: 'booklet' }
+});
+export function normalizeProfileName(profile) {
+  const name = String(profile || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (/digital|tela|screen/.test(name)) return 'digital';
+  if (/caseira|home|duplex/.test(name)) return 'caseira';
+  if (/grafica|print|offset/.test(name)) return 'grafica';
+  if (/booklet|livrinho|caderno|saddle/.test(name)) return 'booklet';
+  return null;
+}
+export function normalizePrintOptions(options = {}) {
+  const profile = normalizeProfileName(options.profile ?? options.pdfProfile);
+  const preset = profile ? PDF_PROFILES[profile] : {};
+  const bleedMm = options.bleedMm ?? (options.bleed === true ? 3
+    : typeof options.bleed === 'number' ? options.bleed
+    : options.printMarks ? 3 : preset.bleedMm ?? 0);
+  const cropMarks = options.cropMarks ?? (options.printMarks ? true : preset.cropMarks ?? false);
+  const hasPrintArea = Number(bleedMm) > 0 || cropMarks;
+  return {
+    profile,
+    imposition: options.imposition ?? (options.booklet ? 'booklet' : preset.imposition ?? null),
+    minFontSize: Math.max(5, options.minFontSize ?? options.minFont ?? PRINT_OPTION_DEFAULTS.minFontSize),
+    reflow: options.reflow !== false,
+    mirroredMargins: (options.mirroredMargins ?? options.duplex ?? preset.mirroredMargins ?? true) !== false,
+    spineGutter: Math.max(0, options.spineGutter
+      ?? (options.spineGutterMm != null ? options.spineGutterMm * MM_PT
+        : preset.spineGutter ?? PRINT_OPTION_DEFAULTS.spineGutter)),
+    bleedMm: Math.max(0, Number(bleedMm) || 0),
+    cropMarks: !!cropMarks,
+    cropMarkLength: Math.max(6, options.cropMarkLength ?? 18),
+    trimBox: options.trimBox ?? preset.trimBox ?? hasPrintArea,
+    bleedBox: options.bleedBox ?? preset.bleedBox ?? hasPrintArea,
+    pureBlack: (options.pureBlack ?? preset.pureBlack ?? true) !== false,
+    creditFooterMode: (options.showCreditFooter === false || options.creditFooter === false)
+      ? 'none' : (options.creditFooterMode || 'credits-page'),
+    creditsPage: options.creditsPage ?? options.creditFooterPageIndex ?? 1
+  };
+}
+// Ordem de imposição booklet (grampeado): frente/verso de cada folha
+// do caderno. totalPages já múltiplo de 4; devolve índices 0-based das
+// páginas lógicas na ordem de saída. Ex.: 8 -> 8,1,2,7,6,3,4,5.
+export function bookletImpositionOrder(totalPages) {
+  const n = Math.ceil(Math.max(0, totalPages) / 4) * 4;
+  const order = [];
+  for (let i = 0; i < n / 4; i++) order.push(n - 1 - 2 * i, 2 * i, 2 * i + 1, n - 2 - 2 * i);
+  return order;
+}
+// Margens espelhadas: página ímpar (recto) lombada à esquerda, par
+// (verso) à direita; livro RTL inverte. inner+outer = 2×margem base.
+export function mirroredPageMargins({ width = 595, margin, pageIndex = 0, spineGutter = 18, mirrored = true, rtl = false } = {}) {
+  const base = margin ?? Math.max(30, width * 0.07);
+  const innerSide = rtl ? (pageIndex % 2 === 0 ? 'right' : 'left') : (pageIndex % 2 === 0 ? 'left' : 'right');
+  const side = pageIndex % 2 === 0 ? 'recto' : 'verso';
+  if (!mirrored || !spineGutter) return { left: base, right: base, inner: base, outer: base, side, innerSide };
+  const delta = Math.min(spineGutter / 2, Math.max(0, base - 18)); // externa nunca < 18pt
+  const inner = base + delta, outer = base - delta;
+  return { left: innerSide === 'left' ? inner : outer, right: innerSide === 'right' ? inner : outer, inner, outer, side, innerSide };
+}
+// Geometria física da folha: MediaBox = trim + sangria (+ área das
+// marcas); TrimBox/BleedBox nos lugares certos p/ a gráfica cortar.
+export function printPageGeometry(page = {}, options = {}) {
+  const o = normalizePrintOptions(options);
+  const trimWidth = page.width || 595.28, trimHeight = page.height || 841.89;
+  const bleedPt = o.bleedMm * MM_PT;
+  const markArea = o.cropMarks ? bleedPt + o.cropMarkLength + 6 : bleedPt;
+  const mediaWidth = trimWidth + markArea * 2, mediaHeight = trimHeight + markArea * 2;
+  return {
+    trimWidth, trimHeight, bleedMm: o.bleedMm, bleedPt, cropMarks: o.cropMarks,
+    cropMarkLength: o.cropMarkLength, markArea, offset: markArea, mediaWidth, mediaHeight,
+    mediaBox: [0, 0, mediaWidth, mediaHeight],
+    bleedBox: [markArea - bleedPt, markArea - bleedPt, markArea + trimWidth + bleedPt, markArea + trimHeight + bleedPt],
+    trimBox: [markArea, markArea, markArea + trimWidth, markArea + trimHeight]
+  };
+}
+
 // ---------- texto: quebra, hifenização e ajuste ----------
 // Hifenização por padrões silábicos pt/en/es (vogais/ditongos/grupos
 // consonantais): quebra só com >=2 letras antes e >=3 depois do hífen.
@@ -51,11 +169,50 @@ export function langCode(language = '') {
   if (/hebra|עברית|hebrew|^he\b/.test(l)) return 'he';
   if (/portug|pt\b|brasil/.test(l)) return 'pt';
   if (/espa|spanish|castel|es\b/.test(l)) return 'es';
+  if (/guarani|avañe|avañe'ẽ|^gn\b/.test(l)) return 'gn';
   if (/ingl|english|en\b/.test(l)) return 'en';
   return 'pt';
 }
 const VOWELS = 'aeiouáéíóúâêôãõàèìòùäëïöüæœ';
+// Guarani: só hifeniza onde é seguro — nunca parte dígrafo (ch, mb,
+// nd, ng, nt, rr, g̃), vogal nasal (ã ẽ ĩ õ ũ ỹ) nem o puso (glotal ').
+// Grafemas primeiro; quebra só em vogal|consoante simples+vogal, com
+// >=2 letras antes e >=3 depois. Na dúvida (caractere fora do alfabeto
+// guarani, dígrafo como ataque, glotal vizinha), não hifeniza.
+const GUARANI_DIGRAPHS = ['ch', 'mb', 'nd', 'ng', 'nt', 'rr'];
+const GUARANI_VOWELS = 'aeiouyáéíóúýãẽĩõũỹàèìòùỳ';
+function guaraniHyphenationPoints(word) {
+  const raw = String(word);
+  if (raw.length < 6) return [];
+  // Grafemas com índices na palavra original (marca combinante fica
+  // colada na letra dela: g̃, vogal nasal decomposta).
+  const graphemes = [];
+  for (let i = 0; i < raw.length;) {
+    const two = raw.slice(i, i + 2).toLowerCase();
+    let len = GUARANI_DIGRAPHS.includes(two) ? 2 : 1;
+    while (i + len < raw.length && /[\u0300-\u036f]/.test(raw[i + len])) len++;
+    graphemes.push({ text: raw.slice(i, i + len), start: i, end: i + len });
+    i += len;
+  }
+  const kind = g => {
+    const base = g.text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    if (g.text === "'" || g.text === '’' || g.text === 'ʼ') return 'glotal';
+    if (GUARANI_DIGRAPHS.includes(g.text.toLowerCase()) || base === 'g' && g.text.length > 1) return 'digrafo';
+    if (g.text.length === 1 && GUARANI_VOWELS.includes(g.text.toLowerCase())) return 'vogal';
+    if (/^[bcdfghjklmnpqrstvñ]$/i.test(g.text)) return 'consoante';
+    return 'outro';
+  };
+  if (graphemes.some(g => kind(g) === 'outro')) return [];
+  const points = [];
+  for (let i = 1; i < graphemes.length - 1; i++) {
+    const before = graphemes[i - 1], at = graphemes[i], after = graphemes[i + 1];
+    if (kind(before) !== 'vogal' || kind(at) !== 'consoante' || kind(after) !== 'vogal') continue;
+    if (at.start >= 2 && raw.length - at.start >= 3) points.push(at.start);
+  }
+  return points;
+}
 export function hyphenationPoints(word, language = 'pt') {
+  if (language === 'gn' || /guarani/i.test(String(language))) return guaraniHyphenationPoints(word);
   const w = String(word).toLowerCase().replace(/[^a-záéíóúâêôãõàèìòùäëïöüçñ]/gi, '');
   if (w.length < 6 || /[\u0590-\u05ff]/.test(word)) return []; // hebraico não hifeniza assim
   const points = [];
@@ -103,7 +260,7 @@ export function wrapLines(text, maxWidth, measure, options = {}) {
   return lines;
 }
 // Maior fonte (entre min e max) cujas linhas cabem em maxLines.
-export function fitFontSize(text, { maxWidth, maxLines, measure, max = 11, min = 5.5, step = 0.5 }) {
+export function fitFontSize(text, { maxWidth, maxLines, measure, max = 11, min = 8.5, step = 0.5 }) {
   for (let size = max; size >= min; size -= step) {
     const lines = wrapLines(text, maxWidth, t => measure(t, size));
     if (lines.length <= maxLines) return { size, lines, fits: true };
@@ -113,6 +270,9 @@ export function fitFontSize(text, { maxWidth, maxLines, measure, max = 11, min =
 }
 
 // ---------- Markdown -> blocos ----------
+// Negrito/itálico inline (**forte**, *leve*, ***ambos***) FICAM no
+// texto do bloco: layout/PDF e exportadores interpretam via
+// parseInlineRuns. stripInline só p/ texto puro (TXT, cabeçalho).
 export function parseMarkdownBlocks(markdown = '') {
   const blocks = [];
   const lines = String(markdown).replace(/<!--[\s\S]*?-->/g, '').split('\n');
@@ -124,38 +284,161 @@ export function parseMarkdownBlocks(markdown = '') {
     paragraph = []; table = []; list = [];
   };
   for (const raw of lines) {
-    const line = raw.trim();
+    const line = raw.trim().replace(/\[\^(\d+)\](?!:)/g,
+      (_, n) => [...n].map(d => SUPERSCRIPT[d]).join(''));
     const heading = line.match(/^(#{1,6})\s+(.+)/);
-    if (heading) { flush(); blocks.push(textBlock('heading', stripInline(heading[2]), { level: heading[1].length })); continue; }
+    if (heading) { flush(); blocks.push(textBlock('heading', heading[2].trim(), { level: heading[1].length })); continue; }
     if (/^\|.*\|$/.test(line)) {
       if (/^\|?[\s:|-]+\|?$/.test(line)) continue; // separador
       if (paragraph.length || list.length) flush();
-      table.push(line.replace(/^\||\|$/g, '').split('|').map(c => stripInline(c.trim())).join('   '));
+      table.push(line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()).join('   '));
       continue;
     }
     const footnote = line.match(/^\[\^(\d+)\]:\s*(.+)/);
-    if (footnote) { flush(); blocks.push(textBlock('footnote', stripInline(footnote[2]), { note: footnote[1] })); continue; }
+    if (footnote) { flush(); blocks.push(textBlock('footnote', footnote[2].trim(), { note: footnote[1] })); continue; }
     const quote = line.match(/^>\s*(.+)/);
-    if (quote) { flush(); blocks.push(textBlock('box', stripInline(quote[1]))); continue; }
+    if (quote) { flush(); blocks.push(textBlock('box', quote[1].trim())); continue; }
     const item = line.match(/^[-*]\s+(.+)/) || line.match(/^\d+[.)]\s+(.+)/);
     if (item) {
       if (paragraph.length || table.length) flush();
-      list.push(`• ${stripInline(item[1])}`);
+      list.push(`• ${item[1].trim()}`);
       continue;
     }
     if (!line) { flush(); continue; }
     if (table.length || list.length) flush();
-    paragraph.push(stripInline(line));
+    paragraph.push(line);
   }
   flush();
   return blocks;
 }
 const SUPERSCRIPT = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
-export function stripInline(text = '') {
-  return String(text)
+// **forte**, *leve*, ***ambos*** (aninhado incluso), `código`, link e
+// nota [^n] -> trechos {text, bold, italic, code}. Marcador solto ou
+// com espaço na borda (2 * 3) fica literal, não vira estilo.
+export function parseInlineRuns(text = '', base = {}) {
+  const src = String(text)
     .replace(/\[\^(\d+)\]/g, (_, n) => [...n].map(d => SUPERSCRIPT[d]).join(''))
-    .replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1')
-    .replace(/`([^`]+)`/g, '$1').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+  const runs = [];
+  const push = (txt, style = {}) => {
+    if (!txt) return;
+    const run = { text: txt, bold: !!(base.bold || style.bold),
+      italic: !!(base.italic || style.italic), code: !!(base.code || style.code) };
+    const last = runs[runs.length - 1];
+    if (last && last.bold === run.bold && last.italic === run.italic && last.code === run.code) last.text += txt;
+    else runs.push(run);
+  };
+  const pattern = /\\\*|\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*|\*\*(?=\S)(.+?)(?<=\S)\*\*|\*(?=\S)([^*\n]+?)(?<=\S)\*|`([^`\n]+)`/gs;
+  let lastIndex = 0, match;
+  while ((match = pattern.exec(src))) {
+    push(src.slice(lastIndex, match.index));
+    if (match[0] === '\\*') push('*');
+    else if (match[1] != null) runs.push(...parseInlineRuns(match[1], { ...base, bold: true, italic: true }));
+    else if (match[2] != null) runs.push(...parseInlineRuns(match[2], { ...base, bold: true }));
+    else if (match[3] != null) runs.push(...parseInlineRuns(match[3], { ...base, italic: true }));
+    else if (match[4] != null) push(match[4], { code: true });
+    lastIndex = match.index + match[0].length;
+  }
+  push(src.slice(lastIndex));
+  // Re-mescla vizinhos iguais vindos da recursão.
+  return runs.reduce((out, run) => {
+    const last = out[out.length - 1];
+    if (last && last.bold === run.bold && last.italic === run.italic && last.code === run.code) last.text += run.text;
+    else out.push({ ...run });
+    return out;
+  }, []);
+}
+export const inlinePlainText = (text = '') => parseInlineRuns(text).map(r => r.text).join('');
+export function stripInline(text = '') {
+  return inlinePlainText(text).trim();
+}
+// Quebra trechos estilizados em linhas medindo cada trecho na sua fonte
+// (negrito é mais largo: medir no regular estouraria a coluna).
+// measureRun(text, run) -> largura. widthForLine(i) permite capitular.
+export function wrapInlineRuns(runs, widthForLine, measureRun, options = {}) {
+  const widthOf = typeof widthForLine === 'function' ? widthForLine : () => widthForLine;
+  // Palavras = fragmentos estilizados sem espaço entre si.
+  const paragraphs = [[]];
+  let word = null, pendingSpace = null;
+  const flushWord = () => { if (word) { paragraphs[paragraphs.length - 1].push(word); word = null; } };
+  for (const run of runs) {
+    for (const part of run.text.split(/(\s+)/)) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        flushWord();
+        if (part.includes('\n')) { paragraphs.push([]); pendingSpace = null; }
+        else pendingSpace = { bold: run.bold, italic: run.italic, code: run.code };
+      } else {
+        if (!word) word = { fragments: [], spaceBefore: pendingSpace };
+        word.fragments.push({ text: part, bold: run.bold, italic: run.italic, code: run.code });
+        pendingSpace = null;
+      }
+    }
+  }
+  flushWord();
+  const wordPlain = w => w.fragments.map(f => f.text).join('');
+  const wordWidth = w => w.fragments.reduce((n, f) => n + measureRun(f.text, f), 0);
+  const spaceWidth = style => measureRun(' ', style || { bold: false, italic: false });
+  const lineRuns = words => {
+    const out = [];
+    words.forEach((w, i) => {
+      if (i) out.push({ text: ' ', ...(w.spaceBefore || { bold: false, italic: false, code: false }) });
+      out.push(...w.fragments.map(f => ({ ...f })));
+    });
+    return out.reduce((acc, run) => {
+      const last = acc[acc.length - 1];
+      if (last && last.bold === run.bold && last.italic === run.italic && last.code === run.code) last.text += run.text;
+      else acc.push({ ...run });
+      return acc;
+    }, []);
+  };
+  const splitWord = (w, point) => {
+    const head = [], tail = []; let seen = 0;
+    for (const f of w.fragments) {
+      if (seen + f.text.length <= point) head.push({ ...f });
+      else if (seen >= point) tail.push({ ...f });
+      else {
+        head.push({ ...f, text: f.text.slice(0, point - seen) });
+        tail.push({ ...f, text: f.text.slice(point - seen) });
+      }
+      seen += f.text.length;
+    }
+    return [{ fragments: head, spaceBefore: w.spaceBefore }, { fragments: tail, spaceBefore: null }];
+  };
+  const lines = [];
+  for (const words of paragraphs) {
+    if (!words.length) continue;
+    let current = [], currentWidth = 0;
+    const pushLine = ws => {
+      const rs = lineRuns(ws);
+      lines.push({ text: rs.map(r => r.text).join(''), runs: rs });
+    };
+    for (let wi = 0; wi < words.length; wi++) {
+      const w = words[wi];
+      const extra = current.length ? spaceWidth(w.spaceBefore) + wordWidth(w) : wordWidth(w);
+      if (!current.length || currentWidth + extra <= widthOf(lines.length)) {
+        current.push(w); currentWidth += extra; continue;
+      }
+      // Não coube: hifeniza a palavra no fim da linha, como wrapLines.
+      let placed = false;
+      if (options.hyphenate !== false) {
+        const points = hyphenationPoints(wordPlain(w), langCode(options.language));
+        for (const point of [...points].reverse()) {
+          const [head, tail] = splitWord(w, point);
+          const headWidth = wordWidth(head) + measureRun('-', head.fragments[head.fragments.length - 1] || {});
+          if (currentWidth + spaceWidth(w.spaceBefore) + headWidth <= widthOf(lines.length)) {
+            head.fragments.push({ ...(head.fragments[head.fragments.length - 1] || { bold: false, italic: false }), text: '-' });
+            pushLine([...current, head]);
+            current = [tail]; currentWidth = wordWidth(tail);
+            placed = true; break;
+          }
+        }
+      }
+      if (!placed) { pushLine(current); current = [w]; currentWidth = wordWidth(w); }
+    }
+    if (current.length) pushLine(current);
+  }
+  return lines;
 }
 
 // ---------- colunas a partir da geometria original ----------
@@ -197,9 +480,11 @@ export function itemsToText(items = [], pageWidth = 595) {
 }
 
 // ---------- layout de página de livro ----------
-// measure(text, size, bold) -> largura. Retorna linhas posicionadas
-// (x, y a partir do topo), fonte usada e se coube. Arte vira exclusão:
-// linhas não são desenhadas por cima das imagens recolocadas.
+// measure(text, size, bold, italic) -> largura. Retorna linhas
+// posicionadas (x, y a partir do topo), fonte usada, se coube na
+// página original e o excedente (overflow) p/ refluir p/ continuação
+// sem encolher abaixo da fonte mínima. Arte vira exclusão: linhas não
+// são desenhadas por cima das imagens recolocadas.
 const BLOCK_STYLE = {
   heading: { scale: 1.45, bold: true, spaceBefore: 0.9, spaceAfter: 0.45 },
   paragraph: { scale: 1, bold: false, spaceBefore: 0, spaceAfter: 0.55 },
@@ -209,10 +494,17 @@ const BLOCK_STYLE = {
 };
 const size0 = page => page.maxFont ?? 10.5;
 export function layoutBookPage(page, measure, options = {}) {
+  const print = normalizePrintOptions(options);
   const margin = options.margin ?? page.margin ?? page.marginX ?? Math.max(30, page.width * 0.07);
   const gutter = options.gutter ?? 20;
   const columns = page.columns || options.columns || 2;
-  const columnWidth = (page.width - margin * 2 - gutter * (columns - 1)) / columns;
+  const language0 = options.language || page.language || 'português';
+  const pageIndex = options.pageIndex ?? (options.pageNumber ? options.pageNumber - 1
+    : page.number ? page.number - 1 : 0);
+  const margins = mirroredPageMargins({ width: page.width, margin, pageIndex,
+    spineGutter: print.spineGutter, mirrored: print.mirroredMargins, rtl: isRtlLanguage(language0) });
+  const marginLeft = margins.left, marginRight = margins.right;
+  const columnWidth = (page.width - marginLeft - marginRight - gutter * (columns - 1)) / columns;
   const top = page.marginY ?? margin;
   const footnotes = page.blocks.filter(b => b.type === 'footnote');
   const footnoteSpace = footnotes.length ? 16 + footnotes.length * size0(page) * 1.5 : 0;
@@ -234,7 +526,7 @@ export function layoutBookPage(page, measure, options = {}) {
     for (let c = 0; c < columns; c++) {
       // RTL: primeira coluna é a da direita.
       const col = rtl ? columns - 1 - c : c;
-      const x = margin + col * (columnWidth + gutter);
+      const x = marginLeft + col * (columnWidth + gutter);
       for (let y = top; y + lineH <= bottom; y += lineH) {
         if (!blocked(x, y, columnWidth, lineH)) slots.push({ x, y, column: c });
       }
@@ -260,49 +552,50 @@ export function layoutBookPage(page, measure, options = {}) {
     let afterHeading = false;
     for (const block of page.blocks.filter(b => b.type !== 'footnote')) {
       const style = BLOCK_STYLE[block.type] || BLOCK_STYLE.paragraph;
-      const blockSize = size * style.scale * (block.type === 'heading' && block.level > 1 ? 0.85 : 1);
+      // Escala de bloco (tabela/caixa) também respeita o mínimo legível.
+      const blockSize = Math.max(print.minFontSize,
+        size * style.scale * (block.type === 'heading' && block.level > 1 ? 0.85 : 1));
       if (style.spaceBefore && out.length) out.push({ text: '', size: blockSize * style.spaceBefore, bold: false });
       const width = block.type === 'heading' && columns > 1 && block.level === 1
-        ? page.width - margin * 2 : columnWidth;
+        ? page.width - marginLeft - marginRight : columnWidth;
       if (block.type === 'table' && block.rows?.length) {
         const widths = tableWidths(block, width);
         for (const row of block.rows) {
-          const cellLines = row.map((cell, c) =>
-            wrapLines(cell, widths[c] - 6, t => measure(t, blockSize, false) * 1.18, { language }));
-          const height = Math.max(1, ...cellLines.map(l => l.length));
+          const wrappedCells = row.map((cell, c) => wrapInlineRuns(parseInlineRuns(cell),
+            widths[c] - 6, (t, run) => measure(t, blockSize, run.bold, run.italic) * 1.18, { language }));
+          const height = Math.max(1, ...wrappedCells.map(l => l.length));
           for (let k = 0; k < height; k++) {
-            out.push({ text: cellLines.map(l => l[k] || '').join('   '), cells: row,
-              cellLines: cellLines.map(l => l[k] || ''), columnWidths: widths,
+            out.push({ text: wrappedCells.map(l => l[k]?.text || '').join('   '), cells: row,
+              cellLines: wrappedCells.map(l => l[k]?.text || ''),
+              cellRuns: wrappedCells.map(l => l[k]?.runs || []), columnWidths: widths,
               size: blockSize, bold: false, type: 'table', width, rtl });
           }
         }
       } else {
         // Capitular: primeiro parágrafo após título (ou da página) abre com
         // letra grande de 3 linhas, como livro impresso.
+        const runs = parseInlineRuns(block.text);
+        const visible = runs.map(r => r.text).join('');
         const dropCap = !rtl && block.type === 'paragraph' && (afterHeading || !out.some(l => l.text))
-          && /^[A-Za-zÁÉÍÓÚÂÊÔÃÕÀÇ]/.test(block.text) && block.text.length > 120;
-        const text = dropCap ? block.text.slice(1) : block.text;
+          && /^[A-Za-zÁÉÍÓÚÂÊÔÃÕÀÇ]/.test(visible) && visible.length > 120;
         const capWidth = dropCap ? blockSize * 2.1 : 0;
-        const lines = [];
-        let rest = text;
-        if (dropCap) {
-          // 3 primeiras linhas mais estreitas, ao lado da capitular.
-          for (let k = 0; k < 3 && rest; k++) {
-            const wrapped = wrapLines(rest, width - capWidth, t => measure(t, blockSize, style.bold), { language });
-            if (!wrapped.length) break;
-            lines.push(wrapped[0]);
-            rest = rest.slice(wrapped[0].replace(/-$/, '').length).trimStart();
-            if (wrapped.length === 1) rest = '';
-          }
-          if (rest) lines.push(...wrapLines(rest, width, t => measure(t, blockSize, style.bold), { language }));
-        } else lines.push(...wrapLines(text, width, t => measure(t, blockSize, style.bold), { language }));
+        // Capitular sai dos trechos (1ª letra), o resto mantém o estilo.
+        const bodyRuns = dropCap
+          ? runs.map((r, i) => i === 0 ? { ...r, text: r.text.slice(1) } : r).filter(r => r.text)
+          : runs;
+        const lines = wrapInlineRuns(bodyRuns,
+          i => (dropCap && i < 3 ? width - capWidth : width),
+          (t, run) => measure(t, blockSize, style.bold || run.bold, run.italic || block.type === 'box'),
+          { language });
         lines.forEach((line, i) => out.push({
-          text: line, size: blockSize, bold: style.bold, wide: width > columnWidth,
+          text: line.text,
+          runs: line.runs.map(r => ({ ...r, bold: r.bold || style.bold, italic: r.italic || block.type === 'box' })),
+          size: blockSize, bold: style.bold, wide: width > columnWidth,
           type: block.type, level: block.level, width,
           justify: block.type === 'paragraph' && i < lines.length - 1,
           indent: (dropCap && i < 3 ? capWidth : 0)
             + (block.type === 'paragraph' && i === 0 && !dropCap && !afterHeading && out.some(l => l.text) ? blockSize * 1.2 : 0),
-          dropCap: dropCap && i === 0 ? block.text[0] : null, rtl
+          dropCap: dropCap && i === 0 ? visible[0] : null, rtl
         }));
         if (block.type === 'heading' && block.level === 1) {
           // Filete sob o título de capítulo, no estilo de livro.
@@ -326,8 +619,15 @@ export function layoutBookPage(page, measure, options = {}) {
     }
     return bands.length >= 2 ? bands : null;
   };
-  let size = options.maxFont ?? page.maxFont ?? 10.5, placed = [], fits = false;
-  for (; size >= 5.5; size -= 0.5) {
+  const maxSize = options.maxFont ?? page.maxFont ?? 10.5;
+  const sizes = [];
+  for (let s = maxSize; s > print.minFontSize; s -= 0.5) sizes.push(Math.round(s * 10) / 10);
+  sizes.push(Math.min(maxSize, print.minFontSize) === maxSize && maxSize < print.minFontSize
+    ? maxSize : print.minFontSize);
+  let size = sizes[sizes.length - 1], placed = [], overflow = [], fits = false;
+  for (const [attempt, candidate] of sizes.entries()) {
+    size = candidate;
+    const last = attempt === sizes.length - 1;
     const lines = expand(size);
     if (cover) {
       const bands = overlaySlots();
@@ -335,29 +635,79 @@ export function layoutBookPage(page, measure, options = {}) {
         // Linhas de texto nas faixas originais; excedentes descem em
         // sequência a partir da última faixa, ainda sobre a arte.
         let bandIndex = 0, extraY = bands[bands.length - 1].y + size * 1.4;
-        placed = lines.map(line => {
-          if (!line.text) return { ...line, x: margin, y: extraY };
+        const all = lines.map(line => {
+          if (!line.text) return { ...line, x: marginLeft, y: extraY };
           const band = bands[Math.min(bandIndex++, bands.length - 1)];
           const y = bandIndex <= bands.length ? band.y : (extraY += size * 1.35);
           return { ...line, x: band.x, y, width: Math.max(band.width, columnWidth), overlay: true };
         });
-        fits = placed.every(l => l.y < page.height - margin);
-        if (fits || size === 5.5) break;
+        fits = all.every(l => !l.text || l.y < page.height - margin);
+        if (fits) { placed = all; overflow = []; break; }
+        if (last) {
+          placed = all.filter(l => !l.text || l.y < page.height - margin);
+          overflow = all.filter(l => l.text && l.y >= page.height - margin)
+            .map(({ x, y, overlay, ...line }) => line);
+        }
         continue;
       }
     }
     const slots = slotsPerColumn(size);
     if (lines.length <= slots.length) {
-      placed = lines.map((line, i) => ({ ...line, x: line.wide ? margin : slots[i].x, y: slots[i].y }));
-      fits = true;
+      placed = lines.map((line, i) => ({ ...line, x: line.wide ? marginLeft : slots[i].x, y: slots[i].y }));
+      overflow = []; fits = true;
       break;
     }
-    if (size === 5.5) {
-      placed = lines.slice(0, slots.length).map((line, i) => ({ ...line, x: line.wide ? margin : slots[i].x, y: slots[i].y }));
+    if (last) {
+      placed = lines.slice(0, slots.length)
+        .map((line, i) => ({ ...line, x: line.wide ? marginLeft : slots[i].x, y: slots[i].y }));
+      overflow = lines.slice(slots.length);
     }
   }
-  return { placed, fontSize: size, columns, columnWidth, margin, fits, cover, footnotes, rtl,
-    overflowLines: fits ? 0 : Math.max(0, expand(5.5).filter(l => l.text).length - placed.filter(l => l.text).length) };
+  const overflowLines = overflow.filter(l => l.text).length;
+  return { placed, overflow, overflowLines, reflowLines: overflowLines,
+    fontSize: size, minFontSize: print.minFontSize, columns, columnWidth,
+    margin, marginLeft, marginRight, innerMargin: margins.inner, outerMargin: margins.outer,
+    side: margins.side, innerSide: margins.innerSide, pageIndex, fits, cover, footnotes, rtl };
+}
+
+// Página de continuação do reflow: mesmo tamanho/colunas/margens
+// espelhadas da página física dela, sem arte/caixas/notas repetidas.
+// Recebe as linhas excedentes já quebradas na fonte mínima e devolve
+// as que couberam + o resto (nunca descarta linha).
+export function layoutContinuationPage(page, overflowLines = [], measure, options = {}) {
+  const print = normalizePrintOptions(options);
+  const margin = options.margin ?? page.margin ?? page.marginX ?? Math.max(30, page.width * 0.07);
+  const gutter = options.gutter ?? 20;
+  const columns = page.columns || options.columns || 2;
+  const language = options.language || page.language || 'português';
+  const rtl = isRtlLanguage(language);
+  const pageIndex = options.pageIndex ?? 0;
+  const margins = mirroredPageMargins({ width: page.width, margin, pageIndex,
+    spineGutter: print.spineGutter, mirrored: print.mirroredMargins, rtl });
+  const columnWidth = (page.width - margins.left - margins.right - gutter * (columns - 1)) / columns;
+  const size = Math.max(print.minFontSize, overflowLines.find(l => l.text)?.size || print.minFontSize);
+  const top = page.marginY ?? margin;
+  const bottom = page.height - margin - 14;
+  const lineH = print.minFontSize * 1.28, slots = [];
+  for (let c = 0; c < columns; c++) {
+    const col = rtl ? columns - 1 - c : c;
+    const x = margins.left + col * (columnWidth + gutter);
+    for (let y = top; y + lineH <= bottom; y += lineH) slots.push({ x, y, column: c });
+  }
+  if (!slots.length) {
+    // Página minúscula/margem impossível: desenha em sequência mesmo
+    // assim — perder linha é pior que vazar da mancha.
+    return { placed: overflowLines.map((line, i) => ({ ...line, x: margins.left, y: top + i * lineH })),
+      overflow: [], fits: false, marginLeft: margins.left, marginRight: margins.right,
+      innerMargin: margins.inner, outerMargin: margins.outer, side: margins.side,
+      columnWidth, columns, fontSize: size, pageIndex };
+  }
+  const placed = overflowLines.slice(0, slots.length)
+    .map((line, i) => ({ ...line, x: line.wide ? margins.left : slots[i].x, y: slots[i].y }));
+  const overflow = overflowLines.slice(slots.length);
+  return { placed, overflow, fits: !overflow.length, marginLeft: margins.left,
+    marginRight: margins.right, innerMargin: margins.inner, outerMargin: margins.outer,
+    side: margins.side, columnWidth, columns, fontSize: size, pageIndex };
 }
 
 // Margens/sangria detectadas da mancha de texto original (percentis,
@@ -434,12 +784,12 @@ export function detectFurniture(page = {}) {
 export function comparePageVisual(page, layout, imagesPlaced = 0) {
   const orig = page.originalItems || [];
   const origChars = orig.reduce((n, i) => n + (i.text?.length || 0), 0);
-  const placedChars = layout.placed.reduce((n, l) => n + (l.text?.length || 0), 0);
+  const placedChars = [...layout.placed, ...(layout.overflow || [])].reduce((n, l) => n + (l.text?.length || 0), 0);
   const origSizes = orig.map(i => i.height).filter(h => h > 4 && h < 30).sort((a, b) => a - b);
   const origFont = origSizes.length ? origSizes[Math.floor(origSizes.length / 2)] : null;
   const imagesTotal = (page.images || []).length;
   const divergences = [];
-  if (!layout.fits) divergences.push(`texto não coube (${layout.overflowLines} linhas excedentes)`);
+  if (!layout.fits) divergences.push(`excedente de ${layout.overflowLines} linhas refluído p/ página de continuação na fonte mínima`);
   if (imagesTotal && imagesPlaced < imagesTotal) divergences.push(`arte ${imagesPlaced}/${imagesTotal} recolocada`);
   if (origFont && Math.abs(layout.fontSize - origFont) > 2.5)
     divergences.push(`fonte ${layout.fontSize}pt vs ~${origFont.toFixed(1)}pt do original`);
@@ -522,9 +872,218 @@ export function applyTemplate(page, templateName) {
     maxFont: template.maxFont || page.maxFont };
 }
 
+
+// ---------- plano físico + preflight ----------
+// Plano físico ANTES de desenhar/conferir: página original que não cabe
+// na fonte mínima ganha continuação(ões); booklet completa múltiplo de
+// 4 com brancas e impõe a ordem do caderno (outputIndex), mantendo
+// physicalIndex/fólio lógicos. Quando cabe e sem imposição, plano =
+// página por página do original, sem mudança.
+// measureForPage(page, index) -> {measure, ...extra} (fontes no render).
+export function buildPhysicalPlan(doc, options = {}, measureForPage) {
+  const print = normalizePrintOptions(options);
+  const fallbackMeasure = (text, size, bold) => String(text).length * size * (bold ? 0.55 : 0.5);
+  const plan = [], sourceFirstPhysical = new Map(), warnings = [];
+  let continuations = 0, lastHeading = doc.title || '';
+  doc.pages.forEach((page, index) => {
+    const extra = measureForPage ? measureForPage(page, index) : {};
+    const measure = extra.measure || options.measure || fallbackMeasure;
+    const language = options.language || page.language;
+    const layout = layoutBookPage(page, measure, { ...options, pageIndex: plan.length, language });
+    sourceFirstPhysical.set(index, plan.length);
+    const entries = [{ page, index, physicalIndex: plan.length, kind: 'original', layout, measure, ...extra }];
+    let overflow = layout.overflow || [], chunk = 0;
+    while (print.reflow && overflow.length) {
+      const cont = layoutContinuationPage(page, overflow, measure,
+        { ...options, pageIndex: plan.length + entries.length, language });
+      entries.push({ page, index, physicalIndex: plan.length + entries.length,
+        kind: 'continuation', chunk: ++chunk, measure, ...extra,
+        layout: { ...layout, placed: cont.placed, overflow: cont.overflow,
+          overflowLines: cont.overflow.filter(l => l.text).length, fits: cont.fits, cover: false,
+          footnotes: [], marginLeft: cont.marginLeft, marginRight: cont.marginRight,
+          innerMargin: cont.innerMargin, outerMargin: cont.outerMargin, side: cont.side,
+          columnWidth: cont.columnWidth } });
+      continuations++;
+      overflow = cont.overflow;
+      if (!cont.placed.length) break; // segurança: nunca laço infinito
+    }
+    if (overflow.length && print.reflow)
+      warnings.push(`Página ${index + 1}: ${overflow.filter(l => l.text).length} linhas não couberam nem na continuação (página sem mancha útil).`);
+    // Cabeçalho corrido pré-calculado na ordem lógica: a imposição
+    // booklet desenha fora de ordem e não pode herdar título errado.
+    for (const entry of entries) {
+      for (const line of entry.layout.placed)
+        if (line.type === 'heading' && line.text) lastHeading = line.text;
+      entry.headerHeading = lastHeading;
+      plan.push(entry);
+    }
+  });
+  let blankPages = 0;
+  if (print.imposition === 'booklet' && plan.length) {
+    const template = plan[plan.length - 1].page;
+    while (plan.length % 4) {
+      const page = { ...template, blocks: [], images: [], boxes: [], originalItems: [], cover: false };
+      const margins = mirroredPageMargins({ width: page.width,
+        margin: options.margin ?? page.margin ?? page.marginX ?? Math.max(30, page.width * 0.07),
+        pageIndex: plan.length, spineGutter: print.spineGutter, mirrored: print.mirroredMargins,
+        rtl: isRtlLanguage(options.language || page.language || '') });
+      plan.push({ page, index: doc.pages.length, physicalIndex: plan.length, kind: 'blank',
+        measure: fallbackMeasure, headerHeading: '',
+        layout: { placed: [], overflow: [], overflowLines: 0, fits: true, cover: false, footnotes: [],
+          columns: page.columns || 2, columnWidth: 0, margin: margins.inner,
+          marginLeft: margins.left, marginRight: margins.right, innerMargin: margins.inner,
+          outerMargin: margins.outer, side: margins.side, fontSize: print.minFontSize, rtl: false } });
+      blankPages++;
+    }
+    bookletImpositionOrder(plan.length).forEach((logical, output) => { plan[logical].outputIndex = output; });
+  } else plan.forEach(entry => { entry.outputIndex = entry.physicalIndex; });
+  return { plan, continuations, blankPages, sourceFirstPhysical, print, warnings };
+}
+
+// Dimensões em pixels da arte a partir dos bytes (PNG IHDR / JPEG SOF),
+// p/ o preflight calcular o DPI efetivo no tamanho colocado.
+export function imagePixelSize(image = {}) {
+  if (image.pixelWidth && image.pixelHeight)
+    return { width: image.pixelWidth, height: image.pixelHeight };
+  if (image.naturalWidth && image.naturalHeight)
+    return { width: image.naturalWidth, height: image.naturalHeight };
+  const b = image.bytes;
+  if (!b?.length) return null;
+  if (b.length > 24 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4E && b[3] === 0x47) {
+    const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+    return { width: view.getUint32(16), height: view.getUint32(20) };
+  }
+  if (b.length > 4 && b[0] === 0xFF && b[1] === 0xD8) {
+    let i = 2;
+    while (i + 9 < b.length) {
+      if (b[i] !== 0xFF) { i++; continue; }
+      const marker = b[i + 1];
+      const length = (b[i + 2] << 8) | b[i + 3];
+      if ([0xC0, 0xC1, 0xC2].includes(marker))
+        return { height: (b[i + 5] << 8) | b[i + 6], width: (b[i + 7] << 8) | b[i + 8] };
+      i += 2 + length;
+    }
+  }
+  return null;
+}
+
+// Preflight visual: checagens de impressão sobre o plano físico real
+// (mesmo plano do render). Devolve {ok, checks, summary, report};
+// level: 'ok' | 'aviso' | 'erro'. Não altera o documento.
+export function preflightFromPlan(doc, built, options = {}) {
+  const { plan, continuations, blankPages, print } = built;
+  const checks = [];
+  const add = (id, level, message, page) => checks.push({ id, level, message, ...(page ? { page } : {}) });
+  const textLines = plan.flatMap(e => e.layout.placed.filter(l => l.text));
+  const minFontUsed = textLines.length ? Math.min(...textLines.map(l => l.size)) : null;
+  const overflowLines = plan.filter(e => e.kind === 'original')
+    .reduce((n, e) => n + (e.layout.overflowLines || 0), 0);
+  // Fonte mínima
+  if (minFontUsed != null && minFontUsed < print.minFontSize - 0.01)
+    add('fonte-minima', 'erro', `Fonte de ${minFontUsed}pt abaixo do mínimo legível de ${print.minFontSize}pt.`);
+  else add('fonte-minima', 'ok', `Fonte mínima usada ${minFontUsed ?? print.minFontSize}pt (mínimo ${print.minFontSize}pt).`);
+  // Overflow / páginas extras
+  if (overflowLines && !print.reflow)
+    add('overflow', 'erro', `${overflowLines} linhas excedentes sem reflow: seriam cortadas.`);
+  else if (overflowLines)
+    add('overflow', 'aviso', `${overflowLines} ${overflowLines === 1 ? 'linha excedente refluída' : 'linhas excedentes refluídas'} p/ ${continuations} ${continuations === 1 ? 'página' : 'páginas'} de continuação; nenhuma linha perdida.`);
+  else add('overflow', 'ok', 'Nenhum excedente: página por página como o original.');
+  if (continuations || blankPages)
+    add('paginas-extras', 'aviso', `Total físico ${plan.length} páginas (original ${doc.pages.length}` +
+      `${continuations ? `, +${continuations} ${continuations === 1 ? 'continuação' : 'continuações'}` : ''}${blankPages ? `, +${blankPages} ${blankPages === 1 ? 'branca' : 'brancas'} p/ fechar o booklet` : ''}); numeração/sumário recalculados.`);
+  else add('paginas-extras', 'ok', `Total físico ${plan.length} páginas, igual ao original.`);
+  // Sangria / trim
+  const geo = plan.length ? printPageGeometry(plan[0].page, options) : null;
+  if (print.profile === 'grafica' && print.bleedMm < 3)
+    add('sangria', 'erro', `Perfil gráfica com sangria de ${print.bleedMm}mm (esperado 3mm).`);
+  else if (print.bleedMm > 0 && !print.trimBox)
+    add('sangria', 'aviso', `Sangria de ${print.bleedMm}mm sem TrimBox: a gráfica pode cortar no lugar errado.`);
+  else if (print.cropMarks && !print.bleedMm)
+    add('sangria', 'aviso', 'Marcas de corte sem sangria: arte encostada na borda pode deixar filete branco.');
+  else add('sangria', 'ok', print.bleedMm
+    ? `Sangria ${print.bleedMm}mm${print.cropMarks ? ' + marcas de corte' : ''}, TrimBox ${print.trimBox ? 'presente' : 'ausente'}, BleedBox ${print.bleedBox ? 'presente' : 'ausente'} (folha ${Math.round(geo.mediaWidth)}x${Math.round(geo.mediaHeight)}pt, trim ${Math.round(geo.trimWidth)}x${Math.round(geo.trimHeight)}pt).`
+    : 'Sem sangria/marcas (perfil digital/caseira/booklet).');
+  // Preto puro
+  add('preto', print.pureBlack ? 'ok' : 'aviso', print.pureBlack
+    ? 'Miolo em preto puro grayscale(0).'
+    : 'Miolo fora do preto puro (rich black): pode sair borrado/quadricromia na gráfica.');
+  // Margens
+  let marginProblem = false;
+  for (const entry of plan) {
+    if (entry.kind === 'blank') continue;
+    const { innerMargin, outerMargin } = entry.layout;
+    if (print.mirroredMargins && innerMargin < outerMargin - 0.01) {
+      add('margens', 'erro', `Página física ${entry.physicalIndex + 1}: margem interna ${Math.round(innerMargin)}pt menor que a externa ${Math.round(outerMargin)}pt (espelhamento invertido).`, entry.physicalIndex + 1);
+      marginProblem = true;
+    }
+    if (outerMargin < 18) {
+      add('margens', 'aviso', `Página física ${entry.physicalIndex + 1}: margem externa de só ${Math.round(outerMargin)}pt.`, entry.physicalIndex + 1);
+      marginProblem = true;
+    }
+    const outside = entry.layout.placed.filter(l => l.text
+      && (l.x < -0.5 || l.x + (l.width || 0) > entry.page.width + 0.5 || l.y > entry.page.height));
+    if (outside.length) {
+      add('margens', 'erro', `Página física ${entry.physicalIndex + 1}: ${outside.length} ${outside.length === 1 ? 'linha' : 'linhas'} fora do trim.`, entry.physicalIndex + 1);
+      marginProblem = true;
+    }
+  }
+  if (!marginProblem) add('margens', 'ok', print.mirroredMargins
+    ? 'Margem interna espelhada (lombada) maior que a externa em todas as páginas.'
+    : 'Margens simétricas (sem espelhamento).');
+  // Imagens: ausentes e resolução efetiva
+  let images = 0, imagesMissing = 0, lowResImages = 0;
+  const dpiFloor = print.profile === 'digital' ? 72 : 150;
+  doc.pages.forEach((page, index) => {
+    for (const image of page.images || []) {
+      images++;
+      if (!image.bytes?.length) {
+        imagesMissing++;
+        add('imagens', 'aviso', `Página ${index + 1}: arte ${image.name || 'imagem'} sem bytes, não será recolocada.`, index + 1);
+        continue;
+      }
+      const px = imagePixelSize(image);
+      if (!px) {
+        add('imagens', 'aviso', `Página ${index + 1}: resolução da arte ${image.name || 'imagem'} desconhecida (bytes sem cabeçalho PNG/JPEG legível).`, index + 1);
+        continue;
+      }
+      const dpi = Math.min(px.width / ((image.width || 1) / 72), px.height / ((image.height || 1) / 72));
+      if (dpi < dpiFloor) {
+        lowResImages++;
+        add('imagens', 'aviso', `Página ${index + 1}: arte ${image.name || 'imagem'} a ${Math.round(dpi)} DPI efetivos (${px.width}x${px.height}px em ${Math.round(image.width)}x${Math.round(image.height)}pt), abaixo de ${dpiFloor} DPI p/ este perfil.`, index + 1);
+      }
+      const touchesEdge = image.x <= 2 || image.y <= 2
+        || image.x + image.width >= page.width - 2 || image.y + image.height >= page.height - 2;
+      if (touchesEdge && (print.profile === 'grafica') && !print.bleedMm)
+        add('imagens', 'aviso', `Página ${index + 1}: arte encostada na borda sem sangria.`, index + 1);
+    }
+  });
+  if (images && !imagesMissing && !lowResImages)
+    add('imagens', 'ok', `${images} ${images === 1 ? 'arte' : 'artes'} com bytes e resolução >= ${dpiFloor} DPI efetivos.`);
+  if (!images) add('imagens', 'ok', 'Sem arte embutida nas páginas.');
+  // Tamanho de página inconsistente
+  const sizes = new Set(doc.pages.map(pg => `${Math.round(pg.width)}x${Math.round(pg.height)}`));
+  if (sizes.size > 1)
+    add('tamanho-pagina', 'aviso', `Tamanhos de página variados no original: ${[...sizes].join(', ')}pt.`);
+  const summary = { profile: print.profile, sourcePages: doc.pages.length, physicalPages: plan.length,
+    continuations, blankPages, overflowLines, minFontUsed, minFontSize: print.minFontSize,
+    bleedMm: print.bleedMm, cropMarks: print.cropMarks, trimBox: print.trimBox, bleedBox: print.bleedBox,
+    pureBlack: print.pureBlack, mirroredMargins: print.mirroredMargins, imposition: print.imposition,
+    images, imagesMissing, lowResImages,
+    errors: checks.filter(c => c.level === 'erro').length,
+    warnings: checks.filter(c => c.level === 'aviso').length };
+  const report = checks.map(c => `Preflight ${c.level === 'ok' ? '✓' : c.level === 'aviso' ? '⚠' : '✗'} [${c.id}] ${c.message}`);
+  return { ok: summary.errors === 0, profile: print.profile, checks, summary, report };
+}
+export function preflightDocument(doc, options = {}) {
+  return preflightFromPlan(doc, buildPhysicalPlan(doc, options), options);
+}
+
 // ---------- renderizador PDF a partir do documento ----------
 export async function renderPdfDocument(doc, pdfLib, options = {}) {
-  const { PDFDocument, StandardFonts, rgb, PDFName, PDFString, PDFArray, PDFDict, PDFNumber } = pdfLib;
+  const { PDFDocument, StandardFonts, rgb, grayscale, PDFName, PDFString, PDFArray, PDFDict, PDFNumber } = pdfLib;
+  const print = normalizePrintOptions(options);
+  // Miolo em preto puro (grayscale 0), sem rich black de 4 chapas.
+  const bodyColor = print.pureBlack ? (grayscale ? grayscale(0) : rgb(0, 0, 0)) : rgb(0.08, 0.06, 0.04);
   const pdf = await PDFDocument.create();
   // Metadados de livro de verdade (título/autor/assunto/língua).
   try {
@@ -539,9 +1098,15 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const mono = await pdf.embedFont(StandardFonts.Courier);
+  const monoBold = await pdf.embedFont(StandardFonts.CourierBold);
+  const monoOblique = await pdf.embedFont(StandardFonts.CourierOblique);
+  const monoBoldOblique = await pdf.embedFont(StandardFonts.CourierBoldOblique);
   const oblique = await pdf.embedFont(StandardFonts.HelveticaOblique);
+  const boldOblique = await pdf.embedFont(StandardFonts.HelveticaBoldOblique);
   const serif = await pdf.embedFont(StandardFonts.TimesRoman);
   const serifBold = await pdf.embedFont(StandardFonts.TimesRomanBold);
+  const serifItalic = await pdf.embedFont(StandardFonts.TimesRomanItalic);
+  const serifBoldItalic = await pdf.embedFont(StandardFonts.TimesRomanBoldItalic);
   // Hebraico: fonte padrão não tem glifo; Noto Sans Hebrew lazy (options).
   let hebrew = null, hebrewBold = null;
   if (options.hebrewFonts && (options.fontkit?.default || options.fontkit)) {
@@ -603,9 +1168,9 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   }
   const mappedFont = page => {
     const names = (page.fonts || []).join(' ').toLowerCase();
-    if (/courier|mono|consol/.test(names)) return { regular: mono, bold: mono, source: 'mapeada mono' };
-    if (/times|serif|garamond|georgia|book|roman|palatino/.test(names)) return { regular: serif, bold: serifBold, source: 'mapeada serifada' };
-    return { regular: font, bold, source: 'mapeada sem serifa' };
+    if (/courier|mono|consol/.test(names)) return { regular: mono, bold: monoBold, italic: monoOblique, boldItalic: monoBoldOblique, source: 'mapeada mono' };
+    if (/times|serif|garamond|georgia|book|roman|palatino/.test(names)) return { regular: serif, bold: serifBold, italic: serifItalic, boldItalic: serifBoldItalic, source: 'mapeada serifada' };
+    return { regular: font, bold, italic: oblique, boldItalic: boldOblique, source: 'mapeada sem serifa' };
   };
   const pageFonts = page => {
     const mapped = mappedFont(page);
@@ -617,19 +1182,30 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         + (/roman|regular|book|text/i.test(f.name) ? 200 : 0);
       const byScore = [...files].sort((a, b) => score(b) - score(a));
       const regular = byScore.find(f => !f.bold && !f.italic) || byScore[0];
-      const boldFile = byScore.find(f => f.bold) || regular;
-      return { regular, bold: boldFile, fallbackRegular: mapped.regular, fallbackBold: mapped.bold,
+      const boldFile = byScore.find(f => f.bold && !f.italic) || byScore.find(f => f.bold) || regular;
+      const italicFile = byScore.find(f => f.italic && !f.bold) || regular;
+      const boldItalicFile = byScore.find(f => f.bold && f.italic) || boldFile;
+      return { regular, bold: boldFile, italic: italicFile, boldItalic: boldItalicFile,
+        fallbackRegular: mapped.regular, fallbackBold: mapped.bold,
+        fallbackItalic: mapped.italic, fallbackBoldItalic: mapped.boldItalic,
         source: `original reembutida (${files.map(f => f.name).join(', ')}) + ${mapped.source} nos glifos faltantes`,
         embedded: true, missing: new Set() };
     }
-    return { regular: { font: mapped.regular, coverage: null }, bold: { font: mapped.bold, coverage: null },
-      fallbackRegular: mapped.regular, fallbackBold: mapped.bold, source: mapped.source, embedded: false, missing: new Set() };
+    const entry = f => ({ font: f, coverage: null });
+    return { regular: entry(mapped.regular), bold: entry(mapped.bold),
+      italic: entry(mapped.italic), boldItalic: entry(mapped.boldItalic),
+      fallbackRegular: mapped.regular, fallbackBold: mapped.bold,
+      fallbackItalic: mapped.italic, fallbackBoldItalic: mapped.boldItalic,
+      source: mapped.source, embedded: false, missing: new Set() };
   };
   // Divide o texto em trechos: coberto pela fonte original x faltante
   // (vai na mapeada). coverage null = fonte padrão, texto saneado WinAnsi.
-  const fontRuns = (fonts, text, isBold) => {
-    const entry = isBold ? fonts.bold : fonts.regular;
-    const fallback = isBold ? fonts.fallbackBold : fonts.fallbackRegular;
+  const fontRuns = (fonts, text, isBold, isItalic) => {
+    const entry = isBold && isItalic ? (fonts.boldItalic || fonts.bold)
+      : isBold ? fonts.bold : isItalic ? (fonts.italic || fonts.regular) : fonts.regular;
+    const fallback = isBold && isItalic ? (fonts.fallbackBoldItalic || fonts.fallbackBold)
+      : isBold ? fonts.fallbackBold : isItalic ? (fonts.fallbackItalic || fonts.fallbackRegular)
+      : fonts.fallbackRegular;
     if (!entry.coverage) {
       if (hebrew && /[\u0590-\u05ff]/.test(text)) {
         const runs = [];
@@ -659,98 +1235,146 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     try { return sum + r.font.widthOfTextAtSize(r.text, size); } catch { return sum; }
   }, 0);
   const report = [];
-  const headingTargets = []; // {title, level, pageIndex}
+  const headingTargets = []; // {title, level, pageIndex físico, y}
   const pdfPages = [];
-  let lastHeading = doc.title || '';
-  for (const [index, page] of doc.pages.entries()) {
-    const pdfPage = pdf.addPage([page.width, page.height]);
-    pdfPages.push(pdfPage);
+  const built = buildPhysicalPlan(doc, options, page => {
     const fonts = pageFonts(page);
-    const measure = (text, size, isBold) => runsWidth(fontRuns(fonts, text, isBold), size);
-    for (const image of page.images || []) {
+    return { fonts, measure: (text, size, isBold, isItalic) => runsWidth(fontRuns(fonts, text, isBold, isItalic), size) };
+  });
+  const { plan, continuations, blankPages, sourceFirstPhysical } = built;
+  report.push(...built.warnings);
+  if (continuations)
+    report.push(`Reflow: ${continuations} ${continuations === 1 ? 'página' : 'páginas'} de continuação ${continuations === 1 ? 'inserida' : 'inseridas'} na fonte mínima de ${print.minFontSize}pt; total físico ${plan.length} páginas (original ${doc.pages.length}), numeração e sumário recalculados p/ as páginas físicas.`);
+  if (print.profile)
+    report.push(`Perfil PDF: ${PDF_PROFILES[print.profile].label}.`);
+  if (print.imposition === 'booklet')
+    report.push(`Booklet: imposição frente-verso, ordem de saída das páginas lógicas ${[...plan].sort((a, b) => a.outputIndex - b.outputIndex).map(e => e.kind === 'blank' ? 'branca' : e.physicalIndex + 1).join(', ')}${blankPages ? ` (${blankPages} ${blankPages === 1 ? 'branca' : 'brancas'} p/ fechar múltiplo de 4)` : ''}; fólio e sumário seguem a numeração lógica.`);
+  if (print.bleedMm || print.cropMarks)
+    report.push(`Impressão: sangria ${print.bleedMm}mm${print.cropMarks ? ' + marcas de corte' : ''}${print.trimBox ? ' + TrimBox' : ''}${print.bleedBox ? ' + BleedBox' : ''}.`);
+  const preflight = preflightFromPlan(doc, built, options);
+  report.push(...preflight.report);
+  let lastHeading = doc.title || '';
+  for (const entry of [...plan].sort((a, b) => a.outputIndex - b.outputIndex)) {
+    const { page, index, physicalIndex, kind, layout, fonts, measure } = entry;
+    const geo = printPageGeometry(page, options);
+    entry.geo = geo;
+    const pdfPage = pdf.addPage([geo.mediaWidth, geo.mediaHeight]);
+    pdfPages[entry.outputIndex] = pdfPage;
+    try {
+      pdfPage.node.set(PDFName.of('MediaBox'), pdf.context.obj(geo.mediaBox));
+      if (print.trimBox) pdfPage.node.set(PDFName.of('TrimBox'), pdf.context.obj(geo.trimBox));
+      if (print.bleedBox) pdfPage.node.set(PDFName.of('BleedBox'), pdf.context.obj(geo.bleedBox));
+    } catch { /* caixa é p/ gráfica; não derruba a página */ }
+    const ox = geo.offset, oy = geo.offset; // trim dentro da folha física
+    const X = x => x + ox, Y = yTop => oy + page.height - yTop;
+    // Arte/caixa encostada na borda do trim estende até a sangria.
+    const bleedExtend = box => {
+      if (!geo.bleedPt) return box;
+      const b = { ...box }, eps = 2;
+      if (b.x <= eps) { b.width += b.x + geo.bleedPt; b.x = -geo.bleedPt; }
+      if (b.y <= eps) { b.height += b.y + geo.bleedPt; b.y = -geo.bleedPt; }
+      if (b.x + b.width >= page.width - eps) b.width = page.width + geo.bleedPt - b.x;
+      if (b.y + b.height >= page.height - eps) b.height = page.height + geo.bleedPt - b.y;
+      return b;
+    };
+    for (const image of kind === 'original' ? (page.images || []) : []) {
       if (!image.bytes) { report.push(`Página ${index + 1}: arte sem bytes extraídos (${image.name || 'imagem'}), não recolocada.`); continue; }
       try {
         const embedded = image.format === 'png' ? await pdf.embedPng(image.bytes) : await pdf.embedJpg(image.bytes);
+        const img = bleedExtend(image);
         pdfPage.drawImage(embedded, {
-          x: image.x, y: page.height - image.y - image.height,
-          width: image.width, height: image.height
+          x: X(img.x), y: Y(img.y + img.height),
+          width: img.width, height: img.height
         });
       } catch { report.push(`Página ${index + 1}: arte não embutível (${image.name || 'imagem'}).`); }
     }
-    for (const box of page.boxes || []) {
+    for (const rawBox of kind === 'original' ? (page.boxes || []) : []) {
+      const box = bleedExtend(rawBox);
       const toRgb = c => Array.isArray(c) && c.length >= 3
         ? rgb(Math.min(1, c[0] > 1 ? c[0] / 255 : c[0]), Math.min(1, c[1] > 1 ? c[1] / 255 : c[1]), Math.min(1, c[2] > 1 ? c[2] / 255 : c[2])) : null;
       try {
-        pdfPage.drawRectangle({ x: box.x, y: page.height - box.y - box.height, width: box.width, height: box.height,
+        pdfPage.drawRectangle({ x: X(box.x), y: Y(box.y + box.height), width: box.width, height: box.height,
           color: toRgb(box.fill) || undefined, borderColor: toRgb(box.stroke) || undefined,
           borderWidth: box.stroke ? 0.7 : 0, opacity: box.fill ? 0.55 : 1 });
       } catch { /* caixa inválida não derruba a página */ }
     }
-    const layout = layoutBookPage(page, measure, { ...options, language: options.language || page.language });
-    const imagesPlaced = (page.images || []).filter(img => img.bytes).length;
+    const imagesPlaced = kind === 'original' ? (page.images || []).filter(img => img.bytes).length : 0;
     const imagesTotal = (page.images || []).length;
-    report.push(`Página ${index + 1}: ${Math.round(page.width)}x${Math.round(page.height)}pt, ${layout.columns} ${layout.columns===1?'coluna':'colunas'}, fonte ${layout.fontSize}pt (${fonts.source}), arte ${imagesPlaced}/${imagesTotal} ${imagesPlaced===1?'recolocada':'recolocadas'}${layout.cover ? ', texto sobre arte de fundo' : ''}${layout.fits ? ', coube sem vazar' : `, NÃO coube (${layout.overflowLines} linhas excedentes)`}.`);
+    const contCount = plan.filter(e => e.index === index && e.kind === 'continuation').length;
+    if (kind === 'blank') {
+      report.push(`Página branca de fechamento do booklet (lógica ${physicalIndex + 1}, saída ${entry.outputIndex + 1}).`);
+    } else if (kind === 'original') {
+      report.push(`Página ${index + 1} (física ${physicalIndex + 1}): ${Math.round(page.width)}x${Math.round(page.height)}pt, ${layout.columns} ${layout.columns===1?'coluna':'colunas'}, fonte ${layout.fontSize}pt (${fonts.source}), margem interna ${Math.round(layout.innerMargin)}pt / externa ${Math.round(layout.outerMargin)}pt (${layout.side}), arte ${imagesPlaced}/${imagesTotal} ${imagesPlaced===1?'recolocada':'recolocadas'}${layout.cover ? ', texto sobre arte de fundo' : ''}${layout.fits ? ', coube sem vazar' : print.reflow && contCount ? `, excedente de ${layout.overflowLines} ${layout.overflowLines === 1 ? 'linha' : 'linhas'} refluído p/ ${contCount} ${contCount === 1 ? 'página' : 'páginas'} de continuação (físicas ${physicalIndex + 2}–${physicalIndex + 1 + contCount}) na fonte mínima de ${print.minFontSize}pt, nenhuma linha perdida` : `, NÃO coube (${layout.overflowLines} linhas excedentes, reflow desligado)`}.`);
+    } else {
+      report.push(`Página ${index + 1} continuação ${entry.chunk} (física ${physicalIndex + 1}): ${layout.placed.filter(l => l.text).length} linhas do excedente, margem interna ${Math.round(layout.innerMargin)}pt / externa ${Math.round(layout.outerMargin)}pt (${layout.side})${layout.overflowLines ? `, restam ${layout.overflowLines} linhas p/ a próxima continuação` : ''}.`);
+    }
     const drawLine = line => {
       const headingRgb = page.headingColor?.length >= 3
         ? rgb(page.headingColor[0], page.headingColor[1], page.headingColor[2]) : rgb(0.45, 0.08, 0.08);
-      const color = line.type === 'heading' ? headingRgb : rgb(0.08, 0.06, 0.04);
-      const naturalW = measure(line.text, line.size, line.bold);
+      const color = line.type === 'heading' ? headingRgb : bodyColor;
+      const runs = line.runs?.length ? line.runs
+        : [{ text: line.text, bold: line.bold, italic: line.type === 'box' }];
+      const naturalW = runs.reduce((n, r) => n + measure(r.text, line.size, r.bold, r.italic), 0);
       const x = line.rtl
         ? line.x + (line.width || layout.columnWidth) - naturalW - (line.indent || 0)
         : line.x + (line.indent || 0);
-      const y = page.height - line.y - line.size;
-      const fixed = line.type === 'table' ? mono : line.type === 'box' ? oblique : null;
+      const y = Y(line.y + line.size);
       // Ligaduras fi/fl só se a fonte original tiver o glifo.
-      let text = line.rtl ? toVisualOrder(line.text) : line.text;
-      const entry = line.bold ? fonts.bold : fonts.regular;
-      if (!fixed && entry.coverage?.has(0xFB01)) text = text.replace(/fi/g, 'ﬁ');
-      if (!fixed && entry.coverage?.has(0xFB02)) text = text.replace(/fl/g, 'ﬂ');
-      const drawRuns = (runs, startX) => {
+      const ligature = (text, isBold, isItalic) => {
+        const e = isBold && isItalic ? fonts.boldItalic : isBold ? fonts.bold
+          : isItalic ? fonts.italic : fonts.regular;
+        let t = text;
+        if (e?.coverage?.has(0xFB01)) t = t.replace(/fi/g, 'ﬁ');
+        if (e?.coverage?.has(0xFB02)) t = t.replace(/fl/g, 'ﬂ');
+        return t;
+      };
+      const drawStyled = (styledRuns, startX) => {
         let cx = startX;
-        for (const run of runs) {
-          if (run.text) pdfPage.drawText(run.text, { x: cx, y, size: line.size, font: run.font, color });
-          cx += runsWidth([run], line.size);
+        for (const run of styledRuns) {
+          const text = ligature(line.rtl ? toVisualOrder(run.text) : run.text, run.bold, run.italic);
+          for (const sub of fontRuns(fonts, text, run.bold, run.italic)) {
+            if (sub.text) pdfPage.drawText(sub.text, { x: X(cx), y, size: line.size, font: sub.font, color });
+            cx += runsWidth([sub], line.size);
+          }
         }
         return cx;
       };
-      if (fixed) {
-        pdfPage.drawText(safeText(text), { x, y, size: line.size, font: fixed, color });
-      } else if (line.justify && line.width && text.includes(' ')) {
-        // Justificação: distribui o espaço entre palavras, trechos mistos dentro.
-        const words = text.split(' ');
-        const natural = measure(text, line.size, line.bold);
+      if (line.justify && line.width && line.text.includes(' ') && !line.rtl) {
+        // Justificação: espaço extra entre palavras, estilo de cada
+        // trecho preservado dentro da palavra.
         const target = line.width - (line.indent || 0);
-        if (line.rtl) { /* x já é a borda direita menos largura natural; justifica p/ esquerda */ }
-        const extra = Math.max(0, target - natural) / Math.max(1, words.length - 1);
-        const spaceWidth = measure(' ', line.size, line.bold);
+        const spaces = (line.text.match(/ /g) || []).length;
+        const extra = Math.max(0, target - naturalW) / Math.max(1, spaces);
         let cx = x;
-        words.forEach((word, i) => {
-          cx = drawRuns(fontRuns(fonts, word, line.bold), cx);
-          if (i < words.length - 1) cx += spaceWidth + extra;
+        runs.forEach(run => {
+          run.text.split(/( )/).filter(Boolean).forEach(part => {
+            if (part === ' ') cx += measure(' ', line.size, run.bold, run.italic) + extra;
+            else cx = drawStyled([{ ...run, text: part }], cx);
+          });
         });
       } else {
-        drawRuns(fontRuns(fonts, text, line.bold), x);
+        drawStyled(line.rtl ? [...runs].reverse() : runs, x);
       }
       if (line.dropCap) {
         const capSize = line.size * 3.1;
         const capEntry = fonts.bold;
         const capFont = capEntry.coverage?.has(line.dropCap.codePointAt(0)) ? capEntry.font : serifBold;
-        pdfPage.drawText(safeText(line.dropCap), { x: line.x, y: page.height - line.y - capSize + line.size * 0.55,
+        pdfPage.drawText(safeText(line.dropCap), { x: X(line.x), y: Y(line.y + capSize - line.size * 0.55),
           size: capSize, font: capFont, color: rgb(0.45, 0.08, 0.08) });
       }
     };
     for (const line of layout.placed) {
       if (line.type === 'rule') {
         const w = line.width || layout.columnWidth;
-        pdfPage.drawLine({ start: { x: layout.margin, y: page.height - line.y },
-          end: { x: layout.margin + w, y: page.height - line.y },
+        pdfPage.drawLine({ start: { x: X(line.x ?? layout.marginLeft), y: Y(line.y) },
+          end: { x: X((line.x ?? layout.marginLeft) + w), y: Y(line.y) },
           color: rgb(0.45, 0.08, 0.08), thickness: 0.8 });
         continue;
       }
       if (!line.text) continue;
       if (line.type === 'heading') {
         lastHeading = line.text;
-        headingTargets.push({ title: line.text, level: line.level || 1, pageIndex: index, y: line.y });
+        headingTargets.push({ title: line.text, level: line.level || 1, pageIndex: entry.outputIndex, logicalIndex: physicalIndex, sourceIndex: index, y: line.y });
       }
       if (line.type === 'table' && line.cellLines && line.columnWidths) {
         let cx = line.x;
@@ -759,12 +1383,17 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         for (const c of order) {
           const cell = line.cellLines[c];
           if (cell) {
-            const runs = fontRuns(fonts, line.rtl ? toVisualOrder(cell) : cell, false);
-            let rx = line.rtl ? cx + line.columnWidths[c] - 3 - runsWidth(runs, line.size) : cx + 3;
-            for (const run of runs) {
-              if (run.text) pdfPage.drawText(run.text, { x: rx, y: page.height - line.y - line.size,
-                size: line.size, font: run.font, color: rgb(0.08, 0.06, 0.04) });
-              rx += runsWidth([run], line.size);
+            const styled = line.cellRuns?.[c]?.length ? line.cellRuns[c]
+              : [{ text: cell, bold: false, italic: false }];
+            const cellWidth = styled.reduce((n, r) => n + measure(r.text, line.size, r.bold, r.italic), 0);
+            let rx = line.rtl ? cx + line.columnWidths[c] - 3 - cellWidth : cx + 3;
+            for (const run of (line.rtl ? [...styled].reverse() : styled)) {
+              const text = line.rtl ? toVisualOrder(run.text) : run.text;
+              for (const sub of fontRuns(fonts, text, run.bold, run.italic)) {
+                if (sub.text) pdfPage.drawText(sub.text, { x: X(rx), y: Y(line.y + line.size),
+                  size: line.size, font: sub.font, color: bodyColor });
+                rx += runsWidth([sub], line.size);
+              }
             }
           }
           cx += line.columnWidths[c];
@@ -780,74 +1409,101 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       const yTop = Math.min(...tableLines.map(l => l.y)) - 3;
       const yBottom = Math.max(...tableLines.map(l => l.y + l.size)) + 3;
       try {
-        pdfPage.drawRectangle({ x: x0, y: page.height - yBottom, width: x1 - x0, height: yBottom - yTop,
+        pdfPage.drawRectangle({ x: X(x0), y: Y(yBottom), width: x1 - x0, height: yBottom - yTop,
           borderColor: rgb(0.45, 0.35, 0.25), borderWidth: 0.7 });
         let gx = x0;
         for (const w of widths.slice(0, -1)) {
           gx += w;
-          pdfPage.drawLine({ start: { x: gx, y: page.height - yTop }, end: { x: gx, y: page.height - yBottom },
+          pdfPage.drawLine({ start: { x: X(gx), y: Y(yTop) }, end: { x: X(gx), y: Y(yBottom) },
             color: rgb(0.65, 0.55, 0.45), thickness: 0.5 });
         }
         for (const l of tableLines.slice(1)) {
-          const gy = page.height - l.y + 2;
-          pdfPage.drawLine({ start: { x: x0, y: gy }, end: { x: x1, y: gy }, color: rgb(0.75, 0.65, 0.55), thickness: 0.4 });
+          const gy = Y(l.y - 2);
+          pdfPage.drawLine({ start: { x: X(x0), y: gy }, end: { x: X(x1), y: gy }, color: rgb(0.75, 0.65, 0.55), thickness: 0.4 });
         }
       } catch { /* grade é enfeite, nunca derruba */ }
     }
     // Conferência visual automática vs original, divergências marcadas.
     const cmp = comparePageVisual(page, layout, imagesPlaced);
-    if (cmp.origChars || (page.boxes || []).length || (page.fonts || []).length) {
+    if (kind === 'original' && (cmp.origChars || (page.boxes || []).length || (page.fonts || []).length)) {
       report.push(`Página ${index + 1} vs original: texto ${cmp.placedChars}/${cmp.origChars} caracteres, arte ${imagesPlaced}/${imagesTotal}, caixas vetoriais ${(page.boxes || []).length} ${(page.boxes||[]).length===1?'redesenhada':'redesenhadas'}, fonte ${fonts.source}.`);
       for (const d of cmp.divergences) report.push(`Página ${index + 1} ⚠ divergência: ${d}.`);
     }
-    if (fonts.embedded && fonts.missing.size) {
+    if (kind === 'original' && fonts.embedded && fonts.missing.size) {
       report.push(`Página ${index + 1}: glifos ausentes na fonte original (${[...fonts.missing].join(' ')}) desenhados na fonte mapeada próxima.`);
     }
-    page._placed = layout.placed; // p/ links de sumário na 2ª passada
-    if (options.sample || page.sample) {
+    if (kind === 'original' && (options.sample || page.sample)) {
       const label = options.sampleLabel || 'SAMPLE - VOID';
       pdfPage.drawText(label, {
-        x: page.width / 2 - bold.widthOfTextAtSize(label, 54) / 2,
-        y: page.height / 2, size: 54, font: bold,
+        x: X(page.width / 2 - bold.widthOfTextAtSize(label, 54) / 2),
+        y: oy + page.height / 2, size: 54, font: bold,
         color: rgb(0.85, 0.25, 0.2), opacity: 0.28, rotate: pdfLib.degrees(35)
       });
     }
-    if (options.creditFooter && index === (options.creditsPage ?? 1)) {
-      const credit = safeText(options.creditFooter);
+    // Crédito só na página de créditos (padrão atual), salvo opção:
+    // creditFooterMode 'none'|'all', showCreditFooter:false, ou
+    // creditsPage (índice 0-based da página-fonte) diferente.
+    const showCredit = options.creditFooter && print.creditFooterMode !== 'none'
+      && (print.creditFooterMode === 'all'
+        || (kind === 'original' && index === print.creditsPage));
+    if (showCredit) {
+      const credit = safeText(stripInline(options.creditFooter));
       pdfPage.drawText(credit, {
-        x: page.width / 2 - font.widthOfTextAtSize(credit, 7) / 2, y: 38,
-        size: 7, font, color: rgb(0.35, 0.25, 0.18)
+        x: X(page.width / 2 - font.widthOfTextAtSize(credit, 8) / 2), y: oy + 38,
+        size: 8, font, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18)
       });
     }
     // Notas de rodapé: filete curto + notas miúdas acima do número.
     if (layout.footnotes?.length) {
-      const noteSize = Math.max(7, layout.fontSize * 0.78);
+      const noteSize = Math.max(8, layout.fontSize * 0.78);
       let noteY = layout.margin + 16 + (layout.footnotes.length - 1) * noteSize * 1.5;
-      pdfPage.drawLine({ start: { x: layout.margin, y: noteY + noteSize * 1.6 },
-        end: { x: layout.margin + layout.columnWidth * 0.45, y: noteY + noteSize * 1.6 },
+      pdfPage.drawLine({ start: { x: X(layout.marginLeft), y: oy + noteY + noteSize * 1.6 },
+        end: { x: X(layout.marginLeft + layout.columnWidth * 0.45), y: oy + noteY + noteSize * 1.6 },
         color: rgb(0.45, 0.35, 0.25), thickness: 0.6 });
       for (const note of layout.footnotes) {
-        const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${safeText(note.text)}`;
-        pdfPage.drawText(label.slice(0, 150), { x: layout.margin, y: noteY, size: noteSize,
-          font: oblique, color: rgb(0.25, 0.2, 0.16) });
+        const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${safeText(stripInline(note.text))}`;
+        pdfPage.drawText(label.slice(0, 150), { x: X(layout.marginLeft), y: oy + noteY, size: noteSize,
+          font: oblique, color: print.pureBlack ? bodyColor : rgb(0.25, 0.2, 0.16) });
         noteY -= noteSize * 1.5;
       }
     }
     // Cabeçalho e número no estilo/posição detectados do original.
     // Capa (primeira página sobre arte) não leva número nem cabeçalho.
-    const furniture = detectFurniture(page);
-    if (!layout.cover && index > 0 && (furniture.headerText || lastHeading)) {
-      const header = safeText(options.headerText || lastHeading).slice(0, 70);
-      const hSize = Math.min(9, Math.max(7, furniture.headerSize || 8));
-      pdfPage.drawText(header, { x: layout.margin, y: page.height - (furniture.headerY ?? layout.margin * 0.55) - hSize,
-        size: hSize, font: oblique, color: rgb(0.4, 0.3, 0.22) });
+    const furniture = kind === 'original' ? detectFurniture(page) : {};
+    if (kind !== 'blank' && !layout.cover && physicalIndex > 0 && (furniture.headerText || entry.headerHeading || lastHeading)) {
+      const header = safeText(stripInline(options.headerText || entry.headerHeading || lastHeading)).slice(0, 70);
+      const hSize = Math.min(9, Math.max(8, furniture.headerSize || 8));
+      pdfPage.drawText(header, { x: X(layout.marginLeft),
+        y: Y((furniture.headerY ?? layout.margin * 0.55) + hSize),
+        size: hSize, font: oblique, color: print.pureBlack ? bodyColor : rgb(0.4, 0.3, 0.22) });
     }
-    const number = layout.cover && index === 0 ? '' : String(page.number ?? index + 1);
+    // Com continuação inserida, o fólio é o físico (bate com sumário);
+    // sem reflow, preserva o número original da página.
+    const number = kind === 'blank' || (layout.cover && physicalIndex === 0) ? ''
+      : continuations ? String(physicalIndex + 1) : String(page.number ?? index + 1);
     const nSize = Math.min(11, Math.max(8, furniture.numberSize || 9));
-    const nx = furniture.numberX ?? page.width / 2;
-    const ny = furniture.numberY != null ? page.height - furniture.numberY - nSize : 24;
-    if (number) pdfPage.drawText(number, { x: nx - bold.widthOfTextAtSize(number, nSize) / 2, y: ny,
-      size: nSize, font: bold, color: rgb(0.35, 0.25, 0.18) });
+    const nx = continuations ? page.width / 2 : (furniture.numberX ?? page.width / 2);
+    const ny = !continuations && furniture.numberY != null
+      ? oy + page.height - furniture.numberY - nSize : oy + 24;
+    if (number) pdfPage.drawText(number, { x: X(nx - bold.widthOfTextAtSize(number, nSize) / 2), y: ny,
+      size: nSize, font: bold, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18) });
+    // Marcas de corte nos 4 cantos do trim, fora da sangria, preto puro.
+    if (geo.cropMarks) {
+      const [tx0, ty0, tx1, ty1] = geo.trimBox;
+      const gap = geo.bleedPt + 3, len = geo.cropMarkLength, markColor = grayscale ? grayscale(0) : rgb(0, 0, 0);
+      const marks = [
+        [{ x: tx0, y: ty1 + gap }, { x: tx0, y: ty1 + gap + len }],
+        [{ x: tx0 - gap - len, y: ty1 }, { x: tx0 - gap, y: ty1 }],
+        [{ x: tx1, y: ty1 + gap }, { x: tx1, y: ty1 + gap + len }],
+        [{ x: tx1 + gap, y: ty1 }, { x: tx1 + gap + len, y: ty1 }],
+        [{ x: tx0, y: ty0 - gap - len }, { x: tx0, y: ty0 - gap }],
+        [{ x: tx0 - gap - len, y: ty0 }, { x: tx0 - gap, y: ty0 }],
+        [{ x: tx1, y: ty0 - gap - len }, { x: tx1, y: ty0 - gap }],
+        [{ x: tx1 + gap, y: ty0 }, { x: tx1 + gap + len, y: ty0 }]
+      ];
+      for (const [start, end] of marks)
+        pdfPage.drawLine({ start, end, color: markColor, thickness: 0.25 });
+    }
   }
   // 6) Sumário/índice clicáveis: linha "Título .... N" vira link p/ a
   // página real do título (número recalculado no relatório), e os
@@ -855,50 +1511,53 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const normalizeTitle = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
   let tocLinks = 0;
-  doc.pages.forEach((page, index) => {
-    for (const line of page._placed || []) {
+  const addLink = (fromPhysical, rect, destPhysical, destY) => {
+    const annot = pdf.context.flateStream('', {
+      Type: 'Annot', Subtype: 'Link', Rect: rect, Border: [0, 0, 0],
+      Dest: [pdfPages[destPhysical].ref, 'XYZ', null, destY, null]
+    });
+    const annotRef = pdf.context.register(annot);
+    const existing = pdfPages[fromPhysical].node.Annots();
+    if (existing) existing.push(annotRef);
+    else pdfPages[fromPhysical].node.set(PDFName.of('Annots'), pdf.context.obj([annotRef]));
+    tocLinks++;
+  };
+  for (const entry of plan) {
+    const { page, physicalIndex, layout, geo } = entry;
+    const rectOf = line => [geo.offset + line.x, geo.offset + page.height - line.y - line.size - 2,
+      geo.offset + line.x + (line.width || 200), geo.offset + page.height - line.y + 2];
+    for (const line of layout.placed || []) {
       // Referência cruzada no texto: "página N" / "page N" / "pág. N".
       const crossRef = line.text?.match(/\b(?:página|pagina|pág\.|page)\s+(\d{1,4})\b/i);
-      if (crossRef && Number(crossRef[1]) >= 1 && Number(crossRef[1]) <= doc.pages.length
-        && Number(crossRef[1]) - 1 !== index) {
-        try {
-          const targetIndex = Number(crossRef[1]) - 1;
-          const annot = pdf.context.flateStream('', {
-            Type: 'Annot', Subtype: 'Link',
-            Rect: [line.x, page.height - line.y - line.size - 2, line.x + (line.width || 200), page.height - line.y + 2],
-            Border: [0, 0, 0],
-            Dest: [pdfPages[targetIndex].ref, 'XYZ', null, doc.pages[targetIndex].height, null]
-          });
-          const annotRef = pdf.context.register(annot);
-          const existing = pdfPages[index].node.Annots();
-          if (existing) existing.push(annotRef);
-          else pdfPages[index].node.set(PDFName.of('Annots'), pdf.context.obj([annotRef]));
-          tocLinks++;
-        } catch { /* bônus */ }
+      if (crossRef) {
+        // "página N" do texto é a página do original: mapeia p/ a
+        // física dela (continuação inserida antes desloca o destino).
+        const wanted = Number(crossRef[1]);
+        const sourceIndex = doc.pages.findIndex((pg, i) => (pg.number ?? i + 1) === wanted);
+        const targetPhysical = sourceIndex >= 0 ? sourceFirstPhysical.get(sourceIndex)
+          : (wanted >= 1 && wanted <= plan.length ? wanted - 1 : -1);
+        if (targetPhysical >= 0 && targetPhysical !== physicalIndex) {
+          try {
+            const target = plan[targetPhysical];
+            addLink(entry.outputIndex, rectOf(line), target.outputIndex,
+              target.geo.offset + target.page.height);
+          } catch { /* bônus */ }
+        }
       }
       const match = line.text?.match(/^(.{3,}?)[\s.·…]{2,}(\d{1,4})\s*$/);
       if (!match) continue;
       const target = headingTargets.find(h => normalizeTitle(h.title) === normalizeTitle(match[1])
         || normalizeTitle(match[1]).startsWith(normalizeTitle(h.title)));
-      if (!target || target.pageIndex === index) continue;
+      if (!target || target.logicalIndex === physicalIndex) continue;
       try {
-        const annot = pdf.context.flateStream('', {
-          Type: 'Annot', Subtype: 'Link',
-          Rect: [line.x, page.height - line.y - line.size - 2, line.x + (line.width || 200), page.height - line.y + 2],
-          Border: [0, 0, 0],
-          Dest: [pdfPages[target.pageIndex].ref, 'XYZ', null, doc.pages[target.pageIndex].height - target.y, null]
-        });
-        const annotRef = pdf.context.register(annot);
-        const existing = pdfPages[index].node.Annots();
-        if (existing) existing.push(annotRef);
-        else pdfPages[index].node.set(PDFName.of('Annots'), pdf.context.obj([annotRef]));
-        tocLinks++;
-        if (Number(match[2]) !== target.pageIndex + 1)
-          report.push(`Sumário: "${match[1].trim()}" apontava p/ ${match[2]}, recalculado p/ página ${target.pageIndex + 1} (link clicável).`);
+        const targetEntry = plan[target.logicalIndex];
+        addLink(entry.outputIndex, rectOf(line), target.pageIndex,
+          targetEntry.geo.offset + targetEntry.page.height - target.y);
+        if (Number(match[2]) !== target.logicalIndex + 1)
+          report.push(`Sumário: "${match[1].trim()}" apontava p/ ${match[2]}, recalculado p/ página física ${target.logicalIndex + 1} (link clicável).`);
       } catch { /* link é bônus, nunca derruba */ }
     }
-    delete page._placed;
-  });
+  }
   if (headingTargets.length) {
     try {
       const outlineRef = pdf.context.nextRef();
@@ -907,7 +1566,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         const dict = pdf.context.obj({
           Title: PDFString.of(safeText(h.title).slice(0, 80)),
           Parent: outlineRef,
-          Dest: [pdfPages[h.pageIndex].ref, 'XYZ', null, doc.pages[h.pageIndex].height - h.y, null],
+          Dest: [pdfPages[h.pageIndex].ref, 'XYZ', null,
+            plan[h.logicalIndex].geo.offset + plan[h.logicalIndex].page.height - h.y, null],
           ...(i > 0 ? { Prev: itemRefs[i - 1] } : {}),
           ...(i < headingTargets.length - 1 ? { Next: itemRefs[i + 1] } : {})
         });
@@ -922,7 +1582,11 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       report.push(`Marcadores do PDF: ${headingTargets.length} ${headingTargets.length===1?'título':'títulos'}; links de sumário/índice clicáveis: ${tocLinks}.`);
     } catch { report.push('Marcadores do PDF não gerados (estrutura recusada).'); }
   }
-  return { pdfBytes: await pdf.save(), report };
+  return { pdfBytes: await pdf.save(), report,
+    pageMap: plan.map(e => ({ sourcePage: e.kind === 'blank' ? null : e.index + 1,
+      physicalPage: e.physicalIndex + 1, outputPage: e.outputIndex + 1, kind: e.kind })),
+    preflight,
+    print: { ...print, continuations, blankPages, totalPages: plan.length, sourcePages: doc.pages.length } };
 }
 // Helvetica padrão é WinAnsi: troca o que ela não desenha em vez de quebrar.
 export function safeText(text = '') {

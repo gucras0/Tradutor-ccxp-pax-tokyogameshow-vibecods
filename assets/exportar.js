@@ -1,8 +1,17 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=rev2';
-import { isRtlLanguage } from './layout.js?v=rev2';
+import { createZip } from './zip.js?v=impressao1';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=impressao1';
+// Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
+// mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
+// aqui p/ a UI de exportação montar as opções sem importar dois módulos.
+// Padrão seguro: sangria/marcas desligadas, crédito só na pág. de créditos.
+export { normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder };
+// Perfis: options.profile = 'digital'|'caseira'|'grafica'|'booklet'
+// (opção explícita vence o preset; sem perfil = padrão seguro).
+// preflightDocument(doc, options) -> {ok, checks, summary, report}
+// p/ mostrar as checagens antes de gerar o PDF.
 const dirOf = language => isRtlLanguage(language) ? 'rtl' : 'ltr';
 
 export const EXPORT_FORMATS = [
@@ -23,14 +32,23 @@ const tableRows = block => (block.rows?.length ? block.rows
   : String(block.text || '').split('\n').filter(Boolean).map(line => line.split(/\s{2,}|\s\|\s/)));
 const listItems = block => String(block.text || '').split('\n').filter(Boolean)
   .map(line => line.replace(/^•\s*/, ''));
+// **forte**/*leve*/***ambos*** do bloco viram marcação de verdade em
+// cada formato (nada de marcador cru vazando no HTML/DOCX/EPUB).
+export const inlineHtml = text => parseInlineRuns(text).map(run => {
+  const escaped = escapeXml(run.text);
+  const styled = run.code ? `<code>${escaped}</code>` : escaped;
+  return run.bold && run.italic ? `<strong><em>${styled}</em></strong>`
+    : run.bold ? `<strong>${styled}</strong>`
+    : run.italic ? `<em>${styled}</em>` : styled;
+}).join('');
 
 // ---------- TXT e Markdown a partir do documento ----------
 export function exportTxt(doc) {
   const out = [];
   doc.pages.forEach((page, i) => {
     out.push(`--- página ${page.number ?? i + 1} ---`, '');
-    for (const block of page.blocks) out.push(block.text, '');
-    for (const note of page.footerNotes || []) out.push(note, '');
+    for (const block of page.blocks) out.push(stripInline(block.text), '');
+    for (const note of page.footerNotes || []) out.push(stripInline(note), '');
   });
   return out.join('\n').trim() + '\n';
 }
@@ -58,18 +76,18 @@ export function exportMarkdownDoc(doc) {
 function blockHtml(block, imageSrc) {
   if (block.type === 'heading') {
     const level = Math.min(6, (block.level || 1) + 1);
-    return `<h${level}>${escapeXml(block.text)}</h${level}>`;
+    return `<h${level}>${inlineHtml(block.text)}</h${level}>`;
   }
   if (block.type === 'table') {
     const rows = tableRows(block);
     if (!rows.length) return '';
     const [head, ...body] = rows;
-    return `<table><thead><tr>${head.map(c => `<th>${escapeXml(c)}</th>`).join('')}</tr></thead>` +
-      `<tbody>${body.map(r => `<tr>${r.map(c => `<td>${escapeXml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    return `<table><thead><tr>${head.map(c => `<th>${inlineHtml(c)}</th>`).join('')}</tr></thead>` +
+      `<tbody>${body.map(r => `<tr>${r.map(c => `<td>${inlineHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
-  if (block.type === 'list') return `<ul>${listItems(block).map(i => `<li>${escapeXml(i)}</li>`).join('')}</ul>`;
-  if (block.type === 'box') return `<aside class="caixa">${escapeXml(block.text)}</aside>`;
-  return `<p>${escapeXml(block.text)}</p>`;
+  if (block.type === 'list') return `<ul>${listItems(block).map(i => `<li>${inlineHtml(i)}</li>`).join('')}</ul>`;
+  if (block.type === 'box') return `<aside class="caixa">${inlineHtml(block.text)}</aside>`;
+  return `<p>${inlineHtml(block.text)}</p>`;
 }
 export function exportHtml(doc, { language = 'pt-BR' } = {}) {
   const pages = doc.pages.map((page, i) => {
@@ -91,14 +109,19 @@ function bytesToBase64(bytes) {
 }
 
 // ---------- DOCX (ZIP de XML, sem dependência) ----------
+const docxRuns = text => parseInlineRuns(text).map(run => {
+  const rPr = run.bold || run.italic
+    ? `<w:rPr>${run.bold ? '<w:b/>' : ''}${run.italic ? '<w:i/>' : ''}</w:rPr>` : '';
+  return `<w:r>${rPr}<w:t xml:space="preserve">${escapeXml(run.text)}</w:t></w:r>`;
+}).join('');
 function docxParagraph(text, style) {
   const pStyle = style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : '';
-  return `<w:p>${pStyle}<w:r><w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r></w:p>`;
+  return `<w:p>${pStyle}${docxRuns(text)}</w:p>`;
 }
 function docxTable(block) {
   const rows = tableRows(block);
   if (!rows.length) return '';
-  const cell = text => `<w:tc><w:p><w:r><w:t xml:space="preserve">${escapeXml(text)}</w:t></w:r></w:p></w:tc>`;
+  const cell = text => `<w:tc><w:p>${docxRuns(text)}</w:p></w:tc>`;
   return `<w:tbl><w:tblPr><w:tblStyle w:val="TableGrid"/><w:tblW w:w="0" w:type="auto"/></w:tblPr>` +
     rows.map(r => `<w:tr>${r.map(cell).join('')}</w:tr>`).join('') + `</w:tbl>`;
 }

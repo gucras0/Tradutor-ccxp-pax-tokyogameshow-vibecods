@@ -166,7 +166,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 34 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=rev2';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=impressao1';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();
@@ -184,6 +184,11 @@ async function applyLanguage(code,{save=false}={}){
  document.getElementById('uniao-link').href=`index.html?lang=${code}`;
  if(save)try{localStorage.setItem(LANGUAGE_STORAGE_KEY,code)}catch{}
  if(isOwnLanguage(code)){
+  // Voltou às 34 com o Google ligado de uma língua anterior? Desliga/
+  // remove o widget; se ele já reescreveu o DOM, removeGoogleFallback
+  // recarrega uma vez (escolha já guardada acima, ?lang= segue na URL)
+  // e não pintamos o dicionário por cima do texto reescrito.
+  if(removeGoogleFallback().reloaded)return;
   const dict=await loadDictionary(code);
   document.title=dict.title||'Tradutor de Livros RPG — funcionalidades, sem história';
   document.querySelectorAll('[data-i18n]').forEach(el=>{

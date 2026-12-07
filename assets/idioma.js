@@ -89,7 +89,7 @@ export const isRtlCode=code=>['he','ar','fa','ur'].includes(code.slice(0,2));
 // das páginas: dicionário vazio, texto original. Falha de rede/offline
 // sem cache: volta vazio e a página fica em português, sem quebrar.
 const dictionaries=new Map();
-export async function loadDictionary(code,{base='assets/i18n/',version='rev2',fetchFn=fetch}={}){
+export async function loadDictionary(code,{base='assets/i18n/',version='impressao1',fetchFn=fetch}={}){
  if(code==='pt-BR')return {};
  if(dictionaries.has(code))return dictionaries.get(code);
  try{
@@ -103,7 +103,7 @@ export async function loadDictionary(code,{base='assets/i18n/',version='rev2',fe
 // pt→tradução inteiro — botão, ajuda, placeholder e status estático,
 // não só os rótulos principais. Carregada uma vez, sob demanda.
 let sourceLabels=null;
-export async function loadSourceLabels({base='assets/i18n/',version='rev2',fetchFn=fetch}={}){
+export async function loadSourceLabels({base='assets/i18n/',version='impressao1',fetchFn=fetch}={}){
  if(sourceLabels)return sourceLabels;
  try{
   const res=await fetchFn(`${base}keys.json?v=${version}`);
@@ -170,10 +170,54 @@ export function translateDom(root,ptMap){
  }
 }
 
+// Volta para uma das 34 depois do Google: desliga e remove o widget
+// (script, iframe/banner, container, classes e cookie googtrans).
+// Se ele já traduziu a página, o texto foi reescrito no DOM (embrulhado
+// em <font>) e não há original guardado para restaurar à mão — remover
+// o widget não desfaz isso. Só nessa transição, recarrega uma vez: a
+// escolha da língua já foi guardada por quem chamou (localStorage) e o
+// estado do app também (tradutor-estado-v1/retomada), e com cookie/hash
+// limpos o Google não volta. Widget só carregado, sem traduzir: limpa
+// sem recarregar.
+export function removeGoogleFallback({doc=document,loc=location}={}){
+ const root=doc.documentElement;
+ const translated=!!(root?.classList?.contains('translated-ltr')||
+  root?.classList?.contains('translated-rtl'));
+ const cookie=/(?:^|;\s*)googtrans=([^;]*)/.exec(doc.cookie||'')?.[1]||'';
+ let cookieActive=false;try{cookieActive=!!cookie&&!/\/pt$/.test(decodeURIComponent(cookie))}catch{cookieActive=!!cookie}
+ const junk=doc.querySelectorAll?.('#google_translate_element,#google-translate-script,'+
+  'script[src*="translate.google.com/translate_a"],.goog-te-banner-frame,'+
+  '.goog-te-menu-frame,.goog-te-gadget,.goog-tooltip,iframe[src*="translate.google"]')||[];
+ const hashActive=String(loc?.hash||'').includes('googtrans');
+ if(!translated&&!cookieActive&&!junk.length&&!hashActive&&
+    !doc.defaultView?.googleTranslateElementInit)
+  return {removed:false,reloaded:false,wasTranslated:false};
+ for(const node of junk)node.remove?.();
+ root?.classList?.remove('translated-ltr','translated-rtl');
+ if(doc.body?.style){doc.body.style.removeProperty?.('top');doc.body.style.top=''}
+ if(doc.defaultView){doc.defaultView.googleTranslateElementInit=undefined;
+  if(doc.defaultView.google?.translate)doc.defaultView.google.translate=undefined}
+ // Cookie googtrans pode estar no host ou no domínio pai: apaga nos dois.
+ const expired='googtrans=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+ try{doc.cookie=expired;
+  if(loc?.hostname){doc.cookie=`${expired}; domain=${loc.hostname}`;
+   doc.cookie=`${expired}; domain=.${loc.hostname}`}}catch{}
+ if(hashActive){
+  const clean=(loc.pathname||'')+(loc.search||'');
+  if(doc.defaultView?.history?.replaceState&&clean)
+   doc.defaultView.history.replaceState(null,'',clean);
+  else loc.hash='';
+ }
+ const wasTranslated=translated||cookieActive;
+ const reloaded=!!(wasTranslated&&loc?.reload);
+ if(reloaded)loc.reload();
+ return {removed:true,reloaded,wasTranslated};
+}
 // Reserva fora das 34: Google Tradutor da página, só para idioma que
-// não tem dicionário próprio. Nas 34 ele nunca é chamado.
+// não tem dicionário próprio. Nas 34 ele nunca é chamado — e se estava
+// ligado de uma língua anterior, é desligado/removido aqui.
 export function applyGoogleFallback(code,{doc=document,loc=location}={}){
- if(isOwnLanguage(code))return false;
+ if(isOwnLanguage(code)){removeGoogleFallback({doc,loc});return false;}
  loc.hash=`googtrans(pt|${code})`;
  if(!doc.defaultView.googleTranslateElementInit){
   const holder=doc.createElement('div');
@@ -183,6 +227,7 @@ export function applyGoogleFallback(code,{doc=document,loc=location}={}){
    new doc.defaultView.google.translate.TranslateElement(
     {pageLanguage:'pt',autoDisplay:false},'google_translate_element');
   const script=doc.createElement('script');
+  script.id='google-translate-script';
   script.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
   doc.body.append(script);
  }else if(doc.documentElement.classList.contains('translated-ltr')||

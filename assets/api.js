@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=rev2';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=rev2';
-import { createZip, bytesToBase64 } from './zip.js?v=rev2';
-import { exportDocument } from './exportar.js?v=rev2';
-import { splitChapters } from './audiolivro.js?v=rev2';
-import { AI_PROVIDERS } from './providers.js?v=rev2';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=rev2';
-import { srdSearchLinks } from './srd.js?v=rev2';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=impressao1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=impressao1';
+import { createZip, bytesToBase64 } from './zip.js?v=impressao1';
+import { exportDocument } from './exportar.js?v=impressao1';
+import { splitChapters } from './audiolivro.js?v=impressao1';
+import { AI_PROVIDERS } from './providers.js?v=impressao1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=impressao1';
+import { srdSearchLinks } from './srd.js?v=impressao1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -77,10 +77,11 @@ export function buildPrompt(part, glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum glossário carregado.';
-  return `Traduza o trecho abaixo de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir e sem inventar termos.\n\nHierarquia de fontes:\n1. Original manda no sentido.\n2. Livro oficial traduzido e suplementos oficiais mandam na terminologia.\n3. Glossário do usuário vem depois.\n4. Notas de trabalho são a fonte mais fraca.\n\nRegras:\n- Em conflito, a fonte mais alta vence; no Savage Worlds, o SWADE PT-BR vence glossário colado.\n- Verifique o termo no contexto exato; busca solta não é prova.\n- Termo sem fonte fica provisório e marcado, nunca inventado como oficial.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos substituídos.\n- Responda só com a tradução em Markdown.\n\nGlossário:\n${glossaryText}\n\nTrecho:\n${part.source}`;
+  return `Traduza o trecho abaixo de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir e sem inventar termos.\n\nHierarquia de fontes:\n1. Original manda no sentido.\n2. Livro oficial traduzido e suplementos oficiais mandam na terminologia.\n3. Glossário do usuário vem depois.\n4. Notas de trabalho são a fonte mais fraca.\n\nRegras:\n- Em conflito, a fonte mais alta vence; no Savage Worlds, o SWADE PT-BR vence glossário colado.\n- Verifique o termo no contexto exato; busca solta não é prova.\n- Termo sem fonte fica provisório e marcado, nunca inventado como oficial.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos substituídos.\n- Responda só com a tradução em Markdown.\n\nGlossário:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
 
-export function qaTranslation(part, glossary = []) {
+export function qaTranslation(part, glossary = [], options = {}) {
+  const targetLanguage = (typeof options === 'string' ? options : options.targetLanguage) || part.targetLanguage || part.target || '';
   const terms = normalizeGlossary(glossary);
   const translation = String(part.translation || '');
   const issues = [];
@@ -97,7 +98,7 @@ export function qaTranslation(part, glossary = []) {
       issues.push(`Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
-  issues.push(...structureIssues(part), ...englishResidueIssues(translation), ...concordanceIssues(translation, terms));
+  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...concordanceIssues(translation, terms));
   if (translation.trim().length < Math.max(80, String(part.source || '').length * 0.25)) {
     issues.push('Tradução vazia ou curta demais para o trecho.');
   }
@@ -125,7 +126,7 @@ export function setTranslation(project, partIndex, translation) {
   const part = project.parts[partIndex];
   if (!part) throw new RangeError(`Parte inexistente: ${partIndex}`);
   part.translation = String(translation || '');
-  const qa = qaTranslation(part, project.glossary);
+  const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '' });
   part.report = qa.report;
   part.status = qa.ok ? 'conferida' : 'com problema';
   return { part, qa };
@@ -136,7 +137,10 @@ export function exportMarkdown(project) {
 }
 
 export function exportReport(project) {
-  return `# Relatório de tradução\n\nPDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n\n` +
+  const ocr = project.ocrPages?.length
+    ? `\nOCR (conferir): ${project.ocrPages.length} ${project.ocrPages.length === 1 ? 'página escaneada reconhecida' : 'páginas escaneadas reconhecidas'} (${project.ocrPages.map(o => `p. ${o.page}${o.confidence != null ? `, ${Math.round(o.confidence)}%` : ''}`).join('; ')}). Texto de OCR erra: confira contra a imagem.${project.ocrFailed?.length ? ` Sem texto reconhecido: p. ${project.ocrFailed.join(', p. ')}.` : ''}\n`
+    : '';
+  return `# Relatório de tradução\n\nPDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n${ocr}\n` +
     project.parts.map((part, i) =>
       `## Parte ${i + 1} · páginas ${part.start}–${part.end}\nStatus: ${part.status}\n\n${part.report || 'Sem conferência.'}`
     ).join('\n\n') + '\n\n' + correctionsReport(project.concordanceCorrections || []) + '\n';
@@ -185,7 +189,13 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
       }
       const { images, boxes, textColors } = await extractPageArt(pdfjsLib, page, viewport)
         .catch(() => ({ images: [], boxes: [], textColors: [] }));
-      items.forEach((item, i) => { if (textColors[i]) item.color = textColors[i]; });
+      // Cor por índice só vale alinhada: itens já vêm filtrados (sem
+      // vazios) e extractPageArt filtra showText vazio em sincronia.
+      // Se mesmo assim as contagens divergirem (operador que não vira
+      // item, ou item fundido), não atribui — cor errada é pior que
+      // nenhuma cor.
+      if (textColors.length === items.length)
+        items.forEach((item, i) => { if (textColors[i]) item.color = textColors[i]; });
       for (const image of images) {
         if (!image.bytes) continue;
         if (artBytes + image.bytes.length > maxArtBytes) {
@@ -203,7 +213,10 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
     if (number % 10 === 0) await new Promise(r => setTimeout(r, 0)); // respiro pro GC no Android
   }
   } finally { await pdf.destroy().catch(() => {}); }
-  return { pages, pageSizes, layoutPages, warnings };
+  const scannedPages = scannedPageNumbers(pages, textOnly ? null : layoutPages);
+  if (scannedPages.length) warnings.push(
+    `${scannedPages.length} ${scannedPages.length === 1 ? 'página escaneada/só imagem' : 'páginas escaneadas/só imagem'} sem texto extraível (${scannedPages.slice(0, 12).join(', ')}${scannedPages.length > 12 ? ', …' : ''}): OCR opcional, desligado por padrão — ligue em Mais opções para reconhecer o texto página a página.`);
+  return { pages, pageSizes, layoutPages, warnings, scannedPages };
 }
 
 // Fontes originais embutidas no PDF (bytes via PDF.js commonObjs), p/
@@ -229,7 +242,7 @@ async function extractPageFonts(page, textContent) {
 
 // Arte embutida: operator list + matriz de transformação corrente.
 // Converte para PNG via canvas quando há DOM; sem canvas, registra e avisa.
-async function extractPageArt(pdfjsLib, page, viewport) {
+export async function extractPageArt(pdfjsLib, page, viewport) {
   const ops = await page.getOperatorList();
   const { OPS } = pdfjsLib;
   const images = [], boxes = [], textColors = [];
@@ -270,18 +283,32 @@ async function extractPageArt(pdfjsLib, page, viewport) {
     }
     else if (fn === OPS.showText || fn === OPS.showSpacedText) {
       // Cor exata do texto na ordem de desenho (≈ ordem dos itens).
-      textColors.push(fillColor ? [...fillColor] : null);
+      // Operador só com espaço/vazio não vira item em getTextContent
+      // filtrado: pular aqui mantém textColors alinhado com items.
+      const glyphs = Array.isArray(args?.[0]) ? args[0] : [];
+      const shown = glyphs.map(g => typeof g === 'string' ? g : g?.unicode || '').join('');
+      // Glifo sem unicode conhecido não dá para julgar: conta como texto
+      // (a guarda de contagem em extractPdfDocument protege o resto).
+      const unknownGlyph = glyphs.some(g => g && typeof g === 'object' && !('unicode' in g));
+      if (shown.trim() || unknownGlyph) textColors.push(fillColor ? [...fillColor] : null);
     }
     else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
-      const width = Math.abs(matrix[0]), height = Math.abs(matrix[3]);
+      // Imagem rotacionada/inclinada: lado é o comprimento do vetor da
+      // matriz, não só matrix[0]/matrix[3] (que zeram a 90°).
+      const width = Math.hypot(matrix[0], matrix[1]);
+      const height = Math.hypot(matrix[2], matrix[3]);
       if (width < 24 || height < 24) continue;
       const image = fn === OPS.paintInlineImageXObject ? args[0]
         : await new Promise(resolve => page.objs.get(args[0], resolve));
       const encoded = image ? await imageToPngBytes(image) : null;
+      // Caixa pelos 4 cantos do quadrado unitário transformado.
+      const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => [
+        matrix[0] * u + matrix[2] * v + matrix[4],
+        matrix[1] * u + matrix[3] * v + matrix[5]]);
       images.push({
         name: String(args[0] || 'imagem'), format: encoded?.format || 'png', bytes: encoded?.bytes || null,
-        x: Math.min(matrix[4], matrix[4] + matrix[0]),
-        y: viewport.height - Math.max(matrix[5], matrix[5] + matrix[3]),
+        x: Math.min(...corners.map(c => c[0])),
+        y: viewport.height - Math.max(...corners.map(c => c[1])),
         width, height
       });
     }
@@ -316,6 +343,41 @@ async function imageToPngBytes(image) {
   const blob = await new Promise(resolve => out.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', 0.82));
   out.width = out.height = 0;
   return blob ? { bytes: new Uint8Array(await blob.arrayBuffer()), format } : null;
+}
+
+// Página escaneada/só imagem: quase nenhum texto extraível (<20
+// caracteres, mesmo limiar do diagnosePages) e, quando a geometria é
+// conhecida, imagem embutida na página — página em branco de verdade
+// (sem texto e sem imagem) não é escaneada. Sem geometria (textOnly),
+// só o texto julga. Detectar não liga nada: OCR é opcional, desligado
+// por padrão, e quem decide é a pessoa (Mais opções no app).
+export function scannedPageNumbers(pages = [], layoutPages = null) {
+  const found = [];
+  (pages || []).forEach((text, i) => {
+    if (String(text || '').trim().length >= 20) return;
+    if (Array.isArray(layoutPages) && layoutPages.length && !layoutPages[i]?.images?.length) return;
+    found.push(i + 1);
+  });
+  return found;
+}
+export const ocrPageMarker = page =>
+  `<!-- OCR página ${page}: texto reconhecido da imagem escaneada, conferir -->`;
+// Funde o OCR nas páginas: só preenche página quase sem texto, nunca
+// sobrescreve texto extraível, e o texto reconhecido entra marcado
+// para revisão. OCR vazio/erro não inventa nada: página fica como
+// estava e entra na lista de falhas para conferir.
+export function mergeOcrPages(pages = [], results = []) {
+  const out = [...(pages || [])], ocrPages = [], failed = [];
+  for (const result of results || []) {
+    const page = Number(result?.page);
+    if (!Number.isInteger(page) || page < 1 || page > out.length) continue;
+    const text = String(result?.text || '').trim();
+    if (String(out[page - 1] || '').trim().length >= 20) continue;
+    if (!text) { failed.push(page); continue; }
+    out[page - 1] = `${ocrPageMarker(page)}\n${text}`;
+    ocrPages.push({ page, confidence: result.confidence ?? null, chars: text.length });
+  }
+  return { pages: out, ocrPages, failed };
 }
 
 export async function extractPdfPages(input) {
@@ -438,7 +500,7 @@ export function uniformizeProject(project) {
       }
     }
     part.translation = text;
-    const qa = qaTranslation(part, project.glossary);
+    const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '' });
     part.report = qa.report;
     part.status = qa.ok ? 'conferida' : 'com problema';
   }
@@ -464,15 +526,56 @@ export function structureIssues(part = {}) {
     const after = countMatches(translation, pattern);
     if (before && after < before) issues.push(`Estrutura: ${label} caíram de ${before} para ${after}.`);
   }
-  const sourceNumbers = source.match(/\b\d+(?:[.,]\d+)?\b/g) || [];
-  const translationNumbers = new Set(translation.match(/\b\d+(?:[.,]\d+)?\b/g) || []);
-  const missingNumbers = [...new Set(sourceNumbers.filter(number => !translationNumbers.has(number)))];
+  // Separador muda com o locale: 2.5 = 2,5 e 1,000 = 1.000 não são
+  // número sumido. Cada token vira o conjunto de valores que ele pode
+  // valer (1,000 é mil em inglês e 1,000=1 em português: ambíguo de
+  // verdade, a conferência não acusa o que não dá para saber); número
+  // realmente diferente (2,5 contra 2,6) continua acusado.
+  const numberValues = token => {
+    const canon = (int, frac = '') => `${int.replace(/^0+(?=\d)/, '')}${frac.replace(/0+$/, '') ? '.' + frac.replace(/0+$/, '') : ''}`;
+    const parts = token.split(/[.,]/);
+    const seps = token.match(/[.,]/g) || [];
+    if (parts.length === 1) return [canon(parts[0])];
+    if (new Set(seps).size === 2) { // 1.000,50 / 1,000.50: último separador é o decimal
+      const decimalAt = Math.max(token.lastIndexOf('.'), token.lastIndexOf(','));
+      return [canon(token.slice(0, decimalAt).replace(/[.,]/g, ''), token.slice(decimalAt + 1))];
+    }
+    if (parts.length > 2) return [canon(parts.join(''))]; // 1.000.000: milhar repetido
+    const [int, frac] = parts;
+    const values = [canon(int, frac)];
+    if (frac.length === 3 && int !== '0') values.push(canon(int + frac)); // 1,000 também pode ser mil
+    return values;
+  };
+  const numberTokens = text => text.match(/\d+(?:[.,]\d+)*/g) || [];
+  const translationValues = new Set(numberTokens(translation).flatMap(numberValues));
+  const missingNumbers = [...new Set(numberTokens(source)
+    .filter(number => !numberValues(number).some(value => translationValues.has(value))))];
   if (missingNumbers.length) issues.push(`Números do original não encontrados na tradução: ${missingNumbers.slice(0, 12).join(', ')}.`);
   return issues;
 }
 
-export function englishResidueIssues(text = '') {
-  const words = ['the', 'and', 'with', 'from', 'this', 'that', 'when', 'your', 'you', 'are', 'for', 'not', 'damage', 'armor', 'weapon'];
+// Resíduo em inglês só faz sentido se o alvo não é inglês — e palavra
+// que também é da língua alvo não é resíduo: 'for' é português ("se for
+// assim") e dinamarquês/norueguês/sueco, 'are' é sueco/romeno/francês,
+// 'not' é alemão (Not). Lista segura: só sai a palavra ambígua daquela
+// língua; o resto (the, and, damage…) continua conferido.
+const RESIDUE_NATIVE_WORDS = [
+  [/portugu|galego|^pt\b|^gl\b/i, ['for']],
+  [/dansk|dinamarqu|norsk|noruegu|^da\b|^no\b|^nb\b|^nn\b/i, ['for']],
+  [/svensk|sueco|^sv\b/i, ['for', 'are']],
+  [/român|romeno|romanian|^ro\b/i, ['are']],
+  [/français|francês|frances|^fr\b/i, ['are']],
+  [/deutsch|alemão|alemao|^de\b/i, ['not']],
+  [/italiano|^it\b/i, ['are']],
+];
+export function englishResidueIssues(text = '', targetLanguage = '') {
+  const target = String(typeof targetLanguage === 'object'
+    ? targetLanguage?.targetLanguage || targetLanguage?.language || '' : targetLanguage || '');
+  if (/ingl|english|^en\b|^en[-_]/i.test(target.trim())) return [];
+  const native = new Set(RESIDUE_NATIVE_WORDS
+    .filter(([pattern]) => pattern.test(target)).flatMap(([, words]) => words));
+  const words = ['the', 'and', 'with', 'from', 'this', 'that', 'when', 'your', 'you', 'are', 'for', 'not', 'damage', 'armor', 'weapon']
+    .filter(word => !native.has(word));
   const found = words.filter(word => new RegExp(`\\b${word}\\b`, 'i').test(text));
   return found.length ? [`Possível resíduo em inglês: ${found.join(', ')}.`] : [];
 }
@@ -517,7 +620,8 @@ export function alignmentRecord(project = {}) {
   const lines = ['# Registro de alinhamento', '', `PDF: ${project.pdfName || ''}`, ''];
   for (const [index, part] of (project.parts || []).entries()) {
     for (let page = part.start; page <= part.end; page++) {
-      lines.push(`- Página ${page}: parte ${index + 1}, status ${part.status}, origem ${(project.pages?.[page - 1] || '').length} caracteres.`);
+      const ocr = (project.ocrPages || []).some(o => o.page === page);
+      lines.push(`- Página ${page}: parte ${index + 1}, status ${part.status}, origem ${(project.pages?.[page - 1] || '').length} caracteres${ocr ? ', OCR da imagem escaneada (conferir)' : ''}.`);
     }
   }
   return lines.join('\n');
@@ -546,7 +650,7 @@ export function fullAudit(project = {}) {
   const seams = seamIssues(project);
   const diagnosis = diagnosePages(project.pages || []);
   const partIssues = (project.parts || []).flatMap((part, index) =>
-    qaTranslation(part, project.glossary || []).issues.map(issue => `Parte ${index + 1}: ${issue}`)
+    qaTranslation(part, project.glossary || [], { targetLanguage: project.targetLanguage || '' }).issues.map(issue => `Parte ${index + 1}: ${issue}`)
   );
   const issues = [
     ...glossary.issues,
@@ -701,7 +805,7 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum termo do glossário neste trecho.';
-  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${part.source}\n\nTradução atual:\n${part.translation}`;
+  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${part.source}\n\nTradução atual:\n${part.translation}`;
 }
 
 export async function verifyFixLoop(project, options = {}) {
@@ -709,7 +813,7 @@ export async function verifyFixLoop(project, options = {}) {
   const rounds = [];
   let aiCalls = 0;
   const auditParts = () => (project.parts || []).map((part, index) => ({
-    index, issues: part.translation ? qaTranslation(part, project.glossary || []).issues : []
+    index, issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues : []
   }));
   const totalIssues = list => list.reduce((sum, item) => sum + item.issues.length, 0);
   options.onProgress?.({ phase: 'auditando', round: 0, part: 0, total: (project.parts || []).length });
@@ -736,7 +840,7 @@ export async function verifyFixLoop(project, options = {}) {
       catch { aiCalls++; continue; }
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };
-      const candidateIssues = qaTranslation(candidate, project.glossary || []).issues;
+      const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues;
       if (candidateIssues.length < item.issues.length) {
         part.translation = fixed;
         improved++;
@@ -754,6 +858,7 @@ export async function verifyFixLoop(project, options = {}) {
 }
 
 export async function automateTranslation(project, options = {}) {
+  if (options.targetLanguage) project.targetLanguage = options.targetLanguage;
   const results = [];
   for (const [index, part] of (project.parts || []).entries()) {
     if (part.translation && !options.retranslate) {
@@ -832,6 +937,9 @@ export function translatedPages(project = {}) {
 // Documento unificado do livro traduzido: página por página no tamanho
 // original, colunas detectadas na extração, arte recolocada. É a fonte
 // única de TODOS os formatos (PDF, DOCX, EPUB, HTML, Markdown, TXT).
+// Sem geometria nenhuma (projeto antigo/importado/só texto): A4 em
+// pontos, o mesmo padrão do motor de layout — nunca undefined/NaN.
+export const DEFAULT_PAGE_SIZE = { width: 595.28, height: 841.89 };
 export function buildBookDocument(project = {}) {
   const pagesText = translatedPages(project);
   const total = Math.max(project.pages?.length || 0, pagesText.length);
@@ -850,8 +958,11 @@ export function buildBookDocument(project = {}) {
       const size = sizes[index];
       const near = target && size.width && Math.abs(size.width / target.width - 1) <= 0.05 && Math.abs(size.height / target.height - 1) <= 0.05;
       const sx = near ? target.width / size.width : 1, sy = near ? target.height / size.height : 1;
+      const safe = (value, fallback) => Number.isFinite(value) && value > 0 ? value : fallback;
       return {
-        width: near ? target.width : size.width, height: near ? target.height : size.height, number: index + 1,
+        width: near ? target.width : safe(size.width, target?.width || DEFAULT_PAGE_SIZE.width),
+        height: near ? target.height : safe(size.height, target?.height || DEFAULT_PAGE_SIZE.height),
+        number: index + 1,
         columns: geometry.columns || 2,
         images: (geometry.images || []).map(img => scaleBox(img, sx, sy)),
         boxes: (geometry.boxes || []).map(box => scaleBox(box, sx, sy)),
@@ -870,14 +981,24 @@ export function buildBookDocument(project = {}) {
 
 export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude e Muse. / Use sua IA para traduzir RPG e não para fazer esquema de corrupção.";
 
-export async function exportPdfBook(project = {}) {
+// options.document (ou o documento direto): reusa o já montado por
+// exportBookFormats em vez de montar o livro inteiro de novo.
+// Sem ele, comportamento de sempre: monta aqui. Retrocompatível.
+export async function exportPdfBook(project = {}, options = {}) {
   const pdfLib = await loadPdfLib();
   const fontkit = await loadFontkit().catch(() => null);
   const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
     ? await loadHebrewFonts().catch(() => null) : null;
-  const { pdfBytes, report } = await renderPdfDocument(buildBookDocument(project), pdfLib,
-    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, language: project.targetLanguage });
+  const document = options?.pages ? options : options?.document || options?.doc || buildBookDocument(project);
+  // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
+  // do layout (sem perfil: margem espelhada, crédito na pág. de créditos).
+  const opts = options?.pages ? {} : options || {};
+  const { pdfBytes, report, preflight } = await renderPdfDocument(document, pdfLib,
+    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, language: project.targetLanguage,
+      profile: opts.profile ?? opts.pdfProfile, showCreditFooter: opts.showCreditFooter,
+      creditFooterMode: opts.creditFooterMode });
   project.layoutReport = report;
+  project.preflight = preflight;
   return pdfBytes;
 }
 
@@ -886,7 +1007,7 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
   const doc = buildBookDocument(project);
   const files = [];
   for (const format of formats) {
-    if (format === 'pdf') files.push({ name: 'livro-traduzido.pdf', data: await exportPdfBook(project), mime: 'application/pdf' });
+    if (format === 'pdf') files.push({ name: 'livro-traduzido.pdf', data: await exportPdfBook(project, { ...options, document: doc }), mime: 'application/pdf' });
     else if (format === 'markdown') files.push({ name: 'livro-inteiro-markdown.zip', data: exportMarkdownZip(project).zipBytes, mime: 'application/zip' });
     else files.push(exportDocument(doc, format, { language: project.targetLanguage || 'pt-BR', ...options }));
   }
@@ -920,7 +1041,7 @@ export async function makeBook(project, options = {}) {
   const exports = await exportBookFormats(project, options.formats || ['pdf', 'markdown'], options);
   const pdfBytes = exports.find(f => f.name.endsWith('.pdf'))?.data;
   const markdownZip = { zipBytes: exports.find(f => f.name.endsWith('.zip'))?.data };
-  return { ...translation, concordance, pdfBytes, markdownZip, exports, layoutReport: project.layoutReport || [], chapters: splitChapters(translatedPages(project)) };
+  return { ...translation, concordance, pdfBytes, markdownZip, exports, layoutReport: project.layoutReport || [], preflight: project.preflight || null, chapters: splitChapters(translatedPages(project)) };
 }
 
 
@@ -981,7 +1102,7 @@ const methods = {
   parseGlossary: ({ text }) => parseGlossary(text),
   createProject: params => createProject(params),
   buildPrompt: ({ part, glossary, options }) => buildPrompt(part, glossary, options),
-  qaTranslation: ({ part, glossary }) => qaTranslation(part, glossary),
+  qaTranslation: ({ part, glossary, targetLanguage, options }) => qaTranslation(part, glossary, options || { targetLanguage }),
   exportMarkdown: ({ project }) => exportMarkdown(project),
   exportReport: ({ project }) => exportReport(project),
   auditGlossary: ({ glossary }) => auditGlossary(glossary),
@@ -989,6 +1110,8 @@ const methods = {
   findRejectedVariants: ({ project, glossary }) => findRejectedVariants(project, glossary),
   uniformizeProject: ({ project }) => ({ project, ...uniformizeProject(project) }),
   diagnosePages: ({ pages }) => diagnosePages(pages),
+  scannedPageNumbers: ({ pages, layoutPages }) => scannedPageNumbers(pages, layoutPages),
+  mergeOcrPages: ({ pages, results }) => mergeOcrPages(pages, results),
   alignmentRecord: ({ project }) => alignmentRecord(project),
   provenanceReport: ({ project }) => provenanceReport(project),
   fullAudit: ({ project }) => fullAudit(project),
@@ -1027,7 +1150,7 @@ if (typeof window !== 'undefined') {
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
-    englishResidueIssues, seamIssues, diagnosePages, alignmentRecord, buildFixPrompt, verifyFixLoop,
+    englishResidueIssues, seamIssues, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
     provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }

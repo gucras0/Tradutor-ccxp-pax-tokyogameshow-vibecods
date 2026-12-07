@@ -72,10 +72,27 @@ export function dictionaryMarkdown(entries,{title='Dicionário do livro'}={}){
 }
 // Impressão A4 frente e verso: margem interna maior (encadernar),
 // espelhada :left/:right, capítulo em página nova, número de página.
-export function printHtml({title='Livro traduzido',chapters=[],gutterMm=25,outsideMm=15,topMm=18,bottomMm=18,fontPt=11,duplex=true}={}){
+// lang do caderno = língua do livro traduzido (alvo do projeto), não
+// pt-BR fixo: aceita código (en, gn, pt-BR) ou nome (English, guarani,
+// português brasileiro); nome/código estranho cai no pt-BR seguro.
+const PRINT_LANG_NAMES={'portugues brasileiro':'pt-BR','portugues':'pt-BR',english:'en',ingles:'en',
+ espanol:'es',espanhol:'es',francais:'fr',frances:'fr',deutsch:'de',alemao:'de',italiano:'it',
+ guarani:'gn',hebraico:'he',hebrew:'he',arabe:'ar',persa:'fa',japones:'ja',coreano:'ko',
+ chines:'zh-CN',russo:'ru',ucraniano:'uk',holandes:'nl',nederlands:'nl',polones:'pl',
+ sueco:'sv',dinamarques:'da',indonesio:'id',esperanto:'eo',turco:'tr',vietnamita:'vi',
+ tailandes:'th',hindi:'hi',irlandes:'ga',javanês:'jv',javanes:'jv',afrikaans:'af'};
+export function printLang(lang){
+ const raw=String(lang||'').trim();
+ if(/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(raw))return raw;
+ return PRINT_LANG_NAMES[norm(raw)]||'pt-BR';
+}
+export function printHtml({title='Livro traduzido',chapters=[],gutterMm=25,outsideMm=15,topMm=18,bottomMm=18,fontPt=11,duplex=true,lang='',language='',targetLanguage=''}={}){
  const g=Math.min(40,Math.max(15,Number(gutterMm)||25)),o=Math.min(30,Math.max(10,Number(outsideMm)||15));
- const body=(chapters||[]).map((ch,i)=>`<section class="chapter"><h2>${escapeHtml(ch.title||`Capítulo ${i+1}`)}</h2>${paragraphs(ch.text||'').map(p=>`<p>${escapeHtml(p)}</p>`).join('')}</section>`).join('\n');
- return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
+ const bookLang=printLang(lang||language||targetLanguage);
+ // Conteúdo do livro é notranslate: embutido na página, nem o Google
+ // nem o dicionário da interface retraduzem o livro já traduzido.
+ const body=(chapters||[]).map((ch,i)=>`<section class="chapter notranslate" translate="no"><h2>${escapeHtml(ch.title||`Capítulo ${i+1}`)}</h2>${paragraphs(ch.text||'').map(p=>`<p>${escapeHtml(p)}</p>`).join('')}</section>`).join('\n');
+ return `<!doctype html><html lang="${bookLang}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>
 @page{size:A4;margin:${topMm}mm ${o}mm ${bottomMm}mm ${g}mm;@bottom-center{content:counter(page);font-size:9pt}}
 ${duplex?`@page:left{margin:${topMm}mm ${g}mm ${bottomMm}mm ${o}mm}
 @page:right{margin:${topMm}mm ${o}mm ${bottomMm}mm ${g}mm}`:''}
@@ -84,7 +101,7 @@ h1{text-align:center;margin-top:30mm}h2{break-before:page;margin:0 0 6mm}
 .chapter:first-of-type h2{break-before:auto}p{text-align:justify;hyphens:auto;margin:0 0 3mm}
 .note{border:1px solid #999;padding:4mm;font-size:9.5pt}
 @media print{.note{display:none}}
-</style></head><body><h1>${escapeHtml(title)}</h1>
+</style></head><body><h1 class="notranslate" translate="no">${escapeHtml(title)}</h1>
 <p class="note">Imprimir em A4, frente e verso${duplex?', virando na borda longa':''}. Margem interna de ${g} mm para encadernar (espiral, brochura ou grampeado), externa de ${o} mm. Confira a primeira folha antes de imprimir tudo.</p>
 ${body}</body></html>`;
 }

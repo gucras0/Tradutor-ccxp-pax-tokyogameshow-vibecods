@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=rev2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=rev2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=rev2';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=rev2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=rev2';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=rev2';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback} from './idioma.js?v=rev2';
+import {AI_PROVIDERS} from './providers.js?v=impressao1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=impressao1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=impressao1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=impressao1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=impressao1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=impressao1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=impressao1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=rev2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=impressao1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -122,13 +122,15 @@ function flushStats(force=false){try{
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
 setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
 addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.length>=25)flushStats(true)});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0}};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0}};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
 try{const saved=JSON.parse(localStorage.getItem('tradutor-estado-v1')||'null');
- if(saved)for(const k of ['scene','type','source','target','learnTopic','learnGoal','formats'])
-  if(saved[k]!==undefined)state[k]=saved[k]}catch{}
+ if(saved)for(const k of ['scene','type','source','target','learnTopic','learnGoal','formats','pdfProfile','showCreditFooter'])
+  if(saved[k]!==undefined)state[k]=saved[k];
+ if(!['digital','caseira','grafica','booklet'].includes(state.pdfProfile))state.pdfProfile='caseira';
+ state.showCreditFooter=state.showCreditFooter!==false}catch{}
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
@@ -141,11 +143,53 @@ const scenes=[
  'Fim do tour, porta de saída, placa de tour encerrado na parede: uma pessoa de terno e máscara chromakey verde entrega o livro traduzido, capa e tudo. É o corretor mais estranho de Moema. Lenin, Stalin, Vladimir, Pablo Escobar e Kim Il-sung, líder antijaponês, estão só de figuração ficcional; na ficção da visual novel, até o FSB veio pedir para mudar o visual, e a turma do tour atendeu rindo — sem glorificar crime, violência ou império, e ninguém aqui manda na sua língua. Aperte “Estou com sorte”: sai o livro para imprimir e enfrentar o colonialismo, o mangá, o comic ou a legenda, em PDF, DOCX, EPUB, MOBI, HTML, Markdown ou TXT, com audiolivro por capítulos e Estatísticas públicas agregadas. ⚠ Ouvir usa a voz do seu aparelho; MP3 só com TTS e chave sua.'
 ];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+// Conteúdo do livro da pessoa não é interface: notranslate + translate=no
+// para nem o dicionário próprio nem o Google (fora das 34) mexerem nele.
+const noTranslate=node=>{node.classList.add('notranslate');node.setAttribute('translate','no');return node};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 const plural=(n,singular,pluralForm)=>n===1?singular:pluralForm; // concordância de número nas mensagens
+// Perfil do PDF da tela final: 'caseira' é o padrão de sempre (margem
+// espelhada frente/verso, sem sangria — igual ao sem-perfil do layout).
+const pdfExportOptions=()=>({profile:state.pdfProfile,showCreditFooter:state.showCreditFooter});
+// Resumo visual do preflight guardado em project.preflight (api.js):
+// ok/avisos/erros + cada checagem, tudo textContent, sem innerHTML.
+function renderPreflightSummary(){
+ const pre=state.project?.preflight;
+ if(!pre||!Array.isArray(pre.checks))return null;
+ const okCount=pre.checks.filter(c=>c.level==='ok').length;
+ const warnCount=pre.summary?.warnings??pre.checks.filter(c=>c.level==='aviso').length;
+ const errCount=pre.summary?.errors??pre.checks.filter(c=>c.level==='erro').length;
+ const box=el('div',null,'preflight-summary'+(errCount?' has-errors':warnCount?' has-warnings':' is-ok'));
+ box.setAttribute('role','status');
+ const counts=el('div',null,'preflight-counts');
+ for(const [icon,n,label] of [['✓',okCount,'ok'],['⚠',warnCount,'avisos'],['✗',errCount,'erros']]){
+  const item=el('span',null,'preflight-count');
+  item.append(document.createTextNode(`${icon} ${n} `),el('span',label));
+  counts.append(item);
+ }
+ box.append(el('strong','Conferência de impressão (preflight)'),
+  el('small',errCount?'Preflight com erros: confira os itens abaixo antes de imprimir.':'Preflight aprovado: sem erros.'),counts);
+ const list=el('ul',null,'preflight-checks');
+ for(const check of pre.checks){
+  const item=el('li',null,'preflight-check level-'+(check.level||'ok'));
+  item.append(el('span',check.level==='erro'?'✗':check.level==='aviso'?'⚠':'✓','preflight-icon'),
+   noTranslate(el('span',String(check.message||''))));
+  list.append(item);
+ }
+ box.append(list);
+ return box;
+}
 // Um caminho principal por tela: o secundário mora recolhido aqui,
 // num toque só — nada some, só sai da frente do botão amarelo.
 const moreOptions=(label,...nodes)=>{const d=el('details',null,'more-options');d.append(el('summary',label),...nodes);return d};
+// OCR de livro escaneado: opcional e desligado por padrão (não fica
+// guardado entre sessões). Mora em Mais opções — a primeira página
+// perfeita não muda. Só página sem texto extraível passa por OCR.
+const ocrToggleNodes=()=>{const label=el('label');const toggle=el('input');toggle.type='checkbox';toggle.checked=state.ocrScanned;
+ toggle.setAttribute('aria-label','OCR das páginas escaneadas do livro (opcional, desligado por padrão)');
+ toggle.onchange=()=>state.ocrScanned=toggle.checked;
+ label.append(toggle,document.createTextNode(' OCR das páginas escaneadas do livro (opcional, desligado por padrão)'));
+ return [label,el('small','Só para PDF escaneado/só imagem, sem texto: reconhece o texto página a página neste aparelho (Tesseract). Pode levar minutos — cerca de meio minuto a um minuto por página no celular — e o texto reconhecido entra marcado para você conferir, porque OCR erra. Página com texto normal não passa por OCR.')] };
 function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
 // Cofre Obsidian: biblioteca + grafo em Markdown ligado + Canvas,
@@ -175,7 +219,7 @@ function renderUploads(){
  if(!state.noLimits&&(translateMB>lim.translate||refMB>lim.reference||totalMB>lim.total))bar.append(el('small','Passou do limite recomendado: pode faltar memória. Traduza por partes e coloque menos referências de cada vez.'));
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
  state.files.forEach((item,i)=>{
-  const row=el('div',null,'upload-row');row.append(el('span',item.file.name));
+  const row=el('div',null,'upload-row');row.append(noTranslate(el('span',item.file.name)));
   const select=el('select');select.innerHTML='<option value="traduzir">Traduzir</option><option value="referencia">Referência</option><option value="par-original">Par: original</option><option value="par-traduzido">Par: traduzido</option>';select.value=item.role;
   select.onchange=()=>{item.role=select.value;render()};
   row.append(select,button('Tirar',()=>{state.files.splice(i,1);render()},'secondary'));bar.append(row);
@@ -189,7 +233,7 @@ function renderUploads(){
  lib.append(search);
  for(const {item,snippet} of (state.libraryQuery.trim()?searchSemantic(state.library,state.libraryQuery):searchLibrary(state.library,state.libraryQuery))){
   const row=el('div',null,'upload-row');
-  row.append(el('span',item.name),el('small',snippet));
+  row.append(noTranslate(el('span',item.name)),noTranslate(el('small',snippet)));
   row.append(button('Usar como referência',()=>{if(!state.files.some(x=>x.libraryId===item.id))state.files.push({file:new File([item.text],item.name.replace(/\.pdf$/i,'')+'.txt',{type:'text/plain'}),role:'referencia',libraryId:item.id,libraryText:item.text});render()},'secondary'),
    button('Apagar',async()=>{await library.remove(item.id).catch(()=>{});state.library=state.library.filter(x=>x.id!==item.id);render()},'secondary'));
   lib.append(row);
@@ -225,7 +269,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=rev2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=impressao1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -287,7 +331,7 @@ function renderAudiobookCard(){
   return audio;
  }
  audio.append(el('strong',`Audiolivro (${state.chapters.length} ${plural(state.chapters.length,'capítulo','capítulos')}) — vozes do aparelho`));
- const now=el('p',state.audioText||state.chapters[state.audioChapter]?.chunks[0]||'');
+ const now=noTranslate(el('p',state.audioText||state.chapters[state.audioChapter]?.chunks[0]||''));
  const withPlayer=async fn=>{if(!state.audioPlayer){const {createAudiobookPlayer}=await load('audiolivro');state.audioPlayer=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;if(now.isConnected)now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{state.audioText='Fim do audiolivro.'}})}fn(state.audioPlayer)};
  const row=el('div',null,'grid');
  row.append(button('Ouvir',()=>{stats('audiolivro',{tipo:'livro'});withPlayer(p=>p.play())}),button('Pausar',()=>withPlayer(p=>p.pause()),'secondary'),button('Continuar',()=>withPlayer(p=>p.resume()),'secondary'),button('Capítulo anterior',()=>withPlayer(p=>p.previous()),'secondary'),button('Próximo capítulo',()=>withPlayer(p=>p.next()),'secondary'),button('Parar',()=>withPlayer(p=>p.stop()),'secondary'));
@@ -319,8 +363,8 @@ function renderReviewCard(){
   wrap.ondragover=e=>e.preventDefault();
   wrap.ondrop=e=>{e.preventDefault();const from=Number(e.dataTransfer.getData('text/plain'));const [item]=review.bubbles.splice(from,1);review.bubbles.splice(i,0,item);render()};
   const cols=el('div',null,'grid');
-  const original=el('small',`${i+1}. Original${b.confidence!=null?` (OCR ${Math.round(b.confidence)}%)`:''}: ${b.text}`);
-  const text=el('textarea');text.value=b.translation||'';text.rows=2;text.oninput=()=>b.translation=text.value;
+  const original=noTranslate(el('small',`${i+1}. Original${b.confidence!=null?` (OCR ${Math.round(b.confidence)}%)`:''}: ${b.text}`));
+  const text=noTranslate(el('textarea'));text.value=b.translation||'';text.rows=2;text.oninput=()=>b.translation=text.value;
   cols.append(original,text);
   const type=el('select');type.innerHTML='<option value="fala">Fala (desenha no balão)</option><option value="onomatopeia">Onomatopeia (arte intacta + rodapé)</option>';type.value=b.type||'fala';type.onchange=()=>b.type=type.value;
   const row=el('div',null,'grid');
@@ -439,8 +483,8 @@ function renderLearnCard(){
   card.append(button('Continuar de onde parou',()=>{Object.assign(L,{phase:L.session.phase==='fim'?'fim':(L.session.phase||'passo'),perguntas:L.session.perguntas||[],respostas:L.session.respostas||'',nivel:L.session.nivel||'',passos:L.session.passos,passo:L.session.passo||0,previsao:L.session.previsao||'',resposta:L.session.resposta||'',retorno:L.session.retorno||'',exam:L.session.exam||null,ctx:null});state.learnTopic=L.session.topic||state.learnTopic;state.learnGoal=L.session.goal||state.learnGoal;state.learnLanguage=L.session.language||state.learnLanguage;state.status='Sessão retomada neste aparelho.';render()}))}
  }
  if(L.phase==='diagnostico'){
-  if(L.nivel)card.append(el('p',L.nivel));
-  L.perguntas.forEach((q,i)=>card.append(el('p',`${i+1}. ${q}`)));
+  if(L.nivel)card.append(noTranslate(el('p',L.nivel)));
+  L.perguntas.forEach((q,i)=>card.append(noTranslate(el('p',`${i+1}. ${q}`))));
   card.append(area(L.respostas,v=>L.respostas=v,'Suas respostas, do seu jeito…'),
    button('Montar meu caminho',busy(async()=>{
     const {data}=await learnAsk((await load('aprender')).buildPlanPromptV2,L.respostas);
@@ -454,13 +498,13 @@ function renderLearnCard(){
   if(step.fonte)card.append(el('small',`Fonte: ${step.fonte}`));
   if(step.preRequisito||step.erroComum||step.minutos)card.append(el('small',[step.preRequisito?`Pré-requisito: ${step.preRequisito}`:'',step.erroComum?`Erro comum: ${step.erroComum}`:'',step.minutos?`~${step.minutos} min`:''].filter(Boolean).join(' · ')));
  }
- if(L.phase==='passo'&&step)card.append(el('p',step.pergunta),
+ if(L.phase==='passo'&&step)card.append(noTranslate(el('p',step.pergunta)),
   area(L.previsao,v=>L.previsao=v,'Sua previsão, antes da explicação…'),
   button('Revelar a explicação',busy(async()=>{
    const {data}=await learnAsk((await load('aprender')).buildExplainPrompt,step,L.previsao);
    Object.assign(step,data);L.phase='explicacao';L.resposta='';
   })));
- if(L.phase==='explicacao'&&step){card.append(el('p',step.explicacao||''),...(Array.isArray(step.jeitos)?step.jeitos.slice(0,3).map((j,i)=>el('p',`${i+1}. ${j}`)):[]),el('p',step.conferir||''));
+ if(L.phase==='explicacao'&&step){card.append(noTranslate(el('p',step.explicacao||'')),...(Array.isArray(step.jeitos)?step.jeitos.slice(0,3).map((j,i)=>noTranslate(el('p',`${i+1}. ${j}`))):[]),noTranslate(el('p',step.conferir||'')));
   const cites=[...new Map([...(step.explicacao||'').matchAll(/\[([^\],]+?)(?:,\s*p\.\s*(\d+))?\]/g)].map(m=>[m[0],{raw:m[0],file:m[1].trim(),page:m[2]?Number(m[2]):null}])).values()];
   if(step.fonte&&!cites.length)cites.push({raw:step.fonte,file:String(step.fonte).split(',')[0].trim(),page:Number((String(step.fonte).match(/p\.\s*(\d+)/)||[])[1])||null});
   if(cites.length){const crow=el('div',null,'grid');for(const c of cites)crow.append(button(`Abrir trecho ${c.raw}`,busy(async()=>{const learn=await load('aprender');if(!L.sources?.length)L.sources=await learnSources(await load('api'));L.excerpt=learn.findExcerpt(L.sources,c)||{file:c.file,page:c.page,excerpt:'Trecho não achado nas fontes subidas. Suba o livro de novo para abrir a página.'}}),'secondary'));card.append(crow)}
@@ -475,7 +519,7 @@ function renderLearnCard(){
    await saveGraph(learn);L.phase='retorno';
   })))}
  if(L.phase==='retorno'&&step){
-  card.append(el('p',L.retorno));
+  card.append(noTranslate(el('p',L.retorno)));
   const row=el('div',null,'grid');
   row.append(button('Prática separada',busy(async()=>{
     const {data}=await learnAsk((await load('aprender')).buildPracticePrompt,step);
@@ -484,7 +528,7 @@ function renderLearnCard(){
    button(L.passo+1<L.passos.length?'Próximo passo':'Terminar',()=>{L.passo++;L.previsao='';L.retorno='';L.phase=L.passo<L.passos.length?'passo':'fim';if(L.phase==='fim')stats('terminou',{tipo:'aprender'});render()}));
   card.append(row);
  }
- if(L.phase==='pratica'&&step)card.append(el('p',step.exercicio||''),
+ if(L.phase==='pratica'&&step)card.append(noTranslate(el('p',step.exercicio||'')),
   ...(L.hint?[el('small',`Dica ${L.hintLevel}/3: ${L.hint}`)]:[]),
   button('Pedir uma dica',busy(async()=>{
    if(!state.apiKey&&!state.localAsk)throw new Error('Para a dica com a sua IA, coloque sua chave de API na etapa da IA.');
@@ -500,12 +544,12 @@ function renderLearnCard(){
    L.phase='pratica-retorno';
   })));
  if(L.phase==='pratica-retorno'&&step){
-  card.append(el('p',L.retorno));
+  card.append(noTranslate(el('p',L.retorno)));
   card.append(button(L.passo+1<L.passos.length?'Próximo passo':'Terminar',()=>{L.passo++;L.previsao='';L.retorno='';L.phase=L.passo<L.passos.length?'passo':'fim';if(L.phase==='fim')stats('terminou',{tipo:'aprender'});render()}));
  }
  if(L.phase==='fim')card.append(el('p','Caminho terminado por agora. O grafo abaixo guarda o que você aprendeu neste aparelho — exporte para continuar em outro lugar.'));
  if(L.busy)card.append(el('small','A sua IA está pensando…'));
- if(L.excerpt)card.append(el('strong',`Trecho — ${L.excerpt.file}${L.excerpt.page?`, p. ${L.excerpt.page}`:''}`),el('p',L.excerpt.excerpt));
+ if(L.excerpt)card.append(el('strong',`Trecho — ${L.excerpt.file}${L.excerpt.page?`, p. ${L.excerpt.page}`:''}`),noTranslate(el('p',L.excerpt.excerpt)));
  // Revisão espaçada, flashcards e modo prova.
  const tools=el('div',null,'library');
  tools.append(el('strong','Revisar, flashcards e prova'),
@@ -556,7 +600,7 @@ function renderLearnCard(){
    const bad=audit.filter(a=>!a.ok);
    if(bad.length)L.askAnswer+=` ⚠ Citação para conferir: ${bad.map(b=>`${b.raw} (${b.problem})`).join(', ')}.`;
   }),'secondary'));
- if(L.askAnswer)askBox.append(el('p',L.askAnswer));
+ if(L.askAnswer)askBox.append(noTranslate(el('p',L.askAnswer)));
  tools.append(askBox);
  if(L.passos.length){
   const summaryRow=el('div',null,'grid');
@@ -587,7 +631,7 @@ function renderLearnCard(){
  }
  if(L.phase==='prova'&&L.exam){
   card.append(el('strong','Prova — só prática, sem explicação'));
-  L.exam.perguntas.forEach((q,i)=>card.append(el('p',`${i+1}. [${q.capitulo}] ${q.pergunta}`)));
+  L.exam.perguntas.forEach((q,i)=>card.append(noTranslate(el('p',`${i+1}. [${q.capitulo}] ${q.pergunta}`))));
   if(!L.exam.resultados)card.append(area(L.exam.respostas,v=>L.exam.respostas=v,'Suas respostas, numeradas…'),
    button('Corrigir a prova',busy(async()=>{
     const {learn,data}=await learnAsk((await load('aprender')).buildExamCheckPrompt,L.exam.perguntas,L.exam.respostas);
@@ -706,12 +750,12 @@ function renderReaderCard(){
  card.append(el('strong','Ler o livro aqui (foliate-js)'),
   el('small','EPUB, MOBI ou CBZ abrem no navegador. O leitor só baixa quando você abre um livro; o arquivo não sai do aparelho.'));
  const input=el('input');input.type='file';input.accept='.epub,.mobi,.azw3,.cbz,.fb2';
- const mount=el('div');
+ const mount=noTranslate(el('div')); // livro aberto no foliate: conteúdo, não interface
  input.onchange=async()=>{try{const l=await load('leitor');await l.openReader(input.files[0],mount,{onProgress:m=>{state.status=m;render()}});state.status='Livro aberto no leitor local.'}catch(e){state.status='Parou aqui: '+e.message}render()};
  const searchInput=el('input');searchInput.type='search';searchInput.placeholder='Buscar na biblioteca (índice local tipo Pagefind)…';
  const results=el('div');
  searchInput.oninput=async()=>{const b=await load('busca');const hits=b.searchIndex(b.buildIndex(state.library),searchInput.value);
-  results.replaceChildren(...hits.map(h=>el('small',`${h.item.name} — ${h.snippet}`)))};
+  results.replaceChildren(...hits.map(h=>noTranslate(el('small',`${h.item.name} — ${h.snippet}`))))};
  card.append(input,mount,el('small','Busca estática local na biblioteca:'),searchInput,results);
  return card;
 }
@@ -752,13 +796,13 @@ function renderTapReaderCard(project){
   const r=state.tapResult,box=el('div',null,'verbete');
   if(!r.found)box.append(el('p',`“${r.word}” não apareceu no glossário, na memória nem no livro. Termo sem fonte fica provisório — nada de inventar.`));
   else{
-   if(r.original||r.translation)box.append(el('strong',`${r.original} = ${r.translation}`));
+   if(r.original||r.translation)box.append(noTranslate(el('strong',`${r.original} = ${r.translation}`)));
    box.append(el('small',`Fonte da resposta: ${r.source}${r.termSource?` · termo de: ${r.termSource}`:''}${r.forbidden?.length?` · não usar: ${r.forbidden.join(', ')}`:''}`));
-   for(const ex of r.examples)box.append(el('small',`Original${ex.page?` (p. ${ex.page})`:''}: ${ex.source}`),el('small',`Tradução: ${ex.translation}`));
+   for(const ex of r.examples)box.append(noTranslate(el('small',`Original${ex.page?` (p. ${ex.page})`:''}: ${ex.source}`)),noTranslate(el('small',`Tradução: ${ex.translation}`)));
   }
   card.append(box);
  }
- const pairsBox=el('div');
+ const pairsBox=noTranslate(el('div')); // parágrafos do livro traduzido
  load('leitura').then(leitura=>{
   if(!pairsBox.isConnected)return;
   const pairs=leitura.alignedPairs(project).filter(x=>x.translation).slice(0,60);
@@ -787,7 +831,7 @@ function renderDictionaryCard(project){
    .filter(e=>!state.dictQuery.trim()||leitura.norm(e.original+' '+e.translation).includes(leitura.norm(state.dictQuery)));
   box.replaceChildren(el('small',entries.length?`${entries.length} ${plural(entries.length,'verbete','verbetes')}.`:'Nenhum verbete: glossário vazio ou busca sem resultado.'),
    ...entries.slice(0,80).map(e=>{
-    const v=el('div',null,'verbete');
+    const v=noTranslate(el('div',null,'verbete'));
     v.append(el('strong',`${e.original} = ${e.translation}`),
      el('small',`${e.occurrences}x no original · ${e.translatedCount}x na tradução${e.source?` · fonte: ${e.source}`:''}${e.forbidden.length?` · não usar: ${e.forbidden.join(', ')}`:''}`));
     for(const ex of e.examples.slice(0,2))v.append(el('small',`“${ex.source}”`),...(ex.translation?[el('small',`“${ex.translation}”`)]:[]));
@@ -812,7 +856,7 @@ function renderPrintCard(project){
  const build=async()=>{
   const leitura=await load('leitura'),api=await load('api');
   const chapters=state.chapters.length?state.chapters:api.splitChapters(api.translatedPages(project));
-  return leitura.printHtml({title:(project.pdfName||'Livro traduzido').replace(/\.pdf$/i,''),chapters,gutterMm:state.gutterMm,duplex:true});
+  return leitura.printHtml({title:(project.pdfName||'Livro traduzido').replace(/\.pdf$/i,''),chapters,gutterMm:state.gutterMm,duplex:true,lang:project.targetLanguage||state.target});
  };
  row.append(button('Abrir para imprimir',async()=>{
    const html=await build();const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
@@ -862,7 +906,7 @@ function renderAnnotationsCard(project){
  const open=state.annotations.filter(a=>a.status!=='resolvida');
  card.append(el('strong',`Anotações de revisão (${open.length} ${plural(open.length,'aberta','abertas')})`),
   el('small','Marque um trecho da tradução, comente o que está errado e mande todas as notas para a sua IA corrigir de uma vez só. As anotações ficam neste aparelho; exporte para guardar ou mandar para outra pessoa.'));
- const excerpt=el('textarea');excerpt.rows=3;excerpt.placeholder='Trecho marcado (selecione no leitor acima e aperte “Usar seleção”, ou cole aqui)…';
+ const excerpt=noTranslate(el('textarea'));excerpt.rows=3;excerpt.placeholder='Trecho marcado (selecione no leitor acima e aperte “Usar seleção”, ou cole aqui)…';
  excerpt.value=state.noteExcerpt;excerpt.oninput=()=>state.noteExcerpt=excerpt.value;
  const comment=el('textarea');comment.rows=2;comment.placeholder='Comentário: o que corrigir e por quê…';
  comment.value=state.noteComment;comment.oninput=()=>state.noteComment=comment.value;
@@ -883,8 +927,8 @@ function renderAnnotationsCard(project){
  card.append(excerpt,comment,kind,row);
  for(const a of state.annotations){
   const box=el('div',null,'verbete');
-  box.append(el('strong',`[${a.kind}] ${a.status}`),el('small',`“${a.excerpt}”`),el('small',a.comment));
-  if(a.correction)box.append(el('small',`Correção: “${a.correction}”`));
+  box.append(el('strong',`[${a.kind}] ${a.status}`),noTranslate(el('small',`“${a.excerpt}”`)),noTranslate(el('small',a.comment)));
+  if(a.correction)box.append(noTranslate(el('small',`Correção: “${a.correction}”`)));
   box.append(button('Apagar nota',()=>{state.annotations=state.annotations.filter(x=>x.id!==a.id);saveAnnotations();render()},'secondary'));
   card.append(box);
  }
@@ -1054,8 +1098,8 @@ function renderBookToolsCard(){
   row.append(el('strong',`Parte ${i+1} · páginas ${part.start}–${part.end} · ${part.status}`));
   // GUI CAT no celular: original em cima (glossário destacado e
   // tocável), tradução editável embaixo, prévia da memória.
-  const original=el('div',null,'cat-original');
-  const termInfo=el('small',null,'cat-term-info');
+  const original=noTranslate(el('div',null,'cat-original'));
+  const termInfo=noTranslate(el('small',null,'cat-term-info'));
   const terms=(project.glossary||[]).filter(g=>g.original&&part.source.toLowerCase().includes(g.original.toLowerCase()))
    .sort((a,b)=>b.original.length-a.original.length);
   if(terms.length){
@@ -1066,8 +1110,8 @@ function renderBookToolsCard(){
     else original.append(document.createTextNode(piece));
    }
   }else original.textContent=part.source;
-  const edited=el('textarea');edited.rows=5;edited.value=part.translation||'';
-  const memoryPreview=el('div',null,'cat-memory');
+  const edited=noTranslate(el('textarea'));edited.rows=5;edited.value=part.translation||'';
+  const memoryPreview=noTranslate(el('div',null,'cat-memory'));
   load('memoria').then(async m=>{
    if(!memoryPreview.isConnected)return;
    const segs=await m.memoryStore.list().catch(()=>[]);
@@ -1090,7 +1134,7 @@ function renderBookToolsCard(){
  });
  review.append(button('Reexportar nos formatos marcados',async()=>{
   try{const api=await load('api');state.status='Reexportando…';render();
-   const files=await api.exportBookFormats(project,state.formats.length?state.formats:['pdf']);
+   const files=await api.exportBookFormats(project,state.formats.length?state.formats:['pdf'],pdfExportOptions());
    for(const f of files)download(f.name,f.data,f.mime);
    state.status=`Reexportado: ${files.map(f=>f.name).join(', ')}.`;
   }catch(e){state.status=e.message}render();
@@ -1098,7 +1142,7 @@ function renderBookToolsCard(){
  wrap.append(review);
  // Glossário vivo + conferência, calculados na hora do projeto atual.
  const tools=el('div',null,'card');tools.append(el('strong','Glossário vivo e conferência'));
- const glossBox=el('div'),checkBox=el('div');
+ const glossBox=noTranslate(el('div')),checkBox=noTranslate(el('div'));
  tools.append(glossBox,checkBox);
  load('memoria').then(m=>{
   if(!glossBox.isConnected)return;
@@ -1215,7 +1259,7 @@ function render(){
    el('small','4. Língua da tradução'),target,goBtn,
    el('small','Um botão só: traduz, audita o glossário, corrige e baixa o livro diagramado.'),el('small','Fila retomável guardada neste aparelho: capítulo pronto não traduz de novo.'),el('small','Em lote: suba vários capítulos de uma vez (CBZ, ZIP ou PDF por capítulo, ou um ZIP com uma pasta por capítulo). A fila traduz capítulo por capítulo, baixa cada um quando fica pronto e não perde o resto se um falhar.'));
   const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)},'secondary');b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}
-  c.append(card,moreOptions('Mais opções: tipo, aprender, exemplo pronto e compartilhar',grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
+  c.append(card,moreOptions('Mais opções: tipo, aprender, exemplo pronto e compartilhar',...ocrToggleNodes(),grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
  }
  if(state.scene===1){
   const grid=el('div',null,'grid');
@@ -1241,6 +1285,7 @@ function render(){
    const reviewLabel=el('label');const reviewToggle=el('input');reviewToggle.type='checkbox';reviewToggle.checked=state.reviewOcr;reviewToggle.onchange=()=>state.reviewOcr=reviewToggle.checked;reviewLabel.append(reviewToggle,document.createTextNode(' Conferir OCR/tradução de cada página antes de desenhar'));
    card.append(reviewLabel);
   }
+  if((state.type||'livro')==='livro')card.append(...ocrToggleNodes());
   c.append(card);
  }
  if(state.scene===3)for(const [label,key] of (state.type==='aprender'?[['Língua do livro ou tema','source'],['Língua em que quer aprender','target']]:[['Língua do livro','source'],['Língua da tradução','target']])){
@@ -1262,6 +1307,28 @@ function render(){
    labelEl.append(box,texts);formatsTable.append(labelEl);
   }
   paintFormats();formatsCard.append(formatsTable,formatSummary);
+  // Perfil do PDF + rodapé de crédito: só na tela final, junto da
+  // exportação (a primeira página perfeita não muda).
+  const profileLabel=el('label',null,'pdf-profile-label');
+  const profileSelect=el('select');profileSelect.className='pdf-profile';
+  profileSelect.setAttribute('aria-label','Perfil do PDF');
+  for(const [value,label] of [['digital','Digital (tela)'],['caseira','Impressão caseira (frente e verso)'],['grafica','Gráfica (sangria e marcas)'],['booklet','Booklet (livreto grampeado)']]){
+   const option=el('option',label);option.value=value;profileSelect.append(option);
+  }
+  profileSelect.value=state.pdfProfile;
+  profileSelect.onchange=()=>{state.pdfProfile=profileSelect.value;render()};
+  profileLabel.append(el('span','Perfil do PDF'),profileSelect);
+  const creditLabel=el('label',null,'pdf-credit-label');
+  const creditBox=el('input');creditBox.type='checkbox';creditBox.checked=state.showCreditFooter;
+  creditBox.setAttribute('aria-label','Mostrar rodapé de crédito na página de créditos');
+  creditBox.onchange=()=>state.showCreditFooter=creditBox.checked;
+  creditLabel.append(creditBox,document.createTextNode(' Mostrar rodapé de crédito na página de créditos'));
+  formatsCard.append(profileLabel,
+   el('small','Vale só para o PDF diagramado. Caseira é o padrão de sempre: margem espelhada para frente e verso, sem sangria.'),
+   ...(state.pdfProfile==='booklet'?[el('small','Booklet: imprima em modo livreto (booklet), 2 páginas por folha (2-up), frente e verso na borda curta, e grampeie no meio.')]:[]),
+   creditLabel);
+  const preflightSummary=renderPreflightSummary();
+  if(preflightSummary)formatsCard.append(preflightSummary);
   if(state.review)c.append(renderReviewCard());
   if(state.type==='aprender')c.append(renderLearnCard());
   else if((state.type||'livro')==='livro')c.append(formatsCard,moreOptions('Mais opções do livro: audiolivro, leitor, revisão e ferramentas',renderAudiobookCard(),renderReaderCard(),renderBookToolsCard()));
@@ -1274,7 +1341,7 @@ function render(){
  }
  document.querySelectorAll('input[placeholder]:not([aria-label]),textarea[placeholder]:not([aria-label])').forEach(i=>i.setAttribute('aria-label',i.placeholder));
  if(dlg.scrollTop!==scrollTop)dlg.scrollTop=scrollTop;
- try{localStorage.setItem('tradutor-estado-v1',JSON.stringify({scene:state.scene,type:state.type,source:state.source,target:state.target,learnTopic:state.learnTopic,learnGoal:state.learnGoal,formats:state.formats}))}catch{}
+ try{localStorage.setItem('tradutor-estado-v1',JSON.stringify({scene:state.scene,type:state.type,source:state.source,target:state.target,learnTopic:state.learnTopic,learnGoal:state.learnGoal,formats:state.formats,pdfProfile:state.pdfProfile,showCreditFooter:state.showCreditFooter}))}catch{}
 }
 
 // Glossário das referências (antes copiado nos 3 fluxos). generate=true só
@@ -1344,7 +1411,7 @@ function renderAgents(){
  const done=parts.map((part,i)=>[part,i]).filter(([part])=>part.translation);
  if(done.length){
   const [part,i]=done[done.length-1];
-  const doc=el('div',null,'agent-doc');
+  const doc=noTranslate(el('div',null,'agent-doc'));
   doc.append(el('strong',`Documento — parte ${i+1} (páginas ${part.start}–${part.end})`));
   const pre=el('pre',String(part.translation).replace(/<!-- página \d+ -->/g,'').trim().slice(-1200));
   doc.append(pre);card.append(doc);
@@ -1442,7 +1509,7 @@ async function start(){
  if(!translate.length&&parts.length&&parts.every(x=>x.translation)){
   try{showStatus('Exportando o livro já traduzido nos formatos marcados…');
    const api=await load('api');
-   const files=await api.exportBookFormats(state.project,state.formats.length?state.formats:['pdf']);
+   const files=await api.exportBookFormats(state.project,state.formats.length?state.formats:['pdf'],pdfExportOptions());
    for(const f of files){download(f.name,f.data,f.mime);stats('exportou',{tipo:'livro',formato:f.name.split('.').pop()})}
    state.progress=100;showStatus(`Pronto: baixei ${files.map(f=>f.name).join(', ')}. Para o seu livro, volte ao início, escolha o tipo e faça upload marcando “Traduzir”.`);
   }catch(e){showStatus('Parou aqui: '+e.message)}
@@ -1508,15 +1575,31 @@ async function start(){
    if(books.length>1){state.status=`Livros em lote: livro ${bookIndex+1} de ${books.length} (${bookFile.name})...`;render()}
    try{
     const d=await extractPdfDocument(bookFile,{onProgress:({page,total})=>{if(page%10===0||page===total){state.status=`Lendo o livro: página ${page} de ${total}…`;state.progress=10+Math.round(page/total*20);render()}}});
-    const pages=d.pages,sizes=d.pageSizes,layoutPages=d.layoutPages||[];
+    let pages=d.pages;const sizes=d.pageSizes,layoutPages=d.layoutPages||[];
+    // Escaneado/só imagem: detectado na extração. OCR só se a pessoa
+    // ligou em Mais opções (desligado por padrão); livro inteiro sem
+    // texto e sem OCR para aqui — traduzir vazio seria inventar.
+    const scanned=d.scannedPages||[];let ocrInfo=null,ocrNote='';
+    if(scanned.length&&!state.ocrScanned&&pages.every(t=>String(t||'').trim().length<20))
+     throw new Error(`Este PDF parece escaneado/só imagem: ${scanned.length} páginas sem texto extraível. Ligue “OCR das páginas escaneadas do livro” em Mais opções na primeira página e aperte Traduzir de novo — sem OCR não há texto para traduzir, e a IA não deve inventar.`);
+    if(scanned.length&&state.ocrScanned){
+     state.status=`OCR de ${scanned.length} páginas escaneadas — pode levar minutos, página a página neste aparelho…`;render();
+     const {ocrScannedPdfPages}=await load('manga');
+     const results=await ocrScannedPdfPages(bookFile,{pageNumbers:scanned,sourceLanguage:state.source,
+      onProgress:({index,total})=>{state.status=`OCR da página escaneada ${index} de ${total} — pode demorar, página a página neste aparelho…`;state.progress=30+Math.round(index/total*5);render()}});
+     ocrInfo=api.mergeOcrPages(pages,results);pages=ocrInfo.pages;
+     if(ocrInfo.ocrPages.length)ocrNote+=` OCR: ${ocrInfo.ocrPages.length} páginas escaneadas reconhecidas e marcadas para conferir.`;
+     if(ocrInfo.failed.length)ocrNote+=` ${ocrInfo.failed.length} páginas escaneadas sem texto reconhecido para conferir.`;
+    }else if(scanned.length)ocrNote=` ${scanned.length} páginas escaneadas ficaram sem texto (OCR desligado em Mais opções).`;
     const online=await researchOnlineSources(bookFile.name.replace(/\.pdf$/i,'')).catch(()=>[]);
     const glossary=pair?pair.merge(pair.terms,await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')})):await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')});
     const project=createProject({pages,glossary,pdfName:bookFile.name});
     project.pageSizes=sizes;project.layoutPages=layoutPages;project.targetLanguage=state.target;
+    if(ocrInfo){project.ocrPages=ocrInfo.ocrPages;project.ocrFailed=ocrInfo.failed}
     const reused=memoria.applyMemory(project,await memoria.memoryStore.list().catch(()=>[]),state.target);
     if(reused)state.status=`Memória local reaproveitou ${reused} ${plural(reused,'parte','partes')} já traduzida${reused===1?'':'s'}. Traduzindo o resto…`;
     state.project=project;
-    const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,...teacherOptions(),sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase,round,issues,status})=>{agentEvent(phase==='loop'?'corrigir':phase==='auditando'||phase==='concordancia'?'auditar':'traduzir',phase==='loop'?`corrigindo a parte ${part} (rodada ${round}, ${issues} problemas)`:phase==='auditando'?'auditando glossário e concordância':phase==='concordancia'?'conferindo concordância final':status==='conferida'?`parte ${part} pronta`:status==='com problema'?`parte ${part} com problema, vai pra auditoria`:`traduzindo a parte ${part}`,part,total);const bp=state.project?.parts?.[part-1];if(bp){if(phase==='loop')bp._board='corrigindo';else if(status==='traduzindo')bp._board='traduzindo';else if(status==='conferida')bp._board='pronto';else if(status==='com problema')bp._board='auditando'}if(phase==='auditando'){state.progress=92;state.status='Auditando glossário e concordância de todas as partes…';for(const q of state.project?.parts||[])if(q.translation&&q._board!=='pronto')q._board='auditando'}else if(phase==='loop'){state.progress=94;state.status=`Loop verificar-corrigir, rodada ${round}: corrigindo a parte ${part} (${issues} ${plural(issues,'problema','problemas')} na auditoria)…`}else if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;if(!autoSaveOff(localStorage))memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});render()}});
+    const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,...teacherOptions(),sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],profile:state.pdfProfile,showCreditFooter:state.showCreditFooter,onProgress:({part,total,phase,round,issues,status})=>{agentEvent(phase==='loop'?'corrigir':phase==='auditando'||phase==='concordancia'?'auditar':'traduzir',phase==='loop'?`corrigindo a parte ${part} (rodada ${round}, ${issues} problemas)`:phase==='auditando'?'auditando glossário e concordância':phase==='concordancia'?'conferindo concordância final':status==='conferida'?`parte ${part} pronta`:status==='com problema'?`parte ${part} com problema, vai pra auditoria`:`traduzindo a parte ${part}`,part,total);const bp=state.project?.parts?.[part-1];if(bp){if(phase==='loop')bp._board='corrigindo';else if(status==='traduzindo')bp._board='traduzindo';else if(status==='conferida')bp._board='pronto';else if(status==='com problema')bp._board='auditando'}if(phase==='auditando'){state.progress=92;state.status='Auditando glossário e concordância de todas as partes…';for(const q of state.project?.parts||[])if(q.translation&&q._board!=='pronto')q._board='auditando'}else if(phase==='loop'){state.progress=94;state.status=`Loop verificar-corrigir, rodada ${round}: corrigindo a parte ${part} (${issues} ${plural(issues,'problema','problemas')} na auditoria)…`}else if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;if(!autoSaveOff(localStorage))memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});render()}});
     for(const q of project.parts)q._board=q.status==='com problema'?'auditando':'pronto';
     state.chapters=result.chapters||[];
     if(!autoSaveOff(localStorage))await memoria.memoryStore.saveAll(memoria.segmentsFromProject(project,state.target)).catch(()=>{});
@@ -1526,7 +1609,7 @@ async function start(){
     if(!autoSaveOff(localStorage))await fila.queueStore.markDone({id:bookId,kind:'livro',title:bookFile.name,pages:pages.length}).catch(()=>{});
     booksDone++;
     const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
-    state.lastBookStatus=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${result.loop?` Loop verificar-corrigir: ${result.loop.ok?'auditoria aprovada':`${result.loop.issues.length} ${plural(result.loop.issues.length,'problema restante','problemas restantes')} no relatório`} (${result.loop.aiCalls} ${plural(result.loop.aiCalls,'chamada','chamadas')} de correção à sua IA).`:''}${degraded?` Atenção: ${degraded} ${plural(degraded,'página degradou','páginas degradaram')} na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`;
+    state.lastBookStatus=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${result.loop?` Loop verificar-corrigir: ${result.loop.ok?'auditoria aprovada':`${result.loop.issues.length} ${plural(result.loop.issues.length,'problema restante','problemas restantes')} no relatório`} (${result.loop.aiCalls} ${plural(result.loop.aiCalls,'chamada','chamadas')} de correção à sua IA).`:''}${degraded?` Atenção: ${degraded} ${plural(degraded,'página degradou','páginas degradaram')} na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`+ocrNote;
    }catch(error){
     if(books.length===1)throw error;
     booksFailed.push(`${bookFile.name}: ${error.message}`);
@@ -1577,6 +1660,10 @@ async function applyLanguage(code,{save=false}={}){
  const uniao=$('uniao-link');if(uniao)uniao.href=`funcionalidades.html?lang=${code}`;
  if(save)try{localStorage.setItem(LANGUAGE_STORAGE_KEY,code)}catch{}
  if(isOwnLanguage(code)){
+  // Veio de língua fora das 34 com o Google ligado? Desliga/remove o
+  // widget; se ele já reescreveu o DOM, removeGoogleFallback recarrega
+  // uma vez (escolha já guardada acima) e não pintamos por cima.
+  if(removeGoogleFallback().reloaded)return;
   dict=await loadDictionary(code);
   ptMap={};
   // Mapa inteiro: todas as chaves da fonte pt (keys.json), não só os

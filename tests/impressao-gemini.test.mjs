@@ -1,0 +1,321 @@
+// Impressão (revisão Gemini + perfis/booklet/guarani/preflight), tudo
+// sintético com pdf-lib falso que grava cada desenho — nenhum dado real.
+// Rodar: node tests/impressao-gemini.test.mjs
+import assert from 'node:assert';
+import {
+  createDocument, parseMarkdownBlocks, parseInlineRuns, stripInline,
+  layoutBookPage, layoutContinuationPage, renderPdfDocument,
+  normalizePrintOptions, printPageGeometry, mirroredPageMargins,
+  PDF_PROFILES, bookletImpositionOrder, buildPhysicalPlan,
+  preflightDocument, imagePixelSize, hyphenationPoints, langCode, wrapLines
+} from '../assets/layout.js';
+import { exportHtml, exportDocx, exportTxt, inlineHtml } from '../assets/exportar.js';
+
+const measure = (t, size = 10, bold) => t.length * size * (bold ? 0.58 : 0.5);
+
+// ---------- pdf-lib falso ----------
+function fakePdfLib() {
+  const state = { pages: [], outline: [], annots: [] };
+  const fontOf = name => ({ name, widthOfTextAtSize: (t, s) => t.length * s * (/Bold/.test(name) ? 0.58 : 0.5) });
+  const lib = {
+    StandardFonts: Object.fromEntries(['Helvetica', 'HelveticaBold', 'HelveticaOblique',
+      'HelveticaBoldOblique', 'Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique',
+      'TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'].map(n => [n, n])),
+    rgb: (r, g, b) => ({ type: 'rgb', r, g, b }),
+    grayscale: v => ({ type: 'gray', v }),
+    degrees: d => d,
+    PDFName: { of: n => n }, PDFString: { of: s => s },
+    PDFDocument: {
+      create: async () => ({
+        setTitle() {}, setAuthor() {}, setSubject() {}, setKeywords() {},
+        setProducer() {}, setCreator() {}, setLanguage() {}, registerFontkit() {},
+        embedFont: async name => fontOf(String(name)),
+        embedPng: async () => ({}), embedJpg: async () => ({}),
+        addPage: ([w, h]) => {
+          const page = { width: w, height: h, texts: [], lines: [], rects: [], images: [],
+            boxes: {}, ref: { page: state.pages.length },
+            drawText: (text, opts) => page.texts.push({ text, ...opts }),
+            drawLine: opts => page.lines.push(opts),
+            drawRectangle: opts => page.rects.push(opts),
+            drawImage: (img, opts) => page.images.push(opts),
+            node: { set: (k, v) => { page.boxes[k] = v; }, Annots: () => null } };
+          state.pages.push(page);
+          return page;
+        },
+        context: { obj: v => v, flateStream: (s, d) => d,
+          register: annot => { state.annots.push(annot); return annot; },
+          nextRef: () => ({}), assign: (ref, dict) => state.outline.push(dict) },
+        catalog: { set() {} },
+        save: async () => new Uint8Array([37, 80, 68, 70])
+      })
+    }
+  };
+  return { lib, state };
+}
+const pageOf = (md, extra = {}) => ({ width: 595, height: 842, columns: 2, images: [],
+  blocks: parseMarkdownBlocks(md), ...extra });
+const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart(4, '0')}`).join(' ');
+
+// ---------- 1) reflow: fonte mínima + continuação sem perder linha ----------
+{
+  const page = pageOf(`# Capítulo\n\n${tokens(1600)}`);
+  const layout = layoutBookPage(page, measure);
+  assert.ok(layout.fontSize >= 8.5, `fonte ${layout.fontSize} abaixo do mínimo`);
+  assert.ok(layout.overflowLines > 0, 'excedente esperado');
+  assert.ok(layout.placed.filter(l => l.text).every(l => l.size >= 8.5));
+  // Placed + overflow + continuações contêm cada token exatamente 1 vez.
+  let rest = layout.overflow, all = [...layout.placed], guard = 0;
+  while (rest.length && guard++ < 10) {
+    const cont = layoutContinuationPage(page, rest, measure, { pageIndex: guard });
+    all.push(...cont.placed); rest = cont.overflow;
+  }
+  assert.equal(rest.length, 0);
+  const seen = all.map(l => (l.dropCap || '') + l.text).join(' ').match(/tok\d{4}/g) || []; // capitular conta
+  assert.equal(seen.length, 1600);
+  assert.equal(new Set(seen).size, 1600);
+  // Quando cabe: página por página, sem overflow, fonte maior.
+  const small = layoutBookPage(pageOf('# Título\n\nTexto curto que cabe.'), measure);
+  assert.ok(small.fits && small.overflowLines === 0 && small.fontSize > 8.5);
+  // Tabela/caixa também respeitam o mínimo efetivo.
+  const dense = layoutBookPage(pageOf(`> ${tokens(200)}\n\n| A | B |\n|---|---|\n| ${tokens(60)} | ${tokens(60)} |`), measure);
+  assert.ok([...dense.placed, ...dense.overflow].filter(l => l.text).every(l => l.size >= 8.5));
+}
+
+// ---------- render: reflow renumera, sumário/marcador apontam p/ física ----------
+{
+  const doc = createDocument({ title: 'Sintético', pages: [
+    pageOf('Capítulo Um .... 2\n\nCapítulo Dois .... 3'),
+    pageOf(`# Capítulo Um\n\n${tokens(1600)}`),
+    pageOf('# Capítulo Dois\n\nFim do livro sintético. Veja a página 2.')
+  ] });
+  const { lib, state } = fakePdfLib();
+  const { report, pageMap, preflight } = await renderPdfDocument(doc, lib, {});
+  assert.ok(state.pages.length > 3, 'continuação inserida');
+  assert.equal(pageMap.filter(p => p.kind === 'continuation').length, state.pages.length - 3);
+  assert.ok(report.some(r => /refluído/.test(r) && /nenhuma linha perdida/.test(r)));
+  assert.ok(report.some(r => /Sumário: "Capítulo Dois" apontava p\/ 3, recalculado p\/ página física \d+/.test(r)), report.join('\n'));
+  const drawn = state.pages.flatMap(pg => pg.texts.map(t => t.text)).join(' ');
+  assert.equal((drawn.replace('ok0000', 'tok0000').match(/tok\d{4}/g) || []).length, 1600, 'nenhum token perdido no PDF');
+  // Fólios físicos sequenciais (sem repetir número do original).
+  const folios = state.pages.map(pg => pg.texts.filter(t => /^\d+$/.test(t.text) && t.y < 40).map(t => t.text));
+  assert.deepEqual(folios.map(f => f[0]), state.pages.map((_, i) => String(i + 1)));
+  // Marcador do Capítulo Dois aponta p/ a última página física.
+  const dois = state.outline.find(d => d.Title === 'Capítulo Dois');
+  assert.equal(dois.Dest[0].page, state.pages.length - 1);
+  assert.equal(preflight.summary.continuations, state.pages.length - 3);
+  assert.ok(preflight.checks.some(c => c.id === 'overflow' && c.level === 'aviso'));
+}
+
+// ---------- 2) margem espelhada lombada par/ímpar ----------
+{
+  const recto = mirroredPageMargins({ width: 595, margin: 42, pageIndex: 0 });
+  const verso = mirroredPageMargins({ width: 595, margin: 42, pageIndex: 1 });
+  assert.ok(recto.left > recto.right && verso.right > verso.left);
+  assert.equal(recto.left + recto.right, verso.left + verso.right, 'mancha mantém largura');
+  const a = layoutBookPage(pageOf('Texto da página ímpar sintética.'), measure, { pageIndex: 0 });
+  const b = layoutBookPage(pageOf('Texto da página par sintética.'), measure, { pageIndex: 1 });
+  assert.ok(a.marginLeft > a.marginRight && b.marginRight > b.marginLeft);
+  assert.equal(a.columnWidth, b.columnWidth);
+  const off = layoutBookPage(pageOf('Texto sem espelhar.'), measure, { mirroredMargins: false });
+  assert.equal(off.marginLeft, off.marginRight);
+}
+
+// ---------- 3) sangria/marcas/TrimBox opt-in ----------
+{
+  const page = pageOf('# Título\n\nTexto sintético.');
+  const plain = printPageGeometry(page, {});
+  assert.equal(plain.mediaWidth, plain.trimWidth, 'padrão não muda a folha');
+  const bleed = printPageGeometry(page, { printMarks: true });
+  assert.ok(Math.abs(bleed.bleedMm - 3) < 1e-9 && bleed.mediaWidth > bleed.trimWidth);
+  assert.ok(bleed.trimBox[0] > bleed.bleedBox[0] && bleed.bleedBox[2] > bleed.trimBox[2]);
+  const doc = createDocument({ pages: [pageOf('# Título\n\nTexto sintético com arte encostada.',
+    { images: [{ x: 0, y: 0, width: 595, height: 200, bytes: new Uint8Array([1, 2]), format: 'png', name: 'arte' }] })] });
+  const off = fakePdfLib();
+  await renderPdfDocument(doc, off.lib, {});
+  assert.equal(off.state.pages[0].width, 595);
+  assert.equal(off.state.pages[0].boxes.TrimBox, undefined, 'sem TrimBox no padrão');
+  const on = fakePdfLib();
+  const { report } = await renderPdfDocument(doc, on.lib, { printMarks: true });
+  assert.ok(on.state.pages[0].width > 595 && on.state.pages[0].boxes.TrimBox && on.state.pages[0].boxes.BleedBox);
+  assert.ok(on.state.pages[0].lines.length >= 8, 'marcas de corte nos 4 cantos');
+  assert.ok(on.state.pages[0].images[0].x < on.state.pages[0].boxes.TrimBox[0], 'arte estende até a sangria');
+  assert.ok(report.some(r => /sangria 3mm \+ marcas/.test(r)));
+}
+
+// ---------- 4) negrito/itálico inline preservados ----------
+{
+  const blocks = parseMarkdownBlocks('Texto **forte aqui** e *leve* e ***ambos*** e `codigo` fim.');
+  assert.ok(blocks[0].text.includes('**forte aqui**'), 'marcador fica no bloco');
+  const runs = parseInlineRuns(blocks[0].text);
+  assert.ok(runs.some(r => r.text === 'forte aqui' && r.bold && !r.italic));
+  assert.ok(runs.some(r => r.text === 'leve' && r.italic && !r.bold));
+  assert.ok(runs.some(r => r.text === 'ambos' && r.bold && r.italic));
+  assert.equal(stripInline(blocks[0].text), 'Texto forte aqui e leve e ambos e codigo fim.');
+  assert.equal(parseInlineRuns('2 * 3 = 6')[0].text, '2 * 3 = 6', 'asterisco solto é literal');
+  const layout = layoutBookPage(pageOf('Texto **forte** e *leve* na coluna sintética do livro.'), measure);
+  const line = layout.placed.find(l => l.text.includes('forte'));
+  assert.ok(!line.text.includes('*') && line.runs.some(r => r.bold) && line.runs.some(r => r.italic));
+  const doc = createDocument({ pages: [pageOf('Texto **forte** e *leve* e ***ambos*** sintético.')] });
+  const { lib, state } = fakePdfLib();
+  await renderPdfDocument(doc, lib, {});
+  const fontsUsed = state.pages[0].texts.map(t => t.font.name);
+  assert.ok(fontsUsed.includes('HelveticaBold') && fontsUsed.includes('HelveticaOblique')
+    && fontsUsed.includes('HelveticaBoldOblique'), fontsUsed.join(','));
+  // Exportadores: HTML/DOCX com marcação, TXT sem marcador cru.
+  assert.ok(inlineHtml('a **b** *c*').includes('<strong>b</strong>'));
+  assert.ok(exportHtml(doc).includes('<strong>forte</strong>') && exportHtml(doc).includes('<em>leve</em>'));
+  const docx = new TextDecoder().decode(exportDocx(doc));
+  assert.ok(docx.includes('<w:b/>') && docx.includes('<w:i/>') && !docx.includes('**forte**'));
+  assert.ok(!exportTxt(doc).includes('**'));
+}
+
+// ---------- 5) preto puro no miolo ----------
+{
+  const doc = createDocument({ pages: [pageOf('# Título\n\nCorpo sintético do miolo.'),
+    pageOf('Segunda página sintética.')] });
+  const on = fakePdfLib();
+  await renderPdfDocument(doc, on.lib, {});
+  const body = on.state.pages[0].texts.find(t => t.text.includes('Corpo'));
+  assert.deepEqual(body.color, { type: 'gray', v: 0 });
+  const off = fakePdfLib();
+  await renderPdfDocument(doc, off.lib, { pureBlack: false });
+  assert.equal(off.state.pages[0].texts.find(t => t.text.includes('Corpo')).color.type, 'rgb');
+}
+
+// ---------- 6) rodapé de crédito configurável ----------
+{
+  const doc = createDocument({ pages: [pageOf('Capa sintética.'), pageOf('Créditos sintéticos.'),
+    pageOf('Miolo sintético.')] });
+  const creditOn = async options => {
+    const { lib, state } = fakePdfLib();
+    await renderPdfDocument(doc, lib, { creditFooter: 'CRÉDITO TESTE', ...options });
+    return state.pages.map(pg => pg.texts.some(t => t.text.includes('CREDITO') || t.text.includes('CRÉDITO')));
+  };
+  assert.deepEqual(await creditOn({}), [false, true, false], 'padrão: só página 2');
+  assert.deepEqual(await creditOn({ showCreditFooter: false }), [false, false, false]);
+  assert.deepEqual(await creditOn({ creditFooterMode: 'none' }), [false, false, false]);
+  assert.deepEqual(await creditOn({ creditFooterMode: 'all' }), [true, true, true]);
+  assert.deepEqual(await creditOn({ creditsPage: 2 }), [false, false, true]);
+}
+
+// ---------- perfis digital/caseira/gráfica/booklet ----------
+{
+  assert.equal(normalizePrintOptions({}).profile, null, 'sem perfil = padrão seguro');
+  assert.equal(normalizePrintOptions({}).bleedMm, 0);
+  const digital = normalizePrintOptions({ profile: 'digital' });
+  assert.ok(!digital.mirroredMargins && !digital.bleedMm && !digital.cropMarks);
+  const caseira = normalizePrintOptions({ profile: 'caseira' });
+  assert.ok(caseira.mirroredMargins && !caseira.bleedMm && !caseira.cropMarks);
+  const grafica = normalizePrintOptions({ profile: 'gráfica' });
+  assert.ok(grafica.bleedMm === 3 && grafica.cropMarks && grafica.trimBox && grafica.bleedBox);
+  const booklet = normalizePrintOptions({ profile: 'booklet' });
+  assert.ok(booklet.mirroredMargins && booklet.imposition === 'booklet');
+  assert.ok(normalizePrintOptions({ profile: 'grafica', bleedMm: 0 }).bleedMm === 0,
+    'opção explícita vence o preset');
+  assert.ok(PDF_PROFILES.digital.label && PDF_PROFILES.booklet.label);
+  assert.deepEqual(bookletImpositionOrder(8).map(i => i + 1), [8, 1, 2, 7, 6, 3, 4, 5]);
+  assert.deepEqual(bookletImpositionOrder(4).map(i => i + 1), [4, 1, 2, 3]);
+}
+{
+  // Booklet: 6 páginas lógicas -> 8 físicas (2 brancas), ordem imposta,
+  // fólio lógico preservado, branca sem número.
+  const doc = createDocument({ title: 'Booklet', pages: Array.from({ length: 6 }, (_, i) =>
+    pageOf(`# Capítulo ${i + 1}\n\nConteúdo sintético da página ${i + 1}.`)) });
+  const built = buildPhysicalPlan(doc, { profile: 'booklet' });
+  assert.equal(built.plan.length, 8);
+  assert.equal(built.blankPages, 2);
+  assert.deepEqual([...built.plan].sort((a, b) => a.outputIndex - b.outputIndex)
+    .map(e => e.kind === 'blank' ? 'branca' : e.physicalIndex + 1),
+    ['branca', 1, 2, 'branca', 6, 3, 4, 5]);
+  const { lib, state } = fakePdfLib();
+  const { pageMap, report, preflight } = await renderPdfDocument(doc, lib, { profile: 'booklet' });
+  assert.equal(state.pages.length, 8);
+  assert.ok(state.pages[1].texts.some(t => t.text.includes('Capítulo 1')), 'saída 2 = página lógica 1');
+  assert.ok(!state.pages[0].texts.some(t => /^\d+$/.test(t.text)), 'branca sem fólio');
+  const folioSaida2 = state.pages[1].texts.find(t => /^\d+$/.test(t.text) && t.y < 40);
+  assert.equal(folioSaida2.text, '1', 'fólio lógico, não o de saída');
+  assert.equal(pageMap.find(p => p.physicalPage === 1).outputPage, 2);
+  assert.ok(report.some(r => /Booklet: imposição/.test(r)));
+  assert.equal(preflight.summary.blankPages, 2);
+  // Marcador aponta p/ a página de saída onde o capítulo foi impresso.
+  const cap1 = state.outline.find(d => d.Title === 'Capítulo 1');
+  assert.equal(cap1.Dest[0].page, 1);
+  // Digital: sem margem espelhada no desenho.
+  const dig = fakePdfLib();
+  await renderPdfDocument(createDocument({ pages: [pageOf('Texto digital sintético.')] }),
+    dig.lib, { profile: 'digital' });
+  const x = Math.min(...dig.state.pages[0].texts.map(t => t.x));
+  assert.ok(Math.abs(x - 595 * 0.07) < 1, `margem simétrica no digital, x=${x}`);
+}
+
+// ---------- hifenização guarani segura ----------
+{
+  assert.equal(langCode('guarani'), 'gn');
+  assert.deepEqual(hyphenationPoints('avañeẽ', 'gn'), [3]); // ava-ñeẽ, nasal intacta
+  assert.deepEqual(hyphenationPoints('mbohapy', 'guarani'), [3]); // mbo-hapy, mb intacto
+  assert.deepEqual(hyphenationPoints("mba'e", 'gn'), []); // glotal não separa
+  assert.deepEqual(hyphenationPoints('acheva', 'gn'), []); // ch não parte, resto curto
+  for (const word of ['ñeẽrendá', 'porãite', 'jajapo', 'guaraní']) {
+    for (const point of hyphenationPoints(word, 'gn')) {
+      const head = word.slice(0, point), tail = word.slice(point);
+      assert.ok(!/(c|m|n|r)$/i.test(head) || !/^(h|b|d|g|t|r)/i.test(tail),
+        `dígrafo partido em ${word}@${point}`);
+      assert.ok(!head.endsWith("'") && !tail.startsWith("'"), `glotal partida em ${word}`);
+    }
+  }
+  const lines = wrapLines('avañeẽ mbohapy porãite jajapo ñeẽrendá', 60,
+    t => t.length * 5, { language: 'guarani' });
+  for (const line of lines) {
+    assert.ok(!/(c|m|n)-$/.test(line) && !line.endsWith("'-"), `quebra insegura: ${line}`);
+  }
+  assert.ok(hyphenationPoints('tradução', 'pt').length >= 1, 'pt segue hifenizando');
+}
+
+// ---------- preflight visual ----------
+{
+  const png = (w, h) => {
+    const b = new Uint8Array(33);
+    b.set([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A], 0);
+    const v = new DataView(b.buffer);
+    v.setUint32(16, w); v.setUint32(20, h);
+    return b;
+  };
+  assert.deepEqual(imagePixelSize({ bytes: png(600, 400) }), { width: 600, height: 400 });
+  const doc = createDocument({ pages: [
+    pageOf('# Título\n\nTexto sintético.', { images: [
+      { x: 40, y: 40, width: 300, height: 200, bytes: png(300, 200), format: 'png', name: 'baixa' },
+      { x: 40, y: 300, width: 200, height: 100, bytes: null, format: 'png', name: 'sumida' },
+      { x: 40, y: 450, width: 200, height: 100, bytes: png(2000, 1000), format: 'png', name: 'boa' }
+    ] }),
+    pageOf(tokens(1600))
+  ] });
+  const pre = preflightDocument(doc, { profile: 'grafica', measure });
+  const byId = id => pre.checks.filter(c => c.id === id);
+  assert.ok(byId('fonte-minima').some(c => c.level === 'ok'));
+  assert.ok(byId('overflow').some(c => c.level === 'aviso'));
+  assert.ok(byId('paginas-extras').some(c => c.level === 'aviso'));
+  assert.ok(byId('sangria').some(c => c.level === 'ok' && /TrimBox presente/.test(c.message)));
+  assert.ok(byId('preto').some(c => c.level === 'ok'));
+  assert.ok(byId('margens').some(c => c.level === 'ok'));
+  assert.ok(byId('imagens').some(c => /72 DPI|DPI efetivos/.test(c.message) && c.level === 'aviso'));
+  assert.ok(byId('imagens').some(c => /sumida.*sem bytes/.test(c.message)));
+  assert.equal(pre.summary.imagesMissing, 1);
+  assert.equal(pre.summary.lowResImages, 1);
+  assert.ok(pre.ok, 'avisos não reprovam');
+  assert.ok(pre.report.every(r => r.startsWith('Preflight ')));
+  // Erros de verdade: reflow desligado com excedente, gráfica sem sangria.
+  const bad = preflightDocument(doc, { profile: 'grafica', bleedMm: 0, cropMarks: false,
+    reflow: false, pureBlack: false, measure });
+  assert.ok(!bad.ok);
+  assert.ok(bad.checks.some(c => c.id === 'overflow' && c.level === 'erro'));
+  assert.ok(bad.checks.some(c => c.id === 'sangria' && c.level === 'erro'));
+  assert.ok(bad.checks.some(c => c.id === 'preto' && c.level === 'aviso'));
+  // Render devolve o mesmo preflight e ele entra no relatório.
+  const { lib } = fakePdfLib();
+  const rendered = await renderPdfDocument(doc, lib, { profile: 'caseira' });
+  assert.ok(rendered.preflight.checks.length >= 6);
+  assert.ok(rendered.report.some(r => r.startsWith('Preflight ')));
+  assert.equal(rendered.print.profile, 'caseira');
+}
+
+console.log('impressao-gemini.test.mjs OK — reflow/margem/sangria/bold-italic/preto/crédito/perfis/booklet/guarani/preflight sintéticos');

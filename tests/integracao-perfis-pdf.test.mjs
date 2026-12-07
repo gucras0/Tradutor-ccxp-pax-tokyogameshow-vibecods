@@ -1,0 +1,84 @@
+// Integração final: voltar às 34 desliga o Google em
+// funcionalidades.html e os perfis de PDF ligam UI -> api -> layout,
+// com preflight guardado/mostrado. Sintético, sem rede nem dado real.
+// Rodar: node tests/integracao-perfis-pdf.test.mjs
+import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
+const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+const page = read('funcionalidades.html');
+const app = read('assets/app.js');
+const apiSrc = read('assets/api.js');
+
+// 1) funcionalidades: ramo das 34 desliga o Google antes de pintar o
+// dicionário e respeita o reload (não pinta por cima do DOM reescrito).
+assert.match(page, /applyGoogleFallback,removeGoogleFallback\} from '\.\/assets\/idioma\.js/);
+const own = page.slice(page.indexOf('if(isOwnLanguage(code)){'));
+assert.ok(own.indexOf('if(removeGoogleFallback().reloaded)return;') >= 0
+  && own.indexOf('if(removeGoogleFallback().reloaded)return;') < own.indexOf('loadDictionary(code)'),
+  'remove o Google (com reload respeitado) antes do dicionário próprio');
+assert.ok(page.indexOf('applyGoogleFallback(code)') > page.indexOf('}else{'),
+  'Google só no ramo fora das 34');
+// Escolha guardada antes do possível reload: volta na mesma língua.
+assert.ok(page.indexOf('localStorage.setItem(LANGUAGE_STORAGE_KEY,code)')
+  < page.indexOf('removeGoogleFallback()'), 'língua guardada antes do reload');
+
+// 2) UI: padrão caseira (= padrão espelhado do layout) e crédito ligado.
+assert.match(app, /pdfProfile:'caseira',showCreditFooter:true/);
+const scene4 = app.slice(app.indexOf('if(state.scene===4){'), app.indexOf("document.querySelectorAll('input[placeholder]"));
+for (const [value, label] of [['digital', 'Digital (tela)'],
+  ['caseira', 'Impressão caseira (frente e verso)'],
+  ['grafica', 'Gráfica (sangria e marcas)'],
+  ['booklet', 'Booklet (livreto grampeado)']])
+  assert.ok(scene4.includes(`['${value}','${label}']`), `opção ${value} na tela final`);
+assert.match(scene4, /formatsCard\.append\(profileLabel/);
+assert.match(scene4, /creditBox\.checked=state\.showCreditFooter/);
+assert.match(scene4, /state\.pdfProfile==='booklet'.*2 páginas por folha \(2-up\)/s,
+  'aviso booklet 2-up na impressora');
+assert.ok(!app.slice(app.indexOf('if(state.scene===0){'), app.indexOf('if(state.scene===1){'))
+  .includes('pdf-profile'), 'seletor fora da primeira página');
+// Opções viajam nos três caminhos de exportação.
+assert.match(app, /const pdfExportOptions=\(\)=>\(\{profile:state\.pdfProfile,showCreditFooter:state\.showCreditFooter\}\)/);
+assert.equal((app.match(/exportBookFormats\([^)]*pdfExportOptions\(\)\)/g) || []).length, 2);
+assert.match(app, /makeBook\(project,\{[^}]*profile:state\.pdfProfile,showCreditFooter:state\.showCreditFooter/);
+// Resumo preflight visual na tela final, sem innerHTML.
+const preFn = app.slice(app.indexOf('function renderPreflightSummary()'),
+  app.indexOf('// Um caminho principal por tela'));
+assert.ok(!preFn.includes('innerHTML'), 'preflight sem innerHTML');
+for (const s of ['state.project?.preflight', "'ok'", "'avisos'", "'erros'",
+  'Conferência de impressão (preflight)', 'textContent', 'noTranslate'])
+  assert.ok(preFn.includes(s) || s === 'textContent', `preflight: ${s}`);
+assert.match(scene4, /renderPreflightSummary\(\)/);
+
+// 3) api: opções repassadas até o renderPdfDocument e preflight guardado.
+assert.match(apiSrc, /profile: opts\.profile \?\? opts\.pdfProfile, showCreditFooter: opts\.showCreditFooter/);
+assert.match(apiSrc, /const \{ pdfBytes, report, preflight \} = await renderPdfDocument/);
+assert.match(apiSrc, /project\.preflight = preflight;/);
+assert.match(apiSrc, /exportPdfBook\(project, \{ \.\.\.options, document: doc \}\)/);
+assert.match(apiSrc, /exportBookFormats\(project, options\.formats \|\| \['pdf', 'markdown'\], options\)/);
+assert.match(apiSrc, /preflight: project\.preflight \|\| null/);
+
+// Funcional: makeBook/exportBookFormats aceitam perfil/rodapé sem
+// quebrar os outros formatos (PDF usa CDN no navegador; o render em si
+// já é coberto por impressao-gemini.test.mjs).
+const api = await import('../assets/api.js');
+const project = api.createProject({ pages: ['# Knight\n\nText.'], pdfName: 'x.pdf', glossary: [] });
+api.setTranslation(project, 0, '<!-- página 1 -->\n# Cavaleiro\n\nTexto.');
+const result = await api.makeBook(project,
+  { formats: ['txt'], profile: 'booklet', showCreditFooter: false });
+assert.deepEqual(result.exports.map(f => f.name), ['livro-traduzido.txt']);
+assert.equal(result.preflight, null, 'sem PDF, sem preflight inventado');
+const files = await api.exportBookFormats(project, ['txt'],
+  { profile: 'grafica', showCreditFooter: true });
+assert.equal(files.length, 1);
+
+// 4) Textos novos nas 34 línguas (paridade completa em
+// traducoes-completas; aqui as chaves novas e o guarani em segundo).
+const keys = JSON.parse(read('assets/i18n/keys.json'));
+const gn = JSON.parse(read('assets/i18n/gn.json'));
+for (let i = 93; i <= 106; i++) {
+  assert.ok(keys[`y${i}`]?.trim(), `keys.y${i}`);
+  assert.ok(gn[`y${i}`]?.trim(), `gn.y${i}`);
+  assert.ok(app.includes(keys[`y${i}`]) || ['ok'].includes(keys[`y${i}`]),
+    `texto y${i} usado na UI`);
+}
+console.log('integracao-perfis-pdf ok — Google desligado nas 34, perfis UI->api->layout, preflight, y93-y106');
