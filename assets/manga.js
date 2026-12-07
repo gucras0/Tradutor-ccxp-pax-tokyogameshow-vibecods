@@ -2,12 +2,12 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=musica5';
-import { createZip } from './zip.js?v=musica5';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=musica5';
-import { layoutBubble, wrapLines } from './layout.js?v=musica5';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=musica6';
+import { createZip } from './zip.js?v=musica6';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=musica6';
+import { layoutBubble, wrapLines } from './layout.js?v=musica6';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=musica5';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=musica6';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });

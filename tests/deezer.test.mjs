@@ -26,11 +26,11 @@ assert.match(src, /loadSpotify\(\);/, 'Spotify carrega na abertura');
 console.log('deezer.test.mjs OK — YouTube principal, últimos 3 álbuns, Deezer reserva invisível');
 // Bolha do player: canto discreto, menor, não cobre diálogo/botões (retrato).
 const css = readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
-assert.match(css, /#music-box\{position:absolute;top:6px;right:6px;[^}]*width:300px;max-width:80vw;[^}]*pointer-events:none\}/, 'player no canto, toque passa');
-assert.match(css, /#music-box\{width:min\(280px,72vw\)\}#music\{height:80px\}/, 'retrato Android: embed Spotify 80px');
-assert.match(css, /#music\{pointer-events:auto;width:100%;height:80px/, 'iframe no tamanho da bolha');
-console.log('bolha player OK — Spotify no canto, sem cobrir diálogo/botões');
+assert.match(css, /#music-box\{order:99;flex:0 0 auto;[^}]*width:100%/, 'player Spotify no rodapé, faixa própria');
+assert.match(css, /#music\{height:80px\}/, 'retrato Android: embed Spotify 80px no rodapé');
+assert.match(css, /#music\{width:100%;height:80px/, 'iframe largura total do rodapé');
+console.log('player OK — Spotify no rodapé, sem cobrir diálogo/botões');
 assert.match(css, /orientation:portrait\)\{[\s\S]*#dialogue\{flex:0 1 auto;max-height:58svh\}/, 'diálogo em faixa própria no retrato');
-assert.match(css, /#language\{position:static;flex:0 0 auto;width:100%/, 'seletor de língua sem cobrir texto/botões');
+assert.match(css, /#language-box\{order:50;[^}]*display:flex/, 'seletor de língua em faixa própria com rótulo, sem cobrir texto');
 assert.match(css, /\.uploads\{top:62px;bottom:auto/, 'uploads abaixo da bolha, longe dos botões');
 console.log('layout retrato OK — vídeo/diálogo/botões sem sobreposição');

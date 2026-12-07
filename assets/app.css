@@ -13,25 +13,26 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 @keyframes film-flicker{from{opacity:.4}to{opacity:1}}
 .film-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#fff;background:rgba(10,16,32,.55);opacity:0;transition:opacity .25s ease;pointer-events:none}.film-icon.show{opacity:1}video.film-img{touch-action:manipulation;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.film-light{animation:none}.film-img{transition:none}}
-#music-box{position:absolute;top:6px;right:6px;z-index:30;width:300px;max-width:80vw;opacity:.96;pointer-events:none}#music{pointer-events:auto;width:100%;height:80px;border:0;border-radius:10px;background:#000;display:block}.music-controls{display:flex;gap:4px;margin-top:4px}.music-controls button{min-height:44px;flex:1;padding:6px 8px;font-size:.85rem;touch-action:manipulation;pointer-events:auto}
+/* Player Spotify no rodapé, faixa própria: não cobre texto nem botões */
+#music-box{order:99;flex:0 0 auto;position:relative;z-index:5;width:100%;background:rgba(10,16,32,.98);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}#music{width:100%;height:80px;border:0;border-radius:12px;background:#000;display:block}.music-controls{display:flex;gap:4px;margin-top:4px}.music-controls button{min-height:44px;flex:1;padding:6px 8px;font-size:.85rem;touch-action:manipulation;pointer-events:auto}
 #dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:68svh;overflow-y:auto}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}
 #text{font-size:1.12rem;line-height:1.45;margin:12px 0}
 #controls{display:grid;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card{background:#fff;color:#111;border-radius:18px;padding:14px;display:grid;gap:10px}
 #nav{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;background:rgba(10,16,32,.98);padding:8px 0}#nav button{flex:1}
-#language{position:absolute;left:10px;bottom:10px;z-index:6;width:172px;min-height:44px}
+#language-box{order:50;flex:0 0 auto;display:flex;align-items:center;gap:10px;background:rgba(10,16,32,.98);padding:6px 10px;position:relative;z-index:6}#language-label{font-weight:700;white-space:nowrap}#language{flex:1;width:auto;min-height:44px}
 progress{width:100%;height:28px}small{line-height:1.4}
 .uploads{position:fixed;right:8px;top:68px;z-index:20;width:min(240px,46vw);max-height:62svh;overflow-y:auto;background:rgba(10,16,32,.94);color:#fff;border:2px solid #f4c542;border-radius:18px;padding:10px;display:grid;gap:8px;box-shadow:0 12px 34px #0007}
 .upload-row{display:grid;gap:6px;background:#fff;color:#111;border-radius:12px;padding:8px;overflow-wrap:anywhere;font-size:.86rem}
 .upload-row select{min-height:42px;padding:6px}.upload-row button{min-height:38px;padding:6px 10px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}#music-box{width:min(280px,72vw)}#music{height:80px}#dialogue{max-height:72svh}}
+@media(max-width:560px){.grid{grid-template-columns:1fr}#music{height:80px}#dialogue{max-height:58svh}}
 .uploads input[type=checkbox]{width:auto;min-height:auto}
 
 .uploads:not(.open)>:not(button){display:none}
 .uploads>button{width:100%}
-@media(max-width:560px){.uploads{top:auto;bottom:84px;right:8px;width:min(300px,86vw);max-height:46svh;padding:8px}.uploads:not(.open){width:auto}.upload-row{font-size:.82rem}}
-#dialogue>p:last-child{padding-left:182px}
+@media(max-width:560px){.uploads{top:auto;bottom:176px;right:8px;width:min(300px,86vw);max-height:46svh;padding:8px}.uploads:not(.open){width:auto}.upload-row{font-size:.82rem}}
+
 
 textarea{width:100%;font:inherit;border:3px solid #17243d;border-radius:14px;padding:10px}
 /* Retrato Android: vídeo, diálogo e botões em faixas próprias, sem sobreposição */
@@ -39,7 +40,7 @@ textarea{width:100%;font:inherit;border:3px solid #17243d;border-radius:14px;pad
 #stage{flex:1 1 auto;min-height:0;padding:8px}
 .film-img,.film-light{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
 #dialogue{flex:0 1 auto;max-height:58svh}
-#language{position:static;flex:0 0 auto;width:100%;min-height:44px;border-radius:0}
+#language-box{width:100%}#language{min-height:44px}
 .uploads{top:62px;bottom:auto;right:8px;max-height:40svh}
 #dialogue>p:last-child{padding-left:0}
 }

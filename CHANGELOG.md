@@ -1,7 +1,7 @@
 # Alterações e versões — Tradutor de Livros RPG
 ## 07/12/2026 — Música no Spotify (playlist do Gustavo)
 
-- **Embed oficial do Spotify como principal**, playlist `RUBIK'S CUBE HUMAN RIGHTS` (https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C) via IFrame API: primeira interação natural chama `play()` síncrono, sem botões nossos, bolha no canto sem cobrir o texto. **Ressalva:** deslogado toca prévia de 30s por faixa; logado Premium, inteiro. Reserva automática YouTube (autoplay mudo, toque só desmuta sem recarregar playlist) se a API do Spotify não responder em 10s.
+- **Embed oficial do Spotify como principal**, playlist `RUBIK'S CUBE HUMAN RIGHTS` (https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C) via IFrame API: primeira interação natural chama `play()` síncrono, sem botões nossos, player no rodapé em faixa própria, sem cobrir texto nem botões; rótulo “Selecione seu idioma” ao lado do seletor, traduzido nas línguas da interface. **Ressalva:** deslogado toca prévia de 30s por faixa; logado Premium, inteiro. Reserva automática YouTube (autoplay mudo, toque só desmuta sem recarregar playlist) se a API do Spotify não responder em 10s.
 ## 07/12/2026 — Música: toque só desmuta + PWA instalável
 
 - **Bug exato no Android:** autoplay mudo tocava (anúncio, depois Activation Time), mas o primeiro toque neutro **parava** o player e voltava o botão vermelho — o handler recarregava a playlist. **Correção:** player já tocando mudo na abertura; qualquer primeira interação natural só faz `unMute + setVolume + playVideo`, sem `loadPlaylist`/cue/reload. Bolha/layout atuais e sorteio dos últimos 3 álbuns mantidos, faixa <2min pulada, sem botões.

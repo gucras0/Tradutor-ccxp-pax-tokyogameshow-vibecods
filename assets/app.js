@@ -1,21 +1,22 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=musica5';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica5';
-import {createFilm} from './filme.js?v=musica5';
-import {createMusic} from './musica.js?v=musica5';
+import {AI_PROVIDERS} from './providers.js?v=musica6';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica6';
+import {createFilm} from './filme.js?v=musica6';
+import {createMusic} from './musica.js?v=musica6';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=musica5`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=musica6`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
 if(!document.querySelector('link[rel=manifest]')){const m=el0('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}
 const music=createMusic();
 function el0(tag){return document.createElement(tag)}
-if(!$('language')){const sel=el0('select');sel.id='language';sel.setAttribute('aria-label','Língua');
+const LANG_LABEL={'pt-BR':'Selecione seu idioma',ja:'言語を選択',en:'Select your language',es:'Selecciona tu idioma',it:'Seleziona la tua lingua',de:'Wähle deine Sprache',ar:'اختر لغتك','zh-CN':'选择你的语言','zh-TW':'選擇你的語言',ko:'언어를 선택하세요',fr:'Choisissez votre langue',ru:'Выберите язык',hi:'अपनी भाषा चुनें',gn:"Eiporavo nde ñe'ẽ",he:'בחר את השפה שלך'};
+if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('label');lab.id='language-label';lab.htmlFor='language';lab.textContent=LANG_LABEL['pt-BR'];const sel=el0('select');sel.id='language';sel.setAttribute('aria-label','Língua');
  sel.innerHTML=[['pt-BR','português brasileiro'],['ja','日本語'],['en','English'],['es','Español'],['it','Italiano'],['de','Deutsch'],['ar','العربية'],['zh-CN','中文'],['zh-TW','台灣中文'],['ko','한국어'],['fr','Français'],['ru','Русский'],['hi','हिन्दी'],['gn','Guarani'],['he','עברית']].map(([v,t])=>`<option data-lang="${v}">${t}</option>`).join('');
- $('app').append(sel);
+ box.append(lab,sel);$('app').append(box);
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
  const credits=el0('p');credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Imagens do tour em Moema geradas por IA, uma diferente por momento: cena impossível e ficcional, não é foto real nem encontro histórico. Estatísticas anônimas e agregadas (visitas, tipo, línguas, formato, erros, país) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a>.</small>';
  $('dialogue').append(credits);}
@@ -201,11 +202,11 @@ async function start(){
 }
 $('back').onclick=()=>go(state.scene-1);
 $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
-$('language').onchange=e=>{state.target=e.target.value;const sl=$('stats-link');if(sl){const en=e.target.selectedOptions[0].dataset.lang?.startsWith('en');sl.textContent=en?'Statistics':'Estatísticas';sl.href='https://tradutor-livros-rpg-api.guca0.workers.dev/statistics?lang='+(en?'en':'pt')}const lang=e.target.selectedOptions[0].dataset.lang||'pt-BR';document.documentElement.lang=lang;document.documentElement.dir=['he','ar','fa','ur'].includes(lang.slice(0,2))?'rtl':'ltr';ui=I18N[lang.slice(0,2)]||null;render();const code=lang==='zh-TW'?'zh-TW':lang.slice(0,2);if(code!=='pt'){location.hash=`googtrans(pt|${code})`;if(!window.googleTranslateElementInit){const d=el('div');d.id='google_translate_element';d.style.display='none';document.body.append(d);window.googleTranslateElementInit=()=>new google.translate.TranslateElement({pageLanguage:'pt',autoDisplay:false},'google_translate_element');const sc=el('script');sc.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';document.body.append(sc)}else location.reload()}};
+$('language').onchange=e=>{state.target=e.target.value;const sl=$('stats-link');if(sl){const en=e.target.selectedOptions[0].dataset.lang?.startsWith('en');sl.textContent=en?'Statistics':'Estatísticas';sl.href='https://tradutor-livros-rpg-api.guca0.workers.dev/statistics?lang='+(en?'en':'pt')}const lang=e.target.selectedOptions[0].dataset.lang||'pt-BR';const ll=$('language-label');if(ll)ll.textContent=LANG_LABEL[lang]||LANG_LABEL[lang.slice(0,2)]||LANG_LABEL['pt-BR'];document.documentElement.lang=lang;document.documentElement.dir=['he','ar','fa','ur'].includes(lang.slice(0,2))?'rtl':'ltr';ui=I18N[lang.slice(0,2)]||null;render();const code=lang==='zh-TW'?'zh-TW':lang.slice(0,2);if(code!=='pt'){location.hash=`googtrans(pt|${code})`;if(!window.googleTranslateElementInit){const d=el('div');d.id='google_translate_element';d.style.display='none';document.body.append(d);window.googleTranslateElementInit=()=>new google.translate.TranslateElement({pageLanguage:'pt',autoDisplay:false},'google_translate_element');const sc=el('script');sc.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';document.body.append(sc)}else location.reload()}};
 const detected=(navigator.language||'pt-BR').toLowerCase();
 const map={'pt':'português brasileiro','ja':'日本語','en':'English','es':'Español','it':'Italiano','de':'Deutsch','ar':'العربية','zh-tw':'台灣中文','zh':'中文','ko':'한국어','fr':'Français','ru':'Русский','hi':'हिन्दी'};
 const found=Object.entries(map).find(([k])=>detected.startsWith(k));
-if(found){$('language').value=found[1];state.target=found[1]}
+if(found){$('language').value=found[1];state.target=found[1];const ll=$('language-label');const dl=$('language').selectedOptions[0]?.dataset.lang;if(ll&&dl)ll.textContent=LANG_LABEL[dl]||ll.textContent}
 // música lazy via player oficial YouTube (musica.js, Deezer só reserva invisível): primeiro toque.
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
