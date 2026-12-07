@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Escola de agentes opcional no Tradutor (conector guiado)
+
+- **Usar ou não usar, a pessoa escolhe:** na primeira página, desligada por padrão, a caixa **Escola de agentes (opcional)**. Desligada, o site simples funciona como sempre, sem botão extra: upload, chave, língua e o mesmo botão amarelo. Ligada, abre só o campo da segunda chave (IA professora: Claude, ChatGPT, Gemini, Watson com Project ID ou NVIDIA) e o mesmo botão amarelo manda: a IA barata (aluna) traduz e a forte (professora) só corrige o que a auditoria apontar no loop verificar-corrigir; em mangá e legenda, a professora tenta de novo o lote que falhou. Ninguém precisa abrir a Sala de Agentes direto. Chaves só na aba. Interface nas 34 línguas (638 chaves), frase nos 34 READMEs, manifesto intacto, teste `escola-conector.test.mjs`. Cache `escola1`, SW v66.
+
 ## 07/12/2026 — NVIDIA como provedor
 
 - **Espaço pra chave da NVIDIA na primeira página:** no seletor da chave (item 3 do caminho KISS) entrou **NVIDIA** ao lado de Gemini, Claude, ChatGPT, IBM Watson e Muse. A chave é a `nvapi-` do build.nvidia.com, fica só na aba e vai direto do navegador para `integrate.api.nvidia.com/v1/chat/completions` (compatível com OpenAI), modelo padrão `meta/llama-3-3-70b-instruct`, com o mesmo pacote de sempre: glossário mandando, marcadores, loop verificar-corrigir. Erro de chave/créditos e bloqueio do navegador (CORS) são explicados na cara, sem fingir tradução. Lista de provedores atualizada nas 34 línguas e nos 34 READMEs, manifesto intacto, teste novo `nvidia.test.mjs`. Cache `nvidia1`, SW v65.

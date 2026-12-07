@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Kết nối có hướng dẫn của trường tác nhân: ở trang đầu, bật trường và dán khóa thứ hai — AI rẻ dịch, AI mạnh chỉ sửa những gì kiểm tra chỉ ra, không cần mở trang khác.
 
 ---
 

@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Connectur guidà da la scola d'agents: sin l'emprima pagina activescha la scola ed envia la segunda clav — l'IA bunmartgada translatescha, la ferma curregia mo quai che l'audit mussa, senza avrir in auter sit.
 
 ---
 

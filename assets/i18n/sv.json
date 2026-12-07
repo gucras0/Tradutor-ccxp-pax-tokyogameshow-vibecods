@@ -630,5 +630,11 @@
  "x372": "Återupptagbar kö sparad på den här enheten: ett klart kapitel översätts inte igen.",
  "f104": "Återupptagbar kö sparad på den här enheten: ett klart kapitel översätts inte igen.",
  "y77": "Återupptagbar kö: {0} böcker som redan är klara på den här enheten hoppades över; {1} återstår.",
- "y78": "Misslyckade böcker i kön: {0}. De lämnades för att försökas igen: {1}."
+ "y78": "Misslyckade böcker i kön: {0}. De lämnades för att försökas igen: {1}.",
+ "y79": "Agentskola (valfritt): den billiga AI:n översätter, den starka rättar bara det granskningen pekar på",
+ "y80": "Guidad anslutning: ingen behöver öppna Agentrummet. Slå på här, klistra in den andra nyckeln och tryck på samma gula knapp.",
+ "y81": "Lärar-AI (rättar)",
+ "y82": "Lärarens nyckel",
+ "y83": "Lärarens Project ID (Watson)",
+ "y84": "Lärarens nyckel saknas: klistra in den andra nyckeln eller stäng av skolan."
 }

@@ -630,5 +630,11 @@
  "x372": "Hervatbare wachtrij bewaard op dit apparaat: een klaar hoofdstuk wordt niet opnieuw vertaald.",
  "f104": "Hervatbare wachtrij bewaard op dit apparaat: een klaar hoofdstuk wordt niet opnieuw vertaald.",
  "y77": "Hervatbare wachtrij: {0} boeken die al klaar waren op dit apparaat zijn overgeslagen; er resteren nog {1}.",
- "y78": "Boeken met een fout in de wachtrij: {0}. Overgebleven om opnieuw te proberen: {1}."
+ "y78": "Boeken met een fout in de wachtrij: {0}. Overgebleven om opnieuw te proberen: {1}.",
+ "y79": "Agentenschool (optioneel): goedkope AI vertaalt, sterke AI corrigeert alleen wat de controle aanwijst",
+ "y80": "Begeleide connector: niemand hoeft de Agentenkamer te openen. Zet hier aan, plak de tweede sleutel en druk op dezelfde gele knop.",
+ "y81": "Leraar-AI (corrigeert)",
+ "y82": "Sleutel van de leraar",
+ "y83": "Project ID van de leraar (Watson)",
+ "y84": "Sleutel van de leraar ontbreekt: plak de tweede sleutel of zet de school uit."
 }

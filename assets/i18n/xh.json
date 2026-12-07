@@ -630,5 +630,11 @@
  "x372": "Umgca onokuqalwa kwakhona ugcinwe kule divaysi: isahluko esigqityiweyo asiguqulelwa kwakhona.",
  "f104": "Umgca onokuqalwa kwakhona ugcinwe kule divaysi: isahluko esigqityiweyo asiguqulelwa kwakhona.",
  "y77": "Uluhlu olunokuphinda luqalwe: iincwadi ezingu-{0} esele zilungile kule sixhobo zitsibiwe; eziseleyo ngu-{1}.",
- "y78": "Iincwadi ezisileleyo kuluhlu: {0}. Zishiyelwe ukuba ziphinde zizanywe: {1}."
+ "y78": "Iincwadi ezisileleyo kuluhlu: {0}. Zishiyelwe ukuba ziphinde zizanywe: {1}.",
+ "y79": "Isikolo see-arhente (ukhetho): i-AI etshiphu iyaguqulela, enamandla ilungisa kuphela oko kuphicothiweyo",
+ "y80": "Isiqhagamsheli esikhokelwayo: akukho mntu kufuneka avule iGumbi leeArhente. Layita apha, ncamathelisa isitshixo sesibini uze ucinezele iqhosha elityheli elifanayo.",
+ "y81": "I-AI katitshala (ilungisa)",
+ "y82": "Isitshixo sikatitshala",
+ "y83": "I-ID yeProjekthi katitshala (Watson)",
+ "y84": "Isitshixo sikatitshala asikho: ncamathelisa isitshixo sesibini okanye cima isikolo."
 }

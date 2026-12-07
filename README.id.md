@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Konektor terpandu sekolah agen: di halaman pertama, aktifkan sekolah dan tempel kunci kedua — AI murah menerjemahkan, yang kuat hanya memperbaiki yang ditandai audit, tanpa membuka situs lain.
 
 ---
 

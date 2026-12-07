@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+智能体学校引导连接器：在第一页开启学校并粘贴第二个密钥——便宜的 AI 翻译，强的只修正审核指出的问题，无需打开其他网站。
 
 ---
 

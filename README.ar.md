@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+موصل موجه لمدرسة الوكلاء: في الصفحة الأولى، فعّل المدرسة والصق المفتاح الثاني — الذكاء الرخيص يترجم، والقوي يصحح فقط ما يشير إليه التدقيق، دون فتح موقع آخر.
 
 ---
 

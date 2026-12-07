@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Conector oñembo'éva agente mbo'ehao: peteĩha kuatiápe, emyendy mbo'ehao ha emoinge mokõiha llave — IA hepy'ỹva ombohasa, mbaretevéva omyatyrõ mante auditoria ohechaukáva, ojepe'a'ỹre ambue sitio.
 
 ---
 

@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Begeleide connector van de agentenschool: zet op de eerste pagina de school aan en plak de tweede sleutel — goedkope AI vertaalt, sterke AI corrigeert alleen wat de controle aanwijst, zonder andere site te openen.
 
 ---
 

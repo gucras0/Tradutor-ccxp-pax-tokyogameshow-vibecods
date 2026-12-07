@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+ตัวเชื่อมต่อแบบมีคำแนะนำของโรงเรียนเอเจนต์: ในหน้าแรก เปิดโรงเรียนและวางคีย์ที่สอง — AI ราคาถูกแปล AI ที่เก่งกว่าแก้เฉพาะที่การตรวจสอบชี้ โดยไม่ต้องเปิดเว็บอื่น
 
 ---
 

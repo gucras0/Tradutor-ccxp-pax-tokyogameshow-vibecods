@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Konektor pandhuan sekolah agen: ing kaca kapisan, uripake sekolah lan tempel kunci kapindho — AI murah nerjemahake, sing kuwat mung ndandani sing dituduhake audit, tanpa mbukak situs liya.
 
 ---
 

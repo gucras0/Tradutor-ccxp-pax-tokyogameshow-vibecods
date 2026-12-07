@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+에이전트 학교 안내형 커넥터: 첫 페이지에서 학교를 켜고 두 번째 키를 붙여넣으세요 — 저렴한 AI가 번역하고, 강력한 AI는 감사에서 지적된 것만 수정하며, 다른 사이트를 열 필요가 없습니다.
 
 ---
 

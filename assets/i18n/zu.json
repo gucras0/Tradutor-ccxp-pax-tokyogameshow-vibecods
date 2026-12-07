@@ -630,5 +630,11 @@
  "x372": "Ulayini ongaqhutshwa ugcinwe kule divayisi: isahluko esilungele asihunyushwa kabusha.",
  "f104": "Ulayini ongaqhutshwa ugcinwe kule divayisi: isahluko esilungele asihunyushwa kabusha.",
  "y77": "Umugqa oqhubekayo: izincwadi ezingu-{0} esezilungele kule divayisi zeqiwe; kusele ezingu-{1}.",
- "y78": "Izincwadi ezinephutha emugqeni: {0}. Zisele ukuzama futhi: {1}."
+ "y78": "Izincwadi ezinephutha emugqeni: {0}. Zisele ukuzama futhi: {1}.",
+ "y79": "Isikole sama-ejenti (kuyazikhethela): i-AI eshibhile iyahumusha, enamandla ilungisa kuphela okukhonjiswe ukuhlola",
+ "y80": "Isixhumi esiqondisiwe: akekho odinga ukuvula iHholo Lama-ejenti. Vula lapha, namathisela ukhiye wesibili bese ucindezela inkinobho ephuzi efanayo.",
+ "y81": "I-AI kathisha (ilungisa)",
+ "y82": "Ukhiye kathisha",
+ "y83": "I-Project ID kathisha (Watson)",
+ "y84": "Ukhiye kathisha awukho: namathisela ukhiye wesibili noma uvale isikole."
 }

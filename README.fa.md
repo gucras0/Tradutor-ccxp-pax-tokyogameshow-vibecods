@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+اتصال‌دهنده راهنمای مدرسه عامل‌ها: در صفحه اول مدرسه را روشن و کلید دوم را بچسبانید — هوش ارزان ترجمه می‌کند، قوی فقط آنچه ممیزی نشان داده را اصلاح می‌کند، بدون باز کردن سایت دیگر.
 
 ---
 

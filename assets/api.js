@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=nvidia1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=nvidia1';
-import { createZip, bytesToBase64 } from './zip.js?v=nvidia1';
-import { exportDocument } from './exportar.js?v=nvidia1';
-import { splitChapters } from './audiolivro.js?v=nvidia1';
-import { AI_PROVIDERS } from './providers.js?v=nvidia1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=nvidia1';
-import { srdSearchLinks } from './srd.js?v=nvidia1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=escola1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=escola1';
+import { createZip, bytesToBase64 } from './zip.js?v=escola1';
+import { exportDocument } from './exportar.js?v=escola1';
+import { splitChapters } from './audiolivro.js?v=escola1';
+import { AI_PROVIDERS } from './providers.js?v=escola1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=escola1';
+import { srdSearchLinks } from './srd.js?v=escola1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -721,14 +721,18 @@ export async function verifyFixLoop(project, options = {}) {
   for (let round = 1; round <= maxRounds; round++) {
     const failing = current.filter(item => item.issues.length);
     if (!failing.length) break;
-    if (!options.provider || !options.apiKey) break;
+    // Escola de agentes: a aluna (provider/apiKey) traduziu; quem
+    // corrige no loop é a professora (options.teacher), se ligada.
+    // Sem escola, a mesma IA corrige — comportamento de sempre.
+    const fixer = options.teacher?.provider && options.teacher?.apiKey ? options.teacher : options;
+    if (!fixer.provider || !fixer.apiKey) break;
     let improved = 0;
     for (const item of failing) {
       const part = project.parts[item.index];
       options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length });
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
-      try { fixed = await translateWithProvider({ ...options, prompt }); aiCalls++; }
+      try { fixed = await translateWithProvider({ ...options, ...fixer, prompt }); aiCalls++; }
       catch { aiCalls++; continue; }
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };

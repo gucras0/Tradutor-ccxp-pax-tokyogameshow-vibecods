@@ -630,5 +630,11 @@
  "x372": "Genoptagelig kø gemt på denne enhed: et færdigt kapitel oversættes ikke igen.",
  "f104": "Genoptagelig kø gemt på denne enhed: et færdigt kapitel oversættes ikke igen.",
  "y77": "Genoptagelig kø: {0} bøger, der allerede er klar på denne enhed, blev sprunget over; {1} mangler.",
- "y78": "Bøger med fejl i køen: {0}. Blev tilbage til at prøve igen: {1}."
+ "y78": "Bøger med fejl i køen: {0}. Blev tilbage til at prøve igen: {1}.",
+ "y79": "Agentskole (valgfri): den billige AI oversætter, den stærke retter kun det, revisionen peger på",
+ "y80": "Guidet konnektor: ingen behøver åbne Agentrummet. Slå den til her, indsæt den anden nøgle og tryk på samme gule knap.",
+ "y81": "Lærer-AI (retter)",
+ "y82": "Lærerens nøgle",
+ "y83": "Lærerens Project ID (Watson)",
+ "y84": "Lærerens nøgle mangler: indsæt den anden nøgle eller slå skolen fra."
 }

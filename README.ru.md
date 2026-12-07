@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Управляемый коннектор школы агентов: на первой странице включите школу и вставьте второй ключ — дешёвый ИИ переводит, сильный только исправляет отмеченное аудитом, без открытия другого сайта.
 
 ---
 

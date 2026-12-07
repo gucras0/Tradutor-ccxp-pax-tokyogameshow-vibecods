@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+מחבר מודרך של בית הספר לסוכנים: בעמוד הראשון הפעילו את בית הספר והדביקו את המפתח השני — הבינה הזולה מתרגמת, החזקה מתקנת רק מה שהביקורת מצביעה, בלי לפתוח אתר אחר.
 
 ---
 

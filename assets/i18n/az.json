@@ -630,5 +630,11 @@
  "x372": "Davam etdirilə bilən növbə bu cihazda saxlanılıb: hazır fəsil yenidən tərcümə olunmur.",
  "f104": "Davam etdirilə bilən növbə bu cihazda saxlanılıb: hazır fəsil yenidən tərcümə olunmur.",
  "y77": "Davam etdirilə bilən növbə: bu cihazda artıq hazır olan {0} kitab ötürüldü; {1} qaldı.",
- "y78": "Növbədə xəta olan kitablar: {0}. Yenidən cəhd etmək üçün qaldılar: {1}."
+ "y78": "Növbədə xəta olan kitablar: {0}. Yenidən cəhd etmək üçün qaldılar: {1}.",
+ "y79": "Agentlər məktəbi (istəyə bağlı): ucuz Sİ tərcümə edir, güclü yalnız auditin göstərdiyini düzəldir",
+ "y80": "Rəhbərli konnektor: heç kimin Agentlər Zalını açmasına ehtiyac yoxdur. Burada qoşun, ikinci açarı yapışdırın və eyni sarı düyməni basın.",
+ "y81": "Müəllim Sİ (düzəldir)",
+ "y82": "Müəllimin açarı",
+ "y83": "Müəllimin Project ID-si (Watson)",
+ "y84": "Müəllimin açarı yoxdur: ikinci açarı yapışdırın və ya məktəbi söndürün."
 }

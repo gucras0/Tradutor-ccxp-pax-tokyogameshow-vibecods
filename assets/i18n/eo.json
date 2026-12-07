@@ -630,5 +630,11 @@
  "x372": "Daŭrigebla vico konservita en ĉi tiu aparato: preta ĉapitro ne tradukiĝas denove.",
  "f104": "Daŭrigebla vico konservita en ĉi tiu aparato: preta ĉapitro ne tradukiĝas denove.",
  "y77": "Rekomencebla vico: {0} libroj jam pretaj en ĉi tiu aparato estis preterlasitaj; restas {1}.",
- "y78": "Malsukcesintaj libroj en la vico: {0}. Ili restis por nova provo: {1}."
+ "y78": "Malsukcesintaj libroj en la vico: {0}. Ili restis por nova provo: {1}.",
+ "y79": "Agentlernejo (laŭvola): la malmultekosta AI tradukas, la forta nur korektas tion, kion la revizio montras",
+ "y80": "Gvidata konektilo: neniu bezonas malfermi la Agentĉambron. Ŝaltu ĉi tie, algluu la duan ŝlosilon kaj premu la saman flavan butonon.",
+ "y81": "Instruista AI (korektas)",
+ "y82": "Ŝlosilo de la instruistino",
+ "y83": "Project ID de la instruistino (Watson)",
+ "y84": "Mankas la ŝlosilo de la instruistino: algluu la duan ŝlosilon aŭ malŝaltu la lernejon."
 }

@@ -630,5 +630,11 @@
  "x372": "Nadaljevalna vrsta je shranjena v tej napravi: pripravljenega poglavja se ne prevaja znova.",
  "f104": "Nadaljevalna vrsta je shranjena v tej napravi: pripravljenega poglavja se ne prevaja znova.",
  "y77": "Nadaljevalna vrsta: {0} knjig, ki so že pripravljene na tej napravi, je bilo preskočenih; manjka še {1}.",
- "y78": "Knjige z napako v vrsti: {0}. Ostale so za ponovni poskus: {1}."
+ "y78": "Knjige z napako v vrsti: {0}. Ostale so za ponovni poskus: {1}.",
+ "y79": "Šola agentov (izbirno): poceni UI prevaja, močna popravi le, kar opozori revizija",
+ "y80": "Vodeni konektor: nihče ne rabi odpreti Dvorane agentov. Vklopite tukaj, prilepite drugi ključ in pritisnite isti rumeni gumb.",
+ "y81": "Učiteljska UI (popravlja)",
+ "y82": "Ključ učiteljice",
+ "y83": "Project ID učiteljice (Watson)",
+ "y84": "Manjka ključ učiteljice: prilepite drugi ključ ali izklopite šolo."
 }

@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Guidet agentskole-konnektor: på første side slår du skolen til og indsætter den anden nøgle — den billige AI oversætter, den stærke retter kun det, revisionen peger på, uden at åbne et andet site.
 
 ---
 

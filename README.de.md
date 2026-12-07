@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Geführter Agentenschule-Konnektor: Auf der ersten Seite Schule einschalten und zweiten Schlüssel einfügen — die günstige KI übersetzt, die starke korrigiert nur, was die Prüfung meldet, ohne eine andere Seite zu öffnen.
 
 ---
 

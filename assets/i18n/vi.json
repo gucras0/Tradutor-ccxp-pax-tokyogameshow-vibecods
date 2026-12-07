@@ -630,5 +630,11 @@
  "x372": "Hàng đợi có thể tiếp tục được lưu trên thiết bị này: chương đã sẵn sàng không dịch lại.",
  "f104": "Hàng đợi có thể tiếp tục được lưu trên thiết bị này: chương đã sẵn sàng không dịch lại.",
  "y77": "Hàng đợi có thể tiếp tục: {0} cuốn sách đã sẵn sàng trên thiết bị này đã bị bỏ qua; còn {1} cuốn.",
- "y78": "Sách bị lỗi trong hàng đợi: {0}. Đã để lại để thử lại: {1}."
+ "y78": "Sách bị lỗi trong hàng đợi: {0}. Đã để lại để thử lại: {1}.",
+ "y79": "Trường tác nhân (tùy chọn): AI rẻ dịch, AI mạnh chỉ sửa những gì kiểm tra chỉ ra",
+ "y80": "Kết nối có hướng dẫn: không ai cần mở Phòng Tác Nhân. Bật ở đây, dán khóa thứ hai và nhấn cùng nút vàng.",
+ "y81": "AI giáo viên (sửa)",
+ "y82": "Khóa của giáo viên",
+ "y83": "Project ID của giáo viên (Watson)",
+ "y84": "Thiếu khóa của giáo viên: dán khóa thứ hai hoặc tắt trường."
 }

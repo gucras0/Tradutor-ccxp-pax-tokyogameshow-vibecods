@@ -630,5 +630,11 @@
  "x372": "Hervatbare tou op hierdie toestel gestoor: 'n voltooide hoofstuk word nie weer vertaal nie.",
  "f104": "Hervatbare tou op hierdie toestel gestoor: 'n voltooide hoofstuk word nie weer vertaal nie.",
  "y77": "Hervatbare tou: {0} boeke wat reeds op hierdie toestel gereed is, is oorgeslaan; {1} bly oor.",
- "y78": "Boeke met foute in die tou: {0}. Hulle bly oor om weer te probeer: {1}."
+ "y78": "Boeke met foute in die tou: {0}. Hulle bly oor om weer te probeer: {1}.",
+ "y79": "Agent-skool (opsioneel): die goedkoop KI vertaal, die sterk een korrigeer net wat die oudit uitwys",
+ "y80": "Begeleide konnektor: niemand hoef die Agent-saal oop te maak nie. Skakel hier aan, plak die tweede sleutel en druk dieselfde geel knoppie.",
+ "y81": "Onderwyser-KI (korrigeer)",
+ "y82": "Onderwyser se sleutel",
+ "y83": "Onderwyser se Project ID (Watson)",
+ "y84": "Onderwyser se sleutel ontbreek: plak die tweede sleutel of skakel die skool af."
 }

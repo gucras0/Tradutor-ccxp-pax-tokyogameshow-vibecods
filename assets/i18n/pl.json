@@ -630,5 +630,11 @@
  "x372": "Kolejka z możliwością wznowienia zapisana na tym urządzeniu: gotowy rozdział nie jest tłumaczony ponownie.",
  "f104": "Kolejka z możliwością wznowienia zapisana na tym urządzeniu: gotowy rozdział nie jest tłumaczony ponownie.",
  "y77": "Kolejka z możliwością wznowienia: pominięto {0} książek już gotowych na tym urządzeniu; pozostało {1}.",
- "y78": "Książki z błędem w kolejce: {0}. Pozostawiono do ponownej próby: {1}."
+ "y78": "Książki z błędem w kolejce: {0}. Pozostawiono do ponownej próby: {1}.",
+ "y79": "Szkoła agentów (opcjonalnie): tania AI tłumaczy, silna poprawia tylko to, co wskaże audyt",
+ "y80": "Łącznik z przewodnikiem: nikt nie musi otwierać Sali Agentów. Włącz tutaj, wklej drugi klucz i naciśnij ten sam żółty przycisk.",
+ "y81": "AI nauczycielka (poprawia)",
+ "y82": "Klucz nauczycielki",
+ "y83": "Project ID nauczycielki (Watson)",
+ "y84": "Brakuje klucza nauczycielki: wklej drugi klucz lub wyłącz szkołę."
 }

@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Isixhumi esiqondisiwe sesikole sama-ejenti: ekhasini lokuqala vula isikole bese unamathisela ukhiye wesibili — i-AI eshibhile iyahumusha, enamandla ilungisa kuphela okukhonjiswe ukuhlola, ngaphandle kokuvula enye isayithi.
 
 ---
 

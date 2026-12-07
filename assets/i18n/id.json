@@ -630,5 +630,11 @@
  "x372": "Antrean yang dapat dilanjutkan tersimpan di perangkat ini: bab yang sudah siap tidak diterjemahkan lagi.",
  "f104": "Antrean yang dapat dilanjutkan tersimpan di perangkat ini: bab yang sudah siap tidak diterjemahkan lagi.",
  "y77": "Antrean yang dapat dilanjutkan: {0} buku yang sudah siap di perangkat ini dilewati; tersisa {1}.",
- "y78": "Buku yang gagal dalam antrean: {0}. Ditinggalkan untuk dicoba lagi: {1}."
+ "y78": "Buku yang gagal dalam antrean: {0}. Ditinggalkan untuk dicoba lagi: {1}.",
+ "y79": "Sekolah agen (opsional): AI murah menerjemahkan, yang kuat hanya memperbaiki yang ditandai audit",
+ "y80": "Konektor terpandu: tidak perlu membuka Ruang Agen. Aktifkan di sini, tempel kunci kedua, lalu tekan tombol kuning yang sama.",
+ "y81": "AI guru (memperbaiki)",
+ "y82": "Kunci guru",
+ "y83": "Project ID guru (Watson)",
+ "y84": "Kunci guru belum ada: tempel kunci kedua atau matikan sekolah."
 }

@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+代理學校引導式連接器：在第一頁開啟學校並貼上第二把金鑰——便宜的 AI 翻譯，強大的只修正審核指出的部分，無需開啟其他網站。
 
 ---
 

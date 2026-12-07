@@ -630,5 +630,11 @@
  "x372": "File reprenable enregistrée sur cet appareil : un chapitre prêt n'est pas retraduit.",
  "f104": "File reprenable enregistrée sur cet appareil : un chapitre prêt n'est pas retraduit.",
  "y77": "File reprenable : {0} livres déjà prêts sur cet appareil ont été ignorés ; il en reste {1}.",
- "y78": "Livres en échec dans la file : {0}. Restent à réessayer : {1}."
+ "y78": "Livres en échec dans la file : {0}. Restent à réessayer : {1}.",
+ "y79": "École d'agents (optionnel) : l'IA bon marché traduit, la forte corrige seulement ce que l'audit signale",
+ "y80": "Connecteur guidé : personne n'a besoin d'ouvrir la Salle des Agents. Activez-le ici, collez la deuxième clé et appuyez sur le même bouton jaune.",
+ "y81": "IA professeure (corrige)",
+ "y82": "Clé de la professeure",
+ "y83": "Project ID de la professeure (Watson)",
+ "y84": "Clé de la professeure manquante : collez la deuxième clé ou désactivez l'école."
 }

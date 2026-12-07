@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Ceanglóir treoraithe scoil na ngníomhairí: ar an gcéad leathanach, cuir an scoil ar siúl agus greamaigh an dara eochair — aistríonn an AI saor, ní cheartaíonn an ceann láidir ach a léiríonn an t-iniúchadh, gan suíomh eile a oscailt.
 
 ---
 

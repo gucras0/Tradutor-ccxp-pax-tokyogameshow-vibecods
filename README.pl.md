@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Łącznik z przewodnikiem szkoły agentów: na pierwszej stronie włącz szkołę i wklej drugi klucz — tania AI tłumaczy, silna poprawia tylko to, co wskaże audyt, bez otwierania innej strony.
 
 ---
 

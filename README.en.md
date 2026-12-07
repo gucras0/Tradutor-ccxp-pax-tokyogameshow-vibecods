@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Guided agent-school connector: on the first page, turn on the school and paste the second key — the cheap AI translates, the strong one only fixes what the audit flags, without opening another site.
 
 ---
 

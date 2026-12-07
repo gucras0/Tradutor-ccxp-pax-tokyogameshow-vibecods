@@ -630,5 +630,11 @@
  "x372": "Fortsetzbare Warteschlange auf diesem Gerät gespeichert: Ein fertiges Kapitel wird nicht erneut übersetzt.",
  "f104": "Fortsetzbare Warteschlange auf diesem Gerät gespeichert: Ein fertiges Kapitel wird nicht erneut übersetzt.",
  "y77": "Fortsetzbare Warteschlange: {0} bereits fertige Bücher auf diesem Gerät wurden übersprungen; {1} fehlen noch.",
- "y78": "Fehlgeschlagene Bücher in der Warteschlange: {0}. Blieben für einen erneuten Versuch übrig: {1}."
+ "y78": "Fehlgeschlagene Bücher in der Warteschlange: {0}. Blieben für einen erneuten Versuch übrig: {1}.",
+ "y79": "Agentenschule (optional): Die günstige KI übersetzt, die starke korrigiert nur, was die Prüfung meldet",
+ "y80": "Geführter Konnektor: Niemand muss den Agentenraum öffnen. Hier einschalten, zweiten Schlüssel einfügen und denselben gelben Knopf drücken.",
+ "y81": "Lehrer-KI (korrigiert)",
+ "y82": "Schlüssel der Lehrerin",
+ "y83": "Project ID der Lehrerin (Watson)",
+ "y84": "Schlüssel der Lehrerin fehlt: zweiten Schlüssel einfügen oder Schule ausschalten."
 }

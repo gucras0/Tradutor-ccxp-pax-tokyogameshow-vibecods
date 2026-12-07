@@ -630,5 +630,11 @@
  "x372": "Scuaine in-athchromtha sábháilte ar an ngléas seo: ní aistrítear caibidil atá réidh arís.",
  "f104": "Scuaine in-athchromtha sábháilte ar an ngléas seo: ní aistrítear caibidil atá réidh arís.",
  "y77": "Scuaine is féidir a atosú: scipeáladh {0} leabhar a bhí réidh cheana féin ar an ngléas seo; tá {1} fágtha.",
- "y78": "Leabhair theipthe sa scuaine: {0}. Fágadh iad le triail a bhaint astu arís: {1}."
+ "y78": "Leabhair theipthe sa scuaine: {0}. Fágadh iad le triail a bhaint astu arís: {1}.",
+ "y79": "Scoil gníomhairí (roghnach): aistríonn an AI saor, ní cheartaíonn an ceann láidir ach a léiríonn an t-iniúchadh",
+ "y80": "Ceanglóir treoraithe: ní gá d'aon duine Seomra na nGníomhairí a oscailt. Cuir ar siúl anseo, greamaigh an dara eochair agus brúigh an cnaipe buí céanna.",
+ "y81": "AI múinteora (ceartaíonn)",
+ "y82": "Eochair an mhúinteora",
+ "y83": "Project ID an mhúinteora (Watson)",
+ "y84": "Tá eochair an mhúinteora ar iarraidh: greamaigh an dara eochair nó múch an scoil."
 }

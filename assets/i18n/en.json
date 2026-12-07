@@ -630,5 +630,11 @@
  "x372": "Resumable queue saved on this device: a finished chapter is not translated again.",
  "f104": "Resumable queue saved on this device: a finished chapter is not translated again.",
  "y77": "Resumable queue: {0} books already ready on this device were skipped; {1} remaining.",
- "y78": "Books that failed in the queue: {0}. Left to try again: {1}."
+ "y78": "Books that failed in the queue: {0}. Left to try again: {1}.",
+ "y79": "Agent school (optional): the cheap AI translates, the strong one only fixes what the audit flags",
+ "y80": "Guided connector: no one needs to open the Agent Room. Turn it on here, paste the second key, and press the same yellow button.",
+ "y81": "Teacher AI (fixes)",
+ "y82": "Teacher key",
+ "y83": "Teacher Project ID (Watson)",
+ "y84": "Teacher key missing: paste the second key or turn off the school."
 }

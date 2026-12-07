@@ -630,5 +630,11 @@
  "x372": "Coda riprendibile salvata su questo dispositivo: un capitolo pronto non viene tradotto di nuovo.",
  "f104": "Coda riprendibile salvata su questo dispositivo: un capitolo pronto non viene tradotto di nuovo.",
  "y77": "Coda riprendibile: {0} libri già pronti su questo dispositivo sono stati saltati; ne mancano {1}.",
- "y78": "Libri con errore nella coda: {0}. Sono rimasti da riprovare: {1}."
+ "y78": "Libri con errore nella coda: {0}. Sono rimasti da riprovare: {1}.",
+ "y79": "Scuola di agenti (facoltativo): l'IA economica traduce, quella forte corregge solo ciò che segnala l'audit",
+ "y80": "Connettore guidato: nessuno deve aprire la Sala degli Agenti. Attivalo qui, incolla la seconda chiave e premi lo stesso pulsante giallo.",
+ "y81": "IA insegnante (corregge)",
+ "y82": "Chiave dell'insegnante",
+ "y83": "Project ID dell'insegnante (Watson)",
+ "y84": "Manca la chiave dell'insegnante: incolla la seconda chiave o disattiva la scuola."
 }

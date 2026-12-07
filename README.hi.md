@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+एजेंट स्कूल का निर्देशित कनेक्टर: पहले पेज पर स्कूल चालू करें और दूसरी कुंजी चिपकाएँ — सस्ता AI अनुवाद करता है, मज़बूत केवल ऑडिट में बताई गई चीज़ें सुधारता है, बिना कोई दूसरी साइट खोले।
 
 ---
 

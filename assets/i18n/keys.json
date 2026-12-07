@@ -630,5 +630,11 @@
  "x372": "Fila retomável guardada neste aparelho: capítulo pronto não traduz de novo.",
  "f104": "Fila retomável guardada neste aparelho: capítulo pronto não traduz de novo.",
  "y77": "Fila retomável: {0} livros já prontos neste aparelho foram pulados; faltam {1}.",
- "y78": "Livros com falha na fila: {0}. Ficaram para tentar de novo: {1}."
+ "y78": "Livros com falha na fila: {0}. Ficaram para tentar de novo: {1}.",
+ "y79": "Escola de agentes (opcional): a IA barata traduz, a forte só corrige o que a auditoria apontar",
+ "y80": "Conector guiado: ninguém precisa abrir a Sala de Agentes. Ligue aqui, cole a segunda chave e aperte o mesmo botão amarelo.",
+ "y81": "IA professora (corrige)",
+ "y82": "Chave da professora",
+ "y83": "Project ID da professora (Watson)",
+ "y84": "Falta a chave da professora: cole a segunda chave ou desligue a escola."
 }

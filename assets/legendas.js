@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=nvidia1';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=nvidia1';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=escola1';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=escola1';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=nvidia1';
+export { isSubtitleFile } from './tipos.js?v=escola1';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
@@ -132,6 +132,9 @@ export async function makeSubtitles(files, options = {}) {
         const raw = await translateWithProvider({...options, prompt});
         translated = parseTranslationBatch(raw, slice.length);
       } catch { translated = null; }
+      if (!translated && options.teacher?.provider && options.teacher?.apiKey) {
+        try { translated = parseTranslationBatch(await translateWithProvider({...options, ...options.teacher, prompt}), slice.length); } catch { translated = null; }
+      }
       slice.forEach((cue, i) => {
         if (translated && translated[i].trim()) cue.text = translated[i].trim();
         else failed.add(cue);

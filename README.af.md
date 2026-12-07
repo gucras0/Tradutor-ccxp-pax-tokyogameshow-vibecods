@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Begeleide konnektor van die agent-skool: skakel op die eerste bladsy die skool aan en plak die tweede sleutel — die goedkoop KI vertaal, die sterk een korrigeer net wat die oudit uitwys, sonder om 'n ander werf oop te maak.
 
 ---
 

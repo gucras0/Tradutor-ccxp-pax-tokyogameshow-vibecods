@@ -630,5 +630,11 @@
  "x372": "Bu cihazda saklanan, kaldığı yerden devam eden kuyruk: hazır bölüm yeniden çevrilmez.",
  "f104": "Bu cihazda saklanan, kaldığı yerden devam eden kuyruk: hazır bölüm yeniden çevrilmez.",
  "y77": "Kaldığı yerden devam edebilen kuyruk: bu cihazda zaten hazır olan {0} kitap atlandı; {1} tane kaldı.",
- "y78": "Kuyrukta başarısız olan kitaplar: {0}. Tekrar denemek üzere bırakıldı: {1}."
+ "y78": "Kuyrukta başarısız olan kitaplar: {0}. Tekrar denemek üzere bırakıldı: {1}.",
+ "y79": "Ajan okulu (isteğe bağlı): ucuz yapay zekâ çevirir, güçlü olan yalnızca denetimin gösterdiğini düzeltir",
+ "y80": "Yönlendirmeli bağlayıcı: kimsenin Ajan Odası'nı açmasına gerek yok. Burada açın, ikinci anahtarı yapıştırın ve aynı sarı düğmeye basın.",
+ "y81": "Öğretmen yapay zekâ (düzeltir)",
+ "y82": "Öğretmenin anahtarı",
+ "y83": "Öğretmenin Project ID'si (Watson)",
+ "y84": "Öğretmenin anahtarı eksik: ikinci anahtarı yapıştırın veya okulu kapatın."
 }

@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Ajan okulu için yönlendirmeli bağlayıcı: ilk sayfada okulu açın ve ikinci anahtarı yapıştırın — ucuz yapay zekâ çevirir, güçlü olan yalnızca denetimin gösterdiğini düzeltir, başka site açmadan.
 
 ---
 

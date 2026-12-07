@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Gvidata konektilo de la agentlernejo: sur la unua paĝo, ŝaltu la lernejon kaj algluu la duan ŝlosilon — la malmultekosta AI tradukas, la forta nur korektas tion, kion la revizio montras, sen malfermi alian retejon.
 
 ---
 

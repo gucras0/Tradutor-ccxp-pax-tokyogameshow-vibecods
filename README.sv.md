@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Guidad anslutning för agentskolan: på första sidan, slå på skolan och klistra in den andra nyckeln — den billiga AI:n översätter, den starka rättar bara det granskningen pekar på, utan att öppna en annan webbplats.
 
 ---
 

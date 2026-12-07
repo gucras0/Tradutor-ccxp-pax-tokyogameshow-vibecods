@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+エージェント学校のガイド付きコネクタ：最初のページで学校をオンにして2つ目のキーを貼ります — 安いAIが翻訳し、強いAIは監査の指摘だけを直し、別のサイトは開きません。
 
 ---
 

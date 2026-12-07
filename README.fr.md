@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Connecteur guidé de l'école d'agents : sur la première page, activez l'école et collez la deuxième clé — l'IA bon marché traduit, la forte corrige seulement ce que l'audit signale, sans ouvrir un autre site.
 
 ---
 

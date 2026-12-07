@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Vodeni konektor šole agentov: na prvi strani vklopite šolo in prilepite drugi ključ — poceni UI prevaja, močna popravi le, kar opozori revizija, brez odpiranja druge strani.
 
 ---
 

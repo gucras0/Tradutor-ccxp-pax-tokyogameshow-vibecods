@@ -630,5 +630,11 @@
  "x372": "Cola reanudable guardada en este dispositivo: un capítulo listo no se vuelve a traducir.",
  "f104": "Cola reanudable guardada en este dispositivo: un capítulo listo no se vuelve a traducir.",
  "y77": "Cola reanudable: se omitieron {0} libros ya listos en este dispositivo; faltan {1}.",
- "y78": "Libros con fallas en la cola: {0}. Quedaron para intentar de nuevo: {1}."
+ "y78": "Libros con fallas en la cola: {0}. Quedaron para intentar de nuevo: {1}.",
+ "y79": "Escuela de agentes (opcional): la IA barata traduce, la fuerte solo corrige lo que señale la auditoría",
+ "y80": "Conector guiado: nadie necesita abrir la Sala de Agentes. Actívalo aquí, pega la segunda clave y pulsa el mismo botón amarillo.",
+ "y81": "IA profesora (corrige)",
+ "y82": "Clave de la profesora",
+ "y83": "Project ID de la profesora (Watson)",
+ "y84": "Falta la clave de la profesora: pega la segunda clave o desactiva la escuela."
 }

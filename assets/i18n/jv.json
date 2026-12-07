@@ -630,5 +630,11 @@
  "x372": "Antrean sing bisa diterusake disimpen ing piranti iki: bab sing wis rampung ora diterjemahake maneh.",
  "f104": "Antrean sing bisa diterusake disimpen ing piranti iki: bab sing wis rampung ora diterjemahake maneh.",
  "y77": "Antrean sing bisa diterusake: {0} buku sing wis siap ing piranti iki dilumpati; isih kari {1}.",
- "y78": "Buku sing gagal ing antrean: {0}. Ditinggal kanggo dicoba maneh: {1}."
+ "y78": "Buku sing gagal ing antrean: {0}. Ditinggal kanggo dicoba maneh: {1}.",
+ "y79": "Sekolah agen (opsional): AI murah nerjemahake, sing kuwat mung ndandani sing dituduhake audit",
+ "y80": "Konektor pandhuan: ora ana sing kudu mbukak Ruang Agen. Uripake ing kene, tempel kunci kapindho lan pencet tombol kuning sing padha.",
+ "y81": "AI guru (ndandani)",
+ "y82": "Kunci guru",
+ "y83": "Project ID guru (Watson)",
+ "y84": "Kunci guru durung ana: tempel kunci kapindho utawa pateni sekolah."
 }

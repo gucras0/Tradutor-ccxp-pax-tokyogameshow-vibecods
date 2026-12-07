@@ -14,6 +14,7 @@
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
+Agentlər məktəbinin rəhbərli konnektoru: ilk səhifədə məktəbi qoşun və ikinci açarı yapışdırın — ucuz Sİ tərcümə edir, güclü yalnız auditin göstərdiyini düzəldir, başqa sayt açmadan.
 
 ---
 
