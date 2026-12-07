@@ -16,7 +16,7 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 /* Player Spotify incorporado no final da página, junto aos créditos
    (depois do link Estatísticas): fluxo normal, não cobre texto */
 #music-box{position:relative;z-index:5;width:100%;margin-top:12px;padding:0 0 calc(6px + env(safe-area-inset-bottom))}#music{width:100%;height:80px;border:0;border-radius:12px;background:#000;display:block}.music-controls{display:flex;gap:4px;margin-top:4px}.music-controls button{min-height:44px;flex:1;padding:6px 8px;font-size:.85rem;touch-action:manipulation;pointer-events:auto}
-#dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:68svh;overflow-y:auto}
+#dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px 16px calc(92px + env(safe-area-inset-bottom));max-height:68svh;overflow-y:auto}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}
 #text{font-size:1.12rem;line-height:1.45;margin:12px 0}
 #controls{display:grid;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}

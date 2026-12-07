@@ -37,4 +37,5 @@ console.log('player OK — Spotify no final junto aos créditos, sem cobrir text
 assert.match(css, /orientation:portrait\)\{[\s\S]*#dialogue\{flex:0 1 auto;max-height:58svh\}/, 'diálogo em faixa própria no retrato');
 assert.match(css, /#language-box\{order:50;[^}]*display:flex/, 'seletor de língua em faixa própria com rótulo, sem cobrir texto');
 assert.match(css, /\.uploads\{top:62px;bottom:auto/, 'uploads abaixo da bolha, longe dos botões');
+assert.match(css, /#dialogue\{[^}]*padding:16px 16px calc\(92px/, 'respiro p/ nav fixa não cobrir créditos/player no fim');
 console.log('layout retrato OK — vídeo/diálogo/botões sem sobreposição');
