@@ -41,3 +41,8 @@ Thumbs.db
 *.log
 tmp/
 temp/
+
+# Backups compactados — snapshot vai pra Releases
+*.tar.gz
+*.tgz
+*backup*.tar*

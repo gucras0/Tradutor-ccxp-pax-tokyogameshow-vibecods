@@ -57,16 +57,24 @@ export function normalizeLanguage(tag){
 // Prioridade: ?lang= (veio pelo botão da união soviética) > escolha
 // guardada no seletor > idiomas do sistema/navegador, na ordem deles >
 // português brasileiro.
+const fallbackCode=candidate=>{
+ const base=typeof candidate==='string'?candidate.trim().toLowerCase().split(/[-_]/)[0]:'';
+ return /^[a-z]{2,3}$/.test(base)&&candidate?base:null;
+};
 export function detectLanguage({search='',stored=null,languages=[]}={}){
  let fromUrl=null;
  try{fromUrl=new URLSearchParams(search).get('lang')}catch{}
- for(const candidate of [fromUrl,stored,...languages]){
+ // ?lang= explícito manda, inclusive fora das 34 (reserva Google).
+ if(fromUrl)return normalizeLanguage(fromUrl)||fallbackCode(fromUrl)||'pt-BR';
+ // Escolha guardada e sistema: primeiro qualquer uma das 34 (tradução
+ // própria); Google só se nenhuma das línguas da pessoa estiver nas 34.
+ for(const candidate of [stored,...languages]){
   const code=normalizeLanguage(candidate);
   if(code)return code;
-  // Fugiu das 34: devolve o código mesmo assim; quem aplica usa o
-  // Google Tradutor como reserva só para esse idioma.
-  const base=typeof candidate==='string'?candidate.trim().toLowerCase().split(/[-_]/)[0]:'';
-  if(/^[a-z]{2,3}$/.test(base)&&candidate) return base;
+ }
+ for(const candidate of [stored,...languages]){
+  const base=fallbackCode(candidate);
+  if(base)return base;
  }
  return 'pt-BR';
 }
@@ -81,7 +89,7 @@ export const isRtlCode=code=>['he','ar','fa','ur'].includes(code.slice(0,2));
 // das páginas: dicionário vazio, texto original. Falha de rede/offline
 // sem cache: volta vazio e a página fica em português, sem quebrar.
 const dictionaries=new Map();
-export async function loadDictionary(code,{base='assets/i18n/',version='escola1',fetchFn=fetch}={}){
+export async function loadDictionary(code,{base='assets/i18n/',version='rev2',fetchFn=fetch}={}){
  if(code==='pt-BR')return {};
  if(dictionaries.has(code))return dictionaries.get(code);
  try{
@@ -95,7 +103,7 @@ export async function loadDictionary(code,{base='assets/i18n/',version='escola1'
 // pt→tradução inteiro — botão, ajuda, placeholder e status estático,
 // não só os rótulos principais. Carregada uma vez, sob demanda.
 let sourceLabels=null;
-export async function loadSourceLabels({base='assets/i18n/',version='escola1',fetchFn=fetch}={}){
+export async function loadSourceLabels({base='assets/i18n/',version='rev2',fetchFn=fetch}={}){
  if(sourceLabels)return sourceLabels;
  try{
   const res=await fetchFn(`${base}keys.json?v=${version}`);
@@ -138,6 +146,9 @@ export function translateDom(root,ptMap){
  const nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
  for(const node of nodes){
+  // notranslate: nome de marca/língua, código e texto do livro da
+  // pessoa não são interface — nem dicionário próprio nem Google mexem.
+  if(node.parentElement?.closest?.('.notranslate,[translate="no"],pre,code,textarea,script,style'))continue;
   if(!originals.has(node))originals.set(node,node.nodeValue);
   const original=originals.get(node);
   const trimmed=original.trim();
@@ -146,6 +157,7 @@ export function translateDom(root,ptMap){
   node.nodeValue=translated?original.replace(trimmed,translated):original;
  }
  for(const el of root.querySelectorAll?.('[placeholder],[title],[aria-label],[alt]')||[]){
+  if(el.closest?.('.notranslate,[translate="no"],pre,code,textarea'))continue;
   if(!attrOriginals.has(el))attrOriginals.set(el,{});
   const saved=attrOriginals.get(el);
   for(const attr of ['placeholder','title','aria-label','alt']){

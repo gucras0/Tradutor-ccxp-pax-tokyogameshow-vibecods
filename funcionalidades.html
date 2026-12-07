@@ -35,7 +35,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 </head>
 <body>
 <main>
-<div class="langbox"><label id="language-label" for="language">Selecione seu idioma</label><select id="language" aria-label="Língua"></select></div>
+<div class="langbox"><label id="language-label" for="language">Selecione seu idioma</label><select id="language" class="notranslate" translate="no" aria-label="Língua"></select></div>
 <h1 data-i18n="f1">Tradutor de Livros RPG — funcionalidades</h1>
 <p class="lead" data-i18n="f2">São duas versões do mesmo site: esta, <strong>sem história</strong>, só explica; a outra, <strong>com história</strong>, é a funcional, onde você traduz e aprende. Sem visual novel, sem personagens, sem música aqui: só o que cada funcionalidade faz, direto. O <strong>botão da união soviética</strong> alterna entre as duas: aperta aqui, no final desta página, e vai para a versão funcional; aperta de novo lá, nos créditos, e volta para cá.</p>
 <p data-i18n="f3">O site roda no navegador, no GitHub Pages, sem instalar nada. A mecânica (extrair, diagramar, conferir, exportar) roda no seu aparelho. A tradução vem da sua IA, com a sua chave, ou de modelo local opcional. Só upload de arquivo — sem Scribd, Drive ou link de livro protegido.</p>
@@ -166,7 +166,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 34 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=escola1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=rev2';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();
