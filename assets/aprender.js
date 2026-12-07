@@ -7,16 +7,31 @@
 export const GRAPH_FORMAT='tradutor-grafo-aprendizado-v1';
 const DB='tradutor-aprender',STORE='grafo',KEY='atual';
 const clean=s=>String(s||'').trim();
+// Padrão de erro: conceito que mais tropeça vira foco da próxima lição.
+export function errorPattern(errorLessons=[]){
+ const counts=new Map();
+ for(const e of errorLessons||[]){const c=clean(e?.concept);if(c)counts.set(c,(counts.get(c)||0)+1)}
+ let concept='',count=0;
+ for(const [c,n] of counts)if(n>count){concept=c;count=n}
+ return {concept,count,focus:concept?`Foco da próxima lição: ${concept} (tropeçou ${count} ${count===1?'vez':'vezes'}). Comece perguntando sobre isso antes de explicar.` :''};
+}
+// Prática adaptativa: errou muito ou domínio baixo = leve; acertando = desafio.
+export function adaptiveLevel({dominioInicial=50,errorCount=0,lastCorrect=null}={}){
+ if(errorCount>=2||dominioInicial<35)return 'leve';
+ if(lastCorrect===true&&dominioInicial>=65&&errorCount===0)return 'desafio';
+ return 'media';
+}
 export function parseLearnJson(text){
  const raw=String(text||'').replace(/```(?:json)?/gi,'').trim();
  const start=raw.indexOf('{'),end=raw.lastIndexOf('}');
  if(start<0||end<=start)throw new Error('A IA não devolveu o passo em JSON. Tente de novo.');
  return JSON.parse(raw.slice(start,end+1));
 }
-const base=({topic,goal,language,bookText,sources,graph})=>[
+const base=({topic,goal,language,bookText,sources,graph,errorLessons})=>[
  `Você é um professor paciente ensinando em ${language||'português brasileiro'}. Ensine nessa língua mesmo se o livro estiver em outra; termos do livro ficam no original, explicados na língua da pessoa.`,
  `Tema: ${topic||'o livro enviado'}. Objetivo da pessoa: ${goal||'entender de verdade, no ritmo dela'}.`,
- 'Nada de aula expositiva longa: um passo de cada vez, linguagem de gente, sem humilhar quem erra.',
+ 'Tutor que pergunta antes: nunca explique antes de a pessoa prever/responder; reaja à resposta dela primeiro. Nada de aula expositiva longa: um passo de cada vez, linguagem de gente, sem humilhar quem erra.',
+ errorPattern(errorLessons).focus,
  (sources?.length||bookText)?`Use SOMENTE as fontes abaixo (livros subidos, referências e biblioteca local da pessoa). Não invente o que não está nelas. Cite a fonte em cada explicação no formato [nome do arquivo, p. N] quando houver página, ou [nome do arquivo] com um trecho curto entre aspas.\n\nFONTES:\n${(sources?.length?sources:[{name:'livro enviado',text:bookText}]).map(f=>`### ${f.name}\n${String(f.text||'').slice(0,30000)}`).join('\n\n').slice(0,60000)}`:'Sem livro enviado: ensine pelo tema, dizendo quando algo for incerto.',
  graph?.nodes?.length?`O que a pessoa já aprendeu (grafo local): ${graph.nodes.map(n=>`${n.title} (${n.status})`).join('; ')}.`:'',
 ].filter(Boolean).join('\n');
@@ -27,13 +42,16 @@ export function buildPlanPrompt(ctx,answers){
  return `${base(ctx)}\n\nRespostas do diagnóstico:\n${answers}\n\nMonte o caminho a partir daí. Responda SÓ JSON:\n{"nivel":"onde o entendimento para, em uma frase","passos":[{"titulo":"nome curto do conceito do livro","fonte":"arquivo e página/trecho de onde o conceito vem","pergunta":"pergunta para a pessoa prever antes da explicação"}]}\nDe 3 a 6 passos, em ordem, cada um um conceito só.`;
 }
 export function buildExplainPrompt(ctx,step,prediction){
- return `${base(ctx)}\n\nPasso atual: ${step.titulo}. Pergunta feita: ${step.pergunta}\nPrevisão da pessoa: ${prediction}\n\nResponda SÓ JSON:\n{"explicacao":"reaja à previsão com respeito e explique o conceito em poucas frases, com um exemplo e a citação [arquivo, p. N] ou trecho curto","conferir":"uma pergunta curta para conferir se entendeu"}`;
+ return `${base(ctx)}\n\nPasso atual: ${step.titulo}. Pergunta feita antes: ${step.pergunta}\nPrevisão da pessoa: ${prediction}\n\nResponda SÓ JSON:\n{"explicacao":"reaja à previsão com respeito e explique o conceito em poucas frases, com citação [arquivo, p. N] ou trecho curto","jeitos":["jeito 1, analogia do dia a dia","jeito 2, exemplo tirado do livro com citação","jeito 3, passo a passo numerado e curto"],"conferir":"uma pergunta curta para conferir se entendeu"}\nExplique de 3 jeitos diferentes de verdade, sem repetir a mesma frase.`;
 }
 export function buildCheckPrompt(ctx,step,answer){
  return `${base(ctx)}\n\nPasso: ${step.titulo}. Explicação dada: ${step.explicacao||''}\nPergunta de conferência: ${step.conferir||''}\nResposta da pessoa: ${answer}\n\nResponda SÓ JSON:\n{"entendeu":true,"retorno":"retorno curto e honesto; se não entendeu, explique de outro jeito, sem repetir igual"}`;
 }
 export function buildPracticePrompt(ctx,step){
- return `${base(ctx)}\n\nPrática separada do passo "${step.titulo}" (explicação: ${step.explicacao||''}).\nResponda SÓ JSON:\n{"exercicio":"um exercício novo, diferente do exemplo da explicação","gabarito":"resposta esperada, curta"}`;
+ const errorCount=(ctx.errorLessons||[]).filter(e=>e.concept===step.titulo).length;
+ const level=adaptiveLevel({dominioInicial:step.dominioInicial??50,errorCount,lastCorrect:step.lastCorrect??null});
+ const guide={leve:'leve: um passo só, com pista embutida, para reconstruir a confiança',media:'média: aplicar o conceito numa situação nova',desafio:'desafio: misturar com conceito anterior e pedir justificativa'}[level];
+ return `${base(ctx)}\n\nPrática adaptativa do passo "${step.titulo}" (explicação: ${step.explicacao||''}). Nível calculado pelo desempenho: ${guide}.\nResponda SÓ JSON:\n{"exercicio":"um exercício novo nesse nível, diferente do exemplo da explicação","gabarito":"resposta esperada, curta","nivel":"${level}"}`;
 }
 export function buildPracticeCheckPrompt(ctx,step,answer){
  return `${base(ctx)}\n\nExercício de prática: ${step.exercicio||''}\nGabarito esperado: ${step.gabarito||''}\nResposta da pessoa: ${answer}\n\nResponda SÓ JSON:\n{"acertou":true,"retorno":"retorno curto; mostre onde acertou ou onde tropeçou"}`;

@@ -297,7 +297,7 @@ async function learnAsk(build,...args){
  const api=await load('api'),learn=await load('aprender');
  if(!state.learn.ctx){
   const sources=await learnSources(api);
-  state.learn.sources=sources;state.learn.ctx={topic:state.learnTopic||state.files.find(x=>x.role==='traduzir')?.file.name||'',goal:state.learnGoal,language:state.learnLanguage||state.target,sources,graph:state.learn.graph};
+  state.learn.sources=sources;state.learn.ctx={topic:state.learnTopic||state.files.find(x=>x.role==='traduzir')?.file.name||'',goal:state.learnGoal,language:state.learnLanguage||state.target,sources,graph:state.learn.graph,errorLessons:state.learn.errorLessons};
  }
  state.learn.ctx.graph=state.learn.graph;
  const text=await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt:build(state.learn.ctx,...args)});
@@ -363,7 +363,7 @@ function renderLearnCard(){
    const {data}=await learnAsk((await load('aprender')).buildExplainPrompt,step,L.previsao);
    Object.assign(step,data);L.phase='explicacao';L.resposta='';
   })));
- if(L.phase==='explicacao'&&step){card.append(el('p',step.explicacao||''),el('p',step.conferir||''));
+ if(L.phase==='explicacao'&&step){card.append(el('p',step.explicacao||''),...(Array.isArray(step.jeitos)?step.jeitos.slice(0,3).map((j,i)=>el('p',`${i+1}. ${j}`)):[]),el('p',step.conferir||''));
   const cites=[...new Map([...(step.explicacao||'').matchAll(/\[([^\],]+?)(?:,\s*p\.\s*(\d+))?\]/g)].map(m=>[m[0],{raw:m[0],file:m[1].trim(),page:m[2]?Number(m[2]):null}])).values()];
   if(step.fonte&&!cites.length)cites.push({raw:step.fonte,file:String(step.fonte).split(',')[0].trim(),page:Number((String(step.fonte).match(/p\.\s*(\d+)/)||[])[1])||null});
   if(cites.length){const crow=el('div',null,'grid');for(const c of cites)crow.append(button(`Abrir trecho ${c.raw}`,busy(async()=>{const learn=await load('aprender');if(!L.sources?.length)L.sources=await learnSources(await load('api'));L.excerpt=learn.findExcerpt(L.sources,c)||{file:c.file,page:c.page,excerpt:'Trecho não achado nas fontes subidas. Suba o livro de novo para abrir a página.'}}),'secondary'));card.append(crow)}
@@ -399,7 +399,7 @@ function renderLearnCard(){
   button('Conferir a prática',busy(async()=>{
    const {learn,data}=await learnAsk((await load('aprender')).buildPracticeCheckPrompt,step,L.resposta);
    L.retorno=data.retorno||'';
-   learn.scheduleReview(L.graph,step.titulo,data.acertou?3:1);if(!data.acertou)L.errorLessons.push(learn.makeErrorLesson(L.graph,{concept:step.titulo,error:L.resposta,correction:data.retorno||''}));await saveGraph(learn);
+   step.lastCorrect=!!data.acertou;learn.scheduleReview(L.graph,step.titulo,data.acertou?3:1);if(!data.acertou)L.errorLessons.push(learn.makeErrorLesson(L.graph,{concept:step.titulo,error:L.resposta,correction:data.retorno||''}));await saveGraph(learn);
    L.phase='pratica-retorno';
   })));
  if(L.phase==='pratica-retorno'&&step){
@@ -442,7 +442,7 @@ function renderLearnCard(){
    ...trail.milestones.map(m=>el('small',`${m.done?'●':'○'} ${m.step}. ${m.title}${m.minutos?` (~${m.minutos} min)`:''}`)),
    ...(chapters.length?[el('small',`Progresso por capítulo: ${chapters.map(c=>`${c.title} ${c.percent}%`).join(' · ')}`)]:[]),
    el('small',`Revisão do dia: ${daily.percent}% (${daily.reviewedToday} feitas, ${daily.due} vencidas).`),
-   ...(L.errorLessons.length?[el('small',`Erros que viraram lição: ${L.errorLessons.map(e=>e.concept).join(', ')} — voltam na revisão.` )]:[]));
+   ...(L.errorLessons.length?[el('small',`Erros que viraram lição: ${L.errorLessons.map(e=>e.concept).join(', ')} — o que mais tropeça vira foco da próxima lição e volta na revisão.` )]:[]));
  }).catch(()=>{});
  const askBox=el('div',null,'library');
  askBox.append(el('strong','Perguntar ao livro (só com citação)'),

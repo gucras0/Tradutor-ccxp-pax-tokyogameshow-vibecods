@@ -5,7 +5,7 @@ const diag=buildDiagnosticPrompt(ctx);
 assert.match(diag,/SWADE PT-BR\.pdf/);assert.match(diag,/\[p\. 42\]/);assert.match(diag,/biblioteca local/);assert.match(diag,/Cite a fonte/);
 assert.match(buildPlanPrompt(ctx,'sei pouco'),/fonte/);
 assert.match(buildExplainPrompt(ctx,{titulo:'Estágios',pergunta:'O que é Experiente?'},'um nível'),/citação/);
-assert.match(buildPracticePrompt(ctx,{titulo:'Estágios',explicacao:'x'}),/Prática separada/);
+assert.match(buildPracticePrompt(ctx,{titulo:'Estágios',explicacao:'x'}),/Prática adaptativa/);
 assert.deepEqual(parseLearnJson('```json\n{"perguntas":["a"]}\n```'),{perguntas:['a']});
 assert.throws(()=>parseLearnJson('sem json'));
 const g=createGraph();
@@ -63,3 +63,15 @@ assert.match(buildAskPrompt(ctx,'o que é Experiente?'),/não achou nas fontes/)
 assert.equal(chapterProgress([{titulo:'Estágios'}],g,now).length,1);
 assert.ok(dailyReviewProgress(g2,now).percent>=0);
 console.log('aprender extras OK');
+
+// Tutor pergunta antes, 3 jeitos, prática adaptativa, padrão de erro
+import {errorPattern,adaptiveLevel} from '../assets/aprender.js';
+assert.equal(errorPattern([{concept:'A'},{concept:'B'},{concept:'A'}]).concept,'A');
+assert.match(errorPattern([{concept:'A'}]).focus,/Foco da próxima lição: A/);
+assert.equal(adaptiveLevel({dominioInicial:20}),'leve');
+assert.equal(adaptiveLevel({dominioInicial:80,lastCorrect:true}),'desafio');
+assert.equal(adaptiveLevel({dominioInicial:50}),'media');
+assert.match(buildExplainPrompt({topic:'x'},{titulo:'T',pergunta:'?'},'acho que sim'),/3 jeitos/);
+assert.match(buildExplainPrompt({topic:'x'},{titulo:'T',pergunta:'?'},'acho'),/pergunta antes/);
+assert.match(buildPracticePrompt({topic:'x',errorLessons:[{concept:'T'},{concept:'T'}]},{titulo:'T',dominioInicial:80}),/leve/);
+console.log('tutor adaptativo OK');

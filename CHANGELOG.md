@@ -6,6 +6,7 @@
 - **Reserva fora das 34:** se o idioma do sistema fugir das 34, aí sim o **Google Tradutor** entra como reserva, só para esse caso.
 - **Painel estação espacial:** barra fina no topo com três botões grandes — Traduzir, Aprender com o livro e botão da união soviética — e luz de status online/offline. Simples, rápido, pouco toque: um toque cai direto onde precisa, sem atravessar as cenas.
 - **Fácil igual estação espacial:** abre e funciona no idioma do sistema, **sem cadastro e sem chave para ver**; conexão ruim segue leve e offline, **retoma de onde parou** num toque, **um botão principal por tela** com texto curto, **erro explica** o que houve e o que fazer, e **salva automático** neste aparelho.
+- **Tutor que pergunta antes:** no Aprender, a IA pergunta e a pessoa prevê antes de qualquer explicação; a explicação vem de **3 jeitos** (analogia, exemplo do livro, passo a passo), a **prática é adaptativa** pelo desempenho (leve/média/desafio) e o **padrão de erro** — o conceito que mais tropeça — vira **foco da próxima lição**.
 - Abertura continua ~2 KB (2.290 bytes), música de um player só, scroll, rodapé compacto, glossário e manifesto intactos. READMEs das 34 línguas com a frase nova traduzida, paridade mantida. Cache `idioma2`, SW v41.
 ## 07/12/2026 — Diagramas no Aprender (SVG e PNG)
 
