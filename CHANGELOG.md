@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 06/12/2026 — WebM no Android + música oficial
+
+- **Vídeos não tocavam no Android:** iam embutidos em base64 dentro de JS de ~800 KB e um bloqueio de autoplay marcava falha permanente. Agora arquivo direto: **WebM VP9 principal + MP4 H.264 yuv420p faststart de reserva**, muted/playsinline/autoplay/loop, poster, toque para tocar se o autoplay bloquear, service worker fora do caminho dos vídeos (range). Estatísticas idem.
+- **Música:** sem plugin oficial do YouTube Music; player visível discreto via **YouTube IFrame API oficial**, playlist dos álbuns da banda, play/pause/próxima, faixa <2min pulada pela duração da API, lazy no primeiro toque.
 ## 06/12/2026 — Vídeo real animado, loop perfeito
 
 - **Animação de verdade, não zoom:** cada uma das 6 cenas de Moema virou vídeo animado por IA (personagens respiram/piscam, luz da tela), arquivo de **loop de 15s exatos** por cena, movimento sempre pra frente sem rebobinar: câmera passando pelos rostos, todos se olhando, voltando ao enquadramento inicial, crossfade dos últimos 2s nos primeiros 2s — começa e termina no mesmo lugar, emenda invisível; estilo psicodélico lofi (cores/luz derretendo sutil). No site cada cena toca em loop por ~30s; 6 cenas = ~3min e repete. MP4 leve (640px, sem faixa de som, muted, playsinline, lazy; único som é a música da banda), vídeo é a imagem principal de cada página e das Estatísticas, imagem estática como poster/fallback, botão **⏸/▶ Filme**, pausa com aba oculta e `prefers-reduced-motion` estático.

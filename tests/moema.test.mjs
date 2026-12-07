@@ -18,10 +18,10 @@ const filme=read('assets/filme.js');
 assert.match(filme,/FILM_IMAGES/);assert.match(filme,/prefers-reduced-motion/);
 assert.match(filme,/visibilitychange/);assert.match(filme,/film-toggle/);
 assert.match(filme,/FILM_SCENE_MS = 30000/,'30s por cena');assert.match(filme,/video\.loop = true/);assert.match(filme,/video\.muted = true/);
-assert.match(css,/film-flicker/);assert.match(filme,/crossfade/);assert.match(filme,/15s exatos/);assert.match(filme,/video-\${images\[i\]}\.js/);for(const i of images)assert.ok(statSync(new URL(`assets/video-${i}.js`,root)).size>400000,'video loop '+i);
+assert.match(css,/film-flicker/);assert.match(filme,/crossfade/);assert.match(filme,/15s exatos/);assert.doesNotMatch(filme,/data:video|video-\$\{images/,'nada de vídeo base64 em JS');assert.match(filme,/\.webm/);assert.match(filme,/\.mp4/);assert.match(filme,/playsInline/);assert.match(filme,/blocked/,'autoplay bloqueado não é falha permanente');for(const i of images){assert.ok(statSync(new URL(`assets/${i}.webm`,root)).size>200000,'webm '+i);assert.ok(statSync(new URL(`assets/${i}.mp4`,root)).size>200000,'mp4 '+i)}
 assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(app,/createFilm/);assert.match(app,/film\?\.setScene\(state\.scene\)/);
 assert.match(stats,/id="film"/);assert.match(stats,/film-toggle/);assert.match(stats,/film-video/);assert.match(stats,/30000/);
-const {createFilm,FILM_IMAGES,FILM_SCENE_MS}=await import('../assets/filme.js');
+const {createFilm,FILM_IMAGES,FILM_SCENE_MS,filmSources}=await import('../assets/filme.js');assert.match(filmSources('x')[0].src,/\.webm/);assert.match(filmSources('x')[1].src,/\.mp4/);const musica=read('assets/musica.js');assert.match(musica,/iframe_api/);assert.match(musica,/MIN_TRACK_SECONDS = 120/);assert.match(read('sw.js'),/webm\|mp4/);
 assert.equal(FILM_IMAGES.length,6);assert.equal(FILM_SCENE_MS*6,180000,'loop total ~3min');
 console.log('filme em loop OK — 6 cenas, pausa/reduced-motion/aba oculta, preload progressivo');

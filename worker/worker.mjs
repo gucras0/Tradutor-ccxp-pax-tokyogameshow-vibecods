@@ -37,6 +37,25 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
     const url = new URL(request.url);
     try {
+      // Vídeos Moema (WebM VP9 + MP4) servidos do KV: binário não sobe
+      // pelo push de texto do GitHub; range para o Android tocar direto.
+      if (url.pathname.startsWith('/videos/') && (request.method === 'GET' || request.method === 'HEAD')) {
+        const name = url.pathname.slice('/videos/'.length);
+        if (!/^moema-[a-z0-9-]+\.(webm|mp4)$/.test(name) || !env?.STATS) return json({ ok: false, error: { message: 'Vídeo não encontrado.' } }, 404);
+        const buf = await env.STATS.get('video:' + name, 'arrayBuffer');
+        if (!buf) return json({ ok: false, error: { message: 'Vídeo não encontrado.' } }, 404);
+        const type = name.endsWith('.webm') ? 'video/webm' : 'video/mp4';
+        const headers = { ...cors, 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Cache-Control': 'public, max-age=31536000, immutable' };
+        const range = request.headers.get('Range');
+        const m = range && /^bytes=(\d*)-(\d*)$/.exec(range);
+        if (m && (m[1] || m[2])) {
+          const start = m[1] ? parseInt(m[1]) : Math.max(0, buf.byteLength - parseInt(m[2]));
+          const end = m[1] && m[2] ? Math.min(parseInt(m[2]), buf.byteLength - 1) : buf.byteLength - 1;
+          if (start > end) return new Response(null, { status: 416, headers: { ...headers, 'Content-Range': `bytes */${buf.byteLength}` } });
+          return new Response(request.method === 'HEAD' ? null : buf.slice(start, end + 1), { status: 206, headers: { ...headers, 'Content-Range': `bytes ${start}-${end}/${buf.byteLength}`, 'Content-Length': String(end - start + 1) } });
+        }
+        return new Response(request.method === 'HEAD' ? null : buf, { headers: { ...headers, 'Content-Length': String(buf.byteLength) } });
+      }
       if (request.method === 'GET' && url.pathname === '/v1/info') {
         return json({ ok: true, api: API_NAME, version: API_VERSION });
       }

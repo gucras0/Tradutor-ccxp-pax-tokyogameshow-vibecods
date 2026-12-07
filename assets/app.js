@@ -1,16 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=moema-video';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=moema-video';
-import {createFilm} from './filme.js?v=moema-video';
+import {AI_PROVIDERS} from './providers.js?v=moema-webm';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=moema-webm';
+import {createFilm} from './filme.js?v=moema-webm';
+import {createMusic} from './musica.js?v=moema-webm';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=moema-video`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=moema-webm`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
 if(!document.querySelector('link[rel=manifest]')){const m=el0('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}
-if(!$('music')){const f=el0('iframe');f.id='music';f.title="Rubik's Cube Human Rights — Carnaval 2027";f.allow='autoplay; encrypted-media';f.allowFullscreen=true;$('app').prepend(f)}
+const music=createMusic();
 function el0(tag){return document.createElement(tag)}
 if(!$('language')){const sel=el0('select');sel.id='language';sel.setAttribute('aria-label','Língua');
  sel.innerHTML=[['pt-BR','português brasileiro'],['ja','日本語'],['en','English'],['es','Español'],['it','Italiano'],['de','Deutsch'],['ar','العربية'],['zh-CN','中文'],['zh-TW','台灣中文'],['ko','한국어'],['fr','Français'],['ru','Русский'],['hi','हिन्दी'],['gn','Guarani'],['he','עברית']].map(([v,t])=>`<option data-lang="${v}">${t}</option>`).join('');
@@ -206,9 +207,7 @@ const detected=(navigator.language||'pt-BR').toLowerCase();
 const map={'pt':'português brasileiro','ja':'日本語','en':'English','es':'Español','it':'Italiano','de':'Deutsch','ar':'العربية','zh-tw':'台灣中文','zh':'中文','ko':'한국어','fr':'Français','ru':'Русский','hi':'हिन्दी'};
 const found=Object.entries(map).find(([k])=>detected.startsWith(k));
 if(found){$('language').value=found[1];state.target=found[1]}
-let musicLoaded=false;
-function loadMusic(){if(musicLoaded)return;musicLoaded=true;$('music').src='https://www.youtube.com/embed/videoseries?list=OLAK5uy_mXbMQyDNyUSP-72ESQAX5FAA2FlO5fBEo&autoplay=1'}
-addEventListener('pointerdown',loadMusic,{once:true});setTimeout(loadMusic,3000);
+// música lazy via YouTube IFrame API oficial (musica.js): primeiro toque.
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 stats('visita');
