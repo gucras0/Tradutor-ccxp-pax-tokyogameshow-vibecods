@@ -3,7 +3,7 @@ button,input,select{font:inherit}button{min-height:52px;border:0;border-radius:9
 button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:100%;min-height:54px;border:3px solid #17243d;border-radius:14px;padding:12px;background:#fff;color:#111}
 #app{height:100svh;display:flex;flex-direction:column;background:linear-gradient(#87b7d9,#f3dfba);position:relative;overflow:hidden}
 #app:before{content:"";position:absolute;inset:0;background:linear-gradient(#87b7d955,#f3dfba55);pointer-events:none}
-#stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;z-index:1;padding:12px}
+#stage{order:1;flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;z-index:1;padding:12px}
 #goat{width:min(96vw,860px);height:100%;max-height:100%;object-fit:cover;border-radius:24px;box-shadow:0 18px 50px #0006;position:relative;z-index:1}
 /* Filme de vídeo real: cena principal, ping-pong 30s, luz da tela */
 .film-img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:cover;border-radius:24px;box-shadow:0 18px 50px #0006;opacity:0;transition:opacity .6s ease}
@@ -15,7 +15,7 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 #credits-end{order:60;flex:0 0 auto;max-height:148px;display:flex;gap:8px;align-items:stretch;background:rgba(10,16,32,.98);border-top:2px solid #f4c542;padding:6px 8px calc(6px + env(safe-area-inset-bottom));position:relative;z-index:6;overflow:hidden}
 #credits-text{flex:1 1 auto;min-width:0;margin:0;max-height:132px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;font-size:.85rem;line-height:1.35}
 #music-bg{position:relative;flex:0 0 124px;width:124px;min-width:124px;height:124px;min-height:124px;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 4px 14px #0007;pointer-events:none}#music-bg iframe{width:200px;height:200px;min-width:200px;min-height:200px;border:0;display:block;pointer-events:none;transform:scale(.62);transform-origin:top left}
-#dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px;flex:1 1 auto;min-height:0;max-height:68svh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#dialogue{order:2;position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px;flex:1 1 auto;min-height:0;max-height:68svh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}
 #text{font-size:1.12rem;line-height:1.45;margin:12px 0}
 #controls{display:grid;gap:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -31,7 +31,6 @@ progress{width:100%;height:28px}small{line-height:1.4}
 
 .uploads:not(.open)>:not(button){display:none}
 .uploads>button{width:100%}
-@media(max-width:560px){.uploads{top:auto;bottom:176px;right:8px;width:min(300px,86vw);max-height:46svh;padding:8px}.uploads:not(.open){width:auto}.upload-row{font-size:.82rem}}
 textarea{width:100%;font:inherit;border:3px solid #17243d;border-radius:14px;padding:10px}
 /* Retrato Android: vídeo, diálogo e botões em faixas próprias, sem sobreposição */
 @media(max-width:560px) and (orientation:portrait){
@@ -39,7 +38,6 @@ textarea{width:100%;font:inherit;border:3px solid #17243d;border-radius:14px;pad
 .film-img,.film-light{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
 #dialogue{flex:1 1 auto;min-height:0;max-height:none}
 #language-box{width:100%}#language{min-height:44px}
-.uploads{top:8px;bottom:auto;right:8px;max-height:40svh}
 #dialogue>p:last-child{padding-left:0}
 }
 .library{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px;margin-top:8px}
@@ -74,7 +72,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  #language-box{gap:8px;padding:6px 8px}#language-label{white-space:normal;line-height:1.15}
  #credits-end{gap:8px;padding:8px}
  #credits-text{max-height:132px;font-size:.85rem}
- .uploads{width:min(320px,92vw)}
  .upload-row button{min-height:44px}
 }
 @media(max-width:400px){
@@ -120,3 +117,58 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 #nav #next{flex:2;min-height:60px;font-size:1.1rem}
 #nav #back{flex:1}
 #station-resume{background:#7ee787}
+
+/* Android retrato reorganizado: nada flutua sobre o texto. A bolha de
+   uploads vira faixa própria no fluxo, entre o painel e a cena:
+   recolhida é só o botão grande; aberta rola por dentro e empurra a
+   cena, sem cobrir diálogo, botões, idioma nem rodapé. */
+@media(max-width:560px){
+ .uploads{position:relative;order:0;top:auto;bottom:auto;right:auto;left:auto;flex:0 1 auto;width:100%;max-width:100%;max-height:42svh;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;border-left:0;border-right:0;border-radius:0;padding:6px 8px;box-shadow:none;z-index:5}
+ .uploads:not(.open){max-height:none;overflow:visible;padding:6px 8px}
+ .uploads>button{min-height:52px;width:100%}
+ .uploads button,.uploads select{min-height:48px}
+ #stage{flex:0 1 30svh;min-height:110px}
+ #dialogue{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y}
+ #nav{position:sticky;bottom:0}
+ #language-box{flex:0 0 auto}
+ #credits-end{flex:0 0 auto;max-height:148px}
+}
+
+@media(max-width:560px){
+ #station-bar{flex-wrap:wrap}
+ #station-bar button{flex:1 1 30%;min-height:52px}
+ #station-status{flex:1 1 100%;text-align:right}
+ #language-box{flex-wrap:wrap}
+ #language{flex:1 1 160px;min-height:48px}
+ button{min-height:48px}
+}
+
+/* Escala Android enxuta: mais conteúdo por tela sem perder toque nem
+   legibilidade (terceira idade): texto >=15px, toque 44-52px, contraste. */
+@media(max-width:560px){
+ #station-bar{padding:4px 6px;gap:6px}
+ #station-bar button{min-height:48px;font-size:.82rem;padding:6px 4px}
+ #station-status{font-size:.7rem}
+ .uploads{padding:4px 6px;gap:6px}
+ .uploads>button{min-height:48px;padding:8px 12px}
+ #stage{flex:0 1 24svh;min-height:96px;padding:4px}
+ .film-img,.film-light{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);border-radius:16px}
+ #dialogue{padding:10px 12px}
+ #speaker{font-size:.9rem;padding:3px 12px}
+ #text{font-size:1.02rem;line-height:1.42;margin:8px 0}
+ #controls{gap:8px}.card{padding:10px;gap:8px;border-radius:14px}
+ #nav{gap:6px;margin-top:8px;padding:6px 0}
+ #nav button{min-height:50px}#nav #next{min-height:54px;font-size:1.02rem}
+ #language-box{padding:4px 8px;gap:6px}
+ #language-label{font-size:.9rem}
+ #language{min-height:44px;padding:8px}
+ #credits-end{max-height:104px;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+ #credits-text{max-height:96px;font-size:.8rem;line-height:1.3}
+ #music-bg{flex:0 0 96px;width:96px;min-width:96px;height:96px;min-height:96px}
+ #music-bg iframe{transform:scale(.48)}
+ .uniao-btn{min-height:44px;padding:6px 12px}
+}
+
+#station-bar[hidden]{display:none}
+
+.uploads[hidden]{display:none}

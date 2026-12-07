@@ -47,7 +47,7 @@ assert.match(css, /#dialogue\{[^}]*overflow-y:auto;overscroll-behavior:contain[^
 assert.match(css, /video\.film-img\{touch-action:pan-y/, 'vídeo não captura gesto de scroll');
 assert.doesNotMatch(css, /depois do link Estatísticas\): fluxo/, 'sem fragmento CSS inválido quebrando #dialogue');
 assert.match(css, /#language-box\{order:50;[^}]*display:flex/, 'seletor de língua em faixa própria com rótulo, sem cobrir texto');
-assert.match(css, /\.uploads\{top:8px;bottom:auto/, 'uploads no canto, longe dos botões');
+assert.match(css, /\.uploads\{position:relative;order:0/, 'uploads no fluxo, fora do texto');
 assert.match(css, /#dialogue\{[^}]*padding:16px;/, 'diálogo sem respiro de player — player fora dele');
 console.log('layout retrato OK — vídeo/diálogo/botões sem sobreposição');
 // Próxima/voltar: só muda cena — nunca pausa, troca faixa ou move player.

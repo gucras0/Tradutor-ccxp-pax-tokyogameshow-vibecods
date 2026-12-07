@@ -1,4 +1,11 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Android retrato: nada cobrindo o texto
+
+- **Bolha de uploads fora do caminho:** no Android em retrato ela deixou de flutuar sobre a cena e o texto. Agora é uma faixa no fluxo da página, entre o painel e a cena: recolhida é só um botão grande; aberta, rola por dentro e empurra a cena, sem cobrir diálogo, botões, seletor de idioma nem rodapé.
+- **Sem redundância:** Aprender fica só no menu inicial (fora da grade de tipos) e a barra de uploads vazia não ocupa as primeiras telas — aparece com arquivo ou na tela de upload.
+- **Menu inicial no lugar dele:** os botões Traduzir, Aprender e outra versão ficam só na primeira tela, não no topo de todas.
+- **Reorganização retrato:** escala visual enxuta (cena, rodapé e espaçamentos menores, mais conteúdo por tela) com toque grande (44–52px) e texto legível para terceira idade, diálogo com rolagem própria, navegação grudada embaixo do diálogo, painel e idioma quebrando linha sem estourar, rodapé compacto no fluxo. Música de um player só, scroll e manifesto intactos.
+- Abertura continua ~2 KB, cache `bolha1`, SW v42. READMEs das 34 línguas com a frase nova traduzida, paridade mantida.
 ## 07/12/2026 — Idioma do sistema e tradução própria nas 34 línguas
 
 - **Entra no seu idioma:** a página funcional e a página sem história abrem no **idioma do sistema/navegador**, com o seletor para trocar — a escolha fica guardada no aparelho. O **botão da união soviética** leva o idioma junto (`?lang=`), então a outra versão abre na mesma língua, ida e volta.

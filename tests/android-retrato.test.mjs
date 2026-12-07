@@ -1,0 +1,24 @@
+// Android retrato: nada cobre o texto. Rodar: node tests/android-retrato.test.mjs
+import assert from 'node:assert';
+import {readFileSync} from 'node:fs';
+const root=new URL('../',import.meta.url);
+const css=readFileSync(new URL('assets/app.css',root),'utf8');
+const app=readFileSync(new URL('assets/app.js',root),'utf8');
+assert.match(app,/\$\('app'\)\.append\(bar\)/,'uploads entra no fluxo do app, não flutua no body');
+assert.doesNotMatch(app,/document\.body\.append\(bar\)/);
+const mobile=css.slice(css.indexOf('Android retrato reorganizado'));
+assert.match(mobile,/\.uploads\{position:relative;order:0;top:auto;bottom:auto/,'bolha fora do caminho no retrato');
+assert.match(mobile,/\.uploads:not\(\.open\)\{max-height:none/,'recolhida é só o botão');
+assert.match(mobile,/\.uploads>button\{min-height:52px/,'toque grande');
+assert.match(mobile,/#dialogue\{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y\}/,'diálogo rola');
+assert.match(mobile,/#credits-end\{flex:0 0 auto;max-height:148px\}/,'rodapé compacto no fluxo');
+assert.doesNotMatch(mobile,/\.uploads\{position:fixed/,'sem bolha fixa cobrindo texto');
+assert.match(css,/#music-bg iframe\{width:200px;height:200px/,'música intacta');
+assert.match(mobile,/#stage\{flex:0 1 24svh/,'cena menor, mais conteúdo');
+assert.match(mobile,/#text\{font-size:1\.02rem/,'texto legível terceira idade');
+assert.match(mobile,/#music-bg\{flex:0 0 96px/,'player visual menor, iframe 200 intacto');
+assert.match(mobile,/#credits-end\{max-height:104px/,'rodapé mais compacto');
+assert.match(app,/sb\.hidden=state\.scene!==0/,'botões do topo só no menu inicial');
+assert.match(app,/filter\(\(\[id\]\)=>id!=='aprender'\)/,'Aprender sem duplicar no menu');
+assert.match(app,/bar\.hidden=!state\.files\.length&&state\.scene<2/,'uploads vazio fora das primeiras telas');
+console.log('android-retrato.test.mjs OK — nada cobrindo o texto, escala enxuta');

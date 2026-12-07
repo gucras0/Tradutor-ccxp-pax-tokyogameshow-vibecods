@@ -1,17 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=idioma2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=idioma2';
-import {createFilm} from './filme.js?v=idioma2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=idioma2';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=idioma2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=idioma2';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=idioma2';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=idioma2';
+import {AI_PROVIDERS} from './providers.js?v=bolha1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=bolha1';
+import {createFilm} from './filme.js?v=bolha1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=bolha1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=bolha1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=bolha1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=bolha1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=bolha1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=idioma2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=bolha1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -67,7 +67,7 @@ let dict={};const t=(key,fallback)=>dict[key]||fallback;
 const scenes=[
  'Chegamos: na calçada, diante da porta, a turma de terno encara o tablet brilhante das IAs de pelúcia. Tour de imobiliária num apartamento de classe média em Moema — cena impossível, ficção gerada por IA, não é foto real nem encontro histórico. Eu, Vygotsky, na porta, digo o óbvio que o poder finge esquecer: língua se aprende com os outros. Quem impõe uma língua só fecha a escola, o tribunal, o contrato e a brincadeira; quem traduz abre a porta. Aqui a gente abre: livro de RPG em PDF, mangá, comic ou legenda SRT, VTT e ASS, na sua língua — ou aprender com o livro, passo a passo, sem pedir licença à metrópole. A banda Rubik’s Cube Human Rights assina embaixo. Primeiro: o que você quer traduzir?',
  'Muse falando, já dentro da sala: fileira de ternos e fardas diante da tela de gráficos, robô e IA de pelúcia no canto, todo mundo grudado na tela como quem olha outra dimensão. O corretor jurou que a sala tinha vista; era só o portal. Toque numa IA para fazer login e volte; para automatizar tudo, coloque a sua chave de API na opção avançada. A chave é sua e continua sua — ninguém nesta sala, nem Freud interpretando, fica com ela. Quem domina a ferramenta manda; aqui a ferramenta fica na sua mão.',
- 'Freud aqui, na cozinha de azulejos, Luria ao lado conferindo o cérebro da operação entre a coifa e o corredor. Todo arquivo reprimido aparece aqui. Faça upload do que vai traduzir e dos livros de referência: no inconsciente de cada termo mora um livro oficial, e é ele que manda no vocabulário — nada de inventar termo, nada de obedecer ao chute da máquina. Na barra flutuante, marque Traduzir ou Referência. Módulo de SWADE? Entram o livro básico, os compêndios e o resto da linha já traduzida. Onde o glossário conflitar com o livro oficial, vale o livro.',
+ 'Freud aqui, na cozinha de azulejos, Luria ao lado conferindo o cérebro da operação entre a coifa e o corredor. Todo arquivo reprimido aparece aqui. Faça upload do que vai traduzir e dos livros de referência: no inconsciente de cada termo mora um livro oficial, e é ele que manda no vocabulário — nada de inventar termo, nada de obedecer ao chute da máquina. Na barra de uploads, marque Traduzir ou Referência. Módulo de SWADE? Entram o livro básico, os compêndios e o resto da linha já traduzida. Onde o glossário conflitar com o livro oficial, vale o livro.',
  'Piaget, sussurrando na porta do quarto, drone e robô diante da tela azul para não acordar os moradores. O corretor chamou de visita noturna; eu chamo de aprendizagem: aprende-se por etapas, construindo, e até dormindo se sonha em outra língua. Em qualquer língua do planeta — inclusive língua indígena pouco conhecida, guarani vivo, que não é peça de museu, ou hebraico da direita para a esquerda. Nenhuma lista de menu decide por você: escreva livremente, de qual língua para qual língua?',
  'Fim do tour, porta de saída, placa de tour encerrado na parede: uma pessoa de terno e máscara chromakey verde entrega o livro traduzido, capa e tudo. É o corretor mais estranho de Moema. Lenin, Stalin, Vladimir, Pablo Escobar e Kim Il-sung, líder antijaponês, estão só de figuração ficcional; na ficção da visual novel, até o FSB veio pedir para mudar o visual, e a turma do tour atendeu rindo — sem glorificar crime, violência ou império, e ninguém aqui manda na sua língua. Aperte “Estou com sorte”: sai o livro para imprimir e enfrentar o colonialismo, o mangá, o comic ou a legenda, em PDF, DOCX, EPUB, MOBI, HTML, Markdown ou TXT, com audiolivro por capítulos e Estatísticas públicas agregadas. ⚠ Ouvir usa a voz do seu aparelho; MP3 só com TTS e chave sua.'
 ];
@@ -77,11 +77,11 @@ const plural=(n,singular,pluralForm)=>n===1?singular:pluralForm; // concordânci
 function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function renderUploads(){
  let bar=$('uploads');
- if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';document.body.append(bar)}
+ if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';$('app').append(bar)}
  const mb=role=>state.files.filter(x=>!role||x.role===role).reduce((n,x)=>n+x.file.size,0)/1048576;
  const totalMB=mb(),translateMB=mb('traduzir'),refMB=mb('referencia');
  const lim=measuredLimits({deviceMemory:navigator.deviceMemory,hardwareConcurrency:navigator.hardwareConcurrency,jsHeapLimit:performance.memory?.jsHeapSizeLimit});
- bar.className='uploads'+(state.uploadsOpen?' open':'');bar.replaceChildren(button(`Uploads (${state.files.length}) ${state.uploadsOpen?'▾':'▸'}`,()=>{state.uploadsOpen=!state.uploadsOpen;render()}),el('small',state.noLimits?`Traduzir: ${translateMB.toFixed(1)} MB (sem limite)`:`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: ${lim.translate} MB)`),el('small',state.noLimits?`Referências: ${refMB.toFixed(1)} MB (sem limite)`:`Referências: ${refMB.toFixed(1)} MB (limite recomendado: ${lim.reference} MB)`),el('small',state.noLimits?`Total: ${totalMB.toFixed(1)} MB (sem limite)`:`Total: ${totalMB.toFixed(1)} MB (limite recomendado: ${lim.total} MB${lim.measured?`, medido: ${lim.measured}`:''})`));
+ bar.hidden=!state.files.length&&state.scene<2;bar.className='uploads'+(state.uploadsOpen?' open':'');bar.replaceChildren(button(`Uploads (${state.files.length}) ${state.uploadsOpen?'▾':'▸'}`,()=>{state.uploadsOpen=!state.uploadsOpen;render()}),el('small',state.noLimits?`Traduzir: ${translateMB.toFixed(1)} MB (sem limite)`:`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: ${lim.translate} MB)`),el('small',state.noLimits?`Referências: ${refMB.toFixed(1)} MB (sem limite)`:`Referências: ${refMB.toFixed(1)} MB (limite recomendado: ${lim.reference} MB)`),el('small',state.noLimits?`Total: ${totalMB.toFixed(1)} MB (sem limite)`:`Total: ${totalMB.toFixed(1)} MB (limite recomendado: ${lim.total} MB${lim.measured?`, medido: ${lim.measured}`:''})`));
  const label=el('label');const toggle=el('input');toggle.type='checkbox';toggle.checked=state.noLimits;toggle.onchange=()=>{state.noLimits=toggle.checked;render()};label.append(toggle,document.createTextNode(' Tirar os limites (computador melhor)'));bar.append(label);
  if(!state.noLimits&&(translateMB>lim.translate||refMB>lim.reference||totalMB>lim.total))bar.append(el('small','Passou do limite recomendado: pode faltar memória. Traduza por partes e coloque menos referências de cada vez.'));
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
@@ -135,7 +135,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=idioma2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=bolha1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -919,6 +919,7 @@ function explainStatus(msg){
 }
 addEventListener('unhandledrejection',e=>{state.status='Parou aqui: '+(e.reason?.message||e.reason||'erro inesperado');render()});
 function render(){
+ const sb=$('station-bar');if(sb)sb.hidden=state.scene!==0; // Traduzir/Aprender/outra versão são do menu inicial, não do topo de todas as telas
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
  renderUploads();
  film?.setScene(state.scene);
@@ -927,7 +928,7 @@ function render(){
  $('back').disabled=state.scene===0;
  $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):t('next','Próxima página');
  const c=$('controls');c.replaceChildren();
- if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES))grid.append(button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)}));c.append(grid)}
+ if(state.scene===0){const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES).filter(([id])=>id!=='aprender'))grid.append(button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)}));c.append(grid)}
  if(state.scene===1){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
@@ -940,7 +941,7 @@ function render(){
   const card=el('div',null,'card');card.append(el('strong',t.upload));
   const input=el('input');input.type='file';input.multiple=true;input.accept=t.accept+','+REFERENCE_ACCEPT;
   input.onchange=()=>{state.files.push(...[...input.files].map((file,i)=>({file,role:state.files.some(x=>x.role==='traduzir')||i?'referencia':'traduzir'})));render()};
-  card.append(input,el('small',t.hint),el('small','Tudo que você enviar aparece na barra lateral flutuante, onde você marca Traduzir ou Referência. Limites recomendados estão lá e dá para tirar num computador melhor.'));
+  card.append(input,el('small',t.hint),el('small','Tudo que você enviar aparece na barra de uploads, onde você marca Traduzir ou Referência. Limites recomendados estão lá e dá para tirar num computador melhor.'));
   if(state.type==='aprender'){
    const topic=el('input');topic.placeholder='Tema (ex.: regras de combate do SWADE)';topic.value=state.learnTopic;topic.oninput=()=>state.learnTopic=topic.value;
    const goal=el('input');goal.placeholder='Seu objetivo (ex.: mestrar sem consultar o livro toda hora)';goal.value=state.learnGoal;goal.oninput=()=>state.learnGoal=goal.value;
@@ -1003,7 +1004,7 @@ async function start(){
  if(state.type==='aprender')return startLearn();
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);
  const refs=state.files.filter(x=>x.role==='referencia');
- if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra lateral.';render();return}
+ if(!translate.length){state.status='Ainda falta o livro. Faça upload e marque “Traduzir” na barra de uploads.';render();return}
  if(!state.apiKey){state.status='Para automatizar tudo, abra a etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.';render();return}
  try{
   stats('comecou',{tipo:state.type||'livro',origem:state.source,destino:state.target});
