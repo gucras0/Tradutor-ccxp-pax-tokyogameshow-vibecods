@@ -9,6 +9,6 @@ for(const s of ['Traduzir livro de RPG','Mangá e comic','Legendas','Aprender co
   assert.ok(page.includes(s),`sem seção ${s}`);
 assert.ok(!/youtube|spotify|iframe|moema|Vygotsky|Piaget/i.test(page),'sem história/música/personagem');
 assert.ok(page.lastIndexOf('botão da união soviética')>page.lastIndexOf('Privacidade'),'botão no final');
-assert.match(app,/funcionalidades\.html/);
+assert.match(app,/class="uniao-btn" href="funcionalidades\.html">botão da união soviética<\/a>/);
 assert.ok(sw.includes('funcionalidades.html'),'SW pré-cacheia a página');
 console.log('funcionalidades ok');

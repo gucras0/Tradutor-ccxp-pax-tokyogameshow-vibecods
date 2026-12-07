@@ -105,3 +105,5 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 .tap-para{cursor:pointer;padding:8px;border-radius:10px}
 .tap-para:hover,.tap-para:focus-visible{background:#fff3cf;outline:3px solid #b8860b}
 .verbete{border-top:1px solid #e3d5a8;padding:8px 0}
+
+.uniao-btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;margin:4px 2px;border-radius:999px;background:#b91c1c;color:#fff!important;font-weight:800;text-decoration:none;border:2px solid #7f1d1d}

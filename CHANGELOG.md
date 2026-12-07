@@ -2,8 +2,8 @@
 ## 07/12/2026 — Versão sem história e botão da união soviética
 
 - **Outra versão, direta:** `funcionalidades.html` explica cada funcionalidade sem história, sem visual novel, sem personagens e sem música — livro de RPG, mangá/comic, legendas, Aprender, glossário (que continua mandando), biblioteca/memória, revisão/anotações, leitor/dicionário, exportar/imprimir/ouvir, IA/chave/IA local, referência jurídica e privacidade/acessibilidade/offline/estatísticas. Leve, Android, toque grande, contraste e foco visível.
-- No final da página, um botão escrito **botão da união soviética** leva à versão funcional (`index.html`). A versão funcional fica intacta — só ganhou, nos créditos, o link para a versão sem história. Música de um player só, scroll, rodapé compacto e manifesto intactos.
-- READMEs das 34 línguas com o link novo traduzido, paridade mantida. Limpeza/rewrite limpo no final da implementação, como regra. Cache `uniao1`, SW v37 (página nova no pré-cache offline).
+- No final da página, um botão escrito **botão da união soviética** leva à versão funcional (`index.html`). A versão funcional fica intacta — ganhou, nos créditos, o mesmo botão da união soviética: aperta vai para a outra versão, aperta de novo volta. Música de um player só, scroll, rodapé compacto e manifesto intactos.
+- READMEs das 34 línguas com o link novo traduzido, paridade mantida. Limpeza/rewrite limpo no final da implementação, como regra. Cache `uniao2`, SW v38 (página nova no pré-cache offline).
 ## 07/12/2026 — Ler tocando, anotações, dicionário, A4, projeto único, jurídico, acessibilidade e offline
 
 - **Ler tocando na palavra:** glossário responde primeiro (livro oficial manda), depois memória, depois original × tradução. **Anotações de revisão tipo Plannotator:** marcar trecho, comentar (erro/termo/estilo/dúvida) e mandar todas as notas para a IA corrigir de uma vez; correção troca o trecho, nota sem trecho exato continua aberta e contada. Anotações locais, exportar Markdown/JSON, importar, viajam no projeto.
