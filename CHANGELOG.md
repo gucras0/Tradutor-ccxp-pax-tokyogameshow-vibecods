@@ -1,5 +1,7 @@
 # Alterações e versões — Tradutor de Livros RPG
-## 07/12/2026 — Música de fundo automática (YouTube) + Spotify nos créditos
+## 07/12/2026 — Performance Android + música de fundo automática
+
+- **Página travando no Android, peso cortado:** um player de fundo só (YouTube, no idle pra não disputar CPU/rede com o filme WebM), Spotify lazy via IntersectionObserver (iframe só carrega quando os créditos chegam perto da tela), Deezer morto removido, listeners de scroll/wheel fora (saem após desmutar), animação CSS infinita sobre a cena removida, filme com preload metadata, service worker só same-origin/shell (nada de cachear iframe/API). Google Translate continua só ao trocar de língua.
 
 - **Fundo rolando automático:** YouTube dos últimos 3 álbuns Carnaval 2027 sorteado, shuffle/loop, faixa <2min pulada, autoplay mudo já na abertura (bolha pequena no canto, sem cobrir texto); primeira interação natural só desmuta, sem parar nem recarregar; PWA instalado na tela inicial entra com som direto. **Player Spotify** da playlist do Gustavo continua incorporado no final, junto aos créditos depois da Estatística, mas sem autoplay — se a pessoa der play nele, o fundo pausa na hora, sem duplicar áudio.
 ## 07/12/2026 — Player Spotify no final, junto aos créditos

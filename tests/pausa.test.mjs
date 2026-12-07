@@ -38,7 +38,7 @@ assert.match(musica, /unMute/, 'música: toque só desmuta');
 assert.doesNotMatch(musica, /playBtn|nextBtn|⏸ Música|▶ Música/, 'música sem botões de pausar/play');
 assert.match(musica, /spotify:playlist:/, 'playlist Spotify do Gustavo');
 assert.doesNotMatch(musica, /\.loadPlaylist|\.cuePlaylist/, 'sem recarregar playlist no toque');
-assert.match(musica, /widget\.deezer\.com\/widget\/dark\/album/, 'Deezer só reserva invisível');
+assert.doesNotMatch(musica,/deezer/i,'sem Deezer morto');
 assert.match(musica, /pickPlaylist/, 'álbum sorteado a cada visita');
 const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 assert.match(app, /state\.audioPlayer/, 'player do audiolivro persiste entre renders');

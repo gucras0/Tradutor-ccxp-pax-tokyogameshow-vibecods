@@ -24,20 +24,6 @@ export const MIN_TRACK_SECONDS = 120;
 export function pickPlaylist(rng = Math.random) {
   return PLAYLISTS[Math.min(PLAYLISTS.length - 1, Math.floor(rng() * PLAYLISTS.length))];
 }
-// Reserva histórica: Deezer (21 álbuns reais, artista 298489131).
-export const DEEZER_ARTIST_ID = 298489131;
-export const DEEZER_ALBUMS = [
-  1140508301, 1125531792, 1034471432, 858394782, 839122462, 839714812,
-  838465362, 838480382, 717795221, 717798421, 698605201, 760931381,
-  759738421, 753177791, 750886651, 750888231, 750889341, 750886801,
-  717796651, 760946911, 755478531,
-];
-export const DEEZER_ROTATION = DEEZER_ALBUMS.slice(0, 3);
-export function pickDeezerAlbum(rng = Math.random) {
-  return DEEZER_ROTATION[Math.min(DEEZER_ROTATION.length - 1, Math.floor(rng() * DEEZER_ROTATION.length))];
-}
-export const deezerWidgetUrl = albumId => `https://widget.deezer.com/widget/dark/album/${albumId}?autoplay=true`;
-
 export function createMusic({ doc = document, win = window, rng = Math.random, mount = null, bgMount = null } = {}) {
   const standalone = !!win.matchMedia?.('(display-mode: standalone)')?.matches || win.navigator?.standalone === true;
   let interacted = standalone || !!win.__interacted;
@@ -121,12 +107,33 @@ export function createMusic({ doc = document, win = window, rng = Math.random, m
     doc.head.append(s);
   }
 
-  const onInteract = () => { interacted = true; unmuteYouTube(); };
-  for (const ev of ['pointerdown','touchstart','click','keydown','wheel','scroll'])
+  // Só pointerdown/keydown (scroll/wheel disparavam sem parar no
+  // Android) e os listeners saem assim que o fundo desmuta.
+  const onInteract = () => {
+    interacted = true; unmuteYouTube();
+    if (ytReady || spotifyTookOver)
+      for (const ev of ['pointerdown','keydown'])
+        win.removeEventListener?.(ev, onInteract, { capture: true });
+  };
+  for (const ev of ['pointerdown','keydown'])
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
 
-  loadYouTube();
-  loadSpotify();
+  // Um player de fundo só na abertura, e ainda assim no idle pra não
+  // disputar CPU/rede com o filme WebM nos primeiros segundos.
+  if (interacted) loadYouTube();
+  else if (win.requestIdleCallback) win.requestIdleCallback(loadYouTube, { timeout: 2500 });
+  else win.setTimeout?.(loadYouTube, 1200);
+  // Spotify só quando os créditos chegam perto da tela (lazy de
+  // verdade: iframe dele é o mais pesado da página).
+  let spotifyLoaded = false;
+  const loadSpotifyOnce = () => { if (!spotifyLoaded) { spotifyLoaded = true; loadSpotify(); } };
+  if (win.IntersectionObserver) {
+    const io = new win.IntersectionObserver(es => {
+      if (es.some(e => e.isIntersecting)) { io.disconnect(); loadSpotifyOnce(); }
+    }, { root: mount?.closest?.('#dialogue') || null, rootMargin: '240px' });
+    io.observe(box);
+  } else if (win.requestIdleCallback) win.requestIdleCallback(loadSpotifyOnce, { timeout: 8000 });
+  else win.setTimeout?.(loadSpotifyOnce, 8000);
   return { load: loadYouTube, playlist: SPOTIFY_PLAYLIST,
     get ready() { return ready; }, get playing() { return ytPlaying || spotifyPlaying; },
     get interacted() { return interacted; }, get fellBack() { return false; },

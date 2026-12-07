@@ -10,7 +10,7 @@
 // o autoplay for bloqueado (bloqueio NÃO marca falha permanente).
 export const FILM_IMAGES = ['moema-1-chegada', 'moema-2-sala', 'moema-3-cozinha', 'moema-4-quarto', 'moema-5-saida', 'moema-estatisticas'];
 export const FILM_SCENE_MS = 30000;
-export const FILM_VERSION = 'musica9';
+export const FILM_VERSION = 'musica10';
 
 export const FILM_BASE = 'https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';
 export function filmSources(name, base = FILM_BASE) {
@@ -32,7 +32,7 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
   video.setAttribute('autoplay', ''); video.setAttribute('loop', '');
   video.setAttribute('disablepictureinpicture', '');
   video.setAttribute('aria-hidden', 'true');
-  video.preload = 'auto';
+  video.preload = 'metadata'; // autoplay busca o resto; 'auto' disputava rede com a música
   img.classList.add('film-img');
   stage.append(video);
   const light = doc.createElement('div');
