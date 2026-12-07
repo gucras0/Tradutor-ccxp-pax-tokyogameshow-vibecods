@@ -152,3 +152,7 @@ O fluxo simples é: logar na IA, colocar os PDFs e apertar **Fazer o livro**. O 
 ## Markdown inteiro e capítulos em ZIP v1.5
 
 `splitMarkdownChapters(project)` tira o Markdown inteiro e divide por capítulos usando títulos principais e títulos de capítulo/parte/introdução/apêndice/índice; se não houver títulos, divide pelas partes traduzidas. `exportMarkdownZip(project)` baixa um `.zip` com `livro-inteiro.md`, pasta `capitulos/` com um `.md` por capítulo, relatório, procedência, alinhamento e projeto JSON. No modo simples, a automação completa baixa o PDF do livro e esse ZIP de Markdown automaticamente.
+
+## E a biblioteca local?
+
+Ela não é da API: mora no navegador de quem usa o site. Os livros de referência que a pessoa já subiu ficam salvos no aparelho dela, com busca, para reusar na próxima tradução sem subir tudo de novo. Nada disso passa pelo servidor — se o seu software quiser o mesmo, guarde as referências do seu lado.

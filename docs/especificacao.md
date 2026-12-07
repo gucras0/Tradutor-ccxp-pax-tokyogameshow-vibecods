@@ -117,3 +117,32 @@ O app deve procurar vocabulário antes de traduzir, com procedência registrada 
 - PDF escaneado ou tabela muito densa pode exigir conferência manual.
 - Arte embutida com texto em inglês continua sendo arte; o app não deve prometer traduzir dentro da imagem.
 - Livro protegido por direitos autorais: o app é ferramenta pessoal; não redistribuir tradução/arte.
+
+## Guia da comunidade — cada detalhe, sem juridiquês
+
+### O fluxo, do começo ao fim
+Você abre o site no celular e cai numa visual novel: cinco telas, uma figura falando em cada uma. Na primeira você diz o que quer traduzir — livro de RPG, mangá, comic ou legenda — e dali em diante o site só mostra o que serve para aquele tipo, sem tela sobrando. Na segunda, você entra na sua IA (Gemini, Claude, ChatGPT ou Muse) e, se quiser a rodada automática, cola sua própria chave de API na opção avançada; a chave fica com você, ninguém aqui guarda chave de ninguém. Na terceira você sobe os arquivos. Na quarta, escreve as línguas — qualquer uma, escrita livremente, inclusive língua indígena pouco conhecida. Na quinta, aperta "Estou com sorte" e espera o livro sair do outro lado.
+
+### Traduzir e Referência não são a mesma coisa
+Na barra flutuante de uploads, cada arquivo é marcado como **Traduzir** (é ele que vai virar outro livro) ou **Referência** (é ele que manda no vocabulário). Referência é o livro básico, os compêndios e o resto da linha já traduzida: se um glossário qualquer brigar com o livro oficial, vale o livro oficial. Termo não se inventa aqui.
+
+### A biblioteca local
+Os livros de referência que você já subiu ficam guardados no seu próprio aparelho, com busca no texto: na próxima tradução você usa de novo sem subir tudo outra vez. Dá para exportar a biblioteca num arquivo, importar de volta e apagar o que quiser. Nada disso sai do celular. O aviso honesto: limpar os dados do site apaga a biblioteca junto — exporte antes se quiser guardar.
+
+### Os tipos, um por um
+**Livro de RPG em PDF:** sai página por página, no tamanho do original, com a arte de volta no lugar, fonte ajustada para caber e crédito só na página de créditos. Onde não ficar igual, o relatório conta — aqui ninguém finge. **Mangá:** lê da direita para a esquerda, mesmo se já estiver traduzido em inglês; a fala entra no balão, mas a onomatopeia desenhada na cena fica intacta, com asterisco e tradução no rodapé. **Comic:** esquerda para a direita, e a cor do balão é amostrada do original. **Legenda:** SRT, VTT ou ASS, tempos intactos, saída no mesmo formato.
+
+### Exportar e ouvir
+O livro sai em PDF diagramado, DOCX, EPUB, MOBI, HTML, Markdown ZIP por capítulos ou TXT — você marca o que quer na tela final. O audiolivro lê o livro traduzido por capítulos com a voz do seu aparelho; MP3 de verdade só com TTS e chave sua, e a tela avisa isso sem letra miúda.
+
+### A música de fundo
+Ao fundo toca a banda, dos três últimos álbuns Carnaval 2027, pulando faixa com menos de dois minutos porque faixa curta não rende royalties. Começa muda por regra do navegador e ganha som no primeiro toque, sem parar nem trocar de faixa quando você muda de tela. É um player só — dois players brigando pelo autoplay já quebraram a música uma vez, aprendemos.
+
+### Estatísticas e privacidade
+A página de Estatísticas mostra números crus, sem maquiar: visitas, tipo escolhido, línguas, o que começou, terminou e exportou, erros e país agregado. Não guarda IP, nome, conteúdo do seu livro nem sua chave. É para a comunidade ver o site funcionando, não para vigiar ninguém.
+
+### Limites, ditos na cara
+Não é qualquer PDF com a mesma qualidade. Livro com texto selecionável vai bem; tabela densa, mapa e texto sobre arte pedem conferência; PDF escaneado precisa de OCR, que é heurístico e erra — por isso existe a tela de conferir página por página. No celular, arquivo grande demais pode faltar memória: traduza por partes. E a rodada automática completa ainda espera o teste de ponta a ponta com chave real da comunidade.
+
+### API e PWA
+Quem programa pode usar o Tradutor por módulo JavaScript, iframe ou REST — o guia está em docs/API.md. A API não guarda livro nem chave e não traduz sozinha: prepara, confere e diagrama; quem traduz é a IA de quem usa. E o site é instalável na tela inicial como PWA: instalado, abre como aplicativo e a música já entra com som.

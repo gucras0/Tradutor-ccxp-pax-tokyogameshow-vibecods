@@ -66,8 +66,8 @@ function renderUploads(){
  // Biblioteca local: referências salvas no IndexedDB deste navegador.
  const lib=el('div',null,'library');
  lib.append(el('strong',`Biblioteca local (${state.library.length})`),
-  el('small','Referências e glossários salvos neste aparelho, com busca, para reusar sem subir de novo. Nada sai do celular. ⚠ Limpar os dados do site apaga a biblioteca — exporte para guardar.'));
- const search=el('input');search.type='search';search.placeholder='Buscar na biblioteca…';search.value=state.libraryQuery;
+  el('small','Seus livros de referência ficam aqui, neste aparelho, para a próxima tradução não começar do zero. Busque, use de novo, apague quando quiser — nada sai do seu celular. ⚠ Só um aviso: limpar os dados do site apaga a biblioteca junto, então exporte para guardar.'));
+ const search=el('input');search.type='search';search.placeholder='Procurar um termo ou livro…';search.value=state.libraryQuery;
  search.oninput=()=>{state.libraryQuery=search.value;renderUploads();const n=document.querySelector('.library input[type=search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
  lib.append(search);
  for(const {item,snippet} of searchLibrary(state.library,state.libraryQuery)){
