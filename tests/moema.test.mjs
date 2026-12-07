@@ -18,7 +18,7 @@ const filme=read('assets/filme.js');
 assert.match(filme,/FILM_IMAGES/);assert.match(filme,/prefers-reduced-motion/);
 assert.match(filme,/visibilitychange/);assert.match(filme,/film-toggle/);
 assert.match(filme,/loadImage\(nextIndex\)/,'preload só da próxima cena');
-assert.match(css,/@keyframes kenburns/);assert.match(css,/transition:opacity 1\.6s/);
+assert.match(css,/@keyframes kenburns/);assert.match(css,/transition:opacity 3s/);
 assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(app,/createFilm/);assert.match(app,/film\?\.setScene\(state\.scene\)/);
 assert.match(stats,/id="film"/);assert.match(stats,/film-toggle/);assert.match(stats,/kenburns/);

@@ -1,9 +1,11 @@
-// Filme em loop do tour de Moema: crossfade + Ken Burns lento entre as
+// Filme em loop do tour de Moema, clima Lofi Girl: loop ambiente calmo,
+// movimento sutil contínuo de estudo/música, cenas passando devagar como
+// filme ambiente — crossfade longo + Ken Burns quase imperceptível entre as
 // 6 cenas, atrás da cena principal de cada tela. Leve de propósito:
 // preload progressivo (só a próxima cena, depois que a atual aparece),
 // pausa com aba oculta, prefers-reduced-motion e botão manual.
 export const FILM_IMAGES = ['moema-1-chegada', 'moema-2-sala', 'moema-3-cozinha', 'moema-4-quarto', 'moema-5-saida', 'moema-estatisticas'];
-export const FILM_INTERVAL_MS = 6500;
+export const FILM_INTERVAL_MS = 12000; // ritmo Lofi Girl: cena longa, troca devagar
 
 export function createFilm({ stage, images = FILM_IMAGES, src = name => `assets/${name}.svg`, interval = FILM_INTERVAL_MS, doc = document, win = window } = {}) {
   if (!stage || !images.length) return null;

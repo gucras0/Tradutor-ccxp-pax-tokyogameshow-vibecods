@@ -2,7 +2,7 @@
 
 ## 06/12/2026 — Filme em loop do tour de Moema
 
-- **Animação em loop como filme:** as 6 cenas do tour passam em crossfade com Ken Burns lento atrás da cena principal de cada tela (cada tela mantém a sua) e também na página de Estatísticas. Leve: preload progressivo (só a próxima cena), abertura continua ~2 KB, botão **⏸/▶ Filme**, pausa automática com aba oculta e respeito a `prefers-reduced-motion` (começa pausado, sem animação). Não bloqueia leitura, cliques nem upload.
+- **Animação em loop como filme:** as 6 cenas do tour passam em crossfade longo com Ken Burns quase imperceptível, clima Lofi Girl (loop ambiente calmo de estudo/música, cenas devagar como filme ambiente), atrás da cena principal de cada tela (cada tela mantém a sua) e também na página de Estatísticas. Leve: preload progressivo (só a próxima cena), abertura continua ~2 KB, botão **⏸/▶ Filme**, pausa automática com aba oculta e respeito a `prefers-reduced-motion` (começa pausado, sem animação). Não bloqueia leitura, cliques nem upload.
 
 ## 06/12/2026 — Tour de Moema, imagem por momento (correção do ticket visual)
 
