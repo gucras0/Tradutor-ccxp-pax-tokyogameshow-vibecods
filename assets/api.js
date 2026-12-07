@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=botoes1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=botoes1';
-import { createZip, bytesToBase64 } from './zip.js?v=botoes1';
-import { exportDocument } from './exportar.js?v=botoes1';
-import { splitChapters } from './audiolivro.js?v=botoes1';
-import { AI_PROVIDERS } from './providers.js?v=botoes1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=botoes1';
-import { srdSearchLinks } from './srd.js?v=botoes1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=unico1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=unico1';
+import { createZip, bytesToBase64 } from './zip.js?v=unico1';
+import { exportDocument } from './exportar.js?v=unico1';
+import { splitChapters } from './audiolivro.js?v=unico1';
+import { AI_PROVIDERS } from './providers.js?v=unico1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=unico1';
+import { srdSearchLinks } from './srd.js?v=unico1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -144,13 +144,18 @@ export function exportReport(project) {
 
 // Extrai texto COM geometria (posição/fonte), colunas detectadas e arte
 // embutida por página — antes jogava tudo fora e sobrava texto corrido.
-export async function extractPdfDocument(input) {
+export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress } = {}) {
   const pdfjsLib = await loadPdfJs();
   const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
   // fontExtraProperties: sem isso o PDF.js não entrega os bytes da fonte
   // (font.data vem undefined) e a reembutição nunca acontece.
-  const pdf = await pdfjsLib.getDocument({ data, fontExtraProperties: true }).promise;
+  // textOnly (referência/Aprender/biblioteca): só texto — sem arte nem
+  // fontes de todas as páginas, que era o que estourava a memória no
+  // Android ao subir livro de referência grande só pra ler o glossário.
+  const pdf = await pdfjsLib.getDocument({ data, fontExtraProperties: !textOnly, disableFontFace: textOnly }).promise;
   const pages = [], pageSizes = [], layoutPages = [], warnings = [];
+  const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
+  try {
   for (let number = 1; number <= pdf.numPages; number++) {
     const page = await pdf.getPage(number);
     const viewport = page.getViewport({ scale: 1 });
@@ -163,20 +168,41 @@ export async function extractPdfDocument(input) {
       return { text: item.str, x, y: viewport.height - y - fontSize, width: item.width, height: fontSize, fontSize,
         fontName: item.fontName || '', fontFamily: style.fontFamily || '' };
     });
-    const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
-    const fontFiles = await extractPageFonts(page, textContent).catch(() => []);
     const { columns, text } = itemsToText(items, viewport.width);
     pages.push(text);
-    const { images, boxes, textColors } = await extractPageArt(pdfjsLib, page, viewport)
-      .catch(() => ({ images: [], boxes: [], textColors: [] }));
-    items.forEach((item, i) => { if (textColors[i]) item.color = textColors[i]; });
-    if (!images.length) warnings.push(`Página ${number}: nenhuma arte embutida extraída.`);
-    layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, boxes, fonts, fontFiles, tableColumnWidths: detectTableWidths(items, viewport.width),
-      margins: detectMargins(items, viewport.width, viewport.height),
-      headingColor: detectHeadingColor(items), number });
+    if (!textOnly) {
+      const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
+      // Fonte repetida em toda página entra uma vez só (objeto partilhado),
+      // com teto total: antes cada página guardava cópia de até 4 MB.
+      const fontFiles = [];
+      for (const file of await extractPageFonts(page, textContent).catch(() => [])) {
+        const key = `${file.name}:${file.data.length}`;
+        if (!fontCache.has(key)) {
+          if (fontBytes + file.data.length > 8_000_000) continue;
+          fontBytes += file.data.length; fontCache.set(key, file);
+        }
+        fontFiles.push(fontCache.get(key));
+      }
+      const { images, boxes, textColors } = await extractPageArt(pdfjsLib, page, viewport)
+        .catch(() => ({ images: [], boxes: [], textColors: [] }));
+      items.forEach((item, i) => { if (textColors[i]) item.color = textColors[i]; });
+      for (const image of images) {
+        if (!image.bytes) continue;
+        if (artBytes + image.bytes.length > maxArtBytes) {
+          image.bytes = null;
+          if (!artWarned) { artWarned = true; warnings.push('Arte do livro passou do orçamento de memória do aparelho: parte da arte não foi guardada para recolocar (o texto traduz inteiro).'); }
+        } else artBytes += image.bytes.length;
+      }
+      if (!images.length) warnings.push(`Página ${number}: nenhuma arte embutida extraída.`);
+      layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, boxes, fonts, fontFiles, tableColumnWidths: detectTableWidths(items, viewport.width),
+        margins: detectMargins(items, viewport.width, viewport.height),
+        headingColor: detectHeadingColor(items), number });
+    }
     page.cleanup();
+    onProgress?.({ page: number, total: pdf.numPages });
+    if (number % 10 === 0) await new Promise(r => setTimeout(r, 0)); // respiro pro GC no Android
   }
-  await pdf.destroy();
+  } finally { await pdf.destroy().catch(() => {}); }
   return { pages, pageSizes, layoutPages, warnings };
 }
 
@@ -251,9 +277,9 @@ async function extractPageArt(pdfjsLib, page, viewport) {
       if (width < 24 || height < 24) continue;
       const image = fn === OPS.paintInlineImageXObject ? args[0]
         : await new Promise(resolve => page.objs.get(args[0], resolve));
-      const bytes = image ? await imageToPngBytes(image) : null;
+      const encoded = image ? await imageToPngBytes(image) : null;
       images.push({
-        name: String(args[0] || 'imagem'), format: 'png', bytes,
+        name: String(args[0] || 'imagem'), format: encoded?.format || 'png', bytes: encoded?.bytes || null,
         x: Math.min(matrix[4], matrix[4] + matrix[0]),
         y: viewport.height - Math.max(matrix[5], matrix[5] + matrix[3]),
         width, height
@@ -276,12 +302,24 @@ async function imageToPngBytes(image) {
     else { const v = data[i] ?? 255; rgba.data.set([v, v, v, 255], i * 4); }
   }
   ctx.putImageData(rgba, 0, 0);
-  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-  return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+  // Arte guardada pra recolocar não precisa de resolução cheia nem PNG:
+  // teto de 1400px e JPEG (sem alfa) corta a memória retida por página.
+  const scale = Math.min(1, 1400 / Math.max(width, height));
+  let out = canvas;
+  if (scale < 1) {
+    out = document.createElement('canvas');
+    out.width = Math.round(width * scale); out.height = Math.round(height * scale);
+    out.getContext('2d').drawImage(canvas, 0, 0, out.width, out.height);
+    canvas.width = canvas.height = 0;
+  }
+  const format = channels === 4 ? 'png' : 'jpg';
+  const blob = await new Promise(resolve => out.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', 0.82));
+  out.width = out.height = 0;
+  return blob ? { bytes: new Uint8Array(await blob.arrayBuffer()), format } : null;
 }
 
 export async function extractPdfPages(input) {
-  return (await extractPdfDocument(input)).pages;
+  return (await extractPdfDocument(input, { textOnly: true })).pages;
 }
 
 export const SOURCE_RANKS = {

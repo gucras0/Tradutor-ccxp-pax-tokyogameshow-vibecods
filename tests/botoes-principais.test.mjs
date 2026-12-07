@@ -6,7 +6,7 @@ const app = fs.readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8'
 const css = fs.readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
 assert.ok(app.includes('const moreOptions='), 'recolhido num toque só');
 for (const label of [
-  'Mais opções: exemplo pronto e compartilhar',
+  'Mais opções: tipo, aprender, exemplo pronto e compartilhar',
   'Mais opções: entrar na IA pelo chat',
   'Mais opções: biblioteca, privacidade e acessibilidade',
   'Mais opções do livro: audiolivro, leitor, revisão e ferramentas',
@@ -21,4 +21,6 @@ assert.ok(app.includes("MP3 pronto e baixado.'}catch(e){state.status=e.message}r
 assert.ok(!/if\(!state\.apiKey\)throw/.test(app), 'sem recusa só por falta de chave');
 assert.ok(app.includes('state.localAsk?await state.localAsk(prompt)'), 'IA local usada de verdade');
 assert.ok(css.includes('.more-options>summary'), 'resumo grande e tocável no Android');
+assert.ok(app.includes('Traduzir — o livro sai na outra língua'), 'botão único na tela inicial');
+assert.ok(app.includes("$('next').hidden=state.scene===0"), 'sem Continuar competindo na tela inicial');
 console.log('botoes-principais ok — um caminho por tela, secundário recolhido');

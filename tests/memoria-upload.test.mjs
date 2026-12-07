@@ -1,0 +1,14 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const api=fs.readFileSync('assets/api.js','utf8'),app=fs.readFileSync('assets/app.js','utf8'),manga=fs.readFileSync('assets/manga.js','utf8');
+const {measuredLimits}=await import('../assets/tipos.js');
+assert.equal(measuredLimits({deviceMemory:2}).total,18);
+assert.equal(measuredLimits({deviceMemory:4}).total,35);
+assert.equal(measuredLimits({deviceMemory:8}).total,70);
+assert.equal(measuredLimits({}).total,30);
+assert.ok(api.includes('textOnly'),'extração só-texto existe');
+assert.ok((app.match(/textOnly:true/g)||[]).length>=3,'referência/Aprender/biblioteca só-texto');
+assert.ok(api.includes('fontCache'),'fonte repetida uma vez só');
+assert.ok(api.includes('maxArtBytes'),'orçamento de arte');
+assert.ok(api.includes('1400')&&api.includes("'image/jpeg'"),'arte com teto e JPEG');
+assert.ok(manga.includes("canvas.toBlob(r, 'image/jpeg'")&&!manga.includes('canvas });'),'mangá PDF vira blob, sem canvas vivo por página');
+console.log('memoria-upload ok — só-texto nas referências, fonte única, arte com teto, limites Android menores');

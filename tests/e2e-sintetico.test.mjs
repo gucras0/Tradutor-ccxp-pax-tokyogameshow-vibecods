@@ -106,7 +106,7 @@ import { readFileSync } from 'node:fs';
 const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
   assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
-  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=botoes1`\)/);
+  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=unico1`\)/);
 });
 
 // 8. Limitações atacadas: OCR, MP3, MOBI com imagem, limites medidos
@@ -123,9 +123,9 @@ await assert.rejects(() => synthesizeMp3(chapters, { provider: 'gemini', apiKey:
 results.push('PASS MP3 com Gemini recusa com erro claro');
 const { measuredLimits } = await import('../assets/tipos.js');
 check('limites medidos por memória do aparelho', () => {
-  assert.equal(measuredLimits({ deviceMemory: 2 }).total, 30);
-  assert.equal(measuredLimits({ deviceMemory: 8 }).total, 120);
-  assert.equal(measuredLimits({}).total, 60);
+  assert.equal(measuredLimits({ deviceMemory: 2 }).total, 18);
+  assert.equal(measuredLimits({ deviceMemory: 8 }).total, 70);
+  assert.equal(measuredLimits({}).total, 30);
 });
 const docImg = api.buildBookDocument(project);
 docImg.pages[0].images = [{ name: 'arte-sample', format: 'png', bytes: new Uint8Array([137,80,78,71,13,10,26,10,1,2,3]), x: 0, y: 0, width: 100, height: 80 }];
