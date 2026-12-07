@@ -10,7 +10,7 @@
 // o autoplay for bloqueado (bloqueio NÃO marca falha permanente).
 export const FILM_IMAGES = ['moema-1-chegada', 'moema-2-sala', 'moema-3-cozinha', 'moema-4-quarto', 'moema-5-saida', 'moema-estatisticas'];
 export const FILM_SCENE_MS = 30000;
-export const FILM_VERSION = 'musica12';
+export const FILM_VERSION = 'musica13';
 
 export const FILM_BASE = 'https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';
 export function filmSources(name, base = FILM_BASE) {
@@ -127,8 +127,11 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
   // Tocar/clicar na tela do vídeo pausa; tocar de novo retoma.
   video.style.cursor = 'pointer';
   video.title = 'Toque para pausar ou retomar o filme';
+  let downX = 0, downY = 0;
+  stage.addEventListener?.('pointerdown', e => { downX = e.clientX || 0; downY = e.clientY || 0; }, { passive: true });
   stage.addEventListener?.('click', e => {
     if (e.target === toggle || toggle.contains?.(e.target)) return;
+    if (Math.hypot((e.clientX || 0) - downX, (e.clientY || 0) - downY) > 10) return; // arrastar p/ scrollar não pausa
     toggleFilm();
   });
   doc.addEventListener('visibilitychange', () => doc.hidden ? freeze() : schedule());
