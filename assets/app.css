@@ -34,3 +34,12 @@ progress{width:100%;height:28px}small{line-height:1.4}
 #dialogue>p:last-child{padding-left:182px}
 
 textarea{width:100%;font:inherit;border:3px solid #17243d;border-radius:14px;padding:10px}
+/* Retrato Android: vídeo, diálogo e botões em faixas próprias, sem sobreposição */
+@media(max-width:560px) and (orientation:portrait){
+#stage{flex:1 1 auto;min-height:0;padding:8px}
+.film-img,.film-light{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+#dialogue{flex:0 1 auto;max-height:58svh}
+#language{position:static;flex:0 0 auto;width:100%;min-height:44px;border-radius:0}
+.uploads{top:62px;bottom:auto;right:8px;max-height:40svh}
+#dialogue>p:last-child{padding-left:0}
+}

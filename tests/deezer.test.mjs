@@ -27,3 +27,7 @@ assert.match(css, /#music-box\{position:absolute;top:6px;right:6px;[^}]*width:14
 assert.match(css, /#music-box\{width:128px;max-width:34vw\}#music\{height:48px\}/, 'retrato Android: 128x48');
 assert.match(src, /width: 144, height: 54/, 'player YouTube no mesmo tamanho da bolha');
 console.log('bolha player OK — 128x48 no retrato, canto superior, sem cobrir diálogo/botões');
+assert.match(css, /orientation:portrait\)\{[\s\S]*#dialogue\{flex:0 1 auto;max-height:58svh\}/, 'diálogo em faixa própria no retrato');
+assert.match(css, /#language\{position:static;flex:0 0 auto;width:100%/, 'seletor de língua sem cobrir texto/botões');
+assert.match(css, /\.uploads\{top:62px;bottom:auto/, 'uploads abaixo da bolha, longe dos botões');
+console.log('layout retrato OK — vídeo/diálogo/botões sem sobreposição');
