@@ -405,8 +405,8 @@ function render(){
   if(state.type==='aprender')c.append(renderLearnCard());
   else if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard(),renderBookToolsCard());
   else c.append(el('div',TYPES[state.type].hint,'card'));
-  const p=el('progress');p.max=100;p.value=state.progress;
-  c.append(p,el('div',state.status||'Aguardando a abertura do ritual.'),el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
+  const p=el('progress');p.max=100;p.value=state.progress;p.setAttribute('aria-label','Andamento');
+  const statusEl=el('div',state.status||'Aguardando a abertura do ritual.');statusEl.setAttribute('role','status');statusEl.setAttribute('aria-live','polite');c.append(p,statusEl,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
  if(dlg.scrollTop!==scrollTop)dlg.scrollTop=scrollTop;
 }
