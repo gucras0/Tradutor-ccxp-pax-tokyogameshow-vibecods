@@ -39,7 +39,7 @@ assert.equal(loadA11y(store).dislexia,true);assert.equal(loadA11y(store).voz,fal
 // Offline: SW pré-cacheia todos os motores e a abertura.
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 for(const f of readdirSync(new URL('../assets/',import.meta.url)).filter(f=>/\.(js|css)$/.test(f)))
- assert.ok(sw.includes(`assets/${f}?v=kv2`),`SW sem ${f}`);
+ assert.ok(sw.includes(`assets/${f}?v=aprender2`),`SW sem ${f}`);
 assert.match(sw,/precache/);assert.match(sw,/cdn\.jsdelivr\.net/);
 // Anotações tipo Plannotator: marcar, comentar, IA corrige de uma vez.
 const nota=makeAnnotation({excerpt:'Heróis Experientes lutam.',comment:'Concordância: Experientes está certo, manter.',kind:'termo'});

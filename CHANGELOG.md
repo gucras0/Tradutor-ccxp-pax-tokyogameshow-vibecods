@@ -1,5 +1,10 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Botão “Começar a aprender” corrigido
+
+- Apertar “Começar a aprender” sem chave ou sem tema só mudava um aviso fora da vista no Android: parecia que o botão não fazia nada. Agora o aviso aparece com rolagem até ele, explicando o que falta e onde resolver.
+- Tema e objetivo ganharam campo na própria tela final do Aprender, sem precisar voltar de tela. A IA local já carregada (sem chave) agora é aceita pelo botão e faz o diagnóstico; aperto duplo não dispara duas vezes; resposta da IA sem perguntas vira erro explicado, não tela morta. Cache `aprender2`, SW v56.
+
 ## 07/12/2026 — KV apertado de novo (612 escritas no dia)
 
 - **Causa:** o cliente mandava um POST a cada 3 segundos de atividade e a cada vez que o Android escondia a aba; cada POST virava ~1 escrita no KV (limite gratuito: 1.000 escritas/dia). **Correção:** a fila de eventos mora no aparelho e sai em lote grande — no máximo um POST a cada 5 minutos por aparelho, ou 25 eventos, ou ao sair da página; esconder a aba não manda nada; falha de rede devolve os eventos pra fila. Cada evento leva o dia em que aconteceu, então o lote atrasado conta no dia certo: o número atrasa alguns minutos, sem maquiar. Worker aceita lote de até 200 eventos (1 get + 1 put) e o painel/JSON/súmula de Estatísticas ficam 5 minutos em cache na borda (antes 30s), cortando leitura também. Desligar a estatística continua jogando a fila fora. Cache `kv2`, SW v55.

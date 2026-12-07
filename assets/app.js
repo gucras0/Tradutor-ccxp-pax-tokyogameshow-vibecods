@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=kv2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=kv2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=kv2';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=kv2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=kv2';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=kv2';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=kv2';
+import {AI_PROVIDERS} from './providers.js?v=aprender2';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=aprender2';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=aprender2';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=aprender2';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=aprender2';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=aprender2';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=aprender2';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=kv2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=aprender2`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -222,7 +222,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=kv2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=aprender2')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -387,30 +387,37 @@ async function learnAsk(build,...args){
   state.learn.sources=sources;state.learn.ctx={topic:state.learnTopic||state.files.find(x=>x.role==='traduzir')?.file.name||'',goal:state.learnGoal,language:state.learnLanguage||state.target,sources,graph:state.learn.graph,errorLessons:state.learn.errorLessons};
  }
  state.learn.ctx.graph=state.learn.graph;
- const text=await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt:build(state.learn.ctx,...args)});
+ const prompt=build(state.learn.ctx,...args);
+ const text=state.localAsk?await state.localAsk(prompt):await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt});
  return {learn,data:learn.parseLearnJson(text)};
 }
 async function saveGraph(learn){if(!autoSaveOff(localStorage))await learn.graphStore.save(state.learn.graph).catch(()=>{})}
 async function saveLearnSession(){try{const learn=await load('aprender');const sess=learn.serializeSession(state.learn,{topic:state.learnTopic,goal:state.learnGoal,language:state.learnLanguage||state.target});state.learn.session=sess;if(!autoSaveOff(localStorage))await learn.sessionStore.save(sess)}catch{}}
 async function startLearn(){
- if(!state.apiKey){state.status='Para aprender com a sua IA, abra a etapa da IA e coloque sua chave de API. A chave é sua e continua sua.';render();return}
- if(!state.learnTopic.trim()&&!state.files.length&&!state.library.length){state.status='Diga um tema na tela de upload, suba um livro ou guarde referências na biblioteca local.';render();return}
+ if(state.learn.busy){showStatus('Já estou preparando o diagnóstico. Espera um pouquinho — não precisa apertar de novo.');return}
+ if(!state.apiKey&&!state.localAsk){showStatus('Falta a IA para começar: volte à etapa da IA e coloque sua chave de API, ou carregue a IA local no cartão Aprender abaixo. Login no chat sozinho não deixa o site apertar os botões dentro da IA.');return}
+ if(!String(state.learnTopic||'').trim()&&!state.files.length&&!state.library.length){showStatus('Falta o tema: escreva o que você quer aprender no cartão Aprender abaixo, suba um livro ou guarde referências na biblioteca local. Depois aperte “Começar a aprender” de novo.');return}
  try{
   stats('comecou',{tipo:'aprender',origem:state.source,destino:state.target});
   state.learn={...state.learn,phase:'inicio',ctx:null,busy:true,retorno:''};
-  state.status='Lendo os livros subidos e descobrindo onde o seu entendimento para…';render();
+  showStatus(state.localAsk&&!state.apiKey?'IA local lendo as fontes e descobrindo onde o seu entendimento para… No celular pode demorar.':'Lendo os livros subidos e descobrindo onde o seu entendimento para…');
   const {data}=await learnAsk((await load('aprender')).buildDiagnosticPrompt);
-  state.learn.perguntas=data.perguntas||[];state.learn.nivel=data.nivel||'';state.learn.phase='diagnostico';state.learn.busy=false;
-  state.status='Responda do seu jeito, sem medo de errar: é assim que a gente acha o ponto de partida.';render();
- }catch(e){state.learn.busy=false;state.status=`Parou aqui: ${e.message}`;render()}
+  const perguntas=(Array.isArray(data.perguntas)?data.perguntas:[]).map(q=>String(q||'').trim()).filter(Boolean);
+  if(!perguntas.length)throw new Error('A IA respondeu sem as perguntas do diagnóstico. Aperte “Começar a aprender” de novo; se repetir, confira a chave ou carregue a IA local.');
+  state.learn.perguntas=perguntas;state.learn.nivel=data.nivel||'';state.learn.phase='diagnostico';state.learn.busy=false;
+  showStatus('Responda do seu jeito, sem medo de errar: é assim que a gente acha o ponto de partida.');
+ }catch(e){state.learn.busy=false;showStatus(`Parou aqui: ${e.message}`)}
 }
 function renderLearnCard(){
  const L=state.learn,card=el('div',null,'card');
  card.append(el('strong','Aprender com o livro'));
  const area=(value,set,placeholder)=>{const t=el('textarea');t.rows=3;t.value=value;t.placeholder=placeholder;t.oninput=()=>set(t.value);return t};
- const busy=fn=>async()=>{if(L.busy)return;L.busy=true;render();try{await fn();await saveLearnSession()}catch(e){state.status=`Parou aqui: ${e.message}`}L.busy=false;render()};
+ const busy=fn=>async()=>{if(L.busy)return;L.busy=true;render();let falhou=false;try{await fn();await saveLearnSession()}catch(e){falhou=true;state.status=`Parou aqui: ${e.message}`}L.busy=false;render();if(falhou)document.querySelector('.status-card')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
  if(L.phase==='inicio'){
   card.append(el('p','A sua IA lê os livros que você subiu, as referências e a biblioteca local, descobre onde o seu entendimento para e ensina passo a passo, citando página e trecho: você prevê, ela explica, você confere. A prática é separada, a revisão volta na hora certa, e o grafo do que você aprendeu fica neste aparelho.'));
+  const topic=el('input');topic.placeholder='Tema (ex.: regras de combate do SWADE)';topic.value=state.learnTopic;topic.oninput=()=>state.learnTopic=topic.value;
+  const goal=el('input');goal.placeholder='Seu objetivo (ex.: mestrar sem consultar o livro toda hora)';goal.value=state.learnGoal;goal.oninput=()=>state.learnGoal=goal.value;
+  card.append(el('strong','O que você quer aprender?'),topic,goal,el('small','Escreva o tema aqui mesmo, sem voltar de tela. Livro é opcional; depois aperte o botão amarelo “Começar a aprender”.'));
   const lang=el('input');lang.placeholder='Língua em que quer aprender (ex.: guarani, inglês…)';lang.value=state.learnLanguage;lang.setAttribute('list','languages');lang.oninput=()=>state.learnLanguage=lang.value;
   card.append(el('small','Aprender em outra língua: a lição vem nela, os termos do livro ficam no original.'),lang);
   const localBox=el('div',null,'library');
