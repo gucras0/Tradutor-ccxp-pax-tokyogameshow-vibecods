@@ -1,17 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=skin1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=skin1';
-import {createFilm} from './filme.js?v=skin1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=skin1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=skin1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=skin1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=skin1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=skin1';
+import {AI_PROVIDERS} from './providers.js?v=obs1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=obs1';
+import {createFilm} from './filme.js?v=obs1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=obs1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=obs1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=obs1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=obs1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=obs1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=skin1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=obs1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -108,6 +108,15 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textCont
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 const plural=(n,singular,pluralForm)=>n===1?singular:pluralForm; // concordância de número nas mensagens
 function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+// Cofre Obsidian: biblioteca + grafo em Markdown ligado + Canvas,
+// num ZIP só, gerado no aparelho (assets/obsidian.js sob demanda).
+async function exportObsidian(){
+ const [{buildObsidianVault},{createZip},learn]=await Promise.all([load('obsidian'),load('zip'),load('aprender')]);
+ const graph=state.learn.graph?.nodes?.length?state.learn.graph:await learn.graphStore.load().catch(()=>state.learn.graph);
+ const files=buildObsidianVault({library:state.library,graph});
+ download('cofre-obsidian-tradutor.zip',createZip(files),'application/zip');
+}
 function renderUploads(){
  let bar=$('uploads');
  if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';$('app').append(bar)}
@@ -150,7 +159,8 @@ function renderUploads(){
    }catch(e){state.libraryStatus='Não deu para guardar: '+e.message}
    render();
   },'secondary'),
-  button('Exportar biblioteca',()=>download('biblioteca-local-tradutor.json',new TextEncoder().encode(exportLibrary(state.library)),'application/json'),'secondary'));
+  button('Exportar biblioteca',()=>download('biblioteca-local-tradutor.json',new TextEncoder().encode(exportLibrary(state.library)),'application/json'),'secondary'),
+  button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'));
  const importInput=el('input');importInput.type='file';importInput.accept='.json,application/json';
  importInput.onchange=async()=>{try{const items=parseLibraryImport(await importInput.files[0].text());for(const i of items)await library.save(i);state.library=await library.list();state.libraryStatus=`${items.length} ${plural(items.length,'referência importada','referências importadas')}.`}catch(e){state.libraryStatus=e.message}render()};
  lib.append(libRow,el('small','Importar biblioteca exportada:'),importInput);
@@ -168,7 +178,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=skin1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=obs1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -550,18 +560,58 @@ function renderLearnCard(){
  if(!L.graph.nodes.length)graph.append(el('small','Nenhum conceito ainda. Comece a aprender e eles aparecem aqui.'));
  for(const n of L.graph.nodes)graph.append(el('small',`${n.status==='aprendido'?'●':'○'} ${n.title} — ${n.status}${n.dueAt?` · revisão ${new Date(n.dueAt).toLocaleDateString()}`:''}`));
  if(L.graph.nodes.length){
+  // Grafo interativo: tocar no nó abre a lição/revisão, arrastar move
+  // o nó, arrastar o fundo desloca, pinça/roda/botões dão zoom e o
+  // mapa atual exporta em SVG. O visualizador de diagramas abaixo
+  // continua igual.
   const W=320,H=220,nodes=L.graph.nodes,cx=W/2,cy=H/2,r=Math.max(40,Math.min(cx,cy)-36);
   const pos=new Map(nodes.map((n,i)=>{const a=nodes.length===1?0:2*Math.PI*i/nodes.length-Math.PI/2;return [n.id,{x:nodes.length===1?cx:cx+r*Math.cos(a),y:nodes.length===1?cy:cy+r*Math.sin(a)}]}));
-  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','graph-map');svg.setAttribute('role','img');svg.setAttribute('aria-label','Mapa do grafo de conceitos');
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','graph-map');svg.setAttribute('role','img');svg.setAttribute('aria-label','Mapa interativo do grafo de conceitos: toque num nó, arraste para mover, pinça para zoom');
   const mk=(tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
-  for(const e of L.graph.edges){const a=pos.get(e.from),b=pos.get(e.to);if(a&&b)svg.append(mk('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'graph-edge'}))}
+  const view=mk('g',{class:'graph-view'});svg.append(view);
+  const viewState={k:1,x:0,y:0};
+  const applyView=()=>view.setAttribute('transform',`translate(${viewState.x} ${viewState.y}) scale(${viewState.k})`);
+  const edgeEls=[];
+  for(const e of L.graph.edges){const a=pos.get(e.from),b=pos.get(e.to);if(a&&b){const line=mk('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'graph-edge'});line.dataset.from=e.from;line.dataset.to=e.to;edgeEls.push(line);view.append(line)}}
+  const paintEdges=()=>{for(const line of edgeEls){const a=pos.get(line.dataset.from),b=pos.get(line.dataset.to);line.setAttribute('x1',a.x);line.setAttribute('y1',a.y);line.setAttribute('x2',b.x);line.setAttribute('y2',b.y)}};
+  const toSvg=ev=>{const rect=svg.getBoundingClientRect();return {x:(ev.clientX-rect.left)/rect.width*W,y:(ev.clientY-rect.top)/rect.height*H}};
+  const toWorld=ev=>{const p=toSvg(ev);return {x:(p.x-viewState.x)/viewState.k,y:(p.y-viewState.y)/viewState.k}};
+  let drag=null;const pointers=new Map();let pinch=null;
+  svg.addEventListener('pointerdown',ev=>{pointers.set(ev.pointerId,toSvg(ev));svg.setPointerCapture?.(ev.pointerId);
+   if(pointers.size===2){const [a,b]=[...pointers.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:viewState.k};drag=null}
+   else if(!drag)drag={kind:'pan',start:toSvg(ev),x:viewState.x,y:viewState.y,moved:false}});
+  svg.addEventListener('pointermove',ev=>{
+   if(pointers.has(ev.pointerId))pointers.set(ev.pointerId,toSvg(ev));
+   if(pinch&&pointers.size===2){const [a,b]=[...pointers.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(d>0)viewState.k=Math.max(.4,Math.min(4,pinch.k*d/pinch.d));applyView();return}
+   if(!drag)return;const p=toSvg(ev);
+   if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4)drag.moved=true;
+   if(drag.kind==='pan'){viewState.x=drag.x+(p.x-drag.start.x);viewState.y=drag.y+(p.y-drag.start.y);applyView()}
+   else if(drag.kind==='node'){const w=toWorld(ev);const at=pos.get(drag.id);at.x=w.x-drag.dx;at.y=w.y-drag.dy;drag.el.setAttribute('transform',`translate(${at.x-drag.ox} ${at.y-drag.oy})`);paintEdges()}
+  });
+  const endPointer=ev=>{pointers.delete(ev.pointerId);if(pointers.size<2)pinch=null;
+   if(drag&&drag.kind==='node'&&!drag.moved)drag.jump();
+   if(pointers.size===0)drag=null};
+  svg.addEventListener('pointerup',endPointer);svg.addEventListener('pointercancel',endPointer);
+  svg.addEventListener('wheel',ev=>{ev.preventDefault();viewState.k=Math.max(.4,Math.min(4,viewState.k*(ev.deltaY<0?1.12:0.89)));applyView()},{passive:false});
   for(const n of nodes){const p=pos.get(n.id);const g=mk('g',{class:'graph-node',tabindex:'0',role:'button','aria-label':n.title});
    g.append(mk('circle',{cx:p.x,cy:p.y,r:16,class:n.status==='aprendido'?'graph-dot done':'graph-dot'}));
    const t=mk('text',{x:p.x,y:p.y+30,'text-anchor':'middle',class:'graph-label'});t.textContent=n.title.length>18?n.title.slice(0,17)+'…':n.title;g.append(t);
    const jump=()=>{const i=L.passos.findIndex(s=>s.titulo===n.title);if(i>=0){L.passo=i;L.phase='passo';L.previsao=''}else{L.reviewTitle=n.title;L.phase='revisao';L.resposta=''}render()};
-   g.addEventListener('click',jump);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jump()}});
-   svg.append(g)}
-  graph.append(el('small','Mapa clicável: toque num conceito para ir à lição ou revisar.'),svg);
+   g.addEventListener('pointerdown',ev=>{ev.stopPropagation();pointers.set(ev.pointerId,toSvg(ev));svg.setPointerCapture?.(ev.pointerId);const w=toWorld(ev),at=pos.get(n.id);drag={kind:'node',id:n.id,el:g,ox:at.x,oy:at.y,dx:w.x-at.x,dy:w.y-at.y,start:toSvg(ev),moved:false,jump}});
+   g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jump()}});
+   view.append(g)}
+  const tools=el('div',null,'grid');
+  const zoom=f=>()=>{viewState.k=Math.max(.4,Math.min(4,viewState.k*f));applyView()};
+  tools.append(button('Zoom +',zoom(1.25),'secondary'),button('Zoom −',zoom(0.8),'secondary'),
+   button('Recentrar',()=>{viewState.k=1;viewState.x=0;viewState.y=0;applyView()},'secondary'),
+   button('Exportar mapa atual (SVG)',()=>{
+    const clone=svg.cloneNode(true);clone.setAttribute('xmlns','http://www.w3.org/2000/svg');clone.setAttribute('width',W*2);clone.setAttribute('height',H*2);
+    const style=document.createElementNS('http://www.w3.org/2000/svg','style');
+    style.textContent='.graph-edge{stroke:#b8860b;stroke-width:2}.graph-dot{fill:#fffdf4;stroke:#b8860b;stroke-width:2.4}.graph-dot.done{fill:#f7d774}.graph-label{font:600 11px system-ui,sans-serif;fill:#2b1d05}';
+    clone.prepend(style);
+    download('mapa-grafo-atual.svg',new TextEncoder().encode(new XMLSerializer().serializeToString(clone)),'image/svg+xml');
+   },'secondary'));
+  graph.append(el('small','Mapa interativo: toque num conceito para ir à lição ou revisar; arraste o nó para mover, arraste o fundo para deslocar, pinça ou botões para zoom.'),svg,tools);
  }
  // Diagramas do Aprender: mapa de conceitos e fluxo do livro, exportáveis
  // em SVG (vetor) e PNG, gerados no aparelho a partir do grafo local.
@@ -586,6 +636,7 @@ function renderLearnCard(){
  for(const e of L.graph.edges)graph.append(el('small',`${title(e.from)} → ${title(e.to)}`));
  const row=el('div',null,'grid');
  row.append(button('Exportar grafo',async()=>{const learn=await load('aprender');download('grafo-aprendizado.json',new TextEncoder().encode(learn.exportGraph(L.graph)),'application/json')},'secondary'),
+   button('Exportar cofre Obsidian (.zip)',()=>exportObsidian(),'secondary'),
   button('Apagar grafo',async()=>{const learn=await load('aprender');await learn.graphStore.clear().catch(()=>{});await learn.sessionStore.clear().catch(()=>{});L.graph=learn.createGraph();L.session=null;render()},'secondary'));
  const importInput=el('input');importInput.type='file';importInput.accept='.json,application/json';
  importInput.onchange=async()=>{try{const learn=await load('aprender');L.graph=learn.mergeGraph(L.graph,learn.parseGraphImport(await importInput.files[0].text()));await saveGraph(learn);state.status='Grafo importado e juntado ao seu.'}catch(e){state.status=e.message}render()};
@@ -1089,7 +1140,7 @@ $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
 // Nas 34 línguas, tradução própria do site (dicionário em assets/i18n);
 // só fora das 34 entra o Google Tradutor como reserva. O seletor
 // continua: trocar guarda a escolha neste aparelho.
-const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca"};
+const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca", "exportObsidian": "Exportar cofre Obsidian (.zip)"};
 let ptMap={};
 function paintLanguage(){
  const sl=$('stats-link');if(sl)sl.textContent=t('statistics','Estatísticas');

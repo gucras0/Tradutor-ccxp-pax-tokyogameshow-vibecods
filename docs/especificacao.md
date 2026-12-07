@@ -174,6 +174,8 @@ E há **referência jurídica brasileira pública**: busca nas fontes oficiais (
 
 Aprender também ganhou **trilha do objetivo** (marcos até o que a pessoa quer fazer, com percentual), **exemplo tirado do próprio livro** com página, **erro que vira lição** (errou, o conceito volta na revisão e vira flashcard), **resumo de 1 página por capítulo** exportável, **perguntar ao livro só com citação** (sem fonte, a resposta honesta é que não achou; citação inventada é apontada na auditoria) e **progresso por capítulo e revisão do dia**, além de domínio estimado, previsão de revisões, dica progressiva sem entregar a resposta, flashcards cloze e refazer só os capítulos errados da prova.
 
+#**Exportação Obsidian:** biblioteca e grafo viram cofre Markdown ligado (`[[wikilinks]]`, índice, `Biblioteca/`, `Conceitos/`) com mapa em Canvas (`.canvas`), num ZIP gerado no aparelho.
+
 ### Versão sem história
 
 Quem não quer a história abre `funcionalidades.html`: cada funcionalidade explicada direto, sem visual novel, sem personagens e sem música, em página leve que cabe no Android. **Botão da união soviética é mod/skin do aplicativo inteiro**, não só página separada: nos créditos da versão com história, apertar troca a skin para a sem historinha (cada função explicada + roadmap) sem sair do aplicativo; apertar de novo faz tudo sumir e volta a skin com história, com cena, arquivos, estado e música continuando do mesmo lugar. A página direta continua como fonte do mesmo conteúdo, e no final dela o botão volta à funcional. Não há barra de botões no topo: Traduzir e Aprender moram no menu inicial, cada botão no seu menu e com explicação.

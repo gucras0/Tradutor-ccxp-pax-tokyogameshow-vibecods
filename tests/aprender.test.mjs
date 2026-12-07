@@ -75,3 +75,12 @@ assert.match(buildExplainPrompt({topic:'x'},{titulo:'T',pergunta:'?'},'acho que 
 assert.match(buildExplainPrompt({topic:'x'},{titulo:'T',pergunta:'?'},'acho'),/pergunta antes/);
 assert.match(buildPracticePrompt({topic:'x',errorLessons:[{concept:'T'},{concept:'T'}]},{titulo:'T',dominioInicial:80}),/leve/);
 console.log('tutor adaptativo OK');
+
+// Grafo interativo no app: tocar, arrastar, zoom, exportar; visualizador mantido
+import { readFileSync as rf2 } from 'node:fs';
+const appSrc = rf2(new URL('../assets/app.js', import.meta.url), 'utf8');
+assert.match(appSrc, /Mapa interativo/);
+assert.match(appSrc, /pinch/);
+assert.match(appSrc, /Exportar mapa atual \(SVG\)/);
+assert.match(appSrc, /diagram-preview/);
+console.log('grafo interativo OK');

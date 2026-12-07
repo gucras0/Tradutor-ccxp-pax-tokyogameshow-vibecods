@@ -193,3 +193,7 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
 .skin-body .final{text-align:center;margin-top:28px}
 .skin-body .uniao{display:inline-flex;align-items:center;justify-content:center;min-height:64px;width:100%;max-width:520px;padding:16px 20px;border-radius:999px;background:#b91c1c;color:#fff;font-weight:800;font-size:1.2rem;text-decoration:none;border:3px solid #7f1d1d}
 @media(max-width:560px){.skin-body{padding:4px 12px 40px;font-size:16px}.skin-body section{padding:14px}}
+
+.graph-map{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.graph-map:active{cursor:grabbing}
+.graph-node{cursor:pointer}

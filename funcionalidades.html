@@ -76,6 +76,7 @@ small{color:#4b5563}
 <li data-i18n="f41">Flashcards exportáveis (TSV para Anki e JSON), modo prova com nota por capítulo.</li>
 <li data-i18n="f42">Aprender em outra língua, perguntar só com citação, progresso por capítulo e continuar de onde parou.</li>
 <li data-i18n="f43">Diagrama dos conceitos: mapa e fluxo do livro exportáveis em SVG e PNG, gerados no aparelho.</li>
+<li data-i18n="f91">Grafo interativo: tocar num nó abre a lição, arrastar move o nó, pinça ou botões dão zoom e o mapa atual exporta em SVG — o visualizador de diagramas continua.</li>
 </ul></section>
 <section id="glossario"><h2 data-i18n="f44">Glossário — a parte que manda</h2>
 <p data-i18n="f45">Terminologia vem dos originais e das traduções oficiais existentes. Nada de inventar termo. Onde um glossário conflitar com o livro oficial, <strong>vale o livro</strong>. Glossário de fórum é pista, abaixo do livro oficial.</p>
@@ -91,6 +92,7 @@ small{color:#4b5563}
 <li data-i18n="f52">Memória de tradução local: trecho igual é reaproveitado sem gastar IA.</li>
 <li data-i18n="f53">Retomar onde parou: o trabalho fica guardado no aparelho durante a tradução.</li>
 <li data-i18n="f54">Projeto em arquivo único para outra pessoa continuar — sem a sua chave, com aviso de que contém o texto.</li>
+<li data-i18n="f90">Exportar para Obsidian: biblioteca e grafo viram cofre Markdown com links entre notas e mapa em Canvas (.canvas), num ZIP só.</li>
 </ul>
 <p data-i18n="f55"><small>Aviso honesto: limpar os dados do site apaga a biblioteca. Exporte antes.</small></p></section>
 <section id="revisao"><h2 data-i18n="f56">Revisão e anotações</h2>
@@ -148,7 +150,7 @@ small{color:#4b5563}
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 34 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=skin1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=obs1';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();

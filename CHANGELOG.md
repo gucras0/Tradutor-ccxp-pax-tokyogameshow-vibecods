@@ -1,4 +1,12 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Grafo interativo
+
+- **Mapa do grafo interativo:** tocar num nó abre a lição ou a revisão, arrastar move o nó, arrastar o fundo desloca, pinça/roda/botões dão zoom, recentrar volta, e o mapa atual exporta em SVG. O visualizador de diagramas (mapa/fluxo SVG/PNG) continua igual.
+
+## 07/12/2026 — Exportação Obsidian
+
+- **Cofre Obsidian num ZIP só:** biblioteca local e grafo de aprendizado viram notas Markdown ligadas por `[[wikilinks]]` (índice, `Biblioteca/`, `Conceitos/`) com mapa em **Canvas** (`Mapa.canvas`). Botão na biblioteca e no grafo do Aprender; gerado no aparelho, sem servidor.
+
 ## 07/12/2026 — Roadmap
 
 - **Roadmap na skin sem história** (seção própria, nas 34 línguas) e link nos READMEs: estado atual, teste da comunidade no Android, como abrir ticket e o que vem depois. Documento em `docs/ROADMAP.md`.
