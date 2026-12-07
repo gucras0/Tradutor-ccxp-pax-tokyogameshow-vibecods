@@ -10,7 +10,7 @@
 // o autoplay for bloqueado (bloqueio NÃO marca falha permanente).
 export const FILM_IMAGES = ['moema-1-chegada', 'moema-2-sala', 'moema-3-cozinha', 'moema-4-quarto', 'moema-5-saida', 'moema-estatisticas'];
 export const FILM_SCENE_MS = 30000;
-export const FILM_VERSION = 'moema-webm';
+export const FILM_VERSION = 'moema-webm2';
 
 export const FILM_BASE = 'https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';
 export function filmSources(name, base = FILM_BASE) {
@@ -44,7 +44,7 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
   stage.append(toggle);
 
   let scene = 0, manualPause = reduced, failed = false, blocked = false;
-  let timer = null, startedAt = 0, remaining = sceneMs;
+  let timer = null;
   const paused = () => manualPause || doc.hidden || failed;
 
   function tryPlay() {
@@ -71,19 +71,15 @@ export function createFilm({ stage, img, images = FILM_IMAGES, src = name => `as
     toggle.setAttribute('aria-label', manualPause || blocked ? 'Tocar o filme das cenas de Moema' : 'Pausar o filme das cenas de Moema');
     if (!showVideo) video.pause?.();
   }
-  function schedule() {
-    clearTimeout(timer); paint(); tryPlay();
-    if (paused()) return;
-    startedAt = Date.now();
-    timer = setTimeout(() => { setScene(scene + 1); }, remaining);
-  }
-  function freeze() {
-    if (timer && startedAt) remaining = Math.max(500, remaining - (Date.now() - startedAt));
-    clearTimeout(timer); timer = null; paint();
-  }
+  // Sem avanço automático: a cena acompanha a página/texto atual e o
+  // vídeo de 15s gira em loop nela. Trocar sozinho dessincronizava a legenda.
+  function schedule() { paint(); tryPlay(); }
+  function freeze() { paint(); }
+  let loadedScene = -1;
   function setScene(i) {
-    scene = ((i % images.length) + images.length) % images.length;
-    remaining = sceneMs;
+    const next = ((i % images.length) + images.length) % images.length;
+    if (next === loadedScene && !failed) { schedule(); return; } // render() repete: não recarregar
+    scene = next; loadedScene = next;
     img.src = src(images[scene]);
     loadVideo(scene);
     schedule();

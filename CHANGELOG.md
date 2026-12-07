@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 06/12/2026 — WebM tocando de verdade no Android
+
+- Cena principal é o vídeo WebM em loop de 15s na página atual (sem slideshow de imagem estática, sem avanço automático dessincronizando a legenda, sem recarregar a cada render); pausar/retomar funciona; miniplayer de música menor no canto.
+
 ## 06/12/2026 — WebM no Android + música oficial
 
 - **Vídeos não tocavam no Android:** iam embutidos em base64 dentro de JS de ~800 KB e um bloqueio de autoplay marcava falha permanente. Agora arquivo direto: **WebM VP9 principal + MP4 H.264 yuv420p faststart de reserva**, muted/playsinline/autoplay/loop, poster, toque para tocar se o autoplay bloquear, service worker fora do caminho dos vídeos (range). Estatísticas idem.
