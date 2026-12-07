@@ -8,6 +8,8 @@
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
+[無故事版：直接說明每個功能，末尾的蘇聯按鈕通向可用版本](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>

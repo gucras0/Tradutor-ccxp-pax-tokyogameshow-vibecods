@@ -173,3 +173,7 @@ Para papel, sai **caderno A4 frente e verso**: margem interna maior para encader
 E há **referência jurídica brasileira pública**: busca nas fontes oficiais (LexML, Planalto, Senado, Câmara), leis conhecidas abertas pela URN do LexML, e o artigo que você copiar da fonte oficial vira referência guardada com **artigo e linhas numeradas**, para citar e conferir. A hierarquia é a de sempre: livro oficial e glossário mandam, legislação pública fica **abaixo** deles — e nada disso é aconselhamento jurídico.
 
 Aprender também ganhou **trilha do objetivo** (marcos até o que a pessoa quer fazer, com percentual), **exemplo tirado do próprio livro** com página, **erro que vira lição** (errou, o conceito volta na revisão e vira flashcard), **resumo de 1 página por capítulo** exportável, **perguntar ao livro só com citação** (sem fonte, a resposta honesta é que não achou; citação inventada é apontada na auditoria) e **progresso por capítulo e revisão do dia**, além de domínio estimado, previsão de revisões, dica progressiva sem entregar a resposta, flashcards cloze e refazer só os capítulos errados da prova.
+
+### Versão sem história
+
+Quem não quer a história abre `funcionalidades.html`: cada funcionalidade explicada direto, sem visual novel, sem personagens e sem música, em página leve que cabe no Android. No final, o botão escrito **botão da união soviética** leva à versão funcional. A versão funcional não muda por causa disso — só aponta para a página nos créditos.

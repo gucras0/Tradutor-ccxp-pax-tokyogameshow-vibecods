@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tradutor de Livros RPG — funcionalidades, sem história</title>
+<meta name="description" content="Cada funcionalidade do Tradutor de Livros RPG explicada direto, sem história. No final, o botão da união soviética leva à versão funcional.">
+<meta name="theme-color" content="#17243d">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f1e7;color:#17243d;line-height:1.55;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.7rem;line-height:1.2;margin:.4em 0 .2em}
+h2{font-size:1.25rem;margin:0 0 .35em}
+p{margin:.35em 0}
+.lead{font-size:1.05rem}
+section{background:#fff;border:1px solid #d8cfba;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 1px 3px rgba(23,36,61,.08)}
+ul{margin:.4em 0;padding-left:1.2em}
+li{margin:.25em 0}
+a{color:#8a1c1c}
+:focus-visible{outline:3px solid #f4c542;outline-offset:2px}
+nav.toc{background:#17243d;color:#fff;border-radius:16px;padding:14px 16px;margin:16px 0}
+nav.toc a{color:#ffd968;display:inline-block;padding:6px 10px 6px 0;min-height:44px}
+.final{text-align:center;margin-top:28px}
+.uniao{display:inline-flex;align-items:center;justify-content:center;min-height:64px;width:100%;max-width:520px;padding:16px 20px;border-radius:999px;background:#b91c1c;color:#fff;font-weight:800;font-size:1.2rem;text-decoration:none;border:3px solid #7f1d1d}
+small{color:#4b5563}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Tradutor de Livros RPG — funcionalidades</h1>
+<p class="lead">Esta é a versão sem história. Sem visual novel, sem personagens, sem música: só o que cada funcionalidade faz, direto. A versão que funciona de verdade fica no botão no final desta página.</p>
+<p>O site roda no navegador, no GitHub Pages, sem instalar nada. A mecânica (extrair, diagramar, conferir, exportar) roda no seu aparelho. A tradução vem da sua IA, com a sua chave, ou de modelo local opcional. Só upload de arquivo — sem Scribd, Drive ou link de livro protegido.</p>
+<nav class="toc" aria-label="Índice das funcionalidades">
+<a href="#livro">Livro de RPG</a><a href="#manga">Mangá e comic</a><a href="#legenda">Legendas</a><a href="#aprender">Aprender</a><a href="#glossario">Glossário</a><a href="#biblioteca">Biblioteca e memória</a><a href="#revisao">Revisão</a><a href="#leitor">Leitor e dicionário</a><a href="#exportar">Exportar e ouvir</a><a href="#ia">IA e chave</a><a href="#juridico">Referência jurídica</a><a href="#privacidade">Privacidade, acessibilidade e offline</a>
+</nav>
+<section id="livro"><h2>Traduzir livro de RPG</h2>
+<p>Você sobe o PDF, marca o que é para <strong>Traduzir</strong> e o que é <strong>Referência</strong> (livro básico, compêndios, traduções oficiais da linha), escolhe qualquer língua escrita livremente — inclusive língua indígena pouco conhecida — e aperta <strong>“Estou com sorte”</strong>.</p>
+<ul>
+<li>Extração página por página no navegador, com colunas, tabelas, caixas e arte detectadas.</li>
+<li>Tradução por partes, com glossário, procedência de cada termo e registro de alinhamento.</li>
+<li>Auditoria, uniformização entre capítulos e concordância final de gênero e número.</li>
+<li>Diagramação de volta página por página: mesmo tamanho, colunas e arte na posição, fonte ajustada para caber.</li>
+<li>Limites de tamanho medidos pelo aparelho, removíveis num computador melhor.</li>
+</ul></section>
+<section id="manga"><h2>Mangá e comic (quadrinhos)</h2>
+<p>Imagens, CBZ, ZIP ou PDF. Mangá lê da direita para a esquerda; comic, da esquerda para a direita.</p>
+<ul>
+<li>OCR no navegador, balões agrupados e mapa de balões editável: ordem de leitura e posição ajustáveis.</li>
+<li>Texto traduzido reescrito dentro do balão, com fonte de quadrinhos e limpeza na cor ao redor, sem estragar a arte.</li>
+<li>Onomatopeia nunca é apagada: nota discreta ao lado e tradução no rodapé da página.</li>
+<li>Glossário de nomes e onomatopeias consistente no capítulo inteiro.</li>
+<li>Revisão lado a lado e saída em CBZ com metadados e capa, mais PDF e relatório.</li>
+</ul></section>
+<section id="legenda"><h2>Legendas</h2>
+<p>SRT, VTT e ASS entram e saem no mesmo formato, com tempos, ordem, estilos e falante preservados.</p>
+<ul>
+<li>Tradução em lotes com contexto das falas anteriores; linha curta, até duas linhas.</li>
+<li>Oficina de sincronia: deslocar tempos, consertar sobreposição e duração curta.</li>
+<li>Aviso de leitura por segundo (CPS) e quebra de linha no ponto certo.</li>
+<li>Revisão junto do vídeo local e transcrição com Whisper local opcional para gerar legenda de áudio ou vídeo.</li>
+</ul></section>
+<section id="aprender"><h2>Aprender com o livro</h2>
+<p>Você escreve o tema e o objetivo; o livro é opcional. A sua IA ensina só a partir das fontes que você subiu, citando arquivo e página — sem inventar fonte.</p>
+<ul>
+<li>Diagnóstico primeiro, depois passos curtos: prever, explicar, conferir, com prática separada.</li>
+<li>Trilha do objetivo, exemplo do próprio livro, erro que vira lição e resumo de uma página por capítulo.</li>
+<li>Revisão espaçada com FSRS, mapa do grafo de conceitos clicável e citação que abre o trecho.</li>
+<li>Flashcards exportáveis (TSV para Anki e JSON), modo prova com nota por capítulo.</li>
+<li>Aprender em outra língua, perguntar só com citação, progresso por capítulo e continuar de onde parou.</li>
+</ul></section>
+<section id="glossario"><h2>Glossário — a parte que manda</h2>
+<p>Terminologia vem dos originais e das traduções oficiais existentes. Nada de inventar termo. Onde um glossário conflitar com o livro oficial, <strong>vale o livro</strong>. Glossário de fórum é pista, abaixo do livro oficial.</p>
+<ul>
+<li>Glossário vivo: onde cada termo aparece, em que páginas, e se termo proibido vazou na tradução.</li>
+<li>Conferência de números, nomes próprios e termos obrigatórios antes de imprimir.</li>
+<li>Importar e exportar glossário em TBX; memória em XLIFF e TMX — troca com outras ferramentas sem enfraquecer o glossário.</li>
+</ul></section>
+<section id="biblioteca"><h2>Biblioteca local e memória de tradução</h2>
+<ul>
+<li>Referências e glossários já subidos ficam no seu aparelho (IndexedDB), com busca no texto e por significado.</li>
+<li>Reusar referência sem subir de novo; exportar, importar e apagar em arquivo.</li>
+<li>Memória de tradução local: trecho igual é reaproveitado sem gastar IA.</li>
+<li>Retomar onde parou: o trabalho fica guardado no aparelho durante a tradução.</li>
+<li>Projeto em arquivo único para outra pessoa continuar — sem a sua chave, com aviso de que contém o texto.</li>
+</ul>
+<p><small>Aviso honesto: limpar os dados do site apaga a biblioteca. Exporte antes.</small></p></section>
+<section id="revisao"><h2>Revisão e anotações</h2>
+<ul>
+<li>Revisão lado a lado, original × tradução, com edição salva e reexportação sem retraduzir.</li>
+<li>Anotações de revisão: marcar o trecho, comentar (erro, termo, estilo, dúvida) e mandar todas as notas para a IA corrigir de uma vez.</li>
+<li>Relatórios de procedência, alinhamento e divergências para conferir antes de imprimir.</li>
+</ul></section>
+<section id="leitor"><h2>Leitor e dicionário do livro</h2>
+<ul>
+<li>Ler EPUB, MOBI e CBZ aqui mesmo, sem o arquivo sair do aparelho.</li>
+<li>Ler tocando na palavra: o glossário responde primeiro, depois a memória, depois original × tradução.</li>
+<li>Dicionário do livro: verbete por termo, com exemplos do próprio livro.</li>
+</ul></section>
+<section id="exportar"><h2>Exportar, imprimir e ouvir</h2>
+<ul>
+<li>PDF diagramado para imprimir, DOCX para editar, EPUB para e-reader, MOBI para Kindle antigo, HTML, Markdown em ZIP e TXT.</li>
+<li>Caderno A4 frente e verso, com margem interna para encadernar.</li>
+<li>Audiolivro por capítulos com a voz do aparelho; MP3 de verdade só com chave de TTS sua, com aviso na tela.</li>
+</ul></section>
+<section id="ia"><h2>IA, chave e IA local</h2>
+<ul>
+<li>Gemini, Claude, ChatGPT e Muse: a chave é sua, fica só na aba, nunca é guardada nem enviada para o site.</li>
+<li>IA local opcional (Transformers.js, WebLLM, Whisper, voz Kokoro): só baixa modelo se você apertar, com o peso avisado antes.</li>
+<li>API pública para preparar partes, prompts, auditoria e pacotes — ela não traduz sozinha nem guarda livro ou chave.</li>
+</ul></section>
+<section id="juridico"><h2>Referência jurídica brasileira</h2>
+<p>Busca em fontes oficiais públicas (LexML, Planalto, Senado, Câmara), com artigo e linhas verificáveis. Fica abaixo do livro oficial e do glossário, e não é aconselhamento jurídico.</p></section>
+<section id="privacidade"><h2>Privacidade, acessibilidade, offline e estatísticas</h2>
+<ul>
+<li>Livro e chave vão direto do navegador para a IA que você escolheu. Biblioteca, memória, grafo e anotações ficam no aparelho.</li>
+<li>Interruptores para não enviar estatística e para não guardar nada sozinho; exportar tudo e apagar tudo num clique.</li>
+<li>Estatísticas públicas só agregadas e anônimas, com números crus: sem IP guardado, sem nome, sem conteúdo do livro, sem chave.</li>
+<li>Fonte para dislexia, contraste alto, texto grande, menos movimento e voz da interface.</li>
+<li>Offline de verdade depois de guardar o site no aparelho; vídeo e música da versão funcional seguem de rede, dito na tela.</li>
+</ul></section>
+<div class="final">
+<p>Explicado. Agora a versão que traduz, ensina, diagrama e imprime:</p>
+<a class="uniao" href="index.html">botão da união soviética</a>
+</div>
+</main>
+</body>
+</html>
