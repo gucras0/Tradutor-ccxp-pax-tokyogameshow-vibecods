@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 06/12/2026 — Filme corrigido: 30s por cena, ~3min de loop
+
+- **Correção:** o filme ficava atrás da imagem principal opaca, a 55% de opacidade e trocando a cada 12s — invisível no Android. Agora as 6 cenas são a própria imagem principal em HTML5: cada cena fica **~30 segundos** com movimento contínuo visível (câmera lenta pan/zoom estilo jogo Flash antigo, respiro, luz da tela piscando), crossfade pra próxima, loop total de **~3 minutos** e repete, também nas Estatísticas. Botão **⏸/▶ Filme**, pausa com aba oculta e `prefers-reduced-motion` estático. Abertura continua ~2 KB.
+
 
 ## 06/12/2026 — Filme em loop do tour de Moema
 

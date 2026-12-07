@@ -8,7 +8,7 @@ for(const i of images){assert.ok(existsSync(new URL(`assets/${i}.svg`,root)),i);
 assert.equal(new Set(images.map(i=>readFileSync(new URL(`assets/${i}.svg`,root)).length)).size,6,'seis arquivos distintos, nada de recorte da mesma imagem');
 const app=read('assets/app.js'),index=read('index.html'),stats=read('assets/estatisticas.js'),css=read('assets/app.css');
 for(const src of [app,index,stats]){assert.doesNotMatch(src,/homem-cabra|Homem Cabra/);assert.match(src,/gerada por IA|AI-generated|AI生成|generada por IA|נוצרה בבינה/)}
-assert.match(css,/#film\{/);assert.match(stats,/moema-estatisticas\.svg/);assert.match(app,/moema-1-chegada/);assert.match(app,/moema-5-saida/);assert.match(app,/máscara chromakey verde entrega/);assert.match(stats,/hall do elevador/);assert.match(app,/moema-4-quarto/);
+assert.match(css,/\.film-img\{/);assert.match(stats,/moema-estatisticas\.svg/);assert.match(app,/moema-1-chegada/);assert.match(app,/moema-5-saida/);assert.match(app,/máscara chromakey verde entrega/);assert.match(stats,/hall do elevador/);assert.match(app,/moema-4-quarto/);
 for(const name of ['Piaget','Vygotsky','Freud','Luria','Lenin','Stalin','Vladimir','Pablo Escobar','Kim Il-sung','Muse'])assert.match(app,new RegExp(name));
 assert.match(app,/sem glorificar crime/);assert.match(app,/na ficção da visual novel, até o FSB/);assert.doesNotMatch(app,/baseado/i);
 assert.ok(Buffer.byteLength(index)<2300,'abertura ~2KB');
@@ -17,11 +17,11 @@ console.log('moema.test.mjs OK — 6 imagens, ficção creditada, abertura',Buff
 const filme=read('assets/filme.js');
 assert.match(filme,/FILM_IMAGES/);assert.match(filme,/prefers-reduced-motion/);
 assert.match(filme,/visibilitychange/);assert.match(filme,/film-toggle/);
-assert.match(filme,/loadImage\(nextIndex\)/,'preload só da próxima cena');
-assert.match(css,/@keyframes kenburns/);assert.match(css,/transition:opacity 3s/);
+assert.match(filme,/FILM_SCENE_MS = 30000/,'30s por cena');assert.match(filme,/preload\(\(i \+ 1\)/,'preload só da próxima cena');
+assert.match(css,/@keyframes film-pan0/);assert.match(css,/animation:film-pan0 30s/);assert.match(css,/transition:opacity 2.5s/);assert.match(css,/film-flicker/);
 assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(app,/createFilm/);assert.match(app,/film\?\.setScene\(state\.scene\)/);
 assert.match(stats,/id="film"/);assert.match(stats,/film-toggle/);assert.match(stats,/kenburns/);
-const {createFilm,FILM_IMAGES}=await import('../assets/filme.js');
-assert.equal(FILM_IMAGES.length,6);
+const {createFilm,FILM_IMAGES,FILM_SCENE_MS}=await import('../assets/filme.js');
+assert.equal(FILM_IMAGES.length,6);assert.equal(FILM_SCENE_MS*6,180000,'loop total ~3min');
 console.log('filme em loop OK — 6 cenas, pausa/reduced-motion/aba oculta, preload progressivo');

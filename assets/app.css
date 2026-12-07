@@ -5,15 +5,21 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 #app:before{content:"";position:absolute;inset:0;background:linear-gradient(#87b7d955,#f3dfba55);pointer-events:none}
 #stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative;z-index:1;padding:12px}
 #goat{width:min(96vw,860px);height:100%;max-height:100%;object-fit:cover;border-radius:24px;box-shadow:0 18px 50px #0006;position:relative;z-index:1}
-/* Filme em loop do tour: crossfade + Ken Burns lento atrás da cena principal */
-#film{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.film-layer{position:absolute;inset:-4%;background:center/cover no-repeat;opacity:0;transition:opacity 3s ease;animation:kenburns 26s ease-in-out infinite alternate;will-change:opacity,transform}
-.film-layer.on{opacity:.55}
-#film.paused .film-layer{animation-play-state:paused}
-@keyframes kenburns{from{transform:scale(1.01) translate(0,0)}to{transform:scale(1.05) translate(-.6%,.5%)}}
-#film:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,rgba(23,20,45,.38) 100%),linear-gradient(rgba(244,197,66,.06),rgba(60,40,90,.10));pointer-events:none}
+/* Filme HTML5: cena principal, 30s por cena, câmera lenta + luz da tela */
+.film-img{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:cover;border-radius:24px;box-shadow:0 18px 50px #0006;opacity:0;transition:opacity 2.5s ease;will-change:opacity,transform}
+.film-img.on{opacity:1;z-index:1}
+.film-img.nofade{transition:none}
+.film-img.pan-0{animation:film-pan0 30s ease-in-out infinite alternate}
+.film-img.pan-1{animation:film-pan1 30s ease-in-out infinite alternate}
+.film-img.pan-2{animation:film-pan2 30s ease-in-out infinite alternate}
+.film-light{position:absolute;inset:12px;border-radius:24px;pointer-events:none;z-index:2;background:radial-gradient(ellipse at 78% 38%,rgba(140,220,255,.22),transparent 55%),radial-gradient(ellipse at center,transparent 55%,rgba(23,20,45,.35) 100%);animation:film-flicker 3.2s ease-in-out infinite alternate}
+#stage.film-paused .film-img,#stage.film-paused .film-light{animation-play-state:paused}
+@keyframes film-pan0{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.14) translate(-1.6%,-1%)}}
+@keyframes film-pan1{from{transform:scale(1.14) translate(1.4%,.6%)}to{transform:scale(1.03) translate(-.8%,-.6%)}}
+@keyframes film-pan2{from{transform:scale(1.05) translate(-1.2%,.8%)}to{transform:scale(1.15) translate(1.2%,-1.2%)}}
+@keyframes film-flicker{from{opacity:.4}to{opacity:1}}
 #film-toggle{position:absolute;left:10px;top:10px;z-index:6;min-height:40px;padding:6px 14px;font-size:.9rem}
-@media(prefers-reduced-motion:reduce){.film-layer{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){.film-img,.film-light{animation:none;transition:none}}
 #music{position:absolute;top:10px;right:10px;z-index:5;width:132px;height:74px;border:0;border-radius:12px;background:#000}
 #dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:68svh;overflow-y:auto}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}
