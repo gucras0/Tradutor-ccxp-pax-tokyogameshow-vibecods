@@ -6,7 +6,7 @@
 
 ## 07/12/2026 — Memória no upload (Android)
 
-- **Erro de insuficiência de memória ao subir livro:** referência, Aprender e biblioteca agora extraem **só o texto** do PDF — antes guardavam arte e fontes de todas as páginas só pra ler o glossário. No livro a traduzir, fonte repetida entra uma vez só (teto de 8 MB), arte guardada tem teto de 1400px em JPEG com orçamento total de 24 MB (o que passar é avisado no relatório, o texto traduz inteiro) e a leitura mostra página a página com respiro pro Android liberar memória. Mangá/comic em PDF vira blob JPEG por página, sem canvas vivo de todas as páginas. Limites recomendados menores e honestos pro celular (4 GB: 35 MB no total; sem medição: 30 MB), continua removível. Cache `memoria1`, SW v58.
+- **Erro de insuficiência de memória ao subir livro:** referência, Aprender e biblioteca agora extraem **só o texto** do PDF — antes guardavam arte e fontes de todas as páginas só pra ler o glossário. No livro a traduzir, fonte repetida entra uma vez só (teto de 8 MB), arte guardada tem teto de 1400px em JPEG com orçamento total de 24 MB (o que passar é avisado no relatório, o texto traduz inteiro) e a leitura mostra página a página com respiro pro Android liberar memória. Mangá/comic em PDF vira blob JPEG por página, sem canvas vivo de todas as páginas. Limites recomendados menores e honestos pro celular (4 GB: 35 MB no total; sem medição: 30 MB), continua removível. Cache `unico2`, SW v60.
 
 ## 07/12/2026 — Um caminho principal por tela
 
