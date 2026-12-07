@@ -1,4 +1,7 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Player Spotify no final, junto aos créditos
+
+- **Player incorporado no final da página**, junto aos créditos e depois do link Estatísticas (último elemento do diálogo rolável, fluxo normal — sem cobrir texto nem botões; saiu a faixa de rodapé). **Play automático máximo:** embed carrega já na abertura e chama `play()` no `ready`; no navegador comum, a primeira interação natural chama `play()` síncrono no gesto; PWA instalado na tela inicial libera autoplay com som. Playlist do Gustavo, sem botões nossos; deslogado prévia de 30s, logado Premium inteiro; reserva YouTube mantida.
 ## 07/12/2026 — Música no Spotify (playlist do Gustavo)
 
 - **Embed oficial do Spotify como principal**, playlist `RUBIK'S CUBE HUMAN RIGHTS` (https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C) via IFrame API: primeira interação natural chama `play()` síncrono, sem botões nossos, player no rodapé em faixa própria, sem cobrir texto nem botões; rótulo “Selecione seu idioma” ao lado do seletor, traduzido nas línguas da interface. **Ressalva:** deslogado toca prévia de 30s por faixa; logado Premium, inteiro. Reserva automática YouTube (autoplay mudo, toque só desmuta sem recarregar playlist) se a API do Spotify não responder em 10s.

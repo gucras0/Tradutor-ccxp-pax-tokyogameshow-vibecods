@@ -1,5 +1,6 @@
 // Música da banda: playlist Spotify do Gustavo no embed oficial
-// (IFrame API), bolha discreta, sem botões nossos. Primeira interação
+// (IFrame API), no final da página junto aos créditos (depois do
+// link Estatísticas), sem botões nossos e sem cobrir texto. Primeira interação
 // natural chama play() síncrono no gesto. Ressalva: deslogado toca
 // prévia de 30s por faixa; logado Premium, inteiro. Se a API do
 // Spotify não responder em 10s, reserva YouTube (autoplay mudo na
@@ -30,9 +31,11 @@ export function pickDeezerAlbum(rng = Math.random) {
 }
 export const deezerWidgetUrl = albumId => `https://widget.deezer.com/widget/dark/album/${albumId}?autoplay=true`;
 
-export function createMusic({ doc = document, win = window, rng = Math.random } = {}) {
+export function createMusic({ doc = document, win = window, rng = Math.random, mount = null } = {}) {
   const box = doc.createElement('div'); box.id = 'music-box';
-  doc.getElementById('app')?.prepend(box);
+  // Final da página, junto aos créditos: app.js cria a música depois
+  // do parágrafo de créditos (que termina no link Estatísticas).
+  (mount || doc.getElementById('dialogue') || doc.getElementById('app'))?.append(box);
   const standalone = !!win.matchMedia?.('(display-mode: standalone)')?.matches || win.navigator?.standalone === true;
   let interacted = standalone || !!win.__interacted;
   let controller = null, ready = false, playing = false, fellBack = false;
@@ -47,7 +50,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
         { uri: `spotify:playlist:${SPOTIFY_PLAYLIST}`, width: '100%', height: 80 },
         c => {
           controller = c;
-          c.addListener('ready', () => { ready = true; if (interacted) c.play(); });
+          c.addListener('ready', () => { ready = true; c.play(); }); // autoplay máximo: PWA instalado/interação prévia toca; navegador comum pode segurar até a 1ª interação, que chama play() de novo no gesto
           c.addListener('playback_update', e => { playing = !e.data.isPaused; });
         });
     };

@@ -11,8 +11,8 @@
 <script>
 let started=false;
 function start(scene){if(started)return;started=true;window.__scene=scene||0;
- const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=musica6';document.head.append(css);
- import('./assets/app.js?v=musica6');}
+ const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=musica7';document.head.append(css);
+ import('./assets/app.js?v=musica7');}
 document.getElementById('next').onclick=()=>start(1);
 addEventListener('pointerdown',()=>{window.__interacted=true;start(0)},{once:true});addEventListener('keydown',()=>window.__interacted=true,{once:true});
 requestIdleCallback?requestIdleCallback(()=>start(0),{timeout:1200}):setTimeout(()=>start(0),1200);

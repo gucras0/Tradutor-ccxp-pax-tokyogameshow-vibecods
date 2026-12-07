@@ -1,17 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=musica6';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica6';
-import {createFilm} from './filme.js?v=musica6';
-import {createMusic} from './musica.js?v=musica6';
+import {AI_PROVIDERS} from './providers.js?v=musica7';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=musica7';
+import {createFilm} from './filme.js?v=musica7';
+import {createMusic} from './musica.js?v=musica7';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=musica6`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=musica7`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
 if(!document.querySelector('link[rel=manifest]')){const m=el0('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}
-const music=createMusic();
 function el0(tag){return document.createElement(tag)}
 const LANG_LABEL={'pt-BR':'Selecione seu idioma',ja:'言語を選択',en:'Select your language',es:'Selecciona tu idioma',it:'Seleziona la tua lingua',de:'Wähle deine Sprache',ar:'اختر لغتك','zh-CN':'选择你的语言','zh-TW':'選擇你的語言',ko:'언어를 선택하세요',fr:'Choisissez votre langue',ru:'Выберите язык',hi:'अपनी भाषा चुनें',gn:"Eiporavo nde ñe'ẽ",he:'בחר את השפה שלך'};
 if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('label');lab.id='language-label';lab.htmlFor='language';lab.textContent=LANG_LABEL['pt-BR'];const sel=el0('select');sel.id='language';sel.setAttribute('aria-label','Língua');
@@ -20,6 +19,9 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
  const credits=el0('p');credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Imagens do tour em Moema geradas por IA, uma diferente por momento: cena impossível e ficcional, não é foto real nem encontro histórico. Estatísticas anônimas e agregadas (visitas, tipo, línguas, formato, erros, país) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a>.</small>';
  $('dialogue').append(credits);}
+// Player Spotify no final da página, junto aos créditos, depois do
+// link Estatísticas (último elemento do diálogo rolável).
+const music=createMusic({mount:$('dialogue')});
 const film=createFilm({stage:$('stage'),img:$('goat')});
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
 function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,aparelho,...extra}),keepalive:true}).catch(()=>{})}catch{}}
@@ -207,7 +209,7 @@ const detected=(navigator.language||'pt-BR').toLowerCase();
 const map={'pt':'português brasileiro','ja':'日本語','en':'English','es':'Español','it':'Italiano','de':'Deutsch','ar':'العربية','zh-tw':'台灣中文','zh':'中文','ko':'한국어','fr':'Français','ru':'Русский','hi':'हिन्दी'};
 const found=Object.entries(map).find(([k])=>detected.startsWith(k));
 if(found){$('language').value=found[1];state.target=found[1];const ll=$('language-label');const dl=$('language').selectedOptions[0]?.dataset.lang;if(ll&&dl)ll.textContent=LANG_LABEL[dl]||ll.textContent}
-// música lazy via player oficial YouTube (musica.js, Deezer só reserva invisível): primeiro toque.
+// música: Spotify incorporado no final, junto aos créditos; play automático máximo (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 stats('visita');

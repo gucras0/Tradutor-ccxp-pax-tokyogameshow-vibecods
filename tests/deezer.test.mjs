@@ -26,10 +26,14 @@ assert.match(src, /loadSpotify\(\);/, 'Spotify carrega na abertura');
 console.log('deezer.test.mjs OK — YouTube principal, últimos 3 álbuns, Deezer reserva invisível');
 // Bolha do player: canto discreto, menor, não cobre diálogo/botões (retrato).
 const css = readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
-assert.match(css, /#music-box\{order:99;flex:0 0 auto;[^}]*width:100%/, 'player Spotify no rodapé, faixa própria');
-assert.match(css, /#music\{height:80px\}/, 'retrato Android: embed Spotify 80px no rodapé');
-assert.match(css, /#music\{width:100%;height:80px/, 'iframe largura total do rodapé');
-console.log('player OK — Spotify no rodapé, sem cobrir diálogo/botões');
+assert.match(css, /#music-box\{position:relative;[^}]*width:100%;margin-top:12px/, 'player Spotify no final, junto aos créditos, fluxo normal');
+const appSrc2 = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
+assert.ok(appSrc2.indexOf("id=\"stats-link\"") < appSrc2.indexOf('createMusic({mount'), 'player depois do link Estatísticas/créditos');
+assert.match(src, /mount \|\| doc\.getElementById\('dialogue'\)/, 'monta no fim do diálogo');
+assert.match(src, /ready = true; c\.play\(\);/, 'autoplay máximo no ready');
+assert.match(css, /#music\{height:80px\}/, 'retrato Android: embed Spotify 80px');
+assert.match(css, /#music\{width:100%;height:80px/, 'iframe largura total');
+console.log('player OK — Spotify no final junto aos créditos, sem cobrir texto');
 assert.match(css, /orientation:portrait\)\{[\s\S]*#dialogue\{flex:0 1 auto;max-height:58svh\}/, 'diálogo em faixa própria no retrato');
 assert.match(css, /#language-box\{order:50;[^}]*display:flex/, 'seletor de língua em faixa própria com rótulo, sem cobrir texto');
 assert.match(css, /\.uploads\{top:62px;bottom:auto/, 'uploads abaixo da bolha, longe dos botões');
