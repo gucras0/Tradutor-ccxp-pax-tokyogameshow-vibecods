@@ -22,16 +22,21 @@ assert.match(src, /autoplay: 1,\s*\n?\s*mute: interacted \? 0 : 1/, 'autoplay mu
 assert.doesNotMatch(src, /\.loadPlaylist|\.cuePlaylist/, 'desmutar nunca recarrega playlist (bug botão vermelho)');
 assert.match(src, /ytPlayer\.unMute\?\.\(\); ytPlayer\.setVolume\?\.\(100\); ytPlayer\.playVideo\(\);/, 'toque só desmuta');
 assert.match(src, /pointerdown/, 'primeira interação desmuta');
-assert.match(src, /loadSpotify\(\);/, 'Spotify carrega na abertura');
-console.log('deezer.test.mjs OK — YouTube principal, últimos 3 álbuns, Deezer reserva invisível');
+assert.match(src, /loadYouTube\(\);/, 'fundo YouTube carrega na abertura');
+assert.match(src, /loadSpotify\(\);/, 'Spotify créditos carrega na abertura');
+assert.doesNotMatch(src, /controller\?\.play|c\.play\(\)/, 'Spotify sem autoplay (não duplica com fundo)');
+assert.match(src, /spotifyTookOver = true;[\s\S]*ytPlayer\?\.pauseVideo/, 'play no Spotify pausa o fundo');
+assert.match(src, /music-bg/, 'bolha fundo');
+console.log('deezer.test.mjs OK — fundo YouTube automático, últimos 3 álbuns, Spotify créditos sem duplicar');
 // Bolha do player: canto discreto, menor, não cobre diálogo/botões (retrato).
 const css = readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
 assert.match(css, /#music-box\{position:relative;[^}]*width:100%;margin-top:12px/, 'player Spotify no final, junto aos créditos, fluxo normal');
 const appSrc2 = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 assert.ok(appSrc2.indexOf("id=\"stats-link\"") < appSrc2.indexOf('createMusic({mount'), 'player depois do link Estatísticas/créditos');
 assert.match(src, /mount \|\| doc\.getElementById\('dialogue'\)/, 'monta no fim do diálogo');
-assert.match(src, /ready = true; c\.play\(\);/, 'autoplay máximo no ready');
+assert.match(src, /ready = true; \}/, 'Spotify ready sem play');
 assert.match(css, /#music\{height:80px\}/, 'retrato Android: embed Spotify 80px');
+assert.match(css, /#music-bg\{position:absolute;top:8px;right:8px;[^}]*width:128px;height:48px[^}]*pointer-events:none/, 'bolha fundo canto sem cobrir texto');
 assert.match(css, /#music\{width:100%;height:80px/, 'iframe largura total');
 console.log('player OK — Spotify no final junto aos créditos, sem cobrir texto');
 assert.match(css, /orientation:portrait\)\{[\s\S]*#dialogue\{flex:0 1 auto;max-height:58svh\}/, 'diálogo em faixa própria no retrato');

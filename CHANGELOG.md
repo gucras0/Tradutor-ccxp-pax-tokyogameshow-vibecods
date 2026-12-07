@@ -1,4 +1,7 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Música de fundo automática (YouTube) + Spotify nos créditos
+
+- **Fundo rolando automático:** YouTube dos últimos 3 álbuns Carnaval 2027 sorteado, shuffle/loop, faixa <2min pulada, autoplay mudo já na abertura (bolha pequena no canto, sem cobrir texto); primeira interação natural só desmuta, sem parar nem recarregar; PWA instalado na tela inicial entra com som direto. **Player Spotify** da playlist do Gustavo continua incorporado no final, junto aos créditos depois da Estatística, mas sem autoplay — se a pessoa der play nele, o fundo pausa na hora, sem duplicar áudio.
 ## 07/12/2026 — Player Spotify no final, junto aos créditos
 
 - **Player incorporado no final da página**, junto aos créditos e depois do link Estatísticas (último elemento do diálogo rolável, fluxo normal — sem cobrir texto nem botões; saiu a faixa de rodapé). **Play automático máximo:** embed carrega já na abertura e chama `play()` no `ready`; no navegador comum, a primeira interação natural chama `play()` síncrono no gesto; PWA instalado na tela inicial libera autoplay com som. Playlist do Gustavo, sem botões nossos; deslogado prévia de 30s, logado Premium inteiro; reserva YouTube mantida.

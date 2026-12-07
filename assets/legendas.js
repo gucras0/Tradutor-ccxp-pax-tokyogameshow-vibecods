@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=musica8';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=musica8';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=musica9';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=musica9';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=musica8';
+export { isSubtitleFile } from './tipos.js?v=musica9';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 

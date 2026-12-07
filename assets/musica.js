@@ -1,11 +1,18 @@
-// Música da banda: playlist Spotify do Gustavo no embed oficial
-// (IFrame API), no final da página junto aos créditos (depois do
-// link Estatísticas), sem botões nossos e sem cobrir texto. Primeira interação
-// natural chama play() síncrono no gesto. Ressalva: deslogado toca
-// prévia de 30s por faixa; logado Premium, inteiro. Se a API do
-// Spotify não responder em 10s, reserva YouTube (autoplay mudo na
-// abertura, toque só desmuta: unMute+setVolume+playVideo, nunca
-// recarregar playlist — bug do botão vermelho no Android).
+// Música de fundo automática + player Spotify nos créditos, sem duplicar áudio.
+//
+// Fundo (principal, rolando sozinho): YouTube IFrame API com um dos
+// últimos 3 álbuns Carnaval 2027 sorteado, shuffle, loop, faixa <2min
+// pulada. Carrega já na abertura com autoplay MUDO (regra do Chrome:
+// som sem interação é bloqueado; mudo sempre toca). A primeira
+// interação natural (escolher tipo, botão, tecla) só DESMUTA —
+// unMute+setVolume+playVideo síncrono no gesto, nunca recarregar
+// playlist/cue (bug do botão vermelho no Android). PWA instalado na
+// tela inicial (standalone) ou interação prévia: som direto.
+//
+// Spotify (playlist do Gustavo) incorporado no final da página, junto
+// aos créditos depois do link Estatísticas: NÃO dá play sozinho nem
+// na interação (senão duplicava com o fundo). Se a pessoa der play
+// nele, o fundo pausa na hora (playback_update) e não volta sozinho.
 export const SPOTIFY_PLAYLIST = '4FcsvqnYYddP4p4T5T4K4C'; // RUBIK'S CUBE HUMAN RIGHTS
 export const spotifyEmbedUrl = id => `https://open.spotify.com/embed/playlist/${id}?utm_source=generator&theme=0`;
 export const PLAYLISTS = [
@@ -17,7 +24,7 @@ export const MIN_TRACK_SECONDS = 120;
 export function pickPlaylist(rng = Math.random) {
   return PLAYLISTS[Math.min(PLAYLISTS.length - 1, Math.floor(rng() * PLAYLISTS.length))];
 }
-// Reserva: Deezer (21 álbuns reais, artista 298489131).
+// Reserva histórica: Deezer (21 álbuns reais, artista 298489131).
 export const DEEZER_ARTIST_ID = 298489131;
 export const DEEZER_ALBUMS = [
   1140508301, 1125531792, 1034471432, 858394782, 839122462, 839714812,
@@ -31,48 +38,26 @@ export function pickDeezerAlbum(rng = Math.random) {
 }
 export const deezerWidgetUrl = albumId => `https://widget.deezer.com/widget/dark/album/${albumId}?autoplay=true`;
 
-export function createMusic({ doc = document, win = window, rng = Math.random, mount = null } = {}) {
-  const box = doc.createElement('div'); box.id = 'music-box';
-  // Final da página, junto aos créditos: app.js cria a música depois
-  // do parágrafo de créditos (que termina no link Estatísticas).
-  (mount || doc.getElementById('dialogue') || doc.getElementById('app'))?.append(box);
+export function createMusic({ doc = document, win = window, rng = Math.random, mount = null, bgMount = null } = {}) {
   const standalone = !!win.matchMedia?.('(display-mode: standalone)')?.matches || win.navigator?.standalone === true;
   let interacted = standalone || !!win.__interacted;
-  let controller = null, ready = false, playing = false, fellBack = false;
+  let spotifyPlaying = false, spotifyTookOver = false;
 
-  // Principal: Spotify embed API, playlist do Gustavo.
-  function loadSpotify() {
-    const holder = doc.createElement('div'); holder.id = 'music';
-    holder.title = "Rubik's Cube Human Rights — Spotify";
-    box.append(holder);
-    const init = IFrameAPI => {
-      IFrameAPI.createController(holder,
-        { uri: `spotify:playlist:${SPOTIFY_PLAYLIST}`, width: '100%', height: 80 },
-        c => {
-          controller = c;
-          c.addListener('ready', () => { ready = true; c.play(); }); // autoplay máximo: PWA instalado/interação prévia toca; navegador comum pode segurar até a 1ª interação, que chama play() de novo no gesto
-          c.addListener('playback_update', e => { playing = !e.data.isPaused; });
-        });
-    };
-    if (win.SpotifyIframeApi) return init(win.SpotifyIframeApi);
-    const prev = win.onSpotifyIframeApiReady;
-    win.onSpotifyIframeApiReady = api => { win.SpotifyIframeApi = api; prev?.(api); init(api); };
-    const s = doc.createElement('script');
-    s.src = 'https://open.spotify.com/embed/iframe-api/v1';
-    s.addEventListener?.('error', loadYouTube);
-    doc.head.append(s);
-    win.setTimeout?.(() => { if (!ready) loadYouTube(); }, 10000);
+  // --- Fundo YouTube: bolha pequena no canto, sobre a cena, sem cobrir texto.
+  const bg = doc.createElement('div'); bg.id = 'music-bg';
+  bg.title = "Rubik's Cube Human Rights — música de fundo";
+  (bgMount || doc.getElementById('app') || doc.body)?.append(bg);
+  let ytPlayer = null, ytReady = false, ytPlaying = false, skips = 0;
+  function unmuteYouTube() {
+    if (!ytReady || !ytPlayer || spotifyTookOver) return;
+    ytPlayer.unMute?.(); ytPlayer.setVolume?.(100); ytPlayer.playVideo();
   }
-  // Reserva YouTube: mudo tocando, toque só desmuta.
-  let ytPlayer = null, ytReady = false, skips = 0;
   function loadYouTube() {
-    if (fellBack) return; fellBack = true;
-    box.replaceChildren?.();
-    const holder = doc.createElement('div'); holder.id = 'music';
-    box.append(holder);
+    const holder = doc.createElement('div'); holder.id = 'music-bg-player';
+    bg.append(holder);
     const initPlayer = () => {
-      ytPlayer = new win.YT.Player('music', {
-        width: 144, height: 54,
+      ytPlayer = new win.YT.Player('music-bg-player', {
+        width: 128, height: 48,
         playerVars: { listType: 'playlist', list: pickPlaylist(rng), autoplay: 1,
           mute: interacted ? 0 : 1, playsinline: 1, rel: 0, controls: 0,
           disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
@@ -82,11 +67,17 @@ export function createMusic({ doc = document, win = window, rng = Math.random, m
             ytPlayer.setShuffle?.(true); ytPlayer.setLoop?.(true);
             if (interacted) unmuteYouTube();
             else { ytPlayer.mute?.(); ytPlayer.playVideo(); }
+            win.setTimeout?.(() => {
+              if (!ytPlaying && !spotifyTookOver) {
+                if (!interacted) ytPlayer.mute?.();
+                ytPlayer.playVideo();
+              }
+            }, 2500);
           },
           onStateChange: e => {
-            playing = e.data === win.YT.PlayerState.PLAYING;
+            ytPlaying = e.data === win.YT.PlayerState.PLAYING;
             const d = ytPlayer?.getDuration?.() || 0;
-            if (playing && d > 0 && d < MIN_TRACK_SECONDS && skips < 50) { skips++; ytPlayer.nextVideo(); }
+            if (ytPlaying && d > 0 && d < MIN_TRACK_SECONDS && skips < 50) { skips++; ytPlayer.nextVideo(); }
           },
         },
       });
@@ -98,21 +89,46 @@ export function createMusic({ doc = document, win = window, rng = Math.random, m
     s.src = 'https://www.youtube.com/iframe_api';
     doc.head.append(s);
   }
-  function unmuteYouTube() {
-    if (!ytReady || !ytPlayer) return;
-    ytPlayer.unMute?.(); ytPlayer.setVolume?.(100); ytPlayer.playVideo();
+
+  // --- Spotify nos créditos: incorporado, sem autoplay (não duplica).
+  const box = doc.createElement('div'); box.id = 'music-box';
+  (mount || doc.getElementById('dialogue') || doc.getElementById('app'))?.append(box);
+  let controller = null, ready = false;
+  function loadSpotify() {
+    const holder = doc.createElement('div'); holder.id = 'music';
+    holder.title = "Rubik's Cube Human Rights — Spotify";
+    box.append(holder);
+    const init = IFrameAPI => {
+      IFrameAPI.createController(holder,
+        { uri: `spotify:playlist:${SPOTIFY_PLAYLIST}`, width: '100%', height: 80 },
+        c => {
+          controller = c;
+          c.addListener('ready', () => { ready = true; }); // sem play(): fundo é o YouTube
+          c.addListener('playback_update', e => {
+            spotifyPlaying = !e.data.isPaused;
+            if (spotifyPlaying) {
+              spotifyTookOver = true;
+              ytPlayer?.pauseVideo?.();
+            }
+          });
+        });
+    };
+    if (win.SpotifyIframeApi) return init(win.SpotifyIframeApi);
+    const prev = win.onSpotifyIframeApiReady;
+    win.onSpotifyIframeApiReady = api => { win.SpotifyIframeApi = api; prev?.(api); init(api); };
+    const s = doc.createElement('script');
+    s.src = 'https://open.spotify.com/embed/iframe-api/v1';
+    doc.head.append(s);
   }
-  // Qualquer interação natural: Spotify play() / YouTube desmuta,
-  // síncrono no gesto, sem botão de música. Sobrevive a render.
-  const onInteract = () => {
-    interacted = true;
-    if (fellBack) unmuteYouTube();
-    else controller?.play?.();
-  };
+
+  const onInteract = () => { interacted = true; unmuteYouTube(); };
   for (const ev of ['pointerdown','touchstart','click','keydown','wheel','scroll'])
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
+
+  loadYouTube();
   loadSpotify();
-  return { load: loadSpotify, playlist: SPOTIFY_PLAYLIST,
-    get ready() { return ready; }, get playing() { return playing; },
-    get interacted() { return interacted; }, get fellBack() { return fellBack; } };
+  return { load: loadYouTube, playlist: SPOTIFY_PLAYLIST,
+    get ready() { return ready; }, get playing() { return ytPlaying || spotifyPlaying; },
+    get interacted() { return interacted; }, get fellBack() { return false; },
+    get spotifyPlaying() { return spotifyPlaying; } };
 }
