@@ -2,13 +2,13 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=moema-pausa1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=moema-pausa1';
-import { createZip, bytesToBase64 } from './zip.js?v=moema-pausa1';
-import { exportDocument } from './exportar.js?v=moema-pausa1';
-import { splitChapters } from './audiolivro.js?v=moema-pausa1';
-import { AI_PROVIDERS } from './providers.js?v=moema-pausa1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=moema-pausa1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=deezer1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=deezer1';
+import { createZip, bytesToBase64 } from './zip.js?v=deezer1';
+import { exportDocument } from './exportar.js?v=deezer1';
+import { splitChapters } from './audiolivro.js?v=deezer1';
+import { AI_PROVIDERS } from './providers.js?v=deezer1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=deezer1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { createZip };

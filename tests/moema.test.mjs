@@ -22,6 +22,6 @@ assert.match(css,/film-flicker/);assert.match(filme,/crossfade/);assert.match(fi
 assert.match(css,/prefers-reduced-motion:reduce/);
 assert.match(app,/createFilm/);assert.match(app,/film\?\.setScene\(state\.scene\)/);
 assert.match(stats,/id="film"/);assert.match(stats,/film-icon/);assert.match(stats,/film-video/);assert.match(stats,/30000/);
-const {createFilm,FILM_IMAGES,FILM_SCENE_MS,filmSources}=await import('../assets/filme.js');assert.match(filmSources('x')[0].src,/\.webm/);assert.match(filmSources('x')[1].src,/\.mp4/);const musica=read('assets/musica.js');assert.match(musica,/iframe_api/);assert.match(musica,/MIN_TRACK_SECONDS = 120/);assert.match(read('sw.js'),/webm\|mp4/);
+const {createFilm,FILM_IMAGES,FILM_SCENE_MS,filmSources}=await import('../assets/filme.js');assert.match(filmSources('x')[0].src,/\.webm/);assert.match(filmSources('x')[1].src,/\.mp4/);const musica=read('assets/musica.js');assert.match(musica,/widget\.deezer\.com/);assert.match(musica,/iframe_api/,'YouTube de reserva');assert.match(musica,/MIN_TRACK_SECONDS = 120/);assert.match(read('sw.js'),/webm\|mp4/);
 assert.equal(FILM_IMAGES.length,6);assert.equal(FILM_SCENE_MS*6,180000,'loop total ~3min');
 console.log('filme em loop OK — 6 cenas, pausa/reduced-motion/aba oculta, preload progressivo');

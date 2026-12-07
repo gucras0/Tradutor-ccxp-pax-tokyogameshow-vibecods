@@ -12,8 +12,8 @@
 // Abertura ~2 KB; app/motores/imagens sob demanda.
 let started=false;
 function start(scene){if(started)return;started=true;window.__scene=scene||0;
- const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=moema-pausa1';document.head.append(css);
- import('./assets/app.js?v=moema-pausa1');}
+ const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=deezer1';document.head.append(css);
+ import('./assets/app.js?v=deezer1');}
 document.getElementById('next').onclick=()=>start(1);
 addEventListener('pointerdown',()=>start(0),{once:true});
 requestIdleCallback?requestIdleCallback(()=>start(0),{timeout:1200}):setTimeout(()=>start(0),1200);

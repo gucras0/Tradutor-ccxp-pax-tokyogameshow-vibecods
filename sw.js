@@ -1,4 +1,4 @@
-const CACHE='tradutor-livros-rpg-v7';
+const CACHE='tradutor-livros-rpg-v8';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // Rede primeiro para tudo (JS/CSS inclusive): cache-first servia módulo

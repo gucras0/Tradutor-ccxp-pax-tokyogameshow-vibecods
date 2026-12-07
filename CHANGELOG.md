@@ -1,4 +1,8 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Música no Deezer, álbum sorteado
+
+- **Widget oficial do Deezer** no lugar do player do YouTube: discreto no canto, sem botões nossos de pausar/play, só a música rolando, lazy no primeiro toque. Como o widget não embaralha, **o site sorteia um dos últimos 3 álbuns** (dos 21 reais) de Rubik's Cube Human Rights (artista 298489131, conferidos na API pública do Deezer) a cada visita.
+- **Ressalva honesta:** no celular, o widget do Deezer toca **prévia de 30s por faixa** para quem não está logado (regra do Deezer); logado no Deezer, toca inteiro. Se o widget não carregar em 10s, cai automaticamente para o player oficial do YouTube de reserva (pulando faixa <2min).
 ## 07/12/2026 — Pausar tocando na tela, sem botão Filme
 
 - **Botão flutuante “Filme” removido e música sem botões de pausar/play** (só música rolando, player mínimo discreto, pular faixa <2min interno): pausar/retomar tocando/clicando na tela do vídeo, com ícone ⏸/▶ discreto por um instante (também nas Estatísticas; teclado Enter/Espaço no vídeo).

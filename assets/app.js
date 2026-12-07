@@ -1,12 +1,12 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=moema-pausa1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=moema-pausa1';
-import {createFilm} from './filme.js?v=moema-pausa1';
-import {createMusic} from './musica.js?v=moema-pausa1';
+import {AI_PROVIDERS} from './providers.js?v=deezer1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=deezer1';
+import {createFilm} from './filme.js?v=deezer1';
+import {createMusic} from './musica.js?v=deezer1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=moema-pausa1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=deezer1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -206,7 +206,7 @@ const detected=(navigator.language||'pt-BR').toLowerCase();
 const map={'pt':'português brasileiro','ja':'日本語','en':'English','es':'Español','it':'Italiano','de':'Deutsch','ar':'العربية','zh-tw':'台灣中文','zh':'中文','ko':'한국어','fr':'Français','ru':'Русский','hi':'हिन्दी'};
 const found=Object.entries(map).find(([k])=>detected.startsWith(k));
 if(found){$('language').value=found[1];state.target=found[1]}
-// música lazy via YouTube IFrame API oficial (musica.js): primeiro toque.
+// música lazy via widget oficial Deezer (musica.js, YouTube de reserva): primeiro toque.
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 stats('visita');
