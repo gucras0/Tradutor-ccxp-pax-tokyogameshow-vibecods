@@ -56,3 +56,7 @@ assert.match(appSrc2, /\$\('back'\)\.onclick=\(\)=>go\(state\.scene-1\);/,'volta
 assert.match(appSrc2, /\$\('next'\)\.onclick=\(\)=>state\.scene===4\?start\(\):go\(state\.scene\+1\);/,'próxima só muda cena');
 assert.doesNotMatch(appSrc2, /music\.(pause|next|load)|pauseVideo|nextVideo/,'navegação/render sem pausa nem troca de faixa');
 console.log('navegação OK — próxima/voltar não mexe na música');
+
+assert.match(src, /if \(unmuted \|\| !ready \|\| !player\) return;/,'desmuta uma vez só');
+assert.match(src, /unmuted = true;/,'trava do desmutar único');
+console.log('clique OK — YouTube rola independente, desmuta uma vez');

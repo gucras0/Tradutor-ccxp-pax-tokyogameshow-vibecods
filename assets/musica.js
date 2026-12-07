@@ -28,10 +28,13 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   bg.style.pointerEvents = 'none'; // toque passa à página: só desmuta, nunca pausa o player
   bg.title = "Rubik's Cube Human Rights — música de fundo";
   (bgMount || doc.getElementById('credits-end') || doc.body)?.append(bg); // rodapé persistente fora do diálogo re-renderizado
-  let player = null, ready = false, playing = false, skips = 0, loaded = false;
-  function unmute() {
-    if (!ready || !player) return;
+  let player = null, ready = false, playing = false, skips = 0, loaded = false, unmuted = false;
+  function unmute() { // uma vez só: clique nenhum depois pausa/troca/recarrega
+    if (unmuted || !ready || !player) return;
+    unmuted = true;
     player.unMute?.(); player.setVolume?.(100); player.playVideo();
+    for (const ev of ['pointerdown','keydown'])
+      win.removeEventListener?.(ev, onInteract, { capture: true });
   }
   function load() {
     if (loaded) return; loaded = true;
@@ -72,12 +75,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   }
 
   // Só pointerdown/keydown; listeners saem assim que desmuta.
-  const onInteract = () => {
-    interacted = true; unmute();
-    if (ready)
-      for (const ev of ['pointerdown','keydown'])
-        win.removeEventListener?.(ev, onInteract, { capture: true });
-  };
+  const onInteract = () => { interacted = true; unmute(); };
   for (const ev of ['pointerdown','keydown'])
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
 

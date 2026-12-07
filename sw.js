@@ -1,4 +1,4 @@
-const CACHE='tradutor-livros-rpg-v21';
+const CACHE='tradutor-livros-rpg-v22';
 // PWA instalável: shell + manifest + ícones pré-cacheados na instalação
 // (instalado na tela inicial, o Chrome libera autoplay com som).
 const SHELL=['.','index.html','manifest.webmanifest','https://tradutor-livros-rpg-api.guca0.workers.dev/icons/icon-192.png','https://tradutor-livros-rpg-api.guca0.workers.dev/icons/icon-512.png'];
