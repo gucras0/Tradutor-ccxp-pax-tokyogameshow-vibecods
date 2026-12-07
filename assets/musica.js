@@ -16,6 +16,15 @@
 // (estado PAUSED depois de querer som), playVideo retoma. Player
 // carrega já na abertura (não no idle) para estar pronto no clique.
 //
+// Pausou logo que abriu (07/12): player 165x135 nos créditos é
+// pequeno demais p/ autoplay do YouTube (mínimo visível 200x200) e
+// o watchdog DESLIGAVA ao ver PLAYING mudo — pausa seguinte (Chrome/
+// YouTube, anúncio, fora de foco) ficava sem ninguém retomar.
+// Correção: player 200x200 visível no rodapé persistente, allow=
+// autoplay no iframe, watchdog PERMANENTE conferindo getPlayerState
+// e playVideo (mudo antes do clique, com som depois) sempre que não
+// estiver PLAYING/BUFFERING; PAUSED/CUED/UNSTARTED retoma na hora.
+//
 // Sem segundo player: o Spotify dos créditos virou só link (app.js).
 export const SPOTIFY_PLAYLIST_URL = 'https://open.spotify.com/playlist/4FcsvqnYYddP4p4T5T4K4C';
 export const PLAYLISTS = [
@@ -36,33 +45,33 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   bg.title = "Rubik's Cube Human Rights — música de fundo";
   (bgMount || doc.getElementById('credits-end') || doc.body)?.append(bg); // rodapé persistente fora do diálogo re-renderizado
   let player = null, ready = false, playing = false, skips = 0, loaded = false;
-  let wantSound = interacted, soundOn = false, watchdog = null, tries = 0;
+  let wantSound = interacted, soundOn = false, watchdog = null;
   function confirmSound() {
     if (soundOn || !wantSound || !ready || !player) return;
     if (playing && player.isMuted?.() === false) {
       soundOn = true;
       for (const ev of ['pointerdown','keydown','click'])
         win.removeEventListener?.(ev, onInteract, { capture: true });
-      stopWatchdog();
+      // watchdog segue: se pausar depois, retoma com som
     }
   }
   function unmute() { // síncrono no gesto; repete até confirmar som tocando
-    if (soundOn || !ready || !player) return;
+    if (!ready || !player) return; // mesmo com som confirmado, retoma se pausar
     player.unMute?.(); player.setVolume?.(100); player.playVideo();
     win.setTimeout?.(confirmSound, 400);
     win.setTimeout?.(confirmSound, 1200);
   }
-  function stopWatchdog() { if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } }
-  function startWatchdog() { // autoplay mudo falhou ou som não confirmou: retenta
+  function ensurePlaying() { // nunca fica pausado: mudo antes do clique, som depois
+    if (!ready || !player) return;
+    const st = player.getPlayerState?.();
+    playing = st === win.YT?.PlayerState?.PLAYING;
+    if (playing || st === win.YT?.PlayerState?.BUFFERING) { confirmSound(); return; }
+    if (wantSound) unmute();
+    else { player.mute?.(); player.playVideo(); }
+  }
+  function startWatchdog() { // permanente: pausa a qualquer hora retoma
     if (watchdog) return;
-    watchdog = win.setInterval?.(() => {
-      if (++tries > 40) return stopWatchdog();
-      if (!ready || !player) return;
-      if (wantSound) { if (!soundOn) unmute(); }
-      else if (!playing) { player.mute?.(); player.playVideo(); }
-      else stopWatchdog(); // rolando mudo, esperando primeiro clique
-      confirmSound();
-    }, 2500);
+    watchdog = win.setInterval?.(ensurePlaying, 1000);
   }
   function load() {
     if (loaded) return; loaded = true;
@@ -71,14 +80,14 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
     bg.append(holder);
     const initPlayer = () => {
       player = new win.YT.Player('music-bg-player', {
-        width: '100%', height: 135,
+        width: 200, height: 200,
         playerVars: { listType: 'playlist', list: pickPlaylist(rng), autoplay: 1,
           mute: interacted ? 0 : 1, playsinline: 1, rel: 0, controls: 0,
           disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
         events: {
           onReady: e => {
             ready = true;
-            const fr = e?.target?.getIframe?.(); if (fr) fr.style.pointerEvents = 'none';
+            const fr = e?.target?.getIframe?.(); if (fr) { fr.style.pointerEvents = 'none'; fr.setAttribute?.('allow','autoplay; encrypted-media; picture-in-picture'); fr.setAttribute?.('playsinline',''); }
             player.setShuffle?.(true); player.setLoop?.(true);
             if (wantSound) unmute();
             else { player.mute?.(); player.playVideo(); }
@@ -89,7 +98,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
             const d = player?.getDuration?.() || 0;
             if (playing && d > 0 && d < MIN_TRACK_SECONDS && skips < 50) { skips++; player.nextVideo(); return; }
             if (playing && wantSound && !soundOn) unmute(); // desmutar só pega tocando
-            if (e.data === win.YT.PlayerState.PAUSED && wantSound && !soundOn) unmute(); // algo pausou: retoma com som
+            if ([win.YT.PlayerState.PAUSED, win.YT.PlayerState.CUED, win.YT.PlayerState.UNSTARTED].includes(e.data)) win.setTimeout?.(ensurePlaying, 300); // pausou: retoma (mudo ou com som)
             confirmSound();
           },
         },

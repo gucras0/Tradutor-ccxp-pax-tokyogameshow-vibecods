@@ -13,8 +13,8 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 @media(prefers-reduced-motion:reduce){.film-img{transition:none}}
 /* Créditos+player: rodapé persistente FORA do diálogo — mudar de cena não move o player, não recarrega a música, não reseta scroll */
 #credits-end{order:60;flex:0 0 auto;display:flex;gap:10px;align-items:stretch;background:rgba(10,16,32,.98);border-top:2px solid #f4c542;padding:8px 10px calc(8px + env(safe-area-inset-bottom));position:relative;z-index:6}
-#credits-text{flex:1 1 auto;min-width:0;margin:0;max-height:135px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-#music-bg{position:static;flex:0 0 min(46%,320px);height:135px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px #0007;pointer-events:none}#music-bg iframe{width:100%;height:135px;border:0;display:block;pointer-events:none}
+#credits-text{flex:1 1 auto;min-width:0;margin:0;max-height:200px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+#music-bg{position:static;flex:0 0 200px;width:200px;min-width:200px;height:200px;min-height:200px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px #0007;pointer-events:none}#music-bg iframe{width:200px;height:200px;min-width:200px;min-height:200px;border:0;display:block;pointer-events:none}
 #dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px;flex:1 1 auto;min-height:0;max-height:68svh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}
 #text{font-size:1.12rem;line-height:1.45;margin:12px 0}

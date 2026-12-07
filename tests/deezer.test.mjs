@@ -32,7 +32,7 @@ const appSrc2 = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8
 assert.match(appSrc2, /Playlist no Spotify/, 'link playlist nos créditos');
 assert.doesNotMatch(appSrc2, /createMusic\(\{mount/, 'sem segundo player montado nos créditos');
 assert.match(css, /#credits-end\{order:60;flex:0 0 auto;display:flex/, 'créditos+player em rodapé persistente fora do diálogo');
-assert.match(css, /#music-bg\{position:static;flex:0 0 min\(46%,320px\);height:135px[^}]*pointer-events:none/, 'player fixo nos créditos, intocável');
+assert.match(css, /#music-bg\{position:static;flex:0 0 200px;width:200px;min-width:200px;height:200px[^}]*pointer-events:none/, 'player fixo nos créditos, intocável');
 assert.match(appSrc2, /bgMount:\$\('credits-end'\)/, 'player montado fora do diálogo re-renderizado');
 assert.doesNotMatch(appSrc2, /bgMount:\$\('dialogue'\)/, 'player nunca dentro do diálogo');
 assert.match(appSrc2, /scrollTop=dlg\.scrollTop/, 'render guarda scroll do diálogo');
@@ -59,6 +59,6 @@ console.log('navegação OK — próxima/voltar não mexe na música');
 
 assert.doesNotMatch(src, /unmuted = true/,'sem trava única que impedia retry do som');
 assert.match(src, /player\.isMuted\?\.\(\) === false/,'só confirma som com isMuted false tocando');
-assert.match(src, /PlayerState\.PAUSED && wantSound/,'se algo pausar querendo som, retoma');
+assert.match(src, /PlayerState\.PAUSED.*ensurePlaying/,'se algo pausar querendo som, retoma');
 assert.match(src, /startWatchdog/,'watchdog retenta autoplay/som');
 console.log('clique OK — YouTube rola independente, desmuta até confirmar som');

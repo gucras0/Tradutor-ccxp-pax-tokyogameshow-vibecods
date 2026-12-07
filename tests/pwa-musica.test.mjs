@@ -20,3 +20,13 @@ const m = await import('../assets/musica.js');
 const src=readFileSync(new URL('assets/musica.js',root),'utf8');
 assert.match(src,/unMute/);assert.doesNotMatch(src,/\.loadPlaylist|\.cuePlaylist/);
 console.log('pwa-musica.test.mjs OK — instalável, música restaurada');
+
+assert.match(src,/getPlayerState/,'watchdog confere estado real');
+assert.match(src,/ensurePlaying/,'retoma se pausar');
+assert.doesNotMatch(src,/stopWatchdog\(\)[^;]*rolando mudo/);
+assert.match(src,/width: 200, height: 200/,'player 200x200 p/ autoplay');
+assert.match(src,/allow.*autoplay/,'iframe allow autoplay');
+const css=readFileSync(new URL('assets/app.css',root),'utf8');
+assert.match(css,/#music-bg\{[^}]*200px/,'CSS player visível 200px');
+console.log('autoplay-pausa.test OK');
+assert.match(css,/#dialogue\{[^}]*overflow-y:auto[^}]*touch-action:pan-y/,'diálogo scrolla');assert.doesNotMatch(css,/#credits-end\{position:fixed/,'sem rodapé fixo novo');
