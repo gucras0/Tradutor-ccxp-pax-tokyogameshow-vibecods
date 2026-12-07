@@ -12,7 +12,7 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 .film-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#fff;background:rgba(10,16,32,.55);opacity:0;transition:opacity .25s ease;pointer-events:none}.film-icon.show{opacity:1}video.film-img{touch-action:manipulation;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.film-img{transition:none}}
 /* Música de fundo YouTube: bolha pequena no canto sobre a cena, sem cobrir texto */
-#music-bg{position:absolute;top:8px;right:8px;z-index:15;width:128px;height:48px;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 8px 24px #0007;pointer-events:none}#music-bg iframe{width:128px;height:48px;border:0;display:block}
+#music-bg{position:absolute;top:8px;right:8px;z-index:15;width:128px;height:48px;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 8px 24px #0007;pointer-events:none}#music-bg iframe{width:128px;height:48px;border:0;display:block;pointer-events:none}
    (depois do link Estatísticas): fluxo normal, não cobre texto */
 #dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px 16px calc(92px + env(safe-area-inset-bottom));max-height:68svh;overflow-y:auto}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}

@@ -32,6 +32,9 @@ const appSrc2 = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8
 assert.match(appSrc2, /Playlist no Spotify/, 'link playlist nos créditos');
 assert.doesNotMatch(appSrc2, /createMusic\(\{mount/, 'sem segundo player montado nos créditos');
 assert.match(css, /#music-bg\{position:absolute;top:8px;right:8px;[^}]*width:128px;height:48px[^}]*pointer-events:none/, 'bolha fundo canto sem cobrir texto');
+assert.match(css, /#music-bg iframe\{[^}]*pointer-events:none/, 'iframe da bolha não recebe toque (não pausa)');
+assert.match(src, /bg\.style\.pointerEvents = 'none'/, 'bolha inline pointer-events none');
+assert.match(src, /fr\.style\.pointerEvents = 'none'/, 'iframe inline pointer-events none');
 console.log('player OK — um só, bolha no canto sem cobrir texto');
 assert.match(css, /orientation:portrait\)\{[\s\S]*#dialogue\{flex:0 1 auto;max-height:58svh\}/, 'diálogo em faixa própria no retrato');
 assert.match(css, /#language-box\{order:50;[^}]*display:flex/, 'seletor de língua em faixa própria com rótulo, sem cobrir texto');

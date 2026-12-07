@@ -25,6 +25,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   let interacted = standalone || !!win.__interacted;
 
   const bg = doc.createElement('div'); bg.id = 'music-bg';
+  bg.style.pointerEvents = 'none'; // toque passa à página: só desmuta, nunca pausa o player
   bg.title = "Rubik's Cube Human Rights — música de fundo";
   (bgMount || doc.getElementById('app') || doc.body)?.append(bg);
   let player = null, ready = false, playing = false, skips = 0, loaded = false;
@@ -35,6 +36,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   function load() {
     if (loaded) return; loaded = true;
     const holder = doc.createElement('div'); holder.id = 'music-bg-player';
+    holder.style.pointerEvents = 'none';
     bg.append(holder);
     const initPlayer = () => {
       player = new win.YT.Player('music-bg-player', {
@@ -43,8 +45,9 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
           mute: interacted ? 0 : 1, playsinline: 1, rel: 0, controls: 0,
           disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
         events: {
-          onReady: () => {
+          onReady: e => {
             ready = true;
+            const fr = e?.target?.getIframe?.(); if (fr) fr.style.pointerEvents = 'none';
             player.setShuffle?.(true); player.setLoop?.(true);
             if (interacted) unmute();
             else { player.mute?.(); player.playVideo(); }
