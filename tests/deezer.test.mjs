@@ -50,3 +50,9 @@ assert.match(css, /#language-box\{order:50;[^}]*display:flex/, 'seletor de líng
 assert.match(css, /\.uploads\{top:8px;bottom:auto/, 'uploads no canto, longe dos botões');
 assert.match(css, /#dialogue\{[^}]*padding:16px;/, 'diálogo sem respiro de player — player fora dele');
 console.log('layout retrato OK — vídeo/diálogo/botões sem sobreposição');
+// Próxima/voltar: só muda cena — nunca pausa, troca faixa ou move player.
+assert.equal((appSrc2.match(/createMusic\(/g)||[]).length,1,'createMusic uma vez só — navegação não recria player');
+assert.match(appSrc2, /\$\('back'\)\.onclick=\(\)=>go\(state\.scene-1\);/,'voltar só muda cena');
+assert.match(appSrc2, /\$\('next'\)\.onclick=\(\)=>state\.scene===4\?start\(\):go\(state\.scene\+1\);/,'próxima só muda cena');
+assert.doesNotMatch(appSrc2, /music\.(pause|next|load)|pauseVideo|nextVideo/,'navegação/render sem pausa nem troca de faixa');
+console.log('navegação OK — próxima/voltar não mexe na música');
