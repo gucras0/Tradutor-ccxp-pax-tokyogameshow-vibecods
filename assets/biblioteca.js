@@ -49,3 +49,23 @@ export const library={
  remove:id=>tx('readwrite',s=>s.delete(id)),
  clear:()=>tx('readwrite',s=>s.clear()),
 };
+
+// Busca por significado sem baixar modelo: embedding leve por hashing de
+// palavras+bigramas (TF) e cosseno. Não é rede neural — é o fallback
+// honesto que roda em qualquer Android, offline, zero KV.
+export function embedText(text,dim=256){
+ const v=new Float32Array(dim);const words=normalize(text).split(/[^a-z0-9]+/).filter(w=>w.length>2);
+ const feats=[...words,...words.slice(1).map((w,i)=>words[i]+' '+w)];
+ for(const f of feats){let h=5381;for(let i=0;i<f.length;i++)h=((h<<5)+h+f.charCodeAt(i))>>>0;v[h%dim]+=1}
+ const norm=Math.hypot(...v)||1;for(let i=0;i<dim;i++)v[i]/=norm;
+ return v;
+}
+export function cosine(a,b){let s=0;for(let i=0;i<Math.min(a.length,b.length);i++)s+=a[i]*b[i];return s}
+export function searchSemantic(items,query,limit=10){
+ const q=String(query||'').trim();if(!q)return searchLibrary(items,'');
+ const qv=embedText(q);
+ const scored=items.map(item=>({item,score:cosine(qv,embedText(item.name+'\n'+item.text.slice(0,20000)))}))
+  .filter(x=>x.score>0.02).sort((a,b)=>b.score-a.score).slice(0,limit);
+ if(!scored.length)return searchLibrary(items,query).map(x=>({...x,score:0}));
+ return scored.map(({item,score})=>({item,score,snippet:item.text.slice(0,180).replace(/\s+/g,' ')+'…'}));
+}

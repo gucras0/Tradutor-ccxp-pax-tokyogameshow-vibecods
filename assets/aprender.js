@@ -39,12 +39,12 @@ export function buildPracticeCheckPrompt(ctx,step,answer){
  return `${base(ctx)}\n\nExercício de prática: ${step.exercicio||''}\nGabarito esperado: ${step.gabarito||''}\nResposta da pessoa: ${answer}\n\nResponda SÓ JSON:\n{"acertou":true,"retorno":"retorno curto; mostre onde acertou ou onde tropeçou"}`;
 }
 export function createGraph(){return {format:GRAPH_FORMAT,nodes:[],edges:[],updatedAt:Date.now()}}
-export function recordNode(graph,{title,status='aprendendo',topic='',ease,intervalDays,repetitions,dueAt,lastGrade,reviewedAt}={}){
+export function recordNode(graph,{title,status='aprendendo',topic='',ease,intervalDays,repetitions,dueAt,lastGrade,reviewedAt,stability,difficulty,retrievability}={}){
  const name=clean(title);if(!name)return graph;
  const id='no-'+name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  const existing=graph.nodes.find(n=>n.id===id);
- if(existing){existing.status=status;existing.updatedAt=Date.now();for(const [k,v] of Object.entries({ease,intervalDays,repetitions,dueAt,lastGrade,reviewedAt}))if(v!=null)existing[k]=v}
- else graph.nodes.push({id,title:name,status,topic:clean(topic),updatedAt:Date.now(),...(ease!=null?{ease,intervalDays,repetitions,dueAt,lastGrade,reviewedAt}:{})});
+ if(existing){existing.status=status;existing.updatedAt=Date.now();for(const [k,v] of Object.entries({ease,intervalDays,repetitions,dueAt,lastGrade,reviewedAt,stability,difficulty,retrievability}))if(v!=null)existing[k]=v}
+ else graph.nodes.push({id,title:name,status,topic:clean(topic),updatedAt:Date.now(),...(ease!=null?{ease,intervalDays,repetitions,dueAt,lastGrade,reviewedAt,stability,difficulty,retrievability}:{})});
  graph.updatedAt=Date.now();return graph;
 }
 export function linkNodes(graph,fromTitle,toTitle){
@@ -103,6 +103,13 @@ export function scheduleReview(graph,title,grade,now=Date.now()){
   n.intervalDays=n.repetitions===1?1:n.repetitions===2?6:Math.round(n.intervalDays*(grade===1?1.2:grade===3?n.ease*1.3:n.ease));
   n.ease=Math.max(1.3,Math.min(2.8,n.ease+(grade===3?0.1:grade===1?-0.15:0)));
  }
+ // FSRS simplificado: estabilidade (dias p/ lembrar ~90%), dificuldade 1-10.
+ const elapsed=n.reviewedAt?Math.max(0,(now-n.reviewedAt)/DAY):0;
+ n.stability=n.stability||0.4;
+ n.difficulty=Math.max(1,Math.min(10,(n.difficulty||5)+(grade===0?1.2:grade===1?0.4:grade===3?-0.6:-0.1)));
+ n.retrievability=elapsed?Math.pow(1+elapsed/(9*n.stability),-1):1;
+ n.stability=grade===0?Math.max(0.4,n.stability*0.35):Math.max(0.5,n.stability*(grade===1?1.25:grade===3?2.6:1.9)*(11-n.difficulty)/6);
+ n.intervalDays=grade===0?0:Math.max(1,Math.round(n.stability));
  n.lastGrade=grade;n.reviewedAt=now;n.dueAt=now+n.intervalDays*DAY;
  graph.updatedAt=now;return graph;
 }

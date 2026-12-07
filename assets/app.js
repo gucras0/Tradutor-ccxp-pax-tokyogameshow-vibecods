@@ -1,14 +1,14 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=aprender2';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=aprender2';
-import {createFilm} from './filme.js?v=aprender2';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=aprender2';
-import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=aprender2';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=aprender2';
+import {AI_PROVIDERS} from './providers.js?v=local1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=local1';
+import {createFilm} from './filme.js?v=local1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=local1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=local1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=local1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=aprender2`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=local1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -72,7 +72,7 @@ function renderUploads(){
  const search=el('input');search.type='search';search.placeholder='Procurar um termo ou livro…';search.value=state.libraryQuery;
  search.oninput=()=>{state.libraryQuery=search.value;renderUploads();const n=document.querySelector('.library input[type=search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
  lib.append(search);
- for(const {item,snippet} of searchLibrary(state.library,state.libraryQuery)){
+ for(const {item,snippet} of (state.libraryQuery.trim()?searchSemantic(state.library,state.libraryQuery):searchLibrary(state.library,state.libraryQuery))){
   const row=el('div',null,'upload-row');
   row.append(el('span',item.name),el('small',snippet));
   row.append(button('Usar como referência',()=>{if(!state.files.some(x=>x.libraryId===item.id))state.files.push({file:new File([item.text],item.name.replace(/\.pdf$/i,'')+'.txt',{type:'text/plain'}),role:'referencia',libraryId:item.id,libraryText:item.text});render()},'secondary'),
@@ -109,7 +109,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=aprender2')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=local1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -146,6 +146,7 @@ function renderAudiobookCard(){
  const scriptRow=el('div',null,'grid');
  const script=async format=>{const {narrationScript}=await load('audiolivro');download(`roteiro-narracao.${format}`,new TextEncoder().encode(narrationScript(state.chapters,{format})),format==='md'?'text/markdown':'text/plain')};
  scriptRow.append(button('Roteiro de narração (.md)',()=>script('md'),'secondary'),button('Roteiro (.txt)',()=>script('txt'),'secondary'),
+  button('Voz local Kokoro sem chave (~80–330 MB)',async()=>{try{const l=await load('local-ia');const out=await l.kokoroMp3(state.chapters,{onProgress:m=>{state.status=m;render()}});download('audiolivro-local.'+out.ext,out.bytes,out.type);state.status='Audiolivro local pronto, sem chave.'}catch(e){state.status='Parou aqui: '+e.message}render()},'secondary'),
   button('Baixar MP3 (TTS com sua chave)',async()=>{try{const {synthesizeMp3}=await load('audiolivro');state.status='Gerando MP3 trecho a trecho...';render();const mp3=await synthesizeMp3(state.chapters,{provider:state.provider,apiKey:state.apiKey,onProgress:({chunk,total})=>{state.status=`Gerando MP3 — trecho ${chunk} de ${total}...`;render()}});download('audiolivro.mp3',mp3,'audio/mpeg');stats('mp3',{tipo:'livro',formato:'mp3'});state.status='MP3 pronto e baixado.'}catch(e){state.status=e.message}render()}));
  audio.append(now,row,el('small','Velocidade'),rate,el('small','Tom'),pitch,scriptRow,el('strong',AUDIOBOOK_WARNING));
  return audio;
@@ -213,6 +214,16 @@ function renderLearnCard(){
   card.append(el('p','A sua IA lê os livros que você subiu, as referências e a biblioteca local, descobre onde o seu entendimento para e ensina passo a passo, citando página e trecho: você prevê, ela explica, você confere. A prática é separada, a revisão volta na hora certa, e o grafo do que você aprendeu fica neste aparelho.'));
   const lang=el('input');lang.placeholder='Língua em que quer aprender (ex.: guarani, inglês…)';lang.value=state.learnLanguage;lang.setAttribute('list','languages');lang.oninput=()=>state.learnLanguage=lang.value;
   card.append(el('small','Aprender em outra língua: a lição vem nela, os termos do livro ficam no original.'),lang);
+  const localBox=el('div',null,'library');
+  localBox.append(el('strong','IA local opcional (sem chave)'),
+   el('small','⚠ Só baixa modelo se você apertar, com o peso avisado. Roda no seu aparelho: texto/áudio não sai dele. No celular pode demorar.'));
+  const localRow=el('div',null,'grid');
+  localRow.append(button('IA de texto local (~100–500 MB)',busy(async()=>{const l=await load('local-ia');state.localAsk=await l.loadLocalText({onProgress:m=>{state.status=m;render()}});state.status='IA local pronta neste aparelho. Ela é pequena: confira as respostas no livro.'}),'secondary'),
+   button('WebLLM pesado (~1–4 GB)',busy(async()=>{const l=await load('local-ia');state.localAsk=await l.loadWebLlm({onProgress:m=>{state.status=m;render()}});state.status='WebLLM pronto neste aparelho.'}),'secondary'));
+  const audioInput=el('input');audioInput.type='file';audioInput.accept='audio/*';
+  audioInput.onchange=async()=>{try{const l=await load('local-ia');state.status='Transcrevendo no aparelho (Whisper local, ~40–150 MB na primeira vez)…';render();const text=await l.transcribeLocal(audioInput.files[0],{onProgress:m=>{state.status=m;render()}});state.learnTopic=(state.learnTopic+' '+text.slice(0,200)).trim();state.status='Transcrição local: '+text.slice(0,500)}catch(e){state.status='Parou aqui: '+e.message}render()};
+  localBox.append(localRow,el('small','Transcrever áudio local (Whisper, sem sair do aparelho):'),audioInput);
+  card.append(localBox);
   if(L.session?.passos?.length)card.append(button('Continuar de onde parou',()=>{Object.assign(L,{phase:L.session.phase==='fim'?'fim':(L.session.phase||'passo'),perguntas:L.session.perguntas||[],respostas:L.session.respostas||'',nivel:L.session.nivel||'',passos:L.session.passos,passo:L.session.passo||0,previsao:L.session.previsao||'',resposta:L.session.resposta||'',retorno:L.session.retorno||'',exam:L.session.exam||null,ctx:null});state.learnTopic=L.session.topic||state.learnTopic;state.learnGoal=L.session.goal||state.learnGoal;state.learnLanguage=L.session.language||state.learnLanguage;state.status='Sessão retomada neste aparelho.';render()}));
  }
  if(L.phase==='diagnostico'){
@@ -359,6 +370,19 @@ function renderBookToolsCard(){
  const memImport=el('input');memImport.type='file';memImport.accept='.json,application/json';
  memImport.onchange=async()=>{try{const m=await load('memoria');const segs=m.parseMemoryImport(await memImport.files[0].text());await m.memoryStore.saveAll(segs);state.memoryCount=(await m.memoryStore.list()).length;state.status=`Memória importada: ${segs.length} ${plural(segs.length,'trecho','trechos')}.`}catch(e){state.status=e.message}render()};
  mem.append(memRow,el('small','Importar memória exportada:'),memImport);
+ const interopRow=el('div',null,'grid');
+ interopRow.append(
+  button('Exportar XLIFF',async()=>{const m=await load('memoria'),x=await load('interop');download('memoria.xlf',new TextEncoder().encode(x.exportXliff(await m.memoryStore.list(),{targetLang:state.target})),'application/xliff+xml')},'secondary'),
+  button('Exportar TMX',async()=>{const m=await load('memoria'),x=await load('interop');download('memoria.tmx',new TextEncoder().encode(x.exportTmx(await m.memoryStore.list(),{targetLang:state.target})),'application/xml')},'secondary'),
+  button('Exportar glossário TBX',async()=>{const x=await load('interop');download('glossario.tbx',new TextEncoder().encode(x.exportTbx(state.project?.glossary||[],{targetLang:state.target})),'application/xml')},'secondary'));
+ const interopImport=el('input');interopImport.type='file';interopImport.accept='.xlf,.xliff,.tmx,.tbx,application/xml,text/xml';
+ interopImport.onchange=async()=>{try{const x=await load('interop'),m=await load('memoria');const parsed=x.parseInterop(interopImport.files[0].name,await interopImport.files[0].text());
+   if(parsed.kind==='memoria'){await m.memoryStore.saveAll(parsed.segments.map(sg=>({id:m.segmentId(sg.source,state.target),...sg,target:state.target,updatedAt:Date.now()})));state.memoryCount=(await m.memoryStore.list()).length;state.status=`Memória importada: ${parsed.segments.length} trechos.`}
+   else{const item=makeItem({name:'glossario-tbx-importado.csv',text:parsed.glossary.map(g=>`${g.original},${g.translation}`).join('\n')});await library.save(item);state.library=await library.list().catch(()=>state.library);state.status=`Glossário TBX guardado como referência (${parsed.glossary.length} termos). Livro oficial continua mandando: onde conflitar, vale o livro.`}
+  }catch(e){state.status=e.message}render()};
+ mem.append(el('strong','Trocar com outras ferramentas (XLIFF/TMX/TBX)'),
+  el('small','Glossário continua prioritário: TBX é só troca de arquivo. O livro oficial manda no vocabulário, e o glossário vivo/auditoria seguem conferindo cada termo.'),
+  interopRow,el('small','Importar XLIFF, TMX ou TBX:'),interopImport);
  if(state.resume&&!state.project){
   mem.append(el('p',`Trabalho guardado neste aparelho: ${state.resume.project?.pdfName||'livro'} (${new Date(state.resume.savedAt).toLocaleString()}).`),
    button('Retomar onde parou',async()=>{

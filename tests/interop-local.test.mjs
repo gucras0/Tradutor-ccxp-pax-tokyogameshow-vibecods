@@ -1,0 +1,17 @@
+import assert from 'node:assert';
+import {exportXliff,parseXliff,exportTmx,parseTmx,exportTbx,parseTbx,parseInterop} from '../assets/interop.js';
+import {LOCAL_AI_OPTIONS} from '../assets/local-ia.js';
+import {embedText,cosine,searchSemantic} from '../assets/biblioteca.js';
+const segs=[{source:'Seasoned & ready',translation:'Experiente e pronto'}];
+assert.deepEqual(parseXliff(exportXliff(segs)),segs);
+assert.deepEqual(parseTmx(exportTmx(segs)),segs);
+const gloss=[{original:'smite',translation:'Ferir'}];
+assert.equal(parseTbx(exportTbx(gloss))[0].translation,'Ferir');
+assert.equal(parseInterop('a.tmx',exportTmx(segs)).kind,'memoria');
+assert.equal(parseInterop('a.tbx',exportTbx(gloss)).kind,'glossario');
+assert.equal(LOCAL_AI_OPTIONS.length,4);
+assert.ok(LOCAL_AI_OPTIONS.every(o=>/MB|GB/.test(o.peso)&&o.aviso));
+const items=[{name:'combate.md',text:'regras de combate, dano e armadura no Savage Worlds',addedAt:1},{name:'culinaria.md',text:'receita de bolo de cenoura com chocolate',addedAt:2}];
+assert.equal(searchSemantic(items,'luta e dano')[0].item.name,'combate.md');
+assert.ok(cosine(embedText('combate dano'),embedText('dano combate'))>0.5);
+console.log('interop-local.test.mjs OK — XLIFF/TMX/TBX, busca significado, IA local declarada');

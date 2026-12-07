@@ -154,3 +154,5 @@ Não é qualquer PDF com a mesma qualidade. Livro com texto selecionável vai be
 
 ### API e PWA
 Quem programa pode usar o Tradutor por módulo JavaScript, iframe ou REST — o guia está em docs/API.md. A API não guarda livro nem chave e não traduz sozinha: prepara, confere e diagrama; quem traduz é a IA de quem usa. E o site é instalável na tela inicial como PWA: instalado, abre como aplicativo e a música já entra com som.
+
+Memória e glossário também trocam com outras ferramentas: **XLIFF/TMX** para a memória, **TBX** para o glossário. Isso não enfraquece o glossário — pelo contrário: TBX importado entra como referência, o **livro oficial continua mandando** onde houver conflito, e o glossário vivo com a auditoria de termos segue conferindo tudo. A revisão da aba Aprender usa **FSRS** (estabilidade, dificuldade e chance de lembrar). A biblioteca local **busca por significado** no próprio aparelho, sem baixar modelo. E há **IA local opcional**: texto local, transcrição Whisper e voz Kokoro do audiolivro sem chave — tudo só baixa modelo se você apertar, com o peso avisado antes, e roda no seu aparelho.

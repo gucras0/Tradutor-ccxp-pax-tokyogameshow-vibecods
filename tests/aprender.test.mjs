@@ -24,8 +24,8 @@ import {scheduleReview,dueNodes,nextDue,makeFlashcards,exportFlashcardsTsv,expor
 const now=Date.UTC(2026,11,7);
 const g2=createGraph();scheduleReview(g2,'Estágios',2,now);
 assert.equal(g2.nodes[0].intervalDays,1);assert.equal(dueNodes(g2,now).length,0);assert.equal(dueNodes(g2,now+86400000).length,1);
-scheduleReview(g2,'Estágios',2,now+86400000);assert.equal(g2.nodes[0].intervalDays,6);
-scheduleReview(g2,'Estágios',0,now+7*86400000);assert.equal(g2.nodes[0].repetitions,0);assert.equal(dueNodes(g2,now+7*86400000).length,1);
+scheduleReview(g2,'Estágios',2,now+86400000);assert.ok(g2.nodes[0].intervalDays>=2&&g2.nodes[0].stability>1&&g2.nodes[0].difficulty>=1);
+scheduleReview(g2,'Estágios',0,now+7*86400000);assert.equal(g2.nodes[0].repetitions,0);assert.equal(dueNodes(g2,now+7*86400000).length,1);assert.ok(g2.nodes[0].retrievability<1);
 assert.ok(nextDue(g2,now-86400000));
 const cards=makeFlashcards([{titulo:'Estágios',pergunta:'O que é Experiente?',explicacao:'Um Estágio [SWADE PT-BR.pdf, p. 42]',fonte:'SWADE PT-BR.pdf, p. 42'}],g2);
 assert.match(exportFlashcardsTsv(cards),/O que é Experiente\?\t/);assert.match(exportFlashcardsJson(cards),/tradutor-flashcards-v1/);

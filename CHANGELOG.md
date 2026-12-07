@@ -1,4 +1,10 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — XLIFF/TMX/TBX, FSRS, busca por significado e IA local opcional
+
+- **Troca com outras ferramentas:** memória exporta/importa **XLIFF e TMX**, glossário exporta/importa **TBX**. Glossário continua prioritário: TBX importado entra como referência e **o livro oficial manda** onde conflitar; glossário vivo e auditoria de termos intactos.
+- **FSRS na revisão:** estabilidade, dificuldade e chance de lembrar marcam a volta do conceito na aba Aprender.
+- **Biblioteca busca por significado** no próprio aparelho (embedding leve local, sem baixar modelo), com a busca de texto como reserva.
+- **IA local opcional, só sob clique e com peso avisado:** texto local (Transformers.js ~100–500 MB, WebLLM ~1–4 GB), transcrição **Whisper** local (~40–150 MB) e voz **Kokoro** do audiolivro sem chave (~80–330 MB). Nada baixa na abertura, nada sai do aparelho além do modelo vindo do CDN quando a pessoa aceita. Rodapé compacto, música, scroll e manifesto intactos. Cache `local1`, SW v33.
 ## 07/12/2026 — Aba Aprender completa e rodapé que não cobre a tela
 
 - **Aprender, tudo:** revisão espaçada (o conceito volta antes de você esquecer; esqueci/difícil/bom/fácil marca a próxima volta), mapa do grafo clicável (toque no conceito, cai na lição ou na revisão), citação clicável que abre o trecho da página, flashcards exportáveis em TSV (Anki) e JSON, modo prova só com prática e nota por capítulo, aprender em outra língua com os termos no original, e continuar de onde parou com a sessão guardada no aparelho. Tudo local (LGPD): entra no exportar/apagar tudo, respeita o “não guardar sozinho”, chave nunca guardada.
