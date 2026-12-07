@@ -260,3 +260,10 @@ body.skin-utilitaria .project-hub{background:#fff;color:#111}
 .part-auditando{background:#ffe3e3;border-color:#c92a2a}
 .part-corrigindo{background:#e7f5ff;border-color:#1971c2}
 .part-pronto{background:#d3f9d8;border-color:#2b8a3e}
+.agents-card{background:#fff;color:#111}
+.agent-roles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.agent-chip{border-radius:999px;padding:8px 12px;border:1px solid #999;background:#f4f4f4;color:#111;font-size:.9em}
+.agent-chip.on{background:#ffd400;border-color:#111;font-weight:700}
+.agent-doc{background:#fffdf2;border:1px solid #d8c96a;border-radius:12px;padding:10px;margin-top:8px}
+.agent-doc pre{white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;font:inherit;font-size:.92em;margin:6px 0 0}
+.agent-log{margin:8px 0 0;padding-left:18px;font-size:.9em}

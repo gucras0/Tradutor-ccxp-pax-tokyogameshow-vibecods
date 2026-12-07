@@ -127,7 +127,7 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 - [Especificação do produto](docs/especificacao.md)
 - [API](docs/API.md)
 - **SRDs de RPG abertos oficiais:** Um lugar só com os SRDs abertos oficiais: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Abra a fonte oficial, copie o trecho e guarde como referência — abaixo do livro oficial e do glossário, que mandam. Savage Worlds não tem SRD aberto: só licença de fã da Pinnacle, sem reproduzir o livro; suba o seu SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
-- **Loop verificar-corrigir:** audita glossário e concordância, corrige só o que falhou (local grátis primeiro; IA só nas partes com problema, com a sua chave) e audita de novo até passar ou bater o limite; quadro de progresso por parte: pendente, traduzindo, auditando/corrigindo, pronto.
+- **Loop verificar-corrigir:** audita glossário e concordância, corrige só o que falhou (local grátis primeiro; IA só nas partes com problema, com a sua chave) e audita de novo até passar ou bater o limite; quadro de progresso por parte: pendente, traduzindo, auditando/corrigindo, pronto. Tela dos agentes: barra de progresso e documento mudando em tempo real, com os papéis planejar, traduzir, auditar e corrigir da sua IA.
 - [Alterações e versões](CHANGELOG.md)
 - [README.nfo](README.nfo) e [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), estilo grupo hacker, com o QR do Patreon em ASCII
 

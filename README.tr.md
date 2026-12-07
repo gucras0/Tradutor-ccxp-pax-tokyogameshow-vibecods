@@ -127,7 +127,7 @@ Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, 
 - [Ürün belirtimi](docs/especificacao.md)
 - [API](docs/API.md)
 - **Resmi açık RPG SRD'leri:** Resmi açık SRD'ler tek yerde: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ve Cairn. Resmi kaynağı açın, alıntıyı kopyalayıp referans olarak kaydedin — resmi kitap ve sözlüğün altında, onlar hükmeder. Savage Worlds'un açık SRD'si yok: yalnızca Pinnacle hayran lisansı, kitabı çoğaltmadan; SWADE'nizi yükleyin. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
-- **Doğrula-düzelt döngüsü:** sözlüğü ve uyumu denetler, yalnızca başarısız olanı düzeltir (önce ücretsiz yerel düzeltme; yapay zekâ yalnızca sorunlu kısımlarda, anahtarınla) ve geçene ya da sınıra kadar yeniden denetler; kısım kısım ilerleme panosu: bekliyor, çeviriyor, denetliyor/düzeltiyor, hazır.
+- **Doğrula-düzelt döngüsü:** sözlüğü ve uyumu denetler, yalnızca başarısız olanı düzeltir (önce ücretsiz yerel düzeltme; yapay zekâ yalnızca sorunlu kısımlarda, anahtarınla) ve geçene ya da sınıra kadar yeniden denetler; kısım kısım ilerleme panosu: bekliyor, çeviriyor, denetliyor/düzeltiyor, hazır. Ajanlar ekranı: ilerleme çubuğu ve gerçek zamanlı değişen belge, yapay zekânızın planlama, çeviri yapma, denetleme ve düzeltme rolleriyle.
 - [Değişiklikler ve sürümler](CHANGELOG.md)
 - [README.nfo](README.nfo) ve [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), korsan grubu biçemi, ASCII'de Patreon QR'ı ile
 

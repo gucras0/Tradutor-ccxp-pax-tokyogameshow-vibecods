@@ -127,7 +127,7 @@ Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, m
 - [Producto ñemombe'u](docs/especificacao.md)
 - [API](docs/API.md)
 - **SRD RPG ojepe'áva oficial:** Peteĩ renda añónte SRD ojepe'áva oficial ndive: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ha Cairn. Eipe'a fuente oficial, ekopia pe tenda ha eñongatu referencia ramo — kuatia oficial ha glosario guýpe, ha'ekuéra omanda. Savage Worlds ndoguerekói SRD ojepe'áva: Pinnacle licencia fan añónte, kuatia ojapo jevy'ỹre; emoĩ nde SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
-- **Loop verificar-corrigir:** oikuaa glosario ha concordancia, omyatyrõ ohasa'ỹva añónte (local gratis raẽ; IA pe vore problemávape añónte, nde clave ndive) ha oikuaa jey ohasa térã oguahẽ limite-pe; progreso cuadro vore-vore: oha'arõva, oñembohasáva, oikuaáva/omyatyrõva, oĩma.
+- **Loop verificar-corrigir:** oikuaa glosario ha concordancia, omyatyrõ ohasa'ỹva añónte (local gratis raẽ; IA pe vore problemávape añónte, nde clave ndive) ha oikuaa jey ohasa térã oguahẽ limite-pe; progreso cuadro vore-vore: oha'arõva, oñembohasáva, oikuaáva/omyatyrõva, oĩma. Agente-kuéra rendápe: mba'e ojejapo ohóva rechaukaha ha kuatia oñemoambyva upe jave, nde IA rembiapo planear, ñembohasa, ohecha porã ha omoatyrõ rehegua.
 - [Ñemoambue ha versión](CHANGELOG.md)
 - [README.nfo](README.nfo) ha [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), grupo hacker reko, Patreon QR ASCII-pe ndive
 

@@ -187,3 +187,7 @@ Quem não quer a história abre `funcionalidades.html`: cada funcionalidade expl
 No Android em retrato, nada cobre o texto: a barra de uploads fica no fluxo da página, antes da cena, recolhida num botão grande; aberta, ela rola por dentro e empurra a cena, sem tapar diálogo, botões, idioma ou rodapé compacto.
 
 E há **SRDs de RPG abertos oficiais num lugar só**, nas ferramentas do livro: D&D atual e 3.5, d20 Modern, Pathfinder/Starfinder atuais e 1e, Fate (incl. Spirit of the Century/Dresden), OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller Mongoose 1e, BRP, Blades in the Dark, Ironsworn e Cairn, com busca e link da fonte oficial; o trecho que você copiar de lá vira referência guardada com licença e linhas numeradas, abaixo do livro oficial e do glossário. Savage Worlds e 2d20 (Modiphius) não têm SRD aberto de cópia — só licença própria (fã/World Builders), sem reproduzir o livro — então o cartão mostra o link da licença e pede o seu livro oficial como referência.
+
+## Tela dos agentes em tempo real
+
+Durante a tradução do livro, a tela final mostra os agentes editando o documento: barra de progresso com percentual e parte atual, os papéis planejar, traduzir, auditar e corrigir acendendo conforme a etapa, registro das últimas ações, quadro por parte e o documento ao vivo com a última parte traduzida, mudando a cada parte pronta. É uma IA só, a da pessoa; os papéis são as etapas do trabalho.

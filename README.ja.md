@@ -127,7 +127,7 @@ GitHub Pagesはサイト、モジュール、発見文書を提供する；Pages
 - [製品仕様](docs/especificacao.md)
 - [API](docs/API.md)
 - **公式オープンRPG SRD:** 公式オープンSRDを一か所に：D&D（CC BY 4.0）、Pathfinder/Starfinder（ORC）、Fate、Blades in the Dark、Ironsworn、Cairn。公式ソースを開き、抜粋をコピーして参考として保存——公式本と用語集の下で、それらが優先します。Savage WorldsにオープンSRDはありません。Pinnacleのファンライセンスのみで、本の複製は不可。自分のSWADEをアップロードしてください。 Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
-- **検証・修正ループ：**用語集と一致を監査し、失敗した所だけ修正（まず無料のローカル修正；AIは問題のある部分だけ、あなたのキーで）、合格するか上限まで再監査；部分ごとの進捗ボード：保留、翻訳中、監査/修正中、完了。
+- **検証・修正ループ：**用語集と一致を監査し、失敗した所だけ修正（まず無料のローカル修正；AIは問題のある部分だけ、あなたのキーで）、合格するか上限まで再監査；部分ごとの進捗ボード：保留、翻訳中、監査/修正中、完了。 エージェント画面：進捗バーとリアルタイムで変化するドキュメント、あなたのAIの計画・翻訳・監査・修正の役割付き。
 - [変更とバージョン](CHANGELOG.md)
 - [README.nfo](README.nfo)と[RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)、ハッカーグループ風、ASCIIのPatreon QR付き
 

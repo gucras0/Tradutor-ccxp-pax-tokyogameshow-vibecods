@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Tela dos agentes em tempo real
+
+- Barra de progresso com percentual e parte atual, papéis planejar/traduzir/auditar/corrigir acendendo conforme o trabalho anda, registro das últimas ações e documento ao vivo: a última parte traduzida aparece na tela e muda a cada parte pronta. É uma IA só, a da pessoa — os papéis são as etapas, sem fingir equipe separada.
+
 ## 07/12/2026 — Loop verificar-corrigir e quadro de progresso
 
 - Depois de traduzir, o livro passa pelo loop: auditar glossário, concordância, estrutura e marcadores; corrigir só o que falhou — primeiro a correção local e grátis (uniformizar termos proibidos + concordância), depois a IA da pessoa só nas partes com problema, no máximo 2 rodadas, e a correção só entra se o número de problemas cair. Audita de novo até passar ou bater o limite; o que restar vai pro relatório, sem giro infinito e gastando o mínimo da chave.
