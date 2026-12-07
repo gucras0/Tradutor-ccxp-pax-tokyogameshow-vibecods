@@ -156,3 +156,56 @@ O fluxo simples é: logar na IA, colocar os PDFs e apertar **Fazer o livro**. O 
 ## E a biblioteca local?
 
 Ela não é da API: mora no navegador de quem usa o site. Os livros de referência que a pessoa já subiu ficam salvos no aparelho dela, com busca, para reusar na próxima tradução sem subir tudo de novo. Nada disso passa pelo servidor — se o seu software quiser o mesmo, guarde as referências do seu lado.
+
+## Provedores e o conector universal
+
+O conector universal do Tradutor é uma função só,
+`translateWithProvider({ provider, apiKey, projectId, model, endpoint, prompt })`,
+com a tabela de provedores em `assets/providers.js`. Toda IA recebe o
+mesmo pacote — método, glossário mandando, marcadores de página — e a
+resposta passa pela mesma conferência. Trocar de IA é trocar o
+`provider`; o resto do site não muda.
+
+| provider | IA | Como autentica | Endpoint | Modelo padrão |
+|---|---|---|---|---|
+| `gemini` | Google Gemini | chave no cabeçalho `x-goog-api-key` | `generativelanguage.googleapis.com/v1beta` | `gemini-2.5-flash` |
+| `claude` | Claude | chave `x-api-key` + acesso direto do navegador | `api.anthropic.com/v1/messages` | `claude-sonnet-4-5` |
+| `chatgpt` | ChatGPT / OpenAI | `Authorization: Bearer` | `api.openai.com/v1/chat/completions` | `gpt-4.1-mini` |
+| `openrouter`, `deepseek`, `mistral`, `groq`, `xai`, `custom` | compatíveis com OpenAI | `Authorization: Bearer` | endpoint de cada um (ou o seu, em `custom`) | o de cada um |
+| `watson` | IBM Watson (watsonx.ai) | chave da IBM Cloud troca por token IAM em `iam.cloud.ibm.com/identity/token`; token em cache só na memória da aba | `us-south.ml.cloud.ibm.com/ml/v1/text/chat?version=2024-03-14` | `ibm/granite-3-3-8b-instruct` |
+| `qwen`, `kimi`, `muse` | só login | sem chave: copiar/colar no chat oficial | — | — |
+
+O Watson é o único que pede um campo a mais: o **`projectId`** do
+projeto watsonx.ai, junto da chave. Sem ele, a função recusa com erro
+explicado antes de chamar a IBM. Região fora de us-south entra pelo
+`endpoint` (ex.: `https://eu-de.ml.cloud.ibm.com`). Se o navegador
+bloquear a chamada (CORS da IBM ou conexão), o erro diz isso na cara,
+sem fingir que traduziu.
+
+### Existe um “conector universal” Google/IBM pronto?
+
+Procuramos. Não existe um produto único com esse nome que rode no
+navegador da pessoa e sirva aqui. O que existe é empresarial, com
+servidor e contrato:
+
+- **IBM API Connect AI Gateway** — acesso centralizado a watsonx.ai,
+  OpenAI e Google Gemini, com governança e limite por token; precisa
+  de instância API Connect SaaS. É o mais perto de “universal”:
+  https://community.ibm.com/community/user/blogs/jean-paul-tabja/2025/05/14/api-connect-ai-gateway-develop-and-test-an-api
+- **IBM App Connect** — conectores prontos de Google Gemini, Google
+  Translate e IBM watsonx.ai como nós de fluxo empresarial:
+  https://www.ibm.com/docs/en/app-connect/13.0?topic=development-built-in-nodes
+- **Conectores de dados do watsonx.ai** — BigQuery, Google Cloud
+  Storage e Google Drive como fonte de dados dentro do watsonx, não
+  como IA de tradução:
+  https://www.ibm.com/docs/en/watsonx-as-a-service?topic=data-connectors
+- **Parceria IBM + Google Cloud** — watsonx.data no Google Cloud
+  Marketplace e integração dos modelos Gemini ao portfólio IBM em
+  andamento; não é um conector que a pessoa cole no navegador:
+  https://www.ibm.com/google
+
+Nada disso cabe no GitHub Pages nem no celular da pessoa sem servidor
+no meio — e servidor no meio veria a chave e o livro, que é
+justamente o que este site não faz. Por isso o conector universal
+aqui é o nosso: uma função, uma tabela de provedores, chave da pessoa
+direto do navegador para a IA que ela escolheu.

@@ -2,7 +2,7 @@
 
 ## 07/12/2026 — Documentação organizada
 
-- **Índice novo em `docs/README.md`:** tudo explicado por pergunta — quero usar (primeira página KISS, chave e Project ID do Watson), quero entender (especificação e guia da comunidade, privacidade/LGPD, roadmap) e quero programar (API, changelog, testes) — com as regras que valem em todo documento. Manifesto e introdução dos READMEs intactos. O guia da comunidade foi atualizado para o fluxo atual de um botão só e o título quebrado da exportação Obsidian foi consertado. Link do índice nos 34 READMEs, paridade mantida.
+- **Índice novo em `docs/README.md`:** tudo explicado por pergunta — quero usar (primeira página KISS, chave e Project ID do Watson), quero entender (especificação e guia da comunidade, privacidade/LGPD, roadmap) e quero programar (API, changelog, testes) — com as regras que valem em todo documento. Manifesto e introdução dos READMEs intactos. O guia da comunidade foi atualizado para o fluxo atual de um botão só e o título quebrado da exportação Obsidian foi consertado. Link do índice nos 34 READMEs, paridade mantida. Em `docs/API.md`, seção nova **Provedores e o conector universal**: tabela de todas as APIs (Gemini, Claude, OpenAI e compatíveis, IBM Watson com IAM + Project ID, só-login) e a pesquisa honesta do conector universal Google/IBM — API Connect AI Gateway e App Connect existem, mas são empresariais com servidor; não cabem no Pages nem devem ver chave e livro, então o conector universal aqui é o `translateWithProvider`.
 
 ## 07/12/2026 — IBM Watson (watsonx.ai)
 
