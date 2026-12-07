@@ -27,6 +27,15 @@ assert.doesNotMatch(src,/stopWatchdog\(\)[^;]*rolando mudo/);
 assert.match(src,/width: 200, height: 200/,'player 200x200 p/ autoplay');
 assert.match(src,/allow.*autoplay/,'iframe allow autoplay');
 const css=readFileSync(new URL('assets/app.css',root),'utf8');
-assert.match(css,/#music-bg\{[^}]*200px/,'CSS player visível 200px');
+assert.match(css,/#music-bg iframe\{width:200px;height:200px/,'iframe player 200px p/ autoplay, visual compacto');
 console.log('autoplay-pausa.test OK');
 assert.match(css,/#dialogue\{[^}]*overflow-y:auto[^}]*touch-action:pan-y/,'diálogo scrolla');assert.doesNotMatch(css,/#credits-end\{position:fixed/,'sem rodapé fixo novo');
+// Rodapé compacto: não cobre metade da tela; iframe segue 200x200 p/ autoplay.
+import {readFileSync as rf2} from 'node:fs';
+const css2=rf2(new URL('../assets/app.css',import.meta.url),'utf8');
+assert.match(css2,/#credits-end\{[^}]*max-height:148px/);
+assert.match(css2,/#credits-text\{[^}]*overflow-y:auto/);
+assert.match(css2,/#music-bg\{[^}]*width:124px/);
+assert.match(css2,/#music-bg iframe\{width:200px;height:200px/);
+assert.match(css2,/transform:scale\(\.62\)/);
+console.log('rodapé compacto OK');

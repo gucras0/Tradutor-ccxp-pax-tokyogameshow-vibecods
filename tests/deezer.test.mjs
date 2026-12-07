@@ -31,8 +31,8 @@ assert.doesNotMatch(css, /#music-box|#music\{/, 'sem player Spotify nos crédito
 const appSrc2 = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 assert.match(appSrc2, /Playlist no Spotify/, 'link playlist nos créditos');
 assert.doesNotMatch(appSrc2, /createMusic\(\{mount/, 'sem segundo player montado nos créditos');
-assert.match(css, /#credits-end\{order:60;flex:0 0 auto;display:flex/, 'créditos+player em rodapé persistente fora do diálogo');
-assert.match(css, /#music-bg\{position:static;flex:0 0 200px;width:200px;min-width:200px;height:200px[^}]*pointer-events:none/, 'player fixo nos créditos, intocável');
+assert.match(css, /#credits-end\{order:60;flex:0 0 auto;max-height:148px;display:flex/, 'créditos+player em rodapé persistente fora do diálogo');
+assert.match(css, /#music-bg\{position:relative;flex:0 0 124px;width:124px[^}]*pointer-events:none/, 'player compacto nos créditos, intocável'); assert.match(css,/#music-bg iframe\{width:200px;height:200px[^}]*transform:scale\(\.62\)/,'iframe 200x200 p/ autoplay, escala só visual');
 assert.match(appSrc2, /bgMount:\$\('credits-end'\)/, 'player montado fora do diálogo re-renderizado');
 assert.doesNotMatch(appSrc2, /bgMount:\$\('dialogue'\)/, 'player nunca dentro do diálogo');
 assert.match(appSrc2, /scrollTop=dlg\.scrollTop/, 'render guarda scroll do diálogo');

@@ -1,14 +1,14 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=lgpd1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=lgpd1';
-import {createFilm} from './filme.js?v=lgpd1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=lgpd1';
-import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=lgpd1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=lgpd1';
+import {AI_PROVIDERS} from './providers.js?v=aprender2';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=aprender2';
+import {createFilm} from './filme.js?v=aprender2';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=aprender2';
+import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=aprender2';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=aprender2';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=lgpd1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=aprender2`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -32,7 +32,7 @@ const statsQueue=[];let statsTimer=null;
 function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,...(aparelho?{aparelho}:{}),...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false}};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:''},learnLanguage:''};
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
 const IMAGES=['moema-1-chegada','moema-2-sala','moema-3-cozinha','moema-4-quarto','moema-5-saida'];
 const ALTS=['Cena ficcional gerada por IA: a turma chegando na porta do apartamento em Moema, tour de imobiliária','Cena ficcional gerada por IA: a turma andando pela sala do apartamento em Moema diante da tela','Cena ficcional gerada por IA: a turma na cozinha e no corredor do apartamento em Moema','Cena ficcional gerada por IA: a turma na porta do quarto em Moema, moradores dormindo, sussurrando diante da tela','Cena ficcional gerada por IA: na porta de saída, pessoa de terno e máscara chromakey verde entrega o livro traduzido'];
@@ -109,16 +109,16 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=lgpd1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=aprender2')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
-    grafo:JSON.parse(learn.exportGraph(state.learn.graph)),
+    grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
    download('meus-dados-tradutor.json',new TextEncoder().encode(JSON.stringify(pacote,null,2)),'application/json');
   },'secondary'),
   button('Apagar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
-   await Promise.allSettled([library.clear(),m.memoryStore.clear(),m.resumeStore.clear(),learn.graphStore.clear()]);
-   state.library=[];state.memoryCount=0;state.resume=null;state.learn.graph=learn.createGraph();
+   await Promise.allSettled([library.clear(),m.memoryStore.clear(),m.resumeStore.clear(),learn.graphStore.clear(),learn.sessionStore.clear()]);
+   state.library=[];state.memoryCount=0;state.resume=null;state.learn.graph=learn.createGraph();state.learn.session=null;
    state.libraryStatus='Apagado: biblioteca, memória, retomada e grafo saíram deste aparelho.';render();
   },'secondary'));
  priv.append(privRow,el('small','A chave de API nunca é guardada: vive só na aba aberta e vai direto para a IA que você escolheu. O livro também: só para essa IA, em trechos.'));
@@ -184,13 +184,14 @@ async function learnAsk(build,...args){
  const api=await load('api'),learn=await load('aprender');
  if(!state.learn.ctx){
   const sources=await learnSources(api);
-  state.learn.ctx={topic:state.learnTopic||state.files.find(x=>x.role==='traduzir')?.file.name||'',goal:state.learnGoal,language:state.target,sources,graph:state.learn.graph};
+  state.learn.sources=sources;state.learn.ctx={topic:state.learnTopic||state.files.find(x=>x.role==='traduzir')?.file.name||'',goal:state.learnGoal,language:state.learnLanguage||state.target,sources,graph:state.learn.graph};
  }
  state.learn.ctx.graph=state.learn.graph;
  const text=await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt:build(state.learn.ctx,...args)});
  return {learn,data:learn.parseLearnJson(text)};
 }
 async function saveGraph(learn){if(!autoSaveOff(localStorage))await learn.graphStore.save(state.learn.graph).catch(()=>{})}
+async function saveLearnSession(){try{const learn=await load('aprender');const sess=learn.serializeSession(state.learn,{topic:state.learnTopic,goal:state.learnGoal,language:state.learnLanguage||state.target});state.learn.session=sess;if(!autoSaveOff(localStorage))await learn.sessionStore.save(sess)}catch{}}
 async function startLearn(){
  if(!state.apiKey){state.status='Para aprender com a sua IA, abra a etapa da IA e coloque sua chave de API. A chave é sua e continua sua.';render();return}
  if(!state.learnTopic.trim()&&!state.files.length&&!state.library.length){state.status='Diga um tema na tela de upload, suba um livro ou guarde referências na biblioteca local.';render();return}
@@ -207,8 +208,13 @@ function renderLearnCard(){
  const L=state.learn,card=el('div',null,'card');
  card.append(el('strong','Aprender com o livro'));
  const area=(value,set,placeholder)=>{const t=el('textarea');t.rows=3;t.value=value;t.placeholder=placeholder;t.oninput=()=>set(t.value);return t};
- const busy=fn=>async()=>{if(L.busy)return;L.busy=true;render();try{await fn()}catch(e){state.status=`Parou aqui: ${e.message}`}L.busy=false;render()};
- if(L.phase==='inicio')card.append(el('p','A sua IA lê os livros que você subiu, as referências e a biblioteca local, descobre onde o seu entendimento para e ensina passo a passo, citando página e trecho: você prevê, ela explica, você confere. A prática é separada, e o grafo do que você aprendeu fica neste aparelho.'));
+ const busy=fn=>async()=>{if(L.busy)return;L.busy=true;render();try{await fn();await saveLearnSession()}catch(e){state.status=`Parou aqui: ${e.message}`}L.busy=false;render()};
+ if(L.phase==='inicio'){
+  card.append(el('p','A sua IA lê os livros que você subiu, as referências e a biblioteca local, descobre onde o seu entendimento para e ensina passo a passo, citando página e trecho: você prevê, ela explica, você confere. A prática é separada, a revisão volta na hora certa, e o grafo do que você aprendeu fica neste aparelho.'));
+  const lang=el('input');lang.placeholder='Língua em que quer aprender (ex.: guarani, inglês…)';lang.value=state.learnLanguage;lang.setAttribute('list','languages');lang.oninput=()=>state.learnLanguage=lang.value;
+  card.append(el('small','Aprender em outra língua: a lição vem nela, os termos do livro ficam no original.'),lang);
+  if(L.session?.passos?.length)card.append(button('Continuar de onde parou',()=>{Object.assign(L,{phase:L.session.phase==='fim'?'fim':(L.session.phase||'passo'),perguntas:L.session.perguntas||[],respostas:L.session.respostas||'',nivel:L.session.nivel||'',passos:L.session.passos,passo:L.session.passo||0,previsao:L.session.previsao||'',resposta:L.session.resposta||'',retorno:L.session.retorno||'',exam:L.session.exam||null,ctx:null});state.learnTopic=L.session.topic||state.learnTopic;state.learnGoal=L.session.goal||state.learnGoal;state.learnLanguage=L.session.language||state.learnLanguage;state.status='Sessão retomada neste aparelho.';render()}));
+ }
  if(L.phase==='diagnostico'){
   if(L.nivel)card.append(el('p',L.nivel));
   L.perguntas.forEach((q,i)=>card.append(el('p',`${i+1}. ${q}`)));
@@ -230,15 +236,19 @@ function renderLearnCard(){
    const {data}=await learnAsk((await load('aprender')).buildExplainPrompt,step,L.previsao);
    Object.assign(step,data);L.phase='explicacao';L.resposta='';
   })));
- if(L.phase==='explicacao'&&step)card.append(el('p',step.explicacao||''),el('p',step.conferir||''),
+ if(L.phase==='explicacao'&&step){card.append(el('p',step.explicacao||''),el('p',step.conferir||''));
+  const cites=[...new Map([...(step.explicacao||'').matchAll(/\[([^\],]+?)(?:,\s*p\.\s*(\d+))?\]/g)].map(m=>[m[0],{raw:m[0],file:m[1].trim(),page:m[2]?Number(m[2]):null}])).values()];
+  if(step.fonte&&!cites.length)cites.push({raw:step.fonte,file:String(step.fonte).split(',')[0].trim(),page:Number((String(step.fonte).match(/p\.\s*(\d+)/)||[])[1])||null});
+  if(cites.length){const crow=el('div',null,'grid');for(const c of cites)crow.append(button(`Abrir trecho ${c.raw}`,busy(async()=>{const learn=await load('aprender');if(!L.sources?.length)L.sources=await learnSources(await load('api'));L.excerpt=learn.findExcerpt(L.sources,c)||{file:c.file,page:c.page,excerpt:'Trecho não achado nas fontes subidas. Suba o livro de novo para abrir a página.'}}),'secondary'));card.append(crow)}
+  card.append(
   area(L.resposta,v=>L.resposta=v,'Sua resposta…'),
   button('Conferir',busy(async()=>{
    const {learn,data}=await learnAsk((await load('aprender')).buildCheckPrompt,step,L.resposta);
    L.retorno=data.retorno||'';
-   learn.recordNode(L.graph,{title:step.titulo,status:data.entendeu?'aprendido':'aprendendo',topic:state.learnTopic});
+   learn.recordNode(L.graph,{title:step.titulo,status:data.entendeu?'aprendido':'aprendendo',topic:state.learnTopic});learn.scheduleReview(L.graph,step.titulo,data.entendeu?2:0);
    if(L.passo>0)learn.linkNodes(L.graph,L.passos[L.passo-1].titulo,step.titulo);
    await saveGraph(learn);L.phase='retorno';
-  })));
+  })))}
  if(L.phase==='retorno'&&step){
   card.append(el('p',L.retorno));
   const row=el('div',null,'grid');
@@ -254,7 +264,7 @@ function renderLearnCard(){
   button('Conferir a prática',busy(async()=>{
    const {learn,data}=await learnAsk((await load('aprender')).buildPracticeCheckPrompt,step,L.resposta);
    L.retorno=data.retorno||'';
-   if(data.acertou){learn.recordNode(L.graph,{title:step.titulo,status:'aprendido',topic:state.learnTopic});await saveGraph(learn)}
+   learn.scheduleReview(L.graph,step.titulo,data.acertou?3:1);await saveGraph(learn);
    L.phase='pratica-retorno';
   })));
  if(L.phase==='pratica-retorno'&&step){
@@ -263,17 +273,72 @@ function renderLearnCard(){
  }
  if(L.phase==='fim')card.append(el('p','Caminho terminado por agora. O grafo abaixo guarda o que você aprendeu neste aparelho — exporte para continuar em outro lugar.'));
  if(L.busy)card.append(el('small','A sua IA está pensando…'));
+ if(L.excerpt)card.append(el('strong',`Trecho — ${L.excerpt.file}${L.excerpt.page?`, p. ${L.excerpt.page}`:''}`),el('p',L.excerpt.excerpt));
+ // Revisão espaçada, flashcards e modo prova.
+ const tools=el('div',null,'library');
+ tools.append(el('strong','Revisar, flashcards e prova'),
+  el('small','Conceito aprendido volta para revisão antes de você esquecer. Flashcards exportam em TSV (Anki) e JSON. A prova é só prática, com nota por capítulo. Tudo neste aparelho.'));
+ const due=L.graph.nodes.filter(n=>n.dueAt&&n.dueAt<=Date.now());
+ tools.append(el('small',due.length?`${due.length} ${plural(due.length,'conceito esperando revisão','conceitos esperando revisão')} agora.`:'Nenhuma revisão vencida agora.'));
+ const trow=el('div',null,'grid');
+ if(due.length)trow.append(button('Revisar agora',()=>{L.reviewTitle=due[0].title;L.phase='revisao';L.resposta='';render()}));
+ trow.append(button('Flashcards TSV (Anki)',async()=>{const learn=await load('aprender');download('flashcards-aprender.tsv',new TextEncoder().encode(learn.exportFlashcardsTsv(learn.makeFlashcards(L.passos,L.graph))),'text/tab-separated-values')},'secondary'),
+  button('Flashcards JSON',async()=>{const learn=await load('aprender');download('flashcards-aprender.json',new TextEncoder().encode(learn.exportFlashcardsJson(learn.makeFlashcards(L.passos,L.graph))),'application/json')},'secondary'));
+ if(L.passos.length||L.graph.nodes.length)trow.append(button('Modo prova',busy(async()=>{
+   if(!state.apiKey)throw new Error('Para a prova com a sua IA, coloque sua chave de API na etapa da IA.');
+   const {data}=await learnAsk((await load('aprender')).buildExamPrompt,L.passos.length?L.passos:L.graph.nodes.map(n=>({titulo:n.title})));
+   L.exam={perguntas:data.perguntas||[],respostas:'',resultados:null,score:null};L.phase='prova';
+  }),'secondary'));
+ tools.append(trow);card.append(tools);
+ if(L.phase==='revisao'){
+  const node=L.graph.nodes.find(n=>n.title===L.reviewTitle)||due[0];
+  if(node){card.append(el('strong',`Revisão: ${node.title}`),el('p','Tente lembrar sem olhar. Depois diga como foi, com honestidade — é isso que marca a próxima volta.'),
+   area(L.resposta,v=>L.resposta=v,'O que você lembra…'));
+   const grow=el('div',null,'grid');
+   for(const [label,grade] of [['Esqueci',0],['Difícil',1],['Bom',2],['Fácil',3]])grow.append(button(label,busy(async()=>{const learn=await load('aprender');learn.scheduleReview(L.graph,node.title,grade);await saveGraph(learn);const next=learn.dueNodes(L.graph)[0];L.reviewTitle=next?.title||'';L.resposta='';if(!next){L.phase=L.passos.length?'fim':'inicio';state.status='Revisão em dia. O próximo conceito volta na hora certa.'}}),'secondary'));
+   card.append(grow)}
+ }
+ if(L.phase==='prova'&&L.exam){
+  card.append(el('strong','Prova — só prática, sem explicação'));
+  L.exam.perguntas.forEach((q,i)=>card.append(el('p',`${i+1}. [${q.capitulo}] ${q.pergunta}`)));
+  if(!L.exam.resultados)card.append(area(L.exam.respostas,v=>L.exam.respostas=v,'Suas respostas, numeradas…'),
+   button('Corrigir a prova',busy(async()=>{
+    const {learn,data}=await learnAsk((await load('aprender')).buildExamCheckPrompt,L.exam.perguntas,L.exam.respostas);
+    L.exam.resultados=data.resultados||[];L.exam.resumo=data.resumo||'';L.exam.score=learn.scoreExam(L.exam.resultados);
+    for(const r of L.exam.resultados)learn.scheduleReview(L.graph,r.capitulo,r.acertou?2:0);
+    await saveGraph(learn);
+   })));
+  else{
+   card.append(el('p',`Nota: ${L.exam.score.nota} (${L.exam.score.acertos} de ${L.exam.score.total}). ${L.exam.resumo||''}`));
+   for(const [cap,s] of Object.entries(L.exam.score.porCapitulo))card.append(el('small',`${cap}: nota ${s.nota} (${s.acertos}/${s.total})`));
+   for(const r of L.exam.resultados)card.append(el('small',`${r.acertou?'✓':'✗'} ${r.capitulo} — ${r.retorno||''}`));
+  }
+ }
  // Grafo de conhecimento local: conceitos do livro e ligações entre eles.
  const graph=el('div',null,'library');
  graph.append(el('strong',`Grafo do que você aprendeu (${L.graph.nodes.length})`),
   el('small','Fica neste aparelho. ⚠ Limpar os dados do site apaga o grafo junto, então exporte para guardar.'));
  if(!L.graph.nodes.length)graph.append(el('small','Nenhum conceito ainda. Comece a aprender e eles aparecem aqui.'));
- for(const n of L.graph.nodes)graph.append(el('small',`${n.status==='aprendido'?'●':'○'} ${n.title} — ${n.status}`));
+ for(const n of L.graph.nodes)graph.append(el('small',`${n.status==='aprendido'?'●':'○'} ${n.title} — ${n.status}${n.dueAt?` · revisão ${new Date(n.dueAt).toLocaleDateString()}`:''}`));
+ if(L.graph.nodes.length){
+  const W=320,H=220,nodes=L.graph.nodes,cx=W/2,cy=H/2,r=Math.max(40,Math.min(cx,cy)-36);
+  const pos=new Map(nodes.map((n,i)=>{const a=nodes.length===1?0:2*Math.PI*i/nodes.length-Math.PI/2;return [n.id,{x:nodes.length===1?cx:cx+r*Math.cos(a),y:nodes.length===1?cy:cy+r*Math.sin(a)}]}));
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('class','graph-map');svg.setAttribute('role','img');svg.setAttribute('aria-label','Mapa do grafo de conceitos');
+  const mk=(tag,attrs)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);return e};
+  for(const e of L.graph.edges){const a=pos.get(e.from),b=pos.get(e.to);if(a&&b)svg.append(mk('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'graph-edge'}))}
+  for(const n of nodes){const p=pos.get(n.id);const g=mk('g',{class:'graph-node',tabindex:'0',role:'button','aria-label':n.title});
+   g.append(mk('circle',{cx:p.x,cy:p.y,r:16,class:n.status==='aprendido'?'graph-dot done':'graph-dot'}));
+   const t=mk('text',{x:p.x,y:p.y+30,'text-anchor':'middle',class:'graph-label'});t.textContent=n.title.length>18?n.title.slice(0,17)+'…':n.title;g.append(t);
+   const jump=()=>{const i=L.passos.findIndex(s=>s.titulo===n.title);if(i>=0){L.passo=i;L.phase='passo';L.previsao=''}else{L.reviewTitle=n.title;L.phase='revisao';L.resposta=''}render()};
+   g.addEventListener('click',jump);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();jump()}});
+   svg.append(g)}
+  graph.append(el('small','Mapa clicável: toque num conceito para ir à lição ou revisar.'),svg);
+ }
  const title=id=>L.graph.nodes.find(n=>n.id===id)?.title||id;
  for(const e of L.graph.edges)graph.append(el('small',`${title(e.from)} → ${title(e.to)}`));
  const row=el('div',null,'grid');
  row.append(button('Exportar grafo',async()=>{const learn=await load('aprender');download('grafo-aprendizado.json',new TextEncoder().encode(learn.exportGraph(L.graph)),'application/json')},'secondary'),
-  button('Apagar grafo',async()=>{const learn=await load('aprender');await learn.graphStore.clear().catch(()=>{});L.graph=learn.createGraph();render()},'secondary'));
+  button('Apagar grafo',async()=>{const learn=await load('aprender');await learn.graphStore.clear().catch(()=>{});await learn.sessionStore.clear().catch(()=>{});L.graph=learn.createGraph();L.session=null;render()},'secondary'));
  const importInput=el('input');importInput.type='file';importInput.accept='.json,application/json';
  importInput.onchange=async()=>{try{const learn=await load('aprender');L.graph=learn.mergeGraph(L.graph,learn.parseGraphImport(await importInput.files[0].text()));await saveGraph(learn);state.status='Grafo importado e juntado ao seu.'}catch(e){state.status=e.message}render()};
  graph.append(row,el('small','Importar grafo exportado:'),importInput);
@@ -491,5 +556,5 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});
-load('aprender').then(m=>m.graphStore.load()).then(g=>{state.learn.graph=g;if(state.type==='aprender')render()}).catch(()=>{});
+load('aprender').then(async m=>{state.learn.graph=await m.graphStore.load();state.learn.session=await m.sessionStore.load().catch(()=>null);if(state.type==='aprender')render()}).catch(()=>{});
 render();

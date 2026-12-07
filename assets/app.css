@@ -12,9 +12,9 @@ button.secondary{background:#fff}button:disabled{opacity:.45}input,select{width:
 .film-icon{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#fff;background:rgba(10,16,32,.55);opacity:0;transition:opacity .25s ease;pointer-events:none}.film-icon.show{opacity:1}video.film-img{touch-action:pan-y;cursor:pointer}#stage{touch-action:pan-y}
 @media(prefers-reduced-motion:reduce){.film-img{transition:none}}
 /* Créditos+player: rodapé persistente FORA do diálogo — mudar de cena não move o player, não recarrega a música, não reseta scroll */
-#credits-end{order:60;flex:0 0 auto;display:flex;gap:10px;align-items:stretch;background:rgba(10,16,32,.98);border-top:2px solid #f4c542;padding:8px 10px calc(8px + env(safe-area-inset-bottom));position:relative;z-index:6}
-#credits-text{flex:1 1 auto;min-width:0;margin:0;max-height:200px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
-#music-bg{position:static;flex:0 0 200px;width:200px;min-width:200px;height:200px;min-height:200px;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 8px 24px #0007;pointer-events:none}#music-bg iframe{width:200px;height:200px;min-width:200px;min-height:200px;border:0;display:block;pointer-events:none}
+#credits-end{order:60;flex:0 0 auto;max-height:148px;display:flex;gap:8px;align-items:stretch;background:rgba(10,16,32,.98);border-top:2px solid #f4c542;padding:6px 8px calc(6px + env(safe-area-inset-bottom));position:relative;z-index:6;overflow:hidden}
+#credits-text{flex:1 1 auto;min-width:0;margin:0;max-height:132px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;font-size:.85rem;line-height:1.35}
+#music-bg{position:relative;flex:0 0 124px;width:124px;min-width:124px;height:124px;min-height:124px;border-radius:12px;overflow:hidden;background:#000;box-shadow:0 4px 14px #0007;pointer-events:none}#music-bg iframe{width:200px;height:200px;min-width:200px;min-height:200px;border:0;display:block;pointer-events:none;transform:scale(.62);transform-origin:top left}
 #dialogue{position:relative;z-index:2;background:rgba(10,16,32,.94);border-top:4px solid #f4c542;padding:16px;flex:1 1 auto;min-height:0;max-height:68svh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
 #speaker{display:inline-block;background:#f4c542;color:#17243d;border-radius:999px;padding:4px 14px;font-weight:700}
 #text{font-size:1.12rem;line-height:1.45;margin:12px 0}
@@ -35,7 +35,7 @@ progress{width:100%;height:28px}small{line-height:1.4}
 textarea{width:100%;font:inherit;border:3px solid #17243d;border-radius:14px;padding:10px}
 /* Retrato Android: vídeo, diálogo e botões em faixas próprias, sem sobreposição */
 @media(max-width:560px) and (orientation:portrait){
-#stage{flex:0 1 42svh;min-height:0;padding:8px}
+#stage{flex:0 1 34svh;min-height:0;padding:6px}
 .film-img,.film-light{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
 #dialogue{flex:1 1 auto;min-height:0;max-height:none}
 #language-box{width:100%}#language{min-height:44px}
@@ -73,12 +73,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  #nav button{min-height:52px;padding:10px 6px}
  #language-box{gap:8px;padding:6px 8px}#language-label{white-space:normal;line-height:1.15}
  #credits-end{gap:8px;padding:8px}
- #credits-text{max-height:200px;font-size:.92rem}
+ #credits-text{max-height:132px;font-size:.85rem}
  .uploads{width:min(320px,92vw)}
  .upload-row button{min-height:44px}
 }
 @media(max-width:400px){
- #music-bg{flex-basis:200px}
+ #music-bg{flex-basis:124px}
  #credits-text{font-size:.88rem}
  .format-texts small{font-size:.8rem}
 }
+/* Mapa clicável do grafo Aprender: bonito no Android, toque grande. */
+.graph-map{width:100%;max-width:360px;height:auto;display:block;margin:6px auto;background:#fffdf4;border:1px solid #e3d5a8;border-radius:14px}
+.graph-edge{stroke:#b8860b;stroke-width:1.6;opacity:.65}
+.graph-dot{fill:#fff;stroke:#b8860b;stroke-width:2.4}
+.graph-dot.done{fill:#f4c542}
+.graph-node{cursor:pointer}
+.graph-node:focus-visible{outline:3px solid #f4c542;outline-offset:2px}
+.graph-label{font-size:10px;fill:#3a2f14}
