@@ -103,7 +103,7 @@ Ce n'est pas n'importe quel PDF avec la même qualité.
 
 Outil personnel de traduction : seul entre le fichier que la personne envoie. Il n'y a pas de téléchargeur Scribd, Vault, Soulseek/P2P ni de contournement de connexion, de péage ou de `robots.txt` ; vocabulaire uniquement de fichiers autorisés par la personne et de sources officielles ou ouvertes, avec provenance enregistrée. N'incluez pas dans ce dépôt de PDF originaux, de livres traduits complets, de texte extrait, d'illustrations de livres, de clés d'IA ni de données personnelles.
 
-Statistiques agrégées et anonymes : compteurs de visites, type de traduction, langues, format de sortie, erreurs et pays agrégé, dans le panneau public https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — sans conserver d’IP, de nom, d’empreinte (fingerprint), de contenu des fichiers, de clé d’IA ni de localisation précise.
+Statistiques agrégées et anonymes : compteurs de visites, type de traduction, langues, format de sortie, erreurs et pays agrégé, dans le panneau public https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — sans conserver d’IP, de nom, d’empreinte (fingerprint), de contenu des fichiers, de clé d’IA ni de localisation précise. Vous pouvez couper les statistiques, empêcher tout enregistrement automatique sur votre appareil, tout exporter et tout effacer depuis la barre d’envoi — la carte complète est dans docs/privacidade-lgpd.md, en mots simples, sans remplacer un avocat.
 
 ## Sauvegarde et restauration
 

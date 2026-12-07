@@ -103,7 +103,7 @@ Het is niet elke PDF met dezelfde kwaliteit.
 
 Persoonlijk vertaalhulpmiddel: alleen het bestand dat de persoon uploadt komt binnen. Er is geen Scribd-downloader, Vault, Soulseek/P2P en geen omzeilen van inloggen, betaalmuur of `robots.txt`; woordenschat alleen uit door de persoon toegestane bestanden en uit officiële of open bronnen, met vastgelegde herkomst. Neem in dit archief geen originele PDF's, volledige vertaalde boeken, uitgehaalde tekst, boekkunst, AI-sleutels of persoonlijke gegevens op.
 
-Geaggregeerde, anonieme statistieken: tellers voor bezoeken, vertaaltype, talen, uitvoerformaat, fouten en geaggregeerd land, in het openbare paneel https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — zonder IP, naam, fingerprint, bestandsinhoud, AI-sleutel of precieze locatie op te slaan.
+Geaggregeerde, anonieme statistieken: tellers voor bezoeken, vertaaltype, talen, uitvoerformaat, fouten en geaggregeerd land, in het openbare paneel https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — zonder IP, naam, fingerprint, bestandsinhoud, AI-sleutel of precieze locatie op te slaan. Je kunt de statistieken uitzetten, automatisch opslaan op je apparaat tegenhouden, alles exporteren en alles wissen vanuit de uploadbalk — de volledige kaart staat in docs/privacidade-lgpd.md, in gewone woorden, zonder een advocaat te vervangen.
 
 ## Reservekopie en herstel
 

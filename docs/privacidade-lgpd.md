@@ -1,0 +1,102 @@
+# Privacidade e LGPD, sem juridiquês
+
+Isto é o mapa honesto do que o Tradutor faz com dados — escrito para a
+comunidade entender, não para fingir parecer jurídico. **Não substitui
+advogado nem DPO.** Se um dia isto virar serviço de verdade, com gente
+pagando e dado de cliente, aí sim chama o jurídico para revisar.
+
+A ideia central é simples: o livro é da pessoa, a chave é da pessoa, e
+o site roda no navegador da pessoa. Quem impõe vigilância fecha a
+porta; aqui a gente abre a porta e não fica olhando pelo buraco da
+fechadura.
+
+## O que acontece com cada coisa
+
+| O quê | Onde fica | Para onde vai | Por quanto tempo |
+|---|---|---|---|
+| Livro, mangá, legenda e referências que você sobe | Na memória da aba, no seu aparelho | Em trechos, só para a IA que **você** escolheu e com a **sua** chave, quando você aperta para traduzir ou aprender | Enquanto a aba estiver aberta; biblioteca/memória/retomada só se guardar (dá para desligar) |
+| Sua chave de API | Só na memória da aba, campo de senha | Direto do seu navegador para a IA escolhida (Google, Anthropic, OpenAI ou outra da lista) | Some ao fechar a aba. Nunca é guardada, nunca passa pelo nosso servidor |
+| Biblioteca local | IndexedDB do seu navegador | Para lugar nenhum | Até você apagar, exportar ou limpar os dados do site |
+| Memória de tradução e retomada | IndexedDB do seu navegador | Para lugar nenhum | Idem. Dá para desligar o guardar sozinho |
+| Grafo do Aprender com o livro | IndexedDB do seu navegador | Para lugar nenhum; suas respostas vão para a sua IA, como a conversa | Idem |
+| Estatísticas | Contadores agregados no Cloudflare KV | Um POST com evento sem nome: visita, tipo, línguas, formato, etapa do erro, aparelho na visita, país agregado | Totais agregados sem prazo; contadores por dia, 400 dias |
+| Título do livro pesquisado | — | Nome do arquivo sem `.pdf` vira busca em Wikipédia, Wikidata, Open Library e links de fórum, para achar glossário aberto | Não guardamos; quem recebe a busca são esses sites |
+| Música de fundo | Player do YouTube incorporado | O YouTube sabe que o player tocou, como em qualquer site com vídeo dele | Regra do YouTube, não nossa |
+| Trocar a língua da interface | Google Tradutor no navegador | O Google recebe o texto da página para traduzir a interface | Regra do Google, não nossa |
+| Hospedagem | GitHub Pages e Cloudflare Workers | Como todo site, o servidor vê o IP da conexão para entregar a página; **nós não guardamos IP** nas estatísticas | Logs são do GitHub/Cloudflare, não nossos |
+
+## Base legal, em português claro
+
+- **Traduzir e aprender:** você pediu, com a sua chave e o seu arquivo.
+  É execução do que você mesmo mandou fazer (LGPD, art. 7º, V) e, no
+  que depender de escolha sua, consentimento (art. 7º, I): apertou,
+  foi; não apertou, não vai.
+- **Guardar no seu aparelho:** biblioteca, memória, retomada e grafo
+  existem para você não começar do zero. Ficam no seu celular, sob seu
+  controle, com interruptor para não guardar sozinho e botão para
+  apagar tudo (art. 7º, I e V; minimização do art. 6º, III).
+- **Estatísticas:** contador agregado e anônimo, sem identificar
+  ninguém, para a comunidade ver o site funcionando e a gente achar
+  onde quebra. Na dúvida, tratamos como legítimo interesse com
+  transparência (art. 7º, IX) **e** damos o interruptor: desligou,
+  não manda. Quem já ligou GPC ou Do Not Track no navegador também
+  não manda, sem precisar pedir de novo.
+- **Dado sensível:** o site não pede nenhum. Se o seu livro tiver
+  dado sensível de alguém, ele vai em trechos para a IA que você
+  escolheu — pense antes, como pensaria antes de mandar o arquivo
+  para qualquer serviço.
+
+## Registro resumido das operações (ROPA de bolso)
+
+1. **Tradução/aprendizado assistidos por IA da pessoa** — controlador:
+   a própria pessoa sobre o arquivo dela; operadores: a IA escolhida
+   por ela. Dado: trechos do arquivo e respostas. Finalidade: traduzir
+   e ensinar. Compartilhamento: só a IA escolhida, direto do navegador.
+2. **Guarda local** — biblioteca, memória, retomada e grafo no
+   IndexedDB do aparelho. Sem compartilhamento. Exportar e apagar
+   pela própria pessoa, na barra de uploads.
+3. **Estatísticas agregadas** — controlador: o projeto; operador:
+   Cloudflare (Worker + KV). Dado: contadores sem identificador.
+   Finalidade: saber se o site funciona. Painel público, números crus.
+4. **Pesquisa de fontes abertas** — título do livro consultado em
+   Wikipédia, Wikidata e Open Library. Finalidade: glossário com
+   procedência, sem inventar termo.
+
+## Relatório de impacto resumido (RIPD de bolso)
+
+- **Risco maior:** o arquivo ir para a IA errada ou com chave vazada.
+  Mitigação: chave só na aba, campo de senha, sem guardar, sem passar
+  pelo nosso servidor; a IA é escolha da pessoa, e a tela diz isso.
+- **Risco:** guardar livro no aparelho sem a pessoa perceber.
+  Mitigação: aviso visível, interruptor “Não guardar sozinho”,
+  exportar tudo e apagar tudo num clique, na barra de uploads.
+- **Risco:** estatística virar vigilância. Mitigação: só contador,
+  sem IP guardado, sem fingerprint, sem nome, sem conteúdo, país só
+  agregado, língua sem dígito nem @, aparelho só na visita, retenção
+  de 400 dias nos contadores diários e interruptor para desligar.
+- **Risco:** terceiros (YouTube, Google Tradutor, CDNs, GitHub,
+  Cloudflare) verem a visita, como em qualquer site. Mitigação:
+  contar aqui, sem letra miúda; música e tradução da interface são
+  escolhas visíveis da página.
+- **Transferência internacional:** a IA escolhida e os serviços acima
+  podem processar fora do Brasil. Quem escolhe a IA é a pessoa, com a
+  conta dela; o projeto não manda arquivo para servidor próprio.
+
+## Seus direitos, sem formulário escondido
+
+Na barra de uploads, em **Privacidade neste aparelho**:
+
+- **Não enviar estatística** — desliga na hora e joga fora a fila.
+- **Não guardar sozinho neste aparelho** — biblioteca, memória,
+  retomada e grafo param de se guardar automaticamente.
+- **Exportar tudo deste aparelho** — um JSON com biblioteca, memória,
+  grafo e retomada: é a sua cópia, para guardar ou levar embora.
+- **Apagar tudo deste aparelho** — apaga os quatro de uma vez.
+
+Estatística já contada não tem como descontar uma pessoa, porque ela
+nunca soube quem era a pessoa: é só número somado. Limpar os dados do
+site no navegador também apaga tudo que ficou no aparelho — exporte
+antes se quiser guardar.
+
+Dúvida ou pedido sobre privacidade: abra uma issue no repositório.
+Sem dado pessoal na issue, por favor — issue é pública.

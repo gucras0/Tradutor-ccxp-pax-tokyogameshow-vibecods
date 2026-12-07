@@ -103,7 +103,7 @@ Ne ĉiu PDF kun la sama kvalito.
 
 Persona traduka ilo: nur eniras dosiero, kiun la persono alŝutas. Ne estas elŝutilo de Scribd, Vault, Soulseek/P2P nek rompo de ensaluto, pagmuro aŭ `robots.txt`; vortprovizo nur el dosieroj rajtigitaj de la persono kaj el oficialaj aŭ malfermaj fontoj, kun registrita deveno. Ne inkluzivu en ĉi tiu deponejo originalajn PDF-ojn, kompletajn tradukitajn librojn, eltiritan tekston, libran arton, ŝlosilojn de artefarita inteligenteco aŭ personajn datumojn.
 
-Agregitaj, anonimaj statistikoj: nombriloj de vizitoj, traduka tipo, lingvoj, eliga formato, eraroj kaj agregita lando, en la publika panelo https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — sen konservi IP, nomon, fingrospuron (fingerprint), dosieran enhavon, ŝlosilon de artefarita intelekto aŭ precizan lokon.
+Agregitaj, anonimaj statistikoj: nombriloj de vizitoj, traduka tipo, lingvoj, eliga formato, eraroj kaj agregita lando, en la publika panelo https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — sen konservi IP, nomon, fingrospuron (fingerprint), dosieran enhavon, ŝlosilon de artefarita intelekto aŭ precizan lokon. Vi povas malŝalti la statistikon, malhelpi aŭtomatan konservadon en via aparato, eksporti ĉion kaj forigi ĉion el la alŝuta breto — la tuta mapo estas en docs/privacidade-lgpd.md, en simplaj vortoj, sen anstataŭi advokaton.
 
 ## Sekurkopio kaj restarigo
 

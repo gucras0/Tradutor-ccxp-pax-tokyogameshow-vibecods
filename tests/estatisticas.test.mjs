@@ -4,7 +4,7 @@ import { sanitizeStatEvent, statCounterKeys, recordStatEvent, recordStatEvents, 
 
 // Evento válido passa; lixo e campos proibidos são descartados.
 const ev = sanitizeStatEvent({ event: 'comecou', tipo: 'livro', origem: 'Inglês', destino: 'Português brasileiro', aparelho: 'celular', ip: '1.2.3.4', nome: 'Fulano', chave: 'segredo', conteudo: 'texto do livro' }, 'BR');
-assert.deepEqual(ev, { event: 'comecou', tipo: 'livro', aparelho: 'celular', origem: 'ingles', destino: 'portugues-brasileiro', pais: 'BR' });
+assert.deepEqual(ev, { event: 'comecou', tipo: 'livro', origem: 'ingles', destino: 'portugues-brasileiro', pais: 'BR' }); // aparelho só na visita: minimização LGPD
 assert.equal(sanitizeStatEvent({ event: 'hack' }), null);
 assert.equal(sanitizeStatEvent({ event: 'visita', tipo: 'x', formato: 'exe' }, 'XX').pais, undefined);
 assert.equal(sanitizeStatEvent({ event: 'exportou', formato: 'PDF' }).formato, 'pdf');

@@ -103,7 +103,7 @@ Hər PDF eyni keyfiyyətdə deyil.
 
 Şəxsi tərcümə aləti: yalnız şəxsin yüklədiyi fayl daxil olur. Scribd, Vault, Soulseek/P2P endiricisi, nə də giriş, ödəniş divarı və ya `robots.txt` keçidi yoxdur; lüğət yalnız şəxs tərəfindən icazə verilən fayllardan və rəsmi və ya açıq mənbələrdən, qeydə alınmış mənşə ilə. Bu repoya orijinal PDF-lər, tam tərcümə olunmuş kitablar, çıxarılmış mətn, kitab qrafikası, süni intellekt açarları və ya şəxsi məlumatlar daxil etməyin.
 
-Toplanmış, anonim statistika: ziyarətlər, tərcümə növü, dillər, çıxış formatı, xətalar və toplanmış ölkə üzrə sayğaclar, açıq paneldə https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — IP, ad, barmaq izi (fingerprint), fayl məzmunu, süni intellekt açarı və dəqiq yer saxlanılmadan.
+Toplanmış, anonim statistika: ziyarətlər, tərcümə növü, dillər, çıxış formatı, xətalar və toplanmış ölkə üzrə sayğaclar, açıq paneldə https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — IP, ad, barmaq izi (fingerprint), fayl məzmunu, süni intellekt açarı və dəqiq yer saxlanılmadan. Statistikani söndürmək, cihazda avtomatik saxlanmanı dayandırmaq, hər şeyi yükləmə zolağından ixrac edib silmək olar — tam xəritə docs/privacidade-lgpd.md-dədir, sadə sözlərlə, vəkili əvəz etmədən.
 
 ## Ehtiyat nüsxə və bərpa
 

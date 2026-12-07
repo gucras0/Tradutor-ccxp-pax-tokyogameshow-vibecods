@@ -103,7 +103,7 @@ Không phải PDF nào cũng cùng chất lượng.
 
 Công cụ dịch cá nhân: chỉ tệp người dùng tải lên mới vào. Không có trình tải Scribd, Vault, Soulseek/P2P hay phá đăng nhập, tường phí hoặc `robots.txt`; từ vựng chỉ từ các tệp người dùng cho phép và các nguồn chính thức hoặc mở, với nguồn gốc được ghi lại. Không đưa vào kho này PDF gốc, sách dịch hoàn chỉnh, văn bản trích xuất, tranh sách, khóa AI hay dữ liệu cá nhân.
 
-Thống kê tổng hợp và ẩn danh: bộ đếm lượt truy cập, loại dịch, ngôn ngữ, định dạng đầu ra, lỗi và quốc gia tổng hợp, trên bảng công khai https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — không lưu IP, tên, dấu vân tay thiết bị (fingerprint), nội dung tệp, khóa AI hay vị trí chính xác.
+Thống kê tổng hợp và ẩn danh: bộ đếm lượt truy cập, loại dịch, ngôn ngữ, định dạng đầu ra, lỗi và quốc gia tổng hợp, trên bảng công khai https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — không lưu IP, tên, dấu vân tay thiết bị (fingerprint), nội dung tệp, khóa AI hay vị trí chính xác. Bạn có thể tắt thống kê, ngăn mọi thứ tự lưu trên thiết bị của mình, xuất mọi thứ và xóa mọi thứ từ thanh tải lên — bản đồ đầy đủ ở docs/privacidade-lgpd.md, bằng lời dễ hiểu, không thay thế luật sư.
 
 ## Sao lưu và khôi phục
 

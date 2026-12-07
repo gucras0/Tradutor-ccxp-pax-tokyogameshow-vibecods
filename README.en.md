@@ -103,7 +103,7 @@ Not every PDF works with the same quality.
 
 A personal translation tool: only files you upload go in. There is no Scribd downloader, Vault, Soulseek/P2P, nor any bypassing of logins, paywalls or `robots.txt`; vocabulary only from files you authorize and from official or open sources, with provenance recorded. Do not include in this repository original PDFs, complete translated books, extracted text, book art, AI keys or personal data.
 
-Aggregated, anonymous statistics: counters for visits, translation type, languages, output format, errors and aggregated country, in the public panel https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — with no IP, name, fingerprint, file content, AI key or precise location stored.
+Aggregated, anonymous statistics: counters for visits, translation type, languages, output format, errors and aggregated country, in the public panel https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — with no IP, name, fingerprint, file content, AI key or precise location stored. You can turn the statistics off, stop anything from saving itself on your device, export everything and delete everything from the uploads bar — the full map is in docs/privacidade-lgpd.md, in plain words, and it does not replace a lawyer.
 
 ## Backup and restore
 

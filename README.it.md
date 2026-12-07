@@ -103,7 +103,7 @@ Non è qualsiasi PDF con la stessa qualità.
 
 Strumento personale di traduzione: entra solo il file che la persona carica. Non c'è scaricatore di Scribd, Vault, Soulseek/P2P né modo di forzare accesso, muro a pagamento o `robots.txt`; vocabolario solo da file autorizzati dalla persona e da fonti ufficiali o aperte, con provenienza registrata. Non includere in questo archivio PDF originali, libri tradotti completi, testo estratto, arte di libri, chiavi IA o dati personali.
 
-Statistiche aggregate e anonime: contatori di visite, tipo di traduzione, lingue, formato di uscita, errori e paese aggregato, nel pannello pubblico https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — senza conservare IP, nome, fingerprint, contenuto dei file, chiave IA o posizione precisa.
+Statistiche aggregate e anonime: contatori di visite, tipo di traduzione, lingue, formato di uscita, errori e paese aggregato, nel pannello pubblico https://tradutor-livros-rpg-api.guca0.workers.dev/statistics — senza conservare IP, nome, fingerprint, contenuto dei file, chiave IA o posizione precisa. Puoi spegnere le statistiche, impedire qualsiasi salvataggio automatico sul tuo dispositivo, esportare tutto e cancellare tutto dalla barra di caricamento: la mappa completa è in docs/privacidade-lgpd.md, in parole semplici, senza sostituire un avvocato.
 
 ## Copia di sicurezza e ripristino
 

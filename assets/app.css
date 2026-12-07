@@ -44,3 +44,41 @@ textarea{width:100%;font:inherit;border:3px solid #17243d;border-radius:14px;pad
 }
 .library{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(255,255,255,.25);padding-top:8px;margin-top:8px}
 .library input[type=search]{width:100%;box-sizing:border-box}
+
+/* Exportar em: tabela de opções que cabe no Android, sem checkbox gigante */
+.formats-table{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.format-option{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border:2px solid #17243d;border-radius:14px;background:#fff;cursor:pointer;overflow-wrap:anywhere}
+.format-option.on{background:#fff3cf;border-color:#b8860b;box-shadow:inset 0 0 0 1px #b8860b}
+.format-option input[type=checkbox]{width:24px;height:24px;min-height:24px;flex:0 0 24px;margin:0;accent-color:#b8860b}
+.format-texts{display:grid;gap:2px;min-width:0}.format-texts strong{line-height:1.15}.format-texts small{color:#444;line-height:1.25}
+.formats-summary{font-weight:700}
+.card input[type=checkbox]{width:24px;height:24px;min-height:24px;accent-color:#b8860b}
+@media(max-width:560px){.formats-table{grid-template-columns:1fr 1fr}.format-option{padding:9px 10px;gap:8px}}
+@media(max-width:340px){.formats-table{grid-template-columns:1fr}}
+
+/* Cartões brancos e tabelas: retrato Android sem estouro */
+.card,.upload-row,.format-option{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.card small{color:#333}.uploads .library small{color:#eee}
+.card label{display:flex;align-items:center;gap:10px;min-height:48px;min-width:0;overflow-wrap:anywhere;cursor:pointer}
+.card input,.card select,.card textarea,.uploads input,.uploads select{max-width:100%;min-width:0;font-size:16px}
+.card input[type=file],.uploads input[type=file]{width:100%;padding:10px;background:#fff;color:#111;border-radius:12px}
+.card input[type=range]{width:100%;min-height:44px;accent-color:#b8860b}
+.card button,.uploads button{white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+#controls,.card,.grid{min-width:0}#controls>*{min-width:0;max-width:100%}
+textarea{max-width:100%;resize:vertical}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid #f4c542;outline-offset:2px}
+@media(max-width:560px){
+ #dialogue{padding:12px}.card{padding:12px;border-radius:16px}
+ .grid{grid-template-columns:1fr}
+ #nav button{min-height:52px;padding:10px 6px}
+ #language-box{gap:8px;padding:6px 8px}#language-label{white-space:normal;line-height:1.15}
+ #credits-end{gap:8px;padding:8px}
+ #credits-text{max-height:200px;font-size:.92rem}
+ .uploads{width:min(320px,92vw)}
+ .upload-row button{min-height:44px}
+}
+@media(max-width:400px){
+ #music-bg{flex-basis:200px}
+ #credits-text{font-size:.88rem}
+ .format-texts small{font-size:.8rem}
+}

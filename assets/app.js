@@ -1,13 +1,14 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=tudo1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=tudo1';
-import {createFilm} from './filme.js?v=tudo1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=tudo1';
-import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=tudo1';
+import {AI_PROVIDERS} from './providers.js?v=lgpd1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=lgpd1';
+import {createFilm} from './filme.js?v=lgpd1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=lgpd1';
+import {library,makeItem,searchLibrary,exportLibrary,parseLibraryImport} from './biblioteca.js?v=lgpd1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=lgpd1';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=tudo1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=lgpd1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -18,7 +19,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  sel.innerHTML=[['pt-BR','português brasileiro'],['ja','日本語'],['en','English'],['es','Español'],['it','Italiano'],['de','Deutsch'],['ar','العربية'],['zh-CN','中文'],['zh-TW','台灣中文'],['ko','한국어'],['fr','Français'],['ru','Русский'],['hi','हिन्दी'],['gn','Guarani'],['he','עברית']].map(([v,t])=>`<option data-lang="${v}">${t}</option>`).join('');
  box.append(lab,sel);$('app').append(box);
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
- const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Imagens do tour em Moema geradas por IA, uma diferente para cada momento: cenas impossíveis e ficcionais, não são fotos reais nem encontros históricos. Estatísticas anônimas e agregadas (visitas, tipos, línguas, formatos, erros e países) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a>. <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a>.</small>';
+ const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Imagens do tour em Moema geradas por IA, uma diferente para cada momento: cenas impossíveis e ficcionais, não são fotos reais nem encontros históricos. Estatísticas anônimas e agregadas (visitas, tipos, línguas, formatos, erros e países) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a>. Dá para desligar a estatística e apagar tudo que fica neste aparelho na barra de uploads. <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md">Privacidade (LGPD), sem juridiquês</a>. <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a>.</small>';
  end.append(credits);$('app').append(end);}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
@@ -29,7 +30,7 @@ const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/even
 // ao sair da página, descarrega o que tiver.
 const statsQueue=[];let statsTimer=null;
 function flushStats(){if(!statsQueue.length)return;const events=statsQueue.splice(0,statsQueue.length);try{fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true}).catch(()=>{})}catch{}}
-function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';statsQueue.push({event,aparelho,...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
+function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,...(aparelho?{aparelho}:{}),...extra});clearTimeout(statsTimer);statsTimer=setTimeout(flushStats,3000)}catch{}}
 addEventListener('pagehide',flushStats);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushStats()});
 const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false}};
 const SPEAKERS=['Vygotsky, chegando no apartamento em Moema','Muse e as outras IAs, na sala','Freud (com Luria na cozinha)','Piaget, sussurrando no quarto','Na porta de saída: o livro entregue'];
@@ -97,6 +98,31 @@ function renderUploads(){
  if(state.libraryStatus)lib.append(el('small',state.libraryStatus));
  bar.append(lib);
 
+ // Privacidade neste aparelho (LGPD): interruptores e direitos da pessoa.
+ const priv=el('div',null,'library');
+ priv.append(el('strong','Privacidade neste aparelho'),
+  el('small','A estatística é só contador agregado e anônimo — e mesmo assim você pode desligar. Biblioteca, memória, retomada e grafo ficam só aqui; guardar sozinho também desliga. Exportar e apagar tudo é aqui, sem pedir licença.'));
+ const mkToggle=(label,checked,onchange)=>{const l=el('label');const t=el('input');t.type='checkbox';t.checked=checked;t.onchange=()=>onchange(t.checked);l.append(t,document.createTextNode(' '+label));return l};
+ priv.append(mkToggle('Não enviar estatística',statsOptedOut(localStorage),off=>{setStatsOptOut(localStorage,off);if(off)statsQueue.length=0;render()}),
+  mkToggle('Não guardar sozinho neste aparelho',autoSaveOff(localStorage),off=>{setAutoSaveOff(localStorage,off);render()}));
+ const privRow=el('div',null,'grid');
+ privRow.append(button('Exportar tudo deste aparelho',async()=>{
+   const m=await load('memoria'),learn=await load('aprender');
+   const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=lgpd1')).exportLibrary(state.library)),
+    memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
+    grafo:JSON.parse(learn.exportGraph(state.learn.graph)),
+    retomada:await m.resumeStore.load().catch(()=>null)};
+   download('meus-dados-tradutor.json',new TextEncoder().encode(JSON.stringify(pacote,null,2)),'application/json');
+  },'secondary'),
+  button('Apagar tudo deste aparelho',async()=>{
+   const m=await load('memoria'),learn=await load('aprender');
+   await Promise.allSettled([library.clear(),m.memoryStore.clear(),m.resumeStore.clear(),learn.graphStore.clear()]);
+   state.library=[];state.memoryCount=0;state.resume=null;state.learn.graph=learn.createGraph();
+   state.libraryStatus='Apagado: biblioteca, memória, retomada e grafo saíram deste aparelho.';render();
+  },'secondary'));
+ priv.append(privRow,el('small','A chave de API nunca é guardada: vive só na aba aberta e vai direto para a IA que você escolheu. O livro também: só para essa IA, em trechos.'));
+ bar.append(priv);
 }
 // Audiolivro sempre visível na tela final, junto da exportação: antes de
 // traduzir explica o que faz e mostra a advertência; depois da tradução
@@ -164,7 +190,7 @@ async function learnAsk(build,...args){
  const text=await api.translateWithProvider({provider:state.provider,apiKey:state.apiKey,prompt:build(state.learn.ctx,...args)});
  return {learn,data:learn.parseLearnJson(text)};
 }
-async function saveGraph(learn){await learn.graphStore.save(state.learn.graph).catch(()=>{})}
+async function saveGraph(learn){if(!autoSaveOff(localStorage))await learn.graphStore.save(state.learn.graph).catch(()=>{})}
 async function startLearn(){
  if(!state.apiKey){state.status='Para aprender com a sua IA, abra a etapa da IA e coloque sua chave de API. A chave é sua e continua sua.';render();return}
  if(!state.learnTopic.trim()&&!state.files.length&&!state.library.length){state.status='Diga um tema na tela de upload, suba um livro ou guarde referências na biblioteca local.';render();return}
@@ -291,9 +317,9 @@ function renderBookToolsCard(){
    button('Salvar edição',async()=>{
     const api=await load('api'),m=await load('memoria');
     api.setTranslation(project,i,edited.value);
-    await m.memoryStore.saveAll(m.segmentsFromProject(project,state.target)).catch(()=>{});
+    if(!autoSaveOff(localStorage))await m.memoryStore.saveAll(m.segmentsFromProject(project,state.target)).catch(()=>{});
     state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;
-    await m.resumeStore.save(m.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
+    if(!autoSaveOff(localStorage))await m.resumeStore.save(m.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
     state.chapters=api.splitChapters(api.translatedPages(project));
     state.status=`Parte ${i+1} salva e guardada na memória.`;render();
    },'secondary'));
@@ -337,7 +363,7 @@ function render(){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl}));
   const d=el('details');d.append(el('summary','Automação completa com chave de API (opcional)'));
-  const key=el('input');key.type='password';key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;d.append(key);
+  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;d.append(key);
   c.append(grid,button(ui?ui.login:'Já fiz login, continuar',()=>go(2),'secondary'),d);
  }
  if(state.scene===2){
@@ -362,12 +388,19 @@ function render(){
   const input=el('input');input.value=state[key];input.setAttribute('list','languages');input.oninput=()=>state[key]=input.value;card.append(input);c.append(card);
  }
  if(state.scene===4){
-  const formatsCard=el('div',null,'card');formatsCard.append(el('strong','Exportar o livro em:'));
-  for(const [id,label] of [['pdf','PDF diagramado'],['docx','DOCX (Word)'],['epub','EPUB (e-reader)'],['mobi','MOBI (Kindle antigo)'],['html','HTML'],['markdown','Markdown ZIP'],['txt','TXT']]){
-   const labelEl=el('label');const box=el('input');box.type='checkbox';box.checked=state.formats.includes(id);
-   box.onchange=()=>{state.formats=box.checked?[...state.formats,id]:state.formats.filter(f=>f!==id)};
-   labelEl.append(box,document.createTextNode(' '+label));formatsCard.append(labelEl);
+  const formatsCard=el('div',null,'card formats-card');
+  formatsCard.append(el('strong','Exportar o livro em:'),el('small','Marque um ou mais formatos. O PDF é o livro diagramado para imprimir; os outros são para ler, editar e guardar.'));
+  const formatsTable=el('div',null,'formats-table');formatsTable.setAttribute('role','group');formatsTable.setAttribute('aria-label','Formatos de exportação');
+  const formatSummary=el('small',null,'formats-summary');
+  const paintFormats=()=>{formatSummary.textContent=state.formats.length?`${state.formats.length} ${plural(state.formats.length,'formato marcado','formatos marcados')}: ${state.formats.map(f=>f.toUpperCase()).join(', ')}.`:'Nenhum formato marcado: marque pelo menos um, ou sai só o PDF.'};
+  for(const [id,label,desc] of [['pdf','PDF diagramado','imprimir, página por página'],['docx','DOCX','Word, para editar'],['epub','EPUB','e-reader e celular'],['mobi','MOBI','Kindle antigo'],['html','HTML','abrir no navegador'],['markdown','Markdown ZIP','texto + relatórios'],['txt','TXT','texto puro']]){
+   const labelEl=el('label',null,'format-option'+(state.formats.includes(id)?' on':''));
+   const box=el('input');box.type='checkbox';box.checked=state.formats.includes(id);box.setAttribute('aria-label',label);
+   box.onchange=()=>{state.formats=box.checked?[...state.formats,id]:state.formats.filter(f=>f!==id);labelEl.classList.toggle('on',box.checked);paintFormats()};
+   const texts=el('span',null,'format-texts');texts.append(el('strong',label),el('small',desc));
+   labelEl.append(box,texts);formatsTable.append(labelEl);
   }
+  paintFormats();formatsCard.append(formatsTable,formatSummary);
   if(state.review)c.append(renderReviewCard());
   if(state.type==='aprender')c.append(renderLearnCard());
   else if((state.type||'livro')==='livro')c.append(formatsCard,renderAudiobookCard(),renderBookToolsCard());
@@ -386,7 +419,7 @@ async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}=
  for(const ref of refs){
   const f=ref.file||ref;
   const text=ref.libraryText??(/\.pdf$/i.test(f.name)?(await extractPdfDocument(f)).pages.join('\n'):await f.text().catch(()=>''));
-  if(text.trim()&&!ref.libraryId)library.save(makeItem({name:f.name,size:f.size,type:f.type,text})).then(async()=>{state.library=await library.list().catch(()=>state.library)}).catch(()=>{});
+  if(text.trim()&&!ref.libraryId&&!autoSaveOff(localStorage))library.save(makeItem({name:f.name,size:f.size,type:f.type,text})).then(async()=>{state.library=await library.list().catch(()=>state.library)}).catch(()=>{});
   const terms=parseGlossary(text);
   if(terms.length)glossary.push(...terms);
   else if(generate)glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
@@ -435,11 +468,11 @@ async function start(){
   const reused=memoria.applyMemory(project,await memoria.memoryStore.list().catch(()=>[]),state.target);
   if(reused)state.status=`Memória local reaproveitou ${reused} ${plural(reused,'parte','partes')} já traduzida${reused===1?'':'s'}. Traduzindo o resto…`;
   state.project=project;
-  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});render()}});
+  const result=await makeBook(project,{provider:state.provider,apiKey:state.apiKey,sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],onProgress:({part,total,phase})=>{if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;if(!autoSaveOff(localStorage))memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});render()}});
   state.chapters=result.chapters||[];
-  await memoria.memoryStore.saveAll(memoria.segmentsFromProject(project,state.target)).catch(()=>{});
+  if(!autoSaveOff(localStorage))await memoria.memoryStore.saveAll(memoria.segmentsFromProject(project,state.target)).catch(()=>{});
   state.memoryCount=(await memoria.memoryStore.list().catch(()=>[])).length;
-  await memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
+  if(!autoSaveOff(localStorage))await memoria.resumeStore.save(memoria.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
   for(const file of result.exports){download(file.name,file.data,file.mime);stats('exportou',{tipo:'livro',formato:file.name.split('.').pop()})}stats('terminou',{tipo:'livro'});
   const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
   state.progress=100;state.status=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${degraded?` Atenção: ${degraded} ${plural(degraded,'página degradou','páginas degradaram')} na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`;render();

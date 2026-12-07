@@ -1,14 +1,17 @@
 // Estatísticas agregadas e anônimas. Só contadores: nenhum IP, nome,
 // fingerprint, conteúdo, chave ou localização precisa é aceito ou guardado.
+import { pruneCounters } from './privacidade.js';
 export const STAT_EVENTS = ['visita', 'tipo', 'comecou', 'terminou', 'exportou', 'erro', 'audiolivro', 'mp3', 'api'];
-const TIPOS = ['livro', 'manga', 'comic', 'legenda'];
+const TIPOS = ['livro', 'manga', 'comic', 'legenda', 'aprender'];
 const FORMATOS = ['pdf', 'docx', 'epub', 'mobi', 'html', 'markdown', 'txt', 'cbz', 'srt', 'vtt', 'ass', 'mp3'];
 const ETAPAS = ['inicio', 'leitura', 'glossario', 'traducao', 'ocr', 'diagramacao', 'exportacao', 'audiolivro', 'outra'];
 const ROTAS = ['info','glossary-parse','projects','prompts','qa','export-markdown','export-report','glossary-audit','glossary-resolve','uniformize','diagnose','audit','provenance','alignment','automate'];
 const APARELHOS = ['celular', 'tablet', 'computador'];
 const clean = (v, list) => list.includes(v) ? v : null;
 // Língua livre vira slug curto e limitado; nunca texto arbitrário longo.
-const lang = v => typeof v === 'string' ? v.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 32) || null : null;
+// Língua é nome de língua, não texto livre: sem dígito, sem @, curto.
+// Quem digitar outra coisa no campo não vira contador com nome próprio.
+const lang = v => typeof v === 'string' && !/[0-9@]/.test(v) ? v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || null : null;
 
 export function sanitizeStatEvent(body = {}, country = null) {
   const event = clean(body.event, STAT_EVENTS);
@@ -17,7 +20,7 @@ export function sanitizeStatEvent(body = {}, country = null) {
   const tipo = clean(body.tipo, TIPOS); if (tipo) out.tipo = tipo;
   const formato = clean(String(body.formato || '').toLowerCase(), FORMATOS); if (formato) out.formato = formato;
   const etapa = clean(body.etapa, ETAPAS); if (etapa) out.etapa = etapa;
-  const aparelho = clean(body.aparelho, APARELHOS); if (aparelho) out.aparelho = aparelho;
+  const aparelho = event === 'visita' ? clean(body.aparelho, APARELHOS) : null; if (aparelho) out.aparelho = aparelho; // aparelho só conta na visita; nos outros eventos nem viaja
   const rota = clean(body.rota, ROTAS); if (rota) out.rota = rota;
   const origem = lang(body.origem); if (origem) out.origem = origem;
   const destino = lang(body.destino); if (destino) out.destino = destino;
@@ -72,6 +75,7 @@ export async function recordStatEvents(kv, events, date = new Date()) {
   const deltas = statDeltas(events, date);
   const counters = await loadCounters(kv);
   for (const [key, n] of Object.entries(deltas)) counters[key] = (counters[key] || 0) + n;
+  pruneCounters(counters, date); // dia velho sai: retenção de 400 dias
   await kv.put(COUNTERS_KEY, JSON.stringify(counters));
   return deltas;
 }
