@@ -37,7 +37,7 @@ const musica = readFileSync(new URL('../assets/musica.js', import.meta.url), 'ut
 assert.match(musica, /wantPlay/, 'intenção de tocar/pausar separada do player');
 assert.doesNotMatch(musica, /playBtn|nextBtn|⏸ Música|▶ Música/, 'música sem botões de pausar/play');
 assert.match(musica, /controls: 0/, 'player mínimo sem controles');
-assert.match(musica, /autoplay: 0/, 'YouTube sem autoplay engolindo clique');
+assert.match(musica, /autoplay: 1/, 'autoplay na abertura, sem precisar de toque');
 assert.match(musica, /iframe_api/, 'YouTube principal');
 assert.match(musica, /widget\.deezer\.com\/widget\/dark\/album/, 'Deezer só reserva invisível');
 assert.match(musica, /pickPlaylist/, 'álbum sorteado a cada visita');

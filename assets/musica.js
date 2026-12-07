@@ -53,7 +53,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
   const playlist = pickPlaylist(rng); // álbum sorteado a cada visita
   const box = doc.createElement('div'); box.id = 'music-box';
   doc.getElementById('app')?.prepend(box);
-  let frame = null, player = null, loading = false, ready = false, playing = false, skips = 0, wantPlay = false, fellBack = false;
+  let frame = null, player = null, loading = false, ready = false, playing = false, skips = 0, wantPlay = true, fellBack = false, mutedAutoplay = false;
 
   function skipShort() {
     const d = player?.getDuration?.() || 0;
@@ -88,14 +88,20 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
     const initPlayer = () => {
       player = new win.YT.Player('music', {
         width: 144, height: 54,
-        playerVars: { listType: 'playlist', list: playlist, autoplay: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
+        playerVars: { listType: 'playlist', list: playlist, autoplay: 1, mute: 0, playsinline: 1, rel: 0, controls: 0, disablekb: 1, enablejsapi: 1, origin: win.location?.origin },
         events: {
           onReady: () => {
             ready = true;
-            player.mute?.(); // pré-carrega mudo; som só no gesto do toque
             player.setShuffle?.(true); // aleatório dentro do álbum
             player.setLoop?.(true);
-            if (wantPlay) apply();
+            // Autoplay máximo permitido: tenta com som já na abertura
+            // (loadPlaylist, não cue). Se o navegador bloquear, o
+            // watchdog abaixo toca mudo e a 1ª interação desmuta.
+            player.loadPlaylist?.({ list: playlist, listType: 'playlist', index: 0 });
+            apply();
+            win.setTimeout?.(() => {
+              if (!playing && ready && player) { mutedAutoplay = true; player.mute?.(); player.playVideo(); }
+            }, 2500);
           },
           onStateChange: e => {
             playing = e.data === win.YT.PlayerState.PLAYING;
@@ -120,16 +126,16 @@ export function createMusic({ doc = document, win = window, rng = Math.random } 
   function toggleMusic() { wantPlay = !wantPlay; if (!player && !frame) load(); else apply(); }
   const startOnTouch = e => {
     if (box.contains?.(e.target)) return;
-    if (playing || fellBack) return;
-    wantPlay = true;
+    if (fellBack) return;
+    if (playing && !mutedAutoplay) return;
+    wantPlay = true; mutedAutoplay = false; // 1ª interação desmuta
     if (!player && !frame) load(); else apply(); // play síncrono no gesto
   };
   // Sem {once:true}: se o primeiro play for bloqueado, o próximo toque
   // tenta de novo até PLAYING confirmar.
   win.addEventListener?.('pointerdown', startOnTouch);
-  // Pré-carrega API+player (mudo) já na abertura do app, fora do caminho
-  // crítico: quando o toque vier, playVideo() roda dentro do gesto.
-  if (win.requestIdleCallback) win.requestIdleCallback(() => load(), { timeout: 3000 });
-  else win.setTimeout?.(() => load(), 1500);
+  win.addEventListener?.('keydown', startOnTouch);
+  // Carrega já na abertura com autoplay (sem precisar de toque).
+  load();
   return { load, toggle: toggleMusic, get player() { return player; }, get frame() { return frame; }, get wantPlay() { return wantPlay; }, get playing() { return playing; }, get fellBack() { return fellBack; }, get playlist() { return playlist; } };
 }
