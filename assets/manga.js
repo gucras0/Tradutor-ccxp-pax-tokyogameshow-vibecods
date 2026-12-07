@@ -2,12 +2,12 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=moema';
-import { createZip } from './zip.js?v=moema';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=moema';
-import { layoutBubble, wrapLines } from './layout.js?v=moema';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=moema-tour';
+import { createZip } from './zip.js?v=moema-tour';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=moema-tour';
+import { layoutBubble, wrapLines } from './layout.js?v=moema-tour';
 
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=moema';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=moema-tour';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });

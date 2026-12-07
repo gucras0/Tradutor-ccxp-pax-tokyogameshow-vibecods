@@ -4,7 +4,7 @@
 <body><main id="app">
 <section id="stage"><img id="goat" alt="Cena ficcional gerada por IA em Moema"></section>
 <section id="dialogue"><span id="speaker">Vygotsky, em Moema</span>
-<p id="text">Sala em Moema, cena ficcional gerada por IA: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Pablo Escobar, Muse e outras IAs olham a tela. Traduzo livro de RPG em PDF, mangá, comic e legendas SRT, VTT e ASS. Língua imposta fecha portas; a sua abre.</p>
+<p id="text">Chegando em Moema, tour imobiliário, ficção gerada por IA: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Pablo Escobar, Muse e IAs olham a tela. Traduzo livro de RPG, mangá, comic e legendas. Língua imposta fecha portas; a sua abre.</p>
 <div id="controls"></div>
 <nav id="nav"><button id="back" class="secondary" disabled>Voltar</button><button id="next">Próxima página</button></nav>
 </section></main>
@@ -12,8 +12,8 @@
 // Abertura ~2 KB; app/motores/imagens sob demanda.
 let started=false;
 function start(scene){if(started)return;started=true;window.__scene=scene||0;
- const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=moema';document.head.append(css);
- import('./assets/app.js?v=moema');}
+ const css=document.createElement('link');css.rel='stylesheet';css.href='assets/app.css?v=moema-tour';document.head.append(css);
+ import('./assets/app.js?v=moema-tour');}
 document.getElementById('next').onclick=()=>start(1);
 addEventListener('pointerdown',()=>start(0),{once:true});
 requestIdleCallback?requestIdleCallback(()=>start(0),{timeout:1200}):setTimeout(()=>start(0),1200);

@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Tour de Moema, imagem por momento (correção do ticket visual)
+
+- **Nada de uma imagem só recortada:** 5 imagens diferentes geradas por IA, uma por momento do tour de imobiliária — chegada na porta → andando pela sala → cozinha/corredor → sala das línguas → porta de saída, onde pessoa de terno e máscara chromakey verde entrega o arquivo com o livro traduzido. Estatísticas usa **montagem declarada** a partir da cena da sala (painel de números crus sobre a imagem), sem fingir nova cena. Textos bem-humorados por momento, crédito de ficção/IA mantido.
+
 ## 06/12/2026 — Sala de Moema (ticket visual)
 
 - **Novo visual da visual novel:** saem as imagens do Homem Cabra; entram **6 imagens geradas por IA no total, uma por página** (5 telas + Estatísticas), recortes de uma cena ultra-realista e impossível numa sala de estar classe média em Moema — Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Pablo Escobar, Kim Il-sung (líder antijaponês), Muse e outras IAs olhando ansiosos para a tela, como quem encara outra dimensão. Sem baseado, sem glorificar crime/violência/império.
