@@ -47,7 +47,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 <ul>
 <li data-i18n="f18">Extração página por página no navegador, com colunas, tabelas, caixas e arte detectadas.</li>
 <li data-i18n="f19">Tradução por partes, com glossário, procedência de cada termo e registro de alinhamento.</li>
-<li data-i18n="f20">Auditoria, uniformização entre capítulos, concordância final de gênero e número e loop verificar-corrigir: audita, corrige só o que falhou (local grátis primeiro, IA só nas partes com problema) e audita de novo até passar ou bater o limite. Tela dos agentes: barra de progresso e documento mudando em tempo real, com os papéis planejar, traduzir, auditar e corrigir da sua IA.</li>
+<li data-i18n="f20">Auditoria, uniformização entre capítulos, concordância final de gênero e número e loop verificar-corrigir: audita, corrige só o que falhou (local grátis primeiro, IA só nas partes com problema) e audita de novo até passar ou bater o limite. Tela dos agentes: barra de progresso e documento mudando em tempo real, com os papéis planejar, traduzir, auditar e corrigir da sua IA. Quadro de partes em colunas, com linha do tempo por páginas e carga de cada papel.</li>
 <li data-i18n="f21">Diagramação de volta página por página: mesmo tamanho, colunas e arte na posição, fonte ajustada para caber.</li>
 <li data-i18n="f22">Limites de tamanho medidos pelo aparelho, removíveis num computador melhor.</li>
 </ul></section>
@@ -163,7 +163,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 34 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=agentes1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback} from './assets/idioma.js?v=quadro1';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();

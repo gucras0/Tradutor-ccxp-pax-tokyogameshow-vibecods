@@ -267,3 +267,26 @@ body.skin-utilitaria .project-hub{background:#fff;color:#111}
 .agent-doc{background:#fffdf2;border:1px solid #d8c96a;border-radius:12px;padding:10px;margin-top:8px}
 .agent-doc pre{white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;font:inherit;font-size:.92em;margin:6px 0 0}
 .agent-log{margin:8px 0 0;padding-left:18px;font-size:.9em}
+
+/* Quadro de partes estilo gestão de projeto (código próprio):
+   linha do tempo, carga dos papéis e colunas por estado. */
+.board-head{display:grid;gap:2px}
+.board-timeline{display:flex;gap:2px;width:100%;min-height:34px}
+.board-seg{flex-basis:0;min-width:22px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid #999;background:#f4f4f4;color:#111;font-size:.8em;font-weight:700;padding:6px 2px;overflow:hidden}
+.board-workload{display:grid;gap:6px;background:#fffdf4;border:1px solid #e3d5a8;border-radius:14px;padding:10px}
+.workload-row{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:8px;min-height:32px}
+.workload-row.on .workload-label{background:#ffd400;border-radius:999px;padding:4px 8px;font-weight:800}
+.workload-label{font-weight:700}
+.workload-track{display:block;height:16px;border-radius:999px;background:#eee3c2;overflow:hidden;border:1px solid #d8c96a}
+.workload-fill{display:block;height:100%;min-width:0;border:0;border-radius:999px}
+.board-columns{display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 2px 10px;touch-action:pan-x pan-y}
+.board-col{flex:0 0 min(72vw,220px);scroll-snap-align:start;display:grid;align-content:start;gap:8px;background:#f6f1e7;border:1px solid #d8cfba;border-radius:16px;padding:10px}
+.board-col-head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:999px;border:1px solid #999;padding:8px 12px;background:#f4f4f4;color:#111}
+.board-count{background:#17243d;color:#fff;border-radius:999px;min-width:28px;text-align:center;padding:2px 8px;font-weight:800}
+.board-card{display:grid;gap:4px;background:#fff;border:1px solid #d8cfba;border-radius:14px;padding:12px;box-shadow:0 2px 8px #17243d14}
+.board-stagebar{display:block;height:10px;border-radius:999px;background:#eee3c2;overflow:hidden}
+.board-stagefill{display:block;height:100%;border:0}
+.board-empty{text-align:center;color:#666}
+@media(max-width:560px){.board-col{flex-basis:min(76vw,230px)}.workload-row{grid-template-columns:70px 1fr auto}.board-seg{min-width:18px}}
+html.a11y-contraste .board-col,html.a11y-contraste .board-workload{background:#fff;border:2px solid #000}
+html.a11y-contraste .board-card{border:2px solid #000}

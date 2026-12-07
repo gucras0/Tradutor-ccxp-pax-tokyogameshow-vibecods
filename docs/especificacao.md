@@ -191,3 +191,4 @@ E há **SRDs de RPG abertos oficiais num lugar só**, nas ferramentas do livro: 
 ## Tela dos agentes em tempo real
 
 Durante a tradução do livro, a tela final mostra os agentes editando o documento: barra de progresso com percentual e parte atual, os papéis planejar, traduzir, auditar e corrigir acendendo conforme a etapa, registro das últimas ações, quadro por parte e o documento ao vivo com a última parte traduzida, mudando a cada parte pronta. É uma IA só, a da pessoa; os papéis são as etapas do trabalho.
+O quadro de partes virou gestão de projeto (código próprio, sem copiar template): colunas por estado (pendente, traduzindo, auditando, corrigindo, pronto) que rolam de lado no Android, linha do tempo com um trecho por parte e largura proporcional às páginas, e carga de cada papel (planejar, traduzir, auditar, corrigir) em partes e páginas na fila, com o papel ativo destacado.

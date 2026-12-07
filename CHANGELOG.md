@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Quadro de partes estilo gestão de projeto
+
+- Quadro de partes bonito, com código próprio (sem copiar template pago): colunas por estado (pendente, traduzindo, auditando, corrigindo, pronto) rolando de lado no Android, linha do tempo com largura proporcional às páginas de cada parte e carga de cada papel (planejar, traduzir, auditar, corrigir) em partes e páginas, papel ativo destacado.
+
 ## 07/12/2026 — Tela dos agentes em tempo real
 
 - Barra de progresso com percentual e parte atual, papéis planejar/traduzir/auditar/corrigir acendendo conforme o trabalho anda, registro das últimas ações e documento ao vivo: a última parte traduzida aparece na tela e muda a cada parte pronta. É uma IA só, a da pessoa — os papéis são as etapas, sem fingir equipe separada.

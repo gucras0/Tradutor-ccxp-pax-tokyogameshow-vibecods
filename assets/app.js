@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=agentes1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=agentes1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=agentes1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=agentes1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=agentes1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=agentes1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=agentes1';
+import {AI_PROVIDERS} from './providers.js?v=quadro1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=quadro1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=quadro1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=quadro1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=quadro1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=quadro1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=quadro1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=agentes1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=quadro1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -204,7 +204,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=agentes1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=quadro1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1252,29 +1252,77 @@ function renderAgents(){
  return card;
 }
 
-// Quadro de progresso por parte: pendente -> traduzindo -> auditando/
-// corrigindo -> pronto. Compacto pro Android, fundo legível.
+// Quadro de partes em estilo gestão de projeto (código próprio):
+// colunas por estado, linha do tempo proporcional às páginas e carga
+// de cada papel. Compacto pro Android: colunas rolam de lado com
+// encaixe, cartões grandes, fundo legível sobre as capas.
 function partBoardStatus(part){
  if(part._board)return part._board;
  if(part.translation)return part.status==='com problema'?'auditando':'pronto';
  return 'pendente';
 }
+const BOARD_STAGES=[['pendente','Pendente'],['traduzindo','Traduzindo'],['auditando','Auditando'],['corrigindo','Corrigindo'],['pronto','Pronto']];
+const BOARD_ROLE={pendente:['planejar','Planejar'],traduzindo:['traduzir','Traduzir'],auditando:['auditar','Auditar'],corrigindo:['corrigir','Corrigir']};
 function renderPartBoard(){
  const parts=state.project?.parts||[];
  if(!parts.length)return null;
- const labels={pendente:'pendente',traduzindo:'traduzindo',auditando:'auditando',corrigindo:'corrigindo',pronto:'pronto'};
- const counts={};for(const part of parts){const st=partBoardStatus(part);counts[st]=(counts[st]||0)+1}
+ const labels=Object.fromEntries(BOARD_STAGES.map(([k,v])=>[k,v.toLowerCase()]));
+ const pagesOf=p=>Math.max(1,(p.end??p.start??1)-(p.start??1)+1);
+ const totalPages=parts.reduce((s,p)=>s+pagesOf(p),0);
+ const counts={},pageCounts={};
+ for(const part of parts){const st=partBoardStatus(part);counts[st]=(counts[st]||0)+1;pageCounts[st]=(pageCounts[st]||0)+pagesOf(part)}
  const card=el('div',null,'card part-board');
- card.append(el('strong','Progresso por parte'));
- card.append(el('small',Object.keys(labels).filter(k=>counts[k]).map(k=>`${counts[k]} ${labels[k]}`).join(' · ')));
- const grid=el('div',null,'part-grid');
+ const head=el('div',null,'board-head');
+ head.append(el('strong','Progresso por parte'),el('small',`${parts.length} ${plural(parts.length,'parte','partes')} · ${totalPages} ${plural(totalPages,'página','páginas')} · `+BOARD_STAGES.filter(([k])=>counts[k]).map(([k])=>`${counts[k]} ${labels[k]}`).join(' · ')));
+ card.append(head);
+ // Linha do tempo: um trecho por parte, largura pelas páginas dela.
+ const timeline=el('div',null,'board-timeline');
+ timeline.setAttribute('role','img');
+ timeline.setAttribute('aria-label','Linha do tempo: '+parts.map((p,i)=>`parte ${i+1}, páginas ${p.start} a ${p.end}, ${labels[partBoardStatus(p)]}`).join('; '));
  parts.forEach((part,i)=>{
   const st=partBoardStatus(part);
-  const chip=el('span',`Parte ${i+1} · ${labels[st]}`,'part-chip part-'+st);
-  chip.title=`Páginas ${part.start}–${part.end}: ${labels[st]}`;
-  grid.append(chip);
+  const seg=el('span',String(i+1),'board-seg part-'+st);
+  seg.style.flexGrow=String(pagesOf(part));
+  seg.title=`Parte ${i+1} · páginas ${part.start}–${part.end} · ${labels[st]}`;
+  timeline.append(seg);
  });
- card.append(grid);
+ card.append(el('small','Linha do tempo (largura = páginas de cada parte)'),timeline);
+ // Carga de cada papel: páginas na fila de planejar/traduzir/auditar/corrigir.
+ const workload=el('div',null,'board-workload');
+ workload.append(el('strong','Carga de cada papel'));
+ for(const [stage,[role,label]] of Object.entries(BOARD_ROLE)){
+  const pages=pageCounts[stage]||0, n=counts[stage]||0;
+  const row=el('div',null,'workload-row'+(state.agents.active&&state.agents.role===role?' on':''));
+  const track=el('span',null,'workload-track');const fill=el('span',null,'workload-fill part-'+stage);
+  fill.style.width=(totalPages?Math.round(pages/totalPages*100):0)+'%';track.append(fill);
+  row.append(el('span',label,'workload-label'),track,el('small',n?`${n} ${plural(n,'parte','partes')} · ${pages} ${plural(pages,'página','páginas')}`:'livre'));
+  workload.append(row);
+ }
+ const donePages=pageCounts.pronto||0;
+ workload.append(el('small',`Pronto: ${counts.pronto||0} de ${parts.length} ${plural(parts.length,'parte','partes')} · ${donePages} de ${totalPages} ${plural(totalPages,'página','páginas')}`));
+ card.append(workload);
+ // Colunas por estado, cartões das partes dentro de cada uma.
+ const columns=el('div',null,'board-columns');
+ for(const [stage,label] of BOARD_STAGES){
+  const col=el('section',null,'board-col');
+  col.setAttribute('aria-label',`${label}: ${counts[stage]||0}`);
+  const colHead=el('div',null,'board-col-head part-'+stage);
+  colHead.append(el('strong',label),el('span',String(counts[stage]||0),'board-count'));
+  col.append(colHead);
+  parts.forEach((part,i)=>{
+   if(partBoardStatus(part)!==stage)return;
+   const item=el('article',null,'board-card');
+   item.append(el('strong',`Parte ${i+1}`),el('small',`Páginas ${part.start}–${part.end} · ${labels[stage]}`));
+   const stageBar=el('span',null,'board-stagebar');
+   const stageFill=el('span',null,'board-stagefill part-'+stage);
+   stageFill.style.width={pendente:4,traduzindo:40,auditando:65,corrigindo:82,pronto:100}[stage]+'%';
+   stageBar.append(stageFill);item.append(stageBar);
+   col.append(item);
+  });
+  if(!counts[stage])col.append(el('small','—','board-empty'));
+  columns.append(col);
+ }
+ card.append(columns);
  return card;
 }
 function go(n){state.scene=Math.max(0,Math.min(4,n));render();$('text').tabIndex=-1;$('text').focus({preventScroll:true});if(a11y.voz)speakInterface(`${$('speaker').textContent}. ${$('text').textContent}`)}
