@@ -9,6 +9,7 @@
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 [Phiên bản không câu chuyện: mỗi tính năng được giải thích trực tiếp, nút Liên Xô ở cuối dẫn tới phiên bản hoạt động](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Lộ trình: tình trạng hiện tại, kiểm thử của cộng đồng và phiếu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 

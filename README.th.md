@@ -9,6 +9,7 @@
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 [เวอร์ชันไม่มีเรื่องเล่า: อธิบายทุกฟีเจอร์โดยตรง ปุ่มสหภาพโซเวียตตอนท้ายนำไปสู่เวอร์ชันใช้งานจริง](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[แผนงาน: สถานะปัจจุบัน การทดสอบของชุมชน และตั๋ว](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 

@@ -1,9 +1,13 @@
 # Alterações e versões — Tradutor de Livros RPG
+## 07/12/2026 — Roadmap
+
+- **Roadmap na skin sem história** (seção própria, nas 34 línguas) e link nos READMEs: estado atual, teste da comunidade no Android, como abrir ticket e o que vem depois. Documento em `docs/ROADMAP.md`.
+
 ## 07/12/2026 — Botões de volta aos seus menus
 
 - **Sem barra no topo:** os botões que ficavam em cima, sem explicação e duplicando o menu, saíram. **Traduzir** (livro de RPG, mangá, comic, legenda) e **Aprender com o livro** moram no **menu inicial**, cada um com sua explicação; continuar de onde parou mora nos cartões do livro e do Aprender.
-- **Botão da união soviética no seu lugar:** nos créditos da versão funcional (com historinha), explicado, ligando à versão **sem historinha** que explica cada função direto (`funcionalidades.html`); no final dela, o mesmo botão volta à funcional. Ida e volta, idioma junto.
-- Música de um player só, scroll, rodapé compacto, glossário e manifesto intactos. Abertura ~2 KB, cache `menu1`, SW v43.
+- **Botão da união soviética é mod/skin do aplicativo inteiro:** nos créditos, explicado. Só se apertar: a skin **sem historinha** (cada função explicada + roadmap) cobre a tela sem sair do aplicativo; aperta de novo, tudo some e volta a skin com história. Cena, arquivos, estado e música continuam do mesmo lugar — nada recarrega. A página direta `funcionalidades.html` continua existindo como fonte do mesmo conteúdo.
+- Música de um player só, scroll, rodapé compacto, glossário e manifesto intactos. Abertura ~2 KB, cache `skin1`, SW v44.
 ## 07/12/2026 — Android retrato: nada cobrindo o texto
 
 - **Bolha de uploads fora do caminho:** no Android em retrato ela deixou de flutuar sobre a cena e o texto. Agora é uma faixa no fluxo da página, entre o painel e a cena: recolhida é só um botão grande; aberta, rola por dentro e empurra a cena, sem cobrir diálogo, botões, seletor de idioma nem rodapé.

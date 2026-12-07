@@ -13,4 +13,9 @@ assert.match(app,/class="uniao-btn" id="uniao-link" href="funcionalidades\.html\
 assert.ok(sw.includes('funcionalidades.html'),'SW pré-cacheia a página');
 assert.doesNotMatch(app,/station-bar/,'soviet não duplica no topo: mora nos créditos');
 assert.match(app,/uniao\.title=dict\.f80/,'botão dos créditos explicado');
+assert.match(app,/toggleSkin/,'soviet é skin do aplicativo');
+assert.match(app,/e\.preventDefault\(\);toggleSkin\(\)/,'apertar troca a skin sem navegar');
+assert.match(app,/skinEl\.hidden=!open/,'aperta de novo, tudo some e volta a história');
+assert.match(page,/id="roadmap"/,'roadmap na skin sem história');
+assert.match(page,/data-i18n="f82"/);
 console.log('funcionalidades ok');

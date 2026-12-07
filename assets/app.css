@@ -175,3 +175,21 @@ html.a11y-movimento *,html.a11y-movimento *:before,html.a11y-movimento *:after{t
  #language-box{background:#0a1020}
  #credits-end{background:#0a1020}
 }
+
+/* Skin explicativa (botão da união soviética): mod do aplicativo
+   inteiro. Cobre a tela com scroll próprio; por baixo, cena,
+   arquivos e música continuam. Aperta de novo e some. */
+#skin-explicativa{position:fixed;inset:0;z-index:20;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:#f6f1e7;color:#17243d;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;font-size:17px}
+#skin-explicativa[hidden]{display:none}
+.skin-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:center;padding:10px;background:#17243d}
+.skin-bar .uniao-btn{min-height:52px;font-size:1.05rem;cursor:pointer;font:inherit}
+.skin-body{max-width:760px;margin:0 auto;padding:8px 16px 48px}
+.skin-body h1{font-size:1.6rem;line-height:1.2}
+.skin-body h2{font-size:1.2rem;margin:0 0 .35em}
+.skin-body section{background:#fff;border:1px solid #d8cfba;border-radius:16px;padding:16px;margin:14px 0}
+.skin-body nav.toc{background:#17243d;color:#fff;border-radius:16px;padding:14px 16px;margin:16px 0}
+.skin-body nav.toc a{color:#ffd968;display:inline-block;padding:6px 10px 6px 0;min-height:44px}
+.skin-body a{color:#8a1c1c}
+.skin-body .final{text-align:center;margin-top:28px}
+.skin-body .uniao{display:inline-flex;align-items:center;justify-content:center;min-height:64px;width:100%;max-width:520px;padding:16px 20px;border-radius:999px;background:#b91c1c;color:#fff;font-weight:800;font-size:1.2rem;text-decoration:none;border:3px solid #7f1d1d}
+@media(max-width:560px){.skin-body{padding:4px 12px 40px;font-size:16px}.skin-body section{padding:14px}}

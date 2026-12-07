@@ -1,17 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=menu1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=menu1';
-import {createFilm} from './filme.js?v=menu1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=menu1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=menu1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=menu1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=menu1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=menu1';
+import {AI_PROVIDERS} from './providers.js?v=skin1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=skin1';
+import {createFilm} from './filme.js?v=skin1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=skin1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=skin1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=skin1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=skin1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,translateDom,applyGoogleFallback} from './idioma.js?v=skin1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=menu1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=skin1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -22,7 +22,8 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  box.append(lab,sel);$('app').append(box);
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
  const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a id="band-link" href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" id="uniao-link" href="funcionalidades.html?lang=pt-BR">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md" id="privacy-link">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a></small>';
- end.append(credits);$('app').append(end);}
+ end.append(credits);$('app').append(end);
+ const uniaoBtn=$('uniao-link');if(uniaoBtn)uniaoBtn.onclick=e=>{e.preventDefault();toggleSkin()};}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
 // Sem barra de botões no topo: botão sem explicação confunde e
@@ -32,6 +33,50 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // e o botão da união soviética nos créditos, ligando esta versão
 // funcional (com historinha) à versão sem historinha que explica
 // cada função (funcionalidades.html), ida e volta com o idioma.
+
+// Botão da união soviética = mod/skin do aplicativo inteiro, não
+// página separada: aperta, a skin sem historinha (cada função
+// explicada + roadmap) cobre a tela; aperta de novo, tudo some e
+// volta a skin com história. Nada recarrega: cena, arquivos, estado
+// e música continuam exatamente onde estavam. O conteúdo vem da
+// funcionalidades.html (mesma fonte da página direta), buscado só
+// no primeiro aperto e traduzido pelo dicionário próprio.
+let skinEl=null,skinLoaded=false;
+async function toggleSkin(force){
+ if(!skinEl){
+  skinEl=el0('section');skinEl.id='skin-explicativa';skinEl.hidden=true;
+  skinEl.setAttribute('aria-label','Versão sem historinha: cada função explicada');
+  const bar=el0('div');bar.className='skin-bar';
+  const btn=el0('button');btn.type='button';btn.className='uniao-btn skin-toggle';
+  btn.textContent=t('soviet','botão da união soviética');
+  btn.title='Aperta de novo: tudo some e volta a skin com história, do mesmo lugar.';
+  btn.onclick=()=>toggleSkin(false);
+  bar.append(btn);skinEl.append(bar);
+  const body=el0('div');body.className='skin-body';skinEl.append(body);
+  $('app').append(skinEl);
+ }
+ const open=force!==undefined?force:skinEl.hidden;
+ if(open&&!skinLoaded){
+  skinLoaded=true;
+  try{
+   const html=await(await fetch('funcionalidades.html')).text();
+   const doc=new DOMParser().parseFromString(html,'text/html');
+   const main=doc.querySelector('main');
+   main.querySelector('.langbox')?.remove();
+   skinEl.querySelector('.skin-body').append(...main.childNodes);
+   paintSkin();
+   skinEl.querySelectorAll('a.uniao').forEach(a=>{a.href='#';a.onclick=e=>{e.preventDefault();toggleSkin(false)}});
+  }catch{skinEl.querySelector('.skin-body').textContent='Não consegui abrir a skin explicativa agora (conexão?). Aperta o botão de novo para voltar.';skinLoaded=false}
+ }
+ skinEl.hidden=!open;
+ document.body.classList.toggle('skin-aberta',open);
+ if(open)skinEl.scrollTop=0;
+}
+function paintSkin(){
+ if(!skinEl)return;
+ skinEl.querySelectorAll('[data-i18n]').forEach(el=>{const v=dict[el.dataset.i18n];if(v)el.innerHTML=v});
+ const btn=skinEl.querySelector('.skin-toggle');if(btn)btn.textContent=t('soviet','botão da união soviética');
+}
 createMusic({bgMount:$('credits-end')}); // persistente fora do diálogo: cena não move nem recarrega
 const film=createFilm({stage:$('stage'),img:$('goat')});
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
@@ -123,7 +168,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=menu1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=skin1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1050,8 +1095,8 @@ function paintLanguage(){
  const sl=$('stats-link');if(sl)sl.textContent=t('statistics','Estatísticas');
  const band=$('band-link');if(band)band.textContent=t('bandSite','Website da banda');
  const priv=$('privacy-link');if(priv)priv.textContent=t('privacy','Privacidade (LGPD)');
- const uniao=$('uniao-link');if(uniao){uniao.textContent=t('soviet','botão da união soviética');uniao.title=dict.f80||'Versão sem historinha: cada função explicada direto. Aperta de novo lá e volta para esta, a funcional.';uniao.setAttribute('aria-label',`${uniao.textContent} — ${uniao.title}`)}
- render();
+ const uniao=$('uniao-link');if(uniao){uniao.textContent=t('soviet','botão da união soviética');uniao.title=dict.f80||'Skin sem historinha: cada função explicada direto, sem sair do aplicativo. Aperta de novo e volta a skin com história.';uniao.setAttribute('aria-label',`${uniao.textContent} — ${uniao.title}`)}
+ render();paintSkin();
  translateDom(document.body,ptMap);
 }
 async function applyLanguage(code,{save=false}={}){
