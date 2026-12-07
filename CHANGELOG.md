@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 06/12/2026 — Filme em loop do tour de Moema
+
+- **Animação em loop como filme:** as 6 cenas do tour passam em crossfade com Ken Burns lento atrás da cena principal de cada tela (cada tela mantém a sua) e também na página de Estatísticas. Leve: preload progressivo (só a próxima cena), abertura continua ~2 KB, botão **⏸/▶ Filme**, pausa automática com aba oculta e respeito a `prefers-reduced-motion` (começa pausado, sem animação). Não bloqueia leitura, cliques nem upload.
+
 ## 06/12/2026 — Tour de Moema, imagem por momento (correção do ticket visual)
 
 - **Nada de uma imagem só recortada:** **6 páginas, cada uma com cena diferente** gerada por IA: as 5 telas do tour de imobiliária — chegada na porta → andando pela sala → cozinha/corredor → quarto com moradores dormindo (línguas, sussurrando) → porta de saída, onde pessoa de terno e máscara chromakey verde entrega o arquivo com o livro traduzido — e Estatísticas com imagem própria e distinta, a turma no hall do elevador conferindo a planta e os números crus. Nada de recorte fingindo cena nova. Textos bem-humorados por momento, crédito de ficção/IA mantido.

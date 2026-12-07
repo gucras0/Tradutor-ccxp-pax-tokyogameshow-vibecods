@@ -1,10 +1,11 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=moema-tour';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=moema-tour';
+import {AI_PROVIDERS} from './providers.js?v=moema-filme';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=moema-filme';
+import {createFilm} from './filme.js?v=moema-filme';
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=moema-tour`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=moema-filme`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -17,6 +18,7 @@ if(!$('language')){const sel=el0('select');sel.id='language';sel.setAttribute('a
  const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
  const credits=el0('p');credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. Doe no <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>: a IA custa dois pianos por mês. <a href="https://humanrights.bio.link/">Website da banda</a>. A Companhia das Letras ainda vai usar isso. Use sua IA para traduzir RPG e não para fazer esquema de corrupção. Imagens do tour em Moema geradas por IA, uma diferente por momento: cena impossível e ficcional, não é foto real nem encontro histórico. Estatísticas anônimas e agregadas (visitas, tipo, línguas, formato, erros, país) para melhorar o site — sem IP guardado, sem nome, sem conteúdo do seu livro e sem sua chave. <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a>.</small>';
  $('dialogue').append(credits);}
+const film=createFilm({stage:$('stage')});
 const STATS_URL='https://tradutor-livros-rpg-api.guca0.workers.dev/v1/stats/event';
 function stats(event,extra={}){try{const aparelho=innerWidth<700?'celular':innerWidth<1100?'tablet':'computador';fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,aparelho,...extra}),keepalive:true}).catch(()=>{})}catch{}}
 const state={scene:window.__scene||0,provider:'gemini',apiKey:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,review:null,formats:['pdf','markdown'],chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560};
@@ -96,6 +98,7 @@ function renderReviewCard(){
 }
 function render(){
  renderUploads();
+ film?.setScene(state.scene);
  const goat=$('goat');goat.src=`assets/${IMAGES[state.scene]}.svg`;goat.alt=ALTS[state.scene];$('speaker').textContent=(ui?.speakers||SPEAKERS)[state.scene];
  $('text').textContent=(ui?ui.scenes:scenes)[state.scene];$('back').textContent=ui?ui.back:'Voltar';
  $('back').disabled=state.scene===0;

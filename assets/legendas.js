@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=moema-tour';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=moema-tour';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=moema-filme';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=moema-filme';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=moema-tour';
+export { isSubtitleFile } from './tipos.js?v=moema-filme';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
