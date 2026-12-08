@@ -9,7 +9,8 @@ for(const s of ['Traduzir livro de RPG','Mangá e comic','Legendas','Aprender co
   assert.ok(page.includes(s),`sem seção ${s}`);
 assert.ok(!/youtube|spotify|iframe|moema|Vygotsky|Piaget/i.test(page),'sem história/música/personagem');
 assert.ok(page.lastIndexOf('botão da união soviética')>page.lastIndexOf('Privacidade'),'botão no final');
-assert.match(app,/class="uniao-btn" id="uniao-link" href="funcionalidades\.html\?lang=pt-BR">botão da união soviética<\/a>/);
+assert.match(app,/creditLink\('funcionalidades\.html\?lang=pt-BR','botão da união soviética','uniao-link','uniao-btn'\)/,'créditos por DOM');
+assert.ok(!app.includes('innerHTML'),'app.js sem innerHTML');
 assert.ok(sw.includes('funcionalidades.html'),'SW pré-cacheia a página');
 assert.doesNotMatch(app,/station-bar/,'soviet não duplica no topo: mora nos créditos');
 assert.match(app,/uniao\.title=dict\.f80/,'botão dos créditos explicado');

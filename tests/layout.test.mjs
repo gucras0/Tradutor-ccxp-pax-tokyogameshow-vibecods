@@ -55,8 +55,10 @@ const doc = createDocument({ kind: 'livro', pages: [page] });
 assert.equal(doc.pages[0].width, 486);
 
 // Templates reutilizáveis + marca SAMPLE/VOID em documento sintético
-assert.ok(TEMPLATES['fatura'] && TEMPLATES['balao'] && TEMPLATES['legenda']);
-const templated = applyTemplate({ width: 595, height: 842, blocks: page.blocks }, 'fatura');
+// ('fatura'/'contrato' removidos: mortos, sem uso fora deste teste)
+assert.ok(TEMPLATES['tabela'] && TEMPLATES['balao'] && TEMPLATES['legenda']);
+assert.ok(!TEMPLATES['fatura'] && !TEMPLATES['contrato']);
+const templated = applyTemplate({ width: 595, height: 842, blocks: page.blocks }, 'tabela');
 assert.equal(templated.columns, 1);
 assert.ok(syntheticBookPage(seededRandom(3)).includes('SAMPLE'));
 try {

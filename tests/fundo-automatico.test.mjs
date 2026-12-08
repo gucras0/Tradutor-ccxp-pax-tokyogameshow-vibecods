@@ -6,7 +6,7 @@ const m=startBackgroundMatch({title:'livro.pdf',text:'A escola constrói o mundo
 assert.ok(m&&m.auto&&m.book);
 matchEvent(m,{phase:'traduzir',progress:50});
 assert.ok(m.blocks[0].excerpt,'camada cita o livro');
-assert.match(m.chat[0].text,/do livro/);
+assert.match(m.chat[0].text,/O livro diz/);
 matchEvent(m,{phase:'pronto',progress:100});assert.equal(m.done,true);
 assert.equal(new Set(m.codes).size,11,'código único por IA');assert.ok(m.chat.every(c=>c.text.includes(`[${c.code}]`)),'cada IA diz seu código');assert.notDeepEqual(startBackgroundMatch({title:'livro.pdf',text:'A escola constrói o mundo com informação do livro. Cada camada cita um trecho.'},'sessao-a').codes,startBackgroundMatch({title:'livro.pdf',text:'A escola constrói o mundo com informação do livro. Cada camada cita um trecho.'},'sessao-b').codes,'outra sessão, outro código');
 const s=matchSession(m,{title:'livro.pdf'});assert.equal(s.auto,true);assert.deepEqual(s.codes,m.codes);assert.ok(s.agents.every(a=>a.name&&a.code));assert.equal(s.book.title,'livro.pdf');
@@ -18,7 +18,7 @@ assert.ok(app.includes('bgStartFromBook()'),'liga sozinha no upload/progresso');
 assert.ok(app.includes('recordTimelapse')&&app.includes('escola-partida-replay.'));
 assert.ok(app.includes("row2.append(replay)"),'sem botões extras de tutorial/carga/sessão');
 assert.ok(css.includes('.match-bg'));
-assert.ok(app.includes("sw.js?v=codigo1"));
+assert.ok(app.includes("sw.js?v=labs1"));
 let lib=saveSessionToLibrary([],{title:'a',exportedAt:'2026-12-07',blocks:[1,2],done:true});lib=saveSessionToLibrary(lib,{title:'a',exportedAt:'2026-12-07',blocks:[1,2],done:true});assert.equal(lib.length,1,'sem duplicar reprise');lib=saveSessionToLibrary(lib,{title:'b',exportedAt:'2026-12-08',blocks:96,done:true});assert.equal(sessionLibrarySummary(lib)[0].blocks,96);
 const proof=scaleProof();assert.ok(proof.ok&&proof.blocks>=9000&&proof.agents===11,JSON.stringify(proof));
 console.log('fundo-automatico.test OK',proof);

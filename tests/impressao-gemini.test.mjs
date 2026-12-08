@@ -7,7 +7,8 @@ import {
   layoutBookPage, layoutContinuationPage, renderPdfDocument,
   normalizePrintOptions, printPageGeometry, mirroredPageMargins,
   PDF_PROFILES, bookletImpositionOrder, buildPhysicalPlan,
-  preflightDocument, imagePixelSize, hyphenationPoints, langCode, wrapLines
+  preflightDocument, preflightFromPlan, imagePixelSize, hyphenationPoints,
+  langCode, wrapLines, wrapInlineRuns
 } from '../assets/layout.js';
 import { exportHtml, exportDocx, exportTxt, inlineHtml } from '../assets/exportar.js';
 
@@ -181,6 +182,34 @@ const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart
   await renderPdfDocument(doc, off.lib, { pureBlack: false });
   assert.equal(off.state.pages[0].texts.find(t => t.text.includes('Corpo')).color.type, 'rgb');
 }
+{
+  // pureBlack alcança título/capitular/filete/grade da tabela (não só o
+  // corpo) e vence a headingColor detectada do original; desligado, a
+  // cor detectada e os marrons decorativos voltam.
+  const md = '# Capítulo Um\n\n' +
+    'A tradução do livro precisa parecer livro de verdade, com capitular, filete e coluna justificada para não abrir buracos no miolo impresso da página.\n\n' +
+    '| Nome | Valor |\n|---|---|\n| Alfa | 10 |\n| Beta | 20 |\n';
+  const doc = createDocument({ pages: [pageOf(md, { headingColor: [0.6, 0.1, 0.1] })] });
+  const gray0 = c => c?.type === 'gray' && c.v === 0;
+  const on = fakePdfLib();
+  await renderPdfDocument(doc, on.lib, {});
+  const pg = on.state.pages[0];
+  assert.ok(pg.texts.find(t => t.text.includes('Capítulo')), 'título desenhado');
+  assert.ok(pg.texts.some(t => t.text === 'A' && t.size > 20), 'capitular desenhada');
+  assert.ok(pg.lines.some(l => l.thickness === 0.8), 'filete do título desenhado');
+  assert.ok(pg.rects.some(r => r.borderColor), 'grade da tabela desenhada');
+  assert.ok(pg.texts.every(t => gray0(t.color)), 'todo texto em grayscale(0)');
+  assert.ok(pg.lines.every(l => gray0(l.color)), 'filete/grade em grayscale(0)');
+  assert.ok(pg.rects.every(r => gray0(r.borderColor)), 'borda da tabela em grayscale(0)');
+  const off = fakePdfLib();
+  await renderPdfDocument(doc, off.lib, { pureBlack: false });
+  const og = off.state.pages[0];
+  assert.deepEqual(og.texts.find(t => t.text.includes('Capítulo')).color,
+    { type: 'rgb', r: 0.6, g: 0.1, b: 0.1 }, 'headingColor respeitada sem pureBlack');
+  assert.equal(og.texts.find(t => t.text === 'A' && t.size > 20).color.type, 'rgb');
+  assert.equal(og.lines.find(l => l.thickness === 0.8).color.type, 'rgb');
+  assert.equal(og.rects.find(r => r.borderColor).borderColor.type, 'rgb');
+}
 
 // ---------- 6) rodapé de crédito configurável ----------
 {
@@ -316,6 +345,48 @@ const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart
   assert.ok(rendered.preflight.checks.length >= 6);
   assert.ok(rendered.report.some(r => r.startsWith('Preflight ')));
   assert.equal(rendered.print.profile, 'caseira');
+}
+
+// ---------- idioma desconhecido: sem hifenização de português ----------
+{
+  for (const lang of ['fr', 'français', 'de', 'deutsch', 'alemão', 'tupi', 'ja', 'japonês', '', null])
+    assert.equal(langCode(lang), null, `langCode(${lang}) devia ser null`);
+  assert.equal(langCode('português'), 'pt');
+  assert.equal(langCode('english'), 'en');
+  assert.equal(langCode('español'), 'es');
+  assert.equal(langCode('hebraico'), 'he');
+  assert.deepEqual(hyphenationPoints('tradução', null), []);
+  assert.deepEqual(hyphenationPoints('tradução', 'fr'), []);
+  assert.ok(hyphenationPoints('tradução', 'pt').length >= 1);
+  const text = 'a tradução simultânea do livro inteiro continua';
+  const measure5 = t => t.length * 5;
+  assert.ok(wrapLines(text, 90, measure5, { language: 'português' }).some(l => l.endsWith('-')));
+  for (const lang of ['français', 'deutsch', 'tupi', 'japonês']) {
+    assert.ok(!wrapLines(text, 90, measure5, { language: lang }).some(l => l.endsWith('-')),
+      `wrapLines não hifeniza em ${lang}`);
+    const inline = wrapInlineRuns(parseInlineRuns(text), 90, t => t.length * 5, { language: lang });
+    assert.ok(!inline.some(l => l.text.endsWith('-')), `wrapInlineRuns não hifeniza em ${lang}`);
+  }
+}
+
+// ---------- preflight: borda inferior conta o tamanho da linha ----------
+{
+  const doc = createDocument({ pages: [pageOf('Texto sintético.')] });
+  const planWith = line => ({ continuations: 0, blankPages: 0,
+    print: normalizePrintOptions({}),
+    plan: [{ page: doc.pages[0], index: 0, physicalIndex: 0, kind: 'original',
+      layout: { placed: [line], overflow: [], overflowLines: 0, fits: true,
+        innerMargin: 50, outerMargin: 40, marginLeft: 50, marginRight: 40 } }] });
+  const margens = line => preflightFromPlan(doc, planWith(line), {})
+    .checks.filter(c => c.id === 'margens');
+  // y dentro da página mas y+size vazando do trim: erro.
+  assert.ok(margens({ text: 'x', x: 50, y: 837, size: 10, width: 100 })
+    .some(c => c.level === 'erro' && /fora do trim/.test(c.message)));
+  // Encostada na borda (y+size = height, dentro da tolerância): ok.
+  assert.ok(margens({ text: 'x', x: 50, y: 832, size: 10, width: 100 })
+    .every(c => c.level === 'ok'));
+  // Linha sem size não quebra a checagem.
+  assert.ok(margens({ text: 'x', x: 50, y: 800, width: 100 }).every(c => c.level === 'ok'));
 }
 
 console.log('impressao-gemini.test.mjs OK — reflow/margem/sangria/bold-italic/preto/crédito/perfis/booklet/guarani/preflight sintéticos');
