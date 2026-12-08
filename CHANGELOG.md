@@ -1,6 +1,6 @@
-## 2026-12-08 — labs15: fonte Unicode no PDF + testes de impressão
+## 2026-12-08 — labs16: fonte Unicode no PDF + testes de impressão
 
-Texto fora do WinAnsi (guarani com ỹ, tupi, grego, cirílico) não vira mais “?” no PDF diagramado: quando o livro tem esses caracteres, a Noto Sans (OFL) baixa preguiçosa e é embutida com subset, só nos trechos que precisam — o resto segue na fonte de sempre, e hebraico continua com a Noto Sans Hebrew. Teste novo trava junto: Unicode desenhado sem “?”, página cheia refluindo pra continuação sem perder token, booklet com ordem frente-verso e brancas pra fechar múltiplo de 4, e sangria de gráfica (3mm, TrimBox/BleedBox na página). Versão `labs15` no Tradutor.
+Texto fora do WinAnsi (guarani com ỹ, tupi, grego, cirílico) não vira mais “?” no PDF diagramado: quando o livro tem esses caracteres, a Noto Sans (OFL) baixa preguiçosa e é embutida com subset, só nos trechos que precisam — o resto segue na fonte de sempre, e hebraico continua com a Noto Sans Hebrew. Teste novo trava junto: Unicode desenhado sem “?”, página cheia refluindo pra continuação sem perder token, booklet com ordem frente-verso e brancas pra fechar múltiplo de 4, e sangria de gráfica (3mm, TrimBox/BleedBox na página). Versão `labs16` no Tradutor.
 
 ## 2026-12-08 — labs14: interface enxuta no Android
 

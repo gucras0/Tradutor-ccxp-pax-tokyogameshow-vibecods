@@ -1,0 +1,12 @@
+import assert from 'node:assert';
+import {providerRotation,translateWithRotation,shouldCheckPatch,storageHygiene,calibrateEstimate,applyCalibration} from '../assets/api.js';
+assert.deepEqual(providerRotation(['a','b','c'],{a:2,c:1}),['b','c','a']);
+const r=await translateWithRotation([{provider:'a'},{provider:'b'}],async a=>{if(a.provider==='a')throw new Error('429 limite');return 'ok'});
+assert.equal(r.result,'ok');assert.equal(r.provider,'b');
+await assert.rejects(()=>translateWithRotation([{provider:'a'}],async()=>{throw new Error('chave inválida')}),/chave/);
+assert.equal(shouldCheckPatch(0,8*86400000,7),true);assert.equal(shouldCheckPatch(0,86400000,7),false);
+const h=storageHygiene([{id:'novo',bytes:10,updatedAt:100*86400000},{id:'velho',bytes:10,updatedAt:0}],{now:100*86400000});
+assert.deepEqual(h.old,['velho']);assert.deepEqual(h.keep,['novo']);
+assert.equal(calibrateEstimate(100,150),1.5);assert.equal(calibrateEstimate(100,10000),3);
+assert.deepEqual(applyCalibration({tokens:{min:100,max:200}},1.5).tokens,{min:150,max:300});
+console.log('fase5 ok');

@@ -18,7 +18,7 @@ assert.ok(app.includes('bgStartFromBook()'),'liga sozinha no upload/progresso');
 assert.ok(app.includes('recordTimelapse')&&app.includes('escola-partida-replay.'));
 assert.ok(app.includes("row2.append(replay)"),'sem botões extras de tutorial/carga/sessão');
 assert.ok(css.includes('.match-bg'));
-assert.ok(app.includes("sw.js?v=labs15"));
+assert.ok(app.includes("sw.js?v=labs16"));
 let lib=saveSessionToLibrary([],{title:'a',exportedAt:'2026-12-07',blocks:[1,2],done:true});lib=saveSessionToLibrary(lib,{title:'a',exportedAt:'2026-12-07',blocks:[1,2],done:true});assert.equal(lib.length,1,'sem duplicar reprise');lib=saveSessionToLibrary(lib,{title:'b',exportedAt:'2026-12-08',blocks:96,done:true});assert.equal(sessionLibrarySummary(lib)[0].blocks,96);
 const proof=scaleProof();assert.ok(proof.ok&&proof.blocks>=9000&&proof.agents===11,JSON.stringify(proof));
 console.log('fundo-automatico.test OK',proof);

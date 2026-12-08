@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs15';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs15';
-import { createZip, bytesToBase64 } from './zip.js?v=labs15';
-import { exportDocument } from './exportar.js?v=labs15';
-import { splitChapters } from './audiolivro.js?v=labs15';
-import { AI_PROVIDERS } from './providers.js?v=labs15';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs15';
-import { srdSearchLinks } from './srd.js?v=labs15';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs16';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs16';
+import { createZip, bytesToBase64 } from './zip.js?v=labs16';
+import { exportDocument } from './exportar.js?v=labs16';
+import { splitChapters } from './audiolivro.js?v=labs16';
+import { AI_PROVIDERS } from './providers.js?v=labs16';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs16';
+import { srdSearchLinks } from './srd.js?v=labs16';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -202,6 +202,29 @@ export function buildPrompt(part, glossary = [], options = {}) {
   return `Traduza o trecho abaixo de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir e sem inventar termos.\n\nHierarquia de fontes:\n1. Original manda no sentido.\n2. Livro oficial traduzido e suplementos oficiais mandam na terminologia.\n3. Glossário do usuário vem depois.\n4. Notas de trabalho são a fonte mais fraca.\n\nRegras:\n- Em conflito, a fonte mais alta vence; no Savage Worlds, o SWADE PT-BR vence glossário colado.\n- Verifique o termo no contexto exato; busca solta não é prova.\n- Termo sem fonte fica provisório e marcado, nunca inventado como oficial.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos substituídos.\n- Responda só com a tradução em Markdown.\n\nGlossário:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
 
+// Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
+// letras trocadas) é apontado pelo nome, pra corrigir sem caçar.
+export function levenshtein(a = '', b = '') {
+  const x = String(a).toLowerCase(), y = String(b).toLowerCase();
+  const dp = Array.from({ length: x.length + 1 }, (_, i) => [i, ...Array(y.length).fill(0)]);
+  for (let j = 0; j <= y.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++)
+    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));
+  return dp[x.length][y.length];
+}
+export function fuzzyTermVariant(translation = '', term = '') {
+  const words = String(translation).match(/[\p{L}\p{N}]+/gu) || [];
+  const target = String(term).toLowerCase();
+  const n = target.split(/\s+/).length;
+  let best = null;
+  for (let i = 0; i + n <= words.length; i++) {
+    const cand = words.slice(i, i + n).join(' ');
+    const d = levenshtein(cand, target);
+    if (d > 0 && d <= 2 && (!best || d < best.distance)) best = { variant: cand, distance: d };
+  }
+  return best;
+}
+
 export function qaTranslation(part, glossary = [], options = {}) {
   const targetLanguage = (typeof options === 'string' ? options : options.targetLanguage) || part.targetLanguage || part.target || '';
   const terms = normalizeGlossary(glossary);
@@ -226,7 +249,10 @@ export function qaTranslation(part, glossary = [], options = {}) {
       containsTerm(translation, term.translation + 's') ||
       containsTerm(translation, term.translation + 'es');
     if (containsTerm(source, term.original) && !used) {
-      issues.push(`Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
+      const fuzzy = fuzzyTermVariant(translation, term.translation);
+      issues.push(fuzzy
+        ? `Termo quase certo (fuzzy): “${fuzzy.variant}” — use ${term.translation} (${term.original}).`
+        : `Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
   issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...concordanceIssues(translation, terms));
@@ -1041,8 +1067,13 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
   const maxOverride = maxTokens ?? params?.maxTokens;
   const effTemp = Number.isFinite(Number(tempOverride)) && tempOverride != null && tempOverride !== ''
     ? Math.min(2, Math.max(0, Number(tempOverride))) : config.temperature;
+  // Teto por empresa: maxTokens gigante (parâmetros do professor)
+  // vira 400 na API em vez de tradução. Gemini aceita até 65536 de
+  // saída; Anthropic/Watson/NVIDIA, 8192 no padrão seguro.
+  const maxCap = config.maxTokensCap || (config.api === 'gemini' ? 65536
+    : config.maxTokens || 32768);
   const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
-    ? Math.min(200000, Math.floor(Number(maxOverride))) : config.maxTokens;
+    ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
   const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal };
   const fail = async (response, message) => {
     if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true });
@@ -1627,6 +1658,38 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, translatedPages, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
+}
+
+// Fase 5 — guerrilha: rodízio, patch, higiene, calibração.
+export function providerRotation(providers = [], failures = {}) {
+  return [...providers].sort((a, b) => (failures[a] || 0) - (failures[b] || 0));
+}
+export async function translateWithRotation(attempts = [], run) {
+  const failures = {}; let lastError;
+  for (const attempt of providerRotation(attempts.map(a => a.provider), {}).map(p => attempts.find(a => a.provider === p))) {
+    try { return { result: await run(attempt), provider: attempt.provider, failures }; }
+    catch (e) {
+      lastError = e; failures[attempt.provider] = (failures[attempt.provider] || 0) + 1;
+      if (!/429|limite|quota|rate/i.test(String(e?.message || e))) throw e;
+    }
+  }
+  throw lastError || new Error('Sem API para rodízio.');
+}
+export function shouldCheckPatch(lastCheck = 0, now = Date.now(), intervalDays = 7) {
+  return now - lastCheck >= Math.max(1, intervalDays) * 86400000;
+}
+export function storageHygiene(items = [], { maxAgeDays = 90, maxBytes = 50 * 1024 * 1024, now = Date.now() } = {}) {
+  const old = items.filter(i => now - (i.updatedAt ?? i.createdAt ?? now) > maxAgeDays * 86400000);
+  const totalBytes = items.reduce((n, i) => n + (i.bytes || 0), 0);
+  return { total: items.length, totalBytes, overBytes: totalBytes > maxBytes, old: old.map(i => i.id), keep: items.filter(i => !old.includes(i)).map(i => i.id) };
+}
+export function calibrateEstimate(estimated, actual) {
+  if (!(estimated > 0) || !(actual > 0)) return 1;
+  return Math.min(3, Math.max(0.33, actual / estimated));
+}
+export function applyCalibration(estimate, factor = 1) {
+  const f = Math.min(3, Math.max(0.33, factor || 1));
+  return { ...estimate, tokens: estimate.tokens ? { min: Math.round(estimate.tokens.min * f), max: Math.round(estimate.tokens.max * f) } : estimate.tokens, calibration: f };
 }

@@ -28,6 +28,17 @@ Padrão utilitário direto, sem historinha; a visual novel é skin opcional no r
 - Defeito se conta em ticket no GitHub: aparelho, o que apertou, o que aconteceu.
 - Defeito confirmado vira correção com teste, changelog e backup. Nada é postado sem aprovação.
 
+## Fases 1–4 — completo
+
+- [x] **Fase 1 — Traduzir:** primeira página KISS, livro/mangá/comic/legenda, glossário mandando, loop verificar-corrigir, concordância e fuzzy de termo.
+- [x] **Fase 2 — Imprimir e escalar:** diagramação página a página (reflow, título órfão, cabeçalho, lombada, sangria, booklet, fonte Unicode, RGB), prévia/estimativa/testar chave/só diagramar, bulk com fila retomável e biblioteca bilíngue.
+- [x] **Fase 3 — Aprender e ensinar:** Aprender com o livro, biblioteca local, memória, SRDs abertos e escola de agentes opcional (aluna traduz, professora corrige, parâmetros do professor valendo).
+- [x] **Fase 4 — IA Labs:** voxel leve, Golly, partida de fundo com código único por IA, bolha/streamers, diárias, Minetester de referência e 37 línguas com guarani em segundo — experimental OFF, site simples primeiro.
+
+- [x] **Fase 5 — Guerrilha:** rodízio de APIs quando uma bate no limite (429 passa pra próxima, erro de chave não gira), intervalo de checagem de patch (7 dias por padrão), higiene do armazenamento local (relatório de itens velhos/grandes, sem apagar sozinho) e calibração da estimativa pelo uso real (fator limitado, sem inventar preço).
+
+O que resta não é fase nova: teste com chave real no Android da comunidade e correção de tickets.
+
 ## Roadmap completo
 - [x] Primeira página KISS: livro, glossário/referências, chave, língua, um botão; resto em Mais opções
 - [x] Livro/mangá/comic/legenda com glossário mandando, loop verificar-corrigir e concordância final

@@ -130,6 +130,12 @@ Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öf
 
 ## Roadmap
 
+- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
+- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
+- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
+- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
+- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
+
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] Erste Seite KISS: Buch, Glossar/Referenzen, Schlüssel, Sprache, ein Button; der Rest unter Weitere Optionen

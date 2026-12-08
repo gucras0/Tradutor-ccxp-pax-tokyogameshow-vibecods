@@ -44,4 +44,4 @@ assert.ok(prompt.includes('Dado Selvagem')&&!prompt.includes('Experiente'),'glos
 // referência prosa não vira glossário falso
 assert.deepEqual(plausibleGlossaryTerms('Era uma vez, numa terra distante, um herói cansado.\nEle andou muito, muito mesmo, até a montanha.'),[]);
 assert.equal(plausibleGlossaryTerms('Wild Die,Dado Selvagem\nSeasoned,Experiente').length,2);
-console.log('revisao-google-labs15 ok');
+console.log('revisao-google-labs16 ok');
