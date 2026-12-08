@@ -254,3 +254,19 @@ export function mergeDailyDiary(list=[],entries=[],{max=370}={}){
  return [...by.values()].sort((a,b)=>b.date.localeCompare(a.date)
   ||b.seconds-a.seconds).slice(0,max);
 }
+
+// APIs streamers: cada jogadora é um canal ao vivo na lateral.
+// Espectadores são encenação local determinística (dito na tela),
+// não audiência real. Exemplo Adamastor: Camões, Os Lusíadas,
+// Canto V — domínio público, pra ver a partida sem livro nem chave.
+export const ADAMASTOR_EXAMPLE={title:'Adamastor — Os Lusíadas, Canto V (Camões, domínio público)',
+ text:`Eu sou aquele oculto e grande Cabo, a quem chamais vós outros Tormentório, que nunca a Ptolomeu, Pompônio, Estrabo, Plínio, e quantos passaram, fui notório. Aqui toda a Africana costa acabo neste meu nunca visto Promontório, que para o Pólo Antártico se estende, a quem vossa ousadia tanto ofende.
+Eu fui dos filhos ásperos da Terra, qual Encelado, Egeu e o Centimano; chamei-me Adamastor, e fui na guerra contra o que vibra os raios de Vulcano. Não que pusesse serra sobre serra, mas conquistando as ondas do Oceano, fui capitão do mar, por onde andava a armada que a Netuno venerava.
+Ó tu, que tens de humano o gesto e o peito, se é verdade que a minha figura não me é mentirosa, e o meu tamanho, e esta minha celeste formosura, a minha tão grande mágoa e dor tamanha, que não podes julgar, se não me vês, pois sabes que o amor é a maior dor, e que a dor de amor é a que mais dói.`};
+export function streamerChannels(players=[],tick=0){
+ return players.filter(p=>p.joined).map((p,i)=>({
+  username:p.username,name:p.name,color:p.color,
+  live:!!p.online,personality:p.personality?.signature||'',
+  viewers:p.online?12+((tick*7+i*13+(p.placed||0))%180):0,
+  title:`${p.username} construindo o livro ao vivo`}));
+}

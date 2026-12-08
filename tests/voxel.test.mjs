@@ -51,3 +51,8 @@ assert.equal(mergeDailyDiary(dia,dia)[0].sessions,2);
 console.log('diarias.test OK');
 assert.ok(app.includes('voxelBubble')&&app.includes('subjetivando'));
 console.log('bolha.test OK');
+import {streamerChannels,ADAMASTOR_EXAMPLE} from '../assets/partida.js';
+assert.ok(ADAMASTOR_EXAMPLE.title.includes('domínio público'));
+assert.ok(streamerChannels(dm.players,dm.tick)[0].viewers>0);
+assert.ok(app.includes('Desligar stream')&&app.includes('Exemplo: Adamastor'));
+console.log('streamer-adamastor.test OK');

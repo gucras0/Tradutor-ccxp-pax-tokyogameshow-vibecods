@@ -51,6 +51,15 @@ A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (se
 
 **FOSS:** tudo código nosso MIT, zero dependência, roda no GitHub Pages; o mod Minetest/Luanti e o plugin Minecraft ficam na pasta `minecraft/`; a inspiração voxel tipo Forma é só ideia — nenhum código ou arte de terceiro foi copiado. KaibanJS, LangGraph.js e OpenAI Agents SDK (MIT) foram avaliados e entraram só como ideias reimplementadas, por peso no Pages leve.
 
+### Resultados (voxel1, medidos)
+
+- Planta voxel: **704 voxels** determinísticos, mundo esparso, sem dependência.
+- Carga sintética: 100 partidas × 20 passos = **70.400 blocos**, 70.400 trechos do livro citados, 11 agentes, em ~100–170 ms nos testes locais.
+- Sala: 7 arquivos de teste verdes. Tradutor: suíte completa verde (672 chaves × 37 línguas, guarani em segundo), abertura ~2,3 KB.
+- APIs streamers: cada jogadora é um canal 🔴 na lateral (espectadores são encenação local dita na tela), botão **⏻ Desligar stream** desliga a partida, e **📖 Exemplo: Adamastor** (Camões, Os Lusíadas, Canto V, domínio público) mostra a obra sem livro nem chave.
+- Ainda falta confirmar na mão da comunidade: visual no Android, chave real, download automático e MP4.
+
+
 ## Próximo
 
 - Corrigir o que a comunidade achar e fechar o que ficar pendente — sem invenção nova por enquanto.

@@ -7,7 +7,7 @@ import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=voxel1';
 import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=voxel1';
 import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=voxel1';
 import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=voxel1';
-import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary,setMatchEnabled,joinApiPlayer,attachBook,mergeDailyDiary,formatPlayTime} from './partida.js?v=voxel1';
+import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary,setMatchEnabled,joinApiPlayer,attachBook,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE} from './partida.js?v=voxel1';
 import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=voxel1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
@@ -1516,11 +1516,11 @@ function renderMatch(){
  layout.append(canvas);
  requestAnimationFrame(()=>{const ctx=canvas.getContext('2d');if(ctx)drawMatch(ctx,m,{camera:state.matchCamera,tick:m.tick})});
  const side=el('aside',null,'match-side');side.setAttribute('aria-live','polite');
- side.append(el('strong','💬 Lateral do delírio'));
+ side.append(el('strong','🔴 APIs streamers — 💬 Lateral do delírio'));
  const players=el('ul',null,'match-players');
  for(const pl of m.players.filter(x=>x.joined)){
   const li=el('li');const who=el('strong',`${pl.username} · ${pl.name}`);who.style.color=pl.color;
-  li.append(who,document.createTextNode(` — ${pl.personality.signature} · ${pl.placed} voxels · ⏱ ${formatPlayTime(pl.playSeconds||0)}`));
+  li.append(who,document.createTextNode(` — ${pl.personality.signature} · ${pl.placed} voxels · ⏱ ${formatPlayTime(pl.playSeconds||0)} · 🔴 ${streamerChannels(m.players,m.tick).find(c=>c.username===pl.username)?.viewers||0} assistindo (encenação)`));
   players.append(li);}
  side.append(players);
  const chat=el('ul',null,'match-chat');
@@ -1530,6 +1530,14 @@ function renderMatch(){
  bubble.title='Streaming das IAs subjetivando';bubble.setAttribute('aria-expanded','true');
  bubble.onclick=()=>{side.hidden=!side.hidden;bubble.setAttribute('aria-expanded',String(!side.hidden));};
  card.insertBefore(bubble,layout);
+ const streamOff=button('⏻ Desligar stream',()=>{state.matchOn=false;setMatchEnabled(m,false);
+  try{localStorage.setItem('tradutor-voxel-on','0')}catch{}if(bgCanvas)bgCanvas.hidden=true;render()});
+ const adamastor=button('📖 Exemplo: Adamastor',()=>{
+  if(!m.players.some(pl=>pl.joined&&pl.online))joinApiPlayer(m,'gemini');
+  attachBook(m,{title:ADAMASTOR_EXAMPLE.title,text:ADAMASTOR_EXAMPLE.text});
+  state.matchOn=true;setMatchEnabled(m,true);matchEvent(m,{progress:15});render()});
+ streamOff.className='secondary';adamastor.className='secondary';
+ card.insertBefore(adamastor,layout);card.insertBefore(streamOff,layout);
  const row=el('div',null,'match-row');
  const cam=el('select');cam.setAttribute('aria-label','Plano de câmera');
  for(const mode of CAMERA_MODES){const o=el('option',CAMERA_LABELS[mode]);o.value=mode;cam.append(o)}

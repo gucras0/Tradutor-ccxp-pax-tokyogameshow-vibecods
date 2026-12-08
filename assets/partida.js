@@ -4,7 +4,7 @@
 // chamada de IA extra e sem gastar a chave da pessoa: o progresso
 // real da tradução é que levanta a obra. Sessão gravável, replay em
 // timelapse e câmera que aprende com o feedback de quem assiste.
-import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime} from './voxel.js?v=voxel1';
+import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE} from './voxel.js?v=voxel1';
 export const MATCH_AGENTS=[
  ['gemini','Gemini','#4285f4'],['chatgpt','ChatGPT','#10a37f'],
  ['nvidia','NVIDIA','#76b900'],['claude','Claude','#d97757'],
@@ -93,7 +93,7 @@ export function attachBook(match,book){
 }
 // On/off da partida voxel: desligada, nenhum bloco, fala ou replay;
 // os jogadores (cada código API é um usuário) saem do mundo.
-export {dailyDiaryEntry,mergeDailyDiary,formatPlayTime};
+export {dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE};
 export function setMatchEnabled(match,on){
  if(!match)return match;match.enabled=!!on;
  for(const p of match.players||[])p.online=!!on&&p.joined!==false;
