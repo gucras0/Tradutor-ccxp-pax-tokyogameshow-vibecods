@@ -41,7 +41,7 @@ await assert.rejects(
 
 // Primeira página KISS: NVIDIA no seletor da chave, chave só na aba.
 const app = readFileSync('assets/app.js', 'utf8');
-assert.ok(app.includes("'gemini','claude','chatgpt','watson','nvidia','muse'"), 'NVIDIA no seletor da primeira página');
+assert.ok(app.includes('apiKeyField')&&app.includes('detectProvider'), 'NVIDIA detectada pelo nvapi- no campo único');
 assert.ok(!/localStorage[^;]*apiKey/.test(app), 'chave fora do localStorage');
 
 // Lista de provedores com NVIDIA nas 37 línguas e nos 37 READMEs.

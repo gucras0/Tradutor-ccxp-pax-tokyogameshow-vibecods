@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=labs7';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs7';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs7';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs7';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs7';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs7';
+import {AI_PROVIDERS,detectProvider} from './providers.js?v=labs8';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs8';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs8';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs8';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs8';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs8';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
 // do professor). Ligada por padrão, ela entra depois da abertura, no
 // idle — o boot não espera por ela; desligada, não carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs7';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs8';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs7`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs8`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -90,7 +90,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs7').then(({CAPAS})=>{
+ import('./capas.js?v=labs8').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -193,7 +193,7 @@ addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.
 // match nasce no ensureMatch() (só ligada/necessária); matchOn é
 // ligado por padrão — só fica desligado quem desligou no botão
 // Minecraft ('0' guardado neste aparelho).
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',teacherParams:{},files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:null,matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false,matchOn:(()=>{try{return localStorage.getItem('tradutor-voxel-on')==='1'}catch{return false}})()};
+const state={scene:window.__scene||0,provider:'',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'',teacherKey:'',teacherProjectId:'',teacherParams:{},files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:null,matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false,matchOn:(()=>{try{return localStorage.getItem('tradutor-voxel-on')==='1'}catch{return false}})()};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
@@ -219,6 +219,20 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textCont
 const noTranslate=node=>{node.classList.add('notranslate');node.setAttribute('translate','no');return node};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 const plural=(n,singular,pluralForm)=>n===1?singular:pluralForm; // concordância de número nas mensagens
+// Um campo só de API: colou a chave, a empresa é detectada pelo
+// formato dela (detectProvider, local, sem sondar ninguém). Sem
+// seletor de empresa. Desconhecida mostra "API ?" e não é chutada.
+function apiKeyField(value,placeholder,apply){
+ const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;
+ key.placeholder=placeholder;key.value=value||'';
+ const status=el('small','');status.setAttribute('aria-live','polite');
+ const sync=()=>{const v=key.value.trim(),id=detectProvider(v);
+  status.textContent=v?(id?'✓ '+AI_PROVIDERS[id].name:'API ?'):'';
+  apply(v,id);};
+ if(value)sync();
+ key.oninput=sync;key.onpaste=()=>setTimeout(sync,0);
+ return[key,status];
+}
 // Perfil do PDF da tela final: 'caseira' é o padrão de sempre (margem
 // espelhada frente/verso, sem sangria — igual ao sem-perfil do layout).
 const pdfExportOptions=()=>({profile:state.pdfProfile,showCreditFooter:state.showCreditFooter});
@@ -340,7 +354,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs7')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs8')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1291,22 +1305,14 @@ function render(){
   refInput.accept=REFERENCE_ACCEPT;
   refInput.setAttribute('aria-label','Upload do glossário e das referências');
   refInput.onchange=()=>{state.files.push(...[...refInput.files].map(file=>({file,role:'referencia'})));render()};
-  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;
-  key.placeholder='Sua chave de API';key.value=state.apiKey;key.oninput=()=>{state.apiKey=key.value.trim();if(state.apiKey.length>=8)apiJoin(state.provider)};key.onpaste=()=>setTimeout(()=>{state.apiKey=key.value.trim();if(state.apiKey)apiJoin(state.provider)},0);
-  const provider=el('select');provider.setAttribute('aria-label','IA da chave');
-  for(const id of ['gemini','claude','chatgpt','watson','nvidia','muse']){const o=el('option',AI_PROVIDERS[id].name);o.value=id;provider.append(o)}
-  provider.value=state.provider;provider.onchange=()=>{state.provider=provider.value;render()};
+  const[key,keyStatus]=apiKeyField(state.apiKey,'Sua chave de API (a empresa é detectada sozinha)',(v,id)=>{const was=state.provider;state.apiKey=v;state.provider=id||'';if(id&&v.length>=8)apiJoin(id);if((was==='watson')!==(id==='watson'))render()});
   const project=el('input');project.autocomplete='off';project.spellcheck=false;
   project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();
   project.setAttribute('aria-label','Project ID do IBM Watson');
   const schoolLabel=el('label');const schoolToggle=el('input');schoolToggle.type='checkbox';schoolToggle.checked=state.school;
   schoolToggle.onchange=()=>{state.school=schoolToggle.checked;render()};
   schoolLabel.append(schoolToggle,document.createTextNode('Escola de agentes (opcional): a IA barata traduz, a forte só corrige o que a auditoria apontar'));
-  const teacherProvider=el('select');teacherProvider.setAttribute('aria-label','IA professora (corrige)');
-  for(const id of ['claude','chatgpt','gemini','watson','nvidia']){const o=el('option',AI_PROVIDERS[id].name);o.value=id;teacherProvider.append(o)}
-  teacherProvider.value=state.teacherProvider;teacherProvider.onchange=()=>{state.teacherProvider=teacherProvider.value;render()};
-  const teacherKey=el('input');teacherKey.type='password';teacherKey.autocomplete='off';teacherKey.spellcheck=false;
-  teacherKey.placeholder='Chave da professora';teacherKey.value=state.teacherKey;teacherKey.oninput=()=>{state.teacherKey=teacherKey.value.trim();if(state.teacherKey.length>=8)apiJoin(state.teacherProvider)};teacherKey.onpaste=()=>setTimeout(()=>{state.teacherKey=teacherKey.value.trim();if(state.teacherKey)apiJoin(state.teacherProvider)},0);
+  const[teacherKey,teacherStatus]=apiKeyField(state.teacherKey,'Chave da professora (empresa detectada sozinha)',(v,id)=>{const was=state.teacherProvider;state.teacherKey=v;state.teacherProvider=id||'';if(id&&v.length>=8)apiJoin(id);if((was==='watson')!==(id==='watson'))render()});
   const teacherProject=el('input');teacherProject.autocomplete='off';teacherProject.spellcheck=false;
   teacherProject.placeholder='Project ID da professora (Watson)';teacherProject.value=state.teacherProjectId;
   teacherProject.oninput=()=>state.teacherProjectId=teacherProject.value.trim();
@@ -1315,22 +1321,23 @@ function render(){
   const goBtn=button('Traduzir — o livro sai na outra língua',()=>{
    if(!state.files.some(x=>x.role==='traduzir')){showStatus('Falta o livro: faça o upload no item 1 aqui em cima.');return}
    if(!state.apiKey){showStatus('Falta sua chave de API: cole aqui em cima. Ela fica só nesta aba e automatiza a tradução inteira.');return}
+   if(!state.provider){showStatus('Não reconheci a empresa dessa chave pelo formato dela. Confira se colou a chave inteira (Gemini, Claude, ChatGPT, NVIDIA, Groq, OpenRouter, DeepSeek, Mistral, xAI ou IBM Watson).');return}
    if(state.provider==='watson'&&!state.watsonProjectId){showStatus('Falta o Project ID do IBM Watson: cole no campo que abriu abaixo da chave. Chave e Project ID ficam só nesta aba.');return}
    if(state.school&&!state.teacherKey){showStatus('Falta a chave da professora: cole a segunda chave ou desligue a escola.');return}
+   if(state.school&&!state.teacherProvider){showStatus('Não reconheci a empresa da chave da professora pelo formato dela. Confira se colou a chave inteira.');return}
    if(state.school&&state.teacherProvider==='watson'&&!state.teacherProjectId){showStatus('Falta a chave da professora: cole a segunda chave ou desligue a escola.');return}
    if(!state.type)state.type='livro';
    go(4);start();
   });
   card.append(el('small','1. Upload do livro'),input,
    el('small','2. Glossário e referências (opcional — livro básico, compêndios, glossário: eles mandam nos termos)'),el('small','Biblioteca em par: suba o mesmo livro ou capítulo nos dois idiomas, marque Par: original e Par: traduzido — ele vira memória e glossário da tradução.'),refInput,
-   el('small','3. Sua chave de API'),provider,key,...(state.provider==='watson'?[el('small','Project ID do IBM Watson (watsonx.ai) — junto da chave, só nesta aba'),project]:[]),
-   schoolLabel,...(state.school?[el('small','Conector guiado: ninguém precisa abrir a Sala de Agentes. Ligue aqui, cole a segunda chave e aperte o mesmo botão amarelo.'),el('small','IA professora (corrige)'),teacherProvider,teacherKey,...(state.teacherProvider==='watson'?[teacherProject]:[]),
+   el('small','3. Sua chave de API'),key,keyStatus,...(state.provider==='watson'?[el('small','Project ID do IBM Watson (watsonx.ai) — junto da chave, só nesta aba'),project]:[]),
+   schoolLabel,...(state.school?[el('small','Conector guiado: ninguém precisa abrir a Sala de Agentes. Ligue aqui, cole a segunda chave e aperte o mesmo botão amarelo.'),el('small','IA professora (corrige)'),teacherKey,teacherStatus,...(state.teacherProvider==='watson'?[teacherProject]:[]),
    (()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json,.txt,.md';
     file.setAttribute('aria-label','Parâmetros do professor (upload)');
     file.onchange=async()=>{const f=file.files?.[0];if(!f)return;
      const {parseTeacherParams}=await load('partida');
      const {params,ignored}=parseTeacherParams(await f.text());state.teacherParams=params;
-     if(params.provider&&['claude','chatgpt','gemini','watson','nvidia'].includes(params.provider))state.teacherProvider=params.provider;
      showStatus(`Parâmetros do professor: ${JSON.stringify(params)}${ignored.length?' · ignorado: '+ignored.join(', '):''}`);render();};
     wrap.append(document.createTextNode('📤 Parâmetros do professor (JSON ou chave=valor; chave de API é ignorada) '),file);return wrap;})()]:[]),
    el('small','4. Língua da tradução'),target,goBtn,
@@ -1339,13 +1346,11 @@ function render(){
   c.append(card,moreOptions('Mais opções: tipo, aprender, exemplo pronto e compartilhar',...ocrToggleNodes(),grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
  }
  if(state.scene===1){
-  const grid=el('div',null,'grid');
-  for(const id of ['gemini','claude','chatgpt','watson','nvidia','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl},'secondary'));
   const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
-  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>{state.apiKey=key.value.trim();if(state.apiKey.length>=8)apiJoin(state.provider)};key.onpaste=()=>setTimeout(()=>{state.apiKey=key.value.trim();if(state.apiKey)apiJoin(state.provider)},0);keyCard.append(key);
+  const[key,keyStatus]=apiKeyField(state.apiKey,'Chave de API (a empresa é detectada sozinha)',(v,id)=>{const was=state.provider;state.apiKey=v;state.provider=id||'';if(id&&v.length>=8)apiJoin(id);if((was==='watson')!==(id==='watson'))render()});keyCard.append(key,keyStatus);
   if(state.provider==='watson'){const project=el('input');project.autocomplete='off';project.spellcheck=false;project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();project.setAttribute('aria-label','Project ID do IBM Watson');keyCard.append(el('small','IBM Watson pede também o Project ID do projeto watsonx.ai:'),project)}
   keyCard.append(el('small','Cole a chave e aperte o botão amarelo Continuar. Sem chave dá para ver tudo; automatizar precisa da sua chave, que fica só nesta aba.'));
-  c.append(keyCard,moreOptions('Mais opções: entrar na IA pelo chat',grid,button(t('login','Já fiz login, continuar'),()=>go(2),'secondary')));
+  c.append(keyCard,moreOptions('Mais opções: entrar na IA pelo chat',button(t('login','Já fiz login, continuar'),()=>go(2),'secondary')));
  }
  if(state.scene===2){
   const t=TYPES[state.type||'livro'];
@@ -1971,7 +1976,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs7',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs8',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

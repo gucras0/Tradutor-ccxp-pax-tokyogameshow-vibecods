@@ -36,7 +36,7 @@ const s=matchSession(m,{title:'livro.txt'});assert.equal(s.engine,'voxel-leve');
 assert.ok(s.players.every(p=>p.username&&p.personality.signature));
 const app=fs.readFileSync(new URL('../assets/app.js',import.meta.url),'utf8');
 const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-assert.ok(app.includes('apiJoin(state.provider)')&&app.includes('onpaste'),'colar API começa');
+assert.ok(app.includes('apiJoin(id)')&&app.includes('onpaste'),'colar API detecta empresa e começa');
 assert.ok(app.includes('match-side')&&app.includes('tradutor-voxel-on'),'lateral + on/off');
 assert.ok(sw.includes("'voxel'"),'voxel no pré-cache offline');
 console.log('voxel.test OK',bp.length,'voxels na planta');
@@ -79,3 +79,15 @@ console.log('lateral-servidor-bots-golly.test OK');
 // experimental começa off
 assert.ok(app.includes("localStorage.getItem('tradutor-voxel-on')==='1'"),'experimental começa off');
 assert.ok(!app.includes("tradutor-voxel-on')!=='0'"),'sem default ligado');
+
+// um campo só: empresa detectada pelo formato da chave
+import {detectProvider} from '../assets/providers.js';
+assert.equal(detectProvider('AIza'+'x'.repeat(35)),'gemini');
+assert.equal(detectProvider('sk-ant-abc12345'),'claude');
+assert.equal(detectProvider('nvapi-abc12345'),'nvidia');
+assert.equal(detectProvider('gsk_abc12345'),'groq');
+assert.equal(detectProvider('sk-or-abc12345'),'openrouter');
+assert.equal(detectProvider('sk-proj-abc123456789'),'chatgpt');
+assert.equal(detectProvider('lixo'),null);
+assert.ok(app.includes('apiKeyField')&&!app.includes("'IA da chave'"),'um campo só, sem seletor de empresa');
+console.log('detecta-empresa.test OK');

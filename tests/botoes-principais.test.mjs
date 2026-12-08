@@ -15,7 +15,7 @@ for (const label of [
   'Mais opções do Aprender: revisar, flashcards, prova, grafo e diagramas',
 ]) assert.ok(app.includes(label), label);
 assert.ok(app.includes("keyCard.append(el('strong','Automação completa com chave de API (opcional)')"), 'chave visível na tela da IA');
-assert.ok(app.includes("chatUrl},'secondary')"), 'login da IA não compete com o amarelo');
+assert.ok(app.includes('apiKeyField')&&!app.includes("'IA da chave'"), 'um campo só de API, empresa detectada, sem várias opções');
 assert.ok(app.includes("MP3 pronto e baixado.'}catch(e){state.status=e.message}render()},'secondary')"), 'MP3 secundário');
 // IA local já carregada não é recusada nas ações do Aprender/anotações
 assert.ok(!/if\(!state\.apiKey\)throw/.test(app), 'sem recusa só por falta de chave');

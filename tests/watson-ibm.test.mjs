@@ -43,7 +43,7 @@ assert.equal(calls.length, 3);
 // Primeira página KISS: Watson no seletor da chave e campo Project ID
 // só quando ele é escolhido; chave e Project ID só na aba.
 const app = readFileSync('assets/app.js', 'utf8');
-assert.ok(app.includes("'gemini','claude','chatgpt','watson','nvidia','muse'"), 'Watson no seletor da primeira página');
+assert.ok(app.includes('apiKeyField')&&app.includes('detectProvider'), 'Watson detectado no campo único, Project ID abre sozinho');
 assert.ok(app.includes("state.provider==='watson'"), 'campo Project ID condicional');
 assert.ok(app.includes('projectId:state.watsonProjectId'), 'Project ID chega ao motor');
 assert.ok(!/localStorage[^;]*watsonProjectId|localStorage[^;]*apiKey/.test(app), 'chave e Project ID fora do localStorage');
