@@ -143,6 +143,7 @@ GitHub Pages מגיש את האתר, המודול והגילוי; מכיוון �
 - [x] בועה צפה 💬 עם שידור של בינות מתסובייקטות; מקורות מדעיים ו-FOSS מוסברים במפת הדרכים
 - [x] API כסטרימריות Minecraft, כפתור כיבוי שידור, דוגמת Adamastor (קמואש, נחלת הכלל)
 - [x] האש API יוצר את העולם (ספק+קוד, לעולם לא המפתח) · העלאת פרמטרי מורה (JSON/מפתח=ערך)
+- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] לבדוק סבב מלא עם מפתח אמיתי ב-Android, מ-PDF עד ספר מודפס
 - [ ] APK/TWA רק אם צריך; תכונה חדשה רק אם הקהילה מבקשת
 

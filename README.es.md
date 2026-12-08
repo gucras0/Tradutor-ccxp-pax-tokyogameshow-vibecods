@@ -143,6 +143,7 @@ El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API públ
 - [x] Burbuja flotante 💬 con streaming de las IAs subjetivando; referencias científicas y FOSS explicados en el roadmap
 - [x] APIs streamers en Minecraft, botón apagar stream, ejemplo Adamastor (Camões, dominio público)
 - [x] El hash de la API crea el mundo (proveedor+código, nunca la clave) · subida de parámetros del profesor (JSON/clave=valor)
+- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Probar una ronda completa con una clave real en Android, del PDF al libro impreso
 - [ ] APK/TWA solo si hace falta; función nueva solo si la comunidad la pide
 

@@ -143,6 +143,7 @@ Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig
 - [x] Svävande bubbla 💬 med streaming av AI:er som subjektiverar; vetenskapliga referenser och FOSS förklarade i färdplanen
 - [x] API:er som Minecraft-streamers, stäng-av-stream-knapp, Adamastor-exempel (Camões, public domain)
 - [x] API-hash skapar världen (leverantör+kod, aldrig nyckeln) · uppladdning av lärarparametrar (JSON/nyckel=värde)
+- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Testa en hel runda med riktig nyckel på Android, från PDF till tryckt bok
 - [ ] APK/TWA bara om det behövs; ny funktion bara om communityn ber om den
 

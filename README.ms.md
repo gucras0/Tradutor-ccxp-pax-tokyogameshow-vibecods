@@ -143,6 +143,7 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 - [x] Gelembung terapung 💬 penstriman AI yang mensubjektivasi; rujukan saintifik dan FOSS diterangkan dalam peta jalan
 - [x] API sebagai penstrim Minecraft, butang matikan strim, contoh Adamastor (Camões, domain awam)
 - [x] Hash API mencipta dunia (penyedia+kod, tidak sekali-kali kunci) · muat naik parameter guru (JSON/kunci=nilai)
+- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Uji pusingan penuh dengan kunci sebenar pada Android, daripada PDF hingga buku bercetak
 - [ ] APK/TWA hanya jika perlu; ciri baharu hanya jika komuniti memintanya
 

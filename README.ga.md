@@ -143,6 +143,7 @@ Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTM
 - [x] Mboilgeog ar snámh 💬 ag sruthú na n-AI ag suibiachtú; tagairtí eolaíocha agus FOSS mínithe sa treochlár
 - [x] API mar shruthaithe Minecraft, cnaipe múch sruth, sampla Adamastor (Camões, fearann poiblí)
 - [x] Cruthaíonn hash API an domhan (soláthraí+cód, go deo an eochair) · uaslódáil paraiméadair múinteora (JSON/eochair=luach)
+- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Babhta iomlán a thástáil le heochair fhíor ar Android, ón PDF go dtí an leabhar clóite
 - [ ] APK/TWA amháin más gá; feidhm nua amháin má iarrann an pobal í
 

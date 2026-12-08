@@ -143,6 +143,7 @@ GitHub Pages سایت، ماژول و کشف را ارائه می‌دهد؛ چ�
 - [x] حباب شناور 💬 با پخش هوش‌ها در حال سوژه‌شدن؛ منابع علمی و FOSS در نقشه راه توضیح داده شده‌اند
 - [x] APIها به‌عنوان استریمر Minecraft، دکمه خاموش‌کردن پخش، نمونه Adamastor (کاموئش، مالکیت عمومی)
 - [x] هش API جهان را می‌سازد (ارائه‌دهنده+کد، هرگز کلید) · بارگذاری پارامترهای استاد (JSON/کلید=مقدار)
+- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] آزمایش یک چرخه کامل با کلید واقعی روی Android، از PDF تا کتاب چاپ‌شده
 - [ ] APK/TWA فقط در صورت نیاز؛ قابلیت جدید فقط اگر جامعه بخواهد
 
