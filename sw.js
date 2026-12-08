@@ -12,13 +12,16 @@ const MODULES = ['acessibilidade', 'api', 'app', 'aprender', 'audiolivro', 'bibl
 const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'ja', 'ru', 'sl', 'uk', 'az', 'it', 'rm', 'fa', 'af', 'zu', 'xh', 'id', 'eo', 'sv', 'ga', 'jv', 'zh-TW', 'hi', 'ko', 'tr', 'vi', 'th', 'pl', 'nl', 'he', 'tup', 'sux', 'ms'];
 const CORE = ['.', 'index.html', 'funcionalidades.html', 'manifest.webmanifest', v('assets/app.css'),
   ...MODULES.map(name => v(`assets/${name}.js`)),
+  // Dicionários das 37 línguas já na instalação (allSettled: um 404
+  // não derruba o resto): offline em guarani/tupi não pode depender
+  // de a pessoa ter aberto naquela língua antes com rede.
+  ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
   'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png',
   v('assets/logo-rubiks-cube-human-rights.svg')];
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
 // ficam de fora — pesados e de rede, dito na tela.
 const SHELL = [...CORE,
-  ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
   'assets/moema-1-chegada.svg', 'assets/moema-2-sala.svg', 'assets/moema-3-cozinha.svg',
   'assets/moema-4-quarto.svg', 'assets/moema-5-saida.svg', 'assets/moema-estatisticas.svg'];
 const CDN_CORE = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'];
@@ -54,7 +57,7 @@ self.addEventListener('fetch', e => {
         const c = res.clone();
         // waitUntil: sem ele o SW pode ser suspenso após responder e
         // o put nunca acontecer.
-        e.waitUntil(caches.open(RUNTIME).then(x => x.put(e.request, c)).catch(() => {}));
+        e.waitUntil?.(caches.open(RUNTIME).then(x => x.put(e.request, c)).catch(() => {}));
       }
       return res;
     })));
@@ -63,13 +66,24 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;
   if (e.request.headers.has('range') || /\.(webm|mp4)(\?|$)/.test(u.pathname)) return;
   if (!/\.(js|css|html|webmanifest|svg|png|json)$/.test(u.pathname) && u.pathname !== '/' && !u.pathname.endsWith('/')) return;
-  e.respondWith(fetch(e.request).then(res => {
-    if (res.ok && res.status === 200) {
-      const c = res.clone();
-      e.waitUntil(caches.open(CACHE).then(x => x.put(e.request, c)).catch(() => {}));
+  // Rede primeiro, mas com teto: rede ruim não pode segurar a tela
+  // esperando a rede morrer se já há cópia no cache. Passou de 3,5s
+  // com cache na mão, serve o cache e atualiza por trás (waitUntil).
+  e.respondWith((async () => {
+    const cached = await caches.match(e.request, { ignoreSearch: true });
+    const network = fetch(e.request).then(res => {
+      if (res.ok && res.status === 200) {
+        const c = res.clone();
+        e.waitUntil?.(caches.open(CACHE).then(x => x.put(e.request, c)).catch(() => {}));
+      }
+      return res;
+    });
+    if (!cached) {
+      try { return await network; }
+      catch { return e.request.mode === 'navigate' ? (await caches.match('index.html')) || Response.error() : Response.error(); }
     }
-    return res;
-  }).catch(async () =>
-    await caches.match(e.request, { ignoreSearch: true }) ||
-    (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error())));
+    e.waitUntil?.(network.catch(() => {}));
+    return Promise.race([network.catch(() => cached),
+      new Promise(resolve => setTimeout(() => resolve(cached), 3500))]);
+  })());
 });

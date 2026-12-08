@@ -46,7 +46,7 @@ assert.match(api, /páginas sem arte embutida extraída/);
 
 // --- SW: put no cache dentro de waitUntil (CDN e mesma origem) ---
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-assert.equal((sw.match(/e\.waitUntil\(caches\.open\(/g) || []).length, 2, 'dois puts com waitUntil');
+assert.equal((sw.match(/e\.waitUntil\?\.\(caches\.open\(/g) || []).length, 2, 'dois puts com waitUntil');
 console.log('revisao-externa2 OK');
 
 // --- abertura: CSS antes do JS, import com catch, keydown aquece ---

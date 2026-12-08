@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=api-fix3';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=api-fix3';
-import { createZip, bytesToBase64 } from './zip.js?v=api-fix3';
-import { exportDocument } from './exportar.js?v=api-fix3';
-import { splitChapters } from './audiolivro.js?v=api-fix3';
-import { AI_PROVIDERS } from './providers.js?v=api-fix3';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=api-fix3';
-import { srdSearchLinks } from './srd.js?v=api-fix3';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=api-fix4';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=api-fix4';
+import { createZip, bytesToBase64 } from './zip.js?v=api-fix4';
+import { exportDocument } from './exportar.js?v=api-fix4';
+import { splitChapters } from './audiolivro.js?v=api-fix4';
+import { AI_PROVIDERS } from './providers.js?v=api-fix4';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=api-fix4';
+import { srdSearchLinks } from './srd.js?v=api-fix4';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -114,6 +114,9 @@ export function parseGlossary(text = '') {
       };
     })
     .filter(term => term.original && term.translation)
+    // Linha separadora de tabela (|---|---|) nunca vira termo, mesmo
+    // se escapar do filtro de linha (ex.: com espaços ou dois-pontos).
+    .filter(term => !(/^[\s:|-]+$/.test(term.original) && /^[\s:|-]+$/.test(term.translation)))
     .filter(term => !(/^(termo( original)?|original)$/i.test(term.original) &&
       /^(tradu[cç][aã]o|translation)$/i.test(term.translation)));
 }
@@ -332,6 +335,62 @@ async function extractPageFonts(page, textContent) {
   return files;
 }
 
+// Caixa de um constructPath do PDF.js 4.x. O formato dos args é
+// [ops, coords, minMax]: ops é a lista de operações (moveTo, lineTo,
+// curveTo, rectangle…), coords os números achatados e minMax a caixa
+// [minX, minY, maxX, maxY] já calculada. Ler coords como pares (x,y)
+// errava: rectangle guarda x, y, largura, altura — a caixa saía torta
+// e a arte de fundo sumia ou deslocava. minMax manda quando existe;
+// sem ele, consome coords operação por operação. Formato novo
+// (args[1][0] = Float32Array com códigos DrawOPS intercalados) também.
+export function constructPathBox(args, matrix, OPS = {}) {
+  const points = [];
+  const add = (x, y) => { if (Number.isFinite(x) && Number.isFinite(y)) points.push([x, y]); };
+  const minMax = args?.[2];
+  if (minMax?.length >= 4 && [...minMax.slice(0, 4)].every(Number.isFinite)) {
+    add(minMax[0], minMax[1]); add(minMax[2], minMax[3]);
+  } else if (Array.isArray(args?.[0]) && args[1] && typeof args[1][0] === 'number') {
+    const coords = args[1]; let k = 0;
+    const take = n => { const v = coords.slice(k, k + n); k += n; return v; };
+    for (const op of args[0]) {
+      if (op === OPS.moveTo || op === OPS.lineTo) { const [x, y] = take(2); add(x, y); }
+      else if (op === OPS.curveTo) { const v = take(6); add(v[0], v[1]); add(v[2], v[3]); add(v[4], v[5]); }
+      else if (op === OPS.curveTo2 || op === OPS.curveTo3) { const v = take(4); add(v[0], v[1]); add(v[2], v[3]); }
+      else if (op === OPS.rectangle) { const [x, y, w, h] = take(4); add(x, y); add(x + w, y + h); }
+      else if (op === OPS.closePath) { /* sem coordenadas */ }
+      else break; // operação desconhecida: não chutar o resto
+    }
+  } else {
+    // DrawOPS intercalado (pdf.js novo): 0 move, 1 linha, 2 curva
+    // cúbica (6), 3 quadrática (4), 4 fecha.
+    const data = args?.[1]?.[0];
+    if (data?.length) for (let k = 0; k < data.length;) {
+      const c = data[k++];
+      if (c === 0 || c === 1) { add(data[k], data[k + 1]); k += 2; }
+      else if (c === 2) { add(data[k], data[k + 1]); add(data[k + 2], data[k + 3]); add(data[k + 4], data[k + 5]); k += 6; }
+      else if (c === 3) { add(data[k], data[k + 1]); add(data[k + 2], data[k + 3]); k += 4; }
+      else if (c === 4) { /* fecha */ }
+      else break;
+    }
+  }
+  if (!points.length) return null;
+  const xs = [], ys = [];
+  for (const [x, y] of points) {
+    xs.push(matrix[0] * x + matrix[2] * y + matrix[4]);
+    ys.push(matrix[1] * x + matrix[3] * y + matrix[5]);
+  }
+  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+}
+
+// page.objs.get sem timeout travava o PDF inteiro se uma imagem nunca
+// resolvesse. 3s e devolve null: quem chama já pula imagem nula.
+export function pageObjectWithTimeout(page, id, timeoutMs = 3000) {
+  return Promise.race([
+    new Promise(resolve => { try { page.objs.get(id, resolve); } catch { resolve(null); } }),
+    new Promise(resolve => setTimeout(() => resolve(null), timeoutMs))
+  ]);
+}
+
 // Arte embutida: operator list + matriz de transformação corrente.
 // Converte para PNG via canvas quando há DOM; sem canvas, registra e avisa.
 export async function extractPageArt(pdfjsLib, page, viewport) {
@@ -353,15 +412,7 @@ export async function extractPageArt(pdfjsLib, page, viewport) {
     else if (fn === OPS.setFillRGBColor) fillColor = [...args];
     else if (fn === OPS.setStrokeRGBColor) strokeColor = [...args];
     else if (fn === OPS.constructPath) {
-      const coords = args[1] || [];
-      if (coords.length >= 4) {
-        const xs = [], ys = [];
-        for (let k = 0; k + 1 < coords.length; k += 2) {
-          xs.push(matrix[0] * coords[k] + matrix[2] * coords[k + 1] + matrix[4]);
-          ys.push(matrix[1] * coords[k] + matrix[3] * coords[k + 1] + matrix[5]);
-        }
-        pendingPath = { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-      }
+      pendingPath = constructPathBox(args, matrix, OPS) || pendingPath;
     }
     else if ((fn === OPS.fill || fn === OPS.stroke || fn === OPS.fillStroke || fn === OPS.closeFillStroke) && pendingPath) {
       const w = pendingPath.x1 - pendingPath.x0, h = pendingPath.y1 - pendingPath.y0;
@@ -391,7 +442,7 @@ export async function extractPageArt(pdfjsLib, page, viewport) {
       const height = Math.hypot(matrix[2], matrix[3]);
       if (width < 24 || height < 24) continue;
       const image = fn === OPS.paintInlineImageXObject ? args[0]
-        : await new Promise(resolve => page.objs.get(args[0], resolve));
+        : await pageObjectWithTimeout(page, args[0]);
       const encoded = image ? await imageToPngBytes(image) : null;
       // Caixa pelos 4 cantos do quadrado unitário transformado.
       const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => [
@@ -705,6 +756,16 @@ export function seamIssues(project = {}) {
   const issues = [];
   const markers = [];
   const paragraphs = new Map();
+  // Cabeçalho/rodapé do livro se repete em todas as páginas: parágrafo
+  // presente em mais de 3 partes é mobília da página, não duplicação
+  // de costura. Conta antes, acusa só duplicado de verdade (≤3 partes).
+  const paragraphParts = new Map();
+  for (const [index, part] of (project.parts || []).entries()) {
+    for (const paragraph of new Set(String(part.translation || '').split(/\n{2,}/).map(item => item.trim()).filter(item => item.length > 80))) {
+      if (!paragraphParts.has(paragraph)) paragraphParts.set(paragraph, new Set());
+      paragraphParts.get(paragraph).add(index);
+    }
+  }
   for (const [index, part] of (project.parts || []).entries()) {
     const found = [...String(part.translation || '').matchAll(/<!-- página (\d+) -->/g)].map(match => Number(match[1]));
     markers.push(...found);
@@ -712,7 +773,7 @@ export function seamIssues(project = {}) {
       if (!found.includes(page)) issues.push(`Costura: parte ${index + 1} sem marcador da página ${page}.`);
     }
     for (const paragraph of String(part.translation || '').split(/\n{2,}/).map(item => item.trim()).filter(item => item.length > 80)) {
-      if (paragraphs.has(paragraph)) issues.push(`Costura: parágrafo duplicado nas partes ${paragraphs.get(paragraph) + 1} e ${index + 1}.`);
+      if (paragraphs.has(paragraph) && paragraphParts.get(paragraph).size <= 3) issues.push(`Costura: parágrafo duplicado nas partes ${paragraphs.get(paragraph) + 1} e ${index + 1}.`);
       else paragraphs.set(paragraph, index);
     }
   }
@@ -957,7 +1018,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true'
       },
-      body: JSON.stringify({ model: chosenModel, max_tokens: 8192, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify({ model: chosenModel, max_tokens: config.maxTokens || 8192, messages: [{ role: 'user', content: prompt }] })
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Claude respondeu ${response.status}.`);
@@ -971,7 +1032,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     const response = await fetchWithRetry(`${base}/ml/v1/text/chat?version=2024-03-14`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ model_id: chosenModel, project_id: projectId, messages: [{ role: 'user', content: prompt }], max_tokens: 8192, temperature: 0.2 })
+      body: JSON.stringify({ model_id: chosenModel, project_id: projectId, messages: [{ role: 'user', content: prompt }], ...(config.maxTokens ? { max_tokens: config.maxTokens } : {}), ...(config.temperature != null ? { temperature: config.temperature } : {}) })
     }, { ...call, networkMessage: 'IBM Watson não respondeu do navegador (conexão ou bloqueio CORS da IBM). Seu trabalho está salvo; tente de novo ou troque de IA.' });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.errors?.[0]?.message || data.message || data.error || `IBM Watson respondeu ${response.status}. Confira o Project ID e a região do projeto.`);
@@ -981,10 +1042,16 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
   }
   const url = endpoint || config.endpoint;
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
+  // Família o/gpt-5 rejeita temperature e pede max_completion_tokens.
+  const reasoningModel = /^(o\d|gpt-5)/i.test(chosenModel || '');
+  const extras = {
+    ...(config.temperature != null && !reasoningModel ? { temperature: config.temperature } : {}),
+    ...(config.maxTokens ? { [reasoningModel ? 'max_completion_tokens' : 'max_tokens']: config.maxTokens } : {})
+  };
   const response = await fetchWithRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-    body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], temperature: 0.2, ...(config.maxTokens ? { max_tokens: config.maxTokens } : {}) })
+    body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], ...extras })
   }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) await fail(response, data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
@@ -1015,6 +1082,71 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum termo do glossário neste trecho.';
   return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${part.source}\n\nTradução atual:\n${part.translation}`;
+}
+
+// Estimativa de custo em faixa, nunca número fingido de exato.
+// Token é estimativa por caracteres (min /5, aprox /4, max /3 —
+// código e língua com acento/dígrafo tokenizam mais denso). Preço:
+// tabela datada; modelo sem preço conhecido devolve custo null e
+// "desconhecido" — preço inventado é pior que preço ausente. Quem
+// sabe o preço do próprio plano injeta options.prices:
+// { [providerOuModelo]: { inputPer1M, outputPer1M, asOf, currency } }.
+export const PRICE_TABLE_AS_OF = '2026-12-07';
+export const MODEL_PRICES = {};
+export function estimateTokenRange(text = '') {
+  const chars = String(text || '').length;
+  return { chars, min: Math.ceil(chars / 5), approx: Math.ceil(chars / 4), max: Math.ceil(chars / 3) };
+}
+export function estimateCallCost({ prompt = '', expectedOutputChars = null, provider = '', model = '', prices = MODEL_PRICES } = {}) {
+  const input = estimateTokenRange(prompt);
+  const output = expectedOutputChars != null ? estimateTokenRange('x'.repeat(expectedOutputChars))
+    : { chars: null, min: Math.round(input.min * 0.8), approx: input.approx, max: Math.round(input.max * 1.3) };
+  const price = prices?.[model] || prices?.[provider] || null;
+  const known = !!(price && Number.isFinite(price.inputPer1M) && Number.isFinite(price.outputPer1M));
+  return {
+    tokens: { input, output,
+      total: { min: input.min + output.min, approx: input.approx + output.approx, max: input.max + output.max } },
+    price: known
+      ? { known: true, inputPer1M: price.inputPer1M, outputPer1M: price.outputPer1M, asOf: price.asOf || PRICE_TABLE_AS_OF, currency: price.currency || 'USD' }
+      : { known: false, asOf: PRICE_TABLE_AS_OF },
+    costRange: known ? {
+      min: (input.min * price.inputPer1M + output.min * price.outputPer1M) / 1e6,
+      max: (input.max * price.inputPer1M + output.max * price.outputPer1M) / 1e6,
+      currency: price.currency || 'USD'
+    } : null,
+    note: known ? 'faixa estimada; preço da tabela datada pode ter mudado'
+      : 'preço desconhecido nesta tabela: só a faixa de tokens é estimada'
+  };
+}
+// Custo do loop verificar-corrigir antes de gastar: chamadas mínimas
+// = partes com problema numa rodada; máximas = rodadas do teto. A
+// correção local (rodada 0) é grátis e não entra.
+export function estimateLoopCost(project = {}, options = {}) {
+  const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 2));
+  const failing = (project.parts || []).map((part, index) => ({ part, index,
+    issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues : [] }))
+    .filter(item => item.issues.length);
+  const fixer = options.teacher?.provider ? options.teacher : options;
+  const perCall = failing.map(item => estimateCallCost({
+    prompt: buildFixPrompt(item.part, item.issues, project.glossary || [], options),
+    provider: fixer.provider || '', model: fixer.model || '', prices: options.prices || MODEL_PRICES }));
+  const sum = (list, pick) => list.reduce((acc, item) => acc + pick(item), 0);
+  const tokens = {
+    min: sum(perCall, c => c.tokens.total.min),
+    approx: sum(perCall, c => c.tokens.total.approx),
+    max: sum(perCall, c => c.tokens.total.max) * Math.max(1, maxRounds)
+  };
+  const known = perCall.length > 0 && perCall.every(c => c.price.known);
+  return {
+    calls: { min: failing.length ? failing.length : 0, max: failing.length * maxRounds },
+    failingParts: failing.length, maxRounds, tokens,
+    price: { known, asOf: perCall[0]?.price.asOf || PRICE_TABLE_AS_OF },
+    costRange: known ? { min: sum(perCall, c => c.costRange.min),
+      max: sum(perCall, c => c.costRange.max) * Math.max(1, maxRounds),
+      currency: perCall[0].costRange.currency } : null,
+    note: known ? 'faixa estimada do loop; preço datado pode ter mudado'
+      : 'preço desconhecido nesta tabela: só a faixa de tokens/chamadas é estimada'
+  };
 }
 
 export async function verifyFixLoop(project, options = {}) {
@@ -1062,7 +1194,18 @@ export async function verifyFixLoop(project, options = {}) {
     if (!improved) break;
   }
   const issues = current.flatMap(item => item.issues.map(issue => `Parte ${item.index + 1}: ${issue}`));
-  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, maxRounds, issues };
+  // Motivo do roteamento registrado: professora ligada é sobrescrita
+  // da pessoa sobre a IA que traduziu; sem escola, a mesma IA corrige.
+  const teacherOverride = options.teacher?.provider
+    ? { provider: options.teacher.provider, model: options.teacher.model || null,
+        reason: options.teacher.reason || 'escola de agentes ligada pela pessoa', at: new Date().toISOString() }
+    : null;
+  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, maxRounds, issues,
+    estimate: estimateLoopCost(project, options),
+    routing: { fixer: teacherOverride ? 'professora' : 'mesma-ia',
+      reason: teacherOverride ? 'professora corrige só o que a auditoria apontou'
+        : 'sem escola ligada: a IA que traduziu corrige',
+      override: teacherOverride } };
   return project.verifyFix;
 }
 
@@ -1098,10 +1241,13 @@ export async function researchOnlineSources(query, options = {}) {
   };
   const jobs = [
     (async () => {
+      // try por idioma: pt falhando não pode impedir en de rodar.
       for (const lang of ['pt', 'en']) {
-        const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`;
-        const data = await (await fetchFn(url)).json();
-        for (const item of data?.query?.search || []) add(item.title, `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(item.title.replaceAll(' ', '_'))}`, String(item.snippet || '').replace(/<[^>]+>/g, ''), 'catalogo');
+        try {
+          const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`;
+          const data = await (await fetchFn(url)).json();
+          for (const item of data?.query?.search || []) add(item.title, `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(item.title.replaceAll(' ', '_'))}`, String(item.snippet || '').replace(/<[^>]+>/g, ''), 'catalogo');
+        } catch { /* idioma fora do ar: o outro continua */ }
       }
     })(),
     (async () => {
@@ -1359,7 +1505,7 @@ if (typeof window !== 'undefined') {
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
-    englishResidueIssues, seamIssues, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
+    englishResidueIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
     provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }

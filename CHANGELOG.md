@@ -1,5 +1,19 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Revisão externa 3 + custo em faixa e roteamento registrado
+
+- **Arte não trava o PDF:** `page.objs.get` ganhou timeout de 3s (`pageObjectWithTimeout`); imagem que nunca resolve devolve `null` e é pulada, em vez de segurar a extração inteira.
+- **Glossário:** linha separadora de tabela (`|---|---|`, com dois-pontos/espaços) nunca vira termo — filtro na linha e reforço depois do parse.
+- **`constructPath` no formato do pdf.js 4.x:** os args são `[ops, coords, minMax]`; ler `coords` como pares (x,y) errava a caixa (rectangle guarda x, y, largura, altura). Agora `constructPathBox` usa o `minMax` quando existe, consome as coordenadas operação por operação sem ele, e aceita o formato novo DrawOPS intercalado.
+- **`temperature`/`max_tokens` opcionais por provedor:** campo ausente não vai no corpo; endpoint custom desconhecido não recebe nenhum dos dois, e família o/gpt-5 não recebe `temperature` (e usa `max_completion_tokens` quando há teto). Quem aceita continua igual (NVIDIA/Watson 0.2 + 8192, Claude teto obrigatório).
+- **Seam sem falso positivo:** cabeçalho/rodapé repetido em mais de 3 partes é mobília da página, não parágrafo duplicado; duplicado em até 3 partes continua acusado.
+- **Wikipédia por idioma:** `try/catch` dentro do laço — pt falhando não impede en de rodar.
+- **Service worker:** dicionários das 37 línguas entram no pré-cache da instalação (`allSettled`, um 404 não derruba o resto; manifesto já estava), e o network-first ganhou teto de 3,5s — com cópia no cache, rede ruim não segura a tela; atualiza por trás via `waitUntil`.
+- **`#stage`/`#goat` não são código morto:** são o palco da skin visual novel (filme da Moema), ligados só quando a skin está ativa. Mantidos de propósito.
+- **Estimativa de custo em faixa:** `estimateTokenRange` (min /5, aprox /4, max /3 caracteres), `estimateCallCost` e `estimateLoopCost` (chamadas mínimas = partes com problema numa rodada, máximas = teto de rodadas; correção local grátis fora). Preço vem de tabela datada (`PRICE_TABLE_AS_OF`); modelo sem preço conhecido devolve custo `null` e diz desconhecido — preço inventado não entra. Quem sabe o preço do próprio plano injeta `options.prices`.
+- **Roteamento do loop registrado:** `project.verifyFix` guarda a estimativa e o motivo — professora ligada é sobrescrita da pessoa (provedor, modelo, motivo e data registrados), sem escola a mesma IA corrige e isso também fica dito.
+- Cache `api-fix4`, teste novo `revisao-externa3.test.mjs` (49 arquivos de teste).
+
 ## 07/12/2026 — Revisão externa 2: imagem 1bpp, aviso resumido, professora keyless, SW waitUntil
 
 - **Imagem preto-e-branco (1 bit por pixel) não apaga mais:** o PDF.js entrega `GRAYSCALE_1BPP` empacotado (8 pixels por byte, linha com stride `ceil(largura/8)`, bit ligado = branco) e a extração lia 1 byte por pixel — tudo depois do primeiro oitavo da arte virava branco. Agora desempacota bit a bit (buffer desempacotado continua aceito) e imagem `bitmap` do PDF.js também é recolocada.
