@@ -1,3 +1,11 @@
+## 1.1 final — 08/12/2026 — fechamos o produto
+
+**Problema:** o Gustavo declarou o fechamento (“fechamos o produto”, fecha como 1.1 final). Faltava o ritual: tradução total dos textos novos, versão final declarada em todo lugar e pacotes desktop remontados.
+**Decisão:** versão única `1.1` (cache `?v=1.1`, sem build interno); tela básica ligada ao dicionário próprio das 37 línguas com seletor português/guarani/inglês primeiro e RTL hebraico; 48 frases novas traduzidas nas 36 línguas além do português (792 chaves no total); READMEs nas 37 línguas declarando 1.1 final; manifesto intacto. Alternativa descartada: manter `labsNN` como interno — ele pediu sair.
+**Testes:** `ci-local` verde, teste de consistência de versão travando código/READMEs/docs.
+**Limite honesto:** teste de campo no Android/Kindle real e casos de falante seguem como validação da comunidade; não fingidos como feitos.
+**EN:** 1.1 final closing — single 1.1 version, basic screen in all 37 languages (pt/gn/en first, Hebrew RTL), desktop packages rebuilt, manifesto untouched; real-device field test remains community validation.
+
 ## labs58 — 08/12/2026 — revisão completa
 
 Conferida no código real: SW sem multilingue no CORE procedia (basico já estava; navegação já era network-first com waitUntil — palpite da leitura parcial). CORE_ESSENTIAL + trava CI. RTL já agrupava corridas LTR; teste “AC 15”/“2d6 + 3” trava. Vertex global e fila ordenada já certos. 429 com reserva agora gira sem dormir. Gateway corporativo limpo e auditoria.json sem chave entraram. Audiolivro guarda rate/pitch. Roadmap: mascaramento LGPD, TMX/TBX na carga. Descartados: SSO/SAP direto no navegador, colaboração ao vivo, OCR 300dpi em lote no Android.
@@ -24,9 +32,8 @@ English during development (see the ritual notice below).
 
 ## Aviso do ritual — código primeiro, tradução total só no fechamento
 
-**PT:** O produto em desenvolvimento voltou para a **versão 1.1**. Os rótulos
-`labsNN` (hoje build interno `labs65`) são só build/cache interno — **não são
-versão final** e não devem ser declarados como tal. Durante o
+**PT:** O produto fechou na **versão 1.1 final** em 08/12/2026. Os rótulos
+`labsNN` foram build/cache interno do desenvolvimento e saíram no fechamento. Durante o
 desenvolvimento, documentação nova ou alterada e textos novos de interface
 são escritos **só em português e inglês**. A tradução total para as 37
 línguas do projeto, os READMEs nas 37 línguas, os pacotes desktop remontados

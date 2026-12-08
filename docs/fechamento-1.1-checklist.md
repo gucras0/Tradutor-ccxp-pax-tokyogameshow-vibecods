@@ -1,8 +1,8 @@
-# Fechamento da versão 1.1 — checklist (rascunho)
+# Fechamento da versão 1.1 final — checklist
 
-> **Rascunho.** A versão 1.1 só fecha quando o Gustavo disser
-> “fechamos o produto”. Até lá isto é só a lista do que falta conferir.
-> / Draft only — 1.1 closes when Gustavo says so.
+> **Fechado em 08/12/2026** por decisão do Gustavo (“fechamos o produto”).
+> Itens de campo abaixo seguem como validação da comunidade.
+> / Closed 2026-12-08 by Gustavo; field items remain community validation.
 
 ## Antes de fechar / Before closing
 

@@ -1,6 +1,10 @@
 # Roadmap — Tradutor de Livros RPG
 
-## Build atual (08/12/2026, labs65)
+## Versão 1.1 final (08/12/2026) — fechamos o produto
+
+- [x] **Fechamento 1.1 final:** decisão do Gustavo em 08/12/2026. Tradução total dos textos novos nas 37 línguas, pacotes desktop remontados na versão final, versão única `1.1` sem build interno. / 1.1 final closing: full translation of new texts into the 37 languages, desktop packages rebuilt, single 1.1 version.
+
+## Histórico — build labs65 (08/12/2026)
 
 - [x] **Versão única (labs65):** revisão da Grok apontou `labs44` × `labs64`; conferido no código, os imports já estavam todos em `labs64` (ela leu raw antigo de `multilingue.js`) — o divergente real era a documentação declarando build `labs44`. Tudo unificado no build novo `labs65` (imports, SW, READMEs pt/en, docs de estado atual; pacotes desktop seguem `labs44` até o fechamento, dito sem fingir), com teste de consistência de versão no CI barrando divergência futura. Voltar pra `labs44` como ela propôs seria regredir o cache. / Single build labs65 everywhere; Grok read a stale raw, docs were the real divergence; CI now locks version consistency; desktop packages stay labs44 until closing, stated plainly.
 
