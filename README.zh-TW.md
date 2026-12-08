@@ -143,6 +143,7 @@ GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執
 - [x] 漂浮氣泡 💬 直播 AI 主體化；科學參考與 FOSS 在路線圖中說明
 - [x] API 作為 Minecraft 實況主，關閉直播按鈕，Adamastor 範例（卡蒙斯，公有領域）
 - [x] API 雜湊創建世界（提供商+代碼，永不用金鑰）· 上傳教師參數（JSON/鍵=值）
+- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] 在 Android 上用真實金鑰測試完整流程，從 PDF 到印刷成書
 - [ ] 只有需要時才做 APK/TWA；只有社群要求，才新增功能
 
