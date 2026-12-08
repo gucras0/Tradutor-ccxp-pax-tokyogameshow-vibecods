@@ -6,7 +6,7 @@
 export const VOXEL_MATERIALS={
  grass:'#5da24a',stone:'#7d7d7d',cobble:'#6b6b6b',quartz:'#ece5d8',
  brick:'#96543f',sand:'#d9c9a3',glass:'#bfe3ea',planks:'#b08a4f',
- log:'#6b4a2b',leaves:'#3e7d32',glow:'#f4c542',roof:'#4a3421',
+ log:'#6b4a2b',wood:'#9c6b3f',leaves:'#3e7d32',glow:'#f4c542',roof:'#4a3421',
  water:'#3b6fd2',gold:'#f2c93c',books:'#7a4a2b',flower:'#d23b3b',
  path:'#8d857c',purple:'#6c3ce9'};
 export const voxelKey=(x,y,z)=>`${x},${y},${z}`;
@@ -17,13 +17,14 @@ export function inVoxelBounds(w,x,y,z){
  return x>=0&&y>=0&&z>=0&&x<w.width&&y<w.height&&z<w.depth;
 }
 export function setVoxel(w,x,y,z,material='stone',owner=''){
+ if(!Number.isFinite(x)||!Number.isFinite(y)||!Number.isFinite(z))return false;
  x|=0;y|=0;z|=0;
  if(!inVoxelBounds(w,x,y,z))return false;
  if(!material){w.cells.delete(voxelKey(x,y,z));return true;}
  w.cells.set(voxelKey(x,y,z),{x,y,z,material,owner});
  return true;
 }
-export const getVoxel=(w,x,y,z)=>w.cells.get(voxelKey(x|0,y|0,z|0))||null;
+export const getVoxel=(w,x,y,z)=>Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(z)?w.cells.get(voxelKey(x|0,y|0,z|0))||null:null;
 // Aplica operações de um jogador (código API = usuário). Operação
 // fora do mundo ou sem dono é recusada, sem derrubar o resto.
 export function applyVoxelOps(w,ops=[],player=null){
@@ -116,7 +117,7 @@ export function voxelBlueprint(){
   ...voxelBox(17,3,14,1,2,1,'quartz'),op(17,5,14,'glow'),
   ...voxelGear(8,6,11,2,'gold'),
   ...voxelTree(3,1,14),...voxelTree(20,1,15),
-  ...voxelStairs(6,1,13,3,'stone'),
+  ...voxelStairs(6,1,13,3,'wood'),
   op(5,2,12,'flower'),op(12,2,12,'flower'),op(15,2,16,'glow'),
  ];
  const seen=new Map();
@@ -174,8 +175,10 @@ export function playersFromCodes(agents,codes){
    position:{x:2+i*2,y:1,z:19},personality:personalityFor(name,code)};
  });
 }
-function shade(hex,f){
- const n=parseInt(String(hex).slice(1),16);
+export function shade(hex,f){
+ let h=String(hex).replace(/^#/,'');
+ if(/^[0-9a-fA-F]{3}$/.test(h))h=[...h].map(c=>c+c).join('');
+ const n=parseInt(h,16);
  if(Number.isNaN(n))return hex;
  const c=v=>Math.max(0,Math.min(255,Math.round(v*f)));
  return `rgb(${c(n>>16&255)},${c(n>>8&255)},${c(n&255)})`;
@@ -183,32 +186,46 @@ function shade(hex,f){
 // Desenho isométrico leve: ordena por profundidade, pula cubo com
 // as três faces visíveis tampadas e desenha os jogadores no mundo.
 export function drawVoxels(ctx,world,players=[],{width=640,height=360,tick=0,camera='iso'}={}){
- const cells=[...world.cells.values()].sort((a,b)=>a.x+a.z-b.x-b.z||a.y-b.y);
  const tw=Math.max(10,Math.min(30,width/26)),th=tw/2;
  const sway=camera==='mosca'?Math.sin(tick/2)*16:camera==='orbita'?Math.sin(tick/3)*22:0;
  const ox=width/2+sway,oy=height*.86;
  const proj=(x,y,z)=>[ox+(x-z)*tw/2,oy+(x+z)*th/2-y*th*1.55];
+ // vidro é transparente: não tampa a face do vizinho
+ const opaqueAt=(x,y,z)=>{const v=getVoxel(world,x,y,z);
+  return !!v&&v.material!=='glass';};
+ const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
+  ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  ctx.closePath();ctx.fill();};
+ // blocos e jogadores numa fila só, ordenada por profundidade:
+ // quem está atrás é desenhado antes (e pode ficar escondido),
+ // quem está na frente, depois — ninguém fica sempre por cima.
+ const queue=[
+  ...[...world.cells.values()].map(b=>({depth:b.x+b.z,y:b.y,block:b})),
+  ...players.filter(p=>p.online&&p.position&&
+    Number.isFinite(p.position.x)&&Number.isFinite(p.position.y)&&
+    Number.isFinite(p.position.z))
+   .map(p=>({depth:p.position.x+p.position.z,y:p.position.y,player:p})),
+ ].sort((a,b)=>a.depth-b.depth||a.y-b.y);
  let drawn=0;
- for(const b of cells){
-  if(getVoxel(world,b.x,b.y+1,b.z)&&getVoxel(world,b.x+1,b.y,b.z)&&getVoxel(world,b.x,b.y,b.z+1))continue;
+ for(const item of queue){
+  if(item.player){
+   const p=item.player;
+   const [cx,cy]=proj(p.position.x,p.position.y+1,p.position.z);
+   ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(cx,cy-th,Math.max(5,tw*.34),0,Math.PI*2);ctx.fill();
+   ctx.fillRect(cx-tw*.22,cy-th,tw*.44,th*1.15);
+   ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.textAlign='center';
+   ctx.fillText(p.username,cx,cy+th*1.7);
+   continue;
+  }
+  const b=item.block;
+  if(opaqueAt(b.x,b.y+1,b.z)&&opaqueAt(b.x+1,b.y,b.z)&&opaqueAt(b.x,b.y,b.z+1))continue;
   const [cx,cy]=proj(b.x,b.y,b.z);
   if(cx<-tw||cx>width+tw||cy<-tw*2||cy>height+tw)continue;
-  const base=VOXEL_MATERIALS[b.material]||'#999';
-  const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
-   ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
-   ctx.closePath();ctx.fill();};
+  const base=VOXEL_MATERIALS[b.material]||'#999999';
   poly([[cx,cy-th],[cx+tw/2,cy-th/2],[cx,cy],[cx-tw/2,cy-th/2]],shade(base,1.18));
   poly([[cx-tw/2,cy-th/2],[cx,cy],[cx,cy+th],[cx-tw/2,cy+th/2]],shade(base,.82));
   poly([[cx+tw/2,cy-th/2],[cx,cy],[cx,cy+th],[cx+tw/2,cy+th/2]],shade(base,.62));
   drawn++;
- }
- for(const p of players){
-  if(!p.online)continue;
-  const [cx,cy]=proj(p.position.x,p.position.y+1,p.position.z);
-  ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(cx,cy-th,Math.max(5,tw*.34),0,Math.PI*2);ctx.fill();
-  ctx.fillRect(cx-tw*.22,cy-th,tw*.44,th*1.15);
-  ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.textAlign='center';
-  ctx.fillText(p.username,cx,cy+th*1.7);
  }
  return drawn;
 }
@@ -303,15 +320,19 @@ export function parseTeacherParams(text=''){
   }
  }
  const allowed={provider:'provider',provedor:'provider',model:'model',modelo:'model',
-  temperature:'temperature',temperatura:'temperature',maxTokens:'maxTokens',
+  temperature:'temperature',temperatura:'temperature',maxtokens:'maxTokens',
   max_tokens:'maxTokens',style:'style',estilo:'style',subject:'subject',
   materia:'subject',language:'language',idioma:'language',
   reinforcement:'reinforcement',reforco:'reinforcement'};
  const params={},ignored=[];
- for(const [k,v] of Object.entries(obj||{})){
-  const key=allowed[k];
-  if(!key){ignored.push(k);continue;}
-  if(key==='temperature'){const n=Number(v);if(n>=0&&n<=2)params.temperature=n;else ignored.push(k);}
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))return{params,ignored};
+ for(const [k,v] of Object.entries(obj)){
+  const key=allowed[String(k).toLowerCase()];
+  // só string/number entra: boolean/null/objeto/array é ignorado,
+  // nunca virado texto ("[object Object]", "true"...)
+  if(!key||(typeof v!=='string'&&typeof v!=='number')){ignored.push(k);continue;}
+  if(key==='temperature'){const n=typeof v==='string'&&!v.trim()?NaN:Number(v);
+   if(n>=0&&n<=2)params.temperature=n;else ignored.push(k);}
   else if(key==='maxTokens'){const n=parseInt(v,10);if(n>0&&n<=200000)params.maxTokens=n;else ignored.push(k);}
   else params[key]=String(v).slice(0,120);
  }
@@ -362,6 +383,6 @@ export function stepAutomaton(auto,{maxCells=400}={}){
 export function automatonVoxels(auto,{origin={x:0,y:1,z:0}}={}){
  return [...auto.cells].map(key=>{
   const [x,z]=key.split(',').map(Number);
-  return {x:origin.x+x,y:origin.y,z:origin.z+z,material:'light'};
+  return {x:origin.x+x,y:origin.y,z:origin.z+z,material:'glow'};
  });
 }
