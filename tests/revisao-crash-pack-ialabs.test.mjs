@@ -1,4 +1,4 @@
-// Revisão externa (labs36): crash cena 4, pack sem projeto, IA Labs,
+// Revisão externa (labs37): crash cena 4, pack sem projeto, IA Labs,
 // corrida do agentEvent, blob do caderno e versão única.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,8 +31,8 @@ test('caderno A4 revoga o blob depois de abrir', () => {
   assert.ok(app.includes('setTimeout(()=>URL.revokeObjectURL(url),60000)'));
 });
 
-test('versão labs36 casada index x app', () => {
-  assert.ok(idx.includes('assets/app.css?v=labs36'));
-  assert.ok(idx.includes("import('./assets/app.js?v=labs36')"));
+test('versão labs37 casada index x app', () => {
+  assert.ok(idx.includes('assets/app.css?v=labs37'));
+  assert.ok(idx.includes("import('./assets/app.js?v=labs37')"));
   assert.ok(!app.includes('?v=labs33'));
 });

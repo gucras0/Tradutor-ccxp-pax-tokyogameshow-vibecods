@@ -1,3 +1,10 @@
+## ?v=labs37 — Service worker: cache exato e erro de rede (08/12/2026)
+
+- **Cache exato primeiro:** a busca no cache agora procura a URL com o `?v=` atual antes de ignorar a query. Com duas versões guardadas (transição de versão), a busca sem query devolvia a primeira que achava — que podia ser a velha. O `ignoreSearch` continua como reserva offline: só com versão anterior guardada, ela ainda abre em vez de tela morta.
+- **Erro HTTP não ganha do cache:** 404/502/503 rápido não rejeita o `fetch`, então a página de erro vencia a cópia salva no `Promise.race`. Agora, com cópia na mão, erro HTTP vira falha e quem responde é o cache; sem cópia, a resposta de erro segue pra tela, sem fingir sucesso.
+- **Versão:** index, módulos, htmls e testes casados em `labs37`.
+- **Testes:** `tests/revisao-sw-cache.test.mjs` (5 testes de comportamento do `sw.js`) trava as duas correções.
+
 ## ?v=labs36 — Gemini: chave AQ. e modelo novo (08/12/2026)
 
 - **Chave nova detectada:** desde 28/05/2026 o AI Studio emite chave de autorização começando com `AQ.`; o campo único agora reconhece `AQ.…` como Gemini (a antiga `AIza…` continua valendo), sem sondar empresa nenhuma. A chave já ia no cabeçalho `x-goog-api-key` — que é o jeito certo pra chave AQ., nunca Bearer nem na URL — e isso ficou travado em teste. Prefixo `gemini:` também força a empresa, igual às outras.

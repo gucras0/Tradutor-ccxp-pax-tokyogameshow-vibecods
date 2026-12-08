@@ -1,0 +1,95 @@
+// Revisão sw.js: (1) cache exato (?v= atual) antes do ignoreSearch —
+// com duas versões guardadas, a busca sem query devolvia a velha;
+// (2) erro HTTP rápido (404/502/503) não ganha do cache no race —
+// fetch não rejeita em erro HTTP, então a página de erro respondia
+// no lugar da cópia salva.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const swSrc = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const ORIGIN = 'https://exemplo.github.io';
+const BASE = ORIGIN + '/Tradutor/assets/app.js';
+
+function loadSw({ entries = [], fetchImpl }) {
+  // entries: [[url, texto], ...] na ordem de inserção do cache
+  const store = new Map(entries);
+  const handlers = {};
+  const sandbox = {
+    console, URL, Response, setTimeout, clearTimeout,
+    location: { origin: ORIGIN, href: ORIGIN + '/Tradutor/sw.js?v=labs37' },
+    fetch: fetchImpl,
+    caches: {
+      open: async () => ({ add: async () => {}, put: async () => {} }),
+      keys: async () => [], delete: async () => true,
+      match: async (arg, opts) => {
+        const url = typeof arg === 'string' ? new URL(arg, ORIGIN + '/Tradutor/').href : arg.url;
+        if (!opts?.ignoreSearch) {
+          const hit = store.get(url);
+          return hit === undefined ? undefined : new Response(hit);
+        }
+        const path = new URL(url).pathname;
+        for (const [k, v] of store) if (new URL(k).pathname === path) return new Response(v);
+        return undefined;
+      },
+    },
+    self: {
+      location: { origin: ORIGIN, href: ORIGIN + '/Tradutor/sw.js?v=labs37' },
+      addEventListener: (type, fn) => { handlers[type] = fn; },
+      skipWaiting: async () => {}, clients: { claim: async () => {} },
+    },
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(swSrc, sandbox);
+  return async url => {
+    let promised;
+    const request = { method: 'GET', url, mode: 'cors', headers: new Map() };
+    handlers.fetch({ request, respondWith: p => { promised = p; }, waitUntil: () => {} });
+    return promised;
+  };
+}
+const offline = async () => { throw new TypeError('offline'); };
+
+test('cache exato vence: duas versões guardadas, serve a do ?v= pedido', async () => {
+  const dispatch = loadSw({
+    entries: [[BASE + '?v=labs36', 'velho'], [BASE + '?v=labs37', 'atual']],
+    fetchImpl: offline,
+  });
+  const r = await dispatch(BASE + '?v=labs37');
+  assert.equal(await r.text(), 'atual');
+});
+
+test('ignoreSearch continua como reserva offline (só versão velha guardada)', async () => {
+  const dispatch = loadSw({ entries: [[BASE + '?v=labs36', 'velho']], fetchImpl: offline });
+  const r = await dispatch(BASE + '?v=labs37');
+  assert.equal(await r.text(), 'velho');
+});
+
+test('503 rápido da rede não ganha do cache', async () => {
+  const dispatch = loadSw({
+    entries: [[BASE + '?v=labs37', 'do-cache']],
+    fetchImpl: async () => new Response('erro do servidor', { status: 503 }),
+  });
+  const r = await dispatch(BASE + '?v=labs37');
+  assert.equal(r.status, 200);
+  assert.equal(await r.text(), 'do-cache');
+});
+
+test('404 sem cache segue pra tela (não finge sucesso)', async () => {
+  const dispatch = loadSw({
+    entries: [],
+    fetchImpl: async () => new Response('não achei', { status: 404 }),
+  });
+  const r = await dispatch(BASE + '?v=labs37');
+  assert.equal(r.status, 404);
+});
+
+test('rede boa continua vencendo o cache', async () => {
+  const dispatch = loadSw({
+    entries: [[BASE + '?v=labs37', 'do-cache']],
+    fetchImpl: async () => new Response('da-rede', { status: 200 }),
+  });
+  const r = await dispatch(BASE + '?v=labs37');
+  assert.equal(await r.text(), 'da-rede');
+});

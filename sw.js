@@ -70,12 +70,21 @@ self.addEventListener('fetch', e => {
   // esperando a rede morrer se já há cópia no cache. Passou de 3,5s
   // com cache na mão, serve o cache e atualiza por trás (waitUntil).
   e.respondWith((async () => {
-    const cached = await caches.match(e.request, { ignoreSearch: true });
+    // URL exata primeiro (?v= atual); ignoreSearch só como reserva
+    // offline — senão, com duas versões no cache, a busca devolve a
+    // primeira que achar, que pode ser a velha.
+    const cached = (await caches.match(e.request)) || (await caches.match(e.request, { ignoreSearch: true }));
     const network = fetch(e.request).then(res => {
       if (res.ok && res.status === 200) {
         const c = res.clone();
         e.waitUntil?.(caches.open(CACHE).then(x => x.put(e.request, c)).catch(() => {}));
+        return res;
       }
+      // 404/502/503 rápido não rejeita o fetch: sem isto, a página
+      // de erro ganhava do cache no Promise.race. Com cópia na mão,
+      // erro HTTP vira falha e quem responde é o cache; sem cópia,
+      // a resposta de erro segue pra tela (não fingir sucesso).
+      if (cached) throw new Error('http-' + res.status);
       return res;
     });
     if (!cached) {
