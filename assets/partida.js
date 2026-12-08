@@ -44,14 +44,15 @@ export function matchEvent(match,{phase='traduzir',part=0,total=0,progress=0,tex
  const target=Math.max(match.blocks.length,Math.round(Math.min(100,progress)/100*96));
  while(match.blocks.length<target){
   const i=match.blocks.length;
-  match.blocks.push({x:i%8,y:Math.floor(i/8),agent:Math.floor(i/8)%MATCH_AGENTS.length,layer:Math.floor(i/8)});
+  match.blocks.push({x:i%8,y:Math.floor(i/8),agent:Math.floor(i/8)%MATCH_AGENTS.length,layer:Math.floor(i/8),excerpt:match.book?match.book.excerpts[Math.floor(i/8)%match.book.excerpts.length]:''});
  }
  match.layer=match.blocks.length?match.blocks[match.blocks.length-1].layer:0;
  match.agent=match.layer%MATCH_AGENTS.length;
  const agent=MATCH_AGENTS[match.agent];
- const line=pick(MATCH_LINES[phase]||MATCH_LINES.traduzir,match.tick+part);
+ const excerpt=match.book?match.book.excerpts[match.layer%match.book.excerpts.length]:'';
+ const line=(excerpt?`Minha camada, do livro: “${excerpt}” `:'' )+pick(MATCH_LINES[phase]||MATCH_LINES.traduzir,match.tick+part);
  match.chat=[{agent:agent[1],color:agent[2],text:line},...match.chat].slice(0,6);
- match.events.push({t:Date.now(),phase,part,total,progress:Math.round(progress),blocks:match.blocks.length,agent:agent[1],line});
+ match.events.push({t:Date.now(),phase,part,total,progress:Math.round(progress),blocks:match.blocks.length,agent:agent[1],line,excerpt});
  if(phase==='pronto'||progress>=100)match.done=true;
  return match;
 }
@@ -81,7 +82,7 @@ export function pickCamera(weights,seed=0){
 }
 export function matchSession(match,{title='livro'}={}){
  return {kind:'escola-partida-ao-vivo',version:1,title,exportedAt:new Date().toISOString(),
-  agents:MATCH_AGENTS.map(a=>a[1]),events:match.events,blocks:match.blocks.length,done:match.done};
+  agents:MATCH_AGENTS.map(a=>a[1]),events:match.events,blocks:match.blocks.length,done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
 }
 export function matchYoutubeText(session){
  return `Título: As IAs construindo um prédio enquanto traduzem um livro — partida ao vivo da Escola de Agentes\n\n`+
@@ -174,4 +175,63 @@ export function loadTest({matches=50,eventsPerMatch=40}={}){
  const ms=Date.now()-start;
  return {matches,events:matches*eventsPerMatch,blocks,chat,ms,
   ok:ms<2000&&chat<=matches*6};
+}
+
+// --- Automação de pano de fundo: sem botão extra, livro obrigatório ---
+export function bookExcerpts(text='',max=24){
+ const clean=String(text).replace(/\s+/g,' ').trim();
+ if(!clean)return[];
+ const parts=clean.split(/(?<=[.!?…])\s+/).map(s=>s.trim()).filter(s=>s.length>=24);
+ const out=[];const step=Math.max(1,Math.floor(parts.length/max));
+ for(let i=0;i<parts.length&&out.length<max;i+=step)out.push(parts[i].slice(0,160));
+ return out.length?out:[clean.slice(0,160)];
+}
+// Sem livro (título + informação do livro), a partida não começa.
+export function startBackgroundMatch(book){
+ if(!book?.title||!String(book.text||'').trim())return null;
+ const excerpts=bookExcerpts(book.text);
+ if(!excerpts.length)return null;
+ const m=createMatch();m.book={title:book.title,excerpts};m.auto=true;
+ runTutorial(createMatch()); // elas aprendem a jogar antes, sozinhas
+ return m;
+}
+export function pickVideoMime(isSupported){
+ for(const mime of ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'])
+  if(isSupported?.(mime))return mime;
+ return '';
+}
+export function timelapsePlan(events=[],{seconds=12}={}){
+ const n=Math.max(1,events.length);
+ return events.map((e,i)=>({at:Math.round(i/n*seconds*1000),progress:e.progress??Math.round((i+1)/n*100)}));
+}
+export async function recordTimelapse(canvas,match,{seconds=8,Recorder=globalThis.MediaRecorder}={}){
+ if(!canvas?.captureStream||!Recorder)return null;
+ const mime=pickVideoMime(t=>Recorder.isTypeSupported?.(t));
+ if(!mime)return null;
+ const rec=new Recorder(canvas.captureStream(30),{mimeType:mime});const chunks=[];
+ rec.ondataavailable=e=>e.data?.size&&chunks.push(e.data);
+ const stopped=new Promise(r=>rec.onstop=r);
+ const replay=createMatch();replay.book=match.book;
+ rec.start(200);const t0=Date.now();
+ for(const step of timelapsePlan(match.events,{seconds})){
+  const wait=t0+step.at-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));
+  matchEvent(replay,{phase:'traduzir',progress:step.progress});
+  drawMatch(canvas.getContext('2d'),replay,{width:canvas.width,height:canvas.height,tick:replay.tick});
+ }
+ await new Promise(r=>setTimeout(r,400));rec.stop();await stopped;
+ return {blob:new Blob(chunks,{type:mime}),ext:mime.includes('mp4')?'mp4':'webm',mime};
+}
+// Prova de construção em larga escala: muitas partidas, 11 agentes,
+// milhares de blocos citando o livro, tempo medido no aparelho.
+export function scaleProof({matches=100,steps=20}={}){
+ const book={title:'prova.txt',text:'A escola constrói em larga escala com informação do livro. Cada camada cita um trecho obrigatoriamente. Ninguém fica pra trás na obra.'};
+ const t0=Date.now();let blocks=0,events=0,excerpts=0;const agents=new Set();
+ for(let i=0;i<matches;i++){const m=startBackgroundMatch(book);
+  for(let j=0;j<steps;j++)matchEvent(m,{phase:j===steps-1?'pronto':'traduzir',progress:(j+1)/steps*100});
+  blocks+=m.blocks.length;events+=m.events.length;
+  excerpts+=m.blocks.filter(b=>b.excerpt).length;
+  m.blocks.forEach(b=>agents.add(b.agent));
+  if(!m.done||m.chat.length>6)throw new Error('prova de escala falhou');}
+ const ms=Date.now()-t0;
+ return {matches,steps,blocks,events,excerpts,agents:agents.size,ms,ok:ms<3000&&excerpts===blocks&&agents.size===MATCH_AGENTS.length};
 }
