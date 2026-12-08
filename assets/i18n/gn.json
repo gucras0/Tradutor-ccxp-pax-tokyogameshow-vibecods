@@ -673,5 +673,6 @@
  "y118": "Pohýi ñeha'ã",
  "learnMore": "Eikuaa hetave",
  "gollyExplain": "API oñembojehe'a va'ekue peteĩteĩ oiko ñembosaráiha: ikódigo ha'e usuario ha voxel mundo ra'ỹi (hash). Bot Golly ha'e autómata celular vevúi (Game of Life B3/S23, Golly ra'anga): célula kuéra heñói ha omano tembiapo ári regla simple rupi. Oñepyrũ hendýva, vevúi, ndoiporuí clave; embogue ON/OFF rupive. Ñomongeta ha stream ykére ha'e encenación local aranduka guive.",
- "freeApis": "API gratis techapyrã oñeha'ã hag̃ua (ema'ẽ límite peteĩteĩ sitio-pe): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Embojehe'a clave API campo-pe añónte; opyta ko pestaña-pe añónte."
+ "freeApis": "API gratis techapyrã oñeha'ã hag̃ua (ema'ẽ límite peteĩteĩ sitio-pe): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Embojehe'a clave API campo-pe añónte; opyta ko pestaña-pe añónte.",
+ "phaseName": "Fase: API Tekoveha Mente Hospital — ñangareko, reforço positivo ha ñembosaráiha kuéra pytu'u mbo'ehao (encenación local)."
 }
