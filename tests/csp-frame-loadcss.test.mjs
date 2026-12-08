@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const idx = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
-test('CSP frame-src só a própria origem no site básico, sem YouTube/Spotify', () => {
-  assert.ok(idx.includes("frame-src 'self';"));
+test('CSP frame-src própria origem + YouTube da música, sem Spotify', () => {
+  assert.ok(idx.includes("frame-src 'self' https://www.youtube.com;"));
   assert.ok(!/frame-src[^;"]*spotify/.test(idx), 'Spotify segue só link');
 });
 

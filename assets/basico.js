@@ -307,6 +307,36 @@ if (typeof document !== 'undefined') {
       controller = null;
     }
   });
+  // Fundo: um CD da banda de cada vez + música rolando, fora do
+  // caminho crítico (idle/interação), um player só, texto opaco por
+  // cima. ON/OFF discreto no rodapé; escolha guardada no aparelho.
+  let music = null, coverTimer = null;
+  const musicBtn = $('musica');
+  const startBackground = async () => {
+    if (music) return;
+    try {
+      const [{ CAPAS }, { createMusic }] = await Promise.all([
+        import('./capas.js?v=labs48'), import('./musica.js?v=labs48')]);
+      let i = Math.floor(Math.random() * CAPAS.length);
+      const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
+      paint();
+      coverTimer = setInterval(() => { if (!document.hidden) paint(); }, 8000);
+      music = createMusic({});
+      const on = localStorage.getItem('tradutor-musica') !== 'off';
+      music.setEnabled(on);
+      musicBtn.textContent = on ? '🎵 música: ligada' : '🎵 música: desligada';
+    } catch { musicBtn.textContent = '🎵 música: indisponível'; }
+  };
+  musicBtn.addEventListener('click', async () => {
+    await startBackground();
+    if (!music) return;
+    const on = !music.enabled;
+    music.setEnabled(on);
+    localStorage.setItem('tradutor-musica', on ? 'on' : 'off');
+    musicBtn.textContent = on ? '🎵 música: ligada' : '🎵 música: desligada';
+  });
+  if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
+  else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
     addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs48', { updateViaCache: 'none' }).catch(() => {}));
 }

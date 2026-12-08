@@ -12,11 +12,12 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
   'id="assistente"', 'id="progresso"', 'id="parar"', 'id="baixar"'])
   assert.ok(index.includes(need), 'index sem ' + need);
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
-for (const banned of ['assets/app.js', 'musica', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
+for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
 assert.ok(index.includes('assets/basico.js?v=labs48'));
+assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto');
-assert.ok(fs.statSync('assets/basico.js').size < 20000, 'basico enxuto');
+assert.ok(fs.statSync('assets/basico.js').size < 23000, 'basico enxuto');
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
