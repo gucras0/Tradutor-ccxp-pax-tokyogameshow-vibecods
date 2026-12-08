@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=labs11';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs11';
-import { createZip, bytesToBase64 } from './zip.js?v=labs11';
-import { exportDocument } from './exportar.js?v=labs11';
-import { splitChapters } from './audiolivro.js?v=labs11';
-import { AI_PROVIDERS } from './providers.js?v=labs11';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs11';
-import { srdSearchLinks } from './srd.js?v=labs11';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=labs12';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs12';
+import { createZip, bytesToBase64 } from './zip.js?v=labs12';
+import { exportDocument } from './exportar.js?v=labs12';
+import { splitChapters } from './audiolivro.js?v=labs12';
+import { AI_PROVIDERS } from './providers.js?v=labs12';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs12';
+import { srdSearchLinks } from './srd.js?v=labs12';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -139,6 +139,17 @@ export function plausibleGlossaryTerms(text = '') {
   // cara de glossário, senão é fonte oficial, não lista de termos.
   const glossaryLines = lines.filter(l => l.length <= 110 && !/[.!?]$/.test(l) && /[,;\t|]/.test(l)).length;
   return plausible.length >= 1 && glossaryLines >= lines.length / 2 ? plausible : [];
+}
+
+// PDF de referência só é glossário pronto com cabeçalho explícito de
+// glossário: PDF cheio de tabelas curtas com vírgula/pipe (livro de
+// regras) não pode pular a geração do glossário a partir da fonte
+// oficial. Arquivo tabular (.csv/.tsv/.md/.txt) segue como antes.
+export function glossaryTermsFromReference(text = '', filename = '') {
+  if (/\.pdf$/i.test(String(filename || '')) &&
+      !/(gloss[aá]rio|glossary|termo\s+original|original\s*[,;|\t]\s*(tradu|translation)|termo\s*[,;|\t]\s*(tradu|translation))/i.test(String(text || '')))
+    return [];
+  return plausibleGlossaryTerms(text);
 }
 
 export function normalizeGlossary(glossary = []) {
@@ -919,18 +930,25 @@ export function automateProject(project) {
 // ela não define os dela — provedor diferente com modelo alheio quebra.
 // O resto (timeout, retry, fetch de teste) é da chamada e continua.
 export function providerCallOptions(base = {}, override = {}, prompt) {
-  const { provider, apiKey, model, endpoint, projectId, teacher, ...call } = base || {};
+  const { provider, apiKey, model, endpoint, projectId, teacher, params, temperature, maxTokens, ...call } = base || {};
   // Professora sem chave (local/keyless) também é professora: basta
   // declarar o provider. Exigir apiKey fazia ela cair calada na
   // config da aluna (modelo/endpoint/chave alheios).
   const own = override && override.provider ? override : base;
+  // Parâmetros do professor (upload) valem de verdade: model,
+  // temperature e maxTokens podem vir no topo ou dentro de params.
+  // Os da aluna nunca vazam pra professora (temperature/maxTokens
+  // saem de `call` acima e só voltam se forem da própria chamada).
+  const ownParams = own?.params && typeof own.params === 'object' ? own.params : {};
   return {
     ...call,
     provider: own?.provider,
     apiKey: own?.apiKey,
-    model: own?.model,
+    model: own?.model || ownParams.model,
     endpoint: own?.endpoint,
     projectId: own?.projectId,
+    temperature: own?.temperature ?? ownParams.temperature,
+    maxTokens: own?.maxTokens ?? ownParams.maxTokens,
     prompt
   };
 }
@@ -1011,12 +1029,20 @@ function truncatedError(name, reason) {
   return providerError(`${name} cortou a resposta no limite de tamanho (${reason}). O trecho é grande demais para uma chamada: traduza em partes menores. Nada foi aceito como pronto.`, { code: 'truncated' });
 }
 
-export async function translateWithProvider({ provider, apiKey, model, endpoint, projectId, prompt, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal } = {}) {
+export async function translateWithProvider({ provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal } = {}) {
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
   if (!apiKey) throw new Error('Falta a chave de API da IA escolhida.');
-  const chosenModel = model || config.defaultModel;
+  const chosenModel = model || params?.model || config.defaultModel;
+  // Override da pessoa (parâmetros do professor) vence o padrão da
+  // empresa; sem override, fica o padrão de sempre.
+  const tempOverride = temperature ?? params?.temperature;
+  const maxOverride = maxTokens ?? params?.maxTokens;
+  const effTemp = Number.isFinite(Number(tempOverride)) && tempOverride != null && tempOverride !== ''
+    ? Math.min(2, Math.max(0, Number(tempOverride))) : config.temperature;
+  const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
+    ? Math.min(200000, Math.floor(Number(maxOverride))) : config.maxTokens;
   const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal };
   const fail = async (response, message) => {
     if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true });
@@ -1027,7 +1053,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...((effTemp != null || effMax) ? { generationConfig: { ...(effTemp != null ? { temperature: effTemp } : {}), ...(effMax ? { maxOutputTokens: effMax } : {}) } } : {}) })
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`);
@@ -1045,7 +1071,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true'
       },
-      body: JSON.stringify({ model: chosenModel, max_tokens: config.maxTokens || 8192, messages: [{ role: 'user', content: prompt }] })
+      body: JSON.stringify({ model: chosenModel, max_tokens: effMax || 8192, ...(effTemp != null ? { temperature: effTemp } : {}), messages: [{ role: 'user', content: prompt }] })
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Claude respondeu ${response.status}.`);
@@ -1059,7 +1085,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     const response = await fetchWithRetry(`${base}/ml/v1/text/chat?version=2024-03-14`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ model_id: chosenModel, project_id: projectId, messages: [{ role: 'user', content: prompt }], ...(config.maxTokens ? { max_tokens: config.maxTokens } : {}), ...(config.temperature != null ? { temperature: config.temperature } : {}) })
+      body: JSON.stringify({ model_id: chosenModel, project_id: projectId, messages: [{ role: 'user', content: prompt }], ...(effMax ? { max_tokens: effMax } : {}), ...(effTemp != null ? { temperature: effTemp } : {}) })
     }, { ...call, networkMessage: 'IBM Watson não respondeu do navegador (conexão ou bloqueio CORS da IBM). Seu trabalho está salvo; tente de novo ou troque de IA.' });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.errors?.[0]?.message || data.message || data.error || `IBM Watson respondeu ${response.status}. Confira o Project ID e a região do projeto.`);
@@ -1076,8 +1102,8 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
   // Família o/gpt-5 rejeita temperature e pede max_completion_tokens.
   const reasoningModel = /^(o\d|gpt-5)/i.test(chosenModel || '');
   const extras = {
-    ...(config.temperature != null && !reasoningModel ? { temperature: config.temperature } : {}),
-    ...(config.maxTokens ? { [reasoningModel ? 'max_completion_tokens' : 'max_tokens']: config.maxTokens } : {})
+    ...(effTemp != null && !reasoningModel ? { temperature: effTemp } : {}),
+    ...(effMax ? { [reasoningModel ? 'max_completion_tokens' : 'max_tokens']: effMax } : {})
   };
   const response = await fetchWithRetry(url, {
     method: 'POST',
@@ -1242,20 +1268,36 @@ export async function verifyFixLoop(project, options = {}) {
 
 export async function automateTranslation(project, options = {}) {
   if (options.targetLanguage) project.targetLanguage = options.targetLanguage;
-  const results = [];
-  for (const [index, part] of (project.parts || []).entries()) {
-    if (part.translation && !options.retranslate) {
-      results.push({ part: index + 1, skipped: true });
-      continue;
+  const parts = project.parts || [];
+  const results = new Array(parts.length);
+  const pending = [];
+  parts.forEach((part, index) => {
+    if (part.translation && !options.retranslate) results[index] = { part: index + 1, skipped: true };
+    else pending.push(index);
+  });
+  // Pool pequeno: 2 partes em paralelo por padrão (metade do tempo
+  // de espera de rede), 1 se a pessoa/chave gratuita pedir
+  // (options.concurrency), teto 3 pra não estourar limite de RPM.
+  // Ordem final das partes não muda: resultado guarda o índice.
+  const concurrency = Math.max(1, Math.min(3, Math.floor(Number(options.concurrency)) || 2));
+  let cursor = 0, failure = null;
+  const worker = async () => {
+    while (!failure && cursor < pending.length) {
+      const index = pending[cursor++];
+      const part = parts[index];
+      try {
+        options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo' });
+        const prompt = buildPrompt(part, project.glossary || [], options);
+        const translation = await translateWithProvider(providerCallOptions(options, null, prompt));
+        if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
+        const saved = setTranslation(project, index, translation);
+        results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
+        options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
+      } catch (error) { failure = failure || error; }
     }
-    options.onProgress?.({ part: index + 1, total: project.parts.length, status: 'traduzindo' });
-    const prompt = buildPrompt(part, project.glossary || [], options);
-    const translation = await translateWithProvider({ ...options, prompt });
-    if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
-    const saved = setTranslation(project, index, translation);
-    results.push({ part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues });
-    options.onProgress?.({ part: index + 1, total: project.parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
-  }
+  };
+  await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, worker));
+  if (failure) throw failure;
   const loop = await verifyFixLoop(project, options);
   return { results, loop, automation: automateProject(project) };
 }
@@ -1537,6 +1579,6 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, translatedPages, exportPdfBook, makeBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }
