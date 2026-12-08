@@ -1,3 +1,10 @@
+## ?v=labs30 — Formulário do falante + soberania no ponto único (08/12/2026)
+
+- **Formulário do falante** (`formulario-falante.html`, offline, sem rede): quem fala escreve frase + tradução revisada, glossário, variante e nota; casos ficam neste aparelho, exporta `casos.jsonl` revisado (com `revisadoPor`/`revisadoEm`) ou rascunho, importa JSONL existente, edita/apaga. Sem nome de quem revisou, não sai como revisado.
+- **Soberania ligada no ponto único de saída:** `translateWithProvider` e o TTS do audiolivro chamam `assertEgressUrl` com o endereço real antes de qualquer fetch — livro restrito/só local não sai nem por chamada direta. Só loopback é local: LAN (192.168…) sai do aparelho e também é barrada.
+- **CI:** auditoria de egress (fetch novo fora da lista justificada barra), `qualidade.js` com sha256 esperado igual nos dois repos, script axe/Playwright pronto (sem dependência instalada, diz que não rodou).
+- **Cobertura honesta** em `docs/COBERTURA.md`: sem casos revisados por falante, língua é experimental.
+
 ## ?v=labs29 — CI, adaptador de API e navegador
 
 - **CI que roda na mão e no GitHub igual:** `node ci-local.mjs` faz sintaxe de todo `assets/*.js`, os 23 testes do `qualidade.js`, a suíte inteira, versão única index × assets e CSP mínima. O workflow (`.github/workflows/ci.yml`, Node 22) chama o mesmo roteiro. Honestidade: o arquivo do workflow ainda não sobe pelo conector (403) — sobe pela interface do GitHub; o `ci-local.mjs` já vai no repo e prova o mesmo localmente.
