@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs34';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs34';
-import { createZip, bytesToBase64 } from './zip.js?v=labs34';
-import { exportDocument } from './exportar.js?v=labs34';
-import { splitChapters } from './audiolivro.js?v=labs34';
-import { AI_PROVIDERS } from './providers.js?v=labs34';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs34';
-import { srdSearchLinks } from './srd.js?v=labs34';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs34';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs35';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs35';
+import { createZip, bytesToBase64 } from './zip.js?v=labs35';
+import { exportDocument } from './exportar.js?v=labs35';
+import { splitChapters } from './audiolivro.js?v=labs35';
+import { AI_PROVIDERS } from './providers.js?v=labs35';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs35';
+import { srdSearchLinks } from './srd.js?v=labs35';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs35';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -980,7 +980,7 @@ export function automateProject(project) {
 // ela não define os dela — provedor diferente com modelo alheio quebra.
 // O resto (timeout, retry, fetch de teste) é da chamada e continua.
 export function providerCallOptions(base = {}, override = {}, prompt) {
-  const { provider, apiKey, model, endpoint, projectId, teacher, params, temperature, maxTokens, ...call } = base || {};
+  const { provider, apiKey, model, endpoint, projectId, teacher, alternate, params, temperature, maxTokens, ...call } = base || {};
   // Professora sem chave (local/keyless) também é professora: basta
   // declarar o provider. Exigir apiKey fazia ela cair calada na
   // config da aluna (modelo/endpoint/chave alheios).
@@ -1310,7 +1310,7 @@ export async function verifyFixLoop(project, options = {}) {
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
       try { fixed = await translateWithProvider(providerCallOptions(options, fixer, prompt)); aiCalls++; }
-      catch { aiCalls++; continue; }
+      catch (err) { aiCalls++; if (err?.code === 'aborted') throw err; continue; }
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };
       const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues;
@@ -1382,7 +1382,7 @@ export async function automateTranslation(project, options = {}) {
           try { return await translateWithProvider(providerCallOptions(options, null, prompt)); }
           catch (error) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
-              return translateWithProvider(providerCallOptions({ ...options, ...options.alternate, alternate: null }, null, prompt));
+              return translateWithProvider(providerCallOptions(options, options.alternate, prompt));
             if (error?.code !== 'truncated' || depth >= 3) throw error;
             const paras = source.split(/\n{2,}/);
             if (paras.length < 2) throw error;
@@ -1700,7 +1700,8 @@ const methods = {
   automateProject: ({ project }) => ({ project, ...automateProject(project) }),
   buildFixPrompt: ({ part, issues, glossary, options }) => buildFixPrompt(part, issues, glossary, options),
   aiProviders: () => AI_PROVIDERS,
-  buildGlossaryPrompt: ({ originalText, officialText }) => buildGlossaryPrompt(originalText, officialText),
+  buildGlossaryPrompt: ({ originalText, officialText, onlineSources, targetLanguage }) =>
+    buildGlossaryPrompt(originalText, officialText, onlineSources, targetLanguage),
   translatedPages: ({ project }) => translatedPages(project),
   splitMarkdownChapters: ({ project }) => splitMarkdownChapters(project),
   exportMarkdownZip: ({ project }) => { const result = exportMarkdownZip(project); return { chapters: result.chapters, files: result.files, zipBase64: bytesToBase64(result.zipBytes) }; }
@@ -1741,12 +1742,19 @@ if (typeof window !== 'undefined') {
 export function providerRotation(providers = [], failures = {}) {
   return [...providers].sort((a, b) => (failures[a] || 0) - (failures[b] || 0));
 }
-export async function translateWithRotation(attempts = [], run) {
-  const failures = {}; let lastError;
-  for (const attempt of providerRotation(attempts.map(a => a.provider), {}).map(p => attempts.find(a => a.provider === p))) {
+export async function translateWithRotation(attempts = [], run, failures = {}) {
+  let lastError;
+  // Rodízio por índice, não por nome: duas chaves da mesma empresa
+  // são tentativas distintas (find por provider pegava sempre a 1ª).
+  // failures entra de fora: quem já falhou antes vai pro fim da fila.
+  const order = providerRotation(attempts.map((_, i) => i),
+    Object.fromEntries(attempts.map((a, i) => [i, failures[a.provider] || 0])));
+  for (const idx of order) {
+    const attempt = attempts[idx];
     try { return { result: await run(attempt), provider: attempt.provider, failures }; }
     catch (e) {
       lastError = e; failures[attempt.provider] = (failures[attempt.provider] || 0) + 1;
+      if (e?.code === 'aborted') throw e;
       if (!/429|limite|quota|rate/i.test(String(e?.message || e))) throw e;
     }
   }
@@ -1766,5 +1774,15 @@ export function calibrateEstimate(estimated, actual) {
 }
 export function applyCalibration(estimate, factor = 1) {
   const f = Math.min(3, Math.max(0.33, factor || 1));
-  return { ...estimate, tokens: estimate.tokens ? { min: Math.round(estimate.tokens.min * f), max: Math.round(estimate.tokens.max * f) } : estimate.tokens, calibration: f };
+  // Dois formatos de tokens: faixa direta {min,approx,max} (loop) e
+  // {input,output,total} (livro/chamada). Escalar só min/max do
+  // segundo gerava NaN e apagava input/output/total.
+  const scale = r => r && Number.isFinite(r.min)
+    ? { ...r, min: Math.round(r.min * f), ...(r.approx != null ? { approx: Math.round(r.approx * f) } : {}), max: Math.round(r.max * f) }
+    : r;
+  const tokens = !estimate?.tokens ? estimate?.tokens
+    : estimate.tokens.total
+      ? { input: scale(estimate.tokens.input), output: scale(estimate.tokens.output), total: scale(estimate.tokens.total) }
+      : scale(estimate.tokens);
+  return { ...estimate, tokens, calibration: f };
 }

@@ -1,3 +1,13 @@
+## ?v=labs35 — Revisão do api.js: Parar, reserva, calibração, rodízio (08/12/2026)
+
+- **Parar tradução vale no loop:** o botão ⏹ agora atravessa o verificar-corrigir — antes o erro `aborted` era engolido pelo `catch` e o loop seguia corrigindo as próximas partes.
+- **Chave de reserva sem vazamento:** no 429, a reserva entra pelo isolamento do `providerCallOptions` — modelo, endpoint e Project ID da principal (Watson/Cloudflare/local) não vazam mais pra outra empresa.
+- **Calibração sem NaN:** `applyCalibration` entende os dois formatos de tokens (faixa direta do loop e `input/output/total` do livro/chamada); antes o segundo virava `{min: NaN, max: NaN}` e apagava os campos.
+- **Rodízio por índice:** duas chaves da mesma empresa são tentativas distintas (antes o `find` por nome pegava sempre a primeira), e as falhas anteriores entram na conta pra quem já falhou ir pro fim da fila.
+- **Glossário completo no postMessage:** `buildGlossaryPrompt` agora leva também as fontes online e a língua-alvo.
+- **Versão:** index, módulos, htmls e testes casados em `labs35` (o descasamento labs32 × labs33 × labs34 apontado na revisão já tinha sido fechado; agora sobe tudo junto pra ninguém instanciar módulo duplicado).
+- **Testes:** `tests/revisao-api-verify-alternate.test.mjs` trava as cinco correções.
+
 ## ?v=labs34 — Crash da cena 4, pack, IA Labs, agentEvent e blob (08/12/2026)
 
 - **Crash corrigido:** chegar na cena final sem tipo escolhido (`state.type` nulo) quebrava o `render()` inteiro em `TYPES[null].hint`; e livro/aprender ganhavam um cartão de dica repetido. Agora a dica só entra pra mangá/quadrinhos, legenda segue com a oficina, e sem tipo nada quebra.
