@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://translate.google.com https://translate.googleapis.com;style-src 'self' 'unsafe-inline' https://www.gstatic.com;font-src 'self' data: https://cdn.jsdelivr.net;img-src 'self' data: blob: https:;media-src 'self' blob: https:;connect-src https: http:;frame-src 'none';worker-src 'self' blob:;object-src 'none';base-uri 'self';form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tradutor de Livros RPG — funcionalidades, sem história</title>
-<meta name="description" content="Cada funcionalidade do Tradutor de Livros RPG explicada direto, sem história. No final, o botão da união soviética leva à versão funcional.">
+<title>Tradutor de Livros RPG — funcionalidades, explicação direta</title>
+<meta name="description" content="Cada funcionalidade do Tradutor de Livros RPG explicada direto. O padrão é utilitário, a visual novel é skin opcional e o botão da união soviética alterna entre a explicação e o tradutor.">
 <meta name="theme-color" content="#17243d">
 <style>
 *{box-sizing:border-box}
@@ -37,13 +37,13 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 <main>
 <div class="langbox"><label id="language-label" for="language">Selecione seu idioma</label><select id="language" class="notranslate" translate="no" aria-label="Língua"></select></div>
 <h1 data-i18n="f1">Tradutor de Livros RPG — funcionalidades</h1>
-<p class="lead" data-i18n="f2">São duas versões do mesmo site: esta, <strong>sem história</strong>, só explica; a outra, <strong>com história</strong>, é a funcional, onde você traduz e aprende. Sem visual novel, sem personagens, sem música aqui: só o que cada funcionalidade faz, direto. O <strong>botão da união soviética</strong> alterna entre as duas: aperta aqui, no final desta página, e vai para a versão funcional; aperta de novo lá, nos créditos, e volta para cá.</p>
-<p data-i18n="f3">O site roda no navegador, no GitHub Pages, sem instalar nada. A mecânica (extrair, diagramar, conferir, exportar) roda no seu aparelho. A tradução vem da sua IA, com a sua chave, ou de modelo local opcional. Só upload de arquivo — sem Scribd, Drive ou link de livro protegido.</p>
+<p class="lead" data-i18n="f2">O padrão é direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — <strong>“Traduzir — o livro sai na outra língua”</strong>. A visual novel é uma skin opcional. Esta página explica cada funcionalidade direto, sem personagens nem música. O <strong>botão da união soviética</strong> alterna: aperta aqui, no final desta página, e volta ao tradutor; aperta de novo lá, nos créditos, e volta para cá.</p>
+<p data-i18n="f3">Roda no navegador, no GitHub Pages, sem instalar — Web, Android e iOS — em 37 línguas. No computador também há pacotes desktop no GitHub: Linux .deb (Synaptic/apt), openSUSE/Fedora .rpm, Windows .zip e macOS .app. A mecânica (extrair, diagramar, conferir, exportar) roda no seu aparelho. A tradução vem da sua IA, com a sua chave, ou de modelo local opcional. Só upload de arquivo — sem Scribd, Drive ou link de livro protegido.</p>
 <nav class="toc" aria-label="Índice das funcionalidades">
 <a href="#livro" data-i18n="f4">Livro de RPG</a><a href="#manga" data-i18n="f5">Mangá e comic</a><a href="#legenda" data-i18n="f6">Legendas</a><a href="#aprender" data-i18n="f7">Aprender</a><a href="#glossario" data-i18n="f8">Glossário</a><a href="#biblioteca" data-i18n="f9">Biblioteca e memória</a><a href="#revisao" data-i18n="f10">Revisão</a><a href="#leitor" data-i18n="f11">Leitor e dicionário</a><a href="#exportar" data-i18n="f12">Exportar e ouvir</a><a href="#ia" data-i18n="f13">IA e chave</a><a href="#srd" data-i18n="f100">SRDs de RPG abertos oficiais</a><a href="#juridico" data-i18n="f14">Referência jurídica</a><a href="#privacidade" data-i18n="f15">Privacidade, acessibilidade e offline</a><a href="#roadmap" data-i18n="f89">Roadmap</a>
 </nav>
 <section id="livro"><h2 data-i18n="f16">Traduzir livro de RPG</h2>
-<p data-i18n="f17">Você sobe o PDF, marca o que é para <strong>Traduzir</strong> e o que é <strong>Referência</strong> (livro básico, compêndios, traduções oficiais da linha), escolhe qualquer língua escrita livremente — inclusive língua indígena pouco conhecida — e aperta <strong>“Estou com sorte”</strong>.</p>
+<p data-i18n="f17">Você sobe o livro, o glossário e as referências opcionais (livro básico, compêndios, traduções oficiais da linha), cola a sua chave, escolhe qualquer língua escrita livremente — inclusive língua indígena pouco conhecida — e aperta um botão só: <strong>“Traduzir — o livro sai na outra língua”</strong>. “Estou com sorte” continua existindo como opção simples nas telas seguintes; não é o caminho único.</p>
 <ul>
 <li data-i18n="f18">Extração página por página no navegador, com colunas, tabelas, caixas e arte detectadas.</li>
 <li data-i18n="f19">Tradução por partes, com glossário, procedência de cada termo e registro de alinhamento.</li>
@@ -121,7 +121,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 </ul></section>
 <section id="ia"><h2 data-i18n="f68">IA, chave e IA local</h2>
 <ul>
-<li data-i18n="f69">Gemini, Claude, ChatGPT, IBM Watson, NVIDIA e Muse: a chave é sua, fica só na aba, nunca é guardada nem enviada para o site.</li>
+<li data-i18n="f69">Uma chave só, sem seletor de empresa: a empresa é detectada pelo formato da chave. Automatizam: Google Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI/Grok, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare Workers AI, Hugging Face, Ollama local sem chave e API compatível com OpenAI. Watson pede também o Project ID; Cloudflare pede também o Account ID. A chave é sua, fica só na aba, nunca é guardada nem enviada para o site.</li>
 <li data-i18n="f70">IA local opcional (Transformers.js, WebLLM, Whisper, voz Kokoro): só baixa modelo se você apertar, com o peso avisado antes.</li>
 <li data-i18n="f71">API pública para preparar partes, prompts, auditoria e pacotes — ela não traduz sozinha nem guarda livro ou chave.</li>
 </ul></section>
@@ -135,38 +135,38 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 <li data-i18n="f76">Interruptores para não enviar estatística e para não guardar nada sozinho; exportar tudo e apagar tudo num clique.</li>
 <li data-i18n="f77">Estatísticas públicas só agregadas e anônimas, com números crus: sem IP guardado, sem nome, sem conteúdo do livro, sem chave.</li>
 <li data-i18n="f78">Fonte para dislexia, contraste alto, texto grande, menos movimento e voz da interface.</li>
-<li data-i18n="f79">Offline de verdade depois de guardar o site no aparelho; vídeo e música da versão funcional seguem de rede, dito na tela.</li>
+<li data-i18n="f79">Offline de verdade depois de guardar o site no aparelho; vídeo e música da skin visual novel opcional seguem de rede, dito na tela.</li>
 </ul></section>
 <section id="roadmap"><h2 data-i18n="f82">Roadmap — onde estamos e para onde vamos</h2>
 <ul>
-<li data-i18n="f83">Estado atual (07/12/2026): site publicado no GitHub Pages, duas versões ligadas pelo botão da união soviética, tradução própria em 37 línguas, abertura de cerca de 2 KB, suíte de testes verde e nenhum ticket aberto na última verificação.</li>
-<li data-i18n="f84">Agora: teste da comunidade no Android — livro pequeno com chave nova, uma página de mangá ou comic, uma legenda, Aprender com o livro, música rolando sem parar e menus sem cobrir o texto.</li>
+<li data-i18n="f83">Estado atual (08/12/2026): site labs42 publicado no GitHub Pages, padrão direto e utilitário com a visual novel como skin opcional, tradução própria em 37 línguas, pacotes desktop publicados no GitHub, abertura de cerca de 2 KB e suíte de testes verde. Software pronto para a comunidade testar: instalar em máquina real, traduzir livro real e usar chave real são o teste da comunidade.</li>
+<li data-i18n="f84">Agora: teste da comunidade — Android e desktop em máquina real, livro real com chave real, uma página de mangá ou comic, uma legenda, Aprender com o livro, música rolando sem parar e menus sem cobrir o texto.</li>
 <li data-i18n="f85">Tickets: achou defeito, abra um ticket no GitHub contando o aparelho, o que apertou e o que aconteceu. Defeito confirmado vira correção; nada é postado sem aprovação.</li>
 <li data-i18n="f86">Próximo, conforme o teste: corrigir o que a comunidade achar e fechar o que ficar pendente, sem invenção nova por enquanto.</li>
 <li data-i18n="f87">Depois: livro inteiro de ponta a ponta, OCR em página real, audiolivro e MP3 com chave própria, e os modelos locais opcionais em aparelho de verdade.</li>
-<li data-i18n="f88">Fora do roadmap: servidor pesado, baixar livro protegido e robô de WhatsApp. Só o que roda no GitHub Pages, no navegador da pessoa.</li>
+<li data-i18n="f88">Fora do roadmap: servidor pesado, baixar livro protegido e robô de WhatsApp. O que entra é o que roda no GitHub Pages, no navegador da pessoa, e os pacotes desktop do mesmo site.</li>
 </ul>
 <h3 data-i18n="f93">Como usar, passo a passo</h3>
 <ol>
-<li data-i18n="f94">1. Escolha o tipo no menu inicial: livro de RPG, mangá, comic, legenda ou Aprender com o livro.</li>
-<li data-i18n="f95">2. Escolha sua IA e, se quiser automatizar, coloque sua chave — ela fica só na aba.</li>
-<li data-i18n="f96">3. Envie os arquivos e marque Traduzir ou Referência; referência oficial manda no glossário.</li>
-<li data-i18n="f97">4. Escolha as línguas e aperte Estou com sorte; confira lado a lado e exporte no formato que quiser.</li>
+<li data-i18n="f94">1. Envie o livro (PDF, mangá, comic ou legenda) e, se tiver, o glossário e as referências — opcionais, mas são eles que mandam nos termos.</li>
+<li data-i18n="f95">2. Cole a sua chave de IA: a empresa é detectada pelo formato, sem seletor; ela fica só na aba. Watson pede também o Project ID; Cloudflare, o Account ID.</li>
+<li data-i18n="f96">3. Escolha a língua, qualquer uma, escrita livremente — inclusive língua indígena pouco conhecida.</li>
+<li data-i18n="f97">4. Aperte “Traduzir — o livro sai na outra língua”; confira lado a lado, baixe e exporte no formato que quiser.</li>
 <li data-i18n="f98">5. Para aprender: escreva tema e objetivo, responda ao diagnóstico e siga os passos; o grafo e a revisão ficam no aparelho.</li>
 </ol>
 <p><a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues">GitHub — tickets</a></p></section>
 <div class="final">
-<p data-i18n="f80">Explicado. Aperta e vai para a outra versão — com história, a funcional, que traduz, ensina, diagrama e imprime. Aperta de novo lá e volta:</p>
+<p data-i18n="f80">Explicado. Aperta e volta ao tradutor direto e utilitário, que traduz, ensina, diagrama e imprime; a visual novel é skin opcional lá dentro. Aperta de novo nos créditos e volta para cá:</p>
 <a class="uniao" id="uniao-link" href="index.html?lang=pt-BR" data-i18n="f81">botão da união soviética</a>
 </div>
 </main>
 <script type="module">
-// Mesma regra da versão com história: entra no idioma do
+// Mesma regra do tradutor: entra no idioma do
 // sistema/navegador (ou no ?lang= do botão da união soviética, ou na
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 37 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 37 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=labs41';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=labs42';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();
@@ -190,7 +190,7 @@ async function applyLanguage(code,{save=false}={}){
   // e não pintamos o dicionário por cima do texto reescrito.
   if(removeGoogleFallback().reloaded)return;
   const dict=await loadDictionary(code);
-  document.title=dict.title||'Tradutor de Livros RPG — funcionalidades, sem história';
+  document.title=dict.title||'Tradutor de Livros RPG — funcionalidades, explicação direta';
   document.querySelectorAll('[data-i18n]').forEach(el=>{
    const translated=dict[el.dataset.i18n];
    el.innerHTML=translated||originals.get(el);

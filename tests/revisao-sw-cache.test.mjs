@@ -19,7 +19,7 @@ function loadSw({ entries = [], fetchImpl, cacheNames = [] }) {
   const handlers = {};
   const sandbox = {
     console, URL, Response, setTimeout, clearTimeout,
-    location: { origin: ORIGIN, href: ORIGIN + '/Tradutor/sw.js?v=labs41' },
+    location: { origin: ORIGIN, href: ORIGIN + '/Tradutor/sw.js?v=labs42' },
     fetch: fetchImpl,
     caches: {
       open: async () => ({ add: async () => {}, put: async () => {} }),
@@ -36,7 +36,7 @@ function loadSw({ entries = [], fetchImpl, cacheNames = [] }) {
       },
     },
     self: {
-      location: { origin: ORIGIN, href: ORIGIN + '/Tradutor/sw.js?v=labs41' },
+      location: { origin: ORIGIN, href: ORIGIN + '/Tradutor/sw.js?v=labs42' },
       addEventListener: (type, fn) => { handlers[type] = fn; },
       skipWaiting: async () => {}, clients: { claim: async () => {} },
     },
@@ -61,25 +61,25 @@ const offline = async () => { throw new TypeError('offline'); };
 
 test('cache exato vence: duas versões guardadas, serve a do ?v= pedido', async () => {
   const dispatch = loadSw({
-    entries: [[BASE + '?v=labs36', 'velho'], [BASE + '?v=labs41', 'atual']],
+    entries: [[BASE + '?v=labs36', 'velho'], [BASE + '?v=labs42', 'atual']],
     fetchImpl: offline,
   });
-  const r = await dispatch(BASE + '?v=labs41');
+  const r = await dispatch(BASE + '?v=labs42');
   assert.equal(await r.text(), 'atual');
 });
 
 test('ignoreSearch continua como reserva offline (só versão velha guardada)', async () => {
   const dispatch = loadSw({ entries: [[BASE + '?v=labs36', 'velho']], fetchImpl: offline });
-  const r = await dispatch(BASE + '?v=labs41');
+  const r = await dispatch(BASE + '?v=labs42');
   assert.equal(await r.text(), 'velho');
 });
 
 test('503 rápido da rede não ganha do cache', async () => {
   const dispatch = loadSw({
-    entries: [[BASE + '?v=labs41', 'do-cache']],
+    entries: [[BASE + '?v=labs42', 'do-cache']],
     fetchImpl: async () => new Response('erro do servidor', { status: 503 }),
   });
-  const r = await dispatch(BASE + '?v=labs41');
+  const r = await dispatch(BASE + '?v=labs42');
   assert.equal(r.status, 200);
   assert.equal(await r.text(), 'do-cache');
 });
@@ -89,23 +89,23 @@ test('404 sem cache segue pra tela (não finge sucesso)', async () => {
     entries: [],
     fetchImpl: async () => new Response('não achei', { status: 404 }),
   });
-  const r = await dispatch(BASE + '?v=labs41');
+  const r = await dispatch(BASE + '?v=labs42');
   assert.equal(r.status, 404);
 });
 
 test('rede boa continua vencendo o cache', async () => {
   const dispatch = loadSw({
-    entries: [[BASE + '?v=labs41', 'do-cache']],
+    entries: [[BASE + '?v=labs42', 'do-cache']],
     fetchImpl: async () => new Response('da-rede', { status: 200 }),
   });
-  const r = await dispatch(BASE + '?v=labs41');
+  const r = await dispatch(BASE + '?v=labs42');
   assert.equal(await r.text(), 'da-rede');
 });
 
 test('activate só apaga cache do próprio prefixo (não derruba a Sala)', async () => {
   const dispatch = loadSw({
     fetchImpl: offline,
-    cacheNames: ['tradutor-livros-rpg-labs41', 'tradutor-runtime-labs41',
+    cacheNames: ['tradutor-livros-rpg-labs42', 'tradutor-runtime-labs42',
       'tradutor-livros-rpg-labs36', 'tradutor-runtime-labs36',
       'sala-agentes-labs33', 'outro-app-qualquer'],
   });

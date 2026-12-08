@@ -1,18 +1,19 @@
 # Roadmap — Tradutor de Livros RPG
 
-## Estado atual (07/12/2026)
+## Estado atual (08/12/2026)
 
-- Site publicado no GitHub Pages, em duas skins ligadas pelo **botão da união soviética** dentro do próprio aplicativo: com historinha e sem historinha, explicando cada função direto + roadmap; apertar de novo volta, sem perder estado nem música.
-- Sem barra de botões no topo: Traduzir e Aprender moram no menu inicial, cada botão no seu menu e com explicação.
+- Site `labs42` publicado no GitHub Pages. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
+- O **botão da união soviética** alterna entre o tradutor e a explicação direta de cada função + este roadmap, dentro do próprio aplicativo; apertar de novo volta, sem perder estado nem música.
 - Tradução própria em 37 línguas, abertura de cerca de 2 KB, suíte de testes verde.
-- Nenhum ticket aberto na última verificação (07/12/2026).
+- Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar.
+- Software pronto para a comunidade testar: instalar em máquina real, traduzir livro real e usar chave real são o teste da comunidade. Achou defeito, abra ticket no GitHub com aparelho, o que apertou e o que aconteceu.
 
 ## Como usar, passo a passo
 
-1. Escolha o tipo no menu inicial: livro de RPG, mangá, comic, legenda ou Aprender com o livro.
-2. Escolha sua IA e, se quiser automatizar, coloque sua chave — ela fica só na aba.
-3. Envie os arquivos e marque Traduzir ou Referência; referência oficial manda no glossário.
-4. Escolha as línguas e aperte **Estou com sorte**; confira lado a lado e exporte no formato que quiser.
+1. Envie o livro (PDF, mangá, comic ou legenda) e, se tiver, o glossário e as referências — opcionais, mas são eles que mandam nos termos.
+2. Cole a sua chave de IA: a empresa é detectada pelo formato, sem seletor; ela fica só na aba. Watson pede também o Project ID; Cloudflare, o Account ID.
+3. Escolha a língua, qualquer uma, escrita livremente — inclusive língua indígena pouco conhecida.
+4. Aperte **“Traduzir — o livro sai na outra língua”**; confira lado a lado, baixe e exporte no formato que quiser. “Estou com sorte” continua existindo como opção simples nas telas seguintes, não é o caminho único.
 5. Para aprender: escreva tema e objetivo, responda ao diagnóstico e siga os passos; grafo e revisão ficam no aparelho.
 
 Padrão utilitário direto, sem historinha; a visual novel é skin opcional no rodapé, e o botão da união soviética explica cada função e este roadmap.
@@ -21,7 +22,7 @@ Padrão utilitário direto, sem historinha; a visual novel é skin opcional no r
 
 - Android de verdade: livro pequeno com chave nova, uma página de mangá ou comic, uma legenda, Aprender com o livro.
 - Música rolando sem parar, scroll livre, menus e rodapé sem cobrir o texto.
-- Confirmar idioma do sistema nas duas versões e a ida e volta pelo botão da união soviética.
+- Confirmar idioma do sistema no tradutor e na explicação direta, e a ida e volta pelo botão da união soviética.
 
 ## Tickets
 
@@ -70,7 +71,7 @@ A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (se
 
 - Planta voxel: **704 voxels** determinísticos, mundo esparso, sem dependência.
 - Carga sintética: 100 partidas × 20 passos = **70.400 blocos**, 70.400 trechos do livro citados, 11 agentes, em ~100–170 ms nos testes locais.
-- Sala: 7 arquivos de teste verdes. Tradutor: suíte completa verde (672 chaves × 37 línguas, guarani em segundo), abertura ~2,3 KB.
+- Sala: 7 arquivos de teste verdes. Tradutor: suíte completa verde (684 chaves × 37 línguas, guarani em segundo), abertura ~2,3 KB.
 - APIs streamers: cada jogadora é um canal 🔴 na lateral (espectadores são encenação local dita na tela), botão **⏻ Desligar stream** desliga a partida, e **📖 Exemplo: Adamastor** (Camões, Os Lusíadas, Canto V, domínio público) mostra a obra sem livro nem chave.
 - Ainda falta confirmar na mão da comunidade: visual no Android, chave real, download automático e MP4.
 
@@ -82,7 +83,7 @@ A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (se
 
 ## Fora do roadmap
 
-- Servidor pesado, baixar livro protegido, robô de WhatsApp. Só o que roda no GitHub Pages, no navegador da pessoa.
+- Servidor pesado, baixar livro protegido, robô de WhatsApp. O que entra é o que roda no GitHub Pages, no navegador da pessoa, e os pacotes desktop do mesmo site.
 
 **Hash da API cria o mundo:** ao colar a primeira API, a planta voxel nasce do hash de provedor+código-usuário da sessão (a chave nunca é lida nem hasheada) — mesmo código, mesmo mundo e mesma paleta; outra API, outro mundo. O hash vai na sessão. **Parâmetros do professor por upload:** arquivo JSON ou `chave=valor` (provedor, modelo, temperatura, matéria, estilo, idioma, reforço) na tela da escola/conector; campo de chave de API no arquivo é ignorado e dito na tela.
 

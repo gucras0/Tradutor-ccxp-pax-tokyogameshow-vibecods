@@ -10,7 +10,7 @@
 
 **在瀏覽器裡翻譯 RPG 書籍（PDF）、漫畫、西洋漫畫和字幕。PDF 進去，譯好的書出來，可以直接列印。**
 
-**MIT · 37 種語言 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
+**MIT · 37 種語言 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
 
 # [▶ 現在就用](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@
 
 ---
 
-開源 HTML 網站/PWA，在瀏覽器裡翻譯 RPG 書籍、漫畫、西洋漫畫和字幕，手機或電腦都行：把 PDF 放進去，選擇任何語言，得到譯好的書，列印出來面對殖民主義。發布在 GitHub Pages，不用安裝任何東西；目前版本 `labs41`，37 種語言。意圖是解放人們。
+開源 HTML 網站/PWA，在瀏覽器裡翻譯 RPG 書籍、漫畫、西洋漫畫和字幕，手機或電腦都行：把 PDF 放進去，選擇任何語言，得到譯好的書，列印出來面對殖民主義。發布在 GitHub Pages，不用安裝任何東西；目前版本 `labs42`，37 種語言。意圖是解放人們。
 
 > 由 guca0、Rubik's Cube Human Rights、Claude、Muse 與 Google AI 製作。
 > 用你的 AI 來翻譯 RPG，不要拿來搞貪腐勾當。
@@ -144,7 +144,7 @@ GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執
 
 ## 版本與變更
 
-網站於 06/12/2026 誕生並多次重做：HTML 的 MVP、公開 API、Savage Worlds 方法、山羊人視覺小說、只用上傳的乾淨重寫、Android 上的上傳列、介面中的 Google 翻譯、37 種語言的 README、殖民宣言、一致性檢查、漫畫、西洋漫畫、字幕、沒有臨時拼湊的單一排版、任何格式匯出與有聲書。完整歷史，來自真實的提交，在 [CHANGELOG.md](CHANGELOG.md)。 今天網站是 `labs41` 版，介面和 README 有 37 種語言。
+網站於 06/12/2026 誕生並多次重做：HTML 的 MVP、公開 API、Savage Worlds 方法、山羊人視覺小說、只用上傳的乾淨重寫、Android 上的上傳列、介面中的 Google 翻譯、37 種語言的 README、殖民宣言、一致性檢查、漫畫、西洋漫畫、字幕、沒有臨時拼湊的單一排版、任何格式匯出與有聲書。完整歷史，來自真實的提交，在 [CHANGELOG.md](CHANGELOG.md)。 今天網站是 `labs42` 版，介面和 README 有 37 種語言。
 
 ## 路線圖
 

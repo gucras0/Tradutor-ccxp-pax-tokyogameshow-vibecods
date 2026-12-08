@@ -10,7 +10,7 @@
 
 **Translatescha cudeschs RPG (PDF), manga, comics e suttitels en il navigatur. In PDF entra, in cudesch translatà sorta, pront per stampar.**
 
-**MIT · 37 linguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
+**MIT · 37 linguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
 
 # [▶ Duvers ussa](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Scola d'agents facultativa, stizzada per standard: sin l'emprima pagina, envida 
 
 ---
 
-Pagina/PWA open-source en HTML che translatescha cudeschs RPG, manga, comics e suttitels en il navigatur, sin telefon u computer: la persuna metta il PDF, tscherna mintga lingua e retschaiva il cudesch translatà per stampar e far frunt al colonialissem. Publitgada sin GitHub Pages, senza installar nagut; versiun actuala `labs41`, 37 linguas. L'intenziun è da liberar las persunas.
+Pagina/PWA open-source en HTML che translatescha cudeschs RPG, manga, comics e suttitels en il navigatur, sin telefon u computer: la persuna metta il PDF, tscherna mintga lingua e retschaiva il cudesch translatà per stampar e far frunt al colonialissem. Publitgada sin GitHub Pages, senza installar nagut; versiun actuala `labs42`, 37 linguas. L'intenziun è da liberar las persunas.
 
 > fatg da guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.
 > Dovra tia IA per translatar RPG e betg per far schems da corrupziun.
@@ -144,7 +144,7 @@ Sche la pagina croda, vegn il project republitgà d'in backup dal repositori: de
 
 ## Versiuns e midaments
 
-La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTML, API publica, metoda Savage Worlds, novella visuala da l'Um-Chavra, rescripziun netta mo cun chargiar si, trav da chargiar si sin Android, Google Translate en l'interfatscha, READMEs en 37 linguas, manifest colonial, verificaziun da concordanza, manga, comics, suttitels, layout unic senza soluziuns improvisadas, export en mintga format ed audiocudesch. Istorgia cumpletta, dals commits reals, en [CHANGELOG.md](CHANGELOG.md). Oz è la pagina sin la versiun `labs41`, cun interfatscha e READMEs en las 37 linguas.
+La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTML, API publica, metoda Savage Worlds, novella visuala da l'Um-Chavra, rescripziun netta mo cun chargiar si, trav da chargiar si sin Android, Google Translate en l'interfatscha, READMEs en 37 linguas, manifest colonial, verificaziun da concordanza, manga, comics, suttitels, layout unic senza soluziuns improvisadas, export en mintga format ed audiocudesch. Istorgia cumpletta, dals commits reals, en [CHANGELOG.md](CHANGELOG.md). Oz è la pagina sin la versiun `labs42`, cun interfatscha e READMEs en las 37 linguas.
 
 ## Roadmap
 

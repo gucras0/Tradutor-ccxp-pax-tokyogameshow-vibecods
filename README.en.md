@@ -10,7 +10,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**MIT · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
+**MIT · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Optional agent school, off by default: on the first page, turn the school on and
 
 ---
 
-Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; current version `labs41`, 37 languages. The intention is to free people.
+Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; current version `labs42`, 37 languages. The intention is to free people.
 
 > Made by guca0, Rubik's Cube Human Rights, Claude, Muse and Google AI.
 > Use your AI to translate RPGs, not to run corruption schemes.
@@ -144,7 +144,7 @@ If the page goes down, the project is republished from a repository backup: unzi
 
 ## Versions and changes
 
-The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the site is at version `labs41`, with interface and READMEs in the 37 languages.
+The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the site is at version `labs42`, with interface and READMEs in the 37 languages.
 
 ## Roadmap
 

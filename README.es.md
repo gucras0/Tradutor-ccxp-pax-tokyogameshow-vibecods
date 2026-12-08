@@ -10,7 +10,7 @@
 
 **Traduce libros de RPG (PDF), manga, historietas y subtítulos en el navegador. Entra un PDF, sale un libro traducido para imprimir.**
 
-**MIT · 37 idiomas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
+**MIT · 37 idiomas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
 
 # [▶ Usar ahora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Escuela de agentes opcional, apagada por defecto: en la primera página, enciend
 
 ---
 
-Sitio/PWA open-source en HTML que traduce libros de RPG, manga, historietas y subtítulos en el navegador, en el celular o en la computadora: la persona pone el PDF, elige cualquier idioma y recibe el libro traducido para imprimir y enfrentar el colonialismo. Publicado en GitHub Pages, sin instalar nada; versión actual `labs41`, 37 idiomas. La intención es liberar a las personas.
+Sitio/PWA open-source en HTML que traduce libros de RPG, manga, historietas y subtítulos en el navegador, en el celular o en la computadora: la persona pone el PDF, elige cualquier idioma y recibe el libro traducido para imprimir y enfrentar el colonialismo. Publicado en GitHub Pages, sin instalar nada; versión actual `labs42`, 37 idiomas. La intención es liberar a las personas.
 
 > hecho por guca0, Rubik's Cube Human Rights, Claude, Muse y Google AI.
 > Usa tu IA para traducir RPG y no para hacer esquemas de corrupción.
@@ -144,7 +144,7 @@ Si la página cae, el proyecto se vuelve a publicar desde una copia de seguridad
 
 ## Versiones y cambios
 
-El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API pública, método Savage Worlds, novela visual del Hombre Cabra, reescritura limpia solo con subida de archivos, barra de subidas en Android, Google Traductor en la interfaz, README en 37 idiomas, manifiesto colonial, verificación de concordancia, manga, historieta, subtítulos, maquetación única sin parches, exportación en cualquier formato y audiolibro. Historial completo, a partir de los commits reales, en [CHANGELOG.md](CHANGELOG.md). Hoy el sitio está en la versión `labs41`, con interfaz y README en los 37 idiomas.
+El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API pública, método Savage Worlds, novela visual del Hombre Cabra, reescritura limpia solo con subida de archivos, barra de subidas en Android, Google Traductor en la interfaz, README en 37 idiomas, manifiesto colonial, verificación de concordancia, manga, historieta, subtítulos, maquetación única sin parches, exportación en cualquier formato y audiolibro. Historial completo, a partir de los commits reales, en [CHANGELOG.md](CHANGELOG.md). Hoy el sitio está en la versión `labs42`, con interfaz y README en los 37 idiomas.
 
 ## Hoja de ruta
 

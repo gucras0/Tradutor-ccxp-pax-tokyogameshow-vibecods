@@ -10,7 +10,7 @@
 
 **Oversætter RPG-bøger (PDF), manga, tegneserier og undertekster i browseren. En PDF går ind, en oversat bog kommer ud klar til at printe.**
 
-**MIT · 37 sprog · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
+**MIT · 37 sprog · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
 
 # [▶ Brug den nu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Valgfri agentskole, slukket som standard: på første side tænder du skolen og 
 
 ---
 
-Open-source HTML-websted/PWA, der oversætter RPG-bøger, manga, tegneserier og undertekster i browseren, på telefon eller computer: personen lægger PDF'en ind, vælger ethvert sprog og får den oversatte bog ud til at printe og møde kolonialismen. Udgivet på GitHub Pages, uden at installere noget; nuværende version `labs41`, 37 sprog. Hensigten er at befri folk.
+Open-source HTML-websted/PWA, der oversætter RPG-bøger, manga, tegneserier og undertekster i browseren, på telefon eller computer: personen lægger PDF'en ind, vælger ethvert sprog og får den oversatte bog ud til at printe og møde kolonialismen. Udgivet på GitHub Pages, uden at installere noget; nuværende version `labs42`, 37 sprog. Hensigten er at befri folk.
 
 > lavet af guca0, Rubik's Cube Human Rights, Claude, Muse og Google AI.
 > Brug din AI til at oversætte RPG og ikke til at lave korruptionsordninger.
@@ -144,7 +144,7 @@ Hvis siden falder, genoffentliggøres projektet fra en sikkerhedskopi af arkivet
 
 ## Versioner og ændringer
 
-Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metode, visuel roman om Gedemanden, ren omskrivning kun med overførsel, overførselsbjælke på Android, Google Oversæt i grænsefladen, README'er på 37 sprog, kolonialt manifest, overensstemmelseskontrol, manga, tegneserie, undertekster, eneste opsætning uden lapperier, eksport i ethvert format og lydbog. Fuldstændig historie, fra de virkelige commits, i [CHANGELOG.md](CHANGELOG.md). I dag er siden på version `labs41`, med grænseflade og README'er på de 37 sprog.
+Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metode, visuel roman om Gedemanden, ren omskrivning kun med overførsel, overførselsbjælke på Android, Google Oversæt i grænsefladen, README'er på 37 sprog, kolonialt manifest, overensstemmelseskontrol, manga, tegneserie, undertekster, eneste opsætning uden lapperier, eksport i ethvert format og lydbog. Fuldstændig historie, fra de virkelige commits, i [CHANGELOG.md](CHANGELOG.md). I dag er siden på version `labs42`, med grænseflade og README'er på de 37 sprog.
 
 ## Køreplan
 

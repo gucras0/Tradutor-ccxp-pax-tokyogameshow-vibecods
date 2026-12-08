@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs41';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs41';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs41';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs41';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs41';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs41';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs42';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs42';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs42';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs42';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs42';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs42';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
-// (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
-// do professor). Ligada por padrão, ela entra depois da abertura, no
-// idle — o boot não espera por ela; desligada, não carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs41';
+// (colar API com IA Labs ON, botão Minecraft, exemplo Adamastor,
+// parâmetros do professor). IA Labs começa OFF em toda abertura
+// (matchOn:false): colar a chave sozinha não liga nem carrega nada.
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs42';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs41`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs42`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -66,7 +66,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';
  const small=el0('small');
  const creditLink=(href,text,id,cls)=>{const a=el0('a');a.href=href;a.textContent=text;if(id)a.id=id;if(cls)a.className=cls;return a};
- const storyToggle=el0('button');storyToggle.type='button';storyToggle.id='story-toggle';storyToggle.className='story-btn';storyToggle.textContent='skin com historinha';
+ const storyToggle=el0('button');storyToggle.type='button';storyToggle.id='story-toggle';storyToggle.className='story-btn';storyToggle.textContent='skin visual novel (opcional)';
  small.append("Feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI. ",
   creditLink('https://www.patreon.com/c/rubikscubehumanrights','Patreon'),' · ',
   creditLink('https://humanrights.bio.link/','Website da banda','band-link'),' · ',
@@ -92,7 +92,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorage.getItem('tradutor-capas-on')==='0'}catch{return false}})();const capasToggle=$('capas-on');if(capasToggle)capasToggle.addEventListener('change',()=>{cf.hidden=!capasToggle.checked});cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs41').then(({CAPAS})=>{
+ import('./capas.js?v=labs42').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -106,14 +106,15 @@ const uniaoBtn=$('uniao-link');if(uniaoBtn)uniaoBtn.onclick=e=>{e.preventDefault
 // duplica o menu. Cada coisa mora no seu menu — Traduzir (livro,
 // mangá, comic, legenda) e Aprender com o livro no menu inicial
 // (cena 0), continuar de onde parou nos cartões de livro/Aprender,
-// e o botão da união soviética nos créditos, ligando esta versão
-// funcional (com historinha) à versão sem historinha que explica
-// cada função (funcionalidades.html), ida e volta com o idioma.
+// e o botão da união soviética nos créditos, alternando entre o
+// tradutor direto e utilitário (padrão; visual novel é skin
+// opcional) e a explicação direta de cada função
+// (funcionalidades.html), ida e volta com o idioma.
 
 // Botão da união soviética = mod/skin do aplicativo inteiro, não
-// página separada: aperta, a skin sem historinha (cada função
+// página separada: aperta, a explicação direta (cada função
 // explicada + roadmap) cobre a tela; aperta de novo, tudo some e
-// volta a skin com história. Nada recarrega: cena, arquivos, estado
+// volta ao tradutor. Nada recarrega: cena, arquivos, estado
 // e música continuam exatamente onde estavam. O conteúdo vem da
 // funcionalidades.html (mesma fonte da página direta), buscado só
 // no primeiro aperto e traduzido pelo dicionário próprio.
@@ -121,11 +122,11 @@ let skinEl=null,skinLoaded=false;
 async function toggleSkin(force){
  if(!skinEl){
   skinEl=el0('section');skinEl.id='skin-explicativa';skinEl.hidden=true;
-  skinEl.setAttribute('aria-label','Versão sem historinha: cada função explicada');
+  skinEl.setAttribute('aria-label','Explicação direta: cada função explicada sem sair do aplicativo. Aperta de novo e volta ao tradutor.');
   const bar=el0('div');bar.className='skin-bar';
   const btn=el0('button');btn.type='button';btn.className='uniao-btn skin-toggle';
   btn.textContent=t('soviet','botão da união soviética');
-  btn.title='Aperta de novo: tudo some e volta a skin com história, do mesmo lugar.';
+  btn.title='Aperta de novo: tudo some e volta ao tradutor, do mesmo lugar.';
   btn.onclick=()=>toggleSkin(false);
   bar.append(btn);skinEl.append(bar);
   const body=el0('div');body.className='skin-body';skinEl.append(body);
@@ -163,7 +164,7 @@ async function applyStorySkin(){
  document.body.classList.toggle('skin-historia',storySkin);
  document.body.classList.toggle('skin-utilitaria',!storySkin);
  const stage=$('stage');if(stage)stage.hidden=!storySkin;
- const btn=$('story-toggle');if(btn){btn.textContent=t('storySkin','skin com historinha');btn.setAttribute('aria-pressed',String(storySkin))}
+ const btn=$('story-toggle');if(btn){btn.textContent=t('storySkin','skin visual novel (opcional)');btn.setAttribute('aria-pressed',String(storySkin))}
  if(storySkin&&!film){const m=await load('filme');film=m.createFilm({stage:$('stage'),img:$('goat')});film.setScene(state.scene)}
 }
 const storyBtn=$('story-toggle');
@@ -195,9 +196,9 @@ function flushStats(force=false){try{
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
 setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
 addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.length>=25)flushStats(true)});
-// match nasce no ensureMatch() (só ligada/necessária); matchOn é
-// ligado por padrão — só fica desligado quem desligou no botão
-// Minecraft ('0' guardado neste aparelho).
+// match nasce no ensureMatch() (só ligada/necessária); matchOn
+// começa false: IA Labs OFF em toda abertura, mesmo colando a API.
+// Só liga quem apertar o ON/OFF do IA Labs (ou o botão Minecraft).
 const state={scene:window.__scene||0,provider:'',apiKey:'',apiKeyRaw:'',endpoint:'',watsonProjectId:'',school:false,teacherProvider:'',teacherKey:'',teacherKeyRaw:'',teacherEndpoint:'',teacherProjectId:'',teacherParams:{},files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:null,matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false,matchOn:false,localOnly:false};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
@@ -374,7 +375,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs41')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs42')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -412,7 +413,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=labs41').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=labs42').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -423,7 +424,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=labs41');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=labs42');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -1339,7 +1340,7 @@ function render(){
   $('speaker').textContent=t('speaker'+(state.scene+1),SPEAKERS[state.scene]);
   $('text').textContent=t('scene'+(state.scene+1),scenes[state.scene])}
  else{$('speaker').textContent=`Tradutor de Livros RPG · ${state.scene+1}/5`;
-  $('text').textContent=t('u'+(state.scene+1),['Suba o livro, cole sua chave e aperte o botão amarelo: o livro sai na outra língua.','Escolha sua IA. Login é opcional; a chave só entra para automatizar.','Envie os arquivos e marque Traduzir ou Referência.','Escolha as línguas.','Confira, exporte ou comece a aprender.'][state.scene])}$('back').textContent=t('back','Voltar');
+  $('text').textContent=t('u'+(state.scene+1),['Suba o livro, cole sua chave e aperte o botão amarelo: o livro sai na outra língua.','Cole a sua chave: a empresa é detectada pelo formato, sem seletor. Login é opcional; a chave só entra para automatizar e fica só na aba.','Envie os arquivos e marque Traduzir ou Referência.','Escolha as línguas.','Confira, exporte ou comece a aprender.'][state.scene])}$('back').textContent=t('back','Voltar');
  $('back').disabled=state.scene===0;$('next').hidden=state.scene===0;
  $('next').textContent=state.scene===4?(state.type==='aprender'?t('startLearn','Começar a aprender'):t('lucky','Estou com sorte')):(storySkin?t('next','Próxima página'):t('resume','Continuar'));
  const c=$('controls');c.replaceChildren();c.append(el('small',HELP[state.scene],'help-line'));
@@ -1524,9 +1525,10 @@ async function loadPair(api){
 // só — os papéis são as etapas do trabalho, sem fingir equipe separada.
 const AGENT_ROLES=[['planejar','Planejar'],['traduzir','Traduzir'],['auditar','Auditar'],['corrigir','Corrigir']];
 
-// Partida automática de pano de fundo: livro adicionado liga sozinha,
-// sem botão extra; sem livro, não começa. Termina salvando a sessão e
-// baixando replay JSON + vídeo (MP4 se o navegador souber) sozinha.
+// Partida de pano de fundo do IA Labs (opcional, começa OFF): com o
+// IA Labs ligado e livro adicionado, ela começa; sem livro ou com
+// OFF, não começa. Termina salvando a sessão e baixando replay JSON
+// + vídeo (MP4 se o navegador souber).
 let bgCanvas=null,bgSaved=false,bgStarting=false;
 function ensureBgCanvas(){
  if(!bgCanvas){bgCanvas=el('canvas',null,'match-bg');bgCanvas.width=640;bgCanvas.height=360;
@@ -2042,14 +2044,14 @@ $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
 // Nas 37 línguas, tradução própria do site (dicionário em assets/i18n);
 // só fora das 37 entra o Google Tradutor como reserva. O seletor
 // continua: trocar guarda a escolha neste aparelho.
-const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca", "exportObsidian": "Exportar cofre Obsidian (.zip)", "exportReport": "Exportar relatório visual (HTML)", "storySkin": "skin com historinha"};
+const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca", "exportObsidian": "Exportar cofre Obsidian (.zip)", "exportReport": "Exportar relatório visual (HTML)", "storySkin": "skin visual novel (opcional)"};
 let ptMap={};
 function paintLanguage(){
  const sl=$('stats-link');if(sl)sl.textContent=t('statistics','Estatísticas');
  const band=$('band-link');if(band)band.textContent=t('bandSite','Website da banda');
  const priv=$('privacy-link');if(priv)priv.textContent=t('privacy','Privacidade (LGPD)');
- const uniao=$('uniao-link');if(uniao){uniao.textContent=t('soviet','botão da união soviética');uniao.title=dict.f80||'Skin sem historinha: cada função explicada direto, sem sair do aplicativo. Aperta de novo e volta a skin com história.';uniao.setAttribute('aria-label',`${uniao.textContent} — ${uniao.title}`)}
- const stb=$('story-toggle');if(stb)stb.textContent=t('storySkin','skin com historinha');
+ const uniao=$('uniao-link');if(uniao){uniao.textContent=t('soviet','botão da união soviética');uniao.title=dict.f80||'Explicação direta: cada função explicada sem sair do aplicativo. Aperta de novo e volta ao tradutor.';uniao.setAttribute('aria-label',`${uniao.textContent} — ${uniao.title}`)}
+ const stb=$('story-toggle');if(stb)stb.textContent=t('storySkin','skin visual novel (opcional)');
  const spot=$('spotify-link');if(spot)spot.textContent=t('playlist','Playlist no Spotify');
  const ml=$('music-on-label');if(ml)ml.textContent=' 🎵 '+t('musicToggle','Música')+' ON/OFF';
  const cl=$('capas-on-label');if(cl)cl.textContent=' 🖼️ '+t('coversToggle','Capas')+' ON/OFF';
@@ -2114,15 +2116,15 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs41',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs42',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});
 load('aprender').then(async m=>{state.learn.graph=await m.graphStore.load();state.learn.session=await m.sessionStore.load().catch(()=>null);if(state.type==='aprender')render()}).catch(()=>{});
 applyStorySkin();render();
-// Golly/partida ligado por padrão, mas leve: carrega depois da
-// abertura, no idle do navegador, sem bloquear o boot. Se a pessoa
-// desligou (preferência salva) ou desliga antes, nada carrega.
+// Golly/partida é IA Labs experimental e começa OFF (matchOn:false)
+// em toda abertura: este bloco só roda se a pessoa ligar no ON/OFF
+// durante a sessão — colar a chave sozinha não liga nada.
 if(state.matchOn){
  const startMatch=()=>{if(state.matchOn)ensureMatch()
   .then(()=>{if(state.matchOn&&state.scene===4)render()}).catch(()=>{})};

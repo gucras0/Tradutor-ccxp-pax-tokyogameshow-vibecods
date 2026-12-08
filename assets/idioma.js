@@ -1,7 +1,8 @@
-// Idioma da interface, compartilhado pelas duas versões (com história e
-// sem história): entra no idioma do sistema/navegador, o seletor troca e
-// a escolha fica guardada no aparelho. O botão da união soviética leva o
-// idioma junto (?lang=), para a outra versão abrir na mesma língua.
+// Idioma da interface, compartilhado pelo tradutor direto (padrão,
+// visual novel é skin opcional) e pela explicação direta: entra no
+// idioma do sistema/navegador, o seletor troca e a escolha fica
+// guardada no aparelho. O botão da união soviética leva o idioma
+// junto (?lang=), para o outro lado abrir na mesma língua.
 // Tradução própria do site, nas 37 línguas dos READMEs: dicionário nosso
 // em assets/i18n/<código>.json, carregado sob demanda, funciona offline
 // depois de guardado. Só se o idioma fugir das 37 é que entra o Google
