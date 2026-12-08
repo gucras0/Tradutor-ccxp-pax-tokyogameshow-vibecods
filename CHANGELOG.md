@@ -1,6 +1,7 @@
 ## 2026-12-07 — fundo1 (partida automática de pano de fundo)
 - **Automatizado, sem botão extra:** livro adicionado liga sozinho a partida atrás da interface (canvas fixo intocável); tutorial roda sozinho antes, câmera gira pelo feedback, conversa de espera não finge progresso. **Livro obrigatório:** sem livro a partida não começa e cada camada cita um trecho do livro.
 - Botões de tutorial, teste de carga, baixar sessão e YouTube saem da tela — **termina sozinha**: sessão salva no aparelho e baixada, timelapse gravado e baixado como `escola-partida-replay.mp4` (WebM dito pelo nome se o navegador não souber MP4). Replay manual continua.
+- **Biblioteca de sessões:** reprises anteriores guardadas no aparelho (teto 20, sem duplicar), listadas pra baixar o JSON de novo.
 - Versão única `fundo1`, teste novo `fundo-automatico.test.mjs`.
 
 # Alterações e versões — Tradutor de Livros RPG

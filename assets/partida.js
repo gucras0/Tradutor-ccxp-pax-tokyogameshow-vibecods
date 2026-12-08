@@ -235,3 +235,14 @@ export function scaleProof({matches=100,steps=20}={}){
  const ms=Date.now()-t0;
  return {matches,steps,blocks,events,excerpts,agents:agents.size,ms,ok:ms<3000&&excerpts===blocks&&agents.size===MATCH_AGENTS.length};
 }
+// Biblioteca de sessões: reprises anteriores guardadas no aparelho
+// (teto 20, sem duplicar), pra rever/baixar depois.
+export function saveSessionToLibrary(list=[],session,{max=20}={}){
+ if(!session?.title)return list;
+ const key=s=>`${s.exportedAt||''}|${s.title}|${s.blocks?.length??s.blocks??0}`;
+ return [session,...list.filter(s=>key(s)!==key(session))].slice(0,max);
+}
+export function sessionLibrarySummary(list=[]){
+ return list.map(s=>({title:s.title,exportedAt:s.exportedAt||'',
+  blocks:Array.isArray(s.blocks)?s.blocks.length:(s.blocks||0),done:!!s.done}));
+}

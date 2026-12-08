@@ -7,7 +7,7 @@ import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=fundo1';
 import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=fundo1';
 import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=fundo1';
 import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=fundo1';
-import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse} from './partida.js?v=fundo1';
+import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary} from './partida.js?v=fundo1';
 import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=fundo1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
@@ -1414,7 +1414,9 @@ async function bgStartFromBook(){
 async function bgFinish(){
  if(bgSaved||!state.match.done||!state.match.book)return;bgSaved=true;
  const session=matchSession(state.match,{title:state.match.book.title});
- try{localStorage.setItem('tradutor-partida-sessao',JSON.stringify(session))}catch{}
+ try{localStorage.setItem('tradutor-partida-sessao',JSON.stringify(session));
+  const lib=saveSessionToLibrary(JSON.parse(localStorage.getItem('tradutor-partida-biblioteca')||'[]'),session);
+  localStorage.setItem('tradutor-partida-biblioteca',JSON.stringify(lib))}catch{}
  download('escola-partida-sessao.json',new TextEncoder().encode(JSON.stringify(session,null,2)),'application/json');
  try{const video=await recordTimelapse(bgCanvas,state.match,{seconds:8});
   if(video)download('escola-partida-replay.'+video.ext,new Uint8Array(await video.blob.arrayBuffer()),video.mime);}catch{}
@@ -1518,7 +1520,14 @@ function renderMatch(){
  const tutorial=button('Tutorial: ensinar a jogar',()=>{runTutorial(m);state.status='Tutorial feito: elas aprenderam a jogar antes da partida.';render()});
  const carga=button('Teste de carga',()=>{const r=loadTest();state.status=`Teste de carga: ${r.matches} partidas, ${r.events} eventos em ${r.ms} ms — ${r.ok?'aguenta sem travar a tradução':'pesado neste aparelho'}.`;render()});
  tutorial.className='secondary';carga.className='secondary';
- row2.append(replay);card.append(row2); // tutorial, carga, sessão e vídeo: automáticos de pano de fundo
+ row2.append(replay);card.append(row2);
+ try{const lib=JSON.parse(localStorage.getItem('tradutor-partida-biblioteca')||'[]');
+  for(const item of sessionLibrarySummary(lib)){
+   const row=el('div',null,'match-row');
+   row.append(el('small',`🎬 ${item.title} · ${item.blocks} blocos · ${String(item.exportedAt).slice(0,10)}`));
+   const b=button('JSON',()=>{const s=lib.find(x=>x.title===item.title&&x.exportedAt===item.exportedAt);
+    download('escola-partida-sessao.json',new TextEncoder().encode(JSON.stringify(s,null,2)),'application/json')});
+   b.className='secondary';row.append(b);card.append(row);}}catch{} // tutorial, carga, sessão e vídeo: automáticos de pano de fundo
  return card;
 }
 
