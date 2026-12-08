@@ -324,3 +324,5 @@ html.a11y-contraste .board-card{border:2px solid #000}
 
 #voxelBubble{width:44px;height:44px;border-radius:50%;border:2px solid #111;
  background:#f4c542;font-size:20px;cursor:pointer;vertical-align:middle}
+
+.ia-labs{position:fixed;top:8px;right:8px;z-index:50;display:flex;flex-direction:column;gap:2px;background:rgba(10,16,32,.95);color:#fff;border:2px solid #f4c542;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}.ia-labs a{color:#f4c542;text-decoration:none}.ia-labs label{display:flex;gap:6px;align-items:center;cursor:pointer}.ia-labs input{width:20px;height:20px;accent-color:#5da24a}
