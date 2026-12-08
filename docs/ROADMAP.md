@@ -39,6 +39,7 @@ Padrão utilitário direto, sem historinha; a visual novel é skin opcional no r
 - [x] Voxel leve tipo Forma ON/OFF: colar a API começa a partida, cada API jogadora com personalidade única, lateral delirando
 - [x] Diárias da partida: tempo jogado por API e personalidade, somado por dia no aparelho
 - [x] Bolha flutuante 💬 streaming das IAs subjetivando; referências científicas e FOSS explicados
+- [x] Mundo criado pelo hash da API (provedor+código, nunca a chave) e upload de parâmetros do professor
 - [x] 37 línguas, guarani em segundo; música da banda; offline; estatísticas anônimas
 - [ ] Testar rodada completa com chave real no Android, do PDF ao livro impresso
 - [ ] APK/TWA só se precisar; função nova só se a comunidade pedir
@@ -68,3 +69,5 @@ A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (se
 ## Fora do roadmap
 
 - Servidor pesado, baixar livro protegido, robô de WhatsApp. Só o que roda no GitHub Pages, no navegador da pessoa.
+
+**Hash da API cria o mundo:** ao colar a primeira API, a planta voxel nasce do hash de provedor+código-usuário da sessão (a chave nunca é lida nem hasheada) — mesmo código, mesmo mundo e mesma paleta; outra API, outro mundo. O hash vai na sessão. **Parâmetros do professor por upload:** arquivo JSON ou `chave=valor` (provedor, modelo, temperatura, matéria, estilo, idioma, reforço) na tela da escola/conector; campo de chave de API no arquivo é ignorado e dito na tela.

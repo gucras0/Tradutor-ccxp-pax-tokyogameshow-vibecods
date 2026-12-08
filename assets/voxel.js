@@ -270,3 +270,50 @@ export function streamerChannels(players=[],tick=0){
   viewers:p.online?12+((tick*7+i*13+(p.placed||0))%180):0,
   title:`${p.username} construindo o livro ao vivo`}));
 }
+
+// Criação do mundo pelo hash da API: a semente vem do hash do
+// provedor + código-usuário da sessão — NUNCA da chave, que não
+// é lida, guardada nem hasheada. Mesmo código, mesmo mundo;
+// outra API/código, mundo com outra paleta e outro desenho.
+export function hashSeed(text=''){
+ let h=2166136261>>>0;
+ for(const ch of String(text)){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0;}
+ return h>>>0;
+}
+export function worldFromApiHash(provider='',code=''){
+ const hash=hashSeed(`${provider}|${code}`);
+ const palettes=[['quartz','roof','wood'],['stone','quartz','roof'],
+  ['wood','stone','quartz'],['quartz','wood','stone']];
+ const [wall,roof,trim]=palettes[hash%palettes.length];
+ const blueprint=voxelBlueprint().map(v=>({...v,
+  material:v.material==='quartz'?wall:v.material==='roof'?roof:
+   v.material==='wood'?trim:v.material}));
+ return {hash:hash.toString(16).padStart(8,'0'),seed:hash,blueprint,
+  palette:{wall,roof,trim}};
+}
+// Parâmetros do professor por upload (JSON ou chave=valor).
+// Chave de API no arquivo é recusada/ignorada: chave só na aba.
+export function parseTeacherParams(text=''){
+ const raw=String(text||'').trim();if(!raw)return{params:{},ignored:[]};
+ let obj={};
+ try{obj=JSON.parse(raw);}catch{
+  for(const line of raw.split(/\r?\n/)){
+   const m=line.match(/^\s*([A-Za-z_][\w-]*)\s*[:=]\s*(.+?)\s*$/);
+   if(m)obj[m[1]]=m[2].replace(/^["']|["']$/g,'');
+  }
+ }
+ const allowed={provider:'provider',provedor:'provider',model:'model',modelo:'model',
+  temperature:'temperature',temperatura:'temperature',maxTokens:'maxTokens',
+  max_tokens:'maxTokens',style:'style',estilo:'style',subject:'subject',
+  materia:'subject',language:'language',idioma:'language',
+  reinforcement:'reinforcement',reforco:'reinforcement'};
+ const params={},ignored=[];
+ for(const [k,v] of Object.entries(obj||{})){
+  const key=allowed[k];
+  if(!key){ignored.push(k);continue;}
+  if(key==='temperature'){const n=Number(v);if(n>=0&&n<=2)params.temperature=n;else ignored.push(k);}
+  else if(key==='maxTokens'){const n=parseInt(v,10);if(n>0&&n<=200000)params.maxTokens=n;else ignored.push(k);}
+  else params[key]=String(v).slice(0,120);
+ }
+ return {params,ignored};
+}

@@ -4,7 +4,7 @@
 // chamada de IA extra e sem gastar a chave da pessoa: o progresso
 // real da tradução é que levanta a obra. Sessão gravável, replay em
 // timelapse e câmera que aprende com o feedback de quem assiste.
-import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE} from './voxel.js?v=voxel1';
+import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,worldFromApiHash,parseTeacherParams} from './voxel.js?v=voxel1';
 export const MATCH_AGENTS=[
  ['gemini','Gemini','#4285f4'],['chatgpt','ChatGPT','#10a37f'],
  ['nvidia','NVIDIA','#76b900'],['claude','Claude','#d97757'],
@@ -77,6 +77,8 @@ export function joinApiPlayer(match,provider,now=Date.now()){
  }
  if(wasJoined&&wasApi)return player;
  player.joined=true;player.online=true;player.joinedAt=now;player.playSeconds=player.playSeconds||0;match.lastAt=now;
+ if(!match.blocks.length){const w=worldFromApiHash(provider,player.code);
+  match.blueprint=w.blueprint;match.worldHash=w.hash;match.worldPalette=w.palette;}
  const excerpt=match.book?.excerpts?.[0]||'';
  match.chat=[{agent:player.name,code:player.code,username:player.username,color:player.color,
   personality:player.personality.signature,
@@ -93,7 +95,7 @@ export function attachBook(match,book){
 }
 // On/off da partida voxel: desligada, nenhum bloco, fala ou replay;
 // os jogadores (cada código API é um usuário) saem do mundo.
-export {dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE};
+export {dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,worldFromApiHash,parseTeacherParams};
 export function setMatchEnabled(match,on){
  if(!match)return match;match.enabled=!!on;
  for(const p of match.players||[])p.online=!!on&&p.joined!==false;
@@ -168,7 +170,7 @@ export function matchSession(match,{title='livro'}={}){
  return {kind:'escola-partida-ao-vivo',version:2,engine:'voxel-leve',enabled:match.enabled!==false,title,exportedAt:new Date().toISOString(),
   agents:match.players.map(p=>({name:p.name,code:p.code,username:p.username,personality:p.personality,placed:p.placed})),
   players:match.players,codes:match.codes,events:match.events,blocks:match.blocks.length,
-  diary:dailyDiaryEntry(match),voxel:serializeVoxelWorld(match.world),done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
+  diary:dailyDiaryEntry(match),worldHash:match.worldHash||null,voxel:serializeVoxelWorld(match.world),done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
 }
 export function matchYoutubeText(session){
  return `Título: As IAs construindo um prédio enquanto traduzem um livro — partida ao vivo da Escola de Agentes\n\n`+

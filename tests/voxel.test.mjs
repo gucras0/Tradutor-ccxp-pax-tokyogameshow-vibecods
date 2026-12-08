@@ -56,3 +56,8 @@ assert.ok(ADAMASTOR_EXAMPLE.title.includes('domínio público'));
 assert.ok(streamerChannels(dm.players,dm.tick)[0].viewers>0);
 assert.ok(app.includes('Desligar stream')&&app.includes('Exemplo: Adamastor'));
 console.log('streamer-adamastor.test OK');
+import {worldFromApiHash,parseTeacherParams} from '../assets/partida.js';
+assert.equal(worldFromApiHash('nvidia','NVI-1').blueprint.length,704);
+assert.ok(parseTeacherParams('temperatura=9').ignored.includes('temperatura'));
+assert.ok(app.includes('Parâmetros do professor'));
+console.log('hash-mundo-professor.test OK');
