@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint} from './providers.js?v=labs10';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs10';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs10';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs10';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs10';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs10';
+import {AI_PROVIDERS,detectProvider,stripProviderHint} from './providers.js?v=labs11';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs11';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs11';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs11';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs11';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs11';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
 // do professor). Ligada por padrão, ela entra depois da abertura, no
 // idle — o boot não espera por ela; desligada, não carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs10';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs11';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs10`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs11`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -90,7 +90,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs10').then(({CAPAS})=>{
+ import('./capas.js?v=labs11').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -359,7 +359,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs10')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs11')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1824,6 +1824,9 @@ async function startWork(){
  }
  if(!translate.length){showStatus(parts.length?'Este projeto ainda tem parte sem tradução. Faça upload do livro de novo marcando “Traduzir” e coloque sua chave para continuar — ou reexporte o que já está traduzido no cartão de revisão abaixo.':'Ainda falta o livro. Volte à etapa de arquivos, faça upload e marque “Traduzir” na barra de uploads.');return}
  if(!state.apiKey){showStatus('Para automatizar tudo, volte à etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.');return}
+ if(!state.provider){showStatus('Não reconheci a empresa dessa chave pelo formato dela. Confira se colou a chave inteira — formato ambíguo pode ir com prefixo, ex. sambanova:CHAVE ou cloudflare:CHAVE.');return}
+ if(AI_PROVIDERS[state.provider]?.needsProjectId&&!state.watsonProjectId){showStatus(`Falta o ${AI_PROVIDERS[state.provider].projectLabel}: cole no campo que abriu abaixo da chave, antes de começar.`);return}
+ if(state.school&&AI_PROVIDERS[state.teacherProvider]?.needsProjectId&&!state.teacherProjectId){showStatus(`Falta o ${AI_PROVIDERS[state.teacherProvider].projectLabel} da professora: cole no campo que abriu abaixo da chave dela.`);return}
  try{
   stats('comecou',{tipo:state.type||'livro',origem:state.source,destino:state.target});
   agentEvent('planejar','carregando o motor e lendo os arquivos');state.status='Carregando o motor de tradução...';render();
@@ -1876,11 +1879,17 @@ async function startWork(){
   const doneBookIds=autoSaveOff(localStorage)?new Set():await fila.queueStore.doneIds('livro').catch(()=>new Set());
   const books=[...translate].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
   let booksDone=0,booksSkipped=0;const booksFailed=[];
+  // Ordem de execução em lote: referência/glossário lidos uma vez só
+  // (antes: re-extraía referência e regerava glossário a cada livro,
+  // gastando a chave de novo). Pesquisa online anda em paralelo com
+  // a extração do primeiro livro — é rede, não memória.
+  let cachedGlossary=null;
   for(const [bookIndex,bookFile] of books.entries()){
    const bookId=fila.queueId('livro',bookFile.name,bookFile.size);
    if(doneBookIds.has(bookId)){booksSkipped++;continue}
    if(books.length>1){state.status=`Livros em lote: livro ${bookIndex+1} de ${books.length} (${bookFile.name})...`;render()}
    try{
+    const onlinePromise=cachedGlossary?null:researchOnlineSources(bookFile.name.replace(/\.pdf$/i,'')).catch(()=>[]);
     const d=await extractPdfDocument(bookFile,{onProgress:({page,total})=>{if(page%10===0||page===total){state.status=`Lendo o livro: página ${page} de ${total}…`;state.progress=10+Math.round(page/total*20);render()}}});
     let pages=d.pages;const sizes=d.pageSizes,layoutPages=d.layoutPages||[];
     // Escaneado/só imagem: detectado na extração. OCR só se a pessoa
@@ -1898,8 +1907,9 @@ async function startWork(){
      if(ocrInfo.ocrPages.length)ocrNote+=` OCR: ${ocrInfo.ocrPages.length} páginas escaneadas reconhecidas e marcadas para conferir.`;
      if(ocrInfo.failed.length)ocrNote+=` ${ocrInfo.failed.length} páginas escaneadas sem texto reconhecido para conferir.`;
     }else if(scanned.length)ocrNote=` ${scanned.length} páginas escaneadas ficaram sem texto (OCR desligado em Mais opções).`;
-    const online=await researchOnlineSources(bookFile.name.replace(/\.pdf$/i,'')).catch(()=>[]);
-    const glossary=pair?pair.merge(pair.terms,await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')})):await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')});
+    const online=onlinePromise?await onlinePromise:[];
+    if(!cachedGlossary)cachedGlossary=await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')});
+    const glossary=pair?pair.merge(pair.terms,cachedGlossary):cachedGlossary;
     const project=createProject({pages,glossary,pdfName:bookFile.name});
     project.pageSizes=sizes;project.layoutPages=layoutPages;project.targetLanguage=state.target;
     if(ocrInfo){project.ocrPages=ocrInfo.ocrPages;project.ocrFailed=ocrInfo.failed}
@@ -1995,7 +2005,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs10',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs11',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});
