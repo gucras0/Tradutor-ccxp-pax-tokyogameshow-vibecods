@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=labs5';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs5';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs5';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs5';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs5';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs5';
+import {AI_PROVIDERS} from './providers.js?v=labs6';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs6';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs6';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs6';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs6';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs6';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
 // do professor). Ligada por padrão, ela entra depois da abertura, no
 // idle — o boot não espera por ela; desligada, não carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs5';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs6';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs5`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs6`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -90,7 +90,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs5').then(({CAPAS})=>{
+ import('./capas.js?v=labs6').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -340,7 +340,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs5')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs6')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1578,7 +1578,7 @@ function renderMatch(){
  const FREE_AIS=[("Gemini", "https://aistudio.google.com/apikey", "Google"), ("Groq", "https://console.groq.com/keys", "Llama rápido"), ("OpenRouter", "https://openrouter.ai/keys", "vários modelos free"), ("NVIDIA", "https://build.nvidia.com", "nvapi-"), ("Mistral", "https://console.mistral.ai/api-keys", "Europa"), ("Cerebras", "https://cloud.cerebras.ai", "rápido"), ("SambaNova", "https://cloud.sambanova.ai", "Llama"), ("GitHub Models", "https://github.com/marketplace/models", "conta GitHub"), ("Cloudflare Workers AI", "https://dash.cloudflare.com", "Workers"), ("Hugging Face", "https://huggingface.co/settings/tokens", "modelos abertos")];
  const gollyMore=()=>{const d=el('details',null,'golly-more');d.append(el('summary',t('learnMore','Saber mais')),el('p',t('gollyExplain','Cada API colada vira jogadora: o código dela é o usuário e a semente (hash) do mundo voxel. O Bot Golly é um autômato celular leve (Game of Life B3/S23, imitando o Golly): células nascem e morrem por regra simples sobre a obra. Ligado por padrão, leve e sem gastar a chave; desligue no ON/OFF. A conversa e a stream na lateral são encenação local a partir do livro.')),el('p',t('freeApis','Exemplos de APIs gratuitas para testar (confira o limite no site): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Cole a chave só no campo da API; ela fica só nesta aba.'))); const uaLabel=el('label');const ua=el('input');ua.type='checkbox';try{ua.checked=localStorage.getItem('tradutor-use-all-free')==='1'}catch{} ua.onchange=()=>{try{localStorage.setItem('tradutor-use-all-free',ua.checked?'1':'0')}catch{}};uaLabel.append(ua,document.createTextNode(' '+t('useAllFree','Usar todas as IAs gratuitas (indexador: pesquise, pegue a chave grátis em cada site e cole só no campo da API — fica só nesta aba; confira o limite atual)')));d.append(uaLabel);
  const fs=el('input');fs.type='search';fs.placeholder=t('searchFree','Pesquisar IA gratuita…');fs.setAttribute('aria-label',fs.placeholder);d.append(fs);
- const allBtn=el('button','Selecionar todas gratuitas');allBtn.type='button';d.append(allBtn);const ul=el('ul');let picks=[];try{picks=JSON.parse(localStorage.getItem('tradutor-free-picks')||'[]')}catch{} const paint=q=>{ul.replaceChildren(...FREE_AIS.map(([n,u,desc],i)=>({n,u,desc,i})).filter(x=>(x.n+' '+x.desc).toLowerCase().includes(q.toLowerCase())).map(({n,u,desc,i})=>{const li=el('li');const pick=el('input');pick.type='checkbox';pick.checked=!!picks[i];pick.onchange=()=>{picks[i]=pick.checked;try{localStorage.setItem('tradutor-free-picks',JSON.stringify(picks))}catch{};ua.checked=picks.length>=FREE_AIS.length&&picks.every(Boolean);ua.onchange()};const a=el('a',n);a.href=u;a.target='_blank';a.rel='noopener';li.append(pick,document.createTextNode(' usar '),a,document.createTextNode(' — '+desc));return li}))};paint('');fs.oninput=()=>paint(fs.value);allBtn.onclick=()=>{const on=!(picks.length>=FREE_AIS.length&&picks.every(Boolean));picks=FREE_AIS.map(()=>on);try{localStorage.setItem('tradutor-free-picks',JSON.stringify(picks))}catch{};ua.checked=on;ua.onchange();paint(fs.value)};d.append(ul);
+ d.append(el('p',t('freeTutorial','Tutorial rápido (atualizado 08/12/2026): 1) Escolha uma IA gratuita no indexador abaixo. 2) Abra o site oficial dela e faça login/cadastro. 3) Procure API Keys / Create key e crie a chave. 4) Copie e cole só no campo da API aqui — nunca no chat, nunca compartilhe; fica só nesta aba. 5) Confira o limite gratuito atual no site (limite muda). 6) Traduza/treine; se acabar a cota, troque pra outra gratuita selecionada.')));const allBtn=el('button','Selecionar todas gratuitas');allBtn.type='button';d.append(allBtn);const ul=el('ul');let picks=[];try{picks=JSON.parse(localStorage.getItem('tradutor-free-picks')||'[]')}catch{} const paint=q=>{ul.replaceChildren(...FREE_AIS.map(([n,u,desc],i)=>({n,u,desc,i})).filter(x=>(x.n+' '+x.desc).toLowerCase().includes(q.toLowerCase())).map(({n,u,desc,i})=>{const li=el('li');const pick=el('input');pick.type='checkbox';pick.checked=!!picks[i];pick.onchange=()=>{picks[i]=pick.checked;try{localStorage.setItem('tradutor-free-picks',JSON.stringify(picks))}catch{};ua.checked=picks.length>=FREE_AIS.length&&picks.every(Boolean);ua.onchange()};const a=el('a',n);a.href=u;a.target='_blank';a.rel='noopener';li.append(pick,document.createTextNode(' usar '),a,document.createTextNode(' — '+desc));return li}))};paint('');fs.oninput=()=>paint(fs.value);allBtn.onclick=()=>{const on=!(picks.length>=FREE_AIS.length&&picks.every(Boolean));picks=FREE_AIS.map(()=>on);try{localStorage.setItem('tradutor-free-picks',JSON.stringify(picks))}catch{};ua.checked=on;ua.onchange();paint(fs.value)};d.append(ul);
  return d};
  const card=el('div',null,'card match-card');
  card.append(el('strong','Partida ao vivo: elas construindo enquanto traduz'));
@@ -1971,7 +1971,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs5',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs6',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});
