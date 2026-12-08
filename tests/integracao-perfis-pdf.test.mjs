@@ -37,7 +37,7 @@ assert.match(scene4, /state\.pdfProfile==='booklet'.*2 páginas por folha \(2-up
 assert.ok(!app.slice(app.indexOf('if(state.scene===0){'), app.indexOf('if(state.scene===1){'))
   .includes('pdf-profile'), 'seletor fora da primeira página');
 // Opções viajam nos três caminhos de exportação.
-assert.match(app, /const pdfExportOptions=\(\)=>\(\{profile:state\.pdfProfile,showCreditFooter:state\.showCreditFooter\}\)/);
+assert.match(app, /const pdfExportOptions=\(\)=>\(\{profile:state\.pdfProfile,showCreditFooter:state\.showCreditFooter,gutterMm:state\.gutterMm\}\)/);
 assert.equal((app.match(/exportBookFormats\([^)]*pdfExportOptions\(\)\)/g) || []).length, 2);
 assert.match(app, /makeBook\(project,\{[^}]*profile:state\.pdfProfile,showCreditFooter:state\.showCreditFooter/);
 // Resumo preflight visual na tela final, sem innerHTML.

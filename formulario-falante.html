@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Formulário do falante — casos revisados (JSONL)</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{font:16px/1.5 system-ui,sans-serif;margin:0 auto;max-width:44rem;padding:1rem}
+label{display:block;font-weight:600;margin:.8rem 0 .2rem}
+input,textarea{width:100%;font:inherit;padding:.6rem;border:1px solid #888;border-radius:.5rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+button{font:inherit;padding:.7rem 1rem;border-radius:.6rem;border:1px solid #888;cursor:pointer;margin:.4rem .4rem .4rem 0}
+.primary{background:#f7c948;color:#111;font-weight:700;border-color:#111}
+:focus-visible{outline:3px solid #f7c948;outline-offset:2px}
+small{display:block;opacity:.85}.err{color:#b00020;white-space:pre-wrap}.warn{white-space:pre-wrap}
+li{margin:.5rem 0}code{word-break:break-all}
+</style>
+</head>
+<body>
+<main>
+<h1>Formulário do falante</h1>
+<p>Casos revisados por quem fala a língua, para medir a tradução de verdade.
+Tudo fica <strong>neste aparelho</strong>: nada é enviado. No fim, baixe
+<code>casos.jsonl</code> e compartilhe só se quiser.</p>
+<section aria-labelledby="quem"><h2 id="quem">Quem revisou</h2>
+<div class="row">
+<div><label for="revisadoPor">Nome ou iniciais de quem fala e revisou *</label>
+<input id="revisadoPor" autocomplete="name" placeholder="Ex.: M. A."></div>
+<div><label for="revisadoEm">Data da revisão *</label><input id="revisadoEm" type="date"></div>
+</div>
+<div class="row">
+<div><label for="from">Língua de origem (código)</label>
+<input id="from" value="gn" list="linguas"><small>gn guarani · tup tupi · sux sumério · pt português</small></div>
+<div><label for="to">Língua de destino (código)</label><input id="to" value="pt" list="linguas"></div>
+</div>
+<datalist id="linguas"><option value="gn"></option><option value="tup"></option><option value="sux"></option><option value="pt"></option><option value="en"></option><option value="es"></option></datalist>
+<label for="variante">Variante / dialeto / ortografia (opcional)</label>
+<input id="variante" placeholder="Ex.: guarani paraguaio, ortografia da comunidade">
+</section>
+<section aria-labelledby="caso"><h2 id="caso">Um caso</h2>
+<label for="src">Frase na língua de origem *</label><textarea id="src" rows="3"></textarea>
+<label for="ref">Tradução revisada por falante *</label><textarea id="ref" rows="3"></textarea>
+<label for="glossary">Glossário deste caso (opcional, um por linha: termo = tradução aprovada)</label>
+<textarea id="glossary" rows="2" placeholder="iporã = bom"></textarea>
+<label for="nota">Nota (opcional: contexto, uso, cuidado)</label><input id="nota">
+<button class="primary" id="add" type="button">Adicionar caso</button>
+<p id="msg" aria-live="polite"></p></section>
+<section aria-labelledby="lista"><h2 id="lista">Casos (<span id="count">0</span>)</h2>
+<ol id="cases"></ol>
+<p class="err" id="errors" aria-live="polite"></p><p class="warn" id="warnings"></p>
+<button class="primary" id="download" type="button">Baixar casos.jsonl (revisados)</button>
+<button id="downloadDraft" type="button">Baixar como rascunho (sem revisão)</button>
+<button id="copy" type="button">Copiar JSONL</button>
+<label for="importFile">Importar casos.jsonl existente</label>
+<input id="importFile" type="file" accept=".jsonl,.json,.txt">
+<button id="clear" type="button">Apagar tudo deste aparelho</button>
+<small>Os casos ficam salvos neste aparelho (navegador) até você apagar.
+Caso sem nome de quem revisou sai como rascunho e não entra na nota.</small>
+</section>
+</main>
+<script type="module">
+import {makeCase,validateCases,toJsonl,parseJsonl,nextId,glossaryToLines} from './assets/casos-falante.js?v=labs30';
+const $=id=>document.getElementById(id);
+const KEY='tradutor-casos-falante-v1';
+let cases=[];try{cases=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{cases=[]}
+$('revisadoEm').value=new Date().toISOString().slice(0,10);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cases))}catch{}};
+function render(){
+  $('count').textContent=cases.length;
+  const ol=$('cases');ol.replaceChildren();
+  cases.forEach((c,i)=>{
+    const li=document.createElement('li');
+    const b=document.createElement('strong');b.textContent=c.id+' ';
+    li.append(b,document.createTextNode(c.src+' → '+c.ref));
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Editar';
+    edit.onclick=()=>{$('src').value=c.src;$('ref').value=c.ref;
+      $('glossary').value=glossaryToLines(c.glossary||{});
+      $('nota').value=c.nota||'';$('variante').value=c.variante||'';
+      $('from').value=c.from;$('to').value=c.to;
+      if(c.revisadoPor)$('revisadoPor').value=c.revisadoPor;
+      if(c.revisadoEm)$('revisadoEm').value=c.revisadoEm;
+      cases.splice(i,1);save();render();$('src').focus();};
+    const del=document.createElement('button');del.type='button';del.textContent='Apagar';
+    del.onclick=()=>{cases.splice(i,1);save();render()};
+    li.append(' ',edit,del);ol.append(li);});
+  const v=validateCases(cases,{reviewed:true});
+  $('errors').textContent=cases.length?v.errors.join('\n'):'';
+  $('warnings').textContent=v.warnings.join('\n');
+}
+$('add').onclick=()=>{
+  const c=makeCase({id:nextId(cases,$('from').value),from:$('from').value,to:$('to').value,
+    src:$('src').value,ref:$('ref').value,glossaryText:$('glossary').value,
+    variante:$('variante').value,nota:$('nota').value,
+    revisadoPor:$('revisadoPor').value,revisadoEm:$('revisadoEm').value,reviewed:true});
+  const v=validateCases([...cases,c],{reviewed:true});
+  if(!v.ok){$('msg').textContent=v.errors.join(' · ');return}
+  cases.push(c);save();render();
+  $('src').value='';$('ref').value='';$('glossary').value='';$('nota').value='';
+  $('msg').textContent='Caso '+c.id+' adicionado. Pode escrever o próximo.';$('src').focus();};
+function download(reviewed){
+  const out=reviewed?cases:cases.map(({revisadoPor,revisadoEm,...c})=>c);
+  const v=validateCases(out,{reviewed});
+  if(!v.ok){$('msg').textContent=v.errors.join(' · ');return}
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([toJsonl(out)],{type:'application/jsonl'}));
+  a.download='casos.jsonl';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  $('msg').textContent=out.length+' caso(s) baixado(s) em casos.jsonl.';}
+$('download').onclick=()=>download(true);
+$('downloadDraft').onclick=()=>download(false);
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(toJsonl(cases));$('msg').textContent='JSONL copiado.'};
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  const {cases:got,errors}=parseJsonl(await f.text());
+  cases=[...cases,...got];save();render();
+  $('msg').textContent=got.length+' caso(s) importado(s).'+(errors.length?' '+errors.join(' · '):'');};
+$('clear').onclick=()=>{if(confirm('Apagar todos os casos deste aparelho?')){
+  cases=[];localStorage.removeItem(KEY);render();$('msg').textContent='Apagado.'}};
+render();
+</script>
+</body>
+</html>
