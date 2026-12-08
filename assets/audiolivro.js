@@ -4,6 +4,7 @@
 // MP3 real: TTS com a chave da pessoa (endpoint OpenAI-compatível
 // /audio/speech), gerado trecho a trecho e concatenado. speechSynthesis
 // do aparelho continua só para ouvir na tela (não é gravável).
+import { assertEgressUrl } from './qualidade.js?v=labs30';
 
 const clean = text => String(text || '')
   .replace(/<!--[\s\S]*?-->/g, '')
@@ -127,13 +128,14 @@ export function createAudiobookPlayer(chapters, { synth, language = 'pt-BR', rat
 // Gera MP3 de verdade com a chave da pessoa. Provedores com endpoint
 // OpenAI-compatível (ChatGPT/OpenAI e compatíveis); Gemini/Claude/Muse
 // não têm /audio/speech aqui — erro claro em vez de promessa.
-export async function synthesizeMp3(chapters, { provider, apiKey, endpoint, model = 'tts-1', voice = 'alloy', fetchImpl = fetch, onProgress } = {}) {
+export async function synthesizeMp3(chapters, { provider, apiKey, endpoint, model = 'tts-1', voice = 'alloy', restricted, localOnly, egressMeta, fetchImpl = fetch, onProgress } = {}) {
   const endpoints = {
     chatgpt: 'https://api.openai.com/v1/audio/speech',
     openrouter: 'https://openrouter.ai/api/v1/audio/speech',
     custom: endpoint ? endpoint.replace(/\/chat\/completions$/, '/audio/speech') : ''
   };
   const url = endpoints[provider];
+  if (url) assertEgressUrl(egressMeta || { restricted, localOnly }, url);
   if (!url) throw new Error('MP3 precisa de chave ChatGPT/OpenAI (ou API compatível com /audio/speech). Com Gemini/Claude/Muse, ouça na tela ou baixe o roteiro.');
   if (!apiKey) throw new Error('Falta sua chave de API para gerar o MP3.');
   const chunks = chapters.flatMap(c => c.chunks);

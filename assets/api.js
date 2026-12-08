@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs29';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs29';
-import { createZip, bytesToBase64 } from './zip.js?v=labs29';
-import { exportDocument } from './exportar.js?v=labs29';
-import { splitChapters } from './audiolivro.js?v=labs29';
-import { AI_PROVIDERS } from './providers.js?v=labs29';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs29';
-import { srdSearchLinks } from './srd.js?v=labs29';
-import { provenanceReport as segmentProvenance, egressAllowed } from './qualidade.js?v=labs29';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs30';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs30';
+import { createZip, bytesToBase64 } from './zip.js?v=labs30';
+import { exportDocument } from './exportar.js?v=labs30';
+import { splitChapters } from './audiolivro.js?v=labs30';
+import { AI_PROVIDERS } from './providers.js?v=labs30';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs30';
+import { srdSearchLinks } from './srd.js?v=labs30';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs30';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -992,6 +992,7 @@ export function providerCallOptions(base = {}, override = {}, prompt) {
   const ownParams = own?.params && typeof own.params === 'object' ? own.params : {};
   return {
     ...call,
+    restricted: base?.restricted, localOnly: base?.localOnly, egressMeta: base?.egressMeta,
     provider: own?.provider,
     apiKey: own?.apiKey,
     model: own?.model || ownParams.model,
@@ -1086,7 +1087,7 @@ function truncatedError(name, reason) {
   return providerError(`${name} cortou a resposta no limite de tamanho (${reason}). O trecho é grande demais para uma chamada: traduza em partes menores. Nada foi aceito como pronto.`, { code: 'truncated' });
 }
 
-export async function translateWithProvider({ provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal } = {}) {
+export async function translateWithProvider({ provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal } = {}) {
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
@@ -1105,6 +1106,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     : config.maxTokens || 32768);
   const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
     ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
+  const egress = egressMeta || { restricted, localOnly };
   const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal };
   const fail = async (response, message) => {
     if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true });
@@ -1112,6 +1114,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
   };
 
   if (config.api === 'gemini') {
+    assertEgressUrl(egress, 'https://generativelanguage.googleapis.com');
     const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
@@ -1125,6 +1128,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     return candidate?.content?.parts?.map(part => part.text || '').join('') || '';
   }
   if (config.api === 'anthropic') {
+    assertEgressUrl(egress, 'https://api.anthropic.com/v1/messages');
     const response = await fetchWithRetry('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -1141,6 +1145,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     return data.content?.filter(block => block.type === 'text').map(block => block.text).join('') || '';
   }
   if (config.api === 'watsonx') {
+    assertEgressUrl(egress, 'https://iam.cloud.ibm.com/identity/token');
     if (!projectId) throw new Error('Falta o Project ID do IBM Watson (watsonx.ai): cole junto da chave, na primeira página. Ele fica só nesta aba.');
     const token = await watsonIamToken(apiKey, call);
     const base = (endpoint || config.endpoint).replace(/\/$/, '');
@@ -1161,6 +1166,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     url = url.replace('{accountId}', encodeURIComponent(projectId));
   }
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
+  assertEgressUrl(egress, url);
   // Família o/gpt-5 rejeita temperature e pede max_completion_tokens.
   const reasoningModel = /^(o\d|gpt-5)/i.test(chosenModel || '');
   const extras = {
