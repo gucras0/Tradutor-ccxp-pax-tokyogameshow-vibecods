@@ -1,4 +1,4 @@
-// Menu multilíngue labs44: catálogo amplo contado (não só as 37),
+// Menu multilíngue labs46: catálogo amplo contado (não só as 37),
 // busca, todas/nenhuma, língua livre, estimativa por língua e total
 // ao vivo, escola por língua, fila sequencial com falha isolada,
 // parar/retomar, ZIP com PDF por língua + relatório estimativa ×
@@ -7,7 +7,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import {
   PROJECT_LANGUAGES, WORLD_LANGUAGES, CATALOG_SOURCE, searchLanguages,
-  freeLanguage, promptLanguageName, pdfFileName, schoolExtraEstimate,
+  freeLanguage, promptLanguageName, pdfFileName,
   languageEstimate, totalEstimate, runMultiQueue, multiReport,
   buildMultiZip, actualFromChars, formatElapsed, estimateEta,
   multiLogLine, pageTextFromTranslation
@@ -67,15 +67,9 @@ const project = createProject({
 const base = estimateBookTranslation(project, { provider: 'groq', targetLanguage: '' });
 assert.ok(base.tokens.total.max > base.tokens.total.min > 0);
 assert.equal(base.costRange, null, 'preço desconhecido na tabela datada');
-const school = schoolExtraEstimate({ parts: project.parts, provider: 'groq' });
-assert.equal(school.tokens.total.min, 0, 'escola pode custar zero extra');
-assert.ok(school.tokens.total.max > 0);
-assert.deepEqual(school.calls, { min: 0, max: project.parts.length * 2 });
-assert.equal(school.costRange, null);
 const semEscola = languageEstimate(base, null);
-const comEscola = languageEstimate(base, school);
-assert.ok(comEscola.tokens.total.max > semEscola.tokens.total.max);
-assert.equal(comEscola.tokens.total.min, semEscola.tokens.total.min, 'mínimo não finge gasto da escola');
+const comEscola = languageEstimate(base); // escola removida: estimativa sem extra
+assert.equal(comEscola.tokens.total.max, semEscola.tokens.total.max);
 const total2 = totalEstimate([semEscola, comEscola]);
 assert.equal(total2.languages, 2);
 assert.equal(total2.tokens.total.max, semEscola.tokens.total.max + comEscola.tokens.total.max);
@@ -84,8 +78,7 @@ assert.equal(totalEstimate([]).languages, 0);
 // Com preço conhecido injetado, custo aparece em faixa datada.
 const prices = { groq: { inputPer1M: 1, outputPer1M: 2, asOf: '2026-12-07' } };
 const basePriced = estimateBookTranslation(project, { provider: 'groq', prices });
-const schoolPriced = schoolExtraEstimate({ parts: project.parts, provider: 'groq', prices });
-assert.ok(languageEstimate(basePriced, schoolPriced).costRange.max > basePriced.costRange.max);
+assert.ok(languageEstimate(basePriced).costRange.max > 0);
 
 // Gasto registrado por caracteres, mesma faixa do estimador.
 const actual = actualFromChars({ inputChars: 4000, outputChars: 4000, calls: 3 });
@@ -167,12 +160,12 @@ const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 assert.match(app, /Traduzir em várias línguas — ZIP com um PDF por língua, ou um PDF só com todas/);
 assert.match(app, /moreOptions\('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',renderMultiMenu\(\)/);
 assert.match(app, /Todas as línguas/);
-assert.match(app, /Escola em todas/);
-assert.match(app, /Escola em nenhuma/);
+assert.ok(!app.includes('Escola em todas'),'sem escola no multilíngue');
+assert.ok(!app.includes('Escola em nenhuma'));
 assert.match(app, /Adicionar língua/);
 assert.match(app, /Qualidade varia por língua e pela IA da sua chave/);
 assert.match(app, /Sem livro, sem estimativa fingida/);
-assert.match(app, /Falta sua chave de API no item 3/);
+assert.match(app, /Falta sua chave de API na tela principal/);
 assert.match(app, /runMultiQueue/);
 assert.match(app, /queueStore\.doneIds\('multilingue'\)/);
 assert.match(app, /buildMultiZip/);

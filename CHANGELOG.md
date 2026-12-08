@@ -1,3 +1,9 @@
+## Retrabalho pós-teste de campo — uma tela só, abertura leve, menos chamadas (08/12/2026, labs46)
+
+- **Uma tela só:** arquivo, chave (uma ou várias, empresa pelo formato, só na aba), língua e um botão — traduz tudo sozinho. Referências/segunda chave, multilíngue, ferramentas, escola, IA Labs (OFF), Aprender, biblioteca, agentes/partida e créditos/links do rodapé atrás de "Mais opções"/"Mais". Explicação de uma frase; template mobile próprio (toque grande, sem zoom, sem rolagem horizontal, RTL lógico p/ hebraico).
+- **Abertura medida:** 517.971 B → 304.040 B (gzip 258.722 → 96.834 B); capas, música/YouTube e pré-cache completo do SW fora do caminho crítico (interação/idle/segundo plano tardio, ON/OFF salvos respeitados).
+- **Menos chamadas:** partes adaptativas por tamanho (~20 mil caracteres, teto 10 páginas; 100 páginas ralas 20→10 partes, típicas 20→15), prompt enxuto só com termos do trecho, verify-fix só em problema sério (correção local antes, paralela, aviso quando a professora não precisa corrigir), trecho repetido traduz uma vez, multilíngue 2 línguas por vez sem passar de 2 chamadas juntas. Tela diz página atual/total, ETA e onde espera (a IA da pessoa); "386 línguas é o livro 386 vezes" com estimativa antes. Prévia corrigida (progresso não recria a tela). Diário completo com antes/depois; `ci-local` verde. Pt/en; tradução total no fechamento.
+
 ## Revisão do Gemini + PDF único + bem leve + KISS etapa por etapa (08/12/2026)
 
 - Cinco achados do Gemini conferidos no código real e corrigidos (campo de chave da Sala é no repo dela; aqui: skin valida resposta/estrutura e catálogo multilíngue com ordenação determinística, 386 travado em teste). Sugestões dele já existiam em substância e não foram duplicadas; descartados registrados no diário.

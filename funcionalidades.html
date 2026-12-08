@@ -139,7 +139,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 </ul></section>
 <section id="roadmap"><h2 data-i18n="f82">Roadmap — onde estamos e para onde vamos</h2>
 <ul>
-<li data-i18n="f83">Estado atual (08/12/2026): versão 1.1 em desenvolvimento — menu de várias línguas num ZIP só, catálogo com 386 línguas selecionáveis e IA trabalhando ao vivo (timer, ETA, terminal e prévia da página). Build interno labs44; pacotes desktop remontados e publicados na mesma versão 1.1 em desenvolvimento (1.1.0+labs44), branches 1.1 × Experimental no GitHub. Pronto para a comunidade testar: instalar em máquina real, traduzir livro real e usar chave real são o teste da comunidade.</li>
+<li data-i18n="f83">Estado atual (08/12/2026): versão 1.1 em desenvolvimento — menu de várias línguas num ZIP só, catálogo com 386 línguas selecionáveis e IA trabalhando ao vivo (timer, ETA, terminal e prévia da página). Build interno labs46; pacotes desktop remontados e publicados na mesma versão 1.1 em desenvolvimento (1.1.0+labs46), branches 1.1 × Experimental no GitHub. Pronto para a comunidade testar: instalar em máquina real, traduzir livro real e usar chave real são o teste da comunidade.</li>
 <li data-i18n="f84">Agora: teste da comunidade — Android e desktop em máquina real, livro real com chave real, uma página de mangá ou comic, uma legenda, Aprender com o livro, música rolando sem parar e menus sem cobrir o texto.</li>
 <li data-i18n="f85">Tickets: achou defeito, abra um ticket no GitHub contando o aparelho, o que apertou e o que aconteceu. Defeito confirmado vira correção; nada é postado sem aprovação.</li>
 <li data-i18n="f86">Próximo, conforme o teste: corrigir o que a comunidade achar e fechar o que ficar pendente, sem invenção nova por enquanto.</li>
@@ -166,7 +166,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 37 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 37 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=labs44';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=labs46';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();

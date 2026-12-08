@@ -6,7 +6,7 @@ const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
 for (const s of ['Progresso por parte','Linha do tempo','Carga de cada papel','board-columns','board-timeline','board-workload','BOARD_STAGES','BOARD_ROLE'])
   assert.ok(app.includes(s), s);
-for (const s of ['pendente','traduzindo','auditando','corrigindo','pronto','planejar','traduzir','auditar','corrigir'])
+for (const s of ['pendente','traduzindo','auditando','corrigindo','pronto'])
   assert.ok(app.includes(`'${s}'`), s);
 assert.ok(app.includes('flexGrow'), 'linha do tempo proporcional às páginas');
 assert.ok(app.includes('pageCounts'), 'carga contada em páginas');

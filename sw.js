@@ -8,20 +8,23 @@ const RUNTIME = `tradutor-runtime-${VERSION}`;
 const v = path => `${path}?v=${VERSION}`;
 // Todos os módulos do site: offline de verdade não pode depender de a
 // pessoa já ter visitado cada oficina. São ~640 KB no total.
-const MODULES = ['acessibilidade', 'avaliacao', 'api', 'app', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'diagramas', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'manga', 'memoria', 'multilingue', 'musica', 'obsidian', 'packs', 'partida', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'tipos', 'voxel', 'zip'];
+const MODULES = ['acessibilidade', 'avaliacao', 'api', 'app', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'diagramas', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'manga', 'memoria', 'multilingue', 'musica', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'tipos', 'zip'];
 const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'ja', 'ru', 'sl', 'uk', 'az', 'it', 'rm', 'fa', 'af', 'zu', 'xh', 'id', 'eo', 'sv', 'ga', 'jv', 'zh-TW', 'hi', 'ko', 'tr', 'vi', 'th', 'pl', 'nl', 'he', 'tup', 'sux', 'ms'];
-const CORE = ['.', 'index.html', 'funcionalidades.html', 'formulario-falante.html', 'manifest.webmanifest', v('assets/app.css'),
-  ...MODULES.map(name => v(`assets/${name}.js`)),
-  // Dicionários das 37 línguas já na instalação (allSettled: um 404
-  // não derruba o resto): offline em guarani/tupi não pode depender
-  // de a pessoa ter aberto naquela língua antes com rede.
-  ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
-  'assets/icon-192.png', 'assets/icon-512.png', 'assets/icon-maskable-512.png',
-  v('assets/logo-rubiks-cube-human-rights.svg')];
+// Instalação LEVE (campo: abertura demorava): só a tela principal e
+// seus imports estáticos. O completo (todos os módulos, 37 línguas,
+// capas) entra sob pedido ou em segundo plano tardio — antes eram
+// ~1 MB de JS + 2,4 MB de dicionários competindo com a abertura.
+const CORE = ['.', 'index.html', 'manifest.webmanifest', v('assets/app.css'),
+  ...['app', 'providers', 'tipos', 'biblioteca', 'privacidade', 'acessibilidade', 'idioma']
+    .map(name => v(`assets/${name}.js`)),
+  'assets/icon-192.png', 'assets/icon-512.png'];
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
 // ficam de fora — pesados e de rede, dito na tela.
-const SHELL = [...CORE,
+const SHELL = [...CORE, 'funcionalidades.html', 'formulario-falante.html',
+  ...MODULES.map(name => v(`assets/${name}.js`)),
+  ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
+  'assets/icon-maskable-512.png', v('assets/logo-rubiks-cube-human-rights.svg'),
   'assets/moema-1-chegada.svg', 'assets/moema-2-sala.svg', 'assets/moema-3-cozinha.svg',
   'assets/moema-4-quarto.svg', 'assets/moema-5-saida.svg', 'assets/moema-estatisticas.svg'];
 const CDN_CORE = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm', 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf'];
@@ -34,7 +37,7 @@ async function precache(full = false) {
   }));
   return cached;
 }
-self.addEventListener('install', e => e.waitUntil(precache(true).catch(() => {}).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(precache(false).catch(() => {}).then(() => self.skipWaiting())));
 // Activate só apaga cache com o prefixo deste app: Tradutor e Sala
 // moram na mesma origem (gucras0.github.io) e dividem o CacheStorage
 // — sem o filtro, um derrubava o offline do outro a cada versão.

@@ -1,4 +1,4 @@
-// Menu multilíngue (labs44): um livro, várias línguas marcadas, um
+// Menu multilíngue (labs46): um livro, várias línguas marcadas, um
 // ZIP com um PDF por língua. Módulo preguiçoso: só entra quando a
 // pessoa abre o menu em Mais opções — a abertura continua ~3 KB e a
 // primeira página KISS não muda (nenhum botão novo competindo).
@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=labs44';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs44';
-import { createZip } from './zip.js?v=labs44';
+import { LANGUAGES } from './idioma.js?v=labs46';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs46';
+import { createZip } from './zip.js?v=labs46';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -489,68 +489,9 @@ export const pdfFileName = (bookName = 'livro', lang) => {
   return `${base}-${slugify(lang.code) || 'lingua'}.pdf`;
 };
 
-// Extra da escola por língua, em faixa honesta: mínimo 0 (auditoria
-// aprova tudo / correção local grátis), teto = prompt de correção de
-// toda parte, nas rodadas do loop (padrão 2). Prompt de correção ≈
-// modelo + original + tradução atual + problemas; saída ≈ original.
-// Preço: só se a tabela datada conhecer a professora; senão null.
-export function schoolExtraEstimate({ parts = [], provider = '', model = '', prices, maxRounds = 2 } = {}) {
-  const rounds = Math.max(0, Math.min(3, maxRounds));
-  let input = { min: 0, approx: 0, max: 0 }, output = { min: 0, approx: 0, max: 0 };
-  let costMax = 0, priceKnown = parts.length > 0;
-  for (const part of parts) {
-    const sourceChars = String(part.source || '').length;
-    const est = estimateCallCost({
-      prompt: 'x'.repeat(900 + sourceChars * 2),
-      expectedOutputChars: sourceChars,
-      provider, model, prices
-    });
-    for (const k of ['min', 'approx', 'max']) {
-      input[k] += est.tokens.input[k] * rounds;
-      output[k] += est.tokens.output[k] * rounds;
-    }
-    if (est.costRange) costMax += est.costRange.max * rounds; else priceKnown = false;
-  }
-  const totalMax = input.max + output.max;
-  return {
-    tokens: {
-      input: { min: 0, approx: Math.round(input.max / 2), max: input.max },
-      output: { min: 0, approx: Math.round(output.max / 2), max: output.max },
-      total: { min: 0, approx: Math.round(totalMax / 2), max: totalMax }
-    },
-    calls: { min: 0, max: parts.length * rounds },
-    costRange: priceKnown ? { min: 0, max: costMax, currency: 'USD' } : null,
-    price: { known: priceKnown, asOf: PRICE_TABLE_AS_OF }
-  };
-}
-
-const addRange = (a, b) => ({
-  min: (a?.min || 0) + (b?.min || 0),
-  approx: (a?.approx || 0) + (b?.approx || 0),
-  max: (a?.max || 0) + (b?.max || 0)
-});
-
-// Estimativa de UMA língua: base do livro (estimador existente, uma
-// vez só — a faixa por língua é a mesma porque o estimador mede
-// livro + prompt; a saída real varia por língua, dito na tela) mais
-// o extra da escola quando ela está marcada naquela língua.
-export function languageEstimate(base, schoolExtra = null) {
-  if (!base) return null;
-  if (!schoolExtra) return { ...base, school: false };
-  const costKnown = !!(base.costRange && schoolExtra.costRange);
-  return {
-    ...base, school: true,
-    tokens: {
-      input: addRange(base.tokens.input, schoolExtra.tokens.input),
-      output: addRange(base.tokens.output, schoolExtra.tokens.output),
-      total: addRange(base.tokens.total, schoolExtra.tokens.total)
-    },
-    calls: { min: base.calls.min + schoolExtra.calls.min, max: base.calls.max + schoolExtra.calls.max },
-    costRange: costKnown
-      ? { min: base.costRange.min + schoolExtra.costRange.min, max: base.costRange.max + schoolExtra.costRange.max, currency: base.costRange.currency || 'USD' }
-      : null
-  };
-}
+const addRange = (a, b) => ({ min: (a?.min || 0) + (b?.min || 0), approx: (a?.approx || 0) + (b?.approx || 0), max: (a?.max || 0) + (b?.max || 0) });
+// Estimativa de uma língua: a base, sem extra (escola removida do Tradutor).
+export function languageEstimate(base) { return base ? { ...base, school: false } : null; }
 
 // Total ao vivo das marcadas: soma das faixas, sem fingir exatidão.
 export function totalEstimate(rows = []) {
@@ -580,28 +521,45 @@ export const formatRange = range => range
 // { pdfBytes, ... } ou lança; quem chama marca o registro leve
 // (IndexedDB) e monta o ZIP. Retomar = chamar de novo só com as
 // faltantes (doneIds pulados aqui também, por segurança).
-export async function runMultiQueue(items = [], translateOne, { signal, onProgress, doneIds = new Set() } = {}) {
+export async function runMultiQueue(items = [], translateOne, { signal, onProgress, doneIds = new Set(), concurrency = 1 } = {}) {
+  // Concorrência controlada (teto 2 línguas): quem chama baixa a
+  // concorrência interna de partes para o total de chamadas à IA
+  // não passar do de antes — o ganho é diagramação/auditoria de uma
+  // língua andar enquanto a outra espera a IA. Ordem do resultado é
+  // a da lista pedida; parar não começa língua nova.
   const done = [], failed = [], skipped = [];
-  let stopped = false;
-  for (const [index, item] of items.entries()) {
-    if (doneIds.has(item.id)) { skipped.push(item); continue; }
-    if (signal?.aborted) { stopped = true; failed.push({ item, reason: 'parado pela pessoa' }); continue; }
-    onProgress?.({ phase: 'traduzindo', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
-    try {
-      const result = await translateOne(item, index);
-      done.push({ item, result });
-      onProgress?.({ phase: 'pronta', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
-    } catch (error) {
-      if (error?.code === 'aborted' || signal?.aborted) {
-        stopped = true;
-        failed.push({ item, reason: 'parado pela pessoa' });
-      } else {
-        failed.push({ item, reason: String(error?.message || error || 'falha sem detalhe') });
+  let stopped = false, cursor = 0;
+  const worker = async () => {
+    while (cursor < items.length) {
+      const index = cursor++;
+      const item = items[index];
+      if (doneIds.has(item.id)) { skipped.push({ index, item }); continue; }
+      if (signal?.aborted) { stopped = true; failed.push({ index, item, reason: 'parado pela pessoa' }); continue; }
+      onProgress?.({ phase: 'traduzindo', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
+      try {
+        const result = await translateOne(item, index);
+        done.push({ index, item, result });
+        onProgress?.({ phase: 'pronta', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
+      } catch (error) {
+        if (error?.code === 'aborted' || signal?.aborted) {
+          stopped = true;
+          failed.push({ index, item, reason: 'parado pela pessoa' });
+        } else {
+          failed.push({ index, item, reason: String(error?.message || error || 'falha sem detalhe') });
+        }
+        onProgress?.({ phase: 'falhou', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
       }
-      onProgress?.({ phase: 'falhou', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
     }
-  }
-  return { done, failed, skipped, stopped, total: items.length };
+  };
+  const lanes = Math.max(1, Math.min(2, Math.floor(Number(concurrency)) || 1));
+  await Promise.all(Array.from({ length: Math.min(lanes, items.length) }, worker));
+  const byIndex = (a, b) => a.index - b.index;
+  return {
+    done: done.sort(byIndex).map(({ item, result }) => ({ item, result })),
+    failed: failed.sort(byIndex).map(({ item, reason }) => ({ item, reason })),
+    skipped: skipped.sort(byIndex).map(({ item }) => item),
+    stopped, total: items.length
+  };
 }
 
 // Relatório estimativa × gasto registrado, por língua. "Gasto
@@ -624,7 +582,7 @@ export function multiReport({ bookName = '', rows = [], priceAsOf = PRICE_TABLE_
     ''
   ];
   for (const r of rows) {
-    lines.push(`## ${r.lang.ptName || r.lang.name} (${r.lang.code})${r.school ? ' — com escola de agentes' : ''}`);
+    lines.push(`## ${r.lang.ptName || r.lang.name} (${r.lang.code})`);
     lines.push(`- Estado: ${r.status}${r.reason ? ` — ${r.reason}` : ''}`);
     if (r.file) lines.push(`- PDF: ${r.file}`);
     if (r.estimate) lines.push(`- Estimativa antes: ${formatRange(r.estimate.tokens.total)} tokens no total (entrada ${formatRange(r.estimate.tokens.input)}, saída ${formatRange(r.estimate.tokens.output)}), ${r.estimate.calls.min}–${r.estimate.calls.max} chamadas${r.estimate.costRange ? `, custo estimado US$ ${r.estimate.costRange.min.toFixed(2)}–${r.estimate.costRange.max.toFixed(2)}` : ', preço desconhecido nesta tabela'}.`);

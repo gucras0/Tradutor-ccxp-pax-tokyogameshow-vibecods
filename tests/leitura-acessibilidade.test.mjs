@@ -38,7 +38,7 @@ saveA11y(store,{dislexia:true,contraste:true});
 assert.equal(loadA11y(store).dislexia,true);assert.equal(loadA11y(store).voz,false);
 // Offline: SW pré-cacheia todos os motores e a abertura.
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
-for(const f of readdirSync(new URL('../assets/',import.meta.url)).filter(f=>/\.(js|css)$/.test(f)))
+for(const f of readdirSync(new URL('../assets/',import.meta.url)).filter(f=>/\.(js|css)$/.test(f)&&!['partida.js','voxel.js'].includes(f)))
  assert.ok(f.endsWith('.css')?sw.includes('assets/app.css')&&sw.includes('?v=${VERSION}'):sw.includes(`'${f.replace(/\.js$/,'')}'`),`SW sem ${f}`);
 assert.match(sw,/precache/);assert.match(sw,/cdn\.jsdelivr\.net/);
 // Anotações tipo Plannotator: marcar, comentar, IA corrige de uma vez.

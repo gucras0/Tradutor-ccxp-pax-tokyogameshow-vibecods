@@ -356,3 +356,34 @@ html.a11y-contraste .multi-terminal{background:#000;color:#00ff66;border:2px sol
 html.a11y-contraste .multi-total{background:#ffe600;color:#000;border-color:#000}
 #branch-box{margin:4px 0 0}
 #branch-11-link{font-weight:700}
+
+/* Template mobile próprio (Android retrato, uma tela só): toque
+   grande, sem zoom, sem rolagem horizontal, rodapé enxuto que não
+   cobre nem compete com o botão principal. Propriedades lógicas
+   (inline-start/end) para o RTL espelhar sem regra separada:
+   hebraico/árabe/persa com rodapé, botão e "Mais" no lugar certo. */
+html,body{overflow-x:hidden;max-width:100vw}
+img,iframe,video,canvas{max-width:100%}
+input,select,textarea{font-size:16px;min-height:52px;max-width:100%;box-sizing:border-box}
+button,summary{min-height:52px}
+:focus-visible{outline:3px solid #17243d;outline-offset:2px}
+.main-card{display:grid;gap:10px}
+.primary-action{width:100%;min-height:64px;font-size:1.12rem;border-radius:18px}
+#footer-more{display:inline-block;vertical-align:top}
+#footer-more>summary{display:inline-flex;align-items:center;min-height:44px;padding:2px 14px;border:2px solid #f4c542;border-radius:999px;color:#f4c542;font-weight:700;cursor:pointer;list-style:none}
+#footer-more>summary::-webkit-details-marker{display:none}
+#footer-more[open]{display:block}
+#footer-more .ia-labs{position:static;margin-top:8px}
+#credits-end{max-height:120px}
+#dialogue{scroll-padding-bottom:24px}
+[dir="rtl"] .more-options>summary:after{content:'◂'}
+[dir="rtl"] .more-options[open]>summary:after{content:'▾'}
+[dir="rtl"] #text,[dir="rtl"] .card,[dir="rtl"] #credits-text{text-align:start}
+@media(max-width:560px){
+ #dialogue{padding:14px 12px calc(18px + env(safe-area-inset-bottom))}
+ #text{font-size:1.08rem;line-height:1.5}
+ .primary-action{min-height:68px}
+ #credits-end{max-height:104px}
+ #music-bg{flex-basis:72px;width:72px;min-width:72px;height:72px;min-height:72px}
+ #music-bg iframe{transform:scale(.36)}
+}
