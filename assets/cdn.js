@@ -11,7 +11,9 @@ const CDN = {
   tessdata: 'https://tessdata.projectnaptha.com/4.0.0',
   fontkit: 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm',
   hebrewFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf',
-  hebrewFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf'
+  hebrewFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf',
+  unicodeFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf',
+  unicodeFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf'
 };
 const cache = new Map();
 function load(key, pick = mod => mod) {
@@ -37,3 +39,11 @@ export const loadTesseract = () => load('tesseract', mod => mod.default);
 export const tesseractPaths = () => ({
   workerPath: CDN.tesseractWorker, corePath: CDN.tesseractCore, langPath: CDN.tessdata
 });
+// Fonte Unicode (Noto Sans, OFL) só quando o texto sai do WinAnsi
+// (guarani, tupi, grego, cirílico...): sem ela viraria '?' no PDF.
+export async function loadUnicodeFonts() {
+  const [regular, bold] = await Promise.all([CDN.unicodeFont, CDN.unicodeFontBold]
+    .map(url => fetch(url).then(r => { if (!r.ok) throw new Error('fonte unicode'); return r.arrayBuffer(); })));
+  return { regular: new Uint8Array(regular), bold: new Uint8Array(bold) };
+}
+export const needsUnicodeFont = (text = '') => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));

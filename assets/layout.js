@@ -1120,6 +1120,16 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const serifBold = await pdf.embedFont(StandardFonts.TimesRomanBold);
   const serifItalic = await pdf.embedFont(StandardFonts.TimesRomanItalic);
   const serifBoldItalic = await pdf.embedFont(StandardFonts.TimesRomanBoldItalic);
+  // Unicode: Noto Sans lazy (options.unicodeFonts) p/ o que sai do
+  // WinAnsi — guarani/tupi/grego/cirílico não viram '?' no PDF.
+  let unicode = null, unicodeBold = null;
+  if (options.unicodeFonts && (options.fontkit?.default || options.fontkit)) {
+    try {
+      pdf.registerFontkit(options.fontkit.default || options.fontkit);
+      unicode = await pdf.embedFont(options.unicodeFonts.regular, { subset: true });
+      unicodeBold = await pdf.embedFont(options.unicodeFonts.bold || options.unicodeFonts.regular, { subset: true });
+    } catch { unicode = unicodeBold = null; }
+  }
   // Hebraico: fonte padrão não tem glifo; Noto Sans Hebrew lazy (options).
   let hebrew = null, hebrewBold = null;
   if (options.hebrewFonts && (options.fontkit?.default || options.fontkit)) {
@@ -1220,12 +1230,14 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       : isBold ? fonts.fallbackBold : isItalic ? (fonts.fallbackItalic || fonts.fallbackRegular)
       : fonts.fallbackRegular;
     if (!entry.coverage) {
-      if (hebrew && /[\u0590-\u05ff]/.test(text)) {
+      if ((hebrew && /[\u0590-\u05ff]/.test(text)) || (unicode && needsUnicodeRun(text))) {
         const runs = [];
         for (const ch of String(text)) {
-          const isHeb = /[\u0590-\u05ff]/.test(ch);
-          const runFont = isHeb ? (isBold ? hebrewBold : hebrew) : entry.font;
-          const runText = isHeb ? ch : safeText(ch);
+          const isHeb = hebrew && /[\u0590-\u05ff]/.test(ch);
+          const isUni = !isHeb && unicode && needsUnicodeRun(ch);
+          const runFont = isHeb ? (isBold ? hebrewBold : hebrew)
+            : isUni ? (isBold ? unicodeBold : unicode) : entry.font;
+          const runText = (isHeb || isUni) ? ch : safeText(ch);
           if (runs.length && runs[runs.length - 1].font === runFont) runs[runs.length - 1].text += runText;
           else runs.push({ text: runText, font: runFont });
         }
@@ -1237,8 +1249,9 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     for (const ch of String(text)) {
       const covered = ch !== ' ' && entry.coverage.has(ch.codePointAt(0));
       if (!covered && ch.trim()) fonts.missing.add(ch);
-      const runFont = covered ? entry.font : fallback;
-      const runText = covered ? ch : safeText(ch);
+      const isUni = !covered && unicode && needsUnicodeRun(ch);
+      const runFont = covered ? entry.font : isUni ? (isBold ? unicodeBold : unicode) : fallback;
+      const runText = (covered || isUni) ? ch : safeText(ch);
       if (runs.length && runs[runs.length - 1].font === runFont) runs[runs.length - 1].text += runText;
       else runs.push({ text: runText, font: runFont });
     }
@@ -1602,6 +1615,11 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       physicalPage: e.physicalIndex + 1, outputPage: e.outputIndex + 1, kind: e.kind })),
     preflight,
     print: { ...print, continuations, blankPages, totalPages: plan.length, sourcePages: doc.pages.length } };
+}
+// Caractere fora do WinAnsi (e fora das trocas tipográficas do
+// safeText) precisa da fonte Unicode embutida, senão vira '?'.
+export function needsUnicodeRun(text = '') {
+  return /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));
 }
 // Helvetica padrão é WinAnsi: troca o que ela não desenha em vez de quebrar.
 export function safeText(text = '') {

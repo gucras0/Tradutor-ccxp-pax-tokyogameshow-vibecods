@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=labs14';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs14';
-import { createZip, bytesToBase64 } from './zip.js?v=labs14';
-import { exportDocument } from './exportar.js?v=labs14';
-import { splitChapters } from './audiolivro.js?v=labs14';
-import { AI_PROVIDERS } from './providers.js?v=labs14';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs14';
-import { srdSearchLinks } from './srd.js?v=labs14';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs15';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs15';
+import { createZip, bytesToBase64 } from './zip.js?v=labs15';
+import { exportDocument } from './exportar.js?v=labs15';
+import { splitChapters } from './audiolivro.js?v=labs15';
+import { AI_PROVIDERS } from './providers.js?v=labs15';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs15';
+import { srdSearchLinks } from './srd.js?v=labs15';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1417,12 +1417,14 @@ export async function exportPdfBook(project = {}, options = {}) {
   const fontkit = await loadFontkit().catch(() => null);
   const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
     ? await loadHebrewFonts().catch(() => null) : null;
+  const unicodeFonts = options.unicodeFonts || (needsUnicodeFont(exportMarkdown(project))
+    ? await loadUnicodeFonts().catch(() => null) : null);
   const document = options?.pages ? options : options?.document || options?.doc || buildBookDocument(project);
   // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
   // do layout (sem perfil: margem espelhada, crédito na pág. de créditos).
   const opts = options?.pages ? {} : options || {};
   const { pdfBytes, report, preflight } = await renderPdfDocument(document, pdfLib,
-    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, language: project.targetLanguage,
+    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, unicodeFonts, language: project.targetLanguage,
       profile: opts.profile ?? opts.pdfProfile, showCreditFooter: opts.showCreditFooter,
       creditFooterMode: opts.creditFooterMode });
   project.layoutReport = report;
