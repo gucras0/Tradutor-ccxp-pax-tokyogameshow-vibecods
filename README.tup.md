@@ -138,6 +138,9 @@ Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opa
 - [x] Akanga'anga morombo'etaba nde porabopyra: morombo'eba ombohasa nhe'enga, morombo'ehaba omohenda; NVIDIA ha Watson mbokendaba pe
 - [x] Ñembosaraiba rapykue ijehegui kuatia-aranduka tekotevẽba ndive, papaba-ñemi peteĩ añóba peteĩteĩ akanga'anga pe, ñembosaraiba jey ha MP4
 - [x] 37 nhe'enga, guarani mokõiha; mboraheí aty rehegua; nhe'enga-mbojoaba'ỹre; papaba réra'ỹre
+- [x] Voxel ibi'eté Forma-ramo ON/OFF: API moĩme oñepyrũ ñembosarái, API peteĩ-teĩ ha'e ñembosaráiha kódi-usuário ha tekove peteĩva, ykére oñe'ẽ kuatiágui
+- [x] Ñembosarái ára rehegua: API ñembosarái ára ha itekove, oñembojoapy ára reheve ha oñongatu aparakápe añónte
+- [x] Bolha ovevéva 💬 streaming IA-kuéra oñe'ẽhápe; ciencia rehegua ha FOSS oñemyesakã roadmap-pe
 - [ ] Ehecha tape opa mbokendaba añetéba ndive Android pe, PDF gui kuatia-aranduka oîembojehaíba peve
 - [ ] APK/TWA tekotevẽba ramo añó; mba'e-apopyra pyahu aty ojeruréba ramo añó
 

@@ -138,6 +138,9 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 - [x] Scola d’agents facultativa: la scolara translatescha, la magistra curregia; NVIDIA e Watson en il clav
 - [x] Partida automatica en il fund cun cudesch obligatoric, code unic per IA, repetiziuns ed MP4
 - [x] 37 linguas, guarani en segund lieu; musica da la band; offline; statistica anonima
+- [x] Voxel lev sco Forma ON/OFF: incollar l'API entschaiva la partida, mintga API è giugadra cun code-utilisader e persunalitad unica, panel lateral delirescha dal cudesch
+- [x] Diaris da la partida: temp giugà per API e sia persunalitad, summà per di e salvà be sin l'apparat
+- [x] Bulga flottanta 💬 cun streaming da las IA che subjectiveschan; referenzas scientificas e FOSS explitgadas en la roadmap
 - [ ] Testar in ciclus cumplet cun in clav real sin Android, dal PDF al cudesch stampà
 - [ ] APK/TWA mo sche necessari; funcziuns novas mo sche la cuminanza las dumonda
 

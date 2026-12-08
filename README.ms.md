@@ -138,6 +138,9 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 - [x] Sekolah ejen pilihan: pelajar menterjemah, guru membetulkan; NVIDIA dan Watson dalam kunci
 - [x] Perlawanan latar belakang automatik dengan buku wajib, kod unik setiap AI, tayangan semula dan MP4
 - [x] 37 bahasa, Guarani di tempat kedua; muzik kumpulan; luar talian; statistik tanpa nama
+- [x] Voxel ringan ala Forma ON/OFF: tampal API memulakan perlawanan, setiap API pemain berkod-pengguna dan personaliti unik, panel sisi meracau dari buku
+- [x] Harian perlawanan: masa bermain setiap API dan personalitinya, dijumlah mengikut hari dan disimpan hanya pada peranti
+- [x] Gelembung terapung 💬 penstriman AI yang mensubjektivasi; rujukan saintifik dan FOSS diterangkan dalam peta jalan
 - [ ] Uji pusingan penuh dengan kunci sebenar pada Android, daripada PDF hingga buku bercetak
 - [ ] APK/TWA hanya jika perlu; ciri baharu hanya jika komuniti memintanya
 

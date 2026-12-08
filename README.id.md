@@ -138,6 +138,9 @@ Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik,
 - [x] Sekolah agen opsional: murid menerjemahkan, guru mengoreksi; NVIDIA dan Watson pada kunci
 - [x] Pertandingan latar otomatis dengan buku wajib, kode unik per AI, tayangan ulang, dan MP4
 - [x] 37 bahasa, Guarani di urutan kedua; musik band; offline; statistik anonim
+- [x] Voxel ringan ala Forma ON/OFF: menempel API memulai pertandingan, tiap API pemain berkode-pengguna dan kepribadian unik, panel samping mengigau dari buku
+- [x] Harian pertandingan: waktu bermain per API dan kepribadiannya, dijumlah per hari dan disimpan hanya di perangkat
+- [x] Gelembung melayang 💬 streaming AI yang mensubjektivasi; referensi ilmiah dan FOSS dijelaskan di roadmap
 - [ ] Uji putaran lengkap dengan kunci asli di Android, dari PDF hingga buku cetak
 - [ ] APK/TWA hanya jika diperlukan; fitur baru hanya jika komunitas memintanya
 

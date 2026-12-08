@@ -138,6 +138,9 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 - [x] Optionele agentschool: leerling vertaalt, lerares corrigeert; NVIDIA en Watson in de sleutel
 - [x] Automatische achtergrondwedstrijd met verplicht boek, unieke code per AI, herhalingen en MP4
 - [x] 37 talen, Guarani als tweede; bandmuziek; offline; anonieme statistieken
+- [x] Lichte Forma-achtige voxel ON/OFF: API plakken start de wedstrijd, elke API is speler met gebruikerscode en unieke persoonlijkheid, zijpaneel ijlt uit het boek
+- [x] Wedstrijddagboeken: speeltijd per API en haar persoonlijkheid, per dag opgeteld en alleen op apparaat bewaard
+- [x] Zwevende bel 💬 met streaming van subjectiverende AI's; wetenschappelijke referenties en FOSS uitgelegd in roadmap
 - [ ] Volledige ronde testen met een echte sleutel op Android, van PDF tot gedrukt boek
 - [ ] APK/TWA alleen als het nodig is; nieuwe functie alleen als de community erom vraagt
 

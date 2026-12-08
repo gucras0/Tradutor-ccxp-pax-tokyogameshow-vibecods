@@ -138,6 +138,9 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 - [x] Isikole sama-ejenti ongakhetha kuso: umfundi uyahumusha, uthisha uyalungisa; NVIDIA, Watson kukhiye
 - [x] Umdlalo wangemuva ozenzakalelayo nencwadi ephoqelekile, ikhodi eyingqayizivele nge-AI ngayinye, ukuphindwa kanye ne-MP4
 - [x] Izilimi ezingu-37, isiGuarani sesibili; umculo weqembu; ungaxhunyiwe ku-inthanethi; izibalo ezingaziwa
+- [x] I-voxel elula efana ne-Forma ON/OFF: ukunamathisela i-API kuqala umdlalo, i-API ngayinye ingumdlali enekhodi-yomsebenzisi nobuntu obuhlukile, iphaneli eseceleni iyaphupha ngencwadi
+- [x] Izinsuku zomdlalo: isikhathi esidlaliwe nge-API nobuntu bayo, kuhlanganiswa ngosuku futhi kugcinwa kudivayisi kuphela
+- [x] Ibhamuza elintantayo 💬 elisakaza ama-AI e-subjectivating; izinkomba zesayensi ne-FOSS kuchazwe ku-roadmap
 - [ ] Hlola umjikelezo ophelele ngokhiye wangempela ku-Android, kusukela ku-PDF kuya encwadini ephrintiwe
 - [ ] APK/TWA kuphela uma kudingeka; isici esisha kuphela uma umphakathi sicela
 

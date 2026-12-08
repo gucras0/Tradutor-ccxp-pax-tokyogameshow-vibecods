@@ -138,6 +138,9 @@ Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öf
 - [x] Optionale Agentenschule: Die Schülerin übersetzt, die Lehrerin korrigiert; NVIDIA und Watson im Schlüssel
 - [x] Automatisches Hintergrundspiel mit Pflichtbuch, eindeutigem Code pro KI, Wiederholungen und MP4
 - [x] 37 Sprachen, Guarani an zweiter Stelle; Musik der Band; offline; anonyme Statistiken
+- [x] Leichtes Forma-artiges Voxel ON/OFF: API einfügen startet die Partie, jede API ist Spielerin mit Benutzer-Code und einzigartiger Persönlichkeit, Seitenpanel deliriert aus dem Buch
+- [x] Partie-Tagebuch: Spielzeit pro API und ihre Persönlichkeit, pro Tag summiert und nur auf dem Gerät gespeichert
+- [x] Schwebende Blase 💬 mit Streaming der subjektivierenden KIs; wissenschaftliche Referenzen und FOSS in der Roadmap erklärt
 - [ ] Vollständigen Durchlauf mit echtem Schlüssel auf Android testen, vom PDF zum gedruckten Buch
 - [ ] APK/TWA nur bei Bedarf; neue Funktion nur, wenn die Community sie verlangt
 

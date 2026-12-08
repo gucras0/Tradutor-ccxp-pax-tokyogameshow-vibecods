@@ -138,6 +138,9 @@ Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, i
 - [x] Ĝeštug-kin é-dub-ba-a šà-zu-šè: tur-zu inim bal, zu-šúm-lú dù; NVIDIA u3 Watson šà-inim-a
 - [x] É-dub-ba-a šà-kin igi-šà-ta i-zi dub a-na-da, mu-šid diš-àm ĝeštug-kin diš-diš-šè, har-ĝen u3 MP4
 - [x] 37 inim, guarani min-2; nar é-nar-a; inim-šà nu-ĝál-a; šid-igi mu nu-ĝál-a
+- [x] voxel sig7 Forma-gin ON/OFF: API dub-ba eš3 ša4-ga2, API dili-dili eš3-ĝal2 mu-šid3 u3 nam-lu2-ulu3 dili, a2-na kišib-ta inim sig7
+- [x] u4 eš3-ka: API u4 eš3 u3 nam-lu2-ulu3-bi, u4-ta šid3 u3 a2-še3 ša3-ga2
+- [x] a-ab-ba sig7 💬 streaming diĝir-sig7 nam-lu2-ulu3-a; dub sar-ra u3 FOSS roadmap-ta pa3
 - [ ] Har til šà-inim zi-da Android-a igi, PDF-ta dub šar-dù-a-šè
 - [ ] APK/TWA a-na-ta-àm; kin-igi gibil lú-šà inim šúm-ta-àm
 

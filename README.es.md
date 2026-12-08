@@ -138,6 +138,9 @@ El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API públ
 - [x] Escuela de agentes opcional: la alumna traduce, la profesora corrige; NVIDIA y Watson en la clave
 - [x] Partida de fondo automática con libro obligatorio, código único por IA, repeticiones y MP4
 - [x] 37 idiomas, guaraní en segundo lugar; música de la banda; sin conexión; estadísticas anónimas
+- [x] Voxel ligero tipo Forma ON/OFF: pegar la API empieza la partida, cada API es jugadora con código-usuario y personalidad única, lateral delirando desde el libro
+- [x] Diarias de la partida: tiempo jugado por API y su personalidad, sumado por día y guardado solo en el aparato
+- [x] Burbuja flotante 💬 con streaming de las IAs subjetivando; referencias científicas y FOSS explicados en el roadmap
 - [ ] Probar una ronda completa con una clave real en Android, del PDF al libro impreso
 - [ ] APK/TWA solo si hace falta; función nueva solo si la comunidad la pide
 

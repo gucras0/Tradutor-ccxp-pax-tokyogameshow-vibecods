@@ -138,6 +138,9 @@ Isayithi yazalwa kwaye yenziwa kwakhona amaxesha amaninzi ngomhla we-06/12/2026:
 - [x] Isikolo see-arhente onokukhetha: umfundi uguqulela, utitshala ulungisa; NVIDIA, Watson kwisitshixo
 - [x] Umdlalo wangasemva ozenzekelayo nencwadi enyanzelekileyo, ikhowudi eyodwa nge-AI nganye, ukuphindwa kunye ne-MP4
 - [x] Iilwimi ezingama-37, isiGuarani sesibini; umculo weqela; ungaxhunyiwe kwi-intanethi; iinkcukacha-manani ezingaziwayo
+- [x] I-voxel elula efana ne-Forma ON/OFF: ukuncamathisela i-API kuqala umdlalo, i-API nganye ngumdlali onekhowudi-yomsebenzisi nobuntu obahlukileyo, iphaneli esecaleni iyaphupha ngencwadi
+- [x] Iintsuku zomdlalo: ixesha elidlaliweyo nge-API nobuntu bayo, lidibene ngemini kwaye ligcinwe kwisixhobo kuphela
+- [x] Iqamza elidadayo 💬 elisasaza ii-AI ezizenza izifundo; iimbekiselo zenzululwazi ne-FOSS zichazwe kwi-roadmap
 - [ ] Vavanya umjikelo opheleleyo ngesitshixo sokwenyani kwi-Android, ukusuka kwi-PDF ukuya kwincwadi eshicilelweyo
 - [ ] APK/TWA kuphela ukuba kuyafuneka; inqaku elitsha kuphela ukuba uluntu liyacela
 

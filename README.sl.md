@@ -138,6 +138,9 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 - [x] Neobvezna šola agentov: učenka prevaja, učiteljica popravlja; NVIDIA in Watson v ključu
 - [x] Samodejna tekma v ozadju z obvezno knjigo, edinstvena koda za vsako UI, ponovitve in MP4
 - [x] 37 jezikov, gvaranščina na drugem mestu; glasba benda; brez povezave; anonimna statistika
+- [x] Lahek voxel v slogu Forma ON/OFF: lepljenje API začne tekmo, vsak API je igralka z uporabniško kodo in edinstveno osebnostjo, stranska plošča blodi iz knjige
+- [x] Dnevni zapisi tekme: čas igranja na API in njena osebnost, sešteto po dnevih in shranjeno le na napravi
+- [x] Lebdeči mehurček 💬 s pretakanjem subjektivirajočih UI; znanstvene reference in FOSS razloženi v načrtu
 - [ ] Preizkusiti celoten krog s pravim ključem na Androidu, od PDF do natisnjene knjige
 - [ ] APK/TWA samo po potrebi; nova funkcija samo, če jo skupnost zahteva
 

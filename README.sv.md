@@ -138,6 +138,9 @@ Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig
 - [x] Valfri agentskola: eleven översätter, läraren rättar; NVIDIA och Watson i nyckeln
 - [x] Automatisk bakgrundsmatch med obligatorisk bok, unik kod per AI, repriser och MP4
 - [x] 37 språk, guarani på andra plats; bandets musik; offline; anonym statistik
+- [x] Lätt Forma-lik voxel ON/OFF: klistra in API så startar matchen, varje API är spelare med användarkod och unik personlighet, sidopanelen yrar ur boken
+- [x] Matchdagböcker: speltid per API och dess personlighet, summerad per dag och sparad bara på enheten
+- [x] Svävande bubbla 💬 med streaming av AI:er som subjektiverar; vetenskapliga referenser och FOSS förklarade i färdplanen
 - [ ] Testa en hel runda med riktig nyckel på Android, från PDF till tryckt bok
 - [ ] APK/TWA bara om det behövs; ny funktion bara om communityn ber om den
 

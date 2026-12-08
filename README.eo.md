@@ -138,6 +138,9 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 - [x] Laŭvola lernejo de agentoj: la lernantino tradukas, la instruistino korektas; NVIDIA kaj Watson en la ŝlosilo
 - [x] Aŭtomata fona matĉo kun deviga libro, unika kodo por ĉiu IA, refojoj kaj MP4
 - [x] 37 lingvoj, la gvarania dua; muziko de la bando; senrete; anonima statistiko
+- [x] Malpeza Forma-simila voksel ON/OFF: alglui API komencas la matĉon, ĉiu API estas ludanto kun uzantokodo kaj unika personeco, flanka panelo deliras el la libro
+- [x] Matĉaj taglibroj: ludtempo po API kaj ĝia personeco, sumita po tago kaj konservita nur sur la aparato
+- [x] Flosanta veziko 💬 kun fluado de la subjektiviĝantaj AI; sciencaj referencoj kaj FOSS klarigitaj en la vojmapo
 - [ ] Testi kompletan rondiron kun reala ŝlosilo en Android, de la PDF ĝis la presita libro
 - [ ] APK/TWA nur se necesas; nova funkcio nur se la komunumo petas ĝin
 

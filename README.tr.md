@@ -138,6 +138,9 @@ Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, 
 - [x] İsteğe bağlı ajan okulu: öğrenci çevirir, öğretmen düzeltir; anahtarda NVIDIA ve Watson
 - [x] Zorunlu kitapla otomatik arka plan maçı, her yapay zekâya benzersiz kod, tekrarlar ve MP4
 - [x] 37 dil, Guarani ikinci; grubun müziği; çevrimdışı; anonim istatistikler
+- [x] Hafif Forma tarzı voksel ON/OFF: API yapıştırmak maçı başlatır, her API kullanıcı-kodu ve benzersiz kişiliği olan oyuncu, yan panel kitaptan sayıklar
+- [x] Maç günlükleri: API başına oyun süresi ve kişiliği, güne göre toplanır ve yalnızca cihazda saklanır
+- [x] Yüzen baloncuk 💬 özneleşen yapay zekâların yayını; bilimsel referanslar ve FOSS yol haritasında açıklanır
 - [ ] Android'de gerçek anahtarla PDF'den basılı kitaba tam turu test etmek
 - [ ] APK/TWA yalnızca gerekirse; yeni özellik yalnızca topluluk isterse
 

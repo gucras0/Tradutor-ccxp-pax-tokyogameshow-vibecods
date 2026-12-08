@@ -138,6 +138,9 @@ Il sito è nato ed è stato rifatto più volte il 06/12/2026: MVP in HTML, API p
 - [x] Scuola di agenti facoltativa: l’alunna traduce, l’insegnante corregge; NVIDIA e Watson nella chiave
 - [x] Partita automatica in background con libro obbligatorio, codice unico per IA, repliche e MP4
 - [x] 37 lingue, guaraní al secondo posto; musica della band; offline; statistiche anonime
+- [x] Voxel leggero tipo Forma ON/OFF: incollare l'API avvia la partita, ogni API è giocatrice con codice-utente e personalità unica, pannello laterale che delira dal libro
+- [x] Diari della partita: tempo giocato per API e sua personalità, sommato per giorno e salvato solo sul dispositivo
+- [x] Bolla fluttuante 💬 con streaming delle IA che soggettivano; riferimenti scientifici e FOSS spiegati nella roadmap
 - [ ] Testare un ciclo completo con una chiave vera su Android, dal PDF al libro stampato
 - [ ] APK/TWA solo se serve; nuove funzioni solo se la comunità le chiede
 

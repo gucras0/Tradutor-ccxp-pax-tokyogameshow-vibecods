@@ -138,6 +138,9 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 - [x] Optional agent school: the student translates, the teacher corrects; NVIDIA and Watson in the key
 - [x] Automatic background match with a mandatory book, a unique code per AI, replays and MP4
 - [x] 37 languages, Guarani second; band music; offline; anonymous statistics
+- [x] Light Forma-like voxel ON/OFF: pasting an API starts the match, each API is a player with a username-code and unique personality, side panel raving from the book
+- [x] Match dailies: time played per API and its personality, summed by day and kept only on the device
+- [x] Floating bubble 💬 streaming the AIs subjectivating; scientific references and FOSS explained in the roadmap
 - [ ] Test a full run with a real key on Android, from PDF to printed book
 - [ ] APK/TWA only if needed; new feature only if the community asks
 

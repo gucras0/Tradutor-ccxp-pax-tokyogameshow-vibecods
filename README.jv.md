@@ -138,6 +138,9 @@ Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API p
 - [x] Sekolah agen opsional: siswa nerjemahake, guru ndandani; NVIDIA lan Watson ing kunci
 - [x] Pertandingan latar otomatis kanthi buku wajib, kode unik saben AI, tayangan ulang lan MP4
 - [x] 37 basa, Guarani nomer loro; musik band; offline; statistik anonim
+- [x] Voxel entheng kaya Forma ON/OFF: nempel API miwiti tetandhingan, saben API pamain kanthi kode-panganggo lan kapribaden unik, panel sisih nglindur saka buku
+- [x] Dina tetandhingan: wektu main saben API lan kapribadene, dijumlah saben dina lan disimpen mung ing piranti
+- [x] Gelembung ngambang 💬 streaming AI sing nyubjektivasi; referensi ilmiah lan FOSS diterangake ing roadmap
 - [ ] Nyoba sak puteran lengkap nganggo kunci asli ing Android, saka PDF nganti buku cetak
 - [ ] APK/TWA mung yen perlu; fitur anyar mung yen komunitas njaluk
 

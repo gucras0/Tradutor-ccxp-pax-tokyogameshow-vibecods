@@ -138,6 +138,9 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 - [x] İstəyə bağlı agentlər məktəbi: şagird tərcümə edir, müəllim düzəldir; açarda NVIDIA və Watson
 - [x] Məcburi kitabla avtomatik arxa plan oyunu, hər süni intellekt üçün unikal kod, təkrarlar və MP4
 - [x] 37 dil, quarani ikinci; qrupun musiqisi; oflayn; anonim statistika
+- [x] Yüngül Forma tipli voksel ON/OFF: API yapışdırmaq oyunu başladır, hər API istifadəçi-kodu və unikal şəxsiyyəti olan oyunçudur, yan panel kitabdan sayıqlayır
+- [x] Oyun gündəliyi: API üzrə oyun vaxtı və şəxsiyyəti, günə görə cəmlənir və yalnız cihazda saxlanılır
+- [x] Üzən qabarcıq 💬 subyektivləşən süni intellektlərin yayımı; elmi istinadlar və FOSS yol xəritəsində izah olunur
 - [ ] Android-də real açarla tam dövrü sınaqdan keçirmək, PDF-dən çap olunmuş kitaba qədər
 - [ ] APK/TWA yalnız lazım olsa; yeni funksiya yalnız icma istəsə
 

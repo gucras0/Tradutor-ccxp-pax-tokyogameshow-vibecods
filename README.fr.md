@@ -138,6 +138,9 @@ Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, AP
 - [x] École d'agents facultative : l'élève traduit, la professeure corrige ; NVIDIA et Watson dans la clé
 - [x] Partie de fond automatique avec livre obligatoire, code unique par IA, rediffusions et MP4
 - [x] 37 langues, guarani en deuxième ; musique du groupe ; hors ligne ; statistiques anonymes
+- [x] Voxel léger type Forma ON/OFF : coller l'API lance la partie, chaque API est une joueuse avec code-utilisateur et personnalité unique, panneau latéral délirant depuis le livre
+- [x] Journalières de la partie : temps joué par API et sa personnalité, additionné par jour et gardé seulement sur l'appareil
+- [x] Bulle flottante 💬 en streaming des IA qui subjectivent ; références scientifiques et FOSS expliqués dans la roadmap
 - [ ] Tester un cycle complet avec une vraie clé sur Android, du PDF au livre imprimé
 - [ ] APK/TWA uniquement si nécessaire ; nouvelle fonction uniquement si la communauté la demande
 

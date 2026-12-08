@@ -138,6 +138,9 @@ Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig A
 - [x] Valgfri agentskole: eleven oversætter, læreren retter; NVIDIA og Watson i nøglen
 - [x] Automatisk baggrundskamp med obligatorisk bog, unik kode pr. AI, genudsendelser og MP4
 - [x] 37 sprog, guarani som nummer to; bandets musik; offline; anonym statistik
+- [x] Let Forma-agtig voxel ON/OFF: indsæt API og kampen starter, hver API er spiller med brugerkode og unik personlighed, sidepanel fabler fra bogen
+- [x] Kampens daglige: spilletid pr. API og dens personlighed, summeret pr. dag og kun gemt på enheden
+- [x] Svævende boble 💬 med streaming af AI'erne der subjektiverer; videnskabelige referencer og FOSS forklaret i roadmap
 - [ ] Test en hel runde med en rigtig nøgle på Android, fra PDF til trykt bog
 - [ ] APK/TWA kun hvis nødvendigt; ny funktion kun hvis fællesskabet beder om den
 
