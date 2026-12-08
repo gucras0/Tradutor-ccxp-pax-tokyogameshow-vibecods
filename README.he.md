@@ -35,7 +35,7 @@
 <summary>פרטים: מניפסט, איך זה עובד, מפת דרכים וקרדיטים</summary>
 
 <div align="center">
-[גרסה בלי סיפור: כל תכונה מוסברת ישירות, ובסוף כפתור ברית המועצות מוביל לגרסה העובדת](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[הסבר ישיר: כל תכונה מוסברת ישירות, ובסוף כפתור ברית המועצות חוזר למתרגם](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: המצב הנוכחי, בדיקת הקהילה וטיקטים](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

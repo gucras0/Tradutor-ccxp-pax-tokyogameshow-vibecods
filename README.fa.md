@@ -35,7 +35,7 @@
 <summary>جزئیات: مانیفست، چگونگی کار، نقشهٔ راه و اعتبارها</summary>
 
 <div align="center">
-[نسخه بدون داستان: توضیح مستقیم هر قابلیت، با دکمه اتحاد شوروی در پایان به سوی نسخه کاربردی](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[توضیح مستقیم: توضیح مستقیم هر قابلیت، با دکمه اتحاد شوروی در پایان بازگشت به مترجم](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: وضعیت کنونی، آزمون جامعه و تیکت‌ها](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

@@ -35,7 +35,7 @@ Die sagteware is gereed. Gemeenskap: toets dit en vertel wat gebreek het (toeste
 <summary>Besonderhede: manifes, hoe dit werk, padkaart en krediete</summary>
 
 <div align="center">
-[Weergawe sonder storie: elke funksie direk verduidelik, met die Sowjetunie-knoppie aan die einde na die werkende weergawe](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Direkte verduideliking: elke funksie direk verduidelik, met die Sowjetunie-knoppie aan die einde terug na die vertaler](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: huidige stand, gemeenskapstoets en tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

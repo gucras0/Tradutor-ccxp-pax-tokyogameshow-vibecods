@@ -35,7 +35,7 @@
 <summary>详情：宣言、工作方式、路线图和致谢</summary>
 
 <div align="center">
-[无故事版：直接说明每个功能，末尾的苏联按钮通向可用版本](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[直接说明：直接说明每个功能，末尾的苏联按钮回到翻译器](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [路线图：当前状态、社区测试和工单](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

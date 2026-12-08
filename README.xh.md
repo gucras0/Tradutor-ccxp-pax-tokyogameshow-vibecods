@@ -35,7 +35,7 @@ Isoftware ilungele. Uluntu: yivavanyeni nize nisixelele ukuba yintoni eyaphukile
 <summary>Iinkcukacha: isimemezelo, isebenza njani, imephu yendlela nombulelo</summary>
 
 <div align="center">
-[Inguqulelo engenabali: umsebenzi ngamnye uchazwe ngokuthe ngqo, neqhosha leSoviet Union ekugqibeleni elisa kwinguqulelo esebenzayo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Inkcazelo engqo: umsebenzi ngamnye uchazwe ngokuthe ngqo, neqhosha leSoviet Union ekugqibeleni libuyela kumguquli](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: imeko yangoku, uvavanyo loluntu namatikiti](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

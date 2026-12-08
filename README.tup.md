@@ -35,7 +35,7 @@ Mba'e apobaba oîma. Aty guasu: peha'ã ha pemombe'u mba'épa oîembyaí (tembip
 <summary>Mombe'u peteĩteĩ: manifesto, mba'éicha oîeapo, tape rechaukaba ha crédito-kuéra</summary>
 
 <div align="center">
-[Rechaukaba mombe'u'ỹme: peteĩteĩ mba'e apobaba oîemombe'úba îehegui, pyrõhaba união soviética rehegua pahápe ndive oho'bo rechaukaba mba'e apobaba pe](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Ñemombe'u hekoitépe: opa mba'e oñemombe'u hekoitépe, pyrõhaba união soviética rehegua pahápe ojevý ñembohasahápe](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Tape rechaukaba: ko'ãga reko, aty guasu a'angaba ha tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

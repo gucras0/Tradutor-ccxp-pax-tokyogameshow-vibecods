@@ -35,7 +35,7 @@
 <summary>التفاصيل: البيان وكيف يعمل وخارطة الطريق والاعتمادات</summary>
 
 <div align="center">
-[نسخة بلا قصة: شرح مباشر لكل وظيفة، وفي النهاية زر الاتحاد السوفيتي يقود إلى النسخة العاملة](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[شرح مباشر: شرح مباشر لكل وظيفة، وفي النهاية زر الاتحاد السوفيتي يعود إلى المترجم](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: الحالة الحالية واختبار المجتمع والتذاكر](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

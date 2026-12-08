@@ -35,7 +35,7 @@
 <summary>자세히: 선언, 작동 방식, 로드맵과 크레딧</summary>
 
 <div align="center">
-[이야기 없는 버전: 각 기능을 직접 설명하고, 마지막의 소련 버튼이 작동 버전으로 이어집니다](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[직접 설명: 각 기능을 직접 설명하고, 마지막의 소련 버튼이 번역기로 돌아갑니다](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [로드맵: 현재 상태, 커뮤니티 테스트와 티켓](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

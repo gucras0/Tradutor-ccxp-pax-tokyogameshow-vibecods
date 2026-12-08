@@ -35,7 +35,7 @@ Programvaran är klar. Gemenskap: testa den och berätta vad som gick sönder (e
 <summary>Detaljer: manifest, hur det fungerar, färdplan och krediter</summary>
 
 <div align="center">
-[Version utan historia: varje funktion förklarad direkt, med Sovjetunionen-knappen i slutet till den fungerande versionen](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Direkt förklaring: varje funktion förklarad direkt, med Sovjetunionen-knappen i slutet tillbaka till översättaren](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: nuvarande läge, communitytest och tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

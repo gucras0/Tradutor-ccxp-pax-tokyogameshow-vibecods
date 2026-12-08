@@ -35,7 +35,7 @@ Isofthiwe isilungele. Umphakathi: yihloleni bese nisitshela ukuthi yini ephukile
 <summary>Imininingwane: isimemezelo, isebenza kanjani, imephu yendlela nezibongo</summary>
 
 <div align="center">
-[Inguqulo engenandaba: umsebenzi ngamunye uchazwe ngqo, nenkinobho yeSoviet Union ekugcineni eya enguqulweni esebenzayo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Incazelo eqondile: umsebenzi ngamunye uchazwe ngqo, nenkinobho yeSoviet Union ekugcineni ibuya kumhumushi](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: isimo samanje, ukuhlola komphakathi namathikithi](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

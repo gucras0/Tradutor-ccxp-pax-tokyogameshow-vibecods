@@ -35,7 +35,7 @@
 <summary>Подробности: манифест, как это работает, дорожная карта и благодарности</summary>
 
 <div align="center">
-[Версия без истории: каждая функция объяснена прямо, в конце кнопка Советского Союза ведёт к рабочей версии](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Прямое объяснение: каждая функция объяснена прямо, в конце кнопка Советского Союза обратно к переводчику](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: текущее состояние, тест сообщества и тикеты](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

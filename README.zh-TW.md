@@ -35,7 +35,7 @@
 <summary>詳情：宣言、運作方式、路線圖和致謝</summary>
 
 <div align="center">
-[無故事版：直接說明每個功能，末尾的蘇聯按鈕通向可用版本](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[直接說明：直接說明每個功能，末尾的蘇聯按鈕回到翻譯器](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [路線圖：目前狀態、社群測試和工單](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

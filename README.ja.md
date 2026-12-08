@@ -35,7 +35,7 @@
 <summary>詳細：マニフェスト、仕組み、ロードマップ、クレジット</summary>
 
 <div align="center">
-[物語なし版：各機能を直接説明し、最後のソビエト連邦ボタンから動作版へ](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[直接説明：各機能を直接説明し、最後のソビエト連邦ボタンから翻訳へ戻る](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [ロードマップ：現在の状態、コミュニティテストとチケット](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

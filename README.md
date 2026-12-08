@@ -35,7 +35,7 @@ Software pronto. Comunidade: testem e contem o que quebrou (aparelho + passo ond
 <summary>Detalhes: manifesto, como funciona, roadmap e créditos</summary>
 
 <div align="center">
-[Versão sem história: cada funcionalidade explicada direto, com o botão da união soviética no final levando à versão funcional](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Explicação direta: cada funcionalidade explicada direto, com o botão da união soviética no final voltando ao tradutor](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: estado atual, teste da comunidade e tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

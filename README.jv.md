@@ -35,7 +35,7 @@ Perangkat lunake wis siap. Komunitas: coba lan critakna apa sing rusak (piranti 
 <summary>Rincian: manifesto, kepriye carane mlaku, peta dalan, lan kredit</summary>
 
 <div align="center">
-[Versi tanpa crita: saben fitur diterangake langsung, nganggo tombol Uni Soviet ing pungkasan menyang versi sing bisa digunakake](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Penerangan langsung: saben fitur diterangake langsung, nganggo tombol Uni Soviet ing pungkasan bali menyang penerjemah](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: kahanan saiki, tes komunitas lan tiket](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

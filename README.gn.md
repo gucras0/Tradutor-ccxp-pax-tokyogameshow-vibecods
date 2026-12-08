@@ -35,7 +35,7 @@ Software oĩma. Comunidad: peha'ã ha pemombe'u mba'épa oñembyai (tembiporu + 
 <summary>Mombe'u peteĩteĩ: manifesto, mba'éichapa omba'apo, roadmap ha crédito-kuéra</summary>
 
 <div align="center">
-[Versión mombe'u'ỹre: opa mba'e oje'esplika hekopete, botón Unión Soviética pahápe ogueraha versión omba'apóvape](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Ñemyesakã hekoitépe: opa mba'e oñemyesakã hekoitépe, Unión Soviética votõ pahápe ojevý ñembohasahápe](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: ñaimeha ko'áğa, comunidad test ha ticket-kuéra](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

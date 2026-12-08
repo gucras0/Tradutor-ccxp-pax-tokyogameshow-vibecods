@@ -35,7 +35,7 @@ Proqram hazırdır. İcma: yoxlayın və nəyin sındığını deyin (cihaz + da
 <summary>Təfərrüat: manifest, necə işləyir, yol xəritəsi və kreditlər</summary>
 
 <div align="center">
-[Hekayəsiz versiya: hər funksiya birbaşa izah olunur, sonda Sovet İttifaqı düyməsi işlək versiyaya aparır](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Birbaşa izah: hər funksiya birbaşa izah olunur, sonda Sovet İttifaqı düyməsi tərcüməçiyə qayıdır](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: cari vəziyyət, icma testi və tikətlər](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

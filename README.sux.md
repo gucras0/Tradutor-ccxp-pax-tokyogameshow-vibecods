@@ -35,7 +35,7 @@ Kin-dù til. Har: kin-igi šúm, a-na hul šar (gigir + har-ta gub-ba). Šu-šú
 <summary>Inim-šúm: inim-šub kalam-šub, a-na-gin7 kin-dù, har-ĝen, mu-šar</summary>
 
 <div align="center">
-[Alam inim nu-da: diš-diš kin šà-šúm inim-šúm, šu-tag kalam-šà-šúm til-a kin-dù-šè ĝen](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Inim hekoitépe: níĝ-ĝar hekoitépe inim, šu-tag kalam-šà-šúm til-a ñembohasaha-šè gur](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Har-ĝen: šà a-na, har-ki kin-igi, kin-šub](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

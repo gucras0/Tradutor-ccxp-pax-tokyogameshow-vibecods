@@ -35,7 +35,7 @@ Oprogramowanie jest gotowe. Społeczności: testujcie i opowiedzcie, co się zep
 <summary>Szczegóły: manifest, jak to działa, plan rozwoju i podziękowania</summary>
 
 <div align="center">
-[Wersja bez historii: każda funkcja wyjaśniona wprost, na końcu przycisk Związku Radzieckiego prowadzi do działającej wersji](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Wyjaśnienie wprost: każda funkcja wyjaśniona wprost, na końcu przycisk Związku Radzieckiego z powrotem do tłumacza](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: stan obecny, test społeczności i zgłoszenia](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

@@ -35,7 +35,7 @@ Il software è pront. Cuminanza: emprovai ed ans quintai tge ch'è rut (apparat 
 <summary>Detagls: manifest, co funcziuna quai, roadmap e credits</summary>
 
 <div align="center">
-[Versiun senza istorgia: mintga funcziun declerada directamain, cun il buttun da l'Uniun sovietica a la fin tar la versiun funcziunanta](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Explicaziun directa: mintga funcziun explitgada direct, cun il buttun da l'Uniun sovietica a la fin enavos al translatur](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: stadi actual, test da la cuminanza e tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

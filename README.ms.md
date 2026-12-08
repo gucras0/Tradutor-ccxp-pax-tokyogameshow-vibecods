@@ -35,7 +35,7 @@ Perisian sudah siap. Komuniti: uji dan ceritakan apa yang rosak (peranti + langk
 <summary>Butiran: manifesto, cara ia berfungsi, pelan hala tuju dan kredit</summary>
 
 <div align="center">
-[Versi tanpa cerita: setiap ciri diterangkan secara langsung, dengan butang kesatuan soviet di hujung membawa ke versi berfungsi](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Penerangan terus: setiap ciri diterangkan secara langsung, dengan butang Kesatuan Soviet di hujung kembali ke penterjemah](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: keadaan semasa, ujian komuniti dan tiket](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)

@@ -35,7 +35,7 @@ Yazılım hazır. Topluluk: test edin ve neyin kırıldığını anlatın (cihaz
 <summary>Ayrıntılar: manifesto, nasıl çalışır, yol haritası ve krediler</summary>
 
 <div align="center">
-[Hikâyesiz sürüm: her özellik doğrudan açıklanır, sondaki Sovyetler Birliği düğmesi çalışan sürüme götürür](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
+[Doğrudan anlatım: her işlev doğrudan anlatılır, sondaki Sovyetler Birliği düğmesi çevirmene döner](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: güncel durum, topluluk testi ve bildirimler](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
