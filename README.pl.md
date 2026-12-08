@@ -10,7 +10,7 @@
 
 **Tłumaczy książki RPG (PDF), mangę, komiksy i napisy w przeglądarce. PDF wchodzi, przetłumaczona książka wychodzi gotowa do druku.**
 
-**MIT · 37 języków · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 języków · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Użyj teraz](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Opcjonalna szkoła agentów, domyślnie wyłączona: na pierwszej stronie włąc
 
 ---
 
-Otwarta strona/PWA HTML, która tłumaczy książki RPG, mangę, komiksy i napisy w przeglądarce, na telefonie albo komputerze: osoba wkłada PDF, wybiera dowolny język i dostaje przetłumaczoną książkę do druku i stawienia czoła kolonializmowi. Opublikowana na GitHub Pages, bez instalowania czegokolwiek; obecna wersja `labs42`, 37 języków. Zamiarem jest wyzwolić ludzi.
+Otwarta strona/PWA HTML, która tłumaczy książki RPG, mangę, komiksy i napisy w przeglądarce, na telefonie albo komputerze: osoba wkłada PDF, wybiera dowolny język i dostaje przetłumaczoną książkę do druku i stawienia czoła kolonializmowi. Opublikowana na GitHub Pages, bez instalowania czegokolwiek; obecna wersja `labs43`, 37 języków. Zamiarem jest wyzwolić ludzi.
 
 > zrobione przez guca0, Rubik's Cube Human Rights, Claude, Muse i Google AI.
 > Używaj swojej AI do tłumaczenia RPG, a nie do robienia układów korupcyjnych.
@@ -144,7 +144,7 @@ Jeśli strona padnie, projekt publikuje się ponownie z kopii zapasowej repozyto
 
 ## Wersje i zmiany
 
-Witryna narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, publiczne API, metoda Savage Worlds, powieść wizualna Człowieka Kozy, czyste przepisanie tylko z wgrywaniem, pasek wgrywania na Androidzie, Tłumacz Google w interfejsie, README w 37 językach, manifest kolonialny, weryfikacja zgodności, manga, komiksy, napisy, jeden skład bez prowizorek, eksport w każdym formacie i audiobook. Pełna historia, z prawdziwych zatwierdzeń, w [CHANGELOG.md](CHANGELOG.md). Dziś strona jest w wersji `labs42`, z interfejsem i README w 37 językach.
+Witryna narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, publiczne API, metoda Savage Worlds, powieść wizualna Człowieka Kozy, czyste przepisanie tylko z wgrywaniem, pasek wgrywania na Androidzie, Tłumacz Google w interfejsie, README w 37 językach, manifest kolonialny, weryfikacja zgodności, manga, komiksy, napisy, jeden skład bez prowizorek, eksport w każdym formacie i audiobook. Pełna historia, z prawdziwych zatwierdzeń, w [CHANGELOG.md](CHANGELOG.md). Dziś strona jest w wersji `labs43`, z interfejsem i README w 37 językach.
 
 ## Plan rozwoju
 

@@ -10,7 +10,7 @@
 
 **Ihumusha izincwadi ze-RPG (PDF), i-manga, amakhathuni nemibhalo engezansi esipheqululini. I-PDF iyangena, incwadi ehunyushiwe iyaphuma ilungele ukuphrintwa.**
 
-**MIT · 37 izilimi · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 izilimi · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Yisebenzise manje](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Isikole sama-ejenti esikhethwayo, sicishiwe ngokuzenzakalelayo: ekhasini lokuqal
 
 ---
 
-Isayithi/PWA ye-HTML evulekile ehunyusha izincwadi ze-RPG, i-manga, amakhathuni nemibhalo engezansi esipheqululini, ocingweni noma kwikhompyutha: umuntu ufaka i-PDF, akhethe noma yiluphi ulimi bese ethola incwadi ehunyushiwe ukuze ayiphrinte futhi abhekane nobukoloni. Ishicilelwe ku-GitHub Pages, ngaphandle kokufaka lutho; i-version yamanje `labs42`, izilimi ezingu-37. Inhloso ukukhulula abantu.
+Isayithi/PWA ye-HTML evulekile ehunyusha izincwadi ze-RPG, i-manga, amakhathuni nemibhalo engezansi esipheqululini, ocingweni noma kwikhompyutha: umuntu ufaka i-PDF, akhethe noma yiluphi ulimi bese ethola incwadi ehunyushiwe ukuze ayiphrinte futhi abhekane nobukoloni. Ishicilelwe ku-GitHub Pages, ngaphandle kokufaka lutho; i-version yamanje `labs43`, izilimi ezingu-37. Inhloso ukukhulula abantu.
 
 > yenziwe ngu-guca0, Rubik's Cube Human Rights, Claude, Muse kanye ne-Google AI.
 > Sebenzisa ubuhlakani bakho bokwenziwa ukuhumusha i-RPG hhayi ukwenza izinhlelo zenkohlakalo.
@@ -144,7 +144,7 @@ Uma ikhasi liwa, iphrojekthi ishicilelwa kabusha kusuka kukhophi yendawo yokugci
 
 ## Izinguqulo nezinguquko
 
-Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP ku-HTML, i-API yomphakathi, indlela ye-Savage Worlds, inoveli ebonwayo yeNdoda yeMbuzi, ukubhala kabusha okuhlanzekile ngokulayisha kuphela, ibha yokulayisha ku-Android, i-Google Translate esixhumini esibonakalayo, ama-README ngezilimi ezingu-37, isimemezelo sobukoloni, ukuhlola kokuvumelana, i-manga, amakhathuni, imibhalo engezansi, ukuhlelwa okukodwa ngaphandle kwezixazululo zesikhashana, ukuthumela nganoma iyiphi ifomethi nencwadi elalelwayo. Umlando ophelele, ovela ekuthunyelweni kwangempela, ku-[CHANGELOG.md](CHANGELOG.md). Namuhla isayithi iku-version `labs42`, enesixhumi esibonakalayo nama-README ngezilimi ezingu-37.
+Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP ku-HTML, i-API yomphakathi, indlela ye-Savage Worlds, inoveli ebonwayo yeNdoda yeMbuzi, ukubhala kabusha okuhlanzekile ngokulayisha kuphela, ibha yokulayisha ku-Android, i-Google Translate esixhumini esibonakalayo, ama-README ngezilimi ezingu-37, isimemezelo sobukoloni, ukuhlola kokuvumelana, i-manga, amakhathuni, imibhalo engezansi, ukuhlelwa okukodwa ngaphandle kwezixazululo zesikhashana, ukuthumela nganoma iyiphi ifomethi nencwadi elalelwayo. Umlando ophelele, ovela ekuthunyelweni kwangempela, ku-[CHANGELOG.md](CHANGELOG.md). Namuhla isayithi iku-version `labs43`, enesixhumi esibonakalayo nama-README ngezilimi ezingu-37.
 
 ## Imephu yendlela
 

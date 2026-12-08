@@ -10,7 +10,7 @@
 
 **Vertaalt RPG-boeken (PDF), manga, strips en ondertitels in de browser. Een PDF gaat erin, een vertaald boek komt eruit, klaar om te printen.**
 
-**MIT · 37 talen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 talen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Nu gebruiken](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Optionele agentschool, standaard uit: zet op de eerste pagina de school aan en p
 
 ---
 
-Open-source HTML-website/PWA die RPG-boeken, manga, strips en ondertitels vertaalt in de browser, op telefoon of computer: de persoon stopt de PDF erin, kiest elke taal en krijgt het vertaalde boek eruit om te printen en het kolonialisme onder ogen te zien. Gepubliceerd op GitHub Pages, zonder iets te installeren; huidige versie `labs42`, 37 talen. De bedoeling is mensen te bevrijden.
+Open-source HTML-website/PWA die RPG-boeken, manga, strips en ondertitels vertaalt in de browser, op telefoon of computer: de persoon stopt de PDF erin, kiest elke taal en krijgt het vertaalde boek eruit om te printen en het kolonialisme onder ogen te zien. Gepubliceerd op GitHub Pages, zonder iets te installeren; huidige versie `labs43`, 37 talen. De bedoeling is mensen te bevrijden.
 
 > gemaakt door guca0, Rubik's Cube Human Rights, Claude, Muse en Google AI.
 > Gebruik je AI om RPG te vertalen en niet om corruptieconstructies te maken.
@@ -144,7 +144,7 @@ Als de pagina valt, wordt het project opnieuw gepubliceerd uit een reservekopie 
 
 ## Versies en wijzigingen
 
-De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTML, openbare API, Savage Worlds-methode, visuele roman van de Geitenman, schone herschrijving alleen met uploaden, uploadbalk op Android, Google Vertaler in de interface, README's in 37 talen, koloniaal manifest, overeenstemmingscontrole, manga, strip, ondertitels, enige opmaak zonder knutselwerk, export in elk formaat en luisterboek. Volledige geschiedenis, uit de echte commits, in [CHANGELOG.md](CHANGELOG.md). Vandaag staat de site op versie `labs42`, met interface en README's in de 37 talen.
+De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTML, openbare API, Savage Worlds-methode, visuele roman van de Geitenman, schone herschrijving alleen met uploaden, uploadbalk op Android, Google Vertaler in de interface, README's in 37 talen, koloniaal manifest, overeenstemmingscontrole, manga, strip, ondertitels, enige opmaak zonder knutselwerk, export in elk formaat en luisterboek. Volledige geschiedenis, uit de echte commits, in [CHANGELOG.md](CHANGELOG.md). Vandaag staat de site op versie `labs43`, met interface en README's in de 37 talen.
 
 ## Roadmap
 

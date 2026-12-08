@@ -10,7 +10,7 @@
 
 **Menterjemah buku RPG (PDF), manga, komik dan sari kata dalam pelayar. PDF masuk, buku terjemahan keluar sedia dicetak.**
 
-**MIT · 37 bahasa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 bahasa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Guna sekarang](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Sekolah ejen pilihan, mati secara lalai: pada halaman pertama, hidupkan sekolah 
 
 ---
 
-Laman/PWA HTML sumber terbuka yang menterjemah buku RPG, manga, komik dan sari kata dalam pelayar, pada telefon atau komputer: orang memasukkan PDF, memilih sebarang bahasa dan menerima buku terjemahan untuk dicetak dan menghadapi kolonialisme. Diterbitkan di GitHub Pages, tanpa memasang apa-apa; versi semasa `labs42`, 37 bahasa. Hasratnya membebaskan manusia.
+Laman/PWA HTML sumber terbuka yang menterjemah buku RPG, manga, komik dan sari kata dalam pelayar, pada telefon atau komputer: orang memasukkan PDF, memilih sebarang bahasa dan menerima buku terjemahan untuk dicetak dan menghadapi kolonialisme. Diterbitkan di GitHub Pages, tanpa memasang apa-apa; versi semasa `labs43`, 37 bahasa. Hasratnya membebaskan manusia.
 
 > dibuat oleh guca0, Rubik's Cube Human Rights, Claude, Muse dan Google AI.
 > Gunakan AI anda untuk menterjemah RPG dan bukan untuk membuat skim rasuah.
@@ -144,7 +144,7 @@ Jika halaman jatuh, projek diterbitkan semula daripada sandaran repositori: nyah
 
 ## Versi dan perubahan
 
-Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API awam, kaedah Savage Worlds, novel visual Homem Cabra, penulisan semula bersih muat naik sahaja, bar muat naik di Android, Google Translate dalam antara muka, README dalam 37 bahasa, manifesto kolonial, pengesahan keselarasan, manga, kartun, sari kata, susun atur tunggal tanpa jalan pintas, pengeksportan dalam mana-mana format dan buku audio. Sejarah penuh, daripada commit sebenar, dalam [CHANGELOG.md](CHANGELOG.md). Hari ini laman berada pada versi `labs42`, dengan antara muka dan README dalam 37 bahasa.
+Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API awam, kaedah Savage Worlds, novel visual Homem Cabra, penulisan semula bersih muat naik sahaja, bar muat naik di Android, Google Translate dalam antara muka, README dalam 37 bahasa, manifesto kolonial, pengesahan keselarasan, manga, kartun, sari kata, susun atur tunggal tanpa jalan pintas, pengeksportan dalam mana-mana format dan buku audio. Sejarah penuh, daripada commit sebenar, dalam [CHANGELOG.md](CHANGELOG.md). Hari ini laman berada pada versi `labs43`, dengan antara muka dan README dalam 37 bahasa.
 
 ## Roadmap
 

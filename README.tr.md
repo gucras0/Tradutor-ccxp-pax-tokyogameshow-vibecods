@@ -10,7 +10,7 @@
 
 **RPG kitaplarını (PDF), mangayı, çizgi romanları ve altyazıları tarayıcıda çevirir. PDF girer, çevrilmiş kitap basılmaya hazır çıkar.**
 
-**MIT · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Şimdi kullan](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Yazılım hazır. Topluluk: test edin ve neyin kırıldığını anlatın (cihaz
 
 ---
 
-Tarayıcıda, telefonda veya bilgisayarda RPG kitaplarını, mangayı, çizgi romanları ve altyazıları çeviren açık kaynak HTML site/PWA: kişi PDF'yi koyar, herhangi bir dili seçer ve basmak ve sömürgecilikle yüzleşmek için çevrilmiş kitabı alır. GitHub Pages'te yayımlanır, hiçbir şey kurmadan; güncel sürüm `labs42`, 37 dil. Amaç insanları özgürleştirmektir.
+Tarayıcıda, telefonda veya bilgisayarda RPG kitaplarını, mangayı, çizgi romanları ve altyazıları çeviren açık kaynak HTML site/PWA: kişi PDF'yi koyar, herhangi bir dili seçer ve basmak ve sömürgecilikle yüzleşmek için çevrilmiş kitabı alır. GitHub Pages'te yayımlanır, hiçbir şey kurmadan; güncel sürüm `labs43`, 37 dil. Amaç insanları özgürleştirmektir.
 
 > guca0, Rubik's Cube Human Rights, Claude, Muse ve Google AI tarafından yapıldı.
 > Yapay zekânızı yolsuzluk düzeni kurmak için değil, RPG çevirmek için kullanın.
@@ -144,7 +144,7 @@ Sayfa düşerse proje deponun bir yedeğinden yeniden yayımlanır: açmak, depo
 
 ## Sürümler ve değişiklikler
 
-Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, genel API, Savage Worlds yöntemi, Keçi Adam görsel romanı, yalnızca yüklemeyle temiz yeniden yazım, Android'de yükleme çubuğu, arayüzde Google Translate, 37 dilde README'ler, sömürge manifestosu, uyum denetimi, manga, çizgi roman, altyazılar, geçici çözümsüz tek dizgi, herhangi bir biçimde dışa aktarma ve sesli kitap. Gerçek gönderimlerden tam tarihçe [CHANGELOG.md](CHANGELOG.md) içinde. Bugün site `labs42` sürümünde, arayüz ve README'ler 37 dilde.
+Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, genel API, Savage Worlds yöntemi, Keçi Adam görsel romanı, yalnızca yüklemeyle temiz yeniden yazım, Android'de yükleme çubuğu, arayüzde Google Translate, 37 dilde README'ler, sömürge manifestosu, uyum denetimi, manga, çizgi roman, altyazılar, geçici çözümsüz tek dizgi, herhangi bir biçimde dışa aktarma ve sesli kitap. Gerçek gönderimlerden tam tarihçe [CHANGELOG.md](CHANGELOG.md) içinde. Bugün site `labs43` sürümünde, arayüz ve README'ler 37 dilde.
 
 ## Yol haritası
 

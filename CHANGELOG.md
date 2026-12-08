@@ -1,3 +1,13 @@
+## ?v=labs43 — uniformização: tudo na mesma versão (08/12/2026)
+
+- **Uma versão só, em tudo:** site (GitHub Pages, Web/Android/iOS no navegador), PWA/manifest e atalhos, `funcionalidades.html`, `formulario-falante.html`, READMEs nas 37 línguas, docs, scripts de montar pacote e os quatro pacotes desktop publicados — Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm` (zypper/dnf), Windows `.zip` e macOS `.app` em `.zip` — todos `labs43`. Acabou o snapshot desktop atrasado: os pacotes foram remontados do site `labs43` e substituem os arquivos antigos (base64 em partes de ~900 KB + `SHA256SUMS` em cada pasta).
+- **Atalhos do PWA com tela própria:** “Traduzir livro” (`?atalho=traduzir`) abre a tela KISS de traduzir; “Aprender com o livro” (`?atalho=aprender`) abre a tela Aprender (tema, objetivo e começar). Roteamento por URL/hash no app, sem botão novo na primeira página — ela continua KISS e perfeita, abertura de cerca de 3 KB, IA Labs OFF em toda abertura.
+- **Explicação direta declara a versão:** `funcionalidades.html` diz nas 37 línguas que site e pacotes desktop são `labs43` (`.deb`/`.rpm`/`.zip`/`.app`); `formulario-falante.html` declara `labs43` no topo.
+- **Pacote não embute pacote:** os montadores (`build-desktop.py`, `build-deb.py`, `build-rpm.py`) pulam as pastas das outras plataformas — nenhum `.b64` de outro pacote vai dentro de um pacote. O `.deb` agora também sai em base64 em partes + `SHA256SUMS` pelo próprio script.
+- **API/Worker coerentes:** a API continua `1.7.0` (comportamento igual; Worker publicado verificado em `GET /v1/info`, sem redeploy porque o código do Worker não mudou de comportamento); `api/v1/info.json` declara `siteVersion: labs43`, `api/v1/openapi.json` e `docs/API.md` dizem site/pacotes `labs43`.
+- **Paridade:** 37 línguas (português primeiro, guarani segundo, inglês terceiro), manifesto/introdução de psicologia palavra por palavra intacto (READMEs só trocaram o rótulo de versão). `node ci-local.mjs` verde, sem enfraquecer teste — o teste dos atalhos ficou mais forte (confere o roteamento).
+- **Honestidade, com passo exato pra comunidade** (ver checklist em `desktop/README.md`): instalar em máquina real, traduzir livro real com chave real, assinatura Windows/Apple e repositório APT/OBS continuam fora do que dá pra provar daqui; TempleOS fora por não ter rede; Android/iOS seguem no navegador.
+
 ## Varredura do resto dos arquivos — docs, desktop e API alinhados ao labs42 (08/12/2026)
 
 - **Sem mudança no site:** versão continua `labs42`; isto é só texto/documentação e rótulo dos scripts de montar pacote. Manifesto/introdução de psicologia dos 37 READMEs palavra por palavra intacto (READMEs não foram tocados nesta varredura).

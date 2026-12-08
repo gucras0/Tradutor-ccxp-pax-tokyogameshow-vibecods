@@ -10,7 +10,7 @@
 
 **Prevaja knjige RPG (PDF), mango, stripe in podnapise v brskalniku. PDF gre noter, prevedena knjiga pride ven, pripravljena za tisk.**
 
-**MIT · 37 jezikov · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 jezikov · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Uporabi zdaj](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Izbirna šola agentov, privzeto izklopljena: na prvi strani vklopi šolo in pril
 
 ---
 
-Odprtokodna spletna stran/PWA v HTML, ki prevaja knjige RPG, mango, stripe in podnapise v brskalniku, na telefonu ali računalniku: oseba vstavi PDF, izbere kateri koli jezik in dobi prevedeno knjigo za tisk in soočenje s kolonializmom. Objavljena na GitHub Pages, brez namestitve; trenutna različica `labs42`, 37 jezikov. Namen je osvoboditi ljudi.
+Odprtokodna spletna stran/PWA v HTML, ki prevaja knjige RPG, mango, stripe in podnapise v brskalniku, na telefonu ali računalniku: oseba vstavi PDF, izbere kateri koli jezik in dobi prevedeno knjigo za tisk in soočenje s kolonializmom. Objavljena na GitHub Pages, brez namestitve; trenutna različica `labs43`, 37 jezikov. Namen je osvoboditi ljudi.
 
 > izdelali guca0, Rubik's Cube Human Rights, Claude, Muse in Google AI.
 > Uporabi svojo umetno inteligenco za prevajanje RPG in ne za korupcijske sheme.
@@ -144,7 +144,7 @@ Zbirna, anonimna statistika: števci obiskov, vrste prevoda, jezikov, izhodne ob
 
 ## Različice in spremembe
 
-Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, javni API, metoda Savage Worlds, vizualna novela Kozjega človeka, čisti prepis samo z nalaganjem, vrstica za nalaganje na Androidu, Googlov prevajalnik v vmesniku, README v 37 jezikih, kolonialni manifest, preverba ujemanja, manga, stripi, podnapisi, ena postavitev brez improvizacij, izvoz v kateri koli obliki in zvočna knjiga. Celotna zgodovina, iz pravih potrditev, v [CHANGELOG.md](CHANGELOG.md). Danes je stran na različici `labs42`, z vmesnikom in README v 37 jezikih.
+Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, javni API, metoda Savage Worlds, vizualna novela Kozjega človeka, čisti prepis samo z nalaganjem, vrstica za nalaganje na Androidu, Googlov prevajalnik v vmesniku, README v 37 jezikih, kolonialni manifest, preverba ujemanja, manga, stripi, podnapisi, ena postavitev brez improvizacij, izvoz v kateri koli obliki in zvočna knjiga. Celotna zgodovina, iz pravih potrditev, v [CHANGELOG.md](CHANGELOG.md). Danes je stran na različici `labs43`, z vmesnikom in README v 37 jezikih.
 
 ## Načrt
 

@@ -10,7 +10,7 @@
 
 **Ombohasa kuatia RPG (PDF), manga, anga kuatia'í ha nhe'enga guýpe navegador pe. PDF oike, kuatia oîembohasába osẽ embopob hag̃ua.**
 
-**MIT · 37 nhe'enga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 nhe'enga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Eipuru ko'áğa](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Morombo'etaba mboîe'ahaba ikatúba oîeipuru, ogue ñepyrũme: tenondé kuatiá
 
 ---
 
-Renda ñanduti/PWA apobaba kuatia îepe'aba HTML pe ombohasába kuatia RPG, manga, anga kuatia'í ha nhe'enga guýpe navegador pe, mba'e'anga'í rechaukahaba térã computadora pe: abá omoînge PDF, oiporabo oimeraẽ nhe'enga ha oîpysy kuatia oîembohasába embopob hag̃ua ha eñorairõ hag̃ua kolonialismo rehe. Oîemondóba GitHub Pages pe, mba'e emoînge'ỹme; versión ko'áğa `labs42`, 37 nhe'enga. Mba'e reipota oîkóba abá îepe'aba.
+Renda ñanduti/PWA apobaba kuatia îepe'aba HTML pe ombohasába kuatia RPG, manga, anga kuatia'í ha nhe'enga guýpe navegador pe, mba'e'anga'í rechaukahaba térã computadora pe: abá omoînge PDF, oiporabo oimeraẽ nhe'enga ha oîpysy kuatia oîembohasába embopob hag̃ua ha eñorairõ hag̃ua kolonialismo rehe. Oîemondóba GitHub Pages pe, mba'e emoînge'ỹme; versión ko'áğa `labs43`, 37 nhe'enga. Mba'e reipota oîkóba abá îepe'aba.
 
 > oîeapo guca0, Rubik's Cube Human Rights, Claude, Muse ha Google AI rehe.
 > Eiporu nde akanga'anga rembohasa hag̃ua RPG ha ani eapo mba'e ñemi ñorairõ rehegua.
@@ -144,7 +144,7 @@ Kuatia obá ho'a ramo, mba'e-apobaba oîemondó îeby mba'e-apobaba renda emonga
 
 ## Rechaukaba ha mba'e omboîevýba
 
-Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opab peg̃uarã, Savage Worlds apobaba reko, Homem Cabra visual novel, kuatia potĩ moîngeba añó ndive, moîngeba yvyra Android pe, Google Tradutor tobá'anga pe, README 37 nhe'enga pe, kolonialismo mombe'u, îoapyte hesa'ỹijoba, mangá, anga kuatia'í, nhe'enga guýpe, kuatia obá moatyrõba peteĩ mba'e moatyrõba'ỹme, mondóba oimeraẽ reko pe ha kuatia enduba. Ymaguara opab, commits añete gui, [CHANGELOG.md](CHANGELOG.md) pe. Ko'áğa renda ñanduti oî versión `labs42` pe, tobá'anga ha README-kuéra 37 nhe'enga pe.
+Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opab peg̃uarã, Savage Worlds apobaba reko, Homem Cabra visual novel, kuatia potĩ moîngeba añó ndive, moîngeba yvyra Android pe, Google Tradutor tobá'anga pe, README 37 nhe'enga pe, kolonialismo mombe'u, îoapyte hesa'ỹijoba, mangá, anga kuatia'í, nhe'enga guýpe, kuatia obá moatyrõba peteĩ mba'e moatyrõba'ỹme, mondóba oimeraẽ reko pe ha kuatia enduba. Ymaguara opab, commits añete gui, [CHANGELOG.md](CHANGELOG.md) pe. Ko'áğa renda ñanduti oî versión `labs43` pe, tobá'anga ha README-kuéra 37 nhe'enga pe.
 
 ## Tape rechaukaba
 

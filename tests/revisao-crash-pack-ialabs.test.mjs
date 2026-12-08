@@ -31,8 +31,8 @@ test('caderno A4 revoga o blob depois de abrir', () => {
   assert.ok(app.includes('setTimeout(()=>URL.revokeObjectURL(url),60000)'));
 });
 
-test('versão labs42 casada index x app', () => {
-  assert.ok(idx.includes('assets/app.css?v=labs42'));
-  assert.ok(idx.includes("import('./assets/app.js?v=labs42')"));
+test('versão labs43 casada index x app', () => {
+  assert.ok(idx.includes('assets/app.css?v=labs43'));
+  assert.ok(idx.includes("import('./assets/app.js?v=labs43')"));
   assert.ok(!app.includes('?v=labs33'));
 });

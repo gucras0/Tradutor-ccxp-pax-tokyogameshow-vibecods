@@ -10,7 +10,7 @@
 
 **Vertaal RPG-boeke (PDF), manga, strokiesprente en onderskrifte in die blaaier. 'n PDF gaan in, 'n vertaalde boek kom uit, gereed om te druk.**
 
-**MIT · 37 tale · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 tale · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Gebruik dit nou](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Opsionele agentskool, standaard afgeskakel: op die eerste bladsy skakel jy die s
 
 ---
 
-Oopbron-HTML-webwerf/PWA wat RPG-boeke, manga, strokiesprente en onderskrifte in die blaaier vertaal, op foon of rekenaar: die persoon sit die PDF in, kies enige taal en kry die vertaalde boek uit om te druk en kolonialisme in die gesig te staar. Op GitHub Pages gepubliseer, sonder om iets te installeer; huidige weergawe `labs42`, 37 tale. Die bedoeling is om mense te bevry.
+Oopbron-HTML-webwerf/PWA wat RPG-boeke, manga, strokiesprente en onderskrifte in die blaaier vertaal, op foon of rekenaar: die persoon sit die PDF in, kies enige taal en kry die vertaalde boek uit om te druk en kolonialisme in die gesig te staar. Op GitHub Pages gepubliseer, sonder om iets te installeer; huidige weergawe `labs43`, 37 tale. Die bedoeling is om mense te bevry.
 
 > gemaak deur guca0, Rubik's Cube Human Rights, Claude, Muse en Google AI.
 > Gebruik jou KI om RPG te vertaal en nie om korrupsieskemas uit te voer nie.
@@ -144,7 +144,7 @@ As die bladsy val, word die projek uit ’n rugsteun van die bewaarplek herpubli
 
 ## Weergawes en veranderinge
 
-Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, openbare API, Savage Worlds-metode, visuele roman van die Bokman, skoon herskrywing net met oplaai, oplaai-balk op Android, Google Translate in die koppelvlak, README’s in 37 tale, koloniale manifes, ooreenkomsbeheer, manga, strokiesprente, onderskrifte, een uitleg sonder lapwerk, uitvoer in enige formaat en oudioboek. Volledige geskiedenis, uit die werklike verbintenisse, in [CHANGELOG.md](CHANGELOG.md). Vandag is die werf op weergawe `labs42`, met koppelvlak en README's in die 37 tale.
+Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, openbare API, Savage Worlds-metode, visuele roman van die Bokman, skoon herskrywing net met oplaai, oplaai-balk op Android, Google Translate in die koppelvlak, README’s in 37 tale, koloniale manifes, ooreenkomsbeheer, manga, strokiesprente, onderskrifte, een uitleg sonder lapwerk, uitvoer in enige formaat en oudioboek. Volledige geskiedenis, uit die werklike verbintenisse, in [CHANGELOG.md](CHANGELOG.md). Vandag is die werf op weergawe `labs43`, met koppelvlak en README's in die 37 tale.
 
 ## Padkaart
 

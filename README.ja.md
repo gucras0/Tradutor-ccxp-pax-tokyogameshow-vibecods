@@ -10,7 +10,7 @@
 
 **ブラウザでRPGブック（PDF）、マンガ、コミック、字幕を翻訳します。PDFを入れると、印刷できる翻訳本が出てきます。**
 
-**MIT · 37 言語 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 言語 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ 今すぐ使う](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@
 
 ---
 
-ブラウザでRPGブック、マンガ、コミック、字幕を翻訳するオープンソースHTMLサイト／PWA。電話でもコンピュータでも、PDFを入れ、好きな言語を選び、印刷して植民地主義に立ち向かうための翻訳本を受け取ります。GitHub Pagesで公開、インストール不要。現在の版は`labs42`、37言語。意図は人々を自由にすることです。
+ブラウザでRPGブック、マンガ、コミック、字幕を翻訳するオープンソースHTMLサイト／PWA。電話でもコンピュータでも、PDFを入れ、好きな言語を選び、印刷して植民地主義に立ち向かうための翻訳本を受け取ります。GitHub Pagesで公開、インストール不要。現在の版は`labs43`、37言語。意図は人々を自由にすることです。
 
 > guca0、Rubik's Cube Human Rights、Claude、Muse、Google AIが作った。
 > あなたのAIは、汚職の仕組みのためではなく、RPGを翻訳するために使ってください。
@@ -144,7 +144,7 @@ GitHub Pagesはサイト、モジュール、発見文書を提供する；Pages
 
 ## バージョンと変更
 
-サイトは2026年12月6日に生まれ、何度も作り直された：HTMLのMVP、公開API、Savage Worldsの方法、山羊男のビジュアルノベル、アップロードのみのきれいな書き直し、Androidのアップロードバー、インターフェースのGoogle翻訳、37言語のREADME、植民地宣言、一致チェック、漫画、コミック、字幕、その場しのぎのない統一レイアウト、あらゆる形式への書き出し、オーディオブック。実際のコミットからの完全な履歴は[CHANGELOG.md](CHANGELOG.md)にある。 今日サイトは`labs42`版で、インターフェースとREADMEは37言語です。
+サイトは2026年12月6日に生まれ、何度も作り直された：HTMLのMVP、公開API、Savage Worldsの方法、山羊男のビジュアルノベル、アップロードのみのきれいな書き直し、Androidのアップロードバー、インターフェースのGoogle翻訳、37言語のREADME、植民地宣言、一致チェック、漫画、コミック、字幕、その場しのぎのない統一レイアウト、あらゆる形式への書き出し、オーディオブック。実際のコミットからの完全な履歴は[CHANGELOG.md](CHANGELOG.md)にある。 今日サイトは`labs43`版で、インターフェースとREADMEは37言語です。
 
 ## ロードマップ
 

@@ -10,7 +10,7 @@
 
 **Dub RPG (PDF), manga, inim-alam, diš alam-šub igi-du8-a inim-bal. PDF šub, dub inim-bal sar-šúm bad.**
 
-**MIT · 37 eme · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 eme · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ A-na tag](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Kin-dù til. Har: kin-igi šúm, a-na hul šar (gigir + har-ta gub-ba). Šu-šú
 
 ---
 
-Igi-du8-ki/PWA inim-dù bad HTML-a dub RPG, manga, inim-alam, diš alam-šub igi-du8-a inim-bal, ĝeš-šu-tur-a: lú PDF šub, eme diš-diš šu-ti, dub inim-bal sar-šúm kalam-šub-šà hul-šè šu-ti. GitHub Pages-a bad, a-na nu-šub; `labs42`, eme 37. Šà-šúm: lú bad.
+Igi-du8-ki/PWA inim-dù bad HTML-a dub RPG, manga, inim-alam, diš alam-šub igi-du8-a inim-bal, ĝeš-šu-tur-a: lú PDF šub, eme diš-diš šu-ti, dub inim-bal sar-šúm kalam-šub-šà hul-šè šu-ti. GitHub Pages-a bad, a-na nu-šub; `labs43`, eme 37. Šà-šúm: lú bad.
 
 > guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI dù.
 > Ĝeštug-kin-zu RPG inim-bal-šè šu-ti, kù hul kin-šè nu.
@@ -144,7 +144,7 @@ Igi-šà šub-a, kin-dù dub-šà ĝál-ta muru4 bad: šà-dub šub, dub-šà š
 
 ## Šub, šub-šúm
 
-Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, inim-alam Lú Máš, muru4 sig7 diš dub-šúm-an-da, har dub-šúm-an Android-a, Google Tradutor igi-šà-a, README eme 37-a, inim-šub kalam-šub, šà-šúm igi-zu, mangá, inim-alam, diš alam-šub, è-šúm alam diš-diš-a, dub-gù. Šub til, kin-dù šà-gal-ta, [CHANGELOG.md](CHANGELOG.md)-a. Ud igi-du8-ki `labs42`, igi-šà README eme 37-a.
+Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, inim-alam Lú Máš, muru4 sig7 diš dub-šúm-an-da, har dub-šúm-an Android-a, Google Tradutor igi-šà-a, README eme 37-a, inim-šub kalam-šub, šà-šúm igi-zu, mangá, inim-alam, diš alam-šub, è-šúm alam diš-diš-a, dub-gù. Šub til, kin-dù šà-gal-ta, [CHANGELOG.md](CHANGELOG.md)-a. Ud igi-du8-ki `labs43`, igi-šà README eme 37-a.
 
 ## Har-ĝen
 

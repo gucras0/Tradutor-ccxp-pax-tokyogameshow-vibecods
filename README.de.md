@@ -10,7 +10,7 @@
 
 **Übersetzt RPG-Bücher (PDF), Manga, Comics und Untertitel im Browser. PDF geht rein, ein übersetztes Buch kommt raus, bereit zum Drucken.**
 
-**MIT · 37 Sprachen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 Sprachen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Jetzt benutzen](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Freiwillige Agentenschule, standardmäßig aus: Auf der ersten Seite schaltest d
 
 ---
 
-Open-Source-HTML-Website/PWA, die RPG-Bücher, Manga, Comics und Untertitel im Browser übersetzt, auf Telefon oder Computer: Die Person legt die PDF hinein, wählt irgendeine Sprache und bekommt das übersetzte Buch heraus, zum Drucken und dem Kolonialismus die Stirn zu bieten. Auf GitHub Pages veröffentlicht, nichts zu installieren; aktuelle Version `labs42`, 37 Sprachen. Die Absicht ist, Menschen zu befreien.
+Open-Source-HTML-Website/PWA, die RPG-Bücher, Manga, Comics und Untertitel im Browser übersetzt, auf Telefon oder Computer: Die Person legt die PDF hinein, wählt irgendeine Sprache und bekommt das übersetzte Buch heraus, zum Drucken und dem Kolonialismus die Stirn zu bieten. Auf GitHub Pages veröffentlicht, nichts zu installieren; aktuelle Version `labs43`, 37 Sprachen. Die Absicht ist, Menschen zu befreien.
 
 > gemacht von guca0, Rubik's Cube Human Rights, Claude, Muse und Google AI.
 > Nutze deine KI, um RPG zu übersetzen, und nicht, um Korruptionsschemata zu betreiben.
@@ -144,7 +144,7 @@ Wenn die Seite fällt, wird das Projekt aus einer Sicherung des Repositorys wied
 
 ## Versionen und Änderungen
 
-Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öffentliche API, Savage-Worlds-Methode, visueller Roman des Ziegenmanns, saubere Neuschreibung nur mit Hochladen, Hochladeleiste auf Android, Google Übersetzer in der Oberfläche, READMEs in 37 Sprachen, koloniales Manifest, Übereinstimmungsprüfung, Manga, Comics, Untertitel, einziger Satz ohne Basteleien, Export in jedem Format und Hörbuch. Vollständige Geschichte, aus den echten Commits, in [CHANGELOG.md](CHANGELOG.md). Heute ist die Seite auf Version `labs42`, mit Oberfläche und READMEs in den 37 Sprachen.
+Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öffentliche API, Savage-Worlds-Methode, visueller Roman des Ziegenmanns, saubere Neuschreibung nur mit Hochladen, Hochladeleiste auf Android, Google Übersetzer in der Oberfläche, READMEs in 37 Sprachen, koloniales Manifest, Übereinstimmungsprüfung, Manga, Comics, Untertitel, einziger Satz ohne Basteleien, Export in jedem Format und Hörbuch. Vollständige Geschichte, aus den echten Commits, in [CHANGELOG.md](CHANGELOG.md). Heute ist die Seite auf Version `labs43`, mit Oberfläche und READMEs in den 37 Sprachen.
 
 ## Roadmap
 

@@ -1,6 +1,6 @@
 Name:           tradutor-livros-rpg
 Version:        1.0.0
-Release:        labs42
+Release:        labs43
 Summary:        Tradutor de Livros RPG offline no aparelho
 License:        MIT
 URL:            https://humanrights.bio.link/

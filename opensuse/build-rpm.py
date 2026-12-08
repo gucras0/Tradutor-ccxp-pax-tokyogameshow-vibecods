@@ -1,7 +1,7 @@
 # Construtor .rpm em Python puro (sem rpmbuild): lead + assinatura + header + cpio.gz
 import struct, hashlib, gzip, io, time, pathlib, shutil, base64
 HOME=pathlib.Path.home()
-APPS=[dict(repo=pathlib.Path(__file__).resolve().parent.parent, pkg="tradutor-livros-rpg", name="Tradutor de Livros RPG", ver="1.0.0", rel="labs42", port=8765, desc="Tradutor de Livros RPG offline", icon='assets/icon-512.png', cats="Education;")]
+APPS=[dict(repo=pathlib.Path(__file__).resolve().parent.parent, pkg="tradutor-livros-rpg", name="Tradutor de Livros RPG", ver="1.0.0", rel="labs43", port=8765, desc="Tradutor de Livros RPG offline", icon='assets/icon-512.png', cats="Education;")]
 SKIP={"tests",".github","ci-local.mjs","worker","linux","windows","macos","desktop","opensuse"}
 def collect(a):
     repo,pkg=a["repo"],a["pkg"]; files={}  # path -> (data, mode)
@@ -101,13 +101,14 @@ for a in APPS:
     lead=b"\xed\xab\xee\xdb\x03\x00"+struct.pack(">HH",0,1)+a["pkg"].encode().ljust(66,b"\0")[:66]+struct.pack(">HH",1,5)+b"\0"*16
     rpm=lead+sig+body
     outdir=a["repo"]/"opensuse"; outdir.mkdir(exist_ok=True)
+    for old in outdir.glob("*.b64*"): old.unlink()  # snapshot velho sai
     fname=f"{a['pkg']}-{a['ver']}-{a['rel']}.noarch.rpm"
     (outdir/(fname+".b64")).write_text(base64.encodebytes(rpm).decode())
     # split tradutor-size
     if len(rpm)>2_000_000:
         data=base64.encodebytes(rpm); (outdir/(fname+".b64")).unlink()
-        for i in range(0,len(data),3_000_000):
-            (outdir/f"{fname}.b64.part{i//3_000_000+1:02d}").write_bytes(data[i:i+3_000_000])
+        for i in range(0,len(data),900_000):
+            (outdir/f"{fname}.b64.part{i//900_000+1:02d}").write_bytes(data[i:i+900_000])
     sha=hashlib.sha256(rpm).hexdigest()
     (outdir/"SHA256SUMS").write_text(f"{sha}  {fname}\n")
     pathlib.Path(f"/tmp/{fname}").write_bytes(rpm)

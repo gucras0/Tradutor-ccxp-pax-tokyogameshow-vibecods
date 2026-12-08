@@ -1,7 +1,7 @@
 import pathlib, shutil, zipfile, base64, hashlib, os, stat
 HOME=pathlib.Path.home()
-APPS=[dict(repo=pathlib.Path(__file__).resolve().parent.parent, pkg="tradutor-livros-rpg", name="Tradutor de Livros RPG", ver="1.0.0+labs42", port=8765)]
-SKIP={"tests",".github","ci-local.mjs","worker","linux","windows","macos","desktop"}
+APPS=[dict(repo=pathlib.Path(__file__).resolve().parent.parent, pkg="tradutor-livros-rpg", name="Tradutor de Livros RPG", ver="1.0.0+labs43", port=8765)]
+SKIP={"tests",".github","ci-local.mjs","worker","linux","windows","macos","desktop","opensuse"}
 def site_files(src):
     for item in sorted(src.iterdir()):
         if item.name in SKIP or item.name.startswith("."): continue
@@ -11,7 +11,13 @@ def site_files(src):
         else: yield item, pathlib.Path(item.name)
 def write_pkg(repo, folder, filename, data):
     d=repo/folder; d.mkdir(exist_ok=True)
-    (d/(filename+".b64")).write_text(base64.encodebytes(data).decode())
+    for old in d.glob("*.b64*"): old.unlink()  # snapshot velho sai
+    encoded=base64.encodebytes(data)
+    if len(encoded)>900_000:
+        for i in range(0,len(encoded),900_000):
+            (d/f"{filename}.b64.part{i//900_000+1:02d}").write_bytes(encoded[i:i+900_000])
+    else:
+        (d/(filename+".b64")).write_bytes(encoded)
     sha=hashlib.sha256(data).hexdigest()
     (d/"SHA256SUMS").write_text(f"{sha}  {filename}\n")
     print(folder, filename, len(data), sha[:12])

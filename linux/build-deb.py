@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Monta o .deb do Tradutor de Livros RPG pra instalar via Synaptic/apt.
 Uso, na raiz do repo clonado: python3 linux/build-deb.py"""
-import shutil, subprocess, pathlib
+import shutil, subprocess, pathlib, base64, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT.parent
-PKG, NAME, VERSION, PORT = "tradutor-livros-rpg", "Tradutor de Livros RPG", "1.0.0+labs42", 8765
+PKG, NAME, VERSION, PORT = "tradutor-livros-rpg", "Tradutor de Livros RPG", "1.0.0+labs43", 8765
 DESC = "Traduz livros de RPG, manga, quadrinhos e legendas com a IA da pessoa"
 ICON = 'assets/icon-512.png'
 CATS = "Education;"
-SKIP = {"tests", ".github", "ci-local.mjs", "worker", "linux"}
+SKIP = {"tests", ".github", "ci-local.mjs", "worker", "linux", "windows", "macos", "desktop", "opensuse"}
 stage = ROOT/"stage"/PKG
 if stage.exists(): shutil.rmtree(stage)
 share = stage/"usr/share"/PKG; share.mkdir(parents=True)
@@ -54,4 +54,14 @@ for d in stage.rglob("*"):
 stage.chmod(0o755)
 out = ROOT/f"{PKG}_{VERSION}_all.deb"
 subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(stage), str(out)], check=True)
-print(out, out.stat().st_size)
+data = out.read_bytes(); sha = hashlib.sha256(data).hexdigest()
+for old in ROOT.glob("*.b64*"): old.unlink()  # snapshot velho sai
+encoded = base64.encodebytes(data)
+if len(encoded) > 900_000:
+    for i in range(0, len(encoded), 900_000):
+        (ROOT/f"{out.name}.b64.part{i//900_000+1:02d}").write_bytes(encoded[i:i+900_000])
+else:
+    (ROOT/(out.name+".b64")).write_bytes(encoded)
+(ROOT/"SHA256SUMS").write_text(f"{sha}  {out.name}\n")
+shutil.rmtree(stage.parent, ignore_errors=True)
+print(out, len(data), sha[:12])

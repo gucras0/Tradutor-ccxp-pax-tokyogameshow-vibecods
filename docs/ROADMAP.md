@@ -2,10 +2,10 @@
 
 ## Estado atual (08/12/2026)
 
-- Site `labs42` publicado no GitHub Pages. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
+- Site `labs43` publicado no GitHub Pages. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
 - O **botão da união soviética** alterna entre o tradutor e a explicação direta de cada função + este roadmap, dentro do próprio aplicativo; apertar de novo volta, sem perder estado nem música.
 - Tradução própria em 37 línguas, abertura de cerca de 3 KB, suíte de testes verde.
-- Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar. Honestidade: os pacotes publicados são o snapshot `labs41`; o site é `labs42`. Remontar do código atual gera pacote `labs42` (ver `desktop/README.md`).
+- Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar. Pacotes e site na mesma versão, `labs43` (ver `desktop/README.md`).
 - Software pronto para a comunidade testar: instalar em máquina real, traduzir livro real e usar chave real são o teste da comunidade. Achou defeito, abra ticket no GitHub com aparelho, o que apertou e o que aconteceu.
 
 ## Como usar, passo a passo

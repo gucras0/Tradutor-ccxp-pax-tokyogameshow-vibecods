@@ -10,7 +10,7 @@
 
 **Tradukas RPG-librojn (PDF), mangaon, bildstriojn kaj subtitolojn en la retumilo. PDF eniras, tradukita libro eliras preta por presi.**
 
-**MIT · 37 lingvoj · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 lingvoj · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Uzu ĝin nun](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Laŭvola agentlernejo, defaŭlte malŝaltita: sur la unua paĝo ŝaltu la lernej
 
 ---
 
-Malfermitkoda HTML-retejo/PWA, kiu tradukas RPG-librojn, mangaon, bildstriojn kaj subtitolojn en la retumilo, sur telefono aŭ komputilo: la persono metas la PDF, elektas iun ajn lingvon kaj ricevas la tradukitan libron por presi kaj alfronti koloniismon. Publikigita sur GitHub Pages, sen instali ion; nuna versio `labs42`, 37 lingvoj. La intenco estas liberigi homojn.
+Malfermitkoda HTML-retejo/PWA, kiu tradukas RPG-librojn, mangaon, bildstriojn kaj subtitolojn en la retumilo, sur telefono aŭ komputilo: la persono metas la PDF, elektas iun ajn lingvon kaj ricevas la tradukitan libron por presi kaj alfronti koloniismon. Publikigita sur GitHub Pages, sen instali ion; nuna versio `labs43`, 37 lingvoj. La intenco estas liberigi homojn.
 
 > farita de guca0, Rubik's Cube Human Rights, Claude, Muse kaj Google AI.
 > Uzu vian artefaritan inteligentecon por traduki RPG-on kaj ne por fari koruptajn skemojn.
@@ -144,7 +144,7 @@ Se la paĝo falas, la projekto estas republikigita el sekurkopio de la deponejo:
 
 ## Versioj kaj ŝanĝoj
 
-La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publika API, metodo Savage Worlds, vida novelo de la Kapro-Viro, pura reskribo nur kun alŝuto, alŝuta breto en Android, Google Tradukilo en la interfaco, README-oj en 37 lingvoj, kolonia manifesto, kontrolo de akordo, mangao, bildstrioj, subtitoloj, unusola paĝaranĝo sen improvizaj riparaĵoj, eksportado en ajna formato kaj aŭdlibro. Plena historio, el la realaj komitoj, en [CHANGELOG.md](CHANGELOG.md). Hodiaŭ la retejo estas ĉe versio `labs42`, kun interfaco kaj README-oj en la 37 lingvoj.
+La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publika API, metodo Savage Worlds, vida novelo de la Kapro-Viro, pura reskribo nur kun alŝuto, alŝuta breto en Android, Google Tradukilo en la interfaco, README-oj en 37 lingvoj, kolonia manifesto, kontrolo de akordo, mangao, bildstrioj, subtitoloj, unusola paĝaranĝo sen improvizaj riparaĵoj, eksportado en ajna formato kaj aŭdlibro. Plena historio, el la realaj komitoj, en [CHANGELOG.md](CHANGELOG.md). Hodiaŭ la retejo estas ĉe versio `labs43`, kun interfaco kaj README-oj en la 37 lingvoj.
 
 ## Vojmapo
 

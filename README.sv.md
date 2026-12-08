@@ -10,7 +10,7 @@
 
 **Översätter RPG-böcker (PDF), manga, serier och undertexter i webbläsaren. En PDF går in, en översatt bok kommer ut redo att skriva ut.**
 
-**MIT · 37 språk · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 språk · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Använd den nu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Frivillig agentskola, avstängd som standard: på första sidan slår du på sko
 
 ---
 
-Öppen HTML-webbplats/PWA som översätter RPG-böcker, manga, serier och undertexter i webbläsaren, på telefon eller dator: personen lägger in PDF:en, väljer vilket språk som helst och får den översatta boken ut att skriva ut och möta kolonialismen. Publicerad på GitHub Pages, utan att installera något; nuvarande version `labs42`, 37 språk. Avsikten är att befria människor.
+Öppen HTML-webbplats/PWA som översätter RPG-böcker, manga, serier och undertexter i webbläsaren, på telefon eller dator: personen lägger in PDF:en, väljer vilket språk som helst och får den översatta boken ut att skriva ut och möta kolonialismen. Publicerad på GitHub Pages, utan att installera något; nuvarande version `labs43`, 37 språk. Avsikten är att befria människor.
 
 > gjord av guca0, Rubik's Cube Human Rights, Claude, Muse och Google AI.
 > Använd din AI för att översätta rollspel och inte för att göra korruptionsscheman.
@@ -144,7 +144,7 @@ Om sidan faller återpubliceras projektet från en säkerhetskopia av arkivet: p
 
 ## Versioner och ändringar
 
-Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metod, visuell roman om Getmannen, ren omskrivning bara med uppladdning, uppladdningslist på Android, Google Översätt i gränssnittet, README:er på 37 språk, kolonialt manifest, överensstämmelsekontroll, manga, serie, undertexter, enda sättning utan lappar, export i vilket format som helst och ljudbok. Fullständig historia, från de verkliga commits, i [CHANGELOG.md](CHANGELOG.md). I dag är sidan på version `labs42`, med gränssnitt och README på de 37 språken.
+Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metod, visuell roman om Getmannen, ren omskrivning bara med uppladdning, uppladdningslist på Android, Google Översätt i gränssnittet, README:er på 37 språk, kolonialt manifest, överensstämmelsekontroll, manga, serie, undertexter, enda sättning utan lappar, export i vilket format som helst och ljudbok. Fullständig historia, från de verkliga commits, i [CHANGELOG.md](CHANGELOG.md). I dag är sidan på version `labs43`, med gränssnitt och README på de 37 språken.
 
 ## Färdplan
 

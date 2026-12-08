@@ -10,7 +10,7 @@
 
 **Traduit des livres de RPG (PDF), des mangas, des bandes dessinées et des sous-titres dans le navigateur. Un PDF entre, un livre traduit sort, prêt à imprimer.**
 
-**MIT · 37 langues · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs42**
+**MIT · 37 langues · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
 
 # [▶ Utiliser maintenant](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -45,7 +45,7 @@ Le logiciel est prêt. Communauté : testez-le et racontez ce qui a cassé (appa
 
 ---
 
-Site/PWA open-source en HTML qui traduit des livres de RPG, des mangas, des bandes dessinées et des sous-titres dans le navigateur, sur téléphone ou ordinateur : la personne met le PDF, choisit n'importe quelle langue et reçoit le livre traduit à imprimer pour affronter le colonialisme. Publié sur GitHub Pages, sans rien installer ; version actuelle `labs42`, 37 langues. L'intention est de libérer les gens.
+Site/PWA open-source en HTML qui traduit des livres de RPG, des mangas, des bandes dessinées et des sous-titres dans le navigateur, sur téléphone ou ordinateur : la personne met le PDF, choisit n'importe quelle langue et reçoit le livre traduit à imprimer pour affronter le colonialisme. Publié sur GitHub Pages, sans rien installer ; version actuelle `labs43`, 37 langues. L'intention est de libérer les gens.
 
 > fait par guca0, Rubik's Cube Human Rights, Claude, Muse et Google AI.
 > Utilise ton IA pour traduire du RPG et non pour monter des schémas de corruption.
@@ -144,7 +144,7 @@ Si la page tombe, le projet se republie depuis une sauvegarde du dépôt : déco
 
 ## Versions et changements
 
-Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, API publique, méthode Savage Worlds, roman visuel de l'Homme Chèvre, réécriture propre avec envoi de fichiers uniquement, barre d'envois sur Android, Google Traduction dans l'interface, README en 37 langues, manifeste colonial, vérification d'accord, manga, bande dessinée, sous-titres, mise en page unique sans bricolage, export dans n'importe quel format et livre audio. Historique complet, à partir des commits réels, dans [CHANGELOG.md](CHANGELOG.md). Aujourd'hui le site est en version `labs42`, avec interface et README dans les 37 langues.
+Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, API publique, méthode Savage Worlds, roman visuel de l'Homme Chèvre, réécriture propre avec envoi de fichiers uniquement, barre d'envois sur Android, Google Traduction dans l'interface, README en 37 langues, manifeste colonial, vérification d'accord, manga, bande dessinée, sous-titres, mise en page unique sans bricolage, export dans n'importe quel format et livre audio. Historique complet, à partir des commits réels, dans [CHANGELOG.md](CHANGELOG.md). Aujourd'hui le site est en version `labs43`, avec interface et README dans les 37 langues.
 
 ## Feuille de route
 
