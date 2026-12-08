@@ -1,3 +1,8 @@
+## ?v=labs31 — Avaliação da tradução corrigida (08/12/2026)
+
+- **`assets/avaliacao.js`** (idêntico nos dois repos, ao lado do `qualidade.js`): conjunto fixo de casos revisados por falante (`casos.jsonl` do formulário), chrF + exato + glossário + Unicode, relatório por língua e comparação com linha de base (regressão barra). Caso sem `revisadoPor` é rascunho e fica fora da nota; `from`/`to` vazios caem no padrão gn→pt em vez de criar grupo vazio no relatório.
+- **Testes:** `tests/avaliacao.test.mjs` (8 testes) entra na suíte e no `ci-local.mjs`. Sem casos revisados de verdade ainda não há linha de base — guarani/tupi/sumério seguem experimentais.
+
 ## ?v=labs30 — Formulário do falante + soberania no ponto único (08/12/2026)
 
 - **Formulário do falante** (`formulario-falante.html`, offline, sem rede): quem fala escreve frase + tradução revisada, glossário, variante e nota; casos ficam neste aparelho, exporta `casos.jsonl` revisado (com `revisadoPor`/`revisadoEm`) ou rascunho, importa JSONL existente, edita/apaga. Sem nome de quem revisou, não sai como revisado.
