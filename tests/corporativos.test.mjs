@@ -1,4 +1,4 @@
-// Provedores corporativos labs62 (Oracle/Azure/Bedrock/Vertex):
+// Provedores corporativos labs63 (Oracle/Azure/Bedrock/Vertex):
 // fonte oficial de cada um, prefixo claro, sem adivinhar empresa.
 import assert from 'node:assert';
 import { AI_PROVIDERS, detectProvider, stripProviderHint } from '../assets/providers.js';

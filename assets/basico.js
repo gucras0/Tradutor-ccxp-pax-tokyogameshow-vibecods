@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs62';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs63';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -78,6 +78,15 @@ export async function glossaryFromTraining(api, file, onStage = () => {}) {
     return api.glossaryTermsFromReference(doc.pages.join('\n'), file.name);
   }
   const text = await file.text();
+  if (/\.(tmx|tbx|xlf|xliff)$/i.test(file.name)) {
+    const { parseInterop } = await import('./interop.js?v=labs63');
+    const inter = parseInterop(file.name, text);
+    if (inter.kind === 'glossario') return inter.glossary;
+    // TMX/XLIFF é memória: frase curta vira termo travado; frase longa
+    // não entra no glossário (incharia o prompt sem travar termo).
+    return inter.segments.filter(s => s.source.length <= 120)
+      .map(s => ({ original: s.source, translation: s.translation, source: 'TMX/XLIFF importado' }));
+  }
   const parsed = api.parseGlossary(text);
   return parsed.length ? parsed : api.glossaryTermsFromReference(text, file.name);
 }
@@ -183,7 +192,8 @@ export async function translateManyBasic(api, { book, training, key, keys, langu
         { signal, onStage: (stage, pct, detail) =>
           onStage(`${language} (${i + 1} de ${languages.length}) — ${stage}`,
             Math.round((i + pct / 100) / languages.length * 100), detail) });
-      files.push({ name: book.name.replace(/\.pdf$/i, '') + '-' + language.replace(/[^\p{L}\p{N}]+/gu, '-') + '.pdf', data: pdfBytes });
+      const slug = language.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'lingua';
+      files.push({ name: book.name.replace(/\.pdf$/i, '') + '-' + slug + '.pdf', data: pdfBytes });
     } catch (error) {
       if (signal?.aborted) throw error;
       failures.push(`${language}: ${error?.message || error}`);
@@ -292,6 +302,7 @@ if (typeof document !== 'undefined') {
   const sessionCache = new Map(); // trecho repetido entre arquivos: traduz uma vez
   const savedParts = new Map(); let savedGlossary = [], currentProject = null, currentJobKey = '';
   const recordCache = new WeakMap(); // bytes do original lidos uma vez
+  const extractingMap = new Map(); // evita extrair o mesmo PDF duas vezes na restauração
   const idb = () => new Promise((resolve, reject) => {
     const req = indexedDB.open('tradutor-basico', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('progresso');
@@ -312,6 +323,19 @@ if (typeof document !== 'undefined') {
   const recordOf = async file => {
     if (!recordCache.has(file)) recordCache.set(file, await fileRecord(file));
     return recordCache.get(file);
+  };
+  const extractBookOnce = async (book, onProgress) => {
+    if (extractedFor === book && extracted) return extracted;
+    if (extractingMap.has(book)) return extractingMap.get(book);
+    const p = (async () => {
+      const api = await import('./api.js?v=labs63');
+      const doc = await api.extractPdfDocument(book, { onProgress });
+      charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
+      if (!extracted) { extracted = doc; extractedFor = book; }
+      return doc;
+    })().finally(() => extractingMap.delete(book));
+    extractingMap.set(book, p);
+    return p;
   };
   const formNow = () => ({ language: $('lingua').value, many: $('varias').checked,
     fast: $('rapido').checked, chosenCodes: [...chosenCodes],
@@ -372,7 +396,7 @@ if (typeof document !== 'undefined') {
     try { await idbOp('readwrite', store => store.delete('atual')); } catch {}
     doneCache.clear(); savedParts.clear(); savedGlossary = [];
     bookFiles.length = 0; trainingFiles.length = 0; charsByFile.clear();
-    extracted = null; extractedFor = null;
+    extracted = null; extractedFor = null; currentProject = null; currentJobKey = '';
     paintBooks(); paintTraining(); updateEstimate(); refresh(); paintRetomar();
     $('guardado').hidden = true;
     say('Guardado apagado, documento junto. Começamos do zero quando você quiser.');
@@ -412,22 +436,18 @@ if (typeof document !== 'undefined') {
       for (const book of bookFiles) {
         const kind = detectKind(book.name);
         try {
-          if (kind === 'livro') {
-            const api = await import('./api.js?v=labs62');
-            const doc = await api.extractPdfDocument(book, {});
-            charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
-            if (!extracted) { extracted = doc; extractedFor = book; }
-          } else if (kind === 'legenda' || kind === 'texto') {
-            charsByFile.set(book, (await book.text()).length);
-          }
+          if (kind === 'livro') await extractBookOnce(book);
+          else if (kind === 'legenda' || kind === 'texto') charsByFile.set(book, (await book.text()).length);
         } catch {}
         updateEstimate();
       }
     } catch (e) { say('Não consegui restaurar o guardado: ' + (e?.message || e) + '. Adiciona o arquivo de novo.'); }
   })();
+  const extraKeyRows = [];
+  const allKeyRaws = () => [$('chave').value, ...extraKeyRows.map(r => r.input.value)];
   const say = text => { $('assistente').textContent = text; };
   const refresh = () => say(nextStep({
-    hasBook: bookFiles.length > 0, hasKey: !!$('chave').value.trim() }));
+    hasBook: bookFiles.length > 0, hasKey: !!(allKeyRaws().some(k => k.trim())) }));
   let catalog = null; const chosenCodes = new Set();
   const chosenLanguages = () => $('varias').checked
     ? (catalog || []).filter(l => chosenCodes.has(l.code)).map(l => `${l.ptName} (${l.code})`)
@@ -443,7 +463,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=labs62');
+    const mod = await import('./multilingue.js?v=labs63');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -499,7 +519,11 @@ if (typeof document !== 'undefined') {
       bookFiles.splice(bookFiles.indexOf(file), 1);
       charsByFile.delete(file);
       if (extractedFor === file) { extracted = null; extractedFor = null; }
-      paintBooks(); updateEstimate(); refresh(); saveSoon();
+      const prefix = `${file.name}|${file.size}|`;
+      [...savedParts.keys()].filter(k => k.startsWith(prefix)).forEach(k => savedParts.delete(k));
+      [...doneCache.keys()].filter(k => k.startsWith(prefix)).forEach(k => doneCache.delete(k));
+      if (!bookFiles.length) { currentProject = null; currentJobKey = ''; }
+      paintBooks(); paintRetomar(); updateEstimate(); refresh(); saveSoon();
     });
   };
   const paintTraining = () => {
@@ -520,14 +544,9 @@ if (typeof document !== 'undefined') {
       say(`Recebi e guardei: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
       try {
         if (kind === 'livro') {
-          const api = await import('./api.js?v=labs62');
-          const doc = await api.extractPdfDocument(book, {
-            onProgress: p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`) });
-          charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
-          if (!extracted) { extracted = doc; extractedFor = book; }
+          await extractBookOnce(book, p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`));
         } else if (kind === 'legenda' || kind === 'texto') {
           charsByFile.set(book, (await book.text()).length);
-        } else {
         }
       } catch (error) {
         $('erro').className = 'on';
@@ -545,8 +564,6 @@ if (typeof document !== 'undefined') {
     saveSoon().then(() => { if (added.length) say('Carga guardada neste aparelho — os termos dela mandam na tradução.'); });
     if (added.length) say('Carga guardada — os termos dela mandam. Pode adicionar outra.');
   });
-  const extraKeyRows = [];
-  const allKeyRaws = () => [$('chave').value, ...extraKeyRows.map(r => r.input.value)];
   const paintKeyCompany = (input, span) => {
     const e = keyEntry(input.value);
     span.textContent = input.value.trim() ? (e.provider ? '✓ ' + e.name : 'empresa? confira a chave') : '';
@@ -611,6 +628,40 @@ if (typeof document !== 'undefined') {
     $('apagar-chaves').hidden = false;
     refresh();
   }
+  const langSlug = s => String(s || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'lingua';
+  const flattenOuts = (list, multi) => list.flatMap(o => [o, ...(o.extras || []).map(e =>
+    ({ ...e, name: multi && o.lang ? e.name.replace(/(\.[^.]+)$/, '-' + langSlug(o.lang) + '$1') : e.name }))]);
+  const renderOutputs = (api, rawOuts, failures = [], { multi = false, autoDownload = false, suffix = '' } = {}) => {
+    const outs = flattenOuts(rawOuts, multi);
+    outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
+    $('saidas').innerHTML = '';
+    for (const out of outs) {
+      const url = URL.createObjectURL(new Blob([out.data], { type: out.type }));
+      outputUrls.push(url);
+      const a = document.createElement('a');
+      a.className = 'saida-linha'; a.href = url; a.download = out.name;
+      a.textContent = '⬇ ' + out.name + suffix;
+      $('saidas').append(a);
+    }
+    let blob, filename;
+    if (outs.length > 1 || failures.length) {
+      const zipFiles = outs.map(o => ({ name: o.name, data: o.data }));
+      if (failures.length) zipFiles.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
+      blob = new Blob([api.createZip(zipFiles)], { type: 'application/zip' });
+      filename = 'traduzidos.zip';
+      $('baixar').textContent = '⬇ Baixar tudo num ZIP (' + outs.length + ' arquivo(s))';
+    } else {
+      blob = new Blob([outs[0].data], { type: outs[0].type });
+      filename = outs[0].name;
+      $('baixar').textContent = '⬇ Baixar o livro traduzido';
+    }
+    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+    downloadUrl = URL.createObjectURL(blob);
+    const link = $('baixar');
+    link.href = downloadUrl; link.download = filename; link.className = 'on';
+    if (autoDownload) link.click();
+    return outs;
+  };
   $('parar').addEventListener('click', async () => {
     controller?.abort();
     await persistParts(true);
@@ -633,9 +684,11 @@ if (typeof document !== 'undefined') {
       say('Guardado apagado por você. Começando do zero.');
     }
     resumeMode = false;
+    if ($('varias').checked && !catalog) await loadCatalog();
     const files = [...bookFiles], book = files[0];
-    const key = $('chave').value, languages = chosenLanguages();
+    const languages = chosenLanguages();
     const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
+    const key = keys[0]?.raw || $('chave').value;
     let problem = validateBasic({ bookName: book?.name || '', key }) || validateKeys(keys);
     if (!problem && !languages.length) problem = 'Marque pelo menos uma língua.';
     $('erro').className = problem ? 'on' : '';
@@ -653,7 +706,7 @@ if (typeof document !== 'undefined') {
     const startedAt = Date.now();
     const estTotal = estimateBreakdown(
       files.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 })), languages.length).total;
-    let jobIndex = 0, jobTotal = 1, previewShown = false;
+    let jobIndex = 0, jobTotal = 1, previewShown = false, loadedApi = null;
     const onStage = (stage, pct = 0, detail = '') => {
       const globalPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
       const live = liveEta({ startedAt, pct: globalPct, totalTokens: estTotal });
@@ -672,17 +725,20 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = await import('./api.js?v=labs62');
+      const api = loadedApi = await import('./api.js?v=labs63');
       const glossary = trainingFiles.length
         ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
             glossaryFromTraining(api, f, s => onStage(s, 5)))))
         : savedGlossary;
       savedGlossary = glossary;
-      const { provider, apiKey: cleanKey, endpoint, alternates, model } = keyOptions(keys);
+      const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, model } = keyOptions(keys);
       const runOne = async (language, book, jobFiles, jobKey = '') => {
         const kind = detectKind(book.name);
         const base = book.name.replace(/\.[^.]+$/, '');
-        const doc = extractedFor === book ? extracted : null;
+        let doc = extractedFor === book ? extracted : null;
+        if (kind === 'livro' && !doc && extractingMap.has(book)) {
+          try { doc = await extractingMap.get(book); } catch {}
+        }
         if (kind === 'livro') {
           const out = await translateBasic(api,
             { book, training: null, key, keys, language, doc: doc?.pages ? doc : null, glossary,
@@ -698,7 +754,7 @@ if (typeof document !== 'undefined') {
             extras: api.exportEbooks(out.project, { baseName: base + '-traduzido', language }) };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs62');
+          const { makeSubtitles } = await import('./legendas.js?v=labs63');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -707,7 +763,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs62');
+          const { makeManga } = await import('./manga.js?v=labs63');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -718,10 +774,14 @@ if (typeof document !== 'undefined') {
         }
         const text = await book.text();
         const project = api.createProject({ pages: [text], glossary, pdfName: book.name });
-        await api.automateTranslation(project, { provider, apiKey: cleanKey, endpoint, alternates, model, translationCache: sessionCache,
+        (savedParts.get(jobKey) || []).forEach((t, i) => { if (t && project.parts[i]) project.parts[i].translation = t; });
+        currentProject = project; currentJobKey = jobKey;
+        await api.automateTranslation(project, { provider, apiKey: cleanKey, endpoint, alternates, keyPool, model, translationCache: sessionCache,
           targetLanguage: language, signal: controller.signal, concurrency: 2, maxFixRounds: 1,
-          onProgress: p => onStage('Traduzindo texto…', Math.round(p.part / p.total * 95),
-            `parte ${p.part} de ${p.total}`) });
+          onProgress: p => {
+            if (p.status === 'conferida' || p.status === 'com problema') { persistParts(true); paintRetomar(); }
+            onStage('Traduzindo texto…', Math.round(p.part / p.total * 95), `parte ${p.part} de ${p.total}`);
+          } });
         const ext = /\.md$/i.test(book.name) ? '.md' : '.txt';
         return { name: base + '-traduzido' + ext,
           data: new TextEncoder().encode(api.exportMarkdown(project)), type: 'text/plain;charset=utf-8',
@@ -738,7 +798,7 @@ if (typeof document !== 'undefined') {
         if (doneCache.has(cacheKey)) return doneCache.get(cacheKey);
         const out = await runOne(job.language, job.file, job.jobFiles, cacheKey);
         const name = languages.length > 1
-          ? out.name.replace(/(\.[^.]+)$/, '-' + job.language.replace(/[^\p{L}\p{N}]+/gu, '-') + '$1')
+          ? out.name.replace(/(\.[^.]+)$/, '-' + langSlug(job.language) + '$1')
           : out.name;
         const done = { ...out, name, lang: job.language };
         doneCache.set(cacheKey, done);
@@ -749,63 +809,28 @@ if (typeof document !== 'undefined') {
         onItem: (job, i, total) => { jobIndex = i; jobTotal = total; onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
           Math.round(i / total * 95)); } });
       if (!outs.length) throw new Error('Nada terminou. ' + failures.join(' · '));
-      outs.splice(0, outs.length, ...outs.flatMap(o => [o, ...(o.extras || []).map(e =>
-        ({ ...e, name: languages.length > 1 ? e.name.replace(/(\.[^.]+)$/, '-' + o.lang.replace(/[^\p{L}\p{N}]+/gu, '-') + '$1') : e.name }))]));
+      const flat = flattenOuts(outs, languages.length > 1);
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
         linguas: languages, entradas: files.map(f => ({ nome: f.name, bytes: f.size })),
-        saidas: outs.map(o => ({ nome: o.name, bytes: o.data?.length || 0 })),
+        saidas: flat.map(o => ({ nome: o.name, bytes: o.data?.length || 0 })),
         falhas: failures, termosGlossario: glossary.length };
-      outs.push({ name: 'auditoria.json', data: new TextEncoder().encode(JSON.stringify(audit, null, 2)), type: 'application/json' });
-      outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
-      $('saidas').innerHTML = '';
-      for (const out of outs) {
-        const url = URL.createObjectURL(new Blob([out.data], { type: out.type }));
-        outputUrls.push(url);
-        const a = document.createElement('a');
-        a.className = 'saida-linha'; a.href = url; a.download = out.name;
-        a.textContent = '⬇ ' + out.name;
-        $('saidas').append(a);
-      }
-      let blob, filename;
-      if (outs.length > 1 || failures.length) {
-        const zipFiles = outs.map(o => ({ name: o.name, data: o.data }));
-        if (failures.length) zipFiles.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
-        blob = new Blob([api.createZip(zipFiles)], { type: 'application/zip' });
-        filename = 'traduzidos.zip';
-        $('baixar').textContent = '⬇ Baixar tudo num ZIP (' + outs.length + ' arquivo(s))';
-        if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · '));
-      } else {
-        blob = new Blob([outs[0].data], { type: outs[0].type });
-        filename = outs[0].name;
-        $('baixar').textContent = '⬇ Baixar o livro traduzido';
-      }
-      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-      downloadUrl = URL.createObjectURL(blob);
-      const link = $('baixar');
-      link.href = downloadUrl; link.download = filename; link.className = 'on';
-      say(nextStep({ done: true }));
-      link.click();
+      const allOuts = [...outs, { name: 'auditoria.json', data: new TextEncoder().encode(JSON.stringify(audit, null, 2)), type: 'application/json' }];
+      renderOutputs(api, allOuts, failures, { multi: languages.length > 1, autoDownload: true });
+      if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · '));
+      else say(nextStep({ done: true }));
     } catch (error) {
       const aborted = error?.name === 'AbortError' || error?.code === 'aborted' || /abort|cancelada/i.test(error?.message || '');
-      if (aborted && error.outs?.length) {
-        $('saidas').innerHTML = '';
-        for (const out of error.outs) {
-          const url = URL.createObjectURL(new Blob([out.data], { type: out.type }));
-          outputUrls.push(url);
-          const a = document.createElement('a');
-          a.className = 'saida-linha'; a.href = url; a.download = out.name;
-          a.textContent = '⬇ ' + out.name + ' (pronto)';
-          $('saidas').append(a);
-        }
+      if (aborted && error.outs?.length && loadedApi) {
+        renderOutputs(loadedApi, error.outs, error.failures || [], { multi: languages.length > 1, autoDownload: false, suffix: ' (pronto)' });
       }
       $('erro').className = 'on';
       $('erro').textContent = aborted
         ? 'Você parou. O pronto está pra baixar; Traduzir retoma sem regastar.'
         : 'Não deu: ' + (error?.message || error);
       await persistParts(true);
-      say(aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta Continuar que retomo.')
+      onStage('Parado.', Number($('barra')?.value) || 0);
+      say(aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta “Retomar a tradução”.')
         : 'Deu um problema — olha a mensagem aqui embaixo. O pronto continua guardado.');
-      onStage('Parado.', 0);
     } finally {
       running = false, resumeMode = false;
       $('traduzir').disabled = false;
@@ -820,7 +845,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs62'), import('./musica.js?v=labs62')]);
+        import('./capas.js?v=labs63'), import('./musica.js?v=labs63')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -842,5 +867,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs62', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs63', { updateViaCache: 'none' }).catch(() => {}));
 }

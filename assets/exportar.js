@@ -1,8 +1,8 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=labs62';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=labs62';
+import { createZip } from './zip.js?v=labs63';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=labs63';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -189,14 +189,14 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
       const isCover = !cover && i === 0;
       if (isCover) cover = name;
       manifest.push(`<item id="arte-${imageIndex}" href="${name}" media-type="image/${ext === 'png' ? 'png' : 'jpeg'}"${isCover ? ' properties="cover-image"' : ''}/>`);
-      return `<p><img alt="Arte da página ${page.number ?? i + 1}" src="${name}"/></p>`;
+      return isCover ? '' : `<p><img alt="Arte da página ${page.number ?? i + 1}" src="${name}"/></p>`;
     }).join('\n');
     let headingIndex = 0;
     const blocks = page.blocks.map(b => {
       const html = blockHtml(b);
       if (b.type === 'heading') {
         const anchor = `cap-${i + 1}-${++headingIndex}`;
-        chapters.push({ href: `${pageName}#${anchor}`, label: stripInline(b.text) });
+        chapters.push({ href: `${pageName}#${anchor}`, label: stripInline(b.text).trim() || `Página ${page.number ?? i + 1}` });
         return html.replace(/^(<h\d)/, `$1 id="${anchor}"`);
       }
       return html;
@@ -425,8 +425,9 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   const headerLength = 78 + records.length * 8 + 2;
   const total = headerLength + records.reduce((n, r) => n + r.length, 0);
   const out = new Uint8Array(total), ov = new DataView(out.buffer);
-  const name = encoder.encode(title.normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/[^\x20-\x7E]/g, '')).subarray(0, 31);
+  const asciiName = title.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7E]/g, '').trim();
+  const name = encoder.encode(asciiName || 'Livro traduzido').subarray(0, 31);
   out.set(name, 0);
   const macTime = Math.floor(Date.now() / 1000) + 2082844800; // época 1904
   ov.setUint32(36, macTime); ov.setUint32(40, macTime);

@@ -1,4 +1,4 @@
-// Revisão externa 4 (labs62): 6 achados conferidos no código real.
+// Revisão externa 4 (labs63): 6 achados conferidos no código real.
 // 1 língua livre em escrita não-latina sem (código) não some mais;
 // 2 divisória/relatório do PDF único preservam WinAnsi (acento);
 // 3 Mais opções não fecha a cada re-render; 4 cancelar seletor de

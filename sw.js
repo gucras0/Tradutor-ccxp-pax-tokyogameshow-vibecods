@@ -17,6 +17,9 @@ const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'j
 const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
   v('assets/basico.js'), v('assets/providers.js'), v('assets/multilingue.js'),
   v('assets/api.js'), v('assets/layout.js'), v('assets/cdn.js'),
+  v('assets/zip.js'), v('assets/exportar.js'), v('assets/audiolivro.js'),
+  v('assets/concordancia.js'), v('assets/srd.js'), v('assets/qualidade.js'),
+  v('assets/interop.js'),
   'assets/icon-192.png', 'assets/icon-512.png'];
 const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários

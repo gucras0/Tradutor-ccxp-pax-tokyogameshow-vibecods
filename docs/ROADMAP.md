@@ -164,7 +164,9 @@ New ritual: while in development the product is **version 1.1**; `labsNN` is onl
 
 **Carga ou comunidade:** sem carga da pessoa, fontes abertas (SRD/glossário público/Wikipédia) abaixo do livro oficial e da referência dela, procedência dita, sem login/paywall/livro protegido. / **Load or community:** open sources below the official book and the person's references, provenance stated, no login/paywall/protected book.
 
-- Mascaramento reversível LGPD (opt-in, Mais opções) e TMX/TBX direto na carga de treinamento.
+- [x] TMX/TBX/XLIFF direto na carga de treinamento (labs63, via interop.js). / TMX/TBX/XLIFF training load (labs63).
+- Mascaramento reversível LGPD (opt-in, Mais opções) — pendente. / Reversible LGPD masking — pending.
+- Checklist de fechamento 1.1 em `docs/fechamento-1.1-checklist.md` (rascunho; fecha só quando o Gustavo disser “fechamos o produto”).
 
 - CSV de divergências de QA/glossário pra Excel (revisão externa labs59) e hash SHA-256 da carga/glossário exibido e registrado na auditoria.
 

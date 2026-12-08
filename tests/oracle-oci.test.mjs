@@ -1,4 +1,4 @@
-// Oracle Cloud Generative AI labs62: a OCI tem chave simples
+// Oracle Cloud Generative AI labs63: a OCI tem chave simples
 // oficial (segredo sk-... no Authorization, diferente da chave
 // IAM de par público/privado), endpoint OpenAI-compatível por
 // região. sk- pelado é ambíguo: só com prefixo oracle:.
@@ -14,7 +14,8 @@ assert.equal(d.endpoint, 'https://inference.generativeai.us-chicago-1.oci.oracle
 const r = stripProviderHint('oracle:eu-frankfurt-1:sk-abc123456789');
 assert.equal(r.key, 'sk-abc123456789');
 assert.equal(r.endpoint, oracleEndpoint('eu-frankfurt-1'));
-assert.equal(stripProviderHint('oracle:xx-inventada-9:sk-abc').endpoint, oracleEndpoint('us-chicago-1'), 'região fora da lista oficial cai no padrão dito');
+assert.match(stripProviderHint('oracle:sa-saopaulo-1:sk-abc').endpoint, /sa-saopaulo-1/, 'região OCI real fora da lista fixa é respeitada (labs63)');
+assert.equal(oracleEndpoint('lixo'), oracleEndpoint('us-chicago-1'), 'região malformada cai no padrão dito');
 const p = AI_PROVIDERS.oracle;
 assert.equal(p.api, 'openai-compatible');
 assert.equal(p.defaultModel, 'meta.llama-3.3-70b-instruct');

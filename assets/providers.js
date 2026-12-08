@@ -36,7 +36,8 @@ export const AI_PROVIDERS = {
 // na tela), nunca chutada pra outra empresa.
 export const ORACLE_REGIONS=['us-chicago-1','us-ashburn-1','us-phoenix-1','eu-frankfurt-1','ap-hyderabad-1','ap-osaka-1'];
 export function oracleEndpoint(region='us-chicago-1'){
-  const r=ORACLE_REGIONS.includes(region)?region:'us-chicago-1';
+  const clean=String(region||'').trim().toLowerCase();
+  const r=/^[a-z]{2}-[a-z]+-\d+$/.test(clean)?clean:'us-chicago-1';
   return `https://inference.generativeai.${r}.oci.oraclecloud.com/20231130/actions/v1/chat/completions`;
 }
 export function stripProviderHint(raw=''){
@@ -45,7 +46,7 @@ export function stripProviderHint(raw=''){
   // Generative AI da OCI é segredo simples sk-... no Authorization,
   // diferente da chave IAM de par público/privado; precisa estar na
   // mesma região do modelo e de permissão IAM no compartimento.
-  const o=k.match(/^oracle:(?:([a-z]{2}-[a-z]+-\d):)?(.+)$/i);
+  const o=k.match(/^oracle:(?:([a-z]{2}-[a-z]+-\d+):)?(.+)$/i);
   if(o)return{provider:'oracle',key:o[2].trim(),endpoint:oracleEndpoint((o[1]||'us-chicago-1').toLowerCase())};
   // Corporativos com endereço próprio da empresa da pessoa:
   // azure:RECURSO/DEPLOYMENT:CHAVE (api-key no header, deployment
@@ -54,10 +55,12 @@ export function stripProviderHint(raw=''){
   // sem service-account JSON no navegador).
   const az=k.match(/^azure:([a-z0-9][a-z0-9-]*[a-z0-9])\/([\w.-]+):(.+)$/i);
   if(az)return{provider:'azure',key:az[3].trim(),model:az[2],endpoint:`https://${az[1].toLowerCase()}.openai.azure.com/openai/deployments/${encodeURIComponent(az[2])}/chat/completions?api-version=2024-10-21`};
-  const bd=k.match(/^bedrock:(?:([a-z]{2}-[a-z]+-\d):)?(.+)$/i);
+  const bd=k.match(/^bedrock:(?:([a-z]{2}-[a-z]+-\d+):)?(.+)$/i);
   if(bd)return{provider:'bedrock',key:bd[2].trim(),endpoint:`https://bedrock-runtime.${(bd[1]||'us-east-1').toLowerCase()}.amazonaws.com/openai/v1/chat/completions`};
-  const vx=k.match(/^vertex:([a-z][a-z0-9-]{4,})\/([a-z]+-[a-z]+\d|global):(.+)$/i);
+  const vx=k.match(/^vertex:([a-z][a-z0-9-]{4,})\/([a-z]+-[a-z]+\d+|global):(.+)$/i);
   if(vx){const loc=vx[2].toLowerCase();return{provider:'vertex',key:vx[3].trim(),endpoint:loc==='global'?`https://aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/global/endpoints/openapi/chat/completions`:`https://${loc}-aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/${loc}/endpoints/openapi/chat/completions`};}
+  const gw=k.match(/^gateway:(https:\/\/[^|\s]+)\|(.+)$/i);
+  if(gw)return{provider:'custom',key:gw[2].trim(),endpoint:gw[1]};
   const m=k.match(/^(gemini|cerebras|sambanova|github|cloudflare|huggingface|mistral|watson|qwen|bailian|dashscope|alibaba|oci):(.+)$/i);
   const alias={bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }
@@ -77,7 +80,7 @@ export function localEndpoint(raw=''){
 export function detectProvider(raw=''){
   const {provider:hint,key:k}=stripProviderHint(raw);
   if(hint)return hint;
-  if(/^ollama$/i.test(k)||/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(k))return 'ollama';
+  if(/^ollama$/i.test(k)||/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(k))return 'ollama';
   if(k.length<8)return null;
   if(/^AIza[\w-]{20,}$/.test(k)||/^AQ\.[\w-]{20,}$/.test(k))return 'gemini'; // AIza = chave antiga; AQ. = chave de autorização nova do AI Studio (desde 28/05/2026), vai no x-goog-api-key
   if(/^sk-ant-/.test(k))return 'claude';
