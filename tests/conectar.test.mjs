@@ -1,0 +1,11 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const app=fs.readFileSync(new URL('../assets/app.js',import.meta.url),'utf8');
+assert.match(app,/load\('fase6'\)/,'fase6 conectada');
+assert.match(app,/revisorCognatos/);assert.match(app,/load\('local-ia'\)/,'local-ia conectada');
+const cdn=fs.readFileSync(new URL('../assets/cdn.js',import.meta.url),'utf8');
+assert.match(cdn,/cachedFont/);assert.match(cdn,/tradutor-fontes-v1/,'cache de fontes no aparelho');
+assert.match(cdn,/map\(cachedFont\)/);
+const man=JSON.parse(fs.readFileSync(new URL('../manifest.webmanifest',import.meta.url),'utf8'));
+assert.equal(man.shortcuts.length,2,'atalhos PWA');
+assert.ok(man.shortcuts.every(s=>s.url.includes('atalho=')));
+console.log('conectar ok');

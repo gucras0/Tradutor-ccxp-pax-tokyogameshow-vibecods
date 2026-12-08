@@ -34,5 +34,29 @@
     "books",
     "education",
     "productivity"
+  ],
+  "shortcuts": [
+    {
+      "name": "Traduzir livro",
+      "short_name": "Traduzir",
+      "url": ".?atalho=traduzir",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Aprender com o livro",
+      "short_name": "Aprender",
+      "url": ".?atalho=aprender",
+      "icons": [
+        {
+          "src": "assets/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

@@ -29,10 +29,21 @@ export const loadPdfLib = () => load('pdfLib');
 // fontkit só quando exporta PDF com fonte original p/ reembutir (lazy).
 export const loadFontkit = () => load('fontkit', mod => mod.default || mod);
 // Fonte hebraica (Noto Sans Hebrew, OFL) só ao exportar PDF p/ hebraico.
+const fontCache=new Map();
+export async function cachedFont(url){
+ if(fontCache.has(url))return fontCache.get(url);
+ const job=(async()=>{
+  try{const c=await caches.open('tradutor-fontes-v1');const hit=await c.match(url);
+   if(hit)return new Uint8Array(await hit.arrayBuffer());
+   const r=await fetch(url);if(!r.ok)throw new Error('fonte');
+   c.put(url,r.clone()).catch(()=>{});return new Uint8Array(await r.arrayBuffer());
+  }catch{const r=await fetch(url);if(!r.ok)throw new Error('fonte');return new Uint8Array(await r.arrayBuffer());}
+ })();
+ fontCache.set(url,job);return job;
+}
 export async function loadHebrewFonts() {
-  const [regular, bold] = await Promise.all([CDN.hebrewFont, CDN.hebrewFontBold]
-    .map(url => fetch(url).then(r => { if (!r.ok) throw new Error('fonte hebraica'); return r.arrayBuffer(); })));
-  return { regular: new Uint8Array(regular), bold: new Uint8Array(bold) };
+  const [regular, bold] = await Promise.all([CDN.hebrewFont, CDN.hebrewFontBold].map(cachedFont));
+  return { regular, bold };
 }
 export const loadJsZip = () => load('jsZip', mod => mod.default);
 export const loadTesseract = () => load('tesseract', mod => mod.default);
@@ -42,8 +53,7 @@ export const tesseractPaths = () => ({
 // Fonte Unicode (Noto Sans, OFL) só quando o texto sai do WinAnsi
 // (guarani, tupi, grego, cirílico...): sem ela viraria '?' no PDF.
 export async function loadUnicodeFonts() {
-  const [regular, bold] = await Promise.all([CDN.unicodeFont, CDN.unicodeFontBold]
-    .map(url => fetch(url).then(r => { if (!r.ok) throw new Error('fonte unicode'); return r.arrayBuffer(); })));
-  return { regular: new Uint8Array(regular), bold: new Uint8Array(bold) };
+  const [regular, bold] = await Promise.all([CDN.unicodeFont, CDN.unicodeFontBold].map(cachedFont));
+  return { regular, bold };
 }
 export const needsUnicodeFont = (text = '') => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));
