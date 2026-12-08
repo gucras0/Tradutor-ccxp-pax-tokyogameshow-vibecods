@@ -10,7 +10,7 @@
 
 **Anon, ngqo ephuzwini:** vula [idemo ebukhoma](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), yihlole ku-Android ngokhiye wakho wangempela — akukho ukubhalisa, akukho ukufaka, ukhiye uhlala kule thebhu kuphela. Yephukile? Vula ithikithi usho idivayisi nesinyathelo lapho ime khona.
 
-**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
 
 [Inguqulo engenandaba: umsebenzi ngamunye uchazwe ngqo, nenkinobho yeSoviet Union ekugcineni eya enguqulweni esebenzayo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: isimo samanje, ukuhlola komphakathi namathikithi](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)

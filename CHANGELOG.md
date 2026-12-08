@@ -6,6 +6,7 @@
 - **Versão Windows** em `windows/`: `tradutor-livros-rpg_1.0.0+labs41_windows.zip` (base64 em partes + `SHA256SUMS`), extrair e clicar em `Iniciar-tradutor-livros-rpg.bat` (precisa do Python; sem instalador assinado).
 - **Versão macOS** em `macos/`: `tradutor-livros-rpg_1.0.0+labs41_macos.zip` com `Tradutor de Livros RPG.app` (base64 em partes + `SHA256SUMS`); 1ª vez botão direito > Abrir, sem assinatura da Apple.
 - `desktop/README.md` junta os três; `desktop/build-desktop.py` remonta Windows/macOS do código-fonte.
+- **Versão openSUSE (.rpm)** em `opensuse/`: `tradutor-livros-rpg-1.0.0-labs41.noarch.rpm` (base64 em partes + `SHA256SUMS`), `sudo zypper install` — serve também pra Fedora. Montado em Python puro, conferido com leitor de RPM; instalar num openSUSE de verdade fica pra comunidade.
 - Sem mudança no site: versão continua `labs41`.
 
 ## ?v=labs41 — Observer, blob, Parar no lote e estatísticas (08/12/2026)

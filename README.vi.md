@@ -10,7 +10,7 @@
 
 **Anon, thẳng vào việc:** mở [bản demo trực tiếp](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), thử trên Android bằng khóa thật của bạn — không đăng ký, không cài đặt, khóa chỉ ở trong tab này. Hỏng? Mở phiếu ghi thiết bị và bước bị dừng.
 
-**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
 
 [Phiên bản không câu chuyện: mỗi tính năng được giải thích trực tiếp, nút Liên Xô ở cuối dẫn tới phiên bản hoạt động](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Lộ trình: tình trạng hiện tại, kiểm thử của cộng đồng và phiếu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)

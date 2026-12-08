@@ -10,7 +10,7 @@
 
 **Anon, doğrudan konuya:** [canlı demoyu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) aç, gerçek anahtarınla Android'de dene — kayıt yok, kurulum yok, anahtar yalnızca bu sekmede kalır. Bozuldu mu? Cihazı ve takıldığı adımı yazıp bilet aç.
 
-**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
 
 [Hikâyesiz sürüm: her özellik doğrudan açıklanır, sondaki Sovyetler Birliği düğmesi çalışan sürüme götürür](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: güncel durum, topluluk testi ve bildirimler](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)

@@ -10,7 +10,7 @@
 
 **Anon, 바로 본론으로:** [라이브 데모](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)를 열고 진짜 키로 Android에서 테스트해 — 가입 없음, 설치 없음, 키는 이 탭에만 남아. 깨졌어? 기기와 멈춘 단계를 적어 티켓을 열어.
 
-**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
 
 [이야기 없는 버전: 각 기능을 직접 설명하고, 마지막의 소련 버튼이 작동 버전으로 이어집니다](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [로드맵: 현재 상태, 커뮤니티 테스트와 티켓](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)

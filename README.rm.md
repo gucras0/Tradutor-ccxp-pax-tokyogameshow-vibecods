@@ -10,7 +10,7 @@
 
 **Anon, direct al punct:** avra la [demo en direct](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), emprova sin Android cun tia clav reala — senza registraziun, senza installaziun, la clav resta mo en questa scheda. Rut? Avra in ticket cun apparat ed il pass nua ch'igl è sa fermà.
 
-**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
 
 [Versiun senza istorgia: mintga funcziun declerada directamain, cun il buttun da l'Uniun sovietica a la fin tar la versiun funcziunanta](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: stadi actual, test da la cuminanza e tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)

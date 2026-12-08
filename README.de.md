@@ -10,7 +10,7 @@
 
 **Anon, direkt zur Sache:** Öffne die [Live-Demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), teste sie auf Android mit deinem echten Schlüssel — keine Anmeldung, keine Installation, der Schlüssel bleibt nur in diesem Tab. Kaputt? Öffne ein Ticket mit Gerät und dem Schritt, an dem es hing.
 
-**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
 
 [Version ohne Geschichte: jede Funktion direkt erklärt, mit der Sowjetunion-Taste am Ende zur funktionierenden Version](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: aktueller Stand, Community-Test und Tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)

@@ -10,7 +10,7 @@
 
 **A Anon, díreach chuig an bpointe:** oscail an [taispeántas beo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), déan tástáil air ar Android le d'eochair fhíor — gan chlárú, gan shuiteáil, fanann an eochair sa chluaisín seo amháin. Bhris sé? Oscail ticéad leis an ngléas agus an chéim ar stad sé.
 
-**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
 
 [Leagan gan scéal: gach feidhm mínithe go díreach, le cnaipe an Aontais Shóivéadaigh ag an deireadh chuig an leagan oibre](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: staid reatha, tástáil phobail agus ticéid](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
