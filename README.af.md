@@ -141,6 +141,7 @@ Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, ope
 - [x] Ligte Forma-agtige voxel ON/OFF: plak API begin die wedstryd, elke API is speler met gebruikerskode en unieke persoonlikheid, sypaneel raas uit die boek
 - [x] Wedstryd-dagboeke: speeltyd per API en sy persoonlikheid, per dag opgetel en net op toestel gestoor
 - [x] Drywende borrel 💬 met stroming van AI's wat subjektiveer; wetenskaplike verwysings en FOSS in padkaart verduidelik
+- [x] API's as Minecraft-stromers, stroom-af-knoppie, Adamastor-voorbeeld (Camões, publieke domein)
 - [ ] Toets ’n volledige rondte met ’n regte sleutel op Android, van PDF tot gedrukte boek
 - [ ] APK/TWA net indien nodig; nuwe funksies net as die gemeenskap vra
 

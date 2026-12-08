@@ -141,6 +141,7 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 - [x] Malpeza Forma-simila voksel ON/OFF: alglui API komencas la matĉon, ĉiu API estas ludanto kun uzantokodo kaj unika personeco, flanka panelo deliras el la libro
 - [x] Matĉaj taglibroj: ludtempo po API kaj ĝia personeco, sumita po tago kaj konservita nur sur la aparato
 - [x] Flosanta veziko 💬 kun fluado de la subjektiviĝantaj AI; sciencaj referencoj kaj FOSS klarigitaj en la vojmapo
+- [x] API kiel Minecraft-fluigantoj, butono malŝalti fluon, ekzemplo Adamastor (Camões, publika havaĵo)
 - [ ] Testi kompletan rondiron kun reala ŝlosilo en Android, de la PDF ĝis la presita libro
 - [ ] APK/TWA nur se necesas; nova funkcio nur se la komunumo petas ĝin
 

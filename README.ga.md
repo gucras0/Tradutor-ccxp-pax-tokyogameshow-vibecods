@@ -141,6 +141,7 @@ Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTM
 - [x] Voxel éadrom cosúil le Forma ON/OFF: tosaíonn greamú API an cluiche, is imreoir gach API le cód-úsáideora agus pearsantacht uathúil, painéal taobh ag rabhcán ón leabhar
 - [x] Dialanna cluiche: am imeartha in aghaidh API agus a pearsantacht, suimithe in aghaidh an lae agus stóráilte ar an ngléas amháin
 - [x] Mboilgeog ar snámh 💬 ag sruthú na n-AI ag suibiachtú; tagairtí eolaíocha agus FOSS mínithe sa treochlár
+- [x] API mar shruthaithe Minecraft, cnaipe múch sruth, sampla Adamastor (Camões, fearann poiblí)
 - [ ] Babhta iomlán a thástáil le heochair fhíor ar Android, ón PDF go dtí an leabhar clóite
 - [ ] APK/TWA amháin más gá; feidhm nua amháin má iarrann an pobal í
 

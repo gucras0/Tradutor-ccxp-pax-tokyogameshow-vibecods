@@ -141,6 +141,7 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 - [x] Voxel ringan ala Forma ON/OFF: tampal API memulakan perlawanan, setiap API pemain berkod-pengguna dan personaliti unik, panel sisi meracau dari buku
 - [x] Harian perlawanan: masa bermain setiap API dan personalitinya, dijumlah mengikut hari dan disimpan hanya pada peranti
 - [x] Gelembung terapung 💬 penstriman AI yang mensubjektivasi; rujukan saintifik dan FOSS diterangkan dalam peta jalan
+- [x] API sebagai penstrim Minecraft, butang matikan strim, contoh Adamastor (Camões, domain awam)
 - [ ] Uji pusingan penuh dengan kunci sebenar pada Android, daripada PDF hingga buku bercetak
 - [ ] APK/TWA hanya jika perlu; ciri baharu hanya jika komuniti memintanya
 

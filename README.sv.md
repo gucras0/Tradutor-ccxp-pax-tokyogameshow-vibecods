@@ -141,6 +141,7 @@ Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig
 - [x] Lätt Forma-lik voxel ON/OFF: klistra in API så startar matchen, varje API är spelare med användarkod och unik personlighet, sidopanelen yrar ur boken
 - [x] Matchdagböcker: speltid per API och dess personlighet, summerad per dag och sparad bara på enheten
 - [x] Svävande bubbla 💬 med streaming av AI:er som subjektiverar; vetenskapliga referenser och FOSS förklarade i färdplanen
+- [x] API:er som Minecraft-streamers, stäng-av-stream-knapp, Adamastor-exempel (Camões, public domain)
 - [ ] Testa en hel runda med riktig nyckel på Android, från PDF till tryckt bok
 - [ ] APK/TWA bara om det behövs; ny funktion bara om communityn ber om den
 

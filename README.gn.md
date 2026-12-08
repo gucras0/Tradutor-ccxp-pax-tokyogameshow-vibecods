@@ -141,6 +141,7 @@ Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, m
 - [x] Voxel michĩ Forma-icha ON/OFF: API ñemoĩme oñepyrũ ñembosarái, API peteĩ-teĩ ha'e ñembosaráiha kódi-usuário ha tekove peteĩva, ykére oñe'ẽ kuatiágui
 - [x] Ñembosarái ára rehegua: API ñembosarái ára ha itekove, oñembojoapy ára reheve ha oñongatu aparakápe añónte
 - [x] Bolha ovevéva 💬 streaming IA-kuéra oñe'ẽhápe; ciencia rehegua ha FOSS oñemyesakã roadmap-pe
+- [x] API-kuéra streamer Minecraft-pe, botón stream ñembogue, techapyrã Adamastor (Camões, dominio público)
 - [ ] Eha'ã opaite llave añetéva ndive Android-pe, PDF-gui aranduka oñembojehaíva peve
 - [ ] APK/TWA tekotevẽ ramo añónte; mba'e pyahu aty ojerure ramo añónte
 

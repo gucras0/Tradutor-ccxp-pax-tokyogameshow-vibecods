@@ -141,6 +141,7 @@ Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig A
 - [x] Let Forma-agtig voxel ON/OFF: indsæt API og kampen starter, hver API er spiller med brugerkode og unik personlighed, sidepanel fabler fra bogen
 - [x] Kampens daglige: spilletid pr. API og dens personlighed, summeret pr. dag og kun gemt på enheden
 - [x] Svævende boble 💬 med streaming af AI'erne der subjektiverer; videnskabelige referencer og FOSS forklaret i roadmap
+- [x] API'er som Minecraft-streamere, sluk-stream-knap, Adamastor-eksempel (Camões, public domain)
 - [ ] Test en hel runde med en rigtig nøgle på Android, fra PDF til trykt bog
 - [ ] APK/TWA kun hvis nødvendigt; ny funktion kun hvis fællesskabet beder om den
 

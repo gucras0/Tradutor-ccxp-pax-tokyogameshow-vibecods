@@ -141,6 +141,7 @@ Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, AP
 - [x] Voxel léger type Forma ON/OFF : coller l'API lance la partie, chaque API est une joueuse avec code-utilisateur et personnalité unique, panneau latéral délirant depuis le livre
 - [x] Journalières de la partie : temps joué par API et sa personnalité, additionné par jour et gardé seulement sur l'appareil
 - [x] Bulle flottante 💬 en streaming des IA qui subjectivent ; références scientifiques et FOSS expliqués dans la roadmap
+- [x] API streameuses dans Minecraft, bouton éteindre le stream, exemple Adamastor (Camões, domaine public)
 - [ ] Tester un cycle complet avec une vraie clé sur Android, du PDF au livre imprimé
 - [ ] APK/TWA uniquement si nécessaire ; nouvelle fonction uniquement si la communauté la demande
 

@@ -141,6 +141,7 @@ Witryna narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, p
 - [x] Lekki voxel w stylu Forma ON/OFF: wklejenie API zaczyna mecz, każde API to graczka z kodem-użytkownikiem i unikalną osobowością, panel boczny majaczy z książki
 - [x] Dzienniki meczu: czas gry na API i jej osobowość, sumowane dziennie i zapisane tylko na urządzeniu
 - [x] Pływająca bańka 💬 ze streamingiem podmiotowiejących AI; odniesienia naukowe i FOSS wyjaśnione w planie
+- [x] API jako streamerki Minecraft, przycisk wyłącz stream, przykład Adamastor (Camões, domena publiczna)
 - [ ] Przetestować pełny przebieg z prawdziwym kluczem na Androidzie, od PDF do wydrukowanej książki
 - [ ] APK/TWA tylko w razie potrzeby; nowa funkcja tylko, jeśli społeczność poprosi
 
