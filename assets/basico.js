@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs58';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs59';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -44,9 +44,6 @@ export function keyOptions(entries = []) {
     model: first?.model, alternates: rest.map(slim), keyPool: entries.map(slim),
     concurrency: speedPlan(entries).concurrency };
 }
-// volta no site e não quer colar de novo), aviso visível na tela,
-// desligar/apagar remove na hora. Fica só neste aparelho
-// (localStorage), nunca vai pra servidor, URL, log ou relatório.
 export const KEYS_STORAGE = 'tradutor-chaves-salvas';
 export function serializeSavedKeys(rawList = [], enabled = false) {
   if (!enabled) return null;
@@ -148,6 +145,8 @@ export async function translateBasic(api, { book, training, key, keys, language,
     if (text && project.parts[i]) project.parts[i].translation = text;
   });
   hooks.onProject?.(project);
+  const resumed = savedPartsInfo(preTranslations || [], project.parts);
+  if (resumed.parts) onStage('Continuando de onde parou…', 18, resumeLine(resumed));
   project.layoutPages = doc.layoutPages; project.pageSizes = doc.pageSizes;
   const totalPages = doc.pages.length;
   onStage('Traduzindo…', 18, `${totalPages} páginas · ${glossary.length} termos da carga`);
@@ -156,6 +155,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
     signal, concurrency, maxFixRounds: 1, fetchImpl: hooks.fetchImpl,
     translationCache: hooks.translationCache,
     onProgress: p => {
+      if (p.status === 'conferida' || p.status === 'com problema') hooks.onPartDone?.(project, p);
       if (p.phase === 'esperando-limite') {
         onStage('Esperando o limite da sua IA…', 18,
           `a IA pediu pausa de ~${Math.ceil(p.waitMs / 1000)}s (tentativa ${p.attempt}); nada se perdeu`);
@@ -215,11 +215,6 @@ export function mergeGlossaries(lists = []) {
   }
   return out;
 }
-// Documento guardado neste aparelho: arquivo original, carga,
-// formulário, progresso e prontos. Trocar de aplicativo no Android,
-// dar F5 ou fechar e reabrir não perde nada — ao voltar, o
-// assistente restaura e oferece continuar. Chave segue a opção
-// “Salvar as chaves” (ligada por padrão), guardada à parte.
 export async function fileRecord(file) {
   return { name: file.name, type: file.type || '', size: file.size || 0,
     lastModified: file.lastModified || 0,
@@ -237,8 +232,6 @@ export function cleanForm(form = {}) {
   return { language: String(form.language || 'português brasileiro'),
     many: !!form.many, fast: !!form.fast,
     chosenCodes: [...new Set((form.chosenCodes || []).map(String))].slice(0, 500),
-    // Onde a pessoa estava: etapa do assistente, progresso e rolagem.
-    // Voltar do F5/minimizado restaura a página, não só o documento.
     stage: String(form.stage || '').slice(0, 300),
     detail: String(form.detail || '').slice(0, 300),
     pct: Math.max(0, Math.min(100, Number(form.pct) || 0)),
@@ -268,6 +261,23 @@ export function snapshotBytes(snap) {
     n += d.data?.length || d.data?.byteLength || d.size || 0;
   return n;
 }
+export function mergeSavedParts(oldParts = [], newParts = []) {
+  const n = Math.max(oldParts.length, newParts.length), out = [];
+  for (let i = 0; i < n; i++) out.push(String(newParts[i] || '').trim() ? newParts[i] : (oldParts[i] || ''));
+  return out;
+}
+export function savedPartsInfo(saved = [], projectParts = []) {
+  let parts = 0, pages = 0;
+  saved.forEach((text, i) => { if (!String(text || '').trim()) return; parts++;
+    const part = projectParts[i];
+    pages += part?.end && part?.start ? part.end - part.start + 1
+      : Math.max(1, (String(text).match(/<!-- página \d+ -->/g) || []).length); });
+  return { parts, pages, totalParts: projectParts.length || saved.length };
+}
+export function resumeLine(info = {}) {
+  if (!info.parts) return '';
+  return `${info.pages} página(s) já traduzidas e guardadas (${info.parts} parte(s)) — continuo de onde parou, sem regastar o pronto.`;
+}
 export function nextStep({ hasBook = false, hasKey = false, done = false } = {}) {
   if (done) return 'Pronto! Baixa aí embaixo 👇 Quer traduzir outro? É só trocar o livro.';
   if (!hasBook) return 'Oi! Eu traduzo seu livro em 1 clique. Primeiro: coloca o livro aqui 👇';
@@ -276,7 +286,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  let controller = null, downloadUrl = null, extracted = null, extractedFor = null;
+  let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
   const sessionCache = new Map(); // trecho repetido entre arquivos: traduz uma vez
@@ -293,9 +303,6 @@ if (typeof document !== 'undefined') {
     return new Promise((resolve, reject) => {
       const tx = db.transaction('progresso', mode);
       const req = fn(tx.objectStore('progresso'));
-      // Só resolve quando a transação CONFIRMA no disco: resolver no
-      // onsuccess do request deixava o Android matar a aba antes do
-      // commit e o documento sumia ao voltar (falha de campo labs58).
       tx.oncomplete = () => { db.close(); resolve(req.result); };
       tx.onerror = () => { db.close(); reject(tx.error); };
       tx.onabort = () => { db.close(); reject(tx.error || new Error('gravação abortada')); };
@@ -310,13 +317,9 @@ if (typeof document !== 'undefined') {
     fast: $('rapido').checked, chosenCodes: [...chosenCodes],
     stage: $('etapa')?.textContent || '', detail: $('detalhe')?.textContent || '',
     pct: Number($('barra')?.value) || 0, scrollY: scrollY });
-  // Guarda tudo: original, carga, formulário, progresso e prontos.
-  // Chamado ao adicionar/remover, trocar língua e ao sair da página
-  // (visibilitychange/pagehide) — trocar de app ou dar F5 não perde.
   const saveProgress = (languages = chosenLanguages(), glossary = savedGlossary, force = false) => {
     if (!force && Date.now() - lastSave < 2000) return saveChain;
     lastSave = Date.now();
-    // Fila serializada: foto velha não sobrescreve a nova.
     saveChain = saveChain.then(async () => { try {
       const snap = progressSnapshot({
         done: [...doneCache.entries()].map(([cacheKey, o]) => ({ cacheKey, name: o.name, type: o.type, data: o.data })),
@@ -349,12 +352,28 @@ if (typeof document !== 'undefined') {
       `Guardado neste aparelho: ${snap.books?.length || 0} documento(s), ${snap.training?.length || 0} referência(s), ${snap.done.length} pronto(s), ~${mb} MB. Trocar de aplicativo, dar F5 ou fechar a aba não perde.` +
       (snapshotBytes(snap) > 50 * 1048576 ? ' Está grande: baixa o pronto e apaga o guardado pra liberar espaço.' : '');
   };
+  const persistParts = (force = false) => {
+    if (!currentProject || !currentJobKey) return Promise.resolve();
+    savedParts.set(currentJobKey, mergeSavedParts(savedParts.get(currentJobKey) || [],
+      currentProject.parts.map(part => part.translation || '')));
+    return saveProgress(chosenLanguages(), savedGlossary, force);
+  };
+  const savedInfoNow = () => currentProject
+    ? savedPartsInfo(savedParts.get(currentJobKey) || [], currentProject.parts)
+    : [...savedParts.values()].reduce((a, v) => { const i = savedPartsInfo(v); return { parts: a.parts + i.parts, pages: a.pages + i.pages }; }, { parts: 0, pages: 0 });
+  const paintRetomar = () => {
+    const info = savedInfoNow(), btn = $('retomar');
+    if (!btn) return;
+    btn.hidden = !info.parts || running;
+    if (info.parts) btn.textContent = `▶ Retomar a tradução — ${info.pages} página(s) guardadas, continuo de onde parou`;
+  };
+  $('retomar')?.addEventListener('click', () => { resumeMode = true; $('traduzir').click(); });
   $('apagar-guardado').addEventListener('click', async () => {
     try { await idbOp('readwrite', store => store.delete('atual')); } catch {}
     doneCache.clear(); savedParts.clear(); savedGlossary = [];
     bookFiles.length = 0; trainingFiles.length = 0; charsByFile.clear();
     extracted = null; extractedFor = null;
-    paintBooks(); paintTraining(); updateEstimate(); refresh();
+    paintBooks(); paintTraining(); updateEstimate(); refresh(); paintRetomar();
     $('guardado').hidden = true;
     say('Guardado apagado, documento junto. Começamos do zero quando você quiser.');
   });
@@ -365,7 +384,6 @@ if (typeof document !== 'undefined') {
       snap.done.forEach(d => doneCache.set(d.cacheKey, { name: d.name, type: d.type, data: d.data }));
       Object.entries(snap.parts || {}).forEach(([k, v]) => savedParts.set(k, v));
       savedGlossary = snap.glossary || [];
-      // Documento original e carga voltam pra lista, sem readicionar.
       for (const rec of snap.books || []) {
         const file = fileFromRecord(rec); if (!file) continue;
         bookFiles.push(file); recordCache.set(file, rec);
@@ -382,7 +400,7 @@ if (typeof document !== 'undefined') {
         $('varias').checked = true; $('multi').hidden = false; $('lingua').disabled = true;
         loadCatalog();
       }
-      paintBooks(); paintTraining(); paintGuardado(snap); updateEstimate(); refresh();
+      paintBooks(); paintTraining(); paintGuardado(snap); updateEstimate(); refresh(); paintRetomar();
       if (form.stage) { $('progresso').className = 'bolha on';
         $('etapa').textContent = form.stage; $('detalhe').textContent = form.detail;
         $('barra').value = form.pct; }
@@ -391,12 +409,11 @@ if (typeof document !== 'undefined') {
         say(snap.done.length || savedParts.size || form.stage
           ? `Voltei onde você estava: “${bookFiles[0].name}”${form.stage ? ' — ' + form.stage : ''} Aperta Traduzir que continuo dali, sem regastar.`
           : `Restaurei seu documento “${bookFiles[0].name}”. Confere a língua e aperta Traduzir.`);
-      // Estimativa de volta: relê o texto em segundo plano.
       for (const book of bookFiles) {
         const kind = detectKind(book.name);
         try {
           if (kind === 'livro') {
-            const api = await import('./api.js?v=labs58');
+            const api = await import('./api.js?v=labs59');
             const doc = await api.extractPdfDocument(book, {});
             charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
             if (!extracted) { extracted = doc; extractedFor = book; }
@@ -426,7 +443,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=labs58');
+    const mod = await import('./multilingue.js?v=labs59');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -499,13 +516,11 @@ if (typeof document !== 'undefined') {
       const kind = detectKind(book.name);
       if (!kind) { say(`“${book.name}” eu não traduzo em 1 clique. Entra: livro PDF, mangá CBZ/imagens, legenda SRT/VTT/ASS, texto/Markdown.`); continue; }
       bookFiles.push(book); paintBooks();
-      // Guarda ANTES de ler: ler livro grande demora, e minimizar
-      // nessa janela perdia o documento (falha de campo labs58).
       await saveSoon();
       say(`Recebi e guardei: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
       try {
         if (kind === 'livro') {
-          const api = await import('./api.js?v=labs58');
+          const api = await import('./api.js?v=labs59');
           const doc = await api.extractPdfDocument(book, {
             onProgress: p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`) });
           charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
@@ -588,7 +603,6 @@ if (typeof document !== 'undefined') {
     $('apagar-chaves').hidden = true;
     say('Chaves salvas apagadas deste aparelho.');
   });
-  // Reabriu: chaves salvas voltam na lista, empresa detectada.
   const restoredKeys = loadSavedKeys(localStorage);
   if (restoredKeys.length) {
     $('chave').value = restoredKeys[0];
@@ -597,12 +611,28 @@ if (typeof document !== 'undefined') {
     $('apagar-chaves').hidden = false;
     refresh();
   }
-  $('parar').addEventListener('click', () => {
+  $('parar').addEventListener('click', async () => {
     controller?.abort();
+    await persistParts(true);
+    const info = savedInfoNow();
     $('etapa').textContent = 'Parado.';
-    say('Parei. Traduzir retoma sem regastar o pronto.');
+    say('Parei. ' + (resumeLine(info) || 'Traduzir retoma sem regastar o pronto.'));
   });
   $('traduzir').addEventListener('click', async () => {
+    if (running) { // clicar de novo PARA, nunca recomeça nem apaga
+      controller?.abort();
+      await persistParts(true);
+      say('Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'O pronto está guardado.'));
+      return;
+    }
+    if (!resumeMode && savedInfoNow().parts) {
+      const ok = confirm('Traduzir do zero apaga as páginas guardadas e gasta a chave de novo. Apagar e começar do zero? (Cancelar = use “Retomar a tradução”)');
+      if (!ok) { say('Nada apagado. ' + resumeLine(savedInfoNow()) + ' Aperta “Retomar a tradução”.'); paintRetomar(); return; }
+      savedParts.clear(); doneCache.clear(); currentProject = null; currentJobKey = '';
+      await saveSoon(); paintRetomar();
+      say('Guardado apagado por você. Começando do zero.');
+    }
+    resumeMode = false;
     const files = [...bookFiles], book = files[0];
     const key = $('chave').value, languages = chosenLanguages();
     const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
@@ -611,7 +641,11 @@ if (typeof document !== 'undefined') {
     $('erro').className = problem ? 'on' : '';
     $('erro').textContent = problem;
     if (problem) { say(problem); return; }
-    $('traduzir').disabled = true;
+    running = true;
+    $('traduzir').disabled = false;
+    $('traduzir').textContent = '⏸ Parar — o pronto fica guardado';
+    const guardado = savedInfoNow();
+    if (guardado.parts) say(resumeLine(guardado));
     $('baixar').className = '';
     $('progresso').className = 'bolha on';
     controller = new AbortController();
@@ -634,14 +668,11 @@ if (typeof document !== 'undefined') {
       $('detalhe').style.whiteSpace = 'pre-line';
       $('barra').value = pct;
       say(stage + (detail ? ' ' + detail : ''));
-      if (currentProject && currentJobKey) {
-        savedParts.set(currentJobKey, currentProject.parts.map(part => part.translation || ''));
-        saveProgress(chosenLanguages(), savedGlossary);
-      }
+      persistParts(false);
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = await import('./api.js?v=labs58');
+      const api = await import('./api.js?v=labs59');
       const glossary = trainingFiles.length
         ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
             glossaryFromTraining(api, f, s => onStage(s, 5)))))
@@ -657,11 +688,14 @@ if (typeof document !== 'undefined') {
             { book, training: null, key, keys, language, doc: doc?.pages ? doc : null, glossary,
               preTranslations: savedParts.get(jobKey) },
             { onStage, signal: controller.signal, translationCache: sessionCache,
-              onProject: project => { currentProject = project; currentJobKey = jobKey; } });
+              onProject: project => { currentProject = project; currentJobKey = jobKey; },
+              onPartDone: () => { persistParts(true); paintRetomar();
+                const info = savedInfoNow();
+                say(`Guardei: ${info.pages} página(s) prontas neste aparelho. Parar ou fechar não perde.`); } });
           return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf' };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs58');
+          const { makeSubtitles } = await import('./legendas.js?v=labs59');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -670,7 +704,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs58');
+          const { makeManga } = await import('./manga.js?v=labs59');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -711,7 +745,6 @@ if (typeof document !== 'undefined') {
         onItem: (job, i, total) => { jobIndex = i; jobTotal = total; onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
           Math.round(i / total * 95)); } });
       if (!outs.length) throw new Error('Nada terminou. ' + failures.join(' · '));
-      // Auditoria exportável, nunca a chave.
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
         linguas: languages, entradas: files.map(f => ({ nome: f.name, bytes: f.size })),
         saidas: outs.map(o => ({ nome: o.name, bytes: o.data?.length || 0 })),
@@ -763,10 +796,15 @@ if (typeof document !== 'undefined') {
       $('erro').textContent = aborted
         ? 'Você parou. O pronto está pra baixar; Traduzir retoma sem regastar.'
         : 'Não deu: ' + (error?.message || error);
-      say(aborted ? 'Parei. Quando quiser, aperta Traduzir de novo.' : 'Deu um problema — olha a mensagem aqui embaixo.');
+      await persistParts(true);
+      say(aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta Continuar que retomo.')
+        : 'Deu um problema — olha a mensagem aqui embaixo. O pronto continua guardado.');
       onStage('Parado.', 0);
     } finally {
+      running = false, resumeMode = false;
       $('traduzir').disabled = false;
+      $('traduzir').textContent = 'Traduzir';
+      paintRetomar();
       controller = null;
     }
   });
@@ -776,7 +814,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs58'), import('./musica.js?v=labs58')]);
+        import('./capas.js?v=labs59'), import('./musica.js?v=labs59')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -798,5 +836,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs58', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs59', { updateViaCache: 'none' }).catch(() => {}));
 }

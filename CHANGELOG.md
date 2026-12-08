@@ -1,4 +1,4 @@
-## labs58 — 08/12/2026
+## labs59 — 08/12/2026
 
 - Revisão completa conferida: SW CORE_ESSENTIAL com basico/multilingue/api/layout/cdn + trava no CI (navegação já era network-first com waitUntil); RTL preserva “AC 15” (teste); 429 com chave reserva gira na hora sem dormir; gateway corporativo `gateway:https://…|CHAVE`; auditoria.json exportável sem chave junto ao download; audiolivro guarda rate/pitch. Vertex global e fila multilíngue ordenada já estavam certos. Mascaramento LGPD e TMX/TBX na carga vão pro roadmap; SSO/SAP direto e colaboração ao vivo descartados.
 - EN: full review applied where it held; LGPD masking and TMX/TBX load to roadmap.

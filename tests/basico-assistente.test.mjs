@@ -1,4 +1,4 @@
-// Site novo básico (labs58): assistente é a tela principal.
+// Site novo básico (labs59): assistente é a tela principal.
 // Duas falhas de campo em 08/12/2026: nem o botão de adicionar
 // arquivo aparecia no Android. Agora o formulário é HTML puro.
 import assert from 'node:assert';
@@ -19,10 +19,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs58'));
+assert.ok(index.includes('assets/basico.js?v=labs59'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
-assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto'); // labs58: import().catch coube enxugando CSS/texto, teto intacto
-assert.ok(fs.statSync('assets/basico.js').size < 44000, 'basico enxuto');
+assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto'); // labs59: import().catch coube enxugando CSS/texto, teto intacto
+assert.ok(fs.statSync('assets/basico.js').size < 46000, 'basico enxuto'); // labs59 persistência+Retomar
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
@@ -230,7 +230,7 @@ console.log('fila de arquivos OK');
 
 console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
 
-// Estimativa por coisa (labs58): arquivo x língua x total, preço
+// Estimativa por coisa (labs59): arquivo x língua x total, preço
 // desconhecido dito, ETA pelo ritmo real durante a tradução.
 {
   const files = [{ name: 'a.pdf', chars: 40000 }, { name: 'b.pdf', chars: 20000 }];
