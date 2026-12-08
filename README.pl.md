@@ -226,3 +226,4 @@ Zespół jazzowy, który robi muzykę CARNAVAL i kolorowanki RPG LET'S PLAY — 
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

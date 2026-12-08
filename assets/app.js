@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs43';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs43';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs43';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs43';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs43';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs43';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs44';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs44';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs44';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs44';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs44';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs44';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com IA Labs ON, botão Minecraft, exemplo Adamastor,
 // parâmetros do professor). IA Labs começa OFF em toda abertura
 // (matchOn:false): colar a chave sozinha não liga nem carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs43';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs44';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs43`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs44`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -76,6 +76,20 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
   creditLink(SPOTIFY_PLAYLIST_URL,'Playlist no Spotify','spotify-link'),' · ',storyToggle,' · ');
  const mkOpt=(id,label,key)=>{const l=el0('label');const c=el0('input');c.type='checkbox';c.id=id;try{c.checked=localStorage.getItem(key)!=='0'}catch{c.checked=true}c.onchange=()=>{try{localStorage.setItem(key,c.checked?'1':'0')}catch{}};const sp=el0('span');sp.id=id+'-label';sp.textContent=' '+label+' ON/OFF';l.append(c,sp);return l};
  small.append(mkOpt('music-on','🎵 música','tradutor-musica-on'),' · ',mkOpt('capas-on','🖼️ capas','tradutor-capas-on'));
+ // Dois branches, duas opções: 1.1 (esta página, a que o GitHub Pages
+ // serve) e Experimental (branch no GitHub). Pages serve um branch só:
+ // o link experimental abre o branch no GitHub para rodar local ou
+ // baixar pacote — sem fingir troca de versão dentro da página.
+ const branchBox=el0('p');branchBox.id='branch-box';
+ const branchLabel=el0('span');branchLabel.id='branch-label';branchLabel.textContent='Versão: ';
+ const branch11=creditLink('./','1.1 em desenvolvimento (esta página)','branch-11-link');
+ branch11.setAttribute('aria-current','page');
+ const branchExp=creditLink('https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental','Experimental (branch no GitHub)','branch-experimental-link');
+ branchExp.target='_blank';branchExp.rel='noopener';
+ const branchNote=el0('small');branchNote.id='branch-note';
+ branchNote.textContent='O GitHub Pages serve um branch só: a Experimental abre no GitHub para rodar local ou baixar pacote, não troca dentro desta página.';
+ branchBox.append(branchLabel,branch11,' · ',branchExp,' — ',branchNote);
+ credits.append(branchBox);
  credits.append(small);
  const iaLabs=el0('div');iaLabs.className='ia-labs';
  const iaLink=el0('a');iaLink.href='https://www.patreon.com/c/rubikscubehumanrights';iaLink.target='_blank';iaLink.rel='noopener';iaLink.textContent='🧪 IA Labs — donate for more';
@@ -92,7 +106,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorage.getItem('tradutor-capas-on')==='0'}catch{return false}})();const capasToggle=$('capas-on');if(capasToggle)capasToggle.addEventListener('change',()=>{cf.hidden=!capasToggle.checked});cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs43').then(({CAPAS})=>{
+ import('./capas.js?v=labs44').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -383,7 +397,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs43')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs44')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -421,7 +435,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=labs43').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=labs44').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -432,7 +446,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=labs43');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=labs44');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -1328,6 +1342,401 @@ const teacherOptions=()=>{if(!state.school||(!state.teacherKey&&!AI_PROVIDERS[st
  return{teacher:{provider:state.teacherProvider,apiKey:state.teacherKey,endpoint:state.teacherEndpoint||undefined,projectId:state.teacherProjectId,
   ...(tp.model?{model:tp.model}:{}),...(tp.temperature!=null?{temperature:tp.temperature}:{}),
   ...(tp.maxTokens?{maxTokens:tp.maxTokens}:{}),params:tp}};};
+// Menu multilíngue (labs44): mora em Mais opções da primeira página,
+// sem botão competindo com o amarelo. Um livro, línguas marcadas com
+// busca no catálogo amplo (386) + campo livre, estimativa por língua
+// e total ao vivo, escola opcional por língua, fila sequencial com
+// parar/retomar e UM ZIP com um PDF por língua + relatório. O motor
+// (catálogo, estimativa, fila, ZIP) é assets/multilingue.js, preguiçoso:
+// só carrega quando o menu abre. Seleção fica guardada neste aparelho
+// (códigos e escola, nunca chave nem livro); prontas de sessão anterior
+// constam no registro leve da fila (IndexedDB), como no bulk.
+const multi=(()=>{const saved=(()=>{try{return JSON.parse(localStorage.getItem('tradutor-multilingue-v1')||'{}')}catch{return{}}})();
+ return{open:false,query:'',selected:new Set(saved.selected||[]),school:new Set(saved.school||[]),
+  free:Array.isArray(saved.free)?saved.free:[],redo:false,mod:null,cache:null,cacheKey:'',
+  loading:false,running:false,dom:null,results:[],donePdfs:new Map(),statusNote:'',log:[],startedAt:0,timer:null,doneUnits:0,totalUnits:0,langStartedAt:0,langDoneUnits:0,langTotalUnits:0,tokensSoFar:0,preview:null,previewOpen:true,terminalOpen:true}})();
+function saveMultiSelection(){try{localStorage.setItem('tradutor-multilingue-v1',
+ JSON.stringify({selected:[...multi.selected],school:[...multi.school],free:multi.free}))}catch{}}
+const multiCatalog=()=>multi.mod?[...multi.mod.WORLD_LANGUAGES,...multi.free.filter(f=>!multi.mod.WORLD_LANGUAGES.some(l=>l.code===f.code))]:[];
+const multiLang=code=>multiCatalog().find(l=>l.code===code);
+const multiBookFile=()=>state.files.find(x=>x.role==='traduzir')?.file||null;
+const multiGlossaryMatches=lang=>{if(!lang||!multi.mod)return false;
+ const norm=multi.mod.normalizeSearch,target=norm(state.target);
+ return [lang.ptName,lang.name,lang.code,multi.mod.promptLanguageName(lang)].some(v=>norm(v)===target)};
+function multiRowEstimate(lang){
+ if(!multi.cache||!multi.mod)return null;
+ const base=multiGlossaryMatches(lang)&&multi.cache.baseGlossary?multi.cache.baseGlossary:multi.cache.base;
+ return multi.mod.languageEstimate(base,multi.school.has(lang.code)?multi.cache.schoolExtra:null);
+}
+function multiTotal(){
+ if(!multi.cache||!multi.mod)return null;
+ return multi.mod.totalEstimate([...multi.selected].map(code=>multiLang(code)).filter(Boolean).map(multiRowEstimate));
+}
+async function ensureMultiModule(){if(!multi.mod)multi.mod=await load('multilingue');return multi.mod}
+// Lê o livro uma vez (extração + glossário das referências, sem gerar
+// glossário por IA e sem gastar a chave) e estima uma vez só: a faixa
+// por língua sai dessa base, o total soma as marcadas ao vivo.
+async function ensureMultiEstimate(forRun=false){
+ const file=multiBookFile();
+ if(!file||!/\.pdf$/i.test(file.name)){multi.cache=null;multi.cacheKey='';paintMulti();return null}
+ const refs=state.files.filter(x=>x.role==='referencia');
+ const key=`${file.name}|${file.size}|${refs.map(r=>r.file.name+':'+r.file.size).join(',')}|${forRun&&state.ocrScanned?'ocr':''}`;
+ if(multi.cache&&multi.cacheKey===key)return multi.cache;
+ if(multi.loading)return null;
+ multi.loading=true;paintMulti();
+ try{
+  const [api,mod]=await Promise.all([load('api'),ensureMultiModule()]);
+  const d=await api.extractPdfDocument(file);
+  let pages=d.pages,ocrNote='';
+  const scanned=d.scannedPages||[];
+  if(scanned.length&&pages.every(t=>String(t||'').trim().length<20)){
+   if(forRun&&state.ocrScanned){
+    state.status=`OCR de ${scanned.length} páginas escaneadas — pode levar minutos, página a página neste aparelho…`;render();
+    const {ocrScannedPdfPages}=await load('manga');
+    const results=await ocrScannedPdfPages(file,{pageNumbers:scanned,sourceLanguage:state.source,
+     onProgress:({index,total})=>{state.status=`OCR da página escaneada ${index} de ${total} — pode demorar, página a página neste aparelho…`;render()}});
+    const merged=api.mergeOcrPages(pages,results);pages=merged.pages;
+    ocrNote=` OCR: ${merged.ocrPages.length} páginas reconhecidas e marcadas para conferir.`;
+   }else{
+    multi.cache=null;multi.cacheKey='';multi.statusNote='Este PDF parece escaneado e sem texto: ligue o OCR em Mais opções ou suba um PDF com texto. Sem texto, sem estimativa e sem tradução inventada.';
+    return null;
+   }
+  }
+  const glossary=await loadGlossary(api,refs);
+  const project=api.createProject({pages,glossary:[],pdfName:file.name,localOnly:state.localOnly});
+  const projectGlossary=glossary.length?api.createProject({pages,glossary,pdfName:file.name,localOnly:state.localOnly}):null;
+  const estOpts={provider:state.provider,sourceLanguage:state.source,targetLanguage:''};
+  multi.cache={file,pages,pageSizes:d.pageSizes,layoutPages:d.layoutPages||[],glossary,ocrNote,
+   parts:project.parts,
+   base:api.estimateBookTranslation(project,estOpts),
+   baseGlossary:projectGlossary?api.estimateBookTranslation(projectGlossary,estOpts):null,
+   schoolExtra:mod.schoolExtraEstimate({parts:project.parts,provider:state.teacherProvider||state.provider})};
+  multi.cacheKey=key;multi.statusNote='';
+  return multi.cache;
+ }catch(e){multi.cache=null;multi.cacheKey='';multi.statusNote='Parou aqui: '+e.message;return null}
+ finally{multi.loading=false;paintMulti()}
+}
+
+function multiLog(text){
+ const line=multi.mod?multi.mod.multiLogLine(multi.startedAt?Date.now()-multi.startedAt:0,text):text;
+ multi.log.push(line);if(multi.log.length>200)multi.log.splice(0,multi.log.length-200);
+ const term=multi.dom?.terminal;
+ if(term&&term.isConnected){const nearBottom=term.scrollHeight-term.scrollTop-term.clientHeight<80;
+  term.textContent=multi.log.join('\n');if(nearBottom)term.scrollTop=term.scrollHeight}
+}
+function paintMultiTimer(){
+ const dom=multi.dom;if(!dom?.timer||!dom.timer.isConnected||!multi.mod)return;
+ const mod=multi.mod,now=Date.now();
+ const total=mod.estimateEta({startedAt:multi.startedAt,now,doneUnits:multi.doneUnits,totalUnits:multi.totalUnits});
+ const lang=mod.estimateEta({startedAt:multi.langStartedAt,now,doneUnits:multi.langDoneUnits,totalUnits:multi.langTotalUnits});
+ const etaText=eta=>eta.etaMs==null?t('y147','estimando…'):`~${mod.formatElapsed(eta.etaMinMs)}–${mod.formatElapsed(eta.etaMaxMs)}`;
+ dom.timer.textContent=multi.startedAt
+  ?`Tempo: ${mod.formatElapsed(total.elapsedMs)} · ETA total: ${etaText(total)} · ETA língua atual: ${etaText(lang)} · tokens até aqui: ≈ ${multi.tokensSoFar.toLocaleString('pt-BR')}`
+  :'Tempo: 00:00 · ETA total: estimando…';
+}
+function paintMultiPreview(){
+ const dom=multi.dom;if(!dom?.preview||!dom.preview.isConnected)return;
+ dom.previewBox.hidden=!multi.previewOpen;
+ dom.terminalBox.hidden=!multi.terminalOpen;
+ const pv=multi.preview;
+ if(!pv){dom.preview.replaceChildren(el('small','A prévia da página em montagem aparece aqui quando a tradução começar. Fechar a prévia não para a tradução.'));return}
+ const head=el('strong',pv.done?`${pv.lang.ptName} (${pv.lang.code}) — página ${pv.page} de ${pv.totalPages} · traduzida`:`${pv.lang.ptName} (${pv.lang.code}) — página ${pv.page} de ${pv.totalPages} · traduzindo…`);
+ const text=noTranslate(el('div',null,'multi-preview-text'));
+ if(pv.done){const mark=el('mark',pv.text.slice(0,4000));text.append(mark)}
+ else text.textContent=pv.text.slice(0,4000);
+ dom.preview.replaceChildren(head,text,
+  el('small','Prévia leve de uma página (texto em montagem, trecho novo destacado); a diagramação final sai no PDF do ZIP. Fechar a prévia não para a tradução.'));
+}
+function paintMulti(){
+ const dom=multi.dom;if(!dom||!dom.root.isConnected)return;
+ const file=multiBookFile();
+ const hasKey=!!state.apiKey||!!AI_PROVIDERS[state.provider]?.noKey;
+ dom.status.textContent=multi.loading?'Lendo o livro para estimar (sem traduzir e sem gastar a chave)…'
+  :multi.statusNote?multi.statusNote
+  :!file?'Falta o livro: faça o upload do PDF no item 1 para ver a estimativa. Sem livro, sem estimativa fingida.'
+  :!/\.pdf$/i.test(file.name)?'Várias línguas é para livro em PDF. Mangá, comic e legenda seguem pelo botão amarelo, uma língua por vez.'
+  :multi.cache?(hasKey
+    ?`Livro lido: ${multi.cache.pages.length} páginas, ${multi.cache.parts.length} partes. Marque as línguas e confira o total antes de traduzir.`
+    :`Livro lido: ${multi.cache.pages.length} páginas, ${multi.cache.parts.length} partes. Marque as línguas e confira o total antes de traduzir. Falta sua chave de API no item 3: a estimativa aparece, mas traduzir precisa da chave (fica só nesta aba).`)
+  :'';
+ const total=multiTotal(),mod=multi.mod;
+ if(total&&mod){
+  dom.total.textContent=total.costRange
+   ?`Total marcado: ${total.languages} línguas · ${mod.formatRange(total.tokens.total)} tokens (entrada ${mod.formatRange(total.tokens.input)}, saída ${mod.formatRange(total.tokens.output)}) · ${total.calls.min}–${total.calls.max} chamadas. Custo estimado: US$ ${total.costRange.min.toFixed(2)}–${total.costRange.max.toFixed(2)} (tabela de ${total.price.asOf}; pode ter mudado).`
+   :`Total marcado: ${total.languages} línguas · ${mod.formatRange(total.tokens.total)} tokens (entrada ${mod.formatRange(total.tokens.input)}, saída ${mod.formatRange(total.tokens.output)}) · ${total.calls.min}–${total.calls.max} chamadas. Preço desconhecido nesta tabela (${total.price.asOf}): confira o limite e o preço da sua IA.`;
+ }else{
+  dom.total.textContent=`${multi.selected.size} línguas marcadas — a estimativa aparece depois do upload do livro.`;
+ }
+ if(dom.allBox&&mod){const catalog=multiCatalog();
+  dom.allBox.checked=catalog.length>0&&catalog.every(l=>multi.selected.has(l.code));
+  dom.allBox.indeterminate=!dom.allBox.checked&&multi.selected.size>0;}
+ // Estimativa de cada linha visível, sem redesenhar a lista inteira.
+ for(const row of dom.rows||[]){
+  const est=multiRowEstimate(row.lang);
+  row.est.textContent=est&&mod?`≈ ${mod.formatRange(est.tokens.total)} tokens`:'';
+  row.box.checked=multi.selected.has(row.lang.code);
+  row.schoolBox.checked=multi.school.has(row.lang.code);
+  row.schoolBox.disabled=!multi.selected.has(row.lang.code)||multi.running;
+  row.box.disabled=multi.running;
+ }
+ if(dom.runBtn)dom.runBtn.disabled=multi.running;
+ if(dom.stopBtn)dom.stopBtn.hidden=!multi.running;
+}
+function renderMultiList(){
+ const dom=multi.dom;if(!dom||!multi.mod)return;
+ const mod=multi.mod,catalog=multiCatalog();
+ const found=mod.searchLanguages(multi.query,catalog);
+ const visible=found.slice(0,80);
+ dom.rows=[];
+ const nodes=visible.map(lang=>{
+  const row=el('div',null,'multi-row');
+  const label=el('label',null,'multi-lang');
+  const box=el('input');box.type='checkbox';box.checked=multi.selected.has(lang.code);
+  box.setAttribute('aria-label',`${lang.ptName} (${lang.code})`);
+  box.onchange=()=>{if(box.checked)multi.selected.add(lang.code);
+   else{multi.selected.delete(lang.code);multi.school.delete(lang.code)}
+   saveMultiSelection();paintMulti()};
+  const name=noTranslate(el('span',`${lang.ptName} (${lang.code})${lang.project?' · 37':''}${lang.free?' · livre':''}`));
+  const est=el('small',null,'multi-est');
+  label.append(box,name,est);
+  const schoolLabel=el('label',null,'multi-school');
+  const schoolBox=el('input');schoolBox.type='checkbox';schoolBox.checked=multi.school.has(lang.code);
+  schoolBox.setAttribute('aria-label',`escola — ${lang.ptName} (${lang.code})`);
+  schoolBox.onchange=()=>{if(schoolBox.checked){multi.school.add(lang.code);multi.selected.add(lang.code)}
+   else multi.school.delete(lang.code);saveMultiSelection();paintMulti()};
+  schoolLabel.append(schoolBox,document.createTextNode('escola'));
+  row.append(label,schoolLabel);
+  dom.rows.push({lang,box,schoolBox,est});
+  return row;
+ });
+ dom.list.replaceChildren(...nodes);
+ dom.showing.textContent=`Mostrando ${visible.length} de ${found.length} línguas — refine a busca. Marcadas fora da busca continuam valendo no total.`;
+ paintMulti();
+}
+function renderMultiMenu(){
+ const box=el('details',null,'more-options multi-menu');
+ box.open=multi.open;
+ box.append(el('summary','Traduzir em várias línguas — um ZIP com um PDF por língua'));
+ const body=el('div',null,'multi-body');
+ body.append(
+  el('small','Marque as línguas (busque por nome ou código), veja a estimativa de tokens de cada uma e o total antes de gastar a chave, e baixe um ZIP só, com um PDF diagramado por língua e o relatório.'),
+  el('small','Qualidade varia por língua e pela IA da sua chave. Tradução sem revisão de falante é experimental — confira antes de publicar.'),
+  el('small',`Catálogo com ${386} línguas selecionáveis (37 do projeto no topo; depois ISO 639 e línguas indígenas, regionais e históricas). Não achou? Adicione qualquer outra no campo livre.`),
+  el('small','O glossário das referências vale só para a língua dele (a do item 4); nas outras, a tradução vai sem glossário forçado, para não impor termo de outra língua.'),
+  el('small','Escola de agentes por língua (opcional): marque “escola” só nas traduções em que a IA forte deve corrigir o que a auditoria apontar. Precisa da segunda chave, no cartão acima.'),
+  el('small','Estimativa em faixa, não número exato: glossário, memória local e loop verificar-corrigir mudam o gasto real. A faixa por língua mede o livro e o prompt; a saída real varia por língua.'));
+ const status=el('small',null,'multi-status');status.setAttribute('aria-live','polite');
+ const total=el('div',null,'multi-total');total.setAttribute('aria-live','polite');
+ const search=el('input');search.type='search';search.value=multi.query;
+ search.placeholder='Buscar língua por nome ou código (ex.: guarani, qu, cantonês)…';
+ search.setAttribute('aria-label','Buscar língua por nome ou código (ex.: guarani, qu, cantonês)…');
+ search.oninput=debounce(()=>{multi.query=search.value;renderMultiList()},120);
+ const allLabel=el('label',null,'multi-all');
+ const allBox=el('input');allBox.type='checkbox';
+ allBox.setAttribute('aria-label','Todas as línguas');
+ allBox.onchange=()=>{const catalog=multiCatalog();
+  if(allBox.checked)catalog.forEach(l=>multi.selected.add(l.code));
+  else{multi.selected.clear();multi.school.clear()}
+  saveMultiSelection();paintMulti()};
+ allLabel.append(allBox,document.createTextNode('Todas as línguas'));
+ const bulk=el('div',null,'grid');
+ bulk.append(allLabel,
+  button('Nenhuma',()=>{multi.selected.clear();multi.school.clear();saveMultiSelection();paintMulti()},'secondary'),
+  button('Escola em todas',()=>{multi.selected.forEach(c=>multi.school.add(c));saveMultiSelection();paintMulti()},'secondary'),
+  button('Escola em nenhuma',()=>{multi.school.clear();saveMultiSelection();paintMulti()},'secondary'));
+ const freeRow=el('div',null,'grid');
+ const freeInput=el('input');freeInput.placeholder='Outra língua, qualquer uma (ex.: yanomami ou língua do povo X (xyz))';
+ freeInput.setAttribute('aria-label','Outra língua, qualquer uma (ex.: yanomami ou língua do povo X (xyz))');
+ const addFree=async()=>{
+  const mod=await ensureMultiModule();
+  const lang=mod.freeLanguage(freeInput.value,multiCatalog());
+  if(!lang){multi.statusNote='Escreva o nome da língua para adicionar.';paintMulti();return}
+  const existed=multiCatalog().some(l=>l.code===lang.code);
+  if(lang.free&&!existed)multi.free.push({code:lang.code,name:lang.name,ptName:lang.ptName,free:true});
+  multi.selected.add(lang.code);saveMultiSelection();freeInput.value='';
+  multi.statusNote=existed?`Essa língua já está na lista e ficou marcada: ${lang.ptName} (${lang.code}).`
+   :`Língua adicionada e marcada: ${lang.ptName} (${lang.code}).`;
+  renderMultiList();
+ };
+ freeInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addFree()}};
+ freeRow.append(freeInput,button('Adicionar língua',addFree,'secondary'));
+ const redoLabel=el('label');
+ const redoBox=el('input');redoBox.type='checkbox';redoBox.checked=multi.redo;
+ redoBox.setAttribute('aria-label','Refazer também as línguas já prontas neste aparelho (gasta a chave de novo)');
+ redoBox.onchange=()=>multi.redo=redoBox.checked;
+ redoLabel.append(redoBox,document.createTextNode('Refazer também as línguas já prontas neste aparelho (gasta a chave de novo)'));
+ const list=el('div',null,'multi-list');
+ const showing=el('small');
+ const runBtn=button('Traduzir nas línguas marcadas e baixar o ZIP',()=>startMulti());
+ const stopBtn=button('Parar (as prontas ficam e o ZIP parcial baixa)',()=>{
+  state.abort?.abort();multi.statusNote='Parando… as línguas prontas ficam e o ZIP parcial baixa.';paintMulti();
+ },'secondary');
+ stopBtn.hidden=true;
+ const panel=el('div',null,'multi-panel');
+ const timer=el('div',null,'multi-timer');timer.setAttribute('aria-live','off');
+ const panelBtns=el('div',null,'grid');
+ const terminalBox=el('div',null,'multi-terminal-box');
+ const terminal=el('pre',null,'multi-terminal');terminal.setAttribute('aria-label','Terminal local com os logs reais da tradução');
+ terminal.textContent=multi.log.join('\n');
+ terminalBox.append(el('small','Terminal local: logs reais do trabalho neste aparelho (língua, parte, glossário, auditoria, correção, escola, tokens, erros e retomadas). Visual de terminal, encenação local — nada sai daqui além das chamadas à sua IA.'),
+  terminal);
+ const previewBox=el('div',null,'multi-preview-box');
+ const preview=el('div',null,'multi-preview');
+ previewBox.append(preview);
+ panelBtns.append(
+  button('Mostrar/ocultar terminal',()=>{multi.terminalOpen=!multi.terminalOpen;paintMultiPreview()},'secondary'),
+  button('Mostrar/ocultar prévia da página',()=>{multi.previewOpen=!multi.previewOpen;paintMultiPreview()},'secondary'));
+ panel.append(el('strong','IA trabalhando ao vivo'),timer,panelBtns,terminalBox,previewBox);
+ body.append(status,total,search,bulk,freeRow,redoLabel,list,showing,runBtn,stopBtn,panel);
+ box.append(body);
+ multi.dom={root:box,status,total,list,showing,allBox,runBtn,stopBtn,rows:[],timer,terminal,terminalBox,preview,previewBox};
+ paintMultiTimer();paintMultiPreview();
+ box.ontoggle=async()=>{
+  multi.open=box.open;
+  if(!box.open)return;
+  await ensureMultiModule();
+  renderMultiList();
+  ensureMultiEstimate();
+ };
+ if(multi.open){ensureMultiModule().then(()=>{renderMultiList();ensureMultiEstimate()})}
+ // fechado: módulo nem carrega — abertura e primeira página intactas
+ return box;
+}
+const multiTeacherOptions=()=>{
+ if(!state.teacherKey&&!AI_PROVIDERS[state.teacherProvider]?.noKey)return{};
+ const tp=state.teacherParams||{};
+ return{teacher:{provider:state.teacherProvider,apiKey:state.teacherKey,endpoint:state.teacherEndpoint||undefined,projectId:state.teacherProjectId,
+  ...(tp.model?{model:tp.model}:{}),...(tp.temperature!=null?{temperature:tp.temperature}:{}),
+  ...(tp.maxTokens?{maxTokens:tp.maxTokens}:{}),params:tp}};};
+async function startMulti(){
+ if(multi.running||state.starting){showStatus('Já estou traduzindo — espera terminar, não precisa apertar de novo.');return}
+ const file=multiBookFile();
+ if(!file){multi.statusNote='Falta o livro: faça o upload do PDF no item 1 para ver a estimativa. Sem livro, sem estimativa fingida.';paintMulti();return}
+ if(!/\.pdf$/i.test(file.name)){multi.statusNote='Várias línguas é para livro em PDF. Mangá, comic e legenda seguem pelo botão amarelo, uma língua por vez.';paintMulti();return}
+ if(!multi.selected.size){multi.statusNote='Marque pelo menos uma língua para traduzir.';paintMulti();return}
+ if(state.localOnly&&!AI_PROVIDERS[state.provider]?.noKey){multi.statusNote='Só local ligado: várias línguas chamam a IA em cada língua, e a IA escolhida é online — nada foi enviado. Use IA local ou desmarque “só local”.';paintMulti();return}
+ if(!state.apiKey&&!AI_PROVIDERS[state.provider]?.noKey){multi.statusNote='Falta sua chave de API no item 3: a estimativa aparece, mas traduzir precisa da chave (fica só nesta aba).';paintMulti();return}
+ if(!state.provider){showStatus('Não reconheci a empresa dessa chave pelo formato dela. Confira se colou a chave inteira.');return}
+ if(AI_PROVIDERS[state.provider]?.needsProjectId&&!state.watsonProjectId){showStatus(`Falta o ${AI_PROVIDERS[state.provider].projectLabel}: cole no campo que abriu abaixo da chave.`);return}
+ const schoolCodes=[...multi.school].filter(c=>multi.selected.has(c));
+ if(schoolCodes.length&&(!state.teacherKey&&!AI_PROVIDERS[state.teacherProvider]?.noKey||!state.teacherProvider)){
+  multi.statusNote='Falta a chave da professora: ligue a escola no cartão acima e cole a segunda chave, ou desmarque a escola das línguas.';paintMulti();return}
+ if(schoolCodes.length&&AI_PROVIDERS[state.teacherProvider]?.needsProjectId&&!state.teacherProjectId){
+  showStatus(`Falta o ${AI_PROVIDERS[state.teacherProvider].projectLabel} da professora: cole no campo que abriu abaixo da chave dela.`);return}
+ multi.running=true;state.starting=true;state.abort=new AbortController();multi.statusNote='';
+ state.progress=1;render();
+ try{
+  const [api,mod,fila,memoria]=await Promise.all([load('api'),ensureMultiModule(),load('fila'),load('memoria')]);
+  const cache=await ensureMultiEstimate(true);
+  if(!cache)throw new Error(multi.statusNote||'Não consegui ler o livro.');
+  const catalog=multiCatalog();
+  const langs=catalog.filter(l=>multi.selected.has(l.code));
+  const doneIds=autoSaveOff(localStorage)||multi.redo?new Set()
+   :await fila.queueStore.doneIds('multilingue').catch(()=>new Set());
+  const items=langs.map(lang=>({lang,school:multi.school.has(lang.code),
+   id:fila.queueId('multilingue',`${file.name}|${lang.code}|${multi.school.has(lang.code)?'escola':'sem-escola'}`,file.size),
+   estimate:multiRowEstimate(lang)}));
+  const alreadyDone=items.filter(i=>doneIds.has(i.id)&&!multi.donePdfs.has(i.id));
+  if(alreadyDone.length)multi.statusNote=`Neste aparelho já constam ${alreadyDone.length} línguas prontas deste livro (registro leve). Se o ZIP delas já baixou, retomar traduz só as faltantes e o ZIP novo traz só as novas, com o relatório completo.`;
+  const segments=await memoria.memoryStore.list().catch(()=>[]);
+  let lastRender=0;
+  multi.startedAt=Date.now();multi.doneUnits=0;multi.tokensSoFar=0;
+  multi.totalUnits=items.length*cache.parts.length;
+  multi.log=[];
+  multiLog(`começando: ${items.length} línguas, ${cache.pages.length} páginas, ${cache.parts.length} partes por língua, escola em ${schoolCodes.length}`);
+  if(alreadyDone.length)multiLog(`retomada: ${alreadyDone.length} línguas já prontas neste aparelho serão puladas (registro leve)`);
+  clearInterval(multi.timer);
+  multi.timer=setInterval(paintMultiTimer,a11y.movimento?5000:1000);
+  paintMultiTimer();
+  const queue=await mod.runMultiQueue(items,async item=>{
+   if(multi.donePdfs.has(item.id))return multi.donePdfs.get(item.id);
+   const targetName=mod.promptLanguageName(item.lang);
+   const glossary=multiGlossaryMatches(item.lang)?cache.glossary:[];
+   multi.langStartedAt=Date.now();multi.langDoneUnits=0;multi.langTotalUnits=cache.parts.length;
+   multiLog(`${item.lang.ptName} (${item.lang.code}): começando${item.school?' com escola de agentes':' sem escola'}; glossário ${glossary.length?`com ${glossary.length} termos das referências`:'não aplicado nesta língua'}`);
+   const project=api.createProject({pages:cache.pages,glossary,pdfName:file.name,localOnly:state.localOnly});
+   project.pageSizes=cache.pageSizes;project.layoutPages=cache.layoutPages;project.targetLanguage=targetName;
+   const reused=memoria.applyMemory(project,[...segments,...(state.packSegments||[])],targetName);
+   if(reused)multiLog(`${item.lang.code}: memória local reaproveitou ${reused} partes já traduzidas`);
+   multi.preview={lang:item.lang,page:1,totalPages:cache.pages.length,done:false,text:cache.pages[0]||''};
+   paintMultiPreview();paintMultiTimer();
+   const pendingParts=project.parts.filter(p=>!p.translation);
+   const inputChars=pendingParts.reduce((n,p)=>n+api.buildPrompt(p,glossary,{sourceLanguage:state.source,targetLanguage:targetName}).length,0);
+   const result=await api.makeBook(project,{signal:state.abort?.signal,localOnly:state.localOnly,
+    provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,
+    ...(item.school?multiTeacherOptions():{}),
+    sourceLanguage:state.source,targetLanguage:targetName,formats:['pdf'],...pdfExportOptions(),
+    onProgress:({part,total,phase,round,issues,status})=>{
+     const bp=project.parts[part-1];
+     if(phase==='auditando')multiLog(`${item.lang.code}: auditoria de glossário e concordância em todas as partes`);
+     else if(phase==='loop')multiLog(`${item.lang.code}: ${item.school?'escola corrigindo':'loop corrigindo'} a parte ${part} (rodada ${round}, ${issues} problemas)`);
+     else if(phase==='concordancia')multiLog(`${item.lang.code}: conferindo concordância final antes de diagramar o PDF`);
+     else if(status==='conferida'||status==='com problema'){
+      multi.doneUnits++;multi.langDoneUnits++;
+      multi.tokensSoFar+=Math.ceil(String(bp?.source||'').length/4)+Math.ceil(String(bp?.translation||'').length/4);
+      multiLog(`${item.lang.code}: parte ${part} de ${total} pronta (páginas ${bp?.start}–${bp?.end})${status==='com problema'?', com problema para a auditoria':''}; tokens até aqui ≈ ${multi.tokensSoFar.toLocaleString('pt-BR')}`);
+      if(bp){const pageText=mod.pageTextFromTranslation(bp.translation,bp.start);
+       multi.preview={lang:item.lang,page:bp.start,totalPages:cache.pages.length,done:true,text:pageText||bp.translation||''};
+       paintMultiPreview()}
+      paintMultiTimer();
+     }else if(status==='traduzindo'&&bp){
+      multi.preview={lang:item.lang,page:bp.start,totalPages:cache.pages.length,done:false,text:cache.pages[bp.start-1]||bp.source||''};
+      paintMultiPreview();
+     }
+     const now=Date.now();
+     if(now-lastRender>800){lastRender=now;
+      state.status=`Várias línguas: ${item.lang.ptName} (${item.lang.code}) — parte ${part} de ${total}…`;render()}}});
+   const outputChars=project.parts.reduce((n,p)=>n+String(p.translation||'').length,0);
+   const actual=mod.actualFromChars({inputChars,outputChars,
+    calls:pendingParts.length+(result.loop?.aiCalls||0)});
+   actual.note='chamadas registradas = partes traduzidas + correções do loop; tentativas de rede podem somar, e a fatura é da empresa da IA';
+   const out={pdfBytes:result.pdfBytes,actual};
+   multi.donePdfs.set(item.id,out);
+   if(!autoSaveOff(localStorage)){
+    await fila.queueStore.markDone({id:item.id,kind:'multilingue',title:`${file.name} ${item.lang.code}`,pages:cache.pages.length}).catch(()=>{});
+    await memoria.memoryStore.saveAll(memoria.segmentsFromProject(project,targetName)).catch(()=>{});
+   }
+   return out;
+  },{signal:state.abort.signal,doneIds,
+   onProgress:({phase,index,total,item,done,failed})=>{
+    if(phase==='pronta')multiLog(`${item.lang.code}: PDF pronto e guardado para o ZIP (${done} de ${total})`);
+    if(phase==='falhou')multiLog(`${item.lang.code}: falhou ou parou — motivo no relatório; as outras línguas continuam`);
+    state.progress=Math.max(1,Math.round((done+failed)/total*100));
+    state.status=`Várias línguas: ${index} de ${total} (${item.lang.ptName}) — ${done} prontas, ${failed} com falha…`;
+    const now=Date.now();if(now-lastRender>800||done+failed>=total){lastRender=now;render()}
+   }});
+  const rows=items.map(item=>{
+   const doneEntry=queue.done.find(d=>d.item.id===item.id);
+   const failedEntry=queue.failed.find(f=>f.item.id===item.id);
+   const skipped=queue.skipped.some(s=>s.id===item.id);
+   return{lang:item.lang,school:item.school,estimate:item.estimate,
+    status:doneEntry?'pronta':skipped?'pronta antes neste aparelho (PDF já baixado em ZIP anterior; não vai neste ZIP)':'faltante',
+    reason:failedEntry?.reason||'',
+    file:doneEntry?mod.pdfFileName(file.name,item.lang):'',
+    actual:doneEntry?.result?.actual||null};
+  });
+  const report=mod.multiReport({bookName:file.name,rows});
+  const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
+  const zipName=`${file.name.replace(/\.pdf$/i,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'livro'}-varias-linguas.zip`;
+  multiLog(`ZIP montado: ${queue.done.length} PDFs + relatório estimativa × gasto; baixando ${zipName}`);
+  download(zipName,zipBytes,'application/zip');
+  stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+  state.progress=100;
+  const failedCount=queue.failed.filter(f=>f.reason!=='parado pela pessoa').length;
+  if(cache.ocrNote)multiLog(cache.ocrNote.trim());
+  state.status=queue.stopped
+   ?`Parado: baixei o ZIP parcial com ${queue.done.length} prontas e o relatório das faltantes. Aperte traduzir de novo para retomar só as que faltam, sem gastar de novo nas prontas desta sessão.`
+   :`ZIP baixado: ${queue.done.length} de ${items.length} línguas prontas (${failedCount} com falha no relatório, ${queue.skipped.length} já prontas puladas), com um PDF por língua e o relatório estimativa × gasto.`;
+ }catch(e){
+  state.status=e.code==='aborted'||state.abort?.signal.aborted
+   ?'Tradução parada por você. As línguas prontas ficam guardadas nesta sessão — aperte traduzir no menu de várias línguas para retomar.'
+   :'Parou aqui: '+e.message;
+ }finally{
+  clearInterval(multi.timer);multi.timer=null;paintMultiTimer();
+  multi.running=false;state.starting=false;state.abort=null;render();
+ }
+}
+
 // Progresso no topo, enxuto: barra fina + % sempre visível durante
 // o trabalho, sem precisar rolar até o fim da tela no Android.
 function renderTopProgress(){
@@ -1368,7 +1777,7 @@ function render(){
   refInput.accept=REFERENCE_ACCEPT;
   refInput.setAttribute('aria-label','Upload do glossário e das referências');
   refInput.onchange=()=>{state.files.push(...[...refInput.files].map(file=>({file,role:'referencia'})));render()};
-  const[key,keyStatus]=apiKeyField(state.apiKeyRaw||state.apiKey,'Sua chave de API (a empresa é detectada sozinha)',(v,id,raw)=>{const was=state.provider;state.endpoint=localEndpoint(raw??v);state.apiKey=AI_PROVIDERS[id]?.noKey?'':v;state.apiKeyRaw=raw??v;state.provider=id||'';if(id&&(v.length>=8||AI_PROVIDERS[id]?.noKey))apiJoin(id);if(!!AI_PROVIDERS[was]?.needsProjectId!==!!AI_PROVIDERS[id]?.needsProjectId)render()});
+  const[key,keyStatus]=apiKeyField(state.apiKeyRaw||state.apiKey,'Sua chave de API (a empresa é detectada sozinha)',(v,id,raw)=>{const was=state.provider;state.endpoint=localEndpoint(raw??v);state.apiKey=AI_PROVIDERS[id]?.noKey?'':v;state.apiKeyRaw=raw??v;state.provider=id||'';if(id&&(v.length>=8||AI_PROVIDERS[id]?.noKey))apiJoin(id);if(!!AI_PROVIDERS[was]?.needsProjectId!==!!AI_PROVIDERS[id]?.needsProjectId)render();paintMulti()});
   const project=el('input');project.autocomplete='off';project.spellcheck=false;
   project.placeholder=AI_PROVIDERS[state.provider]?.projectLabel||'Project ID / Account ID';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();
   project.setAttribute('aria-label',project.placeholder);
@@ -1380,7 +1789,7 @@ function render(){
   teacherProject.placeholder=(AI_PROVIDERS[state.teacherProvider]?.projectLabel||'Project ID / Account ID')+' da professora';teacherProject.setAttribute('aria-label',teacherProject.placeholder);teacherProject.value=state.teacherProjectId;
   teacherProject.oninput=()=>state.teacherProjectId=teacherProject.value.trim();
   const target=el('input');target.value=state.target;target.setAttribute('list','languages');
-  target.setAttribute('aria-label','Língua da tradução');target.oninput=()=>state.target=target.value;
+  target.setAttribute('aria-label','Língua da tradução');target.oninput=()=>{state.target=target.value;paintMulti()};
   const goBtn=button('Traduzir — o livro sai na outra língua',()=>{
    if(!state.files.some(x=>x.role==='traduzir')){showStatus('Falta o livro: faça o upload no item 1 aqui em cima.');return}
    if(!state.apiKey&&!AI_PROVIDERS[state.provider]?.noKey){showStatus('Falta sua chave de API: cole aqui em cima. Ela fica só nesta aba e automatiza a tradução inteira.');return}
@@ -1407,7 +1816,7 @@ function render(){
    el('small','Um botão só: traduz, audita o glossário, corrige e baixa o livro diagramado.'),el('small','Fila retomável guardada neste aparelho: capítulo pronto não traduz de novo.'),el('small','Em lote: suba vários capítulos de uma vez (CBZ, ZIP ou PDF por capítulo, ou um ZIP com uma pasta por capítulo). A fila traduz capítulo por capítulo, baixa cada um quando fica pronto e não perde o resto se um falhar.'));
   const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)},'secondary');b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}
   async function revisorCognatos(){if(!state.project?.parts?.length){showStatus('Revisor: traduza um livro ou carregue um projeto primeiro — sem projeto não invento miolo nem capa.');return}try{const f=await load('fase6');const texto=(state.project?.parts||[]).map(p=>p.translation||'').join('\n');const fonte=(state.project?.parts||[]).map(p=>p.source||'').join('\n');const issues=[...f.revisor(texto),...f.checkCognates(fonte,texto)];const pages=state.project?.pages?.length||state.project?.parts?.length||0;const miolo=f.mioloPadding(pages,16);const capa=f.coverSizeMm({pages});state.status=(issues.length?('Revisor: '+issues.slice(0,8).join(' · ')):'Revisor: nada apontado.')+` Miolo ${miolo.total} págs (${miolo.blanks} brancos, ${miolo.signatures} cadernos). Capa ${capa.widthMm}×${capa.heightMm}mm, lombada ${capa.spineMm}mm.`}catch(e){state.status='Parou aqui: '+e.message}render()}
-  c.append(card,moreOptions('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',button('Prévia PDF + estimativa (sem traduzir)',previewEstimate,'secondary'),button('Testar chave (1 chamada mínima)',testKey,'secondary'),button('Só diagramar (sem traduzir, sem chave)',layoutOnly,'secondary'),button('Revisor + cognatos + miolo/capa (fase 6)',revisorCognatos,'secondary'),button('Exportar pack comunitário (glossário+memória, sem o livro)',async()=>{if(!state.project){showStatus('Traduza um livro ou carregue um projeto primeiro para exportar o pack comunitário.');return}const pk=await load('packs');const mem=await load('memoria');const pack=pk.exportPatchPack({project:state.project,segments:mem.segmentsFromProject(state.project,state.target),layout:pdfExportOptions()});download('pack-comunitario-tradutor.json',new TextEncoder().encode(JSON.stringify(pack,null,2)),'application/json');showStatus('Pack baixado: glossário, memória e diagramação, sem o PDF. Compartilhe só o que pode compartilhar.')},'secondary'),(()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json';file.setAttribute('aria-label','Importar pack comunitário');file.onchange=async()=>{try{const pk=await load('packs');const pack=pk.parsePatchPack(await file.files[0].text());state.packGlossary=pack.glossary;state.packSegments=pack.segments;if(pack.layout?.profile)state.pdfProfile=pack.layout.profile;showStatus(`Pack importado: ${pack.glossary.length} termos e ${pack.segments.length} trechos de memória. Suba o seu livro e traduza — o pack entra junto.`)}catch(e){showStatus('Parou aqui: '+e.message)}render()};wrap.append(document.createTextNode('Importar pack comunitário '),file);return wrap})(),...localOnlyToggleNodes(),...ocrToggleNodes(),grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
+  c.append(card,moreOptions('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',renderMultiMenu(),button('Prévia PDF + estimativa (sem traduzir)',previewEstimate,'secondary'),button('Testar chave (1 chamada mínima)',testKey,'secondary'),button('Só diagramar (sem traduzir, sem chave)',layoutOnly,'secondary'),button('Revisor + cognatos + miolo/capa (fase 6)',revisorCognatos,'secondary'),button('Exportar pack comunitário (glossário+memória, sem o livro)',async()=>{if(!state.project){showStatus('Traduza um livro ou carregue um projeto primeiro para exportar o pack comunitário.');return}const pk=await load('packs');const mem=await load('memoria');const pack=pk.exportPatchPack({project:state.project,segments:mem.segmentsFromProject(state.project,state.target),layout:pdfExportOptions()});download('pack-comunitario-tradutor.json',new TextEncoder().encode(JSON.stringify(pack,null,2)),'application/json');showStatus('Pack baixado: glossário, memória e diagramação, sem o PDF. Compartilhe só o que pode compartilhar.')},'secondary'),(()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json';file.setAttribute('aria-label','Importar pack comunitário');file.onchange=async()=>{try{const pk=await load('packs');const pack=pk.parsePatchPack(await file.files[0].text());state.packGlossary=pack.glossary;state.packSegments=pack.segments;if(pack.layout?.profile)state.pdfProfile=pack.layout.profile;showStatus(`Pack importado: ${pack.glossary.length} termos e ${pack.segments.length} trechos de memória. Suba o seu livro e traduza — o pack entra junto.`)}catch(e){showStatus('Parou aqui: '+e.message)}render()};wrap.append(document.createTextNode('Importar pack comunitário '),file);return wrap})(),...localOnlyToggleNodes(),...ocrToggleNodes(),grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
  }
  if(state.scene===1){
   const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
@@ -2060,6 +2469,10 @@ function paintLanguage(){
  const priv=$('privacy-link');if(priv)priv.textContent=t('privacy','Privacidade (LGPD)');
  const uniao=$('uniao-link');if(uniao){uniao.textContent=t('soviet','botão da união soviética');uniao.title=dict.f80||'Explicação direta: cada função explicada sem sair do aplicativo. Aperta de novo e volta ao tradutor.';uniao.setAttribute('aria-label',`${uniao.textContent} — ${uniao.title}`)}
  const stb=$('story-toggle');if(stb)stb.textContent=t('storySkin','skin visual novel (opcional)');
+ const bl=$('branch-label');if(bl)bl.textContent=t('y175','Versão: ');
+ const b11=$('branch-11-link');if(b11)b11.textContent=t('y176','1.1 em desenvolvimento (esta página)');
+ const bexp=$('branch-experimental-link');if(bexp)bexp.textContent=t('y177','Experimental (branch no GitHub)');
+ const bnote=$('branch-note');if(bnote)bnote.textContent=t('y178','O GitHub Pages serve um branch só: a Experimental abre no GitHub para rodar local ou baixar pacote, não troca dentro desta página.');
  const spot=$('spotify-link');if(spot)spot.textContent=t('playlist','Playlist no Spotify');
  const ml=$('music-on-label');if(ml)ml.textContent=' 🎵 '+t('musicToggle','Música')+' ON/OFF';
  const cl=$('capas-on-label');if(cl)cl.textContent=' 🖼️ '+t('coversToggle','Capas')+' ON/OFF';
@@ -2124,7 +2537,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs43',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs44',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

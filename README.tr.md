@@ -226,3 +226,4 @@ CARNAVAL müziği ve RPG LET'S PLAY boyama kitapları yapan caz grubu — DriveT
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

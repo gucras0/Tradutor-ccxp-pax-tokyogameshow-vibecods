@@ -226,3 +226,4 @@ MIT。[LICENSE](LICENSE)を見る。
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

@@ -226,3 +226,4 @@ Kumpulan muzik jazz yang membuat muzik KARNAVAL dan buku mewarna RPG LET'S PLAY 
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

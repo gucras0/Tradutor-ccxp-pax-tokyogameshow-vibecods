@@ -226,3 +226,4 @@ Nar jazz, CARNAVAL nar, dub sig7 RPG LET'S PLAY dù — mangá har DriveThruRPG-
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

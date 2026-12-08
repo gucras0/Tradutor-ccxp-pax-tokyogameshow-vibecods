@@ -332,3 +332,27 @@ html.a11y-contraste .board-card{border:2px solid #000}
 .top-progress progress{flex:1;height:10px;margin:0}
 .top-progress small{font-weight:700;min-width:3ch;text-align:end}
 @media(max-width:560px){.top-progress{padding:2px 8px}.top-progress progress{height:8px}#dialogue{padding-top:8px}}
+
+/* Menu multilíngue (labs44): lista ampla leve, total sempre visível,
+   terminal local e prévia de uma página. Android primeiro. */
+.multi-menu .multi-body{display:grid;gap:10px;background:#fff;color:#111;border:2px solid #17243d;border-radius:16px;padding:12px;min-width:0}
+.multi-total{position:sticky;top:0;z-index:2;background:#fff3cf;border:2px solid #b8860b;border-radius:12px;padding:10px 12px;font-weight:700;overflow-wrap:anywhere}
+.multi-list{display:grid;gap:4px;max-height:46svh;overflow-y:auto;overscroll-behavior:contain;border:1px solid #d8cfba;border-radius:12px;padding:6px}
+.multi-row{display:flex;align-items:center;gap:8px;min-width:0;border-bottom:1px solid #f0e8d2;padding:2px 4px}
+.multi-row:last-child{border-bottom:0}
+.multi-lang{flex:1;display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;cursor:pointer;overflow-wrap:anywhere}
+.multi-lang input,.multi-school input,.multi-all input{width:24px;height:24px;min-height:24px;flex:0 0 24px;margin:0;accent-color:#b8860b}
+.multi-est{color:#444;white-space:nowrap}
+.multi-school{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.multi-panel{display:grid;gap:8px;border-top:2px solid #17243d;padding-top:10px;min-width:0}
+.multi-timer{font-weight:700;overflow-wrap:anywhere}
+.multi-terminal{background:#0a0f0a;color:#7dff8a;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;line-height:1.45;border-radius:12px;padding:10px;max-height:34svh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 0}
+.multi-preview{background:#fff;color:#111;border:2px solid #17243d;border-radius:12px;padding:12px;display:grid;gap:8px;min-width:0}
+.multi-preview-text{max-height:38svh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+.multi-preview-text mark{background:#fff3a3;color:#111;padding:0 2px}
+@media(prefers-reduced-motion:reduce){.multi-list,.multi-terminal,.multi-preview-text{scroll-behavior:auto}}
+html.a11y-contraste .multi-menu .multi-body,html.a11y-contraste .multi-preview{background:#fff;color:#000;border-color:#000}
+html.a11y-contraste .multi-terminal{background:#000;color:#00ff66;border:2px solid #00ff66}
+html.a11y-contraste .multi-total{background:#ffe600;color:#000;border-color:#000}
+#branch-box{margin:4px 0 0}
+#branch-11-link{font-weight:700}

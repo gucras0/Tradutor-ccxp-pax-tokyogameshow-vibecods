@@ -226,3 +226,4 @@ Jazzband die CARNAVAL-muziek en RPG LET'S PLAY-kleurboeken maakt — mangareeks 
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

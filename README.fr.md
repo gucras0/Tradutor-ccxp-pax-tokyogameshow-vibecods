@@ -226,3 +226,4 @@ Groupe de jazz qui fait de la musique de CARNAVAL et des livres de coloriage de 
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

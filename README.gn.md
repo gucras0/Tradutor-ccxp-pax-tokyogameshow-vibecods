@@ -226,3 +226,4 @@ Banda de jazz ojapóva música CARNAVAL rehegua ha aranduka ombohasa hag̃ua col
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

@@ -226,3 +226,4 @@ Band jazz sing gawe musik CARNAVAL lan buku mewarnai RPG LET'S PLAY — seri man
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

@@ -226,3 +226,4 @@ Banna snagcheoil a dhéanann ceol CARNAVAL agus leabhair dathúcháin RPG LET'S 
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

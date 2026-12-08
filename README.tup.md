@@ -226,3 +226,4 @@ Mboraheí aty jazz oapóba mboraheí CARNAVAL rehegua ha kuatia anga reko RPG LE
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

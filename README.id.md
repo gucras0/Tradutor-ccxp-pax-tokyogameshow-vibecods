@@ -226,3 +226,4 @@ Band jazz yang membuat musik CARNAVAL dan buku mewarnai RPG LET'S PLAY — seri 
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

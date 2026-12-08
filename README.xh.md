@@ -226,3 +226,4 @@ Iqela le-jazz elenza umculo we-CARNAVAL neencwadi zokufaka umbala ze-RPG LET'S P
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

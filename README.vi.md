@@ -226,3 +226,4 @@ Ban nhạc jazz làm nhạc CARNAVAL và sách tô màu RPG LET'S PLAY — loạ
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

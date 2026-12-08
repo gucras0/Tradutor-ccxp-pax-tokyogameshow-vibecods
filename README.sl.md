@@ -226,3 +226,4 @@ Jazz skupina, ki dela glasbo KARNEVALA in pobarvanke RPG LET'S PLAY — serijo m
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

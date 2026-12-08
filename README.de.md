@@ -226,3 +226,4 @@ Eine Jazzband, die KARNEVALSMUSIK und RPG-Ausmalbücher LET'S PLAY macht — ein
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)

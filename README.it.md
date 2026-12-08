@@ -226,3 +226,4 @@ Band jazz che fa musica di CARNEVALE e libri da colorare RPG LET'S PLAY — seri
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
+- Grok (xAI)
