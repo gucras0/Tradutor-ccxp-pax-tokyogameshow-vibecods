@@ -2,10 +2,10 @@
 
 ## Estado atual (08/12/2026)
 
-- Site `labs43` publicado no GitHub Pages. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
+- **Versão 1.1 em desenvolvimento** (build interno `labs44`, publicado no site e nos pacotes desktop `1.1.0+labs44`; branches `main` = 1.1 em desenvolvimento e `experimental` = pode quebrar). Ritual novo: durante o desenvolvimento, documentação e textos novos só em português e inglês; tradução total para as 37 línguas e versão final só no ritual “fechamos o produto”. Diário didático em `docs/diario-de-desenvolvimento.md`. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
 - O **botão da união soviética** alterna entre o tradutor e a explicação direta de cada função + este roadmap, dentro do próprio aplicativo; apertar de novo volta, sem perder estado nem música.
 - Tradução própria em 37 línguas, abertura de cerca de 3 KB, suíte de testes verde.
-- Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar. Pacotes e site na mesma versão, `labs43` (ver `desktop/README.md`).
+- Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar. Pacotes remontados e publicados `1.1.0+labs44` (ver `desktop/README.md`); READMEs novos só pt/en nesta rodada, tradução total no fechamento.
 - Software pronto para a comunidade testar: instalar em máquina real, traduzir livro real e usar chave real são o teste da comunidade. Achou defeito, abra ticket no GitHub com aparelho, o que apertou e o que aconteceu.
 
 ## Como usar, passo a passo
@@ -55,9 +55,22 @@ O que resta não é fase nova: teste com chave real no Android da comunidade e c
 - [x] Bolha flutuante 💬 streaming das IAs subjetivando; referências científicas e FOSS explicados
 - [x] Mundo criado pelo hash da API (provedor+código, nunca a chave) e upload de parâmetros do professor
 - [x] 37 línguas, guarani em segundo; música da banda; offline; estatísticas anônimas
+- [x] **1.1 em desenvolvimento — menu de várias línguas** (build interno `labs44`): um livro em PDF, línguas marcadas num catálogo contado de **386 línguas selecionáveis** (37 do projeto no topo + ISO 639 e línguas indígenas, regionais e históricas; busca por nome/código e campo livre para qualquer outra), estimativa de tokens por língua e total ao vivo antes de gastar a chave, escola de agentes opcional por língua (todas/nenhuma), fila sequencial com parar/retomar e falha isolada, **um ZIP com um PDF por língua + relatório estimativa × gasto** — valor para agência/editora: um livro, línguas marcadas, custo visível antes, PDFs prontos
+- [x] **1.1 — IA trabalhando ao vivo**: timer decorrido, ETA por língua e total em faixa pelo progresso real em partes (sem amostra, “estimando…”), terminal local com logs reais (língua, parte/página, glossário, auditoria, correção, escola, tokens, erros, retomadas) e prévia leve da página em montagem com trecho novo destacado; fechar prévia não para, parar acessível, menos movimento/contraste
 - [x] 🧪 IA Labs — donate for more (canto superior direito) com experimental começando OFF em toda abertura, mesmo colando a API; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
+- [x] Rodapé com duas opções de branch: **1.1 em desenvolvimento (esta página) × Experimental (branch no GitHub)**, com explicação honesta de que o Pages serve um branch só; branches `main` (1.1) e `experimental` criados na publicação, com README de escolha de versão pt/en
 - [ ] Comunidade testar a rodada completa com chave real, do PDF ao livro impresso, e instalar os pacotes desktop em máquina real
 - [ ] Android/iOS seguem pelo navegador, sem instalar; função nova só se a comunidade pedir
+
+## Expansão da interface além das 37 — plano em ondas (1.1)
+
+Hoje a interface tem 37 línguas próprias; o **catálogo de línguas-alvo** já é bem maior (386 selecionáveis + campo livre). Expandir a **interface** é outro trabalho e entra em ondas, sem fingir:
+
+- **Critério para sair de experimental:** revisão por falante da língua (interface inteira lida por pessoa falante, correções aplicadas e registradas). Tradução automática sem revisão **não** é chamada de pronta — entra marcada experimental, como já acontece com tradução de livro sem revisão.
+- **Onda 1 (fechamento da 1.1):** tradução total dos textos novos nas 37 atuais (ritual “fechamos o produto”) antes de qualquer língua nova — paridade primeiro.
+- **Onda 2:** línguas com comunidade pedindo e falante revisor disponível (candidatas naturais pelo catálogo e pelo uso: quíchua, aimará, catalão, urdu, bengali, suaíli já é alvo — a ordem quem decide é pedido + revisor, não chute). Cada uma entra com dicionário completo, README, seletor, pré-cache offline e teste de paridade.
+- **Onda 3:** línguas indígenas e regionais com parceria de falantes/comunidade (formulário do falante já existe para coletar casos revisados); sem revisor, fica no campo livre como língua-alvo experimental, dito na tela.
+- Nesta rodada (build interno `labs44`) **nenhuma língua de interface nova** foi adicionada: textos novos só pt/en, outras 34 com fallback en nas chaves novas. Prometer interface que não existe seria inflar.
 
 ## Voxel leve, bolha flutuante e diárias (roadmap feito)
 
@@ -96,3 +109,7 @@ Ambiente de RL totalmente aberto sobre o Minetest (EleutherAI): https://blog.ele
 
 - [x] **Fase 7 — Packs comunitários:** exportar/importar pack leve (glossário + memória + diagramação) sem redistribuir o PDF protegido; quem tem o original gera o próprio livro sem gastar IA.
 - [x] **Fase 8 — Testes de fogo:** livro sintético grande com IA simulada, pack ida-e-volta, CSP e abertura leve travados em teste; suíte completa verde a cada entrega.
+
+## English summary — version 1.1 in development (internal build labs44)
+
+New ritual: while in development the product is **version 1.1**; `labsNN` is only an internal build/cache label, not a final version. Documentation and new texts are written in Portuguese and English only; full translation into the 37 languages and the final version happen at the “we close the product” ritual. Delivered in this round: a many-languages menu (one PDF book, ticked languages from a counted catalog of **386 selectable languages** — the project's 37 on top plus ISO 639 and Indigenous, regional and historical languages — search by name/code, free field for any other language, live per-language and total token estimates, optional agent school per language, sequential queue with stop/resume and isolated failures, one ZIP with one PDF per language plus an estimate × spend report) and live AI work view (elapsed timer, per-language and total ETA ranges from real part progress, local terminal with real logs, light one-page preview). Interface expansion beyond the 37 is planned in waves above; speaker review is the criterion to leave experimental status, and no new interface language was added in this round. Desktop packages rebuilt and published as 1.1.0+labs44; new README texts in pt/en only this round, full translation at closing. Branches: main = 1.1 in development, experimental = may break. See `docs/diario-de-desenvolvimento.md` (pt/en development diary).

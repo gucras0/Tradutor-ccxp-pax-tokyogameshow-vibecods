@@ -1,7 +1,7 @@
 # Construtor .rpm em Python puro (sem rpmbuild): lead + assinatura + header + cpio.gz
 import struct, hashlib, gzip, io, time, pathlib, shutil, base64
 HOME=pathlib.Path.home()
-APPS=[dict(repo=pathlib.Path(__file__).resolve().parent.parent, pkg="tradutor-livros-rpg", name="Tradutor de Livros RPG", ver="1.0.0", rel="labs43", port=8765, desc="Tradutor de Livros RPG offline", icon='assets/icon-512.png', cats="Education;")]
+APPS=[dict(repo=pathlib.Path(__file__).resolve().parent.parent, pkg="tradutor-livros-rpg", name="Tradutor de Livros RPG", ver="1.1.0", rel="labs44", port=8765, desc="Tradutor de Livros RPG offline", icon='assets/icon-512.png', cats="Education;")]
 SKIP={"tests",".github","ci-local.mjs","worker","linux","windows","macos","desktop","opensuse"}
 def collect(a):
     repo,pkg=a["repo"],a["pkg"]; files={}  # path -> (data, mode)

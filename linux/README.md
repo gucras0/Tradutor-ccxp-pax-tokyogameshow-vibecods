@@ -1,7 +1,7 @@
 # Tradutor de Livros RPG no Linux (.deb)
 
 
-> Versão publicada: `labs43` — a mesma versão do site. Instalar em máquina real é teste da comunidade.
+> Versão publicada: `labs44` — a mesma versão do site. Instalar em máquina real é teste da comunidade.
 Agora tem suporte a Linux: pacote `.deb` pra Debian, Ubuntu, Mint e derivados,
 instalável pelo Synaptic ou pelo `apt`. O site inteiro vai instalado no aparelho
 (`/usr/share/tradutor-livros-rpg`), com ícone no menu de aplicativos. Clicar no ícone
@@ -18,14 +18,14 @@ O binário vai em base64 neste repositório (o envio por aqui só aceita texto).
 Baixe a pasta `linux/` (ou clone o repo) e decodifique:
 
 ```sh
-cat tradutor-livros-rpg_1.0.0+labs43_all.deb.b64.part* | base64 -d > tradutor-livros-rpg_1.0.0+labs43_all.deb
+cat tradutor-livros-rpg_1.1.0+labs44_all.deb.b64.part* | base64 -d > tradutor-livros-rpg_1.1.0+labs44_all.deb
 sha256sum -c SHA256SUMS
 ```
 
 Depois, um dos dois jeitos:
 
 - **Synaptic:** menu **Arquivo → Adicionar pacotes baixados**, escolher o `.deb`.
-- **Terminal:** `sudo apt install ./tradutor-livros-rpg_1.0.0+labs43_all.deb`
+- **Terminal:** `sudo apt install ./tradutor-livros-rpg_1.1.0+labs44_all.deb`
 
 Pra desinstalar: `sudo apt remove tradutor-livros-rpg` (ou pelo Synaptic).
 
@@ -41,7 +41,7 @@ Na raiz do repositório clonado:
 python3 linux/build-deb.py
 ```
 
-Isso gera `tradutor-livros-rpg_1.0.0+labs43_all.deb` na pasta `linux/`, a partir dos
+Isso gera `tradutor-livros-rpg_1.1.0+labs44_all.deb` na pasta `linux/`, a partir dos
 arquivos atuais do repo (sem testes, sem `.github`, sem worker, sem os pacotes
-das outras plataformas) — ou seja, o mesmo site `labs43` publicado acima. Precisa de
+das outras plataformas) — ou seja, o mesmo site `labs44` publicado acima. Precisa de
 `dpkg-deb` (pacote `dpkg-dev` ou o próprio `dpkg`).

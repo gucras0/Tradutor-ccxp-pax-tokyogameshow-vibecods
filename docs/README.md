@@ -27,7 +27,7 @@ o manual, não a história.
    (zypper), Windows `.zip` e macOS `.app`, em
    [../desktop/README.md](../desktop/README.md) e nas pastas
    `linux/`, `opensuse/`, `windows/` e `macos/`. TempleOS ficou de
-   fora porque não tem rede. Pacotes e site na mesma versão, `labs43`.
+   fora porque não tem rede. Pacotes e site na mesma versão 1.1 em desenvolvimento (build interno `labs44`); diário em [diario-de-desenvolvimento.md](diario-de-desenvolvimento.md).
    Pacotes soltos, sem repositório
    APT/OBS e sem assinatura Windows/Apple; instalar em máquina real
    e traduzir livro real com chave de verdade são teste da

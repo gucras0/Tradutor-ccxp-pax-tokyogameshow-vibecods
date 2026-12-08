@@ -21,7 +21,7 @@ li{margin:.5rem 0}code{word-break:break-all}
 <body>
 <main>
 <h1>Formulário do falante</h1>
-<p><small>Tradutor de Livros RPG · labs43 (mesma versão do site e dos pacotes desktop)</small></p>
+<p><small>Tradutor de Livros RPG · versão 1.1 em desenvolvimento (build interno labs44; pacotes desktop 1.1.0+labs44)</small></p>
 <p>Casos revisados por quem fala a língua, para medir a tradução de verdade.
 Tudo fica <strong>neste aparelho</strong>: nada é enviado. No fim, baixe
 <code>casos.jsonl</code> e compartilhe só se quiser.</p>
@@ -62,7 +62,7 @@ Caso sem nome de quem revisou sai como rascunho e não entra na nota.</small>
 </section>
 </main>
 <script type="module">
-import {makeCase,validateCases,toJsonl,parseJsonl,nextId,glossaryToLines} from './assets/casos-falante.js?v=labs43';
+import {makeCase,validateCases,toJsonl,parseJsonl,nextId,glossaryToLines} from './assets/casos-falante.js?v=labs44';
 const $=id=>document.getElementById(id);
 const KEY='tradutor-casos-falante-v1';
 let cases=[];try{cases=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{cases=[]}

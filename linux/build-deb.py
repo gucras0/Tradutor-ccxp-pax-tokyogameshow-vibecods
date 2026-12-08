@@ -4,7 +4,7 @@ Uso, na raiz do repo clonado: python3 linux/build-deb.py"""
 import shutil, subprocess, pathlib, base64, hashlib
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT.parent
-PKG, NAME, VERSION, PORT = "tradutor-livros-rpg", "Tradutor de Livros RPG", "1.0.0+labs43", 8765
+PKG, NAME, VERSION, PORT = "tradutor-livros-rpg", "Tradutor de Livros RPG", "1.1.0+labs44", 8765
 DESC = "Traduz livros de RPG, manga, quadrinhos e legendas com a IA da pessoa"
 ICON = 'assets/icon-512.png'
 CATS = "Education;"
