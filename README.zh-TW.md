@@ -10,6 +10,8 @@
 
 **Anon，直接講重點：**打開[線上示範](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)，用你的真金鑰在 Android 上測試——免註冊、免安裝，金鑰只留在這個分頁。壞了？開一張工單，寫明裝置和卡住的步驟。
 
+**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+
 [無故事版：直接說明每個功能，末尾的蘇聯按鈕通向可用版本](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [路線圖：目前狀態、社群測試和工單](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 

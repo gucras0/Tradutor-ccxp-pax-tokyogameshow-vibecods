@@ -10,6 +10,8 @@
 
 **Anon, सीधे मुद्दे पर:** [लाइव डेमो](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) खोलो, अपनी असली कुंजी से Android पर परखो — कोई पंजीकरण नहीं, कोई इंस्टॉल नहीं, कुंजी सिर्फ़ इसी टैब में रहती है। टूटा? डिवाइस और वह कदम लिखकर टिकट खोलो जहाँ रुका।
 
+**Windows · macOS · Linux (.deb):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+
 [बिना कहानी वाला संस्करण: हर सुविधा सीधे समझाई गई, अंत में सोवियत संघ बटन कार्यशील संस्करण तक ले जाता है](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [रोडमैप: वर्तमान स्थिति, समुदाय परीक्षण और टिकट](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
