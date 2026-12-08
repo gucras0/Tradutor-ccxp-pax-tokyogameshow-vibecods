@@ -92,3 +92,6 @@ A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (se
 ## Referência: EleutherAI Minetester
 
 Ambiente de RL totalmente aberto sobre o Minetest (EleutherAI): https://blog.eleuther.ai/minetester-intro/ — pilha transparente e open-source, API de modding com recompensa relayada ao cliente, sincronização cliente-servidor em lockstep determinístico e operação headless, pensado para pesquisa de alinhamento e interação multi-agente/humano-agente. Aqui é referência, não dependência: o nosso `createMinetesterEnv` (assets/voxel.js, idêntico nos dois sites) implementa essas três ideias leve no navegador — recompensa por bloco/trecho do livro, mesma seed + mesmas ações = mesmo mundo, replay headless sem canvas. Experimental atrás do IA Labs, começando OFF; o site simples funciona primeiro.
+
+- [x] **Fase 7 — Packs comunitários:** exportar/importar pack leve (glossário + memória + diagramação) sem redistribuir o PDF protegido; quem tem o original gera o próprio livro sem gastar IA.
+- [x] **Fase 8 — Testes de fogo:** livro sintético grande com IA simulada, pack ida-e-volta, CSP e abertura leve travados em teste; suíte completa verde a cada entrega.

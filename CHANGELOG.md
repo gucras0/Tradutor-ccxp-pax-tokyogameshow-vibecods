@@ -1,3 +1,8 @@
+## ?v=labs24 — Fases 7–8: packs e testes de fogo (08/12/2026)
+
+- Pack comunitário exportar/importar em Mais opções (glossário + memória + diagramação, sem o PDF protegido).
+- Teste de fogo: livro sintético de 100 páginas com IA simulada + pack ida-e-volta na suíte.
+
 ## ?v=labs23 — Bilíngue, grafia tupi/sumério, memória (08/12/2026)
 
 - Memória e glossário casam grafia NFC/NFD e apóstrofo reto/curvo: tupi/guarani (î, ỹ, ') e sumério (ĝ, š, à) não perdem o termo nem o trecho do par bilíngue por diferença de codificação.

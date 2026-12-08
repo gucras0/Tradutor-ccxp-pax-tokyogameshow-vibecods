@@ -193,3 +193,11 @@ E há **SRDs de RPG abertos oficiais num lugar só**, nas ferramentas do livro: 
 
 Durante a tradução do livro, a tela final mostra os agentes editando o documento: barra de progresso com percentual e parte atual, os papéis planejar, traduzir, auditar e corrigir acendendo conforme a etapa, registro das últimas ações, quadro por parte e o documento ao vivo com a última parte traduzida, mudando a cada parte pronta. É uma IA só, a da pessoa; os papéis são as etapas do trabalho.
 O quadro de partes virou gestão de projeto (código próprio, sem copiar template): colunas por estado (pendente, traduzindo, auditando, corrigindo, pronto) que rolam de lado no Android, linha do tempo com um trecho por parte e largura proporcional às páginas, e carga de cada papel (planejar, traduzir, auditar, corrigir) em partes e páginas na fila, com o papel ativo destacado.
+
+## Fase 7 — Packs comunitários
+
+O pack é um JSON leve (`tradutor-pack-v1`, `assets/packs.js`): glossário (termo, tradução, proibidos, fonte), memória de tradução (trechos original × tradução com língua) e diagramação (perfil, lombada, crédito). **Não carrega o PDF nem a chave.** Exportar e importar moram em Mais opções da primeira página; importar valida o formato, conta termos e trechos na tela e aplica o perfil. A memória carrega trechos traduzidos — a tela avisa: compartilhe só o que você pode compartilhar. Quem já tem o livro original sobe o livro + o pack e gera o próprio PDF sem gastar IA; termo do pack não sobrescreve termo que a pessoa já tem (o livro oficial dela manda).
+
+## Fase 8 — Testes de fogo
+
+Suíte completa (`node --test tests/*.test.mjs`) verde a cada entrega, incluindo: livro sintético de 100 páginas traduzido com IA simulada (pool, ordem e tempo), pack ida-e-volta, CSP presente sem `unsafe-eval`, abertura leve travada em teste, grafia NFC/NFD tupi/sumério na memória e no glossário, noKey/URL local sem Authorization e professora local no loop. Teste que quebra é regressão: conserta-se o código, não se apaga o teste — limite só muda com justificativa no changelog (ex.: CSP na abertura).
