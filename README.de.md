@@ -143,7 +143,7 @@ Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öf
 - [x] Schwebende Blase 💬 mit Streaming der subjektivierenden KIs; wissenschaftliche Referenzen und FOSS in der Roadmap erklärt
 - [x] APIs als Minecraft-Streamerinnen, Stream-Aus-Knopf, Adamastor-Beispiel (Camões, gemeinfrei)
 - [x] API-Hash erschafft die Welt (Anbieter+Code, nie der Schlüssel) · Lehrerparameter-Upload (JSON/Schlüssel=Wert)
-- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
+- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Vollständigen Durchlauf mit echtem Schlüssel auf Android testen, vom PDF zum gedruckten Buch
 - [ ] APK/TWA nur bei Bedarf; neue Funktion nur, wenn die Community sie verlangt
 

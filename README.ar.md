@@ -143,7 +143,7 @@ import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-c
 - [x] فقاعة عائمة 💬 لبث الذكاءات وهي تُذوّت؛ المراجع العلمية وFOSS مشروحة في خارطة الطريق
 - [x] واجهات API كمذيعات في Minecraft، زر إطفاء البث، مثال Adamastor (كامويش، ملكية عامة)
 - [x] هاش API يخلق العالم (المزود+الرمز، أبدًا المفتاح) · رفع معلمات الأستاذ (JSON/مفتاح=قيمة)
-- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
+- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] اختبار جولة كاملة بمفتاح حقيقي على أندرويد، من PDF إلى الكتاب المطبوع
 - [ ] APK/TWA فقط عند الحاجة؛ ميزة جديدة فقط إذا طلبها المجتمع
 

@@ -143,7 +143,7 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 - [x] Lebdeči mehurček 💬 s pretakanjem subjektivirajočih UI; znanstvene reference in FOSS razloženi v načrtu
 - [x] API kot Minecraft streamerke, gumb za izklop pretoka, primer Adamastor (Camões, javna domena)
 - [x] Hash API ustvari svet (ponudnik+koda, nikoli ključ) · nalaganje parametrov učitelja (JSON/ključ=vrednost)
-- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
+- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Preizkusiti celoten krog s pravim ključem na Androidu, od PDF do natisnjene knjige
 - [ ] APK/TWA samo po potrebi; nova funkcija samo, če jo skupnost zahteva
 

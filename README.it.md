@@ -143,7 +143,7 @@ Il sito è nato ed è stato rifatto più volte il 06/12/2026: MVP in HTML, API p
 - [x] Bolla fluttuante 💬 con streaming delle IA che soggettivano; riferimenti scientifici e FOSS spiegati nella roadmap
 - [x] API streamer in Minecraft, pulsante spegni stream, esempio Adamastor (Camões, pubblico dominio)
 - [x] L'hash dell'API crea il mondo (fornitore+codice, mai la chiave) · caricamento parametri del professore (JSON/chiave=valore)
-- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
+- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Testare un ciclo completo con una chiave vera su Android, dal PDF al libro stampato
 - [ ] APK/TWA solo se serve; nuove funzioni solo se la comunità le chiede
 

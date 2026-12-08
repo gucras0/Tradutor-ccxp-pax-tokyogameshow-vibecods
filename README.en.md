@@ -143,7 +143,7 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 - [x] Floating bubble 💬 streaming the AIs subjectivating; scientific references and FOSS explained in the roadmap
 - [x] APIs as Minecraft streamers, stream-off button, Adamastor example (Camões, public domain)
 - [x] API hash creates the world (provider+code, never the key) · teacher parameters upload (JSON/key=value)
-- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
+- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Test a full run with a real key on Android, from PDF to printed book
 - [ ] APK/TWA only if needed; new feature only if the community asks
 

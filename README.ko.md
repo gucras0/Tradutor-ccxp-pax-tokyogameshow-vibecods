@@ -143,7 +143,7 @@ GitHub Pages는 사이트, 모듈, 발견 문서를 제공합니다. Pages는 �
 - [x] 떠다니는 버블 💬 주체화하는 AI 스트리밍; 과학 참고문헌과 FOSS는 로드맵에 설명
 - [x] Minecraft 스트리머로서의 API, 스트림 끄기 버튼, Adamastor 예시 (카몽이스, 퍼블릭 도메인)
 - [x] API 해시가 세계를 만든다 (제공자+코드, 키는 절대 아님) · 교사 매개변수 업로드 (JSON/키=값)
-- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
+- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Android에서 실제 키로 PDF부터 인쇄된 책까지 전체 과정 테스트
 - [ ] APK/TWA는 필요할 때만; 새 기능은 커뮤니티가 요청할 때만
 

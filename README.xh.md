@@ -143,7 +143,7 @@ Isayithi yazalwa kwaye yenziwa kwakhona amaxesha amaninzi ngomhla we-06/12/2026:
 - [x] Iqamza elidadayo 💬 elisasaza ii-AI ezizenza izifundo; iimbekiselo zenzululwazi ne-FOSS zichazwe kwi-roadmap
 - [x] Ii-API njengabasasazi be-Minecraft, iqhosha lokucima usasazo, umzekelo we-Adamastor (Camões, indawo yoluntu)
 - [x] I-hash ye-API idala ihlabathi (umboneleli+ikhowudi, zange isitshixo) · ukulayisha iiparamitha zotitshala (JSON/isitshixo=ixabiso)
-- [x] 🧪 IA Labs — donate for more (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
+- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
 - [ ] Vavanya umjikelo opheleleyo ngesitshixo sokwenyani kwi-Android, ukusuka kwi-PDF ukuya kwincwadi eshicilelweyo
 - [ ] APK/TWA kuphela ukuba kuyafuneka; inqaku elitsha kuphela ukuba uluntu liyacela
 
