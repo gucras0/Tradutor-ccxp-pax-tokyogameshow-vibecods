@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://translate.google.com https://translate.googleapis.com;style-src 'self' 'unsafe-inline' https://www.gstatic.com;font-src 'self' data: https://cdn.jsdelivr.net;img-src 'self' data: blob: https:;media-src 'self' blob: https:;connect-src https: http: ws: wss:;frame-src 'none';worker-src 'self' blob:;object-src 'none';base-uri 'self';form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://translate.google.com https://translate.googleapis.com;style-src 'self' 'unsafe-inline' https://www.gstatic.com;font-src 'self' data: https://cdn.jsdelivr.net;img-src 'self' data: blob: https:;media-src 'self' blob: https:;connect-src https: http:;frame-src 'none';worker-src 'self' blob:;object-src 'none';base-uri 'self';form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tradutor de Livros RPG — funcionalidades, sem história</title>
 <meta name="description" content="Cada funcionalidade do Tradutor de Livros RPG explicada direto, sem história. No final, o botão da união soviética leva à versão funcional.">
@@ -166,7 +166,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
 // de volta. Nas 37 línguas, tradução própria do site (dicionário em
 // assets/i18n); só fora das 37 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=labs31';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=labs32';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();

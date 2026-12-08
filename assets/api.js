@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs31';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs31';
-import { createZip, bytesToBase64 } from './zip.js?v=labs31';
-import { exportDocument } from './exportar.js?v=labs31';
-import { splitChapters } from './audiolivro.js?v=labs31';
-import { AI_PROVIDERS } from './providers.js?v=labs31';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs31';
-import { srdSearchLinks } from './srd.js?v=labs31';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs31';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs32';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs32';
+import { createZip, bytesToBase64 } from './zip.js?v=labs32';
+import { exportDocument } from './exportar.js?v=labs32';
+import { splitChapters } from './audiolivro.js?v=labs32';
+import { AI_PROVIDERS } from './providers.js?v=labs32';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs32';
+import { srdSearchLinks } from './srd.js?v=labs32';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs32';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };

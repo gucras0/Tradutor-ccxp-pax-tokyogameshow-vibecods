@@ -676,5 +676,11 @@
  "freeApis": "Examples of free APIs to try (check limits on each site): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Paste the key only in the API field; it stays only in this tab.",
  "phaseName": "Phase: API Mental Health Hospital — a school of care, positive reinforcement and rest for the players (local staging).",
  "searchFree": "Search free AI…",
- "freeTutorial": "Quick tutorial (updated 2026-12-08): 1) Pick a free AI in the indexer below. 2) Open its official site and sign in/up. 3) Find API Keys / Create key and create the key. 4) Copy and paste it only in the API field here — never in chat, never share it; it stays only in this tab. 5) Check the current free limit on the site (limits change). 6) Translate/train; if quota ends, switch to another free one."
+ "freeTutorial": "Quick tutorial (updated 2026-12-08): 1) Pick a free AI in the indexer below. 2) Open its official site and sign in/up. 3) Find API Keys / Create key and create the key. 4) Copy and paste it only in the API field here — never in chat, never share it; it stays only in this tab. 5) Check the current free limit on the site (limits change). 6) Translate/train; if quota ends, switch to another free one.",
+ "coversToggle": "Ikhava",
+ "repairCache": "Lungisa i-cache ye-app",
+ "ariaImportPack": "Ngenisa ipakethe yoluntu",
+ "ariaLocalOnly": "Incwadi ethintelweyo / yasekhaya kuphela: akukho nto ishiya esi sixhobo",
+ "ariaTeacherParams": "Iipharamitha zikatitshala (layisha)",
+ "musicToggle": "Umculo"
 }

@@ -1,3 +1,9 @@
+## ?v=labs32 — Privacidade, CSP, Spotify, aria e idioma (08/12/2026)
+
+- **Spotify** continua só link nos créditos (sem player/embed) e agora o rótulo traduz nas 37 línguas; música e capas ON/OFF também traduzem.
+- **CSP** apertada: `connect-src` sem `ws:`/`wss:` (o app não usa WebSocket); APIs e Ollama local seguem liberados, frame só YouTube.
+- **Aria/idioma:** aria de língua, pack comunitário, livro restrito/só local, parâmetros do professor e botão Reparar cache ganharam chave nas 37 línguas (paridade conferida em teste).
+
 ## ?v=labs31 — Avaliação da tradução corrigida (08/12/2026)
 
 - **`assets/avaliacao.js`** (idêntico nos dois repos, ao lado do `qualidade.js`): conjunto fixo de casos revisados por falante (`casos.jsonl` do formulário), chrF + exato + glossário + Unicode, relatório por língua e comparação com linha de base (regressão barra). Caso sem `revisadoPor` é rascunho e fica fora da nota; `from`/`to` vazios caem no padrão gn→pt em vez de criar grupo vazio no relatório.

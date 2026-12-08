@@ -676,5 +676,11 @@
  "freeApis": "Ejemplos de APIs gratuitas para probar (revisa el límite en cada sitio): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Pega la clave solo en el campo de API; queda solo en esta pestaña.",
  "phaseName": "Fase: Hospital de Salud Mental de las APIs — escuela de cuidado, refuerzo positivo y descanso de las jugadoras (puesta en escena local).",
  "searchFree": "Search free AI…",
- "freeTutorial": "Tutorial rápido (actualizado 08/12/2026): 1) Elige una IA gratuita en el indexador. 2) Abre su sitio oficial e inicia sesión/regístrate. 3) Busca API Keys / Create key y crea la clave. 4) Cópiala y pégala solo en el campo de API aquí — nunca en el chat, nunca la compartas; queda solo en esta pestaña. 5) Revisa el límite gratuito actual (cambia). 6) Traduce/entrena; si se acaba la cuota, cambia a otra gratuita seleccionada."
+ "freeTutorial": "Tutorial rápido (actualizado 08/12/2026): 1) Elige una IA gratuita en el indexador. 2) Abre su sitio oficial e inicia sesión/regístrate. 3) Busca API Keys / Create key y crea la clave. 4) Cópiala y pégala solo en el campo de API aquí — nunca en el chat, nunca la compartas; queda solo en esta pestaña. 5) Revisa el límite gratuito actual (cambia). 6) Traduce/entrena; si se acaba la cuota, cambia a otra gratuita seleccionada.",
+ "coversToggle": "Portadas",
+ "repairCache": "Reparar caché de la app",
+ "ariaImportPack": "Importar pack comunitario",
+ "ariaLocalOnly": "Libro restringido / solo local: nada sale de este dispositivo",
+ "ariaTeacherParams": "Parámetros del profesor (subida)",
+ "musicToggle": "Música"
 }
