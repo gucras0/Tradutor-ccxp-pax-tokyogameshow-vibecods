@@ -674,5 +674,7 @@
  "learnMore": "Læs mere",
  "gollyExplain": "Each pasted API becomes a player: its code is the user and the seed (hash) of the voxel world. The Golly Bot is a light cellular automaton (Game of Life B3/S23, imitating Golly): cells are born and die by a simple rule over the work. On by default, light, and spends no key; turn it off with ON/OFF. The side chat and stream are local staging from the book.",
  "freeApis": "Examples of free APIs to try (check limits on each site): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Paste the key only in the API field; it stays only in this tab.",
- "phaseName": "Phase: API Mental Health Hospital — a school of care, positive reinforcement and rest for the players (local staging)."
+ "phaseName": "Phase: API Mental Health Hospital — a school of care, positive reinforcement and rest for the players (local staging).",
+ "useAllFree": "Use all free AIs (indexer: search, get the free key on each site and paste it only in the API field — it stays only in this tab; check current limits)",
+ "searchFree": "Search free AI…"
 }
