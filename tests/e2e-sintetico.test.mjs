@@ -106,7 +106,7 @@ import { readFileSync } from 'node:fs';
 const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
   assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
-  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=labs61`\)/);
+  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=labs62`\)/);
 });
 
 // 8. Limitações atacadas: OCR, MP3, MOBI com imagem, limites medidos
@@ -131,7 +131,18 @@ const docImg = api.buildBookDocument(project);
 docImg.pages[0].images = [{ name: 'arte-sample', format: 'png', bytes: new Uint8Array([137,80,78,71,13,10,26,10,1,2,3]), x: 0, y: 0, width: 100, height: 80 }];
 const mobiImg = exportDocument(docImg, 'mobi');
 check('MOBI embute imagem (recindex + registro)', () => {
-  const text = new TextDecoder('latin1').decode(mobiImg.data);
+  // Texto vai comprimido PalmDOC: descomprime os registros pra conferir.
+  const mv2 = new DataView(mobiImg.data.buffer, mobiImg.data.byteOffset, mobiImg.data.byteLength);
+  const nR = mv2.getUint16(76), offs = Array.from({length:nR},(_,i)=>mv2.getUint32(78+i*8));
+  const rv2 = new DataView(mobiImg.data.buffer, mobiImg.data.byteOffset+offs[0]);
+  const palmdoc = rec => { const ov = rec[rec.length-1], data = rec.subarray(0, rec.length-1-ov), out = [];
+    for (let i=0;i<data.length;) { const b=data[i++];
+      if (b>=1&&b<=8) { for(let j=0;j<b;j++) out.push(data[i++]); }
+      else if (b<0x80) out.push(b);
+      else if (b<0xC0) { const v=((b&0x3F)<<8)|data[i++]; for(let j=0;j<(v&7)+3;j++) out.push(out[out.length-(v>>3)]); }
+      else out.push(0x20,b^0x80); } return new Uint8Array(out); };
+  const text = new TextDecoder().decode(Buffer.concat(
+    Array.from({length:rv2.getUint16(8)},(_,i)=>palmdoc(mobiImg.data.subarray(offs[i+1],offs[i+2])))));
   assert.match(text, /recindex="00001"/);
   assert.ok(mobiImg.data.length > exportDocument(doc, 'mobi').data.length);
 });

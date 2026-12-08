@@ -1,3 +1,8 @@
+## labs62 — 08/12/2026
+
+- Falha de campo: MOBI de teste deu "erro de decodificação" no Android. Causa: cauda do cabeçalho MOBI deslocada 12 bytes (firstContent=0, FCIS no texto, FLIS ausente), FLIS/FCIS deslocados/trocados, nome sem terminador. Agora offsets canônicos, compressão PalmDOC de verdade (tipo 2), trailing multibyte pro UTF-8 que cruza o bloco de 4096, FLIS/FCIS nos valores fixos. Validado com KindleUnpack independente e teste estrutural travando cada offset.
+- EN: field failure — MOBI decoding error on Android; header tail was shifted 12 bytes. Canonical offsets, real PalmDOC compression, multibyte trailing entry; validated with independent KindleUnpack.
+
 ## labs60 — 08/12/2026
 
 - Revisão externa conferida no código real, 4 achados procedem: relatório do PDF único quebra linha longa por palavra (não corta mais em 110 caracteres); checagem de glifo Unicode normaliza NFC (nome NFD do macOS/iOS não cai fora da fonte); QA não reprova página curta completa (capa/título, piso proporcional); imagem inválida não derruba a arte da página inteira. Arquivo corrigido dela comparado por diff — só as 2 correções anunciadas, nada escondido; teste dela tinha mock errado (addPage/characterSet), corrigido o mock. CSV de divergências e hash da carga vão pro roadmap. Velocidade: cache de imagem repetida por objId, prévia da primeira parte pronta; dedup/paralelo/429/blocos/textOnly já existiam, conferido.

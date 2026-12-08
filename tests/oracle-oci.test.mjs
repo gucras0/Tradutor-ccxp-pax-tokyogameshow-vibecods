@@ -1,4 +1,4 @@
-// Oracle Cloud Generative AI labs61: a OCI tem chave simples
+// Oracle Cloud Generative AI labs62: a OCI tem chave simples
 // oficial (segredo sk-... no Authorization, diferente da chave
 // IAM de par público/privado), endpoint OpenAI-compatível por
 // região. sk- pelado é ambíguo: só com prefixo oracle:.

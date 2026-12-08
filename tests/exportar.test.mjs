@@ -49,7 +49,7 @@ const nRecords = mv.getUint16(76);
 const offsets = Array.from({ length: nRecords }, (_, i) => mv.getUint32(78 + i * 8));
 assert.ok(offsets.every((o, i) => o > 0 && (i === 0 || o > offsets[i - 1])));
 const rec0 = offsets[0], rv = new DataView(mobi.buffer, mobi.byteOffset + rec0);
-assert.equal(rv.getUint16(0), 1, 'PalmDOC sem compressão');
+assert.equal(rv.getUint16(0), 2, 'PalmDOC com compressão (tipo 2)');
 const textLength = rv.getUint32(4), nText = rv.getUint16(8);
 assert.equal(rv.getUint16(10), 4096);
 assert.equal(ascii(rec0 + 16, 4), 'MOBI');
@@ -58,8 +58,14 @@ assert.equal(rv.getUint32(16 + 112) & 0x40, 0x40, 'EXTH presente');
 const exth = rec0 + 16 + rv.getUint32(16 + 4);
 assert.equal(ascii(exth, 4), 'EXTH');
 assert.ok(ascii(exth, rv.getUint32(16 + rv.getUint32(16 + 4) + 4)).includes('SAMPLE'));
+const palmdoc = rec => { const ov = rec[rec.length-1], data = rec.subarray(0, rec.length-1-ov), out = [];
+  for (let i=0;i<data.length;) { const b=data[i++];
+    if (b>=1&&b<=8) { for(let j=0;j<b;j++) out.push(data[i++]); }
+    else if (b<0x80) out.push(b);
+    else if (b<0xC0) { const v=((b&0x3F)<<8)|data[i++]; for(let j=0;j<(v&7)+3;j++) out.push(out[out.length-(v>>3)]); }
+    else out.push(0x20,b^0x80); } return new Uint8Array(out); };
 const recovered = new TextDecoder().decode(Buffer.concat(
-  Array.from({ length: nText }, (_, i) => mobi.subarray(offsets[i + 1], offsets[i + 2]))).subarray(0, textLength));
+  Array.from({ length: nText }, (_, i) => palmdoc(mobi.subarray(offsets[i + 1], offsets[i + 2])))).subarray(0, textLength));
 assert.ok(recovered.includes('SAMPLE') && recovered.includes('<table>'));
 assert.deepEqual([...mobi.subarray(offsets[nRecords - 1])], [0xE9, 0x8E, 0x0D, 0x0A], 'EOF');
 
