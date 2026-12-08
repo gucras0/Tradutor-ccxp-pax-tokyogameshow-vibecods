@@ -7,7 +7,7 @@ import {
   parsePageRanges, parseSplitGroups, mergePdfs, splitPdf, extractPages,
   removePages, reorderPages, rotatePages, cropMargins, watermarkPdf,
   numberPages, readMetadata, editMetadata, repairPdf, compressLight,
-  compressStrong, imagesToPdf, pdfToImages, comparePageTexts,
+  compressStrong, lightenPdf, imagesToPdf, pdfToImages, comparePageTexts,
   redactPdf, unlockOwnPdf, formatBytes
 } from '../assets/ferramentas-pdf.js';
 
@@ -129,3 +129,21 @@ const ctrl = new AbortController(); ctrl.abort();
 await assert.rejects(() => mergePdfs(pdfLib, [{ name: 'a.pdf', bytes: a }], { signal: ctrl.signal }), /Parado por você/);
 
 console.log('ferramentas-pdf.test.mjs OK — juntar/dividir/extrair/remover/organizar/girar/recortar/marca/numeração/metadados/reparar/comprimir/imagem/comparar/redigir/desbloquear com PDF sintético');
+
+// Deixar bem leve reduz de verdade (renderPage simulado devolve JPEG
+// minúsculo; o PDF de origem carrega imagem pesada quando há fixture).
+if (pdfLib) {
+  const fs2 = await import('node:fs');
+  let src;
+  if (fs2.existsSync('/tmp/noise.jpg')) {
+    const d = await pdfLib.PDFDocument.create();
+    const img = await d.embedJpg(fs2.readFileSync('/tmp/noise.jpg'));
+    d.addPage([595, 842]).drawImage(img, { x: 0, y: 0, width: 595, height: 842 });
+    src = await d.save();
+  } else src = a;
+  const tiny = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////2wBDAf//////////////////////////////////////////////////////////////////////////////////////wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AvwH/2Q==', 'base64');
+  const light = await lightenPdf(pdfLib, src, { level: 'bemleve', grayscale: true,
+    renderPage: async () => ({ bytes: new Uint8Array(tiny) }) });
+  assert.ok(light.after < light.before, `bem leve reduziu ${light.before} -> ${light.after}`);
+  assert.match(light.loss, /tons de cinza/);
+}

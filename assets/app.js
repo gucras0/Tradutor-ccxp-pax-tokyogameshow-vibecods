@@ -1532,6 +1532,7 @@ function renderPdfTools(){
  box.append(el('summary',t('y179','Ferramentas de PDF (experimental) — juntar, dividir, comprimir e mais, tudo neste aparelho')));
  const body=el('div',null,'multi-body');
  body.append(el('small',t('y180','Caixa de ferramentas estilo iLovePDF, em código próprio e 100% local: nenhum arquivo sai deste aparelho, sem chave de IA. Traduzir, juntar, comprimir, numerar e entregar sem mandar arquivo pra servidor de ninguém.')),
+  el('small','Passo a passo: 1) escolha a ferramenta. 2) Escolha o arquivo — ele não sai deste aparelho. 3) Ajuste só o que a ferramenta pede (páginas, qualidade, texto). 4) Aperte rodar e espere a barra; dá pra parar. 5) O arquivo pronto baixa sozinho, com tamanho antes/depois quando é compressão.'),
   el('small','Proteger com senha ficou fora: a biblioteca local não cifra, e não fingimos. Desbloquear, só o seu PDF com a sua senha conferida. Redigir remove o texto de verdade (a página vira imagem com tarja), não pinta por cima.'));
  const toolSel=selectWithOptions('select',PDF_TOOL_OPTIONS);toolSel.value=pdfTools.tool;
  toolSel.setAttribute('aria-label','Ferramenta de PDF');
@@ -1569,8 +1570,12 @@ function renderPdfTools(){
  const [authorWrap,metaAuthor]=field('Metadados: autor','vazio mantém');
  const removeMetaWrap=el('label');const removeMeta=el('input');removeMeta.type='checkbox';
  removeMetaWrap.append(removeMeta,document.createTextNode(' Remover todos os metadados'));
- const modeSel=selectWithOptions('select',[['leve','Comprimir leve: texto continua selecionável, ganho pequeno'],['forte','Comprimir forte: página vira imagem, ganho grande, texto não selecionável']]);
+ const modeSel=selectWithOptions('select',[['leve','Comprimir leve: texto continua selecionável, ganho pequeno'],['forte','Comprimir forte: página vira imagem, ganho grande, texto não selecionável'],['bemleve','Deixar bem leve: imagem menor ainda, pra mandar fácil — leve demais borra a arte']]);
  modeSel.setAttribute('aria-label','Modo de compressão');
+ const grayWrap=el('label');const grayBox=el('input');grayBox.type='checkbox';
+ grayBox.setAttribute('aria-label','Tons de cinza ao comprimir');
+ grayWrap.append(grayBox,document.createTextNode(' Tons de cinza ao comprimir (perde a cor, ganha leveza)'));
+ const lightExplain=el('small','“Deixar bem leve” trata o arquivo aqui mesmo, neste aparelho: o PDF não sai daqui e quem comprime é o tratamento local, não a IA. Leve mantém o texto selecionável; forte e bem leve transformam a página em imagem menor. Leve demais borra a arte e o detalhe fino — a meta é qualidade boa para ler e imprimir, então se borrar, volte um nível. O tamanho antes/depois aparece no resultado.');
  const [qualityWrap,quality]=field('Qualidade da imagem (0,4 a 0,95)','0,72');quality.value='0,72';
  const imgFmt=selectWithOptions('select',[['jpg','JPG'],['png','PNG']]);imgFmt.setAttribute('aria-label','Formato da imagem');
  const status=el('small',pdfTools.status,'multi-status');status.setAttribute('aria-live','polite');
@@ -1597,13 +1602,17 @@ function renderPdfTools(){
    let pdfjsDoc=null,pdfjs=null;
    const openPdfJs=async bytes=>{if(!pdfjs)pdfjs=await cdn.loadPdfJs();
     pdfjsDoc=await pdfjs.getDocument({data:bytes.slice()}).promise;return pdfjsDoc};
-   const renderPage=async(i,{quality:q=0.85,format='jpg'}={})=>{
+   const renderPage=async(i,{quality:q=0.85,format='jpg',grayscale=false}={})=>{
     const page=await pdfjsDoc.getPage(i+1);
     const scale=format==='jpg'?Math.min(2,0.8+q*1.4):2;
     const viewport=page.getViewport({scale});
     const canvas=document.createElement('canvas');
     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+    const ctx2=canvas.getContext('2d');
+    await page.render({canvasContext:ctx2,viewport}).promise;
+    if(grayscale){const img=ctx2.getImageData(0,0,canvas.width,canvas.height),d=img.data;
+     for(let k=0;k<d.length;k+=4){const g=0.299*d[k]+0.587*d[k+1]+0.114*d[k+2];d[k]=d[k+1]=d[k+2]=g;}
+     ctx2.putImageData(img,0,0);}
     const blob=await new Promise(r=>canvas.toBlob(r,format==='png'?'image/png':'image/jpeg',q));
     canvas.width=canvas.height=0;
     return{bytes:new Uint8Array(await blob.arrayBuffer()),ext:format};
@@ -1637,10 +1646,11 @@ function renderPdfTools(){
     else if(tool==='numerar')donePdf(await mod.numberPages(pdfLib,input.bytes,{start:+numStart.value||1}),f,'-numerado');
     else if(tool==='reparar'){const r=await mod.repairPdf(pdfLib,input.bytes);donePdf(r,f,'-reparado',` · antes ${mod.formatBytes(r.before)}`)}
     else if(tool==='comprimir'){
-     if(modeSel.value==='forte'){
+     if(modeSel.value==='forte'||modeSel.value==='bemleve'){
       await openPdfJs(input.bytes);
-      const r=await mod.compressStrong(pdfLib,input.bytes,{renderPage:(i,o)=>renderPage(i,{quality:q()}),quality:q(),onProgress,signal});
-      donePdf(r,f,'-comprimido',` · antes ${mod.formatBytes(r.before)} — página virou imagem, texto não selecionável`);
+      const r=await mod.lightenPdf(pdfLib,input.bytes,{level:modeSel.value==='bemleve'?'bemleve':'equilibrado',
+       grayscale:grayBox.checked,renderPage:(i,o)=>renderPage(i,o),onProgress,signal});
+      donePdf(r,f,'-bem-leve',` · antes ${mod.formatBytes(r.before)} — ${r.loss}${r.note?' · '+r.note:''}`);
      }else{
       const r=await mod.compressLight(pdfLib,input.bytes);
       donePdf(r,f,'-comprimido',` · antes ${mod.formatBytes(r.before)}${r.after>=r.before?' — não diminuiu: este PDF já estava enxuto':''}`);
@@ -1710,7 +1720,7 @@ function renderPdfTools(){
  });
  const stopBtn=button(t('y182','Parar'),()=>pdfTools.ctrl?.abort(),'secondary');
  const toolFields={
-  juntar:[],dividir:[groupsWrap],comprimir:[modeSel,qualityWrap],girar:[degreesWrap,rangesWrap],
+  juntar:[],dividir:[groupsWrap],comprimir:[modeSel,grayWrap,lightExplain,qualityWrap],girar:[degreesWrap,rangesWrap],
   organizar:[orderWrap,reverseWrap],remover:[rangesWrap],extrair:[rangesWrap],recortar:[cropWrap,rangesWrap],
   marca:[markWrap,rangesWrap],numerar:[numWrap],'pdf-imagens':[imgFmt,qualityWrap],'imagens-pdf':[],
   comparar:[secondInput],redigir:[termsWrap],reparar:[],
