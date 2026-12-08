@@ -150,9 +150,12 @@ async function toggleSkin(force){
  if(open&&!skinLoaded){
   skinLoaded=true;
   try{
-   const html=await(await fetch('funcionalidades.html')).text();
+   const res=await fetch('funcionalidades.html');
+   if(!res.ok)throw new Error('HTTP '+res.status);
+   const html=await res.text();
    const doc=new DOMParser().parseFromString(html,'text/html');
    const main=doc.querySelector('main');
+   if(!main)throw new Error('missing main');
    main.querySelector('.langbox')?.remove();
    skinEl.querySelector('.skin-body').append(...main.childNodes);
    paintSkin();
@@ -316,7 +319,7 @@ const ocrToggleNodes=()=>{const label=el('label');const toggle=el('input');toggl
  toggle.onchange=()=>state.ocrScanned=toggle.checked;
  label.append(toggle,document.createTextNode(' OCR das páginas escaneadas do livro (opcional, desligado por padrão)'));
  return [label,el('small','Só para PDF escaneado/só imagem, sem texto: reconhece o texto página a página neste aparelho (Tesseract). Pode levar minutos — cerca de meio minuto a um minuto por página no celular — e o texto reconhecido entra marcado para você conferir, porque OCR erra. Página com texto normal não passa por OCR.')] };
-function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function download(name,bytes,type){const a=el('a');a.href=URL.createObjectURL(new Blob([bytes],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)} // 4s: revogar cedo cancela download em mobile
 
 // Cofre Obsidian: biblioteca + grafo em Markdown ligado + Canvas,
 // num ZIP só, gerado no aparelho (assets/obsidian.js sob demanda).
@@ -1354,7 +1357,7 @@ const teacherOptions=()=>{if(!state.school||(!state.teacherKey&&!AI_PROVIDERS[st
 const multi=(()=>{const saved=(()=>{try{return JSON.parse(localStorage.getItem('tradutor-multilingue-v1')||'{}')}catch{return{}}})();
  return{open:false,query:'',selected:new Set(saved.selected||[]),school:new Set(saved.school||[]),
   free:Array.isArray(saved.free)?saved.free:[],redo:false,mod:null,cache:null,cacheKey:'',
-  loading:false,running:false,dom:null,results:[],donePdfs:new Map(),statusNote:'',log:[],startedAt:0,timer:null,doneUnits:0,totalUnits:0,langStartedAt:0,langDoneUnits:0,langTotalUnits:0,tokensSoFar:0,preview:null,previewOpen:true,terminalOpen:true}})();
+  loading:false,running:false,dom:null,results:[],donePdfs:new Map(),statusNote:'',log:[],startedAt:0,timer:null,doneUnits:0,totalUnits:0,langStartedAt:0,langDoneUnits:0,langTotalUnits:0,tokensSoFar:0,preview:null,previewOpen:true,terminalOpen:true,output:'zip',lighten:'off',grayscale:false,use:''}})();
 function saveMultiSelection(){try{localStorage.setItem('tradutor-multilingue-v1',
  JSON.stringify({selected:[...multi.selected],school:[...multi.school],free:multi.free}))}catch{}}
 const multiCatalog=()=>multi.mod?[...multi.mod.WORLD_LANGUAGES,...multi.free.filter(f=>!multi.mod.WORLD_LANGUAGES.some(l=>l.code===f.code))]:[];
@@ -1479,6 +1482,15 @@ function paintMulti(){
   row.schoolBox.disabled=!multi.selected.has(row.lang.code)||multi.running;
   row.box.disabled=multi.running;
  }
+ if(dom.sizeNote&&mod&&multi.cache&&multi.selected.size){
+  const est=mod.estimateSinglePdf({pages:multi.cache.pages.length,languages:multi.selected.size,
+   fileBytes:file?.size||0,lighten:multi.lighten});
+  dom.sizeNote.textContent=(multi.output==='single'
+   ?`PDF único estimado: ≈ ${est.totalPages} páginas, ${(est.sizeRange.min/1048576).toFixed(1)}–${(est.sizeRange.max/1048576).toFixed(1)} MB. `
+   :`ZIP estimado com ${multi.selected.size} PDFs. `)
+   +(est.warning?est.warning+' ':'')
+   +(multi.lighten!=='off'?'Tratamento local neste aparelho, sem mandar arquivo pra servidor; tamanho antes/depois vai no relatório.':'');
+ }else if(dom.sizeNote)dom.sizeNote.textContent='';
  if(dom.runBtn)dom.runBtn.disabled=multi.running;
  if(dom.stopBtn)dom.stopBtn.hidden=!multi.running;
 }
@@ -1516,12 +1528,13 @@ function renderMultiList(){
 function renderMultiMenu(){
  const box=el('details',null,'more-options multi-menu');
  box.open=multi.open;
- box.append(el('summary','Traduzir em várias línguas — um ZIP com um PDF por língua'));
+ box.append(el('summary','Traduzir em várias línguas — ZIP com um PDF por língua, ou um PDF só com todas'));
  const body=el('div',null,'multi-body');
  body.append(
+  el('small','Passo a passo: 1) suba o PDF no item 1 e cole sua chave no item 3. 2) Marque as línguas aqui e confira a estimativa de tokens e o total — nada é gasto ainda. 3) Escolha a saída: ZIP com um PDF por língua, ou um PDF só com todas. 4) Se quiser arquivo menor, escolha “deixar bem leve”. 5) Aperte o botão de traduzir e acompanhe timer, logs e prévia; no fim o arquivo baixa sozinho, com relatório. / Step by step: 1) upload the PDF and paste your key. 2) Tick languages and check the estimate — nothing is spent yet. 3) Choose ZIP or one single PDF. 4) Optionally make it light. 5) Press translate, watch timer/logs/preview, and the file downloads with a report.'),
   el('small','Marque as línguas (busque por nome ou código), veja a estimativa de tokens de cada uma e o total antes de gastar a chave, e baixe um ZIP só, com um PDF diagramado por língua e o relatório.'),
   el('small','Qualidade varia por língua e pela IA da sua chave. Tradução sem revisão de falante é experimental — confira antes de publicar.'),
-  el('small',`Catálogo com ${386} línguas selecionáveis (37 do projeto no topo; depois ISO 639 e línguas indígenas, regionais e históricas). Não achou? Adicione qualquer outra no campo livre.`),
+  el('small',`Catálogo com ${multi.mod?.WORLD_LANGUAGES?.length ?? 386} línguas selecionáveis (37 do projeto no topo; depois ISO 639 e línguas indígenas, regionais e históricas). Não achou? Adicione qualquer outra no campo livre.`),
   el('small','O glossário das referências vale só para a língua dele (a do item 4); nas outras, a tradução vai sem glossário forçado, para não impor termo de outra língua.'),
   el('small','Escola de agentes por língua (opcional): marque “escola” só nas traduções em que a IA forte deve corrigir o que a auditoria apontar. Precisa da segunda chave, no cartão acima.'),
   el('small','Estimativa em faixa, não número exato: glossário, memória local e loop verificar-corrigir mudam o gasto real. A faixa por língua mede o livro e o prompt; a saída real varia por língua.'));
@@ -1567,7 +1580,28 @@ function renderMultiMenu(){
  redoLabel.append(redoBox,document.createTextNode('Refazer também as línguas já prontas neste aparelho (gasta a chave de novo)'));
  const list=el('div',null,'multi-list');
  const showing=el('small');
- const runBtn=button('Traduzir nas línguas marcadas e baixar o ZIP',()=>startMulti());
+ const outLabel=el('label');const outBox=el('input');outBox.type='checkbox';
+ outBox.checked=multi.output==='single';
+ outBox.setAttribute('aria-label','Um PDF só com todas as línguas');
+ outBox.onchange=()=>{multi.output=outBox.checked?'single':'zip';paintMulti()};
+ outLabel.append(outBox,document.createTextNode(' Um PDF só com todas as línguas (divisória e marcador por língua; sem marcar, ZIP com um PDF por língua)'));
+ const lightSel=selectWithOptions('select',[['off','Não tratar o arquivo'],['leve','Deixar leve: texto selecionável, ganho pequeno'],['equilibrado','Deixar equilibrado: página vira imagem'],['bemleve','Deixar bem leve: imagem menor, texto não selecionável']]);
+ lightSel.value=multi.lighten;lightSel.setAttribute('aria-label','Deixar bem leve');
+ lightSel.onchange=()=>{multi.lighten=lightSel.value;paintMulti()};
+ const grayLabel=el('label');const grayBox=el('input');grayBox.type='checkbox';grayBox.checked=multi.grayscale;
+ grayBox.setAttribute('aria-label','Tons de cinza');
+ grayBox.onchange=()=>multi.grayscale=grayBox.checked;
+ grayLabel.append(grayBox,document.createTextNode(' Tons de cinza (perde a cor, ganha leveza)'));
+ const useInput=el('input');useInput.placeholder='Uso declarado (ex.: mandar no WhatsApp, imprimir) — recomendação local, sem gastar IA';
+ useInput.setAttribute('aria-label','Uso declarado para recomendar o nível de leveza');
+ useInput.oninput=debounce(async()=>{multi.use=useInput.value;const mod=await ensureMultiModule();
+  if(multi.use.trim()){multi.lighten=mod.lightenLevelForUse(multi.use);lightSel.value=multi.lighten;
+   multi.statusNote='Nível recomendado pela regra local a partir do uso: '+multi.lighten+'. Quem comprime é o tratamento neste aparelho, não a IA — nenhuma chamada foi gasta.';}
+  paintMulti()},200);
+ const sizeNote=el('small',null,'multi-size');sizeNote.setAttribute('aria-live','polite');
+ const explain1=el('small','Um PDF só com todas as línguas é prático para mandar um arquivo só, mas pode ficar gigante: é o livro inteiro repetido em cada língua. A estimativa de páginas e tamanho aparece aqui em cima antes de traduzir. Se ficar grande demais para o aparelho, o programa baixa o ZIP com um PDF por língua — nenhuma tradução se perde. / One PDF with every language is handy, but it can get huge: it is the whole book repeated per language. The page/size estimate shows above before translating; if it is too big for the device, you get the ZIP instead and nothing is lost.');
+ const explain2=el('small','“Deixar bem leve” trata o arquivo aqui mesmo, neste aparelho: o PDF não sai daqui e quem comprime é o tratamento local, não a IA. Leve mantém o texto selecionável; equilibrado e bem leve transformam a página em imagem menor. Leve demais borra a arte e o detalhe fino — a meta é qualidade boa para ler e imprimir, então se borrar, volte um nível. O tamanho antes/depois aparece no registro e no relatório. / “Make it light” treats the file right here on this device; nothing leaves it, and local treatment does the compressing, not the AI. Too light blurs the art — good reading/printing quality is the goal, so go back one level if it blurs. Before/after size shows in the log and report.');
+ const runBtn=button('Traduzir nas línguas marcadas e baixar',()=>startMulti());
  const stopBtn=button('Parar (as prontas ficam e o ZIP parcial baixa)',()=>{
   state.abort?.abort();multi.statusNote='Parando… as línguas prontas ficam e o ZIP parcial baixa.';paintMulti();
  },'secondary');
@@ -1587,9 +1621,9 @@ function renderMultiMenu(){
   button('Mostrar/ocultar terminal',()=>{multi.terminalOpen=!multi.terminalOpen;paintMultiPreview()},'secondary'),
   button('Mostrar/ocultar prévia da página',()=>{multi.previewOpen=!multi.previewOpen;paintMultiPreview()},'secondary'));
  panel.append(el('strong','IA trabalhando ao vivo'),timer,panelBtns,terminalBox,previewBox);
- body.append(status,total,search,bulk,freeRow,redoLabel,list,showing,runBtn,stopBtn,panel);
+ body.append(status,total,outLabel,explain1,lightSel,grayLabel,useInput,explain2,sizeNote,search,bulk,freeRow,redoLabel,list,showing,runBtn,stopBtn,panel);
  box.append(body);
- multi.dom={root:box,status,total,list,showing,allBox,runBtn,stopBtn,rows:[],timer,terminal,terminalBox,preview,previewBox};
+ multi.dom={root:box,status,total,list,showing,allBox,runBtn,stopBtn,rows:[],timer,terminal,terminalBox,preview,previewBox,sizeNote,outBox,lightSel};
  paintMultiTimer();paintMultiPreview();
  box.ontoggle=async()=>{
   multi.open=box.open;
@@ -1715,18 +1749,77 @@ async function startMulti(){
     file:doneEntry?mod.pdfFileName(file.name,item.lang):'',
     actual:doneEntry?.result?.actual||null};
   });
-  const report=mod.multiReport({bookName:file.name,rows});
-  const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
-  const zipName=`${file.name.replace(/\.pdf$/i,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'livro'}-varias-linguas.zip`;
-  multiLog(`ZIP montado: ${queue.done.length} PDFs + relatório estimativa × gasto; baixando ${zipName}`);
-  download(zipName,zipBytes,'application/zip');
-  stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+  let report=mod.multiReport({bookName:file.name,rows});
+  const base=file.name.replace(/\.pdf$/i,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'livro';
+  // Deixar bem leve: tratamento local, página por página, antes de
+  // montar a saída. Quem comprime é este aparelho, não a IA.
+  if(multi.lighten!=='off'&&queue.done.length){
+   const cdn=await load('cdn');const pdfLib=await cdn.loadPdfLib();
+   let pdfjs=null,doc=null;
+   const renderFor=async bytes=>{if(!pdfjs)pdfjs=await cdn.loadPdfJs();
+    try{await doc?.destroy()}catch{}
+    doc=await pdfjs.getDocument({data:bytes.slice()}).promise;
+    return async(i,{quality,grayscale})=>{
+     const page=await doc.getPage(i+1);
+     const scale=Math.min(2,0.6+quality*1.2);
+     const viewport=page.getViewport({scale});
+     const canvas=document.createElement('canvas');
+     canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+     const ctx=canvas.getContext('2d');
+     await page.render({canvasContext:ctx,viewport}).promise;
+     if(grayscale){const img=ctx.getImageData(0,0,canvas.width,canvas.height),d=img.data;
+      for(let k=0;k<d.length;k+=4){const g=0.299*d[k]+0.587*d[k+1]+0.114*d[k+2];d[k]=d[k+1]=d[k+2]=g;}
+      ctx.putImageData(img,0,0);}
+     const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',quality));
+     canvas.width=canvas.height=0;
+     return{bytes:new Uint8Array(await blob.arrayBuffer())};};};
+   for(const entry of queue.done){
+    const renderPage=multi.lighten==='leve'?null:await renderFor(entry.result.pdfBytes);
+    const r=await mod.lightenPdf(pdfLib,entry.result.pdfBytes,{level:multi.lighten,
+     grayscale:multi.grayscale,renderPage,signal:state.abort.signal});
+    entry.result.pdfBytes=r.bytes;
+    multiLog(`${entry.item.lang.code}: leve ${r.level} ${(r.before/1048576).toFixed(2)} MB -> ${(r.after/1048576).toFixed(2)} MB; ${r.loss}${r.note?' · '+r.note:''}`);
+    report+=`\n- ${entry.item.lang.code}: tratamento ${r.level} ${(r.before/1048576).toFixed(2)} MB -> ${(r.after/1048576).toFixed(2)} MB; ${r.loss}${r.note?' · '+r.note:''}`;
+   }
+  }
+  const estSingle=mod.estimateSinglePdf({pages:cache.pages.length,languages:queue.done.length,
+   fileBytes:file.size,lighten:multi.lighten});
+  if(multi.output==='single'&&queue.done.length&&estSingle.sizeBytes>500*1024*1024){
+   multiLog(`PDF único estimado em ${(estSingle.sizeBytes/1048576).toFixed(0)} MB (${estSingle.totalPages} páginas): não cabe com segurança neste aparelho. Baixando o ZIP com um PDF por língua; as traduções prontas não se perdem.`);
+   multi.output='zip';
+  }
+  if(multi.output==='single'&&queue.done.length){
+   try{
+    const cdn=await load('cdn');const pdfLib=await cdn.loadPdfLib();
+    const single=await mod.buildSinglePdf(pdfLib,{bookName:file.name,done:queue.done,report,
+     signal:state.abort.signal,
+     onProgress:({lang,pages})=>multiLog(`${lang}: entrou no PDF único (${pages} páginas até aqui)`)});
+    const pdfName=`${base}-todas-as-linguas.pdf`;
+    multiLog(`PDF único montado: ${single.pages} páginas, ${single.bookmarks} marcadores, ${(single.bytes.length/1048576).toFixed(2)} MB; baixando ${pdfName}`);
+    download(pdfName,single.bytes,'application/pdf');
+    multi.donePdfs.clear(); // libera os pdfBytes da aba assim que sai
+    stats('exportou',{tipo:'livro',formato:'pdf-unico-multilingue'});
+   }catch(e){
+    multiLog(`PDF único não coube aqui (${e.message}). Baixando o ZIP com um PDF por língua; nada se perdeu.`);
+    const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
+    download(`${base}-varias-linguas.zip`,zipBytes,'application/zip');
+    multi.donePdfs.clear();
+    stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+   }
+  }else{
+   const {zipBytes}=mod.buildMultiZip({bookName:file.name,done:queue.done,report});
+   const zipName=`${base}-varias-linguas.zip`;
+   multiLog(`ZIP montado: ${queue.done.length} PDFs + relatório estimativa × gasto; baixando ${zipName}`);
+   download(zipName,zipBytes,'application/zip');
+   multi.donePdfs.clear(); // libera os pdfBytes da aba assim que o ZIP sai
+   stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
+  }
   state.progress=100;
   const failedCount=queue.failed.filter(f=>f.reason!=='parado pela pessoa').length;
   if(cache.ocrNote)multiLog(cache.ocrNote.trim());
   state.status=queue.stopped
-   ?`Parado: baixei o ZIP parcial com ${queue.done.length} prontas e o relatório das faltantes. Aperte traduzir de novo para retomar só as que faltam, sem gastar de novo nas prontas desta sessão.`
-   :`ZIP baixado: ${queue.done.length} de ${items.length} línguas prontas (${failedCount} com falha no relatório, ${queue.skipped.length} já prontas puladas), com um PDF por língua e o relatório estimativa × gasto.`;
+   ?`Parado: baixei a saída parcial com ${queue.done.length} prontas e o relatório das faltantes. Aperte traduzir de novo para retomar só as que faltam, sem gastar de novo nas prontas desta sessão.`
+   :`Baixado: ${queue.done.length} de ${items.length} línguas prontas (${failedCount} com falha no relatório, ${queue.skipped.length} já prontas puladas), com o relatório estimativa × gasto.`;
  }catch(e){
   state.status=e.code==='aborted'||state.abort?.signal.aborted
    ?'Tradução parada por você. As línguas prontas ficam guardadas nesta sessão — aperte traduzir no menu de várias línguas para retomar.'

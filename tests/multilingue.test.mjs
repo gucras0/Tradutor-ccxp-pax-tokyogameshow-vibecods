@@ -164,7 +164,7 @@ assert.equal(pageTextFromTranslation('sem marcador', 1), '');
 const app = fs.readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 const css = fs.readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-assert.match(app, /Traduzir em várias línguas — um ZIP com um PDF por língua/);
+assert.match(app, /Traduzir em várias línguas — ZIP com um PDF por língua, ou um PDF só com todas/);
 assert.match(app, /moreOptions\('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',renderMultiMenu\(\)/);
 assert.match(app, /Todas as línguas/);
 assert.match(app, /Escola em todas/);

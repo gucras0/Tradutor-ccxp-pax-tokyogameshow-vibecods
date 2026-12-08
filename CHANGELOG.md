@@ -1,3 +1,8 @@
+## Revisão do Gemini + PDF único + bem leve + KISS etapa por etapa (08/12/2026)
+
+- Cinco achados do Gemini conferidos no código real e corrigidos (campo de chave da Sala é no repo dela; aqui: skin valida resposta/estrutura e catálogo multilíngue com ordenação determinística, 386 travado em teste). Sugestões dele já existiam em substância e não foram duplicadas; descartados registrados no diário.
+- Menu multilíngue ganha opção **um PDF só com todas as línguas** (divisória e marcador por língua, relatório no fim, estimativa de páginas/tamanho antes, ZIP como alternativa se não couber) e **deixar bem leve** local (níveis, tons de cinza opcional, antes/depois, perda dita na tela; quem comprime é o aparelho, não a IA). Explicações em linguagem simples onde a pessoa decide, passo a passo, KISS no aplicativo inteiro. Pt/en nesta fase; tradução total no fechamento. Checklist de campo Android real no diário — não validado aqui.
+
 ## Versão 1.1 em desenvolvimento — menu de várias línguas, catálogo amplo e IA ao vivo (08/12/2026)
 
 - **Ritual novo, vale a rodada inteira:** o produto em desenvolvimento é a **versão 1.1**; `labs44` é só build/cache interno, não versão final. Durante o desenvolvimento, documentação e textos novos só em **português e inglês**; a tradução total para as 37 línguas e a versão final só entram no ritual “fechamos o produto”. Traduções existentes intactas; nas outras 34 línguas, as 56 chaves novas da interface levam fallback em inglês (paridade de chaves sem fingir tradução). Diário didático novo em `docs/diario-de-desenvolvimento.md` (pt/en).
