@@ -712,3 +712,56 @@ rebuilt afterwards so the snapshot stays uniform. Test: check that all
 acknowledgement is not an endorsement nor a guarantee a review happened;
 the Grok review happens when the author pastes the prompt. Next step:
 publish with the 1.1 round and record the review's return when it comes.
+
+## 08/12/2026 — Commit só no final: regra nova e a verdade desta publicação
+
+**PT:** Decisão do autor, registrada nesta data: **segurar local, testar e
+publicar um commit só por repositório/branch, no final**. A verdade desta
+rodada, sem fingir: a mensagem chegou **depois** de a publicação já ter
+começado picada, então o histórico não foi reescrito. Por quê picado: a
+primeira tentativa de enviar o site inteiro de uma vez (260 arquivos,
+6,7 MB) foi recusada pelo servidor com HTTP 413 (corpo grande demais); o
+teto prático encontrado foi cerca de 2,7 MB por envio. Resultado exato no
+Tradutor: **27 commits de envio** (3 do site/docs + 6 por plataforma de
+pacote em base64: linux, windows, macos, opensuse) **+ 1 commit** com
+este registro e a correção do CHANGELOG = **28 commits** nesta rodada. Na
+Sala: **1 commit só** (37 READMEs), como a regra manda. Alternativa de
+reescrever o histórico para juntar tudo num commit: rejeitada pelo autor
+(“não reescrever histórico; relatar verdade”) e porque force-push apagaria
+o registro do que aconteceu. Consequência assumida: os snapshots antigos
+`labs43` em base64 (71 arquivos nas quatro pastas) **continuam no remoto**
+por enquanto — a ferramenta de deleção apaga um arquivo por commit, e 71
+commits de deleção violariam a regra nova muito mais do que o snapshot
+velho incomoda; `SHA256SUMS` e READMEs apontam para os pacotes novos
+`1.1.0+labs44`, e os velhos ficam órfãos, sem link. A entrada anterior e o
+CHANGELOG diziam que os substituídos sairiam/saíram: fica corrigido aqui e
+lá. Próximo passo: remoção dos órfãos numa operação única quando houver
+ferramenta para isso, e daqui em diante commit só no final — se o limite
+obrigar partir base64, o número exato e o porquê vão no relatório e neste
+diário, sem fingir commit único.
+
+**EN:** The author's decision, recorded on this date: **hold locally, test,
+and publish a single commit per repository/branch, at the end**. The truth
+of this round, without pretending: the message arrived **after** publishing
+had already started in pieces, so history was not rewritten. Why in
+pieces: the first attempt to send the whole site at once (260 files,
+6.7 MB) was refused by the server with HTTP 413 (body too large); the
+practical ceiling found was about 2.7 MB per upload. Exact result in the
+Translator: **27 upload commits** (3 for site/docs + 6 per base64 package
+platform: linux, windows, macos, opensuse) **+ 1 commit** with this record
+and the CHANGELOG correction = **28 commits** in this round. In the
+Classroom: **a single commit** (37 READMEs), as the rule requires. The
+alternative of rewriting history to join everything into one commit:
+rejected by the author (“do not rewrite history; report the truth”) and
+because force-push would erase the record of what happened. Owned
+consequence: the old `labs43` base64 snapshots (71 files in the four
+folders) **remain on the remote** for now — the deletion tool deletes one
+file per commit, and 71 deletion commits would violate the new rule far
+more than the old snapshot bothers anyone; `SHA256SUMS` and the READMEs
+point to the new `1.1.0+labs44` packages, and the old ones sit orphaned,
+unlinked. The previous entry and the CHANGELOG said the replaced ones
+would leave/had left: corrected here and there. Next step: remove the
+orphans in a single operation when a tool for that exists, and from now on
+commit only at the end — if the limit forces splitting base64, the exact
+number and the reason go in the report and in this diary, without faking a
+single commit.
