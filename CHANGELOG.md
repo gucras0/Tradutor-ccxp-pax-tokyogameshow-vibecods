@@ -1,3 +1,10 @@
+## ?v=labs20 — Tradução primeiro, resto opcional ON/OFF (08/12/2026)
+
+- O site funciona e a tradução vem primeiro: IA Labs/experimental (partida voxel, Golly, stream) começa OFF a cada abertura, mesmo colando a API; só liga no ON/OFF. Música da banda e capas de fundo ganharam ON/OFF próprio nos créditos (escolha guardada no aparelho). Escola de agentes, skin com historinha e estatísticas já eram opcionais.
+- Botão **Parar tradução** no progresso do topo: cancela a chamada em andamento (AbortController) em livro, mangá e legenda; as partes prontas ficam guardadas para continuar depois.
+- Ollama sem chave não é mais barrado no botão amarelo (o campo aceitava, o início pedia chave).
+- Cache offline completo: fontkit e fontes Noto (Unicode + hebraico) no pré-cache do service worker e pacotes do Tesseract (tessdata) no cache de execução.
+
 ## 2026-12-08 — labs19: fonte Unicode no PDF + testes de impressão
 
 ## ?v=labs19 — Conectar local-ia, cache de fontes, fase 6, atalho (08/12/2026)

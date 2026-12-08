@@ -77,7 +77,7 @@ assert.ok(app.includes('Servidor Minecraft')&&app.includes('Bot Golly'));
 console.log('lateral-servidor-bots-golly.test OK');
 
 // experimental começa off
-assert.ok(app.includes("localStorage.getItem('tradutor-voxel-on')==='1'"),'experimental começa off');
+assert.ok(app.includes('matchOn:false'),'experimental OFF a cada abertura');
 assert.ok(!app.includes("tradutor-voxel-on')!=='0'"),'sem default ligado');
 
 // um campo só: empresa detectada pelo formato da chave

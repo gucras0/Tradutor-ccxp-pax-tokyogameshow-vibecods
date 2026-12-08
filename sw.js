@@ -24,7 +24,7 @@ const CORE = ['.', 'index.html', 'funcionalidades.html', 'manifest.webmanifest',
 const SHELL = [...CORE,
   'assets/moema-1-chegada.svg', 'assets/moema-2-sala.svg', 'assets/moema-3-cozinha.svg',
   'assets/moema-4-quarto.svg', 'assets/moema-5-saida.svg', 'assets/moema-estatisticas.svg'];
-const CDN_CORE = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm'];
+const CDN_CORE = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm', 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf'];
 async function precache(full = false) {
   const cache = await caches.open(CACHE);
   let cached = 0;
@@ -51,7 +51,7 @@ self.addEventListener('message', e => {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET') return;
-  if (u.hostname === 'cdn.jsdelivr.net') {
+  if (u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'tessdata.projectnaptha.com') {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       if (res.ok || res.type === 'opaque') {
         const c = res.clone();

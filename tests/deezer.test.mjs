@@ -22,7 +22,7 @@ assert.doesNotMatch(src, /DEEZER|deezer/, 'sem Deezer morto');
 assert.doesNotMatch(src, /'scroll'|'wheel'/, 'sem listener de scroll/wheel');
 assert.doesNotMatch(src, /requestIdleCallback/, 'sem idle: clique antes do ready perdia o gesto e o som');
 assert.match(src, /removeEventListener/, 'listeners saem após desmutar');
-assert.doesNotMatch(src, /pauseVideo/, 'nada pausa o fundo');
+assert.equal((src.match(/pauseVideo/g)||[]).length,1,'só o ON/OFF da música pausa o fundo');assert.match(src,/setEnabled/,'música opcional ON/OFF');
 assert.match(src, /music-bg/, 'bolha fundo');
 console.log('deezer.test.mjs OK — um player só: fundo YouTube automático, últimos 3 álbuns');
 // Bolha do player: canto discreto, menor, não cobre diálogo/botões (retrato).

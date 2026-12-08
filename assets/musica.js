@@ -26,7 +26,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   bg.title = "Rubik's Cube Human Rights — música de fundo";
   (bgMount || doc.getElementById('credits-end') || doc.body)?.append(bg); // rodapé persistente fora do diálogo re-renderizado
   let player = null, ready = false, playing = false, skips = 0, loaded = false;
-  let wantSound = interacted, soundOn = false, watchdog = null;
+  let wantSound = interacted, soundOn = false, watchdog = null, enabled = true;
   function confirmSound() {
     if (soundOn || !wantSound || !ready || !player) return;
     if (playing && player.isMuted?.() === false) {
@@ -42,8 +42,8 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
     win.setTimeout?.(confirmSound, 400);
     win.setTimeout?.(confirmSound, 1200);
   }
-  function ensurePlaying() { // nunca fica pausado: mudo antes do clique, som depois
-    if (!ready || !player) return;
+  function ensurePlaying() { // nunca fica pausado (se ligada): mudo antes do clique, som depois
+    if (!enabled || !ready || !player) return;
     const st = player.getPlayerState?.();
     playing = st === win.YT?.PlayerState?.PLAYING;
     if (playing || st === win.YT?.PlayerState?.BUFFERING) { confirmSound(); return; }
@@ -96,12 +96,12 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   // Qualquer clique/tecla: primeiro desmuta; se não confirmar, o
   // próximo clique tenta de novo. Confirmado o som, listeners saem e
   // clique nenhum pausa/troca/move a música.
-  const onInteract = () => { interacted = true; wantSound = true; unmute(); startWatchdog(); };
+  const onInteract = () => { if (!enabled) return; interacted = true; wantSound = true; unmute(); startWatchdog(); };
   for (const ev of ['pointerdown','keydown','click'])
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
 
   load(); // já na abertura: pronto antes do primeiro clique
-  return { load,
+  return { load, setEnabled(on) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} } else { load(); ensurePlaying(); } }, get enabled() { return enabled; },
     get ready() { return ready; }, get playing() { return playing; },
     get interacted() { return interacted; }, get soundOn() { return soundOn; } };
 }
