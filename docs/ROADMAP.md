@@ -37,6 +37,8 @@ Padrão utilitário direto, sem historinha; a visual novel é skin opcional no r
 
 - [x] **Fase 5 — Guerrilha:** rodízio de APIs quando uma bate no limite (429 passa pra próxima, erro de chave não gira), intervalo de checagem de patch (7 dias por padrão), higiene do armazenamento local (relatório de itens velhos/grandes, sem apagar sozinho) e calibração da estimativa pelo uso real (fator limitado, sem inventar preço).
 
+- [x] **Fase 6 — Offline e gráfica:** prontidão offline conferida arquivo a arquivo, tabela longa dividida repetindo o cabeçalho, miolo fechado em cadernos (4/8/16/32 páginas com brancos contados), capa com lombada calculada por páginas e gramatura, revisor local (palavra repetida, espaço duplo, pontuação, maiúscula, parêntese aberto) e cognatos falsos EN→PT apontados com a grafia certa.
+
 O que resta não é fase nova: teste com chave real no Android da comunidade e correção de tickets.
 
 ## Roadmap completo

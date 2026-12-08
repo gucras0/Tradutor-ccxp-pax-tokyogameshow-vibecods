@@ -182,5 +182,6 @@ Mboraheí aty jazz oapóba mboraheí CARNAVAL rehegua ha kuatia anga reko RPG LE
 - [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
 - [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
 - [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
+- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)

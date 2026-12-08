@@ -1,0 +1,14 @@
+import assert from 'node:assert';
+import {offlineReadiness,splitTable,mioloPadding,coverSpineMm,coverSizeMm,revisor,checkCognates} from '../assets/fase6.js';
+assert.deepEqual(offlineReadiness(['a','b'],['a','b','c']).missing,['c']);
+assert.equal(offlineReadiness(['a'],['a']).ready,true);
+const chunks=splitTable([['H'],...Array.from({length:25},(_,i)=>[i])],10);
+assert.equal(chunks.length,3);assert.ok(chunks.every(c=>c[0][0]==='H'),'cabeçalho repete');
+assert.deepEqual(mioloPadding(146,16),{pages:146,signature:16,total:160,blanks:14,signatures:10});
+assert.equal(coverSpineMm(200,80),10);assert.equal(coverSizeMm({pages:200}).widthMm,148*2+10+6);
+const iss=revisor('O o herói  chegou . depois saiu (sem fechar');
+assert.ok(iss.some(i=>i.includes('repetida'))&&iss.some(i=>i.includes('duplo'))&&iss.some(i=>i.includes('pontuação'))&&iss.some(i=>i.includes('minúscula'))&&iss.some(i=>i.includes('sem fechar')),iss.join('|'));
+assert.deepEqual(revisor('Texto limpo. Tudo certo!'),[]);
+assert.ok(checkCognates('He actually left','Ele atualmente saiu')[0].includes('na verdade'));
+assert.deepEqual(checkCognates('He actually left','Ele na verdade saiu'),[]);
+console.log('fase6 ok');
