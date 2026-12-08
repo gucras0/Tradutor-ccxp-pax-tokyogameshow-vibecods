@@ -23,15 +23,47 @@ assert.deepEqual(rtlCssIssues(read('../assets/app.css')),[]);
 // 4 skew real + axe-lite real
 const skew=versionSkew({'index.html':read('../index.html'),'assets/app.js':read('../assets/app.js')});
 assert.equal(skew.ok,true,JSON.stringify(skew.found));
-assert.equal(versionSkew({a:'x?v=labs1',b:'y?v=labs2'}).ok,false);
+assert.equal(versionSkew({a:'x.js?v=labs1',b:'y.js?v=labs2'}).ok,false);
 const axe=axeLite({html:read('../index.html'),css:read('../assets/app.css')});
 assert.deepEqual(axe.issues,[],axe.issues.join(';'));
 // 5 memória: cleanup mesmo no erro; reparo só cache
 let cleaned=0,destroyed=0;
 await assert.rejects(withCleanup({cleanup:()=>cleaned++,destroy:async()=>destroyed++},async()=>{throw new Error('boom')}));
 assert.deepEqual([cleaned,destroyed],[1,1]);
-const deleted=[];const r=await repairCache({keys:async()=>['a','b'],delete:async n=>{deleted.push(n);return true}});
-assert.deepEqual(r.deleted,['a','b']);
+const deleted=[];const r=await repairCache({keys:async()=>['app-a','app-b','outro-c'],delete:async n=>{deleted.push(n);return true}},['app-']);
+assert.deepEqual(r.deleted,['app-a','app-b']);
+
+// 6 regressões da revisão externa do qualidade.js
+// i18n: ja/zh/th sem espaço não é palavra gigante; placeholder e protótipo
+assert.equal(i18nAudit({pt:{a:'Olá {0}'},ja:{a:'\u3053\u3093\u306b\u3061\u306f\u4e16\u754c\u3053\u3093\u306b\u3061\u306f\u4e16\u754c\u3053\u3093\u306b\u3061\u306f\u4e16\u754c\u3053\u3093\u306b\u3061\u306f\u4e16\u754c\u3053\u3093\u306b\u3061\u306f\u4e16\u754c {0}'},th:{a:'\u0e2a\u0e27\u0e31\u0e2a\u0e14\u0e35\u0e0a\u0e32\u0e27\u0e42\u0e25\u0e01'.repeat(6)+' {0}'}},'pt').ok,true,'CJK/thai sem falso positivo');
+assert.match(i18nAudit({pt:{a:'Olá {0} {1}'},en:{a:'Hello {0}'}},'pt').issues.join(' '),/placeholders/,'placeholder faltando barra');
+assert.match(i18nAudit({pt:{constructor:'x'},en:{}},'pt').issues.join(' '),/falta constructor/,'hasOwn, não protótipo');
+// skew: link externo não é versão; arquivo local divergente barra
+assert.equal(versionSkew({a:'youtube.com/watch?v=abc123 app.js?v=labs1',b:'app.css?v=labs1'}).ok,true);
+assert.equal(versionSkew({a:'app.js?v=labs1',b:'app.css?v=labs2'}).ok,false);
+// axe: data-alt não é alt; alt vazio vale; tabindex aspas simples; comentário não conta; outline:none barra
+assert.match(axeLite({html:'<img data-alt="x" aria-live="polite">',css:':focus-visible{}'}).issues.join(' '),/img sem alt/);
+assert.deepEqual(axeLite({html:'<img alt aria-live="polite">',css:':focus-visible{outline:3px solid red}'}).issues,[]);
+assert.match(axeLite({html:"<div tabindex='1' aria-live='polite'></div>",css:':focus-visible{}'}).issues.join(' '),/tabindex positivo 1/);
+assert.match(axeLite({html:'<!-- aria-live -->',css:':focus-visible{}'}).issues.join(' '),/sem aria-live/);
+assert.match(axeLite({html:'<div aria-live="polite"></div>',css:':focus-visible{} a:focus{outline:none}'}).issues.join(' '),/outline apagado/);
+// rtl: text-align/float/border-left-width/canto; comentário ignorado
+assert.equal(rtlCssIssues('/* margin-left:1px */ a{margin-inline-start:1px}').length,0);
+assert.equal(rtlCssIssues('a{text-align:left;float:right;border-left-width:1px;border-top-left-radius:2px}').length,4);
+// storage: já persistido não chama persist() (prompt do Firefox)
+let persistCalls=0;const q2=await ensureStorage({storage:{persisted:async()=>true,persist:async()=>{persistCalls++;return true},estimate:async()=>({quota:1e9,usage:1e8})}},1e6);
+assert.equal(persistCalls,0);assert.equal(q2.persisted,true);
+// golden: corpo decide (colisão de hash não passa); hash-only sem undefined
+assert.equal(compareGolden({hash:'aaaa',body:'[1]',pages:1,lines:1},{hash:'aaaa',body:'[2]',pages:1,lines:1}).ok,false,'corpo diferente barra mesmo com hash igual');
+assert.doesNotMatch(compareGolden({hash:'aaaa'},{hash:'bbbb'}).diff.join(' '),/undefined/);
+// cleanup espera a Promise antes do destroy
+const order=[];await withCleanup({cleanup:async()=>{await new Promise(r=>setTimeout(r,5));order.push('cleanup')},destroy:async()=>order.push('destroy')},async()=>{});
+assert.deepEqual(order,['cleanup','destroy']);
+// reparo só apaga o próprio app na origem compartilhada; sem prefixo, nada
+const del2=[];const r2=await repairCache({keys:async()=>['sala-agentes-labs1','tradutor-livros-rpg-labs1','outro'],delete:async n=>{del2.push(n);return true}},['sala-agentes-']);
+assert.deepEqual(r2.deleted,['sala-agentes-labs1']);assert.deepEqual(r2.kept,['tradutor-livros-rpg-labs1','outro']);
+assert.deepEqual((await repairCache({keys:async()=>['sala-agentes-labs1'],delete:async()=>true})).deleted,[]);
+
 console.log('qualidade-avancada ok',audit.languages,'línguas',audit.keys,'chaves golden',g.hash);
 // 6 caos + retomada idempotente: 429/timeout no meio, reabre e retoma
 // sem gastar chamada repetida nas partes prontas.

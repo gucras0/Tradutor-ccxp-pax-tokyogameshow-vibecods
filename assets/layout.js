@@ -1029,6 +1029,11 @@ export function preflightFromPlan(doc, built, options = {}) {
   else add('sangria', 'ok', print.bleedMm
     ? `Sangria ${print.bleedMm}mm${print.cropMarks ? ' + marcas de corte' : ''}, TrimBox ${print.trimBox ? 'presente' : 'ausente'}, BleedBox ${print.bleedBox ? 'presente' : 'ausente'} (folha ${Math.round(geo.mediaWidth)}x${Math.round(geo.mediaHeight)}pt, trim ${Math.round(geo.trimWidth)}x${Math.round(geo.trimHeight)}pt).`
     : 'Sem sangria/marcas (perfil digital/caseira/booklet).');
+  // Tofu: caractere fora do WinAnsi precisa da fonte Unicode embutida
+  const tofu = [...new Set(textLines.flatMap(l => tofuChars(l.text)))];
+  if (tofu.length)
+    add('tofu', 'aviso', `Caracteres fora da fonte padrão (${tofu.slice(0, 20).join(' ')}${tofu.length > 20 ? '…' : ''}): saem na fonte Unicode embutida (Noto); sem ela virariam '?' no papel. Confira a prévia antes de imprimir.`);
+  else add('tofu', 'ok', 'Nenhum caractere fora da fonte padrão (sem risco de tofu).');
   // Preto puro
   add('preto', print.pureBlack ? 'ok' : 'aviso', print.pureBlack
     ? 'Miolo em preto puro grayscale(0).'
@@ -1653,9 +1658,16 @@ export function normalizeRgb(c, rgbFn) {
 export function needsUnicodeRun(text = '') {
   return /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));
 }
+// Tofu: caractere que a fonte padrão não desenha viraria '?' no papel.
+// Lista os distintos p/ o preflight avisar (a fonte Unicode Noto cobre
+// guarani/tupi/sumério; sem ela carregada, é aqui que aparece).
+export function tofuChars(text = '') {
+  return [...new Set([...String(text).normalize('NFC')]
+    .filter(ch => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(ch)))];
+}
 // Helvetica padrão é WinAnsi: troca o que ela não desenha em vez de quebrar.
 export function safeText(text = '') {
-  return String(text)
+  return String(text).normalize('NFC')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '-').replace(/–/g, '-')
     .replace(/…/g, '...').replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
 }

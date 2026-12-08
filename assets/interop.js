@@ -1,9 +1,11 @@
 // Interoperabilidade CAT: XLIFF 1.2 / TMX 1.4 / TBX — importar e exportar
 // memória de tradução e glossário nos formatos que as outras ferramentas
-// leem. Tudo no navegador, sem servidor.
-const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+// leem. Tudo no navegador, sem servidor: glossário e memória ficam
+// só neste aparelho; TMX/TBX só sai se a pessoa baixar o arquivo.
+const nfc=s=>String(s||'').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'");
+const esc=s=>nfc(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 const unesc=s=>String(s||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
-const stripTags=s=>unesc(String(s||'').replace(/<[^>]+>/g,'')).trim();
+const stripTags=s=>nfc(unesc(String(s||'').replace(/<[^>]+>/g,'')).trim());
 export function exportXliff(segments,{sourceLang='en',targetLang='pt-BR'}={}){
  const units=(segments||[]).map((s,i)=>`    <trans-unit id="${i+1}"><source>${esc(s.source)}</source><target>${esc(s.translation)}</target></trans-unit>`).join('\n');
  return `<?xml version="1.0" encoding="UTF-8"?>\n<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">\n  <file original="tradutor" source-language="${esc(sourceLang)}" target-language="${esc(targetLang)}" datatype="plaintext">\n    <body>\n${units}\n    </body>\n  </file>\n</xliff>\n`;

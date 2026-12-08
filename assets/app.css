@@ -330,5 +330,5 @@ html.a11y-contraste .board-card{border:2px solid #000}
 .top-progress{order:-1;display:flex;align-items:center;gap:8px;padding:4px 10px;background:#17243d;color:#f4c542}
 .top-progress[hidden]{display:none}
 .top-progress progress{flex:1;height:10px;margin:0}
-.top-progress small{font-weight:700;min-width:3ch;text-align:right}
+.top-progress small{font-weight:700;min-width:3ch;text-align:end}
 @media(max-width:560px){.top-progress{padding:2px 8px}.top-progress progress{height:8px}#dialogue{padding-top:8px}}

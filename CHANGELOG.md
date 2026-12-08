@@ -1,3 +1,8 @@
+## ?v=labs26 — Qualidade revisada + língua indígena (08/12/2026)
+
+- Revisão externa do `qualidade.js` aplicada (mesmo arquivo da Sala): ja/zh/th sem falso positivo, placeholders entre línguas, reparo só do cache deste app, cleanup aguardado, skew só local, axe-lite e RTL completos, storage sem prompt repetido, golden pelo corpo.
+- Língua indígena: NFC em memória, glossário e TMX/TBX (NFD casa com NFC), puso em qualquer variante (ʼ ʻ ’ `) casa como o mesmo glotal, preflight avisa tofu (caractere fora da fonte padrão sai na Unicode embutida, sem virar '?' calado) e glossário/memória seguem só neste aparelho — TMX só sai se a pessoa baixar o arquivo.
+
 ## ?v=labs24 — Fases 7–8: packs e testes de fogo (08/12/2026)
 
 - Pack comunitário exportar/importar em Mais opções (glossário + memória + diagramação, sem o PDF protegido).
