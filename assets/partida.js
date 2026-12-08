@@ -142,3 +142,36 @@ export function drawMatch(ctx,match,{width=640,height=360,camera='cinema',tick=0
  ctx.fillText(`${match.blocks.length} blocos · camada ${match.layer+1}`,12,20);
  return true;
 }
+
+// Antes da partida: tutorial que ensina as agentes a jogar e teste
+// de carga local. Tudo encenação no aparelho, sem IA extra.
+export const TUTORIAL_STEPS=[
+ ['planejar','Aula 1 — olhar a planta: glossário manda, cada camada tem dona.'],
+ ['traduzir','Aula 2 — assentar bloco só com progresso real, sem fingir.'],
+ ['auditar','Aula 3 — conferir a camada: termo fugiu, volta gentil.'],
+ ['corrigir','Aula 4 — errou, aprende com reforço positivo, sem punição.'],
+ ['pronto','Aula 5 — formatura da camada: coraçãozinho e próxima obra.']];
+export function runTutorial(match=createMatch()){
+ for(const [phase,line] of TUTORIAL_STEPS){
+  matchEvent(match,{phase,part:match.tick+1,total:TUTORIAL_STEPS.length,
+   progress:(match.tick+1)/TUTORIAL_STEPS.length*100});
+  const agent=MATCH_AGENTS[match.agent];
+  match.chat=[{agent:agent[1],color:agent[2],text:line},...match.chat].slice(0,6);
+ }
+ return match;
+}
+// Teste de carga: simula muitas partidas/eventos e mede se o motor
+// aguenta sem travar a tradução. Chat e eventos ficam com teto.
+export function loadTest({matches=50,eventsPerMatch=40}={}){
+ const start=Date.now();let blocks=0,chat=0;
+ for(let i=0;i<matches;i++){
+  const m=createMatch();
+  for(let j=0;j<eventsPerMatch;j++)
+   matchEvent(m,{phase:['planejar','traduzir','auditar','corrigir'][j%4],
+    part:j+1,total:eventsPerMatch,progress:(j+1)/eventsPerMatch*100});
+  blocks+=m.blocks.length;chat+=m.chat.length;
+ }
+ const ms=Date.now()-start;
+ return {matches,events:matches*eventsPerMatch,blocks,chat,ms,
+  ok:ms<2000&&chat<=matches*6};
+}

@@ -1,17 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=partida1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=partida1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=partida1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=partida1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=partida1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=partida1';
-import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS} from './partida.js?v=partida1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=partida1';
+import {AI_PROVIDERS} from './providers.js?v=partida2';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=partida2';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=partida2';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=partida2';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=partida2';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=partida2';
+import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest} from './partida.js?v=partida2';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=partida2';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=partida1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=partida2`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -29,7 +29,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=partida1').then(({CAPAS})=>{
+ import('./capas.js?v=partida2').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -275,7 +275,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=partida1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=partida2')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1445,7 +1445,7 @@ function renderAgents(){
 // assiste (plano reforçado aparece mais no replay), sessão baixável
 // e texto pronto pro YouTube da pessoa. Encenação local, sem IA extra.
 function renderMatch(){
- const m=state.match;if(!state.agents.active&&!m.events.length)return null;
+ const m=state.match; // visível antes da partida: tutorial e carga primeiro
  const card=el('div',null,'card match-card');
  card.append(el('strong','Partida ao vivo: elas construindo enquanto traduz'));
  card.append(el('small','Cada parte traduzida vira camada do prédio. A conversa é encenação local das agentes — sem chamada de IA extra e sem gastar sua chave.'));
@@ -1486,7 +1486,10 @@ function renderMatch(){
  const dlSession=button('Baixar sessão',()=>download('escola-partida-sessao.json',new TextEncoder().encode(JSON.stringify(session(),null,2)),'application/json'));
  const dlYoutube=button('YouTube: título e descrição',()=>download('escola-partida-youtube.txt',new TextEncoder().encode(matchYoutubeText(session())),'text/plain;charset=utf-8'));
  replay.className='secondary';dlSession.className='secondary';dlYoutube.className='secondary';
- row2.append(replay,dlSession,dlYoutube);card.append(row2);
+ const tutorial=button('Tutorial: ensinar a jogar',()=>{runTutorial(m);state.status='Tutorial feito: elas aprenderam a jogar antes da partida.';render()});
+ const carga=button('Teste de carga',()=>{const r=loadTest();state.status=`Teste de carga: ${r.matches} partidas, ${r.events} eventos em ${r.ms} ms — ${r.ok?'aguenta sem travar a tradução':'pesado neste aparelho'}.`;render()});
+ tutorial.className='secondary';carga.className='secondary';
+ row2.append(tutorial,carga,replay,dlSession,dlYoutube);card.append(row2);
  return card;
 }
 
@@ -1754,7 +1757,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=partida1',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=partida2',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

@@ -92,7 +92,7 @@ export const isRtlCode=code=>['he','ar','fa','ur'].includes(code.slice(0,2));
 // das páginas: dicionário vazio, texto original. Falha de rede/offline
 // sem cache: volta vazio e a página fica em português, sem quebrar.
 const dictionaries=new Map();
-export async function loadDictionary(code,{base='assets/i18n/',version='partida1',fetchFn=fetch}={}){
+export async function loadDictionary(code,{base='assets/i18n/',version='partida2',fetchFn=fetch}={}){
  if(code==='pt-BR')return {};
  if(dictionaries.has(code))return dictionaries.get(code);
  try{
@@ -106,7 +106,7 @@ export async function loadDictionary(code,{base='assets/i18n/',version='partida1
 // pt→tradução inteiro — botão, ajuda, placeholder e status estático,
 // não só os rótulos principais. Carregada uma vez, sob demanda.
 let sourceLabels=null;
-export async function loadSourceLabels({base='assets/i18n/',version='partida1',fetchFn=fetch}={}){
+export async function loadSourceLabels({base='assets/i18n/',version='partida2',fetchFn=fetch}={}){
  if(sourceLabels)return sourceLabels;
  try{
   const res=await fetchFn(`${base}keys.json?v=${version}`);

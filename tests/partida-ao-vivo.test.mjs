@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { createMatch, matchEvent, matchIdle, applyFeedback, pickCamera,
-  matchSession, matchYoutubeText, drawMatch, agentAtPoint, MATCH_AGENTS, CAMERA_MODES }
+  matchSession, matchYoutubeText, drawMatch, agentAtPoint, runTutorial, loadTest, TUTORIAL_STEPS, MATCH_AGENTS, CAMERA_MODES }
   from '../assets/partida.js';
 
 // 11 agentes da escola, cada uma com seu usuário na partida
@@ -60,4 +60,10 @@ assert.ok(CAMERA_MODES.includes('isometrico') && CAMERA_MODES.includes('mosca'))
 assert.equal(agentAtPoint(640*.08, 360*.86), 0);
 assert.equal(agentAtPoint(640*.92, 360*.86), 10);
 assert.equal(agentAtPoint(320, 40), -1);
+// Tutorial antes da partida + teste de carga
+const tut=runTutorial(createMatch());
+assert.equal(tut.done,true);assert.ok(tut.chat[0].text.includes('Aula'));
+assert.equal(TUTORIAL_STEPS.length,5);
+const carga=loadTest({matches:20,eventsPerMatch:40});
+assert.equal(carga.events,800);assert.equal(carga.ok,true);
 console.log('partida ao vivo ok — obra, conversa, câmera, feedback, sessão');
