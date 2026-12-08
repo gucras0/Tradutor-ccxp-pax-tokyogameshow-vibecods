@@ -1,3 +1,8 @@
+## labs54 — 08/12/2026
+
+- Provedor Qwen/Bailian (Alibaba Model Studio): cole a chave com `qwen:` na frente (chave DashScope começa com `sk-`, igual a outras empresas — sem prefixo não se adivinha). Endpoint internacional OpenAI-compatível (Singapura), modelo padrão `qwen-plus`, rápido `qwen-turbo`. Tutorial na tela: chave no Model Studio internacional. Preço em dinheiro continua desconhecido na tabela datada — só tokens estimados.
+- EN: Qwen/Bailian provider — paste the key with a `qwen:` prefix (DashScope keys start with `sk-`, like other companies, so no guessing), international OpenAI-compatible endpoint, `qwen-plus` default, money price still unknown in the dated table.
+
 ## labs53 — 08/12/2026
 
 - Documento não se perde: trocar de página/aplicativo no Android, dar F5 ou fechar e reabrir restaura o arquivo original, a carga de treinamento, o formulário (língua, várias línguas, modelo rápido), o progresso e os prontos — tudo guardado neste aparelho (IndexedDB), assistente oferecendo continuar sem regastar. Aviso de espaço em MB; **Apagar o guardado** apaga o documento junto. Chaves seguem a opção salvar, ligada por padrão.

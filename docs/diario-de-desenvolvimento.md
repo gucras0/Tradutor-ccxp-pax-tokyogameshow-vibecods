@@ -37,6 +37,35 @@ keeping key parity without faking translation). The manifesto stays intact. **Fu
 
 ---
 
+## 08/12/2026 — Qwen/Bailian como provedor (labs54)
+
+**Problema:** Gustavo pediu Qwen/Bailian (Alibaba Model Studio) como
+provedor no Tradutor básico. **Verificação antes de codar:** fonte
+oficial Alibaba Cloud confirma endpoint internacional
+OpenAI-compatível `dashscope-intl.aliyuncs.com/compatible-mode/v1`
+(Singapura; chave de outra região não serve), modelo `qwen-plus` e
+chave começando com `sk-`. **Decisão:** `sk-` pelado é ambíguo
+(OpenAI, DeepSeek e outros usam igual), então nada de adivinhar
+empresa: a pessoa cola com prefixo `qwen:` (aceita também
+`bailian:`/`dashscope:`/`alibaba:`), o prefixo sai antes de enviar,
+e o tutorial na tela diz onde pegar a chave e o porquê do prefixo.
+**Como funciona:** `AI_PROVIDERS.qwen` vira openai-compatible com
+endpoint internacional e `qwen-plus`; modelo rápido opcional
+`qwen-turbo`; chave segue a opção salvar (ligada por padrão, só
+neste aparelho); estimativa sem preço inventado (desconhecido na
+tabela datada). **Teste:** `tests/qwen-bailian.test.mjs` simulado —
+prefixos detectam, `sk-` pelado não vira Qwen, endpoint/modelo
+travados, prefixo removido da chave enviada; `ci-local` verde.
+**Limite:** chave real/CORS no Android é teste de campo; conta de
+outra região (Pequim/EUA) tem endpoint próprio e não entra aqui.
+
+EN: Qwen/Bailian provider added after checking official Alibaba
+Cloud docs (international OpenAI-compatible endpoint, `qwen-plus`,
+`sk-` keys). Because `sk-` is ambiguous across companies, the key
+is pasted with a `qwen:` prefix — no guessing; prefix stripped
+before sending; unknown money price stated; real-key/CORS field
+test pending.
+
 ## 08/12/2026 — Menu de várias línguas: um livro, línguas marcadas, um ZIP
 
 ### Problema / Problem

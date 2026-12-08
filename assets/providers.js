@@ -12,7 +12,7 @@ export const AI_PROVIDERS = {
   mistral: { name: 'Mistral', chatUrl: 'https://chat.mistral.ai/chat', api: 'openai-compatible', endpoint: 'https://api.mistral.ai/v1/chat/completions', defaultModel: 'mistral-small-latest', temperature: 0.2 },
   groq: { name: 'Groq', chatUrl: 'https://console.groq.com/playground', api: 'openai-compatible', endpoint: 'https://api.groq.com/openai/v1/chat/completions', defaultModel: 'llama-3.3-70b-versatile', temperature: 0.2 },
   xai: { name: 'xAI / Grok', chatUrl: 'https://grok.com/', api: 'openai-compatible', endpoint: 'https://api.x.ai/v1/chat/completions', defaultModel: 'grok-4', temperature: 0.2 },
-  qwen: { name: 'Qwen', chatUrl: 'https://chat.qwen.ai/', api: null, defaultModel: '' },
+  qwen: { name: 'Qwen / Bailian (Alibaba)', chatUrl: 'https://modelstudio.console.alibabacloud.com/', api: 'openai-compatible', endpoint: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', defaultModel: 'qwen-plus', temperature: 0.2 },
   kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' },
   watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true, projectLabel: 'Project ID do IBM Watson (watsonx.ai)', temperature: 0.2, maxTokens: 8192 },
   nvidia: { name: 'NVIDIA', chatUrl: 'https://build.nvidia.com/', api: 'openai-compatible', endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions', defaultModel: 'meta/llama-3.3-70b-instruct', temperature: 0.2, maxTokens: 8192 },
@@ -32,8 +32,8 @@ export const AI_PROVIDERS = {
 // na tela), nunca chutada pra outra empresa.
 export function stripProviderHint(raw=''){
   const k=String(raw||'').trim().replace(/^Bearer\s+/i,'');
-  const m=k.match(/^(gemini|cerebras|sambanova|github|cloudflare|huggingface|mistral|watson):(.+)$/i);
-  return m?{provider:m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
+  const m=k.match(/^(gemini|cerebras|sambanova|github|cloudflare|huggingface|mistral|watson|qwen|bailian|dashscope|alibaba):(.+)$/i);
+  const alias={bailian:'qwen',dashscope:'qwen',alibaba:'qwen'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }
 
 // Servidor local colado no campo (Ollama, LM Studio, LAN): a URL é
@@ -67,7 +67,9 @@ export function detectProvider(raw=''){
   // Formatos sem prefixo próprio: UUID é o formato da SambaNova;
   // token de 40 é o da Cloudflare; 32 alfanumérico, Mistral; 44 com
   // -/_ , Watson. Ambíguo de verdade? A pessoa força com prefixo
-  // "sambanova:" / "cloudflare:" / "mistral:" / "watson:" na frente
+  // "sambanova:" / "cloudflare:" / "mistral:" / "watson:" / "qwen:" na frente
+  // (chave DashScope/Bailian começa com sk-, igual a outras: sem
+  // prefixo não dá pra saber a empresa, então não se adivinha)
   // da chave (stripProviderHint tira antes de enviar). Sem chute
   // pra empresa com prefixo conhecido.
   if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k))return 'sambanova';

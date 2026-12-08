@@ -1,4 +1,4 @@
-// Site novo básico (labs53): assistente é a tela principal.
+// Site novo básico (labs54): assistente é a tela principal.
 // Duas falhas de campo em 08/12/2026: nem o botão de adicionar
 // arquivo aparecia no Android. Agora o formulário é HTML puro.
 import assert from 'node:assert';
@@ -19,7 +19,7 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs53'));
+assert.ok(index.includes('assets/basico.js?v=labs54'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto');
 assert.ok(fs.statSync('assets/basico.js').size < 44000, 'basico enxuto');
@@ -230,7 +230,7 @@ console.log('fila de arquivos OK');
 
 console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
 
-// Estimativa por coisa (labs53): arquivo x língua x total, preço
+// Estimativa por coisa (labs54): arquivo x língua x total, preço
 // desconhecido dito, ETA pelo ritmo real durante a tradução.
 {
   const files = [{ name: 'a.pdf', chars: 40000 }, { name: 'b.pdf', chars: 20000 }];
