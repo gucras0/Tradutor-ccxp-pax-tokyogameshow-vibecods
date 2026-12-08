@@ -1,3 +1,13 @@
+## ?v=labs34 — Crash da cena 4, pack, IA Labs, agentEvent e blob (08/12/2026)
+
+- **Crash corrigido:** chegar na cena final sem tipo escolhido (`state.type` nulo) quebrava o `render()` inteiro em `TYPES[null].hint`; e livro/aprender ganhavam um cartão de dica repetido. Agora a dica só entra pra mangá/quadrinhos, legenda segue com a oficina, e sem tipo nada quebra.
+- **Pack comunitário:** exportar sem projeto carregado agora avisa "traduza um livro ou carregue um projeto primeiro" e para, em vez de chamar a memória com projeto nulo.
+- **IA Labs sincronizado:** qualquer botão da partida (Minecraft, Servidor ON/OFF, Desligar stream, Exemplo Adamastor) reflete no interruptor "experimental ON/OFF" do topo — o `render()` sincroniza `#iaLabsOn` com `state.matchOn`. Experimental continua começando OFF.
+- **Corrida do agentEvent:** o evento da partida agora espera `bgStartFromBook()` terminar antes de aplicar o `matchEvent`, então criar a partida a partir do livro não sobrescreve o evento que acabou de entrar.
+- **Blob do caderno A4:** a URL temporária do "Abrir para imprimir" é revogada depois de 60 s (tempo de sobra pra aba nova carregar), sem vazar memória a cada abertura.
+- **Versão:** index, módulos e testes casados em `labs34` (o descasamento labs32 × labs33 apontado na revisão já tinha sido fechado no labs33; agora sobe tudo junto).
+- **Testes:** `tests/revisao-crash-pack-ialabs.test.mjs` (6 testes) trava as seis correções.
+
 ## ?v=labs33 — CSP frame + retry do CSS da abertura (08/12/2026)
 
 - **CSP `frame-src 'self' https://www.youtube.com`**: iframe da própria origem (Tradutor × Sala, mesmo GitHub Pages) não é mais barrado; Spotify segue só link, sem embed.
