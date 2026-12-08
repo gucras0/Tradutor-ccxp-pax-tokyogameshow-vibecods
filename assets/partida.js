@@ -4,6 +4,7 @@
 // chamada de IA extra e sem gastar a chave da pessoa: o progresso
 // real da tradução é que levanta a obra. Sessão gravável, replay em
 // timelapse e câmera que aprende com o feedback de quem assiste.
+import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime} from './voxel.js?v=voxel1';
 export const MATCH_AGENTS=[
  ['gemini','Gemini','#4285f4'],['chatgpt','ChatGPT','#10a37f'],
  ['nvidia','NVIDIA','#76b900'],['claude','Claude','#d97757'],
@@ -47,34 +48,105 @@ export function sessionCodes(seed=`${Date.now()}-${Math.random()}`){
   }while(seen.has(code));seen.add(code);return code;});
 }
 export function createMatch(seed){
- return {codes:sessionCodes(seed),blocks:[],chat:[],events:[],tick:0,layer:0,agent:0,phase:'planejar',done:false};
+ const codes=sessionCodes(seed);
+ return {seed:seed||'sessao',codes,players:playersFromCodes(MATCH_AGENTS,codes),world:createVoxelWorld(),
+  blueprint:voxelBlueprint(),enabled:true,
+  blocks:[],chat:[],events:[],tick:0,layer:0,agent:0,phase:'planejar',done:false,startedAt:Date.now(),lastAt:Date.now()};
+}
+// Partida começa ao colar a API: cada API colada entra como
+// jogadora (usuário = código único). Obra só com livro.
+export const API_PLAYERS={gemini:'Gemini',chatgpt:'ChatGPT',nvidia:'NVIDIA',
+ claude:'Claude',xai:'Grok',deepseek:'DeepSeek',qwen:'Qwen',kimi:'Kimi',
+ glm:'GLM',breeze:'Breeze',taide:'TAIDE',mistral:'Mistral',groq:'Groq',
+ openrouter:'OpenRouter',watson:'Watson',muse:'Muse',custom:'Custom'};
+export function joinApiPlayer(match,provider,now=Date.now()){
+ if(!match||match.enabled===false)return null;
+ const name=API_PLAYERS[provider]||provider;
+ let player=match.players.find(pl=>pl.name===name);
+ const wasJoined=!!(player?.joined&&player?.online);
+ if(!player){
+  const code=apiPlayerCode(name,match.seed);
+  player={username:code,code,name,color:'#f4c542',online:true,joined:true,placed:0,
+   position:{x:2+match.players.length*2,y:1,z:19},personality:personalityFor(name,code)};
+  match.players.push(player);match.codes.push(code);
+ }
+ const wasApi=!!match.apiMode;
+ if(!match.apiMode){
+  match.apiMode=true;
+  for(const pl of match.players)if(pl!==player){pl.joined=false;pl.online=false;}
+ }
+ if(wasJoined&&wasApi)return player;
+ player.joined=true;player.online=true;player.joinedAt=now;player.playSeconds=player.playSeconds||0;match.lastAt=now;
+ const excerpt=match.book?.excerpts?.[0]||'';
+ match.chat=[{agent:player.name,code:player.code,username:player.username,color:player.color,
+  personality:player.personality.signature,
+  text:`[${player.username}] Entrei no mundo! ${deliriumLine(player,excerpt,match.tick).replace(/^\[[^\]]+\] /,'')}`},
+  ...match.chat].slice(0,6);
+ match.events.push({t:Date.now(),phase:'entrou',progress:0,blocks:match.blocks.length,
+  agent:player.name,code:player.code,username:player.username,line:match.chat[0].text,excerpt});
+ return player;
+}
+export function attachBook(match,book){
+ if(!match||!book?.title||!String(book.text||'').trim())return null;
+ const excerpts=bookExcerpts(book.text);if(!excerpts.length)return null;
+ match.book={title:book.title,excerpts};return match;
+}
+// On/off da partida voxel: desligada, nenhum bloco, fala ou replay;
+// os jogadores (cada código API é um usuário) saem do mundo.
+export {dailyDiaryEntry,mergeDailyDiary,formatPlayTime};
+export function setMatchEnabled(match,on){
+ if(!match)return match;match.enabled=!!on;
+ for(const p of match.players||[])p.online=!!on&&p.joined!==false;
+ return match;
 }
 // Um evento real da tradução vira camada da obra + fala no chat.
 // progress 0–100 decide quantos blocos existem (grade 8×12).
-export function matchEvent(match,{phase='traduzir',part=0,total=0,progress=0,text=''}={}){
+export function matchEvent(match,{phase='traduzir',part=0,total=0,progress=0,text='',now=Date.now()}={}){
+ if(match.enabled===false)return match;
+ trackPlayTime(match.players,now,match.lastAt);match.lastAt=now;
  match.phase=phase;match.tick++;
- const target=Math.max(match.blocks.length,Math.round(Math.min(100,progress)/100*96));
+ const totalVoxels=match.blueprint.length;
+ const target=Math.max(match.blocks.length,Math.round(Math.min(100,progress)/100*totalVoxels));
  while(match.blocks.length<target){
-  const i=match.blocks.length;
-  match.blocks.push({x:i%8,y:Math.floor(i/8),agent:Math.floor(i/8)%MATCH_AGENTS.length,layer:Math.floor(i/8),code:match.codes[Math.floor(i/8)%MATCH_AGENTS.length],excerpt:match.book?match.book.excerpts[Math.floor(i/8)%match.book.excerpts.length]:''});
+  const i=match.blocks.length,op=match.blueprint[i];
+  const layer=Math.floor(i/Math.ceil(totalVoxels/11));
+  const joined=match.players.filter(pl=>pl.joined&&pl.online);
+  if(!joined.length)break;
+  const player=joined[layer%joined.length],agent=match.players.indexOf(player);
+  const excerpt=match.book?match.book.excerpts[layer%match.book.excerpts.length]:'';
+  const block={...op,agent,layer,code:player.code,username:player.username,
+   personality:player.personality.signature,excerpt};
+  applyVoxelOps(match.world,[block],player);
+  match.blocks.push(block);
  }
  match.layer=match.blocks.length?match.blocks[match.blocks.length-1].layer:0;
- match.agent=match.layer%MATCH_AGENTS.length;
- const agent=MATCH_AGENTS[match.agent];
+ const joinedNow=match.players.filter(pl=>pl.joined&&pl.online);
+ if(!joinedNow.length)return match;
+ const player=joinedNow[match.layer%joinedNow.length];match.agent=match.players.indexOf(player);
  const excerpt=match.book?match.book.excerpts[match.layer%match.book.excerpts.length]:'';
- const code=match.codes[match.agent];const line=`[${code}] `+(excerpt?`Minha camada, do livro: “${excerpt}” `:'' )+pick(MATCH_LINES[phase]||MATCH_LINES.traduzir,match.tick+part);
- match.chat=[{agent:agent[1],code,color:agent[2],text:line},...match.chat].slice(0,6);
- match.events.push({t:Date.now(),phase,part,total,progress:Math.round(progress),blocks:match.blocks.length,agent:agent[1],code,line,excerpt});
+ const line=excerpt?deliriumLine(player,excerpt,match.tick)
+  :`[${player.username}] ${pick(MATCH_LINES[phase]||MATCH_LINES.traduzir,match.tick+part)}`;
+ match.chat=[{agent:player.name,code:player.code,username:player.username,color:player.color,
+  personality:player.personality.signature,text:line},...match.chat].slice(0,6);
+ match.events.push({t:Date.now(),phase,part,total,progress:Math.round(progress),blocks:match.blocks.length,
+  agent:player.name,code:player.code,username:player.username,line,excerpt});
  if(phase==='pronto'||progress>=100)match.done=true;
  return match;
 }
 // Fala de espera: a partida continua viva entre uma parte e outra,
 // sem fingir progresso — bloco novo, só com evento real.
-export function matchIdle(match){
+export function matchIdle(match,now=Date.now()){
+ if(match.enabled===false)return match;
+ const joined=match.players.filter(pl=>pl.joined&&pl.online);
+ if(!joined.length)return match;
+ trackPlayTime(match.players,now,match.lastAt);match.lastAt=now;
  match.tick++;
- const agent=MATCH_AGENTS[match.tick%MATCH_AGENTS.length];
- match.agent=match.tick%MATCH_AGENTS.length;
- match.chat=[{agent:agent[1],code:match.codes[match.agent],color:agent[2],text:`[${match.codes[match.agent]}] ${pick(MATCH_LINES.espera,match.tick)}`},...match.chat].slice(0,6);
+ const player=joined[match.tick%joined.length];match.agent=match.players.indexOf(player);
+ const excerpt=match.book?match.book.excerpts[match.tick%match.book.excerpts.length]:'';
+ const text=deliriumLine(player,excerpt,match.tick)
+  +(excerpt?'':' '+pick(MATCH_LINES.espera,match.tick));
+ match.chat=[{agent:player.name,code:player.code,username:player.username,color:player.color,
+  personality:player.personality.signature,text},...match.chat].slice(0,6);
  return match;
 }
 // Feedback de quem assiste: plano reforçado aparece mais no replay,
@@ -93,8 +165,10 @@ export function pickCamera(weights,seed=0){
  return 'cinema';
 }
 export function matchSession(match,{title='livro'}={}){
- return {kind:'escola-partida-ao-vivo',version:1,title,exportedAt:new Date().toISOString(),
-  agents:MATCH_AGENTS.map((a,i)=>({name:a[1],code:match.codes[i]})),codes:match.codes,events:match.events,blocks:match.blocks.length,done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
+ return {kind:'escola-partida-ao-vivo',version:2,engine:'voxel-leve',enabled:match.enabled!==false,title,exportedAt:new Date().toISOString(),
+  agents:match.players.map(p=>({name:p.name,code:p.code,username:p.username,personality:p.personality,placed:p.placed})),
+  players:match.players,codes:match.codes,events:match.events,blocks:match.blocks.length,
+  diary:dailyDiaryEntry(match),voxel:serializeVoxelWorld(match.world),done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
 }
 export function matchYoutubeText(session){
  return `Título: As IAs construindo um prédio enquanto traduzem um livro — partida ao vivo da Escola de Agentes\n\n`+
@@ -113,46 +187,28 @@ export function agentAtPoint(x,y,{width=640,height=360}={}){
  return bestD<=60*60?best:-1;
 }
 export function drawMatch(ctx,match,{width=640,height=360,camera='cinema',tick=0}={}){
- ctx.fillStyle='#17243d';ctx.fillRect(0,0,width,height);
- ctx.fillStyle='#22345c';ctx.fillRect(0,height*.78,width,height*.22);
- const zoom=camera==='close'?1.5:camera==='topo'?.8:1;
- const bw=34*zoom,bh=20*zoom,ox=width/2-4*bw+(camera==='orbita'?Math.sin(tick/3)*24:0);
- const oy=height*.78-(camera==='grua'?Math.min(40,tick*2):0);
- const iso=camera==='isometrico'||camera==='mosca';
- for(const b of match.blocks){
-  const agent=MATCH_AGENTS[b.agent];
-  ctx.fillStyle=agent[2];
-  if(iso){
-   // Overview isométrico: cada bloco vira losango no mapa; a mosca
-   // (drone) orbita por cima com zoom respirando.
-   const sway=camera==='mosca'?Math.sin(tick/2)*18:0;
-   const cx=width/2+(b.x-3.5)*30+sway,cy=height*.62-(b.y*13)+(b.x%2)*7;
-   ctx.beginPath();ctx.moveTo(cx,cy-11);ctx.lineTo(cx+26,cy);ctx.lineTo(cx,cy+11);ctx.lineTo(cx-26,cy);ctx.closePath();ctx.fill();
-   ctx.fillStyle='rgba(255,255,255,.55)';
-   ctx.beginPath();ctx.moveTo(cx,cy-11);ctx.lineTo(cx+13,cy-5);ctx.lineTo(cx,cy);ctx.lineTo(cx-13,cy-5);ctx.closePath();ctx.fill();
-  }else{
-   ctx.fillRect(ox+b.x*bw+1,oy-(b.y+1)*bh+1,bw-2,bh-2);
-   ctx.fillStyle='rgba(255,255,255,.75)';
-   if(b.y%2===0)ctx.fillRect(ox+b.x*bw+bw*.35,oy-(b.y+1)*bh+bh*.3,bw*.3,bh*.4);
-  }
- }
+ ctx.fillStyle='#87b5d9';ctx.fillRect(0,0,width,height);
+ ctx.fillStyle='#5da24a';ctx.fillRect(0,height*.78,width,height*.22);
+ if(match.enabled!==false)
+  drawVoxels(ctx,match.world,match.players,{width,height,tick,
+   camera:camera==='isometrico'?'iso':camera});
  if(camera==='mosca'){
   const fx=width/2+Math.cos(tick/2)*width*.32,fy=height*.22+Math.sin(tick/1.7)*26;
   ctx.fillStyle='#f4c542';ctx.beginPath();ctx.arc(fx,fy,7,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='rgba(244,197,66,.6)';ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(width/2,height*.55);ctx.stroke();
-  ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('mosca',fx,fy-14);
+  ctx.fillStyle='#17243d';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('mosca',fx,fy-14);
  }
  MATCH_AGENTS.forEach((agent,i)=>{
   const x=width*.08+i*(width*.84/(MATCH_AGENTS.length-1));
-  const y=height*.86+(i===match.agent?-6:0);
+  const y=height*.9+(i===match.agent?-6:0);
   ctx.fillStyle=agent[2];ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='10px system-ui';ctx.textAlign='center';
   ctx.fillText(agent[1].slice(0,7),x,y+24);
   if(i===match.agent){ctx.fillStyle='#ff6b9d';ctx.font='14px system-ui';ctx.fillText('♥',x,y-16)}
  });
  if(camera==='cinema'){ctx.fillStyle='#000';ctx.fillRect(0,0,width,26);ctx.fillRect(0,height-26,width,26)}
- ctx.fillStyle='#f4c542';ctx.font='bold 13px system-ui';ctx.textAlign='left';
- ctx.fillText(`${match.blocks.length} blocos · camada ${match.layer+1}`,12,20);
+ ctx.fillStyle='#17243d';ctx.font='bold 13px system-ui';ctx.textAlign='left';
+ ctx.fillText(`${match.blocks.length} voxels · camada ${match.layer+1}`,12,20);
  return true;
 }
 
@@ -223,7 +279,7 @@ export async function recordTimelapse(canvas,match,{seconds=8,Recorder=globalThi
  const rec=new Recorder(canvas.captureStream(30),{mimeType:mime});const chunks=[];
  rec.ondataavailable=e=>e.data?.size&&chunks.push(e.data);
  const stopped=new Promise(r=>rec.onstop=r);
- const replay=createMatch();replay.book=match.book;replay.codes=match.codes;
+ const replay=createMatch();replay.book=match.book;replay.codes=match.codes;replay.players=match.players.map(p=>({...p,placed:0,online:true}));
  rec.start(200);const t0=Date.now();
  for(const step of timelapsePlan(match.events,{seconds})){
   const wait=t0+step.at-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));

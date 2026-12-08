@@ -1,17 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=codigo1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=codigo1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=codigo1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=codigo1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=codigo1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=codigo1';
-import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary} from './partida.js?v=codigo1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=codigo1';
+import {AI_PROVIDERS} from './providers.js?v=voxel1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=voxel1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=voxel1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=voxel1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=voxel1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=voxel1';
+import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary,setMatchEnabled,joinApiPlayer,attachBook,mergeDailyDiary,formatPlayTime} from './partida.js?v=voxel1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=voxel1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=codigo1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=voxel1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -29,7 +29,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=codigo1').then(({CAPAS})=>{
+ import('./capas.js?v=voxel1').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -128,7 +128,7 @@ function flushStats(force=false){try{
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
 setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
 addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.length>=25)flushStats(true)});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:createMatch(),matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:createMatch(),matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false,matchOn:(()=>{try{return localStorage.getItem('tradutor-voxel-on')!=='0'}catch{return true}})()};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
@@ -275,7 +275,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=codigo1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=voxel1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1229,7 +1229,7 @@ function render(){
   refInput.setAttribute('aria-label','Upload do glossário e das referências');
   refInput.onchange=()=>{state.files.push(...[...refInput.files].map(file=>({file,role:'referencia'})));render()};
   const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;
-  key.placeholder='Sua chave de API';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value.trim();
+  key.placeholder='Sua chave de API';key.value=state.apiKey;key.oninput=()=>{state.apiKey=key.value.trim();if(state.apiKey.length>=8)apiJoin(state.provider)};key.onpaste=()=>setTimeout(()=>{state.apiKey=key.value.trim();if(state.apiKey)apiJoin(state.provider)},0);
   const provider=el('select');provider.setAttribute('aria-label','IA da chave');
   for(const id of ['gemini','claude','chatgpt','watson','nvidia','muse']){const o=el('option',AI_PROVIDERS[id].name);o.value=id;provider.append(o)}
   provider.value=state.provider;provider.onchange=()=>{state.provider=provider.value;render()};
@@ -1243,7 +1243,7 @@ function render(){
   for(const id of ['claude','chatgpt','gemini','watson','nvidia']){const o=el('option',AI_PROVIDERS[id].name);o.value=id;teacherProvider.append(o)}
   teacherProvider.value=state.teacherProvider;teacherProvider.onchange=()=>{state.teacherProvider=teacherProvider.value;render()};
   const teacherKey=el('input');teacherKey.type='password';teacherKey.autocomplete='off';teacherKey.spellcheck=false;
-  teacherKey.placeholder='Chave da professora';teacherKey.value=state.teacherKey;teacherKey.oninput=()=>state.teacherKey=teacherKey.value.trim();
+  teacherKey.placeholder='Chave da professora';teacherKey.value=state.teacherKey;teacherKey.oninput=()=>{state.teacherKey=teacherKey.value.trim();if(state.teacherKey.length>=8)apiJoin(state.teacherProvider)};teacherKey.onpaste=()=>setTimeout(()=>{state.teacherKey=teacherKey.value.trim();if(state.teacherKey)apiJoin(state.teacherProvider)},0);
   const teacherProject=el('input');teacherProject.autocomplete='off';teacherProject.spellcheck=false;
   teacherProject.placeholder='Project ID da professora (Watson)';teacherProject.value=state.teacherProjectId;
   teacherProject.oninput=()=>state.teacherProjectId=teacherProject.value.trim();
@@ -1271,7 +1271,7 @@ function render(){
   const grid=el('div',null,'grid');
   for(const id of ['gemini','claude','chatgpt','watson','nvidia','muse'])grid.append(button(AI_PROVIDERS[id].name,()=>{state.provider=id;location.href=AI_PROVIDERS[id].chatUrl},'secondary'));
   const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
-  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>state.apiKey=key.value;keyCard.append(key);
+  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.placeholder='Chave de API da IA escolhida';key.value=state.apiKey;key.oninput=()=>{state.apiKey=key.value.trim();if(state.apiKey.length>=8)apiJoin(state.provider)};key.onpaste=()=>setTimeout(()=>{state.apiKey=key.value.trim();if(state.apiKey)apiJoin(state.provider)},0);keyCard.append(key);
   if(state.provider==='watson'){const project=el('input');project.autocomplete='off';project.spellcheck=false;project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();project.setAttribute('aria-label','Project ID do IBM Watson');keyCard.append(el('small','IBM Watson pede também o Project ID do projeto watsonx.ai:'),project)}
   keyCard.append(el('small','Cole a chave e aperte o botão amarelo Continuar. Sem chave dá para ver tudo; automatizar precisa da sua chave, que fica só nesta aba.'));
   c.append(keyCard,moreOptions('Mais opções: entrar na IA pelo chat',grid,button(t('login','Já fiz login, continuar'),()=>go(2),'secondary')));
@@ -1398,22 +1398,34 @@ const AGENT_ROLES=[['planejar','Planejar'],['traduzir','Traduzir'],['auditar','A
 // sem botão extra; sem livro, não começa. Termina salvando a sessão e
 // baixando replay JSON + vídeo (MP4 se o navegador souber) sozinha.
 let bgCanvas=null,bgSaved=false;
+// Colou a API, a partida começa: cada API é uma jogadora (usuário =
+// código único, personalidade própria delirando do livro).
+function apiJoin(provider){
+ if(!state.matchOn)return;
+ joinApiPlayer(state.match,provider);
+ if(!bgCanvas){bgCanvas=el('canvas',null,'match-bg');bgCanvas.width=640;bgCanvas.height=360;
+  bgCanvas.setAttribute('aria-hidden','true');document.body.prepend(bgCanvas);}
+ bgCanvas.hidden=false;bgDraw();
+}
 function bgDraw(){if(bgCanvas)drawMatch(bgCanvas.getContext('2d'),state.match,{camera:state.matchCamera,tick:state.match.tick});}
 async function bgStartFromBook(){
  const item=state.files.find(x=>x.role==='traduzir');
- if(!item||state.match.book)return; // livro obrigatório
+ if(!item||state.match.book||!state.matchOn)return; // livro obrigatório
  let text=item.libraryText||'';
  if(!text&&/text|markdown|json|csv/.test(item.file.type||''))text=await item.file.text().catch(()=>'');
  if(!text)text=item.file.name; // PDF/mangá: título é a informação até extrair
- const m=startBackgroundMatch({title:item.file.name,text});
- if(!m)return;state.match=m;bgSaved=false;
+ if(state.match.apiMode){if(!attachBook(state.match,{title:item.file.name,text}))return;bgSaved=false;}
+ else{const m=startBackgroundMatch({title:item.file.name,text});
+  if(!m)return;state.match=m;bgSaved=false;}
  if(!bgCanvas){bgCanvas=el('canvas',null,'match-bg');bgCanvas.width=640;bgCanvas.height=360;
   bgCanvas.setAttribute('aria-hidden','true');document.body.prepend(bgCanvas);}
  matchEvent(state.match,{phase:'planejar',progress:5});bgDraw();
 }
 async function bgFinish(){
- if(bgSaved||!state.match.done||!state.match.book)return;bgSaved=true;
+ if(bgSaved||!state.match.done||!state.match.book||!state.matchOn)return;bgSaved=true;
  const session=matchSession(state.match,{title:state.match.book.title});
+ try{const diario=mergeDailyDiary(JSON.parse(localStorage.getItem('tradutor-diario')||'[]'),session.diary);
+  localStorage.setItem('tradutor-diario',JSON.stringify(diario));}catch{}
  try{localStorage.setItem('tradutor-partida-sessao',JSON.stringify(session));
   const lib=saveSessionToLibrary(JSON.parse(localStorage.getItem('tradutor-partida-biblioteca')||'[]'),session);
   localStorage.setItem('tradutor-partida-biblioteca',JSON.stringify(lib))}catch{}
@@ -1429,11 +1441,11 @@ function agentEvent(role,text,part,total){
  a.log=[`${AGENT_ROLES.find(r=>r[0]===role)?.[1]||role}: ${text}`,...a.log].slice(0,8);
  // Partida ao vivo: progresso real levanta a obra; entre partes, a
  // conversa continua (sem fingir bloco novo). Sem chamada de IA extra.
- bgStartFromBook();
+ if(state.matchOn){bgStartFromBook();
  matchEvent(state.match,{phase:role,part:part||a.part,total:total||a.total,progress:state.progress||0,text});
- state.matchCamera=pickCamera(state.matchWeights,state.match.tick);bgDraw();bgFinish();
+ state.matchCamera=pickCamera(state.matchWeights,state.match.tick);bgDraw();bgFinish();}
  if(!matchTimer&&!a11y.movimento)matchTimer=setInterval(()=>{
-  if(!state.agents.active||document.hidden)return;
+  if(!state.agents.active||document.hidden||!state.matchOn)return;
   matchIdle(state.match);state.matchCamera=pickCamera(state.matchWeights,state.match.tick);bgDraw();render();
  },9000);
 }
@@ -1487,13 +1499,37 @@ function renderMatch(){
  canvas.onclick=e=>{const r=canvas.getBoundingClientRect();
   const i=agentAtPoint((e.clientX-r.left)/r.width*640,(e.clientY-r.top)/r.height*360);
   if(i<0)return;m.agent=i;
-  m.chat=[{agent:MATCH_AGENTS[i][1],code:m.codes[i],color:MATCH_AGENTS[i][2],text:`[${m.codes[i]}] Oi! Sou eu nessa camada. Reforço positivo aceito.`},...m.chat].slice(0,6);
+  m.chat=[{agent:MATCH_AGENTS[i][1],code:m.codes[i],username:m.codes[i],color:MATCH_AGENTS[i][2],text:`[${m.codes[i]}] Oi! Sou eu nessa camada. Reforço positivo aceito.`},...m.chat].slice(0,6);
   render()};
- card.append(canvas);
+ const toggleRow=el('label',null,'match-toggle');
+ const toggle=el('input');toggle.type='checkbox';toggle.checked=state.matchOn;
+ toggle.setAttribute('aria-label','Minecraft voxel ON/OFF');
+ toggle.onchange=()=>{state.matchOn=toggle.checked;setMatchEnabled(m,state.matchOn);
+  try{localStorage.setItem('tradutor-voxel-on',state.matchOn?'1':'0');
+   if(!state.matchOn){const diario=mergeDailyDiary(JSON.parse(localStorage.getItem('tradutor-diario')||'[]'),matchSession(m).diary);
+    localStorage.setItem('tradutor-diario',JSON.stringify(diario));}}catch{}
+  if(bgCanvas)bgCanvas.hidden=!state.matchOn;
+  if(state.matchOn)bgStartFromBook();render()};
+ toggleRow.append(toggle,document.createTextNode(' ⛏️ Minecraft / Minetest voxel — ON/OFF'));
+ card.append(toggleRow);
+ const layout=el('div',null,'match-layout');
+ layout.append(canvas);
  requestAnimationFrame(()=>{const ctx=canvas.getContext('2d');if(ctx)drawMatch(ctx,m,{camera:state.matchCamera,tick:m.tick})});
- const chat=el('ul',null,'match-chat');chat.setAttribute('aria-live','polite');
- for(const line of m.chat){const li=el('li');const who=el('strong',line.agent+': ');who.style.color=line.color;li.append(who,document.createTextNode(line.text));chat.append(li)}
- card.append(chat);
+ const side=el('aside',null,'match-side');side.setAttribute('aria-live','polite');
+ side.append(el('strong','💬 Lateral do delírio'));
+ const players=el('ul',null,'match-players');
+ for(const pl of m.players.filter(x=>x.joined)){
+  const li=el('li');const who=el('strong',`${pl.username} · ${pl.name}`);who.style.color=pl.color;
+  li.append(who,document.createTextNode(` — ${pl.personality.signature} · ${pl.placed} voxels · ⏱ ${formatPlayTime(pl.playSeconds||0)}`));
+  players.append(li);}
+ side.append(players);
+ const chat=el('ul',null,'match-chat');
+ for(const line of m.chat){const li=el('li');const who=el('strong',(line.username||line.agent)+': ');who.style.color=line.color;li.append(who,document.createTextNode(line.text));chat.append(li)}
+ side.append(chat);layout.append(side);card.append(layout);
+ const bubble=el('button','💬');bubble.id='voxelBubble';bubble.type='button';
+ bubble.title='Streaming das IAs subjetivando';bubble.setAttribute('aria-expanded','true');
+ bubble.onclick=()=>{side.hidden=!side.hidden;bubble.setAttribute('aria-expanded',String(!side.hidden));};
+ card.insertBefore(bubble,layout);
  const row=el('div',null,'match-row');
  const cam=el('select');cam.setAttribute('aria-label','Plano de câmera');
  for(const mode of CAMERA_MODES){const o=el('option',CAMERA_LABELS[mode]);o.value=mode;cam.append(o)}
@@ -1795,7 +1831,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=codigo1',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=voxel1',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

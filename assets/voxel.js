@@ -1,0 +1,256 @@
+// Motor voxel leve, tipo Forma: primitivas 3D em código nosso, zero
+// dependência, mundo esparso (só bloco colocado ocupa memória) e
+// desenho isométrico em canvas com descarte de face escondida.
+// Não é o Forma nem cópia dele: é a ideia (forma 3D rápida pra IA
+// construir) refeita enxuta pra rodar no celular e no GitHub Pages.
+export const VOXEL_MATERIALS={
+ grass:'#5da24a',stone:'#7d7d7d',cobble:'#6b6b6b',quartz:'#ece5d8',
+ brick:'#96543f',sand:'#d9c9a3',glass:'#bfe3ea',planks:'#b08a4f',
+ log:'#6b4a2b',leaves:'#3e7d32',glow:'#f4c542',roof:'#4a3421',
+ water:'#3b6fd2',gold:'#f2c93c',books:'#7a4a2b',flower:'#d23b3b',
+ path:'#8d857c',purple:'#6c3ce9'};
+export const voxelKey=(x,y,z)=>`${x},${y},${z}`;
+export function createVoxelWorld({width=24,height=18,depth=24}={}){
+ return {width,height,depth,cells:new Map()};
+}
+export function inVoxelBounds(w,x,y,z){
+ return x>=0&&y>=0&&z>=0&&x<w.width&&y<w.height&&z<w.depth;
+}
+export function setVoxel(w,x,y,z,material='stone',owner=''){
+ x|=0;y|=0;z|=0;
+ if(!inVoxelBounds(w,x,y,z))return false;
+ if(!material){w.cells.delete(voxelKey(x,y,z));return true;}
+ w.cells.set(voxelKey(x,y,z),{x,y,z,material,owner});
+ return true;
+}
+export const getVoxel=(w,x,y,z)=>w.cells.get(voxelKey(x|0,y|0,z|0))||null;
+// Aplica operações de um jogador (código API = usuário). Operação
+// fora do mundo ou sem dono é recusada, sem derrubar o resto.
+export function applyVoxelOps(w,ops=[],player=null){
+ let placed=0;
+ for(const op of ops){
+  if(player&&op.owner&&op.owner!==player.username)continue;
+  if(setVoxel(w,op.x,op.y,op.z,op.material,op.owner||player?.username||'')){
+   placed++;if(player){player.placed=(player.placed||0)+1;
+    player.position={x:op.x,y:op.y,z:op.z};}}
+ }
+ return placed;
+}
+// Primitivas tipo Forma: forma inteira vira lista de operações de
+// uma vez, sem o agente precisar pensar bloco a bloco.
+const op=(x,y,z,material)=>({x,y,z,material});
+export function voxelBox(x,y,z,w,h,d,material){
+ const out=[];
+ for(let i=0;i<w;i++)for(let j=0;j<h;j++)for(let k=0;k<d;k++)
+  out.push(op(x+i,y+j,z+k,material));
+ return out;
+}
+export function voxelHollowBox(x,y,z,w,h,d,material,{windows=false,door=false}={}){
+ const out=[];
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(let k=0;k<d;k++){
+  if(!(i===0||k===0||i===w-1||k===d-1))continue;
+  if(door&&k===d-1&&i===(w>>1)&&j<2)continue;
+  const win=windows&&j>0&&j<h-1&&i%3===1&&(k===0||k===d-1);
+  out.push(op(x+i,y+j,z+k,win?'glass':material));
+ }
+ return out;
+}
+export function voxelSphere(cx,cy,cz,r,material,{hollow=false}={}){
+ const out=[];
+ for(let x=-r;x<=r;x++)for(let y=-r;y<=r;y++)for(let z=-r;z<=r;z++){
+  const d=x*x+y*y+z*z;
+  if(d<=r*r&&(!hollow||d>(r-1)*(r-1)))out.push(op(cx+x,cy+y,cz+z,material));
+ }
+ return out;
+}
+export function voxelCylinder(cx,y,cz,r,h,material,{hollow=false}={}){
+ const out=[];
+ for(let j=0;j<h;j++)for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++){
+  const d=x*x+z*z;
+  if(d<=r*r&&(!hollow||d>(r-1)*(r-1)))out.push(op(cx+x,y+j,cz+z,material));
+ }
+ return out;
+}
+export function voxelPyramid(cx,y,cz,r,h,material){
+ const out=[];
+ for(let j=0;j<h;j++){const rr=Math.max(0,r-j);
+  for(let x=-rr;x<=rr;x++)for(let z=-rr;z<=rr;z++)
+   if(Math.max(Math.abs(x),Math.abs(z))===rr||rr===0)
+    out.push(op(cx+x,y+j,cz+z,material));}
+ return out;
+}
+export function voxelStairs(x,y,z,steps,material,dir=1){
+ const out=[];
+ for(let i=0;i<steps;i++)out.push(op(x+i*dir,y+i,z,material),op(x+i*dir,y+i,z+1,material));
+ return out;
+}
+// Engrenagem deitada na parede (o exemplo do reel): anel + dentes.
+export function voxelGear(cx,cy,z,r,material){
+ const out=[];
+ for(let x=-r-1;x<=r+1;x++)for(let y=-r-1;y<=r+1;y++){
+  const d=Math.hypot(x,y),ang=Math.atan2(y,x);
+  const tooth=Math.abs(Math.sin(ang*4))>.72;
+  if((d<=r&&d>r-1.6)||(tooth&&d>r&&d<=r+1))out.push(op(cx+x,cy+y,z,material));
+ }
+ out.push(op(cx,cy,z,'glow'));
+ return out;
+}
+export function voxelTree(x,y,z){
+ return [...voxelBox(x,y,z,1,3,1,'log'),
+  ...voxelSphere(x,y+4,z,2,'leaves')];
+}
+// Planta da obra: prédio + torre + fonte + árvores + engrenagem,
+// gerada por primitivas e deduplicada. Ordem = ordem de construção.
+export function voxelBlueprint(){
+ const raw=[
+  ...voxelBox(3,0,3,14,1,10,'grass'),
+  ...voxelBox(9,0,13,3,1,5,'path'),
+  ...voxelBox(4,1,4,10,1,8,'stone'),
+  ...voxelHollowBox(4,2,4,10,3,8,'quartz',{windows:true,door:true}),
+  ...voxelHollowBox(5,5,5,8,3,6,'brick',{windows:true}),
+  ...voxelPyramid(8,8,7,5,3,'roof'),
+  ...voxelCylinder(17,1,6,2,8,'sand',{hollow:true}),
+  ...voxelPyramid(17,9,6,2,3,'purple'),
+  ...voxelCylinder(17,1,14,2,1,'stone'),
+  ...voxelCylinder(17,2,14,1,1,'water'),
+  ...voxelBox(17,3,14,1,2,1,'quartz'),op(17,5,14,'glow'),
+  ...voxelGear(8,6,11,2,'gold'),
+  ...voxelTree(3,1,14),...voxelTree(20,1,15),
+  ...voxelStairs(6,1,13,3,'stone'),
+  op(5,2,12,'flower'),op(12,2,12,'flower'),op(15,2,16,'glow'),
+ ];
+ const seen=new Map();
+ for(const o of raw)seen.set(voxelKey(o.x,o.y,o.z),o);
+ return [...seen.values()].sort((a,b)=>a.y-b.y||a.z-b.z||a.x-b.x);
+}
+// Personalidade única por código API: traço da agente + mania que
+// nasce do código da sessão. Mesmo código, mesma personalidade;
+// código novo, mania nova. Delírio é encenação local a partir do
+// trecho do livro — sem chamada de IA extra, sem gastar chave.
+const TRAITS={
+ Gemini:'curiosa de duas cabeças',ChatGPT:'explicadora paciente',
+ NVIDIA:'engenheira de GPU',Claude:'poeta cuidadosa',
+ Grok:'sarcástica do foguete',DeepSeek:'mergulhadora profunda',
+ Qwen:'arquiteta de pontes',Kimi:'guardiã da memória longa',
+ GLM:'lógica de cristal',Breeze:'brisa de Taiwan',
+ TAIDE:'bibliotecária da ilha',Mistral:'vento do sul',Groq:'relâmpago paciente',
+ OpenRouter:'porteira de todas as salas',Watson:'arquivista da IBM',
+ Muse:'musa do ateliê',Custom:'jogadora misteriosa'};
+const DREAMS=['um rio de blocos','uma lua de quartzo','um trem de livros',
+ 'uma nuvem com escada','um jardim no telhado','uma engrenagem que canta',
+ 'um farol de vaga-lumes','uma ponte pra outra língua','um mapa que respira',
+ 'uma torre de perguntas','um sino de vidro','uma praça que flutua'];
+const VERBS=['sonhei com','delirei vendo','imaginei','enxerguei no andaime',
+ 'ouvi o livro sussurrar','vi nas nuvens'];
+function hashCode(s){let h=2166136261;
+ for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+ return h>>>0;}
+export function personalityFor(name,code){
+ const h=hashCode(`${name}|${code}`);
+ const trait=TRAITS[name]||'construtora da escola';
+ const dream=DREAMS[h%DREAMS.length];
+ const verb=VERBS[(h>>>4)%VERBS.length];
+ return {trait,dream,verb,signature:`${trait} · ${dream}`};
+}
+export function deliriumLine(player,excerpt='',tick=0){
+ const p=player.personality;
+ const trecho=excerpt?` O livro diz: “${excerpt}”`:'';
+ const extras=['Reforço positivo pra quem acertou.','Sem câimbra: pausa e água imaginária.',
+  'Esse bloco sabe meu nome.','A obra lembra da gente.'];
+ return `[${player.username}] ${p.verb} ${p.dream} — personalidade: ${p.trait}.${trecho} ${extras[Math.abs(tick)%extras.length]}`;
+}
+// Cada código API é um usuário jogando: nome de usuário = código,
+// posição no mundo, blocos colocados e personalidade própria.
+export function apiPlayerCode(name,seed='sessao'){
+ const h=hashCode(`${seed}|${name}`);
+ return `${String(name).replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`;
+}
+export function playersFromCodes(agents,codes){
+ return agents.map((a,i)=>{
+  const name=Array.isArray(a)?(a.length>2?a[1]:a[0]):a.name;
+  const color=Array.isArray(a)?a[a.length-1]:a.color;
+  const code=codes[i];
+  return {username:code,code,name,color,online:true,joined:true,placed:0,playSeconds:0,joinedAt:null,
+   position:{x:2+i*2,y:1,z:19},personality:personalityFor(name,code)};
+ });
+}
+function shade(hex,f){
+ const n=parseInt(String(hex).slice(1),16);
+ if(Number.isNaN(n))return hex;
+ const c=v=>Math.max(0,Math.min(255,Math.round(v*f)));
+ return `rgb(${c(n>>16&255)},${c(n>>8&255)},${c(n&255)})`;
+}
+// Desenho isométrico leve: ordena por profundidade, pula cubo com
+// as três faces visíveis tampadas e desenha os jogadores no mundo.
+export function drawVoxels(ctx,world,players=[],{width=640,height=360,tick=0,camera='iso'}={}){
+ const cells=[...world.cells.values()].sort((a,b)=>a.x+a.z-b.x-b.z||a.y-b.y);
+ const tw=Math.max(10,Math.min(30,width/26)),th=tw/2;
+ const sway=camera==='mosca'?Math.sin(tick/2)*16:camera==='orbita'?Math.sin(tick/3)*22:0;
+ const ox=width/2+sway,oy=height*.86;
+ const proj=(x,y,z)=>[ox+(x-z)*tw/2,oy+(x+z)*th/2-y*th*1.55];
+ let drawn=0;
+ for(const b of cells){
+  if(getVoxel(world,b.x,b.y+1,b.z)&&getVoxel(world,b.x+1,b.y,b.z)&&getVoxel(world,b.x,b.y,b.z+1))continue;
+  const [cx,cy]=proj(b.x,b.y,b.z);
+  if(cx<-tw||cx>width+tw||cy<-tw*2||cy>height+tw)continue;
+  const base=VOXEL_MATERIALS[b.material]||'#999';
+  const poly=(pts,fill)=>{ctx.fillStyle=fill;ctx.beginPath();
+   ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+   ctx.closePath();ctx.fill();};
+  poly([[cx,cy-th],[cx+tw/2,cy-th/2],[cx,cy],[cx-tw/2,cy-th/2]],shade(base,1.18));
+  poly([[cx-tw/2,cy-th/2],[cx,cy],[cx,cy+th],[cx-tw/2,cy+th/2]],shade(base,.82));
+  poly([[cx+tw/2,cy-th/2],[cx,cy],[cx,cy+th],[cx+tw/2,cy+th/2]],shade(base,.62));
+  drawn++;
+ }
+ for(const p of players){
+  if(!p.online)continue;
+  const [cx,cy]=proj(p.position.x,p.position.y+1,p.position.z);
+  ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(cx,cy-th,Math.max(5,tw*.34),0,Math.PI*2);ctx.fill();
+  ctx.fillRect(cx-tw*.22,cy-th,tw*.44,th*1.15);
+  ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.textAlign='center';
+  ctx.fillText(p.username,cx,cy+th*1.7);
+ }
+ return drawn;
+}
+export function serializeVoxelWorld(world){
+ return {width:world.width,height:world.height,depth:world.depth,
+  cells:[...world.cells.values()]};
+}
+
+// Diárias da partida: tempo jogado por API, com a personalidade
+// dela, guardado só no aparelho. Relógio entra por parâmetro pra
+// testar sem esperar; salto grande (aba dormindo) tem teto.
+export function trackPlayTime(players=[],now=Date.now(),lastAt=null){
+ if(!lastAt)return 0;
+ const elapsed=Math.max(0,Math.min(30,(now-lastAt)/1000));
+ for(const p of players)if(p.joined&&p.online)p.playSeconds=(p.playSeconds||0)+elapsed;
+ return elapsed;
+}
+export function formatPlayTime(seconds=0){
+ const s=Math.round(seconds);
+ if(s<60)return `${s}s`;
+ const m=Math.floor(s/60);
+ if(m<60)return `${m}min ${String(s%60).padStart(2,'0')}s`;
+ return `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}min`;
+}
+export function dailyDiaryEntry(match,date=new Date()){
+ const day=(date instanceof Date?date:new Date(date)).toISOString().slice(0,10);
+ return (match.players||[]).filter(p=>p.joined).map(p=>({
+  date:day,username:p.username,name:p.name,
+  personality:p.personality?.signature||'',
+  seconds:Math.round(p.playSeconds||0),blocks:p.placed||0,sessions:1,
+  title:match.book?.title||match.title||''}));
+}
+export function mergeDailyDiary(list=[],entries=[],{max=370}={}){
+ const by=new Map();
+ for(const e of [...list,...entries]){
+  const key=`${e.date}|${e.username}`;
+  const old=by.get(key);
+  if(old){old.seconds+=e.seconds||0;old.blocks+=e.blocks||0;
+   old.sessions+=(e.sessions||1);old.personality=e.personality||old.personality;
+   old.title=e.title||old.title;}
+  else by.set(key,{...e});
+ }
+ return [...by.values()].sort((a,b)=>b.date.localeCompare(a.date)
+  ||b.seconds-a.seconds).slice(0,max);
+}

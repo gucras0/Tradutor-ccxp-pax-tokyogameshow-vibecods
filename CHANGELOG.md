@@ -1,5 +1,12 @@
 ## 2026-12-07 — fundo1 (partida automática de pano de fundo)
 
+
+## 2026-12-07 — voxel1 (voxel leve tipo Forma, API jogadora, bolha, diárias)
+- **Voxel leve do zero** (`assets/voxel.js`, sem dependência): mundo esparso, primitivas caixa/oca/esfera/cilindro/pirâmide/escada/engrenagem/árvore, planta de 704 voxels, isométrico no canvas. Obra continua exigindo livro e cada bloco cita trecho.
+- **Partida começa ao colar a API:** cada API colada (principal e professora) entra como jogadora com código-usuário da sessão e **personalidade única**; só quem entrou constrói. Chave continua só na aba, nunca guardada nem enviada pra escola.
+- **Lateral delirando + bolha flutuante 💬:** jogadoras, personalidade, voxels, tempo e streaming da subjetivação a partir do livro — encenação local, sem chamada extra nem gasto da chave. **ON/OFF** desliga a partida sem parar tradução/tarefa.
+- **Diárias:** tempo jogado por API + personalidade somam por dia no aparelho ao terminar/desligar. Roadmap nos 37 READMEs e docs com referências científicas e FOSS. Versão única `voxel1`, teste `voxel.test.mjs`.
+
 ## 2026-12-07 — README explica a partida de fundo + código único por IA
 - **Código único dito por cada IA:** cada uma das 11 agentes ganha um código próprio da sessão (ex.: `GEM-XXXXXX`), diz o código sempre que fala no chat, e o código vai nos blocos, nos eventos e na sessão JSON; outra sessão, outro código. Versão única `codigo1`.
 - Roadmap completo escrito nos 37 READMEs (feito × próximo) e na documentação.
