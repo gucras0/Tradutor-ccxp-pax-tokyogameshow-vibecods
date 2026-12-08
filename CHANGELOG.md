@@ -1,3 +1,8 @@
+## labs57 — 08/12/2026
+
+- Falha de campo: voltar do F5 ou do aplicativo minimizado perdia documento e lugar. Causas: só guardava depois de ler o livro inteiro; gravação resolvia antes de confirmar no disco; gravações simultâneas se atropelavam; erro de restauração era silencioso. Agora guarda ao adicionar, antes de ler, em fila serializada esperando a confirmação; restaura documento, línguas marcadas, etapa/progresso e posição na tela, com o assistente dizendo onde parou. Se não guardar, a tela diz.
+- EN: field failure — returning from F5/minimized lost document and place; now saves on add before reading, serialized, waiting for transaction commit, restoring stage/progress/scroll with a visible message.
+
 ## labs56 — 08/12/2026
 
 - Revisão externa 4, 6 achados conferidos no código real e corrigidos: língua livre digitada em escrita não-latina sem (código) não some mais em silêncio — ganha código ASCII determinístico do nome (`x-...`), nome legível mandando no prompt. Divisória, relatório e marcadores do PDF único preservam acento (WinAnsi da Helvetica), travessão/aspas tipográficas mapeados; nome não-latino sai na fonte Unicode embutida quando ela cobre os caracteres, senão ancora no código da língua dito no log — nunca `?????`. "Mais opções" não fecha a cada re-render. Cancelar o seletor de arquivo não quebra nada nem derruba o vídeo atual; arrastar balão valida o índice. Se o `basico.js` falhar ao carregar, a tela mostra o erro em vez de botão morto. Rótulo de arquivo ancora o input (`position:relative`).

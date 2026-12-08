@@ -1,3 +1,11 @@
+## labs57 — 08/12/2026 — voltar do F5/minimizado não perde documento nem lugar
+
+**Problema (campo, Gustavo):** “voltar depois do F5 ou deixar o aplicativo minimizado no Android não está funcionando”, “a pessoa perde a página e não volta onde estava”.
+**Diagnóstico no código labs56:** (1) o livro só era guardado depois da extração completa — minimizar durante a leitura perdia tudo; (2) `idbOp` resolvia no `onsuccess` do request, antes do commit da transação — Android matando a aba nesse intervalo perdia a gravação; (3) gravações simultâneas sem fila podiam sobrescrever foto nova com velha; (4) erro ao restaurar era engolido em `catch {}`.
+**Correção:** guardar ao adicionar, antes de ler (`await saveSoon()`), fila serializada de gravações, resolver só no `tx.oncomplete`, erro de restauração dito na tela. Snapshot passa a guardar também onde a pessoa estava: etapa do assistente, detalhe, percentual, línguas marcadas e posição de rolagem (salva ao rolar, com debounce); ao voltar, restaura tudo e o assistente diz “Voltei onde você estava: … Aperta Traduzir que continuo dali, sem regastar.”
+**Teste:** simulado de estado completo (documento, carga, formulário com etapa/rolagem, partes, prontos) indo e voltando; travas de fonte para `tx.oncomplete`, guardar antes de ler e fila serializada. `ci-local` verde.
+**Limite honesto:** se o navegador apagar dados do site ou a cota estourar, a tela diz que não guardou; teste no Android real do Gustavo fecha a validação.
+
 # Diário de desenvolvimento — Tradutor de Livros RPG
 
 Diário didático, passo a passo, para alunos de pós-graduação e professores

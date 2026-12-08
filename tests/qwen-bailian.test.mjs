@@ -1,4 +1,4 @@
-// Qwen/Bailian (Alibaba Model Studio) labs56: chave DashScope
+// Qwen/Bailian (Alibaba Model Studio) labs57: chave DashScope
 // começa com sk- (ambígua), então só entra com prefixo qwen:/
 // bailian:/dashscope: — sem adivinhar empresa. Endpoint
 // internacional OpenAI-compatível documentado (Singapura).

@@ -1,4 +1,4 @@
-// Site novo básico (labs56): assistente é a tela principal.
+// Site novo básico (labs57): assistente é a tela principal.
 // Duas falhas de campo em 08/12/2026: nem o botão de adicionar
 // arquivo aparecia no Android. Agora o formulário é HTML puro.
 import assert from 'node:assert';
@@ -19,9 +19,9 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs56'));
+assert.ok(index.includes('assets/basico.js?v=labs57'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
-assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto'); // labs56: import().catch coube enxugando CSS/texto, teto intacto
+assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto'); // labs57: import().catch coube enxugando CSS/texto, teto intacto
 assert.ok(fs.statSync('assets/basico.js').size < 44000, 'basico enxuto');
 
 // Medição de layout Android retrato (360×740): soma das alturas
@@ -230,7 +230,7 @@ console.log('fila de arquivos OK');
 
 console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
 
-// Estimativa por coisa (labs56): arquivo x língua x total, preço
+// Estimativa por coisa (labs57): arquivo x língua x total, preço
 // desconhecido dito, ETA pelo ritmo real durante a tradução.
 {
   const files = [{ name: 'a.pdf', chars: 40000 }, { name: 'b.pdf', chars: 20000 }];
@@ -327,7 +327,7 @@ console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
   const snap = basico.progressSnapshot({
     books: [await basico.fileRecord(book)],
     training: [await basico.fileRecord(carga)],
-    form: { language: 'guarani', many: true, fast: true, chosenCodes: ['gn', 'gn', 'he'] },
+    form: { language: 'guarani', many: true, fast: true, chosenCodes: ['gn', 'gn', 'he'], stage: 'Traduzindo… página 30 de 100', pct: 30, scrollY: 420 },
     parts: { 'livro.pdf|15|guarani': ['Capítulo Um'] },
     glossary: [{ original: 'Seasoned', translation: 'Experiente' }],
     done: [{ cacheKey: 'k', name: 'pronto.pdf', type: 'application/pdf', data: new Uint8Array([1, 2]) }],
@@ -339,7 +339,8 @@ console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
   assert.equal(restored.name, 'livro.pdf');
   assert.equal(await restored.text(), '%PDF-fake livro', 'original restaurado byte a byte');
   assert.equal(await basico.fileFromRecord(back.training[0]).text(), 'Seasoned = Experiente');
-  assert.deepEqual(back.form, { language: 'guarani', many: true, fast: true, chosenCodes: ['gn', 'he'] });
+  assert.equal(back.form.stage, 'Traduzindo… página 30 de 100'); assert.equal(back.form.scrollY, 420);
+  assert.equal(back.form.language, 'guarani'); assert.deepEqual(back.form.chosenCodes, ['gn','he']);
   assert.deepEqual(back.parts['livro.pdf|15|guarani'], ['Capítulo Um']);
   assert.equal(back.done[0].name, 'pronto.pdf');
   assert.ok(basico.snapshotBytes(back) >= book.size + carga.size, 'espaço conta o documento');
@@ -348,8 +349,9 @@ console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
   assert.equal(basico.restoreSnapshot({ v: 9 }), null);
   assert.equal(basico.fileFromRecord({ name: 'x.pdf' }), null);
   const src = fs.readFileSync('assets/basico.js', 'utf8');
-  for (const need of ['pagehide', 'visibilitychange', 'Restaurei seu documento',
-    'documento junto', 'Trocar de aplicativo, dar F5 ou fechar a aba não perde'])
+  for (const need of ['pagehide', 'visibilitychange', 'Voltei onde você estava',
+    'documento junto', 'tx.oncomplete', 'await saveSoon()', 'saveChain', 'scrollY',
+    'Trocar de aplicativo, dar F5 ou fechar a aba não perde'])
     assert.ok(src.includes(need), 'basico sem ' + need);
   assert.ok(fs.readFileSync('index.html', 'utf8').includes('dei F5, perdi?'));
   console.log('documento guardado/restaurado (F5, trocar de app) OK');

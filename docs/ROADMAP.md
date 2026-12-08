@@ -1,6 +1,6 @@
 # Roadmap — Tradutor de Livros RPG
 
-## Rodada do tradutor básico (08/12/2026, labs49–labs56)
+## Rodada do tradutor básico (08/12/2026, labs49–labs57)
 
 - [x] **Revisão externa 4 (labs56):** 6 achados conferidos no código e corrigidos — língua livre em escrita não-latina ganha código-hash determinístico (não some em silêncio); divisória/relatório/marcadores do PDF único preservam WinAnsi (acento no papel), nome não-latino com fonte Unicode embutida quando cobre ou âncora no código dito no log, sem `?????`; Mais opções não fecha a cada re-render; cancelar seletor de arquivo não quebra nem derruba o vídeo, `ondrop` valida índice; `basico.js` que falha mostra erro em `#erro`; `.file` ancora o input. / External review 4: non-Latin free language hash code, WinAnsi-preserving single-PDF dividers with Unicode-font-or-code anchor, More-options open state preserved, file-picker cancel guards, visible load error, `.file` positioning.
 - [x] **Corporativos (labs55):** Oracle OCI (`oracle:CHAVE`), Azure OpenAI (`azure:RECURSO/DEPLOYMENT:CHAVE`), Amazon Bedrock (`bedrock:CHAVE`), Google Vertex AI (`vertex:PROJETO/LOCAL:TOKEN`), IBM Watson já tinha — fonte oficial de cada um, tutorial em uma frase, preço desconhecido dito. SAP Generative AI Hub fora, sem fingir: client secret + CORS do tenant pede servidor da empresa. / Corporate providers with clear prefixes; SAP hub needs company server, stated.
