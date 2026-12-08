@@ -1,5 +1,10 @@
 ## 2026-12-07 — fundo1 (partida automática de pano de fundo)
 
+## 2026-12-08 — labs7: experimental começa OFF
+
+O IA Labs / mundo voxel / Golly agora começa desligado nos dois sites: a página abre simples, como antes, e só liga quando a pessoa marca o ON/OFF (a escolha fica guardada no aparelho). Tradução e tarefa funcionam igual, sem o experimental.
+
+
 ## 2026-12-08 — labs1 (botão IA Labs + Saber mais do Golly)
 - **🧪 IA Labs — donate for more** no canto superior direito dos dois sites (Patreon), com **experimental ON/OFF** ligando/desligando a partida voxel/Golly; ligado por padrão, preferência salva.
 - **Saber mais** na lateral da bolha explicando a API jogadora, o hash-semente do mundo e o Bot Golly (B3/S23 leve, sem gastar chave), nas 37 línguas. Versão única `labs1`.

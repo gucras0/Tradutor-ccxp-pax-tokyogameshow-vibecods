@@ -75,3 +75,7 @@ stepAutomaton(blinker);assert.ok(blinker.cells.has('2,3'));
 console.log('golly-automato.test OK');
 assert.ok(app.includes('Servidor Minecraft')&&app.includes('Bot Golly'));
 console.log('lateral-servidor-bots-golly.test OK');
+
+// experimental começa off
+assert.ok(app.includes("localStorage.getItem('tradutor-voxel-on')==='1'"),'experimental começa off');
+assert.ok(!app.includes("tradutor-voxel-on')!=='0'"),'sem default ligado');
