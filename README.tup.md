@@ -8,6 +8,8 @@
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
+**Anon, nhe'enga añetépe:** eipe'a [a'anga oikobéba](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), eha'ã Android-pe nde mbokendaba añetéba ndive — jehaí'ỹre, ñemohendá'ỹre, mbokendaba opyta ko kuatiápe añónte. Oñembyaípa? Eipe'a peteĩ kuatia emombe'úbo mba'e tembiporu ha moõpa opyta.
+
 [Rechaukaba mombe'u'ỹme: peteĩteĩ mba'e apobaba oîemombe'úba îehegui, pyrõhaba união soviética rehegua pahápe ndive oho'bo rechaukaba mba'e apobaba pe](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Tape rechaukaba: ko'ãga reko, aty guasu a'angaba ha tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 

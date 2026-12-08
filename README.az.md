@@ -8,6 +8,8 @@
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
+**Anon, birbaşa mətləbə:** [canlı demonu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) aç, Android-də əsl açarınla yoxla — qeydiyyatsız, quraşdırmasız, açar yalnız bu tabda qalır. Sındı? Cihazı və dayandığı addımı yazıb bilet aç.
+
 [Hekayəsiz versiya: hər funksiya birbaşa izah olunur, sonda Sovet İttifaqı düyməsi işlək versiyaya aparır](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: cari vəziyyət, icma testi və tikətlər](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 

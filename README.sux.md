@@ -8,6 +8,8 @@
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
+**Anon, inim-šà-šè:** [igi-šà ti-la](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) bad, Android-a šà-inim zi-zu-da igi-šúm — mu-šar nu, é-dù nu, šà-inim tab-bi-ta-àm. Hul? Dub šúm, a-na gigir ù har-ta gub-ba šar.
+
 [Alam inim nu-da: diš-diš kin šà-šúm inim-šúm, šu-tag kalam-šà-šúm til-a kin-dù-šè ĝen](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Har-ĝen: šà a-na, har-ki kin-igi, kin-šub](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 

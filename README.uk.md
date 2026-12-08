@@ -8,6 +8,8 @@
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
+**Анон, одразу до справи:** відкрий [живу демку](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), перевір на Android зі своїм справжнім ключем — без реєстрації та встановлення, ключ лишається тільки в цій вкладці. Зламалося? Відкрий тікет із пристроєм і кроком, де зупинилося.
+
 [Версія без історії: кожна функція пояснена прямо, наприкінці кнопка Радянського Союзу веде до робочої версії](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: поточний стан, тест спільноти і тікети](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 

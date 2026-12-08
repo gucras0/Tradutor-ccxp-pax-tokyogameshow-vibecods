@@ -8,6 +8,8 @@
 
 [gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
+**انون، مستقیم سر اصل مطلب:** [دموی زنده](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) را باز کن، با کلید واقعی‌ات روی اندروید آزمایشش کن — بدون ثبت‌نام، بدون نصب، کلید فقط در همین زبانه می‌ماند. خراب شد؟ تیکتی باز کن و دستگاه و مرحله‌ای را که در آن ایستاد بنویس.
+
 [نسخه بدون داستان: توضیح مستقیم هر قابلیت، با دکمه اتحاد شوروی در پایان به سوی نسخه کاربردی](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: وضعیت کنونی، آزمون جامعه و تیکت‌ها](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 

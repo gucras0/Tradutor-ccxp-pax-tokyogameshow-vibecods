@@ -1,5 +1,9 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — README direto pro anon (live demo no topo)
+- Os 37 READMEs ganham, logo abaixo do link da demonstração ao vivo, o convite direto e sem ofensa pra quem chega de fórum: abrir a demonstração ao vivo (https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), testar no Android com a chave de verdade — sem cadastro, sem instalar, chave só nesta aba — e, se quebrar, abrir ticket dizendo o aparelho e o passo onde parou.
+- Traduzido nas 37 línguas (paridade 154 linhas, guarani em segundo); tupi/sumério em compostos descritivos, sem fingir atestação antiga. Só README e changelog: código, cache e manifesto intactos.
+
 ## 07/12/2026 — SVG sem XSS e capas dos CDs no próprio repositório
 
 - **Diagrama escapado por inteiro:** `escXml` agora escapa também a aspa simples (`&apos;`) e remove caracteres de controle inválidos em XML. Título de conceito vindo do livro/da IA (`<img onerror=...>`, `"><script>...`) aparece como texto legível, nunca como marcação — vale na prévia da tela (`innerHTML`) e no SVG exportado, que aberto direto no navegador não executa script embutido. Mesma aspa simples nas outras funções de escape (interop/TBX, relatório visual, ComicInfo do mangá, estatísticas).
