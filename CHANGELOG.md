@@ -1,3 +1,8 @@
+## 1.1 final — 08/12/2026
+
+- **Fechamos o produto:** versão 1.1 final declarada em todo lugar, sem build interno. Tradução total dos textos novos da tela básica nas 37 línguas (seletor português, guarani, inglês primeiro; hebraico RTL), pacotes desktop remontados na 1.1 final, manifesto intacto.
+- EN: 1.1 final — full translation of the new basic-screen texts into all 37 languages, desktop packages rebuilt, no internal build label.
+
 ## labs65 — 08/12/2026
 
 - Grok apontou inconsistência `labs44` × `labs64` e propôs voltar pra `labs44`. Conferido: imports já estavam todos em `labs64` (raw antigo na leitura dela); a documentação de estado atual é que declarava `labs44`. Unificado no build novo `labs65` em imports/SW/READMEs pt/en/docs atuais (pacotes desktop seguem `labs44` até o fechamento), teste de consistência de versão no CI.

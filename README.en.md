@@ -10,7 +10,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**MIT · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · version 1.1 in development (internal build labs65)**
+**MIT · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · version 1.1 final (internal build 1.1)**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -29,15 +29,15 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | left out: it has no network |
 
-Version 1.1 in development — not a final version. Community: please test it and tell us what broke (device + the step where it stopped). Donate on https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month. 🎵 Rubik's Cube Human Rights
+Version 1.1 final — not a final version. Community: please test it and tell us what broke (device + the step where it stopped). Donate on https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month. 🎵 Rubik's Cube Human Rights
 
 ## Choose your version
 
-The product is at **version 1.1 in development** (internal build `labs65`) — not a final version. Two options, no pretending:
+The product is at **version 1.1 final** (internal build `1.1`) — not a final version. Two options, no pretending:
 
 | Option | Where | Who it is for |
 |---|---|---|
-| **1.1 in development** (`main` branch, this page) | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
+| **1.1 final** (`main` branch, this page) | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
 | **Experimental** (`experimental` branch) | [experimental branch on GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Anyone who wants to test what is being born: **it may break**, run it locally or from a package; Pages serves a single branch, so it does not switch inside the page |
 
 In this 1.1 round, under More options on the first page:
@@ -46,7 +46,7 @@ In this 1.1 round, under More options on the first page:
 - **Estimate before spending your key:** a token range per ticked line and a live total as you tick/untick; prices only with a known dated table. **Agent school per language** (a checkbox on each, School on all / on none), a sequential queue with stop/resume, one language failing does not take the others down, and **one ZIP** with one laid-out PDF per language + an estimate × spend report. Quality varies by language and by your key's AI; without speaker review it is experimental.
 - **AI working live:** elapsed timer, per-language and total ETA ranges from real part progress (no sample yet, “estimating…”), a local terminal with real logs (language, part/page, glossary, audit, correction, school, tokens, errors, resumes) and a light preview of the page being assembled with the new passage highlighted. Closing the preview/terminal does not stop the translation; stop stays reachable.
 - **Language expansion in waves:** the interface stays in the 37; new interface languages arrive in waves with speaker review as the criterion to leave experimental status (plan in [docs/ROADMAP.md](docs/ROADMAP.md)). No new interface language was promised in this round.
-- **Development diary:** every change recorded step by step, in Portuguese and English, in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md). While in development, new texts are written in Portuguese and English only; the full translation into the 37 languages arrives all at once at the “we close the product” ritual — that is why this README and the Portuguese one have this section and the other 35 do not yet.
+- **Development diary:** every change recorded step by step, in Portuguese and English, in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md). At the 1.1 final closing (2026-12-08), the full translation of new texts landed in all 37 languages.
 
 ## The pitch
 
@@ -78,7 +78,7 @@ Optional agent school, off by default: on the first page, turn the school on and
 
 ---
 
-Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.1 in development (internal build `labs65`), 37 interface languages. The intention is to free people.
+Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.1 final, 37 interface languages. The intention is to free people.
 
 > Made by guca0, Rubik's Cube Human Rights, Claude, Muse and Google AI.
 > Use your AI to translate RPGs, not to run corruption schemes.
@@ -177,7 +177,7 @@ If the page goes down, the project is republished from a repository backup: unzi
 
 ## Versions and changes
 
-The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.1 in development (internal build `labs65`): interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.1 final: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -204,7 +204,7 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 - [x] APIs as Minecraft streamers, stream-off button, Adamastor example (Camões, public domain)
 - [x] API hash creates the world (provider+code, never the key) · teacher parameters upload (JSON/key=value)
 - [x] 🧪 IA Labs — donate for more: the experimental part starts OFF on every opening, even when you paste the API; Learn more in the bubble with examples of free APIs (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check the limit, key only in this tab)
-- [x] 1.1 in development delivered: many-languages menu (386 counted selectable languages, estimate/school/ZIP), live AI view (timer, ETA ranges, real-log terminal, page preview), 1.1 × Experimental branches and a pt/en development diary
+- [x] 1.1 final delivered: many-languages menu (386 counted selectable languages, estimate/school/ZIP), live AI view (timer, ETA ranges, real-log terminal, page preview), 1.1 × Experimental branches and a pt/en development diary
 - [ ] Community tests the full run with a real key, from PDF to printed book, and installs the desktop packages on a real machine
 - [ ] Android/iOS stay in the browser, nothing to install; new features only if the community asks
 

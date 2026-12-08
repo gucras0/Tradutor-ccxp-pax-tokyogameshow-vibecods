@@ -10,7 +10,7 @@
 
 **Ombohasa aranduka RPG (PDF), manga, ta'anga ñemombe'u ha ñe'ẽ kuatia navegador-pe. PDF oike, aranduka ombohasapyréva osẽ oñemohenda hag̃ua kuatiápe.**
 
-**MIT · 37 ñe'ẽ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
+**MIT · 37 ñe'ẽ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Eipuru ko'áğa](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -61,7 +61,7 @@ Agente mbo'ehao ikatúva ojeipuru, ogue ñepyrũme: peteĩha kuatiápe, emyendy 
 
 ---
 
-Site/PWA open-source HTML-pe ombohasáva aranduka RPG, manga, ta'anga ñemombe'u ha ñe'ẽ kuatia navegador-pe, puhoe térã computadora-pe: tapicha omoĩ PDF, oiporavo oimeraẽva ñe'ẽ ha ohupyty aranduka ombohasapyréva oñemohenda hag̃ua kuatiápe ha oñorairõ hag̃ua colonialismo ndive. Oñemoĩ GitHub Pages-pe, mba'eve oñemohenda'ỹre; versión ko'áğa `labs43`, 37 ñe'ẽ. Ñeimo'ã ha'e oñemosãso hag̃ua tapichakuérape.
+Site/PWA open-source HTML-pe ombohasáva aranduka RPG, manga, ta'anga ñemombe'u ha ñe'ẽ kuatia navegador-pe, puhoe térã computadora-pe: tapicha omoĩ PDF, oiporavo oimeraẽva ñe'ẽ ha ohupyty aranduka ombohasapyréva oñemohenda hag̃ua kuatiápe ha oñorairõ hag̃ua colonialismo ndive. Oñemoĩ GitHub Pages-pe, mba'eve oñemohenda'ỹre; versión ko'áğa `1.1`, 37 ñe'ẽ. Ñeimo'ã ha'e oñemosãso hag̃ua tapichakuérape.
 
 > ojapo guca0, Rubik's Cube Human Rights, Claude, Muse ha Google AI.
 > Eiporu nde IA embohasa hag̃ua RPG ha ani rejapo esquema corrupción.
@@ -160,7 +160,7 @@ Página ho'áramo, proyecto oñemoĩ jevy repositorio copia ñeñangareko-gui: e
 
 ## Versión ha ñemoambue
 
-Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, método Savage Worlds, Ava Kavaju novela visual, jehai jevy ipotĩva ñemoĩ añónte ndive, barra ñemoĩ rehegua Android-pe, Google Translate interfaz-pe, README 37 ñe'ẽme, manifiesto colonial, jehechakuaa ñembojoja rehegua, manga, kuatia ñe'ẽ, subtítulo, diagramación peteĩ añónte mba'eve oñemboheko rei'ỹre, ñeguenohẽ oimeraẽva formato-pe ha audiolibro. Historia tuichakue, commit añetegua-gui, [CHANGELOG.md](CHANGELOG.md)-pe. Ko'áğa sitio oĩ versión `labs43`-pe, interfaz ha README-kuéra 37 ñe'ẽme.
+Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, método Savage Worlds, Ava Kavaju novela visual, jehai jevy ipotĩva ñemoĩ añónte ndive, barra ñemoĩ rehegua Android-pe, Google Translate interfaz-pe, README 37 ñe'ẽme, manifiesto colonial, jehechakuaa ñembojoja rehegua, manga, kuatia ñe'ẽ, subtítulo, diagramación peteĩ añónte mba'eve oñemboheko rei'ỹre, ñeguenohẽ oimeraẽva formato-pe ha audiolibro. Historia tuichakue, commit añetegua-gui, [CHANGELOG.md](CHANGELOG.md)-pe. Ko'áğa sitio oĩ versión `1.1`-pe, interfaz ha README-kuéra 37 ñe'ẽme.
 
 ## Tape tenonderã
 

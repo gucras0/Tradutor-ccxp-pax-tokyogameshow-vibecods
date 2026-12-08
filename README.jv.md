@@ -10,7 +10,7 @@
 
 **Nerjemahake buku RPG (PDF), manga, komik, lan subtitle ing browser. PDF mlebu, buku terjemahan metu siap dicithak.**
 
-**MIT · 37 basa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
+**MIT · 37 basa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Gunakake saiki](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -61,7 +61,7 @@ Sekolah agen pilihan, mati sacara bawaan: ing kaca pisanan, uripake sekolah lan 
 
 ---
 
-Situs/PWA HTML sumber terbuka sing nerjemahake buku RPG, manga, komik, lan subtitle ing browser, ing HP utawa komputer: wonge nglebokake PDF, milih basa apa wae, lan nampa buku terjemahan kanggo dicithak lan ngadhepi kolonialisme. Diterbitake ing GitHub Pages, tanpa nginstal apa-apa; versi saiki `labs43`, 37 basa. Karepe mbebasake manungsa.
+Situs/PWA HTML sumber terbuka sing nerjemahake buku RPG, manga, komik, lan subtitle ing browser, ing HP utawa komputer: wonge nglebokake PDF, milih basa apa wae, lan nampa buku terjemahan kanggo dicithak lan ngadhepi kolonialisme. Diterbitake ing GitHub Pages, tanpa nginstal apa-apa; versi saiki `1.1`, 37 basa. Karepe mbebasake manungsa.
 
 > digawe dening guca0, Rubik's Cube Human Rights, Claude, Muse lan Google AI.
 > Gunakake AI-mu kanggo nerjemahake RPG lan ora kanggo gawe skema korupsi.
@@ -160,7 +160,7 @@ Yen kaca tiba, proyek diterbitake maneh saka cadangan repositori: bukak kemasan,
 
 ## Versi lan owah-owahan
 
-Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Wong Wedhus, nulis ulang resik mung kanthi unggah, bar unggahan ing Android, Google Translate ing antarmuka, README ing 37 basa, manifesto kolonial, pemeriksaan keselarasan, manga, komik, takarir, tata letak siji tanpa tambalan asal-asalan, ekspor ing format apa wae, lan buku audio. Sejarah lengkap, saka commit asli, ana ing [CHANGELOG.md](CHANGELOG.md). Dina iki situs ana ing versi `labs43`, kanthi antarmuka lan README ing 37 basa.
+Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Wong Wedhus, nulis ulang resik mung kanthi unggah, bar unggahan ing Android, Google Translate ing antarmuka, README ing 37 basa, manifesto kolonial, pemeriksaan keselarasan, manga, komik, takarir, tata letak siji tanpa tambalan asal-asalan, ekspor ing format apa wae, lan buku audio. Sejarah lengkap, saka commit asli, ana ing [CHANGELOG.md](CHANGELOG.md). Dina iki situs ana ing versi `1.1`, kanthi antarmuka lan README ing 37 basa.
 
 ## Peta dalan
 

@@ -10,7 +10,7 @@
 
 **Aistríonn sé leabhair RPG (PDF), manga, greannáin agus fotheidil sa bhrabhsálaí. Téann PDF isteach, tagann leabhar aistrithe amach réidh le priontáil.**
 
-**MIT · 37 teanga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
+**MIT · 37 teanga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Úsáid anois é](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -61,7 +61,7 @@ Scoil gníomhairí roghnach, múchta de réir réamhshocraithe: ar an gcéad lea
 
 ---
 
-Suíomh/PWA foinse oscailte HTML a aistríonn leabhair RPG, manga, greannáin agus fotheidil sa bhrabhsálaí, ar fhón nó ríomhaire: cuireann an duine an PDF isteach, roghnaíonn sé aon teanga agus faigheann sé an leabhar aistrithe le priontáil agus le dul i ngleic leis an gcoilíneachas. Foilsithe ar GitHub Pages, gan aon rud a shuiteáil; leagan reatha `labs43`, 37 teanga. Is é an rún daoine a shaoradh.
+Suíomh/PWA foinse oscailte HTML a aistríonn leabhair RPG, manga, greannáin agus fotheidil sa bhrabhsálaí, ar fhón nó ríomhaire: cuireann an duine an PDF isteach, roghnaíonn sé aon teanga agus faigheann sé an leabhar aistrithe le priontáil agus le dul i ngleic leis an gcoilíneachas. Foilsithe ar GitHub Pages, gan aon rud a shuiteáil; leagan reatha `1.1`, 37 teanga. Is é an rún daoine a shaoradh.
 
 > déanta ag guca0, Rubik's Cube Human Rights, Claude, Muse agus Google AI.
 > Úsáid d'AI chun RPG a aistriú agus ní chun scéim éillithe a dhéanamh.
@@ -160,7 +160,7 @@ Má thiteann an leathanach, athfhoilsítear an tionscadal ó chúltaca den stór
 
 ## Leaganacha agus athruithe
 
-Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTML, API poiblí, modh Savage Worlds, úrscéal amhairc an Fhir Ghabhair, athscríobh glan le huaslódáil amháin, barra uaslódálacha ar Android, Google Translate sa chomhéadan, READMEanna i 37 teanga, forógra coilíneach, seiceáil comhaontaithe, manga, greannáin, fotheidil, leagan amach aonair gan réitigh shealadacha, easpórtáil in aon fhormáid agus closleabhar. Stair iomlán, ó na gealltanais fíora, in [CHANGELOG.md](CHANGELOG.md). Inniu tá an suíomh ar leagan `labs43`, le comhéadan agus READMEanna sna 37 teanga.
+Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTML, API poiblí, modh Savage Worlds, úrscéal amhairc an Fhir Ghabhair, athscríobh glan le huaslódáil amháin, barra uaslódálacha ar Android, Google Translate sa chomhéadan, READMEanna i 37 teanga, forógra coilíneach, seiceáil comhaontaithe, manga, greannáin, fotheidil, leagan amach aonair gan réitigh shealadacha, easpórtáil in aon fhormáid agus closleabhar. Stair iomlán, ó na gealltanais fíora, in [CHANGELOG.md](CHANGELOG.md). Inniu tá an suíomh ar leagan `1.1`, le comhéadan agus READMEanna sna 37 teanga.
 
 ## Treochlár
 

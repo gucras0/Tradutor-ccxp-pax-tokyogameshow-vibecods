@@ -10,7 +10,7 @@
 
 **Dịch sách RPG (PDF), manga, truyện tranh và phụ đề trong trình duyệt. PDF vào, sách đã dịch ra sẵn sàng để in.**
 
-**MIT · 37 ngôn ngữ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
+**MIT · 37 ngôn ngữ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Dùng ngay](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -61,7 +61,7 @@ Trường tác nhân tùy chọn, tắt theo mặc định: ở trang đầu, b�
 
 ---
 
-Trang/PWA HTML nguồn mở dịch sách RPG, manga, truyện tranh và phụ đề trong trình duyệt, trên điện thoại hay máy tính: người đặt PDF vào, chọn bất kỳ ngôn ngữ nào và nhận sách đã dịch để in và đối mặt chủ nghĩa thực dân. Xuất bản trên GitHub Pages, không cài đặt gì; phiên bản hiện tại `labs43`, 37 ngôn ngữ. Ý định là giải phóng con người.
+Trang/PWA HTML nguồn mở dịch sách RPG, manga, truyện tranh và phụ đề trong trình duyệt, trên điện thoại hay máy tính: người đặt PDF vào, chọn bất kỳ ngôn ngữ nào và nhận sách đã dịch để in và đối mặt chủ nghĩa thực dân. Xuất bản trên GitHub Pages, không cài đặt gì; phiên bản hiện tại `1.1`, 37 ngôn ngữ. Ý định là giải phóng con người.
 
 > do guca0, Rubik's Cube Human Rights, Claude, Muse và Google AI làm.
 > Hãy dùng AI của bạn để dịch RPG chứ không phải để bày mưu tham nhũng.
@@ -160,7 +160,7 @@ Nếu trang sập, dự án được tái xuất bản từ bản sao lưu của
 
 ## Phiên bản và thay đổi
 
-Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML, API công khai, phương pháp Savage Worlds, visual novel Người Dê, viết lại sạch chỉ tải lên, thanh tải lên trên Android, Google Dịch trong giao diện, README bằng 37 ngôn ngữ, tuyên ngôn thuộc địa, kiểm tra hòa hợp, manga, truyện tranh, phụ đề, dàn trang thống nhất không chắp vá, xuất mọi định dạng và sách nói. Lịch sử đầy đủ, từ các commit thật, ở [CHANGELOG.md](CHANGELOG.md). Hôm nay trang ở phiên bản `labs43`, với giao diện và README bằng 37 ngôn ngữ.
+Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML, API công khai, phương pháp Savage Worlds, visual novel Người Dê, viết lại sạch chỉ tải lên, thanh tải lên trên Android, Google Dịch trong giao diện, README bằng 37 ngôn ngữ, tuyên ngôn thuộc địa, kiểm tra hòa hợp, manga, truyện tranh, phụ đề, dàn trang thống nhất không chắp vá, xuất mọi định dạng và sách nói. Lịch sử đầy đủ, từ các commit thật, ở [CHANGELOG.md](CHANGELOG.md). Hôm nay trang ở phiên bản `1.1`, với giao diện và README bằng 37 ngôn ngữ.
 
 ## Lộ trình
 

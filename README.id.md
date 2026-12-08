@@ -10,7 +10,7 @@
 
 **Menerjemahkan buku RPG (PDF), manga, komik, dan takarir di peramban. PDF masuk, buku terjemahan keluar siap dicetak.**
 
-**MIT · 37 bahasa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
+**MIT · 37 bahasa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Pakai sekarang](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -61,7 +61,7 @@ Sekolah agen pilihan, mati secara bawaan: di halaman pertama, nyalakan sekolah d
 
 ---
 
-Situs/PWA HTML sumber terbuka yang menerjemahkan buku RPG, manga, komik, dan takarir di peramban, di ponsel atau komputer: orang memasukkan PDF, memilih bahasa apa pun, dan menerima buku terjemahan untuk dicetak dan menghadapi kolonialisme. Diterbitkan di GitHub Pages, tanpa memasang apa pun; versi saat ini `labs43`, 37 bahasa. Maksudnya membebaskan manusia.
+Situs/PWA HTML sumber terbuka yang menerjemahkan buku RPG, manga, komik, dan takarir di peramban, di ponsel atau komputer: orang memasukkan PDF, memilih bahasa apa pun, dan menerima buku terjemahan untuk dicetak dan menghadapi kolonialisme. Diterbitkan di GitHub Pages, tanpa memasang apa pun; versi saat ini `1.1`, 37 bahasa. Maksudnya membebaskan manusia.
 
 > dibuat oleh guca0, Rubik's Cube Human Rights, Claude, Muse, dan Google AI.
 > Gunakan AI Anda untuk menerjemahkan RPG dan bukan untuk membuat skema korupsi.
@@ -160,7 +160,7 @@ Jika halamannya jatuh, proyek diterbitkan ulang dari cadangan repositori: buka k
 
 ## Versi dan perubahan
 
-Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Manusia Kambing, penulisan ulang bersih hanya unggah, bilah unggahan di Android, Google Translate di antarmuka, README dalam 37 bahasa, manifesto kolonial, pemeriksaan keselarasan, manga, komik, takarir, tata letak tunggal tanpa tambalan asal-asalan, ekspor dalam format apa pun, dan buku audio. Sejarah lengkap, dari commit asli, di [CHANGELOG.md](CHANGELOG.md). Hari ini situs berada di versi `labs43`, dengan antarmuka dan README dalam 37 bahasa.
+Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Manusia Kambing, penulisan ulang bersih hanya unggah, bilah unggahan di Android, Google Translate di antarmuka, README dalam 37 bahasa, manifesto kolonial, pemeriksaan keselarasan, manga, komik, takarir, tata letak tunggal tanpa tambalan asal-asalan, ekspor dalam format apa pun, dan buku audio. Sejarah lengkap, dari commit asli, di [CHANGELOG.md](CHANGELOG.md). Hari ini situs berada di versi `1.1`, dengan antarmuka dan README dalam 37 bahasa.
 
 ## Peta jalan
 

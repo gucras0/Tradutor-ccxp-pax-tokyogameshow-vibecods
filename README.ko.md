@@ -10,7 +10,7 @@
 
 **브라우저에서 RPG 책(PDF), 만화, 코믹, 자막을 번역합니다. PDF가 들어가면 인쇄할 수 있는 번역본이 나옵니다.**
 
-**MIT · 37 개 언어 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
+**MIT · 37 개 언어 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ 지금 사용하기](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -61,7 +61,7 @@ AI 비용은 한 달에 피아노 두 대입니다. 계속 연주할 수 있게 
 
 ---
 
-브라우저에서 RPG 책, 만화, 코믹, 자막을 번역하는 오픈소스 HTML 사이트/PWA. 전화든 컴퓨터든 PDF를 넣고 어떤 언어든 고르면, 인쇄해 식민주의에 맞설 번역본을 받습니다. GitHub Pages에 공개, 설치할 것 없음. 현재 버전 `labs43`, 37개 언어. 의도는 사람들을 해방하는 것입니다.
+브라우저에서 RPG 책, 만화, 코믹, 자막을 번역하는 오픈소스 HTML 사이트/PWA. 전화든 컴퓨터든 PDF를 넣고 어떤 언어든 고르면, 인쇄해 식민주의에 맞설 번역본을 받습니다. GitHub Pages에 공개, 설치할 것 없음. 현재 버전 `1.1`, 37개 언어. 의도는 사람들을 해방하는 것입니다.
 
 > guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI가 만들었습니다.
 > AI를 부패 계획이 아니라 RPG 번역에 쓰세요.
@@ -160,7 +160,7 @@ GitHub Pages는 사이트, 모듈, 발견 문서를 제공합니다. Pages는 �
 
 ## 버전과 변경 사항
 
-사이트는 2026년 12월 6일에 태어나 여러 번 다시 만들어졌습니다: HTML MVP, 공개 API, Savage Worlds 방법, 염소 인간 비주얼 노벨, 업로드만으로 깨끗하게 다시 쓰기, Android의 업로드 바, 인터페이스의 Google 번역, 37개 언어의 README, 식민 선언, 일치 검사, 만화, 코믹스, 자막, 임시방편 없는 통일 조판, 모든 형식으로 내보내기, 오디오북. 실제 커밋에서 온 전체 역사는 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 오늘 사이트는 `labs43` 버전이며, 인터페이스와 README가 37개 언어입니다.
+사이트는 2026년 12월 6일에 태어나 여러 번 다시 만들어졌습니다: HTML MVP, 공개 API, Savage Worlds 방법, 염소 인간 비주얼 노벨, 업로드만으로 깨끗하게 다시 쓰기, Android의 업로드 바, 인터페이스의 Google 번역, 37개 언어의 README, 식민 선언, 일치 검사, 만화, 코믹스, 자막, 임시방편 없는 통일 조판, 모든 형식으로 내보내기, 오디오북. 실제 커밋에서 온 전체 역사는 [CHANGELOG.md](CHANGELOG.md)에 있습니다. 오늘 사이트는 `1.1` 버전이며, 인터페이스와 README가 37개 언어입니다.
 
 ## 로드맵
 

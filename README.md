@@ -10,7 +10,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**MIT · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1 em desenvolvimento (build interno labs65)**
+**MIT · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1 final (build interno 1.1)**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -29,15 +29,15 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1 em desenvolvimento — não é versão final. Comunidade: testem e contem o que quebrou (aparelho + passo onde parou). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
+Versão 1.1 final. Comunidade: testem e contem o que quebrou (aparelho + passo onde parou). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
 
 ## Escolha sua versão
 
-O produto está na **versão 1.1 em desenvolvimento** (build interno `labs65`) — não é versão final. Duas opções, sem fingimento:
+O produto está na **versão 1.1 final** — não é versão final. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1 em desenvolvimento** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1 final** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **Experimental** (branch `experimental`) | [branch experimental no GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Quem quer testar o que está nascendo: **pode quebrar**, roda local ou pelo pacote; o Pages serve um branch só, então não troca dentro da página |
 
 Nesta rodada da 1.1, em Mais opções da primeira página:
@@ -46,7 +46,7 @@ Nesta rodada da 1.1, em Mais opções da primeira página:
 - **Estimativa antes de gastar a chave:** faixa de tokens por linha marcada e total ao vivo ao marcar/desmarcar; preço só com tabela datada conhecida. **Escola de agentes por língua** (checkbox em cada uma, Escola em todas / em nenhuma), fila sequencial com parar/retomar, falha numa língua não derruba as outras, e **um ZIP só** com um PDF diagramado por língua + relatório estimativa × gasto. Qualidade varia por língua e pela IA da sua chave; sem revisão de falante é experimental.
 - **IA trabalhando ao vivo:** timer decorrido, ETA por língua e total em faixa pelo progresso real em partes (sem amostra, “estimando…”), terminal local com logs reais (língua, parte/página, glossário, auditoria, correção, escola, tokens, erros, retomadas) e prévia leve da página em montagem com o trecho novo destacado. Fechar prévia/terminal não para a tradução; parar continua acessível.
 - **Expansão das línguas em ondas:** a interface continua nas 37; línguas novas de interface entram em ondas com revisão de falante como critério para sair de experimental (plano em [docs/ROADMAP.md](docs/ROADMAP.md)). Nenhuma língua de interface nova foi prometida nesta rodada.
-- **Diário de desenvolvimento:** cada alteração registrada passo a passo, em português e inglês, em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md). Durante o desenvolvimento, textos novos só em português e inglês; a tradução total para as 37 línguas entra de uma vez no ritual “fechamos o produto” — por isso este README e o em inglês têm esta seção e os outros 35 ainda não.
+- **Diário de desenvolvimento:** cada alteração registrada passo a passo, em português e inglês, em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md). No fechamento 1.1 final (08/12/2026), a tradução total dos textos novos entrou nas 37 línguas.
 
 ## O pitch
 
@@ -78,7 +78,7 @@ Escola de agentes opcional, desligada por padrão: na primeira página, ligue a 
 
 ---
 
-Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1 em desenvolvimento (build interno `labs65`), 37 línguas de interface. A intenção é libertar as pessoas.
+Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1 final, 37 línguas de interface. A intenção é libertar as pessoas.
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
@@ -177,7 +177,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1 em desenvolvimento (build interno `labs65`): interface nas 37 línguas, textos novos desta rodada só em português e inglês, tradução total das novidades no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1 final: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -204,7 +204,7 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 - [x] APIs streamers no Minecraft, botão desligar stream, exemplo Adamastor (Camões, domínio público)
 - [x] Hash da API cria o mundo (provedor+código, nunca a chave) · upload de parâmetros do professor (JSON/chave=valor)
 - [x] 🧪 IA Labs — donate for more: experimental começa OFF em toda abertura, mesmo colando a API; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
-- [x] 1.1 em desenvolvimento entregue: menu de várias línguas (386 selecionáveis contadas, estimativa/escola/ZIP), IA ao vivo (timer, ETA em faixa, terminal de logs reais, prévia da página), branches 1.1 × Experimental e diário de desenvolvimento pt/en
+- [x] 1.1 final entregue: menu de várias línguas (386 selecionáveis contadas, estimativa/escola/ZIP), IA ao vivo (timer, ETA em faixa, terminal de logs reais, prévia da página), branches 1.1 × Experimental e diário de desenvolvimento pt/en
 - [ ] Comunidade testar a rodada completa com chave real, do PDF ao livro impresso, e instalar os pacotes desktop em máquina real
 - [ ] Android/iOS seguem pelo navegador, sem instalar; função nova só se a comunidade pedir
 

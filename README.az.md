@@ -10,7 +10,7 @@
 
 **RPG kitablarını (PDF), manqanı, komiksləri və subtitrləri brauzerdə tərcümə edir. PDF girir, tərcümə olunmuş kitab çap üçün hazır çıxır.**
 
-**MIT · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs43**
+**MIT · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ İndi istifadə et](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -61,7 +61,7 @@ Mən bu tərcüməçini düzəltdim ki, heç kimin kitab tərcüməsinə görə 
 
 ---
 
-Brauzerdə, telefonda və ya kompüterdə RPG kitablarını, manqanı, komiksləri və subtitrləri tərcümə edən açıq mənbəli HTML sayt/PWA: şəxs PDF-i qoyur, istənilən dili seçir və çap etmək və müstəmləkəçiliklə üzləşmək üçün tərcümə olunmuş kitabı alır. GitHub Pages-də yayımlanır, heç nə quraşdırmaq lazım deyil; cari versiya `labs43`, 37 dil. Məqsəd insanları azad etməkdir.
+Brauzerdə, telefonda və ya kompüterdə RPG kitablarını, manqanı, komiksləri və subtitrləri tərcümə edən açıq mənbəli HTML sayt/PWA: şəxs PDF-i qoyur, istənilən dili seçir və çap etmək və müstəmləkəçiliklə üzləşmək üçün tərcümə olunmuş kitabı alır. GitHub Pages-də yayımlanır, heç nə quraşdırmaq lazım deyil; cari versiya `1.1`, 37 dil. Məqsəd insanları azad etməkdir.
 
 > guca0, Rubik's Cube Human Rights, Claude, Muse və Google AI tərəfindən hazırlanıb.
 > Süni intellektinizdən RPG tərcümə etmək üçün istifadə edin, korrupsiya sxemləri qurmaq üçün yox.
@@ -160,7 +160,7 @@ Səhifə düşərsə, layihə repo ehtiyat nüsxəsindən yenidən yayımlanır:
 
 ## Versiyalar və dəyişikliklər
 
-Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MVP, ictimai API, Savage Worlds metodu, Keçi Adam vizual novellası, yalnız yükləmə ilə təmiz yenidən yazma, Android-də yükləmə paneli, interfeysdə Google Tərcümə, 37 dildə README-lər, kolonial manifest, uzlaşma yoxlaması, manqa, komikslər, subtitrlər, müvəqqəti həllərsiz vahid tərtibat, istənilən formatda ixrac və audiokitab. Tam tarix, real təsdiqlərdən, [CHANGELOG.md](CHANGELOG.md)-dədir. Bu gün sayt `labs43` versiyasındadır, interfeys və README-lər 37 dildə.
+Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MVP, ictimai API, Savage Worlds metodu, Keçi Adam vizual novellası, yalnız yükləmə ilə təmiz yenidən yazma, Android-də yükləmə paneli, interfeysdə Google Tərcümə, 37 dildə README-lər, kolonial manifest, uzlaşma yoxlaması, manqa, komikslər, subtitrlər, müvəqqəti həllərsiz vahid tərtibat, istənilən formatda ixrac və audiokitab. Tam tarix, real təsdiqlərdən, [CHANGELOG.md](CHANGELOG.md)-dədir. Bu gün sayt `1.1` versiyasındadır, interfeys və README-lər 37 dildə.
 
 ## Yol xəritəsi
 
