@@ -1,5 +1,10 @@
 ## 2026-12-07 — fundo1 (partida automática de pano de fundo)
 
+## 2026-12-08 — labs1 (botão IA Labs + Saber mais do Golly)
+- **🧪 IA Labs — donate for more** no canto superior direito dos dois sites (Patreon), com **experimental ON/OFF** ligando/desligando a partida voxel/Golly; ligado por padrão, preferência salva.
+- **Saber mais** na lateral da bolha explicando a API jogadora, o hash-semente do mundo e o Bot Golly (B3/S23 leve, sem gastar chave), nas 37 línguas. Versão única `labs1`.
+
+
 ## 2026-12-08 — kiss1 (revisão Gemini: voxel, i18n, Golly ligado leve)
 - **Voxel corrigido e idêntico nos dois sites:** células do Golly em `glow` (não azul escuro), fallback `#999999`, coordenada inválida recusada, vidro transparente não oclui, jogadoras intercaladas por profundidade, cor de acabamento da paleta aparece, parâmetros do professor só texto/número com chave sem caixa (chave de API ignorada).
 - **Golly/partida ligado por padrão, leve:** botão ON/OFF desliga e a preferência fica; no Tradutor a partida carrega preguiçosa no idle, sem travar a abertura, e `app.js` ficou sem `innerHTML` (DOM/textContent, SVG parseado).
