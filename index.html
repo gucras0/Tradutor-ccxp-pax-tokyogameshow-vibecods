@@ -23,7 +23,17 @@ h1{font-size:1.15rem;margin:0 0 8px;color:#7ee787}
 .file{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px;border:2px dashed #7ee787;border-radius:10px;background:#0b1020;color:#e8f5e9;font-size:1.05rem;font-weight:700;text-align:center;cursor:pointer}
 .file input{position:absolute;width:1px;height:1px;opacity:0}
 .file:focus-within{outline:3px solid #b8860b;outline-offset:2px}
-input[type=password],select{width:100%;min-height:50px;font-size:16px;padding:9px 12px;border:2px solid #2ea043;border-radius:10px;background:#0b1020;color:#e8f5e9}
+input[type=password],input[type=search],select{width:100%;min-height:50px;font-size:16px;padding:9px 12px;border:2px solid #2ea043;border-radius:10px;background:#0b1020;color:#e8f5e9}
+.linha-chave{display:flex;gap:8px}
+.linha-chave input{flex:1;min-width:0}
+#mais-chave{width:auto;min-height:50px;padding:6px 12px;border:2px solid #2ea043;border-radius:10px;background:#111827;color:#7ee787;font-size:.95rem;white-space:nowrap}
+.chave-extra{display:flex;gap:8px;align-items:center;margin-top:8px}
+.chave-extra input{flex:1;min-width:0}
+.chave-empresa{font-size:.82rem;color:#7ee787;min-width:74px}
+.arquivo-linha{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:.92rem}.arquivo-linha span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.saida-linha{display:block;margin-top:6px;color:#7ee787;font-weight:700}
+.tirar-chave{width:auto;min-height:44px;padding:4px 10px;border:2px solid #2ea043;border-radius:10px;background:#111827;color:#e8f5e9;font-size:.9rem}
+.mini{width:auto;min-height:44px;padding:4px 12px;border:2px solid #2ea043;border-radius:10px;background:#111827;color:#7ee787;font-size:.92rem}
+#multi-lista{max-height:240px;overflow:auto;margin-top:6px}
 button{width:100%;min-height:62px;border:0;border-radius:16px;background:#f4c542;color:#17243d;font:inherit;font-size:1.2rem;font-weight:800;cursor:pointer}
 button:disabled{opacity:.55}
 #progresso{display:none}
@@ -49,16 +59,20 @@ summary{font-weight:700;min-height:40px}
 <p class="quem">assistente&gt;</p>
 <p id="assistente" aria-live="polite">Oi! Eu traduzo em 1 clique: livro PDF, mangá CBZ, legenda ou texto. Coloca o arquivo aqui 👇</p>
 <label class="file" for="livro"><span id="livro-nome">Adicionar o arquivo</span><input id="livro" type="file" accept="application/pdf,.pdf,.cbz,.zip,.png,.jpg,.jpeg,.webp,.srt,.vtt,.ass,.txt,.md" multiple></label>
+<div id="livro-lista"></div>
 </section>
 
 <section class="bolha">
-<p>Tem um livro anterior da mesma linha ou um glossário? É a <b>carga de treinamento</b> — de lá vêm os termos certos. Opcional.</p>
-<label class="file" for="carga" style="min-height:48px;font-size:.98rem"><span id="carga-nome">Adicionar referência (opcional)</span><input id="carga" type="file" accept="application/pdf,.pdf,.txt,.md,.csv"></label>
+<p>Livro anterior da linha ou glossário? É a <b>carga de treinamento</b>: de lá vêm os termos. Opcional.</p>
+<label class="file" for="carga" style="min-height:48px;font-size:.98rem"><span id="carga-nome">Adicionar referência (opcional)</span><input id="carga" type="file" accept="application/pdf,.pdf,.txt,.md,.csv" multiple></label>
+<div id="carga-lista"></div>
 </section>
 
 <section class="bolha">
-<p>Agora cola sua <b>chave de IA</b>. Ela fica só nesta aba. Sem chave? Pegue uma grátis no Google AI Studio.</p>
-<input id="chave" type="password" autocomplete="off" placeholder="Cole a chave — a empresa é detectada" aria-label="Sua chave de IA">
+<p>Cola sua <b>chave de IA</b> — só nesta aba. Várias IAs? <b>+ outra chave</b>: estourou o limite, giro pra próxima. Sem chave? Grátis no Google AI Studio.</p>
+<div class="linha-chave"><input id="chave" type="password" autocomplete="off" placeholder="Cole a chave — a empresa é detectada" aria-label="Sua chave de IA"><button id="mais-chave" type="button">+ outra chave</button></div>
+<p id="chave-empresa" class="chave-empresa" style="margin:0"></p>
+<div id="chaves-lista" hidden></div>
 </section>
 
 <section class="bolha">
@@ -79,10 +93,12 @@ summary{font-weight:700;min-height:40px}
 <option value="árabe">العربية</option>
 <option value="tupi">Tupi</option>
 </select>
-<label style="display:flex;gap:10px;align-items:center;min-height:42px;font-weight:700"><input id="varias" type="checkbox" style="width:26px;height:26px"> Várias línguas de uma vez</label>
+<label style="display:flex;gap:10px;align-items:center;min-height:42px;font-weight:700"><input id="varias" type="checkbox" style="width:26px;height:26px"> Várias línguas de uma vez — são 386</label>
 <div id="multi" hidden>
-<p style="margin:2px 0 6px">Marque as línguas. Cada uma é o livro inteiro de novo — estimativa antes de gastar a chave. Sai um ZIP, um PDF por língua.</p>
-<div id="multi-lista" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+<p style="margin:2px 0 6px">386 línguas pra marcar. Cada língua é o livro inteiro de novo: 386 línguas = o livro 386 vezes, em tempo e em tokens. Estimativa antes de gastar a chave. Sai um ZIP, um PDF por língua.</p>
+<input id="busca-lingua" type="search" placeholder="Buscar língua — guarani, hebraico…" aria-label="Buscar língua">
+<div style="display:flex;gap:8px;margin-top:8px"><button id="marcar-todas" class="mini" type="button">Marcar todas (386)</button><button id="marcar-nenhuma" class="mini" type="button">Nenhuma</button></div>
+<div id="multi-lista"></div>
 <p id="estimativa" style="font-weight:700;margin:8px 0 0">Adicione o livro para ver a estimativa.</p>
 </div>
 </section>
@@ -98,13 +114,14 @@ summary{font-weight:700;min-height:40px}
 </section>
 
 <a id="baixar" download="livro-traduzido.pdf" style="margin-top:8px">⬇ Baixar o livro traduzido</a>
+<div id="saidas"></div>
 <p id="erro" role="alert"></p>
 
 <details>
 <summary>Dúvida? Toque aqui</summary>
 <p><b>Meu livro sai do aparelho?</b> O arquivo não. Só o texto das partes vai pra IA da sua chave.</p>
-<p><b>Demora?</b> Depende da sua IA e do tamanho do livro. Eu mostro a página e a etapa enquanto traduz.</p>
-<p><b>Como você traduz?</b> Extraio todo o texto, traduzo com o glossário da carga e coloco de volta no lugar, página por página.</p>
+<p><b>Demora?</b> Depende da sua IA. Mostro página e etapa enquanto traduz.</p>
+<p><b>Como?</b> Extraio o texto, traduzo com o glossário da carga e coloco de volta, página por página.</p>
 </details>
 
 <footer>
@@ -114,6 +131,6 @@ summary{font-weight:700;min-height:40px}
 </footer>
 </main>
 <noscript><p style="padding:16px">Precisa de JavaScript ligado para traduzir no seu aparelho.</p></noscript>
-<script type="module" src="assets/basico.js?v=labs48"></script>
+<script type="module" src="assets/basico.js?v=labs49"></script>
 </body>
 </html>

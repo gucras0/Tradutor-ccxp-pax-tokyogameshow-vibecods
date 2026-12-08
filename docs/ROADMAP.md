@@ -1,5 +1,13 @@
 # Roadmap — Tradutor de Livros RPG
 
+## Lista de chaves e 386 línguas no site básico (08/12/2026, labs49)
+
+- **+ outra chave:** botão do lado do campo abre a lista de chaves (tem gente que tem várias IAs), empresa detectada pelo formato em cada linha, tirar uma a uma, tudo só na aba, nunca guardado. Estourou o limite numa, gira pra próxima — sem escola/professora.
+- **386 línguas visíveis:** “Várias línguas de uma vez — são 386” na tela principal, lista com busca, marcar todas/none, estimativa de tokens e tempo antes, aviso em uma frase: 386 línguas = o livro 386 vezes.
+- **Estacionado:** Minetest/escola parados por decisão do autor — não adicionam nada nas traduções, sem gastar processamento; foco total no tradutor básico em 1 clique. O que existe fica guardado, sem apagar.
+- **Mais de um arquivo:** listado embaixo do item com nome e remover, adicionar outro em seguida, fila um por um sem regastar, download de cada um ou ZIP no fim. Vale pra livro e pra carga.
+- EN: key list with limit rotation, 386 languages visible, multiple files queued with per-file downloads or one ZIP.
+
 ## Site novo básico — assistente é a tela principal (08/12/2026, labs48)
 
 - **1 clique:** assistente conduz em conversa simples — livro, carga de treinamento opcional, chave, língua ou várias línguas com estimativa antes, um botão Traduzir, progresso explicado, download. Formulário em HTML puro, visível sem rolar no Android; respostas do assistente locais, sem gastar chave.
@@ -10,7 +18,7 @@
 
 ## Estado atual (08/12/2026)
 
-- **Versão 1.1 em desenvolvimento** (build interno `labs48` (retrabalho pós-teste de campo: uma tela só, abertura leve, menos chamadas — ver diário 08/12/2026); branches `main` = 1.1 em desenvolvimento e `experimental` = pode quebrar). Ritual novo: durante o desenvolvimento, documentação e textos novos só em português e inglês; tradução total para as 37 línguas e versão final só no ritual “fechamos o produto”. Diário didático em `docs/diario-de-desenvolvimento.md`. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
+- **Versão 1.1 em desenvolvimento** (build interno `labs49` (lista de chaves + 386 línguas no básico; retrabalho pós-teste de campo: uma tela só, abertura leve, menos chamadas — ver diário 08/12/2026); branches `main` = 1.1 em desenvolvimento e `experimental` = pode quebrar). Ritual novo: durante o desenvolvimento, documentação e textos novos só em português e inglês; tradução total para as 37 línguas e versão final só no ritual “fechamos o produto”. Diário didático em `docs/diario-de-desenvolvimento.md`. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
 - O **botão da união soviética** alterna entre o tradutor e a explicação direta de cada função + este roadmap, dentro do próprio aplicativo; apertar de novo volta, sem perder estado nem música.
 - Tradução própria em 37 línguas, abertura de cerca de 3 KB, suíte de testes verde.
 - Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar. Pacotes remontados e publicados `1.1.0+labs44` (ver `desktop/README.md`); READMEs novos só pt/en nesta rodada, tradução total no fechamento.

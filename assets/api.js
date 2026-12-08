@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs48';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs48';
-import { createZip, bytesToBase64 } from './zip.js?v=labs48';
-import { exportDocument } from './exportar.js?v=labs48';
-import { splitChapters } from './audiolivro.js?v=labs48';
-import { AI_PROVIDERS } from './providers.js?v=labs48';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs48';
-import { srdSearchLinks } from './srd.js?v=labs48';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs48';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs49';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs49';
+import { createZip, bytesToBase64 } from './zip.js?v=labs49';
+import { exportDocument } from './exportar.js?v=labs49';
+import { splitChapters } from './audiolivro.js?v=labs49';
+import { AI_PROVIDERS } from './providers.js?v=labs49';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs49';
+import { srdSearchLinks } from './srd.js?v=labs49';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs49';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1001,7 +1001,7 @@ export function automateProject(project) {
 // ela não define os dela — provedor diferente com modelo alheio quebra.
 // O resto (timeout, retry, fetch de teste) é da chamada e continua.
 export function providerCallOptions(base = {}, override = {}, prompt) {
-  const { provider, apiKey, model, endpoint, projectId, teacher, alternate, params, temperature, maxTokens, ...call } = base || {};
+  const { provider, apiKey, model, endpoint, projectId, teacher, alternate, alternates, params, temperature, maxTokens, ...call } = base || {};
   // Professora sem chave (local/keyless) também é professora: basta
   // declarar o provider. Exigir apiKey fazia ela cair calada na
   // config da aluna (modelo/endpoint/chave alheios).
@@ -1019,6 +1019,9 @@ export function providerCallOptions(base = {}, override = {}, prompt) {
     model: own?.model || ownParams.model,
     endpoint: own?.endpoint,
     projectId: own?.projectId,
+    // Lista de chaves de reserva só acompanha a chamada principal;
+    // professora/outra IA não herda as chaves da aluna.
+    alternates: own === base ? alternates : undefined,
     temperature: own?.temperature ?? ownParams.temperature,
     maxTokens: own?.maxTokens ?? ownParams.maxTokens,
     prompt
@@ -1108,7 +1111,26 @@ function truncatedError(name, reason) {
   return providerError(`${name} cortou a resposta no limite de tamanho (${reason}). O trecho é grande demais para uma chamada: traduza em partes menores. Nada foi aceito como pronto.`, { code: 'truncated' });
 }
 
-export async function translateWithProvider({ provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal } = {}) {
+export async function translateWithProvider(options = {}) {
+  // Rodízio de chaves: quem tem várias IAs cadastra todas; se a
+  // principal estoura o limite (429 depois dos retries), a mesma
+  // chamada gira pra próxima chave da lista, isolada (modelo/
+  // endpoint/Project ID da anterior nunca vão junto). Sem escola/
+  // professora: é só reserva por limite. Erro que não é limite
+  // (chave recusada, bloqueio, corte) não gira — girar gastaria à toa.
+  const reserves = [...(options.alternates || []), ...(options.alternate ? [options.alternate] : [])]
+    .filter(a => a?.provider);
+  if (reserves.length) {
+    try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined }); }
+    catch (error) {
+      if (error?.code !== 'rate-limit') throw error;
+      const [next, ...remaining] = reserves;
+      return translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
+        model: next.model, endpoint: next.endpoint, projectId: next.projectId,
+        alternate: undefined, alternates: remaining });
+    }
+  }
+  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal } = options;
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);

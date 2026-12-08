@@ -1,18 +1,6 @@
-// Tradutor básico de 1 clique — a página principal depois de duas
-// falhas de campo (08/12/2026): a tela antiga dependia de um app.js
-// de 212 KB para mostrar onde adicionar o arquivo, e no Android do
-// Gustavo nem o botão de arquivo aparecia. Agora o formulário é HTML
-// puro no index.html (visível sem JavaScript) e este arquivo só liga
-// o botão Traduzir. O motor pesado (api.js) carrega no clique.
-// Núcleo, nas palavras dele: extrair todo o texto, traduzir com o
-// glossário da carga de treinamento, colocar de volta no lugar
-// página por página, baixar o PDF. Todo o resto é supérfluo e mora
-// no branch experimental.
-import { detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs48';
+// Tradutor básico de 1 clique (labs49).
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs49';
 
-// O que entra em 1 clique, detectado pelo arquivo: livro PDF,
-// mangá/comics CBZ/ZIP/imagens, legenda SRT/VTT/ASS, texto/Markdown.
-// O que não der, o assistente diz na hora, sem fingir.
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -30,10 +18,27 @@ export function validateBasic({ bookName = '', key = '' } = {}) {
   return '';
 }
 
-// Glossário da carga: texto de referência vira termos; PDF de
-// referência é extraído só em texto (sem arte, pra não estourar a
-// memória do Android). Sem carga, glossário vazio — a IA traduz sem
-// termo inventado por nós, e a tela não promete o que não tem.
+export function keyEntry(raw = '') {
+  const provider = detectProvider(raw);
+  const { key } = stripProviderHint(raw);
+  return { raw: String(raw || ''), provider, name: provider ? AI_PROVIDERS[provider].name : '',
+    apiKey: key, endpoint: localEndpoint(raw) || undefined };
+}
+export function collectKeys(rawList = []) {
+  return rawList.map(keyEntry).filter(e => e.raw.trim());
+}
+export function validateKeys(entries = []) {
+  if (!entries.length) return 'Cole sua chave de IA. Sem chave, pegue uma grátis no Google AI Studio.';
+  const bad = entries.findIndex(e => !e.provider);
+  if (bad >= 0) return `Não reconheci a chave ${bad + 1}. Confira se colou inteira — ou force a empresa com prefixo, ex.: gemini:SUA_CHAVE.`;
+  return '';
+}
+export function keyOptions(entries = []) {
+  const [first, ...rest] = entries;
+  return { provider: first?.provider, apiKey: first?.apiKey, endpoint: first?.endpoint,
+    alternates: rest.map(e => ({ provider: e.provider, apiKey: e.apiKey, endpoint: e.endpoint })) };
+}
+
 export async function glossaryFromTraining(api, file, onStage = () => {}) {
   if (!file) return [];
   onStage('Lendo a carga de treinamento…');
@@ -46,11 +51,6 @@ export async function glossaryFromTraining(api, file, onStage = () => {}) {
   return parsed.length ? parsed : api.glossaryTermsFromReference(text, file.name);
 }
 
-export const MULTI_LANGUAGES = ['português brasileiro','guarani','inglês','espanhol','japonês','hebraico','alemão','francês','italiano','russo','chinês','coreano','árabe','tupi'];
-
-// Estimativa honesta em faixa, a partir do texto já extraído:
-// entrada + saída + prompt do glossário. Não é preço: preço depende
-// da empresa e do modelo da chave da pessoa.
 export function estimateTokens(chars = 0, languages = 1) {
   const per = [Math.round(chars / 4 * 1.8), Math.round(chars / 3 * 2.4)];
   return { perLanguage: per, total: [per[0] * languages, per[1] * languages] };
@@ -58,11 +58,18 @@ export function estimateTokens(chars = 0, languages = 1) {
 export const formatTokens = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' milhões'
   : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n);
 
-export async function translateBasic(api, { book, training, key, language, doc: preDoc, glossary: preGlossary }, hooks = {}) {
+export function estimateTime(chars = 0, languages = 1) {
+  const parts = Math.max(1, Math.ceil(chars / 20000));
+  const rounds = Math.ceil(parts / 2) * Math.max(1, languages);
+  return [rounds * 20, rounds * 60]; // segundos [min, max]
+}
+export const formatTime = seconds => seconds < 90 ? Math.round(seconds) + 's'
+  : seconds < 5400 ? Math.round(seconds / 60) + ' min'
+  : (seconds / 3600).toFixed(1).replace('.', ',') + ' h';
+
+export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary }, hooks = {}) {
   const { onStage = () => {}, signal } = hooks;
-  const provider = detectProvider(key);
-  const { key: cleanKey } = stripProviderHint(key);
-  const endpoint = localEndpoint(key) || undefined;
+  const { provider, apiKey: cleanKey, endpoint, alternates } = keyOptions(keys?.length ? keys : collectKeys([key]));
 
   onStage('Extraindo o texto do livro…', 0);
   const doc = preDoc || await api.extractPdfDocument(book, {
@@ -76,7 +83,7 @@ export async function translateBasic(api, { book, training, key, language, doc: 
   const totalPages = doc.pages.length;
   onStage('Traduzindo…', 18, `${totalPages} páginas · ${glossary.length} termos da carga`);
   await api.automateTranslation(project, {
-    provider, apiKey: cleanKey, endpoint, targetLanguage: language,
+    provider, apiKey: cleanKey, endpoint, alternates, targetLanguage: language,
     signal, concurrency: 2, maxFixRounds: 1, fetchImpl: hooks.fetchImpl,
     onProgress: p => {
       const part = project.parts[p.part - 1];
@@ -91,16 +98,14 @@ export async function translateBasic(api, { book, training, key, language, doc: 
   return { pdfBytes, project };
 }
 
-// Várias línguas: extração e glossário uma vez só, um PDF por língua
-// num ZIP. Falha numa língua não mata as outras; o relatório diz qual.
-export async function translateManyBasic(api, { book, training, key, languages, doc, glossary }, hooks = {}) {
+export async function translateManyBasic(api, { book, training, key, keys, languages, doc, glossary }, hooks = {}) {
   const { onStage = () => {}, signal } = hooks;
   const files = [], failures = [];
   for (let i = 0; i < languages.length; i++) {
     const language = languages[i];
     try {
       const { pdfBytes } = await translateBasic(api,
-        { book, training, key, language, doc, glossary },
+        { book, training, key, keys, language, doc, glossary },
         { signal, onStage: (stage, pct, detail) =>
           onStage(`${language} (${i + 1} de ${languages.length}) — ${stage}`,
             Math.round((i + pct / 100) / languages.length * 100), detail) });
@@ -115,9 +120,31 @@ export async function translateManyBasic(api, { book, training, key, languages, 
   return { zipBytes: api.createZip(files), files: files.map(f => f.name), failures };
 }
 
-// Assistente é a tela principal: conversa simples, respostas locais
-// e prontas, sem gastar chave — a chave só traduz. Ele diz o próximo
-// passo em uma frase e explica a etapa durante a tradução.
+// já terminou. Falha num arquivo não mata os outros.
+export async function runQueue(items = [], runOne, { signal, onItem = () => {} } = {}) {
+  const outs = [], failures = [];
+  for (let i = 0; i < items.length; i++) {
+    if (signal?.aborted) throw new Error('Chamada cancelada.');
+    onItem(items[i], i, items.length);
+    try { outs.push(await runOne(items[i], i)); }
+    catch (error) {
+      if (signal?.aborted) throw error;
+      failures.push(`${items[i].label || i + 1}: ${error?.message || error}`);
+    }
+  }
+  return { outs, failures };
+}
+// Glossários de várias cargas juntos, sem termo repetido.
+export function mergeGlossaries(lists = []) {
+  const seen = new Set(), out = [];
+  for (const term of lists.flat()) {
+    const k = String(term.original || '').toLowerCase();
+    if (!k || seen.has(k)) continue;
+    seen.add(k); out.push(term);
+  }
+  return out;
+}
+
 export function nextStep({ hasBook = false, hasKey = false, done = false } = {}) {
   if (done) return 'Pronto! Baixa aí embaixo 👇 Quer traduzir outro? É só trocar o livro.';
   if (!hasBook) return 'Oi! Eu traduzo seu livro em 1 clique. Primeiro: coloca o livro aqui 👇';
@@ -128,77 +155,163 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null;
+  const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const say = text => { $('assistente').textContent = text; };
   const refresh = () => say(nextStep({
-    hasBook: !!$('livro').files?.[0], hasKey: !!$('chave').value.trim() }));
+    hasBook: bookFiles.length > 0, hasKey: !!$('chave').value.trim() }));
 
-  // Lista de várias línguas, visível ao marcar a caixinha.
-  $('multi-lista').innerHTML = MULTI_LANGUAGES.map(lang =>
-    `<label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" class="multi-lang" value="${lang}" style="width:24px;height:24px"> ${lang}</label>`).join('');
+  let catalog = null; const chosenCodes = new Set();
   const chosenLanguages = () => $('varias').checked
-    ? [...document.querySelectorAll('.multi-lang:checked')].map(i => i.value)
+    ? (catalog || []).filter(l => chosenCodes.has(l.code)).map(l => `${l.ptName} (${l.code})`)
     : [$('lingua').value];
+  const renderCatalog = () => {
+    if (!catalog) return;
+    const q = $('busca-lingua').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const found = catalog.filter(l => !q || (l.ptName + ' ' + l.name + ' ' + (l.enName || '') + ' ' + l.code)
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(q));
+    $('multi-lista').innerHTML = found.slice(0, 80).map(l =>
+      `<label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" class="multi-lang" value="${l.code}" ${chosenCodes.has(l.code) ? 'checked' : ''} style="width:24px;height:24px"> ${l.ptName} <small>(${l.code})</small></label>`).join('')
+      + (found.length > 80 ? `<p>…e mais ${found.length - 80}. Busca pra achar a sua.</p>` : '');
+  };
+  const loadCatalog = async () => {
+    if (catalog) return;
+    const mod = await import('./multilingue.js?v=labs49');
+    catalog = mod.WORLD_LANGUAGES;
+    renderCatalog(); updateEstimate();
+  };
+  $('busca-lingua').addEventListener('input', renderCatalog);
+  $('marcar-todas').addEventListener('click', async () => {
+    await loadCatalog();
+    catalog.forEach(l => chosenCodes.add(l.code));
+    renderCatalog(); updateEstimate();
+    say(`Marquei as ${catalog.length} línguas. É o livro ${catalog.length} vezes — confere a estimativa antes de apertar Traduzir.`);
+  });
+  $('marcar-nenhuma').addEventListener('click', () => {
+    chosenCodes.clear(); renderCatalog(); updateEstimate();
+  });
+  $('multi-lista').addEventListener('change', e => {
+    if (!e.target.classList.contains('multi-lang')) return;
+    e.target.checked ? chosenCodes.add(e.target.value) : chosenCodes.delete(e.target.value);
+    updateEstimate();
+  });
   const updateEstimate = () => {
     const langs = chosenLanguages();
-    if (!extracted) { $('estimativa').textContent = 'Adicione o arquivo para ver a estimativa.'; return; }
-    const chars = extracted.chars ?? extracted.pages.reduce((n, p) => n + p.length, 0);
+    const chars = bookFiles.reduce((n, f) => n + (charsByFile.get(f) || 0), 0);
+    if (!chars) { $('estimativa').textContent = 'Adicione o arquivo para ver a estimativa.'; return; }
     const est = estimateTokens(chars, Math.max(1, langs.length));
+    const time = estimateTime(chars, Math.max(1, langs.length));
     $('estimativa').textContent = langs.length
-      ? `Estimativa: ${formatTokens(est.perLanguage[0])}–${formatTokens(est.perLanguage[1])} tokens por língua · total ${formatTokens(est.total[0])}–${formatTokens(est.total[1])} para ${langs.length} língua(s).`
+      ? `${langs.length} língua(s) = o livro ${langs.length} vez(es). Estimativa: ${formatTokens(est.perLanguage[0])}–${formatTokens(est.perLanguage[1])} tokens por língua · total ${formatTokens(est.total[0])}–${formatTokens(est.total[1])} tokens · tempo ~${formatTime(time[0])}–${formatTime(time[1])} (depende da sua IA).`
       : 'Marque pelo menos uma língua.';
   };
   $('varias').addEventListener('change', () => {
     $('multi').hidden = !$('varias').checked;
     $('lingua').disabled = $('varias').checked;
+    if ($('varias').checked) loadCatalog();
     updateEstimate();
   });
-  $('multi-lista').addEventListener('change', updateEstimate);
 
-  // Ao adicionar o livro, extrai uma vez só: serve pra estimativa e
-  // pra tradução, sem extrair de novo no clique.
+  const renderFileList = (listEl, files, icon, onRemove) => {
+    listEl.innerHTML = '';
+    files.forEach((file, i) => {
+      const row = document.createElement('div'); row.className = 'arquivo-linha';
+      const name = document.createElement('span');
+      name.textContent = `${icon} ${i + 1}. ${file.name}`;
+      const remove = document.createElement('button');
+      remove.type = 'button'; remove.className = 'tirar-chave'; remove.textContent = 'remover';
+      remove.addEventListener('click', () => onRemove(file));
+      row.append(name, remove); listEl.append(row);
+    });
+  };
+  const paintBooks = () => {
+    $('livro-nome').textContent = bookFiles.length ? '+ Adicionar outro arquivo' : 'Adicionar o arquivo';
+    renderFileList($('livro-lista'), bookFiles, '📕', file => {
+      bookFiles.splice(bookFiles.indexOf(file), 1);
+      charsByFile.delete(file);
+      if (extractedFor === file) { extracted = null; extractedFor = null; }
+      paintBooks(); updateEstimate(); refresh();
+    });
+  };
+  const paintTraining = () => {
+    $('carga-nome').textContent = trainingFiles.length ? '+ Adicionar outra referência' : 'Adicionar referência (opcional)';
+    renderFileList($('carga-lista'), trainingFiles, '📚', file => {
+      trainingFiles.splice(trainingFiles.indexOf(file), 1);
+      paintTraining();
+    });
+  };
   $('livro').addEventListener('change', async () => {
-    const files = [...($('livro').files || [])];
-    const book = files[0];
-    const kind = book ? detectKind(book.name) : null;
-    $('livro-nome').textContent = book
-      ? '📕 ' + (files.length > 1 ? files.length + ' arquivos' : book.name)
-      : 'Adicionar o arquivo';
-    extracted = null; extractedFor = null; updateEstimate();
-    if (!book) { refresh(); return; }
-    if (!kind) { say('Esse arquivo eu não traduzo em 1 clique. Entra: livro PDF, mangá CBZ/imagens, legenda SRT/VTT/ASS, texto/Markdown.'); return; }
-    say(`Recebi: ${KIND_LABEL[kind]}. Deixa eu ler…`);
-    try {
-      if (kind === 'livro') {
-        const api = await import('./api.js?v=labs48');
-        extracted = await api.extractPdfDocument(book, {
-          onProgress: p => say(`Lendo o livro… página ${p.page} de ${p.total}`) });
-        extractedFor = book;
-      } else if (kind === 'legenda' || kind === 'texto') {
-        extracted = { chars: (await book.text()).length };
-        extractedFor = book;
-      } else {
-        $('estimativa').textContent = 'Mangá: a estimativa só depois do OCR dos balões — cada página chama a sua IA.';
+    const added = [...($('livro').files || [])];
+    $('livro').value = ''; // permite adicionar outro, até o mesmo
+    for (const book of added) {
+      const kind = detectKind(book.name);
+      if (!kind) { say(`“${book.name}” eu não traduzo em 1 clique. Entra: livro PDF, mangá CBZ/imagens, legenda SRT/VTT/ASS, texto/Markdown.`); continue; }
+      bookFiles.push(book); paintBooks();
+      say(`Recebi: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
+      try {
+        if (kind === 'livro') {
+          const api = await import('./api.js?v=labs49');
+          const doc = await api.extractPdfDocument(book, {
+            onProgress: p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`) });
+          charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
+          if (!extracted) { extracted = doc; extractedFor = book; }
+        } else if (kind === 'legenda' || kind === 'texto') {
+          charsByFile.set(book, (await book.text()).length);
+        } else {
+          $('estimativa').textContent = 'Mangá: a estimativa só depois do OCR dos balões — cada página chama a sua IA.';
+        }
+      } catch (error) {
+        $('erro').className = 'on';
+        $('erro').textContent = `Não consegui ler “${book.name}”: ` + (error?.message || error);
       }
-      updateEstimate(); refresh();
-      if (kind !== 'livro') say(`Recebi: ${KIND_LABEL[kind]}. Agora cola sua chave de IA ali embaixo.`);
-    } catch (error) {
-      $('erro').className = 'on';
-      $('erro').textContent = 'Não consegui ler esse arquivo: ' + (error?.message || error);
-      say('Esse arquivo não abriu. Tenta outro?');
+      updateEstimate();
     }
+    paintBooks(); refresh();
+    if (bookFiles.length > 1) say(`${bookFiles.length} arquivos na fila. Traduzo um por um, sem regastar. Confere a língua e aperta Traduzir.`);
   });
   $('carga').addEventListener('change', () => {
-    const f = $('carga').files?.[0];
-    $('carga-nome').textContent = f ? '📚 ' + f.name : 'Adicionar referência (opcional)';
-    if (f) say('Carga recebida — os termos dela mandam na tradução.');
+    const added = [...($('carga').files || [])];
+    $('carga').value = '';
+    trainingFiles.push(...added); paintTraining();
+    if (added.length) say('Carga recebida — os termos dela mandam na tradução. Pode adicionar outra referência.');
   });
-  $('chave').addEventListener('input', refresh);
+  const extraKeyRows = [];
+  const allKeyRaws = () => [$('chave').value, ...extraKeyRows.map(r => r.input.value)];
+  const paintKeyCompany = (input, span) => {
+    const e = keyEntry(input.value);
+    span.textContent = input.value.trim() ? (e.provider ? '✓ ' + e.name : 'empresa? confira a chave') : '';
+  };
+  $('chave').addEventListener('input', () => { paintKeyCompany($('chave'), $('chave-empresa')); refresh(); });
+  $('mais-chave').addEventListener('click', () => {
+    $('chaves-lista').hidden = false;
+    const row = document.createElement('div'); row.className = 'chave-extra';
+    const input = document.createElement('input');
+    input.type = 'password'; input.autocomplete = 'off';
+    input.placeholder = 'Outra chave — empresa detectada';
+    input.setAttribute('aria-label', 'Outra chave de IA');
+    const span = document.createElement('span'); span.className = 'chave-empresa';
+    const remove = document.createElement('button');
+    remove.type = 'button'; remove.className = 'tirar-chave'; remove.textContent = 'tirar';
+    const entry = { row, input };
+    remove.addEventListener('click', () => {
+      row.remove();
+      extraKeyRows.splice(extraKeyRows.indexOf(entry), 1);
+      if (!extraKeyRows.length) $('chaves-lista').hidden = true;
+      refresh();
+    });
+    input.addEventListener('input', () => { paintKeyCompany(input, span); refresh(); });
+    row.append(input, span, remove);
+    $('chaves-lista').append(row);
+    extraKeyRows.push(entry);
+    input.focus();
+    say('Cola a outra chave aí — estourou o limite, giro pra ela.');
+  });
   $('parar').addEventListener('click', () => controller?.abort());
 
   $('traduzir').addEventListener('click', async () => {
-    const files = [...($('livro').files || [])], book = files[0], training = $('carga').files?.[0] || null;
+    const files = [...bookFiles], book = files[0];
     const key = $('chave').value, languages = chosenLanguages();
-    let problem = validateBasic({ bookName: book?.name || '', key });
+    const keys = collectKeys(allKeyRaws());
+    let problem = validateBasic({ bookName: book?.name || '', key }) || validateKeys(keys);
     if (!problem && !languages.length) problem = 'Marque pelo menos uma língua.';
     $('erro').className = problem ? 'on' : '';
     $('erro').textContent = problem;
@@ -210,7 +323,6 @@ if (typeof document !== 'undefined') {
     const logLines = [];
     const onStage = (stage, pct = 0, detail = '') => {
       $('etapa').textContent = stage;
-      // Terminal: progresso linha a linha com logs reais, últimas 6.
       const line = '> ' + stage + (detail ? ' ' + detail : '');
       if (logLines[logLines.length - 1] !== line) logLines.push(line);
       $('detalhe').textContent = logLines.slice(-6).join('\n');
@@ -220,25 +332,23 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = await import('./api.js?v=labs48');
-      const doc = extractedFor === book ? extracted : null;
-      const glossary = await glossaryFromTraining(api, training, s => onStage(s, 5));
-      const kind = detectKind(book.name);
-      const provider = detectProvider(key);
-      const { key: cleanKey } = stripProviderHint(key);
-      const endpoint = localEndpoint(key) || undefined;
-      const base = book.name.replace(/\.[^.]+$/, '');
-      // Uma língua, um arquivo de saída — pelo motor de cada tipo.
-      const runOne = async language => {
+      const api = await import('./api.js?v=labs49');
+      const glossary = mergeGlossaries(await Promise.all(trainingFiles.map(f =>
+        glossaryFromTraining(api, f, s => onStage(s, 5)))));
+      const { provider, apiKey: cleanKey, endpoint, alternates } = keyOptions(keys);
+      const runOne = async (language, book, jobFiles) => {
+        const kind = detectKind(book.name);
+        const base = book.name.replace(/\.[^.]+$/, '');
+        const doc = extractedFor === book ? extracted : null;
         if (kind === 'livro') {
           const out = await translateBasic(api,
-            { book, training, key, language, doc: doc?.pages ? doc : null, glossary },
+            { book, training: null, key, keys, language, doc: doc?.pages ? doc : null, glossary },
             { onStage, signal: controller.signal });
           return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf' };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs48');
-          const out = await makeSubtitles(files, { provider, apiKey: cleanKey, endpoint,
+          const { makeSubtitles } = await import('./legendas.js?v=labs49');
+          const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
               `lote ${p.batch} de ${p.total}`) });
@@ -246,19 +356,18 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs48');
+          const { makeManga } = await import('./manga.js?v=labs49');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
-          const out = await makeManga(files, { provider, apiKey: cleanKey, endpoint,
+          const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates,
             targetLanguage: language, glossary, signal: controller.signal, title: base,
             onProgress: p => onStage((phases[p.phase] || p.phase) + '…',
               Math.round(p.page / p.total * 95), `página ${p.page} de ${p.total}`) });
           return { name: base + '-traduzido.cbz', data: out.cbzBytes, type: 'application/vnd.comicbook+zip' };
         }
-        // texto/Markdown: mesmo motor do livro, saída no mesmo formato.
         const text = await book.text();
         const project = api.createProject({ pages: [text], glossary, pdfName: book.name });
-        await api.automateTranslation(project, { provider, apiKey: cleanKey, endpoint,
+        await api.automateTranslation(project, { provider, apiKey: cleanKey, endpoint, alternates,
           targetLanguage: language, signal: controller.signal, concurrency: 2, maxFixRounds: 1,
           onProgress: p => onStage('Traduzindo texto…', Math.round(p.part / p.total * 95),
             `parte ${p.part} de ${p.total}`) });
@@ -266,27 +375,44 @@ if (typeof document !== 'undefined') {
         return { name: base + '-traduzido' + ext,
           data: new TextEncoder().encode(api.exportMarkdown(project)), type: 'text/plain;charset=utf-8' };
       };
+      const allManga = files.length > 1 && files.every(f => detectKind(f.name) === 'manga');
+      const jobs = [];
+      for (const language of languages)
+        for (const file of (allManga ? [files[0]] : files))
+          jobs.push({ language, file, jobFiles: allManga ? files : [file],
+            label: `${file.name} → ${language}` });
+      const { outs, failures } = await runQueue(jobs, async job => {
+        const out = await runOne(job.language, job.file, job.jobFiles);
+        const name = languages.length > 1
+          ? out.name.replace(/(\.[^.]+)$/, '-' + job.language.replace(/[^\p{L}\p{N}]+/gu, '-') + '$1')
+          : out.name;
+        return { ...out, name };
+      }, { signal: controller.signal,
+        onItem: (job, i, total) => onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
+          Math.round(i / total * 95)) });
+      if (!outs.length) throw new Error('Nada terminou. ' + failures.join(' · '));
+      outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
+      $('saidas').innerHTML = '';
+      for (const out of outs) {
+        const url = URL.createObjectURL(new Blob([out.data], { type: out.type }));
+        outputUrls.push(url);
+        const a = document.createElement('a');
+        a.className = 'saida-linha'; a.href = url; a.download = out.name;
+        a.textContent = '⬇ ' + out.name;
+        $('saidas').append(a);
+      }
       let blob, filename;
-      if (languages.length > 1) {
-        const outs = [], failures = [];
-        for (let i = 0; i < languages.length; i++) {
-          try {
-            const out = await runOne(languages[i]);
-            outs.push({ name: out.name.replace(/(\.[^.]+)$/, '-' + languages[i].replace(/[^\p{L}\p{N}]+/gu, '-') + '$1'), data: out.data });
-          } catch (error) {
-            if (controller.signal.aborted) throw error;
-            failures.push(`${languages[i]}: ${error?.message || error}`);
-          }
-        }
-        if (!outs.length) throw new Error('Nenhuma língua terminou. ' + failures.join(' · '));
-        if (failures.length) outs.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
-        blob = new Blob([api.createZip(outs)], { type: 'application/zip' });
-        filename = base + '-traduzido-varias-linguas.zip';
-        if (failures.length) say('Terminei as que deram. Não terminaram: ' + failures.join(' · '));
+      if (outs.length > 1 || failures.length) {
+        const zipFiles = outs.map(o => ({ name: o.name, data: o.data }));
+        if (failures.length) zipFiles.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
+        blob = new Blob([api.createZip(zipFiles)], { type: 'application/zip' });
+        filename = 'traduzidos.zip';
+        $('baixar').textContent = '⬇ Baixar tudo num ZIP (' + outs.length + ' arquivo(s))';
+        if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · '));
       } else {
-        const out = await runOne(languages[0]);
-        blob = new Blob([out.data], { type: out.type });
-        filename = out.name;
+        blob = new Blob([outs[0].data], { type: outs[0].type });
+        filename = outs[0].name;
+        $('baixar').textContent = '⬇ Baixar o livro traduzido';
       }
       if (downloadUrl) URL.revokeObjectURL(downloadUrl);
       downloadUrl = URL.createObjectURL(blob);
@@ -307,16 +433,13 @@ if (typeof document !== 'undefined') {
       controller = null;
     }
   });
-  // Fundo: um CD da banda de cada vez + música rolando, fora do
-  // caminho crítico (idle/interação), um player só, texto opaco por
-  // cima. ON/OFF discreto no rodapé; escolha guardada no aparelho.
   let music = null, coverTimer = null;
   const musicBtn = $('musica');
   const startBackground = async () => {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs48'), import('./musica.js?v=labs48')]);
+        import('./capas.js?v=labs49'), import('./musica.js?v=labs49')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -338,5 +461,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs48', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs49', { updateViaCache: 'none' }).catch(() => {}));
 }

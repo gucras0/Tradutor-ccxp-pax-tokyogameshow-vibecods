@@ -1,3 +1,11 @@
+## labs49 — 08/12/2026
+
+- Lista de chaves no site básico: botão “+ outra chave” do lado do campo, empresa detectada por chave, tirar uma a uma, só na aba; estourou o limite, gira pra próxima (sem escola/professora).
+- 386 línguas visíveis: busca, marcar todas/nenhuma, estimativa de tokens e tempo antes, aviso “386 línguas = o livro 386 vezes”.
+- Minetest/escola estacionados por decisão do autor; foco no tradutor básico em 1 clique, sem apagar o que existe.
+- Mais de um arquivo: listado embaixo do item (nome + remover), fila um por um, download de cada um ou ZIP. Livro e carga.
+- EN: key list with limit rotation; 386 languages; multiple files queued.
+
 ## labs48 — 08/12/2026
 
 - Site novo básico: assistente é a tela principal. Livro, carga de treinamento opcional, chave, língua ou várias línguas com estimativa, um botão Traduzir, progresso explicado, download. PDF com texto selecionável, página por página, glossário da carga uniformizado. Resto guardado no experimental.

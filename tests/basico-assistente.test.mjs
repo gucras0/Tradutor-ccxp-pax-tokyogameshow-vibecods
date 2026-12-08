@@ -1,4 +1,4 @@
-// Site novo básico (labs48): assistente é a tela principal.
+// Site novo básico (labs49): assistente é a tela principal.
 // Duas falhas de campo em 08/12/2026: nem o botão de adicionar
 // arquivo aparecia no Android. Agora o formulário é HTML puro.
 import assert from 'node:assert';
@@ -9,15 +9,18 @@ const index = fs.readFileSync('index.html', 'utf8');
 for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="carga"',
   'id="chave"', 'id="lingua"', 'id="varias"', 'Várias línguas de uma vez',
   'id="estimativa"', 'id="traduzir"', '>Traduzir</button>',
-  'id="assistente"', 'id="progresso"', 'id="parar"', 'id="baixar"'])
+  'id="assistente"', 'id="progresso"', 'id="parar"', 'id="baixar"',
+  'id="mais-chave"', '+ outra chave', 'id="chaves-lista"',
+  '386', 'id="busca-lingua"', 'id="marcar-todas"', 'Marcar todas (386)',
+  'id="livro-lista"', 'id="carga-lista"', 'id="saidas"'])
   assert.ok(index.includes(need), 'index sem ' + need);
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs48'));
+assert.ok(index.includes('assets/basico.js?v=labs49'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto');
-assert.ok(fs.statSync('assets/basico.js').size < 23000, 'basico enxuto');
+assert.ok(fs.statSync('assets/basico.js').size < 26000, 'basico enxuto');
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
@@ -93,4 +96,59 @@ if (pdfLib) {
   assert.ok(/Tj|TJ/.test(inflated), 'PDF com operador de texto selecionável');
   fs.writeFileSync('/tmp/livro-traduzido-teste.pdf', pdfBytes);
 }
+
+// Lista de chaves: empresa detectada por chave, validação da lista.
+const keys = basico.collectKeys(['AIza' + 'x'.repeat(30), 'sk-ant-' + 'y'.repeat(20), '']);
+assert.equal(keys.length, 2);
+assert.equal(keys[0].name, 'Google Gemini');
+assert.equal(keys[1].name, 'Claude');
+assert.equal(basico.validateKeys(keys), '');
+assert.match(basico.validateKeys(basico.collectKeys(['AIza' + 'x'.repeat(30), '???'])), /chave 2/);
+const ko = basico.keyOptions(keys);
+assert.equal(ko.provider, 'gemini');
+assert.equal(ko.alternates[0].provider, 'claude');
+// 386 línguas: catálogo contado, busca acha guarani/hebraico.
+const multi = await import('../assets/multilingue.js');
+assert.equal(multi.WORLD_LANGUAGES.length, 386);
+assert.ok(multi.searchLanguages('guarani').some(l => l.code === 'gn'));
+assert.ok(multi.searchLanguages('hebraico').some(l => l.code === 'he'));
+assert.ok(basico.estimateTime(40000, 386)[1] > basico.estimateTime(40000, 1)[1] * 100);
+// Rodízio simulado: 1ª chave estoura o limite (429), 2ª traduz.
+let calls = 0; const seenKeys = [];
+const fetchRotate = async (url, init) => {
+  calls++; seenKeys.push(init.headers['x-goog-api-key']);
+  if (calls === 1) return { ok: false, status: 429, headers: { get: () => '0' }, json: async () => ({}) };
+  return { ok: true, status: 200, headers: { get: () => null },
+    json: async () => ({ candidates: [{ content: { parts: [{ text: 'Olá mundo.' }] }, finishReason: 'STOP' }] }) };
+};
+const rotated = await api.translateWithProvider({ provider: 'gemini', apiKey: 'chave-um',
+  alternates: [{ provider: 'gemini', apiKey: 'chave-dois' }],
+  prompt: 'oi', fetchImpl: fetchRotate, maxRetries: 0, sleepImpl: async () => {} });
+assert.equal(rotated, 'Olá mundo.');
+assert.deepEqual(seenKeys, ['chave-um', 'chave-dois'], 'girou pra segunda chave no limite');
+// Erro que não é limite não gira.
+await assert.rejects(() => api.translateWithProvider({ provider: 'gemini', apiKey: 'chave-um',
+  alternates: [{ provider: 'gemini', apiKey: 'chave-dois' }], prompt: 'oi', maxRetries: 0,
+  sleepImpl: async () => {},
+  fetchImpl: async () => ({ ok: false, status: 401, headers: { get: () => null }, json: async () => ({}) }) }),
+  /401|recusou|respondeu/);
+console.log('lista de chaves + 386 línguas + rodízio OK');
+
+
+// Mais de um arquivo: fila um por um, falha isolada, sem regastar.
+const order = [];
+const queue = await basico.runQueue(
+  [{ label: 'a.pdf' }, { label: 'b.pdf' }, { label: 'c.pdf' }],
+  async item => { order.push(item.label);
+    if (item.label === 'b.pdf') throw new Error('quebrou');
+    return { name: item.label }; });
+assert.deepEqual(order, ['a.pdf', 'b.pdf', 'c.pdf'], 'um por um, na ordem');
+assert.equal(queue.outs.length, 2);
+assert.match(queue.failures[0], /b\.pdf/);
+assert.equal(basico.mergeGlossaries([
+  [{ original: 'Seasoned', translation: 'Experiente' }],
+  [{ original: 'seasoned', translation: 'Calejado' }, { original: 'Wild Die', translation: 'Dado Selvagem' }]]).length, 2,
+  'glossários das cargas juntos, sem repetir termo');
+console.log('fila de arquivos OK');
+
 console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
