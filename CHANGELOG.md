@@ -1,3 +1,9 @@
+## ?v=labs33 — CSP frame + retry do CSS da abertura (08/12/2026)
+
+- **CSP `frame-src 'self' https://www.youtube.com`**: iframe da própria origem (Tradutor × Sala, mesmo GitHub Pages) não é mais barrado; Spotify segue só link, sem embed.
+- **`loadCss` com retry de verdade**: erro ou timeout de 3 s limpa a promise (`cssP=null`) e remove o link falho, então tocar em Começar de novo baixa o `app.css` outra vez em vez de reaproveitar a falha antiga; sucesso fica guardado e não rebaixa. Abertura continua leve (~3 KB) e ordem CSS → JS preservada.
+- **Testes:** `tests/csp-frame-loadcss.test.mjs` (frame-src, retry, timeout/erro como falha, shell leve).
+
 ## ?v=labs32 — Privacidade, CSP, Spotify, aria e idioma (08/12/2026)
 
 - **Spotify** continua só link nos créditos (sem player/embed) e agora o rótulo traduz nas 37 línguas; música e capas ON/OFF também traduzem.
