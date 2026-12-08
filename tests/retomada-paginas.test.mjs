@@ -42,6 +42,6 @@ assert.ok(src.includes('⏸ Parar — o pronto fica guardado'));
 assert.ok(src.includes('▶ Retomar a tradução'));
 assert.ok(fs.readFileSync('index.html','utf8').includes('id="retomar"'));
 assert.ok(src.includes('Traduzir do zero apaga as páginas guardadas'), 'do zero só com confirmação');
-assert.ok(src.includes('onPartDone: () => { persistParts(true);'), 'grava cada parte pronta na hora');
+assert.ok(src.includes('onPartDone: project => { persistParts(true);'), 'grava cada parte pronta na hora');
 assert.ok(!src.includes("$('traduzir').disabled = true"), 'botão não morre durante');
 console.log('retomada por página OK — pronta guardada, sem regastar, clicar de novo para');

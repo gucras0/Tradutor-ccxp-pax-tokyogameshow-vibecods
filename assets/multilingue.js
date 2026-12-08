@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=labs59';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs59';
-import { createZip } from './zip.js?v=labs59';
+import { LANGUAGES } from './idioma.js?v=labs60';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs60';
+import { createZip } from './zip.js?v=labs60';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -768,7 +768,7 @@ export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], re
     try {
       if (!coverage.has(bytes)) coverage.set(bytes, new Set((fontkit.default || fontkit).create(bytes).characterSet));
       const set = coverage.get(bytes);
-      return [...String(text)].every(ch => set.has(ch.codePointAt(0)));
+      return [...String(text || '').normalize('NFC')].every(ch => set.has(ch.codePointAt(0)));
     } catch { return false; }
   };
   if (fontkit && unicodeFonts?.bold && unicodeFonts?.regular) {
@@ -813,12 +813,27 @@ export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], re
     copied.forEach(pg => out.addPage(pg));
     try { onProgress?.({ lang: item.lang.code, pages: out.getPageCount() }); } catch {}
   }
-  // relatório no fim, texto simples paginado (acento preservado)
-  const lines = String(report || '').split('\n');
+  // relatório no fim, texto simples quebrado por palavra e paginado
+  // (linhas longas como "Estimativa antes:" não cortam mais em 110 chars)
+  const wrapLine = (text, max = 105) => {
+    const s = String(text || '');
+    if (s.length <= max) return [s];
+    const wrapped = [];
+    let rest = s;
+    while (rest.length > max) {
+      let cut = rest.lastIndexOf(' ', max);
+      if (cut < 24) cut = max;
+      wrapped.push(rest.slice(0, cut).trimEnd());
+      rest = rest.slice(cut).trimStart();
+    }
+    if (rest) wrapped.push(rest);
+    return wrapped;
+  };
+  const lines = String(report || '').split('\n').flatMap(l => wrapLine(l, 105));
   for (let i = 0; i < lines.length; i += 52) {
     const page = out.addPage([595, 842]);
     lines.slice(i, i + 52).forEach((line, j) => {
-      const d = drawable(line.slice(0, 110), false)
+      const d = drawable(line, false)
         || { text: winAnsiSafe(line).slice(0, 110), font: font2 };
       if (d.text) page.drawText(d.text, { x: 48, y: 790 - j * 14, size: 9, font: d.font });
     });

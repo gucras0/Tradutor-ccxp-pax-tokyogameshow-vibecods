@@ -1,3 +1,8 @@
+## labs60 — 08/12/2026
+
+- Revisão externa conferida no código real, 4 achados procedem: relatório do PDF único quebra linha longa por palavra (não corta mais em 110 caracteres); checagem de glifo Unicode normaliza NFC (nome NFD do macOS/iOS não cai fora da fonte); QA não reprova página curta completa (capa/título, piso proporcional); imagem inválida não derruba a arte da página inteira. Arquivo corrigido dela comparado por diff — só as 2 correções anunciadas, nada escondido; teste dela tinha mock errado (addPage/characterSet), corrigido o mock. CSV de divergências e hash da carga vão pro roadmap. Velocidade: cache de imagem repetida por objId, prévia da primeira parte pronta; dedup/paralelo/429/blocos/textOnly já existiam, conferido.
+- EN: external review verified — long report lines wrap, NFC glyph check, short-page QA floor proportional, invalid image no longer drops page art.
+
 ## labs59 — 08/12/2026
 
 - Revisão completa conferida: SW CORE_ESSENTIAL com basico/multilingue/api/layout/cdn + trava no CI (navegação já era network-first com waitUntil); RTL preserva “AC 15” (teste); 429 com chave reserva gira na hora sem dormir; gateway corporativo `gateway:https://…|CHAVE`; auditoria.json exportável sem chave junto ao download; audiolivro guarda rate/pitch. Vertex global e fila multilíngue ordenada já estavam certos. Mascaramento LGPD e TMX/TBX na carga vão pro roadmap; SSO/SAP direto e colaboração ao vivo descartados.

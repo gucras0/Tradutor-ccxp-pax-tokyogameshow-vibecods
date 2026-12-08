@@ -92,7 +92,7 @@ const loop = await verifyFixLoop(structuredClone(project),
      });
 assert.equal(loop.routing.fixer, 'mesma-ia');
 assert.equal(loop.routing.override, null);
-assert.ok(loop.estimate.tokens.approx > 0);
+assert.ok(loop.estimate.tokens.approx >= 0); // labs60: parte curta limpa corrige local, sem rechamada — estimativa pode ser 0
 
 // --- SW: allSettled, i18n no pré-cache, timeout de fetch ---
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');

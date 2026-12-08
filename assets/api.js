@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs59';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs59';
-import { createZip, bytesToBase64 } from './zip.js?v=labs59';
-import { exportDocument } from './exportar.js?v=labs59';
-import { splitChapters } from './audiolivro.js?v=labs59';
-import { AI_PROVIDERS } from './providers.js?v=labs59';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs59';
-import { srdSearchLinks } from './srd.js?v=labs59';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs59';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs60';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs60';
+import { createZip, bytesToBase64 } from './zip.js?v=labs60';
+import { exportDocument } from './exportar.js?v=labs60';
+import { splitChapters } from './audiolivro.js?v=labs60';
+import { AI_PROVIDERS } from './providers.js?v=labs60';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs60';
+import { srdSearchLinks } from './srd.js?v=labs60';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs60';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -278,7 +278,11 @@ export function qaTranslation(part, glossary = [], options = {}) {
     }
   }
   issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...concordanceIssues(translation, terms));
-  if (translation.trim().length < Math.max(80, String(part.source || '').length * 0.25)) {
+  // Página curta (capa, título): piso proporcional ao corpo, sem o
+  // marcador de página — 80 fixo reprovava tradução completa curta.
+  const sourceBody = String(part.source || '').replace(/<!--[^>]*-->/g, '').trim();
+  const floor = sourceBody.length < 320 ? Math.max(10, Math.round(sourceBody.length * 0.25)) : Math.max(80, sourceBody.length * 0.25);
+  if (translation.trim().length < floor) {
     issues.push('Tradução vazia ou curta demais para o trecho.');
   }
   return {
@@ -350,6 +354,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   const pdf = await pdfjsLib.getDocument({ data, fontExtraProperties: !textOnly, disableFontFace: textOnly }).promise;
   const pages = [], pageSizes = [], layoutPages = [], warnings = [], pagesWithoutArt = [];
   const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
+  const imageCache = new Map(); // mesma imagem (logo/cabeçalho) em N páginas: codifica uma vez
   try {
   for (let number = 1; number <= pdf.numPages; number++) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
@@ -379,7 +384,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
         }
         fontFiles.push(fontCache.get(key));
       }
-      const { images, boxes, textColors } = await extractPageArt(pdfjsLib, page, viewport)
+      const { images, boxes, textColors } = await extractPageArt(pdfjsLib, page, viewport, imageCache)
         .catch(() => ({ images: [], boxes: [], textColors: [] }));
       // Cor por índice só vale alinhada: itens já vêm filtrados (sem
       // vazios) e extractPageArt filtra showText vazio em sincronia.
@@ -390,6 +395,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
         items.forEach((item, i) => { if (textColors[i]) item.color = textColors[i]; });
       for (const image of images) {
         if (!image.bytes) continue;
+        if (images.slice(0, images.indexOf(image)).some(o => o.bytes === image.bytes)) continue; // bytes partilhados contam uma vez
         if (artBytes + image.bytes.length > maxArtBytes) {
           image.bytes = null;
           if (!artWarned) { artWarned = true; warnings.push('Arte do livro passou do orçamento de memória do aparelho: parte da arte não foi guardada para recolocar (o texto traduz inteiro).'); }
@@ -492,7 +498,7 @@ export function pageObjectWithTimeout(page, id, timeoutMs = 3000) {
 
 // Arte embutida: operator list + matriz de transformação corrente.
 // Converte para PNG via canvas quando há DOM; sem canvas, registra e avisa.
-export async function extractPageArt(pdfjsLib, page, viewport) {
+export async function extractPageArt(pdfjsLib, page, viewport, imageCache = new Map()) {
   const ops = await page.getOperatorList();
   const { OPS } = pdfjsLib;
   const images = [], boxes = [], textColors = [];
@@ -540,9 +546,14 @@ export async function extractPageArt(pdfjsLib, page, viewport) {
       const width = Math.hypot(matrix[0], matrix[1]);
       const height = Math.hypot(matrix[2], matrix[3]);
       if (width < 24 || height < 24) continue;
-      const image = fn === OPS.paintInlineImageXObject ? args[0]
-        : await pageObjectWithTimeout(page, args[0]);
-      const encoded = image ? await imageToPngBytes(image) : null;
+      const objId = fn === OPS.paintInlineImageXObject ? null : String(args[0]);
+      let encoded = objId ? imageCache.get(objId) : null;
+      if (!encoded) {
+        const image = fn === OPS.paintInlineImageXObject ? args[0]
+          : await pageObjectWithTimeout(page, args[0]);
+        encoded = image ? await imageToPngBytes(image) : null;
+        if (objId && encoded) imageCache.set(objId, encoded);
+      }
       // Caixa pelos 4 cantos do quadrado unitário transformado.
       const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => [
         matrix[0] * u + matrix[2] * v + matrix[4],
@@ -599,8 +610,10 @@ async function imageToPngBytes(image) {
   const ctx = canvas.getContext('2d');
   if (image.bitmap) ctx.drawImage(image.bitmap, 0, 0);
   else {
+    const pixels = pdfImagePixelsToRgba(image);
+    if (!pixels) return null; // imagem inválida não derruba a página inteira
     const rgba = ctx.createImageData(width, height);
-    rgba.data.set(pdfImagePixelsToRgba(image));
+    rgba.data.set(pixels);
     ctx.putImageData(rgba, 0, 0);
   }
   // Arte guardada pra recolocar não precisa de resolução cheia nem PNG:

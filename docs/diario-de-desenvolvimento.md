@@ -1019,3 +1019,17 @@ single commit.
 **Teste:** `tests/retomada-paginas.test.mjs` — mescla sem apagar, contagem de páginas, parcial + clicar de novo com mensagem de retomada e parte pronta fora das chamadas, botão Retomar e confirmação do zero travados. `node ci-local.mjs` verde.
 
 *EN: field failure — clicking Translate again restarted from scratch. Each finished part now persists immediately (confirmed IndexedDB transaction), merging never lets empty overwrite saved text, a visible “Resume translation” button shows saved pages and where it continues, clicking during a run stops without losing saved work, and starting from zero over saved pages requires explicit confirmation.*
+
+## 08/12/2026 — Revisão externa labs59 conferida (labs60)
+
+**Inventário dela:** multilingue.js e index.html lidos inteiros; api.js/app.js parciais; basico.js/providers.js/sw.js não abriram no leitor — ela não comentou o que não leu e não reescreveu arquivo truncado. Arquivo corrigido inteiro comparado por diff contra o nosso: só as 2 correções anunciadas (29 linhas de diff), nenhuma mudança escondida — por isso entrou; substituir às cegas, nunca.
+
+**Achados, todos procedem:** (1) relatório do PDF único cortava linha em 110 caracteres — linha de estimativa/gasto perdia o final; agora quebra por palavra em 105 antes de paginar. (2) `coveredBy` checava glifo antes de NFC — nome NFD (macOS/iOS) caía fora da fonte Unicode; normaliza dentro da checagem. (3) `qaTranslation` piso fixo de 80 reprovava capa/título completo; piso proporcional ao corpo sem marcador quando original <320 caracteres, trecho longo continua exigindo. (4) `imageToPngBytes` sem guarda de pixels nulos — imagem inválida lançava e descartava arte/caixas/cores da página; retorna null e o resto da página fica.
+
+**Teste dela:** mock errado em 2 pontos (`addPage(página)` e `characterSet` com caracteres em vez de codepoints do fontkit real) — corrigido o mock, não o código; mais 2 testes nossos (página curta, guarda de pixels). `tests/multilingue-labs60.test.mjs` 4/4.
+
+**Sugestões:** CSV de divergências QA e hash SHA-256 da carga vão pro roadmap; mascaramento LGPD e TMX/TBX já estavam; SSO/SAP/colaboração/OCR pesado descartados como antes.
+
+*EN: external review of labs59 verified against real code; her corrected file diffed clean (only the 2 announced fixes). All 4 findings held: report lines wrap instead of cutting at 110 chars, glyph coverage checks NFC, QA floor is proportional for short pages, invalid image returns null instead of dropping page art. Her test mock was wrong in 2 places — mock fixed, not code. CSV export and load hash to roadmap.*
+
+**Velocidade (pontos da IA, medido/conferido):** já existia — dedup de bloco repetido com promessa partilhada + cache entre arquivos/línguas, 4 partes em paralelo com chaves em rodízio, 429 girando na hora pra reserva sem dormir, blocos de 16 mil caracteres, textOnly sem arte na carga/referência (saída PDF do livro precisa da arte, por isso lá extrai inteiro uma vez e reaproveita). Novo nesta rodada — QA sem rechamada em página curta/limpa (o piso de 80 forçava loop de correção em capa/título; no fixture do teste antigo, correção virou local com estimativa 0 chamada, antes 1 chamada de IA), cache de imagem repetida por objId entre páginas (logo/cabeçalho codifica uma vez, bytes partilhados contam uma vez no orçamento), prévia da primeira parte pronta no terminal sem esperar o livro inteiro.
