@@ -1,3 +1,12 @@
+## ?v=labs41 — Observer, blob, Parar no lote e estatísticas (08/12/2026)
+
+- **Observer leve:** trocar o idioma não varre mais `document.body` a cada mutação (canvas/chat da partida engasgava celular simples). Agora traduz só os nós que entraram, com debounce de 120 ms.
+- **Vídeo da legenda sem vazamento:** trocar o vídeo de revisão revoga a `ObjectURL` anterior e tira o player velho da tela.
+- **Parar vale no lote:** o botão ⏹ agora atravessa mangá em lote (entre capítulos, sem marcar falha nem seguir pro próximo) e livros em lote (entre livros). Antes só parava a parte atual e o loop começava o próximo arquivo.
+- **Estatísticas num voo só:** `pagehide` e o intervalo não enviam ao mesmo tempo; se falhar, os eventos voltam pra frente da fila na ordem, sem embaralhar nem duplicar.
+- **Versão:** index, módulos, htmls e testes casados em `labs41`.
+- **Testes:** `tests/revisao-observer-blob-abort.test.mjs` trava as quatro correções (inclui `makeMangaBulk` com sinal já abortado).
+
 ## ?v=labs40 — qualidade.js: missingGlyphs, egress, TMX e cleanup (08/12/2026)
 
 - **`missingGlyphs` defensivo:** `supported` inválido (número, objeto solto, booleano) ou função que quebra não derruba mais a auditoria — sem cobertura conhecida, tudo conta como faltando. Nunca finge que a fonte cobre a letra.

@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=labs40';
-import { createZip } from './zip.js?v=labs40';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=labs40';
-import { layoutBubble, wrapLines } from './layout.js?v=labs40';
-import { relevantGlossary } from './pares.js?v=labs40';
-import { normalizeText } from './memoria.js?v=labs40';
-import { queueId, queuePlan } from './fila.js?v=labs40';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=labs41';
+import { createZip } from './zip.js?v=labs41';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=labs41';
+import { layoutBubble, wrapLines } from './layout.js?v=labs41';
+import { relevantGlossary } from './pares.js?v=labs41';
+import { normalizeText } from './memoria.js?v=labs41';
+import { queueId, queuePlan } from './fila.js?v=labs41';
 
-import { IMAGE_RE } from './tipos.js?v=labs40';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=labs40';
+import { IMAGE_RE } from './tipos.js?v=labs41';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=labs41';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -574,6 +574,8 @@ async function expandZipChapters(file) {
   return chapters;
 }
 export async function makeMangaBulk(files, options = {}) {
+  const throwIfAborted = () => { if (options.signal?.aborted) throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' }); };
+  throwIfAborted(); // Parar tradução vale também no lote, entre capítulos
   let chapters = null;
   if (files.length === 1) chapters = await expandZipChapters(files[0]).catch(() => null);
   if (!chapters) chapters = planChapters(files);
@@ -590,6 +592,7 @@ export async function makeMangaBulk(files, options = {}) {
   const done = [], failed = [];
   let totalPages = 0, aiCalls = 0, cached = 0;
   for (const [index, chapter] of chapters.entries()) {
+    throwIfAborted();
     try {
       const result = await makeManga(chapter.files || [], {
         ...options, cache, pages: chapter.pages, title: chapter.title, pdf: options.pdfPerChapter === true,
@@ -603,6 +606,7 @@ export async function makeMangaBulk(files, options = {}) {
       done.push(entry);
       await options.onChapterDone?.(entry, index, chapters.length);
     } catch (error) {
+      if (error.code === 'aborted' || options.signal?.aborted) throw error; // parado pela pessoa: não marca falha nem segue pro próximo capítulo
       const entry = { id: chapter.id, title: chapter.title, ok: false, error: error.message };
       failed.push(entry);
       await options.onChapterDone?.(entry, index, chapters.length);

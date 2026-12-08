@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs40';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs40';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs40';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs40';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs40';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs40';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs41';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs41';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs41';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs41';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs41';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs41';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
 // do professor). Ligada por padrão, ela entra depois da abertura, no
 // idle — o boot não espera por ela; desligada, não carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs40';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs41';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs40`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs41`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -92,7 +92,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorage.getItem('tradutor-capas-on')==='0'}catch{return false}})();const capasToggle=$('capas-on');if(capasToggle)capasToggle.addEventListener('change',()=>{cf.hidden=!capasToggle.checked});cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs40').then(({CAPAS})=>{
+ import('./capas.js?v=labs41').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -179,16 +179,18 @@ const STATS_QUEUE_KEY='tradutor-stats-fila-v1',STATS_SENT_KEY='tradutor-stats-ul
 const statsQueue=(()=>{try{const q=JSON.parse(localStorage.getItem(STATS_QUEUE_KEY)||'[]');return Array.isArray(q)?q.slice(-500):[]}catch{return[]}})();
 let statsLastSent=(()=>{try{return Number(localStorage.getItem(STATS_SENT_KEY))||0}catch{return 0}})();
 function saveStatsQueue(){try{statsQueue.length?localStorage.setItem(STATS_QUEUE_KEY,JSON.stringify(statsQueue.slice(-500))):localStorage.removeItem(STATS_QUEUE_KEY)}catch{}}
+let statsFlushing=false;
 function flushStats(force=false){try{
- if(!statsQueue.length)return;
+ if(statsFlushing||!statsQueue.length)return; // um voo só: pagehide+intervalo não embaralham a fila
  if(!shouldSendStats({storage:localStorage,nav:navigator})){statsQueue.length=0;saveStatsQueue();return}
  const now=Date.now();
  if(!force&&statsQueue.length<25&&now-statsLastSent<300000)return; // lote ainda pequeno e envio recente: espera
- const events=statsQueue.splice(0,200);saveStatsQueue();statsLastSent=now;
+ const events=statsQueue.splice(0,200);saveStatsQueue();statsLastSent=now;statsFlushing=true;
  try{localStorage.setItem(STATS_SENT_KEY,String(now))}catch{}
  fetch(STATS_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true})
   .then(r=>{if(!r.ok)throw new Error('stats')})
-  .catch(()=>{statsQueue.unshift(...events);saveStatsQueue()}); // falhou: volta pra fila, conta na próxima
+  .catch(()=>{statsQueue.unshift(...events);if(statsQueue.length>500)statsQueue.splice(500);saveStatsQueue()}) // falhou: volta pra frente da fila, na ordem
+  .finally(()=>{statsFlushing=false});
 }catch{}}
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
 setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
@@ -372,7 +374,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs40')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs41')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -410,7 +412,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=labs40').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=labs41').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -421,7 +423,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=labs40');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=labs41');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -514,9 +516,13 @@ function renderSubtitleToolsCard(){
  card.append(el('small','Legenda:'),subInput,row,out,
   el('small','Vídeo para revisar junto (fica no aparelho):'),videoInput,
   el('small','Transcrever áudio/vídeo local (Whisper opcional):'),whisperInput);
+ let videoUrl=null,videoEl=null,nowEl=null;
  videoInput.onchange=()=>{
-  const video=document.createElement('video');video.controls=true;video.style.width='100%';video.src=URL.createObjectURL(videoInput.files[0]);
-  const now=el('p','');
+  if(videoUrl)URL.revokeObjectURL(videoUrl); // trocar o vídeo não vaza a URL antiga
+  videoEl?.remove();nowEl?.remove();
+  const video=document.createElement('video');video.controls=true;video.style.width='100%';
+  videoUrl=URL.createObjectURL(videoInput.files[0]);video.src=videoUrl;videoEl=video;
+  const now=el('p','');nowEl=now;
   video.ontimeupdate=async()=>{const leg=await load('legendas');const ms=video.currentTime*1000;const cue=(state.subtitleDoc?.cues||[]).find(c=>leg.parseTime(c.start)<=ms&&ms<=leg.parseTime(c.end));now.textContent=cue?`${cue.speaker?cue.speaker+': ':''}${cue.text}`:''};
   card.append(video,now);
  };
@@ -1927,7 +1933,7 @@ async function startWork(){
    if(pair?.segments.length)state.status=state.pairNote;
    const phases={detectando:'Detectando mangá ou quadrinhos',ocr:'OCR dos balões (contraste + 2ª passada nos fracos)',traduzindo:'Traduzindo balões',revisando:'Confira o OCR/tradução',desenhando:'Desenhando de volta',empacotando:'Empacotando CBZ e PDF'};
    const {makeManga,makeMangaBulk,planChapters}=await load('manga');
-   const mangaOptions={provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,...teacherOptions(),sourceLanguage:state.source,targetLanguage:state.target,glossary,cache:pair?.cache,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null};
+   const mangaOptions={signal:state.abort?.signal,provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,...teacherOptions(),sourceLanguage:state.source,targetLanguage:state.target,glossary,cache:pair?.cache,font:state.comicFont||'quadrinhos',upscale:state.upscale!==false,direction:TYPES[state.type]?.direction||'auto',onReview:state.reviewOcr?(bubbles,page,total)=>new Promise(resolve=>{state.review={bubbles,page,total,resolve};state.status=`Confira a página ${page} de ${total} e aperte Continuar.`;render()}):null};
    const slug=name=>name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'capitulo';
    if(planChapters(translate).length>1||/\.(cbz|zip)$/i.test(translate[0]?.name||'')){
     // Bulk: fila de capítulos, um CBZ baixado por capítulo pronto.
@@ -1964,6 +1970,7 @@ async function startWork(){
   // a extração do primeiro livro — é rede, não memória.
   let cachedGlossary=null;
   for(const [bookIndex,bookFile] of books.entries()){
+   if(state.abort?.signal.aborted)throw Object.assign(new Error('Tradução cancelada.'),{code:'aborted'}); // Parar vale também entre livros do lote
    const bookId=fila.queueId('livro',bookFile.name,bookFile.size);
    if(doneBookIds.has(bookId)){booksSkipped++;continue}
    if(books.length>1){state.status=`Livros em lote: livro ${bookIndex+1} de ${books.length} (${bookFile.name})...`;render()}
@@ -2015,6 +2022,7 @@ async function startWork(){
     const degraded=(result.layoutReport||[]).filter(line=>line.includes('NÃO coube')||line.includes('não recolocada')||line.includes('não embutível')).length;
     state.lastBookStatus=`Livro pronto: baixei ${result.exports.map(f=>f.name).join(', ')}.${result.loop?` Loop verificar-corrigir: ${result.loop.ok?'auditoria aprovada':`${result.loop.issues.length} ${plural(result.loop.issues.length,'problema restante','problemas restantes')} no relatório`} (${result.loop.aiCalls} ${plural(result.loop.aiCalls,'chamada','chamadas')} de correção à sua IA).`:''}${degraded?` Atenção: ${degraded} ${plural(degraded,'página degradou','páginas degradaram')} na diagramação — detalhe no relatório de alinhamento do Markdown ZIP.`:''}`+ocrNote;
    }catch(error){
+    if(error.code==='aborted'||state.abort?.signal.aborted)throw error; // parado pela pessoa não é falha do livro nem segue pro próximo
     if(books.length===1)throw error;
     booksFailed.push(`${bookFile.name}: ${error.message}`);
    }
@@ -2088,14 +2096,25 @@ $('language').onchange=e=>{
  applyLanguage(code,{save:true});
 };
 // Botões e cartões nascem depois (render): traduz o texto exato conhecido.
-new MutationObserver(()=>{if(Object.keys(ptMap).length)translateDom(document.body,ptMap)})
- .observe(document.body,{childList:true,subtree:true});
+// Só os nós que entraram, com debounce: varrer document.body a cada
+// mutação (canvas/chat da partida) engasgava celular simples.
+let pendingNodes=new Set(),translateTimer=null;
+new MutationObserver(mutations=>{
+ if(!Object.keys(ptMap).length)return;
+ for(const m of mutations)for(const n of m.addedNodes)
+  if(n.nodeType===1)pendingNodes.add(n);
+ if(!pendingNodes.size||translateTimer)return;
+ translateTimer=setTimeout(()=>{translateTimer=null;
+  const nodes=[...pendingNodes];pendingNodes.clear();
+  for(const n of nodes)if(n.isConnected)translateDom(n,ptMap);
+ },120);
+}).observe(document.body,{childList:true,subtree:true});
 applyLanguage(detectLanguage({search:location.search,
  stored:(()=>{try{return localStorage.getItem(LANGUAGE_STORAGE_KEY)}catch{return null}})(),
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs40',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs41',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});
