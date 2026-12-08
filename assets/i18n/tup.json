@@ -742,5 +742,9 @@
  "y175": "Version: ",
  "y176": "1.1 in development (this page)",
  "y177": "Experimental (branch on GitHub)",
- "y178": "GitHub Pages serves a single branch: Experimental opens on GitHub to run locally or download a package; it does not switch inside this page."
+ "y178": "GitHub Pages serves a single branch: Experimental opens on GitHub to run locally or download a package; it does not switch inside this page.",
+ "y179": "PDF tools (experimental) — merge, split, compress and more, all on this device",
+ "y180": "An iLovePDF-style toolbox in our own code, 100% local: no file leaves this device, no AI key. Translate, merge, compress, number and deliver without sending files to anyone’s server.",
+ "y181": "Run tool on this device",
+ "y182": "Stop"
 }

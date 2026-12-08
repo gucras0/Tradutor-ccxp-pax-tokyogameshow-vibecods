@@ -1,4 +1,4 @@
-// Menu multilíngue (labs44): um livro, várias línguas marcadas, um
+// Menu multilíngue (labs45): um livro, várias línguas marcadas, um
 // ZIP com um PDF por língua. Módulo preguiçoso: só entra quando a
 // pessoa abre o menu em Mais opções — a abertura continua ~3 KB e a
 // primeira página KISS não muda (nenhum botão novo competindo).
@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=labs44';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs44';
-import { createZip } from './zip.js?v=labs44';
+import { LANGUAGES } from './idioma.js?v=labs45';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs45';
+import { createZip } from './zip.js?v=labs45';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -672,7 +672,7 @@ export function formatElapsed(ms = 0) {
 }
 export function estimateEta({ startedAt = 0, now = Date.now(), doneUnits = 0, totalUnits = 0 } = {}) {
   const elapsedMs = Math.max(0, now - startedAt);
-  if (!startedAt && startedAt !== 0 || doneUnits < 2 || elapsedMs < 3000 || totalUnits <= doneUnits)
+  if (!startedAt || doneUnits < 2 || elapsedMs < 3000 || totalUnits <= doneUnits)
     return { elapsedMs, etaMs: null, etaMinMs: null, etaMaxMs: null, sample: doneUnits };
   const etaMs = Math.round(elapsedMs / doneUnits * (totalUnits - doneUnits));
   return { elapsedMs, etaMs, etaMinMs: Math.round(etaMs * 0.65), etaMaxMs: Math.round(etaMs * 1.6), sample: doneUnits };

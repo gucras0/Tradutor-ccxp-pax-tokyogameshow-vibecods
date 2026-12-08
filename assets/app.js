@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs44';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs44';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs44';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs44';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs44';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs44';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs45';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs45';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs45';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs45';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs45';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs45';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com IA Labs ON, botão Minecraft, exemplo Adamastor,
 // parâmetros do professor). IA Labs começa OFF em toda abertura
 // (matchOn:false): colar a chave sozinha não liga nem carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs44';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs45';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs44`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs45`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -106,7 +106,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorage.getItem('tradutor-capas-on')==='0'}catch{return false}})();const capasToggle=$('capas-on');if(capasToggle)capasToggle.addEventListener('change',()=>{cf.hidden=!capasToggle.checked});cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs44').then(({CAPAS})=>{
+ import('./capas.js?v=labs45').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -397,7 +397,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs44')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs45')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -435,7 +435,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=labs44').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=labs45').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -446,7 +446,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=labs44');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=labs45');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -1342,7 +1342,7 @@ const teacherOptions=()=>{if(!state.school||(!state.teacherKey&&!AI_PROVIDERS[st
  return{teacher:{provider:state.teacherProvider,apiKey:state.teacherKey,endpoint:state.teacherEndpoint||undefined,projectId:state.teacherProjectId,
   ...(tp.model?{model:tp.model}:{}),...(tp.temperature!=null?{temperature:tp.temperature}:{}),
   ...(tp.maxTokens?{maxTokens:tp.maxTokens}:{}),params:tp}};};
-// Menu multilíngue (labs44): mora em Mais opções da primeira página,
+// Menu multilíngue (labs45): mora em Mais opções da primeira página,
 // sem botão competindo com o amarelo. Um livro, línguas marcadas com
 // busca no catálogo amplo (386) + campo livre, estimativa por língua
 // e total ao vivo, escola opcional por língua, fila sequencial com
@@ -1513,6 +1513,219 @@ function renderMultiList(){
  dom.showing.textContent=`Mostrando ${visible.length} de ${found.length} línguas — refine a busca. Marcadas fora da busca continuam valendo no total.`;
  paintMulti();
 }
+// Caixa de ferramentas de PDF (experimental): mora em Mais opções,
+// primeira página KISS intacta. Motor preguiçoso em
+// assets/ferramentas-pdf.js; pdf-lib/pdf.js só carregam ao rodar.
+// Tudo local, sem chave de IA, sem enviar arquivo pra servidor.
+const pdfTools={open:false,tool:'juntar',files:[],second:null,running:false,ctrl:null,status:'',result:''};
+const PDF_TOOL_OPTIONS=[
+ ['juntar','Juntar PDFs'],['dividir','Dividir em arquivos (ZIP)'],['comprimir','Comprimir'],
+ ['girar','Girar páginas'],['organizar','Organizar / inverter páginas'],['remover','Remover páginas'],
+ ['extrair','Extrair páginas'],['recortar','Recortar margens'],['marca','Marca d\u2019água de texto'],
+ ['numerar','Numerar páginas'],['pdf-imagens','PDF para JPG/PNG (ZIP)'],['imagens-pdf','JPG/PNG para PDF'],
+ ['comparar','Comparar dois PDFs (texto)'],['redigir','Ocultar texto sensível (redigir de verdade)'],
+ ['reparar','Reparar PDF'],['metadados','Metadados: ver / editar / remover'],
+ ['desbloquear','Desbloquear meu PDF com a minha senha']];
+function renderPdfTools(){
+ const box=el('details',null,'more-options pdf-tools');box.open=pdfTools.open;
+ box.ontoggle=()=>{pdfTools.open=box.open};
+ box.append(el('summary',t('y179','Ferramentas de PDF (experimental) — juntar, dividir, comprimir e mais, tudo neste aparelho')));
+ const body=el('div',null,'multi-body');
+ body.append(el('small',t('y180','Caixa de ferramentas estilo iLovePDF, em código próprio e 100% local: nenhum arquivo sai deste aparelho, sem chave de IA. Traduzir, juntar, comprimir, numerar e entregar sem mandar arquivo pra servidor de ninguém.')),
+  el('small','Proteger com senha ficou fora: a biblioteca local não cifra, e não fingimos. Desbloquear, só o seu PDF com a sua senha conferida. Redigir remove o texto de verdade (a página vira imagem com tarja), não pinta por cima.'));
+ const toolSel=selectWithOptions('select',PDF_TOOL_OPTIONS);toolSel.value=pdfTools.tool;
+ toolSel.setAttribute('aria-label','Ferramenta de PDF');
+ const fileInput=el('input');fileInput.type='file';fileInput.multiple=true;
+ fileInput.accept='application/pdf,.pdf,image/jpeg,image/png,.jpg,.jpeg,.png';
+ fileInput.setAttribute('aria-label','Arquivos para a ferramenta de PDF');
+ const fileList=el('div',null,'pdf-tools-files');
+ const paintFiles=()=>{
+  fileList.replaceChildren(...pdfTools.files.map((f,i)=>{
+   const row=el('div',null,'upload-row');
+   row.append(noTranslate(el('span',`${i+1}. ${f.name}`)),
+    button('↑',()=>{if(i>0){[pdfTools.files[i-1],pdfTools.files[i]]=[pdfTools.files[i],pdfTools.files[i-1]];paintFiles()}},'secondary'),
+    button('↓',()=>{if(i<pdfTools.files.length-1){[pdfTools.files[i+1],pdfTools.files[i]]=[pdfTools.files[i],pdfTools.files[i+1]];paintFiles()}},'secondary'),
+    button('Tirar',()=>{pdfTools.files.splice(i,1);paintFiles()},'secondary'));
+   return row;
+  }));
+ };
+ fileInput.onchange=()=>{pdfTools.files.push(...fileInput.files);fileInput.value='';paintFiles()};
+ const secondInput=el('input');secondInput.type='file';secondInput.accept='application/pdf,.pdf';
+ secondInput.setAttribute('aria-label','Segundo PDF, para comparar');
+ secondInput.onchange=()=>{pdfTools.second=secondInput.files[0]||null};
+ const field=(label,placeholder)=>{const wrap=el('label');const input=el('input');input.placeholder=placeholder;input.setAttribute('aria-label',label);wrap.append(document.createTextNode(label+' '),input);return[wrap,input]};
+ const [rangesWrap,ranges]=field('Páginas','ex.: 1-3, 5, 8- (vazio = todas, onde vale)');
+ const [groupsWrap,groups]=field('Grupos do dividir','ex.: 1-3; 4-6 (vazio = uma página por arquivo)');
+ const [orderWrap,order]=field('Nova ordem','ex.: 3,1,2 (vazio com inverter marcado = inverter)');
+ const reverseWrap=el('label');const reverse=el('input');reverse.type='checkbox';
+ reverseWrap.append(reverse,document.createTextNode(' Inverter a ordem das páginas'));
+ const [degreesWrap,degrees]=field('Girar quantos graus','90, 180 ou 270');degrees.value='90';
+ const [cropWrap,crop]=field('Recortar margens (mm, 4 lados)','ex.: 10');crop.value='10';
+ const [markWrap,mark]=field('Texto da marca d\u2019água','ex.: RASCUNHO');
+ const [numWrap,numStart]=field('Numeração começa em','1');numStart.value='1';
+ const [termsWrap,terms]=field('Termos para ocultar','um por linha, separados por ;');
+ const [passWrap,pass]=field('Senha do meu PDF','só para desbloquear o seu');pass.type='password';pass.autocomplete='off';
+ const [titleWrap,metaTitle]=field('Metadados: título','vazio mantém');
+ const [authorWrap,metaAuthor]=field('Metadados: autor','vazio mantém');
+ const removeMetaWrap=el('label');const removeMeta=el('input');removeMeta.type='checkbox';
+ removeMetaWrap.append(removeMeta,document.createTextNode(' Remover todos os metadados'));
+ const modeSel=selectWithOptions('select',[['leve','Comprimir leve: texto continua selecionável, ganho pequeno'],['forte','Comprimir forte: página vira imagem, ganho grande, texto não selecionável']]);
+ modeSel.setAttribute('aria-label','Modo de compressão');
+ const [qualityWrap,quality]=field('Qualidade da imagem (0,4 a 0,95)','0,72');quality.value='0,72';
+ const imgFmt=selectWithOptions('select',[['jpg','JPG'],['png','PNG']]);imgFmt.setAttribute('aria-label','Formato da imagem');
+ const status=el('small',pdfTools.status,'multi-status');status.setAttribute('aria-live','polite');
+ const result=el('div',pdfTools.result,'multi-total');result.setAttribute('aria-live','polite');
+ const say=(s,r)=>{pdfTools.status=s;status.textContent=s;if(r!=null){pdfTools.result=r;result.textContent=r}};
+ const runBtn=button(t('y181','Rodar ferramenta neste aparelho'),async()=>{
+  if(pdfTools.running)return;
+  pdfTools.running=true;pdfTools.ctrl=new AbortController();
+  const signal=pdfTools.ctrl.signal;
+  const onProgress=({done,total,label})=>say(`Trabalhando neste aparelho: ${done} de ${total}${label?' — '+label:''}…`);
+  try{
+   const [mod,cdn]=await Promise.all([load('ferramentas-pdf'),load('cdn')]);
+   const pdfLib=await cdn.loadPdfLib();
+   const tool=pdfTools.tool;
+   const read=async f=>({name:f.name,type:f.type,bytes:new Uint8Array(await f.arrayBuffer())});
+   const pdfs=pdfTools.files.filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
+   const images=pdfTools.files.filter(f=>/image\/(jpeg|png)/.test(f.type)||/\.(jpe?g|png)$/i.test(f.name));
+   const needPdf=()=>{if(!pdfs.length)throw new Error('Escolha pelo menos um PDF aqui em cima.');return pdfs[0]};
+   const outName=(f,suffix)=>f.name.replace(/\.pdf$/i,'')+suffix+'.pdf';
+   const donePdf=(r,f,suffix,extra='')=>{download(outName(f,suffix),r.bytes,'application/pdf');
+    say('Pronto, baixado.',`${r.pages} páginas · ${mod.formatBytes(r.bytes.length)}${extra}`)};
+   // Renderizador pdf.js página por página (comprimir forte,
+   // PDF->imagem, redigir): canvas descartado a cada página.
+   let pdfjsDoc=null,pdfjs=null;
+   const openPdfJs=async bytes=>{if(!pdfjs)pdfjs=await cdn.loadPdfJs();
+    pdfjsDoc=await pdfjs.getDocument({data:bytes.slice()}).promise;return pdfjsDoc};
+   const renderPage=async(i,{quality:q=0.85,format='jpg'}={})=>{
+    const page=await pdfjsDoc.getPage(i+1);
+    const scale=format==='jpg'?Math.min(2,0.8+q*1.4):2;
+    const viewport=page.getViewport({scale});
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+    const blob=await new Promise(r=>canvas.toBlob(r,format==='png'?'image/png':'image/jpeg',q));
+    canvas.width=canvas.height=0;
+    return{bytes:new Uint8Array(await blob.arrayBuffer()),ext:format};
+   };
+   const q=()=>Math.min(0.95,Math.max(0.4,parseFloat(String(quality.value).replace(',','.'))||0.72));
+   if(tool==='juntar'){
+    if(pdfs.length<2)throw new Error('Juntar precisa de pelo menos dois PDFs. A ordem é a da lista, com ↑ ↓.');
+    const inputs=[];for(const f of pdfs)inputs.push(await read(f));
+    const r=await mod.mergePdfs(pdfLib,inputs,{onProgress,signal});
+    download('pdfs-juntados.pdf',r.bytes,'application/pdf');
+    say('Pronto, baixado.',`${r.files} arquivos juntados · ${r.pages} páginas · ${mod.formatBytes(r.bytes.length)}`);
+   }else if(tool==='imagens-pdf'){
+    if(!images.length)throw new Error('Escolha imagens JPG ou PNG aqui em cima.');
+    const inputs=[];for(const f of images)inputs.push(await read(f));
+    const r=await mod.imagesToPdf(pdfLib,inputs,{onProgress,signal});
+    download('imagens.pdf',r.bytes,'application/pdf');
+    say('Pronto, baixado.',`${r.pages} imagens viraram páginas · ${mod.formatBytes(r.bytes.length)}`);
+   }else{
+    const f=needPdf(),input=await read(f);
+    if(tool==='dividir'){
+     const r=await mod.splitPdf(pdfLib,input.bytes,{groupsText:groups.value,name:f.name,onProgress,signal});
+     const {createZip}=await load('zip');
+     download(f.name.replace(/\.pdf$/i,'')+'-dividido.zip',createZip(r.files),'application/zip');
+     say('Pronto, ZIP baixado.',`${r.files.length} arquivos de ${r.pages} páginas`);
+    }else if(tool==='extrair')donePdf(await mod.extractPages(pdfLib,input.bytes,ranges.value),f,'-extraido');
+    else if(tool==='remover')donePdf(await mod.removePages(pdfLib,input.bytes,ranges.value),f,'-sem-paginas');
+    else if(tool==='organizar')donePdf(await mod.reorderPages(pdfLib,input.bytes,{orderText:order.value,reverse:reverse.checked}),f,'-organizado');
+    else if(tool==='girar')donePdf(await mod.rotatePages(pdfLib,input.bytes,{degrees:+degrees.value||90,rangesText:ranges.value}),f,'-girado');
+    else if(tool==='recortar')donePdf(await mod.cropMargins(pdfLib,input.bytes,{mm:parseFloat(String(crop.value).replace(',','.'))||0,rangesText:ranges.value}),f,'-recortado');
+    else if(tool==='marca')donePdf(await mod.watermarkPdf(pdfLib,input.bytes,{text:mark.value,rangesText:ranges.value}),f,'-marca-dagua');
+    else if(tool==='numerar')donePdf(await mod.numberPages(pdfLib,input.bytes,{start:+numStart.value||1}),f,'-numerado');
+    else if(tool==='reparar'){const r=await mod.repairPdf(pdfLib,input.bytes);donePdf(r,f,'-reparado',` · antes ${mod.formatBytes(r.before)}`)}
+    else if(tool==='comprimir'){
+     if(modeSel.value==='forte'){
+      await openPdfJs(input.bytes);
+      const r=await mod.compressStrong(pdfLib,input.bytes,{renderPage:(i,o)=>renderPage(i,{quality:q()}),quality:q(),onProgress,signal});
+      donePdf(r,f,'-comprimido',` · antes ${mod.formatBytes(r.before)} — página virou imagem, texto não selecionável`);
+     }else{
+      const r=await mod.compressLight(pdfLib,input.bytes);
+      donePdf(r,f,'-comprimido',` · antes ${mod.formatBytes(r.before)}${r.after>=r.before?' — não diminuiu: este PDF já estava enxuto':''}`);
+     }
+    }else if(tool==='pdf-imagens'){
+     await openPdfJs(input.bytes);
+     const r=await mod.pdfToImages(input.bytes,{renderPage:i=>renderPage(i,{quality:q(),format:imgFmt.value}),pageCount:pdfjsDoc.numPages,name:f.name,onProgress,signal});
+     const {createZip}=await load('zip');
+     download(f.name.replace(/\.pdf$/i,'')+'-imagens.zip',createZip(r.files),'application/zip');
+     say('Pronto, ZIP baixado.',`${r.files.length} imagens de ${r.pages} páginas`);
+    }else if(tool==='comparar'){
+     if(!pdfTools.second)throw new Error('Escolha o segundo PDF no campo de comparar.');
+     const textsOf=async file=>{const d=await openPdfJs(new Uint8Array(await file.arrayBuffer()));const pages=[];
+      for(let i=1;i<=d.numPages;i++){if(signal.aborted)throw new Error('Parado por você. Nada foi baixado.');
+       const tc=await (await d.getPage(i)).getTextContent();
+       pages.push(tc.items.map(it=>it.str).join('\n'));onProgress({done:i,total:d.numPages,label:'lendo texto'})}
+      return pages};
+     const cmp=mod.comparePageTexts(await textsOf(f),await textsOf(pdfTools.second));
+     const lines=cmp.pages.filter(p=>!p.same).map(p=>`Página ${p.page}:\n`+
+      p.removed.map(l=>'  - '+l).join('\n')+(p.removed.length&&p.added.length?'\n':'')+
+      p.added.map(l=>'  + '+l).join('\n')).join('\n\n');
+     say('Comparação pronta (texto por página, não layout).',cmp.summary+(lines?'\n'+lines.slice(0,4000):''));
+    }else if(tool==='redigir'){
+     await openPdfJs(input.bytes);
+     const findBoxes=async(i,clean)=>{
+      const page=await pdfjsDoc.getPage(i+1);
+      const tc=await page.getTextContent();const boxes=[];
+      for(const item of tc.items){
+       const lower=item.str.toLowerCase();
+       for(const term of clean){
+        let at=lower.indexOf(term.toLowerCase());
+        while(at>=0){
+         const ratio=item.str.length?at/item.str.length:0;
+         const wRatio=item.str.length?term.length/item.str.length:1;
+         boxes.push({x:item.transform[4]+item.width*ratio,y:item.transform[5]-2,
+          width:Math.max(8,item.width*wRatio),height:(item.height||12)+4});
+         at=lower.indexOf(term.toLowerCase(),at+term.length);
+        }
+       }
+      }
+      return boxes;
+     };
+     const r=await mod.redactPdf(pdfLib,input.bytes,{terms:terms.value.split(';'),findBoxes,
+      renderPage:(i,o)=>renderPage(i,{quality:0.9}),onProgress,signal});
+     donePdf(r,f,'-ocultado',` · ${r.boxes} trechos tarjados em ${r.redactedPages} páginas (página virou imagem, sem texto para recuperar)`);
+    }else if(tool==='metadados'){
+     const before=await mod.readMetadata(pdfLib,input.bytes);
+     if(removeMeta.checked||metaTitle.value||metaAuthor.value){
+      const r=await mod.editMetadata(pdfLib,input.bytes,removeMeta.checked?{remove:true}
+       :{title:metaTitle.value||undefined,author:metaAuthor.value||undefined});
+      donePdf({bytes:r.bytes,pages:before.pages},f,'-metadados',
+       ` · título: ${r.metadata.title||'(vazio)'} · autor: ${r.metadata.author||'(vazio)'}`);
+     }else say('Metadados lidos neste aparelho.',
+      `${before.pages} páginas · título: ${before.title||'(vazio)'} · autor: ${before.author||'(vazio)'} · assunto: ${before.subject||'(vazio)'} · palavras-chave: ${before.keywords||'(vazio)'} · criador: ${before.creator||'(vazio)'}`);
+    }else if(tool==='desbloquear'){
+     if(!pdfjs)pdfjs=await cdn.loadPdfJs();
+     const verifyPassword=async(bytes,password)=>{
+      try{const d=await pdfjs.getDocument({data:bytes.slice(),password}).promise;await d.destroy();return true}
+      catch{return false}
+     };
+     const r=await mod.unlockOwnPdf(pdfLib,input.bytes,{password:pass.value,verifyPassword});
+     donePdf(r,f,'-desbloqueado',' · senha conferida, trava removida do seu PDF');
+    }
+   }
+  }catch(e){say('Parou aqui: '+e.message)}
+  finally{pdfTools.running=false;pdfTools.ctrl=null}
+ });
+ const stopBtn=button(t('y182','Parar'),()=>pdfTools.ctrl?.abort(),'secondary');
+ const toolFields={
+  juntar:[],dividir:[groupsWrap],comprimir:[modeSel,qualityWrap],girar:[degreesWrap,rangesWrap],
+  organizar:[orderWrap,reverseWrap],remover:[rangesWrap],extrair:[rangesWrap],recortar:[cropWrap,rangesWrap],
+  marca:[markWrap,rangesWrap],numerar:[numWrap],'pdf-imagens':[imgFmt,qualityWrap],'imagens-pdf':[],
+  comparar:[secondInput],redigir:[termsWrap],reparar:[],
+  metadados:[titleWrap,authorWrap,removeMetaWrap],desbloquear:[passWrap]};
+ const fieldsBox=el('div',null,'pdf-tools-fields');
+ const paintFields=()=>fieldsBox.replaceChildren(...(toolFields[pdfTools.tool]||[]));
+ toolSel.onchange=()=>{pdfTools.tool=toolSel.value;paintFields()};
+ paintFields();paintFiles();
+ body.append(toolSel,fileInput,fileList,fieldsBox,
+  el('small','Ordem da lista vale para juntar (↑ ↓). Páginas contam de 1. Operação longa mostra progresso e tem Parar.'),
+  runBtn,stopBtn,status,result);
+ box.append(body);
+ return box;
+}
+
 function renderMultiMenu(){
  const box=el('details',null,'more-options multi-menu');
  box.open=multi.open;
@@ -1521,7 +1734,7 @@ function renderMultiMenu(){
  body.append(
   el('small','Marque as línguas (busque por nome ou código), veja a estimativa de tokens de cada uma e o total antes de gastar a chave, e baixe um ZIP só, com um PDF diagramado por língua e o relatório.'),
   el('small','Qualidade varia por língua e pela IA da sua chave. Tradução sem revisão de falante é experimental — confira antes de publicar.'),
-  el('small',`Catálogo com ${386} línguas selecionáveis (37 do projeto no topo; depois ISO 639 e línguas indígenas, regionais e históricas). Não achou? Adicione qualquer outra no campo livre.`),
+  el('small',`Catálogo com ${multi.mod?.WORLD_LANGUAGES?.length ?? 386} línguas selecionáveis (37 do projeto no topo; depois ISO 639 e línguas indígenas, regionais e históricas). Não achou? Adicione qualquer outra no campo livre.`),
   el('small','O glossário das referências vale só para a língua dele (a do item 4); nas outras, a tradução vai sem glossário forçado, para não impor termo de outra língua.'),
   el('small','Escola de agentes por língua (opcional): marque “escola” só nas traduções em que a IA forte deve corrigir o que a auditoria apontar. Precisa da segunda chave, no cartão acima.'),
   el('small','Estimativa em faixa, não número exato: glossário, memória local e loop verificar-corrigir mudam o gasto real. A faixa por língua mede o livro e o prompt; a saída real varia por língua.'));
@@ -1720,6 +1933,12 @@ async function startMulti(){
   const zipName=`${file.name.replace(/\.pdf$/i,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'livro'}-varias-linguas.zip`;
   multiLog(`ZIP montado: ${queue.done.length} PDFs + relatório estimativa × gasto; baixando ${zipName}`);
   download(zipName,zipBytes,'application/zip');
+  // Memória do Android (revisão da Grok): ZIP baixado, liberar os
+  // pdfBytes da sessão. Retomar continua valendo pelo registro leve
+  // (doneIds): língua pronta é pulada sem regastar, e o ZIP novo traz
+  // só as novas — livro grande em muitas línguas continua limitado
+  // pela memória do aparelho enquanto traduz.
+  multi.donePdfs.clear();
   stats('exportou',{tipo:'livro',formato:'zip-multilingue'});
   state.progress=100;
   const failedCount=queue.failed.filter(f=>f.reason!=='parado pela pessoa').length;
@@ -1816,7 +2035,7 @@ function render(){
    el('small','Um botão só: traduz, audita o glossário, corrige e baixa o livro diagramado.'),el('small','Fila retomável guardada neste aparelho: capítulo pronto não traduz de novo.'),el('small','Em lote: suba vários capítulos de uma vez (CBZ, ZIP ou PDF por capítulo, ou um ZIP com uma pasta por capítulo). A fila traduz capítulo por capítulo, baixa cada um quando fica pronto e não perde o resto se um falhar.'));
   const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)},'secondary');b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}
   async function revisorCognatos(){if(!state.project?.parts?.length){showStatus('Revisor: traduza um livro ou carregue um projeto primeiro — sem projeto não invento miolo nem capa.');return}try{const f=await load('fase6');const texto=(state.project?.parts||[]).map(p=>p.translation||'').join('\n');const fonte=(state.project?.parts||[]).map(p=>p.source||'').join('\n');const issues=[...f.revisor(texto),...f.checkCognates(fonte,texto)];const pages=state.project?.pages?.length||state.project?.parts?.length||0;const miolo=f.mioloPadding(pages,16);const capa=f.coverSizeMm({pages});state.status=(issues.length?('Revisor: '+issues.slice(0,8).join(' · ')):'Revisor: nada apontado.')+` Miolo ${miolo.total} págs (${miolo.blanks} brancos, ${miolo.signatures} cadernos). Capa ${capa.widthMm}×${capa.heightMm}mm, lombada ${capa.spineMm}mm.`}catch(e){state.status='Parou aqui: '+e.message}render()}
-  c.append(card,moreOptions('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',renderMultiMenu(),button('Prévia PDF + estimativa (sem traduzir)',previewEstimate,'secondary'),button('Testar chave (1 chamada mínima)',testKey,'secondary'),button('Só diagramar (sem traduzir, sem chave)',layoutOnly,'secondary'),button('Revisor + cognatos + miolo/capa (fase 6)',revisorCognatos,'secondary'),button('Exportar pack comunitário (glossário+memória, sem o livro)',async()=>{if(!state.project){showStatus('Traduza um livro ou carregue um projeto primeiro para exportar o pack comunitário.');return}const pk=await load('packs');const mem=await load('memoria');const pack=pk.exportPatchPack({project:state.project,segments:mem.segmentsFromProject(state.project,state.target),layout:pdfExportOptions()});download('pack-comunitario-tradutor.json',new TextEncoder().encode(JSON.stringify(pack,null,2)),'application/json');showStatus('Pack baixado: glossário, memória e diagramação, sem o PDF. Compartilhe só o que pode compartilhar.')},'secondary'),(()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json';file.setAttribute('aria-label','Importar pack comunitário');file.onchange=async()=>{try{const pk=await load('packs');const pack=pk.parsePatchPack(await file.files[0].text());state.packGlossary=pack.glossary;state.packSegments=pack.segments;if(pack.layout?.profile)state.pdfProfile=pack.layout.profile;showStatus(`Pack importado: ${pack.glossary.length} termos e ${pack.segments.length} trechos de memória. Suba o seu livro e traduza — o pack entra junto.`)}catch(e){showStatus('Parou aqui: '+e.message)}render()};wrap.append(document.createTextNode('Importar pack comunitário '),file);return wrap})(),...localOnlyToggleNodes(),...ocrToggleNodes(),grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
+  c.append(card,moreOptions('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',renderPdfTools(),renderMultiMenu(),button('Prévia PDF + estimativa (sem traduzir)',previewEstimate,'secondary'),button('Testar chave (1 chamada mínima)',testKey,'secondary'),button('Só diagramar (sem traduzir, sem chave)',layoutOnly,'secondary'),button('Revisor + cognatos + miolo/capa (fase 6)',revisorCognatos,'secondary'),button('Exportar pack comunitário (glossário+memória, sem o livro)',async()=>{if(!state.project){showStatus('Traduza um livro ou carregue um projeto primeiro para exportar o pack comunitário.');return}const pk=await load('packs');const mem=await load('memoria');const pack=pk.exportPatchPack({project:state.project,segments:mem.segmentsFromProject(state.project,state.target),layout:pdfExportOptions()});download('pack-comunitario-tradutor.json',new TextEncoder().encode(JSON.stringify(pack,null,2)),'application/json');showStatus('Pack baixado: glossário, memória e diagramação, sem o PDF. Compartilhe só o que pode compartilhar.')},'secondary'),(()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json';file.setAttribute('aria-label','Importar pack comunitário');file.onchange=async()=>{try{const pk=await load('packs');const pack=pk.parsePatchPack(await file.files[0].text());state.packGlossary=pack.glossary;state.packSegments=pack.segments;if(pack.layout?.profile)state.pdfProfile=pack.layout.profile;showStatus(`Pack importado: ${pack.glossary.length} termos e ${pack.segments.length} trechos de memória. Suba o seu livro e traduza — o pack entra junto.`)}catch(e){showStatus('Parou aqui: '+e.message)}render()};wrap.append(document.createTextNode('Importar pack comunitário '),file);return wrap})(),...localOnlyToggleNodes(),...ocrToggleNodes(),grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
  }
  if(state.scene===1){
   const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
@@ -2537,7 +2756,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs44',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs45',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

@@ -33,7 +33,7 @@ Versão 1.1 em desenvolvimento — não é versão final. Comunidade: testem e c
 
 ## Escolha sua versão
 
-O produto está na **versão 1.1 em desenvolvimento** (build interno `labs44`) — não é versão final. Duas opções, sem fingimento:
+O produto está na **versão 1.1 em desenvolvimento** (build interno `labs44` na `main`; `labs45` no branch `experimental`) — não é versão final. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
@@ -46,6 +46,7 @@ Nesta rodada da 1.1, em Mais opções da primeira página:
 - **Estimativa antes de gastar a chave:** faixa de tokens por linha marcada e total ao vivo ao marcar/desmarcar; preço só com tabela datada conhecida. **Escola de agentes por língua** (checkbox em cada uma, Escola em todas / em nenhuma), fila sequencial com parar/retomar, falha numa língua não derruba as outras, e **um ZIP só** com um PDF diagramado por língua + relatório estimativa × gasto. Qualidade varia por língua e pela IA da sua chave; sem revisão de falante é experimental.
 - **IA trabalhando ao vivo:** timer decorrido, ETA por língua e total em faixa pelo progresso real em partes (sem amostra, “estimando…”), terminal local com logs reais (língua, parte/página, glossário, auditoria, correção, escola, tokens, erros, retomadas) e prévia leve da página em montagem com o trecho novo destacado. Fechar prévia/terminal não para a tradução; parar continua acessível.
 - **Expansão das línguas em ondas:** a interface continua nas 37; línguas novas de interface entram em ondas com revisão de falante como critério para sair de experimental (plano em [docs/ROADMAP.md](docs/ROADMAP.md)). Nenhuma língua de interface nova foi prometida nesta rodada.
+- **Caixa de ferramentas de PDF (só no branch `experimental`):** juntar, dividir, comprimir (leve e forte), girar, organizar, remover/extrair páginas, recortar margens, marca d'água, numeração, PDF↔imagem, comparar texto, ocultar texto sensível removendo de verdade, reparar, metadados e desbloquear o próprio PDF com a própria senha — tudo local, sem chave de IA. Valor para agência/editora: traduzir, juntar, comprimir, numerar e entregar sem mandar arquivo pra servidor de ninguém. Proteger com senha ficou fora (a biblioteca local não cifra), dito na tela e no diário.
 - **Diário de desenvolvimento:** cada alteração registrada passo a passo, em português e inglês, em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md). Durante o desenvolvimento, textos novos só em português e inglês; a tradução total para as 37 línguas entra de uma vez no ritual “fechamos o produto” — por isso este README e o em inglês têm esta seção e os outros 35 ainda não.
 
 ## O pitch

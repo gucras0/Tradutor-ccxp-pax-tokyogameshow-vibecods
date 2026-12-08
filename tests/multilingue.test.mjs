@@ -1,4 +1,4 @@
-// Menu multilíngue labs44: catálogo amplo contado (não só as 37),
+// Menu multilíngue labs45: catálogo amplo contado (não só as 37),
 // busca, todas/nenhuma, língua livre, estimativa por língua e total
 // ao vivo, escola por língua, fila sequencial com falha isolada,
 // parar/retomar, ZIP com PDF por língua + relatório estimativa ×
@@ -152,7 +152,7 @@ assert.equal(formatElapsed(0), '00:00');
 assert.equal(formatElapsed(61234), '01:01');
 assert.equal(formatElapsed(3723000), '1:02:03');
 assert.equal(estimateEta({ startedAt: 1000, now: 2000, doneUnits: 1, totalUnits: 10 }).etaMs, null, 'sem amostra, estimando');
-const eta = estimateEta({ startedAt: 0, now: 60000, doneUnits: 4, totalUnits: 10 });
+const eta = estimateEta({ startedAt: 1000, now: 61000, doneUnits: 4, totalUnits: 10 });
 assert.equal(eta.elapsedMs, 60000);
 assert.ok(eta.etaMinMs < eta.etaMs < eta.etaMaxMs, 'ETA em faixa, sem precisão fingida');
 assert.equal(multiLogLine(61000, 'gn: parte 1 pronta'), '[01:01] gn: parte 1 pronta');
@@ -165,7 +165,7 @@ const app = fs.readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8'
 const css = fs.readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 assert.match(app, /Traduzir em várias línguas — um ZIP com um PDF por língua/);
-assert.match(app, /moreOptions\('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',renderMultiMenu\(\)/);
+assert.match(app, /moreOptions\('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',renderPdfTools\(\),renderMultiMenu\(\)/);
 assert.match(app, /Todas as línguas/);
 assert.match(app, /Escola em todas/);
 assert.match(app, /Escola em nenhuma/);
@@ -184,4 +184,10 @@ assert.match(app, /Parar \(as prontas ficam e o ZIP parcial baixa\)/);
 assert.ok(sw.includes("'multilingue'"), 'SW pré-cacheia o menu multilíngue offline');
 assert.match(css, /\.multi-terminal\{[^}]*background:#0a0f0a/);
 assert.match(css, /\.multi-total\{[^}]*position:sticky/);
+// Revisão da Grok (08/12/2026): número do catálogo vem da fonte
+// única, ZIP completo libera os PDFs da memória, ETA sem condição morta.
+assert.match(app, /multi\.mod\?\.WORLD_LANGUAGES\?\.length \?\? 386/);
+assert.doesNotMatch(app, /Catálogo com \$\{386\}/);
+assert.match(app, /download\(zipName,zipBytes,'application\/zip'\);[\s\S]{0,400}multi\.donePdfs\.clear\(\);/);
+assert.equal(estimateEta({ startedAt: 0, now: 60000, doneUnits: 4, totalUnits: 10 }).etaMs, null, 'sem início, estimando');
 console.log(`multilingue ok — ${WORLD_LANGUAGES.length} línguas selecionáveis (37 do projeto no topo + mundo ISO 639), busca/livre/todas, estimativa/total/escola, fila parar/retomar, ZIP+relatório, timer/ETA/log/prévia`);

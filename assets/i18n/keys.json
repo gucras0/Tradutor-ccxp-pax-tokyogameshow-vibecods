@@ -742,5 +742,9 @@
  "y175": "Versão: ",
  "y176": "1.1 em desenvolvimento (esta página)",
  "y177": "Experimental (branch no GitHub)",
- "y178": "O GitHub Pages serve um branch só: a Experimental abre no GitHub para rodar local ou baixar pacote, não troca dentro desta página."
+ "y178": "O GitHub Pages serve um branch só: a Experimental abre no GitHub para rodar local ou baixar pacote, não troca dentro desta página.",
+ "y179": "Ferramentas de PDF (experimental) — juntar, dividir, comprimir e mais, tudo neste aparelho",
+ "y180": "Caixa de ferramentas estilo iLovePDF, em código próprio e 100% local: nenhum arquivo sai deste aparelho, sem chave de IA. Traduzir, juntar, comprimir, numerar e entregar sem mandar arquivo pra servidor de ninguém.",
+ "y181": "Rodar ferramenta neste aparelho",
+ "y182": "Parar"
 }
