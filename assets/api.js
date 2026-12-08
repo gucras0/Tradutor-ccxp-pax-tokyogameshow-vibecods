@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=linguas37';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=linguas37';
-import { createZip, bytesToBase64 } from './zip.js?v=linguas37';
-import { exportDocument } from './exportar.js?v=linguas37';
-import { splitChapters } from './audiolivro.js?v=linguas37';
-import { AI_PROVIDERS } from './providers.js?v=linguas37';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=linguas37';
-import { srdSearchLinks } from './srd.js?v=linguas37';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=api-fix1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=api-fix1';
+import { createZip, bytesToBase64 } from './zip.js?v=api-fix1';
+import { exportDocument } from './exportar.js?v=api-fix1';
+import { splitChapters } from './audiolivro.js?v=api-fix1';
+import { AI_PROVIDERS } from './providers.js?v=api-fix1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=api-fix1';
+import { srdSearchLinks } from './srd.js?v=api-fix1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -17,24 +17,105 @@ export { createZip };
 export const API_VERSION = '1.7.0';
 export const API_NAME = 'tradutor-livros-rpg';
 
+// Termo de glossário casa como palavra/frase inteira, nunca pedaço de
+// outra palavra: "arma" proibido não pode tocar "armadura", e "Espada"
+// proibido não pode duplicar dentro da tradução certa "Espada Longa".
+// \b do JavaScript só conhece ASCII, então a fronteira é Unicode
+// (letra/número/_ dos dois lados), aplicada só na ponta que é palavra.
+function escapeRegExp(text) {
+  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+const WORD_CHAR = /[\p{L}\p{N}_]/u;
+export function termPattern(term, flags = 'iu') {
+  const text = String(term || '').trim();
+  const body = escapeRegExp(text).replace(/\s+/g, '\\s+');
+  const before = text && WORD_CHAR.test(text[0]) ? '(?<![\\p{L}\\p{N}_])' : '';
+  const after = text && WORD_CHAR.test(text[text.length - 1]) ? '(?![\\p{L}\\p{N}_])' : '';
+  return new RegExp(`${before}${body}${after}`, flags.includes('u') ? flags : flags + 'u');
+}
+export function containsTerm(text, term) {
+  return !!String(term || '').trim() && termPattern(term).test(String(text || ''));
+}
+function countTerm(text, term) {
+  if (!String(term || '').trim()) return 0;
+  return (String(text || '').match(termPattern(term, 'giu')) || []).length;
+}
+// Substitui o proibido só fora das ocorrências da tradução certa:
+// se a tradução certa contém o proibido ("Espada" em "Espada Longa"),
+// aquela ocorrência fica intacta e não vira "Espada Longa Longa".
+function replaceForbidden(text, forbidden, replacement, onReplace) {
+  if (!forbidden || forbidden.toLowerCase() === replacement.toLowerCase()) return text;
+  const replaceIn = chunk => chunk.replace(termPattern(forbidden, 'giu'), matched => {
+    onReplace?.();
+    return matchCase(replacement, matched);
+  });
+  if (!containsTerm(replacement, forbidden)) return replaceIn(text);
+  let out = '', last = 0;
+  for (const match of text.matchAll(termPattern(replacement, 'giu'))) {
+    out += replaceIn(text.slice(last, match.index)) + match[0];
+    last = match.index + match[0].length;
+  }
+  return out + replaceIn(text.slice(last));
+}
+
+// Linha delimitada com aspas de verdade (CSV): vírgula dentro de
+// "tradução, com vírgula" não quebra a coluna. Barra escapada \| em
+// tabela Markdown e \, em CSV também valem.
+function parseDelimitedLine(line, delimiter) {
+  const cols = [];
+  let current = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else current += ch;
+    } else if (ch === '"' && !current.trim()) { quoted = true; current = ''; }
+    else if (ch === '\\' && line[i + 1] === delimiter) { current += delimiter; i++; }
+    else if (ch === delimiter) { cols.push(current.trim()); current = ''; }
+    else current += ch;
+  }
+  cols.push(current.trim());
+  return cols;
+}
+
 export function parseGlossary(text = '') {
   return String(text)
     .split(/\r?\n/)
     .map(line => line.trim())
     .filter(Boolean)
-    .filter(line => !/^termo original/i.test(line))
+    .filter(line => !/^\|?[\s:|-]+\|?$/.test(line)) // separador de tabela Markdown
     .map(line => {
-      const cols = line.replace(/^\||\|$/g, '').split(/[,|]/).map(col => col.trim());
+      // Delimitador pela cara da linha: tab, tabela Markdown/pipe,
+      // ponto e vírgula (Excel brasileiro) ou vírgula CSV com aspas.
+      // Pipe e tab preservam vírgula dentro da tradução sem aspas.
+      // O primeiro delimitador fora de aspas manda: em CSV de vírgula
+      // o ';' da lista de proibidos vem depois; no Excel brasileiro
+      // o ';' vem antes da vírgula que mora dentro da tradução.
+      let delimiter = ',', quoted = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') quoted = !quoted;
+        else if (!quoted && ch === '\\') i++;
+        else if (!quoted && ['\t', '|', ';', ','].includes(ch)) { delimiter = ch; break; }
+      }
+      let cols = parseDelimitedLine(line.replace(/^\||\|$/g, ''), delimiter);
+      // Sem aspas e com colunas sobrando, o excedente é da tradução
+      // (vírgula no meio dela): as 4 últimas são proibido/fonte/gênero/tipo.
+      if (cols.length > 6) cols = [cols[0], cols.slice(1, -4).join(delimiter === ',' ? ', ' : delimiter), ...cols.slice(-4)];
+      const forbiddenSplit = delimiter === ';' ? /[|/]/ : /;/;
       return {
         original: cols[0] || '',
         translation: cols[1] || '',
-        forbidden: (cols[2] || '').split(';').map(term => term.trim()).filter(Boolean),
+        forbidden: (cols[2] || '').split(forbiddenSplit).map(term => term.trim()).filter(Boolean),
         source: cols[3] || '',
         gender: (cols[4] || '').toLowerCase(),
         sourceType: (cols[5] || '').toLowerCase()
       };
     })
-    .filter(term => term.original && term.translation);
+    .filter(term => term.original && term.translation)
+    .filter(term => !(/^(termo( original)?|original)$/i.test(term.original) &&
+      /^(tradu[cç][aã]o|translation)$/i.test(term.translation)));
 }
 
 export function normalizeGlossary(glossary = []) {
@@ -88,13 +169,22 @@ export function qaTranslation(part, glossary = [], options = {}) {
   for (let page = part.start; page <= part.end; page++) {
     if (!translation.includes(`<!-- página ${page} -->`)) issues.push(`Falta marcador da página ${page}.`);
   }
-  const lower = translation.toLowerCase();
-  const source = String(part.source || '').toLowerCase();
+  const source = String(part.source || '');
   for (const term of terms) {
     for (const forbidden of term.forbidden) {
-      if (lower.includes(forbidden.toLowerCase())) issues.push(`Termo proibido encontrado: ${forbidden} (use ${term.translation}).`);
+      // Proibido dentro da tradução certa ("Espada" em "Espada Longa")
+      // não é erro; só conta ocorrência fora dela, como palavra inteira.
+      let outside = translation;
+      if (containsTerm(term.translation, forbidden)) {
+        outside = translation.replace(termPattern(term.translation, 'giu'), ' ');
+      }
+      if (containsTerm(outside, forbidden)) issues.push(`Termo proibido encontrado: ${forbidden} (use ${term.translation}).`);
     }
-    if (source.includes(term.original.toLowerCase()) && !lower.includes(term.translation.toLowerCase())) {
+    // Plural simples da tradução ("Experientes") conta como termo usado.
+    const used = containsTerm(translation, term.translation) ||
+      containsTerm(translation, term.translation + 's') ||
+      containsTerm(translation, term.translation + 'es');
+    if (containsTerm(source, term.original) && !used) {
       issues.push(`Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
@@ -460,10 +550,6 @@ export function resolveGlossaryConflicts(glossary = []) {
   return { glossary: resolved, recommendations };
 }
 
-function escapeRegExp(text) {
-  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 function matchCase(replacement, matched) {
   if (matched === matched.toUpperCase()) return replacement.toUpperCase();
   if (matched[0] === matched[0]?.toUpperCase()) return replacement[0].toUpperCase() + replacement.slice(1);
@@ -478,8 +564,12 @@ export function findRejectedVariants(projectOrText, glossary = []) {
   const findings = [];
   for (const term of terms) {
     for (const forbidden of term.forbidden) {
-      const matches = text.match(new RegExp(escapeRegExp(forbidden), 'gi')) || [];
-      if (matches.length) findings.push({ original: term.original, forbidden, replacement: term.translation, count: matches.length });
+      let outside = text;
+      if (containsTerm(term.translation, forbidden)) {
+        outside = text.replace(termPattern(term.translation, 'giu'), ' ');
+      }
+      const count = countTerm(outside, forbidden);
+      if (count) findings.push({ original: term.original, forbidden, replacement: term.translation, count });
     }
   }
   return findings;
@@ -493,10 +583,7 @@ export function uniformizeProject(project) {
     let text = part.translation || '';
     for (const term of project.glossary) {
       for (const forbidden of term.forbidden) {
-        text = text.replace(new RegExp(escapeRegExp(forbidden), 'gi'), matched => {
-          substitutions++;
-          return matchCase(term.translation, matched);
-        });
+        text = replaceForbidden(text, forbidden, term.translation, () => substitutions++);
       }
     }
     part.translation = text;
@@ -704,45 +791,128 @@ export function automateProject(project) {
 
 
 
+// Config de chamada sem vazamento entre IAs: a professora herda só o
+// que é dela (provider/apiKey/model/endpoint/projectId). Modelo,
+// endpoint e Project ID da aluna nunca vão para a professora quando
+// ela não define os dela — provedor diferente com modelo alheio quebra.
+// O resto (timeout, retry, fetch de teste) é da chamada e continua.
+export function providerCallOptions(base = {}, override = {}, prompt) {
+  const { provider, apiKey, model, endpoint, projectId, teacher, ...call } = base || {};
+  const own = override && override.provider && override.apiKey ? override : base;
+  return {
+    ...call,
+    provider: own?.provider,
+    apiKey: own?.apiKey,
+    model: own?.model,
+    endpoint: own?.endpoint,
+    projectId: own?.projectId,
+    prompt
+  };
+}
+
+const sleepDefault = ms => new Promise(resolve => setTimeout(resolve, ms));
+function providerError(message, { status = 0, code = '', retryable = false } = {}) {
+  const error = new Error(message);
+  error.status = status;
+  error.code = code;
+  error.retryable = retryable;
+  return error;
+}
+function retryAfterMs(response) {
+  const raw = response?.headers?.get?.('retry-after');
+  if (!raw) return 0;
+  const seconds = Number(raw);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  const at = Date.parse(raw);
+  return Number.isFinite(at) ? Math.max(0, at - Date.now()) : 0;
+}
+
+// Uma chamada com timeout e retry: 429 e 5xx tentam de novo com espera
+// crescente (respeitando Retry-After), rede/timeout também. Erro de
+// chave (401/403) e pedido inválido não repetem — repetir só gasta.
+async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage }) {
+  let lastError;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+    const controller = new AbortController();
+    const onAbort = () => controller.abort();
+    signal?.addEventListener?.('abort', onAbort, { once: true });
+    const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    try {
+      const response = await fetchImpl(url, { ...init, signal: controller.signal });
+      if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+        const wait = Math.min(30000, Math.max(retryAfterMs(response), retryDelayMs * 2 ** attempt));
+        await sleepImpl(wait);
+        continue;
+      }
+      return response;
+    } catch (error) {
+      if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+      const timedOut = controller.signal.aborted;
+      lastError = providerError(
+        timedOut ? `${networkMessage} (tempo esgotado: ${Math.round(timeoutMs / 1000)}s sem resposta).` : networkMessage,
+        { code: timedOut ? 'timeout' : 'network', retryable: true });
+      if (attempt >= maxRetries) throw lastError;
+      await sleepImpl(Math.min(30000, retryDelayMs * 2 ** attempt));
+    } finally {
+      if (timer) clearTimeout(timer);
+      signal?.removeEventListener?.('abort', onAbort);
+    }
+  }
+  throw lastError;
+}
+
 // IBM Watson (watsonx.ai): a chave da IBM Cloud não vai direto na
 // inferência — troca por token IAM de curta duração (cache só na
 // memória da aba) e cada chamada leva o Project ID do projeto watsonx.
 let watsonToken = { key: '', token: '', exp: 0 };
-async function watsonIamToken(apiKey, fetchImpl) {
+async function watsonIamToken(apiKey, call) {
   if (watsonToken.key === apiKey && watsonToken.token && Date.now() < watsonToken.exp - 300000) return watsonToken.token;
-  let response;
-  try {
-    response = await fetchImpl('https://iam.cloud.ibm.com/identity/token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body: new URLSearchParams({ grant_type: 'urn:ibm:params:oauth:grant-type:apikey', apikey: apiKey }).toString()
-    });
-  } catch { throw new Error('IBM Watson não respondeu do navegador ao trocar a chave por token (conexão ou bloqueio CORS da IBM). Confira a chave e a conexão; se persistir, use outra IA.'); }
+  const response = await fetchWithRetry('https://iam.cloud.ibm.com/identity/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+    body: new URLSearchParams({ grant_type: 'urn:ibm:params:oauth:grant-type:apikey', apikey: apiKey }).toString()
+  }, { ...call, networkMessage: 'IBM Watson não respondeu do navegador ao trocar a chave por token (conexão ou bloqueio CORS da IBM). Confira a chave e a conexão; se persistir, use outra IA.' });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok || !data.access_token) throw new Error(data.errorMessage || data.error_message || `IBM Watson recusou a chave (${response.status}). Confira se é uma chave de API da IBM Cloud com acesso ao watsonx.ai.`);
+  if (!response.ok || !data.access_token) throw providerError(data.errorMessage || data.error_message || `IBM Watson recusou a chave (${response.status}). Confira se é uma chave de API da IBM Cloud com acesso ao watsonx.ai.`, { status: response.status, code: 'auth' });
   watsonToken = { key: apiKey, token: data.access_token, exp: (data.expiration ? data.expiration * 1000 : Date.now() + (data.expires_in || 3600) * 1000) };
   return watsonToken.token;
 }
 
-export async function translateWithProvider({ provider, apiKey, model, endpoint, projectId, prompt, fetchImpl = fetch } = {}) {
+// Resposta cortada no limite de tokens não é tradução pronta: sem
+// detectar, o pedaço faltante só aparecia indiretamente no QA.
+// Cada provedor avisa do seu jeito; todos viram erro claro aqui.
+function truncatedError(name, reason) {
+  return providerError(`${name} cortou a resposta no limite de tamanho (${reason}). O trecho é grande demais para uma chamada: traduza em partes menores. Nada foi aceito como pronto.`, { code: 'truncated' });
+}
+
+export async function translateWithProvider({ provider, apiKey, model, endpoint, projectId, prompt, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal } = {}) {
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
   if (!apiKey) throw new Error('Falta a chave de API da IA escolhida.');
   const chosenModel = model || config.defaultModel;
-  let response;
+  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal };
+  const fail = async (response, message) => {
+    if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true });
+    throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : 'http' });
+  };
+
   if (config.api === 'gemini') {
-    response = await fetchImpl(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`, {
+    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-    });
+    }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error?.message || `Gemini respondeu ${response.status}.`);
-    return data.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '';
+    if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`);
+    const candidate = data.candidates?.[0];
+    if (candidate?.finishReason === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
+    if (!candidate && data.promptFeedback?.blockReason) throw providerError(`${config.name} bloqueou o trecho (${data.promptFeedback.blockReason}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+    return candidate?.content?.parts?.map(part => part.text || '').join('') || '';
   }
   if (config.api === 'anthropic') {
-    response = await fetchImpl('https://api.anthropic.com/v1/messages', {
+    const response = await fetchWithRetry('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -751,38 +921,40 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
         'anthropic-dangerous-direct-browser-access': 'true'
       },
       body: JSON.stringify({ model: chosenModel, max_tokens: 8192, messages: [{ role: 'user', content: prompt }] })
-    });
+    }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error?.message || `Claude respondeu ${response.status}.`);
+    if (!response.ok) await fail(response, data.error?.message || `Claude respondeu ${response.status}.`);
+    if (data.stop_reason === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
     return data.content?.filter(block => block.type === 'text').map(block => block.text).join('') || '';
   }
   if (config.api === 'watsonx') {
     if (!projectId) throw new Error('Falta o Project ID do IBM Watson (watsonx.ai): cole junto da chave, na primeira página. Ele fica só nesta aba.');
-    const token = await watsonIamToken(apiKey, fetchImpl);
+    const token = await watsonIamToken(apiKey, call);
     const base = (endpoint || config.endpoint).replace(/\/$/, '');
-    try {
-      response = await fetchImpl(`${base}/ml/v1/text/chat?version=2024-03-14`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ model_id: chosenModel, project_id: projectId, messages: [{ role: 'user', content: prompt }], max_tokens: 8192, temperature: 0.2 })
-      });
-    } catch { throw new Error('IBM Watson não respondeu do navegador (conexão ou bloqueio CORS da IBM). Seu trabalho está salvo; tente de novo ou troque de IA.'); }
+    const response = await fetchWithRetry(`${base}/ml/v1/text/chat?version=2024-03-14`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ model_id: chosenModel, project_id: projectId, messages: [{ role: 'user', content: prompt }], max_tokens: 8192, temperature: 0.2 })
+    }, { ...call, networkMessage: 'IBM Watson não respondeu do navegador (conexão ou bloqueio CORS da IBM). Seu trabalho está salvo; tente de novo ou troque de IA.' });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.errors?.[0]?.message || data.message || data.error || `IBM Watson respondeu ${response.status}. Confira o Project ID e a região do projeto.`);
-    return data.choices?.[0]?.message?.content || '';
+    if (!response.ok) await fail(response, data.errors?.[0]?.message || data.message || data.error || `IBM Watson respondeu ${response.status}. Confira o Project ID e a região do projeto.`);
+    const choice = data.choices?.[0];
+    if (choice?.finish_reason === 'length' || choice?.stop_reason === 'max_tokens') throw truncatedError(config.name, 'length');
+    return choice?.message?.content || '';
   }
   const url = endpoint || config.endpoint;
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
-  try {
-    response = await fetchImpl(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
-      body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], temperature: 0.2, ...(config.maxTokens ? { max_tokens: config.maxTokens } : {}) })
-    });
-  } catch { throw new Error(`${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.`); }
+  const response = await fetchWithRetry(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], temperature: 0.2, ...(config.maxTokens ? { max_tokens: config.maxTokens } : {}) })
+  }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
-  return data.choices?.[0]?.message?.content || '';
+  if (!response.ok) await fail(response, data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
+  const choice = data.choices?.[0];
+  if (choice?.finish_reason === 'length') throw truncatedError(config.name, 'finish_reason: length');
+  if (choice?.finish_reason === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+  return choice?.message?.content || '';
 }
 
 
@@ -836,7 +1008,7 @@ export async function verifyFixLoop(project, options = {}) {
       options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length });
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
-      try { fixed = await translateWithProvider({ ...options, ...fixer, prompt }); aiCalls++; }
+      try { fixed = await translateWithProvider(providerCallOptions(options, fixer, prompt)); aiCalls++; }
       catch { aiCalls++; continue; }
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };
@@ -1149,7 +1321,7 @@ if (typeof window !== 'undefined') {
     buildPrompt, qaTranslation, createProject, setTranslation,
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
-    findRejectedVariants, uniformizeProject, concordanceIssues, structureIssues,
+    findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
     provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, translatedPages, exportPdfBook, makeBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };

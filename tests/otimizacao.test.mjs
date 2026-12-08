@@ -3,12 +3,12 @@ const idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8'
 assert.ok(idx.includes("'requestIdleCallback' in window"),'sem ReferenceError sem requestIdleCallback');
 assert.ok(idx.includes('<noscript>')&&idx.includes('aria-live'));
 assert.ok(sw.includes('precache(true)'),'offline completo só sob pedido');
-assert.ok(sw.includes('const CORE='),'instalação leve');
+assert.ok(sw.includes('const CORE ='),'instalação com todos os módulos');
 assert.match(sw,/json/,'i18n json no offline');
-assert.ok(sw.includes("e.request.mode==='navigate'"),'fallback só navegação');
+assert.ok(sw.includes("e.request.mode === 'navigate'"),'fallback só navegação');
 assert.ok(app.includes('dataset.src')&&app.includes('Math.random()'),'capas sob demanda, rodízio por abertura');
 assert.ok(app.includes("setAttribute('aria-label',i.placeholder)"));
-console.log('otimizacao ok — instalação leve, capas sob demanda, offline json');
+console.log('otimizacao ok — módulos offline, capas sob demanda, offline json');
 assert.ok(app.includes('Ver exemplo pronto (sem chave)')&&app.includes('loadSample'));
 assert.ok(app.includes('const HELP=[')&&app.includes('help-line'));
 assert.ok(app.includes('navigator.share')&&app.includes('navigator.clipboard'));

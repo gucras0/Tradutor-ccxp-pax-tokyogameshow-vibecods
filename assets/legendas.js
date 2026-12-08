@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider} from './api.js?v=linguas37';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=linguas37';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=api-fix1';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=api-fix1';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=linguas37';
+export { isSubtitleFile } from './tipos.js?v=api-fix1';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
@@ -133,7 +133,7 @@ export async function makeSubtitles(files, options = {}) {
         translated = parseTranslationBatch(raw, slice.length);
       } catch { translated = null; }
       if (!translated && options.teacher?.provider && options.teacher?.apiKey) {
-        try { translated = parseTranslationBatch(await translateWithProvider({...options, ...options.teacher, prompt}), slice.length); } catch { translated = null; }
+        try { translated = parseTranslationBatch(await translateWithProvider(providerCallOptions(options, options.teacher, prompt)), slice.length); } catch { translated = null; }
       }
       slice.forEach((cue, i) => {
         if (translated && translated[i].trim()) cue.text = translated[i].trim();

@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider } from './api.js?v=linguas37';
-import { createZip } from './zip.js?v=linguas37';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=linguas37';
-import { layoutBubble, wrapLines } from './layout.js?v=linguas37';
-import { relevantGlossary } from './pares.js?v=linguas37';
-import { normalizeText } from './memoria.js?v=linguas37';
-import { queueId, queuePlan } from './fila.js?v=linguas37';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=api-fix1';
+import { createZip } from './zip.js?v=api-fix1';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=api-fix1';
+import { layoutBubble, wrapLines } from './layout.js?v=api-fix1';
+import { relevantGlossary } from './pares.js?v=api-fix1';
+import { normalizeText } from './memoria.js?v=api-fix1';
+import { queueId, queuePlan } from './fila.js?v=api-fix1';
 
-import { IMAGE_RE } from './tipos.js?v=linguas37';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=linguas37';
+import { IMAGE_RE } from './tipos.js?v=api-fix1';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=api-fix1';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -440,7 +440,7 @@ export async function makeManga(files, options = {}) {
     let items = null;
     try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt }), batch.length); } catch { /* professora tenta */ }
     if (!items && options.teacher?.provider && options.teacher?.apiKey) {
-      try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, ...options.teacher, prompt }), batch.length); } catch { /* relatório avisa */ }
+      try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider(providerCallOptions(options, options.teacher, prompt)), batch.length); } catch { /* relatório avisa */ }
     }
     batch.forEach((b, i) => {
       b.translation = items?.[i].text || b.text;

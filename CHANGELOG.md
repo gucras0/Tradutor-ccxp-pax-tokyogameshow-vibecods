@@ -1,11 +1,19 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Robustez do api.js: palavra inteira, professora sem vazamento, timeout/retry, truncamento, offline
+
+- **Termo proibido só como palavra/frase inteira (Unicode):** uniformizar, QA e variantes rejeitadas não usam mais `includes`/regex sem fronteira — "arma" proibido não toca "armadura", acento conta como letra, e proibido dentro da tradução certa ("Espada" em "Espada Longa") não duplica nem acusa erro; só ocorrência solta é substituída/acusada. Plural simples da tradução ("Experientes") conta como termo usado.
+- **Glossário com vírgula na tradução:** CSV com aspas (`"espada, lâmina longa"`), tabela Markdown/pipe, tab e ponto e vírgula (Excel brasileiro) preservam a vírgula dentro da tradução; cabeçalho e separador de tabela são ignorados.
+- **Professora sem herdar config da aluna:** no loop verificar-corrigir, mangá e legenda, modelo, endpoint e Project ID da aluna nunca vazam para a professora quando ela não define os dela; cada IA usa o padrão do próprio provedor.
+- **Timeout, retry e 429:** toda chamada de IA tem timeout (180s), tenta de novo em 429/5xx/rede com espera crescente respeitando `Retry-After`, e não repete erro de chave. Limite persistente vira erro claro com trabalho salvo.
+- **Truncamento detectado:** resposta cortada no limite de tokens (`finish_reason: length`, `max_tokens`, `MAX_TOKENS`) ou bloqueada não é aceita como tradução pronta — erro explica e manda traduzir em partes menores.
+- **Offline com todos os módulos:** o service worker pré-cacheia na instalação todos os 33 módulos, manifesto, CSS e ícones (não depende de visitar cada oficina); a versão vem do registro `sw.js?v=api-fix1` num lugar só, e offline a busca ignora o `?v=` em vez de tela morta. Cache `api-fix1`.
 ## 07/12/2026 — 37 línguas: tupi, sumério e malaio
 
 - **Três línguas novas na interface inteira:** **tupi (tupinambá, `tup`)**, **sumério (`sux`, em transliteração latina — eme-ĝir15)** e **malaio (`ms`, Bahasa Melayu)** entram no seletor das duas versões, com dicionário próprio completo (660 chaves, guarani continua em segundo, inglês em terceiro) e pré-cache offline. O Google Tradutor continua só reserva fora das 37.
 - **READMEs nas 37 línguas**, paridade mantida, manifesto traduzido nas novas e intacto nas antigas; navegação com tupi, sumério e malaio no fim.
 - **Termos modernos honestos:** tupi e sumério não têm palavra antiga para PDF, chave de API ou mangá — os textos usam compostos descritivos transparentes das raízes das línguas (kuatia, dub, inim…), sempre do mesmo jeito, sem fingir que são termos atestados. Nome próprio e formato (PDF, CBZ, Markdown ZIP) ficam como são.
-- Cache `linguas37`, SW v69.
+- Cache `api-fix1`, SW v69.
 
 ## 07/12/2026 — Revisão Gemini + impressão de verdade (perfis, preflight, OCR escaneado)
 
