@@ -656,3 +656,7 @@ Histórico do site e do repositório, agrupado a partir dos commits reais (todos
 
 - Rodada automática completa ainda sem teste de ponta a ponta com chave de API real.
 - Worker REST ainda não publicado em serviço serverless.
+
+## labs25 — qualidade avançada
+
+Golden do plano de diagramação, teste de caos com retomada sem repetir parte pronta, cota de disco antes de guardar offline (persist+estimate), auditoria i18n das 37 línguas e CSS lógico RTL (ar/fa/he), version skew barrado em teste, axe-lite estático, higiene de memória com cleanup no erro e botão Reparar cache do app (só CacheStorage, memória/glossário intactos). CI no GitHub Actions roda a suíte inteira a cada push. Experimental continua OFF; tradução primeiro.

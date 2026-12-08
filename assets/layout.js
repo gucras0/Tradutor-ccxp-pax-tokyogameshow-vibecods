@@ -93,7 +93,7 @@ export function normalizePrintOptions(options = {}) {
     reflow: options.reflow !== false,
     mirroredMargins: (options.mirroredMargins ?? options.duplex ?? preset.mirroredMargins ?? true) !== false,
     spineGutter: Math.max(0, options.spineGutter
-      ?? (options.spineGutterMm != null ? options.spineGutterMm * MM_PT
+      ?? ((options.spineGutterMm ?? options.gutterMm) != null ? (options.spineGutterMm ?? options.gutterMm) * MM_PT
         : preset.spineGutter ?? PRINT_OPTION_DEFAULTS.spineGutter)),
     bleedMm: Math.max(0, Number(bleedMm) || 0),
     cropMarks: !!cropMarks,
@@ -665,9 +665,20 @@ export function layoutBookPage(page, measure, options = {}) {
       break;
     }
     if (last) {
-      placed = lines.slice(0, slots.length)
+      let cut = slots.length;
+      // Título órfão: título no pé da página com o texto na
+      // continuação vai junto p/ a continuação (com filete/espaço).
+      while (cut > 0 && lines.slice(cut).some(l => l.text)) {
+        let i = cut - 1;
+        while (i >= 0 && !lines[i].text) i--;
+        if (i < 0 || lines[i].type !== 'heading') break;
+        cut = i;
+        while (cut > 0 && !lines[cut - 1].text) cut--;
+        break;
+      }
+      placed = lines.slice(0, cut)
         .map((line, i) => ({ ...line, x: line.wide ? marginLeft : slots[i].x, y: slots[i].y }));
-      overflow = lines.slice(slots.length);
+      overflow = lines.slice(cut);
     }
   }
   const overflowLines = overflow.filter(l => l.text).length;
@@ -709,9 +720,19 @@ export function layoutContinuationPage(page, overflowLines = [], measure, option
       innerMargin: margins.inner, outerMargin: margins.outer, side: margins.side,
       columnWidth, columns, fontSize: size, pageIndex };
   }
-  const placed = overflowLines.slice(0, slots.length)
+  let cut = Math.min(slots.length, overflowLines.length);
+  while (cut > 0 && overflowLines.slice(cut).some(l => l.text)) {
+    let i = cut - 1;
+    while (i >= 0 && !overflowLines[i].text) i--;
+    if (i < 0 || overflowLines[i].type !== 'heading') break;
+    cut = i;
+    while (cut > 0 && !overflowLines[cut - 1].text) cut--;
+    break;
+  }
+  if (!cut) cut = Math.min(slots.length, overflowLines.length); // nunca trava
+  const placed = overflowLines.slice(0, cut)
     .map((line, i) => ({ ...line, x: line.wide ? margins.left : slots[i].x, y: slots[i].y }));
-  const overflow = overflowLines.slice(slots.length);
+  const overflow = overflowLines.slice(cut);
   return { placed, overflow, fits: !overflow.length, marginLeft: margins.left,
     marginRight: margins.right, innerMargin: margins.inner, outerMargin: margins.outer,
     side: margins.side, columnWidth, columns, fontSize: size, pageIndex };
@@ -1316,8 +1337,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     }
     for (const rawBox of kind === 'original' ? (page.boxes || []) : []) {
       const box = bleedExtend(rawBox);
-      const toRgb = c => Array.isArray(c) && c.length >= 3
-        ? rgb(Math.min(1, c[0] > 1 ? c[0] / 255 : c[0]), Math.min(1, c[1] > 1 ? c[1] / 255 : c[1]), Math.min(1, c[2] > 1 ? c[2] / 255 : c[2])) : null;
+      const toRgb = c => normalizeRgb(c, rgb);
       try {
         pdfPage.drawRectangle({ x: X(box.x), y: Y(box.y + box.height), width: box.width, height: box.height,
           color: toRgb(box.fill) || undefined, borderColor: toRgb(box.stroke) || undefined,
@@ -1335,8 +1355,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       report.push(`Página ${index + 1} continuação ${entry.chunk} (física ${physicalIndex + 1}): ${layout.placed.filter(l => l.text).length} linhas do excedente, margem interna ${Math.round(layout.innerMargin)}pt / externa ${Math.round(layout.outerMargin)}pt (${layout.side})${layout.overflowLines ? `, restam ${layout.overflowLines} linhas p/ a próxima continuação` : ''}.`);
     }
     const drawLine = line => {
-      const headingRgb = page.headingColor?.length >= 3
-        ? rgb(page.headingColor[0], page.headingColor[1], page.headingColor[2]) : rgb(0.45, 0.08, 0.08);
+      const headingRgb = normalizeRgb(page.headingColor, rgb) || rgb(0.45, 0.08, 0.08);
       const color = line.type === 'heading'
         ? (print.pureBlack ? pureBlackColor : headingRgb) : bodyColor;
       const runs = line.runs?.length ? line.runs
@@ -1499,11 +1518,18 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     // Capa (primeira página sobre arte) não leva número nem cabeçalho.
     const furniture = kind === 'original' ? detectFurniture(page) : {};
     if (kind !== 'blank' && !layout.cover && physicalIndex > 0 && (furniture.headerText || entry.headerHeading || lastHeading)) {
-      const header = safeText(stripInline(options.headerText || entry.headerHeading || lastHeading)).slice(0, 70);
+      const header = stripInline(options.headerText || entry.headerHeading || lastHeading).slice(0, 70);
       const hSize = Math.min(9, Math.max(8, furniture.headerSize || 8));
-      pdfPage.drawText(header, { x: X(layout.marginLeft),
-        y: Y((furniture.headerY ?? layout.margin * 0.55) + hSize),
-        size: hSize, font: oblique, color: print.pureBlack ? bodyColor : rgb(0.4, 0.3, 0.22) });
+      // Cabeçalho com Unicode (guarani/grego) sai na fonte Unicode,
+      // não vira '?' pelo safeText.
+      let hx = layout.marginLeft;
+      for (const run of fontRuns(fonts, header, false, true)) {
+        if (!run.text) continue;
+        pdfPage.drawText(run.text, { x: X(hx),
+          y: Y((furniture.headerY ?? layout.margin * 0.55) + hSize),
+          size: hSize, font: run.font, color: print.pureBlack ? bodyColor : rgb(0.4, 0.3, 0.22) });
+        try { hx += run.font.widthOfTextAtSize(run.text, hSize); } catch { /* segue */ }
+      }
     }
     // Com continuação inserida, o fólio é o físico (bate com sumário);
     // sem reflow, preserva o número original da página.
@@ -1618,6 +1644,12 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
 }
 // Caractere fora do WinAnsi (e fora das trocas tipográficas do
 // safeText) precisa da fonte Unicode embutida, senão vira '?'.
+// Cor detectada pode vir 0-1 ou 0-255: pdf-lib só aceita 0-1.
+export function normalizeRgb(c, rgbFn) {
+  if (!Array.isArray(c) || c.length < 3) return null;
+  const ch = v => Math.min(1, Math.max(0, Number(v) > 1 ? Number(v) / 255 : Number(v) || 0));
+  return rgbFn(ch(c[0]), ch(c[1]), ch(c[2]));
+}
 export function needsUnicodeRun(text = '') {
   return /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));
 }
