@@ -5,6 +5,7 @@
 // Sai com código != 0 se qualquer etapa falhar. Sem dependência.
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const run = (label, args) => {
   console.log('\n== ' + label + ' ==');
@@ -41,6 +42,39 @@ step('CSP mínima do navegador', () => {
   for (const need of ["object-src 'none'", "base-uri 'self'", "form-action 'self'", "'wasm-unsafe-eval'", 'worker-src'])
     if (!index.includes(need)) throw new Error('CSP sem ' + need);
 });
+
+// Soberania: nenhum fetch novo fora do ponto único de saída. Linha
+// nova com rede precisa entrar aqui com justificativa — e, se leva
+// texto da pessoa, passar por assertEgressUrl antes.
+const EGRESS_ALLOW=[
+  ['app.js',/fetch\('funcionalidades\.html'\)/,'página local do próprio site'],
+  ['app.js',/fetch\(STATS_URL/,'estatística agregada, sem texto do livro'],
+  ['cdn.js',/fetch\(url\)/,'fonte Unicode pública, sem texto do livro'],
+  ['idioma.js',/fetchFn=fetch/,'dicionário local do próprio site'],
+  ['api.js',/fetchImpl = fetch/,'ponto único de saída, com assertEgressUrl'],
+  ['api.js',/options\.fetch \|\| globalThis\.fetch/,'pesquisa de fontes, com egressAllowed antes'],
+  ['audiolivro.js',/fetchImpl = fetch/,'TTS, com assertEgressUrl'],
+];
+step('soberania: fetch só no ponto único', () => {
+  const bad = [];
+  for (const f of readdirSync('assets').filter(f => f.endsWith('.js'))) {
+    readFileSync('assets/' + f, 'utf8').split('\n').forEach((line, i) => {
+      if (!/\bfetch\s*\(|sendBeacon|XMLHttpRequest|new WebSocket|EventSource/.test(line)) return;
+      if (line.trim().startsWith('//')) return;
+      if (!EGRESS_ALLOW.some(([file, re]) => file === f && re.test(line)))
+        bad.push(`assets/${f}:${i + 1} ${line.trim().slice(0, 100)}`);
+    });
+  }
+  if (bad.length) throw new Error('fetch fora do ponto único:\n' + bad.join('\n'));
+});
+// qualidade.js é o MESMO arquivo nos dois repos: o hash esperado é
+// igual nos dois ci-local.mjs — mexeu num repo sem copiar pro outro
+// (e sem atualizar os dois hashes), o CI barra.
+step('qualidade.js idêntico nos dois repos (sha256)', () => {
+  const sha = createHash('sha256').update(readFileSync('assets/qualidade.js')).digest('hex');
+  if (sha !== 'b208cb333de797c221684cdb49bb159e16edc1cf4f9fd24547b82ba404f9166a') throw new Error('qualidade.js divergiu: ' + sha);
+});
+
 step('workflow presente (sobe pela interface do GitHub)', () => {
   if (!existsSync('.github/workflows/ci.yml')) console.log('  aviso: .github/workflows/ci.yml ausente localmente');
 });
