@@ -1,27 +1,80 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=voxel1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=voxel1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=voxel1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=voxel1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=voxel1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=voxel1';
-import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary,setMatchEnabled,joinApiPlayer,attachBook,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,parseTeacherParams} from './partida.js?v=voxel1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=voxel1';
+import {AI_PROVIDERS} from './providers.js?v=kiss1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=kiss1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=kiss1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=kiss1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=kiss1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=kiss1';
+// partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
+// load('partida') quando a partida está ligada ou é necessária
+// (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
+// do professor). Ligada por padrão, ela entra depois da abertura, no
+// idle — o boot não espera por ela; desligada, não carrega nada.
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=kiss1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=voxel1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=kiss1`);
+// Apelidos da partida, preenchidos no primeiro load('partida').
+// Enquanto partida for null, nenhum código da partida roda: quem
+// precisa chama ensureMatch() e espera; o painel mostra só o botão.
+let partida=null;
+let createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary,setMatchEnabled,joinApiPlayer,attachBook,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE;
+async function ensureMatch(){
+ if(!partida){partida=await load('partida');
+  ({createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary,setMatchEnabled,joinApiPlayer,attachBook,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE}=partida);}
+ if(!state.match){state.match=createMatch();if(!state.matchOn)setMatchEnabled(state.match,false)}
+ return partida;
+}
+// Select/datalist sem HTML cru: opção nasce por DOM, texto é texto.
+function selectWithOptions(tag,options){
+ const s=document.createElement(tag);
+ for(const [value,label,data] of options){
+  const o=document.createElement('option');o.value=value;
+  if(label!=null)o.textContent=label;
+  if(data)for(const [k,v] of Object.entries(data))o.dataset[k]=v;
+  s.append(o);
+ }
+ return s;
+}
+// SVG do diagrama entra parseado como XML e importado como nó —
+// nunca como HTML cru na página. Parse falhou, preview fica vazio.
+function insertSvg(preview,svgText){
+ try{
+  const doc=new DOMParser().parseFromString(svgText,'image/svg+xml');
+  const svg=doc.documentElement;
+  if(svg&&svg.localName==='svg'&&!doc.querySelector('parsererror')){
+   preview.replaceChildren(document.importNode(svg,true));return;
+  }
+ }catch{}
+ preview.replaceChildren();
+}
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
 if(!document.querySelector('link[rel=manifest]')){const m=el0('link');m.rel='manifest';m.href='manifest.webmanifest';document.head.append(m)}
 function el0(tag){return document.createElement(tag)}
-if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('label');lab.id='language-label';lab.htmlFor='language';lab.textContent=languageLabel('pt-BR');const sel=el0('select');sel.id='language';sel.className='notranslate';sel.setAttribute('translate','no');sel.setAttribute('aria-label','Língua');
- sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
+if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('label');lab.id='language-label';lab.htmlFor='language';lab.textContent=languageLabel('pt-BR');
+ const sel=selectWithOptions('select',LANGUAGES.map(l=>[l.name,l.name,{lang:l.code}]));
+ sel.id='language';sel.className='notranslate';sel.setAttribute('translate','no');sel.setAttribute('aria-label','Língua');
  box.append(lab,sel);$('app').append(box);
- const dl=el0('datalist');dl.id='languages';dl.innerHTML=['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>`<option value="${v}">`).join('');$('app').append(dl);
- const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a id="band-link" href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" id="uniao-link" href="funcionalidades.html?lang=pt-BR">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md" id="privacy-link">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a> · <button type="button" id="story-toggle" class="story-btn">skin com historinha</button></small>';
+ const dl=selectWithOptions('datalist',['português brasileiro','japonês','inglês','espanhol','guarani','yanomami','quéchua','suaíli','hebraico','árabe','persa'].map(v=>[v]));
+ dl.id='languages';$('app').append(dl);
+ // Créditos do rodapé montados por DOM: mesmos links, ids, classes
+ // e textos de antes, sem HTML cru.
+ const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';
+ const small=el0('small');
+ const creditLink=(href,text,id,cls)=>{const a=el0('a');a.href=href;a.textContent=text;if(id)a.id=id;if(cls)a.className=cls;return a};
+ const storyToggle=el0('button');storyToggle.type='button';storyToggle.id='story-toggle';storyToggle.className='story-btn';storyToggle.textContent='skin com historinha';
+ small.append("Feito por guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI. ",
+  creditLink('https://www.patreon.com/c/rubikscubehumanrights','Patreon'),' · ',
+  creditLink('https://humanrights.bio.link/','Website da banda','band-link'),' · ',
+  creditLink('https://tradutor-livros-rpg-api.guca0.workers.dev/statistics','Estatísticas','stats-link'),' · ',
+  creditLink('funcionalidades.html?lang=pt-BR','botão da união soviética','uniao-link','uniao-btn'),' · ',
+  creditLink('https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md','Privacidade (LGPD)','privacy-link'),' · ',
+  creditLink(SPOTIFY_PLAYLIST_URL,'Playlist no Spotify'),' · ',storyToggle);
+ credits.append(small);
  end.append(credits);$('app').append(end);
  // Capas dos álbuns da banda rodiziando de pano de fundo (utilitário):
 // WebP 500px embutido no próprio repositório (assets/capas.js, módulo
@@ -29,7 +82,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=voxel1').then(({CAPAS})=>{
+ import('./capas.js?v=kiss1').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -87,7 +140,8 @@ async function toggleSkin(force){
 }
 function paintSkin(){
  if(!skinEl)return;
- skinEl.querySelectorAll('[data-i18n]').forEach(el=>{const v=dict[el.dataset.i18n];if(v)el.innerHTML=v});
+ // Dicionário é texto puro (nenhum valor traz marcação): textContent.
+ skinEl.querySelectorAll('[data-i18n]').forEach(el=>{const v=dict[el.dataset.i18n];if(v)el.textContent=v});
  const btn=skinEl.querySelector('.skin-toggle');if(btn)btn.textContent=t('soviet','botão da união soviética');
 }
 createMusic({bgMount:$('credits-end')}); // persistente fora do diálogo: cena não move nem recarrega
@@ -128,7 +182,10 @@ function flushStats(force=false){try{
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
 setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
 addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.length>=25)flushStats(true)});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',teacherParams:{},files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:createMatch(),matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false,matchOn:(()=>{try{return localStorage.getItem('tradutor-voxel-on')!=='0'}catch{return true}})()};
+// match nasce no ensureMatch() (só ligada/necessária); matchOn é
+// ligado por padrão — só fica desligado quem desligou no botão
+// Minecraft ('0' guardado neste aparelho).
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',teacherParams:{},files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:null,matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false,matchOn:(()=>{try{return localStorage.getItem('tradutor-voxel-on')!=='0'}catch{return true}})()};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
@@ -158,7 +215,7 @@ const plural=(n,singular,pluralForm)=>n===1?singular:pluralForm; // concordânci
 // espelhada frente/verso, sem sangria — igual ao sem-perfil do layout).
 const pdfExportOptions=()=>({profile:state.pdfProfile,showCreditFooter:state.showCreditFooter});
 // Resumo visual do preflight guardado em project.preflight (api.js):
-// ok/avisos/erros + cada checagem, tudo textContent, sem innerHTML.
+// ok/avisos/erros + cada checagem, tudo textContent, sem HTML cru.
 function renderPreflightSummary(){
  const pre=state.project?.preflight;
  if(!pre||!Array.isArray(pre.checks))return null;
@@ -226,7 +283,7 @@ function renderUploads(){
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
  state.files.forEach((item,i)=>{
   const row=el('div',null,'upload-row');row.append(noTranslate(el('span',item.file.name)));
-  const select=el('select');select.innerHTML='<option value="traduzir">Traduzir</option><option value="referencia">Referência</option><option value="par-original">Par: original</option><option value="par-traduzido">Par: traduzido</option>';select.value=item.role;
+  const select=selectWithOptions('select',[['traduzir','Traduzir'],['referencia','Referência'],['par-original','Par: original'],['par-traduzido','Par: traduzido']]);select.value=item.role;
   select.onchange=()=>{item.role=select.value;render()};
   row.append(select,button('Tirar',()=>{state.files.splice(i,1);render()},'secondary'));bar.append(row);
  });
@@ -275,7 +332,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=voxel1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=kiss1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -356,7 +413,7 @@ function renderReviewCard(){
  const card=el('div',null,'card');
  card.append(el('strong',`Mapa de balões — página ${review.page} de ${review.total}`),
   el('small','Revisão lado a lado: arraste para mudar a ordem de leitura (ou use ↑ ↓), mexa na posição com as setas, edite a tradução. A limpeza do texto usa a cor ao redor do balão.'));
- const font=el('select');font.innerHTML='<option value="quadrinhos">Fonte de quadrinhos</option><option value="manga">Fonte mangá</option><option value="classica">Fonte clássica</option>';font.value=state.comicFont||'quadrinhos';font.onchange=()=>state.comicFont=font.value;
+ const font=selectWithOptions('select',[['quadrinhos','Fonte de quadrinhos'],['manga','Fonte mangá'],['classica','Fonte clássica']]);font.value=state.comicFont||'quadrinhos';font.onchange=()=>state.comicFont=font.value;
  card.append(font);
  const upLabel=el('label');const up=el('input');up.type='checkbox';up.checked=state.upscale!==false;up.onchange=()=>state.upscale=up.checked;
  upLabel.append(up,document.createTextNode(' Upscale Lanczos leve em página pequena'));card.append(upLabel);
@@ -372,7 +429,7 @@ function renderReviewCard(){
   const original=noTranslate(el('small',`${i+1}. Original${b.confidence!=null?` (OCR ${Math.round(b.confidence)}%)`:''}: ${b.text}`));
   const text=noTranslate(el('textarea'));text.value=b.translation||'';text.rows=2;text.oninput=()=>b.translation=text.value;
   cols.append(original,text);
-  const type=el('select');type.innerHTML='<option value="fala">Fala (desenha no balão)</option><option value="onomatopeia">Onomatopeia (arte intacta + rodapé)</option>';type.value=b.type||'fala';type.onchange=()=>b.type=type.value;
+  const type=selectWithOptions('select',[['fala','Fala (desenha no balão)'],['onomatopeia','Onomatopeia (arte intacta + rodapé)']]);type.value=b.type||'fala';type.onchange=()=>b.type=type.value;
   const row=el('div',null,'grid');
   const swap=j=>{if(j<0||j>=review.bubbles.length)return;[review.bubbles[i],review.bubbles[j]]=[review.bubbles[j],review.bubbles[i]];render()};
   const nudge=(dx,dy)=>{if(b.bbox)b.bbox={x0:b.bbox.x0+dx,y0:b.bbox.y0+dy,x1:b.bbox.x1+dx,y1:b.bbox.y1+dy};render()};
@@ -725,11 +782,11 @@ function renderLearnCard(){
   const preview=el('div',null,'diagram-preview');diagramBox.append(preview);
   const draw=async type=>{const d=await load('diagramas');
    return d.buildDiagram({graph:L.graph,passos:L.passos,topic:state.learnTopic,goal:state.learnGoal,type})};
-  load('diagramas').then(async d=>{if(preview.isConnected)preview.innerHTML=d.diagramSvg(await draw('mapa'))}).catch(()=>{});
+  load('diagramas').then(async d=>{if(preview.isConnected)insertSvg(preview,d.diagramSvg(await draw('mapa')))}).catch(()=>{});
   const drow=el('div',null,'grid');
   for(const [label,type,ext] of [['Mapa SVG','mapa','svg'],['Mapa PNG','mapa','png'],['Fluxo SVG','fluxo','svg'],['Fluxo PNG','fluxo','png']])
    drow.append(button(label,busy(async()=>{const d=await load('diagramas');const diagram=await draw(type);
-    preview.innerHTML=d.diagramSvg(diagram);
+    insertSvg(preview,d.diagramSvg(diagram));
     if(ext==='svg')download(d.diagramFileName(diagram,'svg'),new TextEncoder().encode(d.diagramSvg(diagram)),'image/svg+xml');
     else download(d.diagramFileName(diagram,'png'),await d.diagramPngBytes(diagram),'image/png');
     state.status=`Diagrama ${type} baixado em ${ext.toUpperCase()}.`}),'secondary'));
@@ -854,8 +911,7 @@ function renderPrintCard(project){
  const card=el('div',null,'card');
  card.append(el('strong','Imprimir: caderno A4 frente e verso'),
   el('small','Margem interna maior para encadernar, espelhada frente/verso, capítulo em página nova e número de página. Imprima virando na borda longa e confira a primeira folha.'));
- const gutter=el('select');
- gutter.innerHTML='<option value="20">Margem interna 20 mm (grampo)</option><option value="25">Margem interna 25 mm (espiral)</option><option value="30">Margem interna 30 mm (brochura)</option>';
+ const gutter=selectWithOptions('select',[['20','Margem interna 20 mm (grampo)'],['25','Margem interna 25 mm (espiral)'],['30','Margem interna 30 mm (brochura)']]);
  gutter.value=String(state.gutterMm);gutter.onchange=()=>state.gutterMm=Number(gutter.value);
  card.append(gutter);
  const row=el('div',null,'grid');
@@ -916,8 +972,7 @@ function renderAnnotationsCard(project){
  excerpt.value=state.noteExcerpt;excerpt.oninput=()=>state.noteExcerpt=excerpt.value;
  const comment=el('textarea');comment.rows=2;comment.placeholder='Comentário: o que corrigir e por quê…';
  comment.value=state.noteComment;comment.oninput=()=>state.noteComment=comment.value;
- const kind=el('select');
- kind.innerHTML='<option value="erro">Erro</option><option value="termo">Termo do glossário</option><option value="estilo">Estilo</option><option value="duvida">Dúvida</option>';
+ const kind=selectWithOptions('select',[['erro','Erro'],['termo','Termo do glossário'],['estilo','Estilo'],['duvida','Dúvida']]);
  kind.value=state.noteKind;kind.onchange=()=>state.noteKind=kind.value;
  const row=el('div',null,'grid');
  row.append(button('Usar seleção',()=>{const sel=getSelection()?.toString().trim();
@@ -1265,6 +1320,7 @@ function render(){
    (()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json,.txt,.md';
     file.setAttribute('aria-label','Parâmetros do professor (upload)');
     file.onchange=async()=>{const f=file.files?.[0];if(!f)return;
+     const {parseTeacherParams}=await load('partida');
      const {params,ignored}=parseTeacherParams(await f.text());state.teacherParams=params;
      if(params.provider&&['claude','chatgpt','gemini','watson','nvidia'].includes(params.provider))state.teacherProvider=params.provider;
      showStatus(`Parâmetros do professor: ${JSON.stringify(params)}${ignored.length?' · ignorado: '+ignored.join(', '):''}`);render();};
@@ -1404,32 +1460,43 @@ const AGENT_ROLES=[['planejar','Planejar'],['traduzir','Traduzir'],['auditar','A
 // Partida automática de pano de fundo: livro adicionado liga sozinha,
 // sem botão extra; sem livro, não começa. Termina salvando a sessão e
 // baixando replay JSON + vídeo (MP4 se o navegador souber) sozinha.
-let bgCanvas=null,bgSaved=false;
-// Colou a API, a partida começa: cada API é uma jogadora (usuário =
-// código único, personalidade própria delirando do livro).
+let bgCanvas=null,bgSaved=false,bgStarting=false;
+function ensureBgCanvas(){
+ if(!bgCanvas){bgCanvas=el('canvas',null,'match-bg');bgCanvas.width=640;bgCanvas.height=360;
+  bgCanvas.setAttribute('aria-hidden','true');document.body.prepend(bgCanvas);}
+ return bgCanvas;
+}
+// Colou a API com a partida ON, ela começa: cada API é uma jogadora
+// (usuário = código único, personalidade própria delirando do livro).
+// OFF, colar API não carrega partida nenhuma.
 function apiJoin(provider){
  if(!state.matchOn)return;
- joinApiPlayer(state.match,provider);
- if(!bgCanvas){bgCanvas=el('canvas',null,'match-bg');bgCanvas.width=640;bgCanvas.height=360;
-  bgCanvas.setAttribute('aria-hidden','true');document.body.prepend(bgCanvas);}
- bgCanvas.hidden=false;bgDraw();
+ ensureMatch().then(()=>{
+  if(!state.matchOn)return;
+  joinApiPlayer(state.match,provider);
+  ensureBgCanvas().hidden=false;bgDraw();
+ }).catch(()=>{});
 }
-function bgDraw(){if(bgCanvas)drawMatch(bgCanvas.getContext('2d'),state.match,{camera:state.matchCamera,tick:state.match.tick});}
+function bgDraw(){if(bgCanvas&&partida&&state.match){const ctx=bgCanvas.getContext('2d');if(ctx)drawMatch(ctx,state.match,{camera:state.matchCamera,tick:state.match.tick})}}
 async function bgStartFromBook(){
  const item=state.files.find(x=>x.role==='traduzir');
- if(!item||state.match.book||!state.matchOn)return; // livro obrigatório
- let text=item.libraryText||'';
- if(!text&&/text|markdown|json|csv/.test(item.file.type||''))text=await item.file.text().catch(()=>'');
- if(!text)text=item.file.name; // PDF/mangá: título é a informação até extrair
- if(state.match.apiMode){if(!attachBook(state.match,{title:item.file.name,text}))return;bgSaved=false;}
- else{const m=startBackgroundMatch({title:item.file.name,text});
-  if(!m)return;state.match=m;bgSaved=false;}
- if(!bgCanvas){bgCanvas=el('canvas',null,'match-bg');bgCanvas.width=640;bgCanvas.height=360;
-  bgCanvas.setAttribute('aria-hidden','true');document.body.prepend(bgCanvas);}
- matchEvent(state.match,{phase:'planejar',progress:5});bgDraw();
+ if(!item||!state.matchOn||bgStarting)return; // livro obrigatório, e só ligada
+ bgStarting=true;
+ try{
+  await ensureMatch();
+  if(!state.matchOn||state.match.book)return;
+  let text=item.libraryText||'';
+  if(!text&&/text|markdown|json|csv/.test(item.file.type||''))text=await item.file.text().catch(()=>'');
+  if(!text)text=item.file.name; // PDF/mangá: título é a informação até extrair
+  if(state.match.apiMode){if(!attachBook(state.match,{title:item.file.name,text}))return;bgSaved=false;}
+  else{const m=startBackgroundMatch({title:item.file.name,text});
+   if(!m)return;state.match=m;bgSaved=false;}
+  ensureBgCanvas();
+  matchEvent(state.match,{phase:'planejar',progress:5});bgDraw();
+ }catch{}finally{bgStarting=false}
 }
 async function bgFinish(){
- if(bgSaved||!state.match.done||!state.match.book||!state.matchOn)return;bgSaved=true;
+ if(bgSaved||!partida||!state.match||!state.match.done||!state.match.book||!state.matchOn)return;bgSaved=true;
  const session=matchSession(state.match,{title:state.match.book.title});
  try{const diario=mergeDailyDiary(JSON.parse(localStorage.getItem('tradutor-diario')||'[]'),session.diary);
   localStorage.setItem('tradutor-diario',JSON.stringify(diario));}catch{}
@@ -1448,11 +1515,15 @@ function agentEvent(role,text,part,total){
  a.log=[`${AGENT_ROLES.find(r=>r[0]===role)?.[1]||role}: ${text}`,...a.log].slice(0,8);
  // Partida ao vivo: progresso real levanta a obra; entre partes, a
  // conversa continua (sem fingir bloco novo). Sem chamada de IA extra.
- if(state.matchOn){bgStartFromBook();
- matchEvent(state.match,{phase:role,part:part||a.part,total:total||a.total,progress:state.progress||0,text});
- state.matchCamera=pickCamera(state.matchWeights,state.match.tick);bgDraw();bgFinish();}
+ // Ligada mas ainda não carregada: carrega e aplica este evento.
+ if(state.matchOn){
+  const apply=()=>{if(!state.matchOn||!state.match)return;bgStartFromBook();
+   matchEvent(state.match,{phase:role,part:part||a.part,total:total||a.total,progress:state.progress||0,text});
+   state.matchCamera=pickCamera(state.matchWeights,state.match.tick);bgDraw();bgFinish();};
+  if(partida&&state.match)apply();else ensureMatch().then(apply).catch(()=>{});
+ }
  if(!matchTimer&&!a11y.movimento)matchTimer=setInterval(()=>{
-  if(!state.agents.active||document.hidden||!state.matchOn)return;
+  if(!state.agents.active||document.hidden||!state.matchOn||!partida||!state.match)return;
   matchIdle(state.match);state.matchCamera=pickCamera(state.matchWeights,state.match.tick);bgDraw();render();
  },9000);
 }
@@ -1494,11 +1565,46 @@ function renderAgents(){
 // e reclamando dos programadores, com câmera, feedback de quem
 // assiste (plano reforçado aparece mais no replay), sessão baixável
 // e texto pronto pro YouTube da pessoa. Encenação local, sem IA extra.
+let matchLoading=false;
 function renderMatch(){
- const m=state.match; // visível antes da partida: tutorial e carga primeiro
+ const gollyMore=()=>{const d=el('details',null,'golly-more');d.append(el('summary',t('learnMore','Saber mais')),el('p',t('gollyExplain','Cada API colada vira jogadora: o código dela é o usuário e a semente (hash) do mundo voxel. O Bot Golly é um autômato celular leve (Game of Life B3/S23, imitando o Golly): células nascem e morrem por regra simples sobre a obra. Ligado por padrão, leve e sem gastar a chave; desligue no ON/OFF. A conversa e a stream na lateral são encenação local a partir do livro.')));return d};
  const card=el('div',null,'card match-card');
  card.append(el('strong','Partida ao vivo: elas construindo enquanto traduz'));
  card.append(el('small','Cada parte traduzida vira camada do prédio. A conversa é encenação local das agentes — sem chamada de IA extra e sem gastar sua chave.'));
+ if(!partida||!state.match){
+  // Sem carregar a partida: só o botão Minecraft (e o exemplo).
+  // Ligar aqui é o que chama load('partida') pela primeira vez.
+  if(state.matchOn&&!matchLoading){matchLoading=true;
+   ensureMatch().then(()=>{matchLoading=false;render()}).catch(()=>{matchLoading=false});}
+  const toggleRow=el('label',null,'match-toggle');
+  const toggle=el('input');toggle.type='checkbox';toggle.checked=state.matchOn;
+  toggle.setAttribute('aria-label','Minecraft voxel ON/OFF');
+  toggle.onchange=()=>{
+   state.matchOn=toggle.checked;
+   try{localStorage.setItem('tradutor-voxel-on',state.matchOn?'1':'0')}catch{}
+   if(state.matchOn)ensureMatch().then(()=>{
+    if(!state.matchOn){setMatchEnabled(state.match,false);render();return}
+    setMatchEnabled(state.match,true);
+    ensureBgCanvas().hidden=false;bgStartFromBook();bgDraw();render();
+   }).catch(()=>{});
+   else if(bgCanvas)bgCanvas.hidden=true;
+   render();
+  };
+  toggleRow.append(toggle,document.createTextNode(' ⛏️ Minecraft / Minetest voxel — ON/OFF'));
+  card.append(toggleRow);
+  card.append(el('small',state.matchOn?'Carregando a partida…':'Desligada: ligue no botão Minecraft para elas construírem enquanto traduz.'));card.append(gollyMore());
+  const adamastor=button('📖 Exemplo: Adamastor',async()=>{
+   state.matchOn=true;
+   try{localStorage.setItem('tradutor-voxel-on','1')}catch{}
+   try{await ensureMatch()}catch{return}
+   if(!state.match.players.some(pl=>pl.joined&&pl.online))joinApiPlayer(state.match,'gemini');
+   attachBook(state.match,{title:ADAMASTOR_EXAMPLE.title,text:ADAMASTOR_EXAMPLE.text});
+   setMatchEnabled(state.match,true);matchEvent(state.match,{progress:15});render();
+  });
+  adamastor.className='secondary';card.append(adamastor);
+  return card;
+ }
+ const m=state.match; // visível antes da partida: tutorial e carga primeiro
  const canvas=el('canvas',null,'match-canvas');canvas.width=640;canvas.height=360;
  canvas.setAttribute('role','img');
  canvas.setAttribute('aria-label',`Obra das agentes: ${m.blocks.length} blocos, camada ${m.layer+1}`);
@@ -1516,9 +1622,7 @@ function renderMatch(){
    if(!state.matchOn){const diario=mergeDailyDiary(JSON.parse(localStorage.getItem('tradutor-diario')||'[]'),matchSession(m).diary);
     localStorage.setItem('tradutor-diario',JSON.stringify(diario));}}catch{}
   if(state.matchOn){ // ON sem livro: mundo/stream ligam mesmo assim
-   if(!bgCanvas){bgCanvas=el('canvas',null,'match-bg');bgCanvas.width=640;bgCanvas.height=360;
-    bgCanvas.setAttribute('aria-hidden','true');document.body.prepend(bgCanvas);}
-   bgCanvas.hidden=false;bgStartFromBook();bgDraw();}
+   ensureBgCanvas().hidden=false;bgStartFromBook();bgDraw();}
   else if(bgCanvas)bgCanvas.hidden=true;
   render()};
  toggleRow.append(toggle,document.createTextNode(' ⛏️ Minecraft / Minetest voxel — ON/OFF'));
@@ -1532,7 +1636,7 @@ function renderMatch(){
  const serverToggle=button('Servidor ON/OFF',()=>{state.matchOn=!state.matchOn;setMatchEnabled(m,state.matchOn);
   try{localStorage.setItem('tradutor-voxel-on',state.matchOn?'1':'0')}catch{}
   if(bgCanvas)bgCanvas.hidden=!state.matchOn;render()});
- serverToggle.className='secondary';side.append(serverToggle);
+ serverToggle.className='secondary';side.append(serverToggle);side.append(gollyMore());
  const players=el('ul',null,'match-players');
  for(const pl of m.players.filter(x=>x.joined)){
   const li=el('li');const who=el('strong',`${pl.username} · ${pl.name}`);who.style.color=pl.color;
@@ -1855,9 +1959,18 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=voxel1',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=kiss1',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});
 load('aprender').then(async m=>{state.learn.graph=await m.graphStore.load();state.learn.session=await m.sessionStore.load().catch(()=>null);if(state.type==='aprender')render()}).catch(()=>{});
 applyStorySkin();render();
+// Golly/partida ligado por padrão, mas leve: carrega depois da
+// abertura, no idle do navegador, sem bloquear o boot. Se a pessoa
+// desligou (preferência salva) ou desliga antes, nada carrega.
+if(state.matchOn){
+ const startMatch=()=>{if(state.matchOn)ensureMatch()
+  .then(()=>{if(state.matchOn&&state.scene===4)render()}).catch(()=>{})};
+ if('requestIdleCallback' in window)requestIdleCallback(startMatch,{timeout:3000});
+ else setTimeout(startMatch,1200);
+}
