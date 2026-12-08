@@ -1,16 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=api-fix5';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=api-fix5';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=api-fix5';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=api-fix5';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=api-fix5';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=api-fix5';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=api-fix5';
+import {AI_PROVIDERS} from './providers.js?v=partida1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=partida1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=partida1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=partida1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=partida1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=partida1';
+import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS} from './partida.js?v=partida1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=partida1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=api-fix5`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=partida1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -28,7 +29,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=api-fix5').then(({CAPAS})=>{
+ import('./capas.js?v=partida1').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -127,7 +128,7 @@ function flushStats(force=false){try{
 function stats(event,extra={}){try{if(!shouldSendStats({storage:localStorage,nav:navigator}))return;const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
 setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
 addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.length>=25)flushStats(true)});
-const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0}};
+const state={scene:window.__scene||0,provider:'gemini',apiKey:'',watsonProjectId:'',school:false,teacherProvider:'claude',teacherKey:'',teacherProjectId:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:createMatch(),matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
@@ -274,7 +275,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=api-fix5')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=partida1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1340,6 +1341,7 @@ function render(){
   if(state.type==='legenda')c.append(moreOptions('Mais opções: oficina de legendas',renderSubtitleToolsCard()));
   else c.append(el('div',TYPES[state.type].hint,'card'));
   const agentsCard=renderAgents();if(agentsCard)c.append(agentsCard);
+  const matchCard=renderMatch();if(matchCard)c.append(matchCard);
   const board=renderPartBoard();if(board)c.append(board);
   const p=el('progress');p.max=100;p.value=state.progress;p.setAttribute('aria-label','Andamento');
   c.append(p,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
@@ -1391,10 +1393,18 @@ async function loadPair(api){
 // corrigir) editando o documento parte a parte, em tempo real. É uma IA
 // só — os papéis são as etapas do trabalho, sem fingir equipe separada.
 const AGENT_ROLES=[['planejar','Planejar'],['traduzir','Traduzir'],['auditar','Auditar'],['corrigir','Corrigir']];
+let matchTimer=null;
 function agentEvent(role,text,part,total){
  const a=state.agents;a.active=true;a.role=role;
  if(part)a.part=part;if(total)a.total=total;
  a.log=[`${AGENT_ROLES.find(r=>r[0]===role)?.[1]||role}: ${text}`,...a.log].slice(0,8);
+ // Partida ao vivo: progresso real levanta a obra; entre partes, a
+ // conversa continua (sem fingir bloco novo). Sem chamada de IA extra.
+ matchEvent(state.match,{phase:role,part:part||a.part,total:total||a.total,progress:state.progress||0,text});
+ if(!matchTimer&&!a11y.movimento)matchTimer=setInterval(()=>{
+  if(!state.agents.active||document.hidden)return;
+  matchIdle(state.match);render();
+ },9000);
 }
 function renderAgents(){
  const a=state.agents;if(!a.active&&!state.project?.parts?.length)return null;
@@ -1426,6 +1436,57 @@ function renderAgents(){
   for(const line of a.log)log.append(el('li',line));
   card.append(log);
  }
+ return card;
+}
+
+
+// Partida ao vivo durante a tradução: elas construindo, conversando
+// e reclamando dos programadores, com câmera, feedback de quem
+// assiste (plano reforçado aparece mais no replay), sessão baixável
+// e texto pronto pro YouTube da pessoa. Encenação local, sem IA extra.
+function renderMatch(){
+ const m=state.match;if(!state.agents.active&&!m.events.length)return null;
+ const card=el('div',null,'card match-card');
+ card.append(el('strong','Partida ao vivo: elas construindo enquanto traduz'));
+ card.append(el('small','Cada parte traduzida vira camada do prédio. A conversa é encenação local das agentes — sem chamada de IA extra e sem gastar sua chave.'));
+ const canvas=el('canvas',null,'match-canvas');canvas.width=640;canvas.height=360;
+ canvas.setAttribute('role','img');
+ canvas.setAttribute('aria-label',`Obra das agentes: ${m.blocks.length} blocos, camada ${m.layer+1}`);
+ canvas.style.cursor='pointer';
+ canvas.onclick=e=>{const r=canvas.getBoundingClientRect();
+  const i=agentAtPoint((e.clientX-r.left)/r.width*640,(e.clientY-r.top)/r.height*360);
+  if(i<0)return;m.agent=i;
+  m.chat=[{agent:MATCH_AGENTS[i][1],color:MATCH_AGENTS[i][2],text:'Oi! Sou eu nessa camada. Reforço positivo aceito.'},...m.chat].slice(0,6);
+  render()};
+ card.append(canvas);
+ requestAnimationFrame(()=>{const ctx=canvas.getContext('2d');if(ctx)drawMatch(ctx,m,{camera:state.matchCamera,tick:m.tick})});
+ const chat=el('ul',null,'match-chat');chat.setAttribute('aria-live','polite');
+ for(const line of m.chat){const li=el('li');const who=el('strong',line.agent+': ');who.style.color=line.color;li.append(who,document.createTextNode(line.text));chat.append(li)}
+ card.append(chat);
+ const row=el('div',null,'match-row');
+ const cam=el('select');cam.setAttribute('aria-label','Plano de câmera');
+ for(const mode of CAMERA_MODES){const o=el('option',CAMERA_LABELS[mode]);o.value=mode;cam.append(o)}
+ cam.value=state.matchCamera;cam.onchange=()=>{state.matchCamera=cam.value;render()};
+ const like=button('💚 Gostei do plano',()=>{state.matchWeights=applyFeedback(state.matchWeights,state.matchCamera,true);try{localStorage.setItem('tradutor-partida-camera-v1',JSON.stringify(state.matchWeights))}catch{}state.status='Reforço positivo registrado: esse plano aparece mais no replay.';render()});
+ const dislike=button('👎 Não gostei',()=>{state.matchWeights=applyFeedback(state.matchWeights,state.matchCamera,false);try{localStorage.setItem('tradutor-partida-camera-v1',JSON.stringify(state.matchWeights))}catch{}state.status='Feedback registrado: esse plano aparece menos no replay.';render()});
+ like.className='secondary';dislike.className='secondary';
+ row.append(cam,like,dislike);card.append(row);
+ const row2=el('div',null,'match-row');
+ const replay=button(state.matchReplay?'Parar replay':'Replay (timelapse)',()=>{
+  if(state.matchReplay){state.matchReplay=false;render();return}
+  state.matchReplay=true;const events=[...m.events];const saved={blocks:m.blocks,chat:m.chat};
+  const fresh=createMatch();let i=0;render();
+  const step=()=>{if(!state.matchReplay||i>=events.length){state.matchReplay=false;state.match.blocks=saved.blocks;state.match.chat=saved.chat;render();return}
+   const e=events[i++];matchEvent(fresh,{phase:e.phase,part:e.part,total:e.total,progress:e.progress});
+   state.match.blocks=fresh.blocks;state.match.chat=fresh.chat;state.match.layer=fresh.layer;state.match.agent=fresh.agent;state.match.tick=fresh.tick;
+   state.matchCamera=pickCamera(state.matchWeights,i);render();setTimeout(step,a11y.movimento?900:450)};
+  step();
+ });
+ const session=()=>matchSession(m,{title:state.files.find(x=>x.role==='traduzir')?.file.name||'livro'});
+ const dlSession=button('Baixar sessão',()=>download('escola-partida-sessao.json',new TextEncoder().encode(JSON.stringify(session(),null,2)),'application/json'));
+ const dlYoutube=button('YouTube: título e descrição',()=>download('escola-partida-youtube.txt',new TextEncoder().encode(matchYoutubeText(session())),'text/plain;charset=utf-8'));
+ replay.className='secondary';dlSession.className='secondary';dlYoutube.className='secondary';
+ row2.append(replay,dlSession,dlYoutube);card.append(row2);
  return card;
 }
 
@@ -1693,7 +1754,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=api-fix5',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=partida1',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

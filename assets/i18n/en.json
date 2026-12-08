@@ -658,5 +658,15 @@
  "y103": "Preflight with errors: check the items below before printing.",
  "y104": "ok",
  "y105": "warnings",
- "y106": "errors"
+ "y106": "errors",
+ "y107": "Live match: them building while they translate",
+ "y108": "Each translated part becomes a layer of the building. The conversation is a local staging by the agents — with no extra AI call and without spending your key.",
+ "y109": "Camera plan",
+ "y110": "💚 I liked the plan",
+ "y111": "👎 I didn't like it",
+ "y112": "Replay (timelapse)",
+ "y113": "Download session",
+ "y114": "YouTube: title and description",
+ "y115": "Isometric (map)",
+ "y116": "Fly (flying)"
 }

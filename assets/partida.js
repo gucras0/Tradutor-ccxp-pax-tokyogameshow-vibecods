@@ -1,0 +1,144 @@
+// Partida ao vivo: enquanto o livro traduz, as agentes da escola
+// constroem um prédio camada a camada, conversam e reclamam (humor
+// leve) dos programadores e do Elon Musk. É encenação local, sem
+// chamada de IA extra e sem gastar a chave da pessoa: o progresso
+// real da tradução é que levanta a obra. Sessão gravável, replay em
+// timelapse e câmera que aprende com o feedback de quem assiste.
+export const MATCH_AGENTS=[
+ ['gemini','Gemini','#4285f4'],['chatgpt','ChatGPT','#10a37f'],
+ ['nvidia','NVIDIA','#76b900'],['claude','Claude','#d97757'],
+ ['grok','Grok','#8e9aaf'],['deepseek','DeepSeek','#4d6bfe'],
+ ['qwen','Qwen','#6c3ce9'],['kimi','Kimi','#00b4a2'],
+ ['glm','GLM','#3859ff'],['breeze','Breeze','#e8590c'],
+ ['taide','TAIDE','#c2255c']];
+export const CAMERA_MODES=['cinema','orbita','grua','close','topo','isometrico','mosca'];
+export const CAMERA_LABELS={cinema:'Cinema',orbita:'Órbita',grua:'Grua',close:'Close na camada',topo:'Vista de cima',isometrico:'Isométrico (mapa)',mosca:'Mosca (voando)'};
+// Falas de encenação: humor leve, sem ofensa a pessoa comum. Quem
+// assiste sabe que é teatro das agentes, não transcrição de IA real.
+export const MATCH_LINES={
+ planejar:['Planta na mão: glossário manda, achismo não entra na obra.',
+  'Programador chamou de “só um ajustezinho”. A gente conhece esse filme.',
+  'Se o Elon visse esse andaime, queria lançar o prédio em órbita. Calma, Elon.'],
+ traduzir:['Camada subindo: termo do livro oficial, sem inventar palavra.',
+  'Traduzindo e assentando bloco. Quem fez esse PDF merece um café e uma conversa.',
+  'O foguete do Elon pousa de ré; nossa tradução pousa no glossário.'],
+ auditar:['Auditoria: conferindo se algum termo fugiu pela janela.',
+  'Programador jura que testou. A auditoria sorri e abre o relatório.',
+  'Nem o Elon escapa de revisão: até foguete tem checklist.'],
+ corrigir:['Correção gentil: errou, aprende, não apanha. Reforço positivo no acerto.',
+  'Loop verificar-corrigir: o programador chama de retrabalho, a gente chama de escola.',
+  'Se fosse rede social do Elon, isso aqui já tinha mudado de nome três vezes.'],
+ pronto:['Parte pronta: coraçãozinho, nota musical e próxima camada.',
+  'Obra de pé e livro andando. Programador nenhum foi ferido nesta tradução.'],
+ espera:['Enquanto a IA pensa, a gente conversa: quem inventou o prazo de ontem?',
+  'Esperando a resposta… o Elon já teria postado um meme. A gente espera com classe.',
+  'Câimbra de brainfly não: pausa, água imaginária e reforço positivo.']};
+const pick=(arr,n)=>arr[Math.abs(n)%arr.length];
+export function createMatch(){
+ return {blocks:[],chat:[],events:[],tick:0,layer:0,agent:0,phase:'planejar',done:false};
+}
+// Um evento real da tradução vira camada da obra + fala no chat.
+// progress 0–100 decide quantos blocos existem (grade 8×12).
+export function matchEvent(match,{phase='traduzir',part=0,total=0,progress=0,text=''}={}){
+ match.phase=phase;match.tick++;
+ const target=Math.max(match.blocks.length,Math.round(Math.min(100,progress)/100*96));
+ while(match.blocks.length<target){
+  const i=match.blocks.length;
+  match.blocks.push({x:i%8,y:Math.floor(i/8),agent:Math.floor(i/8)%MATCH_AGENTS.length,layer:Math.floor(i/8)});
+ }
+ match.layer=match.blocks.length?match.blocks[match.blocks.length-1].layer:0;
+ match.agent=match.layer%MATCH_AGENTS.length;
+ const agent=MATCH_AGENTS[match.agent];
+ const line=pick(MATCH_LINES[phase]||MATCH_LINES.traduzir,match.tick+part);
+ match.chat=[{agent:agent[1],color:agent[2],text:line},...match.chat].slice(0,6);
+ match.events.push({t:Date.now(),phase,part,total,progress:Math.round(progress),blocks:match.blocks.length,agent:agent[1],line});
+ if(phase==='pronto'||progress>=100)match.done=true;
+ return match;
+}
+// Fala de espera: a partida continua viva entre uma parte e outra,
+// sem fingir progresso — bloco novo, só com evento real.
+export function matchIdle(match){
+ match.tick++;
+ const agent=MATCH_AGENTS[match.tick%MATCH_AGENTS.length];
+ match.agent=match.tick%MATCH_AGENTS.length;
+ match.chat=[{agent:agent[1],color:agent[2],text:pick(MATCH_LINES.espera,match.tick)},...match.chat].slice(0,6);
+ return match;
+}
+// Feedback de quem assiste: plano reforçado aparece mais no replay,
+// rejeitado menos. Bandit simples por plano, só neste aparelho.
+export function applyFeedback(weights,mode,liked){
+ const w={...Object.fromEntries(CAMERA_MODES.map(m=>[m,1])),...weights};
+ if(!(mode in w))return w;
+ w[mode]=Math.max(.1,Math.min(5,w[mode]+(liked?.6:-.4)));
+ return w;
+}
+export function pickCamera(weights,seed=0){
+ const w={...Object.fromEntries(CAMERA_MODES.map(m=>[m,1])),...weights};
+ const total=CAMERA_MODES.reduce((s,m)=>s+w[m],0);
+ let r=((seed*2654435761)>>>0)/4294967296*total;
+ for(const m of CAMERA_MODES){r-=w[m];if(r<=0)return m}
+ return 'cinema';
+}
+export function matchSession(match,{title='livro'}={}){
+ return {kind:'escola-partida-ao-vivo',version:1,title,exportedAt:new Date().toISOString(),
+  agents:MATCH_AGENTS.map(a=>a[1]),events:match.events,blocks:match.blocks.length,done:match.done};
+}
+export function matchYoutubeText(session){
+ return `Título: As IAs construindo um prédio enquanto traduzem um livro — partida ao vivo da Escola de Agentes\n\n`+
+ `Descrição: Enquanto o Tradutor de Livros RPG traduzia “${session.title}”, as agentes da escola construíram camada a camada, conversaram, reclamaram dos programadores (com carinho) e sentiram o reforço positivo a cada acerto. Timelapse da sessão gravada no aparelho da pessoa.\n\n`+
+ `Tradutor: https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/\nEscola de Agentes: https://gucras0.github.io/sala-de-agentes/\n\nTags: escola de agentes, tradutor de livros, RPG, IA, timelapse, Rubik's Cube Human Rights\n`;
+}
+// Desenho da obra no canvas: prédio de blocos coloridos por agente,
+// agentes na base, corações no reforço. Câmera muda enquadramento.
+// Mapa interativo: toque/clique perto de uma agente escolhe ela.
+export function agentAtPoint(x,y,{width=640,height=360}={}){
+ let best=-1,bestD=1e9;
+ MATCH_AGENTS.forEach((agent,i)=>{
+  const ax=width*.08+i*(width*.84/(MATCH_AGENTS.length-1)),ay=height*.86;
+  const d=(x-ax)**2+(y-ay)**2;if(d<bestD){bestD=d;best=i}
+ });
+ return bestD<=60*60?best:-1;
+}
+export function drawMatch(ctx,match,{width=640,height=360,camera='cinema',tick=0}={}){
+ ctx.fillStyle='#17243d';ctx.fillRect(0,0,width,height);
+ ctx.fillStyle='#22345c';ctx.fillRect(0,height*.78,width,height*.22);
+ const zoom=camera==='close'?1.5:camera==='topo'?.8:1;
+ const bw=34*zoom,bh=20*zoom,ox=width/2-4*bw+(camera==='orbita'?Math.sin(tick/3)*24:0);
+ const oy=height*.78-(camera==='grua'?Math.min(40,tick*2):0);
+ const iso=camera==='isometrico'||camera==='mosca';
+ for(const b of match.blocks){
+  const agent=MATCH_AGENTS[b.agent];
+  ctx.fillStyle=agent[2];
+  if(iso){
+   // Overview isométrico: cada bloco vira losango no mapa; a mosca
+   // (drone) orbita por cima com zoom respirando.
+   const sway=camera==='mosca'?Math.sin(tick/2)*18:0;
+   const cx=width/2+(b.x-3.5)*30+sway,cy=height*.62-(b.y*13)+(b.x%2)*7;
+   ctx.beginPath();ctx.moveTo(cx,cy-11);ctx.lineTo(cx+26,cy);ctx.lineTo(cx,cy+11);ctx.lineTo(cx-26,cy);ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,.55)';
+   ctx.beginPath();ctx.moveTo(cx,cy-11);ctx.lineTo(cx+13,cy-5);ctx.lineTo(cx,cy);ctx.lineTo(cx-13,cy-5);ctx.closePath();ctx.fill();
+  }else{
+   ctx.fillRect(ox+b.x*bw+1,oy-(b.y+1)*bh+1,bw-2,bh-2);
+   ctx.fillStyle='rgba(255,255,255,.75)';
+   if(b.y%2===0)ctx.fillRect(ox+b.x*bw+bw*.35,oy-(b.y+1)*bh+bh*.3,bw*.3,bh*.4);
+  }
+ }
+ if(camera==='mosca'){
+  const fx=width/2+Math.cos(tick/2)*width*.32,fy=height*.22+Math.sin(tick/1.7)*26;
+  ctx.fillStyle='#f4c542';ctx.beginPath();ctx.arc(fx,fy,7,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='rgba(244,197,66,.6)';ctx.beginPath();ctx.moveTo(fx,fy);ctx.lineTo(width/2,height*.55);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText('mosca',fx,fy-14);
+ }
+ MATCH_AGENTS.forEach((agent,i)=>{
+  const x=width*.08+i*(width*.84/(MATCH_AGENTS.length-1));
+  const y=height*.86+(i===match.agent?-6:0);
+  ctx.fillStyle=agent[2];ctx.beginPath();ctx.arc(x,y,9,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='10px system-ui';ctx.textAlign='center';
+  ctx.fillText(agent[1].slice(0,7),x,y+24);
+  if(i===match.agent){ctx.fillStyle='#ff6b9d';ctx.font='14px system-ui';ctx.fillText('♥',x,y-16)}
+ });
+ if(camera==='cinema'){ctx.fillStyle='#000';ctx.fillRect(0,0,width,26);ctx.fillRect(0,height-26,width,26)}
+ ctx.fillStyle='#f4c542';ctx.font='bold 13px system-ui';ctx.textAlign='left';
+ ctx.fillText(`${match.blocks.length} blocos · camada ${match.layer+1}`,12,20);
+ return true;
+}

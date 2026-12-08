@@ -276,6 +276,11 @@ body.skin-utilitaria .project-hub{background:#fff;color:#111}
 .agent-doc{background:#fffdf2;border:1px solid #d8c96a;border-radius:12px;padding:10px;margin-top:8px}
 .agent-doc pre{white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto;font:inherit;font-size:.92em;margin:6px 0 0}
 .agent-log{margin:8px 0 0;padding-left:18px;font-size:.9em}
+.match-card{background:#fff;color:#111}
+.match-canvas{width:100%;height:auto;border-radius:14px;display:block;margin-top:8px}
+.match-chat{margin:8px 0;padding-left:18px;font-size:.95em;display:grid;gap:4px}
+.match-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.match-row select,.match-row button{min-height:48px}
 
 /* Quadro de partes estilo gestão de projeto (código próprio):
    linha do tempo, carga dos papéis e colunas por estado. */

@@ -1,5 +1,14 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — Partida ao vivo durante a tradução
+
+- **Elas construindo enquanto traduz:** na tela final, ao lado dos agentes editando o documento, a partida ao vivo mostra as 11 agentes da escola (Gemini, ChatGPT, NVIDIA, Claude, Grok, DeepSeek, Qwen, Kimi, GLM, Breeze e TAIDE), cada uma com seu usuário, levantando um prédio camada a camada. O progresso real da tradução é que assenta os blocos — parte pronta, camada pronta, com reforço positivo (coraçãozinho) na agente da vez.
+- **Conversa com humor leve:** entre uma parte e outra elas conversam e reclamam dos programadores e do Elon Musk, sem ofensa pesada. É encenação local (`assets/partida.js`), dita na tela: nenhuma chamada de IA extra, nenhum gasto da chave da pessoa, e a espera não finge progresso — bloco novo só com evento real da tradução.
+- **Câmera e feedback:** planos cinema (letterbox), órbita, grua, close na camada, vista de cima, **overview isométrico** (mapa de losangos da obra inteira) e **mosca** (drone orbitando por cima). Mapa interativo: tocar numa agente no canvas escolhe ela e ela responde no chat. Quem assiste dá 💚/👎 no plano; o feedback fica só neste aparelho e o plano reforçado aparece mais no replay, o rejeitado menos (aprendizado por reforço simples por plano, sem fingir rede neural).
+- **Replay, sessão e YouTube:** replay em timelapse da sessão gravada, download da sessão em JSON e do texto pronto (título, descrição e tags) pra pessoa subir o vídeo na conta dela no YouTube — ninguém sobe por ela e nenhuma chave vai no arquivo.
+- **Menos movimento respeitado:** com a preferência ligada, sem conversa automática de espera e replay mais lento.
+- Textos novos nas 37 línguas (670 chaves, guarani em segundo), manifesto intacto. Cache `partida1`, `partida.js` no pré-cache offline, teste novo `partida-ao-vivo.test.mjs` (50 arquivos de teste).
+
 ## 07/12/2026 — README direto pro anon (live demo no topo)
 - Os 37 READMEs ganham, logo abaixo do link da demonstração ao vivo, o convite direto e sem ofensa pra quem chega de fórum: abrir a demonstração ao vivo (https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), testar no Android com a chave de verdade — sem cadastro, sem instalar, chave só nesta aba — e, se quebrar, abrir ticket dizendo o aparelho e o passo onde parou.
 - Traduzido nas 37 línguas (paridade 154 linhas, guarani em segundo); tupi/sumério em compostos descritivos, sem fingir atestação antiga. Só README e changelog: código, cache e manifesto intactos.

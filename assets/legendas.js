@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=api-fix5';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=api-fix5';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=partida1';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=partida1';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=api-fix5';
+export { isSubtitleFile } from './tipos.js?v=partida1';
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
