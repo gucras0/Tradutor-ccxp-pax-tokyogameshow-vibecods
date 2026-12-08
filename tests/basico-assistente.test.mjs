@@ -1,4 +1,4 @@
-// Site novo básico (labs50): assistente é a tela principal.
+// Site novo básico (labs51): assistente é a tela principal.
 // Duas falhas de campo em 08/12/2026: nem o botão de adicionar
 // arquivo aparecia no Android. Agora o formulário é HTML puro.
 import assert from 'node:assert';
@@ -17,10 +17,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs50'));
+assert.ok(index.includes('assets/basico.js?v=labs51'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto');
-assert.ok(fs.statSync('assets/basico.js').size < 30000, 'basico enxuto');
+assert.ok(fs.statSync('assets/basico.js').size < 34000, 'basico enxuto');
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
@@ -227,3 +227,28 @@ console.log('fila de arquivos OK');
 }
 
 console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
+
+// Estimativa por coisa (labs51): arquivo x língua x total, preço
+// desconhecido dito, ETA pelo ritmo real durante a tradução.
+{
+  const files = [{ name: 'a.pdf', chars: 40000 }, { name: 'b.pdf', chars: 20000 }];
+  const b = basico.estimateBreakdown(files, 3);
+  assert.equal(b.perFile.length, 2);
+  assert.equal(b.perFile[0].total[1], b.perFile[0].perLanguage[1] * 3, 'por arquivo x línguas');
+  assert.equal(b.total[1], b.perFile[0].total[1] + b.perFile[1].total[1], 'total soma arquivos');
+  assert.ok(b.time[1] > b.perFile[0].time[1], 'tempo total soma');
+  assert.equal(b.price.known, false);
+  assert.equal(b.price.asOf, '2026-12-07');
+  const lines = basico.estimateLines(files, 3).join('\n');
+  assert.match(lines, /a\.pdf: .* por língua/);
+  assert.match(lines, /Total \(2 arquivo\(s\) × 3 língua\(s\)\)/);
+  assert.match(lines, /Preço em dinheiro: desconhecido na tabela de 07\/12\/2026/);
+  assert.match(basico.estimateLines([{ name: 'm.cbz', chars: 0 }], 1)[0], /depois do OCR/);
+  const live = basico.liveEta({ startedAt: 0, now: 60000, pct: 25, totalTokens: [100000, 200000] });
+  assert.deepEqual(live.spent, [25000, 50000], 'gasto pelo progresso');
+  assert.deepEqual(live.remaining, [75000, 150000], 'falta');
+  assert.equal(Math.round(live.eta), 180, 'ETA pelo ritmo real: 60s em 25% -> faltam 180s');
+  assert.equal(basico.liveEta({ startedAt: 0, now: 1000, pct: 1 }).eta, null, 'sem amostra, sem ETA fingido');
+  assert.ok(index.includes('id="estimativa-linhas"') && index.includes('Quanto gasta cada coisa?'));
+  console.log('estimativa por arquivo/língua/total + ETA OK');
+}

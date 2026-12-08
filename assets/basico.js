@@ -1,6 +1,4 @@
-// Tradutor básico de 1 clique (labs49).
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs50';
-
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs51';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -9,15 +7,13 @@ export function detectKind(name = '') {
   return null;
 }
 export const KIND_LABEL = { livro: 'livro PDF', manga: 'mangá/comics', legenda: 'legenda', texto: 'texto' };
-
 export function validateBasic({ bookName = '', key = '' } = {}) {
   if (!bookName) return 'Primeiro toque em “Adicionar o arquivo”.';
-  if (!detectKind(bookName)) return 'Esse arquivo eu não traduzo em 1 clique. Entra: livro PDF, mangá CBZ/imagens, legenda SRT/VTT/ASS, texto/Markdown.';
+  if (!detectKind(bookName)) return 'Esse arquivo não traduzo em 1 clique. Entra: PDF, mangá CBZ/imagens, legenda, texto.';
   if (!String(key).trim()) return 'Cole sua chave de IA. Sem chave, pegue uma grátis no Google AI Studio.';
   if (!detectProvider(key)) return 'Não reconheci essa chave. Confira se colou inteira — ou force a empresa com prefixo, ex.: gemini:SUA_CHAVE.';
   return '';
 }
-
 export function keyEntry(raw = '') {
   const provider = detectProvider(raw);
   const { key } = stripProviderHint(raw);
@@ -38,7 +34,6 @@ export function keyOptions(entries = []) {
   return { provider: first?.provider, apiKey: first?.apiKey, endpoint: first?.endpoint,
     alternates: rest.map(e => ({ provider: e.provider, apiKey: e.apiKey, endpoint: e.endpoint })) };
 }
-
 export async function glossaryFromTraining(api, file, onStage = () => {}) {
   if (!file) return [];
   onStage('Lendo a carga de treinamento…');
@@ -50,14 +45,12 @@ export async function glossaryFromTraining(api, file, onStage = () => {}) {
   const parsed = api.parseGlossary(text);
   return parsed.length ? parsed : api.glossaryTermsFromReference(text, file.name);
 }
-
 export function estimateTokens(chars = 0, languages = 1) {
   const per = [Math.round(chars / 4 * 1.8), Math.round(chars / 3 * 2.4)];
   return { perLanguage: per, total: [per[0] * languages, per[1] * languages] };
 }
 export const formatTokens = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' milhões'
   : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n);
-
 export function estimateTime(chars = 0, languages = 1) {
   const parts = Math.max(1, Math.ceil(chars / 20000));
   const rounds = Math.ceil(parts / 2) * Math.max(1, languages);
@@ -66,20 +59,52 @@ export function estimateTime(chars = 0, languages = 1) {
 export const formatTime = seconds => seconds < 90 ? Math.round(seconds) + 's'
   : seconds < 5400 ? Math.round(seconds / 60) + ' min'
   : (seconds / 3600).toFixed(1).replace('.', ',') + ' h';
-
+export const PRICE_AS_OF = '2026-12-07';
+export function estimateBreakdown(files = [], languages = 1) {
+  const langs = Math.max(1, languages);
+  const perFile = files.map(f => {
+    const t = estimateTokens(f.chars || 0, langs);
+    return { name: f.name, chars: f.chars || 0, perLanguage: t.perLanguage,
+      total: t.total, time: estimateTime(f.chars || 0, langs) };
+  });
+  const sum = (pick, i) => perFile.reduce((n, f) => n + pick(f)[i], 0);
+  return { languages: langs, perFile,
+    total: [sum(f => f.total, 0), sum(f => f.total, 1)],
+    time: [sum(f => f.time, 0), sum(f => f.time, 1)],
+    price: { known: false, asOf: PRICE_AS_OF } };
+}
+const faixa = r => `${formatTokens(r[0])}–${formatTokens(r[1])} tokens`;
+export function estimateLines(files = [], languages = 1) {
+  const b = estimateBreakdown(files, languages);
+  const lines = b.perFile.map(f => f.chars
+    ? `📕 ${f.name}: ${faixa(f.perLanguage)} por língua` +
+      (b.languages > 1 ? ` · ${faixa(f.total)} nas ${b.languages} línguas` : '') +
+      ` · tempo ~${formatTime(f.time[0])}–${formatTime(f.time[1])}`
+    : `📕 ${f.name}: estimativa depois de ler (mangá: depois do OCR)`);
+  if (b.perFile.length > 1 || b.languages > 1)
+    lines.push(`Total (${b.perFile.length} arquivo(s) × ${b.languages} língua(s)): ${faixa(b.total)} · tempo ~${formatTime(b.time[0])}–${formatTime(b.time[1])}, depende da sua IA.`);
+  lines.push('Preço em dinheiro: desconhecido na tabela de 07/12/2026 — estimo só os tokens. / Price: unknown in the 2026-12-07 table; tokens only.');
+  return lines;
+}
+export function liveEta({ startedAt = 0, now = Date.now(), pct = 0, totalTokens = [0, 0] } = {}) {
+  const elapsed = Math.max(0, (now - startedAt) / 1000);
+  const frac = Math.min(1, Math.max(0, pct / 100));
+  return { elapsed,
+    spent: totalTokens.map(n => Math.round(n * frac)),
+    remaining: totalTokens.map(n => Math.round(n * (1 - frac))),
+    eta: frac >= 0.05 && elapsed >= 3 && frac < 1 ? elapsed / frac * (1 - frac) : null };
+}
 export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary, preTranslations }, hooks = {}) {
   const { onStage = () => {}, signal } = hooks;
   const { provider, apiKey: cleanKey, endpoint, alternates } = keyOptions(keys?.length ? keys : collectKeys([key]));
-
   onStage('Extraindo o texto do livro…', 0);
   const doc = preDoc || await api.extractPdfDocument(book, { signal,
     onProgress: p => onStage('Extraindo o texto do livro…', p?.page && p?.total ? Math.round(p.page / p.total * 15) : 0,
       p?.page ? `Página ${p.page} de ${p.total}` : '')
   });
-  if (!doc.pages.some(p => p.trim())) throw new Error('Não achei texto nesse PDF. Se for livro escaneado (foto das páginas), ele precisa de OCR antes.');
+  if (!doc.pages.some(p => p.trim())) throw new Error('Sem texto nesse PDF — escaneado precisa de OCR antes.');
   const glossary = preGlossary || await glossaryFromTraining(api, training, s => onStage(s, 16));
   const project = api.createProject({ pages: doc.pages, glossary, pdfName: book.name });
-  // prontas e o motor pula — sem regastar chave nelas.
   (preTranslations || []).forEach((text, i) => {
     if (text && project.parts[i]) project.parts[i].translation = text;
   });
@@ -102,7 +127,6 @@ export async function translateBasic(api, { book, training, key, keys, language,
   onStage('Pronto!', 100, `${totalPages} páginas traduzidas para ${language}`);
   return { pdfBytes, project };
 }
-
 export async function translateManyBasic(api, { book, training, key, keys, languages, doc, glossary }, hooks = {}) {
   const { onStage = () => {}, signal } = hooks;
   const files = [], failures = [];
@@ -124,8 +148,6 @@ export async function translateManyBasic(api, { book, training, key, keys, langu
   if (failures.length) files.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
   return { zipBytes: api.createZip(files), files: files.map(f => f.name), failures };
 }
-
-// já terminou. Falha num arquivo não mata os outros.
 export async function runQueue(items = [], runOne, { signal, onItem = () => {} } = {}) {
   const outs = [], failures = [];
   for (let i = 0; i < items.length; i++) {
@@ -148,7 +170,6 @@ export function mergeGlossaries(lists = []) {
   }
   return out;
 }
-
 export function progressSnapshot({ done = [], parts = {}, glossary = [], languages = [], fileNames = [] } = {}) {
   return { v: 1, savedAt: Date.now(), languages, fileNames, glossary,
     done: done.map(d => ({ cacheKey: d.cacheKey, name: d.name, type: d.type, data: d.data })),
@@ -166,14 +187,12 @@ export function snapshotBytes(snap) {
   for (const d of snap.done || []) n += d.data?.length || d.data?.byteLength || 0;
   return n;
 }
-
 export function nextStep({ hasBook = false, hasKey = false, done = false } = {}) {
   if (done) return 'Pronto! Baixa aí embaixo 👇 Quer traduzir outro? É só trocar o livro.';
   if (!hasBook) return 'Oi! Eu traduzo seu livro em 1 clique. Primeiro: coloca o livro aqui 👇';
   if (!hasKey) return 'Livro recebido! Agora cola sua chave de IA ali embaixo.';
   return 'Tudo pronto. Confere a língua e aperta Traduzir.';
 }
-
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null;
@@ -215,7 +234,7 @@ if (typeof document !== 'undefined') {
     const mb = (snapshotBytes(snap) / 1048576).toFixed(1).replace('.', ',');
     $('guardado').hidden = false;
     $('guardado-texto').textContent =
-      `Guardado neste aparelho: ${snap.done.length} arquivo(s) pronto(s), progresso de ${Object.keys(snap.parts || {}).length} tradução(ões), ~${mb} MB. Fechar a aba não perde. A chave nunca é guardada — cola de novo pra continuar.` +
+      `Guardado: ${snap.done.length} pronto(s), ${Object.keys(snap.parts || {}).length} em andamento, ~${mb} MB. Fechar a aba não perde; chave nunca guardada.` +
       (snapshotBytes(snap) > 50 * 1048576 ? ' Está grande: baixa o pronto e apaga o guardado pra liberar espaço.' : '');
   };
   $('apagar-guardado').addEventListener('click', async () => {
@@ -233,13 +252,12 @@ if (typeof document !== 'undefined') {
       savedGlossary = snap.glossary || [];
       paintGuardado(snap);
       if (snap.done.length || savedParts.size)
-        say('Achei tradução guardada. Mesmo livro + chave de novo + Traduzir: continuo sem regastar o pronto.');
+        say('Achei tradução guardada: mesmo livro + chave + Traduzir, continuo sem regastar.');
     } catch {}
   })();
   const say = text => { $('assistente').textContent = text; };
   const refresh = () => say(nextStep({
     hasBook: bookFiles.length > 0, hasKey: !!$('chave').value.trim() }));
-
   let catalog = null; const chosenCodes = new Set();
   const chosenLanguages = () => $('varias').checked
     ? (catalog || []).filter(l => chosenCodes.has(l.code)).map(l => `${l.ptName} (${l.code})`)
@@ -255,7 +273,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=labs50');
+    const mod = await import('./multilingue.js?v=labs51');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -276,21 +294,22 @@ if (typeof document !== 'undefined') {
   });
   const updateEstimate = () => {
     const langs = chosenLanguages();
-    const chars = bookFiles.reduce((n, f) => n + (charsByFile.get(f) || 0), 0);
-    if (!chars) { $('estimativa').textContent = 'Adicione o arquivo para ver a estimativa.'; return; }
-    const est = estimateTokens(chars, Math.max(1, langs.length));
-    const time = estimateTime(chars, Math.max(1, langs.length));
-    $('estimativa').textContent = langs.length
-      ? `${langs.length} língua(s) = o livro ${langs.length} vez(es). Estimativa: ${formatTokens(est.perLanguage[0])}–${formatTokens(est.perLanguage[1])} tokens por língua · total ${formatTokens(est.total[0])}–${formatTokens(est.total[1])} tokens · tempo ~${formatTime(time[0])}–${formatTime(time[1])} (depende da sua IA).`
-      : 'Marque pelo menos uma língua.';
+    if (!bookFiles.length) { $('estimativa').textContent = 'Adicione o arquivo para ver quanto gasta.'; $('estimativa-linhas').textContent = ''; return; }
+    if (!langs.length) { $('estimativa').textContent = 'Marque pelo menos uma língua para ver a estimativa.'; return; }
+    const files = bookFiles.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 }));
+    const b = estimateBreakdown(files, langs.length);
+    $('estimativa').textContent = b.total[1]
+      ? `Estimativa antes de gastar: ${faixa(b.total)} no total · tempo ~${formatTime(b.time[0])}–${formatTime(b.time[1])}. Preço: desconhecido (tabela de 07/12/2026).`
+      : 'Estimativa depois de ler o arquivo (mangá: depois do OCR dos balões).';
+    $('estimativa-linhas').textContent = estimateLines(files, langs.length).join('\n');
   };
+  $('lingua').addEventListener('change', updateEstimate);
   $('varias').addEventListener('change', () => {
     $('multi').hidden = !$('varias').checked;
     $('lingua').disabled = $('varias').checked;
     if ($('varias').checked) loadCatalog();
     updateEstimate();
   });
-
   const renderFileList = (listEl, files, icon, onRemove) => {
     listEl.innerHTML = '';
     files.forEach((file, i) => {
@@ -329,7 +348,7 @@ if (typeof document !== 'undefined') {
       say(`Recebi: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
       try {
         if (kind === 'livro') {
-          const api = await import('./api.js?v=labs50');
+          const api = await import('./api.js?v=labs51');
           const doc = await api.extractPdfDocument(book, {
             onProgress: p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`) });
           charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
@@ -337,7 +356,6 @@ if (typeof document !== 'undefined') {
         } else if (kind === 'legenda' || kind === 'texto') {
           charsByFile.set(book, (await book.text()).length);
         } else {
-          $('estimativa').textContent = 'Mangá: a estimativa só depois do OCR dos balões — cada página chama a sua IA.';
         }
       } catch (error) {
         $('erro').className = 'on';
@@ -346,7 +364,7 @@ if (typeof document !== 'undefined') {
       updateEstimate();
     }
     paintBooks(); refresh();
-    if (bookFiles.length > 1) say(`${bookFiles.length} arquivos na fila. Traduzo um por um, sem regastar. Confere a língua e aperta Traduzir.`);
+    if (bookFiles.length > 1) say(`${bookFiles.length} arquivos na fila, um por um. Confere a língua e aperta Traduzir.`);
   });
   $('carga').addEventListener('change', () => {
     const added = [...($('carga').files || [])];
@@ -388,9 +406,8 @@ if (typeof document !== 'undefined') {
   $('parar').addEventListener('click', () => {
     controller?.abort();
     $('etapa').textContent = 'Parado.';
-    say('Parei. O que terminou fica pra baixar; apertar Traduzir retoma sem regastar o pronto.');
+    say('Parei. Traduzir retoma sem regastar o pronto.');
   });
-
   $('traduzir').addEventListener('click', async () => {
     const files = [...bookFiles], book = files[0];
     const key = $('chave').value, languages = chosenLanguages();
@@ -405,7 +422,17 @@ if (typeof document !== 'undefined') {
     $('progresso').className = 'bolha on';
     controller = new AbortController();
     const logLines = [];
+    const startedAt = Date.now();
+    const estTotal = estimateBreakdown(
+      files.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 })), languages.length).total;
+    let jobIndex = 0, jobTotal = 1;
     const onStage = (stage, pct = 0, detail = '') => {
+      const globalPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
+      const live = liveEta({ startedAt, pct: globalPct, totalTokens: estTotal });
+      if (estTotal[1] && globalPct > 0 && globalPct < 100)
+        detail += ` · gasto até agora ≈ ${faixa(live.spent)} · falta ≈ ${faixa(live.remaining)}` +
+          (live.eta != null ? ` · ETA ~${formatTime(live.eta)} no ritmo atual` : ' · ETA estimando…') +
+          ` · já foram ${formatTime(live.elapsed)}`;
       $('etapa').textContent = stage;
       const line = '> ' + stage + (detail ? ' ' + detail : '');
       if (logLines[logLines.length - 1] !== line) logLines.push(line);
@@ -420,7 +447,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = await import('./api.js?v=labs50');
+      const api = await import('./api.js?v=labs51');
       const glossary = trainingFiles.length
         ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
             glossaryFromTraining(api, f, s => onStage(s, 5)))))
@@ -440,7 +467,7 @@ if (typeof document !== 'undefined') {
           return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf' };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs50');
+          const { makeSubtitles } = await import('./legendas.js?v=labs51');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -449,7 +476,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs50');
+          const { makeManga } = await import('./manga.js?v=labs51');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates,
@@ -487,8 +514,8 @@ if (typeof document !== 'undefined') {
         await saveProgress(languages, glossary, true);
         return done;
       }, { signal: controller.signal,
-        onItem: (job, i, total) => onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
-          Math.round(i / total * 95)) });
+        onItem: (job, i, total) => { jobIndex = i; jobTotal = total; onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
+          Math.round(i / total * 95)); } });
       if (!outs.length) throw new Error('Nada terminou. ' + failures.join(' · '));
       outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
       $('saidas').innerHTML = '';
@@ -534,7 +561,7 @@ if (typeof document !== 'undefined') {
       }
       $('erro').className = 'on';
       $('erro').textContent = aborted
-        ? 'Você parou. O que terminou está pra baixar; Traduzir retoma sem regastar o pronto.'
+        ? 'Você parou. O pronto está pra baixar; Traduzir retoma sem regastar.'
         : 'Não deu: ' + (error?.message || error);
       say(aborted ? 'Parei. Quando quiser, aperta Traduzir de novo.' : 'Deu um problema — olha a mensagem aqui embaixo.');
       onStage('Parado.', 0);
@@ -549,7 +576,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs50'), import('./musica.js?v=labs50')]);
+        import('./capas.js?v=labs51'), import('./musica.js?v=labs51')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -571,5 +598,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs50', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs51', { updateViaCache: 'none' }).catch(() => {}));
 }

@@ -1,3 +1,9 @@
+## labs51 — 08/12/2026
+
+- Estimativa por coisa no site básico: por arquivo, por língua e total (tokens em faixa e tempo), visível antes de gastar, detalhe em “Quanto gasta cada coisa?” sem poluir a primeira tela. Preço em dinheiro desconhecido na tabela de 07/12/2026, dito na tela — só tokens estimados.
+- Durante a tradução: gasto estimado até agora, quanto falta, ETA pelo ritmo real e tempo já ido, junto da página X/Y no terminal do assistente.
+- EN: per-file/per-language/total estimate before spending (token range + time; money price unknown in the 2026-12-07 table, said on screen), live spent/remaining/ETA from real pace while translating.
+
 ## labs50 — 08/12/2026
 
 - Parar na hora: aborta chamada em andamento e fila entre partes/línguas/arquivos, sem gastar mais chave; retomada sem regastar o pronto. Bug de legenda (import faltando) corrigido.
