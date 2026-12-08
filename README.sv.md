@@ -142,6 +142,7 @@ Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig
 - [x] Matchdagböcker: speltid per API och dess personlighet, summerad per dag och sparad bara på enheten
 - [x] Svävande bubbla 💬 med streaming av AI:er som subjektiverar; vetenskapliga referenser och FOSS förklarade i färdplanen
 - [x] API:er som Minecraft-streamers, stäng-av-stream-knapp, Adamastor-exempel (Camões, public domain)
+- [x] API-hash skapar världen (leverantör+kod, aldrig nyckeln) · uppladdning av lärarparametrar (JSON/nyckel=värde)
 - [ ] Testa en hel runda med riktig nyckel på Android, från PDF till tryckt bok
 - [ ] APK/TWA bara om det behövs; ny funktion bara om communityn ber om den
 

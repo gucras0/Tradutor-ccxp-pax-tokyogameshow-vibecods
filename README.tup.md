@@ -142,6 +142,7 @@ Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opa
 - [x] Ñembosarái ára rehegua: API ñembosarái ára ha itekove, oñembojoapy ára reheve ha oñongatu aparakápe añónte
 - [x] Bolha ovevéva 💬 streaming IA-kuéra oñe'ẽhápe; ciencia rehegua ha FOSS oñemyesakã roadmap-pe
 - [x] API-kuéra streamer Minecraft-pe, botón stream ñembogue, techapyrã Adamastor (Camões, dominio público)
+- [x] API hash ojapo yvy (provedor+kódi, araka'eve chave) · profesor parámetro ñemoĩ (JSON/chave=valor)
 - [ ] Ehecha tape opa mbokendaba añetéba ndive Android pe, PDF gui kuatia-aranduka oîembojehaíba peve
 - [ ] APK/TWA tekotevẽba ramo añó; mba'e-apopyra pyahu aty ojeruréba ramo añó
 

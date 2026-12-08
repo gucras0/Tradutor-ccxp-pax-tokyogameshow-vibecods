@@ -142,6 +142,7 @@ Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik,
 - [x] Harian pertandingan: waktu bermain per API dan kepribadiannya, dijumlah per hari dan disimpan hanya di perangkat
 - [x] Gelembung melayang 💬 streaming AI yang mensubjektivasi; referensi ilmiah dan FOSS dijelaskan di roadmap
 - [x] API sebagai streamer Minecraft, tombol matikan stream, contoh Adamastor (Camões, domain publik)
+- [x] Hash API menciptakan dunia (penyedia+kode, tak pernah kunci) · unggah parameter guru (JSON/kunci=nilai)
 - [ ] Uji putaran lengkap dengan kunci asli di Android, dari PDF hingga buku cetak
 - [ ] APK/TWA hanya jika diperlukan; fitur baru hanya jika komunitas memintanya
 

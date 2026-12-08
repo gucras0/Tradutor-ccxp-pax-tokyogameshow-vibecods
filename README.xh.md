@@ -142,6 +142,7 @@ Isayithi yazalwa kwaye yenziwa kwakhona amaxesha amaninzi ngomhla we-06/12/2026:
 - [x] Iintsuku zomdlalo: ixesha elidlaliweyo nge-API nobuntu bayo, lidibene ngemini kwaye ligcinwe kwisixhobo kuphela
 - [x] Iqamza elidadayo 💬 elisasaza ii-AI ezizenza izifundo; iimbekiselo zenzululwazi ne-FOSS zichazwe kwi-roadmap
 - [x] Ii-API njengabasasazi be-Minecraft, iqhosha lokucima usasazo, umzekelo we-Adamastor (Camões, indawo yoluntu)
+- [x] I-hash ye-API idala ihlabathi (umboneleli+ikhowudi, zange isitshixo) · ukulayisha iiparamitha zotitshala (JSON/isitshixo=ixabiso)
 - [ ] Vavanya umjikelo opheleleyo ngesitshixo sokwenyani kwi-Android, ukusuka kwi-PDF ukuya kwincwadi eshicilelweyo
 - [ ] APK/TWA kuphela ukuba kuyafuneka; inqaku elitsha kuphela ukuba uluntu liyacela
 

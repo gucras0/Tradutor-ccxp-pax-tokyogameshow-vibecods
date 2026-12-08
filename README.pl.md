@@ -142,6 +142,7 @@ Witryna narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, p
 - [x] Dzienniki meczu: czas gry na API i jej osobowość, sumowane dziennie i zapisane tylko na urządzeniu
 - [x] Pływająca bańka 💬 ze streamingiem podmiotowiejących AI; odniesienia naukowe i FOSS wyjaśnione w planie
 - [x] API jako streamerki Minecraft, przycisk wyłącz stream, przykład Adamastor (Camões, domena publiczna)
+- [x] Hash API tworzy świat (dostawca+kod, nigdy klucz) · wgrywanie parametrów nauczyciela (JSON/klucz=wartość)
 - [ ] Przetestować pełny przebieg z prawdziwym kluczem na Androidzie, od PDF do wydrukowanej książki
 - [ ] APK/TWA tylko w razie potrzeby; nowa funkcja tylko, jeśli społeczność poprosi
 

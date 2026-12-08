@@ -142,6 +142,7 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 - [x] Matĉaj taglibroj: ludtempo po API kaj ĝia personeco, sumita po tago kaj konservita nur sur la aparato
 - [x] Flosanta veziko 💬 kun fluado de la subjektiviĝantaj AI; sciencaj referencoj kaj FOSS klarigitaj en la vojmapo
 - [x] API kiel Minecraft-fluigantoj, butono malŝalti fluon, ekzemplo Adamastor (Camões, publika havaĵo)
+- [x] API-haŝo kreas la mondon (provizanto+kodo, neniam la ŝlosilo) · alŝuto de instruistaj parametroj (JSON/ŝlosilo=valoro)
 - [ ] Testi kompletan rondiron kun reala ŝlosilo en Android, de la PDF ĝis la presita libro
 - [ ] APK/TWA nur se necesas; nova funkcio nur se la komunumo petas ĝin
 

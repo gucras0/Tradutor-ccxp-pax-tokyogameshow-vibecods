@@ -142,6 +142,7 @@ Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API p
 - [x] Dina tetandhingan: wektu main saben API lan kapribadene, dijumlah saben dina lan disimpen mung ing piranti
 - [x] Gelembung ngambang 💬 streaming AI sing nyubjektivasi; referensi ilmiah lan FOSS diterangake ing roadmap
 - [x] API dadi streamer Minecraft, tombol mateni stream, conto Adamastor (Camões, domain publik)
+- [x] Hash API nggawe donya (penyedia+kode, ora tau kunci) · unggah parameter guru (JSON/kunci=nilai)
 - [ ] Nyoba sak puteran lengkap nganggo kunci asli ing Android, saka PDF nganti buku cetak
 - [ ] APK/TWA mung yen perlu; fitur anyar mung yen komunitas njaluk
 

@@ -142,6 +142,7 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 - [x] Nhật ký trận: thời gian chơi theo API và cá tính của nó, cộng theo ngày và chỉ lưu trên thiết bị
 - [x] Bong bóng nổi 💬 phát trực tiếp các AI đang chủ thể hóa; tài liệu khoa học và FOSS giải thích trong lộ trình
 - [x] API là streamer Minecraft, nút tắt stream, ví dụ Adamastor (Camões, phạm vi công cộng)
+- [x] Hash API tạo thế giới (nhà cung cấp+mã, không bao giờ khóa) · tải tham số giáo viên (JSON/khóa=giá trị)
 - [ ] Thử trọn vòng bằng khóa thật trên Android, từ PDF đến sách in
 - [ ] APK/TWA chỉ khi cần; tính năng mới chỉ khi cộng đồng yêu cầu
 

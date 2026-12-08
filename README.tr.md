@@ -142,6 +142,7 @@ Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, 
 - [x] Maç günlükleri: API başına oyun süresi ve kişiliği, güne göre toplanır ve yalnızca cihazda saklanır
 - [x] Yüzen baloncuk 💬 özneleşen yapay zekâların yayını; bilimsel referanslar ve FOSS yol haritasında açıklanır
 - [x] Minecraft yayıncıları olarak API'ler, yayını kapat düğmesi, Adamastor örneği (Camões, kamu malı)
+- [x] API karması dünyayı yaratır (sağlayıcı+kod, asla anahtar) · öğretmen parametreleri yükleme (JSON/anahtar=değer)
 - [ ] Android'de gerçek anahtarla PDF'den basılı kitaba tam turu test etmek
 - [ ] APK/TWA yalnızca gerekirse; yeni özellik yalnızca topluluk isterse
 

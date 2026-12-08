@@ -142,6 +142,7 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 - [x] Diaris da la partida: temp giugà per API e sia persunalitad, summà per di e salvà be sin l'apparat
 - [x] Bulga flottanta 💬 cun streaming da las IA che subjectiveschan; referenzas scientificas e FOSS explitgadas en la roadmap
 - [x] API sco streameras en Minecraft, buttun stizzar stream, exempel Adamastor (Camões, domini public)
+- [x] Il hash da l'API creescha il mund (proveder+code, mai la clav) · chargiar parameters dal magister (JSON/clav=valur)
 - [ ] Testar in ciclus cumplet cun in clav real sin Android, dal PDF al cudesch stampà
 - [ ] APK/TWA mo sche necessari; funcziuns novas mo sche la cuminanza las dumonda
 

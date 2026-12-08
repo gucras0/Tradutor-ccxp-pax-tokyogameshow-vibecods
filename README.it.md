@@ -142,6 +142,7 @@ Il sito è nato ed è stato rifatto più volte il 06/12/2026: MVP in HTML, API p
 - [x] Diari della partita: tempo giocato per API e sua personalità, sommato per giorno e salvato solo sul dispositivo
 - [x] Bolla fluttuante 💬 con streaming delle IA che soggettivano; riferimenti scientifici e FOSS spiegati nella roadmap
 - [x] API streamer in Minecraft, pulsante spegni stream, esempio Adamastor (Camões, pubblico dominio)
+- [x] L'hash dell'API crea il mondo (fornitore+codice, mai la chiave) · caricamento parametri del professore (JSON/chiave=valore)
 - [ ] Testare un ciclo completo con una chiave vera su Android, dal PDF al libro stampato
 - [ ] APK/TWA solo se serve; nuove funzioni solo se la comunità le chiede
 

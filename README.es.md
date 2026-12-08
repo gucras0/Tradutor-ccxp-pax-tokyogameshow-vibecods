@@ -142,6 +142,7 @@ El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API públ
 - [x] Diarias de la partida: tiempo jugado por API y su personalidad, sumado por día y guardado solo en el aparato
 - [x] Burbuja flotante 💬 con streaming de las IAs subjetivando; referencias científicas y FOSS explicados en el roadmap
 - [x] APIs streamers en Minecraft, botón apagar stream, ejemplo Adamastor (Camões, dominio público)
+- [x] El hash de la API crea el mundo (proveedor+código, nunca la clave) · subida de parámetros del profesor (JSON/clave=valor)
 - [ ] Probar una ronda completa con una clave real en Android, del PDF al libro impreso
 - [ ] APK/TWA solo si hace falta; función nueva solo si la comunidad la pide
 
