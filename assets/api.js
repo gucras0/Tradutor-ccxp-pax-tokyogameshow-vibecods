@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=labs12';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs12';
-import { createZip, bytesToBase64 } from './zip.js?v=labs12';
-import { exportDocument } from './exportar.js?v=labs12';
-import { splitChapters } from './audiolivro.js?v=labs12';
-import { AI_PROVIDERS } from './providers.js?v=labs12';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs12';
-import { srdSearchLinks } from './srd.js?v=labs12';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=labs13';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs13';
+import { createZip, bytesToBase64 } from './zip.js?v=labs13';
+import { exportDocument } from './exportar.js?v=labs13';
+import { splitChapters } from './audiolivro.js?v=labs13';
+import { AI_PROVIDERS } from './providers.js?v=labs13';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs13';
+import { srdSearchLinks } from './srd.js?v=labs13';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1413,7 +1413,7 @@ export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude
 // exportBookFormats em vez de montar o livro inteiro de novo.
 // Sem ele, comportamento de sempre: monta aqui. Retrocompatível.
 export async function exportPdfBook(project = {}, options = {}) {
-  const pdfLib = await loadPdfLib();
+  const pdfLib = options?.pdfLib || await loadPdfLib();
   const fontkit = await loadFontkit().catch(() => null);
   const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
     ? await loadHebrewFonts().catch(() => null) : null;
@@ -1460,6 +1460,52 @@ export function parseJsonArray(raw, expected = null) {
     if (!Array.isArray(parsed)) return null;
     return expected == null || parsed.length === expected ? parsed : null;
   } catch { return null; }
+}
+
+// Prévia antes de traduzir: estimativa em faixa (nunca número exato
+// fingido), teste mínimo da chave e diagramação sem tradução.
+// Nada aqui traduz: prévia/só-diagramar usam o texto original, e o
+// teste da chave é 1 chamada mínima dita na tela.
+export function estimateBookTranslation(project = {}, options = {}) {
+  const parts = project.parts || [];
+  let input = { min: 0, approx: 0, max: 0 }, output = { min: 0, approx: 0, max: 0 };
+  let costMin = 0, costMax = 0, priceKnown = parts.length > 0;
+  for (const part of parts) {
+    const est = estimateCallCost({ prompt: buildPrompt(part, project.glossary || [], options),
+      expectedOutputChars: String(part.source || '').length,
+      provider: options.provider || '', model: options.model || '', prices: options.prices });
+    for (const k of ['min', 'approx', 'max']) { input[k] += est.tokens.input[k]; output[k] += est.tokens.output[k]; }
+    if (est.costRange) { costMin += est.costRange.min; costMax += est.costRange.max; }
+    else priceKnown = false;
+  }
+  return { pages: project.pages?.length || 0, parts: parts.length,
+    chars: parts.reduce((n, part) => n + String(part.source || '').length, 0),
+    tokens: { input, output, total: { min: input.min + output.min, approx: input.approx + output.approx, max: input.max + output.max } },
+    calls: { min: parts.length, max: parts.length * 3 },
+    costRange: priceKnown ? { min: costMin, max: costMax, currency: 'USD' } : null,
+    note: priceKnown ? 'faixa estimada; preço datado pode ter mudado'
+      : 'preço desconhecido nesta tabela: só a faixa de tokens e chamadas é estimada' };
+}
+
+export async function testProviderKey(options = {}) {
+  const reply = await translateWithProvider(providerCallOptions({ ...options, temperature: 0, maxTokens: 8 }, null,
+    'Responda só: OK'));
+  return { ok: true, provider: options.provider || '', reply: String(reply || '').trim().slice(0, 40) };
+}
+
+// Só diagramar: mesmo motor de layout, texto ORIGINAL no lugar da
+// tradução, sem chave e sem chamada de IA. maxPages limita a prévia.
+export async function layoutOnlyBook(project = {}, options = {}) {
+  const maxPages = Math.max(1, Math.floor(Number(options.maxPages)) || Infinity);
+  const preview = { ...project,
+    pages: (project.pages || []).slice(0, maxPages),
+    pageSizes: (project.pageSizes || []).slice(0, maxPages),
+    layoutPages: (project.layoutPages || []).slice(0, maxPages),
+    parts: (project.parts || []).filter(part => (part.start || 1) <= maxPages)
+      .map(part => ({ ...part, translation: part.source || '' })) };
+  const pdfBytes = await exportPdfBook(preview, options);
+  return { pdfBytes, pages: preview.pages.length, preflight: preview.preflight || null,
+    layoutReport: preview.layoutReport || [] };
 }
 
 export async function makeBook(project, options = {}) {
@@ -1579,6 +1625,6 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
     englishResidueIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, translatedPages, exportPdfBook, makeBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, translatedPages, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }
