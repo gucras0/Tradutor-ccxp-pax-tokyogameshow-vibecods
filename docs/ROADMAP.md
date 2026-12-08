@@ -167,3 +167,12 @@ New ritual: while in development the product is **version 1.1**; `labsNN` is onl
 - Mascaramento reversível LGPD (opt-in, Mais opções) e TMX/TBX direto na carga de treinamento.
 
 - CSV de divergências de QA/glossário pra Excel (revisão externa labs59) e hash SHA-256 da carga/glossário exibido e registrado na auditoria.
+
+## 08/12/2026 — EPUB e MOBI no site básico (labs61)
+
+- [x] **EPUB + MOBI junto do PDF** no site básico, gerados local do mesmo documento, sem chamada extra de IA: EPUB com capa (primeira arte), capítulos no sumário, metadados, texto refluível/selecionável e RTL hebraico; MOBI validado em teste de estrutura. Tela diz em uma frase: Kindle/Kobo novo prefere EPUB, MOBI é pro Kindle antigo. / **EPUB + MOBI beside the PDF** in the basic site, generated locally with no extra AI call; new Kindle/Kobo prefers EPUB.
+- [ ] Edição bilíngue original+tradução sem chamada extra. / Bilingual edition, no extra AI call.
+- [ ] Tela “só onde deu alerta” antes do PDF final, editar na mão e regerar sem IA. / “Only where it flagged” review screen.
+- [ ] Memória da série/campanha exportável (glossário + trechos aprovados) pro próximo volume. / Exportable series memory.
+- [ ] CSV de QA + hash SHA-256 da carga na auditoria. / QA CSV + training-load hash.
+- [ ] Ponte modelo rápido/forte: página simples no rápido, escala só a que falhar na checagem local. / Fast/strong model bridge.

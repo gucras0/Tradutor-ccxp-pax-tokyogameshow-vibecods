@@ -16,12 +16,12 @@
 <h1>tradutor@livros-rpg:~$ ./traduzir</h1>
 <section class="bolha">
 <p class="quem">assistente&gt;</p>
-<p id="assistente" aria-live="polite">Oi! Traduzo em 1 clique: livro, mangá, legenda ou texto. Coloca o arquivo 👇</p>
+<p id="assistente" aria-live="polite">Oi! Traduzo em 1 clique: livro, mangá, legenda, texto. Coloca o arquivo 👇</p>
 <label class="file" for="livro"><span id="livro-nome">Adicionar o arquivo</span><input id="livro" type="file" accept=".pdf,.cbz,.zip,.png,.jpg,.jpeg,.webp,.srt,.vtt,.ass,.txt,.md" multiple></label>
 <div id="livro-lista"></div>
 </section>
 <section class="bolha">
-<p><b>Carga de treinamento</b> (livro anterior/glossário): de lá vêm os termos.</p>
+<p><b>Carga de treinamento</b> (livro anterior): de lá vêm os termos.</p>
 <label class="file" for="carga"><span id="carga-nome">Adicionar referência (opcional)</span><input id="carga" type="file" accept=".pdf,.txt,.md,.csv" multiple></label>
 <div id="carga-lista"></div>
 </section>
@@ -31,11 +31,11 @@
 <p id="chave-empresa" class="chave-empresa nota"></p>
 <div id="chaves-lista" hidden></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="check"><input id="salvar-chaves" type="checkbox" checked> Salvar as chaves neste aparelho</label><button id="apagar-chaves" class="mini" type="button" hidden>Apagar chaves salvas</button><label class="check"><input id="rapido" type="checkbox"> Modelo rápido</label></div>
-<p class="nota">Acelera: partes grandes, chaves em paralelo, trecho repetido reaproveitado.</p>
+<p class="nota">Acelera: partes grandes, chaves em paralelo, trecho repetido.</p>
 <p class="nota">Quem abrir este navegador pode usar a chave salva.</p>
 </section>
 <section class="bolha">
-<p>Para qual língua?</p>
+<p>Língua?</p>
 <select id="lingua" aria-label="Traduzir para">
 <option value="português brasileiro" selected>Português brasileiro</option>
 <option value="guarani">Guarani</option>
@@ -59,7 +59,7 @@
 <div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class="mini" type="button">Todas (386)</button><button id="marcar-nenhuma" class="mini" type="button">Nenhuma</button></div>
 <div id="multi-lista"></div>
 </div>
-<p id="estimativa" style="font-weight:700;margin:8px 0 0">Adicione o arquivo pra ver quanto gasta.</p>
+<p id="estimativa" style="font-weight:700;margin:8px 0 0">Sai PDF+EPUB+MOBI (Kindle novo: EPUB). Adicione o arquivo e veja o gasto.</p>
 <details><summary>Quanto gasta cada coisa?</summary><p id="estimativa-linhas" style="white-space:pre-line"></p></details>
 </section>
 <button id="retomar" type="button" hidden>▶ Retomar a tradução</button>
@@ -89,6 +89,6 @@
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module">import('./assets/basico.js?v=labs60').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<script type="module">import('./assets/basico.js?v=labs61').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>

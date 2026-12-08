@@ -1,8 +1,8 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=labs60';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=labs60';
+import { createZip } from './zip.js?v=labs61';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=labs61';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -175,37 +175,65 @@ export function exportDocx(doc) {
 }
 
 // ---------- EPUB (ZIP de XML, mimetype primeiro) ----------
-export function exportEpub(doc, { language = 'pt-BR', identifier } = {}) {
+export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubik's Cube Human Rights" } = {}) {
   const id = identifier || `urn:uuid:tradutor-${Math.abs([...String(doc.title || 'livro')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7))}`;
   const files = [{ name: 'mimetype', data: 'application/epub+zip' }];
-  const manifest = [], spine = [];
-  let imageIndex = 0;
+  const manifest = [], spine = [], chapters = [];
+  let imageIndex = 0, cover = null;
   doc.pages.forEach((page, i) => {
     const pageName = `pagina-${String(i + 1).padStart(3, '0')}.xhtml`;
     const images = (page.images || []).filter(img => img.bytes).map(img => {
       const ext = img.format === 'png' ? 'png' : 'jpg';
       const name = `images/arte-${++imageIndex}.${ext}`;
       files.push({ name: `OEBPS/${name}`, data: img.bytes });
-      manifest.push(`<item id="arte-${imageIndex}" href="${name}" media-type="image/${ext === 'png' ? 'png' : 'jpeg'}"/>`);
+      const isCover = !cover && i === 0;
+      if (isCover) cover = name;
+      manifest.push(`<item id="arte-${imageIndex}" href="${name}" media-type="image/${ext === 'png' ? 'png' : 'jpeg'}"${isCover ? ' properties="cover-image"' : ''}/>`);
       return `<p><img alt="Arte da página ${page.number ?? i + 1}" src="${name}"/></p>`;
     }).join('\n');
+    let headingIndex = 0;
+    const blocks = page.blocks.map(b => {
+      const html = blockHtml(b);
+      if (b.type === 'heading') {
+        const anchor = `cap-${i + 1}-${++headingIndex}`;
+        chapters.push({ href: `${pageName}#${anchor}`, label: stripInline(b.text) });
+        return html.replace(/^(<h\d)/, `$1 id="${anchor}"`);
+      }
+      return html;
+    }).join('\n');
     const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
-      `<head><title>Página ${page.number ?? i + 1}</title></head><body>${images}${page.blocks.map(b => blockHtml(b)).join('\n')}</body></html>`;
+      `<head><title>Página ${page.number ?? i + 1}</title></head><body>${images}${blocks}</body></html>`;
     files.push({ name: `OEBPS/${pageName}`, data: content });
     manifest.push(`<item id="pagina-${i + 1}" href="${pageName}" media-type="application/xhtml+xml"/>`);
     spine.push(`<itemref idref="pagina-${i + 1}"/>`);
   });
+  if (cover) {
+    files.push({ name: 'OEBPS/capa.xhtml', data: `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}"><head><title>Capa</title></head><body><p><img alt="Capa" src="${cover}"/></p></body></html>` });
+    manifest.unshift('<item id="capa" href="capa.xhtml" media-type="application/xhtml+xml"/>');
+    spine.unshift('<itemref idref="capa"/>');
+  }
+  const toc = chapters.length ? chapters
+    : doc.pages.map((page, i) => ({ href: `pagina-${String(i + 1).padStart(3, '0')}.xhtml`, label: `Página ${page.number ?? i + 1}` }));
   const nav = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
     `<head><title>Sumário</title></head><body><nav epub:type="toc"><ol>` +
-    doc.pages.map((page, i) => `<li><a href="pagina-${String(i + 1).padStart(3, '0')}.xhtml">Página ${page.number ?? i + 1}</a></li>`).join('') +
+    toc.map(c => `<li><a href="${c.href}">${escapeXml(c.label)}</a></li>`).join('') +
     `</ol></nav></body></html>`;
   files.push({ name: 'OEBPS/nav.xhtml', data: nav });
   manifest.push('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>');
+  // toc.ncx (EPUB 2) junto do nav (EPUB 3): leitor antigo acha o sumário.
+  const ncx = `<?xml version="1.0" encoding="utf-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">` +
+    `<head><meta name="dtb:uid" content="${escapeXml(id)}"/></head><docTitle><text>${escapeXml(doc.title || 'Livro traduzido')}</text></docTitle><navMap>` +
+    toc.map((c, i) => `<navPoint id="np-${i + 1}" playOrder="${i + 1}"><navLabel><text>${escapeXml(c.label)}</text></navLabel><content src="${c.href}"/></navPoint>`).join('') +
+    `</navMap></ncx>`;
+  files.push({ name: 'OEBPS/toc.ncx', data: ncx });
+  manifest.push('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>');
   const opf = `<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">` +
     `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">${escapeXml(id)}</dc:identifier>` +
-    `<dc:title>${escapeXml(doc.title || 'Livro traduzido')}</dc:title><dc:language>${escapeXml(language)}</dc:language>` +
+    `<dc:title>${escapeXml(doc.title || 'Livro traduzido')}</dc:title><dc:creator>${escapeXml(author)}</dc:creator>` +
+    `<dc:language>${escapeXml(language)}</dc:language>` +
+    (cover ? '<meta name="cover" content="arte-1"/>' : '') +
     `<meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta></metadata>` +
-    `<manifest>${manifest.join('')}</manifest><spine page-progression-direction="${dirOf(language)}">${spine.join('')}</spine></package>`;
+    `<manifest>${manifest.join('')}</manifest><spine toc="ncx" page-progression-direction="${dirOf(language)}">${spine.join('')}</spine></package>`;
   files.push({ name: 'META-INF/container.xml', data: `<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>` });
   files.push({ name: 'OEBPS/content.opf', data: opf });
   return createZip(files);

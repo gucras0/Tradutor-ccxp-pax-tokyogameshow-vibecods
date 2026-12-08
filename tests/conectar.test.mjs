@@ -6,7 +6,7 @@ const cdn=fs.readFileSync(new URL('../assets/cdn.js',import.meta.url),'utf8');
 assert.match(cdn,/cachedFont/);assert.match(cdn,/tradutor-fontes-v1/,'cache de fontes no aparelho');
 assert.match(cdn,/map\(cachedFont\)/);
 const man=JSON.parse(fs.readFileSync(new URL('../manifest.webmanifest',import.meta.url),'utf8'));
-assert.equal(man.shortcuts.length,1,'atalho PWA único: traduzir (site básico labs60)');
+assert.equal(man.shortcuts.length,1,'atalho PWA único: traduzir (site básico labs61)');
 assert.ok(man.shortcuts.every(s=>s.url.includes('atalho=')));
 assert.deepEqual(man.shortcuts.map(s=>s.url),['.?atalho=traduzir'],'atalho único Traduzir no site básico');
 // Roteamento real: o app lê ?atalho= e abre a tela certa, não a guardada.

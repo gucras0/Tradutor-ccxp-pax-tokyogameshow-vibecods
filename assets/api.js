@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs60';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs60';
-import { createZip, bytesToBase64 } from './zip.js?v=labs60';
-import { exportDocument } from './exportar.js?v=labs60';
-import { splitChapters } from './audiolivro.js?v=labs60';
-import { AI_PROVIDERS } from './providers.js?v=labs60';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs60';
-import { srdSearchLinks } from './srd.js?v=labs60';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs60';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs61';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs61';
+import { createZip, bytesToBase64 } from './zip.js?v=labs61';
+import { exportDocument } from './exportar.js?v=labs61';
+import { splitChapters } from './audiolivro.js?v=labs61';
+import { AI_PROVIDERS } from './providers.js?v=labs61';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs61';
+import { srdSearchLinks } from './srd.js?v=labs61';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs61';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1639,6 +1639,20 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
     else files.push(exportDocument(doc, format, { language: project.targetLanguage || 'pt-BR', ...options }));
   }
   return files;
+}
+
+// EPUB + MOBI do mesmo documento, local, sem chamada extra de IA.
+// Kindle/Kobo novo prefere EPUB; MOBI é pro Kindle antigo.
+const LANGUAGE_CODES = { 'português brasileiro': 'pt-BR', guarani: 'gn', 'inglês': 'en', espanhol: 'es',
+  'japonês': 'ja', hebraico: 'he', 'alemão': 'de', 'francês': 'fr', italiano: 'it', russo: 'ru',
+  'chinês': 'zh', coreano: 'ko', 'árabe': 'ar', tupi: 'tup' };
+export function exportEbooks(project = {}, { baseName = 'livro-traduzido', language = '' } = {}) {
+  const doc = buildBookDocument(project);
+  const code = LANGUAGE_CODES[String(language).toLowerCase()] || language || 'pt-BR';
+  return ['epub', 'mobi'].map(format => {
+    const f = exportDocument(doc, format, { language: code, baseName });
+    return { name: f.name, data: f.data, type: f.mime };
+  });
 }
 
 // Concordância final: motor em concordancia.js (janela inteira do sintagma).

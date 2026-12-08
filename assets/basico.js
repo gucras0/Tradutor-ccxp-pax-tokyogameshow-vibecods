@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs60';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs61';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -413,7 +413,7 @@ if (typeof document !== 'undefined') {
         const kind = detectKind(book.name);
         try {
           if (kind === 'livro') {
-            const api = await import('./api.js?v=labs60');
+            const api = await import('./api.js?v=labs61');
             const doc = await api.extractPdfDocument(book, {});
             charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
             if (!extracted) { extracted = doc; extractedFor = book; }
@@ -443,7 +443,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=labs60');
+    const mod = await import('./multilingue.js?v=labs61');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -520,7 +520,7 @@ if (typeof document !== 'undefined') {
       say(`Recebi e guardei: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
       try {
         if (kind === 'livro') {
-          const api = await import('./api.js?v=labs60');
+          const api = await import('./api.js?v=labs61');
           const doc = await api.extractPdfDocument(book, {
             onProgress: p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`) });
           charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
@@ -672,7 +672,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = await import('./api.js?v=labs60');
+      const api = await import('./api.js?v=labs61');
       const glossary = trainingFiles.length
         ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
             glossaryFromTraining(api, f, s => onStage(s, 5)))))
@@ -694,10 +694,11 @@ if (typeof document !== 'undefined') {
                 if (f) previewShown = true;
                 say(`Guardei: ${savedInfoNow().pages} página(s) prontas. Parar ou fechar não perde.` +
                   (f ? ' Prévia: “' + f.translation.replace(/<!--[^>]*-->/g, '').trim().replace(/\s+/g, ' ').slice(0, 160) + '…”' : '')); } });
-          return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf' };
+          return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf',
+            extras: api.exportEbooks(out.project, { baseName: base + '-traduzido', language }) };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs60');
+          const { makeSubtitles } = await import('./legendas.js?v=labs61');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -706,7 +707,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs60');
+          const { makeManga } = await import('./manga.js?v=labs61');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -723,7 +724,8 @@ if (typeof document !== 'undefined') {
             `parte ${p.part} de ${p.total}`) });
         const ext = /\.md$/i.test(book.name) ? '.md' : '.txt';
         return { name: base + '-traduzido' + ext,
-          data: new TextEncoder().encode(api.exportMarkdown(project)), type: 'text/plain;charset=utf-8' };
+          data: new TextEncoder().encode(api.exportMarkdown(project)), type: 'text/plain;charset=utf-8',
+          extras: api.exportEbooks(project, { baseName: base + '-traduzido', language }) };
       };
       const allManga = files.length > 1 && files.every(f => detectKind(f.name) === 'manga');
       const jobs = [];
@@ -738,7 +740,7 @@ if (typeof document !== 'undefined') {
         const name = languages.length > 1
           ? out.name.replace(/(\.[^.]+)$/, '-' + job.language.replace(/[^\p{L}\p{N}]+/gu, '-') + '$1')
           : out.name;
-        const done = { ...out, name };
+        const done = { ...out, name, lang: job.language };
         doneCache.set(cacheKey, done);
         savedParts.delete(cacheKey);
         await saveProgress(languages, glossary, true);
@@ -747,6 +749,8 @@ if (typeof document !== 'undefined') {
         onItem: (job, i, total) => { jobIndex = i; jobTotal = total; onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
           Math.round(i / total * 95)); } });
       if (!outs.length) throw new Error('Nada terminou. ' + failures.join(' · '));
+      outs.splice(0, outs.length, ...outs.flatMap(o => [o, ...(o.extras || []).map(e =>
+        ({ ...e, name: languages.length > 1 ? e.name.replace(/(\.[^.]+)$/, '-' + o.lang.replace(/[^\p{L}\p{N}]+/gu, '-') + '$1') : e.name }))]));
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
         linguas: languages, entradas: files.map(f => ({ nome: f.name, bytes: f.size })),
         saidas: outs.map(o => ({ nome: o.name, bytes: o.data?.length || 0 })),
@@ -816,7 +820,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs60'), import('./musica.js?v=labs60')]);
+        import('./capas.js?v=labs61'), import('./musica.js?v=labs61')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -838,5 +842,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs60', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs61', { updateViaCache: 'none' }).catch(() => {}));
 }

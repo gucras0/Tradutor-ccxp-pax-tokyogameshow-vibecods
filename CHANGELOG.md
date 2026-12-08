@@ -932,3 +932,7 @@ Histórico do site e do repositório, agrupado a partir dos commits reais (todos
 ## labs25 — qualidade avançada
 
 Golden do plano de diagramação, teste de caos com retomada sem repetir parte pronta, cota de disco antes de guardar offline (persist+estimate), auditoria i18n das 37 línguas e CSS lógico RTL (ar/fa/he), version skew barrado em teste, axe-lite estático, higiene de memória com cleanup no erro e botão Reparar cache do app (só CacheStorage, memória/glossário intactos). CI no GitHub Actions roda a suíte inteira a cada push. Experimental continua OFF; tradução primeiro.
+
+## labs61 — EPUB e MOBI no site básico
+
+Livro e texto traduzidos saem em PDF + EPUB + MOBI, gerados no aparelho sem chamada extra. EPUB com capa, capítulos, metadados e RTL; MOBI com estrutura validada em teste. Kindle/Kobo novo prefere EPUB.
