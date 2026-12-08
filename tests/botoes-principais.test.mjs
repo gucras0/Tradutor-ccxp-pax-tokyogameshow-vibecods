@@ -23,6 +23,6 @@ assert.ok(app.includes('state.localAsk?await state.localAsk(prompt)'), 'IA local
 assert.ok(css.includes('.more-options>summary'), 'resumo grande e tocável no Android');
 assert.ok(app.includes('Traduzir — o livro sai na outra língua'), 'botão único na tela inicial');
 assert.ok(app.includes("$('next').hidden=state.scene===0"), 'sem Continuar competindo na tela inicial');
-assert.ok(app.includes('2. Glossário e referências (opcional'),'glossário/referências na primeira página');
+assert.ok(app.includes('Carga de treinamento: referências, glossário e pares bilíngues'),'glossário/referências na primeira página');
 assert.ok(app.includes("role:'referencia'})));render()};"),'upload de referência marca Referência');
 console.log('botoes-principais ok — um caminho por tela, secundário recolhido');

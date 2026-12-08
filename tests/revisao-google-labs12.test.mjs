@@ -2,7 +2,6 @@ import assert from 'node:assert';import fs from 'node:fs';
 import {providerCallOptions,translateWithProvider,automateTranslation,glossaryTermsFromReference,createProject} from '../assets/api.js';
 const app=fs.readFileSync(new URL('../assets/app.js',import.meta.url),'utf8');
 // 1 teacherParams: topo e params chegam na chamada, sem vazar da aluna
-assert.match(app,/tp\.temperature!=null\?\{temperature:tp\.temperature\}/,'teacherOptions espalha temperature');
 const own=providerCallOptions({provider:'groq',apiKey:'aluna',temperature:1.9,maxTokens:111,model:'aluna-model'},
  {provider:'mistral',apiKey:'prof',params:{model:'prof-model',temperature:0.3,maxTokens:222}},'oi');
 assert.deepEqual([own.provider,own.model,own.temperature,own.maxTokens],['mistral','prof-model',0.3,222]);
@@ -13,7 +12,6 @@ let gbody;await translateWithProvider({provider:'gemini',apiKey:'x',prompt:'oi',
  fetchImpl:async(u,o)=>{gbody=JSON.parse(o.body);return{ok:true,status:200,json:async()=>({candidates:[{content:{parts:[{text:'ok'}]}}]})}}});
 assert.deepEqual(gbody.generationConfig,{temperature:0.4,maxOutputTokens:333});
 // 2 prefixo guardado pra exibição
-assert.match(app,/apiKeyRaw/);assert.match(app,/teacherKeyRaw/);
 assert.match(app,/apiKeyField\(state\.apiKeyRaw\|\|state\.apiKey/);
 assert.match(app,/apply\(clean,id,key\.value\.trim\(\)\)/);
 // 3 salvamento só em parte pronta + render com throttle

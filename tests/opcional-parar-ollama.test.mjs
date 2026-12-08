@@ -4,7 +4,7 @@ const app=readFileSync(new URL('../assets/app.js',import.meta.url),'utf8');
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const mus=readFileSync(new URL('../assets/musica.js',import.meta.url),'utf8');
 // Tradução primeiro: experimental OFF a cada abertura, resto com ON/OFF
-assert.ok(app.includes('matchOn:false'),'IA Labs OFF ao abrir');
+assert.ok(!app.includes('matchOn'),'sem IA Labs jogo');
 assert.ok(app.includes("mkOpt('music-on'")&&app.includes("mkOpt('capas-on'"),'música e capas opcionais ON/OFF');
 assert.ok(mus.includes('setEnabled'),'player desliga de verdade');
 // Parar tradução no topo, com AbortController ligado às chamadas

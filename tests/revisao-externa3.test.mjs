@@ -89,11 +89,9 @@ assert.ok(est.tokens.max > est.tokens.min);
 const fetchFix = async () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: '<!-- página 1 -->\n\nRole o Dado Selvagem.' }, finish_reason: 'stop' }] }) });
 const loop = await verifyFixLoop(structuredClone(project),
   { provider: 'custom', apiKey: 'aluna', model: 'm', endpoint: 'https://x.example/v1', fetchImpl: fetchFix, maxRetries: 0,
-    teacher: { provider: 'nvidia', apiKey: 'prof', reason: 'professora forte só na correção' } });
-assert.equal(loop.routing.fixer, 'professora');
-assert.equal(loop.routing.override.provider, 'nvidia');
-assert.equal(loop.routing.override.reason, 'professora forte só na correção');
-assert.ok(loop.routing.override.at, 'sobrescrita registrada com data');
+     });
+assert.equal(loop.routing.fixer, 'mesma-ia');
+assert.equal(loop.routing.override, null);
 assert.ok(loop.estimate.tokens.approx > 0);
 
 // --- SW: allSettled, i18n no pré-cache, timeout de fetch ---

@@ -1,4 +1,4 @@
-// Menu multilíngue (labs45): um livro, várias línguas marcadas, um
+// Menu multilíngue (labs47): um livro, várias línguas marcadas, um
 // ZIP com um PDF por língua. Módulo preguiçoso: só entra quando a
 // pessoa abre o menu em Mais opções — a abertura continua ~3 KB e a
 // primeira página KISS não muda (nenhum botão novo competindo).
@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=labs45';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs45';
-import { createZip } from './zip.js?v=labs45';
+import { LANGUAGES } from './idioma.js?v=labs47';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs47';
+import { createZip } from './zip.js?v=labs47';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -429,7 +429,7 @@ const projectCodes = new Set(PROJECT_LANGUAGES.map(l => l.code));
 const worldRest = WORLD_ROWS
   .map(row => { const [code, ptName, enName] = row.split('|'); return { code, name: ptName, ptName, enName }; })
   .filter(l => !projectCodes.has(l.code))
-  .sort((a, b) => a.ptName.localeCompare(b.ptName, 'pt-BR'));
+  .sort((a, b) => a.ptName.localeCompare(b.ptName, 'pt-BR', { sensitivity: 'base' }) || a.code.localeCompare(b.code));
 // Catálogo selecionável inteiro: 37 do projeto no topo + mundo.
 export const WORLD_LANGUAGES = [...PROJECT_LANGUAGES, ...worldRest];
 export const CATALOG_SOURCE = 'ISO 639-1 + extras ISO 639-2/3 embutidos (offline), 37 do projeto no topo';
@@ -489,68 +489,9 @@ export const pdfFileName = (bookName = 'livro', lang) => {
   return `${base}-${slugify(lang.code) || 'lingua'}.pdf`;
 };
 
-// Extra da escola por língua, em faixa honesta: mínimo 0 (auditoria
-// aprova tudo / correção local grátis), teto = prompt de correção de
-// toda parte, nas rodadas do loop (padrão 2). Prompt de correção ≈
-// modelo + original + tradução atual + problemas; saída ≈ original.
-// Preço: só se a tabela datada conhecer a professora; senão null.
-export function schoolExtraEstimate({ parts = [], provider = '', model = '', prices, maxRounds = 2 } = {}) {
-  const rounds = Math.max(0, Math.min(3, maxRounds));
-  let input = { min: 0, approx: 0, max: 0 }, output = { min: 0, approx: 0, max: 0 };
-  let costMax = 0, priceKnown = parts.length > 0;
-  for (const part of parts) {
-    const sourceChars = String(part.source || '').length;
-    const est = estimateCallCost({
-      prompt: 'x'.repeat(900 + sourceChars * 2),
-      expectedOutputChars: sourceChars,
-      provider, model, prices
-    });
-    for (const k of ['min', 'approx', 'max']) {
-      input[k] += est.tokens.input[k] * rounds;
-      output[k] += est.tokens.output[k] * rounds;
-    }
-    if (est.costRange) costMax += est.costRange.max * rounds; else priceKnown = false;
-  }
-  const totalMax = input.max + output.max;
-  return {
-    tokens: {
-      input: { min: 0, approx: Math.round(input.max / 2), max: input.max },
-      output: { min: 0, approx: Math.round(output.max / 2), max: output.max },
-      total: { min: 0, approx: Math.round(totalMax / 2), max: totalMax }
-    },
-    calls: { min: 0, max: parts.length * rounds },
-    costRange: priceKnown ? { min: 0, max: costMax, currency: 'USD' } : null,
-    price: { known: priceKnown, asOf: PRICE_TABLE_AS_OF }
-  };
-}
-
-const addRange = (a, b) => ({
-  min: (a?.min || 0) + (b?.min || 0),
-  approx: (a?.approx || 0) + (b?.approx || 0),
-  max: (a?.max || 0) + (b?.max || 0)
-});
-
-// Estimativa de UMA língua: base do livro (estimador existente, uma
-// vez só — a faixa por língua é a mesma porque o estimador mede
-// livro + prompt; a saída real varia por língua, dito na tela) mais
-// o extra da escola quando ela está marcada naquela língua.
-export function languageEstimate(base, schoolExtra = null) {
-  if (!base) return null;
-  if (!schoolExtra) return { ...base, school: false };
-  const costKnown = !!(base.costRange && schoolExtra.costRange);
-  return {
-    ...base, school: true,
-    tokens: {
-      input: addRange(base.tokens.input, schoolExtra.tokens.input),
-      output: addRange(base.tokens.output, schoolExtra.tokens.output),
-      total: addRange(base.tokens.total, schoolExtra.tokens.total)
-    },
-    calls: { min: base.calls.min + schoolExtra.calls.min, max: base.calls.max + schoolExtra.calls.max },
-    costRange: costKnown
-      ? { min: base.costRange.min + schoolExtra.costRange.min, max: base.costRange.max + schoolExtra.costRange.max, currency: base.costRange.currency || 'USD' }
-      : null
-  };
-}
+const addRange = (a, b) => ({ min: (a?.min || 0) + (b?.min || 0), approx: (a?.approx || 0) + (b?.approx || 0), max: (a?.max || 0) + (b?.max || 0) });
+// Estimativa de uma língua: a base, sem extra (escola removida do Tradutor).
+export function languageEstimate(base) { return base ? { ...base, school: false } : null; }
 
 // Total ao vivo das marcadas: soma das faixas, sem fingir exatidão.
 export function totalEstimate(rows = []) {
@@ -580,28 +521,45 @@ export const formatRange = range => range
 // { pdfBytes, ... } ou lança; quem chama marca o registro leve
 // (IndexedDB) e monta o ZIP. Retomar = chamar de novo só com as
 // faltantes (doneIds pulados aqui também, por segurança).
-export async function runMultiQueue(items = [], translateOne, { signal, onProgress, doneIds = new Set() } = {}) {
+export async function runMultiQueue(items = [], translateOne, { signal, onProgress, doneIds = new Set(), concurrency = 1 } = {}) {
+  // Concorrência controlada (teto 2 línguas): quem chama baixa a
+  // concorrência interna de partes para o total de chamadas à IA
+  // não passar do de antes — o ganho é diagramação/auditoria de uma
+  // língua andar enquanto a outra espera a IA. Ordem do resultado é
+  // a da lista pedida; parar não começa língua nova.
   const done = [], failed = [], skipped = [];
-  let stopped = false;
-  for (const [index, item] of items.entries()) {
-    if (doneIds.has(item.id)) { skipped.push(item); continue; }
-    if (signal?.aborted) { stopped = true; failed.push({ item, reason: 'parado pela pessoa' }); continue; }
-    onProgress?.({ phase: 'traduzindo', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
-    try {
-      const result = await translateOne(item, index);
-      done.push({ item, result });
-      onProgress?.({ phase: 'pronta', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
-    } catch (error) {
-      if (error?.code === 'aborted' || signal?.aborted) {
-        stopped = true;
-        failed.push({ item, reason: 'parado pela pessoa' });
-      } else {
-        failed.push({ item, reason: String(error?.message || error || 'falha sem detalhe') });
+  let stopped = false, cursor = 0;
+  const worker = async () => {
+    while (cursor < items.length) {
+      const index = cursor++;
+      const item = items[index];
+      if (doneIds.has(item.id)) { skipped.push({ index, item }); continue; }
+      if (signal?.aborted) { stopped = true; failed.push({ index, item, reason: 'parado pela pessoa' }); continue; }
+      onProgress?.({ phase: 'traduzindo', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
+      try {
+        const result = await translateOne(item, index);
+        done.push({ index, item, result });
+        onProgress?.({ phase: 'pronta', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
+      } catch (error) {
+        if (error?.code === 'aborted' || signal?.aborted) {
+          stopped = true;
+          failed.push({ index, item, reason: 'parado pela pessoa' });
+        } else {
+          failed.push({ index, item, reason: String(error?.message || error || 'falha sem detalhe') });
+        }
+        onProgress?.({ phase: 'falhou', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
       }
-      onProgress?.({ phase: 'falhou', index: index + 1, total: items.length, item, done: done.length, failed: failed.length });
     }
-  }
-  return { done, failed, skipped, stopped, total: items.length };
+  };
+  const lanes = Math.max(1, Math.min(2, Math.floor(Number(concurrency)) || 1));
+  await Promise.all(Array.from({ length: Math.min(lanes, items.length) }, worker));
+  const byIndex = (a, b) => a.index - b.index;
+  return {
+    done: done.sort(byIndex).map(({ item, result }) => ({ item, result })),
+    failed: failed.sort(byIndex).map(({ item, reason }) => ({ item, reason })),
+    skipped: skipped.sort(byIndex).map(({ item }) => item),
+    stopped, total: items.length
+  };
 }
 
 // Relatório estimativa × gasto registrado, por língua. "Gasto
@@ -624,7 +582,7 @@ export function multiReport({ bookName = '', rows = [], priceAsOf = PRICE_TABLE_
     ''
   ];
   for (const r of rows) {
-    lines.push(`## ${r.lang.ptName || r.lang.name} (${r.lang.code})${r.school ? ' — com escola de agentes' : ''}`);
+    lines.push(`## ${r.lang.ptName || r.lang.name} (${r.lang.code})`);
     lines.push(`- Estado: ${r.status}${r.reason ? ` — ${r.reason}` : ''}`);
     if (r.file) lines.push(`- PDF: ${r.file}`);
     if (r.estimate) lines.push(`- Estimativa antes: ${formatRange(r.estimate.tokens.total)} tokens no total (entrada ${formatRange(r.estimate.tokens.input)}, saída ${formatRange(r.estimate.tokens.output)}), ${r.estimate.calls.min}–${r.estimate.calls.max} chamadas${r.estimate.costRange ? `, custo estimado US$ ${r.estimate.costRange.min.toFixed(2)}–${r.estimate.costRange.max.toFixed(2)}` : ', preço desconhecido nesta tabela'}.`);
@@ -672,7 +630,8 @@ export function formatElapsed(ms = 0) {
 }
 export function estimateEta({ startedAt = 0, now = Date.now(), doneUnits = 0, totalUnits = 0 } = {}) {
   const elapsedMs = Math.max(0, now - startedAt);
-  if (!startedAt || doneUnits < 2 || elapsedMs < 3000 || totalUnits <= doneUnits)
+  // startedAt=0 é válido (teste/época); ausente é undefined/null
+  if (!startedAt && startedAt !== 0 || doneUnits < 2 || elapsedMs < 3000 || totalUnits <= doneUnits)
     return { elapsedMs, etaMs: null, etaMinMs: null, etaMaxMs: null, sample: doneUnits };
   const etaMs = Math.round(elapsedMs / doneUnits * (totalUnits - doneUnits));
   return { elapsedMs, etaMs, etaMinMs: Math.round(etaMs * 0.65), etaMaxMs: Math.round(etaMs * 1.6), sample: doneUnits };
@@ -688,4 +647,133 @@ export function pageTextFromTranslation(translation = '', page = 1) {
   const pattern = new RegExp(`<!-- página ${page} -->([\\s\\S]*?)(?=<!-- página \\d+ -->|$)`);
   const m = String(translation || '').match(pattern);
   return m ? m[1].trim() : '';
+}
+
+// ---- Um PDF só com todas as línguas + deixar bem leve ----
+// Quem comprime é o tratamento local neste aparelho, não a IA.
+// A IA da pessoa só ajudaria a decidir o nível a partir do uso;
+// aqui a recomendação é regra local, sem gastar chamada nenhuma.
+export const LIGHTEN_LEVELS = {
+  off: { quality: null, label: 'sem tratar' },
+  leve: { quality: null, label: 'leve (texto continua selecionável)' },
+  equilibrado: { quality: 0.72, label: 'equilibrado (página vira imagem)' },
+  bemleve: { quality: 0.5, label: 'bem leve (imagem menor, texto não selecionável)' }
+};
+export function lightenLevelForUse(use = '') {
+  const u = normalizeSearch(use);
+  if (/whats|email|e-mail|enviar|celular|leve/.test(u)) return 'bemleve';
+  if (/imprim|grafica|arquivo|qualidade/.test(u)) return 'leve';
+  return 'equilibrado';
+}
+export function estimateSinglePdf({ pages = 0, languages = 0, fileBytes = 0, lighten = 'off' } = {}) {
+  const reportPages = Math.max(1, Math.ceil(languages / 12));
+  const totalPages = languages * (pages + 1) + reportPages; // divisória por língua
+  const factor = lighten === 'bemleve' ? 0.35 : lighten === 'equilibrado' ? 0.6 : 1;
+  const perLang = Math.max(fileBytes, pages * 30000) * factor;
+  const sizeBytes = Math.round(languages * perLang + totalPages * 800);
+  return { totalPages, reportPages, sizeBytes,
+    sizeRange: { min: Math.round(sizeBytes * 0.6), max: Math.round(sizeBytes * 1.6) },
+    tooBigForPhone: sizeBytes > 300 * 1024 * 1024,
+    warning: languages > 20
+      ? `${languages} línguas de um livro inteiro é arquivo gigante e pode estourar a memória do Android. O ZIP com um PDF por língua é mais seguro.`
+      : '' };
+}
+const asciiSafe = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^\x20-\x7E]/g, '?');
+// Deixar bem leve, local: leve reescreve sem metadados; equilibrado/
+// bemleve renderiza página por página (renderPage injetado, com
+// tons de cinza opcional) e remonta em JPEG na qualidade do nível.
+// Sem renderizador, cai pro leve e diz — sem fingir redução maior.
+export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale = false, renderPage, onProgress, signal } = {}) {
+  const before = bytes.length;
+  const quality = LIGHTEN_LEVELS[level]?.quality;
+  const strip = doc => { try {
+    doc.setTitle(''); doc.setAuthor(''); doc.setSubject('');
+    doc.setKeywords([]); doc.setProducer(''); doc.setCreator('');
+  } catch {} };
+  if (!quality || !renderPage) {
+    const doc = await pdfLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+    strip(doc);
+    const out = await doc.save({ useObjectStreams: true });
+    return { bytes: out, before, after: out.length, pages: doc.getPageCount(), level: 'leve',
+      loss: 'texto continua selecionável; ganho pequeno, sem perda de qualidade',
+      note: quality && !renderPage ? 'sem renderizador neste aparelho: ficou só o tratamento leve' : '' };
+  }
+  const src = await pdfLib.PDFDocument.load(bytes, { ignoreEncryption: true });
+  const total = src.getPageCount();
+  const out = await pdfLib.PDFDocument.create(); strip(out);
+  for (let i = 0; i < total; i++) {
+    if (signal?.aborted) throw new Error('Parado por você. Nada foi baixado.');
+    const { width, height } = src.getPage(i).getSize();
+    const img = await renderPage(i, { quality, grayscale });
+    const embedded = await out.embedJpg(img.bytes);
+    out.addPage([width, height]).drawImage(embedded, { x: 0, y: 0, width, height });
+    try { onProgress?.({ done: i + 1, total }); } catch {}
+  }
+  const outBytes = await out.save({ useObjectStreams: true });
+  return { bytes: outBytes, before, after: outBytes.length, pages: total, level,
+    loss: grayscale
+      ? 'página vira imagem em tons de cinza: cor se perde e texto deixa de ser selecionável'
+      : 'página vira imagem: texto deixa de ser selecionável e detalhe fino pode borrar',
+    note: outBytes.length >= before ? 'não diminuiu: este PDF já estava enxuto' : '' };
+}
+// Um PDF só: divisória por língua (nome + código), tradução em
+// sequência, relatório no fim e marcadores por língua. Página por
+// página na cópia; parar não perde as traduções prontas (quem chama
+// guarda donePdfs e oferece o ZIP).
+export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], report = '', onProgress, signal } = {}) {
+  if (!done.length) throw new Error('Nenhuma língua pronta para montar o PDF único.');
+  const out = await pdfLib.PDFDocument.create();
+  const font = await out.embedFont(pdfLib.StandardFonts.HelveticaBold);
+  const font2 = await out.embedFont(pdfLib.StandardFonts.Helvetica);
+  const marks = [];
+  for (const { item, result } of done) {
+    if (signal?.aborted) throw new Error('Parado por você. As traduções prontas ficam guardadas; baixe o ZIP.');
+    const src = await pdfLib.PDFDocument.load(result.pdfBytes, { ignoreEncryption: true });
+    const first = src.getPage(0)?.getSize() || { width: 595, height: 842 };
+    marks.push({ title: `${item.lang.ptName || item.lang.name} (${item.lang.code})`, pageIndex: out.getPageCount() });
+    const div = out.addPage([first.width, first.height]);
+    div.drawText(asciiSafe(item.lang.ptName || item.lang.name), { x: 56, y: first.height - 140, size: 30, font });
+    div.drawText(asciiSafe(`(${item.lang.code})  ·  ${asciiSafe(bookName)}`), { x: 56, y: first.height - 180, size: 14, font: font2 });
+    const copied = await out.copyPages(src, src.getPageIndices());
+    copied.forEach(p => out.addPage(p));
+    try { onProgress?.({ lang: item.lang.code, pages: out.getPageCount() }); } catch {}
+  }
+  // relatório no fim, texto simples paginado
+  const lines = String(report || '').split('\n');
+  for (let i = 0; i < lines.length; i += 52) {
+    const page = out.addPage([595, 842]);
+    lines.slice(i, i + 52).forEach((line, j) =>
+      page.drawText(asciiSafe(line).slice(0, 110), { x: 48, y: 790 - j * 14, size: 9, font: font2 }));
+  }
+  marks.push({ title: 'Relatorio / Report', pageIndex: out.getPageCount() - Math.max(1, Math.ceil(lines.length / 52)) });
+  // marcadores (outline) por língua, via objetos do catálogo
+  try {
+    const { PDFName, PDFNumber, PDFString, PDFArray, PDFDict } = pdfLib;
+    const ctx = out.context;
+    const outlineRef = ctx.nextRef();
+    const itemRefs = marks.map(() => ctx.nextRef());
+    marks.forEach((m, i) => {
+      const dest = PDFArray.withContext(ctx);
+      dest.push(out.getPage(m.pageIndex).ref);
+      dest.push(PDFName.of('Fit'));
+      const dict = PDFDict.withContext(ctx);
+      dict.set(PDFName.of('Title'), PDFString.of(asciiSafe(m.title)));
+      dict.set(PDFName.of('Parent'), outlineRef);
+      dict.set(PDFName.of('Dest'), dest);
+      if (i > 0) dict.set(PDFName.of('Prev'), itemRefs[i - 1]);
+      if (i < marks.length - 1) dict.set(PDFName.of('Next'), itemRefs[i + 1]);
+      ctx.assign(itemRefs[i], dict);
+    });
+    const odict = PDFDict.withContext(ctx);
+    odict.set(PDFName.of('Type'), PDFName.of('Outlines'));
+    odict.set(PDFName.of('First'), itemRefs[0]);
+    odict.set(PDFName.of('Last'), itemRefs[itemRefs.length - 1]);
+    odict.set(PDFName.of('Count'), PDFNumber.of(marks.length));
+    ctx.assign(outlineRef, odict);
+    out.catalog.set(PDFName.of('Outlines'), outlineRef);
+    out.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
+  } catch { /* sem marcadores o PDF continua válido; divisórias ficam */ }
+  const bytes = await out.save({ useObjectStreams: true });
+  return { bytes, pages: out.getPageCount(), bookmarks: marks.length };
 }

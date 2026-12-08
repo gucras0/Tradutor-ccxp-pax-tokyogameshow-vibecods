@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs45';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs45';
-import { createZip, bytesToBase64 } from './zip.js?v=labs45';
-import { exportDocument } from './exportar.js?v=labs45';
-import { splitChapters } from './audiolivro.js?v=labs45';
-import { AI_PROVIDERS } from './providers.js?v=labs45';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs45';
-import { srdSearchLinks } from './srd.js?v=labs45';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs45';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs47';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs47';
+import { createZip, bytesToBase64 } from './zip.js?v=labs47';
+import { exportDocument } from './exportar.js?v=labs47';
+import { splitChapters } from './audiolivro.js?v=labs47';
+import { AI_PROVIDERS } from './providers.js?v=labs47';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs47';
+import { srdSearchLinks } from './srd.js?v=labs47';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs47';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -166,12 +166,33 @@ export function normalizeGlossary(glossary = []) {
   })).filter(term => term.original && term.translation);
 }
 
-export function makeParts(pages = [], pagesPerPart = 5) {
+// Parte pelo tamanho do texto, não por páginas fixas: página rala
+// (1.200 caracteres) em parte de 5 virava chamada pequena e lenta —
+// campo: "ainda na página 30 depois de muito tempo". Orçamento de
+// ~20 mil caracteres (saída ~5 mil tokens, folga nos tetos usuais),
+// teto de 10 páginas por parte; página densa entra em parte menor e
+// não trunca. pagesPerPart explícito continua exato (testes/uso fino).
+export const PART_CHAR_BUDGET = 20000;
+export const PART_MAX_PAGES = 10;
+export function makeParts(pages = [], pagesPerPart) {
   if (!Array.isArray(pages)) throw new TypeError('pages deve ser uma lista de textos, um por página.');
-  const per = Math.max(1, Number(pagesPerPart) || 5);
+  const groups = [];
+  if (pagesPerPart != null) {
+    const per = Math.max(1, Number(pagesPerPart) || 5);
+    for (let i = 0; i < pages.length; i += per) groups.push([i, pages.slice(i, i + per)]);
+  } else {
+    let start = 0, chars = 0;
+    for (let i = 0; i < pages.length; i++) {
+      const len = String(pages[i] || '').length;
+      if (i > start && (chars + len > PART_CHAR_BUDGET || i - start >= PART_MAX_PAGES)) {
+        groups.push([start, pages.slice(start, i)]); start = i; chars = 0;
+      }
+      chars += len;
+    }
+    if (start < pages.length) groups.push([start, pages.slice(start)]);
+  }
   const parts = [];
-  for (let i = 0; i < pages.length; i += per) {
-    const slice = pages.slice(i, i + per);
+  for (const [i, slice] of groups) {
     parts.push({
       index: parts.length,
       start: i + 1,
@@ -200,7 +221,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
-  return `Traduza o trecho abaixo de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir e sem inventar termos.\n\nHierarquia de fontes:\n1. Original manda no sentido.\n2. Livro oficial traduzido e suplementos oficiais mandam na terminologia.\n3. Glossário do usuário vem depois.\n4. Notas de trabalho são a fonte mais fraca.\n\nRegras:\n- Em conflito, a fonte mais alta vence; no Savage Worlds, o SWADE PT-BR vence glossário colado.\n- Verifique o termo no contexto exato; busca solta não é prova.\n- Termo sem fonte fica provisório e marcado, nunca inventado como oficial.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos substituídos.\n- Responda só com a tradução em Markdown.\n\nGlossário:\n${glossaryText}\n\nTrecho:\n${part.source}`;
+  return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem fonte fica provisório e marcado. Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
 
 // Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
@@ -267,7 +288,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
   };
 }
 
-export function createProject({ pages = [], glossary = [], pagesPerPart = 5, pdfName = '', restricted = false, localOnly = false } = {}) {
+export function createProject({ pages = [], glossary = [], pagesPerPart, pdfName = '', restricted = false, localOnly = false } = {}) {
   const normalizedGlossary = normalizeGlossary(glossary);
   return {
     api: API_NAME,
@@ -1251,7 +1272,7 @@ export function estimateLoopCost(project = {}, options = {}) {
   const failing = (project.parts || []).map((part, index) => ({ part, index,
     issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues : [] }))
     .filter(item => item.issues.length);
-  const fixer = options.teacher?.provider ? options.teacher : options;
+  const fixer = options;
   const perCall = failing.map(item => estimateCallCost({
     prompt: buildFixPrompt(item.part, item.issues, project.glossary || [], options),
     provider: fixer.provider || '', model: fixer.model || '', prices: options.prices || MODEL_PRICES }));
@@ -1290,11 +1311,8 @@ export async function verifyFixLoop(project, options = {}) {
   rounds.push({ round: 0, phase: 'local', issues: totalIssues(current), aiCalls: 0 });
   for (let round = 1; round <= maxRounds; round++) {
     const failing = current.filter(item => item.issues.length);
-    if (!failing.length) break;
-    // Escola de agentes: a aluna (provider/apiKey) traduziu; quem
-    // corrige no loop é a professora (options.teacher), se ligada.
-    // Sem escola, a mesma IA corrige — comportamento de sempre.
-    const fixer = options.teacher?.provider && (options.teacher?.apiKey || AI_PROVIDERS[options.teacher.provider]?.noKey) ? options.teacher : options;
+    if (!failing.length) { options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: 0 }); break; }
+    const fixer = options; // uma chave só
     if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) break;
     // Soberania: livro restrito/só local não vai pra IA online nem
     // na correção. IA local (sem chave, localhost) continua valendo.
@@ -1303,14 +1321,23 @@ export async function verifyFixLoop(project, options = {}) {
       rounds.push({ round, phase: 'soberania', issues: totalIssues(current), aiCalls: 0, blocked: true });
       break;
     }
-    let improved = 0;
-    for (const item of failing) {
+    // Só problema real gasta chamada: marcador faltando, termo
+    // proibido/obrigatório, tradução curta, número perdido. Fuzzy,
+    // resíduo e concordância já passaram pela correção local grátis
+    // (rodada 0) e ficam no relatório — não chamam a IA de novo.
+    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Números do original/.test(i));
+    const toFix = failing.filter(serious);
+    if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
+    let improved = 0, abortErr = null, fixCursor = 0;
+    const fixWorker = async () => {
+     while (!abortErr && fixCursor < toFix.length) {
+      const item = toFix[fixCursor++];
       const part = project.parts[item.index];
       options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length });
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
       try { fixed = await translateWithProvider(providerCallOptions(options, fixer, prompt)); aiCalls++; }
-      catch (err) { aiCalls++; if (err?.code === 'aborted') throw err; continue; }
+      catch (err) { aiCalls++; if (err?.code === 'aborted') { abortErr = err; break; } continue; }
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };
       const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues;
@@ -1318,7 +1345,10 @@ export async function verifyFixLoop(project, options = {}) {
         part.translation = fixed;
         improved++;
       }
-    }
+     }
+    };
+    await Promise.all(Array.from({ length: Math.min(2, toFix.length) }, fixWorker));
+    if (abortErr) throw abortErr; // parar é parar: nada novo começa
     uniformizeProject(project);
     finalConcordanceCheck(project);
     current = auditParts();
@@ -1328,15 +1358,11 @@ export async function verifyFixLoop(project, options = {}) {
   const issues = current.flatMap(item => item.issues.map(issue => `Parte ${item.index + 1}: ${issue}`));
   // Motivo do roteamento registrado: professora ligada é sobrescrita
   // da pessoa sobre a IA que traduziu; sem escola, a mesma IA corrige.
-  const teacherOverride = options.teacher?.provider
-    ? { provider: options.teacher.provider, model: options.teacher.model || null,
-        reason: options.teacher.reason || 'escola de agentes ligada pela pessoa', at: new Date().toISOString() }
-    : null;
+  const teacherOverride = null;
   project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, maxRounds, issues,
     estimate: estimateLoopCost(project, options),
-    routing: { fixer: teacherOverride ? 'professora' : 'mesma-ia',
-      reason: teacherOverride ? 'professora corrige só o que a auditoria apontou'
-        : 'sem escola ligada: a IA que traduziu corrige',
+    routing: { fixer: 'mesma-ia',
+      reason: 'uma chave só: a IA que traduziu corrige o problema sério',
       override: teacherOverride } };
   return project.verifyFix;
 }
@@ -1367,6 +1393,10 @@ export async function automateTranslation(project, options = {}) {
     if (!options.provider) throw new Error(`Faltam ${pending.length} parte(s) sem tradução e nenhuma IA foi escolhida: cole uma chave, use IA local ou importe um pack comunitário que cubra o livro.`);
   }
   const concurrency = Math.max(1, Math.min(3, Math.floor(Number(options.concurrency)) || 2));
+  // Trecho idêntico repetido no livro (caixa, tabela, cabeçalho de
+  // capítulo) traduz uma vez só nesta execução: a segunda parte
+  // reaproveita a promessa, sem gastar chamada nem tempo de novo.
+  const repeated = new Map();
   let cursor = 0, failure = null;
   const worker = async () => {
     while (!failure && cursor < pending.length) {
@@ -1392,7 +1422,9 @@ export async function automateTranslation(project, options = {}) {
             return a.trim() + '\n\n' + b.trim();
           }
         };
-        const translation = await translateChunk(part.source);
+        let translation;
+        if (repeated.has(part.source)) translation = await repeated.get(part.source);
+        else { const p = translateChunk(part.source); repeated.set(part.source, p); translation = await p; }
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
         const saved = setTranslation(project, index, translation);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };

@@ -246,3 +246,5 @@ A jazz band that makes CARNAVAL music and RPG LET'S PLAY coloring books — a ma
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+
+> **Core:** file, language, your key (optional reserve) and one button; while translating, only the progress window. Everything else lives under More options. No public key — create a free one, see the no-key example, or use local Ollama.

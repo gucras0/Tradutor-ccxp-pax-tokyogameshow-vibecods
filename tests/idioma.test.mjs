@@ -16,14 +16,14 @@ assert.equal(normalizeLanguage('ms-MY'), 'ms');
 assert.equal(normalizeLanguage('xx-YY'), 'xx' === 'xx' ? null : null);
 
 // Prioridade: ?lang= do botão > escolha guardada > sistema > pt-BR
-assert.equal(detectLanguage({ search: '?lang=ja', stored: 'es', languages: ['en-US'] }), 'ja');
+assert.equal(detectLanguage({ search: '?lang=ja', stored: 'es', languages: ['en-US'] }), 'es', 'escolha guardada manda sobre ?lang=');
 assert.equal(detectLanguage({ search: '', stored: 'es', languages: ['en-US'] }), 'es');
 assert.equal(detectLanguage({ search: '', stored: null, languages: ['fr-FR', 'en'] }), 'fr');
 assert.equal(detectLanguage({}), 'pt-BR');
 // Fugiu das 37: código volta para a reserva do Google Tradutor
 assert.equal(detectLanguage({ languages: ['ca-ES', 'en'] }), 'en', 'uma das 37 na lista vence a reserva');
 assert.equal(detectLanguage({ languages: ['ca-ES'] }), 'ca', 'fora das 37: reserva');
-assert.equal(detectLanguage({ stored: 'ca', languages: ['gn'] }), 'gn');
+assert.equal(detectLanguage({ stored: 'ca', languages: ['gn'] }), 'ca', 'escolha guardada fora das 37 também fica');
 assert.equal(detectLanguage({ search: '?lang=qu', languages: ['en'] }), 'qu');
 assert.ok(isOwnLanguage('tup') && isOwnLanguage('sux') && isOwnLanguage('ms'));
 assert.ok(isOwnLanguage('gn') && isOwnLanguage('zh-TW') && !isOwnLanguage('ca'));
@@ -53,10 +53,10 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 // Página funcional: entra no idioma do sistema, dicionário próprio
-assert.match(app, /from '\.\/idioma\.js\?v=labs45'/);
+assert.match(app, /from '\.\/idioma\.js\?v=labs47'/);
 assert.match(app, /applyLanguage\(detectLanguage\(\{search:location\.search/);
 assert.match(app, /languages:navigator\.languages/);
-assert.match(app, /dict=await loadDictionary\(code\)/);
+assert.ok(app.includes('await loadDictionary(code)')); assert.ok(app.includes('languageSeq'), 'token anti-corrida de idioma');
 assert.match(app, /t\('scene'\+/);
 assert.match(app, /\$\('language'\)\.onchange=/);
 assert.match(app, /uniao\.href=`funcionalidades\.html\?lang=\$\{code\}`/);
@@ -68,7 +68,7 @@ assert.match(idioma, /if\(isOwnLanguage\(code\)\)\{removeGoogleFallback\(\{doc,l
 // Página sem história: seletor, data-i18n, mesmo idioma, volta levando
 assert.match(page, /<select id="language"/);
 assert.match(page, /data-i18n="f1"/);
-assert.match(page, /from '\.\/assets\/idioma\.js\?v=labs45'/);
+assert.match(page, /from '\.\/assets\/idioma\.js\?v=labs47'/);
 assert.match(page, /const dict=await loadDictionary\(code\)/);
 assert.match(page, /applyGoogleFallback\(code\)/);
 assert.match(page, /uniao-link'\)\.href=`index\.html\?lang=\$\{code\}`/);

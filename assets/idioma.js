@@ -66,17 +66,19 @@ const fallbackCode=candidate=>{
  return /^[a-z]{2,3}$/.test(base)&&candidate?base:null;
 };
 export function detectLanguage({search='',stored=null,languages=[]}={}){
+ // Idioma escolhido fica até a pessoa trocar (campo: "muda sozinho"):
+ // preferência guardada manda sobre ?lang= e sobre o sistema, inclusive
+ // fora das 37. ?lang= só vale na primeira visita, sem escolha guardada.
+ const saved=normalizeLanguage(stored)||fallbackCode(stored);
+ if(saved)return saved;
  let fromUrl=null;
  try{fromUrl=new URLSearchParams(search).get('lang')}catch{}
- // ?lang= explícito manda, inclusive fora das 37 (reserva Google).
  if(fromUrl)return normalizeLanguage(fromUrl)||fallbackCode(fromUrl)||'pt-BR';
- // Escolha guardada e sistema: primeiro qualquer uma das 37 (tradução
- // própria); Google só se nenhuma das línguas da pessoa estiver nas 37.
- for(const candidate of [stored,...languages]){
+ for(const candidate of languages){
   const code=normalizeLanguage(candidate);
   if(code)return code;
  }
- for(const candidate of [stored,...languages]){
+ for(const candidate of languages){
   const base=fallbackCode(candidate);
   if(base)return base;
  }

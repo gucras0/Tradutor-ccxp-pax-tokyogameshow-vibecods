@@ -233,7 +233,7 @@ export async function compressLight(pdfLib, bytes) {
 
 // Comprimir forte: página vira imagem JPEG (renderPage injetado).
 // Texto deixa de ser selecionável — dito na tela antes de rodar.
-export async function compressStrong(pdfLib, bytes, { renderPage, quality = 0.72, grayscale = false, onProgress, signal } = {}) {
+export async function compressStrong(pdfLib, bytes, { renderPage, quality = 0.72, onProgress, signal } = {}) {
   if (!renderPage) throw new Error('Renderizador de página não disponível neste aparelho.');
   const src = await loadDoc(pdfLib, bytes);
   const total = src.getPageCount();
@@ -241,7 +241,7 @@ export async function compressStrong(pdfLib, bytes, { renderPage, quality = 0.72
   for (let i = 0; i < total; i++) {
     checkAbort(signal);
     const { width, height } = src.getPage(i).getSize();
-    const img = await renderPage(i, { quality, grayscale });
+    const img = await renderPage(i, { quality });
     const embedded = await out.embedJpg(img.bytes);
     const page = out.addPage([width, height]);
     page.drawImage(embedded, { x: 0, y: 0, width, height });
@@ -347,25 +347,3 @@ export async function unlockOwnPdf(pdfLib, bytes, { password, verifyPassword } =
 
 export const formatBytes = n => n < 1024 ? `${n} B`
   : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(2)} MB`;
-
-// Deixar bem leve: tratamento local neste aparelho (não é a IA quem
-// comprime, e o arquivo não sai daqui). Níveis: leve mantém texto
-// selecionável; equilibrado/bemleve viram imagem menor, com tons de
-// cinza opcional. Antes/depois e o que se perde vão no retorno —
-// leve demais borra a arte; a meta é qualidade boa pra ler/imprimir.
-export const LIGHTEN_LEVELS = { leve: null, equilibrado: 0.72, bemleve: 0.5 };
-export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale = false, renderPage, onProgress, signal } = {}) {
-  const quality = LIGHTEN_LEVELS[level];
-  if (!quality || !renderPage) {
-    const r = await compressLight(pdfLib, bytes);
-    return { ...r, level: 'leve',
-      loss: 'texto continua selecionável; ganho pequeno, sem perda de qualidade',
-      note: quality && !renderPage ? 'sem renderizador neste aparelho: ficou só o tratamento leve' : '' };
-  }
-  const r = await compressStrong(pdfLib, bytes, { renderPage, quality, grayscale, onProgress, signal });
-  return { ...r, level,
-    loss: grayscale
-      ? 'página vira imagem em tons de cinza: cor se perde e texto deixa de ser selecionável'
-      : 'página vira imagem: texto deixa de ser selecionável e detalhe fino pode borrar',
-    note: r.after >= r.before ? 'não diminuiu: este PDF já estava enxuto' : '' };
-}

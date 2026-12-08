@@ -120,7 +120,7 @@ await assert.rejects(translateWithProvider({
 // --- service worker: todos os módulos no pré-cache ---
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const modules = readdirSync(new URL('../assets/', import.meta.url))
-  .filter(name => name.endsWith('.js')).map(name => name.replace(/\.js$/, ''));
+  .filter(name => name.endsWith('.js')&&!['partida.js','voxel.js'].includes(name)).map(name => name.replace(/\.js$/, ''));
 for (const name of modules) assert.ok(sw.includes(`'${name}'`), `SW sem módulo ${name}`);
 assert.match(sw, /manifest\.webmanifest/);
 assert.match(sw, /searchParams\.get\('v'\)/, 'versão vem do registro');

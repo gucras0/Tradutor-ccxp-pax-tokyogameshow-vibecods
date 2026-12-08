@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=labs45';
-import { createZip } from './zip.js?v=labs45';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=labs45';
-import { layoutBubble, wrapLines } from './layout.js?v=labs45';
-import { relevantGlossary } from './pares.js?v=labs45';
-import { normalizeText } from './memoria.js?v=labs45';
-import { queueId, queuePlan } from './fila.js?v=labs45';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=labs47';
+import { createZip } from './zip.js?v=labs47';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=labs47';
+import { layoutBubble, wrapLines } from './layout.js?v=labs47';
+import { relevantGlossary } from './pares.js?v=labs47';
+import { normalizeText } from './memoria.js?v=labs47';
+import { queueId, queuePlan } from './fila.js?v=labs47';
 
-import { IMAGE_RE } from './tipos.js?v=labs45';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=labs45';
+import { IMAGE_RE } from './tipos.js?v=labs47';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=labs47';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -438,10 +438,7 @@ export async function makeManga(files, options = {}) {
     const glossaryText = terms.map(t => `${t.original} = ${t.translation}`).join('; ');
     const prompt = `Traduza os balões deste lote de ${kind} de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}, na ordem de leitura dada (podem vir de páginas seguidas). Fala natural de quadrinhos. Glossário prioritário de nomes e onomatopeias — use exatamente estes termos, o livro oficial manda${glossaryText ? `: ${glossaryText}` : ''}. Marque cada item como "fala" (dentro de balão) ou "onomatopeia" (som desenhado na cena / texto fora de balão). Responda SÓ um JSON array com ${batch.length} objetos {"text":"tradução","type":"fala|onomatopeia"}, mesma ordem.\n${JSON.stringify(batch.map(b => b.text))}`;
     let items = null;
-    try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt }), batch.length); } catch { /* professora tenta */ }
-    if (!items && options.teacher?.provider && options.teacher?.apiKey) {
-      try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider(providerCallOptions(options, options.teacher, prompt)), batch.length); } catch { /* relatório avisa */ }
-    }
+    try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt }), batch.length); } catch { /* relatório avisa */ }
     batch.forEach((b, i) => {
       b.translation = items?.[i].text || b.text;
       b.type = items?.[i].type || 'fala';

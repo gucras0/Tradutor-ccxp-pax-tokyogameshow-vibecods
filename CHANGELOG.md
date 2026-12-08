@@ -1,7 +1,3 @@
-## Deixar bem leve nas ferramentas + passo a passo KISS (08/12/2026, experimental)
-
-- Compressão ganha nível **bem leve** e tons de cinza opcional, com antes/depois e perda de qualidade ditos na tela; tratamento local, arquivo não sai do aparelho, quem comprime não é a IA. Passo a passo em linguagem simples no topo da caixa de ferramentas. Diário atualizado.
-
 ## Experimental — caixa de ferramentas de PDF (08/12/2026)
 
 - **Só no branch `experimental`** (build interno `labs45`); a `main` continua 1.1 em desenvolvimento sem a função. Em Mais opções da primeira página, sem tocar no caminho KISS: **juntar** PDFs com ordem ↑↓, **dividir** por intervalos em ZIP, **comprimir** leve (texto selecionável) e forte (página vira imagem JPEG na qualidade escolhida, dito na tela, tamanho antes/depois), **girar**, **organizar/inverter**, **remover/extrair** páginas, **recortar** margens em mm, **marca d'água** de texto, **numerar** páginas, **PDF→JPG/PNG** em ZIP, **JPG/PNG→PDF**, **comparar** texto de dois PDFs por página, **ocultar texto sensível removendo de verdade** (página afetada rasterizada + tarja, sem camada de texto para recuperar; termo não achado avisa e não altera), **reparar**, **metadados** ver/editar/remover e **desbloquear o próprio PDF** com a senha conferida pelo pdf.js antes de copiar as páginas.
