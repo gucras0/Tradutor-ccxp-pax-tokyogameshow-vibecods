@@ -21,7 +21,7 @@ test('caderno A4 revoga o blob depois de abrir', () => {
 });
 
 test('versão labs63 casada index x app', () => {
-  assert.ok(idx.includes('assets/basico.js?v=labs63'));
+  assert.ok(idx.includes('assets/basico.js?v=labs64'));
   assert.ok(!idx.includes('assets/app.js'),'app gigante fora da abertura básica');
   assert.ok(!app.includes('?v=labs33'));
 });

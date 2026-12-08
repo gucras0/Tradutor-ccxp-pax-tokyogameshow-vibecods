@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs63';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs63';
-import { createZip, bytesToBase64 } from './zip.js?v=labs63';
-import { exportDocument } from './exportar.js?v=labs63';
-import { splitChapters } from './audiolivro.js?v=labs63';
-import { AI_PROVIDERS } from './providers.js?v=labs63';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs63';
-import { srdSearchLinks } from './srd.js?v=labs63';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs63';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs64';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs64';
+import { createZip, bytesToBase64 } from './zip.js?v=labs64';
+import { exportDocument } from './exportar.js?v=labs64';
+import { splitChapters } from './audiolivro.js?v=labs64';
+import { AI_PROVIDERS } from './providers.js?v=labs64';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs64';
+import { srdSearchLinks } from './srd.js?v=labs64';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs64';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1094,7 +1094,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
       lastError = providerError(
         timedOut ? `${networkMessage} (tempo esgotado: ${Math.round(timeoutMs / 1000)}s sem resposta).` : networkMessage,
         { code: timedOut ? 'timeout' : 'network', retryable: true });
-      if (attempt >= maxRetries) throw lastError;
+      if (attempt >= maxRetries || (timedOut && attempt >= 1)) throw lastError; // timeout: 1 repetição, não 3x120s parado
       await abortableSleep(Math.min(30000, retryDelayMs * 2 ** attempt), signal, sleepImpl);
     } finally {
       if (timer) clearTimeout(timer);
@@ -1154,7 +1154,7 @@ export async function translateWithProvider(options = {}) {
         alternate: undefined, alternates: remaining });
     }
   }
-  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry } = options;
+  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 120000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry } = options;
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
@@ -1390,6 +1390,7 @@ export async function verifyFixLoop(project, options = {}) {
       if (candidateIssues.length < item.issues.length) {
         part.translation = fixed;
         improved++;
+        options.onProgress?.({ part: item.index + 1, total: project.parts.length, status: 'conferida', phase: 'loop' });
       }
      }
     };
@@ -1450,13 +1451,13 @@ export async function automateTranslation(project, options = {}) {
   // options.translationCache (Map) estende a memória entre arquivos
   // e línguas da mesma sessão, chaveado por língua+trecho.
   const repeated = options.translationCache || new Map();
-  let cursor = 0, failure = null;
+  let cursor = 0, failure = null; const failures = [];
   const worker = async (workerId = 0) => {
     const ownKey = keyPool.length
       ? { ...keyPool[workerId % keyPool.length],
           alternates: keyPool.filter((_, i) => i !== workerId % keyPool.length) }
       : null;
-    while (!failure && !options.signal?.aborted && cursor < pending.length) {
+    while (!options.signal?.aborted && cursor < pending.length) { // parte que falha não trava o resto do livro
       const index = pending[cursor++];
       const part = parts[index];
       try {
@@ -1483,16 +1484,28 @@ export async function automateTranslation(project, options = {}) {
         let translation;
         const cacheKey = (options.targetLanguage || '') + '\n' + part.source;
         if (repeated.has(cacheKey)) translation = await repeated.get(cacheKey);
-        else { const p = translateChunk(part.source); repeated.set(cacheKey, p); translation = await p; }
+        else { const p = translateChunk(part.source); repeated.set(cacheKey, p);
+          p.catch(() => { if (repeated.get(cacheKey) === p) repeated.delete(cacheKey); }); // falha não fica no cache: retomar chama de novo
+          translation = await p; }
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
         const saved = setTranslation(project, index, translation);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
         options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
-      } catch (error) { failure = failure || error; }
+      } catch (error) {
+        if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
+        else failures.push({ part: index + 1, error });
+      }
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
   if (failure) throw failure;
+  if (failures.length) {
+    const first = failures[0];
+    const error = providerError(`Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
+      { status: first.error?.status || 0, code: first.error?.code || 'part-failed', retryable: true });
+    error.failedParts = failures.map(f => f.part);
+    throw error;
+  }
   const loop = await verifyFixLoop(project, options);
   return { results, loop, automation: automateProject(project) };
 }

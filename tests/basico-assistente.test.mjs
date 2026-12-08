@@ -19,10 +19,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs63'));
+assert.ok(index.includes('assets/basico.js?v=labs64'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto'); // labs63: import().catch coube enxugando CSS/texto, teto intacto
-assert.ok(fs.statSync('assets/basico.js').size < 49000, 'basico enxuto'); // labs63: retomada texto+renderOutputs+TMX na carga
+assert.ok(fs.statSync('assets/basico.js').size < 51000, 'basico enxuto'); // labs64: gravação leve de partes + heartbeat (falha de campo: para no meio)
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem

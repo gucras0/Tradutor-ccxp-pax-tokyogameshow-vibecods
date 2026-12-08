@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs63';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs64';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -79,7 +79,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}) {
   }
   const text = await file.text();
   if (/\.(tmx|tbx|xlf|xliff)$/i.test(file.name)) {
-    const { parseInterop } = await import('./interop.js?v=labs63');
+    const { parseInterop } = await import('./interop.js?v=labs64');
     const inter = parseInterop(file.name, text);
     if (inter.kind === 'glossario') return inter.glossary;
     // TMX/XLIFF é memória: frase curta vira termo travado; frase longa
@@ -165,6 +165,12 @@ export async function translateBasic(api, { book, training, key, keys, language,
     translationCache: hooks.translationCache,
     onProgress: p => {
       if (p.status === 'conferida' || p.status === 'com problema') hooks.onPartDone?.(project, p);
+      if (p.phase === 'auditando' || p.phase === 'sem-correcao') {
+        onStage('Conferindo glossário e marcadores…', 92, 'correção local primeiro, sem gastar chave'); return;
+      }
+      if (p.phase === 'loop' && !p.status) {
+        onStage('Corrigindo só a parte com problema…', 93, `parte ${p.part} de ${p.total}`); return;
+      }
       if (p.phase === 'esperando-limite') {
         onStage('Esperando o limite da sua IA…', 18,
           `a IA pediu pausa de ~${Math.ceil(p.waitMs / 1000)}s (tentativa ${p.attempt}); nada se perdeu`);
@@ -328,7 +334,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=labs63');
+      const api = await import('./api.js?v=labs64');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -360,11 +366,11 @@ if (typeof document !== 'undefined') {
     return saveChain;
   };
   const saveSoon = () => saveProgress(chosenLanguages(), savedGlossary, true);
-  addEventListener('pagehide', saveSoon);
+  addEventListener('pagehide', () => { savePartsOnly(true); saveSoon(); });
   let scrollTimer = 0;
   addEventListener('scroll', () => { clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => saveProgress(), 800); }, { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) saveSoon(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { savePartsOnly(true); saveSoon(); } });
   const paintGuardado = snap => {
     const docs = (snap?.books?.length || 0) + (snap?.training?.length || 0);
     if (!snap || (!docs && !snap.done?.length && !Object.keys(snap.parts || {}).length)) {
@@ -376,11 +382,21 @@ if (typeof document !== 'undefined') {
       `Guardado neste aparelho: ${snap.books?.length || 0} documento(s), ${snap.training?.length || 0} referência(s), ${snap.done.length} pronto(s), ~${mb} MB. Trocar de aplicativo, dar F5 ou fechar a aba não perde.` +
       (snapshotBytes(snap) > 50 * 1048576 ? ' Está grande: baixa o pronto e apaga o guardado pra liberar espaço.' : '');
   };
+  let partsChain = Promise.resolve(), lastPartsSave = 0;
+  const savePartsOnly = (force = false) => {
+    if (!force && Date.now() - lastPartsSave < 2000) return partsChain;
+    lastPartsSave = Date.now();
+    const record = { v: 1, savedAt: Date.now(), parts: Object.fromEntries(savedParts) };
+    partsChain = partsChain.then(() => idbOp('readwrite', store => store.put(record, 'partes')))
+      .catch(() => { $('erro').className = 'on';
+        $('erro').textContent = 'Não consegui guardar as páginas neste aparelho (espaço cheio?). Baixa o pronto e apaga o guardado.'; });
+    return partsChain;
+  };
   const persistParts = (force = false) => {
     if (!currentProject || !currentJobKey) return Promise.resolve();
     savedParts.set(currentJobKey, mergeSavedParts(savedParts.get(currentJobKey) || [],
       currentProject.parts.map(part => part.translation || '')));
-    return saveProgress(chosenLanguages(), savedGlossary, force);
+    return savePartsOnly(force);
   };
   const savedInfoNow = () => currentProject
     ? savedPartsInfo(savedParts.get(currentJobKey) || [], currentProject.parts)
@@ -393,7 +409,7 @@ if (typeof document !== 'undefined') {
   };
   $('retomar')?.addEventListener('click', () => { resumeMode = true; $('traduzir').click(); });
   $('apagar-guardado').addEventListener('click', async () => {
-    try { await idbOp('readwrite', store => store.delete('atual')); } catch {}
+    try { await idbOp('readwrite', store => { store.delete('atual'); return store.delete('partes'); }); } catch {}
     doneCache.clear(); savedParts.clear(); savedGlossary = [];
     bookFiles.length = 0; trainingFiles.length = 0; charsByFile.clear();
     extracted = null; extractedFor = null; currentProject = null; currentJobKey = '';
@@ -404,9 +420,14 @@ if (typeof document !== 'undefined') {
   (async () => {
     try {
       const snap = restoreSnapshot(await idbOp('readonly', store => store.get('atual')));
-      if (!snap) return;
+      const partsRec = await idbOp('readonly', store => store.get('partes')).catch(() => null);
+      if (!snap && !partsRec?.parts) return;
+      if (!snap) { Object.entries(partsRec.parts).forEach(([k, v]) => savedParts.set(k, v)); paintRetomar(); return; }
       snap.done.forEach(d => doneCache.set(d.cacheKey, { name: d.name, type: d.type, data: d.data }));
       Object.entries(snap.parts || {}).forEach(([k, v]) => savedParts.set(k, v));
+      if (partsRec?.parts && (partsRec.savedAt || 0) >= (snap.savedAt || 0))
+        Object.entries(partsRec.parts).forEach(([k, v]) =>
+          savedParts.set(k, mergeSavedParts(savedParts.get(k) || [], v)));
       savedGlossary = snap.glossary || [];
       for (const rec of snap.books || []) {
         const file = fileFromRecord(rec); if (!file) continue;
@@ -463,7 +484,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=labs63');
+    const mod = await import('./multilingue.js?v=labs64');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -523,7 +544,7 @@ if (typeof document !== 'undefined') {
       [...savedParts.keys()].filter(k => k.startsWith(prefix)).forEach(k => savedParts.delete(k));
       [...doneCache.keys()].filter(k => k.startsWith(prefix)).forEach(k => doneCache.delete(k));
       if (!bookFiles.length) { currentProject = null; currentJobKey = ''; }
-      paintBooks(); paintRetomar(); updateEstimate(); refresh(); saveSoon();
+      paintBooks(); paintRetomar(); updateEstimate(); refresh(); savePartsOnly(true); saveSoon();
     });
   };
   const paintTraining = () => {
@@ -680,10 +701,9 @@ if (typeof document !== 'undefined') {
       const ok = confirm('Traduzir do zero apaga as páginas guardadas e gasta a chave de novo. Apagar e começar do zero? (Cancelar = use “Retomar a tradução”)');
       if (!ok) { say('Nada apagado. ' + resumeLine(savedInfoNow()) + ' Aperta “Retomar a tradução”.'); paintRetomar(); return; }
       savedParts.clear(); doneCache.clear(); currentProject = null; currentJobKey = '';
-      await saveSoon(); paintRetomar();
+      await savePartsOnly(true); await saveSoon(); paintRetomar();
       say('Guardado apagado por você. Começando do zero.');
     }
-    resumeMode = false;
     if ($('varias').checked && !catalog) await loadCatalog();
     const files = [...bookFiles], book = files[0];
     const languages = chosenLanguages();
@@ -693,7 +713,8 @@ if (typeof document !== 'undefined') {
     if (!problem && !languages.length) problem = 'Marque pelo menos uma língua.';
     $('erro').className = problem ? 'on' : '';
     $('erro').textContent = problem;
-    if (problem) { say(problem); return; }
+    if (problem) { say(problem); paintRetomar(); return; } // resumeMode fica: corrigiu a chave, Retomar continua valendo
+    resumeMode = false;
     running = true;
     $('traduzir').disabled = false;
     $('traduzir').textContent = '⏸ Parar — o pronto fica guardado';
@@ -706,8 +727,10 @@ if (typeof document !== 'undefined') {
     const startedAt = Date.now();
     const estTotal = estimateBreakdown(
       files.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 })), languages.length).total;
-    let jobIndex = 0, jobTotal = 1, previewShown = false, loadedApi = null;
-    const onStage = (stage, pct = 0, detail = '') => {
+    let jobIndex = 0, jobTotal = 1, previewShown = false, loadedApi = null, lastProgressAt = Date.now();
+    const heartbeat = setInterval(() => { const waited = Math.round((Date.now() - lastProgressAt) / 1000);
+      if (running && waited >= 20) say(`Traduzindo… esperando a sua IA há ${waited}s. Não travou: parte pronta está guardada; se a aba dormir ou você parar, Retomar continua daqui.`); }, 5000);
+    const onStage = (stage, pct = 0, detail = '') => { lastProgressAt = Date.now();
       const globalPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
       const live = liveEta({ startedAt, pct: globalPct, totalTokens: estTotal });
       if (estTotal[1] && globalPct > 0 && globalPct < 100)
@@ -725,7 +748,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=labs63');
+      const api = loadedApi = await import('./api.js?v=labs64');
       const glossary = trainingFiles.length
         ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
             glossaryFromTraining(api, f, s => onStage(s, 5)))))
@@ -754,7 +777,7 @@ if (typeof document !== 'undefined') {
             extras: api.exportEbooks(out.project, { baseName: base + '-traduzido', language }) };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs63');
+          const { makeSubtitles } = await import('./legendas.js?v=labs64');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -763,7 +786,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs63');
+          const { makeManga } = await import('./manga.js?v=labs64');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -832,6 +855,7 @@ if (typeof document !== 'undefined') {
       say(aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta “Retomar a tradução”.')
         : 'Deu um problema — olha a mensagem aqui embaixo. O pronto continua guardado.');
     } finally {
+      clearInterval(heartbeat);
       running = false, resumeMode = false;
       $('traduzir').disabled = false;
       $('traduzir').textContent = 'Traduzir';
@@ -845,7 +869,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs63'), import('./musica.js?v=labs63')]);
+        import('./capas.js?v=labs64'), import('./musica.js?v=labs64')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -867,5 +891,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs63', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs64', { updateViaCache: 'none' }).catch(() => {}));
 }

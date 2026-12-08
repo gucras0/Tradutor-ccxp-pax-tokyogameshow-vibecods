@@ -1,3 +1,8 @@
+## labs64 — 08/12/2026
+
+- Falha de campo: tradução parava no meio e não retomava. Causas: parte que falhava travava as seguintes; falha ficava no cache da sessão e retomar na mesma aba nem chamava a IA; cada parte pronta regravava o livro inteiro no aparelho. Agora o resto do livro continua, Retomar chama só as partes que faltam, páginas prontas gravam leve e na hora, e a tela diz há quanto tempo espera a IA.
+- EN: field failure — stopped mid-book and would not resume. A failing part no longer blocks the rest, resume retries only missing parts, finished pages persist in a light record, waiting heartbeat on screen.
+
 ## labs62 — 08/12/2026
 
 - Falha de campo: MOBI de teste deu "erro de decodificação" no Android. Causa: cauda do cabeçalho MOBI deslocada 12 bytes (firstContent=0, FCIS no texto, FLIS ausente), FLIS/FCIS deslocados/trocados, nome sem terminador. Agora offsets canônicos, compressão PalmDOC de verdade (tipo 2), trailing multibyte pro UTF-8 que cruza o bloco de 4096, FLIS/FCIS nos valores fixos. Validado com KindleUnpack independente e teste estrutural travando cada offset.
