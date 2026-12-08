@@ -168,7 +168,7 @@ resposta passa pela mesma conferência. Trocar de IA é trocar o
 
 | provider | IA | Como autentica | Endpoint | Modelo padrão |
 |---|---|---|---|---|
-| `gemini` | Google Gemini | chave no cabeçalho `x-goog-api-key` | `generativelanguage.googleapis.com/v1beta` | `gemini-2.5-flash` |
+| `gemini` | Google Gemini | chave no cabeçalho `x-goog-api-key` | `generativelanguage.googleapis.com/v1beta` | `gemini-3.5-flash-lite` |
 | `claude` | Claude | chave `x-api-key` + acesso direto do navegador | `api.anthropic.com/v1/messages` | `claude-sonnet-4-5` |
 | `chatgpt` | ChatGPT / OpenAI | `Authorization: Bearer` | `api.openai.com/v1/chat/completions` | `gpt-4.1-mini` |
 | `openrouter`, `deepseek`, `mistral`, `groq`, `xai`, `custom` | compatíveis com OpenAI | `Authorization: Bearer` | endpoint de cada um (ou o seu, em `custom`) | o de cada um |

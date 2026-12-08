@@ -4,7 +4,7 @@
 // vai no corpo. Modelo novo que rejeita temperature (família o/gpt-5)
 // ou endpoint custom desconhecido não recebe campo que pode recusar.
 export const AI_PROVIDERS = {
-  gemini: { name: 'Google Gemini', chatUrl: 'https://gemini.google.com/app', api: 'gemini', defaultModel: 'gemini-2.5-flash' },
+  gemini: { name: 'Google Gemini', chatUrl: 'https://gemini.google.com/app', api: 'gemini', defaultModel: 'gemini-3.5-flash-lite' },
   claude: { name: 'Claude', chatUrl: 'https://claude.ai/new', api: 'anthropic', defaultModel: 'claude-sonnet-4-5', maxTokens: 8192 },
   chatgpt: { name: 'ChatGPT / OpenAI', chatUrl: 'https://chatgpt.com/', api: 'openai-compatible', endpoint: 'https://api.openai.com/v1/chat/completions', defaultModel: 'gpt-4.1-mini', temperature: 0.2 },
   openrouter: { name: 'OpenRouter', chatUrl: 'https://openrouter.ai/chat', api: 'openai-compatible', endpoint: 'https://openrouter.ai/api/v1/chat/completions', defaultModel: 'openai/gpt-4.1-mini', temperature: 0.2 },
@@ -32,7 +32,7 @@ export const AI_PROVIDERS = {
 // na tela), nunca chutada pra outra empresa.
 export function stripProviderHint(raw=''){
   const k=String(raw||'').trim().replace(/^Bearer\s+/i,'');
-  const m=k.match(/^(cerebras|sambanova|github|cloudflare|huggingface|mistral|watson):(.+)$/i);
+  const m=k.match(/^(gemini|cerebras|sambanova|github|cloudflare|huggingface|mistral|watson):(.+)$/i);
   return m?{provider:m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }
 
@@ -53,7 +53,7 @@ export function detectProvider(raw=''){
   if(hint)return hint;
   if(/^ollama$/i.test(k)||/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(k))return 'ollama';
   if(k.length<8)return null;
-  if(/^AIza[\w-]{20,}$/.test(k))return 'gemini';
+  if(/^AIza[\w-]{20,}$/.test(k)||/^AQ\.[\w-]{20,}$/.test(k))return 'gemini'; // AIza = chave antiga; AQ. = chave de autorização nova do AI Studio (desde 28/05/2026), vai no x-goog-api-key
   if(/^sk-ant-/.test(k))return 'claude';
   if(/^sk-or-/.test(k))return 'openrouter';
   if(/^nvapi-/.test(k))return 'nvidia';

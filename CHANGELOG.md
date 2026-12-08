@@ -1,3 +1,9 @@
+## ?v=labs36 — Gemini: chave AQ. e modelo novo (08/12/2026)
+
+- **Chave nova detectada:** desde 28/05/2026 o AI Studio emite chave de autorização começando com `AQ.`; o campo único agora reconhece `AQ.…` como Gemini (a antiga `AIza…` continua valendo), sem sondar empresa nenhuma. A chave já ia no cabeçalho `x-goog-api-key` — que é o jeito certo pra chave AQ., nunca Bearer nem na URL — e isso ficou travado em teste. Prefixo `gemini:` também força a empresa, igual às outras.
+- **Modelo padrão novo:** em 01/12/2026 o Google passou a rotear `gemini-2.5-flash` pra `gemini-3.5-flash-lite` cobrando o preço do modelo novo; o padrão agora pede `gemini-3.5-flash-lite` pelo nome, sem surpresa de cobrança nem de comportamento. Quem digitou modelo próprio nos parâmetros continua mandando.
+- **Testes:** `tests/revisao-gemini-aq-modelos.test.mjs` trava detecção AQ./AIza, hint e modelo padrão.
+
 ## ?v=labs35 — Revisão do api.js: Parar, reserva, calibração, rodízio (08/12/2026)
 
 - **Parar tradução vale no loop:** o botão ⏹ agora atravessa o verificar-corrigir — antes o erro `aborted` era engolido pelo `catch` e o loop seguia corrigindo as próximas partes.
