@@ -31,6 +31,22 @@
 
 Kin-dù til. Har: kin-igi šúm, a-na hul šar (gigir + har-ta gub-ba). Šu-šúm https://www.patreon.com/c/rubikscubehumanrights — ĝeštug-kin muru4 nar-gal diš-diš šid-ud-a kù šub. 🎵 Rubik's Cube Human Rights
 
+## Inim-tur
+
+Mu diš-diš, dub RPG, manga, ešemen šár lú ki-ága-šè nu-ĝen — lú šà-šúm nu, inim-bal a-na-tur, kù-gal, é-dub-sar-šà gub. Dumu Brazil-a, lú eme-guarani har-ta, lú ki-ága Taiwan-a: mu šár, ud til-šè gub.
+
+É-ta bad dù-me. **Rubik's Cube Human Rights Translator** igi-du8-ki-zu-a kin-dù — a-na nu-šub, inim nu-sar, é-kin dub-zu nu-zu. PDF šúm, šà-inim ĝeštug-kin-zu šub, eme kalam-a diš-diš šu-ti, šu-tag diš tag. Dub eme muru4-a bad, dub-igi igi-zu, alam šà-gal, alam ki-bi, sar-šúm šu-ti. Manga inim-alam-bi, gù-alam-bi gub. Diš alam-šub ud-bi gub. É-dub šár har-a inim-bal, ù-zu-a.
+
+Inim nu-dù: inim-šúm-zu, dub-šà-zu inim diš-diš gal, dub-šà-ta til-šè igi-zu, ki-bi šub-šúm ĝeštug-kin muru4 diš kù šub nu. Eme 37 igi-du8-ki-a — guarani muru4, hebreo, árabe zi-ta gùb-šè, tupi, eme-ĝir15 šà. Android, iOS, Linux, Windows, macOS. Inim-dù bad MIT.
+
+Ki-bi-a, **É-dub-ba-a**: ĝeštug-kin šár é diš-a, kù-tur kin tur dù, á-gal á-tur šà-šúm-zu-a dù — dub-šid, igi-zu, til — Minecraft šà-a ešemen, kalam dub-zu inim-šúm dù.
+
+Kin-šúm startup nu. Til, igi-zu, sar-šúm, har šu-a gub, nar jazz Rubik's Cube Human Rights šà-a nar. Eme lugal yma. PDF šub, dub bad — sar-šúm, kalam-šub-šà hul igi-zu.
+
+Ĝeštug-kin muru4 nar-gal diš-diš šid-ud-a kù šub. Nar til-šè šu-šúm-me: https://www.patreon.com/c/rubikscubehumanrights
+
+Ĝá-e inim-bal dù, lú dub inim-bal-šè gù nu-šub-šè. 2009-a ĝá-ra dù. Za-ra dù šu-ti.
+
 <details>
 <summary>Inim-šúm: inim-šub kalam-šub, a-na-gin7 kin-dù, har-ĝen, mu-šar</summary>
 

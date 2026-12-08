@@ -31,6 +31,22 @@
 
 Software pronto. Comunidade: testem e contem o que quebrou (aparelho + passo onde parou). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
 
+## O pitch
+
+Todo ano, milhares de livros de RPG, mangás e jogos nunca chegam às pessoas que os amariam — não porque ninguém os queira, mas porque traduzir é lento, caro e trancado atrás das editoras. Uma criança no Brasil, um falante de guarani na fronteira, um fã em Taiwan: eles esperam anos, ou para sempre.
+
+Nós construímos a saída. O **Rubik's Cube Human Rights Translator** roda inteiro no seu navegador — sem instalar, sem cadastro, sem servidor lendo o seu livro. Envie o PDF, cole a sua própria chave de IA, escolha qualquer língua da Terra, aperte um botão. Sai o livro na outra língua, diagramado página por página, no tamanho original, com a arte no lugar, pronto para imprimir. O mangá mantém os balões e as onomatopeias. A legenda mantém os tempos. Uma biblioteca inteira traduz em fila enquanto você dorme.
+
+E ele não inventa: o seu glossário e os seus livros de referência mandam em cada termo, auditados da capa ao índice, com correções locais antes de gastar uma única chamada extra de IA. 37 línguas de interface — guarani em segundo, hebraico e árabe da direita para a esquerda, tupi e sumério incluídos. Android, iOS, Linux, Windows, macOS. Código aberto MIT.
+
+Ao lado dele, a **Escola de agentes**: várias IAs numa sala só, a barata fazendo o trabalho simples, a forte treinando a fraca no seu conteúdo — boletim, prova, formatura — até jogando Minecraft ao fundo, construindo mundos que citam o seu livro.
+
+Isto não é demo de startup. Está pronto, testado, publicado e já nas mãos da comunidade, com o jazz da banda Rubik's Cube Human Rights tocando por baixo. Língua é dominação antiga. PDF entra, livro sai — para imprimir e enfrentar o colonialismo.
+
+A IA custa dois pianos por mês. Ajude a gente a manter a música tocando: https://www.patreon.com/c/rubikscubehumanrights
+
+Eu fiz este tradutor para que ninguém precisasse ser estrangulado por uma tradução de livro. Aconteceu comigo em 2009. Pode acontecer com você.
+
 <details>
 <summary>Detalhes: manifesto, como funciona, roadmap e créditos</summary>
 

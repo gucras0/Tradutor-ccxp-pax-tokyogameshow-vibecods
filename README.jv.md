@@ -31,6 +31,22 @@
 
 Perangkat lunake wis siap. Komunitas: coba lan critakna apa sing rusak (piranti + langkah mandhege). Donasi ing https://www.patreon.com/c/rubikscubehumanrights — AI-ne regane rong piano saben sasi. 🎵 Rubik's Cube Human Rights
 
+## Pitch-e
+
+Saben taun, ewonan buku RPG, manga lan game ora tau tekan wong-wong sing bakal seneng marang buku-buku iku — dudu amarga ora ana sing kepengin, nanging amarga nerjemahake iku alon, larang lan kekunci ing mburi penerbit. Bocah ing Brasil, penutur Guarani ing tapel wates, penggemar ing Taiwan: dheweke ngenteni taun-taunan, utawa salawase.
+
+Kita mbangun dalan metune. **Rubik's Cube Human Rights Translator** mlaku kabeh ing browser sampeyan — tanpa instal, tanpa ndhaptar, tanpa server sing maca buku sampeyan. Unggah PDF, tempel kunci AI sampeyan dhewe, pilih basa apa wae ing Bumi, pencet siji tombol. Metu buku ing basa liyane, ditata kaca demi kaca, ukuran asline, seni ing panggonane, siap dicetak. Manga njaga balon lan onomatopeane. Subtitle njaga wektune. Perpustakaan wutuh diterjemahake ing antrean nalika sampeyan turu.
+
+Lan ora ngarang: glosarium lan buku referensi sampeyan ngatur saben istilah, diaudit saka sampul tekan indeks, kanthi ndandani lokal sadurunge siji panggilan AI tambahan dibuwang. 37 basa antarmuka — Guarani kapindho, Ibrani lan Arab tengen-menyang-kiwa, Tupi lan Sumeria kalebu. Android, iOS, Linux, Windows, macOS. Sumber terbuka MIT.
+
+Ing sandhinge, **Sekolah agen**: pirang-pirang AI ing siji kamar, sing murah nindakake pakaryan prasaja, sing kuwat nglatih sing ringkih ing konten sampeyan — rapor, ujian, wisuda — malah main Minecraft ing latar mburi, mbangun donya sing ngutip buku sampeyan.
+
+Iki dudu demo startup. Wis rampung, diuji, diterbitake lan wis ana ing tangane komunitas, kanthi jazz saka band Rubik's Cube Human Rights main ing ngisor. Basa iku dominasi lawas. PDF mlebu, buku metu — kanggo dicetak lan ngadhepi kolonialisme.
+
+AI-ne regane rong piano saben sasi. Tulung kita njaga supaya tetep main: https://www.patreon.com/c/rubikscubehumanrights
+
+Aku nggawe penerjemah iki supaya ora ana wong sing kudu dicekik amarga terjemahan buku. Kedadeyan marang aku ing 2009. Bisa kedadeyan marang sampeyan.
+
 <details>
 <summary>Rincian: manifesto, kepriye carane mlaku, peta dalan, lan kredit</summary>
 

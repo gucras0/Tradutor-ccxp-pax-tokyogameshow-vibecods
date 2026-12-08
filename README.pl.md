@@ -31,6 +31,22 @@
 
 Oprogramowanie jest gotowe. Społeczności: testujcie i opowiedzcie, co się zepsuło (urządzenie + krok, na którym stanęło). Wspierajcie na https://www.patreon.com/c/rubikscubehumanrights — AI kosztuje dwa fortepiany miesięcznie. 🎵 Rubik's Cube Human Rights
 
+## Pitch
+
+Co roku tysiące książek RPG, mangi i gier nigdy nie dociera do ludzi, którzy by je pokochali — nie dlatego, że nikt ich nie chce, lecz dlatego, że tłumaczenie jest powolne, drogie i zamknięte za wydawcami. Dziecko w Brazylii, osoba mówiąca po guarani na granicy, fan na Tajwanie: czekają latami albo na zawsze.
+
+Zbudowaliśmy wyjście. **Rubik's Cube Human Rights Translator** działa w całości w twojej przeglądarce — bez instalacji, bez rejestracji, bez serwera czytającego twoją książkę. Wgraj PDF, wklej własny klucz AI, wybierz dowolny język na Ziemi, naciśnij jeden przycisk. Wychodzi książka w drugim języku, złożona strona po stronie, w oryginalnym rozmiarze, z grafiką na miejscu, gotowa do druku. Manga zachowuje dymki i onomatopeje. Napisy zachowują czasy. Cała biblioteka tłumaczy się w kolejce, gdy śpisz.
+
+I nie wymyśla: twój glosariusz i twoje książki referencyjne rządzą każdym terminem, sprawdzone od okładki po indeks, z lokalnymi poprawkami, zanim zostanie wydane choć jedno dodatkowe wywołanie AI. 37 języków interfejsu — guarani drugi, hebrajski i arabski od prawej do lewej, tupi i sumeryjski w zestawie. Android, iOS, Linux, Windows, macOS. Otwarte źródło MIT.
+
+Obok niego **Szkoła agentów**: kilka AI w jednym pokoju, tania robi prostą pracę, silna trenuje słabą na twojej treści — świadectwo, egzamin, ukończenie — nawet grając w Minecrafta w tle i budując światy cytujące twoją książkę.
+
+To nie jest demo startupu. Jest skończone, przetestowane, opublikowane i już w rękach społeczności, a pod spodem gra jazz zespołu Rubik's Cube Human Rights. Język to stara dominacja. PDF wchodzi, książka wychodzi — do druku i stawienia czoła kolonializmowi.
+
+AI kosztuje dwa fortepiany miesięcznie. Pomóż nam utrzymać ją grającą: https://www.patreon.com/c/rubikscubehumanrights
+
+Zrobiłem ten tłumacz, żeby nikt nie musiał być duszony za tłumaczenie książki. Przydarzyło mi się to w 2009 roku. Może przydarzyć się tobie.
+
 <details>
 <summary>Szczegóły: manifest, jak to działa, plan rozwoju i podziękowania</summary>
 

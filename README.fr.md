@@ -31,6 +31,22 @@
 
 Le logiciel est prêt. Communauté : testez-le et racontez ce qui a cassé (appareil + étape où ça s'est arrêté). Donnez sur https://www.patreon.com/c/rubikscubehumanrights — l'IA coûte deux pianos par mois. 🎵 Rubik's Cube Human Rights
 
+## Le pitch
+
+Chaque année, des milliers de livres de JDR, de mangas et de jeux n'arrivent jamais jusqu'aux personnes qui les aimeraient — pas parce que personne n'en veut, mais parce que traduire est lent, cher et enfermé derrière les éditeurs. Un enfant au Brésil, un locuteur de guarani à la frontière, un fan à Taïwan : ils attendent des années, ou pour toujours.
+
+Nous avons construit la sortie. **Rubik's Cube Human Rights Translator** tourne entièrement dans votre navigateur — sans installation, sans inscription, sans serveur lisant votre livre. Envoyez le PDF, collez votre propre clé d'IA, choisissez n'importe quelle langue de la Terre, appuyez sur un bouton. Le livre ressort dans l'autre langue, mis en page page par page, au format d'origine, l'art à sa place, prêt à imprimer. Le manga garde ses bulles et ses onomatopées. Les sous-titres gardent leurs temps. Une bibliothèque entière se traduit en file pendant que vous dormez.
+
+Et il n'invente pas : votre glossaire et vos livres de référence commandent chaque terme, audités de la couverture à l'index, avec des corrections locales avant de dépenser un seul appel d'IA supplémentaire. 37 langues d'interface — le guarani en deuxième, l'hébreu et l'arabe de droite à gauche, le tupi et le sumérien inclus. Android, iOS, Linux, Windows, macOS. Open source MIT.
+
+À côté, l'**École d'agents** : plusieurs IA dans une seule pièce, la bon marché faisant le travail simple, la forte entraînant la faible sur votre contenu — bulletin, examen, diplôme — même en jouant à Minecraft en arrière-plan, en construisant des mondes qui citent votre livre.
+
+Ce n'est pas une démo de startup. C'est terminé, testé, publié et déjà entre les mains de la communauté, avec le jazz du groupe Rubik's Cube Human Rights en dessous. La langue est une vieille domination. PDF entre, livre sort — à imprimer, et à affronter le colonialisme.
+
+L'IA coûte deux pianos par mois. Aidez-nous à la garder en train de jouer : https://www.patreon.com/c/rubikscubehumanrights
+
+J'ai fait ce traducteur pour que personne n'ait à être étranglé pour une traduction de livre. Ça m'est arrivé en 2009. Ça peut vous arriver.
+
 <details>
 <summary>Détails : manifeste, comment ça marche, feuille de route et crédits</summary>
 

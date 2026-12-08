@@ -31,6 +31,22 @@
 
 Il software è pront. Cuminanza: emprovai ed ans quintai tge ch'è rut (apparat + pass nua ch'igl è sa fermà). Dunai sin https://www.patreon.com/c/rubikscubehumanrights — l'IA custa dus pianos per mais. 🎵 Rubik's Cube Human Rights
 
+## Il pitch
+
+Mintga onn n'arrivan mai millis da cudeschs da RPG, manga e gieus tar las persunas che als amassan — betg perquai che nagin als vul, ma perquai che translatar è plaun, char e serrà davos las chasas edituras. In uffant en Brasil, in pledader da guarani al cunfin, in fan a Taiwan: els spetgan onns, u per adina.
+
+Nus avain construì la sortida. **Rubik's Cube Human Rights Translator** funcziuna dal tuttafatg en tes navigatur — senza installaziun, senza registraziun, senza in server che legia tes cudesch. Chargia il PDF, metta tia atgna clav d'IA, tscherna mintga lingua sin la Terra, smatga in buttun. Or vegn il cudesch en l'autra lingua, mess pagina per pagina, en la grondezza originala, cun l'art a ses lieu, pront per stampar. Il manga mantegn ses balluns e sias onomatopeias. Ils sutitels mantegnan lur temps. In'entira biblioteca vegn translatada en colonna durant che ti dormas.
+
+Ed el n'inventa betg: tes glossari e tes cudeschs da referenza cummondan mintga term, controllads da la cuverta fin a l'index, cun correcturas localas avant che spender ina suletta clamada supplementara d'IA. 37 linguas d'interfatscha — guarani al segund plaz, ebraic ed arab da dretg a sanester, tupi e sumer inclus. Android, iOS, Linux, Windows, macOS. Open source MIT.
+
+Dasper el, la **Scola d'agents**: pliras IA en ina stanza, la bunmartgada fa la lavur simpla, la ferma trena la flaivla sin tes cuntegn — attest, examen, diplom — schizunt giugond Minecraft en il fund, construind munds che citan tes cudesch.
+
+Quai n'è betg ina demo da startup. Igl è finì, testà, publitgà e gia en ils mauns da la cuminanza, cun il jazz da la band Rubik's Cube Human Rights che suna sutvart. La lingua è veglia dominanza. PDF en, cudesch or — per stampar e far frunt al colonialissem.
+
+L'IA custa dus pianos per mais. Gida nus a la laschar sunar vinavant: https://www.patreon.com/c/rubikscubehumanrights
+
+Jau hai fatg quest translatur per che nagin na stoppia vegnir strangulà per ina translaziun d'in cudesch. Igl è capità a mai il 2009. I po capitar a tai.
+
 <details>
 <summary>Detagls: manifest, co funcziuna quai, roadmap e credits</summary>
 

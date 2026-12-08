@@ -31,6 +31,22 @@
 
 El software está listo. Comunidad: pruébenlo y cuenten qué se rompió (aparato + paso donde se detuvo). Donen en https://www.patreon.com/c/rubikscubehumanrights — la IA cuesta dos pianos por mes. 🎵 Rubik's Cube Human Rights
 
+## El pitch
+
+Cada año, miles de libros de RPG, manga y juegos nunca llegan a las personas que los amarían — no porque nadie los quiera, sino porque traducir es lento, caro y está encerrado tras las editoriales. Un niño en Brasil, un hablante de guaraní en la frontera, un fan en Taiwán: esperan años, o para siempre.
+
+Construimos la salida. **Rubik's Cube Human Rights Translator** funciona entero en tu navegador — sin instalar, sin registro, sin un servidor leyendo tu libro. Sube el PDF, pega tu propia clave de IA, elige cualquier lengua de la Tierra, aprieta un botón. Sale el libro en la otra lengua, diagramado página por página, en el tamaño original, con el arte en su lugar, listo para imprimir. El manga mantiene sus globos y onomatopeyas. Los subtítulos mantienen sus tiempos. Una biblioteca entera se traduce en fila mientras duermes.
+
+Y no inventa: tu glosario y tus libros de referencia mandan en cada término, auditados de la portada al índice, con correcciones locales antes de gastar una sola llamada extra de IA. 37 lenguas de interfaz — guaraní en segundo lugar, hebreo y árabe de derecha a izquierda, tupí y sumerio incluidos. Android, iOS, Linux, Windows, macOS. Código abierto MIT.
+
+Junto a él, la **Escuela de agentes**: varias IA en una sala, la barata haciendo el trabajo simple, la fuerte entrenando a la débil con tu contenido — boletín, examen, graduación — incluso jugando Minecraft de fondo, construyendo mundos que citan tu libro.
+
+Esto no es una demo de startup. Está terminado, probado, publicado y ya en manos de la comunidad, con el jazz de la banda Rubik's Cube Human Rights sonando por debajo. La lengua es dominación antigua. PDF entra, libro sale — para imprimir y enfrentar el colonialismo.
+
+La IA cuesta dos pianos por mes. Ayúdanos a que siga sonando: https://www.patreon.com/c/rubikscubehumanrights
+
+Hice este traductor para que nadie tuviera que ser estrangulado por una traducción de un libro. Me pasó en 2009. Te puede pasar a ti.
+
 <details>
 <summary>Detalles: manifiesto, cómo funciona, hoja de ruta y créditos</summary>
 

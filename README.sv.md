@@ -31,6 +31,22 @@
 
 Programvaran är klar. Gemenskap: testa den och berätta vad som gick sönder (enhet + steget där den stannade). Donera på https://www.patreon.com/c/rubikscubehumanrights — AI:n kostar två pianon i månaden. 🎵 Rubik's Cube Human Rights
 
+## Pitchen
+
+Varje år når tusentals RPG-böcker, manga och spel aldrig de människor som skulle älska dem — inte för att ingen vill ha dem, utan för att översättning är långsam, dyr och inlåst bakom förlag. Ett barn i Brasilien, en guaranitalande vid gränsen, ett fan i Taiwan: de väntar i åratal, eller för alltid.
+
+Vi byggde utvägen. **Rubik's Cube Human Rights Translator** körs helt i din webbläsare — ingen installation, ingen registrering, ingen server som läser din bok. Ladda upp PDF:en, klistra in din egen AI-nyckel, välj vilket språk som helst på jorden, tryck på en knapp. Ut kommer boken på det andra språket, satt sida för sida, i originalstorlek, konsten på plats, redo att skriva ut. Manga behåller sina bubblor och ljudhärmande ord. Undertexter behåller sina tider. Ett helt bibliotek översätts i kö medan du sover.
+
+Och den hittar inte på: din ordlista och dina referensböcker styr varje term, granskade från omslag till index, med lokala rättningar innan ett enda extra AI-anrop spenderas. 37 gränssnittsspråk — guarani på andra plats, hebreiska och arabiska höger-till-vänster, tupi och sumeriska inkluderade. Android, iOS, Linux, Windows, macOS. MIT öppen källkod.
+
+Bredvid den, **Agentskolan**: flera AI:er i ett rum, den billiga gör det enkla arbetet, den starka tränar den svaga på ditt innehåll — betyg, prov, examen — till och med spelar Minecraft i bakgrunden och bygger världar som citerar din bok.
+
+Detta är ingen startup-demo. Den är färdig, testad, publicerad och redan i gemenskapens händer, med jazz från bandet Rubik's Cube Human Rights spelande under. Språk är gammal dominans. PDF in, bok ut — att skriva ut och möta kolonialismen.
+
+AI:n kostar två pianon i månaden. Hjälp oss att hålla den spelande: https://www.patreon.com/c/rubikscubehumanrights
+
+Jag gjorde den här översättaren så att ingen skulle behöva strypas för en boköversättning. Det hände mig 2009. Det kan hända dig.
+
 <details>
 <summary>Detaljer: manifest, hur det fungerar, färdplan och krediter</summary>
 

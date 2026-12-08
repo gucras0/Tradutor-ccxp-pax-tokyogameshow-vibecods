@@ -31,6 +31,22 @@
 
 Software oĩma. Comunidad: peha'ã ha pemombe'u mba'épa oñembyai (tembiporu + paso moõpa opyta). Peme'ẽ pende jopói https://www.patreon.com/c/rubikscubehumanrights — IA hepy mokõi piano peteĩ jasy-pe. 🎵 Rubik's Cube Human Rights
 
+## Mombe'u mbyky
+
+Ary peteĩteĩ, heta aranduka RPG, manga ha ñembosarái ndoguahẽi araka'eve tapichakuéra ohayhútavape — ndaha'éi avave ndoipotái rehe, mbohasa mbegue, hepy ha oñemboty editora-kuéra rapykuéri rehe katu. Peteĩ mitã Brasil-pe, peteĩ guarani ñe'ẽhára frontera-pe, peteĩ ohayhúva Taiwan-pe: oha'arõ arykuéra, térã opa ára.
+
+Ore rojapo osẽha. **Rubik's Cube Human Rights Translator** omba'apo opaite nde navegador-pe — oñemohenda'ỹre, oñemoñe'ẽ'ỹre, servidor omoñe'ẽ'ỹre nde aranduka. Emondo PDF, emoinge nde llave IA, eiporavo oimeraẽva ñe'ẽ Yvy ári, epyrõ peteĩ botón. Osẽ aranduka ambue ñe'ẽme, oñemohenda kuatia kuatia, original tuichakue, ta'anga hendápe, oñemohenda hag̃ua kuatiápe. Manga oguereko gueteri ibalón ha onomatopeya. Ñe'ẽ kuatia oguereko gueteri iáravo. Peteĩ biblioteca tuichakue oñembohasa fila-pe reke aja.
+
+Ha ndojejapói reí: nde glossário ha nde aranduka referencia omanda peteĩteĩ ñe'ẽ rehe, ojehechauka tapa guive índice peve, oñemyatyrõ hendápe oñegasta mboyve peteĩ llamada IA ambue. 37 ñe'ẽ interfaz-pe — guarani mokõiha, hebreo ha árabe akatúa guive asu gotyo, tupi ha sumerio oike avei. Android, iOS, Linux, Windows, macOS. Código abierto MIT.
+
+Iyke rehe, **Agente mbo'ehao**: heta IA peteĩ koty-pe, hepy'ỹva ojapo tembiapo hasý'ỹva, mbaretevéva ombo'e ikangývape nde mba'e rehe — boletín, examen, graduación — ojuga gueteri Minecraft tapykue, ojapo yvykuéra omombe'úva nde aranduka.
+
+Kóva ndaha'éi startup demo. Oĩma, ojeha'ãma, oñemoĩma ha oĩma comunidad po-pe, Rubik's Cube Human Rights banda jazz opurahéi guýpe. Ñe'ẽ ha'e dominación yma. PDF oike, aranduka osẽ — oñemohenda hag̃ua kuatiápe ha oñorairõ hag̃ua colonialismo ndive.
+
+IA hepy mokõi piano peteĩ jasy-pe. Epytyvõ oreve purahéi oñehendu hag̃ua gueteri: https://www.patreon.com/c/rubikscubehumanrights
+
+Che ajapo ko mbohasaha avave natekotevẽi hag̃ua oñembo'yjuvy peteĩ aranduka mbohasa rehe. Oiko che ndive 2009-pe. Ikatu oiko nde ndive.
+
 <details>
 <summary>Mombe'u peteĩteĩ: manifesto, mba'éichapa omba'apo, roadmap ha crédito-kuéra</summary>
 

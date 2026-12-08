@@ -31,6 +31,22 @@
 
 Mba'e apobaba oîma. Aty guasu: peha'ã ha pemombe'u mba'épa oîembyaí (tembiporu + paso moõpa opyta). Peme'ẽ pende jopói https://www.patreon.com/c/rubikscubehumanrights — akanga'anga orepy mokõi piano peteĩ îasy pe. 🎵 Rubik's Cube Human Rights
 
+## Mombe'u mbyky
+
+Ary peteĩteĩ, heta kuatia RPG, manga ha ñembosarái ndoguahẽi araka'e abápe ohayhútaba — ndaha'éi abá ndoipotái rehe, embohasa mbegue, hepy ha oîemboty editora-kuéra rapykue rehe katu. Peteĩ mitã Brasil pe, peteĩ guarani nhe'enga îara frontera pe, peteĩ ohayhúba Taiwan pe: oha'arõ arykuéra, térã opa ára.
+
+Ore roîapo osẽha. **Rubik's Cube Human Rights Translator** oîapo opaite nde navegador pe — oîemoînge'ỹme, oîemoñe'ẽ'ỹme, servidor omoñe'ẽ'ỹme nde kuatia. Emondo PDF, emoî nde mbokendaba akanga'anga, eiporabo oimeraẽ nhe'enga Yby ári, epyrõ peteĩ pyrõhaba. Osẽ kuatia ambue nhe'enga pe, oîemoatyrõba kuatia kuatia, original tuichakue, ta'anga hendápe, embopob hag̃ua. Manga oguereko gueteri ibalón ha onomatopeya. Nhe'enga guýpe oguereko gueteri iárabo. Peteĩ biblioteca tuichakue oîembohasa fila pe reke îa.
+
+Ha ndoîeapói reí: nde glossário ha nde kuatia referencia omanda peteĩteĩ nhe'enga rehe, oîehechauka tapa gui índice pe, oîemyatyrõ hendápe oîegasta mboybe peteĩ llamada akanga'anga ambue. 37 nhe'enga interfaz pe — guarani mokõiha, hebreo ha árabe akatúa gui asu gotyo, tupi ha sumerio oike abe. Android, iOS, Linux, Windows, macOS. Kuatia îepe'aba MIT.
+
+Iyke rehe, **Morombo'etaba mboîe'ahaba**: heta akanga'anga peteĩ koty pe, repy'íba oîapo tembiapo hasý'ỹba, atã omboîe'a ikangýbape nde mba'e rehe — boletín, examen, graduación — oîuga gueteri Minecraft rapykue, oîapo ybykuéra omombe'úba nde kuatia.
+
+Kóba ndaha'éi startup demo. Oîma, oîeha'ãma, oîemoîma ha oîma comunidad po pe, Rubik's Cube Human Rights banda jazz opurahéi guýpe. Nhe'enga ha'e dominación yma. PDF oike, kuatia osẽ — embopob hag̃ua ha eñorairõ hag̃ua kolonialismo rehe.
+
+Akanga'anga orepy mokõi piano peteĩ îasy pe. Epytybõ ore purahéi oñehendu hag̃ua gueteri: https://www.patreon.com/c/rubikscubehumanrights
+
+Che aîapo ko embohasaha abá natekotevẽi hag̃ua oîembo'yjuby peteĩ kuatia embohasa rehe. Oiko che ndibe 2009 pe. Ikatu oiko nde ndibe.
+
 <details>
 <summary>Mombe'u peteĩteĩ: manifesto, mba'éicha oîeapo, tape rechaukaba ha crédito-kuéra</summary>
 

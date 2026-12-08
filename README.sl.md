@@ -31,6 +31,22 @@
 
 Programska oprema je pripravljena. Skupnost: preizkusite jo in povejte, kaj se je pokvarilo (naprava + korak, kjer se je ustavilo). Donirajte na https://www.patreon.com/c/rubikscubehumanrights — umetna inteligenca stane dva klavirja na mesec. 🎵 Rubik's Cube Human Rights
 
+## Pitch
+
+Vsako leto tisoči knjig za igre vlog, mange in iger nikoli ne pridejo do ljudi, ki bi jih imeli radi — ne zato, ker jih nihče noče, ampak ker je prevajanje počasno, drago in zaklenjeno za založniki. Otrok v Braziliji, govorec guaranija na meji, oboževalec na Tajvanu: čakajo leta ali za vedno.
+
+Zgradili smo izhod. **Rubik's Cube Human Rights Translator** deluje v celoti v vašem brskalniku — brez namestitve, brez prijave, brez strežnika, ki bere vašo knjigo. Naložite PDF, prilepite svoj ključ umetne inteligence, izberite kateri koli jezik na Zemlji, pritisnite en gumb. Ven pride knjiga v drugem jeziku, postavljena stran za stranjo, v izvirni velikosti, z umetnostjo na mestu, pripravljena za tisk. Manga ohrani svoje oblačke in onomatopeje. Podnapisi ohranijo svoje čase. Cela knjižnica se prevaja v vrsti, medtem ko spite.
+
+In ne izmišljuje si: vaš glosar in vaše referenčne knjige vladajo vsakemu izrazu, revidirani od platnice do kazala, z lokalnimi popravki, preden se porabi en sam dodaten klic umetne inteligence. 37 jezikov vmesnika — guarani drugi, hebrejščina in arabščina z desne proti levi, tupi in sumerščina vključena. Android, iOS, Linux, Windows, macOS. Odprta koda MIT.
+
+Ob njem **Šola agentov**: več umetnih inteligenc v eni sobi, poceni opravlja preprosto delo, močna uri šibko na vaši vsebini — spričevalo, izpit, diploma — celo igra Minecraft v ozadju in gradi svetove, ki citirajo vašo knjigo.
+
+To ni predstavitev zagonskega podjetja. Končano je, preizkušeno, objavljeno in že v rokah skupnosti, spodaj pa igra jazz skupine Rubik's Cube Human Rights. Jezik je stara prevlada. PDF noter, knjiga ven — za tisk in soočenje s kolonializmom.
+
+Umetna inteligenca stane dva klavirja na mesec. Pomagajte nam, da še naprej igra: https://www.patreon.com/c/rubikscubehumanrights
+
+Ta prevajalnik sem naredil, da nikogar ne bi bilo treba daviti zaradi prevoda knjige. Meni se je zgodilo leta 2009. Lahko se zgodi vam.
+
 <details>
 <summary>Podrobnosti: manifest, kako deluje, načrt in zasluge</summary>
 

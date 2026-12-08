@@ -31,6 +31,22 @@
 
 Perisian sudah siap. Komuniti: uji dan ceritakan apa yang rosak (peranti + langkah tempat ia berhenti). Derma di https://www.patreon.com/c/rubikscubehumanrights — AI berharga dua piano sebulan. 🎵 Rubik's Cube Human Rights
 
+## Pitch-nya
+
+Setiap tahun, ribuan buku RPG, manga dan permainan tidak pernah sampai kepada orang yang akan menyukainya — bukan kerana tiada siapa yang mahukannya, tetapi kerana menterjemah itu perlahan, mahal dan terkunci di belakang penerbit. Seorang kanak-kanak di Brazil, penutur Guarani di sempadan, peminat di Taiwan: mereka menunggu bertahun-tahun, atau selama-lamanya.
+
+Kami membina jalan keluarnya. **Rubik's Cube Human Rights Translator** berjalan sepenuhnya dalam pelayar anda — tanpa pemasangan, tanpa pendaftaran, tanpa pelayan yang membaca buku anda. Muat naik PDF, tampal kunci AI anda sendiri, pilih mana-mana bahasa di Bumi, tekan satu butang. Keluarlah buku dalam bahasa lain, disusun halaman demi halaman, dalam saiz asal, seni di tempatnya, sedia dicetak. Manga mengekalkan belon dan onomatopeianya. Sari kata mengekalkan masanya. Seluruh perpustakaan diterjemahkan dalam baris gilir semasa anda tidur.
+
+Dan ia tidak mereka-reka: glosari dan buku rujukan anda menentukan setiap istilah, diaudit dari kulit sampai indeks, dengan pembaikan tempatan sebelum satu panggilan AI tambahan pun dibelanjakan. 37 bahasa antara muka — Guarani kedua, Ibrani dan Arab kanan-ke-kiri, Tupi dan Sumeria termasuk. Android, iOS, Linux, Windows, macOS. Sumber terbuka MIT.
+
+Di sampingnya, **Sekolah ejen**: beberapa AI dalam satu bilik, yang murah membuat kerja mudah, yang kuat melatih yang lemah dengan kandungan anda — kad laporan, peperiksaan, graduasi — malah bermain Minecraft di latar belakang, membina dunia yang memetik buku anda.
+
+Ini bukan demo startup. Ia siap, diuji, diterbitkan dan sudah di tangan komuniti, dengan jazz daripada kumpulan Rubik's Cube Human Rights bermain di bawahnya. Bahasa ialah dominasi lama. PDF masuk, buku keluar — untuk dicetak dan menghadapi kolonialisme.
+
+AI berharga dua piano sebulan. Bantu kami mengekalkannya bermain: https://www.patreon.com/c/rubikscubehumanrights
+
+Saya membuat penterjemah ini supaya tiada siapa perlu dicekik kerana terjemahan buku. Berlaku kepada saya pada 2009. Boleh berlaku kepada anda.
+
 <details>
 <summary>Butiran: manifesto, cara ia berfungsi, pelan hala tuju dan kredit</summary>
 

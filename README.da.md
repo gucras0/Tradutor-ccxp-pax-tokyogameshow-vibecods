@@ -31,6 +31,22 @@
 
 Softwaren er klar. Fællesskab: test den og fortæl, hvad der gik i stykker (enhed + trinnet, hvor den stoppede). Donér på https://www.patreon.com/c/rubikscubehumanrights — AI'en koster to klaverer om måneden. 🎵 Rubik's Cube Human Rights
 
+## Pitch'et
+
+Hvert år når tusindvis af RPG-bøger, manga og spil aldrig frem til de mennesker, der ville elske dem — ikke fordi ingen vil have dem, men fordi oversættelse er langsom, dyr og låst inde bag forlag. Et barn i Brasilien, en guarani-talende ved grænsen, en fan i Taiwan: de venter i årevis, eller for altid.
+
+Vi byggede udvejen. **Rubik's Cube Human Rights Translator** kører helt i din browser — ingen installation, ingen tilmelding, ingen server, der læser din bog. Upload PDF'en, indsæt din egen AI-nøgle, vælg et hvilket som helst sprog på Jorden, tryk på én knap. Ud kommer bogen på det andet sprog, sat op side for side, i original størrelse, med kunsten på plads, klar til at printe. Manga beholder sine bobler og lydord. Undertekster beholder deres tider. Et helt bibliotek oversættes i kø, mens du sover.
+
+Og den finder ikke på: dit glossar og dine referencebøger styrer hvert eneste begreb, revideret fra omslag til indeks, med lokale rettelser, før et eneste ekstra AI-opkald bruges. 37 grænsefladesprog — guarani som nummer to, hebraisk og arabisk højre-til-venstre, tupi og sumerisk inkluderet. Android, iOS, Linux, Windows, macOS. MIT open source.
+
+Ved siden af den **Agentskolen**: flere AI'er i ét rum, den billige laver det simple arbejde, den stærke træner den svage på dit indhold — karakterbog, eksamen, dimission — endda mens den spiller Minecraft i baggrunden og bygger verdener, der citerer din bog.
+
+Dette er ikke en startup-demo. Den er færdig, testet, udgivet og allerede i fællesskabets hænder, med jazz fra bandet Rubik's Cube Human Rights spillende nedenunder. Sprog er gammel dominans. PDF ind, bog ud — til at printe og se kolonialismen i øjnene.
+
+AI'en koster to klaverer om måneden. Hjælp os med at holde den spillende: https://www.patreon.com/c/rubikscubehumanrights
+
+Jeg lavede denne oversætter, så ingen behøvede at blive kvalt for en bogoversættelse. Det skete for mig i 2009. Det kan ske for dig.
+
 <details>
 <summary>Detaljer: manifest, sådan virker det, køreplan og krediteringer</summary>
 

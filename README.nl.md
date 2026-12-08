@@ -31,6 +31,22 @@
 
 De software is klaar. Gemeenschap: test het en vertel wat er kapotging (apparaat + stap waar het stopte). Doneer op https://www.patreon.com/c/rubikscubehumanrights — de AI kost twee piano's per maand. 🎵 Rubik's Cube Human Rights
 
+## De pitch
+
+Elk jaar bereiken duizenden RPG-boeken, manga en games nooit de mensen die ervan zouden houden — niet omdat niemand ze wil, maar omdat vertalen traag en duur is en achter uitgevers opgesloten zit. Een kind in Brazilië, een Guarani-spreker aan de grens, een fan in Taiwan: ze wachten jaren, of voor altijd.
+
+Wij bouwden de uitweg. **Rubik's Cube Human Rights Translator** draait helemaal in je browser — geen installatie, geen aanmelding, geen server die je boek leest. Upload de PDF, plak je eigen AI-sleutel, kies elke taal op aarde, druk op één knop. Er komt het boek in de andere taal uit, pagina voor pagina opgemaakt, in originele grootte, de kunst op zijn plek, klaar om te printen. Manga behoudt zijn ballonnen en klanknabootsingen. Ondertitels behouden hun tijden. Een hele bibliotheek vertaalt in een wachtrij terwijl je slaapt.
+
+En hij verzint niets: je woordenlijst en referentieboeken bepalen elke term, gecontroleerd van omslag tot index, met lokale correcties voordat één extra AI-oproep wordt besteed. 37 interfacetalen — Guarani tweede, Hebreeuws en Arabisch rechts-naar-links, Tupi en Soemerisch inbegrepen. Android, iOS, Linux, Windows, macOS. MIT open source.
+
+Ernaast de **Agentschool**: meerdere AI's in één kamer, de goedkope doet het eenvoudige werk, de sterke traint de zwakke op jouw inhoud — rapport, examen, afstuderen — zelfs Minecraft spelend op de achtergrond en werelden bouwend die je boek citeren.
+
+Dit is geen startupdemo. Het is af, getest, gepubliceerd en al in handen van de gemeenschap, met jazz van de band Rubik's Cube Human Rights die eronder speelt. Taal is oude overheersing. PDF erin, boek eruit — om te printen en het kolonialisme onder ogen te zien.
+
+De AI kost twee piano's per maand. Help ons hem te laten blijven spelen: https://www.patreon.com/c/rubikscubehumanrights
+
+Ik maakte deze vertaler zodat niemand gewurgd hoefde te worden voor een boekvertaling. Het gebeurde mij in 2009. Het kan jou gebeuren.
+
 <details>
 <summary>Details: manifest, hoe het werkt, roadmap en credits</summary>
 

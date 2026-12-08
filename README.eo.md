@@ -31,6 +31,22 @@
 
 La programaro estas preta. Komunumo: testu ĝin kaj rakontu, kio rompiĝis (aparato + paŝo, kie ĝi haltis). Donacu ĉe https://www.patreon.com/c/rubikscubehumanrights — la AI kostas du pianojn monate. 🎵 Rubik's Cube Human Rights
 
+## La prezento
+
+Ĉiujare, miloj da RPG-libroj, mangaoj kaj ludoj neniam atingas la homojn, kiuj amus ilin — ne ĉar neniu volas ilin, sed ĉar traduki estas malrapida, multekosta kaj ŝlosita malantaŭ eldonistoj. Infano en Brazilo, guaraniparolanto ĉe la landlimo, ŝatanto en Tajvano: ili atendas jarojn, aŭ por ĉiam.
+
+Ni konstruis la eliron. **Rubik's Cube Human Rights Translator** funkcias tute en via retumilo — sen instalado, sen aliĝo, sen servilo leganta vian libron. Alŝutu la PDF-on, algluu vian propran AI-ŝlosilon, elektu ajnan lingvon sur la Tero, premu unu butonon. Eliras la libro en la alia lingvo, aranĝita paĝo post paĝo, en la originala grandeco, la arto sur sia loko, preta por presi. Mangao konservas siajn vezikojn kaj onomatopeojn. Subtekstoj konservas siajn tempojn. Tuta biblioteko tradukiĝas en vico dum vi dormas.
+
+Kaj ĝi ne elpensas: via glosaro kaj viaj referencaj libroj regas ĉiun terminon, reviziitaj de la kovrilo ĝis la indekso, kun lokaj korektoj antaŭ ol unu sola kroma AI-voko estas elspezita. 37 interfacaj lingvoj — la guarania dua, la hebrea kaj la araba de dekstre maldekstren, la tupia kaj la sumera inkluzivitaj. Android, iOS, Linux, Windows, macOS. Malferma fonto MIT.
+
+Apud ĝi, la **Agentlernejo**: pluraj AI-oj en unu ĉambro, la malmultekosta faras la simplan laboron, la forta trejnas la malfortan sur via enhavo — atestilo, ekzameno, diplomiĝo — eĉ ludante Minecraft en la fono, konstruante mondojn, kiuj citas vian libron.
+
+Ĉi tio ne estas noventreprena demonstraĵo. Ĝi estas finita, testita, publikigita kaj jam en la manoj de la komunumo, kun ĵazo de la bando Rubik's Cube Human Rights ludanta sube. Lingvo estas malnova dominado. PDF eniras, libro eliras — por presi kaj alfronti koloniismon.
+
+La AI kostas du pianojn monate. Helpu nin teni ĝin ludanta: https://www.patreon.com/c/rubikscubehumanrights
+
+Mi faris ĉi tiun tradukilon por ke neniu devu esti strangolita pro librotraduko. Okazis al mi en 2009. Povas okazi al vi.
+
 <details>
 <summary>Detaloj: manifesto, kiel ĝi funkcias, vojmapo kaj kreditoj</summary>
 

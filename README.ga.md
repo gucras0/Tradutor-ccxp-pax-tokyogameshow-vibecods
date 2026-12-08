@@ -31,6 +31,22 @@
 
 Tá an bogearra réidh. A phobal: déanaigí tástáil air agus insígí cad a bhris (gléas + an chéim ar stad sé). Tabharaigí síntiús ar https://www.patreon.com/c/rubikscubehumanrights — cosnaíonn an AI dhá phianó sa mhí. 🎵 Rubik's Cube Human Rights
 
+## An cur i láthair
+
+Gach bliain, ní shroicheann na mílte leabhar RPG, manga agus cluichí na daoine a mbeadh grá acu dóibh riamh — ní mar nach dteastaíonn siad ó aon duine, ach mar go bhfuil aistriú mall, costasach agus faoi ghlas taobh thiar d'fhoilsitheoirí. Páiste sa Bhrasaíl, cainteoir Guaraní ag an teorainn, duine den lucht leanúna sa Téaváin: fanann siad blianta, nó go deo.
+
+Thógamar an bealach amach. Ritheann **Rubik's Cube Human Rights Translator** go hiomlán i do bhrabhsálaí — gan suiteáil, gan clárú, gan freastalaí ag léamh do leabhair. Uaslódáil an PDF, greamaigh d'eochair AI féin, roghnaigh aon teanga ar domhan, brúigh cnaipe amháin. Tagann an leabhar amach sa teanga eile, leagtha amach leathanach ar leathanach, sa mhéid bhunaidh, an ealaín ina háit, réidh le priontáil. Coinníonn manga a boilgeoga agus a onamataipé. Coinníonn fotheidil a gcuid ama. Aistrítear leabharlann iomlán i scuaine agus tú i do chodladh.
+
+Agus ní chumann sé: rialaíonn do ghluais agus do leabhair thagartha gach téarma, iniúchta ón gclúdach go dtí an t-innéacs, le ceartúcháin áitiúla sula gcaitear glao AI breise amháin. 37 teanga chomhéadain — Guaraní sa dara háit, Eabhrais agus Araibis ó dheas go clé, Tupi agus Súiméiris san áireamh. Android, iOS, Linux, Windows, macOS. Foinse oscailte MIT.
+
+Ina aice, an **Scoil ghníomhairí**: roinnt AI i seomra amháin, an ceann saor ag déanamh na hoibre simplí, an ceann láidir ag oiliúint an chinn lag ar d'ábhar — cárta tuairisce, scrúdú, céimniú — fiú ag imirt Minecraft sa chúlra, ag tógáil saolta a luann do leabhar.
+
+Ní taispeántas gnólachta nuathionscanta é seo. Tá sé críochnaithe, tástáilte, foilsithe agus cheana i lámha an phobail, le snagcheol ó bhanna Rubik's Cube Human Rights ag seinm faoi. Is seanfhorlámhas í an teanga. PDF isteach, leabhar amach — le priontáil agus aghaidh a thabhairt ar an gcoilíneachas.
+
+Cosnaíonn an AI dhá phianó sa mhí. Cabhraigh linn é a choinneáil ag seinm: https://www.patreon.com/c/rubikscubehumanrights
+
+Rinne mé an t-aistritheoir seo ionas nach mbeadh ar aon duine a bheith tachtaithe mar gheall ar aistriúchán leabhair. Tharla sé domsa i 2009. D'fhéadfadh sé tarlú duitse.
+
 <details>
 <summary>Sonraí: forógra, conas a oibríonn sé, treochlár agus creidiúintí</summary>
 

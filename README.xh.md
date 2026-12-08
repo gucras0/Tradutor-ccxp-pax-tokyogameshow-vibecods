@@ -31,6 +31,22 @@
 
 Isoftware ilungele. Uluntu: yivavanyeni nize nisixelele ukuba yintoni eyaphukileyo (isixhobo + inqanaba apho ime khona). Nikela ku https://www.patreon.com/c/rubikscubehumanrights — i-AI ibiza iipiyano ezimbini ngenyanga. 🎵 Rubik's Cube Human Rights
 
+## Intetho emfutshane
+
+Nyaka ngamnye, amawaka eencwadi ze-RPG, i-manga nemidlalo ayifikeleli kwaphela kubantu abebeya kuthanda — hayi ngenxa yokuba kungekho mntu uzifunayo, kodwa ngenxa yokuba ukuguqulela kucotha, kuyabiza kwaye kuvalelwe ngasemva kwabapapashi. Umntwana eBrazil, umthethi wesiGuarani emdeni, umlandeli eTaiwan: balinda iminyaka, okanye ngonaphakade.
+
+Sakha indlela yokuphuma. **Rubik's Cube Human Rights Translator** isebenza ngokupheleleyo kwisikhangeli sakho — akukho kufakela, akukho kubhalisa, akukho mncedisi ufunda incwadi yakho. Layisha i-PDF, ncamathelisa isitshixo sakho se-AI, khetha naluphi na ulwimi eMhlabeni, cofa iqhosha elinye. Kuphuma incwadi ngolunye ulwimi, ibekwe iphepha ngephepha, ngobungakanani bokuqala, ubugcisa busendaweni yabo, ilungele ukushicilelwa. I-manga igcina amaqamza ayo namagama anxibelelana nezandi. Imibhalo engezantsi igcina amaxesha ayo. Ithala leencwadi liphela liguqulelwa emgceni ngelixa ulele.
+
+Kwaye ayiqambi: isichazi-magama sakho neencwadi zakho zereferensi zilawula igama ngalinye, ziphicothwe ukusuka kwikhava ukuya kwisalathiso, kunye nokulungiswa kwendawo ngaphambi kokuba kusetyenziswe umnxeba omnye owongezelelweyo we-AI. Iilwimi ezingama-37 zojongano — isiGuarani okwesibini, isiHebhere nesiArabhu ukusuka ekunene ukuya ekhohlo, isiTupi nesiSumeri ziqukiwe. Android, iOS, Linux, Windows, macOS. Umthombo ovulekileyo we-MIT.
+
+Ecaleni kwayo, **Isikolo see-arhente**: ii-AI ezininzi kwigumbi elinye, enexabiso eliphantsi yenza umsebenzi olula, enamandla iqeqesha ebuthathaka kumxholo wakho — ikhadi lengxelo, uviwo, ukuthweswa isidanga — idlala ne-Minecraft ngasemva, yakha ihlabathi elicaphula incwadi yakho.
+
+Le ayisiyiyo idemo ye-startup. Igqityiwe, ivavanyiwe, ipapashiwe kwaye sele isezandleni zoluntu, kunye nejazz yeqela le-Rubik's Cube Human Rights edlala ngaphantsi. Ulwimi lulawulo oludala. I-PDF ingena, incwadi iphuma — ukushicilela nokujongana nobukoloni.
+
+I-AI ibiza iipiyano ezimbini ngenyanga. Sincede siyigcine idlala: https://www.patreon.com/c/rubikscubehumanrights
+
+Ndiyenze lo mguquleli ukuze kungabikho mntu kufuneka aklinywe ngenxa yokuguqulelwa kwencwadi. Kwenzeka kum ngo-2009. Kungakwenzeka kuwe.
+
 <details>
 <summary>Iinkcukacha: isimemezelo, isebenza njani, imephu yendlela nombulelo</summary>
 

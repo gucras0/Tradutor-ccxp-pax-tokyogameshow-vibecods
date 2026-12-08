@@ -31,6 +31,22 @@
 
 Yazılım hazır. Topluluk: test edin ve neyin kırıldığını anlatın (cihaz + durduğu adım). Bağış yapın: https://www.patreon.com/c/rubikscubehumanrights — yapay zekâ ayda iki piyanoya mal oluyor. 🎵 Rubik's Cube Human Rights
 
+## Sunum
+
+Her yıl binlerce RPG kitabı, manga ve oyun, onları sevecek insanlara hiç ulaşmıyor — kimse istemediği için değil, çeviri yavaş, pahalı ve yayıncıların arkasına kilitli olduğu için. Brezilya'da bir çocuk, sınırda bir Guarani konuşanı, Tayvan'da bir hayran: yıllarca bekliyorlar, ya da sonsuza dek.
+
+Çıkış yolunu biz inşa ettik. **Rubik's Cube Human Rights Translator** tamamen tarayıcınızda çalışır — kurulum yok, kayıt yok, kitabınızı okuyan sunucu yok. PDF'yi yükleyin, kendi yapay zekâ anahtarınızı yapıştırın, Dünya'daki herhangi bir dili seçin, bir düğmeye basın. Diğer dilde kitap çıkar, sayfa sayfa dizilmiş, özgün boyutunda, sanatı yerinde, yazdırmaya hazır. Manga baloncuklarını ve yansıma sözcüklerini korur. Altyazılar zamanlarını korur. Bütün bir kütüphane siz uyurken sırada çevrilir.
+
+Ve uydurmaz: sözlüğünüz ve başvuru kitaplarınız her terimi yönetir, kapaktan dizine kadar denetlenir, tek bir ek yapay zekâ çağrısı harcanmadan önce yerel düzeltmelerle. 37 arayüz dili — Guarani ikinci, İbranice ve Arapça sağdan sola, Tupi ve Sümerce dahil. Android, iOS, Linux, Windows, macOS. MIT açık kaynak.
+
+Yanında **Ajan okulu**: bir odada birkaç yapay zekâ, ucuzu basit işi yapıyor, güçlüsü zayıfı sizin içeriğinizle eğitiyor — karne, sınav, mezuniyet — hatta arka planda Minecraft oynuyor, kitabınızdan alıntı yapan dünyalar inşa ediyor.
+
+Bu bir girişim demosu değil. Bitmiş, test edilmiş, yayımlanmış ve şimdiden topluluğun elinde, altında Rubik's Cube Human Rights grubunun cazı çalıyor. Dil eski tahakkümdür. PDF girer, kitap çıkar — yazdırmak ve sömürgecilikle yüzleşmek için.
+
+Yapay zekâ ayda iki piyanoya mal oluyor. Çalmaya devam etmesine yardım edin: https://www.patreon.com/c/rubikscubehumanrights
+
+Kimsenin bir kitap çevirisi yüzünden boğulması gerekmesin diye bu çevirmeni yaptım. 2009'da başıma geldi. Sizin de başınıza gelebilir.
+
 <details>
 <summary>Ayrıntılar: manifesto, nasıl çalışır, yol haritası ve krediler</summary>
 

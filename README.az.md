@@ -31,6 +31,22 @@
 
 Proqram hazırdır. İcma: yoxlayın və nəyin sındığını deyin (cihaz + dayandığı addım). İanə edin: https://www.patreon.com/c/rubikscubehumanrights — süni intellekt ayda iki royal pianoya başa gəlir. 🎵 Rubik's Cube Human Rights
 
+## Təqdimat
+
+Hər il minlərlə RPG kitabı, manqa və oyun onları sevəcək insanlara heç vaxt çatmır — heç kim istəmədiyi üçün deyil, tərcümə yavaş, bahalı və nəşriyyatların arxasında kilidli olduğu üçün. Braziliyada bir uşaq, sərhəddə bir quarani danışanı, Tayvanda bir pərəstişkar: illərlə, ya da əbədi gözləyirlər.
+
+Biz çıxış yolunu tikdik. **Rubik's Cube Human Rights Translator** tamamilə brauzerinizdə işləyir — quraşdırma yoxdur, qeydiyyat yoxdur, kitabınızı oxuyan server yoxdur. PDF-i yükləyin, öz süni intellekt açarınızı yapışdırın, Yer üzündə istənilən dili seçin, bir düyməyə basın. Kitab başqa dildə çıxır, səhifə-səhifə düzülmüş, orijinal ölçüdə, şəkillər yerində, çap etməyə hazır. Manqa balonlarını və onomatopeyalarını saxlayır. Subtitrlər vaxtlarını saxlayır. Bütün kitabxana siz yatarkən növbədə tərcümə olunur.
+
+Və o uydurmur: lüğətiniz və arayış kitablarınız hər termini idarə edir, üz qabığından indeksə qədər yoxlanılır, bir əlavə süni intellekt çağırışı xərclənməzdən əvvəl yerli düzəlişlərlə. 37 interfeys dili — quarani ikinci, ivrit və ərəb sağdan sola, tupi və şumer daxildir. Android, iOS, Linux, Windows, macOS. MIT açıq mənbə.
+
+Onun yanında **Agent məktəbi**: bir otaqda bir neçə süni intellekt, ucuzu sadə işi görür, güclüsü zəifi sizin məzmununuzda öyrədir — qiymət cədvəli, imtahan, məzuniyyət — hətta arxa planda Minecraft oynayır, kitabınızdan sitat gətirən dünyalar qurur.
+
+Bu, startap demosu deyil. Hazırdır, sınaqdan keçib, nəşr olunub və artıq icmanın əlindədir, altında Rubik's Cube Human Rights qrupunun cazı çalınır. Dil köhnə hökmranlıqdır. PDF girir, kitab çıxır — çap etmək və müstəmləkəçiliklə üzləşmək üçün.
+
+Süni intellekt ayda iki royal pianoya başa gəlir. Çalmağa davam etməsinə kömək edin: https://www.patreon.com/c/rubikscubehumanrights
+
+Mən bu tərcüməçini düzəltdim ki, heç kimin kitab tərcüməsinə görə boğulmasına ehtiyac olmasın. Mənim başıma 2009-cu ildə gəldi. Sizin də başınıza gələ bilər.
+
 <details>
 <summary>Təfərrüat: manifest, necə işləyir, yol xəritəsi və kreditlər</summary>
 
