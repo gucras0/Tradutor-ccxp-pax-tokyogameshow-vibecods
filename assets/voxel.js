@@ -386,3 +386,52 @@ export function automatonVoxels(auto,{origin={x:0,y:1,z:0}}={}){
   return {x:origin.x+x,y:origin.y,z:origin.z+z,material:'glow'};
  });
 }
+
+// Ambiente estilo Minetester (EleutherAI, RL aberto sobre Minetest:
+// https://blog.eleuther.ai/minetester-intro/) — referência, código
+// nosso, leve e no navegador: recompensa relay pra cliente, lockstep
+// determinístico (mesma seed + mesmas ações = mesmo mundo), replay
+// headless sem canvas. Experimental: só roda se a pessoa ligar.
+export const MINETESTER_REFERENCE='https://blog.eleuther.ai/minetester-intro/';
+export function createMinetesterEnv({seed='escola',goal=null}={}){
+ const blueprint=voxelBlueprint();
+ const env={seed,tick:0,totalReward:0,done:false,world:createVoxelWorld({}),
+  automaton:createAutomaton({seed:hashSeed(seed)}),players:new Map(),log:[],
+  goal:goal||blueprint.length,
+  observation(){return{tick:env.tick,blocks:env.world.cells.size,goal:env.goal,
+    generation:env.automaton.generation,
+    players:[...env.players.values()].map(p=>({...p}))};},
+  reset(newSeed=env.seed){env.seed=newSeed;env.tick=0;env.totalReward=0;env.done=false;
+    env.world=createVoxelWorld({});env.automaton=createAutomaton({seed:hashSeed(newSeed)});
+    env.players=new Map();env.log=[];return env.observation();},
+  step(action={}){
+    env.tick++;stepAutomaton(env.automaton);
+    const player=String(action.player||'anon');
+    if(!env.players.has(player))env.players.set(player,{player,placed:0,reward:0,x:0,y:1,z:0});
+    const p=env.players.get(player);let reward=0;
+    if(action.type==='place'){
+      const before=env.world.cells.size;
+      if(setVoxel(env.world,action.x,action.y,action.z,action.material||'stone',player)
+        &&env.world.cells.size>before){reward=1+(action.excerpt?0.5:0);p.placed++;}
+    }else if(action.type==='break'){
+      const cell=getVoxel(env.world,action.x,action.y,action.z);
+      if(cell&&cell.owner===player){env.world.cells.delete(voxelKey(action.x|0,action.y|0,action.z|0));reward=0.2;}
+      else if(cell)reward=-0.5;
+    }else if(action.type==='move'){
+      p.x=action.x|0;p.y=action.y|0;p.z=action.z|0;reward=0.01;
+    }else if(action.type==='chat'&&action.excerpt)reward=0.5;
+    else if(action.type&&action.type!=='idle')reward=-0.1;
+    p.reward+=reward;env.totalReward+=reward;
+    env.done=env.world.cells.size>=env.goal;
+    if(env.done)reward+=10,p.reward+=10,env.totalReward+=10;
+    const info={rewardRelay:true,lockstep:true,headless:true,reference:MINETESTER_REFERENCE};
+    env.log.push({tick:env.tick,action:{...action},reward});
+    return{observation:env.observation(),reward,done:env.done,info};
+  },
+  replay(actions=[],replaySeed=env.seed){env.reset(replaySeed);
+    let last=null;for(const a of actions)last=env.step(a);
+    return{observation:env.observation(),totalReward:env.totalReward,
+      done:env.done,steps:env.tick,last};}
+ };
+ return env;
+}

@@ -130,6 +130,8 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 
 ## Roadmap
 
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
 - [x] Primeira página KISS: livro, glossário/referências, chave, língua, um botão; resto em Mais opções
 - [x] Livro/mangá/comic/legenda com glossário mandando, loop verificar-corrigir e concordância final
 - [x] Diagramação página a página e impressão: reflow, lombada, sangria, booklet, preflight

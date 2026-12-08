@@ -91,3 +91,18 @@ assert.equal(detectProvider('sk-proj-abc123456789'),'chatgpt');
 assert.equal(detectProvider('lixo'),null);
 assert.ok(app.includes('apiKeyField')&&!app.includes("'IA da chave'"),'um campo só, sem seletor de empresa');
 console.log('detecta-empresa.test OK');
+
+// Minetester (EleutherAI): recompensa, lockstep, replay headless
+import {createMinetesterEnv,MINETESTER_REFERENCE} from '../assets/voxel.js';
+assert.ok(MINETESTER_REFERENCE.includes('blog.eleuther.ai/minetester'));
+const env=createMinetesterEnv({seed:'teste',goal:2});
+let r=env.step({type:'place',player:'GEM-1',x:1,y:1,z:1,material:'stone',excerpt:'trecho do livro'});
+assert.equal(r.reward,1.5);assert.equal(r.info.lockstep,true);assert.equal(r.info.rewardRelay,true);
+r=env.step({type:'place',player:'GEM-1',x:2,y:1,z:1,material:'stone'});
+assert.equal(r.done,true);assert.ok(r.reward>=11);
+const acts=[{type:'place',player:'A',x:0,y:1,z:0,excerpt:'x'},{type:'move',player:'A',x:3,y:1,z:3}];
+const rp1=createMinetesterEnv({seed:'s'}).replay(acts,'s');
+const rp2=createMinetesterEnv({seed:'s'}).replay(acts,'s');
+assert.deepEqual(rp1.observation,rp2.observation,'lockstep determinístico');
+assert.equal(rp1.totalReward,rp2.totalReward);
+console.log('minetester.test OK');

@@ -174,3 +174,7 @@ Nar jazz, CARNAVAL nar, dub sig7 RPG LET'S PLAY dù — mangá har DriveThruRPG-
 <sub>RouteNote: Amazon Music · Tidal · Boomplay · Pandora · Napster · KKBOX · FLO · Claro Música · Melon · Bugs! · AWA · NetEase · Kuack Media · JioSaavn · iHeartRadio · Nuuday · Tencent (QQ Music, Kugou, Kuwo, JOOX) · Vibe · LINE MUSIC · CapCut · SoundCloud · TikTok · Facebook · Shazam · Resso · Zing MP3 · Kanjian</sub>
 
 </div>
+
+## Roadmap
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)

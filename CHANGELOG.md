@@ -1,11 +1,11 @@
 ## 2026-12-07 — fundo1 (partida automática de pano de fundo)
 
-## 2026-12-08 — labs8: um campo só de API, empresa detectada
+## 2026-12-08 — labs9: um campo só de API, empresa detectada
 
 Sem seletor de empresa: um campo só de chave. Colou a chave, o site detecta a empresa pelo formato dela (Gemini `AIza…`, Claude `sk-ant-…`, NVIDIA `nvapi-…`, Groq `gsk_…`, OpenRouter `sk-or-…`, ChatGPT `sk-proj-…`, DeepSeek, Mistral, xAI, IBM Watson) — detecção local, sem sondar empresa nenhuma com a chave, que continua só nesta aba. Chave não reconhecida mostra "API ?" e não é chutada pra outra empresa. Na Sala, colar outra chave adiciona outra empresa à escola pelo mesmo campo. Experimental continua começando OFF (labs7). Código reescrito limpo no final, sem gambiarra.
 
 
-## 2026-12-08 — labs8: experimental começa OFF
+## 2026-12-08 — labs9: experimental começa OFF
 
 O IA Labs / mundo voxel / Golly agora começa desligado nos dois sites: a página abre simples, como antes, e só liga quando a pessoa marca o ON/OFF (a escolha fica guardada no aparelho). Tradução e tarefa funcionam igual, sem o experimental.
 

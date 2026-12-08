@@ -4,7 +4,7 @@
 // chamada de IA extra e sem gastar a chave da pessoa: o progresso
 // real da tradução é que levanta a obra. Sessão gravável, replay em
 // timelapse e câmera que aprende com o feedback de quem assiste.
-import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,worldFromApiHash,parseTeacherParams,createAutomaton,stepAutomaton,automatonVoxels} from './voxel.js?v=labs8';
+import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,worldFromApiHash,parseTeacherParams,createAutomaton,stepAutomaton,automatonVoxels} from './voxel.js?v=labs9';
 export const MATCH_AGENTS=[
  ['gemini','Gemini','#4285f4'],['chatgpt','ChatGPT','#10a37f'],
  ['nvidia','NVIDIA','#76b900'],['claude','Claude','#d97757'],

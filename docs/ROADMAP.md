@@ -74,3 +74,8 @@ A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (se
 **Hash da API cria o mundo:** ao colar a primeira API, a planta voxel nasce do hash de provedor+código-usuário da sessão (a chave nunca é lida nem hasheada) — mesmo código, mesmo mundo e mesma paleta; outra API, outro mundo. O hash vai na sessão. **Parâmetros do professor por upload:** arquivo JSON ou `chave=valor` (provedor, modelo, temperatura, matéria, estilo, idioma, reforço) na tela da escola/conector; campo de chave de API no arquivo é ignorado e dito na tela.
 
 **ON/OFF sem livros:** ligar mostra mundo, streamers e obra livre devagar mesmo sem livro; o livro, quando entra, passa a ser citado camada a camada. Desligar para tudo sem parar a tarefa/tradução. **Autômato celular leve imitando o Golly:** Game of Life de Conway (B3/S23) em grade esparsa, padrões clássicos (glider, blinker, pulsar) e sopa semeada pelo hash da API, desenhado como voxels de luz sobre a obra a cada espera — sem HashLife pesado, com teto de células pro Android.
+
+
+## Referência: EleutherAI Minetester
+
+Ambiente de RL totalmente aberto sobre o Minetest (EleutherAI): https://blog.eleuther.ai/minetester-intro/ — pilha transparente e open-source, API de modding com recompensa relayada ao cliente, sincronização cliente-servidor em lockstep determinístico e operação headless, pensado para pesquisa de alinhamento e interação multi-agente/humano-agente. Aqui é referência, não dependência: o nosso `createMinetesterEnv` (assets/voxel.js, idêntico nos dois sites) implementa essas três ideias leve no navegador — recompensa por bloco/trecho do livro, mesma seed + mesmas ações = mesmo mundo, replay headless sem canvas. Experimental atrás do IA Labs, começando OFF; o site simples funciona primeiro.

@@ -71,3 +71,8 @@ o manual, não a história.
 - Se um documento brigar com o site, o site manda e o documento está
   errado: abra um ticket que a gente corrige o documento.
 - [x] 🧪 IA Labs — donate for more (canto superior direito) com experimental ON/OFF do Golly ligado leve por padrão; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
+
+
+## Referência: EleutherAI Minetester
+
+Ambiente de RL totalmente aberto sobre o Minetest (EleutherAI): https://blog.eleuther.ai/minetester-intro/ — pilha transparente e open-source, API de modding com recompensa relayada ao cliente, sincronização cliente-servidor em lockstep determinístico e operação headless, pensado para pesquisa de alinhamento e interação multi-agente/humano-agente. Aqui é referência, não dependência: o nosso `createMinetesterEnv` (assets/voxel.js, idêntico nos dois sites) implementa essas três ideias leve no navegador — recompensa por bloco/trecho do livro, mesma seed + mesmas ações = mesmo mundo, replay headless sem canvas. Experimental atrás do IA Labs, começando OFF; o site simples funciona primeiro.

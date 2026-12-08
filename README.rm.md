@@ -130,6 +130,8 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 
 ## Roadmap
 
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
 - [x] Emprima pagina KISS: cudesch, glossari/referiments, clav, lingua, in buttun; il rest en Ulteriuras opziuns
 - [x] Cudesch/manga/comic/suttitels cun il glossari che cumonda, ciclus verificar-curreger e concordanza finala
 - [x] Layout pagina per pagina e stampa: reflow, dies, surplì da tagl, booklet, preflight

@@ -130,6 +130,8 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 
 ## Roadmap
 
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
 - [x] Halaman pertama KISS: buku, glosari/rujukan, kunci, bahasa, satu butang; selebihnya dalam Pilihan lain
 - [x] Buku/manga/komik/sari kata dengan glosari memimpin, gelung semak-betul dan keselarasan akhir
 - [x] Susun atur halaman demi halaman dan pencetakan: reflow, tulang buku, bleed, booklet, preflight

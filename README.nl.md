@@ -130,6 +130,8 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 
 ## Roadmap
 
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
 - [x] Eerste pagina KISS: boek, woordenlijst/referenties, sleutel, taal, één knop; de rest onder Meer opties
 - [x] Boek/manga/strip/ondertitels met de woordenlijst aan het roer, controleer-en-corrigeerlus en eindconcordantie
 - [x] Opmaak pagina voor pagina en printen: reflow, rug, afloop, booklet, preflight
