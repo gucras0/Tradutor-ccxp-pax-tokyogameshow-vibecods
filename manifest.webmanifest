@@ -1,7 +1,7 @@
 {
   "name": "Tradutor de Livros RPG",
   "short_name": "Tradutor RPG",
-  "description": "Traduza livro de RPG, mangá, comic e legendas no navegador, com glossário e conferência de termos. Música da Rubik's Cube Human Rights rolando.",
+  "description": "Assistente que traduz livro em 1 clique: PDF, carga de treinamento, chave, língua. Sai o livro traduzido página por página.",
   "lang": "pt-BR",
   "start_url": ".",
   "scope": ".",
@@ -40,17 +40,6 @@
       "name": "Traduzir livro",
       "short_name": "Traduzir",
       "url": ".?atalho=traduzir",
-      "icons": [
-        {
-          "src": "assets/icon-192.png",
-          "sizes": "192x192"
-        }
-      ]
-    },
-    {
-      "name": "Aprender com o livro",
-      "short_name": "Aprender",
-      "url": ".?atalho=aprender",
       "icons": [
         {
           "src": "assets/icon-192.png",

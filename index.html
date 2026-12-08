@@ -1,7 +1,116 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://translate.google.com https://translate.googleapis.com;style-src 'self' 'unsafe-inline' https://www.gstatic.com https://translate.googleapis.com;font-src 'self' data: https://cdn.jsdelivr.net;img-src 'self' data: blob: https:;media-src 'self' blob: https:;connect-src https: http:;frame-src 'self' https://www.youtube.com;worker-src 'self' blob: https://cdn.jsdelivr.net;object-src 'none';base-uri 'self';form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tradutor de Livros RPG</title><meta name="description" content="Livro, mangá, comic e legendas no navegador, com sua IA."><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#17243d"><style>body{margin:0;font-family:system-ui,sans-serif;background:#f6f1e7;color:#17243d}#app{height:100svh;display:flex;flex-direction:column}#dialogue{padding:20px 16px;flex:1;overflow-y:auto}#speaker{background:#17243d;color:#f4c542;border-radius:999px;padding:4px 14px;font-weight:700}#text{font-size:1.15rem;line-height:1.45}button{min-height:52px;border:0;border-radius:16px;padding:12px;background:#f4c542;color:#17243d;font:inherit;font-weight:700}#nav{display:flex;gap:8px;margin-top:14px}#nav button{flex:1}.secondary{background:#fff;border:2px solid #17243d}</style></head><body><main id="app"><section id="stage" hidden><img id="goat" alt=""></section><section id="dialogue"><span id="speaker">Tradutor de Livros RPG</span><p id="text" aria-live="polite">Direto ao ponto, sem historinha. Livro de RPG, mangá, comic, legenda ou aprender com o livro — na sua língua, com a sua IA.</p><div id="controls"></div><nav id="nav"><button id="back" class="secondary" disabled>Voltar</button><button id="next">Começar</button></nav></section></main><noscript><p>Precisa de JavaScript ligado.</p></noscript><script>let started=false,cssP,cssOk=false;const $=id=>document.getElementById(id);
-const loadCss=()=>cssOk?Promise.resolve():(cssP??=new Promise(r=>{let d=false;const c=document.createElement('link'),fin=ok=>{if(d)return;d=true;cssOk=ok;if(!ok){cssP=null;c.remove()}r()};c.rel='stylesheet';c.href='assets/app.css?v=labs46';c.onload=()=>fin(true);c.onerror=()=>fin(false);document.head.append(c);setTimeout(()=>fin(false),3000)}));
-async function start(scene){if(started)return;started=true;window.__scene=scene||0;await loadCss();
-try{await import('./assets/app.js?v=labs46')}catch{started=false;$('text').textContent='Não carregou. Confira a conexão e toque em Começar de novo.';$('next').disabled=false}}
-$('next').onclick=()=>start(0);
-['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{window.__interacted=true;start(0)},{once:true}));
-('requestIdleCallback' in window)?requestIdleCallback(()=>start(0),{timeout:800}):setTimeout(()=>start(0),800);</script></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net;style-src 'self' 'unsafe-inline';font-src 'self' data: https://cdn.jsdelivr.net;img-src 'self' data: blob: https:;media-src 'self' blob: https:;connect-src https: http:;frame-src 'self';worker-src 'self' blob: https://cdn.jsdelivr.net;object-src 'none';base-uri 'self';form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tradutor de Livros RPG — 1 clique</title>
+<meta name="description" content="O assistente pede o PDF, a carga de treinamento e a chave. Sai o livro traduzido, página por página.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17243d">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-monospace,Menlo,Consolas,monospace;background:#0b1020;color:#e8f5e9}
+main{max-width:560px;margin:0 auto;padding:12px 14px 10px}
+h1{font-size:1.15rem;margin:0 0 8px;color:#7ee787}
+.bolha{background:#111827;border:1px solid #2ea043;border-radius:10px;padding:10px 12px;margin:0 0 8px}
+.bolha p{margin:0 0 8px;line-height:1.35}
+.bolha p:last-child{margin-bottom:0}
+.quem{font-size:.78rem;font-weight:800;letter-spacing:.04em;color:#7ee787;text-transform:uppercase}
+.file{display:flex;align-items:center;justify-content:center;min-height:56px;padding:8px;border:2px dashed #7ee787;border-radius:10px;background:#0b1020;color:#e8f5e9;font-size:1.05rem;font-weight:700;text-align:center;cursor:pointer}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file:focus-within{outline:3px solid #b8860b;outline-offset:2px}
+input[type=password],select{width:100%;min-height:50px;font-size:16px;padding:9px 12px;border:2px solid #2ea043;border-radius:10px;background:#0b1020;color:#e8f5e9}
+button{width:100%;min-height:62px;border:0;border-radius:16px;background:#f4c542;color:#17243d;font:inherit;font-size:1.2rem;font-weight:800;cursor:pointer}
+button:disabled{opacity:.55}
+#progresso{display:none}
+#progresso.on{display:block}
+#etapa{font-weight:700}
+progress{width:100%;height:18px}
+#parar{min-height:50px;background:#111827;color:#e8f5e9;border:2px solid #2ea043;font-size:1rem;margin-top:8px}
+#baixar{display:none;min-height:58px;padding:14px;border-radius:16px;background:#1d6b3c;color:#fff;font-size:1.1rem;font-weight:800;text-align:center;text-decoration:none;margin-bottom:8px}
+#baixar.on{display:block}
+#erro{display:none;padding:12px;border-radius:14px;background:#fde8e8;color:#7a1010;font-weight:600;margin-bottom:8px}
+#erro.on{display:block}
+footer{font-size:.82rem;line-height:1.4;margin-top:8px}
+footer a{color:#7ee787}
+summary{font-weight:700;min-height:40px}
+</style>
+</head>
+<body>
+<main>
+<h1>tradutor@livros-rpg:~$ ./traduzir</h1>
+
+<section class="bolha">
+<p class="quem">assistente&gt;</p>
+<p id="assistente" aria-live="polite">Oi! Eu traduzo em 1 clique: livro PDF, mangá CBZ, legenda ou texto. Coloca o arquivo aqui 👇</p>
+<label class="file" for="livro"><span id="livro-nome">Adicionar o arquivo</span><input id="livro" type="file" accept="application/pdf,.pdf,.cbz,.zip,.png,.jpg,.jpeg,.webp,.srt,.vtt,.ass,.txt,.md" multiple></label>
+</section>
+
+<section class="bolha">
+<p>Tem um livro anterior da mesma linha ou um glossário? É a <b>carga de treinamento</b> — de lá vêm os termos certos. Opcional.</p>
+<label class="file" for="carga" style="min-height:48px;font-size:.98rem"><span id="carga-nome">Adicionar referência (opcional)</span><input id="carga" type="file" accept="application/pdf,.pdf,.txt,.md,.csv"></label>
+</section>
+
+<section class="bolha">
+<p>Agora cola sua <b>chave de IA</b>. Ela fica só nesta aba. Sem chave? Pegue uma grátis no Google AI Studio.</p>
+<input id="chave" type="password" autocomplete="off" placeholder="Cole a chave — a empresa é detectada" aria-label="Sua chave de IA">
+</section>
+
+<section class="bolha">
+<p>Traduzir para qual língua?</p>
+<select id="lingua" aria-label="Traduzir para">
+<option value="português brasileiro" selected>Português brasileiro</option>
+<option value="guarani">Guarani</option>
+<option value="inglês">English</option>
+<option value="espanhol">Español</option>
+<option value="japonês">日本語</option>
+<option value="hebraico">עברית</option>
+<option value="alemão">Deutsch</option>
+<option value="francês">Français</option>
+<option value="italiano">Italiano</option>
+<option value="russo">Русский</option>
+<option value="chinês">中文</option>
+<option value="coreano">한국어</option>
+<option value="árabe">العربية</option>
+<option value="tupi">Tupi</option>
+</select>
+<label style="display:flex;gap:10px;align-items:center;min-height:42px;font-weight:700"><input id="varias" type="checkbox" style="width:26px;height:26px"> Várias línguas de uma vez</label>
+<div id="multi" hidden>
+<p style="margin:2px 0 6px">Marque as línguas. Cada uma é o livro inteiro de novo — estimativa antes de gastar a chave. Sai um ZIP, um PDF por língua.</p>
+<div id="multi-lista" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+<p id="estimativa" style="font-weight:700;margin:8px 0 0">Adicione o livro para ver a estimativa.</p>
+</div>
+</section>
+
+<button id="traduzir" type="button">Traduzir</button>
+
+<section class="bolha" id="progresso" aria-live="polite" style="margin-top:8px">
+<p class="quem">assistente&gt; progresso</p>
+<p id="etapa">Preparando…</p>
+<p id="detalhe"></p>
+<progress id="barra" max="100" value="0"></progress>
+<button id="parar" type="button">Parar</button>
+</section>
+
+<a id="baixar" download="livro-traduzido.pdf" style="margin-top:8px">⬇ Baixar o livro traduzido</a>
+<p id="erro" role="alert"></p>
+
+<details>
+<summary>Dúvida? Toque aqui</summary>
+<p><b>Meu livro sai do aparelho?</b> O arquivo não. Só o texto das partes vai pra IA da sua chave.</p>
+<p><b>Demora?</b> Depende da sua IA e do tamanho do livro. Eu mostro a página e a etapa enquanto traduz.</p>
+<p><b>Como você traduz?</b> Extraio todo o texto, traduzo com o glossário da carga e coloco de volta no lugar, página por página.</p>
+</details>
+
+<footer>
+<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Versão completa (experimental)</a> ·
+<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a> ·
+<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>
+</footer>
+</main>
+<noscript><p style="padding:16px">Precisa de JavaScript ligado para traduzir no seu aparelho.</p></noscript>
+<script type="module" src="assets/basico.js?v=labs48"></script>
+</body>
+</html>

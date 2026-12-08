@@ -107,7 +107,7 @@ assert.match(printHtml({ chapters: [] }), /<html lang="pt-BR">/);
 // ---------- 3) index.html: font shorthand não reseta o peso ----------
 const index = read('index.html');
 const buttonRule = index.match(/button\{[^}]*\}/)[0];
-assert.ok(buttonRule.indexOf('font:inherit') < buttonRule.indexOf('font-weight:700'),
+assert.ok(buttonRule.indexOf('font:inherit') < buttonRule.indexOf('font-weight:800'),
   'font-weight tem que vir depois do shorthand font:inherit');
 
 // ---------- 4+5) extractPageArt: rotação (hypot) e cor alinhada ----------

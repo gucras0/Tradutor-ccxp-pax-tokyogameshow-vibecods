@@ -1,4 +1,9 @@
-## Retrabalho pós-teste de campo — uma tela só, abertura leve, menos chamadas (08/12/2026, labs46)
+## labs48 — 08/12/2026
+
+- Site novo básico: assistente é a tela principal. Livro, carga de treinamento opcional, chave, língua ou várias línguas com estimativa, um botão Traduzir, progresso explicado, download. PDF com texto selecionável, página por página, glossário da carga uniformizado. Resto guardado no experimental.
+- EN: new basic site, assistant-led one-click translation, selectable-text PDF.
+
+## Retrabalho pós-teste de campo — uma tela só, abertura leve, menos chamadas (08/12/2026, labs48)
 
 - **Uma tela só:** arquivo, chave (uma ou várias, empresa pelo formato, só na aba), língua e um botão — traduz tudo sozinho. Referências/segunda chave, multilíngue, ferramentas, escola, IA Labs (OFF), Aprender, biblioteca, agentes/partida e créditos/links do rodapé atrás de "Mais opções"/"Mais". Explicação de uma frase; template mobile próprio (toque grande, sem zoom, sem rolagem horizontal, RTL lógico p/ hebraico).
 - **Abertura medida:** 517.971 B → 304.040 B (gzip 258.722 → 96.834 B); capas, música/YouTube e pré-cache completo do SW fora do caminho crítico (interação/idle/segundo plano tardio, ON/OFF salvos respeitados).

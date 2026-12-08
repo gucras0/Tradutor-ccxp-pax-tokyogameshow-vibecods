@@ -7,11 +7,11 @@ assert.equal(images.length,6);
 for(const i of images){assert.ok(existsSync(new URL(`assets/${i}.svg`,root)),i);assert.ok(statSync(new URL(`assets/${i}.svg`,root)).size>10000,i)}
 assert.equal(new Set(images.map(i=>readFileSync(new URL(`assets/${i}.svg`,root)).length)).size,6,'seis arquivos distintos, nada de recorte da mesma imagem');
 const app=read('assets/app.js'),index=read('index.html'),stats=read('assets/estatisticas.js'),css=read('assets/app.css');
-for(const src of [app,stats]){assert.doesNotMatch(src,/homem-cabra|Homem Cabra/);assert.match(src,/gerada por IA|AI-generated|AI生成|generada por IA|נוצרה בבינה/)}assert.match(index,/Direto ao ponto, sem historinha/,'abertura utilitária padrão');
+for(const src of [app,stats]){assert.doesNotMatch(src,/homem-cabra|Homem Cabra/);assert.match(src,/gerada por IA|AI-generated|AI生成|generada por IA|נוצרה בבינה/)}assert.ok(index.includes('assistente&gt;'),'assistente é a tela principal');assert.ok(!index.includes('moema'),'visual novel fora da página principal');
 assert.match(css,/\.film-img\{/);assert.match(stats,/moema-estatisticas\.svg/);assert.match(app,/moema-1-chegada/);assert.match(app,/moema-5-saida/);assert.match(app,/máscara chromakey verde entrega/);assert.match(stats,/hall do elevador/);assert.match(app,/moema-4-quarto/);
 for(const name of ['Piaget','Vygotsky','Freud','Luria','Lenin','Stalin','Vladimir','Pablo Escobar','Kim Il-sung','Muse'])assert.match(app,new RegExp(name));
 assert.match(app,/sem glorificar crime/);assert.match(app,/na ficção da visual novel, até o FSB/);assert.doesNotMatch(app,/baseado/i);
-assert.ok(Buffer.byteLength(index)<3100,'abertura leve com CSP');
+assert.ok(Buffer.byteLength(index)<9000,'abertura enxuta com CSP e formulário');
 console.log('moema.test.mjs OK — 6 imagens, ficção creditada, abertura',Buffer.byteLength(index),'bytes');
 // Filme em loop: crossfade/Ken Burns, preload progressivo, pausa total.
 const filme=read('assets/filme.js');

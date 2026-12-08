@@ -1,4 +1,4 @@
-// Menu multilíngue (labs46): um livro, várias línguas marcadas, um
+// Menu multilíngue (labs48): um livro, várias línguas marcadas, um
 // ZIP com um PDF por língua. Módulo preguiçoso: só entra quando a
 // pessoa abre o menu em Mais opções — a abertura continua ~3 KB e a
 // primeira página KISS não muda (nenhum botão novo competindo).
@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=labs46';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs46';
-import { createZip } from './zip.js?v=labs46';
+import { LANGUAGES } from './idioma.js?v=labs48';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs48';
+import { createZip } from './zip.js?v=labs48';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).

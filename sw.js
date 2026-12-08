@@ -8,20 +8,19 @@ const RUNTIME = `tradutor-runtime-${VERSION}`;
 const v = path => `${path}?v=${VERSION}`;
 // Todos os módulos do site: offline de verdade não pode depender de a
 // pessoa já ter visitado cada oficina. São ~640 KB no total.
-const MODULES = ['acessibilidade', 'avaliacao', 'api', 'app', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'diagramas', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'manga', 'memoria', 'multilingue', 'musica', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'tipos', 'zip'];
+const MODULES = ['acessibilidade', 'avaliacao', 'api', 'app', 'basico', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'diagramas', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'manga', 'memoria', 'multilingue', 'musica', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'tipos', 'zip'];
 const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'ja', 'ru', 'sl', 'uk', 'az', 'it', 'rm', 'fa', 'af', 'zu', 'xh', 'id', 'eo', 'sv', 'ga', 'jv', 'zh-TW', 'hi', 'ko', 'tr', 'vi', 'th', 'pl', 'nl', 'he', 'tup', 'sux', 'ms'];
 // Instalação LEVE (campo: abertura demorava): só a tela principal e
 // seus imports estáticos. O completo (todos os módulos, 37 línguas,
 // capas) entra sob pedido ou em segundo plano tardio — antes eram
 // ~1 MB de JS + 2,4 MB de dicionários competindo com a abertura.
-const CORE = ['.', 'index.html', 'manifest.webmanifest', v('assets/app.css'),
-  ...['app', 'providers', 'tipos', 'biblioteca', 'privacidade', 'acessibilidade', 'idioma']
-    .map(name => v(`assets/${name}.js`)),
+const CORE = ['.', 'index.html', 'manifest.webmanifest',
+  v('assets/basico.js'), v('assets/providers.js'),
   'assets/icon-192.png', 'assets/icon-512.png'];
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
 // ficam de fora — pesados e de rede, dito na tela.
-const SHELL = [...CORE, 'funcionalidades.html', 'formulario-falante.html',
+const SHELL = [...CORE, 'funcionalidades.html', 'formulario-falante.html', v('assets/app.css'),
   ...MODULES.map(name => v(`assets/${name}.js`)),
   ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
   'assets/icon-maskable-512.png', v('assets/logo-rubiks-cube-human-rights.svg'),

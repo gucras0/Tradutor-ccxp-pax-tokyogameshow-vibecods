@@ -1,6 +1,6 @@
 import assert from 'node:assert';import fs from 'node:fs';
 const idx=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8'),app=fs.readFileSync('assets/app.js','utf8');
-assert.ok(idx.includes("'requestIdleCallback' in window"),'sem ReferenceError sem requestIdleCallback');
+assert.ok(!idx.includes('requestIdleCallback'),'abertura básica sem idle callback');assert.ok(idx.includes('assets/basico.js'));
 assert.ok(idx.includes('<noscript>')&&idx.includes('aria-live'));
 assert.ok(sw.includes('precache(true)'),'offline completo só sob pedido');
 assert.ok(sw.includes('const CORE ='),'instalação com todos os módulos');

@@ -51,9 +51,9 @@ console.log('revisao-externa2 OK');
 
 // --- abertura: CSS antes do JS, import com catch, keydown aquece ---
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.match(index, /await loadCss\(\);/, 'CSS carrega antes de importar o app');
-assert.ok(index.indexOf('await loadCss()') < index.indexOf("import('./assets/app.js"), 'ordem CSS -> JS');
-assert.match(index, /catch\{started=false;/, 'falha no import libera tentar de novo');
-assert.match(index, /Não carregou\. Confira a conexão/, 'falha mostra mensagem, não tela morta');
-assert.match(index, /\['pointerdown','keydown'\]\.forEach/, 'keydown aquece igual ao toque');
+assert.ok(index.includes('assets/basico.js'), 'módulo básico na abertura');
+assert.ok(!index.includes('assets/app.js'), 'app gigante fora da abertura básica');
+const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
+assert.ok(basico.includes("import('./api.js?v=labs48')"), 'motor carrega no clique');
+assert.ok(basico.includes('Não deu: '), 'falha mostra mensagem, não tela morta');
 console.log('abertura-css-catch-keydown OK');

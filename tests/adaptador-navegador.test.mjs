@@ -16,7 +16,7 @@ await assert.rejects(() => translateWithProvider({ provider: 'ollama', apiKey: '
 // CSP: WASM local (Tesseract/Transformers/Kokoro) e worker do CDN
 // liberados; object/base/form continuam trancados.
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-for (const need of ["'wasm-unsafe-eval'", "worker-src 'self' blob: https://cdn.jsdelivr.net", "object-src 'none'", "base-uri 'self'", "form-action 'self'", 'https://translate.googleapis.com'])
+for (const need of ["'wasm-unsafe-eval'", "worker-src 'self' blob: https://cdn.jsdelivr.net", "object-src 'none'", "base-uri 'self'", "form-action 'self'"])
   assert.ok(index.includes(need), 'CSP sem ' + need);
 // CI local existe e é o roteiro do workflow
 const ci = readFileSync(new URL('../ci-local.mjs', import.meta.url), 'utf8');
