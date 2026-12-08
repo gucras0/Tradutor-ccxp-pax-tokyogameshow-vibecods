@@ -115,6 +115,15 @@ Sammanställd, anonym statistik: räknare för besök, översättningstyp, språ
 
 Om sidan faller återpubliceras projektet från en säkerhetskopia av arkivet: packa upp, ladda upp arkivmappen till ett nytt arkiv och aktivera Settings → Pages → Deploy from branch `main`, rotmapp. Kontrollerade säkerhetskopior förblir utanför arkivet, med kontrollsumma.
 
+## Bakgrundsmatchen, förklarad
+
+- **Automatisk, utan extra knapp:** när du lägger till boken startar matchen av sig själv bakom gränssnittet medan översättningen pågår; översättningens verkliga framsteg reser verket, lager för lager, och väntan låtsas aldrig vara framsteg.
+- **Bok krävs:** utan bok börjar matchen inte. Varje lager byggs av en av skolans 11 agenter och citerar ett utdrag ur boken, så att den som tittar ser vad de har förstått av den.
+- **De bygger och pratar:** en byggnad, värld eller ett monument reser sig med positiv förstärkning för varje lager; mellan delarna pratar de med lätt humor. Det är en lokal iscensättning: inget extra AI-anrop och ingen förbrukning av din nyckel. Varje AI säger sin unika sessionskod varje gång den talar.
+- **Kamera och feedback:** filmiska bildutsnitt, omloppsbana, kran, närbild, vy ovanifrån, isometrisk översikt och fluga; den som tittar ger 💚/👎 och det förstärkta bildutsnittet dyker upp oftare i kommande repriser, bara på den här enheten.
+- **Sparade repriser:** upp till 20 tidigare sessioner finns kvar på enheten, utan dubbletter, så att du kan ladda ned JSON igen; att rensa webbplatsens data raderar repriserna.
+- **MP4 och YouTube:** när det är klart laddas sessionen automatiskt ned som JSON och timelapsen som MP4 (om webbläsaren bara kan WebM säger filnamnet WebM), med titel, beskrivning och taggar klara; uppladdning till YouTube sker bara på ditt konto, nyckeln hamnar aldrig i filen, och kontrollera bokutdragen i sessionen innan du delar.
+
 ## Versioner och ändringar
 
 Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metod, visuell roman om Getmannen, ren omskrivning bara med uppladdning, uppladdningslist på Android, Google Översätt i gränssnittet, README:er på 33 språk, kolonialt manifest, överensstämmelsekontroll, manga, serie, undertexter, enda sättning utan lappar, export i vilket format som helst och ljudbok. Fullständig historia, från de verkliga commits, i [CHANGELOG.md](CHANGELOG.md).

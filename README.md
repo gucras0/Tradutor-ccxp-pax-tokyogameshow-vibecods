@@ -115,6 +115,15 @@ Estatísticas agregadas e anônimas: contadores de visitas, tipo de tradução, 
 
 Se a página cair, o projeto se republica a partir de um backup do repositório: descompactar, subir a pasta do repositório para um repositório novo e ativar Settings → Pages → Deploy from branch `main`, pasta raiz. Os backups conferidos ficam fora do repositório, com soma de verificação.
 
+## A partida de fundo, explicada
+
+- **Automática, sem botão extra:** ao adicionar o livro, a partida liga sozinha atrás da interface enquanto a tradução anda; o progresso real da tradução levanta a obra, camada a camada, e a espera nunca finge progresso.
+- **Livro obrigatório:** sem livro, a partida não começa. Cada camada é construída por uma das 11 agentes da escola e cita um trecho do livro, para quem assiste ver o que elas entenderam dele.
+- **Elas constroem e conversam:** prédio, mundo ou monumento sobe com reforço positivo a cada camada; entre uma parte e outra elas conversam com humor leve. É encenação local: nenhuma chamada de IA extra e nenhum gasto da sua chave. Cada IA diz o seu código único da sessão sempre que fala.
+- **Câmera e feedback:** planos de cinema, órbita, grua, close, vista de cima, overview isométrico e mosca; quem assiste dá 💚/👎 e o plano reforçado aparece mais nas próximas reprises, só neste aparelho.
+- **Reprises guardadas:** até 20 sessões anteriores ficam no aparelho, sem duplicar, para baixar o JSON de novo; limpar os dados do site apaga as reprises.
+- **MP4 e YouTube:** ao terminar, baixa sozinha a sessão em JSON e o timelapse em MP4 (se o navegador só souber WebM, o nome do arquivo diz WebM), com título, descrição e tags prontos; subir no YouTube é só na sua conta, a chave nunca vai no arquivo, e confira os trechos do livro na sessão antes de compartilhar.
+
 ## Versões e alterações
 
 O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 33 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md).

@@ -115,6 +115,15 @@ Staitisticí comhiomlánaithe, anaithnide: cuntair do chuairteanna, cineál aist
 
 Má thiteann an leathanach, athfhoilsítear an tionscadal ó chúltaca den stór: dízipeáil, uaslódáil fillteán an stóir chuig stór nua agus gníomhachtaigh Settings → Pages → Deploy from branch `main`, fillteán fréimhe. Fanann na cúltacaí seiceáilte lasmuigh den stór, le seiceam suime.
 
+## An cluiche cúlra, mínithe
+
+- **Uathoibríoch, gan cnaipe breise:** nuair a chuireann tú an leabhar leis, tosaíonn an cluiche leis féin taobh thiar den chomhéadan fad a bhíonn an t-aistriúchán ar siúl; ardaíonn fíordhul chun cinn an aistriúcháin an saothar, ciseal ar chiseal, agus ní ligeann an feitheamh air riamh gur dul chun cinn é.
+- **Leabhar éigeantach:** gan leabhar, ní thosaíonn an cluiche. Tógann duine de 11 ghníomhaire na scoile gach ciseal agus luann sí sliocht as an leabhar, ionas go bhfeiceann an lucht féachana cad a thuig siad uaidh.
+- **Tógann siad agus labhraíonn siad:** ardaíonn foirgneamh, domhan nó séadchomhartha le treisiú dearfach ag gach ciseal; idir cuid amháin agus an chéad chuid eile labhraíonn siad le greann éadrom. Is stáitsiú áitiúil é: gan glao breise ar AI agus gan aon chostas ar d'eochair. Deir gach AI a chód uathúil seisiúin gach uair a labhraíonn sé.
+- **Ceamara agus aiseolas:** seatanna scannánaíochta, fithis, craein, dlúthseat, radharc ó thuas, forbhreathnú isiméadrach agus cuileog; tugann an lucht féachana 💚/👎 agus feictear an seat treisithe níos minice sna hathsheinmacha ina dhiaidh sin, ar an ngléas seo amháin.
+- **Athsheinmacha sábháilte:** fanann suas le 20 seisiún roimhe seo ar an ngléas, gan dúbailt, chun an JSON a íoslódáil arís; scriosann glanadh sonraí an tsuímh na hathsheinmacha.
+- **MP4 agus YouTube:** ag an deireadh, íoslódálann sé an seisiún mar JSON agus an timelapse mar MP4 leis féin (mura bhfuil ach WebM ar eolas ag an mbrabhsálaí, deir ainm an chomhaid WebM), le teideal, cur síos agus clibeanna réidh; ní dhéantar uaslódáil chuig YouTube ach i do chuntas féin, ní théann an eochair isteach sa chomhad riamh, agus seiceáil sleachta an leabhair sa seisiún sula roinneann tú é.
+
 ## Leaganacha agus athruithe
 
 Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTML, API poiblí, modh Savage Worlds, úrscéal amhairc an Fhir Ghabhair, athscríobh glan le huaslódáil amháin, barra uaslódálacha ar Android, Google Translate sa chomhéadan, READMEanna i 33 teanga, forógra coilíneach, seiceáil comhaontaithe, manga, greannáin, fotheidil, leagan amach aonair gan réitigh shealadacha, easpórtáil in aon fhormáid agus closleabhar. Stair iomlán, ó na gealltanais fíora, in [CHANGELOG.md](CHANGELOG.md).

@@ -115,6 +115,15 @@ Statistik gabungan lan anonim: penghitung kunjungan, jinis terjemahan, basa, for
 
 Yen kaca tiba, proyek diterbitake maneh saka cadangan repositori: bukak kemasan, unggah folder repositori menyang repositori anyar, lan aktifake Settings → Pages → Deploy from branch `main`, folder akar. Cadangan sing kapriksa ana ing njaba repositori, kanthi gunggung priksa.
 
+## Tetandhingan ing latar mburi, diterangake
+
+- **Otomatis, tanpa tombol tambahan:** nalika nambahake buku, tetandhingan urip dhewe ing mburi antarmuka nalika terjemahan lumaku; kemajuan nyata terjemahan ngangkat karya kasebut, lapisan demi lapisan, lan ngenteni ora tau pura-pura dadi kemajuan.
+- **Buku wajib:** tanpa buku, tetandhingan ora diwiwiti. Saben lapisan dibangun dening salah siji saka 11 agen sekolah lan ngutip cuplikan saka buku, supaya sing nonton bisa ndeleng apa sing padha dingerteni saka buku kasebut.
+- **Padha mbangun lan ngobrol:** bangunan, donya utawa monumen munggah kanthi penguatan positif ing saben lapisan; ing antarane siji bagean lan bagean sabanjure padha ngobrol kanthi humor entheng. Iki pagelaran lokal: ora ana panggilan AI tambahan lan ora ana panggunaan kunci sampeyan. Saben AI nyebut kode sesine sing unik saben ngomong.
+- **Kamera lan umpan balik:** shot sinematik, orbit, derek kamera, close-up, tampilan saka ndhuwur, overview isometrik lan laler; sing nonton menehi 💚/👎 lan shot sing dikuatake katon luwih kerep ing puteran ulang sabanjure, mung ing piranti iki.
+- **Puteran ulang sing disimpen:** nganti 20 sesi sadurunge tetep ana ing piranti, tanpa duplikat, kanggo ngundhuh JSON maneh; mbusak data situs bakal mbusak puteran ulang kasebut.
+- **MP4 lan YouTube:** nalika rampung, sesi kasebut kanthi otomatis diundhuh minangka JSON lan timelapse minangka MP4 (yen browser mung bisa WebM, jeneng berkas nyebut WebM), kanthi judhul, katrangan lan tag sing wis siap; ngunggah menyang YouTube mung ing akun sampeyan, kunci ora tau mlebu berkas, lan priksa cuplikan buku ing sesi sadurunge nuduhake.
+
 ## Versi lan owah-owahan
 
 Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Wong Wedhus, nulis ulang resik mung kanthi unggah, bar unggahan ing Android, Google Translate ing antarmuka, README ing 33 basa, manifesto kolonial, pemeriksaan keselarasan, manga, komik, takarir, tata letak siji tanpa tambalan asal-asalan, ekspor ing format apa wae, lan buku audio. Sejarah lengkap, saka commit asli, ana ing [CHANGELOG.md](CHANGELOG.md).

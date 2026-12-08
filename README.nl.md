@@ -115,6 +115,15 @@ Geaggregeerde, anonieme statistieken: tellers voor bezoeken, vertaaltype, talen,
 
 Als de pagina valt, wordt het project opnieuw gepubliceerd uit een reservekopie van het archief: uitpakken, de archiefmap naar een nieuw archief uploaden en Settings → Pages → Deploy from branch `main`, hoofdmap, activeren. Gecontroleerde reservekopieën blijven buiten het archief, met controlesom.
 
+## De achtergrondwedstrijd, uitgelegd
+
+- **Automatisch, geen extra knop:** wanneer je het boek toevoegt, start de wedstrijd vanzelf achter de interface terwijl de vertaling loopt; de echte voortgang van de vertaling bouwt het werk op, laag voor laag, en het wachten doet nooit alsof er voortgang is.
+- **Boek vereist:** zonder boek begint de wedstrijd niet. Elke laag wordt gebouwd door een van de 11 agenten van de school en citeert een passage uit het boek, zodat kijkers kunnen zien wat ze ervan hebben begrepen.
+- **Ze bouwen en praten:** een gebouw, wereld of monument rijst op met positieve bekrachtiging bij elke laag; tussen het ene deel en het volgende praten ze met lichte humor. Het is lokale enscenering: geen extra AI-oproep en geen kosten voor je sleutel. Elke AI zegt telkens wanneer hij spreekt zijn unieke sessiecode.
+- **Camera en feedback:** filmshots, baan, kraan, close-up, bovenaanzicht, isometrisch overzicht en vlieg; kijkers geven 💚/👎 en de bekrachtigde shot verschijnt vaker in de volgende herhalingen, alleen op dit apparaat.
+- **Opgeslagen herhalingen:** maximaal 20 eerdere sessies blijven op het apparaat, zonder duplicaten, om de JSON opnieuw te downloaden; het wissen van de sitegegevens verwijdert de herhalingen.
+- **MP4 en YouTube:** wanneer het klaar is, downloadt het automatisch de sessie als JSON en de timelapse als MP4 (als de browser alleen WebM kent, zegt de bestandsnaam WebM), met titel, beschrijving en tags klaar; uploaden naar YouTube kan alleen naar je eigen account, de sleutel komt nooit in het bestand, en controleer de boekpassages in de sessie voordat je deelt.
+
 ## Versies en wijzigingen
 
 De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTML, openbare API, Savage Worlds-methode, visuele roman van de Geitenman, schone herschrijving alleen met uploaden, uploadbalk op Android, Google Vertaler in de interface, README's in 33 talen, koloniaal manifest, overeenstemmingscontrole, manga, strip, ondertitels, enige opmaak zonder knutselwerk, export in elk formaat en luisterboek. Volledige geschiedenis, uit de echte commits, in [CHANGELOG.md](CHANGELOG.md).

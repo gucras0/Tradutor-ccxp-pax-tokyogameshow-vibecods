@@ -115,6 +115,15 @@ Statistiques agrégées et anonymes : compteurs de visites, type de traduction, 
 
 Si la page tombe, le projet se republie depuis une sauvegarde du dépôt : décompresser, envoyer le dossier du dépôt vers un nouveau dépôt et activer Settings → Pages → Deploy from branch `main`, dossier racine. Les sauvegardes vérifiées restent hors du dépôt, avec somme de contrôle.
 
+## La partie en arrière-plan, expliquée
+
+- **Automatique, sans bouton supplémentaire :** lorsque vous ajoutez le livre, la partie démarre d'elle-même derrière l'interface pendant que la traduction avance ; la progression réelle de la traduction élève l'ouvrage, couche par couche, et l'attente ne simule jamais une progression.
+- **Livre obligatoire :** sans livre, la partie ne commence pas. Chaque couche est construite par l'une des 11 agentes de l'école et cite un passage du livre, pour que les spectateurs voient ce qu'elles en ont compris.
+- **Elles construisent et discutent :** un bâtiment, un monde ou un monument s'élève avec un renforcement positif à chaque couche ; entre deux parties, elles discutent avec un humour léger. C'est une mise en scène locale : aucun appel d'IA supplémentaire et aucune consommation de votre clé. Chaque IA dit son code unique de session chaque fois qu'elle parle.
+- **Caméra et retours :** plans de cinéma, orbite, grue, gros plan, vue du dessus, vue d'ensemble isométrique et mouche ; les spectateurs donnent 💚/👎 et le plan renforcé apparaît davantage lors des prochaines rediffusions, uniquement sur cet appareil.
+- **Rediffusions enregistrées :** jusqu'à 20 sessions précédentes restent sur l'appareil, sans doublon, pour télécharger à nouveau le JSON ; effacer les données du site efface les rediffusions.
+- **MP4 et YouTube :** à la fin, la session en JSON et le timelapse en MP4 se téléchargent automatiquement (si le navigateur ne connaît que WebM, le nom du fichier indique WebM), avec titre, description et tags prêts ; la mise en ligne sur YouTube se fait uniquement sur votre compte, la clé ne figure jamais dans le fichier, et vérifiez les passages du livre dans la session avant de partager.
+
 ## Versions et changements
 
 Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, API publique, méthode Savage Worlds, roman visuel de l'Homme Chèvre, réécriture propre avec envoi de fichiers uniquement, barre d'envois sur Android, Google Traduction dans l'interface, README en 33 langues, manifeste colonial, vérification d'accord, manga, bande dessinée, sous-titres, mise en page unique sans bricolage, export dans n'importe quel format et livre audio. Historique complet, à partir des commits réels, dans [CHANGELOG.md](CHANGELOG.md).

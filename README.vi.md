@@ -115,6 +115,15 @@ Thống kê tổng hợp và ẩn danh: bộ đếm lượt truy cập, loại d
 
 Nếu trang sập, dự án được tái xuất bản từ bản sao lưu của kho: giải nén, tải thư mục kho lên một kho mới và bật Settings → Pages → Deploy from branch `main`, thư mục gốc. Các bản sao lưu đã kiểm tra nằm ngoài kho, với tổng kiểm tra.
 
+## Trận đấu nền, được giải thích
+
+- **Tự động, không cần nút phụ:** khi thêm cuốn sách, trận đấu tự bật phía sau giao diện trong lúc bản dịch đang chạy; tiến độ thật của bản dịch nâng tác phẩm lên, từng lớp một, và việc chờ đợi không bao giờ giả vờ là tiến độ.
+- **Bắt buộc có sách:** không có sách, trận đấu không bắt đầu. Mỗi lớp do một trong 11 tác nhân của trường xây dựng và trích một đoạn trong sách, để người xem thấy họ đã hiểu gì từ cuốn sách.
+- **Họ xây dựng và trò chuyện:** tòa nhà, thế giới hoặc đài tưởng niệm vươn lên với củng cố tích cực ở mỗi lớp; giữa phần này và phần tiếp theo, họ trò chuyện với chút hài hước nhẹ nhàng. Đây là dàn dựng cục bộ: không có lệnh gọi AI phụ và không tốn khóa của bạn. Mỗi AI đều nói mã phiên duy nhất của mình mỗi khi nói.
+- **Máy quay và phản hồi:** các góc máy điện ảnh, quỹ đạo, cần cẩu, cận cảnh, nhìn từ trên xuống, tổng quan đẳng cự và ruồi; người xem cho 💚/👎 và góc máy được củng cố xuất hiện nhiều hơn trong các lần phát lại tiếp theo, chỉ trên thiết bị này.
+- **Các lần phát lại đã lưu:** tối đa 20 phiên trước vẫn ở trên thiết bị, không trùng lặp, để tải lại JSON; xóa dữ liệu trang web sẽ xóa các lần phát lại.
+- **MP4 và YouTube:** khi kết thúc, phiên tự tải xuống dưới dạng JSON và timelapse dưới dạng MP4 (nếu trình duyệt chỉ biết WebM, tên tệp sẽ ghi WebM), kèm tiêu đề, mô tả và thẻ đã sẵn sàng; tải lên YouTube chỉ trong tài khoản của bạn, khóa không bao giờ vào tệp, và hãy kiểm tra các đoạn sách trong phiên trước khi chia sẻ.
+
 ## Phiên bản và thay đổi
 
 Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML, API công khai, phương pháp Savage Worlds, visual novel Người Dê, viết lại sạch chỉ tải lên, thanh tải lên trên Android, Google Dịch trong giao diện, README bằng 33 ngôn ngữ, tuyên ngôn thuộc địa, kiểm tra hòa hợp, manga, truyện tranh, phụ đề, dàn trang thống nhất không chắp vá, xuất mọi định dạng và sách nói. Lịch sử đầy đủ, từ các commit thật, ở [CHANGELOG.md](CHANGELOG.md).

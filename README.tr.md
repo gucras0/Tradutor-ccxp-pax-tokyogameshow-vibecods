@@ -115,6 +115,15 @@ Toplu, anonim istatistikler: ziyaret, çeviri türü, diller, çıktı biçimi, 
 
 Sayfa düşerse proje deponun bir yedeğinden yeniden yayımlanır: açmak, depo klasörünü yeni bir depoya yüklemek ve Settings → Pages → Deploy from branch `main`, kök klasörü etkinleştirmek. Denetlenmiş yedekler deponun dışında, sağlama toplamıyla kalır.
 
+## Arka plan maçı, açıklandı
+
+- **Otomatik, ekstra düğme yok:** kitabı eklediğinizde, çeviri sürerken maç arayüzün arkasında kendiliğinden başlar; çevirinin gerçek ilerlemesi eseri katman katman yükseltir ve bekleme asla ilerlemeymiş gibi yapmaz.
+- **Kitap zorunlu:** kitap olmadan maç başlamaz. Her katmanı okulun 11 ajanından biri inşa eder ve kitaptan bir alıntı yapar; böylece izleyenler onların kitaptan ne anladığını görür.
+- **İnşa eder ve sohbet ederler:** bina, dünya ya da anıt her katmanda olumlu pekiştirmeyle yükselir; bölümler arasında hafif mizahla sohbet ederler. Bu yerel bir sahnelemedir: ekstra AI çağrısı yok ve anahtarınızdan harcama yok. Her yapay zekâ, her konuştuğunda benzersiz oturum kodunu söyler.
+- **Kamera ve geri bildirim:** sinema çekimleri, yörünge, vinç, yakın çekim, yukarıdan görünüm, izometrik genel bakış ve sinek; izleyenler 💚/👎 verir ve pekiştirilen çekim sonraki tekrarlarda daha sık görünür, yalnızca bu cihazda.
+- **Kayıtlı tekrarlar:** önceki en fazla 20 oturum, yinelenmeden cihazda kalır, böylece JSON yeniden indirilebilir; site verilerini temizlemek tekrarları siler.
+- **MP4 ve YouTube:** bitince oturum JSON, hızlandırılmış çekim MP4 olarak kendiliğinden indirilir (tarayıcı yalnızca WebM biliyorsa dosya adı WebM der), başlık, açıklama ve etiketler hazırdır; YouTube'a yükleme yalnızca kendi hesabınızda olur, anahtar asla dosyaya girmez ve paylaşmadan önce oturumdaki kitap alıntılarını kontrol edin.
+
 ## Sürümler ve değişiklikler
 
 Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, genel API, Savage Worlds yöntemi, Keçi Adam görsel romanı, yalnızca yüklemeyle temiz yeniden yazım, Android'de yükleme çubuğu, arayüzde Google Translate, 33 dilde README'ler, sömürge manifestosu, uyum denetimi, manga, çizgi roman, altyazılar, geçici çözümsüz tek dizgi, herhangi bir biçimde dışa aktarma ve sesli kitap. Gerçek gönderimlerden tam tarihçe [CHANGELOG.md](CHANGELOG.md) içinde.

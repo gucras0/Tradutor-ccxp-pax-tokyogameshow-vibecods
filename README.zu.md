@@ -115,6 +115,15 @@ Izibalo ezihlanganisiwe nezingaziwa: izibali zokuvakasha, uhlobo lokuhumusha, iz
 
 Uma ikhasi liwa, iphrojekthi ishicilelwa kabusha kusuka kukhophi yendawo yokugcina: vula, layisha ifolda yendawo yokugcina endaweni entsha yokugcina futhi wenze kusebenze i-Settings → Pages → Deploy from branch `main`, ifolda yomsuka. Amakhophi ahloliwe ahlala ngaphandle kwendawo yokugcina, anesamba sokuhlola.
 
+## Umdlalo wangemuva, uchaziwe
+
+- **Ozenzakalelayo, ngaphandle kwenkinobho eyengeziwe:** uma ufaka incwadi, umdlalo uyazivula wodwa ngemuva kwesixhumi ngenkathi ukuhumusha kuqhubeka; inqubekelaphambili yangempela yokuhumusha iphakamisa isakhiwo, ungqimba ngongqimba, futhi ukulinda akukaze kuzenze sengathi kunenqubekelaphambili.
+- **Incwadi iyadingeka:** ngaphandle kwencwadi, umdlalo awuqali. Ungqimba ngalunye lwakhiwa ngomunye wama-ejenti ayi-11 esikole futhi lucaphuna isiqephu sencwadi, ukuze obukele abone ukuthi baqonde ini kuyo.
+- **Bayakha futhi bayaxoxa:** isakhiwo, umhlaba noma isikhumbuzo sikhuphuka ngokuqiniswa okuhle kungqimba ngalunye; phakathi kwezingxenye baxoxa ngamahlaya alula. Kuyisiteji sasendaweni: akukho kholi eyengeziwe ye-AI futhi akukho ukusetshenziswa kokhiye wakho. I-AI ngayinye isho ikhodi yayo eyingqayizivele yeseshini njalo uma ikhuluma.
+- **Ikhamera nempendulo:** izithombe zesinema, ukuzungeza, i-crane, ukusondela, ukubuka kusuka phezulu, ukubuka okuphelele kwe-isometric nempukane; obukele unikeza 💚/👎 futhi isithombe esiqinisiwe sivela kakhulu ekuphindweni okulandelayo, kule divayisi kuphela.
+- **Ukuphindwa okugcinwe:** izikhathi ezedlule ezifika ku-20 zihlala kudivayisi, ngaphandle kokuphindaphinda, ukuze ulande i-JSON futhi; ukusula idatha yesayithi kusula ukuphindwa.
+- **MP4 ne-YouTube:** ekupheleni, izilanda yona isikhathi ku-JSON ne-timelapse ku-MP4 (uma isiphequluli sazi i-WebM kuphela, igama lefayela lithi WebM), nesihloko, incazelo namathegi sekulungile; ukulayisha ku-YouTube kuse-akhawuntini yakho kuphela, ukhiye awulokothi ungene efayeleni, futhi hlola iziqephu zencwadi esikhathini ngaphambi kokwabelana.
+
 ## Izinguqulo nezinguquko
 
 Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP ku-HTML, i-API yomphakathi, indlela ye-Savage Worlds, inoveli ebonwayo yeNdoda yeMbuzi, ukubhala kabusha okuhlanzekile ngokulayisha kuphela, ibha yokulayisha ku-Android, i-Google Translate esixhumini esibonakalayo, ama-README ngezilimi ezingu-33, isimemezelo sobukoloni, ukuhlola kokuvumelana, i-manga, amakhathuni, imibhalo engezansi, ukuhlelwa okukodwa ngaphandle kwezixazululo zesikhashana, ukuthumela nganoma iyiphi ifomethi nencwadi elalelwayo. Umlando ophelele, ovela ekuthunyelweni kwangempela, ku-[CHANGELOG.md](CHANGELOG.md).

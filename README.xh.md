@@ -115,6 +115,15 @@ Iinkcukacha-manani ezidityanisiweyo nezingenagama: izibali zotyelelo, uhlobo log
 
 Ukuba iphepha liwa, iprojekthi ipapashwa kwakhona kwikopi yendawo yokugcina: vula, layisha ifolda yendawo yokugcina kwindawo entsha yokugcina kwaye wenze i-Settings → Pages → Deploy from branch `main`, ifolda yengcambu, isebenze. Iikopi ezijongiweyo zihlala ngaphandle kwendawo yokugcina, zinesamba sokujonga.
 
+## Umdlalo wangasemva, uchaziwe
+
+- **Ozenzekelayo, ngaphandle kweqhosha elongezelelweyo:** xa wongeza incwadi, umdlalo uyazivula wodwa emva kojongano ngelixa uguqulelo luqhubeka; inkqubela yokwenyani yoguqulelo iphakamisa isakhiwo, umaleko ngomaleko, kwaye ukulinda akuze kuzenze ngathi kukho inkqubela.
+- **Incwadi iyafuneka:** ngaphandle kwencwadi, umdlalo awuqali. Umaleko ngamnye wakhiwa ngomnye wama-arhente ali-11 esikolo kwaye ucaphula isiqwenga sencwadi, ukuze obukele abone ukuba baqonde ntoni kuyo.
+- **Bayakha kwaye bayancokola:** isakhiwo, ihlabathi okanye isikhumbuzo sinyuka ngokuqiniswa okuhle kumaleko ngamnye; phakathi kwamalungu bayancokola ngoburharha obulula. Kukudlala kwasekuhlaleni: akukho fowuni yongezelelweyo ye-AI kwaye akukho kusetyenziswa kwesitshixo sakho. I-AI nganye ithetha ikhowudi yayo ekhethekileyo yeseshini nanini na xa ithetha.
+- **Ikhamera nempendulo:** imifanekiso yesinema, ukujikeleza, i-crane, ukusondela, ukujonga ukusuka phezulu, ukujonga ngokubanzi kwe-isometric nempukane; obukele unika 💚/👎 kwaye umfanekiso oqinisweyo uvela ngakumbi kuphindaphindo olulandelayo, kwesi sixhobo kuphela.
+- **Uphindaphindo olugcinwe:** iiseshoni ezidlulileyo ezifikelela kuma-20 zihlala kwisixhobo, ngaphandle kokuphinda-phinda, ukuze ukhuphele i-JSON kwakhona; ukucima idatha yesayithi kucima uphindaphindo.
+- **MP4 ne-YouTube:** ekugqibeleni, izikhuphela yona iseshoni kwi-JSON kunye ne-timelapse kwi-MP4 (ukuba isikhangeli sazi i-WebM kuphela, igama lefayile lithi WebM), nesihloko, inkcazo neethegi zilungile; ukulayisha ku-YouTube kukwiakhawunti yakho kuphela, isitshixo asize singene kwifayile, kwaye jonga iziqwenga zencwadi kwiseshoni ngaphambi kokwabelana.
+
 ## Iinguqulelo neenguqu
 
 Isayithi yazalwa kwaye yenziwa kwakhona amaxesha amaninzi ngomhla we-06/12/2026: i-MVP kwi-HTML, i-API kawonke-wonke, indlela ye-Savage Worlds, inoveli ebonwayo yeNdoda yeBhokhwe, ukubhala kwakhona okucocekileyo ngokulayisha kuphela, ibha yokulayisha kwi-Android, i-Google Translate kwi-interface, ii-README ngeelwimi ezingama-33, isimemezelo sobukoloni, ujongo lokuvumelana, i-manga, iikhathuni, imibhalo engezantsi, uyilo olunye ngaphandle kwezisombululo zexeshana, ukuthumela ngayo nayiphi na ifomathi nencwadi emanyelwayo. Imbali epheleleyo, evela kuthumelo lokwenene, ku-[CHANGELOG.md](CHANGELOG.md).

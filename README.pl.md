@@ -115,6 +115,15 @@ Zagregowane, anonimowe statystyki: liczniki odwiedzin, typu tłumaczenia, język
 
 Jeśli strona padnie, projekt publikuje się ponownie z kopii zapasowej repozytorium: rozpakować, wgrać folder repozytorium do nowego repozytorium i włączyć Settings → Pages → Deploy from branch `main`, folder główny. Sprawdzone kopie zapasowe leżą poza repozytorium, z sumą kontrolną.
 
+## Mecz w tle, wyjaśniony
+
+- **Automatycznie, bez dodatkowego przycisku:** po dodaniu książki mecz sam uruchamia się za interfejsem, podczas gdy trwa tłumaczenie; rzeczywisty postęp tłumaczenia wznosi dzieło, warstwa po warstwie, a oczekiwanie nigdy nie udaje postępu.
+- **Książka wymagana:** bez książki mecz się nie rozpoczyna. Każdą warstwę buduje jedna z 11 agentek szkoły i cytuje fragment książki, aby widzowie mogli zobaczyć, co z niej zrozumiały.
+- **Budują i rozmawiają:** budynek, świat lub pomnik rośnie przy pozytywnym wzmocnieniu na każdej warstwie; między jedną częścią a drugą rozmawiają z lekkim humorem. To lokalna inscenizacja: żadne dodatkowe wywołanie AI i żaden koszt z Twojego klucza. Każda AI za każdym razem, gdy mówi, podaje swój unikalny kod sesji.
+- **Kamera i opinie:** ujęcia filmowe, orbita, dźwig, zbliżenie, widok z góry, przegląd izometryczny i mucha; widzowie dają 💚/👎, a wzmocnione ujęcie pojawia się częściej w kolejnych powtórkach, tylko na tym urządzeniu.
+- **Zapisane powtórki:** do 20 poprzednich sesji zostaje na urządzeniu, bez duplikatów, aby ponownie pobrać JSON; wyczyszczenie danych witryny usuwa powtórki.
+- **MP4 i YouTube:** po zakończeniu automatycznie pobiera sesję jako JSON i timelapse jako MP4 (jeśli przeglądarka zna tylko WebM, nazwa pliku mówi WebM), z gotowym tytułem, opisem i tagami; przesyłanie na YouTube odbywa się tylko na Twoje konto, klucz nigdy nie trafia do pliku, a przed udostępnieniem sprawdź fragmenty książki w sesji.
+
 ## Wersje i zmiany
 
 Witryna narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, publiczne API, metoda Savage Worlds, powieść wizualna Człowieka Kozy, czyste przepisanie tylko z wgrywaniem, pasek wgrywania na Androidzie, Tłumacz Google w interfejsie, README w 33 językach, manifest kolonialny, weryfikacja zgodności, manga, komiksy, napisy, jeden skład bez prowizorek, eksport w każdym formacie i audiobook. Pełna historia, z prawdziwych zatwierdzeń, w [CHANGELOG.md](CHANGELOG.md).

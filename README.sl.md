@@ -115,6 +115,15 @@ Zbirna, anonimna statistika: števci obiskov, vrste prevoda, jezikov, izhodne ob
 
 Če stran pade, se projekt znova objavi iz varnostne kopije repozitorija: razpakirati, naložiti mapo repozitorija v nov repozitorij in omogočiti Settings → Pages → Deploy from branch `main`, korenska mapa. Preverjene varnostne kopije ležijo zunaj repozitorija, s kontrolno vsoto.
 
+## Partija v ozadju, razložena
+
+- **Samodejno, brez dodatnega gumba:** ko dodate knjigo, se partija sama zažene za vmesnikom, medtem ko prevajanje poteka; dejanski napredek prevajanja dviga delo plast za plastjo in čakanje nikoli ne hlini napredka.
+- **Knjiga je obvezna:** brez knjige se partija ne začne. Vsako plast zgradi ena od 11 agentk šole in navede odlomek iz knjige, da gledalci vidijo, kaj so iz nje razumele.
+- **Gradijo in se pogovarjajo:** stavba, svet ali spomenik se dviga s pozitivno okrepitvijo pri vsaki plasti; med deli se pogovarjajo z lahkotnim humorjem. To je lokalna uprizoritev: brez dodatnega klica umetne inteligence in brez porabe vašega ključa. Vsaka UI vedno, ko govori, pove svojo edinstveno kodo seje.
+- **Kamera in povratne informacije:** filmski posnetki, orbita, žerjav, bližnji posnetek, pogled od zgoraj, izometrični pregled in muha; gledalci dajo 💚/👎 in okrepljeni posnetek se v naslednjih ponovitvah pojavi pogosteje, samo v tej napravi.
+- **Shranjene ponovitve:** do 20 prejšnjih sej ostane v napravi, brez podvajanja, za ponovni prenos JSON; brisanje podatkov spletnega mesta izbriše ponovitve.
+- **MP4 in YouTube:** ob koncu se seja v JSON in časovni posnetek v MP4 samodejno preneseta (če brskalnik pozna samo WebM, ime datoteke pove WebM), s pripravljenim naslovom, opisom in oznakami; nalaganje na YouTube je samo na vaš račun, ključ nikoli ne gre v datoteko, in pred deljenjem preverite odlomke iz knjige v seji.
+
 ## Različice in spremembe
 
 Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, javni API, metoda Savage Worlds, vizualna novela Kozjega človeka, čisti prepis samo z nalaganjem, vrstica za nalaganje na Androidu, Googlov prevajalnik v vmesniku, README v 33 jezikih, kolonialni manifest, preverba ujemanja, manga, stripi, podnapisi, ena postavitev brez improvizacij, izvoz v kateri koli obliki in zvočna knjiga. Celotna zgodovina, iz pravih potrditev, v [CHANGELOG.md](CHANGELOG.md).

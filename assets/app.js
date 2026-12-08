@@ -1,17 +1,17 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=fundo1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=fundo1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=fundo1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=fundo1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=fundo1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=fundo1';
-import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary} from './partida.js?v=fundo1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=fundo1';
+import {AI_PROVIDERS} from './providers.js?v=codigo1';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=codigo1';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=codigo1';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=codigo1';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=codigo1';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=codigo1';
+import {createMatch,matchEvent,matchIdle,drawMatch,applyFeedback,pickCamera,matchSession,matchYoutubeText,CAMERA_MODES,CAMERA_LABELS,agentAtPoint,MATCH_AGENTS,runTutorial,loadTest,startBackgroundMatch,recordTimelapse,saveSessionToLibrary,sessionLibrarySummary} from './partida.js?v=codigo1';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=codigo1';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=fundo1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=codigo1`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -29,7 +29,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=fundo1').then(({CAPAS})=>{
+ import('./capas.js?v=codigo1').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -275,7 +275,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=fundo1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=codigo1')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1487,7 +1487,7 @@ function renderMatch(){
  canvas.onclick=e=>{const r=canvas.getBoundingClientRect();
   const i=agentAtPoint((e.clientX-r.left)/r.width*640,(e.clientY-r.top)/r.height*360);
   if(i<0)return;m.agent=i;
-  m.chat=[{agent:MATCH_AGENTS[i][1],color:MATCH_AGENTS[i][2],text:'Oi! Sou eu nessa camada. Reforço positivo aceito.'},...m.chat].slice(0,6);
+  m.chat=[{agent:MATCH_AGENTS[i][1],code:m.codes[i],color:MATCH_AGENTS[i][2],text:`[${m.codes[i]}] Oi! Sou eu nessa camada. Reforço positivo aceito.`},...m.chat].slice(0,6);
   render()};
  card.append(canvas);
  requestAnimationFrame(()=>{const ctx=canvas.getContext('2d');if(ctx)drawMatch(ctx,m,{camera:state.matchCamera,tick:m.tick})});
@@ -1506,7 +1506,7 @@ function renderMatch(){
  const replay=button(state.matchReplay?'Parar replay':'Replay (timelapse)',()=>{
   if(state.matchReplay){state.matchReplay=false;render();return}
   state.matchReplay=true;const events=[...m.events];const saved={blocks:m.blocks,chat:m.chat};
-  const fresh=createMatch();let i=0;render();
+  const fresh=createMatch();fresh.codes=m.codes;let i=0;render();
   const step=()=>{if(!state.matchReplay||i>=events.length){state.matchReplay=false;state.match.blocks=saved.blocks;state.match.chat=saved.chat;render();return}
    const e=events[i++];matchEvent(fresh,{phase:e.phase,part:e.part,total:e.total,progress:e.progress});
    state.match.blocks=fresh.blocks;state.match.chat=fresh.chat;state.match.layer=fresh.layer;state.match.agent=fresh.agent;state.match.tick=fresh.tick;
@@ -1795,7 +1795,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=fundo1',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=codigo1',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

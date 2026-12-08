@@ -115,6 +115,15 @@ Kin-dù lú inim-bal: diš dub-šà lú dub-šúm-an ku4. Scribd, Vault, Soulsee
 
 Igi-šà šub-a, kin-dù dub-šà ĝál-ta muru4 bad: šà-dub šub, dub-šà šà-dub kin-dù gibil-šè šúm-an, Settings → Pages → Deploy from branch `main`, šà-dub igi šum2. Ĝál igi-zu šà-dub-ta ur5-a ĝál, šid igi-zu-da.
 
+## É-dub-ba-a šà-kin igi-šúm
+
+- **Igi-šà-ta, šu-tur nu:** dub šúm-zu, é-dub-ba-a kin igi-šà-ta i-zi inim-bal kin-a; inim-bal zi-zu-da dù-zu, muru4 muru4-ta íl, u3 ur4-zu inim zi nu-šar.
+- **Dub a-na:** dub nu-ĝál, kin nu-i-zi. Muru4 diš-diš é-dub-ba-a 11 ĝeštug-kin diš dù, u3 dub inim-tur šar, igi-du8-zu a-na zu-zu igi-šúm.
+- **Dù u3 inim:** é, ki u3 é-gal muru4-ta hul šà-šúm-ta íl; kin-kin mûru-a inim hul-tur dù. Ki-a kin: ĝeštug-kin šu-tur nu, šà-inim-zu kù nu-šub. ĝeštug-kin diš-diš inim šúm-ta, kin-igi-a mu-šid diš-àm inim-šà šúm.
+- **Igi-šà u3 šà-šúm:** igi-šà gal, har-ĝen, ĝeš-íl, igi-tur, an-ta igi, igi-šà dù-a u3 mušen-tur; igi-du8 💚/👎 šúm, u3 igi šà-šúm-ta ĝen-a har-ĝen-a gal, ĝeš-šu ki-a-àm.
+- **Har-ĝen ĝál-a:** 20 kin har-ta ĝeš-šu-a ĝál, tab nu, JSON šu-ti jey-šè; ki-šà inim-tur šub-zu, har-ĝen šub.
+- **MP4 u3 YouTube:** kin til-zu, kin JSON-ta u3 a-na-tur MP4-ta i-šub (igi-šà WebM-àm zu, dub mu WebM šar), mu, inim u3 mu-tur ĝál; YouTube-šè za-e ki-zu-àm, šà-inim dub-šà nu-ĝen, u3 dub inim-tur kin-a igi-šúm šar mboyve.
+
 ## Šub, šub-šúm
 
 Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, inim-alam Lú Máš, muru4 sig7 diš dub-šúm-an-da, har dub-šúm-an Android-a, Google Tradutor igi-šà-a, README eme 33-a, inim-šub kalam-šub, šà-šúm igi-zu, mangá, inim-alam, diš alam-šub, è-šúm alam diš-diš-a, dub-gù. Šub til, kin-dù šà-gal-ta, [CHANGELOG.md](CHANGELOG.md)-a.

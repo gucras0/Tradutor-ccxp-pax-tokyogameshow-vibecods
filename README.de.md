@@ -115,6 +115,15 @@ Aggregierte, anonyme Statistiken: Zähler für Besuche, Übersetzungstyp, Sprach
 
 Wenn die Seite fällt, wird das Projekt aus einer Sicherung des Repositorys wieder veröffentlicht: entpacken, den Repository-Ordner in ein neues Repository hochladen und Settings → Pages → Deploy from branch `main`, Wurzelordner, aktivieren. Geprüfte Sicherungen bleiben außerhalb des Repositorys, mit Prüfsumme.
 
+## Das Hintergrundspiel, erklärt
+
+- **Automatisch, ohne Extra-Schaltfläche:** Wenn du das Buch hinzufügst, startet das Spiel von selbst hinter der Oberfläche, während die Übersetzung vorangeht; der tatsächliche Fortschritt der Übersetzung errichtet das Werk, Schicht für Schicht, und das Warten täuscht nie Fortschritt vor.
+- **Buch erforderlich:** Ohne Buch startet das Spiel nicht. Jede Schicht wird von einer der 11 Agentinnen der Schule gebaut und zitiert eine Stelle aus dem Buch, damit Zuschauer sehen, was sie davon verstanden haben.
+- **Sie bauen und unterhalten sich:** Gebäude, Welt oder Denkmal steigt mit positiver Verstärkung bei jeder Schicht empor; zwischen den Teilen unterhalten sie sich mit leichtem Humor. Es ist eine lokale Inszenierung: kein zusätzlicher KI-Aufruf und kein Verbrauch deines Schlüssels. Jede KI sagt jedes Mal, wenn sie spricht, ihren eindeutigen Sitzungscode.
+- **Kamera und Feedback:** Kinoeinstellungen, Umlaufbahn, Kran, Nahaufnahme, Ansicht von oben, isometrische Übersicht und Fliege; Zuschauer geben 💚/👎, und die verstärkte Einstellung erscheint bei den nächsten Wiederholungen häufiger, nur auf diesem Gerät.
+- **Gespeicherte Wiederholungen:** Bis zu 20 frühere Sitzungen bleiben auf dem Gerät, ohne Duplikate, um die JSON-Datei erneut herunterzuladen; das Löschen der Websitedaten löscht die Wiederholungen.
+- **MP4 und YouTube:** Am Ende werden die Sitzung als JSON und der Zeitraffer als MP4 automatisch heruntergeladen (wenn der Browser nur WebM kann, sagt der Dateiname WebM), mit fertigem Titel, Beschreibung und Tags; das Hochladen auf YouTube erfolgt nur auf deinem Konto, der Schlüssel kommt nie in die Datei, und prüfe die Buchstellen in der Sitzung, bevor du sie teilst.
+
 ## Versionen und Änderungen
 
 Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öffentliche API, Savage-Worlds-Methode, visueller Roman des Ziegenmanns, saubere Neuschreibung nur mit Hochladen, Hochladeleiste auf Android, Google Übersetzer in der Oberfläche, READMEs in 33 Sprachen, koloniales Manifest, Übereinstimmungsprüfung, Manga, Comics, Untertitel, einziger Satz ohne Basteleien, Export in jedem Format und Hörbuch. Vollständige Geschichte, aus den echten Commits, in [CHANGELOG.md](CHANGELOG.md).

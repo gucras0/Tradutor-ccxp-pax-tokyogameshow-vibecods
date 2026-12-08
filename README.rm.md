@@ -115,6 +115,15 @@ Statisticas aggregadas ed anonimas: dumbraders da visitas, tip da translaziun, l
 
 Sche la pagina croda, vegn il project republitgà d'in backup dal repositori: decomprimer, chargiar si la mappa dal repositori en in repositori nov ed activar Settings → Pages → Deploy from branch `main`, mappa da ragisch. Ils backups verifitgads restan ordaifer il repositori, cun summa da controlla.
 
+## La partida da fund, explitgada
+
+- **Automatica, senza buttun supplementar:** cur che ti agiuntas il cudesch, la partida entschaiva da sasezza davos l'interfatscha entant che la translaziun va vinavant; il progress real da la translaziun fa crescher l'ovra, stresa per stresa, e l'aspectar na simulescha mai progress.
+- **Cudesch obligatoric:** senza cudesch, la partida n'entschaiva betg. Mintga stresa vegn construida dad ina da las 11 agentas da la scola e citescha in passus dal cudesch, per che quel che guarda vesia tge ch'ellas han chapì da quel.
+- **Ellas construeschan e discurran:** edifizi, mund u monument crescha cun rinforz positiv a mintga stresa; tranter ina part e l'autra discurran ellas cun umor lev. Igl è ina messa en scena locala: nagina clamada supplementara a l'IA e tia clav na vegn betg duvrada. Mintga intelligenza artifiziala di ses code unic da sessiun mintga giada ch'ella discurra.
+- **Camera e feedback:** plans da cinema, orbita, grua, plan da vischin, vista da surengiu, survista isometrica e mustga; quel che guarda dat 💚/👎 ed il plan rinforzà cumpara dapli en las proximas repetiziuns, mo sin quest apparat.
+- **Repetiziuns salvadas:** fin a 20 sessiuns precedentas restan sin l'apparat, senza duplicats, per telechargiar puspè il JSON; stizzar las datas da la pagina web stizza las repetiziuns.
+- **MP4 e YouTube:** a la fin telechargia ella da sasezza la sessiun en JSON ed il timelapse en MP4 (sche il navigatur sa mo WebM, di il num da la datoteca WebM), cun titel, descripziun e tags pronts; chargiar si sin YouTube succeda mo sin tes conto, la clav na va mai en la datoteca, e controllescha ils passus dal cudesch en la sessiun avant che cundivider.
+
 ## Versiuns e midaments
 
 La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTML, API publica, metoda Savage Worlds, novella visuala da l'Um-Chavra, rescripziun netta mo cun chargiar si, trav da chargiar si sin Android, Google Translate en l'interfatscha, READMEs en 33 linguas, manifest colonial, verificaziun da concordanza, manga, comics, suttitels, layout unic senza soluziuns improvisadas, export en mintga format ed audiocudesch. Istorgia cumpletta, dals commits reals, en [CHANGELOG.md](CHANGELOG.md).

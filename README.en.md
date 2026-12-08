@@ -115,6 +115,15 @@ Aggregated, anonymous statistics: counters for visits, translation type, languag
 
 If the page goes down, the project is republished from a repository backup: unzip it, upload the repository folder to a new repository and enable Settings → Pages → Deploy from branch `main`, root folder. Checked backups stay outside the repository, with a checksum.
 
+## The background match, explained
+
+- **Automatic, no extra button:** when you add the book, the match starts by itself behind the interface while the translation runs; the translation's real progress raises the work, layer by layer, and the wait never fakes progress.
+- **Book required:** without a book, the match does not start. Each layer is built by one of the school's 11 agents and quotes a passage from the book, so viewers can see what they understood from it.
+- **They build and chat:** a building, world or monument rises with positive reinforcement at each layer; between one part and the next they chat with light humour. It is local staging: no extra AI call and no cost to your key. Each AI says its unique session code whenever it speaks.
+- **Camera and feedback:** cinema shots, orbit, crane, close-up, top view, isometric overview and fly; viewers give 💚/👎 and the reinforced shot appears more in the next replays, only on this device.
+- **Saved replays:** up to 20 previous sessions stay on the device, without duplicates, so you can download the JSON again; clearing the site data erases the replays.
+- **MP4 and YouTube:** when it finishes, it automatically downloads the session as JSON and the timelapse as MP4 (if the browser only knows WebM, the filename says WebM), with title, description and tags ready; uploading to YouTube is only to your account, the key never goes in the file, and check the book passages in the session before sharing.
+
 ## Versions and changes
 
 The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 33 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md).

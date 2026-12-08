@@ -115,6 +115,15 @@ Saamgevoegde, anonieme statistiek: tellers vir besoeke, vertalingtipe, tale, uit
 
 As die bladsy val, word die projek uit ’n rugsteun van die bewaarplek herpubliseer: uitpak, die bewaarpleklêergids na ’n nuwe bewaarplek oplaai en Settings → Pages → Deploy from branch `main`, wortellêergids, aktiveer. Die nagegane rugsteune bly buite die bewaarplek, met kontrolesom.
 
+## Die agtergrondwedstryd, verduidelik
+
+- **Outomaties, geen ekstra knoppie nie:** wanneer jy die boek byvoeg, skakel die wedstryd vanself agter die koppelvlak aan terwyl die vertaling vorder; die vertaling se werklike vordering lig die bouwerk laag vir laag op, en die wagtyd veins nooit vordering nie.
+- **Boek verpligtend:** sonder 'n boek begin die wedstryd nie. Elke laag word deur een van die skool se 11 agente gebou en haal 'n gedeelte uit die boek aan, sodat die kyker kan sien wat hulle daarvan verstaan het.
+- **Hulle bou en gesels:** gebou, wêreld of monument styg met positiewe versterking by elke laag; tussen dele gesels hulle met ligte humor. Dit is plaaslike enscenering: geen ekstra KI-oproep en geen besteding van jou sleutel nie. Elke KI sê sy unieke sessiekode elke keer as dit praat.
+- **Kamera en terugvoer:** rolprent-skote, wentelbaan, hyskraan, nabyopname, aansig van bo, isometriese oorsig en vlieg; die kyker gee 💚/👎 en die versterkte skoot verskyn meer in die volgende herhalings, net op hierdie toestel.
+- **Gestoorde herhalings:** tot 20 vorige sessies bly op die toestel, sonder duplisering, om die JSON weer af te laai; om die webwerfdata uit te vee, vee die herhalings uit.
+- **MP4 en YouTube:** aan die einde laai dit vanself die sessie in JSON en die timelapse in MP4 af (as die blaaier net WebM ken, sê die lêernaam WebM), met titel, beskrywing en etikette gereed; oplaai na YouTube is net op jou rekening, die sleutel gaan nooit in die lêer nie, en gaan die boekgedeeltes in die sessie na voordat jy deel.
+
 ## Weergawes en veranderinge
 
 Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, openbare API, Savage Worlds-metode, visuele roman van die Bokman, skoon herskrywing net met oplaai, oplaai-balk op Android, Google Translate in die koppelvlak, README’s in 33 tale, koloniale manifes, ooreenkomsbeheer, manga, strokiesprente, onderskrifte, een uitleg sonder lapwerk, uitvoer in enige formaat en oudioboek. Volledige geskiedenis, uit die werklike verbintenisse, in [CHANGELOG.md](CHANGELOG.md).

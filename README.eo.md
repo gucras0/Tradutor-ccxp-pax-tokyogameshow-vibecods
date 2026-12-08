@@ -115,6 +115,15 @@ Agregitaj, anonimaj statistikoj: nombriloj de vizitoj, traduka tipo, lingvoj, el
 
 Se la paĝo falas, la projekto estas republikigita el sekurkopio de la deponejo: malpaki, alŝuti la deponejo-dosierujon al nova deponejo kaj aktivigi Settings → Pages → Deploy from branch `main`, radika dosierujo. La kontrolitaj sekurkopioj restas ekster la deponejo, kun kontrolsumo.
 
+## La fona matĉo, klarigita
+
+- **Aŭtomata, sen ekstra butono:** kiam vi aldonas la libron, la matĉo ŝaltiĝas mem malantaŭ la interfaco dum la tradukado progresas; la reala progreso de la tradukado levigas la verkon, tavolo post tavolo, kaj la atendado neniam ŝajnigas progreson.
+- **Libro deviga:** sen libro, la matĉo ne komenciĝas. Ĉiu tavolo estas konstruita de unu el la 11 agentinoj de la lernejo kaj citas eltiraĵon el la libro, por ke la spektantoj vidu, kion ili komprenis el ĝi.
+- **Ili konstruas kaj babilas:** konstruaĵo, mondo aŭ monumento leviĝas kun pozitiva plifortigo ĉe ĉiu tavolo; inter unu parto kaj la sekva ili babilas kun malpeza humuro. Ĝi estas loka enscenigo: neniu ekstra AI-voko kaj neniu elspezo de via ŝlosilo. Ĉiu AI diras sian unikan sesian kodon ĉiufoje kiam ĝi parolas.
+- **Kamerao kaj reago:** kinoplanoj, orbito, gruo, proksima plano, vido de supre, izometria superrigardo kaj muŝo; spektantoj donas 💚/👎 kaj la plifortigita plano aperas pli ofte en la sekvaj ripetoj, nur en ĉi tiu aparato.
+- **Konservitaj ripetoj:** ĝis 20 antaŭaj sesioj restas en la aparato, sen duobliĝo, por denove elŝuti la JSON; forviŝi la datumojn de la retejo forviŝas la ripetojn.
+- **MP4 kaj YouTube:** ĉe la fino, ĝi mem elŝutas la sesion en JSON kaj la tempopaŝan filmon en MP4 (se la retumilo konas nur WebM, la dosiernomo diras WebM), kun titolo, priskribo kaj etikedoj pretaj; alŝuti al YouTube okazas nur en via konto, la ŝlosilo neniam iras en la dosieron, kaj kontrolu la eltiraĵojn el la libro en la sesio antaŭ ol dividi.
+
 ## Versioj kaj ŝanĝoj
 
 La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publika API, metodo Savage Worlds, vida novelo de la Kapro-Viro, pura reskribo nur kun alŝuto, alŝuta breto en Android, Google Tradukilo en la interfaco, README-oj en 33 lingvoj, kolonia manifesto, kontrolo de akordo, mangao, bildstrioj, subtitoloj, unusola paĝaranĝo sen improvizaj riparaĵoj, eksportado en ajna formato kaj aŭdlibro. Plena historio, el la realaj komitoj, en [CHANGELOG.md](CHANGELOG.md).

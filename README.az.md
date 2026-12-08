@@ -115,6 +115,15 @@ Toplanmış, anonim statistika: ziyarətlər, tərcümə növü, dillər, çıx�
 
 Səhifə düşərsə, layihə repo ehtiyat nüsxəsindən yenidən yayımlanır: açmaq, repo qovluğunu yeni repoya yükləmək və Settings → Pages → Deploy from branch `main`, kök qovluğu aktivləşdirmək. Yoxlanılmış ehtiyat nüsxələr repo xaricində, yoxlama cəmi ilə qalır.
 
+## Arxa fonda oyun, izahı
+
+- **Avtomatik, əlavə düyməsiz:** kitabı əlavə edəndə tərcümə davam etdiyi müddətdə oyun interfeysin arxasında öz-özünə işə düşür; tərcümənin real irəliləyişi tikilini qat-qat yüksəldir və gözləmə heç vaxt irəliləyişi saxtalaşdırmır.
+- **Kitab məcburidir:** kitab olmadan oyun başlamır. Hər qatı məktəbin 11 agentindən biri qurur və kitabdan bir parça sitat gətirir ki, izləyən onların kitabdan nə başa düşdüyünü görsün.
+- **Onlar qurur və söhbət edirlər:** bina, dünya və ya abidə hər qatda müsbət möhkəmləndirmə ilə yüksəlir; hissələr arasında yüngül yumorla söhbət edirlər. Bu, yerli səhnələşdirmədir: əlavə süni intellekt çağırışı yoxdur və açarınızdan heç bir xərc çıxmır. Hər süni intellekt hər dəfə danışanda öz unikal sessiya kodunu deyir.
+- **Kamera və rəy:** kino planları, orbit, kran, yaxın plan, yuxarıdan görünüş, izometrik ümumi görünüş və milçək; izləyən 💚/👎 verir və möhkəmləndirilən plan növbəti təkrarlarda daha çox görünür, yalnız bu cihazda.
+- **Saxlanılan təkrarlar:** əvvəlki 20-yə qədər sessiya cihazda qalır, təkrarlanmadan, JSON-u yenidən yükləmək üçün; sayt məlumatlarını təmizləmək təkrarları silir.
+- **MP4 və YouTube:** bitəndə sessiya JSON-da və taymlaps MP4-də öz-özünə yüklənir (brauzer yalnız WebM bilirsə, faylın adı WebM deyir), başlıq, təsvir və teqlər hazırdır; YouTube-a yükləmə yalnız sizin hesabınızda olur, açar heç vaxt fayla düşmür və paylaşmazdan əvvəl sessiyadakı kitab parçalarını yoxlayın.
+
 ## Versiyalar və dəyişikliklər
 
 Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MVP, ictimai API, Savage Worlds metodu, Keçi Adam vizual novellası, yalnız yükləmə ilə təmiz yenidən yazma, Android-də yükləmə paneli, interfeysdə Google Tərcümə, 33 dildə README-lər, kolonial manifest, uzlaşma yoxlaması, manqa, komikslər, subtitrlər, müvəqqəti həllərsiz vahid tərtibat, istənilən formatda ixrac və audiokitab. Tam tarix, real təsdiqlərdən, [CHANGELOG.md](CHANGELOG.md)-dədir.

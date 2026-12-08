@@ -115,6 +115,15 @@ Statistiche aggregate e anonime: contatori di visite, tipo di traduzione, lingue
 
 Se la pagina cade, il progetto si ripubblica da una copia di sicurezza dell'archivio: decomprimere, caricare la cartella dell'archivio in un archivio nuovo e attivare Settings → Pages → Deploy from branch `main`, cartella radice. Le copie verificate restano fuori dall'archivio, con somma di controllo.
 
+## La partita di fondo, spiegata
+
+- **Automatica, senza pulsante extra:** quando aggiungi il libro, la partita si accende da sola dietro l'interfaccia mentre la traduzione procede; il progresso reale della traduzione fa salire l'opera, strato dopo strato, e l'attesa non finge mai un progresso.
+- **Libro obbligatorio:** senza libro, la partita non inizia. Ogni strato è costruito da una delle 11 agenti della scuola e cita un brano del libro, così chi guarda vede che cosa ne hanno capito.
+- **Costruiscono e chiacchierano:** edificio, mondo o monumento sale con un rinforzo positivo a ogni strato; tra una parte e l'altra chiacchierano con umorismo leggero. È una messa in scena locale: nessuna chiamata extra all'IA e nessuna spesa della tua chiave. Ogni IA dice il suo codice unico di sessione ogni volta che parla.
+- **Telecamera e feedback:** inquadrature da cinema, orbita, gru, primo piano, vista dall'alto, panoramica isometrica e mosca; chi guarda dà 💚/👎 e l'inquadratura rinforzata compare di più nelle prossime repliche, solo su questo dispositivo.
+- **Repliche salvate:** fino a 20 sessioni precedenti restano sul dispositivo, senza duplicati, per scaricare di nuovo il JSON; cancellare i dati del sito elimina le repliche.
+- **MP4 e YouTube:** al termine, scarica da sola la sessione in JSON e il timelapse in MP4 (se il browser conosce solo WebM, il nome del file dice WebM), con titolo, descrizione e tag pronti; caricare su YouTube avviene solo sul tuo account, la chiave non va mai nel file, e controlla i brani del libro nella sessione prima di condividere.
+
 ## Versioni e modifiche
 
 Il sito è nato ed è stato rifatto più volte il 06/12/2026: MVP in HTML, API pubblica, metodo Savage Worlds, romanzo visivo dell'Uomo Capra, riscrittura pulita solo con caricamento, barra dei caricamenti su Android, Google Traduttore nell'interfaccia, README in 33 lingue, manifesto coloniale, verifica di concordanza, manga, fumetto, sottotitoli, impaginazione unica senza rattoppi, esportazione in qualsiasi formato e audiolibro. Storia completa, a partire dai commit reali, in [CHANGELOG.md](CHANGELOG.md).

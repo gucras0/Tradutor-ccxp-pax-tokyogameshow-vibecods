@@ -115,6 +115,15 @@ Samlet, anonym statistik: tællere for besøg, oversættelsestype, sprog, output
 
 Hvis siden falder, genoffentliggøres projektet fra en sikkerhedskopi af arkivet: pak ud, overfør arkivmappen til et nyt arkiv og aktivér Settings → Pages → Deploy from branch `main`, rodmappe. Kontrollerede sikkerhedskopier forbliver uden for arkivet, med kontrolsum.
 
+## Baggrundskampen, forklaret
+
+- **Automatisk, uden ekstra knap:** når du tilføjer bogen, starter kampen af sig selv bag grænsefladen, mens oversættelsen skrider frem; oversættelsens virkelige fremskridt rejser værket, lag for lag, og ventetiden foregiver aldrig fremskridt.
+- **Bog påkrævet:** uden bog starter kampen ikke. Hvert lag bygges af en af skolens 11 agenter og citerer et uddrag fra bogen, så seerne kan se, hvad de forstod af den.
+- **De bygger og taler sammen:** bygningen, verdenen eller monumentet rejser sig med positiv forstærkning ved hvert lag; mellem delene taler de sammen med let humor. Det er en lokal iscenesættelse: intet ekstra AI-kald og intet forbrug af din nøgle. Hver AI siger sin unikke sessionskode, hver gang den taler.
+- **Kamera og feedback:** filmindstillinger, kredsløb, kran, nærbillede, udsigt oppefra, isometrisk overblik og flue; seerne giver 💚/👎, og den forstærkede indstilling dukker mere op i de næste genafspilninger, kun på denne enhed.
+- **Gemte genafspilninger:** op til 20 tidligere sessioner bliver på enheden, uden dubletter, så du kan downloade JSON igen; sletter du webstedets data, slettes genafspilningerne.
+- **MP4 og YouTube:** når det er færdigt, downloades sessionen automatisk som JSON og timelapsen som MP4 (hvis browseren kun kan WebM, siger filnavnet WebM), med titel, beskrivelse og tags klar; upload til YouTube sker kun på din konto, nøglen kommer aldrig med i filen, og tjek boguddragene i sessionen, før du deler.
+
 ## Versioner og ændringer
 
 Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metode, visuel roman om Gedemanden, ren omskrivning kun med overførsel, overførselsbjælke på Android, Google Oversæt i grænsefladen, README'er på 33 sprog, kolonialt manifest, overensstemmelseskontrol, manga, tegneserie, undertekster, eneste opsætning uden lapperier, eksport i ethvert format og lydbog. Fuldstændig historie, fra de virkelige commits, i [CHANGELOG.md](CHANGELOG.md).

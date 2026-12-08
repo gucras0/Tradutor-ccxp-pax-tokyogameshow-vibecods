@@ -115,6 +115,15 @@ Statistik gabungan dan anonim: penghitung kunjungan, jenis terjemahan, bahasa, f
 
 Jika halamannya jatuh, proyek diterbitkan ulang dari cadangan repositori: buka kemasan, unggah folder repositori ke repositori baru, dan aktifkan Settings → Pages → Deploy from branch `main`, folder akar. Cadangan yang terperiksa berada di luar repositori, dengan jumlah periksa.
 
+## Pertandingan latar, dijelaskan
+
+- **Otomatis, tanpa tombol tambahan:** saat menambahkan buku, pertandingan menyala sendiri di belakang antarmuka sementara terjemahan berjalan; kemajuan nyata terjemahan mengangkat bangunan, lapis demi lapis, dan penantian tidak pernah berpura-pura ada kemajuan.
+- **Buku wajib:** tanpa buku, pertandingan tidak dimulai. Setiap lapisan dibangun oleh salah satu dari 11 agen sekolah dan mengutip potongan buku, agar penonton melihat apa yang mereka pahami darinya.
+- **Mereka membangun dan mengobrol:** gedung, dunia, atau monumen naik dengan penguatan positif di setiap lapisan; di antara bagian-bagian mereka mengobrol dengan humor ringan. Ini pementasan lokal: tidak ada panggilan AI tambahan dan tidak ada pemakaian kunci Anda. Setiap AI menyebutkan kode sesi uniknya setiap kali berbicara.
+- **Kamera dan umpan balik:** bidikan sinema, orbit, crane, close-up, pandangan dari atas, tinjauan isometrik, dan lalat; penonton memberi 💚/👎 dan bidikan yang diperkuat muncul lebih banyak pada tayangan ulang berikutnya, hanya di perangkat ini.
+- **Tayangan ulang tersimpan:** hingga 20 sesi sebelumnya tetap di perangkat, tanpa duplikasi, untuk mengunduh JSON lagi; menghapus data situs menghapus tayangan ulang.
+- **MP4 dan YouTube:** setelah selesai, sesi dalam JSON dan timelapse dalam MP4 terunduh sendiri (jika peramban hanya tahu WebM, nama berkas mengatakan WebM), dengan judul, deskripsi, dan tag siap; mengunggah ke YouTube hanya di akun Anda, kunci tidak pernah masuk ke berkas, dan periksa potongan buku dalam sesi sebelum membagikan.
+
 ## Versi dan perubahan
 
 Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik, metode Savage Worlds, novel visual Manusia Kambing, penulisan ulang bersih hanya unggah, bilah unggahan di Android, Google Translate di antarmuka, README dalam 33 bahasa, manifesto kolonial, pemeriksaan keselarasan, manga, komik, takarir, tata letak tunggal tanpa tambalan asal-asalan, ekspor dalam format apa pun, dan buku audio. Sejarah lengkap, dari commit asli, di [CHANGELOG.md](CHANGELOG.md).

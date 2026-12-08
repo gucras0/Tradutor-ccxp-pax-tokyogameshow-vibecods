@@ -34,8 +34,20 @@ export const MATCH_LINES={
   'Esperando a resposta… o Elon já teria postado um meme. A gente espera com classe.',
   'Câimbra de brainfly não: pausa, água imaginária e reforço positivo.']};
 const pick=(arr,n)=>arr[Math.abs(n)%arr.length];
-export function createMatch(){
- return {blocks:[],chat:[],events:[],tick:0,layer:0,agent:0,phase:'planejar',done:false};
+// Cada IA tem um código único nesta sessão e diz o código sempre
+// que fala: prefixo do nome + sufixo da semente da sessão. Outra
+// sessão, outro código; nenhuma IA repete o código da outra.
+export function sessionCodes(seed=`${Date.now()}-${Math.random()}`){
+ const seen=new Set();
+ return MATCH_AGENTS.map(([,name])=>{
+  let h=2166136261;const s=`${seed}|${name}`;
+  for(let j=0;j<s.length;j++){h^=s.charCodeAt(j);h=Math.imul(h,16777619)}
+  let code;do{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;
+   code=`${name.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()}-${(h>>>0).toString(36).toUpperCase().padStart(6,'0').slice(-6)}`;
+  }while(seen.has(code));seen.add(code);return code;});
+}
+export function createMatch(seed){
+ return {codes:sessionCodes(seed),blocks:[],chat:[],events:[],tick:0,layer:0,agent:0,phase:'planejar',done:false};
 }
 // Um evento real da tradução vira camada da obra + fala no chat.
 // progress 0–100 decide quantos blocos existem (grade 8×12).
@@ -44,15 +56,15 @@ export function matchEvent(match,{phase='traduzir',part=0,total=0,progress=0,tex
  const target=Math.max(match.blocks.length,Math.round(Math.min(100,progress)/100*96));
  while(match.blocks.length<target){
   const i=match.blocks.length;
-  match.blocks.push({x:i%8,y:Math.floor(i/8),agent:Math.floor(i/8)%MATCH_AGENTS.length,layer:Math.floor(i/8),excerpt:match.book?match.book.excerpts[Math.floor(i/8)%match.book.excerpts.length]:''});
+  match.blocks.push({x:i%8,y:Math.floor(i/8),agent:Math.floor(i/8)%MATCH_AGENTS.length,layer:Math.floor(i/8),code:match.codes[Math.floor(i/8)%MATCH_AGENTS.length],excerpt:match.book?match.book.excerpts[Math.floor(i/8)%match.book.excerpts.length]:''});
  }
  match.layer=match.blocks.length?match.blocks[match.blocks.length-1].layer:0;
  match.agent=match.layer%MATCH_AGENTS.length;
  const agent=MATCH_AGENTS[match.agent];
  const excerpt=match.book?match.book.excerpts[match.layer%match.book.excerpts.length]:'';
- const line=(excerpt?`Minha camada, do livro: “${excerpt}” `:'' )+pick(MATCH_LINES[phase]||MATCH_LINES.traduzir,match.tick+part);
- match.chat=[{agent:agent[1],color:agent[2],text:line},...match.chat].slice(0,6);
- match.events.push({t:Date.now(),phase,part,total,progress:Math.round(progress),blocks:match.blocks.length,agent:agent[1],line,excerpt});
+ const code=match.codes[match.agent];const line=`[${code}] `+(excerpt?`Minha camada, do livro: “${excerpt}” `:'' )+pick(MATCH_LINES[phase]||MATCH_LINES.traduzir,match.tick+part);
+ match.chat=[{agent:agent[1],code,color:agent[2],text:line},...match.chat].slice(0,6);
+ match.events.push({t:Date.now(),phase,part,total,progress:Math.round(progress),blocks:match.blocks.length,agent:agent[1],code,line,excerpt});
  if(phase==='pronto'||progress>=100)match.done=true;
  return match;
 }
@@ -62,7 +74,7 @@ export function matchIdle(match){
  match.tick++;
  const agent=MATCH_AGENTS[match.tick%MATCH_AGENTS.length];
  match.agent=match.tick%MATCH_AGENTS.length;
- match.chat=[{agent:agent[1],color:agent[2],text:pick(MATCH_LINES.espera,match.tick)},...match.chat].slice(0,6);
+ match.chat=[{agent:agent[1],code:match.codes[match.agent],color:agent[2],text:`[${match.codes[match.agent]}] ${pick(MATCH_LINES.espera,match.tick)}`},...match.chat].slice(0,6);
  return match;
 }
 // Feedback de quem assiste: plano reforçado aparece mais no replay,
@@ -82,7 +94,7 @@ export function pickCamera(weights,seed=0){
 }
 export function matchSession(match,{title='livro'}={}){
  return {kind:'escola-partida-ao-vivo',version:1,title,exportedAt:new Date().toISOString(),
-  agents:MATCH_AGENTS.map(a=>a[1]),events:match.events,blocks:match.blocks.length,done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
+  agents:MATCH_AGENTS.map((a,i)=>({name:a[1],code:match.codes[i]})),codes:match.codes,events:match.events,blocks:match.blocks.length,done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
 }
 export function matchYoutubeText(session){
  return `Título: As IAs construindo um prédio enquanto traduzem um livro — partida ao vivo da Escola de Agentes\n\n`+
@@ -157,7 +169,7 @@ export function runTutorial(match=createMatch()){
   matchEvent(match,{phase,part:match.tick+1,total:TUTORIAL_STEPS.length,
    progress:(match.tick+1)/TUTORIAL_STEPS.length*100});
   const agent=MATCH_AGENTS[match.agent];
-  match.chat=[{agent:agent[1],color:agent[2],text:line},...match.chat].slice(0,6);
+  match.chat=[{agent:agent[1],code:match.codes[match.agent],color:agent[2],text:`[${match.codes[match.agent]}] ${line}`},...match.chat].slice(0,6);
  }
  return match;
 }
@@ -187,11 +199,11 @@ export function bookExcerpts(text='',max=24){
  return out.length?out:[clean.slice(0,160)];
 }
 // Sem livro (título + informação do livro), a partida não começa.
-export function startBackgroundMatch(book){
+export function startBackgroundMatch(book,seed){
  if(!book?.title||!String(book.text||'').trim())return null;
  const excerpts=bookExcerpts(book.text);
  if(!excerpts.length)return null;
- const m=createMatch();m.book={title:book.title,excerpts};m.auto=true;
+ const m=createMatch(seed);m.book={title:book.title,excerpts};m.auto=true;
  runTutorial(createMatch()); // elas aprendem a jogar antes, sozinhas
  return m;
 }
@@ -211,7 +223,7 @@ export async function recordTimelapse(canvas,match,{seconds=8,Recorder=globalThi
  const rec=new Recorder(canvas.captureStream(30),{mimeType:mime});const chunks=[];
  rec.ondataavailable=e=>e.data?.size&&chunks.push(e.data);
  const stopped=new Promise(r=>rec.onstop=r);
- const replay=createMatch();replay.book=match.book;
+ const replay=createMatch();replay.book=match.book;replay.codes=match.codes;
  rec.start(200);const t0=Date.now();
  for(const step of timelapsePlan(match.events,{seconds})){
   const wait=t0+step.at-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));

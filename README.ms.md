@@ -115,6 +115,15 @@ Statistik agregat dan tanpa nama: pembilang lawatan, jenis terjemahan, bahasa, f
 
 Jika halaman jatuh, projek diterbitkan semula daripada sandaran repositori: nyahzip, muat naik folder repositori ke repositori baharu dan aktifkan Settings → Pages → Deploy from branch `main`, folder akar. Sandaran yang disemak kekal di luar repositori, dengan jumlah semak.
 
+## Perlawanan latar belakang, diterangkan
+
+- **Automatik, tanpa butang tambahan:** apabila anda menambah buku itu, perlawanan bermula sendiri di belakang antara muka semasa terjemahan berjalan; kemajuan sebenar terjemahan menaikkan karya itu, lapisan demi lapisan, dan penantian tidak pernah berpura-pura ada kemajuan.
+- **Buku wajib:** tanpa buku, perlawanan tidak bermula. Setiap lapisan dibina oleh salah seorang daripada 11 ejen sekolah dan memetik petikan daripada buku itu, supaya penonton dapat melihat apa yang mereka fahami daripadanya.
+- **Mereka membina dan berbual:** bangunan, dunia atau monumen naik dengan pengukuhan positif pada setiap lapisan; antara satu bahagian dengan bahagian berikutnya mereka berbual dengan humor ringan. Ini pementasan setempat: tiada panggilan AI tambahan dan tiada kos daripada kunci anda. Setiap AI menyebut kod sesi uniknya setiap kali ia bercakap.
+- **Kamera dan maklum balas:** syot filem, orbit, kren, jarak dekat, pandangan dari atas, gambaran keseluruhan isometrik dan lalat; penonton memberi 💚/👎 dan syot yang diperkukuh muncul lebih kerap dalam tayangan semula berikutnya, hanya pada peranti ini.
+- **Tayangan semula yang disimpan:** sehingga 20 sesi sebelumnya kekal pada peranti, tanpa pendua, untuk memuat turun JSON semula; membersihkan data tapak memadam tayangan semula itu.
+- **MP4 dan YouTube:** apabila selesai, ia memuat turun sendiri sesi sebagai JSON dan selang masa sebagai MP4 (jika pelayar hanya tahu WebM, nama fail menyebut WebM), dengan tajuk, perihalan dan tag sedia; memuat naik ke YouTube hanya ke akaun anda, kunci tidak pernah masuk ke dalam fail, dan semak petikan buku dalam sesi sebelum berkongsi.
+
 ## Versi dan perubahan
 
 Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API awam, kaedah Savage Worlds, novel visual Homem Cabra, penulisan semula bersih muat naik sahaja, bar muat naik di Android, Google Translate dalam antara muka, README dalam 33 bahasa, manifesto kolonial, pengesahan keselarasan, manga, kartun, sari kata, susun atur tunggal tanpa jalan pintas, pengeksportan dalam mana-mana format dan buku audio. Sejarah penuh, daripada commit sebenar, dalam [CHANGELOG.md](CHANGELOG.md).

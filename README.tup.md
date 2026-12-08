@@ -115,6 +115,15 @@ Papaba aty ha tera'ỹme: oĝuahẽba papahaba, mbohasaba reko, nhe'enga, osẽb
 
 Kuatia obá ho'a ramo, mba'e-apobaba oîemondó îeby mba'e-apobaba renda emongatu îeby gui: eipe'a aty, emoînge mba'e-apobaba renda peteĩ mba'e-apobaba renda pyau pe ha emboîe'a Settings → Pages → Deploy from branch `main`, renda ñepyrũ. Emongatu îeby oîehesa'ỹijóba opyta mba'e-apobaba renda okápe, hesa'ỹijoba papaba ndive.
 
+## Kuatia-aranduka rapykue ñembosaraiba, oîemombe'uba
+
+- **Ijehegui, mba'e-pokoba ambué'ỹre:** remoinge jave kuatia-aranduka, ñembosaraiba oîepyrũ ijehegui tobá'anga rapykue nhe'enga-mbohasaba oiko aja; nhe'enga-mbohasaba jehechakuaa añetéba omopu'ã mba'e-apopyra, pehẽngue pehẽnguépe, ha ñeha'arõba araka'eve ndojapói oîha jehechakuaa.
+- **Kuatia-aranduka tekotevẽba:** kuatia-aranduká'ỹre, ñembosaraiba ndoîepyrũi. Peteĩteĩ pehẽngue ojapo peteĩ 11 akanga'anga morombo'etaba peguába ha omombe'u peteĩ kuatia-aranduka pehẽngue, ohechába ohecha hag̃ua mba'épa oikuaa chugui.
+- **Ojapo ha oñe'ẽ:** óga, ybóra térã mba'e tuichába opu'ã mbarete porã ndive peteĩteĩ pehẽnguépe; peteĩ bore ha ambue mbytépe oñe'ẽ pukaby michĩba ndive. Ko'ápe oîejapo añónte: ndaipóri akanga'anga ñehenói ambuéba ha ndaipóri nde mbokendaba rehegua ñegasta. Peteĩteĩ akanga'anga oñe'ẽ jave, omombe'u ijehegua papaba-ñemi peteĩ añóba ñembosaraiba rehegua.
+- **A'anga-mohendaba ha ñembohobái:** a'anga cine pegua, jeréba, mba'e-mopu'ãba, hi'aguĩba, ybate guibe jehecha, jehecha isométrico ha mberu; ohechába ome'ẽ 💚/👎 ha a'anga omombaretéba oîehecha hetabe ñembosaraiba jey oúbape, ko mbokendaba pe añónte.
+- **Ñembosaraiba jey oîeñongatúba:** 20 ñembosaraiba ymaguare peve opyta mbokendaba pe, oîembojojá'ỹre, JSON remboguejy jey hag̃ua; remopotĩ jave kuatia mba'ekuaa, oîembogue ñembosaraiba jey.
+- **MP4 ha YouTube:** opa jave, omboguejy ijehegui ñembosaraiba JSON ramo ha a'anga-ñembopya'eba MP4 ramo (tobá'anga oikuaa ramo WebM añónte, kuatia réra he'i WebM), téra, ñemombe'u ha mba'e-mbojoaba oîma; remoinge YouTube-pe nde réra-pe añónte, mbokendaba araka'eve ndoikéi kuatia-pe, ha rehecha kuatia-aranduka pehẽngue ñembosaraiba pe remboja'o mboybe.
+
 ## Rechaukaba ha mba'e omboîevýba
 
 Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opab peg̃uarã, Savage Worlds apobaba reko, Homem Cabra visual novel, kuatia potĩ moîngeba añó ndive, moîngeba yvyra Android pe, Google Tradutor tobá'anga pe, README 33 nhe'enga pe, kolonialismo mombe'u, îoapyte hesa'ỹijoba, mangá, anga kuatia'í, nhe'enga guýpe, kuatia obá moatyrõba peteĩ mba'e moatyrõba'ỹme, mondóba oimeraẽ reko pe ha kuatia enduba. Ymaguara opab, commits añete gui, [CHANGELOG.md](CHANGELOG.md) pe.
