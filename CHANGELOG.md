@@ -1,3 +1,12 @@
+## ?v=labs39 — qualidade.js: glossário, Dice, axe-lite e RTL sem falso positivo (08/12/2026)
+
+- **Glossário `wholeWord`:** a fronteira de palavra agora é a mesma do `tokenizeWords` — apóstrofo/hífen entre letras é parte da palavra, então "mba" dentro de "mba'e" e "pytũ" dentro de "pytũ-guasu" não contam como palavra inteira; entre aspas ('mba'), contam.
+- **Dice de letras de verdade:** espaço e pontuação saíram dos bigramas ("abc def" = "abcdef"); fronteira de palavra é ignorada de propósito. É heurística de caracteres, não semântica — entre línguas diferentes o sinal é fraco, e isso está dito no código. Nome explícito novo: `characterBigramSimilarity` (`diceSimilarity` continua por compatibilidade).
+- **axe-lite:** `aria-live` só é exigido onde há status/conteúdo dinâmico (id/classe de status, `<output>`, `aria-busy`, `data-live/status`, ou `dynamic:true` de quem chama). Página estática acessível não é mais falso positivo; comentário continua não contando.
+- **RTL:** físico continua barrado por padrão, mas sai da conta o que já pensou em direção ou não depende dela: regra com todos os seletores escopados em `[dir=...]`/`:dir(...)`, `/* rtl:ignore */` antes da declaração, texto em string (`content:"left:"`) e par simétrico com o mesmo valor (`left:0;right:0`). Seletor misto (`.a, [dir=ltr] .b`) continua barrado.
+- **Versão:** index, módulos, htmls e testes casados em `labs39`; `qualidade.js` idêntico nos dois repos, hash do CI atualizado.
+- **Testes:** os 23 do `qualidade.js` ganharam os casos novos nos dois repos, mais regressões em `qualidade-avancada`.
+
 ## ?v=labs38 — Service worker: activate só apaga o próprio cache (08/12/2026)
 
 - **Um app não derruba o offline do outro:** Tradutor e Sala moram na mesma origem (`gucras0.github.io`) e dividem o `CacheStorage`. O `activate` apagava todo cache que não fosse o atual — incluindo `sala-agentes-*`, com dicionários e módulos da Sala. Agora só apaga cache com prefixo `tradutor-livros-rpg-`/`tradutor-runtime-` de versão antiga, igual ao filtro que o botão "Reparar cache" já usava.

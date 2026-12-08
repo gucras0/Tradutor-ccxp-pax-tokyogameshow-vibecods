@@ -45,11 +45,13 @@ assert.equal(versionSkew({a:'app.js?v=labs1',b:'app.css?v=labs2'}).ok,false);
 assert.match(axeLite({html:'<img data-alt="x" aria-live="polite">',css:':focus-visible{}'}).issues.join(' '),/img sem alt/);
 assert.deepEqual(axeLite({html:'<img alt aria-live="polite">',css:':focus-visible{outline:3px solid red}'}).issues,[]);
 assert.match(axeLite({html:"<div tabindex='1' aria-live='polite'></div>",css:':focus-visible{}'}).issues.join(' '),/tabindex positivo 1/);
-assert.match(axeLite({html:'<!-- aria-live -->',css:':focus-visible{}'}).issues.join(' '),/sem aria-live/);
+assert.match(axeLite({html:'<p id="status"></p><!-- aria-live -->',css:':focus-visible{}'}).issues.join(' '),/sem aria-live/,'comentário não conta como aria-live');
+assert.deepEqual(axeLite({html:'<html lang="pt"><body><p>oi</p></body></html>',css:':focus-visible{}'}).issues,[],'página estática sem aria-live não é falso positivo');
 assert.match(axeLite({html:'<div aria-live="polite"></div>',css:':focus-visible{} a:focus{outline:none}'}).issues.join(' '),/outline apagado/);
 // rtl: text-align/float/border-left-width/canto; comentário ignorado
 assert.equal(rtlCssIssues('/* margin-left:1px */ a{margin-inline-start:1px}').length,0);
 assert.equal(rtlCssIssues('a{text-align:left;float:right;border-left-width:1px;border-top-left-radius:2px}').length,4);
+assert.deepEqual(rtlCssIssues('[dir=ltr] .code{margin-left:1px} a{left:0;right:0} a::before{content:"left:0"}'),[],'dir escopado, simétrico e string não são falso positivo');
 // storage: já persistido não chama persist() (prompt do Firefox)
 let persistCalls=0;const q2=await ensureStorage({storage:{persisted:async()=>true,persist:async()=>{persistCalls++;return true},estimate:async()=>({quota:1e9,usage:1e8})}},1e6);
 assert.equal(persistCalls,0);assert.equal(q2.persisted,true);

@@ -69,10 +69,18 @@ test('rtlCssIssues: pega os casos novos, ignora classes e comentários', () => {
     assert.ok(out.includes(k), k);
   assert.ok(!out.includes('margin-left'));
   assert.deepEqual(q.rtlCssIssues('a{margin-inline-start:1px;inset-inline-start:0;text-align:start}'), []);
+  // Físico intencional/simétrico não é falso positivo; misto continua barrado.
+  assert.deepEqual(q.rtlCssIssues('[dir=ltr] .code{margin-left:1px;text-align:left}'), []);
+  assert.deepEqual(q.rtlCssIssues(':dir(rtl) .x{left:0}'), []);
+  assert.equal(q.rtlCssIssues('.a,[dir=ltr] .code{margin-left:1px}').length, 1);
+  assert.deepEqual(q.rtlCssIssues('a::before{content:"margin-left: 1px"}'), []);
+  assert.deepEqual(q.rtlCssIssues('a{/* rtl:ignore */ margin-left:1px}'), []);
+  assert.deepEqual(q.rtlCssIssues('a{left:0;right:0;margin-left:2px;margin-right:2px}'), []);
+  assert.equal(q.rtlCssIssues('a{left:0;right:4px}').length, 2);
 });
 
 test('axeLite: alt, tabindex, lang, aria-live e outline', () => {
-  const html = `<html><body><img data-alt="x" src=a.png><img alt src=b.png><img alt="" src=c.png><div tabindex='2'></div></body></html>`;
+  const html = `<html><body><img data-alt="x" src=a.png><img alt src=b.png><img alt="" src=c.png><div tabindex='2'></div><p id="status"></p></body></html>`;
   const r = q.axeLite({html, css:'a:focus{outline:none}'});
   const t = r.issues.join('\n');
   assert.ok(t.includes('img sem alt') && t.includes('data-alt'));
@@ -83,6 +91,11 @@ test('axeLite: alt, tabindex, lang, aria-live e outline', () => {
   assert.ok(t.includes('outline removido'));
   const good = q.axeLite({html:'<html lang="gn"><body><div role="status"></div><img alt="x" src="a"></body></html>', css:'a:focus-visible{outline:2px solid}'});
   assert.ok(good.ok, good.issues.join('|'));
+  // Página estática sem status não precisa de aria-live; com status, precisa.
+  assert.ok(q.axeLite({html:'<html lang="pt"><body><p>oi</p></body></html>', css:'a:focus-visible{}'}).ok);
+  assert.ok(q.axeLite({html:'<html lang="pt"><body><p id="status"></p><!-- aria-live --></body></html>', css:'a:focus-visible{}'}).issues.includes('sem aria-live: status não é anunciado'));
+  assert.ok(q.axeLite({html:'<html lang="pt"><body></body></html>', css:'a:focus-visible{}', dynamic:true}).issues.includes('sem aria-live: status não é anunciado'));
+  assert.ok(q.axeLite({html:'<html lang="pt"><body><p id="status"></p></body></html>', css:'a:focus-visible{}', dynamic:false}).ok);
 });
 
 test('withCleanup: espera cleanup assíncrono, ordem certa, roda no erro', async () => {
@@ -159,6 +172,13 @@ test('glossaryConsistency: termo aprovado, aglutinação e wholeWord', () => {
   assert.ok(w.ok);
   const multi = q.glossaryConsistency([{src:'yvy',tgt:'chão'}], {yvy:['terra','chão']});
   assert.ok(multi.ok);
+  // wholeWord usa a mesma fronteira do tokenizeWords: apóstrofo/hífen
+  // entre letras é parte da palavra; entre aspas, é pontuação.
+  assert.ok(q.glossaryConsistency([{src:"mba'e",tgt:'mundo'}], {mba:'terra'}, {wholeWord:true}).ok);
+  assert.ok(q.glossaryConsistency([{src:"mba'e",tgt:'terra'}], {"mba'e":'terra'}, {wholeWord:true}).ok);
+  assert.equal(q.glossaryConsistency([{src:"'mba'",tgt:'mundo'}], {mba:'terra'}, {wholeWord:true}).ok, false);
+  assert.ok(q.glossaryConsistency([{src:'pytũ-guasu',tgt:'x'}], {'pytũ':'noite'}, {wholeWord:true}).ok);
+  assert.ok(q.glossaryConsistency([{src:'pytũ-guasu',tgt:'noite grande'}], {'pytũ-guasu':'noite grande'}, {wholeWord:true}).ok);
 });
 
 test('provenanceReport', () => {
@@ -175,6 +195,10 @@ test('diceSimilarity e backTranslationFlags', () => {
   assert.ok(q.diceSimilarity('a casa é grande','a casa e grande') > 0.7);
   assert.ok(q.diceSimilarity('a casa é grande','o rio secou ontem') < 0.3);
   assert.equal(q.diceSimilarity('a','b'), 0);
+  // Bigramas só de letras: espaço/pontuação fora, fronteira ignorada.
+  assert.equal(q.diceSimilarity('abc def','abcdef'), 1);
+  assert.ok(Math.abs(q.diceSimilarity('ab cd','abce') - 2/3) < 1e-9);
+  assert.equal(q.characterBigramSimilarity, q.diceSimilarity);
   const r = q.backTranslationFlags([{src:'a casa é grande',back:'a casa e grande'},{src:'a casa é grande',back:'o rio secou ontem'}]);
   assert.deepEqual(r.flags.map(f=>f.index), [1]);
 });

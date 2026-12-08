@@ -72,7 +72,7 @@ step('soberania: fetch só no ponto único', () => {
 // (e sem atualizar os dois hashes), o CI barra.
 step('qualidade.js idêntico nos dois repos (sha256)', () => {
   const sha = createHash('sha256').update(readFileSync('assets/qualidade.js')).digest('hex');
-  if (sha !== 'b208cb333de797c221684cdb49bb159e16edc1cf4f9fd24547b82ba404f9166a') throw new Error('qualidade.js divergiu: ' + sha);
+  if (sha !== '398e38aaa1444a732834d1e15648952eff0b9e8b5e1df0df571741eb07a81423') throw new Error('qualidade.js divergiu: ' + sha);
 });
 
 step('workflow presente (sobe pela interface do GitHub)', () => {

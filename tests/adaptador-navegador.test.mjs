@@ -1,4 +1,4 @@
-// Adaptador de API no navegador + CSP (labs38).
+// Adaptador de API no navegador + CSP (labs39).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { translateWithProvider, textFromContent } from '../assets/api.js';

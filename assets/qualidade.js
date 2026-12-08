@@ -93,7 +93,30 @@ const RTL_RULES=[
  [/text-align\s*:\s*(?:left|right)\b/gi,'text-align:start/end'],
  [/(?:float|clear)\s*:\s*(?:left|right)\b/gi,'inline-start/end']];
 export function rtlCssIssues(css=''){
- const clean=String(css).replace(/\/\*[\s\S]*?\*\//g,'');
+ // Não é falso positivo disfarçado: físico continua barrado por padrão.
+ // Só sai da conta o que já pensou em direção ou não depende dela:
+ // /* rtl:ignore */ antes da declaração, regra com TODOS os seletores
+ // escopados em [dir=...]/:dir(...), texto em string (content:"left:")
+ // e par simétrico com o mesmo valor no mesmo bloco (left:0;right:0).
+ let clean=String(css)
+  .replace(/\/\*\s*rtl:ignore\s*\*\/\s*[-\w]+\s*:[^;{}]+;?/gi,'')
+  .replace(/\/\*[\s\S]*?\*\//g,'')
+  .replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,'""');
+ clean=clean.replace(/([^{}]+)\{([^{}]*)\}/g,(rule,selector,body)=>{
+  const parts=selector.split(',').map(x=>x.trim()).filter(Boolean);
+  return parts.length&&parts.every(x=>/\[\s*dir\s*=|:dir\s*\(/i.test(x))?'':rule;});
+ const PAIRS=[['left','right'],['margin-left','margin-right'],['padding-left','padding-right'],
+  ['border-left','border-right'],['border-left-width','border-right-width'],
+  ['border-left-style','border-right-style'],['border-left-color','border-right-color'],
+  ['scroll-margin-left','scroll-margin-right'],['scroll-padding-left','scroll-padding-right']];
+ clean=clean.replace(/\{([^{}]*)\}/g,(m,body)=>{
+  let b=body;
+  for(const[a,z]of PAIRS){
+   const decl=prop=>new RegExp(`(?<![-\\w])${prop}\\s*:\\s*([^;{}]+);?`,'i');
+   const ma=b.match(decl(a)),mz=b.match(decl(z));
+   if(ma&&mz&&ma[1].trim().toLowerCase()===mz[1].trim().toLowerCase())
+    b=b.replace(decl(a),'').replace(decl(z),'');}
+  return '{'+b+'}';});
  const issues=[];
  for(const[re,hint]of RTL_RULES)for(const m of clean.matchAll(re))
   issues.push(`CSS físico ${m[0].trim()} — use ${hint} (RTL ar/fa/he)`);
@@ -101,7 +124,7 @@ export function rtlCssIssues(css=''){
 }
 // Axe-lite estático: o que dá pra barrar sem navegador (CI). O axe de
 // verdade roda no Playwright; aqui é a rede de segurança barata.
-export function axeLite({html='',css=''}={}){
+export function axeLite({html='',css='',dynamic}={}){
  const issues=[];
  const h=String(html).replace(/<!--[\s\S]*?-->/g,''),c=String(css).replace(/\/\*[\s\S]*?\*\//g,'');
  for(const m of h.matchAll(/<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi))
@@ -109,7 +132,13 @@ export function axeLite({html='',css=''}={}){
  for(const m of h.matchAll(/tabindex\s*=\s*["']?([1-9]\d*)/gi))
   issues.push(`tabindex positivo ${m[1]} quebra a ordem do teclado`);
  if(/<html\b(?![^>]*\slang\s*=)/i.test(h))issues.push('<html> sem lang: leitor de tela não sabe a língua (ex.: gn, pt-BR)');
- if(String(html)&&!/aria-live|role\s*=\s*["']?(?:status|alert|log)/i.test(h))issues.push('sem aria-live: status não é anunciado');
+ // aria-live só é exigido onde há conteúdo dinâmico/status pra anunciar:
+ // página estática acessível não é problema. `dynamic:true/false` força
+ // a decisão de quem chama; sem ele, vale o indício no HTML (id/classe
+ // de status, <output>, aria-busy, data-live/status). Comentário não conta.
+ const hasLive=/aria-live|role\s*=\s*["']?(?:status|alert|log)/i.test(h);
+ const dynamicHint=/<output\b|\baria-busy\b|\bdata-(?:live|status)\b|(?:id|class)\s*=\s*["'][^"']*(?:status|progress|result|resultado|resposta|answer|message|mensagem|erro|error|aviso|alert|toast|notifica)/i.test(h);
+ if((dynamic??dynamicHint)&&!hasLive)issues.push('sem aria-live: status não é anunciado');
  if(c&&!/:focus-visible/.test(c))issues.push('sem :focus-visible: teclado sem foco visível');
  // outline:none/0 apaga o foco do teclado mesmo com :focus-visible em
  // outro lugar — é o problema real, então barra direto.
@@ -182,6 +211,9 @@ export function missingGlyphs(text='',supported){
 // Palavra Unicode-aware: \w NÃO enxerga ã, ũ, ỹ nem ʼ e racha "mba'e".
 // Mantém apóstrofo/hífen no meio da palavra (mba'e, pytũ-guasu).
 const WORD=/[\p{L}\p{M}\p{N}]+(?:['\u2019\u02BC\u02BB\-\u2010][\p{L}\p{M}\p{N}]+)*/gu;
+// Mesma definição de fronteira do tokenizeWords: apóstrofo/hífen ENTRE
+// letras é parte da palavra (mba'e, pytũ-guasu); nas pontas é pontuação.
+const JOINERS=new Set(["'",'\u2019','\u02BC','\u02BB','-','\u2010']);
 export const tokenizeWords=(t='')=>nfc(t).match(WORD)||[];
 export const wordCount=(t='')=>tokenizeWords(t).length;
 // Glossário: todo segmento cujo original tem o termo precisa ter uma das
@@ -189,9 +221,18 @@ export const wordCount=(t='')=>tokenizeWords(t).length;
 // yvy → yvykuéra); com wholeWord só palavra inteira.
 export function glossaryConsistency(segments=[],glossary={},{wholeWord=false}={}){
  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
- const L='\\p{L}\\p{M}\\p{N}';
+ const isWordChar=c=>/[\p{L}\p{M}\p{N}]/u.test(c||'');
  const find=(text,term)=>{const t=nfc(term).trim();if(!t)return false;
-  const re=new RegExp(wholeWord?`(?<![${L}])${esc(t)}(?![${L}])`:esc(t),'iu');return re.test(nfc(text))};
+  const s=nfc(text);
+  for(const m of s.matchAll(new RegExp(esc(t),'giu'))){
+   if(!wholeWord)return true;
+   const pre=[...s.slice(0,m.index)],post=[...s.slice(m.index+m[0].length)];
+   // "mba" dentro de "mba'e" e "pytũ" dentro de "pytũ-guasu" NÃO são
+   // palavra inteira; "'mba'" entre aspas é. Igual ao tokenizeWords.
+   const leftBad=isWordChar(pre.at(-1))||(JOINERS.has(pre.at(-1))&&isWordChar(pre.at(-2)));
+   const rightBad=isWordChar(post[0])||(JOINERS.has(post[0])&&isWordChar(post[1]));
+   if(!leftBad&&!rightBad)return true;}
+  return false};
  const issues=[];
  segments.forEach((seg,i)=>{
   for(const[term,approved]of Object.entries(glossary)){
@@ -213,10 +254,13 @@ export function provenanceReport(segments=[],{origins=ORIGINS}={}){
  return {ok:!unlabeled.length&&!unknown.length,counts,unlabeled,unknown,
   pendingReview:counts.mt||0,reviewedRatio:segments.length?reviewed/segments.length:1};
 }
-// Retrotradução: similaridade (Dice sobre bigramas de letras, que aguenta
-// aglutinação) entre o original e a tradução de volta. Só SINALIZA trecho
-// suspeito para um falante revisar; nota baixa não prova erro.
-const squash=t=>nfc(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+// Retrotradução: similaridade de Dice sobre bigramas de LETRAS entre o
+// original e a tradução de volta (aguenta aglutinação). Espaço e
+// pontuação ficam fora — fronteira de palavra é ignorada de propósito,
+// então "abc def" e "abcdef" dão 1. É heurística de caracteres, não
+// semântica: entre línguas diferentes o sinal é fraco. Só SINALIZA
+// trecho suspeito para um falante revisar; nota baixa não prova erro.
+const squash=t=>nfc(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,'');
 export function diceSimilarity(a='',b=''){
  const x=[...squash(a)],y=[...squash(b)];
  if(x.join('')===y.join(''))return 1;
@@ -226,6 +270,8 @@ export function diceSimilarity(a='',b=''){
  for(const[g,n]of A)inter+=Math.min(n,B.get(g)||0);
  return 2*inter/((x.length-1)+(y.length-1));
 }
+// Nome explícito da heurística; diceSimilarity fica por compatibilidade.
+export const characterBigramSimilarity=diceSimilarity;
 export function backTranslationFlags(items=[],{min=0.5}={}){
  const flags=[];
  items.forEach((it,i)=>{const score=diceSimilarity(it?.src,it?.back);
