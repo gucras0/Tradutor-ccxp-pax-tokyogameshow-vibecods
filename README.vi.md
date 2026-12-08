@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Nhấn vào đây để xem bản demo trực tiếp](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Biểu tượng Trình dịch sách RPG: số 4 màu xanh của Rubik's Cube Human Rights" width="96">
 
-**Anon, thẳng vào việc:** mở [bản demo trực tiếp](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), thử trên Android bằng khóa thật của bạn — không đăng ký, không cài đặt, khóa chỉ ở trong tab này. Hỏng? Mở phiếu ghi thiết bị và bước bị dừng.
+**Dịch sách RPG (PDF), manga, truyện tranh và phụ đề trong trình duyệt. PDF vào, sách đã dịch ra sẵn sàng để in.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 ngôn ngữ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Dùng ngay](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Tải sách lên (PDF, manga hoặc phụ đề) và, nếu có, bảng thuật ngữ/tài liệu tham khảo.
+2. Dán khóa AI của bạn — nó chỉ ở trong tab này — và chọn ngôn ngữ.
+3. Nhấn Dịch và tải sách đã dịch xuống.
+
+[Tải xuống cho máy tính (máy để bàn)](desktop/README.md) · [Tài liệu](docs/README.md) · [Lộ trình](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Thống kê công khai](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Trang của ban nhạc](https://humanrights.bio.link/)
+
+| Nền tảng | Cách dùng |
+|---|---|
+| Web · Android · iOS | dùng trong trình duyệt, không cài đặt |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | ở ngoài: nó không có mạng |
+
+Phần mềm đã sẵn sàng. Cộng đồng: hãy thử và kể điều gì đã hỏng (thiết bị + bước bị dừng). Quyên góp tại https://www.patreon.com/c/rubikscubehumanrights — AI tốn hai cây đàn piano mỗi tháng. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Chi tiết: tuyên ngôn, cách hoạt động, lộ trình và ghi công</summary>
+
+<div align="center">
 [Phiên bản không câu chuyện: mỗi tính năng được giải thích trực tiếp, nút Liên Xô ở cuối dẫn tới phiên bản hoạt động](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Lộ trình: tình trạng hiện tại, kiểm thử của cộng đồng và phiếu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Kết nối có hướng dẫn của trường tác nhân: ở trang đầu, bật trường và dán khóa thứ hai — AI rẻ dịch, AI mạnh chỉ sửa những gì kiểm tra chỉ ra, không cần mở trang khác.
+Trường tác nhân tùy chọn, tắt theo mặc định: ở trang đầu, bật trường và dán khóa thứ hai: AI rẻ dịch, AI mạnh chỉ sửa điều kiểm tra chỉ ra, không mở trang khác.
 
 ---
 
-Trang/PWA HTML mã nguồn mở dịch sách RPG trong trình duyệt điện thoại: người dùng đưa PDF vào, chọn bất kỳ ngôn ngữ nào và nhận cuốn sách đã dịch để in ra và đối mặt với chủ nghĩa thực dân. Được xuất bản trên GitHub Pages, không cần cài đặt gì. Mục đích là giải phóng con người.
+Trang/PWA HTML nguồn mở dịch sách RPG, manga, truyện tranh và phụ đề trong trình duyệt, trên điện thoại hay máy tính: người đặt PDF vào, chọn bất kỳ ngôn ngữ nào và nhận sách đã dịch để in và đối mặt chủ nghĩa thực dân. Xuất bản trên GitHub Pages, không cài đặt gì; phiên bản hiện tại `labs41`, 37 ngôn ngữ. Ý định là giải phóng con người.
 
 > do guca0, Rubik's Cube Human Rights, Claude, Muse và Google AI làm.
 > Hãy dùng AI của bạn để dịch RPG chứ không phải để bày mưu tham nhũng.
@@ -56,32 +79,22 @@ Tâm lý học của chuyện này đã rõ: nói ngôn ngữ của kẻ thực 
 
 ## Cách hoạt động
 
-Chuyến thăm này là một tour bất động sản chưa từng tồn tại: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse và các AI khác chen chúc trong một căn hộ trung lưu ở Moema, nhìn vào màn hình như nhìn sang một chiều không gian khác. Đây là hư cấu được thừa nhận thẳng thắn, hình ảnh do AI tạo ra — không ai ở đây là ảnh thật hay một cuộc gặp lịch sử, và không ai đang ca ngợi tội phạm hay bạo lực. Có năm màn hình, mỗi màn hình có một nhân vật đang nói, và một cảnh thứ sáu chỉ dành cho Thống kê. Các cảnh chuyển động chậm rãi, lặp đi lặp lại, như những video lofi ấy: chạm vào màn hình nếu bạn muốn tạm dừng. Ở nền là tiếng ban nhạc, từ ba album mới nhất Carnaval 2027, bỏ qua những bài dưới hai phút vì bài ngắn không mang lại tiền bản quyền. Nhạc bắt đầu trong im lặng — đó là quy tắc của trình duyệt, không phải của chúng tôi — và có tiếng ngay ở lần chạm đầu tiên, không dừng lại hay đổi bài khi bạn chuyển màn hình. Và những cuốn sách tham khảo bạn đã tải lên được lưu ngay trên thiết bị của bạn, trong một thư viện cục bộ có chức năng tìm kiếm: ở lần dịch tiếp theo, bạn dùng lại mà không cần tải mọi thứ lên lần nữa, xuất ra để lưu giữ và xóa bất cứ khi nào bạn muốn. Không có gì trong số này rời khỏi điện thoại của bạn. Chỉ một lời cảnh báo thành thật: nếu bạn xóa dữ liệu của trang web, thư viện cũng sẽ mất theo — hãy xuất ra trước. Và ở đây bạn cũng có thể học: chọn Học cùng cuốn sách, nói chủ đề hoặc tải sách lên, và AI của bạn sẽ trước hết tìm xem hiểu biết của bạn dừng ở đâu, rồi dạy từng bước một — bạn dự đoán, nó giải thích, bạn kiểm tra — với phần luyện tập riêng và một đồ thị những gì bạn đã học, lưu trên thiết bị của bạn, để xuất ra và tiếp tục sau. Và công việc không bị mất: bộ nhớ dịch và chỗ bạn dừng lại vẫn nằm trên thiết bị của bạn, với phần rà soát song song để chỉnh sửa và xuất lại, một bảng thuật ngữ sống cho thấy mỗi thuật ngữ xuất hiện ở đâu và việc kiểm tra số, tên và thuật ngữ trước khi in. Ở thẻ Học, những gì bạn đã học sẽ quay lại để ôn đúng lúc, đồ thị trở thành bản đồ bấm được, trích dẫn mở đúng đoạn trên trang, thẻ ghi nhớ có thể xuất ra để học ở nơi khác, chế độ kiểm tra chấm điểm theo từng chương, bạn có thể học bằng ngôn ngữ khác và tiếp tục ngay chỗ đã dừng — tất cả chỉ được lưu trên thiết bị của bạn. Và bạn có thể trao đổi bộ nhớ dịch và bảng thuật ngữ với các công cụ khác ở định dạng XLIFF, TMX và TBX — mà không làm yếu bảng thuật ngữ: sách chính thức vẫn là chuẩn quyết định. Việc ôn tập dùng FSRS, thư viện tìm theo ý nghĩa ngay trên thiết bị của bạn, còn AI cục bộ, phiên âm Whisper và giọng Kokoro là tùy chọn: mô hình chỉ tải xuống khi bạn chạm vào, và dung lượng được báo trước. Manga, truyện tranh và phụ đề có xưởng riêng: bản đồ bong bóng thoại có thể chỉnh sửa với thứ tự và vị trí, phông truyện tranh, dọn dẹp bằng màu xung quanh, bảng thuật ngữ tên và từ tượng thanh cầm trịch, rà soát cạnh nhau bằng cách kéo thứ tự, CBZ kèm siêu dữ liệu và bìa; phụ đề dịch chuyển đồng bộ, sửa chồng chéo và thời lượng, kiểm tra tốc độ đọc mỗi giây, giữ người nói và kiểu ASS, chép lời bằng Whisper cục bộ và rà soát cùng video — tất cả trên thiết bị. Bạn đọc được EPUB, MOBI và CBZ ngay tại đây bằng foliate-js, thứ chỉ tải xuống khi bạn mở một cuốn sách; thư viện có thêm tìm kiếm tĩnh cục bộ kiểu Pagefind, trang manga nhỏ được upscale Lanczos nhẹ, còn manga-ocr 117 MB chỉ là tùy chọn kèm cảnh báo, không bao giờ là mặc định. Và giờ bạn có thể đọc bằng cách chạm vào một từ (bảng thuật ngữ trả lời trước), ghi chú một đoạn và gửi ghi chú cho AI sửa tất cả cùng lúc, bảng thuật ngữ trở thành từ điển của cuốn sách với ví dụ từ chính cuốn sách, tập sách A4 hai mặt ra với lề đóng gáy, toàn bộ dự án đi trong một tệp duy nhất, luật công của Brazil vào như tham chiếu kiểm chứng được dưới sách chính thức và bảng thuật ngữ, có phông cho chứng khó đọc, tương phản cao và giọng giao diện, và trang đã lưu trên thiết bị thật sự mở ngoại tuyến. Học có thêm lộ trình mục tiêu, ví dụ từ chính cuốn sách, lỗi thành bài học, tóm tắt 1 trang mỗi chương, hỏi chỉ với trích dẫn và tiến độ theo chương và ôn tập trong ngày. Và Học nay vẽ bản đồ khái niệm và dòng chảy của sách thành sơ đồ xuất được ở SVG và PNG, tạo ngay trên thiết bị. Trang mở bằng ngôn ngữ hệ thống, với bản dịch riêng bằng 37 ngôn ngữ — cả phiên bản không có câu chuyện — và Google Dịch chỉ vào làm dự phòng nếu ngôn ngữ nằm ngoài 37 ngôn ngữ đó. Trên Android ở chế độ dọc, không gì che văn bản: thanh tải lên nằm trong luồng trang, thu gọn thành một nút lớn, với cuộn và chân trang gọn.
+Đơn giản: bạn tải tệp lên, AI của bạn dịch và sách trở lại bằng ngôn ngữ kia, sẵn sàng để in. Chỉ tệp bạn tải lên mới vào: không tải sách từ liên kết, Scribd hay Drive.
 
-- Chỉ một tùy chọn ở trên cùng: **“Tôi đang may mắn”**. Chỉ tải lên — không Scribd, Drive hay liên kết. Người dùng gửi các tệp, đánh dấu từng tệp trên thanh nổi là **Dịch** hoặc **Tham khảo**, chọn bất kỳ ngôn ngữ nào viết tự do — kể cả ngôn ngữ bản địa ít được biết đến; gợi ý: tiếng Bồ Đào Nha, tiếng Nhật, tiếng Anh, tiếng Tây Ban Nha — và nhấn nút.
-- Trên Android, thanh tải lên bắt đầu thu gọn để không che màn hình. Giới hạn khuyến nghị: 20 MB để dịch, 10 MB tham khảo và 30 MB tổng cộng, có thể gỡ trên máy tính tốt hơn; vượt qua đó có thể thiếu bộ nhớ, nên hãy dịch từng phần. Trang đầu đơn giản: tải sách, thuật ngữ/tài liệu tham khảo, khóa, ngôn ngữ và một nút duy nhất; phần còn lại nằm trong Tùy chọn khác. Tài liệu tham khảo chỉ đọc dạng văn bản để Android không hết bộ nhớ.
-- Phương pháp có nguồn: bản gốc và các bản dịch chính thức hiện có là nguồn thuật ngữ duy nhất, không bịa thuật ngữ. Ví dụ, với một mô-đun SWADE, đưa vào sách cơ bản, các tuyển tập và phần còn lại của dòng đã dịch — nơi bảng thuật ngữ xung đột với sách chính thức (SWADE Edição Aventura PT-BR), sách thắng. Bảng thuật ngữ từ diễn đàn vào như manh mối, dưới sách chính thức.
-- Ứng dụng trích xuất từng trang trong trình duyệt, dựng bảng thuật ngữ từ tài liệu tham khảo và các nguồn chính thức/mở, dịch từng phần với nguồn gốc từng thuật ngữ, kiểm toán, thống nhất giữa các chương và làm **kiểm tra hòa hợp cuối cùng** trước khi đặt văn bản trở lại (ví dụ, “seu Tensão Máxima” thành “sua Tensão Máxima”; “Canhão de Trilho Média” → “Canhão de Trilho Médio”). Cơ chế chạy tại chỗ; bản dịch đến từ AI của người dùng.
+1. **Tải sách lên.** PDF, manga hoặc phụ đề. Nếu bạn có bảng thuật ngữ hoặc sách tham khảo đã dịch, hãy tải chúng lên luôn: đây là tùy chọn, nhưng chính chúng quyết định thuật ngữ.
+2. **Dán khóa AI của bạn.** Đó là khóa của tài khoản của bạn và nó chỉ ở trong tab trình duyệt này: không được lưu. Bạn không cần chọn công ty: trang nhận ra nó từ hình dạng của khóa.
+3. **Chọn ngôn ngữ.** Bất kỳ ngôn ngữ nào, viết tự do, kể cả ngôn ngữ bản địa ít được biết đến.
+4. **Nhấn một nút duy nhất: “Dịch — sách ra bằng ngôn ngữ kia”.** Trang đọc tệp từng trang, dịch theo từng phần và hiển thị tiến trình. Bạn không cần làm gì khác.
 
-### Chế độ
+Thuật ngữ không bao giờ bị bịa ra: nếu sách chính thức đã dịch hoặc bảng thuật ngữ đã có từ đúng, từ đó có giá trị từ đầu đến cuối sách. Khi bản dịch xong, trang kiểm tra kết quả và chỉ gửi những phần có vấn đề cho AI sửa. Phần đã đúng thì giữ nguyên.
 
-**Dịch những gì:** sách RPG dạng PDF, manga, truyện tranh và phụ đề (SRT, VTT và ASS).
+Bạn tải sách đã dịch xuống dạng PDF dàn trang từng trang, đúng kích thước gốc, sẵn sàng để in. Nếu muốn, sách cũng ra dạng DOCX, EPUB, MOBI, HTML, Markdown (ZIP theo chương) và TXT, và bạn có thể nghe như sách nói. Manga trở lại dạng CBZ và PDF; phụ đề trở lại cùng định dạng, thời gian nguyên vẹn.
 
-- **Sách:** dàn trang từng trang theo kích thước và số trang của bản gốc, các cột được phát hiện từ hình học (1, 2 hoặc 3), tranh nhúng được trích ra và đặt lại đúng chỗ, tiêu đề, danh sách, hộp và bảng thành các khối, phông chữ điều chỉnh từng trang không tràn và ghi công chỉ ở trang ghi công. Tiêu chuẩn bằng hoặc tốt hơn các sách dàn thủ công trong dự án này; nơi nào suy giảm, màn hình cảnh báo và báo cáo căn chỉnh từng trang nêu chi tiết — không bao giờ giả vờ bằng nhau.
-- **Sách thật:** phông chữ gốc trích xuất từ PDF và nhúng lại khi có thể (nếu không sẽ ánh xạ sang phông gần nhất, và báo cáo nói rõ trường hợp nào), chữ trên tranh/bìa đúng vị trí, ngắt từ bằng dấu gạch nối và căn đều hai bên trong ngôn ngữ đích, chữ cái đầu lớn, đường kẻ, đầu trang và số trang theo kiểu đã phát hiện, lề và màu tiêu đề của bản gốc, bảng theo độ rộng đã phát hiện, chú thích cuối trang, mục lục/chỉ mục và tham chiếu chéo nhấp được với số đã tính lại, dấu trang và siêu dữ liệu PDF, và kiểm tra hình ảnh tự động từng trang với các điểm khác biệt được đánh dấu trong báo cáo.
-- **Manga:** hình ảnh hoặc CBZ đánh dấu Dịch qua OCR trong trình duyệt, bong bóng đọc từ phải sang trái, dịch theo lô và vẽ lại; ra CBZ + PDF + báo cáo. Manga đã dịch sang tiếng Anh vẫn phải→trái: hãy chọn Manga ở công tắc đọc, vì tự động theo ngôn ngữ có thể sai. Theo hàng loạt, nhiều chương được đưa vào cùng lúc: hàng đợi dịch từng chương, tải xuống mỗi CBZ khi sẵn sàng, tái sử dụng bóng thoại lặp lại mà không tốn khóa lần nữa và một chương bị lỗi không làm hỏng phần còn lại. Thư viện chấp nhận cùng một cuốn sách bằng hai ngôn ngữ theo cặp: các đoạn đã căn chỉnh trở thành bộ nhớ dịch và các thuật ngữ lặp lại trở thành bảng thuật ngữ, vì vậy bản dịch mới sinh ra từ bản dịch chính thức mà bạn đã có. Hàng đợi chịu được thư viện lớn — một nghìn chương hoặc nhiều sách — lưu trên thiết bị những gì đã sẵn sàng: đóng tab, quay lại và tiếp tục từ nơi đã dừng, không dịch lại những gì đã ra.
-- **Truyện tranh phương Tây:** đọc từ trái sang phải và màu nền bong bóng lấy mẫu từ bản gốc — hộp dẫn truyện vàng vẫn vàng, nền tối có chữ trắng. Manga và truyện tranh cùng tồn tại; công tắc là Tự động (tiếng Nhật = manga, còn lại = truyện tranh; khi ngôn ngữ ở chế độ phát hiện, thăm dò chữ viết ở trang đầu: kana/kanji = manga, Latinh = truyện tranh) hoặc thủ công, và lựa chọn thủ công luôn thắng.
-- Ở cả hai, lời thoại được viết lại trong bong bóng, nhưng **từ tượng thanh vẽ trong cảnh không bị xóa hay che**: tranh nguyên vẹn, ghi chú nhỏ có dấu sao bên cạnh và bản dịch ở chân trang.
-- **Phụ đề:** SRT, VTT hoặc ASS/SSA đánh dấu Dịch, từng lời thoại theo lô có ngữ cảnh, thời gian và thứ tự nguyên vẹn, các kiểu và thẻ chính được giữ, tối đa 2 dòng ngắn mỗi lời thoại, kiểm tra hòa hợp cuối cùng và ra cùng định dạng + báo cáo.
-
-### Xuất và nghe
-
-- **Xuất sách thành:** PDF đã dàn trang, DOCX, EPUB, MOBI, HTML, Markdown ZIP (toàn bộ sách chia theo chương, báo cáo, nguồn gốc, căn chỉnh và dự án để tiếp tục) và TXT — chọn ở màn hình cuối, tất cả từ cùng một tài liệu, tranh nhúng đi kèm.
-- **Sách nói:** hiện ở màn hình cuối cạnh phần xuất, ngay cả trước khi dịch; sau đó đọc sách đã dịch theo chương bằng giọng của thiết bị — nghe, tạm dừng, tiếp tục, đổi chương, tốc độ, cao độ và kịch bản dẫn truyện Markdown/TXT. ⚠ Cảnh báo trên màn hình: việc đọc dùng giọng của thiết bị của bạn; tải MP3 chỉ với dịch vụ TTS và khóa của bạn — trình duyệt không tạo tệp âm thanh.
+Phần còn lại là tùy chọn: trường tác nhân và IA Labs bắt đầu tắt, còn nhạc nền và bìa được tắt ở cuối trang. Không điều nào cản trở việc dịch. Nếu bạn chỉ muốn sách đã dịch, hãy làm bốn bước trên và xong. Chi tiết mỗi tính năng nằm trong [docs/README.md](docs/README.md).
 
 ## Tùy chọn AI
 
-Ở màn hình AI chỉ có các nút Gemini, Claude, ChatGPT, IBM Watson, NVIDIA và Muse, mở trong cùng thẻ (quay lại trở về visual novel), và “Tôi đã đăng nhập, tiếp tục”. Chỉ đăng nhập không tự động hóa gì bên trong AI của người dùng: vòng tự động cần **khóa API của chính cô ấy**, ở tùy chọn nâng cao của cùng màn hình. Động cơ cũng chấp nhận các nhà cung cấp tương thích OpenAI và AI cục bộ trên mạng (Ollama/LM Studio). Mọi tùy chọn nhận cùng một gói — phương pháp, bảng thuật ngữ, thuật ngữ cấm, dấu trang và định dạng đầu ra — và câu trả lời được kiểm tra trước khi chấp nhận phần đó.
+Chỉ một khóa: dán khóa API của bạn và công ty được nhận ra từ hình dạng khóa, không có bộ chọn: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Ollama cục bộ hoặc API tương thích OpenAI. Watson mở ô Project ID và Cloudflare mở ô Account ID, cạnh khóa và chỉ trong tab này. Vào AI bằng trò chuyện là tùy chọn và không tự động hóa điều gì: vòng tự động cần khóa của bạn. Mọi lựa chọn nhận cùng một gói — phương pháp, bảng thuật ngữ, thuật ngữ cấm, dấu trang và định dạng ra — và câu trả lời được kiểm tra trước khi phần được chấp nhận.
 
 ## API cho phần mềm khác
 
@@ -106,6 +119,9 @@ Không phải PDF nào cũng cùng chất lượng.
 - Cần OCR: PDF quét hoặc chỉ có hình ảnh; OCR và gom bong bóng là heuristic, và văn bản trên tranh cần kiểm tra qua báo cáo.
 - Không hứa bằng nhau: công thức, mã, hợp đồng có chữ ký/dấu, PDF có mật khẩu, trường biểu mẫu và tranh có văn bản nhúng.
 - Vòng tự động đầy đủ vẫn chưa kiểm thử đầu-cuối với khóa API thật, và OCR/sách nói chưa kiểm thử trực tiếp trên Android của tác giả.
+- Cài gói máy để bàn trên máy thật và dịch sách thật bằng khóa thật là thử nghiệm của cộng đồng: phần mềm sẵn sàng để thử và thử nghiệm đó tác giả chưa làm.
+- Gói máy để bàn riêng lẻ, không kho APT/OBS và không chữ ký Windows/Apple: hệ thống có thể xin xác nhận để mở.
+- Khoảng 30 trường hợp người nói soát lại vẫn chờ đánh giá chất lượng; không có chúng, không đường cơ sở nào được lưu.
 
 ## Quyền và nguồn
 
@@ -119,7 +135,7 @@ Nếu trang sập, dự án được tái xuất bản từ bản sao lưu của
 
 ## Trận đấu nền, được giải thích
 
-- **Tự động, không cần nút phụ:** khi thêm cuốn sách, trận đấu tự bật phía sau giao diện trong lúc bản dịch đang chạy; tiến độ thật của bản dịch nâng tác phẩm lên, từng lớp một, và việc chờ đợi không bao giờ giả vờ là tiến độ.
+- **Tùy chọn và tắt theo mặc định:** trận chỉ chạy khi IA Labs bật; dán khóa hay tải sách lên không bật điều gì. Khi bật, tiến trình dịch thật nâng tác phẩm, lớp này qua lớp khác, và chờ đợi không bao giờ giả vờ tiến trình.
 - **Bắt buộc có sách:** không có sách, trận đấu không bắt đầu. Mỗi lớp do một trong 11 tác nhân của trường xây dựng và trích một đoạn trong sách, để người xem thấy họ đã hiểu gì từ cuốn sách.
 - **Họ xây dựng và trò chuyện:** tòa nhà, thế giới hoặc đài tưởng niệm vươn lên với củng cố tích cực ở mỗi lớp; giữa phần này và phần tiếp theo, họ trò chuyện với chút hài hước nhẹ nhàng. Đây là dàn dựng cục bộ: không có lệnh gọi AI phụ và không tốn khóa của bạn. Mỗi AI đều nói mã phiên duy nhất của mình mỗi khi nói.
 - **Máy quay và phản hồi:** các góc máy điện ảnh, quỹ đạo, cần cẩu, cận cảnh, nhìn từ trên xuống, tổng quan đẳng cự và ruồi; người xem cho 💚/👎 và góc máy được củng cố xuất hiện nhiều hơn trong các lần phát lại tiếp theo, chỉ trên thiết bị này.
@@ -128,9 +144,18 @@ Nếu trang sập, dự án được tái xuất bản từ bản sao lưu của
 
 ## Phiên bản và thay đổi
 
-Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML, API công khai, phương pháp Savage Worlds, visual novel Người Dê, viết lại sạch chỉ tải lên, thanh tải lên trên Android, Google Dịch trong giao diện, README bằng 33 ngôn ngữ, tuyên ngôn thuộc địa, kiểm tra hòa hợp, manga, truyện tranh, phụ đề, dàn trang thống nhất không chắp vá, xuất mọi định dạng và sách nói. Lịch sử đầy đủ, từ các commit thật, ở [CHANGELOG.md](CHANGELOG.md).
+Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML, API công khai, phương pháp Savage Worlds, visual novel Người Dê, viết lại sạch chỉ tải lên, thanh tải lên trên Android, Google Dịch trong giao diện, README bằng 37 ngôn ngữ, tuyên ngôn thuộc địa, kiểm tra hòa hợp, manga, truyện tranh, phụ đề, dàn trang thống nhất không chắp vá, xuất mọi định dạng và sách nói. Lịch sử đầy đủ, từ các commit thật, ở [CHANGELOG.md](CHANGELOG.md). Hôm nay trang ở phiên bản `labs41`, với giao diện và README bằng 37 ngôn ngữ.
 
 ## Lộ trình
+
+- [x] 1/4 ✓ bảng thuật ngữ
+- [x] 2/4 ✓ dàn trang/in · bulk · thư viện
+- [x] 3/4 ✓ trường tác nhân · Học · SRD
+- [x] 4/4 ✓ 37 ngôn ngữ
+- [x] 5 ✓ du kích: luân phiên · patch · vệ sinh · hiệu chuẩn
+- [x] 6 ✓ ngoại tuyến · bảng · khối sách · bìa · người soát · từ cùng gốc
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] Trang đầu KISS: sách, bảng thuật ngữ/tài liệu tham khảo, khóa, ngôn ngữ, một nút; phần còn lại trong Thêm tùy chọn
 - [x] Sách/manga/truyện tranh/phụ đề với bảng thuật ngữ làm chủ, vòng kiểm tra-sửa và nhất quán cuối cùng
@@ -138,16 +163,16 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 - [x] bulk manga và sách, thư viện song ngữ theo cặp, hàng đợi tiếp tục được
 - [x] Học từ sách, thư viện cục bộ, bộ nhớ, rà soát cạnh nhau, SRDs mở
 - [x] Trường tác nhân tùy chọn: học sinh dịch, giáo viên sửa; NVIDIA và Watson trong khóa
-- [x] Trận nền tự động với sách bắt buộc, mã duy nhất cho mỗi AI, phát lại và MP4
+- [x] Trận nền tùy chọn (IA Labs bật), với sách bắt buộc, mã duy nhất cho mỗi AI, phát lại và MP4
 - [x] 37 ngôn ngữ, tiếng Guarani thứ hai; nhạc của ban nhạc; ngoại tuyến; thống kê ẩn danh
-- [x] Voxel nhẹ kiểu Forma ON/OFF: dán API là bắt đầu trận, mỗi API là người chơi có mã-người dùng và cá tính riêng, bảng bên mê sảng từ sách
+- [x] Voxel nhẹ kiểu Forma ON/OFF: khi IA Labs bật, mỗi API là người chơi có mã người dùng và tính cách duy nhất; chỉ dán khóa không bật điều gì
 - [x] Nhật ký trận: thời gian chơi theo API và cá tính của nó, cộng theo ngày và chỉ lưu trên thiết bị
 - [x] Bong bóng nổi 💬 phát trực tiếp các AI đang chủ thể hóa; tài liệu khoa học và FOSS giải thích trong lộ trình
 - [x] API là streamer Minecraft, nút tắt stream, ví dụ Adamastor (Camões, phạm vi công cộng)
 - [x] Hash API tạo thế giới (nhà cung cấp+mã, không bao giờ khóa) · tải tham số giáo viên (JSON/khóa=giá trị)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Thử trọn vòng bằng khóa thật trên Android, từ PDF đến sách in
-- [ ] APK/TWA chỉ khi cần; tính năng mới chỉ khi cộng đồng yêu cầu
+- [x] 🧪 IA Labs — donate for more: phần thử nghiệm bắt đầu OFF mỗi lần mở, kể cả khi dán API; Tìm hiểu thêm trong bong bóng với ví dụ API miễn phí (Gemini, Groq, OpenRouter, NVIDIA, Mistral: kiểm tra giới hạn, khóa chỉ trong tab này)
+- [ ] Cộng đồng thử vòng đầy đủ bằng khóa thật, từ PDF đến sách in, và cài gói máy để bàn trên máy thật
+- [ ] Android/iOS ở lại trong trình duyệt, không cài đặt; tính năng mới chỉ khi cộng đồng yêu cầu
 
 ## Tài liệu
 
@@ -157,7 +182,6 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 - **SRD RPG mở chính thức:** Một nơi với các SRD mở chính thức: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn và Cairn. Mở nguồn chính thức, sao chép đoạn trích và lưu làm tham chiếu — dưới sách chính thức và bảng thuật ngữ, chúng quyết định. Savage Worlds không có SRD mở: chỉ giấy phép người hâm mộ của Pinnacle, không sao chép sách; hãy tải SWADE của bạn lên. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Vòng lặp kiểm tra-sửa:** kiểm tra thuật ngữ và sự hòa hợp, chỉ sửa phần thất bại (sửa cục bộ miễn phí trước; AI chỉ ở phần có vấn đề, bằng khóa của bạn) và kiểm tra lại đến khi đạt hoặc giới hạn; bảng tiến độ từng phần: chờ, đang dịch, đang kiểm tra/sửa, xong. Màn hình tác nhân: thanh tiến trình và tài liệu thay đổi theo thời gian thực, với các vai trò lập kế hoạch, dịch thuật, kiểm toán và sửa chữa của AI của bạn. Bảng phần theo cột, với dòng thời gian theo trang và khối lượng công việc của mỗi vai trò.
 - [Thay đổi và phiên bản](CHANGELOG.md)
-- [README.nfo](README.nfo) và [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), phong cách nhóm hacker, với QR Patreon bằng ASCII
 
 ## Giấy phép
 
@@ -177,16 +201,7 @@ Ban nhạc jazz làm nhạc CARNAVAL và sách tô màu RPG LET'S PLAY — loạ
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Lời cảm ơn tới các AI đã tham khảo
 

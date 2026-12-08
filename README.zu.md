@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Chofoza lapha ukuze ubone isibonelo esiphilayo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Isithonjana Somhumushi Wezincwadi Ze-RPG: inombolo eluhlaza 4 ye-Rubik's Cube Human Rights" width="96">
 
-**Anon, ngqo ephuzwini:** vula [idemo ebukhoma](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), yihlole ku-Android ngokhiye wakho wangempela — akukho ukubhalisa, akukho ukufaka, ukhiye uhlala kule thebhu kuphela. Yephukile? Vula ithikithi usho idivayisi nesinyathelo lapho ime khona.
+**Ihumusha izincwadi ze-RPG (PDF), i-manga, amakhathuni nemibhalo engezansi esipheqululini. I-PDF iyangena, incwadi ehunyushiwe iyaphuma ilungele ukuphrintwa.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 izilimi · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Yisebenzise manje](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Layisha incwadi (PDF, manga noma imibhalo engezansi) futhi, uma unakho, uhlu lwamagama/izinkomba.
+2. Namathisela ukhiye wakho we-AI — uhlala kule thebhu kuphela — bese ukhetha ulimi.
+3. Cindezela Humusha bese ulanda incwadi ehunyushiwe.
+
+[Landa ikhompyutha (ideskithophu)](desktop/README.md) · [Imibhalo](docs/README.md) · [Imephu yendlela](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Izibalo zomphakathi](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Isayithi yeqembu](https://humanrights.bio.link/)
+
+| Inkundla | Indlela yokuyisebenzisa |
+|---|---|
+| Web · Android · iOS | esipheqululini, ngaphandle kokufaka |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | ngaphandle: ayinayo inethiwekhi |
+
+Isofthiwe isilungele. Umphakathi: yihloleni bese nisitshela ukuthi yini ephukile (idivayisi + isinyathelo lapho ime khona). Nikela ku https://www.patreon.com/c/rubikscubehumanrights — i-AI ibiza amapiyano amabili ngenyanga. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Imininingwane: isimemezelo, isebenza kanjani, imephu yendlela nezibongo</summary>
+
+<div align="center">
 [Inguqulo engenandaba: umsebenzi ngamunye uchazwe ngqo, nenkinobho yeSoviet Union ekugcineni eya enguqulweni esebenzayo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: isimo samanje, ukuhlola komphakathi namathikithi](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Isixhumi esiqondisiwe sesikole sama-ejenti: ekhasini lokuqala vula isikole bese unamathisela ukhiye wesibili — i-AI eshibhile iyahumusha, enamandla ilungisa kuphela okukhonjiswe ukuhlola, ngaphandle kokuvula enye isayithi.
+Isikole sama-ejenti esikhethwayo, sicishiwe ngokuzenzakalelayo: ekhasini lokuqala, vula isikole bese unamathisela ukhiye wesibili: i-AI eshibhile iyahumusha, enamandla ilungisa kuphela lokho ukuhlola okukukhombisayo, ngaphandle kokuvula enye isayithi.
 
 ---
 
-Iwebhusayithi/i-PWA ye-HTML evulekile ehunyusha izincwadi ze-RPG esipheqululini sefoni: umuntu ufaka i-PDF, akhethe noma yiluphi ulimi bese ethola incwadi ehunyushiwe ukuze ayiphrinte futhi abhekane nobukoloni. Ishicilelwe ku-GitHub Pages, ngaphandle kokufaka lutho. Inhloso ukukhulula abantu.
+Isayithi/PWA ye-HTML evulekile ehunyusha izincwadi ze-RPG, i-manga, amakhathuni nemibhalo engezansi esipheqululini, ocingweni noma kwikhompyutha: umuntu ufaka i-PDF, akhethe noma yiluphi ulimi bese ethola incwadi ehunyushiwe ukuze ayiphrinte futhi abhekane nobukoloni. Ishicilelwe ku-GitHub Pages, ngaphandle kokufaka lutho; i-version yamanje `labs41`, izilimi ezingu-37. Inhloso ukukhulula abantu.
 
 > yenziwe ngu-guca0, Rubik's Cube Human Rights, Claude, Muse kanye ne-Google AI.
 > Sebenzisa ubuhlakani bakho bokwenziwa ukuhumusha i-RPG hhayi ukwenza izinhlelo zenkohlakalo.
@@ -56,32 +79,22 @@ Isayikholoji yalokhu iyaziwa: ukukhuluma ulimi lomkoloni sengathi kusondela ekub
 
 ## Isebenza kanjani
 
-Ukuvakasha kungukuvakasha kwezindlu okungakaze kube khona: uPiaget, uVygotsky, uFreud, uLuria, uLenin, uStalin, uVladimir, uKim Il-sung, uPablo Escobar, uClaude namanye ama-AI bexinene efulethini lesigaba esiphakathi eMoema, bebuka isikrini sengathi babuka omunye umhlaba. Kuyinganekwane evunyiwe, isithombe esenziwe yi-AI — akekho lapha oyisithombe sangempela noma umhlangano ongokomlando, futhi akekho obabaza ubugebengu noma udlame. Kunezikrini ezinhlanu, umuntu oyedwa ekhuluma kusikrini ngasinye, kanye nesigcawu sesithupha seziBalo kuphela. Izigcawu zihamba kancane, ziphindaphinda, njengalezo zvidiyo ze-lofi: thinta isikrini uma ufuna ukumisa kancane. Ngemuva kudlala ibhendi, evela kuma-albhamu amathathu akamuva i-Carnaval 2027, yeqa ingoma engaphansi kwemizuzu emibili ngoba ingoma emfushane ayilethi ama-royalties. Umculo uqala uthule — umthetho wesiphequluli lowo, akusiwo owethu — bese uthola umsindo ngokuthinta kokuqala, ungami futhi ungashintshi ingoma uma ushintsha isikrini. Futhi izincwadi eziyizinkomba osuvele uzilayishile zigcinwa kudivayisi yakho, emtatsheni wezincwadi wasendaweni onokusesha: ekuhumusheni okulandelayo uzisebenzisa futhi ngaphandle kokulayisha konke futhi, uzikhipha ukuze uzigcine futhi uzisusa noma nini lapho ufuna. Akukho kulokhu okuphuma efonini yakho. Isixwayiso esisodwa esithembekile nje: uma usula idatha yesayithi, umtapo wezincwadi uzohamba nawo — uwukhiphe kuqala. Futhi lapha ungafunda futhi: khetha Funda nencwadi, sho isihloko noma layisha incwadi, futhi i-AI yakho izoqala ithole ukuthi ukuqonda kwakho kuma kuphi, bese ifundisa isinyathelo ngesinyathelo — wena uqagela, yona ichaza, wena uyahlola — ngokuzilolonga okuhlukile kanye negrafu yalokho okufundile egcinwe kudivayisi yakho, ukuze uyikhiphe uqhubeke kamuva. Futhi umsebenzi wakho awulahleki: inkumbulo yokuhumusha nendawo oyeke kuyo kuhlala kudivayisi yakho, nokubuyekezwa eceleni komunye ukuze uhlele futhi ukhiphe futhi, uhlu lwamagama oluphilayo olukhombisa ukuthi igama ngalinye livela kuphi, nokuhlolwa kwezinombolo, amagama namagama asetshenziswayo ngaphambi kokuphrinta. Kuthebhu ethi Funda, lokho okufundile kubuya ngesikhathi esifanele ukuze ukubuyekeze, igrafu iba yimephu ongachofoza kuyo, isicaphuno sivula leyo ngxenye ekhasini, amakhadi okufunda angathunyelwa ngaphandle ukuze ufundele kwenye indawo, imodi yokuhlolwa ikunika amamaki isahluko ngesahluko, ungafunda ngolunye ulimi bese uqhubeka lapho uyeke khona — konke kugcinwa kudivayisi yakho kuphela. Futhi ungashintshana ngenkumbulo yokuhumusha kanye nesichazamagama namanye amathuluzi nge-XLIFF, i-TMX ne-TBX — ngaphandle kokwenza isichazamagama sibe buthakathaka: incwadi esemthethweni isanqoba. Ukubuyekeza kusebenzisa i-FSRS, umtapo wolwazi usesha ngencazelo kudivayisi yakho uqobo, kanti i-AI yendawo, ukubhalwa kwe-Whisper nezwi le-Kokoro kuyakhetheka: imodeli ilandwa kuphela uma ucindezela, futhi ubukhulu bayo bukhonjiswa kusengaphambili. I-manga, ama-comics nama-subtitles athole i-workshop yawo: imephu yamabhaluni okukhuluma ehlelekayo enokulandelana nendawo, ifonti yama-comics, ukuhlanza ngombala ozungezile, uhlu lwamagama nemisindo elinganisayo oluhola umsebenzi, ukubuyekeza eceleni ngokuhudula ukulandelana, i-CBZ enemininingwane engaphezulu nekhava; ama-subtitles asusa ukuvumelanisa, alungisa ukugqagqana nobude besikhathi, ahlole isivinini sokufunda ngomzuzwana, agcine okhulumayo nesitayela se-ASS, abhale nge-Whisper yendawo futhi abuyekezwe kanye nevidiyo — konke kudivayisi. Ungafunda i-EPUB, i-MOBI ne-CBZ lapha kanye nge-foliate-js, elandwa kuphela lapho uvula incwadi; umtapo wezincwadi uthole usesho olumile lwendawo olufana ne-Pagefind, ikhasi elincane le-manga lithola i-upscale elula ye-Lanczos, kanti i-manga-ocr engu-117 MB iyinketho enesixwayiso kuphela, ayisoze yaba okumisiwe. Futhi manje ungafunda ngokuthinta igama (uhlu lwamagama luphendula kuqala), uphawule isigaba bese uthumela amanothi ku-AI ukuze alungise konke ngasikhathi sinye, uhlu lwamagama luba yisichazamazwi sencwadi ngezibonelo ezivela encwadini uqobo, kuphuma incwajana ye-A4 nhlangothi zombili enomkhawulo wokubopha, iphrojekthi yonke ihamba ngefayela elilodwa, umthetho womphakathi waseBrazil ungena njengereferensi eqinisekisekayo ngaphansi kwencwadi esemthethweni nohlu lwamagama, kunefonti ye-dyslexia, ukungafani okuphezulu nezwi lesixhumi esibonakalayo, futhi isayithi eligcinwe kudivayisi livuleka ngempela ngaphandle kwe-inthanethi. Ukufunda kuthole indlela yenhloso, isibonelo esivela encwadini uqobo, iphutha eliba yisifundo, isifinyezo sekhasi eli-1 ngesahluko, umbuzo onesicaphuno kuphela nokuqhubeka ngesahluko nokubuyekeza kosuku. Futhi Ukufunda manje kudweba imephu yemibono nokugeleza kwencwadi njengomdwebo othunyelwa ku-SVG naku-PNG, okwenziwe kudivayisi. Iwebhusayithi ivuleka ngolimi lwesistimu, nokuhumusha kwayo ezilimini ezingama-37 — nenguqulo engenandaba nayo — futhi i-Google Translate ingena kuphela njengesipele uma ulimi luphuma kuma-37. Ku-Android esimweni esime mpo, akukho lutho olumboza umbhalo: ibha yokulayisha ihlala ekugelezeni kwekhasi, igoqwe ibe yinkinobho enkulu, nokuskrola ne-footer ehlangene.
+Kulula: ulayisha ifayela, i-AI yakho iyihumusha bese incwadi ibuya ngolunye ulimi, ilungele ukuphrintwa. Kungena ifayela olilayishayo kuphela: azikho izincwadi ezilandwa ezixhumanisweni, ku-Scribd noma ku-Drive.
 
-- Inketho eyodwa kuphela phezulu: **“Ngizizwa nginenhlanhla”**. Ukulayisha kuphela — akukho Scribd, Drive noma isixhumanisi. Umuntu uthumela amafayela, amaka ngalinye kubha entantayo njengokuthi **Humusha** noma **Isinkomba**, akhethe noma yiluphi ulimi olubhalwa ngokukhululekile — kuhlanganise nolimi lwendabuko olwaziwa kancane; iziphakamiso: isiPutukezi, isiJapane, isiNgisi, isiSpanishi — bese ecindezela inkinobho.
-- Ku-Android ibha yokulayisha iqala igoqiwe ukuze ingasibeki isikrini. Imikhawulo enconywayo: 20 MB ukuhumusha, 10 MB yezinkomba no-30 MB sezizonke, engasuswa kukhompyutha engcono; ngaphezu kwalokho inkumbulo ingase ishode, ngakho humusha ngezingxenye. Ikhasi lokuqala elilula: ukulayisha incwadi, uhlu lwamagama/izinkomba, ukhiye, ulimi nenkinobho eyodwa; okunye kusezinkethweni Eziningi. Izinkomba zifundwa njengombhalo kuphela ukuze i-Android ingaphelelwa inkumbulo.
-- Indlela enemithombo: okwangempela nezihumusho ezisemthethweni ezikhona kuwukuphela komthombo wamagama asetshenziswayo, akukho gama elisungulwayo. Ngemojuli ye-SWADE, ngokwesibonelo, kungena incwadi eyisisekelo, amaqoqo nolunye uchungechunge olusuvele luhunyushiwe — lapho uhlu lwamagama luphikisana nencwadi esemthethweni (SWADE Edição Aventura PT-BR), kusebenza incwadi. Uhlu lwamagama lwezinkundla lungena njengomkhondo, ngaphansi kwencwadi esemthethweni.
-- Uhlelo lokusebenza lukhipha ikhasi ngekhasi esipheqululini, luhlanganisa uhlu lwamagama ezinkombeni nasemithonjeni esemthethweni/evulekile, luhumusha ngezingxenye ngomsuka wegama ngegama, luhlola, lwenze kufane phakathi kwezahluko futhi lenze **ukuhlola kokugcina kokuvumelana** ngaphambi kokubuyisela umbhalo (ngokwesibonelo, “seu Tensão Máxima” kuba “sua Tensão Máxima”; “Canhão de Trilho Média” → “Canhão de Trilho Médio”). Indlela yokusebenza isebenza endaweni; ukuhumusha kuvela ebuhlakanini bokwenziwa bomuntu.
+1. **Layisha incwadi.** I-PDF, i-manga noma imibhalo engezansi. Uma unohlu lwamagama noma izincwadi zezinkomba esezihunyushiwe, zilayishe nazo: akuphoqelekile, kodwa yizo ezinquma amagama.
+2. **Namathisela ukhiye wakho we-AI.** Ukhiye we-akhawunti yakho, futhi uhlala kule thebhu yesiphequluli kuphela: awugcinwa. Akudingeki ukhethe inkampani: isayithi iyayibona ngesimo sokhiye.
+3. **Khetha ulimi.** Noma yiluphi ulimi, olubhalwe ngokukhululeka, ngisho nolimi lwendabuko olwaziwa kancane.
+4. **Cindezela inkinobho eyodwa kuphela: “Humusha — incwadi iphuma ngolunye ulimi”.** Isayithi ifunda ifayela ikhasi ngekhasi, ihumusha ngezingxenye bese ikhombisa inqubekela phambili. Akudingeki wenze okunye.
 
-### Izindlela
+Amagama awaqanjwa neze: uma incwadi esemthethweni esehunyushiwe noma uhlu lwamagama selunegama elifanele, lelo gama liyasebenza, kusukela ekuqaleni kwencwadi kuze kube sekupheleni. Uma ukuhumusha kuphelile, isayithi ihlola umphumela bese ithumela ku-AI izingxenye ezinezinkinga kuphela ukuze zilungiswe. Okusekuhle kakade kuhlala kunjalo.
 
-**Okukuhumushayo:** izincwadi zemidlalo yokulingisa ku-PDF, i-manga, amakhomikhi nemibhalo engezansi (SRT, VTT ne-ASS).
+Ulanda incwadi ehunyushiwe njenge-PDF ehlelwe ikhasi ngekhasi, ngosayizi wasekuqaleni, ilungele ukuphrintwa. Uma ufuna, iphuma futhi njenge-DOCX, EPUB, MOBI, HTML, Markdown (ZIP ngezahluko) ne-TXT, futhi ungayilalela njengencwadi elalelwayo. I-manga ibuya njenge-CBZ ne-PDF; imibhalo engezansi ibuya ngefomethi efanayo, nezikhathi zingathintwanga.
 
-- **Incwadi:** ukuhlelwa kwekhasi ngekhasi ngosayizi nenani lamakhasi okwangempela, amakholomu atholwa kujometri (1, 2 noma 3), ubuciko obufakiwe bukhishiwe futhi babuyiselwa endaweni yabo, izihloko, uhlu, amabhokisi namathebula njengamabhulokhi, ifonti ilungiswa ngekhasi ngaphandle kokuchichima futhi ukubonga kusekhasini lokubonga kuphela. Izinga lilingana noma lingcono kunezincwadi ezihlelwe ngesandla kule phrojekthi; lapho lehlisa khona, isikrini siyaxwayisa futhi umbiko wokuhambisana kwekhasi unemininingwane — awuzenzi sengathi uyalingana.
-- **Incwadi yangempela:** ifonti yokuqala ekhishwe ku-PDF futhi yafakwa kabusha lapho kungenzeka (kungenjalo imephwe, futhi umbiko uthi iyiphi), umbhalo phezu kobuciko/isembozo endaweni yawo, ukuhlukaniswa kwamagama nokulungelelaniswa ngolimi okuhloswe ngalo, uhlamvu lokuqala olukhulu, umugqa, isihloko sekhasi nenombolo yekhasi ngesitayela esitholakele, imingcele nombala wesihloko wangempela, amathebula kububanzi obutholakele, amanothi aphansi, uhlu lokuqukethwe/inkomba nezinkomba eziphambanayo ezichofozekayo ngezinombolo ezibalwe kabusha, amabhukhimakhi e-PDF nemethadatha, nokuhlolwa okubonakalayo okuzenzakalelayo ikhasi ngekhasi nokuhluka okuphawulwe embikweni.
-- **I-Manga:** izithombe noma i-CBZ emakwe ngokuthi Humusha idlula ku-OCR esipheqululini, amabhamuza enkulumo afundwa ukusuka kwesokudla kuya kwesokunxele, ukuhumusha ngenqwaba nokudweba kabusha; kuphuma i-CBZ + PDF + umbiko. I-manga eseyihunyushelwe esiNgisini ihlala kwesokudla→kwesokunxele: khetha i-Manga kuswishi yokufunda, ngoba ukuzikhethela ngolimi kungaphutha. Ngobuningi, izahluko eziningi zingena ngesikhathi esisodwa: uhlu lokulinda luhumusha isahluko ngesahluko, lulanda i-CBZ ngayinye lapho isilungile, luphinda lusebenzise amabhamuza aphindaphindwayo ngaphandle kokusebenzisa ukhiye futhi, futhi isahluko esihlulekayo asiphuli okusele. Umtapo wolwazi wamukela incwadi efanayo ngazo zombili izilimi ngamapheya: izingxenye ezihambisanayo ziba inkumbulo yokuhumusha futhi amagama aphindaphindwayo aba uhlu lwamagama, ngakho ukuhumusha okusha kuzalwa ekuhumusheni okusemthethweni osuvele unakho. Ulayini ungaphatha umtapo omkhulu — izahluko eziyinkulungwane noma izincwadi eziningana — ugcine kudivayisi lokho okusulungele: vala ithebhu, ubuye uqhubeke lapho ugcine khona, ngaphandle kokuhumusha kabusha lokho okusuphumele.
-- **Amakhathuni aseNtshonalanga:** ukufunda ukusuka kwesokunxele kuya kwesokudla nombala wangemuva webhamuza othathwe kokwangempela — ibhokisi lokulandisa eliphuzi lihlala liphuzi, ingemuva elimnyama lithola umbhalo omhlophe. I-manga namakhathuni kuhlala ndawonye; iswishi ithi Okuzenzakalelayo (isiJapane = manga, okunye = amakhathuni; ngolimi ekutholeni, ukuhlola umbhalo ekhasini lokuqala: i-kana/kanji = manga, isiLatini = amakhathuni) noma ngesandla, futhi ukukhetha ngesandla kuhlala kuphethe.
-- Kokubili, inkulumo ibhalwa kabusha ebhamuzeni, kodwa **igama elilingisa umsindo elidwetshwe esigcawini alisuswa futhi alimbozwa**: ubuciko bungathintekile, inothi elincane nenkanyezi eduze kwalo nokuhumusha ezansi kwekhasi.
-- **Imibhalo engezansi:** i-SRT, VTT noma ASS/SSA emakwe ngokuthi Humusha, inkulumo ngenkulumo ngamaqoqo anomongo, izikhathi nokulandelana kungathintekile, izitayela namathegi amakhulu kugcinwe, kufika emigqeni emi-2 emifushane ngenkulumo ngayinye, ukuvumelana kokugcina nokuphuma ngefomethi efanayo + umbiko.
-
-### Thumela futhi ulalele
-
-- **Thumela incwadi ku:** i-PDF ehleliwe, DOCX, EPUB, MOBI, HTML, Markdown ZIP (incwadi yonke ihlukaniswe ngezahluko, imibiko, umsuka, ukuhambisana nephrojekthi yokuqhubeka) ne-TXT — kukhethwe esikrinini sokugcina, konke kudokhumenti efanayo, ubuciko obufakiwe ndawonye.
-- **Incwadi elalelwayo:** ibonakala esikrinini sokugcina eduze nokuthumela, ngisho ngaphambi kokuhumusha; bese ifunda incwadi ehunyushiwe ngezahluko ngamazwi edivayisi — lalela, misa kancane, qhubeka, shintsha isahluko, isivinini, iphimbo nombhalo wokulandisa ku-Markdown/TXT. ⚠ Isixwayiso esikrinini: ukufunda kusebenzisa izwi ledivayisi yakho; ukulanda i-MP3 ngesevisi ye-TTS nokhiye wakho kuphela — isiphequluli asilidali ifayela lomsindo.
+Okunye kuyakhethwa: isikole sama-ejenti ne-IA Labs kuqala kucishiwe, futhi umculo wangemuva namakhava kucishwa phansi kwekhasi. Akukho kulokho okuphazamisa ukuhumusha. Uma ufuna incwadi ehunyushiwe kuphela, yenza izinyathelo ezine ezingenhla bese uqedile. Imininingwane yomsebenzi ngamunye iku-[docs/README.md](docs/README.md).
 
 ## Izinketho zobuhlakani bokwenziwa
 
-Esikrinini sobuhlakani bokwenziwa kunezinkinobho ze-Gemini, Claude, ChatGPT, IBM Watson, NVIDIA ne-Muse kuphela, ezivuleka kuthebhu efanayo (ukubuyela emuva kukubuyisela kunoveli ebonwayo), kanye nokuthi “Sengingenile, qhubeka”. Ukungena kukodwa akuzenzeli lutho ngaphakathi kobuhlakani bokwenziwa bomuntu: ukusebenza okuzenzakalelayo kudinga **ukhiye wakhe we-API**, enkethweni ethuthukisiwe yesikrini esifanayo. Injini yamukela nabahlinzeki abahambisana ne-OpenAI nobuhlakani bokwenziwa bendawo kunethiwekhi (Ollama/LM Studio). Inketho ngayinye ithola iphakheji elifanayo — indlela, uhlu lwamagama, amagama avinjelwe, izimpawu zekhasi nefomethi yokuphuma — futhi impendulo iyahlolwa ngaphambi kokwamukela ingxenye.
+Ukhiye owodwa kuphela: namathisela ukhiye wakho we-API futhi inkampani ibonwa ngesimo sokhiye, ngaphandle kwesikhethi: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, i-Ollama yendawo noma i-API ehambisana ne-OpenAI. I-Watson ivula inkambu ye-Project ID kanti i-Cloudflare ivula inkambu ye-Account ID, eduze kokhiye nakule thebhu kuphela. Ukungena ku-AI ngengxoxo kuyakhethwa futhi akuzenzekeli lutho: umjikelezo ozenzakalelayo udinga ukhiye wakho. Inketho ngayinye ithola iphakheji efanayo — indlela, uhlu lwamagama, amagama avinjelwe, izimpawu zamakhasi nefomethi yokuphuma — futhi impendulo iyahlolwa ngaphambi kokuba ingxenye yamukelwe.
 
 ## I-API yezinye izinhlelo
 
@@ -106,6 +119,9 @@ Akuyona yonke i-PDF enezinga elifanayo.
 - Idinga i-OCR: i-PDF eskeniwe noma isithombe kuphela; i-OCR nokuhlanganisa amabhamuza kuyindlela yokulinganisa, futhi umbhalo phezu kobuciko udinga ukuhlolwa ngombiko.
 - Ayithembisi ukulingana: amafomula, ikhodi, inkontileka enesiginesha/isitembu, i-PDF enephasiwedi, izinkambu zefomu nobuciko obunombhalo ofakiwe.
 - Ukusebenza okuzenzakalelayo okuphelele kusengakahlolwa kusukela ekuqaleni kuya ekugcineni ngokhiye we-API wangempela, futhi i-OCR/incwadi elalelwayo ngaphandle kokuhlola okubukhoma ku-Android wombhali.
+- Ukufaka amaphakheji edeskithophu emshinini wangempela nokuhumusha incwadi yangempela ngokhiye wangempela kuyizivivinyo zomphakathi: isofthiwe ilungele ukuhlolwa futhi lolo vivinyo alukenziwa umbhali.
+- Amaphakheji edeskithophu ahlukene, ngaphandle kwendawo yokugcina ye-APT/OBS nangaphandle kwesiginesha ye-Windows/Apple: uhlelo lungacela isiqinisekiso ukuze luwavule.
+- Cishe amacala angu-30 abuyekezwe isikhulumi asasalinde ukuhlolwa kwekhwalithi; ngaphandle kwawo, akukho sisekelo esigcinwayo.
 
 ## Amalungelo nemithombo
 
@@ -119,7 +135,7 @@ Uma ikhasi liwa, iphrojekthi ishicilelwa kabusha kusuka kukhophi yendawo yokugci
 
 ## Umdlalo wangemuva, uchaziwe
 
-- **Ozenzakalelayo, ngaphandle kwenkinobho eyengeziwe:** uma ufaka incwadi, umdlalo uyazivula wodwa ngemuva kwesixhumi ngenkathi ukuhumusha kuqhubeka; inqubekelaphambili yangempela yokuhumusha iphakamisa isakhiwo, ungqimba ngongqimba, futhi ukulinda akukaze kuzenze sengathi kunenqubekelaphambili.
+- **Kuyakhethwa futhi kucishiwe ngokuzenzakalelayo:** umdlalo uhamba kuphela uma i-IA Labs ivuliwe; ukunamathisela ukhiye noma ukulayisha incwadi akuvuli lutho. Uma uvuliwe, inqubekela phambili yangempela yokuhumusha iphakamisa umsebenzi, ungqimba ngongqimba, futhi ukulinda akukaze kuzenze inqubekela phambili.
 - **Incwadi iyadingeka:** ngaphandle kwencwadi, umdlalo awuqali. Ungqimba ngalunye lwakhiwa ngomunye wama-ejenti ayi-11 esikole futhi lucaphuna isiqephu sencwadi, ukuze obukele abone ukuthi baqonde ini kuyo.
 - **Bayakha futhi bayaxoxa:** isakhiwo, umhlaba noma isikhumbuzo sikhuphuka ngokuqiniswa okuhle kungqimba ngalunye; phakathi kwezingxenye baxoxa ngamahlaya alula. Kuyisiteji sasendaweni: akukho kholi eyengeziwe ye-AI futhi akukho ukusetshenziswa kokhiye wakho. I-AI ngayinye isho ikhodi yayo eyingqayizivele yeseshini njalo uma ikhuluma.
 - **Ikhamera nempendulo:** izithombe zesinema, ukuzungeza, i-crane, ukusondela, ukubuka kusuka phezulu, ukubuka okuphelele kwe-isometric nempukane; obukele unikeza 💚/👎 futhi isithombe esiqinisiwe sivela kakhulu ekuphindweni okulandelayo, kule divayisi kuphela.
@@ -128,9 +144,18 @@ Uma ikhasi liwa, iphrojekthi ishicilelwa kabusha kusuka kukhophi yendawo yokugci
 
 ## Izinguqulo nezinguquko
 
-Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP ku-HTML, i-API yomphakathi, indlela ye-Savage Worlds, inoveli ebonwayo yeNdoda yeMbuzi, ukubhala kabusha okuhlanzekile ngokulayisha kuphela, ibha yokulayisha ku-Android, i-Google Translate esixhumini esibonakalayo, ama-README ngezilimi ezingu-33, isimemezelo sobukoloni, ukuhlola kokuvumelana, i-manga, amakhathuni, imibhalo engezansi, ukuhlelwa okukodwa ngaphandle kwezixazululo zesikhashana, ukuthumela nganoma iyiphi ifomethi nencwadi elalelwayo. Umlando ophelele, ovela ekuthunyelweni kwangempela, ku-[CHANGELOG.md](CHANGELOG.md).
+Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP ku-HTML, i-API yomphakathi, indlela ye-Savage Worlds, inoveli ebonwayo yeNdoda yeMbuzi, ukubhala kabusha okuhlanzekile ngokulayisha kuphela, ibha yokulayisha ku-Android, i-Google Translate esixhumini esibonakalayo, ama-README ngezilimi ezingu-37, isimemezelo sobukoloni, ukuhlola kokuvumelana, i-manga, amakhathuni, imibhalo engezansi, ukuhlelwa okukodwa ngaphandle kwezixazululo zesikhashana, ukuthumela nganoma iyiphi ifomethi nencwadi elalelwayo. Umlando ophelele, ovela ekuthunyelweni kwangempela, ku-[CHANGELOG.md](CHANGELOG.md). Namuhla isayithi iku-version `labs41`, enesixhumi esibonakalayo nama-README ngezilimi ezingu-37.
 
 ## Imephu yendlela
+
+- [x] 1/4 ✓ uhlu lwamagama
+- [x] 2/4 ✓ ukuhlela/ukuphrinta · bulk · umtapo
+- [x] 3/4 ✓ isikole sama-ejenti · Funda · SRD
+- [x] 4/4 ✓ izilimi ezingu-37
+- [x] 5 ✓ i-guerrilla: ukushintshana · patch · inhlanzeko · ukulinganisa
+- [x] 6 ✓ ngaphandle kwe-inthanethi · amathebula · ibhulokhi yencwadi · ikhava · umbuyekezi · amagama ahlobene
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] Ikhasi lokuqala le-KISS: incwadi, uhlu lwamagama/izinkomba, ukhiye, ulimi, inkinobho eyodwa; okunye ku-Ezinye izinketho
 - [x] Incwadi/i-manga/i-comic/imibhalo engezansi, uhlu lwamagama luphethe, umjikelezo wokuqinisekisa-nokulungisa nokuvumelana kokugcina
@@ -138,16 +163,16 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 - [x] I-bulk yama-manga nezincwadi, umtapo wezilimi ezimbili ngababili, ulayini ongaqhutshwa
 - [x] Ukufunda encwadini, umtapo wendawo, inkumbulo, ukubuyekeza eceleni, SRDs avulekile
 - [x] Isikole sama-ejenti ongakhetha kuso: umfundi uyahumusha, uthisha uyalungisa; NVIDIA, Watson kukhiye
-- [x] Umdlalo wangemuva ozenzakalelayo nencwadi ephoqelekile, ikhodi eyingqayizivele nge-AI ngayinye, ukuphindwa kanye ne-MP4
+- [x] Umdlalo wangemuva okhethwayo (IA Labs ivuliwe), nencwadi ephoqelekile, ikhodi eyingqayizivele nge-AI ngayinye, ukuphindaphinda ne-MP4
 - [x] Izilimi ezingu-37, isiGuarani sesibili; umculo weqembu; ungaxhunyiwe ku-inthanethi; izibalo ezingaziwa
-- [x] I-voxel elula efana ne-Forma ON/OFF: ukunamathisela i-API kuqala umdlalo, i-API ngayinye ingumdlali enekhodi-yomsebenzisi nobuntu obuhlukile, iphaneli eseceleni iyaphupha ngencwadi
+- [x] I-voxel elula efana ne-Forma ON/OFF: uma i-IA Labs ivuliwe, i-API ngayinye ingumdlali onekhodi yomsebenzisi nobuntu obuyingqayizivele; ukunamathisela ukhiye wodwa akuvuli lutho
 - [x] Izinsuku zomdlalo: isikhathi esidlaliwe nge-API nobuntu bayo, kuhlanganiswa ngosuku futhi kugcinwa kudivayisi kuphela
 - [x] Ibhamuza elintantayo 💬 elisakaza ama-AI e-subjectivating; izinkomba zesayensi ne-FOSS kuchazwe ku-roadmap
 - [x] Ama-API njengabasakazi be-Minecraft, inkinobho yokucima ukusakaza, isibonelo sika-Adamastor (Camões, isizinda somphakathi)
 - [x] I-hash ye-API idala umhlaba (umhlinzeki+ikhodi, akukaze kube ukhiye) · ukulayisha amapharamitha kathisha (JSON/ukhiye=inani)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Hlola umjikelezo ophelele ngokhiye wangempela ku-Android, kusukela ku-PDF kuya encwadini ephrintiwe
-- [ ] APK/TWA kuphela uma kudingeka; isici esisha kuphela uma umphakathi sicela
+- [x] 🧪 IA Labs — donate for more: okokuhlola kuqala ku-OFF kukho konke ukuvula, ngisho nalapho unamathisela i-API; Funda kabanzi ebhamuzeni ngezibonelo zama-API amahhala (Gemini, Groq, OpenRouter, NVIDIA, Mistral: hlola umkhawulo, ukhiye kule thebhu kuphela)
+- [ ] Umphakathi uhlola umjikelezo ogcwele ngokhiye wangempela, kusukela ku-PDF kuya encwadini ephrintiwe, futhi ufaka amaphakheji edeskithophu emshinini wangempela
+- [ ] I-Android/iOS ihlala esipheqululini, ngaphandle kokufaka; umsebenzi omusha kuphela uma umphakathi uwucela
 
 ## Imibhalo
 
@@ -157,7 +182,6 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 - **Ama-SRD e-RPG avulekile asemthethweni:** Indawo eyodwa nama-SRD avulekile asemthethweni: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ne-Cairn. Vula umthombo osemthethweni, kopisha isiqeshana usigcine njengenkomba — ngaphansi kwencwadi esemthethweni ne-glossary, okuyikho okubusayo. I-Savage Worlds ayinayo i-SRD evulekile: ilayisensi yabalandeli ye-Pinnacle kuphela, ngaphandle kokukhiqiza incwadi; layisha i-SWADE yakho. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Umjikelezo wokuqinisekisa-ukulungisa:** uhlola uhlu lwamagama nokuvumelana, ulungisa okwehlulekile kuphela (ukulungisa kwendawo kwamahhala kuqala; i-AI ezingxenyeni ezinezinkinga kuphela, ngokhiye wakho) bese uhlola futhi kuze kuphumelele noma kufike emkhawulweni; ibhodi lenqubekela phambili ngengxenye: ilindile, iyahumusha, iyahlola/iyalungisa, isilungile. Isikrini sama-ejenti: ibha yenqubekela phambili kanye nedokhumenti eshintsha ngesikhathi sangempela, nezindima ze-AI yakho zokuhlela, ukuhumusha, ukucwaninga nokulungisa. Ibhodi lezingxenye kumakholomu, nomugqa wesikhathi ngokwamakhasi kanye nomthwalo wendima ngayinye.
 - [Izinguquko nezinguqulo](CHANGELOG.md)
-- [README.nfo](README.nfo) ne-[RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), isitayela seqembu labagqekezi, ne-QR ye-Patreon ku-ASCII
 
 ## Ilayisensi
 
@@ -177,16 +201,7 @@ Iqembu le-jazz elenza umculo we-CARNAVAL nezincwadi zokufaka umbala ze-RPG LET'S
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Ukubonga kuma-AI okuxoxiwe nawo
 

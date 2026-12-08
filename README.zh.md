@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ 点击这里查看在线演示](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="RPG 书籍翻译器图标：Rubik's Cube Human Rights 的绿色数字 4" width="96">
 
-**Anon，直说重点：**打开[在线演示](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)，用你的真密钥在 Android 上测试——无需注册、无需安装，密钥只留在这个标签页。坏了？开一个工单，写明设备和卡住的步骤。
+**在浏览器里翻译 RPG 书籍（PDF）、漫画、连环画和字幕。PDF 进去，译好的书出来，可以直接打印。**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 种语言 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ 现在就用](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. 上传书籍（PDF、漫画或字幕），如果你有术语表/参考资料，也一起上传。
+2. 粘贴你的 AI 密钥——它只留在当前标签页——然后选择语言。
+3. 按“翻译”，下载译好的书。
+
+[下载到电脑（桌面版）](desktop/README.md) · [文档](docs/README.md) · [路线图](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [公开统计](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [乐队网站](https://humanrights.bio.link/)
+
+| 平台 | 如何使用 |
+|---|---|
+| Web · Android · iOS | 在浏览器里用，不用安装 |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | 排除：它没有网络 |
+
+软件已经做好了。社区朋友：请测试，并告诉我们哪里坏了（设备 + 停在哪一步）。请在 https://www.patreon.com/c/rubikscubehumanrights — AI 每月要花两架钢琴的钱。 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>详情：宣言、工作方式、路线图和致谢</summary>
+
+<div align="center">
 [无故事版：直接说明每个功能，末尾的苏联按钮通向可用版本](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [路线图：当前状态、社区测试和工单](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-智能体学校引导连接器：在第一页开启学校并粘贴第二个密钥——便宜的 AI 翻译，强的只修正审核指出的问题，无需打开其他网站。
+可选的智能体学校，默认关闭：在第一页打开学校并粘贴第二个密钥：便宜的 AI 翻译，强的只修正审计指出的问题，不用打开别的网站。
 
 ---
 
-一个开源的 HTML 网站/PWA，在手机浏览器里翻译 RPG 书籍：把 PDF 放进去，选择任何语言，就能得到翻译好的书，可以打印出来，对抗殖民主义。发布在 GitHub Pages 上，无需安装任何东西。意图是解放人们。
+开源 HTML 网站/PWA，在浏览器里翻译 RPG 书籍、漫画、连环画和字幕，手机或电脑都行：把 PDF 放进去，选择任何语言，得到译好的书，打印出来面对殖民主义。发布在 GitHub Pages，不用安装任何东西；当前版本 `labs41`，37 种语言。意图是解放人们。
 
 > 由 guca0、Rubik's Cube Human Rights、Claude、Muse 和 Google AI 制作。
 > 用你的 AI 来翻译 RPG，而不是搞腐败勾当。
@@ -56,32 +79,22 @@
 
 ## 它如何工作
 
-这次参观是一场从未存在过的房产中介看房之旅：皮亚杰、维果茨基、弗洛伊德、鲁利亚、列宁、斯大林、弗拉基米尔、金日成、巴勃罗·埃斯科巴、Muse 和其他人工智能，挤在莫埃马一套中产阶级的公寓里，盯着屏幕，像在看另一个维度。这明摆着是虚构，是人工智能生成的画面——这里没有谁是真实照片，也不是什么历史会面，更没有人在歌颂犯罪或暴力。一共有五块屏幕，每块屏幕里有一个人物在说话，第六个场景只用来放统计数据。场景慢慢地循环动着，就像那些 lofi 视频一样：想暂停就点一下屏幕。背景里乐队在放他们最近三张专辑 Carnaval 2027 里的歌，不到两分钟的曲子会跳过，因为太短的曲子赚不到版税。音乐一开始是静音的——这是浏览器的规矩，不是我们的——第一次触摸后就会有声音，而且你切换屏幕时它不会停，也不会换歌。你已经上传过的参考书会留在你自己的设备上，放在一个带搜索功能的本地书库里：下次翻译时可以直接再用，不用把一切重新上传一遍；你可以导出保存，也可以随时删掉。这一切都不会离开你的手机。只有一个老实的提醒：如果你清除网站数据，书库也会一起没了——先导出再说。这里也可以学习：选择「跟书一起学」，说出主题或上传这本书，你的 AI 会先找出你的理解停在哪里，然后一步一步教你——你先预测，它讲解，你再核对——练习是分开的，你学到的东西会画成一张图保存在你的设备上，可以导出，以后再接着学。而且你的工作不会丢失：翻译记忆和你停下来的地方都留在你的设备上，还有并排查看，让你修改后重新导出；一份活的术语表，会显示每个术语出现在哪里；打印前还能核对数字、名称和术语。 在“学习”标签页里，你学过的内容会在刚刚好的时候回来复习，图谱会变成可以点击的地图，点引用就能打开页面上的那一段，闪卡可以导出到别的地方继续学，考试模式会一章一章地打分，你也可以换一种语言学习，并从上次停下的地方接着学——一切都只保存在你的设备里。 你还可以用 XLIFF、TMX 和 TBX 与其他工具交换翻译记忆和术语表——不会削弱术语表：官方书依然说了算。复习用的是 FSRS，资料库就在你的设备上按意思搜索；本地 AI、Whisper 转写和 Kokoro 语音都是可选的：只有你点了才会下载模型，大小也会提前告诉你。 日式漫画、西式漫画和字幕有了自己的工作坊：可编辑的对话气泡地图，带顺序和位置；漫画字体；用周围颜色清理；由名称和拟声词术语表说了算；拖动顺序并排审校；带元数据和封面的 CBZ。字幕可以移动同步、修复重叠和时长、检查每秒阅读速度、保留说话人和 ASS 样式、用本地 Whisper 转录，并与视频一起审校——全部在设备上完成。 EPUB、MOBI 和 CBZ 可以直接在这里用 foliate-js 阅读，它只会在你打开一本书时才下载；书库新增了类似 Pagefind 的本地静态搜索，小的漫画页会得到轻量 Lanczos 放大，而 117 MB 的 manga-ocr 只是带提醒的可选项，永远不会是默认选择。 现在可以点词阅读（术语表先回答），标注一段并把笔记发给 AI 一次全部修正，术语表变成这本书的词典，例子来自书本身，输出带装订边距的 A4 双面小册子，整个项目装在一个文件里旅行，巴西公共法律作为可核查的参考进入，位于官方书籍和术语表之下，有阅读障碍友好字体、高对比度和界面语音，保存在设备上的网站真的可以离线打开。 学习新增目标路径、书本身的例子、错误变课程、每章1页摘要、只带引用的提问，以及按章和每日复习的进度。 学习功能现在会把概念地图和书中流程绘成可导出为 SVG 和 PNG 的图表，在设备上生成。 网站以系统语言打开，拥有 37 种语言的自有翻译——无故事版本也一样——只有当语言超出这 37 种时，Google 翻译才会作为备用介入。 在 Android 竖屏模式下，没有任何东西遮住文字：上传栏留在页面流程中，收起成一个大按钮，并有滚动与紧凑页脚。
+很简单：你上传文件，你的 AI 翻译，书以另一种语言回来，可以直接打印。只有你上传的文件能进来：不能从链接、Scribd 或 Drive 下载书。
 
-- 顶部只有一个选项：**“我手气不错”**。只能上传——没有 Scribd、Drive 或链接。使用者上传文件，在浮动栏里把每个文件标记为**翻译**或**参考**，选择任何自由书写的语言——包括鲜为人知的原住民语言；建议：葡萄牙语、日语、英语、西班牙语——然后按下按钮。
-- 在 Android 上，上传栏一开始是收起的，以免遮住屏幕。建议限制：翻译 20 MB、参考 10 MB、总共 30 MB，在更好的电脑上可以移除；超过这个限度可能会内存不足，所以请分部分翻译。 首页很简单：上传书籍、术语表/参考资料、密钥、语言和一个按钮；其余都在“更多选项”里。参考资料只读取文本，以免 Android 内存不足。
-- 有来源的方法：原作和现有的官方译本是术语的唯一来源，绝不编造术语。例如，要翻译一个 SWADE 模组，就放入核心规则书、汇编集以及该系列其余已翻译的书——当词汇表与官方书籍（SWADE Edição Aventura PT-BR）冲突时，以书为准。论坛词汇表作为线索进入，排在官方书籍之下。
-- 应用在浏览器中逐页提取文本，从参考资料和官方/开放来源构建词汇表，分部分翻译并逐词记录出处，审核，在各章之间统一术语，并在把文本放回书中之前做**最后的一致性检查**（例如，“seu Tensão Máxima”变成“sua Tensão Máxima”）。机械部分在本地运行；翻译来自使用者的 AI。
+1. **上传书籍。** PDF、漫画或字幕。如果你有术语表或已经译好的参考书，也一起上传：这是可选的，但术语由它们说了算。
+2. **粘贴你的 AI 密钥。** 这是你自己账户的密钥，只留在当前浏览器标签页：不会被保存。不用选公司：网站从密钥的格式就能认出来。
+3. **选择语言。** 任何语言，自由书写，包括鲜为人知的原住民语言。
+4. **只按一个按钮：“翻译——书以另一种语言出来”。** 网站逐页读取文件，分段翻译，并显示进度。你不用再做别的。
 
-### 模式
+术语从不编造：如果官方译本或术语表已经有正确的词，就用那个词，从书头到书尾。翻译完成后，网站检查结果，只把有问题的部分发回 AI 修正。已经正确的部分保持不变。
 
-**翻译内容：**PDF 角色扮演游戏书、漫画、连环画和字幕（SRT、VTT 和 ASS）。
+你下载译好的书，是逐页排版的 PDF，和原书一样大小，可以直接打印。如果你愿意，它也能导出 DOCX、EPUB、MOBI、HTML、Markdown（按章节 ZIP）和 TXT，还能当有声书听。漫画以 CBZ 和 PDF 回来；字幕以相同格式回来，时间轴原封不动。
 
-- **书籍：**按原作的尺寸和页数逐页排版，栏位由几何结构检测（1、2 或 3 栏），内嵌图画被提取并放回原位，标题、列表、框和表格作为块处理，字体按页调整而不溢出，署名只在版权页。标准等于或优于本项目中手工排版的书籍；凡是退化之处，画面会提醒，逐页对齐报告会详细说明——绝不假装相同。
-- **真书：**从 PDF 提取原始字体并在可能时重新嵌入（否则进行映射，报告会说明是哪一种），图画/封面上的文字位于原位，目标语言的断字与两端对齐，首字放大、分隔线、按检测样式的页眉与页码，原作的边距与标题颜色，按检测宽度的表格，脚注，可点击的目录/索引与重新计算页码的交叉引用，PDF 书签与元数据，以及逐页自动视觉检查并在报告中标记差异。
-- **漫画：**标记为翻译的图片或 CBZ 在浏览器中进行 OCR，气泡从右向左阅读，批量翻译并画回；输出 CBZ + PDF + 报告。已经译成英语的漫画仍然是从右向左：在阅读开关上选择漫画，因为按语言自动判断可能会出错。 批量模式下，多个章节一次进入：队列逐章翻译，每个 CBZ 完成就下载，重复的对话框会复用而不再次消耗密钥，一章失败也不会拖垮其余章节。 书库接受同一本书的两种语言配对版本：对齐的片段成为翻译记忆，重复的术语成为术语表，因此新翻译源自您已有的官方译文。 队列能处理大型书库——一千个章节或多本书——将已完成的内容保存在设备上：关闭标签页，回来后从中断处继续，无需重新翻译已完成的内容。
-- **西方连环画：**从左向右阅读，气泡背景色从原图采样——黄色旁白框仍为黄色，深色背景配白色文字。漫画和连环画并存；开关是自动（日语＝漫画，其余＝连环画；语言设为检测时，探测第一页的文字系统：假名/汉字＝漫画，拉丁字母＝连环画）或手动，手动选择永远优先。
-- 在两者中，对白都会在气泡中重写，但**画在场景中的拟声词不会被擦除或遮盖**：画面保持完整，旁边有带星号的小注释，译文在页面底部。
-- **字幕：**标记为翻译的 SRT、VTT 或 ASS/SSA，逐句分批并带上下文翻译，时间和顺序保持完整，主要样式和标签得到保留，每句最多 2 行短句，最后做一致性检查，并以相同格式输出 + 报告。
-
-### 导出与收听
-
-- **把书导出为：**排版 PDF、DOCX、EPUB、MOBI、HTML、Markdown ZIP（整本书按章划分、报告、出处、对齐和可继续的项目）和 TXT——在最后画面选择，全部来自同一文档，内嵌图画一并带上。
-- **有声书：**在最后画面与导出并排可见，甚至在翻译之前也能看到；之后用设备的语音按章节朗读译好的书——收听、暂停、继续、切换章节、语速、音调和 Markdown/TXT 朗读稿。⚠ 画面上的警告：朗读使用你设备的语音；下载 MP3 只能用 TTS 服务和你自己的密钥——浏览器不会生成音频文件。
+其余都是可选的：智能体学校和 IA Labs 默认关闭，背景音乐和封面可以在页脚关掉。这些都不会妨碍翻译。如果你只要译好的书，做完上面四步就好。每个功能的详情在 [docs/README.md](docs/README.md)。
 
 ## AI 选项
 
-在 AI 画面上只有 Gemini、Claude、ChatGPT, IBM Watson, NVIDIA 和 Muse 按钮，它们在同一个标签页中打开（返回会回到视觉小说），还有“我已经登录，继续”。仅靠登录并不能在使用者的 AI 内部自动化任何事：自动运行需要她**自己的 API 密钥**，在同一画面的高级选项里。引擎也接受与 OpenAI 兼容的提供商和网络上的本地 AI（Ollama/LM Studio）。每个选项都收到同一个包——方法、词汇表、禁用术语、页面标记和输出格式——回复在接受该部分之前会先被检查。
+只有一个密钥：粘贴你的 API 密钥，网站从密钥格式认出公司，不用选择器：Gemini、Claude、ChatGPT/OpenAI、OpenRouter、DeepSeek、Mistral、Groq、xAI、IBM Watson、NVIDIA、Cerebras、SambaNova、GitHub Models、Cloudflare、Hugging Face、本地 Ollama 或兼容 OpenAI 的 API。Watson 会打开 Project ID 字段，Cloudflare 会打开 Account ID 字段，就在密钥旁边，只在当前标签页。通过聊天登录 AI 是可选的，不会自动做任何事：自动运行需要你的密钥。每个选项都收到同一套东西——方法、术语表、禁用术语、页面标记和输出格式——回复在接受该部分之前会先检查。
 
 ## 供其他软件使用的 API
 
@@ -106,6 +119,9 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 - 需要 OCR：扫描的 PDF 或纯图片；OCR 和气泡分组是启发式的，图画上的文本需要通过报告检查。
 - 不保证一样：公式、代码、带签名/印章的合同、有密码的 PDF、表单字段和嵌入文本的图画。
 - 完整的自动运行还没有用真实的 API 密钥端到端测试过，OCR/有声书也没有在作者的 Android 上实测过。
+- 在真机上安装桌面包、用真密钥翻译真书，是社区的测试：软件已准备好测试，而作者还没有做过这个测试。
+- 桌面包是散装的，没有 APT/OBS 仓库，也没有 Windows/Apple 签名：系统打开时可能要求确认。
+- 大约 30 个经母语者审阅的案例还在等待质量评估；没有它们，不保存任何基线。
 
 ## 权利与来源
 
@@ -119,7 +135,7 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 
 ## 背景对局说明
 
-- **自动，无需额外按钮：**添加这本书时，对局会在翻译进行的同时在界面后方自行启动；翻译的真实进度会一层层建起作品，等待从不假装有进度。
+- **可选，默认关闭：** 对局只在开启 IA Labs 时运行；粘贴密钥或上传书不会打开任何东西。开启后，真实的翻译进度一层层把作品建起来，等待从不假装有进度。
 - **必须有书：**没有书，对局就不会开始。每一层都由学校的 11 位智能体之一建造，并引用书中的一段，让观看者看到她们从书中理解了什么。
 - **她们建造并交谈：**建筑、世界或纪念碑在每一层都伴随着正强化而升起；在各部分之间，她们以轻松的幽默交谈。这是本地演出：没有额外的 AI 调用，也不消耗你的密钥。 每个AI每次说话时都会报出其唯一的会话代码。
 - **镜头与反馈：**电影镜头、环绕、摇臂、特写、俯视、等距总览和苍蝇视角；观看者给出 💚/👎，被强化的镜头会在接下来的重播中出现得更多，仅限此设备。
@@ -128,9 +144,18 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 
 ## 版本与变更
 
-这个网站在 2026 年 12 月 6 日诞生并多次重做：HTML MVP、公开 API、Savage Worlds 方法、山羊人视觉小说、只用上传的干净重写、Android 上的上传栏、界面中的 Google 翻译、33 种语言的 README、殖民宣言、一致性检查、漫画、连环画、字幕、无凑合修补的统一排版、任意格式导出和有声书。完整的历史，按真实提交记录，在 [CHANGELOG.md](CHANGELOG.md) 中。
+这个网站在 2026 年 12 月 6 日诞生并多次重做：HTML MVP、公开 API、Savage Worlds 方法、山羊人视觉小说、只用上传的干净重写、Android 上的上传栏、界面中的 Google 翻译、37 种语言的 README、殖民宣言、一致性检查、漫画、连环画、字幕、无凑合修补的统一排版、任意格式导出和有声书。完整的历史，按真实提交记录，在 [CHANGELOG.md](CHANGELOG.md) 中。 今天网站是 `labs41` 版，界面和 README 有 37 种语言。
 
 ## 路线图
+
+- [x] 1/4 ✓ 术语表
+- [x] 2/4 ✓ 排版/打印 · 批量 · 图书馆
+- [x] 3/4 ✓ 智能体学校 · 学习 · SRD
+- [x] 4/4 ✓ 37 种语言
+- [x] 5 ✓ 游击：轮换 · 补丁 · 卫生 · 校准
+- [x] 6 ✓ 离线 · 表格 · 书芯 · 封面 · 校对 · 同源词
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] KISS 首页：图书、术语表/参考资料、密钥、语言、一个按钮；其余在“更多选项”中
 - [x] 图书/漫画/连环画/字幕，由术语表主导，带检查-修正循环和最终一致性
@@ -138,16 +163,16 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 - [x] 漫画和图书 bulk、成对的双语图书馆、可恢复的队列
 - [x] 跟着图书学习、本地图书馆、记忆、并排审阅、开放 SRDs
 - [x] 可选的智能体学校：学生翻译，老师批改；密钥中包含 NVIDIA 和 Watson
-- [x] 自动后台对局，带必读图书、每个 AI 的唯一代码、重播和 MP4
+- [x] 可选的背景对局（开启 IA Labs），必须有书、每个 AI 有唯一代码、重播和 MP4
 - [x] 37 种语言，瓜拉尼语排第二；乐队音乐；离线；匿名统计
-- [x] 轻量 Forma 式体素 ON/OFF：粘贴 API 即开始对局，每个 API 都是带用户名代码和独特个性的玩家，侧栏根据书本发梦呓
+- [x] 轻量 Forma 式体素 ON/OFF：开启 IA Labs 后，每个 API 都是玩家，有用户代码和独特个性；只粘贴密钥不会打开任何东西
 - [x] 对局日报：每个 API 的游玩时间和个性，按天汇总，只存在设备上
 - [x] 漂浮气泡 💬 直播 AI 主体化；科学参考与 FOSS 在路线图中说明
 - [x] API 作为 Minecraft 主播，关闭直播按钮，Adamastor 示例（卡蒙斯，公有领域）
 - [x] API 哈希创建世界（提供商+代码，永不用密钥）· 上传教师参数（JSON/键=值）
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] 在 Android 上用真实密钥测试完整流程，从 PDF 到印刷成书
-- [ ] 仅在需要时才做 APK/TWA；仅当社区要求时才添加新功能
+- [x] 🧪 IA Labs — donate for more：实验功能每次打开都默认 OFF，即使粘贴 API；气泡里的“了解更多”有免费 API 示例（Gemini、Groq、OpenRouter、NVIDIA、Mistral：查看限额，密钥只在当前标签页）
+- [ ] 社区用真密钥测试完整流程，从 PDF 到印好的书，并在真机上安装桌面包
+- [ ] Android/iOS 继续用浏览器，不用安装；新功能只在社区要求时加
 
 ## 文档
 
@@ -157,7 +182,6 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 - **官方开放 RPG SRD:** 一个地方汇集官方开放 SRD：D&D（CC BY 4.0）、Pathfinder/Starfinder（ORC）、Fate、Blades in the Dark、Ironsworn 和 Cairn。打开官方来源，复制片段并存为参考——低于官方书籍和术语表，它们说了算。Savage Worlds 没有开放 SRD：只有 Pinnacle 的粉丝许可，不得复制书籍；请上传你的 SWADE。 Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **验证-修复循环：**审计术语表与一致性，只修复失败之处（先免费本地修复；AI 只处理有问题的部分，用你的密钥），再次审计直至通过或达到上限；按部分进度板：待处理、翻译中、审计/修复中、完成。 代理屏幕：进度条和实时变化的文档，包含您的 AI 的规划、翻译、审核和修正角色。 部分看板以列呈现，附按页数的时间轴与每个角色的工作量。
 - [变更与版本](CHANGELOG.md)
-- [README.nfo](README.nfo) 和 [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo)，黑客团体风格，带 ASCII 的 Patreon 二维码
 
 ## 许可证
 
@@ -177,16 +201,7 @@ MIT。见 [LICENSE](LICENSE)。
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 致谢所咨询的人工智能
 

@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Klik her for live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Ikon for RPG-bogoversætteren: det grønne tal 4 fra Rubik's Cube Human Rights" width="96">
 
-**Anon, lige til sagen:** åbn [live-demoen](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), test den på Android med din rigtige nøgle — ingen tilmelding, ingen installation, nøglen bliver kun i denne fane. Gik den i stykker? Åbn en sag med enheden og trinnet, hvor den stoppede.
+**Oversætter RPG-bøger (PDF), manga, tegneserier og undertekster i browseren. En PDF går ind, en oversat bog kommer ud klar til at printe.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 sprog · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Brug den nu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Upload bogen (PDF, manga eller undertekster) og, hvis du har dem, ordliste/referencer.
+2. Indsæt din AI-nøgle — den bliver kun i denne fane — og vælg sproget.
+3. Tryk på Oversæt og download den oversatte bog.
+
+[Download til computeren (skrivebord)](desktop/README.md) · [Dokumentation](docs/README.md) · [Køreplan](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Offentlig statistik](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Bandets websted](https://humanrights.bio.link/)
+
+| Platform | Sådan bruger du den |
+|---|---|
+| Web · Android · iOS | i browseren, uden at installere |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | ude: den har intet netværk |
+
+Softwaren er klar. Fællesskab: test den og fortæl, hvad der gik i stykker (enhed + trinnet, hvor den stoppede). Donér på https://www.patreon.com/c/rubikscubehumanrights — AI'en koster to klaverer om måneden. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Detaljer: manifest, sådan virker det, køreplan og krediteringer</summary>
+
+<div align="center">
 [Version uden historie: hver funktion forklaret direkte, med Sovjetunionen-knappen til sidst til den fungerende version](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: nuværende status, fællesskabstest og tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Guidet agentskole-konnektor: på første side slår du skolen til og indsætter den anden nøgle — den billige AI oversætter, den stærke retter kun det, revisionen peger på, uden at åbne et andet site.
+Valgfri agentskole, slukket som standard: på første side tænder du skolen og indsætter den anden nøgle: den billige AI oversætter, den stærke retter kun det, revisionen peger på, uden at åbne en anden side.
 
 ---
 
-Open-source HTML-site/PWA, der oversætter RPG-bøger i telefonens browser: personen lægger PDF'en ind, vælger et hvilket som helst sprog og får bogen oversat til at printe og stå imod kolonialismen. Udgivet på GitHub Pages, uden at installere noget. Hensigten er at befri folk.
+Open-source HTML-websted/PWA, der oversætter RPG-bøger, manga, tegneserier og undertekster i browseren, på telefon eller computer: personen lægger PDF'en ind, vælger ethvert sprog og får den oversatte bog ud til at printe og møde kolonialismen. Udgivet på GitHub Pages, uden at installere noget; nuværende version `labs41`, 37 sprog. Hensigten er at befri folk.
 
 > lavet af guca0, Rubik's Cube Human Rights, Claude, Muse og Google AI.
 > Brug din AI til at oversætte RPG og ikke til at lave korruptionsordninger.
@@ -56,32 +79,22 @@ Psykologien i dette er kendt: at tale kolonisatorens sprog, som om man dermed ko
 
 ## Sådan virker det
 
-Besøget er en ejendomsmæglerrundvisning, der aldrig har fundet sted: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse og andre AI’er klemt sammen i en middelklasselejlighed i Moema, stirrende på skærmen, som om de så ind i en anden dimension. Det er åbenlys fiktion, et AI-genereret billede — ingen her er et rigtigt foto eller et historisk møde, og ingen forherliger kriminalitet eller vold. Der er fem skærme, med en figur, der taler på hver, og en sjette scene kun til Statistikken. Scenerne bevæger sig langsomt, i loop, som de der lofi-videoer: tryk på skærmen, hvis du vil sætte dem på pause. I baggrunden spiller bandet, fra deres tre seneste album Carnaval 2027, og springer numre under to minutter over, fordi et kort nummer ikke giver royalties. Musikken starter lydløs — browserens regel, ikke vores — og får lyd ved første tryk, uden at stoppe eller skifte nummer, når du skifter skærm. Og de opslagsbøger, du allerede har uploadet, bliver på din egen enhed, i et lokalt bibliotek med søgning: ved næste oversættelse bruger du dem igen uden at uploade det hele forfra, eksporterer dem for at gemme dem og sletter dem, når du vil. Intet af det forlader din telefon. Bare en ærlig advarsel: hvis du rydder sidens data, ryger biblioteket med — eksporter det først. Og du kan også lære her: vælg Lær med bogen, sig emnet eller upload bogen, og din AI finder først ud af, hvor din forståelse stopper, og underviser derefter trin for trin — du forudsiger, den forklarer, du tjekker — med separat øvelse og en graf over det, du har lært, gemt på din enhed, så du kan eksportere den og fortsætte senere. Og arbejdet går ikke tabt: oversættelseshukommelsen og stedet, hvor du stoppede, bliver på din enhed, med gennemgang side om side, så du kan redigere og eksportere igen, en levende ordliste, der viser, hvor hvert udtryk optræder, og kontrol af tal, navne og udtryk, før du printer. Under fanen Lær kommer det, du har lært, tilbage til repetition på det helt rigtige tidspunkt, grafen bliver til et klikbart kort, en henvisning åbner passagen på siden, flashcards kan eksporteres, så du kan øve dig andre steder, prøvetilstanden giver karakter kapitel for kapitel, du kan lære på et andet sprog og fortsætte, hvor du slap — det hele gemmes kun på din enhed. Og du kan udveksle oversættelseshukommelse og ordliste med andre værktøjer i XLIFF, TMX og TBX — uden at svække ordlisten: den officielle bog bestemmer stadig. Repetitionen bruger FSRS, biblioteket søger efter betydning direkte på din enhed, og lokal AI, Whisper-transskription og Kokoro-stemmen er valgfrie: en model hentes kun, hvis du trykker, og størrelsen vises på forhånd. Manga, tegneserier og undertekster har fået deres eget værksted: et redigerbart taleboblekort med rækkefølge og position, en tegneserieskrifttype, oprydning i farven omkring, en ordliste over navne og lydord, der styrer arbejdet, gennemgang side om side ved at trække rækkefølgen, CBZ med metadata og forside; undertekster flytter synkroniseringen, retter overlap og varighed, tjekker læsehastigheden pr. sekund, gemmer taler og ASS-stil, transskriberer med lokal Whisper og gennemgås sammen med videoen — det hele på enheden. Du kan læse EPUB, MOBI og CBZ lige her med foliate-js, som først hentes, når du åbner en bog; biblioteket har fået lokal statisk søgning a la Pagefind, en lille mangaside får en let Lanczos-opskalering, og manga-ocr på 117 MB er kun en mulighed med advarsel, aldrig standarden. Og nu kan du læse ved at trykke på et ord (ordlisten svarer først), annotere et afsnit og sende noterne til AI'en, så den retter alt på én gang, ordlisten bliver bogens ordbog med eksempler fra bogen selv, et A4-hæfte på begge sider kommer ud med indbindingsmargen, hele projektet rejser i én fil, offentlig brasiliansk lovgivning kommer ind som verificerbar reference under den officielle bog og ordlisten, der er skrifttype til ordblindhed, høj kontrast og grænsefladestemme, og siden gemt på enheden åbner virkelig offline. Lær fik en målsti, eksempel fra bogen selv, fejl der bliver til lektion, resumé på 1 side pr. kapitel, spørg kun med citat og fremskridt pr. kapitel og dagens repetition. Og Lær tegner nu begrebs kortet og bogens forløb som et diagram, der kan eksporteres i SVG og PNG, genereret på enheden. Sitet åbner på systemsproget, med sin egen oversættelse på 37 sprog — også versionen uden historie — og Google Translate træder kun til som reserve, hvis sproget falder uden for de 37. På Android i portræt dækker intet teksten: overførselsbjælken bliver i sidens flow, foldet sammen i en stor knap, med rulning og kompakt sidefod.
+Det er enkelt: du uploader filen, din AI oversætter den, og bogen kommer tilbage på det andet sprog, klar til at printe. Kun filen, du uploader, kommer ind: ingen bøger downloadet fra links, Scribd eller Drive.
 
-- Kun én mulighed øverst: **“Jeg føler mig heldig”**. Kun overførsel — ingen Scribd, Drive eller link. Personen sender filerne, markerer hver enkelt i den flydende bjælke som **Oversæt** eller **Reference**, vælger ethvert frit skrevet sprog — også et lidet kendt oprindeligt sprog; forslag: portugisisk, japansk, engelsk, spansk — og trykker på knappen.
-- På Android begynder overførselsbjælken foldet sammen for ikke at dække skærmen. Anbefalede grænser: 20 MB til at oversætte, 10 MB referencer og 30 MB i alt, fjernelige på en bedre computer; derover kan hukommelsen mangle, så oversæt i dele. Simpel forside: upload af bog, ordliste/referencer, nøgle, sprog og én enkelt knap; resten bor i Flere muligheder. Referencer læses kun som tekst, så Android ikke løber tør for hukommelse.
-- Metode med kilder: originaler og eksisterende officielle oversættelser er den eneste kilde til terminologi, aldrig opfind et udtryk. Til et SWADE-modul kommer for eksempel grundbogen, ledsagebøgerne og resten af den allerede oversatte serie ind — hvor en ordliste strider mod den officielle bog (SWADE Edição Aventura PT-BR), gælder bogen. Ordlister fra fora kommer ind som spor, under den officielle bog.
-- Appen udtrækker side for side i browseren, bygger ordlisten fra referencerne og fra officielle/åbne kilder, oversætter i dele med oprindelse udtryk for udtryk, reviderer, ensretter mellem kapitler og laver den **afsluttende overensstemmelseskontrol**, før teksten sættes tilbage (for eksempel bliver “seu Tensão Máxima” til “sua Tensão Máxima”; “Canhão de Trilho Média” → “Canhão de Trilho Médio”). Mekanikken kører lokalt; oversættelsen kommer fra personens AI.
+1. **Upload bogen.** PDF, manga eller undertekster. Hvis du har en ordliste eller allerede oversatte referencebøger, så upload dem også: det er valgfrit, men det er dem, der bestemmer termerne.
+2. **Indsæt din AI-nøgle.** Det er nøglen til din egen konto, og den bliver kun i denne browserfane: den gemmes ikke. Du skal ikke vælge firmaet: siden genkender det på nøglens form.
+3. **Vælg sproget.** Ethvert sprog, skrevet frit, også et lidt kendt oprindeligt sprog.
+4. **Tryk på én eneste knap: »Oversæt — bogen kommer ud på det andet sprog«.** Siden læser filen side for side, oversætter i dele og viser fremgangen. Du skal ikke gøre andet.
 
-### Tilstande
+Termer opfindes aldrig: hvis den officielle oversatte bog eller ordlisten allerede har det rigtige ord, er det det ord, der gælder, fra bogens start til slut. Når oversættelsen er færdig, kontrollerer siden resultatet og sender kun delene med problemer tilbage til AI'en at rette. Det, der allerede er rigtigt, bliver, som det er.
 
-**Hvad den oversætter:** rollespilsbøger i PDF, manga, tegneserier og undertekster (SRT, VTT og ASS).
+Du downloader den oversatte bog som PDF sat op side for side, i originalens størrelse, klar til at printe. Hvis du vil, kommer den også som DOCX, EPUB, MOBI, HTML, Markdown (ZIP efter kapitler) og TXT, og du kan lytte til den som lydbog. Manga kommer tilbage som CBZ og PDF; undertekster kommer tilbage i samme format med tiderne urørte.
 
-- **Bog:** opsætning side for side i originalens størrelse og sidetal, spalter opdaget fra geometrien (1, 2 eller 3), indlejret kunst udtrukket og sat tilbage på plads, titler, lister, bokse og tabeller som blokke, skrift tilpasset pr. side uden overløb og kredit kun på kreditsiden. Standarden er lig med eller bedre end de håndopsatte bøger i dette projekt; hvor den forringes, advarer skærmen, og justeringsrapporten pr. side uddyber det — den lader aldrig, som om den er ens.
-- **Ægte bog:** originalskriften udtrukket fra PDF'en og genindlejret, når det er muligt (ellers kortlagt, og rapporten siger hvilket), tekst over kunst/omslag på plads, orddeling og lige marginer på målsproget, initial, streg, sidehoved og sidetal i den opdagede stil, originalens marginer og titelfarve, tabeller i de opdagede bredder, fodnoter, klikbar indholdsfortegnelse/register og krydshenvisninger med genberegnede tal, PDF-bogmærker og metadata samt automatisk visuel kontrol side for side med afvigelser markeret i rapporten.
-- **Manga:** billeder eller CBZ markeret Oversæt går gennem OCR i browseren, talebobler læst fra højre til venstre, oversættelse i partier og tegning tilbage; ud kommer CBZ + PDF + rapport. Manga, der allerede er oversat til engelsk, forbliver højre→venstre: vælg Manga på læsekontakten, fordi automatikken efter sprog kan tage fejl. I batch kommer flere kapitler ind på én gang: køen oversætter kapitel for kapitel, downloader hver CBZ, når den er klar, genbruger gentagne talebobler uden at bruge nøglen igen, og et kapitel, der fejler, vælter ikke resten. Biblioteket accepterer den samme bog på begge sprog i par: de justerede afsnit bliver til oversættelseshukommelse, og de gentagne termer bliver til en ordliste, så den nye oversættelse fødes af den officielle oversættelse, du allerede har. Køen klarer et stort bibliotek — tusind kapitler eller flere bøger — ved at gemme det, der allerede er klar, på enheden: luk fanen, kom tilbage og fortsæt, hvor du slap, uden at oversætte det, der allerede er færdigt, igen.
-- **Vestlig tegneserie:** læsning fra venstre til højre og taleboblens baggrundsfarve prøvet fra originalen — gul fortælleboks forbliver gul, mørk baggrund får hvid tekst. Manga og tegneserie eksisterer side om side; kontakten er Automatisk (japansk = manga, resten = tegneserie; med sprog på opdagelse, skriftprøve på første side: kana/kanji = manga, latinsk = tegneserie) eller manuel, og det manuelle valg bestemmer altid.
-- I begge omskrives talen i taleboblen, men den **i scenen tegnede lydord slettes ikke og dækkes ikke**: kunst intakt, lille note med stjerne ved siden af og oversættelse nederst på siden.
-- **Undertekster:** SRT, VTT eller ASS/SSA markeret Oversæt, replik for replik i partier med sammenhæng, tider og rækkefølge intakte, hovedstile og -mærker bevaret, op til 2 korte linjer pr. replik, afsluttende overensstemmelse og uddata i samme format + rapport.
-
-### Eksportér og lyt
-
-- **Eksportér bogen som:** opsat PDF, DOCX, EPUB, MOBI, HTML, Markdown-ZIP (hel bog delt i kapitler, rapporter, oprindelse, justering og projekt til at genoptage) og TXT — valgt på den afsluttende skærm, alle fra samme dokument, indlejret kunst med.
-- **Lydbog:** synlig på den afsluttende skærm ved siden af eksporten, selv før oversættelse; bagefter læser den den oversatte bog i kapitler med apparatets stemmer — lytte, pause, fortsætte, skifte kapitel, hastighed, tonehøjde og fortællermanuskript i Markdown/TXT. ⚠ Advarsel på skærmen: læsningen bruger dit apparats stemme; nedhentning af MP3 kun med TTS-tjeneste og din egen nøgle — browseren laver ikke lydfilen.
+Resten er valgfrit: agentskolen og IA Labs starter slukket, og baggrundsmusik og omslag slukkes i sidefoden. Intet af det står i vejen for oversættelsen. Vil du kun have den oversatte bog, så gør de fire trin ovenfor, og du er færdig. Detaljen om hver funktion står i [docs/README.md](docs/README.md).
 
 ## AI-muligheder
 
-På AI-skærmen er der kun knapperne Gemini, Claude, ChatGPT, IBM Watson, NVIDIA og Muse, som åbner i samme fane (at gå tilbage vender tilbage til den visuelle roman), og “Jeg er allerede logget ind, fortsæt”. At logge ind alene automatiserer intet i personens AI: det automatiske forløb har brug for hendes **egen API-nøgle**, i den avancerede mulighed på samme skærm. Motoren accepterer også udbydere, der er forenelige med OpenAI, og lokal AI på netværket (Ollama/LM Studio). Hver mulighed får samme pakke — metode, ordliste, forbudte udtryk, sidemærker og uddataformat — og svaret kontrolleres, før delen accepteres.
+Kun én nøgle: indsæt din API-nøgle, og firmaet opdages på nøglens form, uden vælger: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, lokal Ollama eller OpenAI-kompatibel API. Watson åbner feltet Project ID og Cloudflare åbner feltet Account ID, ved siden af nøglen og kun i denne fane. At logge ind på AI'en via chat er valgfrit og automatiserer intet: den automatiske runde har brug for din nøgle. Hver mulighed får samme pakke — metode, ordliste, forbudte termer, sidemarkører og outputformat — og svaret kontrolleres, før delen accepteres.
 
 ## API til anden software
 
@@ -106,6 +119,9 @@ Det er ikke enhver PDF med samme kvalitet.
 - Har brug for OCR: scannet PDF eller kun billede; OCR og gruppering af talebobler er heuristiske, og tekst over kunst kræver kontrol gennem rapporten.
 - Lover ikke ens: formler, kode, kontrakt med underskrift/stempel, PDF med adgangskode, formularfelter og kunst med indlejret tekst.
 - Fuldstændigt automatisk forløb endnu uden test fra ende til ende med virkelig API-nøgle, og OCR/lydbog uden levende test på forfatterens Android.
+- At installere skrivebordspakkerne på en rigtig maskine og oversætte en rigtig bog med en rigtig nøgle er fællesskabets tests: softwaren er klar til at teste, og den test er endnu ikke lavet af forfatteren.
+- Løse skrivebordspakker, uden APT/OBS-arkiv og uden Windows/Apple-signatur: systemet kan bede om bekræftelse for at åbne dem.
+- Omkring 30 tilfælde gennemlæst af en taler venter stadig på kvalitetsvurderingen; uden dem gemmes ingen baseline.
 
 ## Rettigheder og kilder
 
@@ -119,7 +135,7 @@ Hvis siden falder, genoffentliggøres projektet fra en sikkerhedskopi af arkivet
 
 ## Baggrundskampen, forklaret
 
-- **Automatisk, uden ekstra knap:** når du tilføjer bogen, starter kampen af sig selv bag grænsefladen, mens oversættelsen skrider frem; oversættelsens virkelige fremskridt rejser værket, lag for lag, og ventetiden foregiver aldrig fremskridt.
+- **Valgfri og slukket som standard:** kampen kører kun med IA Labs tændt; at indsætte nøglen eller uploade bogen tænder intet. Tændt løfter den virkelige oversættelsesfremgang værket, lag for lag, og ventetiden foregiver aldrig fremgang.
 - **Bog påkrævet:** uden bog starter kampen ikke. Hvert lag bygges af en af skolens 11 agenter og citerer et uddrag fra bogen, så seerne kan se, hvad de forstod af den.
 - **De bygger og taler sammen:** bygningen, verdenen eller monumentet rejser sig med positiv forstærkning ved hvert lag; mellem delene taler de sammen med let humor. Det er en lokal iscenesættelse: intet ekstra AI-kald og intet forbrug af din nøgle. Hver AI siger sin unikke sessionskode, hver gang den taler.
 - **Kamera og feedback:** filmindstillinger, kredsløb, kran, nærbillede, udsigt oppefra, isometrisk overblik og flue; seerne giver 💚/👎, og den forstærkede indstilling dukker mere op i de næste genafspilninger, kun på denne enhed.
@@ -128,9 +144,18 @@ Hvis siden falder, genoffentliggøres projektet fra en sikkerhedskopi af arkivet
 
 ## Versioner og ændringer
 
-Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metode, visuel roman om Gedemanden, ren omskrivning kun med overførsel, overførselsbjælke på Android, Google Oversæt i grænsefladen, README'er på 33 sprog, kolonialt manifest, overensstemmelseskontrol, manga, tegneserie, undertekster, eneste opsætning uden lapperier, eksport i ethvert format og lydbog. Fuldstændig historie, fra de virkelige commits, i [CHANGELOG.md](CHANGELOG.md).
+Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig API, Savage Worlds-metode, visuel roman om Gedemanden, ren omskrivning kun med overførsel, overførselsbjælke på Android, Google Oversæt i grænsefladen, README'er på 37 sprog, kolonialt manifest, overensstemmelseskontrol, manga, tegneserie, undertekster, eneste opsætning uden lapperier, eksport i ethvert format og lydbog. Fuldstændig historie, fra de virkelige commits, i [CHANGELOG.md](CHANGELOG.md). I dag er siden på version `labs41`, med grænseflade og README'er på de 37 sprog.
 
 ## Køreplan
+
+- [x] 1/4 ✓ ordliste
+- [x] 2/4 ✓ opsætning/tryk · bulk · bibliotek
+- [x] 3/4 ✓ agentskole · Lær · SRD
+- [x] 4/4 ✓ 37 sprog
+- [x] 5 ✓ guerilla: rotation · patch · hygiejne · kalibrering
+- [x] 6 ✓ offline · tabeller · bogblok · omslag · korrekturlæser · beslægtede ord
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] Første side KISS: bog, ordliste/referencer, nøgle, sprog, én knap; resten under Flere indstillinger
 - [x] Bog/manga/tegneserie/undertekster med ordlisten i førersædet, tjek-ret-loop og endelig overensstemmelse
@@ -138,16 +163,16 @@ Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig A
 - [x] Bulk af manga og bøger, tosproget bibliotek i par, genoptagelig kø
 - [x] Lær med bogen, lokalt bibliotek, hukommelse, gennemgang side om side, åbne SRDs
 - [x] Valgfri agentskole: eleven oversætter, læreren retter; NVIDIA og Watson i nøglen
-- [x] Automatisk baggrundskamp med obligatorisk bog, unik kode pr. AI, genudsendelser og MP4
+- [x] Valgfri baggrundskamp (IA Labs tændt), med obligatorisk bog, unik kode pr. AI, genafspilninger og MP4
 - [x] 37 sprog, guarani som nummer to; bandets musik; offline; anonym statistik
-- [x] Let Forma-agtig voxel ON/OFF: indsæt API og kampen starter, hver API er spiller med brugerkode og unik personlighed, sidepanel fabler fra bogen
+- [x] Let Forma-agtig voxel ON/OFF: med IA Labs tændt er hver API spiller med brugerkode og unik personlighed; at indsætte nøglen alene tænder intet
 - [x] Kampens daglige: spilletid pr. API og dens personlighed, summeret pr. dag og kun gemt på enheden
 - [x] Svævende boble 💬 med streaming af AI'erne der subjektiverer; videnskabelige referencer og FOSS forklaret i roadmap
 - [x] API'er som Minecraft-streamere, sluk-stream-knap, Adamastor-eksempel (Camões, public domain)
 - [x] API-hash skaber verden (udbyder+kode, aldrig nøglen) · upload af lærerparametre (JSON/nøgle=værdi)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Test en hel runde med en rigtig nøgle på Android, fra PDF til trykt bog
-- [ ] APK/TWA kun hvis nødvendigt; ny funktion kun hvis fællesskabet beder om den
+- [x] 🧪 IA Labs — donate for more: det eksperimentelle starter OFF ved hver åbning, også når API'en indsættes; Læs mere i boblen med eksempler på gratis API'er (Gemini, Groq, OpenRouter, NVIDIA, Mistral: tjek grænsen, nøgle kun i denne fane)
+- [ ] Fællesskabet tester den fulde runde med en rigtig nøgle, fra PDF til trykt bog, og installerer skrivebordspakkerne på en rigtig maskine
+- [ ] Android/iOS bliver i browseren, uden at installere; ny funktion kun hvis fællesskabet beder om det
 
 ## Dokumentation
 
@@ -157,7 +182,6 @@ Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig A
 - **Officielle åbne RPG-SRD'er:** Ét sted med de officielle åbne SRD'er: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn og Cairn. Åbn den officielle kilde, kopiér uddraget og gem det som reference — under den officielle bog og ordlisten, som bestemmer. Savage Worlds har ingen åben SRD: kun Pinnacles fanlicens, uden at gengive bogen; upload din SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Verificér-og-ret-løkke:** reviderer ordliste og overensstemmelse, retter kun det, der fejlede (gratis lokal rettelse først; AI kun på dele med problemer, med din nøgle) og reviderer igen, til det består eller rammer grænsen; fremskridtstavle pr. del: afventer, oversætter, reviderer/retter, færdig. Agentskærm: fremskridtslinje og dokument, der ændrer sig i realtid, med din AI's roller: at planlægge, oversætte, revidere og rette. Del-tavle i kolonner, med tidslinje efter sider og hver rolles arbejdsbyrde.
 - [Ændringer og versioner](CHANGELOG.md)
-- [README.nfo](README.nfo) og [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stil som piratgruppe, med Patreon-QR i ASCII
 
 ## Licens
 
@@ -177,16 +201,7 @@ Jazzband, der laver CARNAVAL-musik og RPG LET'S PLAY-malebøger — mangaserie p
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Tak til de konsulterede AI'er
 

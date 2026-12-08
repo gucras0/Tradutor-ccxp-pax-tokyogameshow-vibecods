@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Canlı nümayiş üçün bura klikləyin](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="RPG Kitab Tərcüməçisinin nişanı: Rubik's Cube Human Rights-in yaşıl 4 rəqəmi" width="96">
 
-**Anon, birbaşa mətləbə:** [canlı demonu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) aç, Android-də əsl açarınla yoxla — qeydiyyatsız, quraşdırmasız, açar yalnız bu tabda qalır. Sındı? Cihazı və dayandığı addımı yazıb bilet aç.
+**RPG kitablarını (PDF), manqanı, komiksləri və subtitrləri brauzerdə tərcümə edir. PDF girir, tərcümə olunmuş kitab çap üçün hazır çıxır.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ İndi istifadə et](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Kitabı yüklə (PDF, manqa və ya subtitr) və varsa, lüğət/istinadları da.
+2. Süni intellekt açarını yapışdır — yalnız bu tabda qalır — və dili seç.
+3. «Tərcümə et» düyməsini bas və tərcümə olunmuş kitabı endir.
+
+[Kompüter üçün endir (masaüstü)](desktop/README.md) · [Sənədlər](docs/README.md) · [Yol xəritəsi](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Açıq statistika](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Qrupun saytı](https://humanrights.bio.link/)
+
+| Platforma | Necə istifadə etməli |
+|---|---|
+| Web · Android · iOS | brauzerdə, quraşdırmadan |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | kənarda: şəbəkəsi yoxdur |
+
+Proqram hazırdır. İcma: yoxlayın və nəyin sındığını deyin (cihaz + dayandığı addım). İanə edin: https://www.patreon.com/c/rubikscubehumanrights — süni intellekt ayda iki royal pianoya başa gəlir. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Təfərrüat: manifest, necə işləyir, yol xəritəsi və kreditlər</summary>
+
+<div align="center">
 [Hekayəsiz versiya: hər funksiya birbaşa izah olunur, sonda Sovet İttifaqı düyməsi işlək versiyaya aparır](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: cari vəziyyət, icma testi və tikətlər](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Agentlər məktəbinin rəhbərli konnektoru: ilk səhifədə məktəbi qoşun və ikinci açarı yapışdırın — ucuz Sİ tərcümə edir, güclü yalnız auditin göstərdiyini düzəldir, başqa sayt açmadan.
+İstəyə bağlı agent məktəbi, standart olaraq sönülü: birinci səhifədə məktəbi aç və ikinci açarı yapışdır: ucuz süni intellekt tərcümə edir, güclü yalnız auditin göstərdiyini düzəldir, başqa sayt açmadan.
 
 ---
 
-Telefon brauzerində RPG kitablarını tərcümə edən açıq mənbəli HTML sayt/PWA: şəxs PDF-i yükləyir, istənilən dili seçir və çap etmək və müstəmləkəçiliklə üzləşmək üçün tərcümə olunmuş kitabı alır. GitHub Pages-də yayımlanır, heç nə quraşdırmaq lazım deyil. Məqsəd insanları azad etməkdir.
+Brauzerdə, telefonda və ya kompüterdə RPG kitablarını, manqanı, komiksləri və subtitrləri tərcümə edən açıq mənbəli HTML sayt/PWA: şəxs PDF-i qoyur, istənilən dili seçir və çap etmək və müstəmləkəçiliklə üzləşmək üçün tərcümə olunmuş kitabı alır. GitHub Pages-də yayımlanır, heç nə quraşdırmaq lazım deyil; cari versiya `labs41`, 37 dil. Məqsəd insanları azad etməkdir.
 
 > guca0, Rubik's Cube Human Rights, Claude, Muse və Google AI tərəfindən hazırlanıb.
 > Süni intellektinizdən RPG tərcümə etmək üçün istifadə edin, korrupsiya sxemləri qurmaq üçün yox.
@@ -56,32 +79,22 @@ Bunun psixologiyası məlumdur: müstəmləkəçinin dilində danışmaq, sanki 
 
 ## Necə işləyir
 
-Bu ziyarət heç vaxt mövcud olmamış bir daşınmaz əmlak turudur: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse və digər süni intellektlər Moemada orta təbəqəyə məxsus bir mənzilə sıxışıb ekrana başqa bir ölçüyə baxırmış kimi baxırlar. Bu, açıq-aşkar uydurmadır, süni intellektlə yaradılmış görüntüdür — burada nə real foto, nə də tarixi görüş var və heç kim cinayəti və ya zorakılığı tərifləmir. Beş ekran var, hər birində bir fiqur danışır, altıncı səhnə isə yalnız Statistikaya ayrılıb. Səhnələr həmin lofi videolardakı kimi yavaş-yavaş dövrə vuraraq hərəkət edir: fasilə vermək istəsəniz, ekrana toxunun. Arxa fonda qrupun son üç Carnaval 2027 albomundan mahnılar səslənir, iki dəqiqədən qısa treklər isə ötürülür, çünki qısa treklər royalti gətirmir. Musiqi səssiz başlayır — bu, bizim yox, brauzerin qaydasıdır — və ilk toxunuşda səs qazanır, siz ekranı dəyişəndə nə dayanır, nə də trek dəyişir. Artıq yüklədiyiniz istinad kitabları isə öz cihazınızda, axtarışı olan yerli kitabxanada saxlanılır: növbəti tərcümədə onları hər şeyi yenidən yükləmədən təkrar istifadə edə, saxlamaq üçün ixrac edə və istədiyiniz vaxt silə bilərsiniz. Bunların heç biri telefonunuzdan çıxmır. Yalnız dürüst bir xəbərdarlıq: saytın məlumatlarını təmizləsəniz, kitabxana da onlarla birlikdə gedəcək — əvvəlcədən ixrac edin. Və burada da öyrənə bilərsiniz: «Kitabla öyrən»i seçin, mövzunu deyin və ya kitabı yükləyin, süni intellektiniz əvvəlcə anlayışınızın harada dayandığını tapacaq, sonra addım-addım öyrədəcək — siz təxmin edirsiniz, o izah edir, siz yoxlayırsınız — ayrıca məşq və öyrəndiklərinizin qrafiki cihazınızda saxlanılır ki, ixrac edib sonra davam edəsiniz. İşiniz də itmir: tərcümə yaddaşı və dayandığınız yer cihazınızda qalır, redaktə edib yenidən ixrac etmək üçün yan-yana nəzərdən keçirmə, hər terminin harada keçdiyini göstərən canlı lüğət və çapdan əvvəl rəqəmlərin, adların və terminlərin yoxlanılması ilə. “Öyrən” bölməsində öyrəndikləriniz tam vaxtında təkrar üçün qayıdır, qraf kliklənə bilən xəritəyə çevrilir, sitat səhifədəki həmin yeri açır, fləş kartları başqa yerdə öyrənmək üçün ixrac etmək olur, imtahan rejimi hər fəsil üzrə qiymət verir, başqa dildə öyrənib qaldığınız yerdən davam edə bilərsiniz — hər şey yalnız cihazınızda saxlanılır. Və tərcümə yaddaşını və lüğəti XLIFF, TMX və TBX formatlarında başqa alətlərlə mübadilə etmək olar — lüğəti zəiflətmədən: rəsmi kitab yenə də həlledicidir. Təkrar FSRS-dən istifadə edir, kitabxana mənaya görə elə cihazın özündə axtarır, yerli süni intellekt, Whisper transkripsiyası və Kokoro səsi isə istəyə bağlıdır: model yalnız sən basanda yüklənir, ölçüsü də əvvəlcədən göstərilir. Manqa, komiks və subtitrlər öz emalatxanasını qazandı: sıra və mövqe ilə redaktə olunan danışıq balonları xəritəsi, komiks şrifti, ətrafdakı rənglə təmizləmə, adlar və onomatopeyalardan ibarət, işə rəhbərlik edən lüğət, sıranı sürükləyərək yan-yana yoxlama, metadata və üz qabığı ilə CBZ; subtitrlər sinxronluğu sürüşdürür, üst-üstə düşməni və müddəti düzəldir, saniyəlik oxu sürətini yoxlayır, danışanı və ASS üslubunu saxlayır, yerli Whisper ilə transkripsiya edir və video ilə birlikdə yoxlanılır — hamısı cihazda. EPUB, MOBI və CBZ-ni elə buradaca foliate-js ilə oxumaq olur, o da yalnız kitab açanda yüklənir; kitabxanaya Pagefind kimi yerli statik axtarış əlavə olundu, kiçik manqa səhifəsi yüngül Lanczos böyütməsi alır, 117 MB-lıq manga-ocr isə yalnız xəbərdarlıqla verilən seçimdir, heç vaxt standart deyil. Və indi sözə toxunaraq oxumaq olar (lüğət əvvəl cavab verir), bir hissəni qeyd edib qeydləri süni intellektə göndərmək olar ki, hamısını birdən düzəltsin, lüğət kitabın özündən nümunələrlə kitabın lüğətinə çevrilir, cild kənarı olan ikitərəfli A4 dəftər çıxır, bütün layihə bir faylda səyahət edir, Braziliyanın ictimai qanunvericiliyi rəsmi kitab və lüğətin altında yoxlanıla bilən istinad kimi daxil olur, disleksiya üçün şrift, yüksək kontrast və interfeys səsi var, cihazda saxlanan sayt həqiqətən oflayn açılır. Öyrənmək məqsəd cığırı, kitabın özündən nümunə, dərsə çevrilən səhv, fəsil üzrə 1 səhifəlik xülasə, yalnız sitatla sual və fəsil və gün təkrarı üzrə irəliləyiş qazandı. Və Öyrən indi anlayış xəritəsini və kitab axınını cihazda yaradılan, SVG və PNG kimi ixrac olunan diaqram kimi çəkir. Sayt sistem dilində açılır, 37 dildə öz tərcüməsi ilə — hekayəsiz versiya da — və Google Tərcümə yalnız dil 37-dən kənara çıxanda ehtiyat kimi qoşulur. Android-də portret rejimində heç nə mətni örtmür: yükləmə paneli səhifənin axınında qalır, böyük bir düyməyə yığılmış, sürüşdürmə və yığcam altbilgi ilə.
+Sadədir: faylı yükləyirsən, süni intellektin tərcümə edir və kitab o biri dildə, çap üçün hazır qayıdır. Yalnız yüklədiyin fayl girir: keçidlərdən, Scribd-dən və ya Drive-dan kitab endirmək yoxdur.
 
-- Yuxarıda yalnız bir seçim: **«Şanslıyam»**. Yalnız yükləmə — Scribd, Drive və ya keçid yoxdur. Şəxs faylları göndərir, hər birini üzən paneldə **Tərcümə et** və ya **İstinad** kimi işarələyir, sərbəst yazılan istənilən dili seçir — az tanınan yerli dil daxil olmaqla; təkliflər: portuqal, yapon, ingilis, ispan — və düyməni basır.
-- Android-də yükləmə paneli ekranı örtməmək üçün yığılmış başlayır. Tövsiyə olunan məhdudiyyətlər: tərcümə üçün 20 MB, istinadlar üçün 10 MB və cəmi 30 MB, daha yaxşı kompüterdə çıxarıla bilər; bundan artıq olarsa yaddaş çatmaya bilər, ona görə hissə-hissə tərcümə edin. Sadə ilk səhifə: kitab yükləmə, lüğət/istinadlar, açar, dil və tək düymə; qalanı Əlavə seçimlərdədir. İstinadlar yalnız mətn kimi oxunur ki, Android yaddaşsız qalmasın.
-- Mənbələrlə metod: orijinallar və mövcud rəsmi tərcümələr terminologiyanın yeganə mənbəyidir, termin uydurmaq yoxdur. Məsələn, SWADE modulu üçün əsas kitab, kompendiumlar və xəttin artıq tərcümə olunmuş qalanı daxil olur — qlossari rəsmi kitabla ziddiyyət təşkil edərsə (SWADE Edição Aventura PT-BR), kitab qalib gəlir. Forum qlossariləri rəsmi kitabdan aşağı ipucu kimi daxil olur.
-- Tətbiq brauzerdə səhifə-səhifə çıxarır, istinadlardan və rəsmi/açıq mənbələrdən qlossarini qurur, hissə-hissə termin-termin mənşə ilə tərcümə edir, audit edir, fəsillər arasında unifikasiya edir və mətni geri qoymazdan əvvəl **son uzlaşma yoxlamasını** edir (məsələn, «seu Tensão Máxima» «sua Tensão Máxima»; “Canhão de Trilho Média” → “Canhão de Trilho Médio” olur). Mexanika lokal işləyir; tərcümə şəxsin süni intellektindən gəlir.
+1. **Kitabı yüklə.** PDF, manqa və ya subtitr. Lüğətin və ya artıq tərcümə olunmuş istinad kitabların varsa, onları da yüklə: məcburi deyil, amma terminləri onlar müəyyən edir.
+2. **Süni intellekt açarını yapışdır.** Bu, öz hesabının açarıdır və yalnız bu brauzer tabında qalır: saxlanılmır. Şirkəti seçmək lazım deyil: sayt onu açarın formasından tanıyır.
+3. **Dili seç.** İstənilən dil, sərbəst yazılmış, az tanınan yerli dil də olar.
+4. **Tək bir düyməni bas: «Tərcümə et — kitab o biri dildə çıxır».** Sayt faylı səhifə-səhifə oxuyur, hissə-hissə tərcümə edir və gedişi göstərir. Başqa heç nə etmək lazım deyil.
 
-### Rejimlər
+Terminlər heç vaxt uydurulmur: rəsmi tərcümə olunmuş kitabda və ya lüğətdə düzgün söz artıq varsa, kitabın əvvəlindən sonuna qədər o söz keçərlidir. Tərcümə bitəndə sayt nəticəni yoxlayır və süni intellektə düzəltmək üçün yalnız problemli hissələri göndərir. Artıq düzgün olan olduğu kimi qalır.
 
-**Nəyi tərcümə edir:** PDF-də rol oyunu kitabları, manqa, komikslər və subtitrlər (SRT, VTT və ASS).
+Tərcümə olunmuş kitabı səhifə-səhifə tərtib olunmuş PDF kimi, originalın ölçüsündə, çap üçün hazır endirirsən. İstəsən, DOCX, EPUB, MOBI, HTML, Markdown (fəsillər üzrə ZIP) və TXT kimi də çıxır, audiokitab kimi də dinləyə bilərsən. Manqa CBZ və PDF kimi qayıdır; subtitrlər eyni formatda, vaxtlar toxunulmadan qayıdır.
 
-- **Kitab:** orijinalın ölçüsündə və səhifə sayında səhifə-səhifə tərtibat, həndəsədən aşkar edilən sütunlar (1, 2 və ya 3), daxili qrafika çıxarılıb yerinə qoyulur, başlıqlar, siyahılar, qutular və cədvəllər bloklar kimi, şrift daşmadan səhifə üzrə uyğunlaşdırılır və kredit yalnız kredit səhifəsində. Standart bu layihədə əl ilə tərtib olunmuş kitablara bərabərdir və ya onlardan yaxşıdır; keyfiyyət düşdüyü yerdə ekran xəbərdarlıq edir və səhifə-səhifə uyğunlaşdırma hesabatı təfərrüat verir — heç vaxt bərabər kimi göstərmir.
-- **Əsl kitab:** orijinal şrift PDF-dən çıxarılır və mümkün olduqda yenidən yerləşdirilir (əks halda uyğunlaşdırılır, hesabat hansının olduğunu deyir), mətn rəsm/üz qabığı üzərində öz yerində, hədəf dildə heca bölməsi və düzləndirmə, baş hərf, xətt, aşkar edilmiş üslubda başlıq və səhifə nömrəsi, orijinalın kənar boşluqları və başlıq rəngi, aşkar edilmiş enliklərdə cədvəllər, qeydlər, kliklənə bilən məzmun/göstərici və yenidən hesablanmış nömrələrlə çarpaz istinadlar, PDF əlfəcinləri və metadata, və hesabatda fərqlər qeyd olunmaqla səhifə-səhifə avtomatik vizual yoxlama.
-- **Manqa:** Tərcümə et kimi işarələnmiş şəkillər və ya CBZ brauzerdə OCR-dan keçir, balonlar sağdan sola oxunur, toplu tərcümə və geri çəkmə; CBZ + PDF + hesabat çıxır. İngilis dilinə artıq tərcümə olunmuş manqa sağdan→sola qalır: oxuma açarında Manqa seçin, çünki dilə görə avtomatik seçim səhv edə bilər. Toplu şəkildə bir neçə fəsil birdən daxil olur: növbə fəsilləri bir-bir tərcümə edir, hər CBZ-ni hazır olduqca yükləyir, təkrarlanan danışıq baloncuklarını açarı yenidən sərf etmədən təkrar istifadə edir və alınmayan fəsil qalanını pozmur. Kitabxana eyni kitabı hər iki dildə cüt kimi qəbul edir: uyğunlaşdırılmış hissələr tərcümə yaddaşına, təkrarlanan terminlər isə lüğətə çevrilir, beləliklə yeni tərcümə artıq sizdə olan rəsmi tərcümədən yaranır. Növbə böyük kitabxanaya dözür — min fəsil və ya bir neçə kitab — artıq hazır olanı cihazda saxlayır: vərəqi bağlayırsınız, qayıdırsınız və qaldığınız yerdən davam edirsiniz, artıq çıxanı yenidən tərcümə etmədən.
-- **Qərb komiksləri:** soldan sağa oxuma və balon fonunun rəngi orijinaldan götürülür — sarı nəql qutusu sarı qalır, tünd fon ağ mətn alır. Manqa və komikslər birgə mövcuddur; açar Avtomatik (yaponca = manqa, qalanı = komikslər; dil aşkarlamada olanda birinci səhifədə yazı yoxlaması: kana/kanci = manqa, latın = komikslər) və ya əl ilədir və əl seçimi həmişə qalib gəlir.
-- Hər ikisində danışıq balonda yenidən yazılır, lakin **səhnədə çəkilmiş onomatopeya silinmir və örtülmür**: qrafika toxunulmazdır, yanında ulduzcuq olan kiçik qeyd və səhifənin aşağısında tərcümə.
-- **Subtitrlər:** Tərcümə et kimi işarələnmiş SRT, VTT və ya ASS/SSA, replika-replika kontekstli partiyalarla, vaxtlar və ardıcıllıq toxunulmaz, əsas üslublar və teqlər qorunur, hər replika üçün 2 qısa sətirə qədər, son uzlaşma və eyni formatda çıxış + hesabat.
-
-### İxrac və dinləmə
-
-- **Kitabı ixrac edin:** tərtib olunmuş PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (fəsillərə bölünmüş bütün kitab, hesabatlar, mənşə, uyğunlaşdırma və davam etmək üçün layihə) və TXT — son ekranda seçilir, hamısı eyni sənəddən, daxili qrafika birlikdə.
-- **Audiokitab:** tərcümədən əvvəl də son ekranda ixracın yanında görünür; sonra tərcümə olunmuş kitabı cihazın səsləri ilə fəsillərlə oxuyur — dinləmək, fasilə, davam etmək, fəsil dəyişmək, sürət, ton və Markdown/TXT-də nəql ssenarisi. ⚠ Ekranda xəbərdarlıq: oxuma cihazınızın səsindən istifadə edir; MP3 yalnız TTS xidməti və öz açarınızla endirilə bilər — brauzer audio faylı yaratmır.
+Qalanı istəyə bağlıdır: agent məktəbi və IA Labs sönülü başlayır, fon musiqisi və üz qabıqları səhifənin altından söndürülür. Bunların heç biri tərcüməyə mane olmur. Yalnız tərcümə olunmuş kitabı istəyirsənsə, yuxarıdakı dörd addımı et və hazırdır. Hər funksiyanın təfərrüatı [docs/README.md](docs/README.md) faylındadır.
 
 ## Süni intellekt seçimləri
 
-Süni intellekt ekranında yalnız Gemini, Claude, ChatGPT, IBM Watson, NVIDIA və Muse düymələri var, eyni nişanda açılır (geri qayıtmaq vizual novellaya qaytarır), və «Artıq daxil olmuşam, davam et». Təkcə daxil olmaq şəxsin süni intellektinin içində heç nəyi avtomatlaşdırmır: avtomatik gediş onun **öz API açarını** tələb edir, eyni ekranın qabaqcıl seçimində. Mühərrik həmçinin OpenAI ilə uyğun təchizatçıları və şəbəkədə lokal süni intellekti (Ollama/LM Studio) qəbul edir. Hər seçim eyni paketi alır — metod, qlossari, qadağan olunmuş terminlər, səhifə işarələri və çıxış formatı — və cavab hissə qəbul edilməzdən əvvəl yoxlanılır.
+Tək bir açar: API açarını yapışdır və şirkət açarın formasından tanınır, seçicisiz: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, yerli Ollama və ya OpenAI ilə uyğun API. Watson Project ID sahəsini, Cloudflare Account ID sahəsini açır, açarın yanında və yalnız bu tabda. Süni intellektə çatla girmək istəyə bağlıdır və heç nəyi avtomatlaşdırmır: avtomatik gedişə açarın lazımdır. Hər seçim eyni paketi alır — metod, lüğət, qadağan terminlər, səhifə işarələri və çıxış formatı — cavab isə hissə qəbul edilməzdən əvvəl yoxlanılır.
 
 ## Digər proqram təminatı üçün API
 
@@ -106,6 +119,9 @@ Hər PDF eyni keyfiyyətdə deyil.
 - OCR lazımdır: skan edilmiş və ya yalnız şəkil PDF; OCR və balon qruplaşdırması evristikdir, qrafika üzərində mətn hesabatla yoxlama tələb edir.
 - Eyni vəd etmir: düsturlar, kod, imza/möhürlü müqavilə, parollu PDF, forma sahələri və daxili mətnli qrafika.
 - Tam avtomatik gediş hələ real API açarı ilə əvvəldən sona test olmadan, OCR/audiokitab isə müəllifin Android-ində canlı test olmadan.
+- Masaüstü paketləri əsl maşında quraşdırmaq və əsl kitabı əsl açarla tərcümə etmək icmanın testləridir: proqram test üçün hazırdır və bu testi müəllif hələ etməyib.
+- Ayrı masaüstü paketlər, APT/OBS anbarı olmadan və Windows/Apple imzası olmadan: sistem açmaq üçün təsdiq istəyə bilər.
+- Danışanın yoxladığı təxminən 30 hal keyfiyyət qiymətləndirməsini hələ gözləyir; onlarsız heç bir baza xətti saxlanılmır.
 
 ## Hüquqlar və mənbələr
 
@@ -119,7 +135,7 @@ Səhifə düşərsə, layihə repo ehtiyat nüsxəsindən yenidən yayımlanır:
 
 ## Arxa fonda oyun, izahı
 
-- **Avtomatik, əlavə düyməsiz:** kitabı əlavə edəndə tərcümə davam etdiyi müddətdə oyun interfeysin arxasında öz-özünə işə düşür; tərcümənin real irəliləyişi tikilini qat-qat yüksəldir və gözləmə heç vaxt irəliləyişi saxtalaşdırmır.
+- **İstəyə bağlı və standart olaraq sönülü:** oyun yalnız IA Labs açıq olanda gedir; açarı yapışdırmaq və ya kitabı yükləmək heç nəyi açmır. Açıq olanda tərcümənin əsl gedişi işi qat-qat qaldırır və gözləmə heç vaxt irəliləyiş kimi görünmür.
 - **Kitab məcburidir:** kitab olmadan oyun başlamır. Hər qatı məktəbin 11 agentindən biri qurur və kitabdan bir parça sitat gətirir ki, izləyən onların kitabdan nə başa düşdüyünü görsün.
 - **Onlar qurur və söhbət edirlər:** bina, dünya və ya abidə hər qatda müsbət möhkəmləndirmə ilə yüksəlir; hissələr arasında yüngül yumorla söhbət edirlər. Bu, yerli səhnələşdirmədir: əlavə süni intellekt çağırışı yoxdur və açarınızdan heç bir xərc çıxmır. Hər süni intellekt hər dəfə danışanda öz unikal sessiya kodunu deyir.
 - **Kamera və rəy:** kino planları, orbit, kran, yaxın plan, yuxarıdan görünüş, izometrik ümumi görünüş və milçək; izləyən 💚/👎 verir və möhkəmləndirilən plan növbəti təkrarlarda daha çox görünür, yalnız bu cihazda.
@@ -128,9 +144,18 @@ Səhifə düşərsə, layihə repo ehtiyat nüsxəsindən yenidən yayımlanır:
 
 ## Versiyalar və dəyişikliklər
 
-Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MVP, ictimai API, Savage Worlds metodu, Keçi Adam vizual novellası, yalnız yükləmə ilə təmiz yenidən yazma, Android-də yükləmə paneli, interfeysdə Google Tərcümə, 33 dildə README-lər, kolonial manifest, uzlaşma yoxlaması, manqa, komikslər, subtitrlər, müvəqqəti həllərsiz vahid tərtibat, istənilən formatda ixrac və audiokitab. Tam tarix, real təsdiqlərdən, [CHANGELOG.md](CHANGELOG.md)-dədir.
+Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MVP, ictimai API, Savage Worlds metodu, Keçi Adam vizual novellası, yalnız yükləmə ilə təmiz yenidən yazma, Android-də yükləmə paneli, interfeysdə Google Tərcümə, 37 dildə README-lər, kolonial manifest, uzlaşma yoxlaması, manqa, komikslər, subtitrlər, müvəqqəti həllərsiz vahid tərtibat, istənilən formatda ixrac və audiokitab. Tam tarix, real təsdiqlərdən, [CHANGELOG.md](CHANGELOG.md)-dədir. Bu gün sayt `labs41` versiyasındadır, interfeys və README-lər 37 dildə.
 
 ## Yol xəritəsi
+
+- [x] 1/4 ✓ lüğət
+- [x] 2/4 ✓ tərtibat/çap · bulk · kitabxana
+- [x] 3/4 ✓ agent məktəbi · Öyrən · SRD
+- [x] 4/4 ✓ 37 dil
+- [x] 5 ✓ partizanlıq: rotasiya · patch · gigiyena · kalibrləmə
+- [x] 6 ✓ oflayn · cədvəllər · kitab bloku · üz qabığı · korrektor · koqnatlar
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] KISS ilk səhifəsi: kitab, lüğət/istinadlar, açar, dil, bir düymə; qalanı Əlavə seçimlərdə
 - [x] Lüğətin rəhbərlik etdiyi kitab/manqa/komiks/altyazı, yoxla-düzəlt dövrü və son uzlaşma
@@ -138,16 +163,16 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 - [x] Manqa və kitabların bulk emalı, cütlü ikidilli kitabxana, davam etdirilə bilən növbə
 - [x] Kitabdan öyrənmək, yerli kitabxana, yaddaş, yan-yana nəzərdən keçirmə, açıq SRDs
 - [x] İstəyə bağlı agentlər məktəbi: şagird tərcümə edir, müəllim düzəldir; açarda NVIDIA və Watson
-- [x] Məcburi kitabla avtomatik arxa plan oyunu, hər süni intellekt üçün unikal kod, təkrarlar və MP4
+- [x] İstəyə bağlı arxa fon oyunu (IA Labs açıq), məcburi kitab, hər süni intellekt üçün unikal kod, təkrarlar və MP4 ilə
 - [x] 37 dil, quarani ikinci; qrupun musiqisi; oflayn; anonim statistika
-- [x] Yüngül Forma tipli voksel ON/OFF: API yapışdırmaq oyunu başladır, hər API istifadəçi-kodu və unikal şəxsiyyəti olan oyunçudur, yan panel kitabdan sayıqlayır
+- [x] Yüngül Forma tipli voksel ON/OFF: IA Labs açıq olanda hər API istifadəçi kodu və unikal şəxsiyyəti olan oyunçudur; açarı yapışdırmaq özü heç nəyi açmır
 - [x] Oyun gündəliyi: API üzrə oyun vaxtı və şəxsiyyəti, günə görə cəmlənir və yalnız cihazda saxlanılır
 - [x] Üzən qabarcıq 💬 subyektivləşən süni intellektlərin yayımı; elmi istinadlar və FOSS yol xəritəsində izah olunur
 - [x] API-lər Minecraft streamerləri kimi, yayımı söndür düyməsi, Adamastor nümunəsi (Camões, ictimai domen)
 - [x] API heşi dünyanı yaradır (provayder+kod, heç vaxt açar) · müəllim parametrləri yükləmə (JSON/açar=dəyər)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Android-də real açarla tam dövrü sınaqdan keçirmək, PDF-dən çap olunmuş kitaba qədər
-- [ ] APK/TWA yalnız lazım olsa; yeni funksiya yalnız icma istəsə
+- [x] 🧪 IA Labs — donate for more: eksperimental hər açılışda OFF başlayır, API yapışdırılanda da; Pulsuz API nümunələri ilə qabarcıqda daha çox öyrən (Gemini, Groq, OpenRouter, NVIDIA, Mistral: limiti yoxla, açar yalnız bu tabda)
+- [ ] İcma tam gedişi əsl açarla, PDF-dən çap olunmuş kitaba qədər test edir və masaüstü paketləri əsl maşında quraşdırır
+- [ ] Android/iOS brauzerdə qalır, quraşdırmadan; yeni funksiya yalnız icma istəyəndə
 
 ## Sənədlər
 
@@ -157,7 +182,6 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 - **Rəsmi açıq RPG SRD-ləri:** Rəsmi açıq SRD-lərin bir yeri: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn və Cairn. Rəsmi mənbəni açın, parçanı köçürüb istinad kimi saxlayın — rəsmi kitab və lüğətdən aşağıda, onlar hökm edir. Savage Worlds-un açıq SRD-si yoxdur: yalnız Pinnacle fan lisenziyası, kitabı çoxaltmadan; öz SWADE-nizi yükləyin. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Yoxla-düzəlt döngəsi:** lüğəti və uyğunluğu yoxlayır, yalnız uğursuz olanı düzəldir (əvvəl pulsuz yerli düzəliş; AI yalnız problemli hissələrdə, açarınla) və keçənə və ya həddə çatana qədər yenidən yoxlayır; hissə-hissə irəliləyiş lövhəsi: gözləyir, tərcümə olunur, yoxlanılır/düzəldilir, hazır. Agentlər ekranı: tərəqqi çubuğu və real vaxtda dəyişən sənəd, süni intellektinizin planlaşdırmaq, tərcümə etmək, audit etmək və düzəltmək rolları ilə. Hissə lövhəsi sütunlarda, səhifələrə görə vaxt xətti və hər rolun yükü ilə.
 - [Dəyişikliklər və versiyalar](CHANGELOG.md)
-- [README.nfo](README.nfo) və [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), haker qrupu üslubunda, ASCII-də Patreon QR ilə
 
 ## Lisenziya
 
@@ -177,16 +201,7 @@ KARNAVAL musiqisi və RPG LET'S PLAY rəngləmə kitabları edən caz qrupu — 
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Məsləhətləşilmiş süni intellektlərə təşəkkür
 

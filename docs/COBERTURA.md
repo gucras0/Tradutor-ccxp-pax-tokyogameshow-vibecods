@@ -11,7 +11,7 @@ avaliação com linha de base. Sem casos revisados, a língua é
 | Guarani (gn) | completa, 2ª no seletor | experimental até haver casos revisados | hifenização/puso/fontes testados; falta falante revisar casos |
 | Tupi (tup) | completa | experimental | grafia/NFC testados; falta corpus revisado |
 | Sumério (sux) | completa | experimental | transliteração testada; cuneiforme sob demanda |
-| Demais 33 línguas | completa | depende da IA da pessoa | sem conjunto revisado próprio ainda |
+| Demais 33 línguas (37 no total) | completa | depende da IA da pessoa | sem conjunto revisado próprio ainda |
 
 Regra: língua só sobe de "experimental" com casos `revisadoPor`
 preenchidos e nota registrada. Tradução de máquina é rascunho até

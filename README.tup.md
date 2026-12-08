@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Epyrõ ko'ápe ehecha hag̃ua ko'ãga](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Anga Kuatia RPG Mbohasahaba: papapy 4 hovy Rubik's Cube Human Rights rehegua" width="96">
 
-**Anon, nhe'enga añetépe:** eipe'a [a'anga oikobéba](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), eha'ã Android-pe nde mbokendaba añetéba ndive — jehaí'ỹre, ñemohendá'ỹre, mbokendaba opyta ko kuatiápe añónte. Oñembyaípa? Eipe'a peteĩ kuatia emombe'úbo mba'e tembiporu ha moõpa opyta.
+**Ombohasa kuatia RPG (PDF), manga, anga kuatia'í ha nhe'enga guýpe navegador pe. PDF oike, kuatia oîembohasába osẽ embopob hag̃ua.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 nhe'enga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Eipuru ko'áğa](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Emondo kuatia (PDF, manga térã nhe'enga guýpe) ha, rereko ramo, glossário/referência-kuéra.
+2. Emoî nde mbokendaba akanga'anga — opyta ko kuatiápe añó — ha eiporabo nhe'enga.
+3. Epyrõ Embohasa ha emboguejy kuatia oîembohasába.
+
+[Emboguejy computadora peg̃uarã (desktop)](desktop/README.md) · [Kuatia mombe'u](docs/README.md) · [Tape rechaukaba](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estadística opab peg̃uarã](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Banda renda ñanduti](https://humanrights.bio.link/)
+
+| Plataforma | Mba'éicha oîeipuru |
+|---|---|
+| Web · Android · iOS | eipuru navegador pe, emoînge'ỹme |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | okápe: ndoguerekói red |
+
+Mba'e apobaba oîma. Aty guasu: peha'ã ha pemombe'u mba'épa oîembyaí (tembiporu + paso moõpa opyta). Peme'ẽ pende jopói https://www.patreon.com/c/rubikscubehumanrights — akanga'anga orepy mokõi piano peteĩ îasy pe. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Mombe'u peteĩteĩ: manifesto, mba'éicha oîeapo, tape rechaukaba ha crédito-kuéra</summary>
+
+<div align="center">
 [Rechaukaba mombe'u'ỹme: peteĩteĩ mba'e apobaba oîemombe'úba îehegui, pyrõhaba união soviética rehegua pahápe ndive oho'bo rechaukaba mba'e apobaba pe](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Tape rechaukaba: ko'ãga reko, aty guasu a'angaba ha tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Mba'e apohara morombo'etaba mboîe'ahaba oîembo'eba: tenondé kuatia obá pe, emboîe'a morombo'etaba ha emoî mokõiha mbokendaba — akanga'anga repy'í ombohasa, atã omoatyrõ hesa'ỹijoba ohechaukába añó, oipe'a'ỹme ambue renda ñanduti.
+Morombo'etaba mboîe'ahaba ikatúba oîeipuru, ogue ñepyrũme: tenondé kuatiápe, emboîe'a mboîe'ahaba ha emoî mokõiha mbokendaba: akanga'anga repy'í ombohasa, atã omoatyrõ hesa'ỹijoba ohechaukába añó, oipe'a'ỹme ambue renda ñanduti.
 
 ---
 
-Renda ñanduti/PWA apobaba kuatia îepe'aba HTML pe ombohasába kuatia RPG mba'e'anga'í rechaukahaba pe: abá omoînge PDF, oiporabo oimeraẽ nhe'enga ha oîpysy kuatia oîembohasába embopob hag̃ua ha eñorairõ hag̃ua kolonialismo rehe. Oîemondóba GitHub Pages pe, mba'e emoînge'ỹme. Mba'e reipota oîkóba abá îepe'aba.
+Renda ñanduti/PWA apobaba kuatia îepe'aba HTML pe ombohasába kuatia RPG, manga, anga kuatia'í ha nhe'enga guýpe navegador pe, mba'e'anga'í rechaukahaba térã computadora pe: abá omoînge PDF, oiporabo oimeraẽ nhe'enga ha oîpysy kuatia oîembohasába embopob hag̃ua ha eñorairõ hag̃ua kolonialismo rehe. Oîemondóba GitHub Pages pe, mba'e emoînge'ỹme; versión ko'áğa `labs41`, 37 nhe'enga. Mba'e reipota oîkóba abá îepe'aba.
 
 > oîeapo guca0, Rubik's Cube Human Rights, Claude, Muse ha Google AI rehe.
 > Eiporu nde akanga'anga rembohasa hag̃ua RPG ha ani eapo mba'e ñemi ñorairõ rehegua.
@@ -56,32 +79,22 @@ Kóva akanga reko kuapaba oîekuaa: eñe'ẽ kolonizador nhe'enga ramo oîehecha
 
 ## Mba'éicha oîeapo
 
-Ñe'ẽ oĝuahẽba peteĩ oka rechauka araka'eve oî'ỹba: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse ha akanga'anga ambue oîemboîe'ába peteĩ oka mbytegua Moema pe, omañábo tobá'anga rehe ambue yby ramo. Mombe'u oîemoneĩba, anga akanga'anga oapóba — abá'ỹ ko'ápe ndaha'éi anga añete térã îoapyte ymaguara, ha abá'ỹ omboete mba'e ñemi térã ñorairõ. Peteĩ po tobá'anga, peteĩ abá oñe'ẽbo peteĩteĩ pe, ha peteĩ poteĩha anga Papaba peg̃uarã añó. Anga omongu'e kyre'ỹ'ỹme, oîebybo, pe video lofi ramo: epoko tobá'anga rehe reipota ramo emombita. Rire mboraheí aty opurahéi, mbohapy album pahaba Carnaval 2027 gui, ohasábo mboraheí mokõi ara'í gui mbykyvéba mboraheí mbyky nome'ẽi repy rehe. Mboraheí oñepyrũ kirirĩ — rechaukahaba tekó, ndaha'éi ore mba'e — ha oîpysy aybu tenondé pokoba pe, opyta'ỹme térã omboîeby'ỹme mboraheí remboîeby ramo tobá'anga. Ha kuatia rechaukaba remoîngéba ma opyta nde mba'e'anga pe, peteĩ kuatia renda ko renda pe sekaba ndive: mbohasaba oúba pe reiporu îeby remoînge'ỹme opab îeby, emondó emongatu hag̃ua ha embogueb reipota ramo. Mba'e kóva gui ndosẽi nde mba'e'anga'í gui. Peteĩ marandu añete añó: embopotí ramo renda ñanduti mba'e, kuatia renda oho hendive — emondó tenondé. Ha ikatu eîkuaa ko'ápe avei: eiporabo Eîkuaa kuatia ndive, emombe'u mba'e rehegua térã emoînge kuatia, ha nde akanga'anga tenondé oîohu mamópe nde kuapaba opyta, upéi ombo'e pyrõba pyrõba — nde remombe'u tenondé, ha'e omombe'u, nde rehesa'ỹijo — mba'e apobaba oîemboîe'a'ỹ ndive ha peteĩ mba'e reîkuaába îoapyte anga oîemongatúba nde mba'e'anga pe, emondó ha tenonde hag̃ua upéi. Ha mba'e-apobaba ndokañýi: mbohasaba mandu'aba ha eñepyrũ îeby opytahápe opyta nde mba'e'anga pe, hesa'ỹijoba ijykére ijykére emoatyrõ ha emondó îeby hag̃ua, nhe'enga renda oikovéba ohechaukábo mamópe peteĩteĩ nhe'enga'í oî ha papaba, tera ha nhe'enga'í hesa'ỹijoba embopob mboyve. Obá'í Eîkuaa pe, mba'e kuapaba oîekuaába oîeby hesa'ỹijoba pe ara añete pe, mba'e îoapyte anga oiko yby anga epokopyra, mombe'u kuatia oipe'a kuatia obá pehe'a, flashcards osẽ eîkuaa hag̃ua okápe, a'angaba reko ome'eng papaba kuatia pehe'a kuatia pehe'a, ikatu eîkuaa ambue nhe'enga pe ha tenonde opytahápe gui — opab oîemongatúba nde mba'e'anga pe añó. Ha ikatu emboîeby mandu'aba ha nhe'enga renda ambue mba'e apobaba ndive XLIFF, TMX ha TBX pe — nhe'enga renda omombarete'ỹme: kuatia oficial omboguata gueteri. Hesa'ỹijoba oiporu FSRS, kuatia renda osekab mba'e he'íse rehe mba'e'anga pe añete, ha akanga'anga ko renda pegua, Whisper kuatia apobaba ha Kokoro nhe'enga aybu nde porabopyra, ombojy rechaukaba repyrõ ramo añó, pohýiba marandu ndive. Mangá, comic ha nhe'enga guýpe oguereko apobaba renda îehegua: nhe'enga renda'í yby anga oîemoatyrõpyra tysýi ha renda ndive, anga kuatia'í kuatia anga, mbopotiba îere anga reko pe, tera ha onomatopeia nhe'enga renda omboguata'bo, hesa'ỹijoba ijykére ijykére embosyrýibo tysýi, CBZ mba'e mombe'u ha toba ndive; nhe'enga guýpe ombohasa ara îoapyte, omoatyrõ îoapyte ha ara, ohesa'ỹijo mongetaba peteĩ ara'í rehegua, omongatu oñe'ẽba ha ASS anga reko, okuatia Whisper ko renda pegua ndive ha ohesa'ỹijo video ndive — opab mba'e'anga pe. Ikatu emongeta EPUB, MOBI ha CBZ ko'ápe añete foliate-js ndive, ombojyba reipe'a ramo peteĩ kuatia añó; kuatia renda oguereko sekaba opytába ko renda pe Pagefind reko, kuatia obá mangá mbyky oguereko upscale Lanczos vevúi, ha manga-ocr 117 MB pegua porabopyra oîemombe'úba añó, araka'eve ndaha'éi ñepyrũ. Ha ko'ãga ikatu emongeta epokóbo nhe'enga'í rehe (nhe'enga renda omboîeby tenondé), ekuatia'í mombe'u pehe'a ha emondó kuatia'í mombe'u akanga'anga pe omoatyrõ hag̃ua peteĩ ñe'ẽme, nhe'enga renda oiko kuatia nhe'enga renda rechaukaba kuatia îehegui ndive, osẽ kuatia'í A4 tenonde ha rire îere emboîe'a hag̃ua ndive, mba'e-apobaba opab oho peteĩ kuatia pe añó, tekó Brasil pegua opab peg̃uarã oînge rechaukaba ehesa'ỹijopyra ramo kuatia oficial ha nhe'enga renda guýpe, oguereko kuatia anga dislexia peg̃uarã, anga reko îoavy atã ha tobá'anga nhe'enga aybu, ha renda ñanduti oîemongatúba mba'e'anga pe oîepe'a ñanduti'ỹme añete. Eîkuaa oguereko mba'e reipota oîkóba tape, rechaukaba kuatia îehegui, îaby oiko nhembo'e, mombe'u mbyky 1 kuatia obá peteĩteĩ kuatia pehe'a peg̃uarã, porandu mombe'u kuatia ndive añó ha tenondeba kuatia pehe'a kuatia pehe'a ha ara hesa'ỹijoba. Ha Eîkuaa ko'ãga okuatia anga mba'e kuapaba yby anga ha kuatia mba'e tysýi mba'e anga oîemondópyra ramo SVG ha PNG pe, oîeapóba mba'e'anga pe. Renda ñanduti oînge mba'e'anga nhe'enga pe, mbohasaba îehegua 37 nhe'enga pe — rechaukaba mombe'u'ỹme avei — ha Google Tradutor oînge mboîebyba ramo añó nhe'enga osẽ ramo 37 gui. Android pe yvate, mba'e nomo'ãi kuatia nhe'enga: moîngeba yvyra opyta renda ñanduti kuatia tysýi pe, oîemboîe'ába peteĩ pyrõhaba guasúpe, mba'e oho'ba ha guýpe mbyky ndive.
+Hasýnte: nde emondo archivo, nde akanga'anga ombohasa ha kuatia ojevy ambue nhe'enga pe, embopob hag̃ua. Oike archivo nde emondóba añó — ndaipóri kuatia ñemboguejy link, Scribd térã Drive gui.
 
-- Tenondé porabopyra: **Kuatia RPG / Mangá / Comic (anga kuatia'í) / Nhe'enga guýpe** — upépe gui mba'e oho pe reko peg̃uarã añó (moîngeba, kuatia nhe'enga, mongetaba tape ha osẽba añete; kuatia enduba kuatia pe añó). Pahápe, peteĩ porabopyra añó: **“Xe po'a”**. Moîngeba añó — Scribd, Drive térã rysýi'ỹme. Abá omondó kuatia, oiporabo peteĩteĩ yvyra ovevéba pe **Embohasa** térã **Rechaukaba** ramo, oiporabo oimeraẽ nhe'enga oîekuatiába îehegui — avei nhe'enga ypykuéra oîekuaa'ỹba; mombe'u: português, japonês, inglês, espanhol — ha opyrõ pyrõhaba.
-- Android pe moîngeba yvyra oñepyrũ oîemboîe'ába ani hag̃ua omo'ã tobá'anga. Pahaba oîemombe'úba: 20 MB rembohasa hag̃ua, 10 MB rechaukaba pegua ha 30 MB opab pe, oîeipe'apyra mba'e'anga porãvéba pe; ohasa ramo upéva ikatu ofalta mandu'aba, upévare embohasa pehe'a pehe'a. Tenondé kuatia obá mbyky: kuatia moîngeba, nhe'enga renda/rechaukaba, mbokendaba, nhe'enga ha peteĩ pyrõhaba añó; ambue opyta Porabopyra ambue pe. Rechaukaba oîemongeta kuatia nhe'enga pe añó, ani hag̃ua ofalta mandu'aba Android pe.
-- Apobaba mba'e ñepyrũ ndive: kuatia ñepyrũ ha mbohasaba oficial oîba nhe'enga'í reko mba'e ñepyrũ añó, ani remoheñói nhe'enga'í. Peteĩ SWADE pehe'a peg̃uarã, rechaukaba ramo, oînge kuatia ñepyrũ, kuatia îoapyte ha ambue tysýi oîembohasába ma — nhe'enga renda oñemoĩ ramo kuatia oficial rehe (SWADE Edição Aventura PT-BR), kuatia ipu'aka. Nhe'enga renda aty ñanduti pegua oînge tape rechauka'í ramo, kuatia oficial guýpe.
-- Mba'e apobaba oipe'a kuatia obá kuatia obá rechaukahaba pe, oapo nhe'enga renda rechaukaba ha mba'e ñepyrũ oficial/îepe'aba gui, ombohasa pehe'a pehe'a peteĩteĩ nhe'enga'í mba'e gui oúba ndive, ohesa'ỹijo, omoî peteĩ reko kuatia pehe'a mbytépe ha oapo **îoapyte pahaba hesa'ỹijoba** emoî îeby mboyve kuatia nhe'enga (rechaukaba ramo, “seu Tensão Máxima” oiko “sua Tensão Máxima”; “Canhão de Trilho Média” oiko “Canhão de Trilho Médio”). Apobaba oiko ko renda pe; mbohasaba ou abá akanga'anga gui.
+1. **Emondo kuatia.** PDF, manga térã nhe'enga guýpe. Rereko ramo glossário térã kuatia referencia oîembohasába ma, emondo oñondive: ikatu ndaipóri, ha'e katu omanda nhe'enga rehe.
+2. **Emoî nde mbokendaba akanga'anga.** Ha'e nde cuenta mbokendaba, ha opyta ko kuatiápe añó navegador pe — ndoîeñangarekói. Natekotevẽi eiporabo empresa: renda ñanduti oikuaa mbokendaba reko rupive.
+3. **Eiporabo nhe'enga.** Oimeraẽ nhe'enga, oîehai sãsóba, nhe'enga indígena oîekuaa'ỹba avei.
+4. **Epyrõ peteĩ pyrõhaba añó: “Embohasa — kuatia osẽ ambue nhe'enga pe”.** Renda ñanduti omoñe'ẽ archivo kuatia kuatia, ombohasa pehẽnguépe ha ohechauka mba'éicha oho. Natekotevẽi rejapo ambue mba'e.
 
-### Reko
+Nhe'enga ndoîeapói reí: kuatia oficial oîembohasába térã glossário oguereko ramo nhe'enga hekopete, ha'éba ovale, kuatia ñepyrũ gui paha peve. Mbohasa opa ramo, renda ñanduti ohecha mba'épa osẽ ha omondo akanga'anga omoatyrõ hag̃ua pehẽngue oguerekóba apañuãi añó. Oîba hekopete opyta upéicha.
 
-**Mba'e ombohasa:** kuatia RPG PDF pe, mangá, anga kuatia'í ha nhe'enga guýpe (SRT, VTT ha ASS).
+Emboguejy kuatia oîembohasába PDF pe oîemoatyrõba kuatia kuatia, original tuichakue, embopob hag̃ua. Reipota ramo, osẽ avei DOCX, EPUB, MOBI, HTML, Markdown (ZIP capítulo capítulo) ha TXT pe, ha ikatu rehendu kuatia enduba ramo. Manga ojevy CBZ ha PDF pe; nhe'enga guýpe ojevy reko peteĩme, arabo oîembojehe'a'ỹme.
 
-- **Kuatia:** kuatia obá moatyrõba kuatia obá kuatia obá tuichaba ha kuatia obá papaba ñepyrũ pegua pe, ysýi oîekuaába mba'e anga gui (1, 2 térã 3), anga oîemoîba oîeipe'ába ha oîemoîba îeby hendápe, tera guasu, tysýi, oka'í ha mba'e renda pehe'a ramo, kuatia anga oîemoatyrõba peteĩteĩ kuatia obá peg̃uarã osẽ'ỹme ha kuatia mbo'eha kuatia mbo'eha kuatia obá pe añó. Ñepyrũ peteĩ reko térã porãve kuatia kuatia obá moatyrõba po pe ko mba'e-apobaba pe gui; oîaby ramo, tobá'anga omomarandu ha îoapyte mombe'u kuatia peteĩteĩ kuatia obá pegua omombe'u — araka'eve ndohechaukái peteĩ reko ramo.
-- **Kuatia añete:** kuatia anga ñepyrũ oîeipe'ába PDF gui ha oîemoîba îeby ikatu ramo (nahániri ramo oîemoatyrõ, mombe'u kuatia he'i mba'éva), kuatia nhe'enga anga/toba rehe hendápe, pehe'a ha îoapyte nhe'enga ohohápe pe, tenondé kuatia anga guasu, ysýi'í, yvate mombe'u ha papaba reko oîekuaába pe, îere ha tera guasu anga reko ñepyrũ pegua, mba'e renda tuichaba oîekuaába pe, guýpe kuatia'í mombe'u, tysýi/yby anga ha rysýi îoapyte epokopyra papaba oîepapába îeby ndive, rechaukaba ha PDF mba'e mombe'u, ha anga hesa'ỹijoba oîeapóba oîehegui kuatia obá kuatia obá mba'e îoavýba oîeporabóba mombe'u kuatia pe ndive.
-- **Mangá:** anga térã CBZ oîeporabóba Embohasa ramo ohasa OCR rechaukahaba pe, nhe'enga renda'í oîemongetába akatúa gui asu gotyo, mbohasaba aty pe ha anga apobaba îeby; osẽ CBZ + PDF + mombe'u kuatia. Mangá oîembohasába ma inglês pe opyta akatúa→asu: eiporabo Mangá mongetaba mbokendaba pe, oîeapóba oîehegui nhe'enga rehe ikatu oîaby rehe. Aty pe, kuatia pehe'a-etá oînge peteĩ ñe'ẽme: tysýi ombohasa kuatia pehe'a kuatia pehe'a, ombojy peteĩteĩ CBZ opab ramo, oiporu îeby nhe'enga renda'í oîebyba mbokendaba ogasta'ỹme îeby ha peteĩ kuatia pehe'a oîabyba ndomboguéi ambue. Kuatia renda omoneĩ peteĩ kuatia mokõi nhe'enga pe mokõi ramo: pehe'a oîemoatyrõba oiko mbohasaba mandu'aba ha nhe'enga'í oîebyba oiko nhe'enga renda, upévare mbohasaba pyau oîeapo mbohasaba oficial reguerekóba ma gui. Tysýi omombarete kuatia renda guasu — peteĩ mil kuatia pehe'a térã kuatia-etá — omongatúbo mba'e'anga pe mba'e opab ma: emboty obá'í, eîeby ha tenonde opytahápe gui, rembohasa'ỹme îeby mba'e osẽba ma.
-- **Anga kuatia'í yby renda guasu pegua:** mongetaba asu gui akatúa gotyo ha nhe'enga renda'í rire anga reko oîepysýba ñepyrũ gui — mombe'u oka'í sa'yju opyta sa'yju, rire pytũ oguereko kuatia nhe'enga morotĩ. Mangá ha anga kuatia'í oiko îoapyte; mbokendaba Oîeapóba oîehegui (japonês = mangá, ambue = anga kuatia'í; nhe'enga eîohu pe, kuatia anga sekaba tenondé kuatia obá pe: kana/kanji = mangá, latino = anga kuatia'í) térã po pe, ha porabopyra po pe omboguata tapiaite.
-- Mokõive pe, nhe'enga oîekuatia îeby nhe'enga renda'í pe, ha **onomatopeia oîekuatiába anga pe ndaîemboguebi térã ndaîemo'ãi**: anga oîemongatúba, kuatia'í mombe'u'í asterisco ndive ijykére ha mbohasaba kuatia obá guýpe.
-- **Nhe'enga guýpe:** SRT, VTT térã ASS/SSA oîeporabóba Embohasa ramo, nhe'enga nhe'enga aty pe îere ndive, ara ha tysýi oîemongatúba, anga reko ha tags ñepyrũ oîemongatúba, mokõi ysýi mbyky peve peteĩteĩ nhe'enga peg̃uarã, îoapyte pahaba ha osẽba peteĩ reko pe + mombe'u kuatia.
-
-### Emondó ha endub
-
-- **Emondó kuatia ko'ápe:** PDF kuatia obá moatyrõba, DOCX, EPUB, MOBI, HTML, Markdown ZIP (kuatia opab oîemboîe'a'ỹba kuatia pehe'a kuatia pehe'a, mombe'u kuatia, mba'e gui oúba, îoapyte ha mba'e-apobaba eñepyrũ îeby hag̃ua) ha TXT — oîeporabóba pahaba tobá'anga pe, opab peteĩ kuatia gui, anga oîemoîba hendive.
-- **Kuatia enduba:** oîehechauka pahaba tobá'anga pe mondóba ijykére, rembohasa mboyve avei; upéi omongeta kuatia oîembohasába kuatia pehe'a kuatia pehe'a mba'e'anga nhe'enga aybu ndive — endub, emombita mbyky, tenonde, emboîeby kuatia pehe'a, mba'e oho pya'eba, nhe'enga aybu reko ha mombe'u tape Markdown/TXT pe. ⚠ Marandu tobá'anga pe: mongetaba oiporu nde mba'e'anga nhe'enga aybu; embojy MP3 TTS mba'e renda ha nde mbokendaba ndive añó — rechaukahaba ndoapói aybu kuatia.
+Ambue mba'e ikatu oîeipuru: morombo'etaba mboîe'ahaba ha IA Labs oñepyrũ ogue, ha música rapykue ha tapa-kuéra oîembogue kuatia guýpe. Mba'eve ndaha'éi apañuãi mbohasa pe. Reipota ramo kuatia oîembohasába añó, ejapo irundy paso yvate ha opa. Peteĩteĩ mba'e mombe'u oî [docs/README.md](docs/README.md) pe.
 
 ## Akanga'anga porabopyra
 
-Akanga'anga tobá'anga pe pyrõhaba Gemini, Claude, ChatGPT, IBM Watson, NVIDIA ha Muse añó oî, oipe'ába peteĩ obá'ípe (eîeby oîeby visual novel pe), ha “Aike ma, tenondebo”. Eike nde añó ndomoñemo'ãi mba'eve abá akanga'anga pyte pe: oîebyba oîeapóba oîehegui oikotevẽ **mbokendaba API îehegua** ha'e pegua, porabopyra atãvéba pe peteĩ tobá'anga pe. Apobaba omoneĩ avei mba'e mondohara OpenAI ndive îoapytéba ha akanga'anga ko renda pegua ñanduti pe (Ollama/LM Studio). Opab porabopyra oîpysy peteĩ aty — apobaba reko, nhe'enga renda, nhe'enga'í oîembotyba, kuatia obá rechaukaba ha osẽba reko — ha nhe'enga mboîebyra oîehesa'ỹijo emoneĩ mboyve pehe'a.
+Peteĩ mbokendaba añó: emoî nde mbokendaba API ha empresa oîekuaa mbokendaba reko rupive, porabopyra'ỹme: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Ollama local térã API OpenAI ndive oîembojojáramo. Watson oipe'a Project ID renda ha Cloudflare oipe'a Account ID renda, mbokendaba ypýpe ha ko kuatiápe añó. Jeike akanga'anga chat rupive ikatu oîeipuru ha ndojapói mba'eve ijehegui: rodada automática oikotevẽ nde mbokendaba. Opa porabopyra ohupyty paquete peteĩ — apobaba reko, glossário, nhe'enga oîemboykéba, kuatia marcador ha formato osẽba — ha ñembohovái oîehecha oîemoneĩ mboybe pehẽngue.
 
 ## API ambue mba'e apobaba peg̃uarã
 
@@ -106,6 +119,9 @@ Ndaha'éi oimeraẽ PDF peteĩ poranga ndive.
 - Oikotevẽ OCR: PDF anga añó térã anga añó; OCR ha nhe'enga renda'í aty mba'e oîemo'ãba, ha kuatia nhe'enga anga rehe oikotevẽ hesa'ỹijoba mombe'u kuatia gui.
 - Ndomombe'úi peteĩ reko: papaba reko, apobaba kuatia, îoapyte kuatia tera kuatia/ rechaukaba ndive, PDF mbokendaba ndive, mba'e renda pehe'a ha anga kuatia nhe'enga oîemoîba ndive.
 - Oîebyba oîeapóba oîehegui opab gueteri a'angaba'ỹme ñepyrũ gui paha peve mbokendaba API añete ndive, ha OCR/kuatia enduba a'angaba'ỹme oikovébo apohara Android pe.
+- Paquete desktop emoînge máquina añetébape ha kuatia añetéba embohasa mbokendaba añetéba ndive ha'e aty guasu a'angaba: mba'e apobaba oîma oîeha'ã hag̃ua, ha pe a'angaba ndoîeapói gueteri autor rupive.
+- Paquete desktop oîemboja'o, repositório APT/OBS'ỹme ha firma Windows/Apple'ỹme: sistema ikatu ojerure ñemoneĩ oipe'a hag̃ua.
+- 30 caso rupi oîembohekopeteba nhe'enga-hára rupive oî gueteri oîeha'arõba calidad hesa'ỹijoba peg̃uarã; umíva'ỹme, ndoîeñangarekói línea de base.
 
 ## Tekó ha mba'e ñepyrũ
 
@@ -119,7 +135,7 @@ Kuatia obá ho'a ramo, mba'e-apobaba oîemondó îeby mba'e-apobaba renda emonga
 
 ## Kuatia-aranduka rapykue ñembosaraiba, oîemombe'uba
 
-- **Ijehegui, mba'e-pokoba ambué'ỹre:** remoinge jave kuatia-aranduka, ñembosaraiba oîepyrũ ijehegui tobá'anga rapykue nhe'enga-mbohasaba oiko aja; nhe'enga-mbohasaba jehechakuaa añetéba omopu'ã mba'e-apopyra, pehẽngue pehẽnguépe, ha ñeha'arõba araka'eve ndojapói oîha jehechakuaa.
+- **Ikatúba oîeipuru ha ogue ñepyrũme:** ñembosaraiba oho IA Labs oîembojuajúramo añó; mbokendaba emoî térã kuatia emondo ndoîembojuajúi mba'eve. Oîembojuajúramo, mbohasa progreso añetéba omopu'ã obra, capa capa, ha ñeha'arõ ndojapói progreso gua'u.
 - **Kuatia-aranduka tekotevẽba:** kuatia-aranduká'ỹre, ñembosaraiba ndoîepyrũi. Peteĩteĩ pehẽngue ojapo peteĩ 11 akanga'anga morombo'etaba peguába ha omombe'u peteĩ kuatia-aranduka pehẽngue, ohechába ohecha hag̃ua mba'épa oikuaa chugui.
 - **Ojapo ha oñe'ẽ:** óga, ybóra térã mba'e tuichába opu'ã mbarete porã ndive peteĩteĩ pehẽnguépe; peteĩ bore ha ambue mbytépe oñe'ẽ pukaby michĩba ndive. Ko'ápe oîejapo añónte: ndaipóri akanga'anga ñehenói ambuéba ha ndaipóri nde mbokendaba rehegua ñegasta. Peteĩteĩ akanga'anga oñe'ẽ jave, omombe'u ijehegua papaba-ñemi peteĩ añóba ñembosaraiba rehegua.
 - **A'anga-mohendaba ha ñembohobái:** a'anga cine pegua, jeréba, mba'e-mopu'ãba, hi'aguĩba, ybate guibe jehecha, jehecha isométrico ha mberu; ohechába ome'ẽ 💚/👎 ha a'anga omombaretéba oîehecha hetabe ñembosaraiba jey oúbape, ko mbokendaba pe añónte.
@@ -128,9 +144,18 @@ Kuatia obá ho'a ramo, mba'e-apobaba oîemondó îeby mba'e-apobaba renda emonga
 
 ## Rechaukaba ha mba'e omboîevýba
 
-Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opab peg̃uarã, Savage Worlds apobaba reko, Homem Cabra visual novel, kuatia potĩ moîngeba añó ndive, moîngeba yvyra Android pe, Google Tradutor tobá'anga pe, README 33 nhe'enga pe, kolonialismo mombe'u, îoapyte hesa'ỹijoba, mangá, anga kuatia'í, nhe'enga guýpe, kuatia obá moatyrõba peteĩ mba'e moatyrõba'ỹme, mondóba oimeraẽ reko pe ha kuatia enduba. Ymaguara opab, commits añete gui, [CHANGELOG.md](CHANGELOG.md) pe.
+Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opab peg̃uarã, Savage Worlds apobaba reko, Homem Cabra visual novel, kuatia potĩ moîngeba añó ndive, moîngeba yvyra Android pe, Google Tradutor tobá'anga pe, README 37 nhe'enga pe, kolonialismo mombe'u, îoapyte hesa'ỹijoba, mangá, anga kuatia'í, nhe'enga guýpe, kuatia obá moatyrõba peteĩ mba'e moatyrõba'ỹme, mondóba oimeraẽ reko pe ha kuatia enduba. Ymaguara opab, commits añete gui, [CHANGELOG.md](CHANGELOG.md) pe. Ko'áğa renda ñanduti oî versión `labs41` pe, tobá'anga ha README-kuéra 37 nhe'enga pe.
 
 ## Tape rechaukaba
+
+- [x] 1/4 ✓ glossário
+- [x] 2/4 ✓ kuatia obá moatyrõ/embopob · bulk · biblioteca
+- [x] 3/4 ✓ morombo'etaba mboîe'ahaba · Aprender · SRD
+- [x] 4/4 ✓ 37 nhe'enga
+- [x] 5 ✓ guerrilha: rodízio · patch · higiene · calibração
+- [x] 6 ✓ offline · tabla-kuéra · miolo · tapa · revisor · cognato-kuéra
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] Tobá'anga ypýba KISS: kuatia-aranduka, nhe'enga-kuatia/mba'e-mombe'u, mbokendaba, nhe'enga, peteĩ mba'e-pokoba; ambue Porabopyra ambue pe
 - [x] Kuatia-aranduka/mangá/kuatia-a'anga/nhe'enga-kuatia'í nhe'enga-kuatia omotenondébo, ehecha-emohenda jey jey ha nhe'enga mbojoaba opa pe
@@ -138,16 +163,16 @@ Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opa
 - [x] bulk mangá ha kuatia-aranduka, kuatia renda mokõi nhe'enga ño ndive, tape oîeñepyrũ jeyba
 - [x] Eñembokatupyry kuatia-aranduka gui, kuatia renda ko renda pe, mandu'aba, ñemohenda yke yke rehe, SRDs oîepe'aba
 - [x] Akanga'anga morombo'etaba nde porabopyra: morombo'eba ombohasa nhe'enga, morombo'ehaba omohenda; NVIDIA ha Watson mbokendaba pe
-- [x] Ñembosaraiba rapykue ijehegui kuatia-aranduka tekotevẽba ndive, papaba-ñemi peteĩ añóba peteĩteĩ akanga'anga pe, ñembosaraiba jey ha MP4
+- [x] Kuatia-aranduka rapykue ñembosaraiba ikatúba oîeipuru (IA Labs oîembojuajúramo), kuatia tekotevẽba ndive, código peteĩ akanga'anga peteĩteĩpe, reprise ha MP4
 - [x] 37 nhe'enga, guarani mokõiha; mboraheí aty rehegua; nhe'enga-mbojoaba'ỹre; papaba réra'ỹre
-- [x] Voxel ibi'eté Forma-ramo ON/OFF: API moĩme oñepyrũ ñembosarái, API peteĩ-teĩ ha'e ñembosaráiha kódi-usuário ha tekove peteĩva, ykére oñe'ẽ kuatiágui
+- [x] Voxel leve Forma reko ON/OFF: IA Labs oîembojuajúramo, API peteĩteĩ ha'e ñembosaráiha código-usuário ha personalidad peteĩ ndive; mbokendaba emoî ijehegui ndoîembojuajúi mba'eve
 - [x] Ñembosarái ára rehegua: API ñembosarái ára ha itekove, oñembojoapy ára reheve ha oñongatu aparakápe añónte
 - [x] Bolha ovevéva 💬 streaming IA-kuéra oñe'ẽhápe; ciencia rehegua ha FOSS oñemyesakã roadmap-pe
 - [x] API-kuéra streamer Minecraft-pe, botón stream ñembogue, techapyrã Adamastor (Camões, dominio público)
 - [x] API hash ojapo yvy (provedor+kódi, araka'eve chave) · profesor parámetro ñemoĩ (JSON/chave=valor)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Ehecha tape opa mbokendaba añetéba ndive Android pe, PDF gui kuatia-aranduka oîembojehaíba peve
-- [ ] APK/TWA tekotevẽba ramo añó; mba'e-apopyra pyahu aty ojeruréba ramo añó
+- [x] 🧪 IA Labs — donate for more: experimental oñepyrũ OFF opa jeipe'ápe, API oîemoîramo jepe; Saber más bolha pe API gratuita techapyrã ndive (Gemini, Groq, OpenRouter, NVIDIA, Mistral: ehecha límite, mbokendaba ko kuatiápe añó)
+- [ ] Aty guasu oha'ã rodada tuichakue mbokendaba añetéba ndive, PDF gui kuatia oîemohendába kuatiápe peve, ha omoînge paquete desktop máquina añetébape
+- [ ] Android/iOS oho navegador rupive, emoînge'ỹme; mba'e pyahu aty guasu ojeruréramo añó
 
 ## Kuatia mombe'u
 
@@ -157,7 +182,6 @@ Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opa
 - **SRDs RPG îepe'aba oficial:** Peteĩ renda añó SRDs îepe'aba oficial ndive: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ha Cairn. Eipe'a mba'e ñepyrũ oficial, emboîeby pehe'a ha emongatu rechaukaba ramo — kuatia oficial ha nhe'enga renda guýpe, omboguata'ba. Savage Worlds ndoguerekói SRD îepe'aba: Pinnacle moneĩba abá rayhuba peg̃uarã añó, kuatia omboîeby'ỹme; emoînge nde SWADE. Ymaguara avei: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD repy'ỹme mba'e apobaba moneĩba guýpe, mboîebyba îepe'aba'ỹme.
 - **Oîebyba ehesa'ỹijo-emoatyrõ:** ohesa'ỹijo nhe'enga renda ha îoapyte, omoatyrõ oîabyba añó (ko renda pe repy'ỹme tenondé; akanga'anga mba'e îaby ndive pehe'a pe añó, nde mbokendaba ndive) ha ohesa'ỹijo îeby ohasa peve térã omboî pahaba; tenondeba tobá'anga pehe'a pehe'a: oîarõbo, embohasábo, ehesa'ỹijóbo/emoatyrõbo, opab. Mba'e apohara tobá'anga: tenondeba yvyra ha kuatia omboîevýbo ara añete pe, nde akanga'anga mba'e emo'ã tenondé, embohasa, ehesa'ỹijo ha emoatyrõ ndive. Pehe'a tobá'anga ysýi pe, kuatia obá ara tysýi ha peteĩteĩ mba'e pohýiba ndive.
 - [Mba'e omboîevýba ha rechaukaba](CHANGELOG.md)
-- [README.nfo](README.nfo) ha [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), aty hacker reko, Patreon QR ASCII pe ndive
 
 ## Moneĩba
 
@@ -177,16 +201,7 @@ Mboraheí aty jazz oapóba mboraheí CARNAVAL rehegua ha kuatia anga reko RPG LE
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Aguyjevete IA oîeporandúva supé
 

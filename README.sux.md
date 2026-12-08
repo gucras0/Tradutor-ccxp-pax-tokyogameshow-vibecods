@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ A-na tag, igi-šà zi igi-šè](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Alam Inim-bal dub RPG: šid 4 sig7 Rubik's Cube Human Rights" width="96">
 
-**Anon, inim-šà-šè:** [igi-šà ti-la](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) bad, Android-a šà-inim zi-zu-da igi-šúm — mu-šar nu, é-dù nu, šà-inim tab-bi-ta-àm. Hul? Dub šúm, a-na gigir ù har-ta gub-ba šar.
+**Dub RPG (PDF), manga, inim-alam, diš alam-šub igi-du8-a inim-bal. PDF šub, dub inim-bal sar-šúm bad.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 eme · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ A-na tag](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Dub šúm (PDF, manga, diš alam-šub), inim-šúm dub-šà šu-ti šúm.
+2. Šà-inim ĝeštug-kin-zu šub — tab-bi-ta-àm — eme šu-ti.
+3. Inim-bal tag, dub inim-bal šu-ti.
+
+[Ĝeš-šu-tur-šè šu-ti (desktop)](desktop/README.md) · [Dub-inim](docs/README.md) · [Har-ĝen](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Šid bad](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Nar har igi-du8-ki](https://humanrights.bio.link/)
+
+| Ki-gub | A-na-gin7 tag |
+|---|---|
+| Web · Android · iOS | igi-du8-a tag, é-dù nu |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | bar: har nu-ĝál |
+
+Kin-dù til. Har: kin-igi šúm, a-na hul šar (gigir + har-ta gub-ba). Šu-šúm https://www.patreon.com/c/rubikscubehumanrights — ĝeštug-kin muru4 nar-gal diš-diš šid-ud-a kù šub. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Inim-šúm: inim-šub kalam-šub, a-na-gin7 kin-dù, har-ĝen, mu-šar</summary>
+
+<div align="center">
 [Alam inim nu-da: diš-diš kin šà-šúm inim-šúm, šu-tag kalam-šà-šúm til-a kin-dù-šè ĝen](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Har-ĝen: šà a-na, har-ki kin-igi, kin-šub](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Har é-dub-ba-a lú-kin šà-šúm: dub-igi igi-a, é-dub-ba-a šum2, muru4 šà-inim šub — ĝeštug-kin kù-tur inim-bal, á-gal diš igi-zu inim-šub šub-šúm, igi-du8-ki muru4 nu-bad.
+É-dub-ba-a šà-šúm, nu-bad šà: dub-igi igi-a é-dub-ba-a bad, šà-inim muru4 šub: ĝeštug-kin kù-tur inim-bal, á-gal igi-zu inim šub-šúm, igi-du8-ki muru4 nu-bad.
 
 ---
 
-Igi-du8-ki/PWA inim-dù bad HTML-a, dub RPG igi-du8 ĝeš-šu-tur-a inim-bal: lú PDF šub, eme diš-diš šu-ti, dub inim-bal sar-šúm, kalam-šub-šà hul-šè šu-ti. GitHub Pages-a bad, a-na nu-šub. Šà-šúm: lú bad.
+Igi-du8-ki/PWA inim-dù bad HTML-a dub RPG, manga, inim-alam, diš alam-šub igi-du8-a inim-bal, ĝeš-šu-tur-a: lú PDF šub, eme diš-diš šu-ti, dub inim-bal sar-šúm kalam-šub-šà hul-šè šu-ti. GitHub Pages-a bad, a-na nu-šub; `labs41`, eme 37. Šà-šúm: lú bad.
 
 > guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI dù.
 > Ĝeštug-kin-zu RPG inim-bal-šè šu-ti, kù hul kin-šè nu.
@@ -56,32 +79,22 @@ Lú ki-šà-da diš-diš ki-gal-a a-na-gin7. Guarani, avañe'ẽ, lú-du11 6,5 m
 
 ## A-na-gin7 kin-dù
 
-Ku4 é-an igi-šúm har nu-ĝál: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse, muru4 ĝeštug-kin Moema é-an šà-muru4-a šub, igi-šà muru4 ki-gal gin7 igi. Inim-dù šà-gal, alam ĝeštug-kin dù — lú a-na igi-šà nu, šub-ĝen šà-gal nu, lú hul, á-hul nu-gal dù. Šà igi-šà, diš lú diš-diš-a du11, šà 6 Šid-igi-šè. Alam tur kin-dù, šub-ĝen, lofi alam-zi gin7: igi-šà tag šub-ĝál šà-zu. Ur5-a nar kin-dù, nar-dub 3 til Carnaval 2027-ta, nar-tur šid-ud 2 ur5-a šub, nar-tur kù nu-šúm-šè. Nar nu-gù har-ĝen — di igi-du8, an-nu — gù diš tag-a šu-ti, nu-šub, nar nu-šub igi-šà šub-a. Dub-šà-šúm šúm-an til ĝeš-šu ni-te-a é-dub ki-zu kin-šè-da ĝál: muru4 inim-bal-a muru4 šu-ti, diš-diš nu-šúm-an, è-šúm ĝál-šè, šub šà-zu. A-na ĝeš-šu-tur-zu-ta nu-è. Inim-šub šà-gal diš: igi-du8-ki šà šub, é-dub muru4 ĝen — igi è-šúm. Zu a-na muru4: Dub-ta zu šu-ti, inim-zu u3 dub šúm-an, ĝeštug-kin-zu igi ki ĝeštug-šà-zu šub igi, muru4 har-har zu-šúm — za-e igi-šúm, muru4 inim-šúm, za-e igi-zu — kin-šà šub-da, šà-zu-har a-na zu ĝeš-šu-zu-a ĝál, è-šúm, muru4 har-ĝen-šè. Kin-dù nu-šub: šà-zu inim-bal, ki šub-ta šu-ti ĝeš-šu-zu-a ĝál, igi-zu da-a-da šub-šúm, muru4 è-šúm, inim-dub zi diš-diš inim ki è igi-šúm, šid, mu, inim igi-zu sar-šúm igi-šè. Zu dub-tur-a, šà-inim zu igi-zu-gibil-šè šid-ud šà-šúm-a šub-ĝen, šà-zu-har alam tag dù, inim-šà dub-igi inim-šà bad, flashcards è-šúm muru4 zu-šè, kin-igi har šid diš-diš dub-hala-šè šúm, eme muru4-a zu, ki šub-ta har-ĝen — diš-diš ĝeš-šu-zu-a-šè ĝál. Šà-zu inim-dub-da muru4 ĝeš-kin-da XLIFF, TMX, TBX-a šub — inim-dub nu-tur: dub-šà-gal har lugal. Igi-zu FSRS šu-ti, é-dub šà-zu šà-inim-da ĝeš-šu ni-te-a kin-šè, ĝeštug-kin ki-zu, inim-sar Whisper, gù Kokoro šà-zu-šè, diš šà-inim-alam šub-ki za-e tag-šè, gal inim-šub-da. Mangá, comic, inim-tur é-kin ni-te šu-ti: inim-šà alam šub-šúm har, ki-da, inim-alam inim-sar, sig7 da-a šub, inim-dub mu, gù-alam lugal, igi-zu da-a-da har šub, CBZ šà-inim, igi-gal-da; inim-tur šid-ud šub, šà-šúm-šúm, šid šub-šúm, dub-šid diš šid-ud igi-zu, lú-du11, alam ASS ĝál, Whisper ki-zu-da inim-sar, alam-zi-da igi-zu — diš-diš ĝeš-šu-a. EPUB, MOBI, CBZ a-na dub-šid foliate-js-da, diš dub bad-a šub-ki; é-dub har bad ki-zu Pagefind-gin7 šu-ti, dub-igi tur mangá upscale Lanczos tur šu-ti, manga-ocr 117 MB diš šà-zu inim-šub-da, nu-šà-gal. Inim tag dub-šid muru4 (inim-dub igi-šè inim-šub), inim-šà sar, inim-sar ĝeštug-kin-šè šúm diš-šè šub-šúm-šè, inim-dub dub-inim dub-da nu dub ni-te-ta dù, dub-tur A4 igi šà, šà-dub šà-a dub-šum2-šè è, kin-dù til diš dub-a ĝen, di Brazil bad dub-šà-šúm igi-zu-gin7 dub-šà-gal inim-dub ur5-a ku4, inim-sar dyslexia, sig7 kalla, gù igi-šà ĝál, igi-du8-ki ĝeš-šu-a ĝál an-nu-ĝál šà-gal bad. Zu šà-šúm har, nu dub ni-te-ta, hul zu-tur dù, šà-inim dub-igi diš diš-diš dub-hala-šè, inim-šub inim-šà-da-šè, har dub-hala-a, igi-zu šid-ud-a šu-ti. Igi-du8-ki eme kalam šu-ti, ni-te inim-bal eme 37-a — alam inim nu-da muru4 — Google Tradutor diš šub eme 37-ta è-a. Android šub-a, a-na inim-sar nu-šub: har dub-šúm-an kin-dù har-a ĝál, diš šu-tag gal-a šub, šub-ĝen, ur5 tur.
+Inim tur: dub-šúm šub, ĝeštug-kin-zu inim-bal, dub eme muru4-a sar-šúm bad. Dub šub-zu-ta-àm šub: dub link, Scribd, Drive-ta nu-šu-ti.
 
-- Igi šu-ti: **Dub RPG / Mangá / Comic (inim-alam) / Inim-tur** — a-na-ta har diš alam-šè (dub-šúm-an, inim-sar, dub-šid har, è šà-šúm; dub-gù diš dub-a). Til-a, diš šu-ti: **“Šà-šúm šu-ti”**. Diš dub-šúm-an — Scribd, Drive, har nu. Lú dub-šà šúm, diš-diš har-šà-šúm-a **Inim-bal** u3 **Dub-šà-šúm** sar, eme diš-diš šà-šúm sar šu-ti — eme ki-šà tur zu; šà-šúm: português, japonês, inglês, espanhol — šu-tag tag.
-- Android-a har dub-šúm-an šub har-ĝen, igi-šà nu-šub-šè. Gal šà-šúm: 20 MB inim-bal-šè, 10 MB dub-šà-šúm, 30 MB diš-diš-a, ĝeš-šu gal-a šub-šúm; an-a šà-zu tur šà, har-har inim-bal. Dub-igi igi tur: dub-šúm-an dub, inim-dub/dub-šà-šúm, šà-inim, eme, diš šu-tag; muru4 Šà-šúm šu-ti-a ĝál. Dub-šà-šúm diš inim-sar-a dub-šid, šà-zu Android-a nu-tur-šè.
-- Har dub-šà-da: inim-šà-gal, inim-bal šà-gal ĝál diš dub-šà inim-dub, inim gibil nu-dù. SWADE šà-dub-šè, dub-šà-gal, dub-muru4, har inim-bal til ku4 — inim-dub dub-šà-gal-da hul-a (SWADE Edição Aventura PT-BR), dub lugal. Inim-dub har-ki inim-tur gin7 ku4, dub-šà-gal ur5-a.
-- Igi-du8-ki dub-igi-dub-igi igi-du8-a šub-šúm, inim-dub dub-šà-šúm, dub-šà bad šà-gal-ta dù, har-har inim-bal, diš-diš inim ki-ta è-da, igi-zu, dub-hala muru4-a diš dù, **šà-šúm til igi-zu** inim-sar muru4 šub igi-šè (nu, “seu Tensão Máxima” “sua Tensão Máxima” dù; “Canhão de Trilho Média” “Canhão de Trilho Médio” dù). Kin-dù ki-zu-a kin-dù; inim-bal ĝeštug-kin lú-ta è.
+1. **Dub šúm.** PDF, manga, diš alam-šub. Inim-šúm dub-šà inim-bal til šu-ti šúm: šà-šúm nu, inim dub-šà-àm gal.
+2. **Šà-inim ĝeštug-kin-zu šub.** Šà-inim-zu, tab-bi-ta-àm: nu-ĝál. É-kin nu-šu-ti: igi-du8-ki šà-inim alam igi-zu.
+3. **Eme šu-ti.** Eme diš-diš, sar bad, eme kalam-tur igi-nu-zu.
+4. **Šu-tag diš tag: “Inim-bal — dub eme muru4-a bad”.** Igi-du8-ki dub dub-igi igi-zu, inim-bal peš-peš, har igi-šúm. A-na muru4 nu-kin.
 
-### Har
+Inim nu-dù: dub gal inim-bal, inim-šúm inim zi šu-ti, inim zi dub šà-ta til-šè gal. Inim-bal til, igi-du8-ki igi-zu, peš hul ĝeštug-kin-šè šub inim-šub-šè. Zi gub-ba gub.
 
-**A-na inim-bal:** dub RPG PDF, mangá, inim-alam, inim-tur (SRT, VTT, ASS).
+Dub inim-bal PDF dub-igi igi-zu, alam šà-gal, sar-šúm šu-ti. Šà-šúm, DOCX, EPUB, MOBI, HTML, Markdown (ZIP dub-šà), TXT bad, dub-gù igi-šúm. Manga CBZ, PDF ĝen; diš alam-šub alam diš ĝen, ud nu-tag.
 
-- **Dub:** alam-šub dub-igi-dub-igi gal, šid dub-igi inim-šà-gal-gin7, har (1, 2, 3) alam-ta zu, alam šà-a šub-šúm, ki-a muru4 šub, mu-gal, har, šà-dub, šid-dub alam gin7, inim-sar dub-igi-a šub-šúm, nu-è, šà-šúm diš dub-igi šà-šúm-a. Šà-gal diš u3 sig7 dub alam-šub šu-da kin-dù a-na-ta; hul-a, igi-šà inim-šub, inim-šub har dub-igi-a inim-šúm — diš nu-inim-šub.
-- **Dub šà-gal:** inim-sar inim-šà-gal PDF-ta šub-šúm, muru4 šà-a šub (nu-da, alam šub, inim-šub a-na sar), inim-sar alam/igi-gal an-a ki-a, har šub, diš dù eme šub-a, inim-sar igi-gal, har-tur, mu-gal, šid igi alam zu, šà-dub, sig7 mu-gal inim-šà-gal-ta, šid-dub gal zu-a, dub-igi ur5-a inim-sar, har inim-sar, inim-šà-gal/alam tag šid muru4 šid-da, sar PDF, šà-inim, igi-zu alam ni-te dub-igi-dub-igi, šub-šà-šúm inim-šub-a sar.
-- **Mangá:** alam u3 CBZ Inim-bal sar OCR igi-du8-a ĝen, inim-šà zag-ta gùb-šè dub-šid, šà-muru4 inim-bal, alam muru4 sar; CBZ + PDF + inim-šub è. Mangá inglês-a inim-bal til har zag→gùb ĝál: dub-šid šà-inim-a Mangá šu-ti, ni-te eme-ta hul šà-šè. Šà-muru4-a, muru4 dub-hala diš-šè ku4: har dub-hala-dub-hala inim-bal, diš-diš CBZ til-a šub-ki, inim-šà muru4 šu-ti šà-inim muru4 nu-šub, dub-hala hul muru4 nu-šub. É-dub diš dub eme muru4-a šum2-a šu-ti: inim-šà har šà-zu inim-bal dù, inim muru4 inim-dub dù, inim-bal gibil inim-bal šà-gal ĝál-zu-ta è. Har é-dub gal šu-ti — dub-hala 1.000 u3 muru4 dub — ĝeš-šu-a a-na til ĝál: dub-tur-igi šub, šub-ĝen, ki šub-ta har-ĝen, a-na til muru4 nu-inim-bal.
-- **Inim-alam ki-gal:** dub-šid gùb-ta zag-šè, sig7 ur5 inim-šà inim-šà-gal-ta šu-ti — šà-dub inim-šúm sig7 sig7 ĝál, ur5 hul inim-sar bàr šu-ti. Mangá inim-alam-da ĝál; šà-inim Ni-te (japonês = mangá, muru4 = inim-alam; eme zu-a, dub-igi igi-a inim-sar kin-šè: kana/kanji = mangá, latino = inim-alam) u3 šu-da, šu-ti šu-da har lugal.
-- Mur u4-a, inim-du11 inim-šà-a muru4 sar, šà-gal **gù-alam alam-a sar nu-šub, nu-šub**: alam nu-hul, inim-tur-tur asterisco da-a, inim-bal dub-igi ur5-a.
-- **Inim-tur:** SRT, VTT, ASS/SSA Inim-bal sar, inim-du11-inim-du11 šà-muru4 šà-inim-da, šid-ud har nu-šub, alam, sar gal ĝál, muru4 har tur diš-diš inim-du11-šè, šà-šúm til igi-zu, è diš alam-a + inim-šub.
-
-### È-šúm, ĝeštug-šúm
-
-- **Dub è-šúm a-na:** PDF alam-šub, DOCX, EPUB, MOBI, HTML, Markdown ZIP (dub til dub-hala-a šub, inim-šub, ki-ta è, har-šub, kin-dù har-ĝen-šè), TXT — igi-šà til-a šu-ti, diš-diš diš dub-ta, alam šà-a muru4.
-- **Dub-gù:** igi-šà til-a è-šúm da-a igi, inim-bal igi-šè muru4; muru4 dub inim-bal dub-hala-a gù ĝeš-šu-da dub-šid — ĝeštug-šúm, šub-ĝál, har-ĝen, dub-hala šub, šid-ud, gù, inim-sar gù Markdown/TXT-a. ⚠ Igi-šà-a inim-šub: dub-šid gù ĝeš-šu-zu šu-ti; MP3 šub-ki diš TTS kin-dù, šà-inim-zu-da — igi-du8 gù dub nu-dù.
+Muru4 šà-šúm: é-dub-ba-a, IA Labs nu-bad šà, nar-šà, dub-šà igi šub-šè hul. Inim-bal nu-hul. Dub inim-bal šà, har limmu šúm, til. Kin diš-diš inim-šúm [docs/README.md](docs/README.md)-a.
 
 ## Ĝeštug-kin šu-ti
 
-Ĝeštug-kin igi-šà-a diš šu-tag Gemini, Claude, ChatGPT, IBM Watson, NVIDIA, Muse ĝál, diš dub-tur-igi-a bad (šub-ĝen inim-alam-šè šub-ĝen), “Ku4 til, har-ĝen”-da. Ku4 ni-te ĝeštug-kin lú šà-a a-na nu-ni-te kin-dù: har ni-te kin **šà-inim API ni-te**-da šà, šà-šúm diš igi-šà-a. Kin-dù OpenAI-gin7 lú-šúm, ĝeštug-kin ki-zu har-ki-a (Ollama/LM Studio) muru4 šu-ti. Diš-diš šu-ti diš šà-dub šu-ti — har, inim-dub, inim nu-šà, sar dub-igi, alam è — inim-šub igi-zu har šu-ti igi-šè.
+Šà-inim diš: šà-inim API-zu šub, é-kin šà-inim alam igi-zu, šu-ti nu: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Ollama ki, API OpenAI-šà. Watson Project ID bad, Cloudflare Account ID bad, šà-inim da, tab-bi-ta-àm. Ĝeštug-kin inim-šà šub šà-šúm, kin nu-dù: har kin šà-inim-zu šu-ti. Šu-ti diš-diš šu šu-ti — har, inim-šúm, inim hul, dub-igi šu, alam bad — inim-šub igi-zu peš šu-ti múr.
 
 ## API muru4 ĝeš-kin-šè
 
@@ -106,6 +119,9 @@ Diš-diš PDF diš sig7-da nu.
 - OCR šà: PDF alam u3 alam-šè; OCR, inim-šà šum2 šà-zu kin-dù, inim-sar alam an-a inim-šub-ta igi-zu šà.
 - Diš nu-inim-šub: šid-alam, inim-dù, inim-šub šu-sar/šub-da, PDF šà-inim-da, šà-dub kin-dù, alam inim-sar šà-a-da.
 - Har ni-te kin til šà-inim API šà-gal-da kin-igi ká-ta ká-šè nu-da, OCR/dub-gù Android lú-sar-a zi kin-igi nu-da.
+- Kin desktop gigir zi-a šub, dub zi šà-inim zi-da inim-bal har kin-igi: kin-dù kin-igi-šè til, kin-igi lú-dù nu-dù.
+- Kin desktop diš-diš, APT/OBS é nu, Windows/Apple mu-šar nu: kin bad-šè inim šu-ti.
+- Šid 30 eme-lú igi-zu, šà-gal igi-šúm har gub: nu-ĝál, šà-gal nu-ĝál.
 
 ## Šà-šúm, dub-šà
 
@@ -119,7 +135,7 @@ Igi-šà šub-a, kin-dù dub-šà ĝál-ta muru4 bad: šà-dub šub, dub-šà š
 
 ## É-dub-ba-a šà-kin igi-šúm
 
-- **Igi-šà-ta, šu-tur nu:** dub šúm-zu, é-dub-ba-a kin igi-šà-ta i-zi inim-bal kin-a; inim-bal zi-zu-da dù-zu, muru4 muru4-ta íl, u3 ur4-zu inim zi nu-šar.
+- **Šà-šúm, nu-bad šà:** kin IA Labs bad-àm ĝen; šà-inim šub, dub šúm nu-bad. Bad, inim-bal har zi é-šúm peš-peš bad, har-gub har nu-inim.
 - **Dub a-na:** dub nu-ĝál, kin nu-i-zi. Muru4 diš-diš é-dub-ba-a 11 ĝeštug-kin diš dù, u3 dub inim-tur šar, igi-du8-zu a-na zu-zu igi-šúm.
 - **Dù u3 inim:** é, ki u3 é-gal muru4-ta hul šà-šúm-ta íl; kin-kin mûru-a inim hul-tur dù. Ki-a kin: ĝeštug-kin šu-tur nu, šà-inim-zu kù nu-šub. ĝeštug-kin diš-diš inim šúm-ta, kin-igi-a mu-šid diš-àm inim-šà šúm.
 - **Igi-šà u3 šà-šúm:** igi-šà gal, har-ĝen, ĝeš-íl, igi-tur, an-ta igi, igi-šà dù-a u3 mušen-tur; igi-du8 💚/👎 šúm, u3 igi šà-šúm-ta ĝen-a har-ĝen-a gal, ĝeš-šu ki-a-àm.
@@ -128,9 +144,18 @@ Igi-šà šub-a, kin-dù dub-šà ĝál-ta muru4 bad: šà-dub šub, dub-šà š
 
 ## Šub, šub-šúm
 
-Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, inim-alam Lú Máš, muru4 sig7 diš dub-šúm-an-da, har dub-šúm-an Android-a, Google Tradutor igi-šà-a, README eme 33-a, inim-šub kalam-šub, šà-šúm igi-zu, mangá, inim-alam, diš alam-šub, è-šúm alam diš-diš-a, dub-gù. Šub til, kin-dù šà-gal-ta, [CHANGELOG.md](CHANGELOG.md)-a.
+Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, inim-alam Lú Máš, muru4 sig7 diš dub-šúm-an-da, har dub-šúm-an Android-a, Google Tradutor igi-šà-a, README eme 37-a, inim-šub kalam-šub, šà-šúm igi-zu, mangá, inim-alam, diš alam-šub, è-šúm alam diš-diš-a, dub-gù. Šub til, kin-dù šà-gal-ta, [CHANGELOG.md](CHANGELOG.md)-a. Ud igi-du8-ki `labs41`, igi-šà README eme 37-a.
 
 ## Har-ĝen
+
+- [x] 1/4 ✓ inim-šúm
+- [x] 2/4 ✓ è-šúm/sar · bulk · é-dub
+- [x] 3/4 ✓ é-dub-ba-a · Zu · SRD
+- [x] 4/4 ✓ eme 37
+- [x] 5 ✓ éren-tur: ĝen-ĝen · patch · sikil · igi-šúm
+- [x] 6 ✓ har-nu · dub-šà · dub šà · dub-šà igi · igi-zu · inim-šà-šà
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] Igi-šà igi KISS: dub, inim-dub/ki-inim, šà-inim, inim, šu-tur diš; muru4 Šà-šúm šu-ti-a
 - [x] Dub/mangá/dub-igi-šà/inim-tur-igi inim-dub igi-šúm-ta, igi-dù har-ĝen u3 inim-šà til-a
@@ -138,16 +163,16 @@ Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, i
 - [x] bulk mangá u3 dub, é-dub inim-min šà-da, har kin i-zi jey-šè
 - [x] Dub-ta zu, é-dub ki-zu-a, šà-ĝál, igi šà-šà-da, SRDs bad-a
 - [x] Ĝeštug-kin é-dub-ba-a šà-zu-šè: tur-zu inim bal, zu-šúm-lú dù; NVIDIA u3 Watson šà-inim-a
-- [x] É-dub-ba-a šà-kin igi-šà-ta i-zi dub a-na-da, mu-šid diš-àm ĝeštug-kin diš-diš-šè, har-ĝen u3 MP4
+- [x] É-dub-ba-a šà-kin šà-šúm (IA Labs bad), dub šu-ti, ĝeštug-kin diš-diš šid diš, ĝen MP4
 - [x] 37 inim, guarani min-2; nar é-nar-a; inim-šà nu-ĝál-a; šid-igi mu nu-ĝál-a
-- [x] voxel sig7 Forma-gin ON/OFF: API dub-ba eš3 ša4-ga2, API dili-dili eš3-ĝal2 mu-šid3 u3 nam-lu2-ulu3 dili, a2-na kišib-ta inim sig7
+- [x] Voxel tur Forma ON/OFF: IA Labs bad, API diš-diš lú-kin šid-lú šà diš; šà-inim šub diš nu-bad
 - [x] u4 eš3-ka: API u4 eš3 u3 nam-lu2-ulu3-bi, u4-ta šid3 u3 a2-še3 ša3-ga2
 - [x] a-ab-ba sig7 💬 streaming diĝir-sig7 nam-lu2-ulu3-a; dub sar-ra u3 FOSS roadmap-ta pa3
 - [x] API eš3-streamer Minecraft-ta, stream nu-ĝal2, Adamastor mu (Camões, ki-en-gi)
 - [x] API hash ki-šar2 ba-dim2 (provider+mu-šid3, nam-šid3 nu) · dub-sar parameters upload (JSON/šid3=maš)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Har til šà-inim zi-da Android-a igi, PDF-ta dub šar-dù-a-šè
-- [ ] APK/TWA a-na-ta-àm; kin-igi gibil lú-šà inim šúm-ta-àm
+- [x] 🧪 IA Labs — donate for more: kin-igi bad diš-diš OFF šà, API šub; Zu gal šà API kù-nu (Gemini, Groq, OpenRouter, NVIDIA, Mistral: gal igi-zu, šà-inim tab-bi-ta-àm)
+- [ ] Har kin-igi har til šà-inim zi-da, PDF dub sar-šúm-šè, kin desktop gigir zi-a šub
+- [ ] Android/iOS igi-du8-a gub, é-dù nu; kin gibil har šu-ti
 
 ## Dub-inim
 
@@ -157,7 +182,6 @@ Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, i
 - **SRD RPG bad šà-gal:** Diš ki SRD bad šà-gal-da: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn, Cairn. Dub-šà-gal bad, inim-šà šu-gibil, dub-šà-šúm-gin7 ĝál — dub-šà-gal inim-dub ur5-a, lugal. Savage Worlds SRD bad nu-ĝál: Pinnacle lú-šà-šúm inim-šub-šè, dub nu-muru4 sar; SWADE-zu šúm-an. Libir muru4: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD kù nu-da inim-šub kin-dù ur5-a, šu-gibil bad nu-da.
 - **Har igi-zu-šub-šúm:** inim-dub, šà-šúm igi-zu, diš hul šub-šúm (ki-zu kù nu-da igi-šè; ĝeštug-kin diš har hul-da, šà-inim-zu-da), muru4 igi-zu è u3 gal šub; har har-ĝen diš-diš har-a: šub-ĝál, inim-bal, igi-zu/šub-šúm, til. Lú-kin igi-šà: har har-ĝen, dub šid-ud šà-gal-a šub, kin ĝeštug-kin-zu har dù, inim-bal, igi-zu, šub-šúm-da. Har šà-dub har-a, šid-ud har dub-igi-da, gal diš-diš kin-da.
 - [Šub-šúm, šub](CHANGELOG.md)
-- [README.nfo](README.nfo), [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), har lú-kin hul, Patreon QR ASCII-a
 
 ## Inim-šub
 
@@ -177,16 +201,7 @@ Nar jazz, CARNAVAL nar, dub sig7 RPG LET'S PLAY dù — mangá har DriveThruRPG-
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Šu-gi4 IA šu-bal-aka-ne
 

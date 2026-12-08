@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Klik di sini untuk demo langsung](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Ikon Penterjemah Buku RPG: nombor 4 hijau Rubik's Cube Human Rights" width="96">
 
-**Anon, terus ke isi:** buka [demo langsung](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), uji pada Android dengan kunci sebenar anda — tiada pendaftaran, tiada pemasangan, kunci kekal dalam tab ini sahaja. Rosak? Buka tiket dan nyatakan peranti serta langkah ia terhenti.
+**Menterjemah buku RPG (PDF), manga, komik dan sari kata dalam pelayar. PDF masuk, buku terjemahan keluar sedia dicetak.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 bahasa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Guna sekarang](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Muat naik buku (PDF, manga atau sari kata) dan, jika ada, glosari/rujukan.
+2. Tampal kunci AI anda — ia hanya tinggal dalam tab ini — dan pilih bahasa.
+3. Tekan Terjemah dan muat turun buku terjemahan.
+
+[Muat turun untuk komputer (desktop)](desktop/README.md) · [Dokumentasi](docs/README.md) · [Pelan hala tuju](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Statistik awam](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Laman band](https://humanrights.bio.link/)
+
+| Platform | Cara menggunakannya |
+|---|---|
+| Web · Android · iOS | guna dalam pelayar, tanpa memasang |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | di luar: ia tiada rangkaian |
+
+Perisian sudah siap. Komuniti: uji dan ceritakan apa yang rosak (peranti + langkah tempat ia berhenti). Derma di https://www.patreon.com/c/rubikscubehumanrights — AI berharga dua piano sebulan. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Butiran: manifesto, cara ia berfungsi, pelan hala tuju dan kredit</summary>
+
+<div align="center">
 [Versi tanpa cerita: setiap ciri diterangkan secara langsung, dengan butang kesatuan soviet di hujung membawa ke versi berfungsi](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: keadaan semasa, ujian komuniti dan tiket](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Penyambung berpandu sekolah ejen: pada halaman pertama, hidupkan sekolah dan tampal kunci kedua — AI murah menterjemah, yang kuat hanya membetulkan apa yang ditunjukkan audit, tanpa membuka laman lain.
+Sekolah ejen pilihan, mati secara lalai: pada halaman pertama, hidupkan sekolah dan tampal kunci kedua: AI murah menterjemah, yang kuat hanya membaiki yang ditunjuk audit, tanpa membuka laman lain.
 
 ---
 
-Laman/PWA sumber terbuka dalam HTML yang menterjemah buku RPG dalam pelayar telefon bimbit: orang itu meletakkan PDF, memilih mana-mana bahasa dan menerima buku yang diterjemahkan untuk dicetak dan menghadapi kolonialisme. Diterbitkan di GitHub Pages, tanpa memasang apa-apa. Niatnya ialah membebaskan orang.
+Laman/PWA HTML sumber terbuka yang menterjemah buku RPG, manga, komik dan sari kata dalam pelayar, pada telefon atau komputer: orang memasukkan PDF, memilih sebarang bahasa dan menerima buku terjemahan untuk dicetak dan menghadapi kolonialisme. Diterbitkan di GitHub Pages, tanpa memasang apa-apa; versi semasa `labs41`, 37 bahasa. Hasratnya membebaskan manusia.
 
 > dibuat oleh guca0, Rubik's Cube Human Rights, Claude, Muse dan Google AI.
 > Gunakan AI anda untuk menterjemah RPG dan bukan untuk membuat skim rasuah.
@@ -56,32 +79,22 @@ Psikologinya diketahui: bercakap bahasa penjajah seolah-olah menjadi lebih dekat
 
 ## Cara ia berfungsi
 
-Lawatan itu ialah lawatan hartanah yang tidak pernah wujud: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse dan AI lain bersesak di pangsapuri kelas pertengahan di Moema, memandang skrin seperti memandang dimensi lain. Ia fiksyen yang diakui, imej janaan AI — tiada sesiapa di sini foto sebenar atau pertemuan bersejarah, dan tiada sesiapa memuliakan jenayah atau keganasan. Terdapat lima skrin, satu figura bercakap dalam setiap satu, dan adegan keenam hanya untuk Statistik. Adegan bergerak perlahan, berulang, seperti video lofi itu: ketik skrin jika anda mahu jeda. Di latar belakang kumpulan muzik bermain, dari tiga album terakhir Carnaval 2027, melangkau trek kurang dua minit kerana trek pendek tidak menghasilkan royalti. Muzik bermula senyap — peraturan pelayar, bukan kami — dan mendapat bunyi pada ketikan pertama, tanpa berhenti atau menukar trek apabila anda menukar skrin. Dan buku rujukan yang sudah anda muat naik kekal disimpan pada peranti anda sendiri, dalam perpustakaan tempatan dengan carian: dalam terjemahan seterusnya anda menggunakannya lagi tanpa memuat naik semuanya semula, mengeksport untuk menyimpan dan memadam bila anda mahu. Tiada apa-apa daripada itu meninggalkan telefon bimbit anda. Satu amaran jujur sahaja: jika anda mengosongkan data laman, perpustakaan pergi bersama — eksport dahulu. Dan anda boleh belajar di sini juga: pilih Belajar dengan buku, katakan topik atau muat naik buku, dan AI anda mula-mula menemui di mana pemahaman anda berhenti, kemudian mengajar langkah demi langkah — anda meramal, ia menerangkan, anda menyemak — dengan latihan berasingan dan graf apa yang anda pelajari disimpan pada peranti anda, untuk dieksport dan diteruskan kemudian. Dan kerja tidak hilang: ingatan terjemahan dan penyambungan dari tempat anda berhenti kekal pada peranti anda, dengan semakan bersebelahan untuk menyunting dan mengeksport semula, glosari hidup menunjukkan di mana setiap istilah muncul dan semakan nombor, nama dan istilah sebelum mencetak. Dalam tab Belajar, konsep yang dipelajari kembali untuk ulang kaji pada masa yang betul, graf menjadi peta boleh klik, petikan membuka petikan halaman, kad imbas mengeksport untuk belajar di luar, mod peperiksaan memberi markah setiap bab, anda boleh belajar dalam bahasa lain dan meneruskan dari tempat anda berhenti — semuanya disimpan pada peranti anda sahaja. Dan anda boleh bertukar ingatan dan glosari dengan alat lain dalam XLIFF, TMX dan TBX — tanpa melemahkan glosari: buku rasmi terus mengawal. Ulang kaji menggunakan FSRS, perpustakaan mencari mengikut makna pada peranti itu sendiri, dan AI tempatan, transkripsi Whisper dan suara Kokoro adalah pilihan, hanya memuat turun model jika anda menekannya, dengan saiz dimaklumkan. Manga, komik dan sari kata mendapat bengkel sendiri: peta belon boleh sunting dengan susunan dan kedudukan, fon kartun, pembersihan dalam warna sekeliling, glosari nama dan onomatopeia mengawal, semakan bersebelahan menyeret susunan, CBZ dengan metadata dan kulit; sari kata mengalihkan penyegerakan, membetulkan pertindihan dan tempoh, menyemak bacaan sesaat, menyimpan penutur dan gaya ASS, mentranskripsi dengan Whisper tempatan dan menyemak bersama video — semuanya pada peranti. Anda boleh membaca EPUB, MOBI dan CBZ di sini juga dengan foliate-js, yang hanya memuat turun apabila anda membuka buku; perpustakaan mendapat carian statik tempatan jenis Pagefind, halaman manga kecil mendapat upscale Lanczos ringan, dan manga-ocr 117 MB hanya pilihan yang dimaklumkan, tidak pernah lalai. Dan kini anda boleh membaca dengan mengetik perkataan (glosari menjawab dahulu), menganotasi petikan dan menghantar nota kepada AI untuk dibetulkan sekali gus, glosari menjadi kamus buku dengan contohnya sendiri, buku nota A4 depan dan belakang keluar dengan margin untuk penjilidan, seluruh projek bergerak dalam satu fail, perundangan Brazil awam masuk sebagai rujukan boleh sah di bawah buku rasmi dan glosari, terdapat fon untuk disleksia, kontras tinggi dan suara antara muka, dan laman yang disimpan pada peranti membuka di luar talian sebenar. Belajar mendapat laluan matlamat, contoh daripada buku itu sendiri, kesilapan yang menjadi pelajaran, ringkasan 1 halaman setiap bab, soalan hanya dengan petikan dan kemajuan setiap bab dan ulang kaji hari itu. Dan Belajar kini melukis peta konsep dan aliran buku sebagai rajah boleh eksport dalam SVG dan PNG, dijana pada peranti. Laman masuk dalam bahasa sistem, dengan terjemahan sendiri dalam 37 bahasa — versi tanpa cerita juga — dan Google Translate hanya masuk sebagai simpanan jika bahasa terkeluar daripada 37 itu. Di Android potret, tiada apa-apa menutup teks: bar muat naik kekal dalam aliran halaman, dilipat dalam butang besar, dengan skrol dan kaki halaman padat.
+Mudah: anda muat naik fail, AI anda menterjemahkannya dan buku kembali dalam bahasa lain, sedia dicetak. Hanya fail yang anda muat naik masuk: tiada buku dimuat turun daripada pautan, Scribd atau Drive.
 
-- Pilihan pertama: **Buku RPG / Manga / Komik (kartun) / Sari kata** — dari situ aliran hanya jenis itu (muat naik, teks, arah bacaan dan keluaran berkaitan; buku audio hanya dalam buku). Pada akhirnya, satu pilihan sahaja: **“Saya berasa bertuah”**. Muat naik sahaja — tiada Scribd, Drive atau pautan. Orang itu menghantar fail, menandakan setiap satu dalam bar terapung sebagai **Terjemah** atau **Rujukan**, memilih mana-mana bahasa yang ditulis dengan bebas — termasuk bahasa orang asli yang kurang dikenali; cadangan: Portugis, Jepun, Inggeris, Sepanyol — dan menekan butang.
-- Di Android bar muat naik bermula dilipat supaya tidak menutup skrin. Had disyorkan: 20 MB untuk diterjemah, 10 MB rujukan dan 30 MB jumlah, boleh dibuang pada komputer yang lebih baik; melebihi itu ingatan mungkin tidak mencukupi, jadi terjemah berperingkat. Halaman pertama mudah: muat naik buku, glosari/rujukan, kunci, bahasa dan satu butang sahaja; selebihnya tinggal dalam Pilihan lain. Rujukan dibaca dalam teks sahaja, supaya ingatan tidak habis di Android.
-- Kaedah dengan sumber: karya asal dan terjemahan rasmi sedia ada ialah satu-satunya sumber terminologi, jangan mereka-reka istilah. Untuk modul SWADE, contohnya, buku asas, kompendium dan selebih barisan yang sudah diterjemahkan masuk — di mana glosari bercanggah dengan buku rasmi (SWADE Edição Aventura PT-BR), buku itu yang menang. Glosari forum masuk sebagai petunjuk, di bawah buku rasmi.
-- Aplikasi mengekstrak halaman demi halaman dalam pelayar, membina glosari daripada rujukan dan sumber rasmi/terbuka, menterjemah berperingkat dengan asal usul istilah demi istilah, mengaudit, menyeragamkan antara bab dan membuat **pengesahan keselarasan akhir** sebelum meletakkan teks semula (contohnya, “seu Tensão Máxima” menjadi “sua Tensão Máxima”; “Canhão de Trilho Média” menjadi “Canhão de Trilho Médio”). Mekanik berjalan secara tempatan; terjemahan datang daripada AI orang itu.
+1. **Muat naik buku.** PDF, manga atau sari kata. Jika anda mempunyai glosari atau buku rujukan yang sudah diterjemahkan, muat naik juga: ia pilihan, tetapi merekalah yang menentukan istilah.
+2. **Tampal kunci AI anda.** Itu kunci akaun anda sendiri dan ia hanya tinggal dalam tab pelayar ini: ia tidak disimpan. Anda tidak perlu memilih syarikat: laman mengenalinya daripada bentuk kunci.
+3. **Pilih bahasa.** Sebarang bahasa, ditulis bebas, termasuk bahasa pribumi yang kurang dikenali.
+4. **Tekan satu butang sahaja: “Terjemah — buku keluar dalam bahasa lain”.** Laman membaca fail halaman demi halaman, menterjemah sebahagian demi sebahagian dan menunjukkan kemajuan. Anda tidak perlu buat apa-apa lagi.
 
-### Mod
+Istilah tidak pernah direka: jika buku rasmi yang sudah diterjemahkan atau glosari sudah mempunyai perkataan yang betul, perkataan itu terpakai dari awal hingga akhir buku. Apabila terjemahan selesai, laman menyemak hasilnya dan hanya menghantar bahagian yang bermasalah kepada AI untuk dibaiki. Yang sudah betul kekal seperti itu.
 
-**Apa yang diterjemahkan:** buku RPG dalam PDF, manga, kartun dan sari kata (SRT, VTT dan ASS).
+Anda muat turun buku terjemahan sebagai PDF yang disusun halaman demi halaman, dalam saiz asal, sedia dicetak. Jika mahu, ia juga keluar sebagai DOCX, EPUB, MOBI, HTML, Markdown (ZIP mengikut bab) dan TXT, dan anda boleh mendengarnya sebagai buku audio. Manga kembali sebagai CBZ dan PDF; sari kata kembali dalam format yang sama, masanya utuh.
 
-- **Buku:** susun atur halaman demi halaman dalam saiz dan bilangan halaman asal, lajur dikesan daripada geometri (1, 2 atau 3), seni terbenam diekstrak dan diletakkan semula pada kedudukan, tajuk, senarai, kotak dan jadual sebagai blok, fon dilaraskan setiap halaman tanpa bocor dan kredit hanya pada halaman kredit. Piawaian sama atau lebih baik daripada buku yang disusun atur dengan tangan dalam projek ini; di mana ia merosot, skrin memberi amaran dan laporan penjajaran setiap halaman memperincikan — tidak pernah berpura-pura sama.
-- **Buku sebenar:** fon asal diekstrak daripada PDF dan dibenamkan semula apabila boleh (jika tidak dipetakan, laporan mengatakan yang mana), teks di atas seni/kulit pada kedudukan, penyempangan dan justifikasi dalam bahasa sasaran, huruf awal besar, garis, pengepala dan nombor dalam gaya yang dikesan, margin dan warna tajuk asal, jadual dalam lebar yang dikesan, nota kaki, kandungan/indeks dan rujukan silang boleh klik dengan nombor dikira semula, penanda dan metadata PDF, dan semakan visual automatik halaman demi halaman dengan perbezaan ditandakan dalam laporan.
-- **Manga:** imej atau CBZ ditandakan Terjemah melalui OCR dalam pelayar, belon dibaca dari kanan ke kiri, terjemahan berkelompok dan lukisan semula; CBZ + PDF + laporan keluar. Manga yang sudah diterjemahkan dalam bahasa Inggeris kekal kanan→kiri: pilih Manga dalam suis bacaan, kerana automatik mengikut bahasa boleh tersilap. Berkelompok, beberapa bab masuk sekali gus: baris gilir menterjemah bab demi bab, memuat turun setiap CBZ apabila siap, menggunakan semula belon berulang tanpa menggunakan kunci lagi dan bab yang gagal tidak menjatuhkan selebihnya. Perpustakaan menerima buku yang sama dalam kedua-dua bahasa berpasangan: petikan sejajar menjadi ingatan terjemahan dan istilah berulang menjadi glosari, jadi terjemahan baharu lahir daripada terjemahan rasmi yang sudah anda miliki. Baris gilir menampung perpustakaan besar — seribu bab atau beberapa buku — menyimpan pada peranti apa yang sudah siap: tutup tab, kembali dan teruskan dari tempat anda berhenti, tanpa menterjemah semula apa yang sudah keluar.
-- **Kartun Barat:** bacaan dari kiri ke kanan dan warna latar belakang belon disampel daripada asal — kotak narasi kuning kekal kuning, latar belakang gelap mendapat teks putih. Manga dan kartun wujud bersama; suis ialah Automatik (Jepun = manga, selebihnya = kartun; dengan bahasa dalam kesan, penyiasatan skrip pada halaman pertama: kana/kanji = manga, Latin = kartun) atau manual, dan pilihan manual sentiasa mengawal.
-- Dalam kedua-duanya, dialog ditulis semula dalam belon, tetapi **onomatopeia yang dilukis dalam adegan tidak dipadam atau ditutup**: seni utuh, nota kecil dengan asterisk di sebelah dan terjemahan di kaki halaman.
-- **Sari kata:** SRT, VTT atau ASS/SSA ditandakan Terjemah, dialog demi dialog berkelompok dengan konteks, masa dan susunan utuh, gaya dan tag utama dikekalkan, sehingga 2 baris pendek setiap dialog, keselarasan akhir dan keluaran dalam format yang sama + laporan.
-
-### Eksport dan dengar
-
-- **Eksport buku dalam:** PDF tersusun atur, DOCX, EPUB, MOBI, HTML, Markdown ZIP (seluruh buku dibahagikan mengikut bab, laporan, asal usul, penjajaran dan projek untuk disambung) dan TXT — dipilih pada skrin akhir, semuanya daripada dokumen yang sama, seni terbenam bersama.
-- **Buku audio:** kelihatan pada skrin akhir bersama pengeksportan, walaupun sebelum menterjemah; kemudian ia membaca buku yang diterjemahkan mengikut bab dengan suara peranti — dengar, jeda, teruskan, tukar bab, kelajuan, nada dan skrip narasi dalam Markdown/TXT. ⚠ Amaran pada skrin: bacaan menggunakan suara peranti anda; memuat turun MP3 hanya dengan perkhidmatan TTS dan kunci anda — pelayar tidak menjana fail audio.
+Selebihnya pilihan: sekolah ejen dan IA Labs bermula mati, dan muzik latar serta kulit dimatikan di kaki halaman. Tiada satu pun menghalang terjemahan. Jika anda hanya mahu buku terjemahan, buat empat langkah di atas dan siap. Butiran setiap fungsi ada dalam [docs/README.md](docs/README.md).
 
 ## Pilihan AI
 
-Pada skrin AI hanya terdapat butang Gemini, Claude, ChatGPT, IBM Watson, NVIDIA dan Muse, yang membuka dalam tab yang sama (kembali pulang ke novel visual), dan “Saya sudah log masuk, teruskan”. Log masuk sahaja tidak mengautomasikan apa-apa di dalam AI orang itu: pusingan automatik memerlukan **kunci API sendiri**nya, dalam pilihan lanjutan skrin yang sama. Enjin juga menerima penyedia serasi OpenAI dan AI tempatan dalam rangkaian (Ollama/LM Studio). Setiap pilihan menerima pakej yang sama — kaedah, glosari, istilah terlarang, penanda halaman dan format keluaran — dan jawapan disemak sebelum menerima bahagian.
+Satu kunci sahaja: tampal kunci API anda dan syarikat dikenali daripada bentuk kunci, tanpa pemilih: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Ollama tempatan atau API yang serasi dengan OpenAI. Watson membuka medan Project ID dan Cloudflare membuka medan Account ID, di sebelah kunci dan hanya dalam tab ini. Masuk ke AI melalui sembang adalah pilihan dan tidak mengautomasikan apa-apa: pusingan automatik memerlukan kunci anda. Setiap pilihan menerima pakej yang sama — kaedah, glosari, istilah terlarang, penanda halaman dan format output — dan jawapan disemak sebelum bahagian diterima.
 
 ## API untuk perisian lain
 
@@ -106,6 +119,9 @@ Ia bukan mana-mana PDF dengan kualiti yang sama.
 - Memerlukan OCR: PDF yang diimbas atau imej sahaja; OCR dan pengumpulan belon adalah heuristik, dan teks di atas seni memerlukan semakan melalui laporan.
 - Tidak menjanjikan sama: formula, kod, kontrak dengan tandatangan/cap, PDF dengan kata laluan, medan borang dan seni dengan teks terbenam.
 - Pusingan automatik penuh masih tanpa ujian hujung ke hujung dengan kunci API sebenar, dan OCR/buku audio tanpa ujian langsung di Android pengarang.
+- Memasang pakej desktop pada mesin sebenar dan menterjemah buku sebenar dengan kunci sebenar adalah ujian komuniti: perisian sedia diuji dan ujian itu belum dibuat pengarang.
+- Pakej desktop berasingan, tanpa repositori APT/OBS dan tanpa tandatangan Windows/Apple: sistem mungkin meminta pengesahan untuk membukanya.
+- Kira-kira 30 kes yang disemak penutur masih menunggu penilaian kualiti; tanpanya, tiada garis dasar disimpan.
 
 ## Hak dan sumber
 
@@ -119,7 +135,7 @@ Jika halaman jatuh, projek diterbitkan semula daripada sandaran repositori: nyah
 
 ## Perlawanan latar belakang, diterangkan
 
-- **Automatik, tanpa butang tambahan:** apabila anda menambah buku itu, perlawanan bermula sendiri di belakang antara muka semasa terjemahan berjalan; kemajuan sebenar terjemahan menaikkan karya itu, lapisan demi lapisan, dan penantian tidak pernah berpura-pura ada kemajuan.
+- **Pilihan dan mati secara lalai:** perlawanan hanya berjalan dengan IA Labs hidup; menampal kunci atau muat naik buku tidak menghidupkan apa-apa. Apabila hidup, kemajuan terjemahan sebenar mengangkat karya, lapis demi lapis, dan menunggu tidak pernah berpura-pura maju.
 - **Buku wajib:** tanpa buku, perlawanan tidak bermula. Setiap lapisan dibina oleh salah seorang daripada 11 ejen sekolah dan memetik petikan daripada buku itu, supaya penonton dapat melihat apa yang mereka fahami daripadanya.
 - **Mereka membina dan berbual:** bangunan, dunia atau monumen naik dengan pengukuhan positif pada setiap lapisan; antara satu bahagian dengan bahagian berikutnya mereka berbual dengan humor ringan. Ini pementasan setempat: tiada panggilan AI tambahan dan tiada kos daripada kunci anda. Setiap AI menyebut kod sesi uniknya setiap kali ia bercakap.
 - **Kamera dan maklum balas:** syot filem, orbit, kren, jarak dekat, pandangan dari atas, gambaran keseluruhan isometrik dan lalat; penonton memberi 💚/👎 dan syot yang diperkukuh muncul lebih kerap dalam tayangan semula berikutnya, hanya pada peranti ini.
@@ -128,16 +144,16 @@ Jika halaman jatuh, projek diterbitkan semula daripada sandaran repositori: nyah
 
 ## Versi dan perubahan
 
-Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API awam, kaedah Savage Worlds, novel visual Homem Cabra, penulisan semula bersih muat naik sahaja, bar muat naik di Android, Google Translate dalam antara muka, README dalam 33 bahasa, manifesto kolonial, pengesahan keselarasan, manga, kartun, sari kata, susun atur tunggal tanpa jalan pintas, pengeksportan dalam mana-mana format dan buku audio. Sejarah penuh, daripada commit sebenar, dalam [CHANGELOG.md](CHANGELOG.md).
+Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API awam, kaedah Savage Worlds, novel visual Homem Cabra, penulisan semula bersih muat naik sahaja, bar muat naik di Android, Google Translate dalam antara muka, README dalam 37 bahasa, manifesto kolonial, pengesahan keselarasan, manga, kartun, sari kata, susun atur tunggal tanpa jalan pintas, pengeksportan dalam mana-mana format dan buku audio. Sejarah penuh, daripada commit sebenar, dalam [CHANGELOG.md](CHANGELOG.md). Hari ini laman berada pada versi `labs41`, dengan antara muka dan README dalam 37 bahasa.
 
 ## Roadmap
 
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
+- [x] 1/4 ✓ glosari
+- [x] 2/4 ✓ susun atur/cetak · bulk · perpustakaan
+- [x] 3/4 ✓ sekolah ejen · Belajar · SRD
+- [x] 4/4 ✓ 37 bahasa
+- [x] 5 ✓ gerila: putaran · patch · kebersihan · penentukuran
+- [x] 6 ✓ luar talian · jadual · blok buku · kulit · penyemak · kognat
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
@@ -147,16 +163,16 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 - [x] bulk manga dan buku, perpustakaan dwibahasa berpasangan, baris gilir yang boleh disambung semula
 - [x] Belajar daripada buku, perpustakaan tempatan, ingatan, semakan bersebelahan, SRDs terbuka
 - [x] Sekolah ejen pilihan: pelajar menterjemah, guru membetulkan; NVIDIA dan Watson dalam kunci
-- [x] Perlawanan latar belakang automatik dengan buku wajib, kod unik setiap AI, tayangan semula dan MP4
+- [x] Perlawanan latar pilihan (IA Labs hidup), dengan buku wajib, kod unik setiap AI, main semula dan MP4
 - [x] 37 bahasa, Guarani di tempat kedua; muzik kumpulan; luar talian; statistik tanpa nama
-- [x] Voxel ringan ala Forma ON/OFF: tampal API memulakan perlawanan, setiap API pemain berkod-pengguna dan personaliti unik, panel sisi meracau dari buku
+- [x] Voxel ringan mirip Forma ON/OFF: dengan IA Labs hidup, setiap API ialah pemain dengan kod pengguna dan personaliti unik; menampal kunci sahaja tidak menghidupkan apa-apa
 - [x] Harian perlawanan: masa bermain setiap API dan personalitinya, dijumlah mengikut hari dan disimpan hanya pada peranti
 - [x] Gelembung terapung 💬 penstriman AI yang mensubjektivasi; rujukan saintifik dan FOSS diterangkan dalam peta jalan
 - [x] API sebagai penstrim Minecraft, butang matikan strim, contoh Adamastor (Camões, domain awam)
 - [x] Hash API mencipta dunia (penyedia+kod, tidak sekali-kali kunci) · muat naik parameter guru (JSON/kunci=nilai)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Uji pusingan penuh dengan kunci sebenar pada Android, daripada PDF hingga buku bercetak
-- [ ] APK/TWA hanya jika perlu; ciri baharu hanya jika komuniti memintanya
+- [x] 🧪 IA Labs — donate for more: yang eksperimen bermula OFF setiap dibuka, walaupun menampal API; Ketahui lebih lanjut dalam gelembung dengan contoh API percuma (Gemini, Groq, OpenRouter, NVIDIA, Mistral: semak had, kunci hanya dalam tab ini)
+- [ ] Komuniti menguji pusingan penuh dengan kunci sebenar, dari PDF hingga buku bercetak, dan memasang pakej desktop pada mesin sebenar
+- [ ] Android/iOS kekal dalam pelayar, tanpa memasang; fungsi baharu hanya jika komuniti meminta
 
 ## Dokumentasi
 
@@ -166,7 +182,6 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 - **SRD RPG terbuka rasmi:** Satu tempat dengan SRD terbuka rasmi: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn dan Cairn. Buka sumber rasmi, salin petikan dan simpan sebagai rujukan — di bawah buku rasmi dan glosari, yang mengawal. Savage Worlds tiada SRD terbuka: hanya lesen peminat Pinnacle, tanpa menghasilkan semula buku; muat naik SWADE anda. Yang lama juga: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD percuma di bawah lesen program, tanpa salinan terbuka.
 - **Gelung semak-betul:** mengaudit glosari dan keselarasan, membetulkan hanya apa yang gagal (tempatan percuma dahulu; AI hanya dalam bahagian bermasalah, dengan kunci anda) dan mengaudit lagi sehingga lulus atau mencapai had; papan kemajuan setiap bahagian: menunggu, menterjemah, mengaudit/membetulkan, siap. Skrin ejen: bar kemajuan dan dokumen berubah dalam masa nyata, dengan peranan merancang, menterjemah, mengaudit dan membetulkan AI anda. Papan bahagian dalam lajur, dengan garis masa mengikut halaman dan beban setiap peranan.
 - [Perubahan dan versi](CHANGELOG.md)
-- [README.nfo](README.nfo) dan [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), gaya kumpulan penggodam, dengan QR Patreon dalam ASCII
 
 ## Lesen
 
@@ -185,6 +200,8 @@ Kumpulan muzik jazz yang membuat muzik KARNAVAL dan buku mewarna RPG LET'S PLAY 
 <sub>RouteNote: Amazon Music · Tidal · Boomplay · Pandora · Napster · KKBOX · FLO · Claro Música · Melon · Bugs! · AWA · NetEase · Kuack Media · JioSaavn · iHeartRadio · Nuuday · Tencent (QQ Music, Kugou, Kuwo, JOOX) · Vibe · LINE MUSIC · CapCut · SoundCloud · TikTok · Facebook · Shazam · Resso · Zing MP3 · Kanjian</sub>
 
 </div>
+
+</details>
 
 ## 🙏 Terima kasih kepada AI yang dirujuk
 

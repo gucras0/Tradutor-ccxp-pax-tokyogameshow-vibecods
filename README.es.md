@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Haz clic aquí para la demostración en vivo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Ícono del Traductor de Libros de RPG: el número 4 verde de Rubik's Cube Human Rights" width="96">
 
-**Anon, directo al grano:** abre la [demostración en vivo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), pruébala en Android con tu clave de verdad — sin registro, sin instalar, la clave queda solo en esta pestaña. ¿Se rompió? Abre un ticket diciendo el aparato y el paso donde se detuvo.
+**Traduce libros de RPG (PDF), manga, historietas y subtítulos en el navegador. Entra un PDF, sale un libro traducido para imprimir.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 idiomas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Usar ahora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Sube el libro (PDF, manga o subtítulos) y, si los tienes, glosario/referencias.
+2. Pega tu clave de IA — queda solo en esta pestaña — y elige el idioma.
+3. Pulsa Traducir y descarga el libro traducido.
+
+[Descargar para la computadora (escritorio)](desktop/README.md) · [Documentación](docs/README.md) · [Hoja de ruta](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estadísticas públicas](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Sitio de la banda](https://humanrights.bio.link/)
+
+| Plataforma | Cómo usarlo |
+|---|---|
+| Web · Android · iOS | en el navegador, sin instalar |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | fuera: no tiene red |
+
+El software está listo. Comunidad: pruébenlo y cuenten qué se rompió (aparato + paso donde se detuvo). Donen en https://www.patreon.com/c/rubikscubehumanrights — la IA cuesta dos pianos por mes. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Detalles: manifiesto, cómo funciona, hoja de ruta y créditos</summary>
+
+<div align="center">
 [Versión sin historia: cada función explicada directamente, con el botón de la Unión Soviética al final hacia la versión funcional](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Hoja de ruta: estado actual, prueba de la comunidad y tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Conector guiado de la escuela de agentes: en la primera página, activa la escuela y pega la segunda clave — la IA barata traduce, la fuerte solo corrige lo que señale la auditoría, sin abrir otro sitio.
+Escuela de agentes opcional, apagada por defecto: en la primera página, enciende la escuela y pega la segunda clave: la IA barata traduce, la fuerte solo corrige lo que la auditoría señala, sin abrir otro sitio.
 
 ---
 
-Sitio/PWA de código abierto en HTML que traduce libros de RPG en el navegador del celular: la persona pone el PDF, elige cualquier lengua y recibe el libro traducido para imprimir y enfrentar el colonialismo. Publicado en GitHub Pages, sin instalar nada. La intención es liberar a las personas.
+Sitio/PWA open-source en HTML que traduce libros de RPG, manga, historietas y subtítulos en el navegador, en el celular o en la computadora: la persona pone el PDF, elige cualquier idioma y recibe el libro traducido para imprimir y enfrentar el colonialismo. Publicado en GitHub Pages, sin instalar nada; versión actual `labs41`, 37 idiomas. La intención es liberar a las personas.
 
 > hecho por guca0, Rubik's Cube Human Rights, Claude, Muse y Google AI.
 > Usa tu IA para traducir RPG y no para hacer esquemas de corrupción.
@@ -56,32 +79,22 @@ La psicología de esto es conocida: hablar la lengua del colonizador como si as�
 
 ## Cómo funciona
 
-La visita es un tour inmobiliario que nunca existió: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse y otras IAs apretujados en un apartamento de clase media en Moema, mirando la pantalla como quien mira otra dimensión. Es ficción asumida, una imagen generada por IA: nadie aquí es una foto real ni un encuentro histórico, y nadie está glorificando el crimen ni la violencia. Son cinco pantallas, con una figura hablando en cada una, y una sexta escena solo para las Estadísticas. Las escenas se mueven despacio, en bucle, como esos videos de lofi: toca la pantalla si quieres pausarlas. De fondo suena la banda, de sus tres últimos álbumes de Carnaval 2027, saltando las canciones de menos de dos minutos porque una canción corta no genera royalties. La música empieza en silencio —regla del navegador, no nuestra— y se escucha desde el primer toque, sin pararse ni cambiar de canción cuando cambias de pantalla. Y los libros de referencia que ya subiste quedan guardados en tu propio dispositivo, en una biblioteca local con buscador: en la próxima traducción los vuelves a usar sin subirlo todo otra vez, los exportas para guardarlos y los borras cuando quieras. Nada de eso sale de tu celular. Solo un aviso honesto: si borras los datos del sitio, la biblioteca se va con ellos: expórtala antes. Y también puedes aprender aquí: elige Aprender con el libro, di el tema o sube el libro, y tu IA primero descubre dónde se detiene tu comprensión y después te enseña paso a paso — tú predices, ella explica, tú compruebas — con práctica separada y un grafo de lo que has aprendido guardado en tu dispositivo, para exportarlo y seguir después. Y el trabajo no se pierde: la memoria de traducción y el punto donde lo dejaste quedan en tu dispositivo, con revisión lado a lado para editar y volver a exportar, un glosario vivo que muestra dónde aparece cada término y una comprobación de números, nombres y términos antes de imprimir. En la pestaña Aprender, lo que aprendiste vuelve para repasarlo en el momento justo, el grafo se convierte en un mapa en el que puedes hacer clic, una cita abre el fragmento de la página, las tarjetas de memoria se pueden exportar para estudiar en otro lugar, el modo examen te pone nota capítulo a capítulo, puedes aprender en otro idioma y seguir donde lo dejaste: todo se guarda solo en tu dispositivo. Y puedes intercambiar la memoria de traducción y el glosario con otras herramientas en XLIFF, TMX y TBX, sin debilitar el glosario: el libro oficial sigue mandando. La revisión usa FSRS, la biblioteca busca por significado en el propio dispositivo, y la IA local, la transcripción con Whisper y la voz de Kokoro son opcionales: solo descargan un modelo si tú lo pulsas, avisando antes cuánto pesa. El manga, el cómic y los subtítulos ganaron su propio taller: mapa editable de globos de diálogo con orden y posición, fuente de historieta, limpieza con el color de alrededor, glosario de nombres y onomatopeyas al mando, revisión lado a lado arrastrando el orden, CBZ con metadatos y portada; los subtítulos desplazan la sincronía, corrigen solapamientos y duración, comprueban la velocidad de lectura por segundo, guardan hablante y estilo ASS, transcriben con Whisper local y se revisan junto al vídeo — todo en el dispositivo. Puedes leer EPUB, MOBI y CBZ aquí mismo con foliate-js, que solo se descarga cuando abres un libro; la biblioteca ganó una búsqueda estática local tipo Pagefind, una página pequeña de manga recibe un upscale Lanczos ligero, y el manga-ocr de 117 MB es solo una opción con aviso, nunca la predeterminada. Y ahora se puede leer tocando la palabra (el glosario responde primero), anotar un trecho y enviar las notas a la IA para corregirlas de una vez, el glosario se vuelve diccionario del libro con ejemplos del propio libro, sale un cuadernillo A4 a doble cara con margen para encuadernar, el proyecto entero viaja en un único archivo, la legislación brasileña pública entra como referencia verificable por debajo del libro oficial y del glosario, hay fuente para dislexia, contraste alto y voz de la interfaz, y el sitio guardado en el aparato abre sin conexión de verdad. Aprender ganó ruta del objetivo, ejemplo del propio libro, error que se vuelve lección, resumen de 1 página por capítulo, pregunta solo con cita y progreso por capítulo y revisión del día. Y Aprender ahora dibuja el mapa de conceptos y el flujo del libro como diagrama exportable en SVG y PNG, generado en el dispositivo. El sitio entra en el idioma del sistema, con traducción propia en las 37 lenguas — también la versión sin historia — y Google Translate solo entra como reserva si el idioma se sale de las 37. En Android en vertical, nada cubre el texto: la barra de subidas queda en el flujo de la página, recogida en un botón grande, con desplazamiento y pie compacto.
+Es simple: subes el archivo, tu IA lo traduce y el libro vuelve en el otro idioma, listo para imprimir. Solo entra el archivo que subes: nada de bajar libros de enlaces, Scribd o Drive.
 
-- Una sola opción arriba: **«Tengo suerte»**. Solo subida de archivos — sin Scribd, Drive ni enlaces. La persona envía los archivos, marca cada uno en la barra flotante como **Traducir** o **Referencia**, elige cualquier idioma escrito libremente — incluido un idioma indígena poco conocido; sugerencias: portugués, japonés, inglés, español — y aprieta el botón.
-- En Android la barra de subidas empieza recogida para no cubrir la pantalla. Límites recomendados: 20 MB para traducir, 10 MB de referencias y 30 MB en total, retirables en una computadora mejor; por encima de eso puede faltar memoria, así que traduce por partes. Primera página simple: subir el libro, glosario/referencias, clave, idioma y un solo botón; el resto vive en Más opciones. Las referencias se leen solo como texto, para que Android no se quede sin memoria.
-- Método con fuentes: los originales y las traducciones oficiales existentes son la única fuente de terminología, nada de inventar términos. Para un módulo de SWADE, por ejemplo, entran el libro básico, los compendios y el resto de la línea ya traducida — donde un glosario entre en conflicto con el libro oficial (SWADE Edição Aventura PT-BR), vale el libro. Los glosarios de foros entran como pista, por debajo del libro oficial.
-- La aplicación extrae página por página en el navegador, arma el glosario a partir de las referencias y de fuentes oficiales/abiertas, traduce por partes con procedencia término a término, audita, uniformiza entre capítulos y hace la **verificación final de concordancia** antes de volver a colocar el texto (por ejemplo, «seu Tensão Máxima» pasa a «sua Tensão Máxima»; “Canhão de Trilho Média” → “Canhão de Trilho Médio”). La mecánica corre en local; la traducción viene de la IA de la persona.
+1. **Sube el libro.** PDF, manga o subtítulos. Si tienes un glosario o libros de referencia ya traducidos, súbelos también: es opcional, pero ellos mandan en los términos.
+2. **Pega tu clave de IA.** Es la clave de tu cuenta y queda solo en esta pestaña del navegador: no se guarda. No hay que elegir la empresa: el sitio la reconoce por el formato de la clave.
+3. **Elige el idioma.** Cualquier idioma, escrito libremente, incluso una lengua indígena poco conocida.
+4. **Pulsa un solo botón: «Traducir — el libro sale en el otro idioma».** El sitio lee el archivo página por página, traduce por partes y muestra el avance. No tienes que hacer nada más.
 
-### Modos
+Los términos no se inventan: si el libro oficial ya traducido o el glosario ya tiene la palabra correcta, esa palabra manda, del principio al fin del libro. Al terminar, el sitio revisa el resultado y solo manda a la IA corregir las partes con problemas. Lo que ya está bien queda como está.
 
-**Qué traduce:** libros de RPG en PDF, manga, cómics y subtítulos (SRT, VTT y ASS).
+Descargas el libro traducido en PDF maquetado página por página, en el tamaño original, listo para imprimir. Si quieres, también sale en DOCX, EPUB, MOBI, HTML, Markdown (ZIP por capítulos) y TXT, y puedes escucharlo como audiolibro. El manga vuelve en CBZ y PDF; los subtítulos vuelven en el mismo formato, con los tiempos intactos.
 
-- **Libro:** maquetación página por página en el tamaño y el número de páginas del original, columnas detectadas desde la geometría (1, 2 o 3), arte incrustado extraído y recolocado en su posición, títulos, listas, cajas y tablas como bloques, fuente ajustada por página sin desbordar y crédito solo en la página de créditos. El estándar es igual o mejor que los libros maquetados a mano en este proyecto; donde se degrade, la pantalla avisa y el informe de alineación por página lo detalla — nunca finge ser igual.
-- **Libro real:** fuente original extraída del PDF y reincrustada cuando es posible (si no, mapeada, y el informe dice cuál), texto sobre arte/portada en su posición, guionado y justificación en la lengua de destino, capitular, filete, encabezado y número en el estilo detectado, márgenes y color de título del original, tablas en los anchos detectados, notas al pie, sumario/índice y referencias cruzadas clicables con números recalculados, marcadores y metadatos del PDF, y comprobación visual automática página por página con divergencias marcadas en el informe.
-- **Manga:** imágenes o CBZ marcados Traducir pasan por OCR en el navegador, globos leídos de derecha a izquierda, traducción por lotes y dibujo de vuelta; sale CBZ + PDF + informe. El manga ya traducido al inglés sigue de derecha→izquierda: elige Manga en el interruptor de lectura, porque el automático por idioma puede equivocarse. En lote, varios capítulos entran de una vez: la cola traduce capítulo por capítulo, descarga cada CBZ cuando está listo, reutiliza bocadillos repetidos sin gastar la clave de nuevo y un capítulo que falla no derriba el resto. La biblioteca acepta el mismo libro en ambos idiomas en par: los fragmentos alineados se convierten en memoria de traducción y los términos repetidos se convierten en glosario, así que la traducción nueva nace de la traducción oficial que ya tienes. La cola soporta una biblioteca grande — mil capítulos o varios libros — guardando en el dispositivo lo que ya está listo: cierras la pestaña, vuelves y continúas donde lo dejaste, sin retraducir lo que ya salió.
-- **Historieta occidental:** lectura de izquierda a derecha y color de fondo del globo muestreado del original — la caja de narración amarilla sigue amarilla, el fondo oscuro recibe texto blanco. Manga e historieta coexisten; el interruptor es Automático (japonés = manga, el resto = historieta; con el idioma en detectar, sondeo del sistema de escritura en la primera página: kana/kanji = manga, latino = historieta) o manual, y la elección manual siempre manda.
-- En ambos, el habla se reescribe en el globo, pero la **onomatopeya dibujada en la escena no se borra ni se tapa**: arte intacto, notita con asterisco al lado y traducción al pie de la página.
-- **Subtítulos:** SRT, VTT o ASS/SSA marcados Traducir, frase por frase en lotes con contexto, tiempos y orden intactos, estilos y etiquetas principales preservados, hasta 2 líneas cortas por frase, concordancia final y salida en el mismo formato + informe.
-
-### Exportar y escuchar
-
-- **Exportar el libro en:** PDF maquetado, DOCX, EPUB, MOBI, HTML, Markdown ZIP (libro entero dividido por capítulos, informes, procedencia, alineación y proyecto para retomar) y TXT — elegidos en la pantalla final, todos del mismo documento, con el arte incrustado incluido.
-- **Audiolibro:** visible en la pantalla final junto a la exportación, incluso antes de traducir; después lee el libro traducido por capítulos con las voces del aparato — escuchar, pausar, continuar, cambiar de capítulo, velocidad, tono y guion de narración en Markdown/TXT. ⚠ Advertencia en pantalla: la lectura usa la voz de tu aparato; descargar MP3 solo con un servicio de TTS y tu propia clave — el navegador no genera el archivo de audio.
+El resto es opcional: la escuela de agentes y IA Labs empiezan apagados, y la música de fondo y las portadas se apagan en el pie de página. Nada de eso estorba la traducción. Si solo quieres el libro traducido, haz los cuatro pasos de arriba y listo. El detalle de cada función está en [docs/README.md](docs/README.md).
 
 ## Opciones de IA
 
-En la pantalla de la IA solo están los botones Gemini, Claude, ChatGPT, IBM Watson, NVIDIA y Muse, que abren en la misma pestaña (volver regresa a la novela visual), y «Ya inicié sesión, continuar». Iniciar sesión por sí solo no automatiza nada dentro de la IA de la persona: la corrida automática necesita su **propia clave de API**, en la opción avanzada de la misma pantalla. El motor también acepta proveedores compatibles con OpenAI e IA local en la red (Ollama/LM Studio). Toda opción recibe el mismo paquete — método, glosario, términos prohibidos, marcadores de página y formato de salida — y la respuesta se comprueba antes de aceptar la parte.
+Una sola clave: pega tu clave de API y la empresa se detecta por el formato de la clave, sin selector: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Ollama local o API compatible con OpenAI. Watson abre el campo Project ID y Cloudflare abre el campo Account ID, junto a la clave y solo en esta pestaña. Entrar a la IA por chat es opcional y no automatiza nada: la rodada automática necesita tu clave. Toda opción recibe el mismo paquete — método, glosario, términos prohibidos, marcadores de página y formato de salida — y la respuesta se revisa antes de aceptar la parte.
 
 ## API para otros programas
 
@@ -106,6 +119,9 @@ No es cualquier PDF con la misma calidad.
 - Necesita OCR: PDF escaneado o solo imagen; el OCR y el agrupamiento de globos son heurísticos, y el texto sobre el arte exige comprobación con el informe.
 - No promete ser igual: fórmulas, código, contrato con firma/sello, PDF con contraseña, campos de formulario y arte con texto incrustado.
 - La corrida automática completa aún no tiene prueba de punta a punta con una clave de API real, y OCR/audiolibro no tienen prueba en vivo en el Android del autor.
+- Instalar los paquetes de escritorio en una máquina de verdad y traducir un libro real con clave de verdad son pruebas de la comunidad: el software está listo para probar y esa prueba aún no la hizo el autor.
+- Paquetes de escritorio sueltos, sin repositorio APT/OBS y sin firma Windows/Apple: el sistema puede pedir confirmación para abrirlos.
+- Cerca de 30 casos revisados por hablante siguen pendientes para la evaluación de calidad; sin ellos no se guarda ninguna línea de base.
 
 ## Derechos y fuentes
 
@@ -119,7 +135,7 @@ Si la página cae, el proyecto se vuelve a publicar desde una copia de seguridad
 
 ## La partida de fondo, explicada
 
-- **Automática, sin botón extra:** al añadir el libro, la partida se enciende sola detrás de la interfaz mientras avanza la traducción; el progreso real de la traducción levanta la obra, capa a capa, y la espera nunca finge progreso.
+- **Opcional y apagada por defecto:** la partida solo anda con IA Labs encendido; pegar la clave o subir el libro no enciende nada. Encendida, el avance real de la traducción levanta la obra, capa a capa, y la espera nunca finge avance.
 - **Libro obligatorio:** sin libro, la partida no empieza. Cada capa la construye una de las 11 agentes de la escuela y cita un fragmento del libro, para que quien mira vea lo que entendieron de él.
 - **Construyen y conversan:** el edificio, el mundo o el monumento sube con refuerzo positivo en cada capa; entre una parte y otra conversan con un humor ligero. Es una puesta en escena local: ninguna llamada de IA extra ni ningún gasto de tu clave. Cada IA dice su código único de sesión cada vez que habla.
 - **Cámara y valoración:** planos de cine, órbita, grúa, primer plano, vista desde arriba, vista general isométrica y mosca; quien mira da 💚/👎 y el plano reforzado aparece más en las próximas repeticiones, solo en este dispositivo.
@@ -128,9 +144,18 @@ Si la página cae, el proyecto se vuelve a publicar desde una copia de seguridad
 
 ## Versiones y cambios
 
-El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API pública, método Savage Worlds, novela visual del Hombre Cabra, reescritura limpia solo con subida de archivos, barra de subidas en Android, Google Traductor en la interfaz, README en 33 idiomas, manifiesto colonial, verificación de concordancia, manga, historieta, subtítulos, maquetación única sin parches, exportación en cualquier formato y audiolibro. Historial completo, a partir de los commits reales, en [CHANGELOG.md](CHANGELOG.md).
+El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API pública, método Savage Worlds, novela visual del Hombre Cabra, reescritura limpia solo con subida de archivos, barra de subidas en Android, Google Traductor en la interfaz, README en 37 idiomas, manifiesto colonial, verificación de concordancia, manga, historieta, subtítulos, maquetación única sin parches, exportación en cualquier formato y audiolibro. Historial completo, a partir de los commits reales, en [CHANGELOG.md](CHANGELOG.md). Hoy el sitio está en la versión `labs41`, con interfaz y README en los 37 idiomas.
 
 ## Hoja de ruta
+
+- [x] 1/4 ✓ glosario
+- [x] 2/4 ✓ maquetación/impresión · bulk · biblioteca
+- [x] 3/4 ✓ escuela de agentes · Aprender · SRD
+- [x] 4/4 ✓ 37 idiomas
+- [x] 5 ✓ guerrilla: rotación · patch · higiene · calibración
+- [x] 6 ✓ offline · tablas · interior · portada · revisor · cognados
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] Primera página KISS: libro, glosario/referencias, clave, idioma, un botón; el resto en Más opciones
 - [x] Libro/manga/cómic/subtítulos con el glosario al mando, bucle de verificar-corregir y concordancia final
@@ -138,16 +163,16 @@ El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API públ
 - [x] Bulk de manga y libros, biblioteca bilingüe por pares, cola reanudable
 - [x] Aprender con el libro, biblioteca local, memoria, revisión lado a lado, SRDs abiertos
 - [x] Escuela de agentes opcional: la alumna traduce, la profesora corrige; NVIDIA y Watson en la clave
-- [x] Partida de fondo automática con libro obligatorio, código único por IA, repeticiones y MP4
+- [x] Partida de fondo opcional (IA Labs encendido), con libro obligatorio, código único por IA, repeticiones y MP4
 - [x] 37 idiomas, guaraní en segundo lugar; música de la banda; sin conexión; estadísticas anónimas
-- [x] Voxel ligero tipo Forma ON/OFF: pegar la API empieza la partida, cada API es jugadora con código-usuario y personalidad única, lateral delirando desde el libro
+- [x] Voxel ligero tipo Forma ON/OFF: con IA Labs encendido, cada API es jugadora con código de usuario y personalidad única; pegar la clave sola no enciende nada
 - [x] Diarias de la partida: tiempo jugado por API y su personalidad, sumado por día y guardado solo en el aparato
 - [x] Burbuja flotante 💬 con streaming de las IAs subjetivando; referencias científicas y FOSS explicados en el roadmap
 - [x] APIs streamers en Minecraft, botón apagar stream, ejemplo Adamastor (Camões, dominio público)
 - [x] El hash de la API crea el mundo (proveedor+código, nunca la clave) · subida de parámetros del profesor (JSON/clave=valor)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Probar una ronda completa con una clave real en Android, del PDF al libro impreso
-- [ ] APK/TWA solo si hace falta; función nueva solo si la comunidad la pide
+- [x] 🧪 IA Labs — donate for more: lo experimental empieza OFF en cada apertura, incluso pegando la API; Saber más en la burbuja con ejemplos de API gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral: revisa el límite, clave solo en esta pestaña)
+- [ ] La comunidad prueba la rodada completa con clave real, del PDF al libro impreso, e instala los paquetes de escritorio en máquina real
+- [ ] Android/iOS siguen en el navegador, sin instalar; función nueva solo si la comunidad la pide
 
 ## Documentación
 
@@ -157,7 +182,6 @@ El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API públ
 - **SRD de RPG abiertos oficiales:** Un solo lugar con los SRD abiertos oficiales: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn y Cairn. Abre la fuente oficial, copia el fragmento y guárdalo como referencia — por debajo del libro oficial y del glosario, que mandan. Savage Worlds no tiene SRD abierto: solo licencia de fan de Pinnacle, sin reproducir el libro; sube tu SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Bucle verificar-corregir:** audita glosario y concordancia, corrige solo lo que falló (corrección local gratis primero; IA solo en las partes con problema, con tu clave) y audita de nuevo hasta pasar o llegar al límite; tablero de progreso por parte: pendiente, traduciendo, auditando/corrigiendo, listo. Pantalla de los agentes: barra de progreso y documento cambiando en tiempo real, con los roles de planificar, traducir, auditar y corregir de tu IA. Tablero de partes en columnas, con línea de tiempo por páginas y carga de cada rol.
 - [Cambios y versiones](CHANGELOG.md)
-- [README.nfo](README.nfo) y [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), estilo grupo pirata informático, con el QR de Patreon en ASCII
 
 ## Licencia
 
@@ -177,16 +201,7 @@ Banda de jazz que hace música de CARNAVAL y libros para colorear de RPG LET'S P
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Agradecimientos a las IA consultadas
 

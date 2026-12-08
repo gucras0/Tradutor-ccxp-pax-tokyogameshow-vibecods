@@ -48,19 +48,19 @@ O que resta não é fase nova: teste com chave real no Android da comunidade e c
 - [x] Bulk de mangá e livros, biblioteca bilíngue em par, fila retomável
 - [x] Aprender com o livro, biblioteca local, memória, revisão lado a lado, SRDs abertos
 - [x] Escola de agentes opcional: aluna traduz, professora corrige; NVIDIA e Watson na chave
-- [x] Partida de fundo automática com livro obrigatório, código único por IA, reprises e MP4
-- [x] Voxel leve tipo Forma ON/OFF: colar a API começa a partida, cada API jogadora com personalidade única, lateral delirando
+- [x] Partida de fundo opcional (IA Labs ligado) com livro obrigatório, código único por IA, reprises e MP4
+- [x] Voxel leve tipo Forma ON/OFF: com o IA Labs ligado cada API é jogadora; colar a chave sozinha não liga nada, cada API jogadora com personalidade única, lateral delirando
 - [x] Diárias da partida: tempo jogado por API e personalidade, somado por dia no aparelho
 - [x] Bolha flutuante 💬 streaming das IAs subjetivando; referências científicas e FOSS explicados
 - [x] Mundo criado pelo hash da API (provedor+código, nunca a chave) e upload de parâmetros do professor
 - [x] 37 línguas, guarani em segundo; música da banda; offline; estatísticas anônimas
-- [x] 🧪 IA Labs — donate for more (canto superior direito) com experimental ON/OFF do Golly ligado leve por padrão; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
-- [ ] Testar rodada completa com chave real no Android, do PDF ao livro impresso
-- [ ] APK/TWA só se precisar; função nova só se a comunidade pedir
+- [x] 🧪 IA Labs — donate for more (canto superior direito) com experimental começando OFF em toda abertura, mesmo colando a API; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
+- [ ] Comunidade testar a rodada completa com chave real, do PDF ao livro impresso, e instalar os pacotes desktop em máquina real
+- [ ] Android/iOS seguem pelo navegador, sem instalar; função nova só se a comunidade pedir
 
 ## Voxel leve, bolha flutuante e diárias (roadmap feito)
 
-A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (sem dependência, MIT como o resto): mundo esparso — só voxel posto ocupa memória — com primitivas caixa, caixa oca com janela/porta, esfera, cilindro, pirâmide/telhado, escada, engrenagem e árvore, planta determinística de 704 voxels e desenho isométrico no canvas pulando cubo escondido. **Colar a API começa a partida:** cada API colada entra como jogadora, com o código da sessão como usuário (ex.: `GEM-XXXXXX`), personalidade única derivada do código e do provedor, e só quem entrou constrói. A **lateral** mostra jogadoras, personalidade, voxels postos, tempo jogado e o delírio a partir dos trechos do livro; a **bolha flutuante 💬** abre/fecha essa lateral — é o streaming das IAs subjetivando, encenação local sem chamada extra nem gasto da chave. Chave **ON/OFF** desliga a partida inteira (ninguém constrói nem fala; a tradução/tarefa continua). **Diárias:** ao terminar ou desligar, o tempo jogado por API e a personalidade dela somam no diário do dia, guardado só no aparelho (`sala-diario`/`tradutor-diario`).
+A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (sem dependência, MIT como o resto): mundo esparso — só voxel posto ocupa memória — com primitivas caixa, caixa oca com janela/porta, esfera, cilindro, pirâmide/telhado, escada, engrenagem e árvore, planta determinística de 704 voxels e desenho isométrico no canvas pulando cubo escondido. **Com o IA Labs ligado, cada API colada entra como jogadora** (colar a chave sozinha não liga nada; o experimental começa OFF em toda abertura), com o código da sessão como usuário (ex.: `GEM-XXXXXX`), personalidade única derivada do código e do provedor, e só quem entrou constrói. A **lateral** mostra jogadoras, personalidade, voxels postos, tempo jogado e o delírio a partir dos trechos do livro; a **bolha flutuante 💬** abre/fecha essa lateral — é o streaming das IAs subjetivando, encenação local sem chamada extra nem gasto da chave. Chave **ON/OFF** desliga a partida inteira (ninguém constrói nem fala; a tradução/tarefa continua). **Diárias:** ao terminar ou desligar, o tempo jogado por API e a personalidade dela somam no diário do dia, guardado só no aparelho (`sala-diario`/`tradutor-diario`).
 
 **Referências científicas por trás (a pessoa não precisa ver; ficam aqui):** construtivismo e aprender fazendo, pedagogia marista (presença, simplicidade, espírito de família), reforço positivo específico antes da correção e feedback que alimenta a próxima tentativa, e os artigos coreanos citados nesta documentação (Lim & Park 2022; Lee 2015, KEDI, DOI 10.22804/kjep.2015.12.2.004; Kim 2022, DOI 10.1080/03050068.2022.2147633; Kim & Kim 2020, DOI 10.1080/03050068.2020.1812233; Lee Eun-ju, NRF, 2017–2018) — diferenciar sem deixar ninguém pra trás. Construir é a prova visível do entendimento do livro.
 

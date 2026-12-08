@@ -6,19 +6,33 @@ o manual, não a história.
 
 ## Quero usar
 
-1. **Primeira página, KISS:** upload do livro → glossário e referências
-   (opcional, eles mandam nos termos) → sua chave de API → língua →
-   um botão amarelo, **“Traduzir — o livro sai na outra língua”**.
-   O tipo sai do arquivo: PDF é livro, CBZ/imagem é mangá, SRT/VTT/ASS
-   é legenda. Todo o resto mora em **“Mais opções”**.
-2. **Chave de API:** Gemini, Claude, ChatGPT, **IBM Watson
-   (watsonx.ai)**, **NVIDIA** ou Muse no seletor da primeira página. O Watson pede
-   também o **Project ID** do projeto watsonx — o campo abre só quando
-   ele é escolhido. Chave e Project ID ficam só na aba, nunca são
-   guardados nem enviados para o site; vão direto do navegador para a
-   IA escolhida (no Watson, a chave troca por token IAM da IBM).
-3. **Passo a passo e estado do projeto:** [ROADMAP.md](ROADMAP.md).
-4. **Cada função, uma por uma, sem historinha:** a página
+1. **Como funciona, KISS:** envie o livro (PDF, mangá ou legenda) →
+   glossário e referências, se tiver (opcional, eles mandam nos
+   termos) → cole sua chave de IA → escolha a língua → aperte um
+   botão só, **“Traduzir — o livro sai na outra língua”**. O site lê
+   página por página, traduz em partes, confere o resultado e só
+   manda corrigir as partes com problema. Sai PDF diagramado página
+   por página para imprimir, e também DOCX, EPUB, MOBI, HTML,
+   Markdown (ZIP por capítulos), TXT e audiolivro; mangá volta em
+   CBZ/PDF e legenda no mesmo formato. Todo o resto mora em
+   **“Mais opções”** e o opcional (escola de agentes, IA Labs)
+   começa desligado.
+2. **Chave de IA, uma só:** cole a chave e a empresa é detectada pelo
+   formato dela, sem seletor. **IBM Watson** abre o campo
+   **Project ID** e **Cloudflare** abre o campo **Account ID**, junto
+   da chave. Chave e código ficam só na aba, nunca são guardados nem
+   enviados para o site; vão direto do navegador para a IA da pessoa.
+3. **Onde usar:** Web, Android e iOS no navegador, sem instalar.
+   Computador: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`
+   (zypper), Windows `.zip` e macOS `.app`, em
+   [../desktop/README.md](../desktop/README.md) e nas pastas
+   `linux/`, `opensuse/`, `windows/` e `macos/`. TempleOS ficou de
+   fora porque não tem rede. Pacotes soltos, sem repositório
+   APT/OBS e sem assinatura Windows/Apple; instalar em máquina real
+   e traduzir livro real com chave de verdade são teste da
+   comunidade — quebrou, abra ticket com aparelho + passo onde parou.
+4. **Passo a passo e estado do projeto:** [ROADMAP.md](ROADMAP.md).
+5. **Cada função, uma por uma, sem historinha:** a página
    `funcionalidades.html` no site (botão da união soviética) e o
    [guia da comunidade](especificacao.md#guia-da-comunidade--cada-detalhe-sem-juridiquês)
    dentro da especificação.
@@ -70,7 +84,7 @@ o manual, não a história.
   sem maquiar.
 - Se um documento brigar com o site, o site manda e o documento está
   errado: abra um ticket que a gente corrige o documento.
-- [x] 🧪 IA Labs — donate for more (canto superior direito) com experimental ON/OFF do Golly ligado leve por padrão; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
+- [x] 🧪 IA Labs — donate for more (canto superior direito) com experimental começando OFF em toda abertura, mesmo colando a API; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
 
 
 ## Referência: EleutherAI Minetester

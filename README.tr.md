@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Canlı demo için buraya tıklayın](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="RPG Kitap Çevirmeni simgesi: Rubik's Cube Human Rights'ın yeşil 4 sayısı" width="96">
 
-**Anon, doğrudan konuya:** [canlı demoyu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) aç, gerçek anahtarınla Android'de dene — kayıt yok, kurulum yok, anahtar yalnızca bu sekmede kalır. Bozuldu mu? Cihazı ve takıldığı adımı yazıp bilet aç.
+**RPG kitaplarını (PDF), mangayı, çizgi romanları ve altyazıları tarayıcıda çevirir. PDF girer, çevrilmiş kitap basılmaya hazır çıkar.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Şimdi kullan](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Kitabı yükle (PDF, manga veya altyazı) ve varsa sözlük/kaynakları da.
+2. Yapay zekâ anahtarını yapıştır — yalnızca bu sekmede kalır — ve dili seç.
+3. Çevir'e bas ve çevrilmiş kitabı indir.
+
+[Bilgisayar için indir (masaüstü)](desktop/README.md) · [Belgeler](docs/README.md) · [Yol haritası](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Açık istatistikler](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Grubun sitesi](https://humanrights.bio.link/)
+
+| Platform | Nasıl kullanılır |
+|---|---|
+| Web · Android · iOS | tarayıcıda kullan, kurulum yok |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | dışarıda: ağı yok |
+
+Yazılım hazır. Topluluk: test edin ve neyin kırıldığını anlatın (cihaz + durduğu adım). Bağış yapın: https://www.patreon.com/c/rubikscubehumanrights — yapay zekâ ayda iki piyanoya mal oluyor. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Ayrıntılar: manifesto, nasıl çalışır, yol haritası ve krediler</summary>
+
+<div align="center">
 [Hikâyesiz sürüm: her özellik doğrudan açıklanır, sondaki Sovyetler Birliği düğmesi çalışan sürüme götürür](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: güncel durum, topluluk testi ve bildirimler](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Ajan okulu için yönlendirmeli bağlayıcı: ilk sayfada okulu açın ve ikinci anahtarı yapıştırın — ucuz yapay zekâ çevirir, güçlü olan yalnızca denetimin gösterdiğini düzeltir, başka site açmadan.
+İsteğe bağlı ajan okulu, varsayılan kapalı: ilk sayfada okulu aç ve ikinci anahtarı yapıştır: ucuz yapay zekâ çevirir, güçlü yalnızca denetimin gösterdiğini düzeltir, başka site açmadan.
 
 ---
 
-Telefon tarayıcısında RPG kitaplarını çeviren açık kaynaklı HTML sitesi/PWA: kişi PDF'yi koyar, herhangi bir dili seçer ve yazdırmak ve sömürgecilikle yüzleşmek için çevrilmiş kitabı alır. GitHub Pages'te yayımlanmıştır, hiçbir şey kurmaya gerek yoktur. Amaç insanları özgürleştirmektir.
+Tarayıcıda, telefonda veya bilgisayarda RPG kitaplarını, mangayı, çizgi romanları ve altyazıları çeviren açık kaynak HTML site/PWA: kişi PDF'yi koyar, herhangi bir dili seçer ve basmak ve sömürgecilikle yüzleşmek için çevrilmiş kitabı alır. GitHub Pages'te yayımlanır, hiçbir şey kurmadan; güncel sürüm `labs41`, 37 dil. Amaç insanları özgürleştirmektir.
 
 > guca0, Rubik's Cube Human Rights, Claude, Muse ve Google AI tarafından yapıldı.
 > Yapay zekânızı yolsuzluk düzeni kurmak için değil, RPG çevirmek için kullanın.
@@ -56,32 +79,22 @@ Bunun psikolojisi bilinir: içselleştirilmiş utanç ve aşağılık duygusuyla
 
 ## Nasıl çalışır
 
-Bu ziyaret, hiç var olmamış bir emlak turu: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse ve diğer yapay zekâlar Moema'da orta sınıf bir daireye sıkışmış, ekrana başka bir boyuta bakar gibi bakıyorlar. Bu, açıkça kabul edilen bir kurgu, yapay zekâyla üretilmiş bir görüntü — buradaki hiç kimse gerçek bir fotoğraf ya da tarihi bir buluşma değil ve kimse suçu ya da şiddeti yüceltmiyor. Beş ekran var, her birinde konuşan bir figür, bir de yalnızca İstatistikler için altıncı bir sahne. Sahneler yavaşça hareket ediyor, döngü halinde, o lofi videoları gibi: duraklatmak isterseniz ekrana dokunun. Arka planda grup çalıyor, son üç albüm Carnaval 2027'den, iki dakikadan kısa parçaları atlayarak çünkü kısa parça telif geliri getirmiyor. Müzik sessiz başlıyor — bu tarayıcının kuralı, bizimki değil — ve ilk dokunuşta ses kazanıyor, siz ekran değiştirirken durmadan ya da parça değiştirmeden. Ve daha önce yüklediğiniz referans kitaplar kendi cihazınızda, arama özelliği olan yerel bir kütüphanede saklanıyor: bir sonraki çeviride her şeyi yeniden yüklemeden tekrar kullanıyorsunuz, saklamak için dışa aktarıyor ve istediğinizde siliyorsunuz. Bunların hiçbiri telefonunuzdan çıkmıyor. Yalnızca dürüst bir uyarı: sitenin verilerini temizlerseniz kütüphane de birlikte gider — önce dışa aktarın. Ve burada öğrenmek de mümkün: Kitapla öğren'i seçin, konuyu söyleyin ya da kitabı yükleyin; yapay zekânız önce anlayışınızın nerede durduğunu bulur, sonra adım adım öğretir — siz tahmin edersiniz, o açıklar, siz kontrol edersiniz — ayrı bir pratikle ve öğrendiklerinizin grafiği cihazınızda saklanır, dışa aktarıp sonra devam edebilirsiniz. Ve çalışmanız kaybolmaz: çeviri belleği ve kaldığınız yer cihazınızda durur; düzenleyip yeniden dışa aktarmak için yan yana gözden geçirme, her terimin nerede geçtiğini gösteren canlı bir sözlük ve baskıdan önce sayıların, adların ve terimlerin denetimiyle birlikte. Öğren sekmesinde öğrendiklerin tam doğru zamanda tekrar için geri gelir, grafik tıklanabilir bir haritaya dönüşür, bir alıntı sayfadaki o bölümü açar, bilgi kartlarını başka yerde çalışmak için dışa aktarabilirsin, sınav modu bölüm bölüm not verir, başka bir dilde öğrenebilir ve kaldığın yerden devam edebilirsin — her şey yalnızca kendi cihazında saklanır. Ve çeviri belleğini ve sözlüğü XLIFF, TMX ve TBX biçiminde başka araçlarla değiş tokuş edebilirsin — sözlüğü zayıflatmadan: son söz hâlâ resmi kitabın. Tekrar FSRS kullanır, kütüphane anlamaya göre kendi cihazında arar; yerel yapay zekâ, Whisper transkripsiyonu ve Kokoro sesi isteğe bağlıdır: model yalnızca sen dokunursan iner ve boyutu önceden gösterilir. Manga, çizgi roman ve altyazılar kendi atölyesine kavuştu: sırası ve konumuyla düzenlenebilir konuşma balonu haritası, çizgi roman yazı tipi, çevresindeki renkle temizleme, işi yöneten adlar ve yansıma sözcükler sözlüğü, sırayı sürükleyerek yan yana gözden geçirme, meta veriler ve kapakla CBZ; altyazılar senkronu kaydırır, çakışmayı ve süreyi düzeltir, saniyelik okuma hızını denetler, konuşmacıyı ve ASS stilini saklar, yerel Whisper ile yazıya döker ve videoyla birlikte gözden geçirilir — hepsi cihazda. EPUB, MOBI ve CBZ'yi tam burada foliate-js ile okuyabilirsin; foliate-js yalnızca bir kitap açtığında indirilir; kütüphaneye Pagefind tarzı yerel statik arama geldi, küçük bir manga sayfası hafif bir Lanczos upscale alır ve 117 MB'lık manga-ocr yalnızca uyarılı bir seçenek, asla varsayılan değil. Ve şimdi bir kelimeye dokunarak okuyabilirsiniz (sözlük önce cevap verir), bir bölümü işaretleyip notları yapay zekâya göndererek hepsini bir seferde düzelttirebilirsiniz, sözlük kitabın kendi örnekleriyle kitabın sözlüğü olur, cilt payı olan çift taraflı A4 kitapçık çıkar, bütün proje tek dosyada yolculuk eder, Brezilya kamu mevzuatı resmî kitabın ve sözlüğün altında doğrulanabilir referans olarak girer, disleksi için yazı tipi, yüksek kontrast ve arayüz sesi vardır, cihazda saklanan site gerçekten çevrimdışı açılır. Öğrenmek hedef yolu, kitabın kendinden örnek, derse dönüşen hata, bölüm başına 1 sayfa özet, yalnızca alıntıyla soru ve bölüm ve gün tekrarı ilerlemesi kazandı. Ve Öğren artık kavram haritasını ve kitap akışını cihazda oluşturulan, SVG ve PNG olarak dışa aktarılabilen bir diyagram olarak çiziyor. Site sistem dilinde açılır, 37 dilde kendi çevirisiyle — hikâyesiz sürüm de — ve Google Çeviri yalnızca dil 37'ün dışına çıkarsa yedek olarak devreye girer. Android'de dikey modda hiçbir şey metni kaplamaz: yükleme çubuğu sayfa akışında kalır, büyük bir düğmeye katlanmış, kaydırma ve kompakt alt bilgi ile.
+Basit: dosyayı yüklersin, yapay zekân çevirir ve kitap öbür dilde, basılmaya hazır geri gelir. Yalnızca yüklediğin dosya girer: bağlantılardan, Scribd'den veya Drive'dan kitap indirmek yok.
 
-- Üstte tek seçenek: **“Kendimi şanslı hissediyorum”**. Yalnızca yükleme — Scribd, Drive veya bağlantı yok. Kişi dosyaları gönderir, her birini yüzen çubukta **Çevir** veya **Başvuru** olarak işaretler, özgürce yazılan herhangi bir dili seçer — az bilinen bir yerli dil dahil; öneriler: Portekizce, Japonca, İngilizce, İspanyolca — ve düğmeye basar.
-- Android'de yükleme çubuğu ekranı kaplamamak için kapalı başlar. Önerilen sınırlar: çevirmek için 20 MB, başvuru için 10 MB ve toplam 30 MB, daha iyi bir bilgisayarda kaldırılabilir; bunun ötesinde bellek eksik olabilir, bu yüzden parçalar halinde çevirin. Basit ilk sayfa: kitap yükleme, sözlük/referanslar, anahtar, dil ve tek düğme; gerisi Diğer seçeneklerde. Referanslar yalnızca metin olarak okunur, böylece Android belleksiz kalmaz.
-- Kaynaklı yöntem: özgünler ve var olan resmî çeviriler terminolojinin tek kaynağıdır, terim uydurulmaz. Örneğin bir SWADE modülü için temel kitap, derlemeler ve zaten çevrilmiş serinin geri kalanı girer — sözlük resmî kitapla (SWADE Edição Aventura PT-BR) çelişirse kitap geçerlidir. Forum sözlükleri ipucu olarak girer, resmî kitabın altında.
-- Uygulama tarayıcıda sayfa sayfa çıkarır, sözlüğü başvurulardan ve resmî/açık kaynaklardan kurar, parçalar halinde terim terim kökenle çevirir, denetler, bölümler arasında tekbiçimleştirir ve metni geri koymadan önce **son uyum denetimini** yapar (örneğin “seu Tensão Máxima”, “sua Tensão Máxima” olur; “Canhão de Trilho Média” → “Canhão de Trilho Médio”). Düzenek yerelde çalışır; çeviri kişinin yapay zekâsından gelir.
+1. **Kitabı yükle.** PDF, manga veya altyazı. Sözlüğün ya da önceden çevrilmiş kaynak kitapların varsa onları da yükle: isteğe bağlıdır ama terimleri onlar belirler.
+2. **Yapay zekâ anahtarını yapıştır.** Kendi hesabının anahtarıdır ve yalnızca bu tarayıcı sekmesinde kalır: saklanmaz. Şirketi seçmene gerek yok: site onu anahtarın biçiminden tanır.
+3. **Dili seç.** Herhangi bir dil, özgürce yazılmış, az bilinen bir yerli dil bile.
+4. **Tek bir düğmeye bas: “Çevir — kitap öbür dilde çıkar”.** Site dosyayı sayfa sayfa okur, parça parça çevirir ve ilerlemeyi gösterir. Başka bir şey yapmana gerek yok.
 
-### Modlar
+Terimler asla uydurulmaz: resmî çevrilmiş kitapta ya da sözlükte doğru sözcük zaten varsa, kitabın başından sonuna kadar o sözcük geçerlidir. Çeviri bitince site sonucu denetler ve yalnızca sorunlu parçaları düzeltmesi için yapay zekâya gönderir. Zaten doğru olan olduğu gibi kalır.
 
-**Neyi çevirir:** PDF rol yapma oyunu kitapları, manga, çizgi roman ve altyazılar (SRT, VTT ve ASS).
+Çevrilmiş kitabı, özgün boyutunda sayfa sayfa dizilmiş PDF olarak, basılmaya hazır indirirsin. İstersen DOCX, EPUB, MOBI, HTML, Markdown (bölümlere göre ZIP) ve TXT olarak da çıkar ve sesli kitap olarak dinleyebilirsin. Manga CBZ ve PDF olarak geri gelir; altyazılar aynı biçimde, zamanları dokunulmadan geri gelir.
 
-- **Kitap:** özgünün boyutunda ve sayfa sayısında sayfa sayfa dizgi, geometriden algılanan sütunlar (1, 2 veya 3), gömülü sanat çıkarılıp yerine konur, başlıklar, listeler, kutular ve tablolar blok olarak, yazı tipi taşmadan sayfa başına ayarlanır ve kredi yalnızca kredi sayfasında. Standart, bu projede elle dizilmiş kitaplara eşit veya onlardan iyidir; kötüleştiği yerde ekran uyarır ve sayfa hizalama raporu ayrıntı verir — asla eşitmiş gibi yapmaz.
-- **Gerçek kitap:** PDF'den çıkarılan özgün yazı tipi mümkün olduğunda yeniden gömülür (aksi hâlde eşlenir ve rapor hangisi olduğunu söyler), sanat/kapak üzerindeki metin yerinde, hedef dilde hece bölme ve iki yana yaslama, büyük baş harf, çizgi, algılanan stilde üst bilgi ve sayfa numarası, özgünün kenar boşlukları ve başlık rengi, algılanan genişliklerde tablolar, dipnotlar, yeniden hesaplanmış numaralarla tıklanabilir içindekiler/dizin ve çapraz başvurular, PDF yer imleri ve üst verileri ve farkların raporda işaretlendiği sayfa sayfa otomatik görsel denetim.
-- **Manga:** Çevir olarak işaretlenen görseller veya CBZ tarayıcıda OCR'dan geçer, konuşma balonları sağdan sola okunur, toplu çeviri ve geri çizim; CBZ + PDF + rapor çıkar. İngilizceye zaten çevrilmiş manga sağ→sol kalır: okuma anahtarında Manga'yı seçin, çünkü dile göre otomatik seçim yanılabilir. Toplu işlemde birkaç bölüm aynı anda girer: kuyruk bölüm bölüm çevirir, hazır olduğunda her CBZ'yi indirir, yinelenen konuşma balonunu anahtarı yeniden harcamadan yeniden kullanır ve başarısız olan bir bölüm geri kalanını düşürmez. Kütüphane, aynı kitabın iki dildeki çiftini kabul eder: hizalanmış parçalar çeviri belleği olur ve tekrarlanan terimler sözlük olur, böylece yeni çeviri zaten sahip olduğunuz resmî çeviriden doğar. Kuyruk büyük bir kütüphaneyi kaldırır — bin bölüm veya birkaç kitap — hazır olanları cihazda saklar: sekmeyi kapattınız, geri dönün ve kaldığınız yerden devam edin, zaten çıkanları yeniden çevirmeden.
-- **Batı çizgi romanı:** soldan sağa okuma ve balon arka plan rengi özgünden örneklenir — sarı anlatım kutusu sarı kalır, koyu arka plan beyaz metin alır. Manga ve çizgi roman birlikte var olur; anahtar Otomatik (Japonca = manga, geri kalan = çizgi roman; dil algılamada iken ilk sayfada yazı yoklaması: kana/kanji = manga, Latin = çizgi roman) veya elle, ve elle seçim her zaman geçerlidir.
-- İkisinde de konuşma balona yeniden yazılır, ama **sahnede çizilmiş yansıma sözcük silinmez ve örtülmez**: sanat dokunulmamış, yanında yıldızlı küçük not ve sayfa altında çeviri.
-- **Altyazılar:** Çevir olarak işaretlenen SRT, VTT veya ASS/SSA, bağlamla toplu halde konuşma konuşma, süreler ve sıra dokunulmamış, biçemler ve ana etiketler korunmuş, konuşma başına en çok 2 kısa satır, son uyum ve aynı biçimde çıktı + rapor.
-
-### Dışa aktar ve dinle
-
-- **Kitabı şuraya dışa aktar:** dizgili PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (bölümlere ayrılmış bütün kitap, raporlar, köken, hizalama ve devam projesi) ve TXT — son ekranda seçilir, hepsi aynı belgeden, gömülü sanat birlikte.
-- **Sesli kitap:** çeviriden önce bile son ekranda dışa aktarmanın yanında görünür; sonra çevrilmiş kitabı aygıtın sesleriyle bölümler halinde okur — dinle, duraklat, sürdür, bölüm değiştir, hız, perde ve Markdown/TXT anlatım betiği. ⚠ Ekranda uyarı: okuma aygıtınızın sesini kullanır; MP3 indirme yalnızca TTS hizmeti ve kendi anahtarınızla — tarayıcı ses dosyasını üretmez.
+Gerisi isteğe bağlıdır: ajan okulu ve IA Labs kapalı başlar, arka plan müziği ve kapaklar sayfanın altından kapatılır. Bunların hiçbiri çeviriyi engellemez. Yalnızca çevrilmiş kitabı istersen yukarıdaki dört adımı yap, bitti. Her işlevin ayrıntısı [docs/README.md](docs/README.md) içinde.
 
 ## Yapay zekâ seçenekleri
 
-Yapay zekâ ekranında yalnızca Gemini, Claude, ChatGPT, IBM Watson, NVIDIA ve Muse düğmeleri vardır, aynı sekmede açılırlar (geri dönmek görsel romana döndürür), ve “Zaten giriş yaptım, devam et”. Tek başına giriş yapmak kişinin yapay zekâsının içinde hiçbir şeyi otomatikleştirmez: otomatik tur, aynı ekranın gelişmiş seçeneğinde **kendi API anahtarını** gerektirir. Motor ayrıca OpenAI ile uyumlu sağlayıcıları ve ağdaki yerel yapay zekâyı (Ollama/LM Studio) kabul eder. Her seçenek aynı paketi alır — yöntem, sözlük, yasak terimler, sayfa işaretleri ve çıktı biçimi — ve bölüm kabul edilmeden önce yanıt denetlenir.
+Tek anahtar: API anahtarını yapıştır, şirket anahtarın biçiminden tanınır, seçici yok: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, yerel Ollama veya OpenAI uyumlu API. Watson Project ID alanını, Cloudflare Account ID alanını anahtarın yanında ve yalnızca bu sekmede açar. Sohbetle yapay zekâya girmek isteğe bağlıdır ve hiçbir şeyi otomatikleştirmez: otomatik tur anahtarını ister. Her seçenek aynı paketi alır — yöntem, sözlük, yasak terimler, sayfa işaretleri ve çıkış biçimi — ve parça kabul edilmeden önce yanıt denetlenir.
 
 ## Diğer yazılımlar için API
 
@@ -106,6 +119,9 @@ Aynı nitelikte her PDF değil.
 - OCR gerekir: taranmış PDF veya yalnızca görsel; OCR ve balon gruplama sezgiseldir ve sanat üstündeki metin raporla denetim gerektirir.
 - Eşitlik sözü vermez: formüller, kod, imzalı/damgalı sözleşme, parolalı PDF, form alanları ve gömülü metinli sanat.
 - Tam otomatik tur henüz gerçek API anahtarıyla uçtan uca test edilmedi ve OCR/sesli kitap yazarın Android'inde canlı test edilmedi.
+- Masaüstü paketleri gerçek makineye kurmak ve gerçek kitabı gerçek anahtarla çevirmek topluluk testleridir: yazılım test edilmeye hazır ve o testi yazar henüz yapmadı.
+- Ayrı masaüstü paketler, APT/OBS deposu olmadan ve Windows/Apple imzası olmadan: sistem açarken onay isteyebilir.
+- Konuşan tarafından gözden geçirilmiş yaklaşık 30 durum kalite değerlendirmesini hâlâ bekliyor; onlar olmadan hiçbir temel çizgi saklanmaz.
 
 ## Haklar ve kaynaklar
 
@@ -119,7 +135,7 @@ Sayfa düşerse proje deponun bir yedeğinden yeniden yayımlanır: açmak, depo
 
 ## Arka plan maçı, açıklandı
 
-- **Otomatik, ekstra düğme yok:** kitabı eklediğinizde, çeviri sürerken maç arayüzün arkasında kendiliğinden başlar; çevirinin gerçek ilerlemesi eseri katman katman yükseltir ve bekleme asla ilerlemeymiş gibi yapmaz.
+- **İsteğe bağlı ve varsayılan kapalı:** maç yalnızca IA Labs açıkken gider; anahtarı yapıştırmak ya da kitabı yüklemek hiçbir şeyi açmaz. Açıkken gerçek çeviri ilerlemesi işi katman katman yükseltir ve bekleme asla ilerleme taklidi yapmaz.
 - **Kitap zorunlu:** kitap olmadan maç başlamaz. Her katmanı okulun 11 ajanından biri inşa eder ve kitaptan bir alıntı yapar; böylece izleyenler onların kitaptan ne anladığını görür.
 - **İnşa eder ve sohbet ederler:** bina, dünya ya da anıt her katmanda olumlu pekiştirmeyle yükselir; bölümler arasında hafif mizahla sohbet ederler. Bu yerel bir sahnelemedir: ekstra AI çağrısı yok ve anahtarınızdan harcama yok. Her yapay zekâ, her konuştuğunda benzersiz oturum kodunu söyler.
 - **Kamera ve geri bildirim:** sinema çekimleri, yörünge, vinç, yakın çekim, yukarıdan görünüm, izometrik genel bakış ve sinek; izleyenler 💚/👎 verir ve pekiştirilen çekim sonraki tekrarlarda daha sık görünür, yalnızca bu cihazda.
@@ -128,9 +144,18 @@ Sayfa düşerse proje deponun bir yedeğinden yeniden yayımlanır: açmak, depo
 
 ## Sürümler ve değişiklikler
 
-Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, genel API, Savage Worlds yöntemi, Keçi Adam görsel romanı, yalnızca yüklemeyle temiz yeniden yazım, Android'de yükleme çubuğu, arayüzde Google Translate, 33 dilde README'ler, sömürge manifestosu, uyum denetimi, manga, çizgi roman, altyazılar, geçici çözümsüz tek dizgi, herhangi bir biçimde dışa aktarma ve sesli kitap. Gerçek gönderimlerden tam tarihçe [CHANGELOG.md](CHANGELOG.md) içinde.
+Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, genel API, Savage Worlds yöntemi, Keçi Adam görsel romanı, yalnızca yüklemeyle temiz yeniden yazım, Android'de yükleme çubuğu, arayüzde Google Translate, 37 dilde README'ler, sömürge manifestosu, uyum denetimi, manga, çizgi roman, altyazılar, geçici çözümsüz tek dizgi, herhangi bir biçimde dışa aktarma ve sesli kitap. Gerçek gönderimlerden tam tarihçe [CHANGELOG.md](CHANGELOG.md) içinde. Bugün site `labs41` sürümünde, arayüz ve README'ler 37 dilde.
 
 ## Yol haritası
+
+- [x] 1/4 ✓ sözlük
+- [x] 2/4 ✓ dizgi/baskı · bulk · kitaplık
+- [x] 3/4 ✓ ajan okulu · Öğren · SRD
+- [x] 4/4 ✓ 37 dil
+- [x] 5 ✓ gerilla: rotasyon · patch · hijyen · kalibrasyon
+- [x] 6 ✓ çevrimdışı · tablolar · kitap bloğu · kapak · gözden geçiren · kökteşler
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] KISS ilk sayfa: kitap, sözlük/referanslar, anahtar, dil, tek düğme; gerisi Daha fazla seçenek içinde
 - [x] Kitap/manga/çizgi roman/altyazı, sözlük söz sahibi, kontrol-düzelt döngüsü ve son uyum
@@ -138,16 +163,16 @@ Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, 
 - [x] Manga ve kitap bulk, çiftler hâlinde iki dilli kütüphane, sürdürülebilir kuyruk
 - [x] Kitaptan öğrenme, yerel kütüphane, bellek, yan yana inceleme, açık SRDs
 - [x] İsteğe bağlı ajan okulu: öğrenci çevirir, öğretmen düzeltir; anahtarda NVIDIA ve Watson
-- [x] Zorunlu kitapla otomatik arka plan maçı, her yapay zekâya benzersiz kod, tekrarlar ve MP4
+- [x] İsteğe bağlı arka plan maçı (IA Labs açık), zorunlu kitap, her yapay zekâ için benzersiz kod, tekrarlar ve MP4 ile
 - [x] 37 dil, Guarani ikinci; grubun müziği; çevrimdışı; anonim istatistikler
-- [x] Hafif Forma tarzı voksel ON/OFF: API yapıştırmak maçı başlatır, her API kullanıcı-kodu ve benzersiz kişiliği olan oyuncu, yan panel kitaptan sayıklar
+- [x] Hafif Forma tarzı voksel ON/OFF: IA Labs açıkken her API kullanıcı kodu ve benzersiz kişiliği olan oyuncudur; anahtarı yapıştırmak tek başına hiçbir şeyi açmaz
 - [x] Maç günlükleri: API başına oyun süresi ve kişiliği, güne göre toplanır ve yalnızca cihazda saklanır
 - [x] Yüzen baloncuk 💬 özneleşen yapay zekâların yayını; bilimsel referanslar ve FOSS yol haritasında açıklanır
 - [x] Minecraft yayıncıları olarak API'ler, yayını kapat düğmesi, Adamastor örneği (Camões, kamu malı)
 - [x] API karması dünyayı yaratır (sağlayıcı+kod, asla anahtar) · öğretmen parametreleri yükleme (JSON/anahtar=değer)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Android'de gerçek anahtarla PDF'den basılı kitaba tam turu test etmek
-- [ ] APK/TWA yalnızca gerekirse; yeni özellik yalnızca topluluk isterse
+- [x] 🧪 IA Labs — donate for more: deneysel her açılışta OFF başlar, API yapıştırılsa bile; Ücretsiz API örnekleriyle baloncukta daha fazlasını öğren (Gemini, Groq, OpenRouter, NVIDIA, Mistral: sınırı denetle, anahtar yalnızca bu sekmede)
+- [ ] Topluluk tam turu gerçek anahtarla, PDF'den basılı kitaba kadar test eder ve masaüstü paketleri gerçek makineye kurar
+- [ ] Android/iOS tarayıcıda kalır, kurulum yok; yeni işlev yalnızca topluluk isterse
 
 ## Belgeler
 
@@ -157,7 +182,6 @@ Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, 
 - **Resmi açık RPG SRD'leri:** Resmi açık SRD'ler tek yerde: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn ve Cairn. Resmi kaynağı açın, alıntıyı kopyalayıp referans olarak kaydedin — resmi kitap ve sözlüğün altında, onlar hükmeder. Savage Worlds'un açık SRD'si yok: yalnızca Pinnacle hayran lisansı, kitabı çoğaltmadan; SWADE'nizi yükleyin. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Doğrula-düzelt döngüsü:** sözlüğü ve uyumu denetler, yalnızca başarısız olanı düzeltir (önce ücretsiz yerel düzeltme; yapay zekâ yalnızca sorunlu kısımlarda, anahtarınla) ve geçene ya da sınıra kadar yeniden denetler; kısım kısım ilerleme panosu: bekliyor, çeviriyor, denetliyor/düzeltiyor, hazır. Ajanlar ekranı: ilerleme çubuğu ve gerçek zamanlı değişen belge, yapay zekânızın planlama, çeviri yapma, denetleme ve düzeltme rolleriyle. Parça panosu sütunlarda, sayfalara göre zaman çizelgesi ve her rolün iş yüküyle.
 - [Değişiklikler ve sürümler](CHANGELOG.md)
-- [README.nfo](README.nfo) ve [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), korsan grubu biçemi, ASCII'de Patreon QR'ı ile
 
 ## Lisans
 
@@ -177,16 +201,7 @@ CARNAVAL müziği ve RPG LET'S PLAY boyama kitapları yapan caz grubu — DriveT
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Danışılan yapay zekâlara teşekkür
 

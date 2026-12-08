@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Klaku ĉi tie por la viva demonstracio](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Piktogramo de la Tradukilo de RPG-Libroj: la verda cifero 4 de Rubik's Cube Human Rights" width="96">
 
-**Anon, rekte al la afero:** malfermu la [vivantan demonstraĵon](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), provu ĝin en Android per via vera ŝlosilo — sen registrado, sen instalado, la ŝlosilo restas nur en ĉi tiu langeto. Rompiĝis? Malfermu bileton kun aparato kaj paŝo, kie ĝi haltis.
+**Tradukas RPG-librojn (PDF), mangaon, bildstriojn kaj subtitolojn en la retumilo. PDF eniras, tradukita libro eliras preta por presi.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 lingvoj · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Uzu ĝin nun](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Alŝutu la libron (PDF, mangao aŭ subtitoloj) kaj, se vi havas, glosaron/referencojn.
+2. Algluu vian AI-ŝlosilon — ĝi restas nur en ĉi tiu langeto — kaj elektu la lingvon.
+3. Premu Traduki kaj elŝutu la tradukitan libron.
+
+[Elŝutu por la komputilo (labortablo)](desktop/README.md) · [Dokumentaro](docs/README.md) · [Vojmapo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Publikaj statistikoj](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Retejo de la bando](https://humanrights.bio.link/)
+
+| Platformo | Kiel uzi ĝin |
+|---|---|
+| Web · Android · iOS | en la retumilo, sen instali |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | ekstere: ĝi havas neniun reton |
+
+La programaro estas preta. Komunumo: testu ĝin kaj rakontu, kio rompiĝis (aparato + paŝo, kie ĝi haltis). Donacu ĉe https://www.patreon.com/c/rubikscubehumanrights — la AI kostas du pianojn monate. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Detaloj: manifesto, kiel ĝi funkcias, vojmapo kaj kreditoj</summary>
+
+<div align="center">
 [Versio sen rakonto: ĉiu funkcio klarigita rekte, kun la butono de Sovetunio fine al la funkcianta versio](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: nuna stato, komunuma testo kaj biletoj](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Gvidata konektilo de la agentlernejo: sur la unua paĝo, ŝaltu la lernejon kaj algluu la duan ŝlosilon — la malmultekosta AI tradukas, la forta nur korektas tion, kion la revizio montras, sen malfermi alian retejon.
+Laŭvola agentlernejo, defaŭlte malŝaltita: sur la unua paĝo ŝaltu la lernejon kaj algluu la duan ŝlosilon: la malmultekosta AI tradukas, la forta riparas nur tion, kion la revizio montras, sen malfermi alian retejon.
 
 ---
 
-Malfermfonta HTML-retejo/PWA, kiu tradukas RPG-librojn en la retumilo de la poŝtelefono: la persono enmetas la PDF-on, elektas ajnan lingvon kaj ricevas la tradukitan libron por presi kaj alfronti koloniismon. Publikigita en GitHub Pages, sen instali ion ajn. La intenco estas liberigi homojn.
+Malfermitkoda HTML-retejo/PWA, kiu tradukas RPG-librojn, mangaon, bildstriojn kaj subtitolojn en la retumilo, sur telefono aŭ komputilo: la persono metas la PDF, elektas iun ajn lingvon kaj ricevas la tradukitan libron por presi kaj alfronti koloniismon. Publikigita sur GitHub Pages, sen instali ion; nuna versio `labs41`, 37 lingvoj. La intenco estas liberigi homojn.
 
 > farita de guca0, Rubik's Cube Human Rights, Claude, Muse kaj Google AI.
 > Uzu vian artefaritan inteligentecon por traduki RPG-on kaj ne por fari koruptajn skemojn.
@@ -56,32 +79,22 @@ La psikologio de tio estas konata: paroli la lingvon de la koloniiganto kvazaŭ 
 
 ## Kiel ĝi funkcias
 
-La vizito estas nemoveblaĵa rondiro, kiu neniam ekzistis: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse kaj aliaj AI-oj kunpremitaj en mezklasa apartamento en Moema, rigardante la ekranon kvazaŭ ili rigardus en alian dimension. Ĝi estas malkaŝe fikcio, bildo generita de AI — nenio ĉi tie estas vera foto aŭ historia renkontiĝo, kaj neniu gloras krimon aŭ perforton. Estas kvin ekranoj, unu figuro parolas sur ĉiu, kaj sesa sceno nur por la Statistiko. La scenoj moviĝas malrapide, en buklo, kiel tiuj lofi-videoj: tuŝu la ekranon se vi volas paŭzi. En la fono ludas la bando, trakojn el la tri lastaj albumoj Carnaval 2027, transsaltante trakojn pli mallongajn ol du minutoj, ĉar mallongaj trakoj ne alportas tantiemojn. La muziko komenciĝas silente — tio estas regulo de la retumilo, ne nia — kaj ricevas sonon ĉe la unua tuŝo, sen halti nek ŝanĝi trakon kiam vi ŝanĝas ekranon. Kaj la referencaj libroj, kiujn vi jam alŝutis, restas konservitaj sur via propra aparato, en loka biblioteko kun serĉo: ĉe la sekva traduko vi povas uzi ilin denove sen realŝuti ĉion, eksporti ilin por konservi kaj forigi ilin kiam ajn vi volas. Nenio el tio forlasas vian telefonon. Nur honesta averto: se vi purigas la datumojn de la retejo, la biblioteko foriros kune kun ili — eksportu ĝin antaŭe. Kaj vi povas ankaŭ lerni ĉi tie: elektu Lerni kun la libro, diru la temon aŭ alŝutu la libron, kaj via IA unue malkovros, kie via kompreno haltas, poste instruos paŝon post paŝo — vi antaŭdiras, ĝi klarigas, vi kontrolas — kun aparta ekzercado kaj grafeo de tio, kion vi lernis, konservita en via aparato, por eksporti kaj daŭrigi poste. Kaj la laboro ne perdiĝas: la traduka memoro kaj la loko, kie vi haltis, restas en via aparato, kun flank-al-flanka revizio por redakti kaj reeksporti, viva glosaro montranta, kie ĉiu termino aperas, kaj kontrolo de nombroj, nomoj kaj terminoj antaŭ presado. En la langeto Lerni, tio, kion vi lernis, revenas por revizio ĝuste en la ĝusta momento, la grafeo fariĝas klakebla mapo, citaĵo malfermas la fragmenton sur la paĝo, fulmkartoj povas esti eksportitaj por studi aliloke, la ekzamenreĝimo donas noton ĉapitro post ĉapitro, vi povas lerni en alia lingvo kaj daŭrigi de tie, kie vi haltis — ĉio konserviĝas nur sur via aparato. Kaj vi povas interŝanĝi tradukmemoron kaj glosaron kun aliaj iloj en XLIFF, TMX kaj TBX — sen malfortigi la glosaron: la oficiala libro plu decidas. La revizio uzas FSRS, la biblioteko serĉas laŭ signifo en via propra aparato, kaj loka artefarita inteligenteco, Whisper-transskribo kaj la voĉo Kokoro estas laŭvolaj: modelo elŝutiĝas nur se vi tuŝas, kaj ĝia grandeco estas montrita antaŭe. Mangao, bildstrioj kaj subtekstoj ricevis propran laborejon: redakteblan mapon de parolbalonoj kun ordo kaj pozicio, bildstrian tiparon, purigadon en la ĉirkaŭa koloro, glosaron de nomoj kaj onomatopeoj, kiu gvidas la laboron, flank-al-flankan revizion per trenado de la ordo, CBZ kun metadatenoj kaj kovrilo; subtekstoj ŝovas la sinkronigon, riparas interkovron kaj daŭron, kontrolas la legorapidon po sekundo, konservas parolanton kaj ASS-stilon, transskribas per loka Whisper kaj reviziiĝas kune kun la video — ĉio sur la aparato. Vi povas legi EPUB, MOBI kaj CBZ rekte ĉi tie per foliate-js, kiu elŝutiĝas nur kiam vi malfermas libron; la biblioteko nun havas lokan statikan serĉon kiel Pagefind, malgranda mangaa paĝo ricevas malpezan Lanczos-pligrandigon, kaj la 117 MB manga-ocr estas nur opcio kun averto, neniam la defaŭlto. Kaj nun oni povas legi tuŝante vorton (la glosaro respondas unue), anoti fragmenton kaj sendi la notojn al la AI por korekti ĉion samtempe, la glosaro fariĝas la vortaro de la libro kun ekzemploj el la libro mem, eliras kajero A4 ambaŭflanke kun bindmarĝeno, la tuta projekto vojaĝas en unu dosiero, publika brazila leĝaro eniras kiel kontrolebla referenco sub la oficiala libro kaj la glosaro, estas tiparo por disleksio, alta kontrasto kaj interfaca voĉo, kaj la retejo konservita sur la aparato vere malfermiĝas senrete. Lerni gajnis celvojon, ekzemplon el la libro mem, eraron kiu fariĝas leciono, resumon de 1 paĝo por ĉapitro, demandon nur kun citaĵo kaj progreson laŭ ĉapitro kaj taga ripeto. Kaj Lerni nun desegnas la konceptmapon kaj la librofluon kiel diagramon eksporteblan en SVG kaj PNG, generitan sur la aparato. La retejo malfermiĝas en la sistema lingvo, kun sia propra traduko en 37 lingvoj — ankaŭ la versio sen rakonto — kaj Google Translate eniras nur kiel rezervo se la lingvo falas ekster la 37. En Android portrete, nenio kovras la tekston: la alŝuta breto restas en la paĝa fluo, kunfaldita en granda butono, kun rulumado kaj kompakta paĝopiedo.
+Estas simple: vi alŝutas la dosieron, via AI tradukas ĝin kaj la libro revenas en la alia lingvo, preta por presi. Nur la dosiero, kiun vi alŝutas, eniras: neniuj libroj elŝutitaj de ligiloj, Scribd aŭ Drive.
 
-- Unusola opcio supre: **“Mi sentas min bonŝanca”**. Nur alŝuto — sen Scribd, Drive aŭ ligilo. La persono sendas la dosierojn, markas ĉiun en la flosanta breto kiel **Traduki** aŭ **Referenco**, elektas ajnan libere skribitan lingvon — inkluzive malmulte konatan indiĝenan lingvon; sugestoj: portugala, japana, angla, hispana — kaj premas la butonon.
-- En Android la alŝuta breto komenciĝas kunfaldebla por ne kovri la ekranon. Rekomenditaj limoj: 20 MB por traduki, 10 MB da referencoj kaj 30 MB entute, forigeblaj en pli bona komputilo; preter tio povas manki memoro, do traduku popece. Simpla unua paĝo: alŝuto de libro, glosaro/referencoj, ŝlosilo, lingvo kaj unu sola butono; la resto loĝas en Pliaj opcioj. Referencoj legiĝas nur kiel teksto, por ke Android ne elĉerpu memorion.
-- Metodo kun fontoj: originaloj kaj ekzistantaj oficialaj tradukoj estas la unusola fonto de terminologio, neniu inventado de termino. Por modulo de SWADE, ekzemple, eniras la baza libro, la kompendioj kaj la resto de la jam tradukita linio — kie glosaro konfliktas kun la oficiala libro (SWADE Edição Aventura PT-BR), validas la libro. Forumaj glosaroj eniras kiel spuro, sub la oficiala libro.
-- La aplikaĵo eltiras paĝon post paĝo en la retumilo, kunmetas la glosaron el la referencoj kaj el oficialaj/malfermaj fontoj, tradukas popece kun deveno termino post termino, revizias, unuformigas inter ĉapitroj kaj faras la **finan kontrolon de akordo** antaŭ ol remeti la tekston (ekzemple, “seu Tensão Máxima” fariĝas “sua Tensão Máxima”; “Canhão de Trilho Média” → “Canhão de Trilho Médio”). La mekaniko funkcias loke; la traduko venas de la artefarita inteligenteco de la persono.
+1. **Alŝutu la libron.** PDF, mangao aŭ subtitoloj. Se vi havas glosaron aŭ jam tradukitajn referenclibrojn, alŝutu ankaŭ ilin: tio estas laŭvola, sed ili regas la terminojn.
+2. **Algluu vian AI-ŝlosilon.** Ĝi estas la ŝlosilo de via propra konto kaj restas nur en ĉi tiu retumila langeto: ĝi ne estas konservata. Vi ne devas elekti la firmaon: la retejo rekonas ĝin laŭ la formo de la ŝlosilo.
+3. **Elektu la lingvon.** Iu ajn lingvo, libere skribita, eĉ malmulte konata indiĝena lingvo.
+4. **Premu unu solan butonon: „Traduki — la libro eliras en la alia lingvo“.** La retejo legas la dosieron paĝo post paĝo, tradukas en partoj kaj montras la progreson. Vi ne devas fari ion alian.
 
-### Reĝimoj
+Terminoj neniam estas inventitaj: se la oficiala tradukita libro aŭ la glosaro jam havas la ĝustan vorton, tiu vorto validas, de la komenco ĝis la fino de la libro. Kiam la traduko finiĝas, la retejo kontrolas la rezulton kaj sendas al la AI por ripari nur la partojn kun problemoj. Kio jam estas ĝusta restas tia.
 
-**Kion ĝi tradukas:** rolludajn librojn en PDF, mangaon, bildstriojn kaj subtitolojn (SRT, VTT kaj ASS).
+Vi elŝutas la tradukitan libron kiel PDF aranĝitan paĝo post paĝo, en la grandeco de la originalo, pretan por presi. Se vi volas, ĝi eliras ankaŭ kiel DOCX, EPUB, MOBI, HTML, Markdown (ZIP laŭ ĉapitroj) kaj TXT, kaj vi povas aŭskulti ĝin kiel aŭdlibron. Mangao revenas kiel CBZ kaj PDF; subtitoloj revenas en la sama formato, kun la tempoj netuŝitaj.
 
-- **Libro:** paĝaranĝo paĝo post paĝo en la grandeco kaj nombro de paĝoj de la originalo, kolumnoj detektitaj el la geometrio (1, 2 aŭ 3), enmetita arto eltirita kaj remetita en sian pozicion, titoloj, listoj, kestoj kaj tabeloj kiel blokoj, tiparo alĝustigita laŭ paĝo sen elverŝiĝo kaj kredito nur sur la kredita paĝo. La normo estas egala aŭ pli bona ol la mane aranĝitaj libroj en ĉi tiu projekto; kie ĝi malboniĝas, la ekrano avertas kaj la paĝa viciga raporto detaligas — neniam ŝajnigas egalecon.
-- **Vera libro:** originala tiparo eltirita el la PDF kaj reenmetita kiam eble (alie mapita, kaj la raporto diras kiun), teksto super arto/kovrilo en sia pozicio, vortdividado kaj ĝisrandigo en la cela lingvo, ĉeflitero, linio, paĝokapo kaj paĝonombro en la detektita stilo, marĝenoj kaj titolkoloro de la originalo, tabeloj en la detektitaj larĝoj, piednotoj, alklakeblaj enhavtabelo/indekso kaj krucreferencoj kun rekalkulitaj nombroj, PDF-legosignoj kaj metadatumoj, kaj aŭtomata vida kontrolo paĝo post paĝo kun diferencoj markitaj en la raporto.
-- **Mangao:** bildoj aŭ CBZ markitaj Traduki trapasas OCR-on en la retumilo, parolvezikoj legitaj de dekstre maldekstren, traduko en aro kaj redesegnado; eliras CBZ + PDF + raporto. Mangao jam tradukita en la anglan restas dekstre→maldekstre: elektu Mangaon en la lega ŝaltilo, ĉar la aŭtomata elekto laŭ lingvo povas erari. En aro, pluraj ĉapitroj eniras samtempe: la vico tradukas ĉapitron post ĉapitro, elŝutas ĉiun CBZ kiam ĝi pretas, reuzas ripetan parolvezikon sen denove elspezi la ŝlosilon, kaj ĉapitro kiu malsukcesas ne faligas la reston. La biblioteko akceptas la saman libron en ambaŭ lingvoj kiel paron: la vicigitaj fragmentoj fariĝas traduka memoro kaj la ripetataj terminoj fariĝas glosaro, do la nova traduko naskiĝas el la oficiala traduko, kiun vi jam havas. La vico eltenas grandan bibliotekon — mil ĉapitrojn aŭ plurajn librojn — konservante en la aparato tion, kio jam pretiĝis: fermu la langeton, revenu kaj daŭrigu de kie vi haltis, sen retraduki tion, kio jam eliris.
-- **Okcidentaj bildstrioj:** legado de maldekstre dekstren kaj fona koloro de la parolveziko specimenita el la originalo — flava rakonta kesto restas flava, malhela fono ricevas blankan tekston. Mangao kaj bildstrioj kunekzistas; la ŝaltilo estas Aŭtomata (japana = mangao, resto = bildstrioj; kun lingvo en detektado, sondado de la skribo sur la unua paĝo: kanao/kanĵio = mangao, latina = bildstrioj) aŭ mana, kaj la mana elekto ĉiam regas.
-- En ambaŭ, la parolo estas reskribita en la veziko, sed la **onomatopeo desegnita en la sceno ne estas forigita nek kovrita**: arto sendifekta, noteto kun asterisko apude kaj traduko en la paĝa piednoto.
-- **Subtitoloj:** SRT, VTT aŭ ASS/SSA markitaj Traduki, parolo post parolo en aroj kun kunteksto, tempoj kaj ordo sendifektaj, stiloj kaj ĉefaj etikedoj konservitaj, ĝis 2 mallongaj linioj por parolo, fina akordo kaj eligo en la sama formato + raporto.
-
-### Eksporti kaj aŭskulti
-
-- **Eksporti la libron en:** aranĝita PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (tuta libro dividita laŭ ĉapitroj, raportoj, deveno, vicigo kaj projekto por daŭrigi) kaj TXT — elektitaj sur la fina ekrano, ĉiuj el la sama dokumento, enmetita arto kune.
-- **Aŭdlibro:** videbla sur la fina ekrano apud la eksportado, eĉ antaŭ tradukado; poste ĝi legas la tradukitan libron laŭ ĉapitroj per la voĉoj de la aparato — aŭskulti, paŭzi, daŭrigi, ŝanĝi ĉapitron, rapido, tonalto kaj rakonta skripto en Markdown/TXT. ⚠ Averto sur la ekrano: la legado uzas la voĉon de via aparato; elŝuti MP3 nur per TTS-servo kaj via propra ŝlosilo — la retumilo ne generas la aŭddosieron.
+La resto estas laŭvola: la agentlernejo kaj IA Labs komenciĝas malŝaltitaj, kaj fonmuziko kaj kovriloj malŝaltiĝas en la piedo de la paĝo. Nenio el tio malhelpas la tradukadon. Se vi volas nur la tradukitan libron, faru la kvar paŝojn supre kaj finite. La detalo de ĉiu funkcio estas en [docs/README.md](docs/README.md).
 
 ## Opcioj de artefarita inteligenteco
 
-Sur la ekrano de artefarita inteligenteco estas nur la butonoj Gemini, Claude, ChatGPT, IBM Watson, NVIDIA kaj Muse, kiuj malfermiĝas en la sama langeto (reveni revenigas al la vida novelo), kaj “Mi jam ensalutis, daŭrigi”. Ensaluto sola aŭtomatigas nenion ene de la artefarita inteligenteco de la persono: la aŭtomata rondo bezonas ŝian **propran API-ŝlosilon**, en la progresinta opcio de la sama ekrano. La motoro ankaŭ akceptas provizantojn kongruajn kun OpenAI kaj lokan artefaritan inteligentecon en la reto (Ollama/LM Studio). Ĉiu opcio ricevas la saman pakon — metodon, glosaron, malpermesitajn terminojn, paĝajn markilojn kaj eligan formaton — kaj la respondo estas kontrolita antaŭ akcepti la pecon.
+Nur unu ŝlosilo: algluu vian API-ŝlosilon kaj la firmao estas rekonata laŭ la formo de la ŝlosilo, sen elektilo: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, loka Ollama aŭ OpenAI-kongrua API. Watson malfermas la kampon Project ID kaj Cloudflare malfermas la kampon Account ID, apud la ŝlosilo kaj nur en ĉi tiu langeto. Eniri la AI per babilo estas laŭvola kaj aŭtomatigas nenion: la aŭtomata rondo bezonas vian ŝlosilon. Ĉiu opcio ricevas la saman pakaĵon — metodon, glosaron, malpermesitajn terminojn, paĝmarkilojn kaj eligan formaton — kaj la respondo estas kontrolata antaŭ ol la parto estas akceptata.
 
 ## API por alia programaro
 
@@ -106,6 +119,9 @@ Ne ĉiu PDF kun la sama kvalito.
 - Bezonas OCR-on: skanita PDF aŭ nur-bilda; OCR kaj grupigado de parolvezikoj estas heŭristikaj, kaj teksto super arto postulas kontroladon per la raporto.
 - Ne promesas egalecon: formuloj, kodo, kontrakto kun subskribo/stampo, PDF kun pasvorto, formularaj kampoj kaj arto kun enmetita teksto.
 - Plena aŭtomata rondo ankoraŭ sen ek-al-fina testo kun reala API-ŝlosilo, kaj OCR/aŭdlibro sen viva testo en la Android de la aŭtoro.
+- Instali la labortablajn pakaĵojn sur vera maŝino kaj traduki veran libron per vera ŝlosilo estas testoj de la komunumo: la programaro estas preta por testi kaj tiun teston la aŭtoro ankoraŭ ne faris.
+- Apartaj labortablaj pakaĵoj, sen APT/OBS-deponejo kaj sen Windows/Apple-subskribo: la sistemo povas peti konfirmon por malfermi ilin.
+- Ĉirkaŭ 30 kazoj reviziitaj de parolanto ankoraŭ atendas la kvalitan taksadon; sen ili neniu bazlinio estas konservata.
 
 ## Rajtoj kaj fontoj
 
@@ -119,7 +135,7 @@ Se la paĝo falas, la projekto estas republikigita el sekurkopio de la deponejo:
 
 ## La fona matĉo, klarigita
 
-- **Aŭtomata, sen ekstra butono:** kiam vi aldonas la libron, la matĉo ŝaltiĝas mem malantaŭ la interfaco dum la tradukado progresas; la reala progreso de la tradukado levigas la verkon, tavolo post tavolo, kaj la atendado neniam ŝajnigas progreson.
+- **Laŭvola kaj defaŭlte malŝaltita:** la matĉo kuras nur kun IA Labs ŝaltita; alglui la ŝlosilon aŭ alŝuti la libron ŝaltas nenion. Ŝaltita, la vera traduka progreso levas la verkon, tavolo post tavolo, kaj la atendado neniam ŝajnigas progreson.
 - **Libro deviga:** sen libro, la matĉo ne komenciĝas. Ĉiu tavolo estas konstruita de unu el la 11 agentinoj de la lernejo kaj citas eltiraĵon el la libro, por ke la spektantoj vidu, kion ili komprenis el ĝi.
 - **Ili konstruas kaj babilas:** konstruaĵo, mondo aŭ monumento leviĝas kun pozitiva plifortigo ĉe ĉiu tavolo; inter unu parto kaj la sekva ili babilas kun malpeza humuro. Ĝi estas loka enscenigo: neniu ekstra AI-voko kaj neniu elspezo de via ŝlosilo. Ĉiu AI diras sian unikan sesian kodon ĉiufoje kiam ĝi parolas.
 - **Kamerao kaj reago:** kinoplanoj, orbito, gruo, proksima plano, vido de supre, izometria superrigardo kaj muŝo; spektantoj donas 💚/👎 kaj la plifortigita plano aperas pli ofte en la sekvaj ripetoj, nur en ĉi tiu aparato.
@@ -128,9 +144,18 @@ Se la paĝo falas, la projekto estas republikigita el sekurkopio de la deponejo:
 
 ## Versioj kaj ŝanĝoj
 
-La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publika API, metodo Savage Worlds, vida novelo de la Kapro-Viro, pura reskribo nur kun alŝuto, alŝuta breto en Android, Google Tradukilo en la interfaco, README-oj en 33 lingvoj, kolonia manifesto, kontrolo de akordo, mangao, bildstrioj, subtitoloj, unusola paĝaranĝo sen improvizaj riparaĵoj, eksportado en ajna formato kaj aŭdlibro. Plena historio, el la realaj komitoj, en [CHANGELOG.md](CHANGELOG.md).
+La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publika API, metodo Savage Worlds, vida novelo de la Kapro-Viro, pura reskribo nur kun alŝuto, alŝuta breto en Android, Google Tradukilo en la interfaco, README-oj en 37 lingvoj, kolonia manifesto, kontrolo de akordo, mangao, bildstrioj, subtitoloj, unusola paĝaranĝo sen improvizaj riparaĵoj, eksportado en ajna formato kaj aŭdlibro. Plena historio, el la realaj komitoj, en [CHANGELOG.md](CHANGELOG.md). Hodiaŭ la retejo estas ĉe versio `labs41`, kun interfaco kaj README-oj en la 37 lingvoj.
 
 ## Vojmapo
+
+- [x] 1/4 ✓ glosaro
+- [x] 2/4 ✓ aranĝo/presado · bulk · biblioteko
+- [x] 3/4 ✓ agentlernejo · Lerni · SRD
+- [x] 4/4 ✓ 37 lingvoj
+- [x] 5 ✓ gerilo: rotacio · patch · higieno · kalibrado
+- [x] 6 ✓ senrete · tabeloj · librobloko · kovrilo · revizianto · kognatoj
+
+- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
 - [x] Unua paĝo KISS: libro, glosaro/referencoj, ŝlosilo, lingvo, unu butono; la resto en Pli da opcioj
 - [x] Libro/mangao/komikso/subtitolo kun reganta glosaro, buklo kontroli-korekti kaj fina konkordo
@@ -138,16 +163,16 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 - [x] bulk de mangaoj kaj libroj, dupara dulingva biblioteko, daŭrigebla vico
 - [x] Lerni el la libro, loka biblioteko, memoro, revizio flank-al-flanke, malfermaj SRDs
 - [x] Laŭvola lernejo de agentoj: la lernantino tradukas, la instruistino korektas; NVIDIA kaj Watson en la ŝlosilo
-- [x] Aŭtomata fona matĉo kun deviga libro, unika kodo por ĉiu IA, refojoj kaj MP4
+- [x] Laŭvola fona matĉo (IA Labs ŝaltita), kun deviga libro, unika kodo por ĉiu AI, ripetoj kaj MP4
 - [x] 37 lingvoj, la gvarania dua; muziko de la bando; senrete; anonima statistiko
-- [x] Malpeza Forma-simila voksel ON/OFF: alglui API komencas la matĉon, ĉiu API estas ludanto kun uzantokodo kaj unika personeco, flanka panelo deliras el la libro
+- [x] Malpeza Forma-simila vokselo ON/OFF: kun IA Labs ŝaltita ĉiu API estas ludanto kun uzantkodo kaj unika personeco; alglui la ŝlosilon sola ŝaltas nenion
 - [x] Matĉaj taglibroj: ludtempo po API kaj ĝia personeco, sumita po tago kaj konservita nur sur la aparato
 - [x] Flosanta veziko 💬 kun fluado de la subjektiviĝantaj AI; sciencaj referencoj kaj FOSS klarigitaj en la vojmapo
 - [x] API kiel Minecraft-fluigantoj, butono malŝalti fluon, ekzemplo Adamastor (Camões, publika havaĵo)
 - [x] API-haŝo kreas la mondon (provizanto+kodo, neniam la ŝlosilo) · alŝuto de instruistaj parametroj (JSON/ŝlosilo=valoro)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Testi kompletan rondiron kun reala ŝlosilo en Android, de la PDF ĝis la presita libro
-- [ ] APK/TWA nur se necesas; nova funkcio nur se la komunumo petas ĝin
+- [x] 🧪 IA Labs — donate for more: la eksperimenta komenciĝas OFF ĉe ĉiu malfermo, eĉ algluante la API; Lernu pli en la veziko kun ekzemploj de senpagaj API (Gemini, Groq, OpenRouter, NVIDIA, Mistral: kontrolu la limon, ŝlosilo nur en ĉi tiu langeto)
+- [ ] Komunumo testas la plenan rondon per vera ŝlosilo, de PDF ĝis presita libro, kaj instalas la labortablajn pakaĵojn sur vera maŝino
+- [ ] Android/iOS restas en la retumilo, sen instali; nova funkcio nur se la komunumo petas
 
 ## Dokumentaro
 
@@ -157,7 +182,6 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 - **Oficialaj malfermaj RPG-SRD-oj:** Unu loko kun la oficialaj malfermaj SRD-oj: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn kaj Cairn. Malfermu la oficialan fonton, kopiu la eltiraĵon kaj konservu kiel referencon — sub la oficiala libro kaj glosaro, kiuj decidas. Savage Worlds havas neniun malferman SRD-on: nur fan-licenco de Pinnacle, sen reprodukti la libron; alŝutu vian SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Buklo kontroli-korekti:** revizias glosaron kaj akordon, korektas nur malsukcesintan (unue senpaga loka korektado; AI nur ĉe problemaj partoj, per via ŝlosilo) kaj revizias denove ĝis sukceso aŭ limo; progres-tabulo po parto: atendanta, tradukanta, revizianta/korektanta, preta. Ekrano de agentoj: progresbreto kaj dokumento ŝanĝiĝanta en reala tempo, kun la roloj plani, traduki, revizii kaj korekti de via AI. Parta tabulo en kolumoj, kun templinio laŭ paĝoj kaj ŝarĝo de ĉiu rolo.
 - [Ŝanĝoj kaj versioj](CHANGELOG.md)
-- [README.nfo](README.nfo) kaj [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stilo de hakista grupo, kun la QR de Patreon en ASCII
 
 ## Permesilo
 
@@ -177,16 +201,7 @@ MIT. Vidu [LICENSE](LICENSE).
 
 </div>
 
-## Roadmap
-
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
-
-- [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+</details>
 
 ## 🙏 Danko al la konsultitaj AI-oj
 

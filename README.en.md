@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Click here live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="RPG Book Translator icon: the green number 4 of Rubik's Cube Human Rights" width="96">
 
-**Anon, straight to the point:** open the [live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), test it on Android with your real key — no sign-up, no install, the key stays only in this tab. Broke? Open an issue saying the device and the step where it stopped.
+**Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Upload the book (PDF, manga or subtitles) and, if you have them, a glossary/references.
+2. Paste your AI key — it stays only in this tab — and choose the language.
+3. Press Translate and download the translated book.
+
+[Download for your computer (desktop)](desktop/README.md) · [Documentation](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Public statistics](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Band website](https://humanrights.bio.link/)
+
+| Platform | How to use it |
+|---|---|
+| Web · Android · iOS | in the browser, nothing to install |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | left out: it has no network |
+
+The software is ready. Community: please test it and tell us what broke (device + the step where it stopped). Donate on https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Details: manifesto, how it works, roadmap and credits</summary>
+
+<div align="center">
 [No-story version: every feature explained directly, with the Soviet Union button at the end leading to the working version](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: current state, community testing and tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Guided agent-school connector: on the first page, turn on the school and paste the second key — the cheap AI translates, the strong one only fixes what the audit flags, without opening another site.
+Optional agent school, off by default: on the first page, turn the school on and paste the second key — the cheap AI translates, the strong one only fixes what the audit flags, without opening another site.
 
 ---
 
-Open-source HTML website/PWA that translates RPG books in the phone browser: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install. The intention is to free people.
+Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; current version `labs41`, 37 languages. The intention is to free people.
 
 > Made by guca0, Rubik's Cube Human Rights, Claude, Muse and Google AI.
 > Use your AI to translate RPGs, not to run corruption schemes.
@@ -56,32 +79,22 @@ The psychology is well known: speaking the colonizer's language as if that made 
 
 ## How it works
 
-The visit is a real-estate tour that never happened: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse and other AIs squeezed into a middle-class apartment in Moema, staring at the screen like it's another dimension. It's openly fiction, AI-generated imagery — nobody here is a real photo or a historical meeting, and nobody is glorifying crime or violence. Five screens, one figure talking on each, and a sixth scene just for Statistics. The scenes drift slowly in a loop, like those lofi videos: tap the screen if you want to pause. In the background the band plays, from the latest three Carnaval 2027 albums, skipping tracks under two minutes because short tracks earn no royalties. The music starts muted — the browser's rule, not ours — and gets its sound back on your first tap, without stopping or changing track when you move between screens. And the reference books you already uploaded stay saved on your own device, in a local library with search: next translation you reuse them without uploading everything again, export them to keep, delete them whenever you like. None of it leaves your phone. One honest warning: clear the site's data and the library goes with it — export first. And you can learn here too: choose Learn with the book, say the topic or upload the book, and your AI first finds where your understanding stops, then teaches step by step — you predict, it explains, you check — with separate practice and a graph of what you have learned kept on your device, to export and carry on later. And your work is not lost: the translation memory and the place where you left off stay on your device, with side-by-side review for editing and re-exporting, a living glossary showing where each term appears, and a check of numbers, names and terms before printing. In the Learn tab, what you've learned comes back for review at just the right moment, the graph becomes a clickable map, a citation opens the passage on the page, flashcards can be exported to study elsewhere, exam mode gives you a grade chapter by chapter, you can learn in another language and pick up right where you left off — all kept only on your device. And you can exchange your translation memory and glossary with other tools in XLIFF, TMX and TBX — without weakening the glossary: the official book still has the final say. Reviews use FSRS, the library searches by meaning right on your device, and local AI, Whisper transcription and the Kokoro voice are optional: they only download a model if you tap to do so, with the size shown first. Manga, comics and subtitles got a workshop of their own: an editable speech-balloon map with order and position, a comic font, cleanup in the surrounding color, a glossary of names and onomatopoeia in charge, side-by-side review with drag-to-reorder, CBZ with metadata and cover; subtitles shift timing, fix overlaps and duration, check reading speed per second, keep speaker and ASS style, transcribe with local Whisper and review alongside the video — all on the device. You can read EPUB, MOBI and CBZ right here with foliate-js, which only downloads when you open a book; the library now has local static search like Pagefind, a small manga page gets a light Lanczos upscale, and the 117 MB manga-ocr is only an opt-in with a warning, never the default. And now you can read by tapping a word (the glossary answers first), annotate a passage and send the notes to the AI to fix all at once, the glossary becomes a dictionary of the book with examples from the book itself, a duplex A4 booklet comes out with a binding margin, the whole project travels in a single file, public Brazilian legislation enters as a verifiable reference below the official book and the glossary, there is a dyslexia-friendly font, high contrast and interface voice, and the site saved on the device truly opens offline. Learn gained a goal trail, examples from the book itself, errors that become lessons, a one-page chapter summary, ask-only-with-citation, and progress by chapter and daily review. And Learn now draws the concept map and the book flow as a diagram exportable in SVG and PNG, generated on the device. The site opens in your system language, with its own translation in 37 languages — the no-story version too — and Google Translate only steps in as a fallback if the language falls outside the 37. On Android in portrait, nothing covers the text: the uploads bar stays in the page flow, collapsed into a large button, with scrolling and a compact footer.
+It is simple: you upload the file, your AI translates it, and the book comes back in the other language, ready to print. Only files you upload go in — no downloading books from links, Scribd or Drive.
 
-- Just one option at the top: **“I'm Feeling Lucky”**. Upload only — no Scribd, Drive or links. You send the files, mark each one in the floating bar as **Translate** or **Reference**, choose any language typed freely — including little-known indigenous languages; suggestions: Portuguese, Japanese, English, Spanish — and press the button.
-- On Android the uploads bar starts collapsed so it does not cover the screen. Recommended limits: 20 MB to translate, 10 MB of references and 30 MB in total, removable on a better computer; beyond that memory may run out, so translate in parts. Simple first page: book upload, glossary/references, key, language and one single button; everything else lives in More options. References are read as text only, so Android does not run out of memory.
-- Source-based method: originals and existing official translations are the only terminology source; never invent a term. For a SWADE module, for example, you add the core book, the companions and the rest of the already-translated line — where a glossary conflicts with the official book (SWADE Edição Aventura PT-BR), the book wins. Forum glossaries come in as leads, below the official book.
-- The app extracts page by page in the browser, builds the glossary from the references and from official/open sources, translates in parts with term-by-term provenance, audits, uniformizes across chapters and runs the **final agreement check** before putting the text back (for example, “seu Tensão Máxima” becomes “sua Tensão Máxima”; “Canhão de Trilho Média” becomes “Canhão de Trilho Médio”). The mechanics run locally; the translation comes from your AI.
+1. **Upload the book.** PDF, manga or subtitles. If you have a glossary or already-translated reference books, upload them too: it is optional, but they are the ones that rule the terms.
+2. **Paste your AI key.** It is the key to your own account, and it stays only in this browser tab — it is not stored. You do not need to pick the company: the site recognises it from the shape of the key.
+3. **Choose the language.** Any language, written freely, including a little-known Indigenous language.
+4. **Press one single button: “Translate — the book comes out in the other language”.** The site reads the file page by page, translates it in parts and shows the progress. You do not need to do anything else.
 
-### Modes
+Terms are never invented: if the official translated book or the glossary already has the right word, that word wins, from the start of the book to the end. When the translation is done, the site checks the result and only sends the parts with problems back to the AI to fix. What is already right stays as it is.
 
-**What it translates:** RPG books in PDF, manga, comics and subtitles (SRT, VTT and ASS).
+You download the translated book as a PDF laid out page by page, at the original size, ready to print. If you want, it also comes out as DOCX, EPUB, MOBI, HTML, Markdown (ZIP by chapters) and TXT, and you can listen to it as an audiobook. Manga comes back as CBZ and PDF; subtitles come back in the same format, with the timings untouched.
 
-- **Book:** page-by-page layout at the original size and page count, columns detected from the geometry (1, 2 or 3), embedded art extracted and put back in place, titles, lists, boxes and tables as blocks, font fitted per page with no overflow and credit only on the credits page. The standard is equal to or better than the hand-laid-out books in this project; where it degrades, the screen warns and the per-page alignment report details it — it never pretends to be identical.
-- **Real book:** original font extracted from the PDF and re-embedded when possible (otherwise mapped, and the report says which), text over art/cover in position, hyphenation and justification in the target language, drop cap, rule, header and page number in the detected style, margins and title color from the original, tables at the detected widths, footnotes, clickable table of contents/index and cross-references with recalculated numbers, PDF bookmarks and metadata, and automatic page-by-page visual checking with divergences marked in the report.
-- **Manga:** images or CBZ marked Translate go through OCR in the browser, balloons read right to left, batch translation and drawing back in; out come CBZ + PDF + report. Manga already translated into English stays right→left: choose Manga on the reading toggle, because automatic detection by language can get it wrong. In batch mode, several chapters go in at once: the queue translates chapter by chapter, downloads each CBZ when it's ready, reuses repeated speech bubbles without spending your key again, and a chapter that fails doesn't bring down the rest. The library accepts the same book in both languages as a pair: the aligned passages become translation memory and the repeated terms become a glossary, so the new translation is born from the official translation you already have. The queue handles a large library — a thousand chapters or several books — saving on the device what is already done: close the tab, come back and continue where you left off, without retranslating what has already come out.
-- **Western comics:** left-to-right reading and balloon background color sampled from the original — a yellow narration box stays yellow, a dark background gets white text. Manga and comics coexist; the toggle is Automatic (Japanese = manga, the rest = comics; with language set to detect, a script probe on the first page: kana/kanji = manga, Latin = comics) or manual, and the manual choice always wins.
-- In both, speech is rewritten in the balloon, but **onomatopoeia drawn into the scene is neither erased nor covered**: art intact, a small asterisk note beside it and the translation at the foot of the page.
-- **Subtitles:** SRT, VTT or ASS/SSA marked Translate, cue by cue in batches with context, timings and order intact, main styles and tags preserved, up to 2 short lines per cue, final agreement check and output in the same format + report.
-
-### Export and listen
-
-- **Export the book as:** laid-out PDF, DOCX, EPUB, MOBI, HTML, Markdown ZIP (the whole book split by chapters, reports, provenance, alignment and the project to resume) and TXT — chosen on the final screen, all from the same document, embedded art included.
-- **Audiobook:** visible on the final screen next to the export options, even before translating; afterwards it reads the translated book by chapters with the device voices — listen, pause, resume, switch chapters, speed, pitch and a narration script in Markdown/TXT. ⚠ Warning on screen: playback uses your device voice; downloading MP3 only with a TTS service and your own key — the browser does not generate the audio file.
+Everything else is optional: the agent school and IA Labs start switched off, and background music and covers are switched off in the footer. None of it gets in the way of translating. If you only want the translated book, do the four steps above and you are done. The detail of each feature is in [docs/README.md](docs/README.md).
 
 ## AI options
 
-The AI screen has only the Gemini, Claude, ChatGPT, IBM Watson, NVIDIA and Muse buttons, which open in the same tab (going back returns to the visual novel), and “I already logged in, continue”. Logging in alone automates nothing inside your AI: the automatic run needs your **own API key**, in the advanced option on the same screen. The engine also accepts OpenAI-compatible providers and local-network AI (Ollama/LM Studio). Every option receives the same package — method, glossary, forbidden terms, page markers and output format — and the reply is checked before the part is accepted.
+One key only: paste your API key and the company is detected from the shape of the key, with no selector — Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, local Ollama or an OpenAI-compatible API. Watson opens the Project ID field and Cloudflare opens the Account ID field, next to the key and only in this tab. Signing in to the AI by chat is optional and automates nothing: the automatic run needs your key. Every option gets the same package — method, glossary, forbidden terms, page markers and output format — and the reply is checked before the part is accepted.
 
 ## API for other software
 
@@ -106,6 +119,9 @@ Not every PDF works with the same quality.
 - Needs OCR: a scanned or image-only PDF; OCR and balloon grouping are heuristic, and text over art requires checking against the report.
 - Does not promise identical: formulas, code, contracts with signatures/stamps, password PDFs, form fields and art with embedded text.
 - The full automatic run has not yet been tested end to end with a real API key, and OCR/audiobook have not been tested live on the author's Android.
+- Installing the desktop packages on a real machine and translating a real book with a real key are community tests: the software is ready to test, and that test has not been done by the author yet.
+- Loose desktop packages, with no APT/OBS repository and no Windows/Apple signature: the system may ask for confirmation to open them.
+- About 30 speaker-reviewed cases are still pending for the quality evaluation; without them, no baseline is saved.
 
 ## Rights and sources
 
@@ -119,7 +135,7 @@ If the page goes down, the project is republished from a repository backup: unzi
 
 ## The background match, explained
 
-- **Automatic, no extra button:** when you add the book, the match starts by itself behind the interface while the translation runs; the translation's real progress raises the work, layer by layer, and the wait never fakes progress.
+- **Optional and off by default:** the match only runs with IA Labs on; pasting the key or uploading the book turns nothing on. Once on, the real translation progress raises the work, layer by layer, and the wait never fakes progress.
 - **Book required:** without a book, the match does not start. Each layer is built by one of the school's 11 agents and quotes a passage from the book, so viewers can see what they understood from it.
 - **They build and chat:** a building, world or monument rises with positive reinforcement at each layer; between one part and the next they chat with light humour. It is local staging: no extra AI call and no cost to your key. Each AI says its unique session code whenever it speaks.
 - **Camera and feedback:** cinema shots, orbit, crane, close-up, top view, isometric overview and fly; viewers give 💚/👎 and the reinforced shot appears more in the next replays, only on this device.
@@ -128,16 +144,16 @@ If the page goes down, the project is republished from a repository backup: unzi
 
 ## Versions and changes
 
-The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 33 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md).
+The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the site is at version `labs41`, with interface and READMEs in the 37 languages.
 
 ## Roadmap
 
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
+- [x] 1/4 ✓ glossary
+- [x] 2/4 ✓ layout/printing · bulk · library
+- [x] 3/4 ✓ agent school · Learn · SRD
+- [x] 4/4 ✓ 37 languages
+- [x] 5 ✓ guerrilla: rotation · patch · hygiene · calibration
+- [x] 6 ✓ offline · tables · book block · cover · reviewer · cognates
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
@@ -147,16 +163,16 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 - [x] bulk manga and books, paired bilingual library, resumable queue
 - [x] Learn from the book, local library, memory, side-by-side review, open SRDs
 - [x] Optional agent school: the student translates, the teacher corrects; NVIDIA and Watson in the key
-- [x] Automatic background match with a mandatory book, a unique code per AI, replays and MP4
+- [x] Optional background match (IA Labs on), with a mandatory book, a unique code per AI, replays and MP4
 - [x] 37 languages, Guarani second; band music; offline; anonymous statistics
-- [x] Light Forma-like voxel ON/OFF: pasting an API starts the match, each API is a player with a username-code and unique personality, side panel raving from the book
+- [x] Light Forma-like voxel ON/OFF: with IA Labs on, each API is a player with a user code and a unique personality; pasting the key alone turns nothing on
 - [x] Match dailies: time played per API and its personality, summed by day and kept only on the device
 - [x] Floating bubble 💬 streaming the AIs subjectivating; scientific references and FOSS explained in the roadmap
 - [x] APIs as Minecraft streamers, stream-off button, Adamastor example (Camões, public domain)
 - [x] API hash creates the world (provider+code, never the key) · teacher parameters upload (JSON/key=value)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Test a full run with a real key on Android, from PDF to printed book
-- [ ] APK/TWA only if needed; new feature only if the community asks
+- [x] 🧪 IA Labs — donate for more: the experimental part starts OFF on every opening, even when you paste the API; Learn more in the bubble with examples of free APIs (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check the limit, key only in this tab)
+- [ ] Community tests the full run with a real key, from PDF to printed book, and installs the desktop packages on a real machine
+- [ ] Android/iOS stay in the browser, nothing to install; new features only if the community asks
 
 ## Documentation
 
@@ -166,7 +182,6 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 - **Official open RPG SRDs:** One place with the official open SRDs: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn and Cairn. Open the official source, copy the excerpt and save it as a reference — below the official book and the glossary, which rule. Savage Worlds has no open SRD: only Pinnacle's fan license, without reproducing the book; upload your SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Verify-and-fix loop:** audits glossary and agreement, fixes only what failed (free local fix first; AI only on parts with problems, with your key) and audits again until it passes or hits the limit; per-part progress board: pending, translating, auditing/fixing, done. Agents screen: progress bar and document changing in real time, with your AI's plan, translate, audit and fix roles. Part board in columns, with a timeline by pages and each role's workload.
 - [Changes and versions](CHANGELOG.md)
-- [README.nfo](README.nfo) and [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), hacker-group style, with the Patreon QR in ASCII
 
 ## License
 
@@ -185,6 +200,8 @@ A jazz band that makes CARNAVAL music and RPG LET'S PLAY coloring books — a ma
 <sub>RouteNote: Amazon Music · Tidal · Boomplay · Pandora · Napster · KKBOX · FLO · Claro Música · Melon · Bugs! · AWA · NetEase · Kuack Media · JioSaavn · iHeartRadio · Nuuday · Tencent (QQ Music, Kugou, Kuwo, JOOX) · Vibe · LINE MUSIC · CapCut · SoundCloud · TikTok · Facebook · Shazam · Resso · Zing MP3 · Kanjian</sub>
 
 </div>
+
+</details>
 
 ## 🙏 Acknowledgements to the AIs consulted
 

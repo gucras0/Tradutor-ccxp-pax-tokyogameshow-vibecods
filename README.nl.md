@@ -4,25 +4,48 @@
 
 <sub>[Português](README.md) · [Guarani](README.gn.md) · [English](README.en.md) · [Español](README.es.md) · [Français](README.fr.md) · [العربية](README.ar.md) · [Dansk](README.da.md) · [Deutsch](README.de.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Slovenščina](README.sl.md) · [Українська](README.uk.md) · [Azərbaycanca](README.az.md) · [Italiano](README.it.md) · [Rumantsch](README.rm.md) · [فارسی](README.fa.md) · [Afrikaans](README.af.md) · [isiZulu](README.zu.md) · [isiXhosa](README.xh.md) · [Bahasa Indonesia](README.id.md) · [Esperanto](README.eo.md) · [Svenska](README.sv.md) · [Gaeilge](README.ga.md) · [Basa Jawa](README.jv.md) · [繁體中文（台灣）](README.zh-TW.md) · [हिन्दी](README.hi.md) · [한국어](README.ko.md) · [Türkçe](README.tr.md) · [Tiếng Việt](README.vi.md) · [ไทย](README.th.md) · [Polski](README.pl.md) · [Nederlands](README.nl.md) · [עברית](README.he.md) · [Tupi](README.tup.md) · [Eme-ĝir15](README.sux.md) · [Bahasa Melayu](README.ms.md)</sub>
 
-# [▶ Klik hier voor de live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+</div>
 
-[gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+<img src="assets/icon-192.png" alt="Pictogram van de RPG-boekenvertaler: het groene cijfer 4 van Rubik's Cube Human Rights" width="96">
 
-**Anon, meteen ter zake:** open de [live demo](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/), test op Android met je echte sleutel — geen registratie, geen installatie, de sleutel blijft alleen in dit tabblad. Kapot? Open een ticket met het apparaat en de stap waar het vastliep.
+**Vertaalt RPG-boeken (PDF), manga, strips en ondertitels in de browser. Een PDF gaat erin, een vertaald boek komt eruit, klaar om te printen.**
 
-**Windows · macOS · Linux (.deb) · openSUSE (.rpm):** [tradutor-livros-rpg](desktop/README.md) — offline no aparelho.
+**MIT · 37 talen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · labs41**
 
+# [▶ Nu gebruiken](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
+
+1. Upload het boek (PDF, manga of ondertitels) en, als je ze hebt, woordenlijst/referenties.
+2. Plak je AI-sleutel — die blijft alleen in dit tabblad — en kies de taal.
+3. Druk op Vertalen en download het vertaalde boek.
+
+[Downloaden voor de computer (desktop)](desktop/README.md) · [Documentatie](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Openbare statistieken](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Website van de band](https://humanrights.bio.link/)
+
+| Platform | Hoe te gebruiken |
+|---|---|
+| Web · Android · iOS | gebruik het in de browser, niets installeren |
+| Linux | .deb — Synaptic/apt — [linux/](linux/README.md) |
+| openSUSE · Fedora | .rpm — zypper — [opensuse/](opensuse/README.md) |
+| Windows | .zip — [windows/](windows/README.md) |
+| macOS | .app (.zip) — [macos/](macos/README.md) |
+| TempleOS | erbuiten: het heeft geen netwerk |
+
+De software is klaar. Gemeenschap: test het en vertel wat er kapotging (apparaat + stap waar het stopte). Doneer op https://www.patreon.com/c/rubikscubehumanrights — de AI kost twee piano's per maand. 🎵 Rubik's Cube Human Rights
+
+<details>
+<summary>Details: manifest, hoe het werkt, roadmap en credits</summary>
+
+<div align="center">
 [Versie zonder verhaal: elke functie direct uitgelegd, met de Sovjet-Unieknop aan het einde naar de werkende versie](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: huidige stand, communitytest en tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
 [Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
 
 </div>
-Begeleide connector van de agentenschool: zet op de eerste pagina de school aan en plak de tweede sleutel — goedkope AI vertaalt, sterke AI corrigeert alleen wat de controle aanwijst, zonder andere site te openen.
+Optionele agentschool, standaard uit: zet op de eerste pagina de school aan en plak de tweede sleutel: de goedkope AI vertaalt, de sterke herstelt alleen wat de audit toont, zonder een andere site te openen.
 
 ---
 
-Open-source HTML-site/PWA die RPG-boeken vertaalt in de telefoonbrowser: je stopt de PDF erin, kiest elke taal en krijgt het vertaalde boek om te printen en het kolonialisme tegemoet te treden. Gepubliceerd op GitHub Pages, niets te installeren. De bedoeling is mensen te bevrijden.
+Open-source HTML-website/PWA die RPG-boeken, manga, strips en ondertitels vertaalt in de browser, op telefoon of computer: de persoon stopt de PDF erin, kiest elke taal en krijgt het vertaalde boek eruit om te printen en het kolonialisme onder ogen te zien. Gepubliceerd op GitHub Pages, zonder iets te installeren; huidige versie `labs41`, 37 talen. De bedoeling is mensen te bevrijden.
 
 > gemaakt door guca0, Rubik's Cube Human Rights, Claude, Muse en Google AI.
 > Gebruik je AI om RPG te vertalen en niet om corruptieconstructies te maken.
@@ -56,32 +79,22 @@ De psychologie hiervan is bekend: de taal van de kolonisator spreken alsof je di
 
 ## Hoe het werkt
 
-Het bezoek is een makelaarsrondleiding die nooit heeft bestaan: Piaget, Vygotsky, Freud, Luria, Lenin, Stalin, Vladimir, Kim Il-sung, Pablo Escobar, Muse en andere AI’s opeengepakt in een middenklasseappartement in Moema, kijkend naar het scherm alsof ze naar een andere dimensie kijken. Het is openlijk fictie, een door AI gegenereerd beeld — niemand hier is een echte foto of een historische ontmoeting, en niemand verheerlijkt misdaad of geweld. Er zijn vijf schermen, op elk spreekt een figuur, en een zesde scène alleen voor de Statistieken. De scènes bewegen langzaam, in een loop, zoals die lofi-video’s: tik op het scherm als je wilt pauzeren. Op de achtergrond speelt de band, van hun laatste drie albums Carnaval 2027, waarbij nummers van minder dan twee minuten worden overgeslagen omdat een kort nummer geen royalties oplevert. De muziek begint stil — een regel van de browser, niet van ons — en krijgt geluid bij de eerste tik, zonder te stoppen of van nummer te wisselen als je van scherm wisselt. En de naslagboeken die je al hebt geüpload blijven op je eigen apparaat, in een lokale bibliotheek met zoekfunctie: bij de volgende vertaling gebruik je ze opnieuw zonder alles weer te uploaden, je exporteert ze om te bewaren en verwijdert ze wanneer je wilt. Niets daarvan verlaat je telefoon. Alleen een eerlijke waarschuwing: als je de gegevens van de site wist, gaat de bibliotheek mee — exporteer haar eerst. En je kunt hier ook leren: kies Leren met het boek, noem het onderwerp of upload het boek, en je AI ontdekt eerst waar je begrip stopt en leert je daarna stap voor stap — jij voorspelt, zij legt uit, jij controleert — met aparte oefening en een graaf van wat je hebt geleerd, bewaard op je apparaat, om te exporteren en later verder te gaan. En je werk gaat niet verloren: het vertaalgeheugen en de plek waar je gebleven was, blijven op je apparaat staan, met controle naast elkaar om te bewerken en opnieuw te exporteren, een levende woordenlijst die laat zien waar elke term voorkomt en een controle van getallen, namen en termen vóór het printen. In het tabblad Leren komt wat je hebt geleerd op precies het juiste moment terug om te herhalen, wordt de graaf een klikbare kaart, opent een citaat het fragment op de pagina, kun je flashcards exporteren om ergens anders te studeren, geeft de examenmodus je een cijfer per hoofdstuk, kun je in een andere taal leren en verdergaan waar je was gebleven — alles wordt alleen op je eigen apparaat bewaard. En je kunt vertaalgeheugen en woordenlijst in XLIFF, TMX en TBX uitwisselen met andere tools — zonder de woordenlijst te verzwakken: het officiële boek blijft bepalen wat klopt. Herhalen werkt met FSRS, de bibliotheek zoekt op betekenis op je eigen apparaat, en lokale AI, Whisper-transcriptie en de Kokoro-stem zijn optioneel: een model wordt alleen gedownload als jij tikt, met de grootte vooraf vermeld. Manga, strips en ondertitels hebben hun eigen werkplaats gekregen: een bewerkbare kaart van tekstballonnen met volgorde en positie, een striplettertype, opschonen in de kleur eromheen, een woordenlijst van namen en klanknabootsingen die de leiding heeft, naast elkaar nakijken door de volgorde te slepen, CBZ met metadata en omslag; ondertitels verschuiven de synchronisatie, herstellen overlap en duur, controleren de leessnelheid per seconde, bewaren spreker en ASS-stijl, transcriberen met lokale Whisper en worden samen met de video nagekeken — alles op het apparaat. Je kunt EPUB, MOBI en CBZ gewoon hier lezen met foliate-js, dat pas wordt gedownload als je een boek opent; de bibliotheek heeft nu lokale statische zoekfunctie zoals Pagefind, een kleine mangapagina krijgt een lichte Lanczos-upscale, en de manga-ocr van 117 MB is alleen een optie met waarschuwing, nooit de standaard. En nu kun je lezen door op een woord te tikken (de woordenlijst antwoordt eerst), een passage annoteren en de notities naar de AI sturen om alles in één keer te corrigeren, de woordenlijst wordt het woordenboek van het boek met voorbeelden uit het boek zelf, er komt een A4-boekje aan beide kanten uit met inbindmarge, het hele project reist in één bestand, openbare Braziliaanse wetgeving komt binnen als verifieerbare referentie onder het officiële boek en de woordenlijst, er is een lettertype voor dyslexie, hoog contrast en interface-stem, en de site die op het apparaat is bewaard opent echt offline. Leren kreeg een doelpad, voorbeeld uit het boek zelf, fout die les wordt, samenvatting van 1 pagina per hoofdstuk, vraag alleen met citaat en voortgang per hoofdstuk en herhaling van de dag. En Leren tekent nu de conceptkaart en boekstroom als diagram dat in SVG en PNG geëxporteerd kan worden, gemaakt op het apparaat. De site opent in de systeemtaal, met een eigen vertaling in 37 talen — ook de versie zonder verhaal — en Google Translate komt alleen als reserve als de taal buiten de 37 valt. Op Android in portretstand bedekt niets de tekst: de uploadbalk blijft in de paginastroom, ingeklapt in een grote knop, met scrollen en een compacte voettekst.
+Het is eenvoudig: je uploadt het bestand, je AI vertaalt het en het boek komt terug in de andere taal, klaar om te printen. Alleen het bestand dat je uploadt gaat erin: geen boeken downloaden van links, Scribd of Drive.
 
-- Slechts één optie bovenaan: **“Ik heb geluk”**. Alleen uploaden — geen Scribd, Drive of link. De persoon stuurt de bestanden, markeert elk in de zwevende balk als **Vertalen** of **Referentie**, kiest elke vrij geschreven taal — ook een weinig bekende inheemse taal; suggesties: Portugees, Japans, Engels, Spaans — en drukt op de knop.
-- Op Android begint de uploadbalk ingeklapt om het scherm niet te bedekken. Aanbevolen grenzen: 20 MB om te vertalen, 10 MB referenties en 30 MB in totaal, verwijderbaar op een betere computer; daarboven kan geheugen ontbreken, vertaal dus in delen. Eenvoudige eerste pagina: boek uploaden, woordenlijst/referenties, sleutel, taal en één knop; de rest woont in Meer opties. Referenties worden alleen als tekst gelezen, zodat Android geen geheugen tekortkomt.
-- Methode met bronnen: originelen en bestaande officiële vertalingen zijn de enige bron van terminologie, nooit een term verzinnen. Voor een SWADE-module komen er bijvoorbeeld het basisboek, de compendia en de rest van de al vertaalde reeks in — waar een woordenlijst botst met het officiële boek (SWADE Edição Aventura PT-BR), geldt het boek. Woordenlijsten van forums komen als aanwijzing binnen, onder het officiële boek.
-- De app haalt pagina voor pagina uit in de browser, bouwt de woordenlijst uit de referenties en uit officiële/open bronnen, vertaalt in delen met herkomst term voor term, controleert, uniformiseert tussen hoofdstukken en doet de **afsluitende overeenstemmingscontrole** voordat de tekst wordt teruggezet (bijvoorbeeld wordt “seu Tensão Máxima” “sua Tensão Máxima”; “Canhão de Trilho Média” → “Canhão de Trilho Médio”). De mechaniek draait lokaal; de vertaling komt van de AI van de persoon.
+1. **Upload het boek.** PDF, manga of ondertitels. Als je een woordenlijst of al vertaalde referentieboeken hebt, upload die ook: het is optioneel, maar zij bepalen de termen.
+2. **Plak je AI-sleutel.** Het is de sleutel van je eigen account en hij blijft alleen in dit browsertabblad: hij wordt niet bewaard. Je hoeft het bedrijf niet te kiezen: de site herkent het aan de vorm van de sleutel.
+3. **Kies de taal.** Elke taal, vrij geschreven, zelfs een weinig bekende inheemse taal.
+4. **Druk op één enkele knop: “Vertalen — het boek komt er in de andere taal uit”.** De site leest het bestand pagina voor pagina, vertaalt in delen en toont de voortgang. Je hoeft niets anders te doen.
 
-### Modi
+Termen worden nooit verzonnen: als het officiële vertaalde boek of de woordenlijst al het juiste woord heeft, geldt dat woord, van het begin tot het einde van het boek. Als de vertaling klaar is, controleert de site het resultaat en stuurt alleen de delen met problemen terug naar de AI om te herstellen. Wat al goed is, blijft zoals het is.
 
-**Wat het vertaalt:** rollenspelboeken in PDF, manga, strips en ondertitels (SRT, VTT en ASS).
+Je downloadt het vertaalde boek als PDF, pagina voor pagina opgemaakt, in de grootte van het origineel, klaar om te printen. Als je wilt, komt het ook uit als DOCX, EPUB, MOBI, HTML, Markdown (ZIP per hoofdstuk) en TXT, en je kunt ernaar luisteren als luisterboek. Manga komt terug als CBZ en PDF; ondertitels komen terug in hetzelfde formaat, met de tijden onaangeroerd.
 
-- **Boek:** opmaak pagina voor pagina in de grootte en het aantal pagina's van het origineel, kolommen uit de geometrie herkend (1, 2 of 3), ingebedde kunst uitgehaald en terug op haar plaats gezet, titels, lijsten, kaders en tabellen als blokken, lettertype per pagina aangepast zonder overloop en vermelding alleen op de pagina met vermeldingen. De norm is gelijk aan of beter dan de met de hand opgemaakte boeken in dit project; waar het verslechtert, waarschuwt het scherm en beschrijft het uitlijningsrapport per pagina het — het doet nooit alsof het gelijk is.
-- **Echt boek:** origineel lettertype uit de PDF gehaald en opnieuw ingesloten waar mogelijk (anders gekoppeld, en het rapport zegt welke), tekst over kunst/omslag op zijn plaats, afbreking en uitvulling in de doeltaal, initiaal, lijn, koptekst en paginanummer in de gedetecteerde stijl, marges en titelkeur van het origineel, tabellen in de gedetecteerde breedtes, voetnoten, klikbare inhoudsopgave/index en kruisverwijzingen met herberekende nummers, PDF-bladwijzers en metadata, en automatische visuele controle pagina voor pagina met afwijkingen gemarkeerd in het rapport.
-- **Manga:** afbeeldingen of CBZ gemarkeerd Vertalen gaan door OCR in de browser, tekstballonnen van rechts naar links gelezen, vertaling in batches en terugtekenen; er komt CBZ + PDF + rapport uit. Al in het Engels vertaalde manga blijft rechts→links: kies Manga op de leesschakelaar, omdat automatisch op taal kan vergissen. In batch komen meerdere hoofdstukken tegelijk binnen: de wachtrij vertaalt hoofdstuk voor hoofdstuk, downloadt elke CBZ zodra die klaar is, hergebruikt herhaalde tekstballonnen zonder de sleutel opnieuw te verbruiken en een hoofdstuk dat mislukt, laat de rest niet vallen. De bibliotheek accepteert hetzelfde boek in beide talen als paar: de uitgelijnde fragmenten worden vertaalgeheugen en de herhaalde termen worden een woordenlijst, zodat de nieuwe vertaling voortkomt uit de officiële vertaling die je al hebt. De wachtrij kan een grote bibliotheek aan — duizend hoofdstukken of meerdere boeken — en bewaart op het apparaat wat al klaar is: tabblad gesloten, kom terug en ga verder waar je was gebleven, zonder opnieuw te vertalen wat al is verschenen.
-- **Westerse strip:** lezen van links naar rechts en achtergrondkleur van de tekstballon uit het origineel bemonsterd — geel vertelkader blijft geel, donkere achtergrond krijgt witte tekst. Manga en strip bestaan naast elkaar; de schakelaar is Automatisch (Japans = manga, rest = strip; met taal op herkennen, schriftpeiling op de eerste pagina: kana/kanji = manga, Latijns = strip) of handmatig, en de handmatige keuze beveelt altijd.
-- Bij beide wordt de spraak in de tekstballon herschreven, maar de **in de scène getekende klanknabootsing wordt niet gewist of bedekt**: kunst intact, klein nootje met sterretje ernaast en vertaling aan de voet van de pagina.
-- **Ondertitels:** SRT, VTT of ASS/SSA gemarkeerd Vertalen, zin voor zin in batches met context, tijden en volgorde intact, hoofdstijlen en -labels behouden, tot 2 korte regels per zin, afsluitende overeenstemming en uitvoer in hetzelfde formaat + rapport.
-
-### Exporteren en luisteren
-
-- **Het boek exporteren als:** opgemaakte PDF, DOCX, EPUB, MOBI, HTML, Markdown-ZIP (heel boek verdeeld in hoofdstukken, rapporten, herkomst, uitlijning en project om te hervatten) en TXT — gekozen op het afsluitende scherm, allemaal uit hetzelfde document, ingebedde kunst erbij.
-- **Luisterboek:** zichtbaar op het afsluitende scherm naast de export, zelfs vóór het vertalen; daarna leest het het vertaalde boek per hoofdstuk met de stemmen van het apparaat — luisteren, pauzeren, doorgaan, hoofdstuk wisselen, snelheid, toonhoogte en vertelscript in Markdown/TXT. ⚠ Waarschuwing op het scherm: het lezen gebruikt de stem van je apparaat; MP3 downloaden alleen met TTS-dienst en eigen sleutel — de browser maakt het audiobestand niet.
+De rest is optioneel: de agentschool en IA Labs beginnen uitgeschakeld, en achtergrondmuziek en omslagen schakel je uit in de voettekst. Niets daarvan staat de vertaling in de weg. Wil je alleen het vertaalde boek, doe dan de vier stappen hierboven en je bent klaar. Het detail van elke functie staat in [docs/README.md](docs/README.md).
 
 ## AI-opties
 
-Op het AI-scherm staan alleen de knoppen Gemini, Claude, ChatGPT, IBM Watson, NVIDIA en Muse, die in hetzelfde tabblad openen (terugkeren keert terug naar de visuele roman), en “Ik ben al ingelogd, doorgaan”. Inloggen alleen automatiseert niets in de AI van de persoon: de automatische run heeft haar **eigen API-sleutel** nodig, in de geavanceerde optie van hetzelfde scherm. De motor aanvaardt ook met OpenAI verenigbare aanbieders en lokale AI op het netwerk (Ollama/LM Studio). Elke optie krijgt hetzelfde pakket — methode, woordenlijst, verboden termen, paginamarkeringen en uitvoerformaat — en het antwoord wordt gecontroleerd voordat het deel wordt aanvaard.
+Eén sleutel: plak je API-sleutel en het bedrijf wordt herkend aan de vorm van de sleutel, zonder keuzelijst: Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, lokale Ollama of OpenAI-compatibele API. Watson opent het veld Project ID en Cloudflare opent het veld Account ID, naast de sleutel en alleen in dit tabblad. Via chat de AI ingaan is optioneel en automatiseert niets: de automatische ronde heeft je sleutel nodig. Elke optie krijgt hetzelfde pakket — methode, woordenlijst, verboden termen, paginamarkeringen en uitvoerformaat — en het antwoord wordt gecontroleerd voordat het deel wordt aanvaard.
 
 ## API voor andere software
 
@@ -106,6 +119,9 @@ Het is niet elke PDF met dezelfde kwaliteit.
 - Heeft OCR nodig: gescande PDF of alleen afbeelding; OCR en groepering van tekstballonnen zijn heuristisch, en tekst over kunst eist controle via het rapport.
 - Belooft niet gelijk: formules, code, contract met handtekening/stempel, PDF met wachtwoord, formuliervelden en kunst met ingebedde tekst.
 - Volledige automatische run nog zonder test van begin tot einde met echte API-sleutel, en OCR/luisterboek zonder live test op de Android van de auteur.
+- De desktoppakketten op een echte machine installeren en een echt boek met een echte sleutel vertalen zijn tests van de gemeenschap: de software is klaar om te testen en die test heeft de auteur nog niet gedaan.
+- Losse desktoppakketten, zonder APT/OBS-repository en zonder Windows/Apple-handtekening: het systeem kan om bevestiging vragen om ze te openen.
+- Ongeveer 30 door een spreker nagekeken gevallen wachten nog op de kwaliteitsbeoordeling; zonder die wordt geen basislijn bewaard.
 
 ## Rechten en bronnen
 
@@ -119,7 +135,7 @@ Als de pagina valt, wordt het project opnieuw gepubliceerd uit een reservekopie 
 
 ## De achtergrondwedstrijd, uitgelegd
 
-- **Automatisch, geen extra knop:** wanneer je het boek toevoegt, start de wedstrijd vanzelf achter de interface terwijl de vertaling loopt; de echte voortgang van de vertaling bouwt het werk op, laag voor laag, en het wachten doet nooit alsof er voortgang is.
+- **Optioneel en standaard uit:** de wedstrijd loopt alleen met IA Labs aan; de sleutel plakken of het boek uploaden zet niets aan. Aangezet tilt de echte vertaalvoortgang het werk, laag voor laag, en wachten doet nooit alsof er voortgang is.
 - **Boek vereist:** zonder boek begint de wedstrijd niet. Elke laag wordt gebouwd door een van de 11 agenten van de school en citeert een passage uit het boek, zodat kijkers kunnen zien wat ze ervan hebben begrepen.
 - **Ze bouwen en praten:** een gebouw, wereld of monument rijst op met positieve bekrachtiging bij elke laag; tussen het ene deel en het volgende praten ze met lichte humor. Het is lokale enscenering: geen extra AI-oproep en geen kosten voor je sleutel. Elke AI zegt telkens wanneer hij spreekt zijn unieke sessiecode.
 - **Camera en feedback:** filmshots, baan, kraan, close-up, bovenaanzicht, isometrisch overzicht en vlieg; kijkers geven 💚/👎 en de bekrachtigde shot verschijnt vaker in de volgende herhalingen, alleen op dit apparaat.
@@ -128,16 +144,16 @@ Als de pagina valt, wordt het project opnieuw gepubliceerd uit een reservekopie 
 
 ## Versies en wijzigingen
 
-De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTML, openbare API, Savage Worlds-methode, visuele roman van de Geitenman, schone herschrijving alleen met uploaden, uploadbalk op Android, Google Vertaler in de interface, README's in 33 talen, koloniaal manifest, overeenstemmingscontrole, manga, strip, ondertitels, enige opmaak zonder knutselwerk, export in elk formaat en luisterboek. Volledige geschiedenis, uit de echte commits, in [CHANGELOG.md](CHANGELOG.md).
+De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTML, openbare API, Savage Worlds-methode, visuele roman van de Geitenman, schone herschrijving alleen met uploaden, uploadbalk op Android, Google Vertaler in de interface, README's in 37 talen, koloniaal manifest, overeenstemmingscontrole, manga, strip, ondertitels, enige opmaak zonder knutselwerk, export in elk formaat en luisterboek. Volledige geschiedenis, uit de echte commits, in [CHANGELOG.md](CHANGELOG.md). Vandaag staat de site op versie `labs41`, met interface en README's in de 37 talen.
 
 ## Roadmap
 
-- [x] Fase 1/4 ✓ KISS · PDF/mangá/legenda · glossário
-- [x] Fase 2/4 ✓ diagramação/impressão · bulk · biblioteca
-- [x] Fase 3/4 ✓ escola de agentes · Aprender · SRD
-- [x] Fase 4/4 ✓ IA Labs voxel/Golly/Minetester · 37 línguas
-- [x] Fase 5 ✓ guerrilha: rodízio · patch · higiene · calibração
-- [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
+- [x] 1/4 ✓ woordenlijst
+- [x] 2/4 ✓ opmaak/print · bulk · bibliotheek
+- [x] 3/4 ✓ agentschool · Leren · SRD
+- [x] 4/4 ✓ 37 talen
+- [x] 5 ✓ guerrilla: rotatie · patch · hygiëne · kalibratie
+- [x] 6 ✓ offline · tabellen · boekblok · omslag · corrector · cognaten
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
 
@@ -147,16 +163,16 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 - [x] bulk manga en boeken, gepaarde tweetalige bibliotheek, hervatbare wachtrij
 - [x] Leren van het boek, lokale bibliotheek, geheugen, controle naast elkaar, open SRDs
 - [x] Optionele agentschool: leerling vertaalt, lerares corrigeert; NVIDIA en Watson in de sleutel
-- [x] Automatische achtergrondwedstrijd met verplicht boek, unieke code per AI, herhalingen en MP4
+- [x] Optionele achtergrondwedstrijd (IA Labs aan), met verplicht boek, unieke code per AI, herhalingen en MP4
 - [x] 37 talen, Guarani als tweede; bandmuziek; offline; anonieme statistieken
-- [x] Lichte Forma-achtige voxel ON/OFF: API plakken start de wedstrijd, elke API is speler met gebruikerscode en unieke persoonlijkheid, zijpaneel ijlt uit het boek
+- [x] Lichte Forma-achtige voxel ON/OFF: met IA Labs aan is elke API speelster met gebruikerscode en unieke persoonlijkheid; alleen de sleutel plakken zet niets aan
 - [x] Wedstrijddagboeken: speeltijd per API en haar persoonlijkheid, per dag opgeteld en alleen op apparaat bewaard
 - [x] Zwevende bel 💬 met streaming van subjectiverende AI's; wetenschappelijke referenties en FOSS uitgelegd in roadmap
 - [x] API's als Minecraft-streamers, stream-uit-knop, Adamastor-voorbeeld (Camões, publiek domein)
 - [x] API-hash creëert de wereld (provider+code, nooit de sleutel) · upload leraarparameters (JSON/sleutel=waarde)
-- [x] 🧪 IA Labs — donate for more · Fase Hospital de Saúde Mental das APIs / API Mental Health Hospital phase (top right) with experimental ON/OFF for the light Golly, on by default; Learn more in the bubble with free API examples (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check limits, key only in this tab)
-- [ ] Volledige ronde testen met een echte sleutel op Android, van PDF tot gedrukt boek
-- [ ] APK/TWA alleen als het nodig is; nieuwe functie alleen als de community erom vraagt
+- [x] 🧪 IA Labs — donate for more: het experimentele begint OFF bij elke opening, ook als de API wordt geplakt; Lees meer in de bubbel met voorbeelden van gratis API's (Gemini, Groq, OpenRouter, NVIDIA, Mistral: controleer de limiet, sleutel alleen in dit tabblad)
+- [ ] Gemeenschap test de volledige ronde met echte sleutel, van PDF tot gedrukt boek, en installeert de desktoppakketten op een echte machine
+- [ ] Android/iOS blijven in de browser, niets installeren; nieuwe functie alleen als de gemeenschap erom vraagt
 
 ## Documentatie
 
@@ -166,7 +182,6 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 - **Officiële open RPG-SRD's:** Eén plek met de officiële open SRD's: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn en Cairn. Open de officiële bron, kopieer het fragment en bewaar als referentie — onder het officiële boek en de woordenlijst, die bepalen. Savage Worlds heeft geen open SRD: alleen Pinnacle-fanlicentie, zonder het boek te reproduceren; upload je SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Verifieer-en-herstel-lus:** controleert woordenlijst en overeenstemming, herstelt alleen wat faalde (gratis lokaal herstel eerst; AI alleen op probleemdelen, met jouw sleutel) en controleert opnieuw tot slagen of limiet; voortgangsbord per deel: wachtend, vertalend, controlerend/herstellend, klaar. Agentenscherm: voortgangsbalk en document dat in realtime verandert, met de rollen plannen, vertalen, controleren en corrigeren van je AI. Delenbord in kolommen, met tijdlijn per pagina's en werklast van elke rol.
 - [Wijzigingen en versies](CHANGELOG.md)
-- [README.nfo](README.nfo) en [RUBIKS-CUBE-HUMAN-RIGHTS.nfo](RUBIKS-CUBE-HUMAN-RIGHTS.nfo), stijl van een piratengroep, met de Patreon-QR in ASCII
 
 ## Licentie
 
@@ -185,6 +200,8 @@ Jazzband die CARNAVAL-muziek en RPG LET'S PLAY-kleurboeken maakt — mangareeks 
 <sub>RouteNote: Amazon Music · Tidal · Boomplay · Pandora · Napster · KKBOX · FLO · Claro Música · Melon · Bugs! · AWA · NetEase · Kuack Media · JioSaavn · iHeartRadio · Nuuday · Tencent (QQ Music, Kugou, Kuwo, JOOX) · Vibe · LINE MUSIC · CapCut · SoundCloud · TikTok · Facebook · Shazam · Resso · Zing MP3 · Kanjian</sub>
 
 </div>
+
+</details>
 
 ## 🙏 Dank aan de geraadpleegde AI's
 
