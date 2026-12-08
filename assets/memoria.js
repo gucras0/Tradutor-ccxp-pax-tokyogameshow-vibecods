@@ -11,19 +11,22 @@ const paragraphs=t=>String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(x=>x&
 export function segmentsFromProject(project,target=''){
  const out=[];
  for(const part of project?.parts||[]){
-  if(part.source&&part.translation)out.push({id:segmentId(part.source,target),source:part.source,translation:part.translation,target,updatedAt:Date.now()});
+  if(part.source&&part.translation)out.push({id:segmentId(part.source,target),source:part.source,translation:part.translation,target,origin:part.origin||'mt',updatedAt:Date.now()});
   const a=paragraphs(part.source),b=paragraphs(part.translation);
-  if(a.length===b.length)a.forEach((source,i)=>{if(source.length>20)out.push({id:segmentId(source,target),source,translation:b[i],target,updatedAt:Date.now()})});
+  if(a.length===b.length)a.forEach((source,i)=>{if(source.length>20)out.push({id:segmentId(source,target),source,translation:b[i],target,origin:part.origin||'mt',updatedAt:Date.now()})});
  }
  return out;
 }
 export function applyMemory(project,segments,target=''){
- const byId=new Map((segments||[]).filter(s=>!target||s.target===target).map(s=>[s.id,s.translation]));
+ // Segmento inteiro (não só o texto): a procedência viaja junto —
+ // trecho revisado/comunitário não volta a ser "máquina" ao reusar.
+ // Quem vem depois na lista vence: pack comunitário entra por último.
+ const byId=new Map((segments||[]).filter(s=>!target||!s.target||s.target===target).map(s=>[s.id||segmentId(s.source,s.target||target),s]));
  let reused=0;
  for(const part of project?.parts||[]){
   if(part.translation)continue;
   const hit=byId.get(segmentId(part.source,target));
-  if(hit){part.translation=hit;part.status='memória';reused++}
+  if(hit?.translation){part.translation=hit.translation;part.origin=hit.origin||'comunidade';part.status='memória';reused++}
  }
  return reused;
 }
@@ -31,7 +34,7 @@ export function exportMemory(segments){return JSON.stringify({format:TM_FORMAT,e
 export function parseMemoryImport(json){
  const data=typeof json==='string'?JSON.parse(json):json;
  if(!data||data.format!==TM_FORMAT||!Array.isArray(data.segments))throw new Error('Arquivo não é uma memória de tradução do Tradutor.');
- return data.segments.filter(s=>s?.source&&s?.translation).map(s=>({id:s.id||segmentId(s.source,s.target||''),source:s.source,translation:s.translation,target:s.target||'',updatedAt:s.updatedAt||Date.now()}));
+ return data.segments.filter(s=>s?.source&&s?.translation).map(s=>({id:s.id||segmentId(s.source,s.target||''),source:s.source,translation:s.translation,target:s.target||'',origin:s.origin||'comunidade',updatedAt:s.updatedAt||Date.now()}));
 }
 // Glossário vivo: onde cada termo aparece no original e na tradução.
 export function glossaryOccurrences(project){

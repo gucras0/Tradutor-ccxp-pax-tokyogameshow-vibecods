@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs27';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs27';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs27';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs27';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs27';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs27';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs28';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs28';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs28';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs28';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs28';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs28';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
 // do professor). Ligada por padrão, ela entra depois da abertura, no
 // idle — o boot não espera por ela; desligada, não carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs27';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs28';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs27`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs28`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -92,7 +92,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorage.getItem('tradutor-capas-on')==='0'}catch{return false}})();const capasToggle=$('capas-on');if(capasToggle)capasToggle.addEventListener('change',()=>{cf.hidden=!capasToggle.checked});cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs27').then(({CAPAS})=>{
+ import('./capas.js?v=labs28').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -196,7 +196,7 @@ addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.
 // match nasce no ensureMatch() (só ligada/necessária); matchOn é
 // ligado por padrão — só fica desligado quem desligou no botão
 // Minecraft ('0' guardado neste aparelho).
-const state={scene:window.__scene||0,provider:'',apiKey:'',apiKeyRaw:'',endpoint:'',watsonProjectId:'',school:false,teacherProvider:'',teacherKey:'',teacherKeyRaw:'',teacherEndpoint:'',teacherProjectId:'',teacherParams:{},files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:null,matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false,matchOn:false};
+const state={scene:window.__scene||0,provider:'',apiKey:'',apiKeyRaw:'',endpoint:'',watsonProjectId:'',school:false,teacherProvider:'',teacherKey:'',teacherKeyRaw:'',teacherEndpoint:'',teacherProjectId:'',teacherParams:{},files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',agents:{active:false,role:'planejar',part:0,total:0,log:[],docPart:0},match:null,matchCamera:'cinema',matchWeights:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-partida-camera-v1')||'{}')}catch{return{}}})(),matchReplay:false,matchOn:false,localOnly:false};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
@@ -278,6 +278,14 @@ const moreOptions=(label,...nodes)=>{const d=el('details',null,'more-options');d
 // OCR de livro escaneado: opcional e desligado por padrão (não fica
 // guardado entre sessões). Mora em Mais opções — a primeira página
 // perfeita não muda. Só página sem texto extraível passa por OCR.
+// Soberania: livro restrito/só local (ritual, sagrado, da comunidade)
+// não sai do aparelho — sem IA online, sem pesquisa de fontes, sem
+// glossário gerado online. Memória, pack comunitário e IA local valem.
+const localOnlyToggleNodes=()=>{const label=el('label');const toggle=el('input');toggle.type='checkbox';toggle.checked=state.localOnly;
+ toggle.setAttribute('aria-label','Livro restrito / só local: nada sai deste aparelho');
+ toggle.onchange=()=>state.localOnly=toggle.checked;
+ label.append(toggle,document.createTextNode(' 🔒 Livro restrito / só local (nada sai deste aparelho)'));
+ return [label,el('small','Para texto restrito da comunidade: sem IA online e sem pesquisa na internet — nem o título. Traduz só com memória deste aparelho, pack comunitário ou IA local (Ollama/LM Studio). Parte que faltar para aqui e avisa, sem enviar nada.')]};
 const ocrToggleNodes=()=>{const label=el('label');const toggle=el('input');toggle.type='checkbox';toggle.checked=state.ocrScanned;
  toggle.setAttribute('aria-label','OCR das páginas escaneadas do livro (opcional, desligado por padrão)');
  toggle.onchange=()=>state.ocrScanned=toggle.checked;
@@ -364,7 +372,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs27')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs28')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -402,7 +410,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=labs27').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=labs28').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -413,7 +421,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button('Reparar cache do app',async()=>{
-   try{const m=await import('./qualidade.js?v=labs27');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=labs28');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -1199,7 +1207,7 @@ function renderBookToolsCard(){
   el('small','Glossário destacado e tocável no original, prévia da memória embaixo da tradução. Edite e salve: a memória aprende o trecho corrigido.'));
  project.parts.forEach((part,i)=>{
   const row=el('div',null,'upload-row');
-  row.append(el('strong',`Parte ${i+1} · páginas ${part.start}–${part.end} · ${part.status}`));
+  row.append(el('strong',`Parte ${i+1} · páginas ${part.start}–${part.end} · ${part.status} · procedência: ${{mt:'máquina (rascunho — revisar)',revisado:'revisada por pessoa',comunidade:'comunidade/pack',manual:'manual'}[part.origin||'mt']||part.origin}`));
   // GUI CAT no celular: original em cima (glossário destacado e
   // tocável), tradução editável embaixo, prévia da memória.
   const original=noTranslate(el('div',null,'cat-original'));
@@ -1227,12 +1235,12 @@ function renderBookToolsCard(){
   row.append(el('small','Original (toque num termo destacado)'),original,termInfo,el('small','Tradução (editável)'),edited,memoryPreview,
    button('Salvar edição',async()=>{
     const api=await load('api'),m=await load('memoria');
-    api.setTranslation(project,i,edited.value);
+    api.setTranslation(project,i,edited.value,{origin:'revisado'});
     if(!autoSaveOff(localStorage))await m.memoryStore.saveAll(m.segmentsFromProject(project,state.target)).catch(()=>{});
     state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;
     if(!autoSaveOff(localStorage))await m.resumeStore.save(m.resumableState({project,type:state.type,source:state.source,target:state.target,formats:state.formats})).catch(()=>{});
     state.chapters=api.splitChapters(api.translatedPages(project));
-    state.status=`Parte ${i+1} salva e guardada na memória.`;render();
+    state.status=`Parte ${i+1} salva como revisada e guardada na memória.`;render();
    },'secondary'));
   review.append(row);
  });
@@ -1287,7 +1295,7 @@ async function loadSample(){
  const api=await load('api');
  const pages=['# The Seasoned Knight\n\nThe seasoned knight rolled a Wild Die and kept the best result. Armor Piercing 2 (AP 2) cut through the old shield.','## The Village\n\nAt dawn the village bell rang twice. The knight, now Experiente in the tongue of the valley, promised to return before winter.'];
  const project=api.createProject({pages,pdfName:'exemplo-pronto-sem-chave.pdf',glossary:[{original:'Seasoned',translation:'Experiente',forbidden:['Calejado'],source:'exemplo pronto',sourceType:'livro-oficial'},{original:'Wild Die',translation:'Dado Selvagem',forbidden:[],source:'exemplo pronto',sourceType:'livro-oficial'}]});
- api.setTranslation(project,0,'<!-- página 1 -->\n# O Cavaleiro Experiente\n\nO cavaleiro experiente rolou um Dado Selvagem e ficou com o melhor resultado. Penetração de Armadura 2 (PA 2) atravessou o escudo velho.\n\n<!-- página 2 -->\n## A Vila\n\nAo amanhecer, o sino da vila tocou duas vezes. O cavaleiro, agora experiente na língua do vale, prometeu voltar antes do inverno.');
+ api.setTranslation(project,0,'<!-- página 1 -->\n# O Cavaleiro Experiente\n\nO cavaleiro experiente rolou um Dado Selvagem e ficou com o melhor resultado. Penetração de Armadura 2 (PA 2) atravessou o escudo velho.\n\n<!-- página 2 -->\n## A Vila\n\nAo amanhecer, o sino da vila tocou duas vezes. O cavaleiro, agora experiente na língua do vale, prometeu voltar antes do inverno.',{origin:'manual'});
  state.project=project;state.type='livro';state.source='inglês';state.target='português brasileiro';
  state.chapters=api.splitChapters(api.translatedPages(project));
  state.progress=100;state.status='Exemplo pronto, sem chave: glossário mandando (Seasoned = Experiente), tradução conferida e exportável abaixo. Para o seu livro, volte e escolha o tipo.';
@@ -1383,7 +1391,7 @@ function render(){
    el('small','Um botão só: traduz, audita o glossário, corrige e baixa o livro diagramado.'),el('small','Fila retomável guardada neste aparelho: capítulo pronto não traduz de novo.'),el('small','Em lote: suba vários capítulos de uma vez (CBZ, ZIP ou PDF por capítulo, ou um ZIP com uma pasta por capítulo). A fila traduz capítulo por capítulo, baixa cada um quando fica pronto e não perde o resto se um falhar.'));
   const grid=el('div',null,'grid');for(const [id,ty] of Object.entries(TYPES)){const b=button(t({livro:'typeBook',manga:'typeManga',comic:'typeComic',legenda:'typeSubs',aprender:'typeLearn'}[id],ty.label),()=>{state.type=id;stats('tipo',{tipo:id});go(1)},'secondary');b.title=ty.hint;b.setAttribute('aria-label',`${b.textContent} — ${ty.hint}`);grid.append(b)}
   async function revisorCognatos(){if(!state.project?.parts?.length){showStatus('Revisor: traduza um livro ou carregue um projeto primeiro — sem projeto não invento miolo nem capa.');return}try{const f=await load('fase6');const texto=(state.project?.parts||[]).map(p=>p.translation||'').join('\n');const fonte=(state.project?.parts||[]).map(p=>p.source||'').join('\n');const issues=[...f.revisor(texto),...f.checkCognates(fonte,texto)];const pages=state.project?.pages?.length||state.project?.parts?.length||0;const miolo=f.mioloPadding(pages,16);const capa=f.coverSizeMm({pages});state.status=(issues.length?('Revisor: '+issues.slice(0,8).join(' · ')):'Revisor: nada apontado.')+` Miolo ${miolo.total} págs (${miolo.blanks} brancos, ${miolo.signatures} cadernos). Capa ${capa.widthMm}×${capa.heightMm}mm, lombada ${capa.spineMm}mm.`}catch(e){state.status='Parou aqui: '+e.message}render()}
-  c.append(card,moreOptions('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',button('Prévia PDF + estimativa (sem traduzir)',previewEstimate,'secondary'),button('Testar chave (1 chamada mínima)',testKey,'secondary'),button('Só diagramar (sem traduzir, sem chave)',layoutOnly,'secondary'),button('Revisor + cognatos + miolo/capa (fase 6)',revisorCognatos,'secondary'),button('Exportar pack comunitário (glossário+memória, sem o livro)',async()=>{const pk=await load('packs');const mem=await load('memoria');const pack=pk.exportPatchPack({project:state.project,segments:mem.segmentsFromProject(state.project,state.target),layout:pdfExportOptions()});download('pack-comunitario-tradutor.json',new TextEncoder().encode(JSON.stringify(pack,null,2)),'application/json');showStatus('Pack baixado: glossário, memória e diagramação, sem o PDF. Compartilhe só o que pode compartilhar.')},'secondary'),(()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json';file.setAttribute('aria-label','Importar pack comunitário');file.onchange=async()=>{try{const pk=await load('packs');const pack=pk.parsePatchPack(await file.files[0].text());state.packGlossary=pack.glossary;state.packSegments=pack.segments;if(pack.layout?.profile)state.pdfProfile=pack.layout.profile;showStatus(`Pack importado: ${pack.glossary.length} termos e ${pack.segments.length} trechos de memória. Suba o seu livro e traduza — o pack entra junto.`)}catch(e){showStatus('Parou aqui: '+e.message)}render()};wrap.append(document.createTextNode('Importar pack comunitário '),file);return wrap})(),...ocrToggleNodes(),grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
+  c.append(card,moreOptions('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',button('Prévia PDF + estimativa (sem traduzir)',previewEstimate,'secondary'),button('Testar chave (1 chamada mínima)',testKey,'secondary'),button('Só diagramar (sem traduzir, sem chave)',layoutOnly,'secondary'),button('Revisor + cognatos + miolo/capa (fase 6)',revisorCognatos,'secondary'),button('Exportar pack comunitário (glossário+memória, sem o livro)',async()=>{const pk=await load('packs');const mem=await load('memoria');const pack=pk.exportPatchPack({project:state.project,segments:mem.segmentsFromProject(state.project,state.target),layout:pdfExportOptions()});download('pack-comunitario-tradutor.json',new TextEncoder().encode(JSON.stringify(pack,null,2)),'application/json');showStatus('Pack baixado: glossário, memória e diagramação, sem o PDF. Compartilhe só o que pode compartilhar.')},'secondary'),(()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json';file.setAttribute('aria-label','Importar pack comunitário');file.onchange=async()=>{try{const pk=await load('packs');const pack=pk.parsePatchPack(await file.files[0].text());state.packGlossary=pack.glossary;state.packSegments=pack.segments;if(pack.layout?.profile)state.pdfProfile=pack.layout.profile;showStatus(`Pack importado: ${pack.glossary.length} termos e ${pack.segments.length} trechos de memória. Suba o seu livro e traduza — o pack entra junto.`)}catch(e){showStatus('Parou aqui: '+e.message)}render()};wrap.append(document.createTextNode('Importar pack comunitário '),file);return wrap})(),...localOnlyToggleNodes(),...ocrToggleNodes(),grid,button('Ver exemplo pronto (sem chave)',()=>loadSample().catch(e=>{state.status='Parou aqui: '+e.message;render()}),'secondary'),button('Compartilhar',shareSite,'secondary')));
  }
  if(state.scene===1){
   const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
@@ -1407,7 +1415,7 @@ function render(){
    const reviewLabel=el('label');const reviewToggle=el('input');reviewToggle.type='checkbox';reviewToggle.checked=state.reviewOcr;reviewToggle.onchange=()=>state.reviewOcr=reviewToggle.checked;reviewLabel.append(reviewToggle,document.createTextNode(' Conferir OCR/tradução de cada página antes de desenhar'));
    card.append(reviewLabel);
   }
-  if((state.type||'livro')==='livro')card.append(...ocrToggleNodes());
+  if((state.type||'livro')==='livro')card.append(...localOnlyToggleNodes(),...ocrToggleNodes());
   c.append(card);
  }
  if(state.scene===3)for(const [label,key] of (state.type==='aprender'?[['Língua do livro ou tema','source'],['Língua em que quer aprender','target']]:[['Língua do livro','source'],['Língua da tradução','target']])){
@@ -1477,7 +1485,7 @@ async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}=
   if(text.trim()&&!ref.libraryId&&!autoSaveOff(localStorage))library.save(makeItem({name:f.name,size:f.size,type:f.type,text})).then(async()=>{state.library=await library.list().catch(()=>state.library)}).catch(()=>{});
   const terms=glossaryTermsFromReference(text,f.name);
   if(terms.length)glossary.push(...terms);
-  else if(generate&&text.trim())glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
+  else if(generate&&text.trim()&&(!state.localOnly||AI_PROVIDERS[state.provider]?.noKey))glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
  }
  return glossary;
 }
@@ -1890,8 +1898,8 @@ async function startWork(){
   return;
  }
  if(!translate.length){showStatus(parts.length?'Este projeto ainda tem parte sem tradução. Faça upload do livro de novo marcando “Traduzir” e coloque sua chave para continuar — ou reexporte o que já está traduzido no cartão de revisão abaixo.':'Ainda falta o livro. Volte à etapa de arquivos, faça upload e marque “Traduzir” na barra de uploads.');return}
- if(!state.apiKey&&!AI_PROVIDERS[state.provider]?.noKey){showStatus('Para automatizar tudo, volte à etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.');return}
- if(!state.provider){showStatus('Não reconheci a empresa dessa chave pelo formato dela. Confira se colou a chave inteira — formato ambíguo pode ir com prefixo, ex. sambanova:CHAVE ou cloudflare:CHAVE.');return}
+ if(!state.localOnly&&!state.apiKey&&!AI_PROVIDERS[state.provider]?.noKey){showStatus('Para automatizar tudo, volte à etapa da IA e coloque sua chave de API. Login no chat sozinho não deixa o site apertar os botões dentro da IA.');return}
+ if(!state.localOnly&&!state.provider){showStatus('Não reconheci a empresa dessa chave pelo formato dela. Confira se colou a chave inteira — formato ambíguo pode ir com prefixo, ex. sambanova:CHAVE ou cloudflare:CHAVE.');return}
  if(AI_PROVIDERS[state.provider]?.needsProjectId&&!state.watsonProjectId){showStatus(`Falta o ${AI_PROVIDERS[state.provider].projectLabel}: cole no campo que abriu abaixo da chave, antes de começar.`);return}
  if(state.school&&AI_PROVIDERS[state.teacherProvider]?.needsProjectId&&!state.teacherProjectId){showStatus(`Falta o ${AI_PROVIDERS[state.teacherProvider].projectLabel} da professora: cole no campo que abriu abaixo da chave dela.`);return}
  try{
@@ -1900,6 +1908,7 @@ async function startWork(){
   const api=await load('api');
   const {createProject,extractPdfDocument,makeBook,researchOnlineSources}=api;
   if(state.type==='legenda'||(!state.type&&translate.some(isSubtitleFile))){
+   if(state.localOnly&&!AI_PROVIDERS[state.provider]?.noKey){showStatus('Só local ligado: mangá/legenda chamam a IA em toda página/fala, e a IA escolhida é online — nada foi enviado. Use IA local (Ollama/LM Studio) ou desmarque "só local" em Mais opções.');return}
    state.status='Modo legendas: lendo falas...';state.progress=5;render();
    const pair=await loadPair(api).catch(()=>null);
    const glossary=pair?pair.merge(pair.terms,await loadGlossary(api,refs)):await loadGlossary(api,refs);
@@ -1909,6 +1918,7 @@ async function startWork(){
    stats('terminou',{tipo:'legenda'});stats('exportou',{tipo:'legenda',formato:(translate[0]?.name.match(/\.(srt|vtt|ass|ssa)$/i)?.[1]||'srt').replace('ssa','ass')});state.progress=100;state.status=`Legendas prontas: ${result.cues} ${plural(result.cues,'fala','falas')}${result.failed?`, ${result.failed} ${plural(result.failed,'fala sem tradução','falas sem tradução')} para conferir no relatório`:''}. Baixei no mesmo formato, com os tempos intactos.`;render();return;
   }
   if(state.type==='manga'||state.type==='comic'||(!state.type&&translate.some(isMangaFile))){
+   if(state.localOnly&&!AI_PROVIDERS[state.provider]?.noKey){showStatus('Só local ligado: mangá/legenda chamam a IA em toda página/fala, e a IA escolhida é online — nada foi enviado. Use IA local (Ollama/LM Studio) ou desmarque "só local" em Mais opções.');return}
    state.status='Modo mangá/quadrinhos: lendo páginas...';state.progress=5;render();
    const pair=await loadPair(api).catch(()=>null);
    const glossary=pair?pair.merge(pair.terms,await loadGlossary(api,refs)):await loadGlossary(api,refs);
@@ -1956,7 +1966,7 @@ async function startWork(){
    if(doneBookIds.has(bookId)){booksSkipped++;continue}
    if(books.length>1){state.status=`Livros em lote: livro ${bookIndex+1} de ${books.length} (${bookFile.name})...`;render()}
    try{
-    const onlinePromise=cachedGlossary?null:researchOnlineSources(bookFile.name.replace(/\.pdf$/i,'')).catch(()=>[]);
+    const onlinePromise=cachedGlossary||state.localOnly?null:researchOnlineSources(bookFile.name.replace(/\.pdf$/i,''),{localOnly:state.localOnly}).catch(()=>[]);
     const d=await extractPdfDocument(bookFile,{onProgress:({page,total})=>{if(page%10===0||page===total){state.status=`Lendo o livro: página ${page} de ${total}…`;state.progress=10+Math.round(page/total*20);render()}}});
     let pages=d.pages;const sizes=d.pageSizes,layoutPages=d.layoutPages||[];
     // Escaneado/só imagem: detectado na extração. OCR só se a pessoa
@@ -1976,14 +1986,15 @@ async function startWork(){
     }else if(scanned.length)ocrNote=` ${scanned.length} páginas escaneadas ficaram sem texto (OCR desligado em Mais opções).`;
     const online=onlinePromise?await onlinePromise:[];
     if(!cachedGlossary)cachedGlossary=await loadGlossary(api,refs,{generate:true,online,originalText:pages.join('\n')});
-    const glossary=pair?pair.merge(pair.terms,cachedGlossary):cachedGlossary;
-    const project=createProject({pages,glossary,pdfName:bookFile.name});
+    let glossary=pair?pair.merge(pair.terms,cachedGlossary):cachedGlossary;
+    if(state.packGlossary?.length){const pk=await load('packs');glossary=pk.mergePackGlossary(glossary,state.packGlossary)}
+    const project=createProject({pages,glossary,pdfName:bookFile.name,localOnly:state.localOnly});
     project.pageSizes=sizes;project.layoutPages=layoutPages;project.targetLanguage=state.target;
     if(ocrInfo){project.ocrPages=ocrInfo.ocrPages;project.ocrFailed=ocrInfo.failed}
-    const reused=memoria.applyMemory(project,await memoria.memoryStore.list().catch(()=>[]),state.target);
+    const reused=memoria.applyMemory(project,[...(await memoria.memoryStore.list().catch(()=>[])),...(state.packSegments||[])],state.target);
     if(reused)state.status=`Memória local reaproveitou ${reused} ${plural(reused,'parte','partes')} já traduzida${reused===1?'':'s'}. Traduzindo o resto…`;
     state.project=project;
-    const result=await makeBook(project,{signal:state.abort?.signal,provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,...teacherOptions(),sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],profile:state.pdfProfile,showCreditFooter:state.showCreditFooter,onProgress:({part,total,phase,round,issues,status})=>{agentEvent(phase==='loop'?'corrigir':phase==='auditando'||phase==='concordancia'?'auditar':'traduzir',phase==='loop'?`corrigindo a parte ${part} (rodada ${round}, ${issues} problemas)`:phase==='auditando'?'auditando glossário e concordância':phase==='concordancia'?'conferindo concordância final':status==='conferida'?`parte ${part} pronta`:status==='com problema'?`parte ${part} com problema, vai pra auditoria`:`traduzindo a parte ${part}`,part,total);const bp=state.project?.parts?.[part-1];if(bp){if(phase==='loop')bp._board='corrigindo';else if(status==='traduzindo')bp._board='traduzindo';else if(status==='conferida')bp._board='pronto';else if(status==='com problema')bp._board='auditando'}if(phase==='auditando'){state.progress=92;state.status='Auditando glossário e concordância de todas as partes…';for(const q of state.project?.parts||[])if(q.translation&&q._board!=='pronto')q._board='auditando'}else if(phase==='loop'){state.progress=94;state.status=`Loop verificar-corrigir, rodada ${round}: corrigindo a parte ${part} (${issues} ${plural(issues,'problema','problemas')} na auditoria)…`}else if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;const donePart=status==='conferida'||status==='com problema'||phase==='concordancia';
+    const result=await makeBook(project,{signal:state.abort?.signal,localOnly:state.localOnly,provider:state.provider,apiKey:state.apiKey,endpoint:state.endpoint||undefined,projectId:state.watsonProjectId,...teacherOptions(),sourceLanguage:state.source,targetLanguage:state.target,onlineSources:online,formats:state.formats.length?state.formats:['pdf'],profile:state.pdfProfile,showCreditFooter:state.showCreditFooter,onProgress:({part,total,phase,round,issues,status})=>{agentEvent(phase==='loop'?'corrigir':phase==='auditando'||phase==='concordancia'?'auditar':'traduzir',phase==='loop'?`corrigindo a parte ${part} (rodada ${round}, ${issues} problemas)`:phase==='auditando'?'auditando glossário e concordância':phase==='concordancia'?'conferindo concordância final':status==='conferida'?`parte ${part} pronta`:status==='com problema'?`parte ${part} com problema, vai pra auditoria`:`traduzindo a parte ${part}`,part,total);const bp=state.project?.parts?.[part-1];if(bp){if(phase==='loop')bp._board='corrigindo';else if(status==='traduzindo')bp._board='traduzindo';else if(status==='conferida')bp._board='pronto';else if(status==='com problema')bp._board='auditando'}if(phase==='auditando'){state.progress=92;state.status='Auditando glossário e concordância de todas as partes…';for(const q of state.project?.parts||[])if(q.translation&&q._board!=='pronto')q._board='auditando'}else if(phase==='loop'){state.progress=94;state.status=`Loop verificar-corrigir, rodada ${round}: corrigindo a parte ${part} (${issues} ${plural(issues,'problema','problemas')} na auditoria)…`}else if(phase==='concordancia'){state.progress=96;state.status='Verificação final de concordância antes de colocar de volta no livro…'}else state.progress=35+part/total*60;const donePart=status==='conferida'||status==='com problema'||phase==='concordancia';
      // Salvar no IndexedDB só com parte pronta (ou concordância):
      // salvar em todo 'traduzindo' copiava o livro inteiro à toa e
      // engasgava o Android. Render idem: no máximo 1x/800ms durante
@@ -2079,7 +2090,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs27',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs28',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

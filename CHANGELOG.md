@@ -1,3 +1,10 @@
+## ?v=labs28 — Procedência, revisão, soberania e CI (08/12/2026)
+
+- Procedência por parte ligada no pipeline: máquina (`mt`, rascunho aguardando revisão de falante), `revisado` ao salvar edição na revisão, `comunidade` de pack/memória verificada e `manual`. A origem aparece na tela de revisão, no relatório de tradução e em `procedencia-e-recomendacoes.md` (contagem + parte a parte), e viaja na memória, no pack e no TMX/CSV sem ser rebaixada ao reusar.
+- Soberania: interruptor "🔒 Livro restrito / só local" em Mais opções. Ligado, nada do livro sai do aparelho — sem IA online, sem pesquisa de fontes (nem o título), sem glossário gerado online e sem professora online no loop. Só memória, pack comunitário e IA local; parte que faltar para antes de qualquer rede e avisa.
+- Pack comunitário agora entra de verdade (antes importava e não era usado): glossário mesclado e trechos na memória com origem `comunidade`, vencendo a memória de máquina — livro coberto pelo pack fecha sem chave e sem rede.
+- CI reforçado (`.github/workflows/ci.yml`): sintaxe de todos os módulos, 23 testes do `qualidade.js` e suíte completa a cada push/PR. Documentação do pipeline em `docs/especificacao.md`.
+
 ## ?v=labs27 — qualidade.js novo + língua indígena (08/12/2026)
 
 - `assets/qualidade.js` substituído pela versão revisada enviada de fora (mesmo arquivo, byte a byte, na Sala e no Tradutor — md5 conferido): i18n sem falso positivo em ja/zh/th e com placeholders, reparo só do cache deste app, cleanup aguardado, skew só local, axe-lite/RTL completos, storage sem prompt repetido, golden pelo corpo.

@@ -2,14 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs27';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs27';
-import { createZip, bytesToBase64 } from './zip.js?v=labs27';
-import { exportDocument } from './exportar.js?v=labs27';
-import { splitChapters } from './audiolivro.js?v=labs27';
-import { AI_PROVIDERS } from './providers.js?v=labs27';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs27';
-import { srdSearchLinks } from './srd.js?v=labs27';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs28';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs28';
+import { createZip, bytesToBase64 } from './zip.js?v=labs28';
+import { exportDocument } from './exportar.js?v=labs28';
+import { splitChapters } from './audiolivro.js?v=labs28';
+import { AI_PROVIDERS } from './providers.js?v=labs28';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs28';
+import { srdSearchLinks } from './srd.js?v=labs28';
+import { provenanceReport as segmentProvenance, egressAllowed } from './qualidade.js?v=labs28';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -266,12 +267,16 @@ export function qaTranslation(part, glossary = [], options = {}) {
   };
 }
 
-export function createProject({ pages = [], glossary = [], pagesPerPart = 5, pdfName = '' } = {}) {
+export function createProject({ pages = [], glossary = [], pagesPerPart = 5, pdfName = '', restricted = false, localOnly = false } = {}) {
   const normalizedGlossary = normalizeGlossary(glossary);
   return {
     api: API_NAME,
     apiVersion: API_VERSION,
     pdfName,
+    // Soberania: livro restrito/só local nunca sai do aparelho —
+    // nem pra IA online, nem pra pesquisa de fontes (ver egressAllowed).
+    restricted: !!restricted,
+    localOnly: !!localOnly,
     pages: [...pages],
     glossary: normalizedGlossary,
     parts: makeParts(pages, pagesPerPart),
@@ -279,10 +284,16 @@ export function createProject({ pages = [], glossary = [], pagesPerPart = 5, pdf
   };
 }
 
-export function setTranslation(project, partIndex, translation) {
+// Procedência por parte: 'mt' = máquina (rascunho até falante
+// revisar), 'revisado' = pessoa editou na revisão, 'comunidade' =
+// pack/memória verificada, 'manual' = texto humano pronto.
+export const PART_ORIGINS = ['mt', 'revisado', 'comunidade', 'manual'];
+export function setTranslation(project, partIndex, translation, { origin = 'mt' } = {}) {
   const part = project.parts[partIndex];
   if (!part) throw new RangeError(`Parte inexistente: ${partIndex}`);
   part.translation = String(translation || '');
+  part.origin = PART_ORIGINS.includes(origin) ? origin : 'mt';
+  if (part.origin !== 'mt') part.reviewedAt = new Date().toISOString();
   const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '' });
   part.report = qa.report;
   part.status = qa.ok ? 'conferida' : 'com problema';
@@ -297,7 +308,9 @@ export function exportReport(project) {
   const ocr = project.ocrPages?.length
     ? `\nOCR (conferir): ${project.ocrPages.length} ${project.ocrPages.length === 1 ? 'página escaneada reconhecida' : 'páginas escaneadas reconhecidas'} (${project.ocrPages.map(o => `p. ${o.page}${o.confidence != null ? `, ${Math.round(o.confidence)}%` : ''}`).join('; ')}). Texto de OCR erra: confira contra a imagem.${project.ocrFailed?.length ? ` Sem texto reconhecido: p. ${project.ocrFailed.join(', p. ')}.` : ''}\n`
     : '';
-  return `# Relatório de tradução\n\nPDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n${ocr}\n` +
+  const prov = segmentProvenance((project.parts || []).filter(p => p.translation).map(p => ({ origin: p.origin || 'mt' })));
+  const provLine = `Procedência: ${Object.entries(prov.counts).map(([k, v]) => `${k} ${v}`).join(' · ') || 'sem tradução'}${prov.pendingReview ? ` — ${prov.pendingReview} parte(s) de máquina aguardando revisão de falante` : ''}.\n`;
+  return `# Relatório de tradução\n\nPDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n${provLine}${ocr}\n` +
     project.parts.map((part, i) =>
       `## Parte ${i + 1} · páginas ${part.start}–${part.end}\nStatus: ${part.status}\n\n${part.report || 'Sem conferência.'}`
     ).join('\n\n') + '\n\n' + correctionsReport(project.concordanceCorrections || []) + '\n';
@@ -887,6 +900,15 @@ export function provenanceReport(project = {}) {
   }
   lines.push('', '## Problemas do glossário');
   lines.push(...(audit.issues.length ? audit.issues.map(issue => `- ${issue}`) : ['- Nenhum.']));
+  // Procedência da tradução, parte a parte: máquina é rascunho.
+  const translated = (project.parts || []).map((part, i) => ({ part, i })).filter(({ part }) => part.translation);
+  const prov = segmentProvenance(translated.map(({ part }) => ({ origin: part.origin || 'mt' })));
+  lines.push('', '## Procedência da tradução',
+    `- Contagem: ${Object.entries(prov.counts).map(([k, v]) => `${k} ${v}`).join(' · ') || 'sem tradução'}.`,
+    `- Aguardando revisão de falante (máquina): ${prov.pendingReview} de ${translated.length} partes traduzidas (${Math.round(prov.reviewedRatio * 100)}% revisado/comunidade/manual).`,
+    `- Soberania: ${project.restricted || project.localOnly ? 'livro restrito/só local — nada saiu do aparelho' : 'sem marca de restrição'}.`);
+  for (const { part, i } of translated)
+    lines.push(`- Parte ${i + 1} (páginas ${part.start}–${part.end}): ${part.origin || 'mt'}${part.reviewedAt ? ` · revisada em ${part.reviewedAt.slice(0, 10)}` : ''}.`);
   return lines.join('\n');
 }
 
@@ -904,7 +926,8 @@ export function fullAudit(project = {}) {
     ...seams,
     ...partIssues
   ];
-  return { ok: issues.length === 0, issues, diagnosis, rejected, seams };
+  const provenance = segmentProvenance((project.parts || []).filter(p => p.translation).map(p => ({ origin: p.origin || 'mt' })));
+  return { ok: issues.length === 0, issues, diagnosis, rejected, seams, provenance };
 }
 
 export function exportProject(project) {
@@ -944,6 +967,7 @@ export function automateProject(project) {
     '',
     exportMarkdown(project)
   ].join('\n');
+  steps.push({ step: 'procedencia', pendingReview: auditAfter.provenance?.pendingReview || 0, reviewedRatio: auditAfter.provenance?.reviewedRatio ?? 1 });
   steps.push({ step: 'pacote', characters: packageText.length });
   return { steps, auditBefore, uniformized, auditAfter, packageText };
 }
@@ -1259,6 +1283,13 @@ export async function verifyFixLoop(project, options = {}) {
     // Sem escola, a mesma IA corrige — comportamento de sempre.
     const fixer = options.teacher?.provider && (options.teacher?.apiKey || AI_PROVIDERS[options.teacher.provider]?.noKey) ? options.teacher : options;
     if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) break;
+    // Soberania: livro restrito/só local não vai pra IA online nem
+    // na correção. IA local (sem chave, localhost) continua valendo.
+    const fixerLocal = !!AI_PROVIDERS[fixer.provider]?.noKey || /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(fixer.endpoint || '');
+    if (!egressAllowed(project, fixerLocal ? 'local' : 'network').allowed) {
+      rounds.push({ round, phase: 'soberania', issues: totalIssues(current), aiCalls: 0, blocked: true });
+      break;
+    }
     let improved = 0;
     for (const item of failing) {
       const part = project.parts[item.index];
@@ -1299,6 +1330,8 @@ export async function verifyFixLoop(project, options = {}) {
 
 export async function automateTranslation(project, options = {}) {
   if (options.targetLanguage) project.targetLanguage = options.targetLanguage;
+  if (options.restricted != null) project.restricted = !!options.restricted;
+  if (options.localOnly != null) project.localOnly = !!options.localOnly;
   const parts = project.parts || [];
   const results = new Array(parts.length);
   const pending = [];
@@ -1310,6 +1343,16 @@ export async function automateTranslation(project, options = {}) {
   // de espera de rede), 1 se a pessoa/chave gratuita pedir
   // (options.concurrency), teto 3 pra não estourar limite de RPM.
   // Ordem final das partes não muda: resultado guarda o índice.
+  // Soberania antes de qualquer rede: parte pendente + IA online +
+  // livro restrito/só local = para aqui, sem gastar chamada. Se
+  // memória/pack já traduziu tudo, não há chamada e o livro fecha
+  // 100% no aparelho. IA local (Ollama/LM Studio) é local de verdade.
+  if (pending.length) {
+    const local = !!AI_PROVIDERS[options.provider]?.noKey || /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(options.endpoint || '');
+    const egress = egressAllowed(project, local ? 'local' : 'network');
+    if (!egress.allowed) throw new Error(egress.reason + ` Faltam ${pending.length} parte(s): complete com memória/pack comunitário ou IA local deste aparelho, ou desmarque "só local" em Mais opções.`);
+    if (!options.provider) throw new Error(`Faltam ${pending.length} parte(s) sem tradução e nenhuma IA foi escolhida: cole uma chave, use IA local ou importe um pack comunitário que cubra o livro.`);
+  }
   const concurrency = Math.max(1, Math.min(3, Math.floor(Number(options.concurrency)) || 2));
   let cursor = 0, failure = null;
   const worker = async () => {
@@ -1355,6 +1398,8 @@ export async function automateTranslation(project, options = {}) {
 export async function researchOnlineSources(query, options = {}) {
   const q = String(query || '').trim();
   if (!q) return [];
+  // Livro restrito/só local: nem o título sai pra pesquisar fonte.
+  if (!egressAllowed(options, 'network').allowed) return [];
   const fetchFn = options.fetch || globalThis.fetch;
   const sources = [];
   const add = (title, url, snippet, sourceType = 'catalogo') => {

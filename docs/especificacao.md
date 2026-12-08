@@ -201,3 +201,43 @@ O pack é um JSON leve (`tradutor-pack-v1`, `assets/packs.js`): glossário (term
 ## Fase 8 — Testes de fogo
 
 Suíte completa (`node --test tests/*.test.mjs`) verde a cada entrega, incluindo: livro sintético de 100 páginas traduzido com IA simulada (pool, ordem e tempo), pack ida-e-volta, CSP presente sem `unsafe-eval`, abertura leve travada em teste, grafia NFC/NFD tupi/sumério na memória e no glossário, noKey/URL local sem Authorization e professora local no loop. Teste que quebra é regressão: conserta-se o código, não se apaga o teste — limite só muda com justificativa no changelog (ex.: CSP na abertura).
+
+## Procedência, revisão e soberania (pipeline)
+
+Cada parte traduzida carrega a origem dela, do começo ao relatório:
+
+- `mt` — máquina traduziu. É **rascunho**: em língua de poucos dados
+  (guarani, tupi, sumério) a IA erra, então parte `mt` fica contada
+  como "aguardando revisão de falante" no relatório e na procedência.
+- `revisado` — pessoa editou e salvou na revisão lado a lado.
+- `comunidade` — veio de pack comunitário ou memória verificada.
+- `manual` — texto humano pronto (exemplo, tradução da comunidade).
+
+A origem viaja junto: memória de tradução, pack comunitário e
+TMX/CSV guardam o campo, e reusar um trecho revisado não o rebaixa
+para máquina. O relatório de tradução e o arquivo
+`procedencia-e-recomendacoes.md` mostram a contagem por origem, quantas
+partes de máquina faltam revisar e a origem parte a parte.
+
+**Soberania — livro restrito / só local.** Em Mais opções, o
+interruptor "🔒 Livro restrito / só local" marca o livro: nada dele
+sai do aparelho. Sem IA online, sem pesquisa de fontes (nem o título),
+sem glossário gerado online e sem professora online no loop de
+correção. Vale memória deste aparelho, pack comunitário e IA local
+(Ollama/LM Studio em localhost). Se faltar parte, o pipeline para
+antes de qualquer chamada de rede e avisa — conhecimento restrito
+(ritual, sagrado, da comunidade) não é enviado "só um pouquinho".
+É a prática dos princípios CARE de governança de dados indígenas:
+quem decide é a comunidade dona do texto, e a memória exporta em
+formato aberto (TMX/CSV) para ela levar os dados embora.
+
+**Pack comunitário entra de verdade:** glossário do pack é mesclado
+(o livro oficial continua mandando em conflito) e os trechos do pack
+entram na memória com origem `comunidade`, vencendo a memória de
+máquina — livro coberto pelo pack fecha 100% no aparelho, sem chave.
+
+**CI:** `.github/workflows/ci.yml` roda a cada push/PR: sintaxe de
+todos os módulos, os 23 testes do `qualidade.js`
+(`node --test tests/qualidade.test.mjs`) e a suíte completa. O
+`qualidade.js` é o mesmo arquivo, byte a byte, na Sala e no Tradutor
+(md5 conferido ao instalar); mexeu num, copia para o outro.
