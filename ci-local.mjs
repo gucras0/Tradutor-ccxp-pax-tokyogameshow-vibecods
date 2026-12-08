@@ -25,14 +25,14 @@ step('suíte inteira', () => {
 });
 step('versão única index x assets', () => {
   const index = readFileSync('index.html', 'utf8');
-  const m = index.match(/\?v=(labs\d+)/);
-  if (!m) throw new Error('index sem ?v=labsN');
+  const m = index.match(/\?v=(1\.1)/);
+  if (!m) throw new Error('index sem ?v=1.1');
   const v = m[1];
   for (const dir of ['assets', '.']) {
     for (const f of readdirSync(dir)) {
       if (!/\.(js|html)$/.test(f)) continue;
       const text = readFileSync(dir + '/' + f, 'utf8');
-      const other = [...text.matchAll(/\?v=(labs\d+)/g)].map(x => x[1]).filter(x => x !== v);
+      const other = [...text.matchAll(/\?v=([0-9][A-Za-z0-9.]*)/g)].map(x => x[1]).filter(x => x !== v);
       if (other.length) throw new Error(`${dir}/${f} cita ${other[0]}, index é ${v}`);
     }
   }

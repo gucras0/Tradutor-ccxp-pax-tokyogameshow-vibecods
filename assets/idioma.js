@@ -242,3 +242,31 @@ export function applyGoogleFallback(code,{doc=document,loc=location}={}){
  }
  return true;
 }
+
+// Tela básica (fechamento 1.1): seletor pt/gn/en primeiro no rodapé,
+// dicionário próprio, texto dinâmico pelo mapa pt→tradução, RTL hebraico.
+export async function applyBasicI18n(doc = document) {
+  const sel = doc.getElementById('idioma-ui'); if (!sel) return;
+  for (const l of LANGUAGES) { const o = doc.createElement('option');
+    o.value = l.code; o.textContent = l.name; sel.append(o); }
+  let ptMap = {};
+  const apply = async code => {
+    const [src, dict] = await Promise.all([
+      loadSourceLabels({ version: '1.1' }), loadDictionary(code, { version: '1.1' })]);
+    ptMap = {}; for (const [k, pt] of Object.entries(src)) if (dict[k]) ptMap[pt] = dict[k];
+    doc.documentElement.lang = code;
+    doc.documentElement.dir = isRtlCode(code) ? 'rtl' : 'ltr';
+    sel.setAttribute('aria-label', languageLabel(code));
+    translateDom(doc.body, ptMap);
+  };
+  const code = detectLanguage({ search: location.search,
+    stored: localStorage.getItem(LANGUAGE_STORAGE_KEY), languages: navigator.languages });
+  sel.value = isOwnLanguage(code) ? code : 'pt-BR';
+  await apply(sel.value);
+  sel.addEventListener('change', async () => {
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, sel.value); await apply(sel.value); });
+  let queued = false;
+  new MutationObserver(() => { if (queued || !Object.keys(ptMap).length) return; queued = true;
+    requestAnimationFrame(() => { queued = false; translateDom(doc.body, ptMap); });
+  }).observe(doc.body, { childList: true, subtree: true, characterData: true });
+}
