@@ -27,3 +27,6 @@ const doc = parseSubtitles('1\n00:00:01,000 --> 00:00:02,000\nשלום\n', 'x.sr
 assert.ok(exportSubtitles(doc, { rtl: true }).includes('\u202Bשלום\u202C'));
 assert.ok(exportHtml({ title: 'x', pages: [] }, { language: 'he' }).includes('dir="rtl"'));
 console.log('hebraico.test.mjs OK');
+
+assert.ok(toVisualOrder('שלום AC 15 עולם').includes('AC 15'), 'AC 15 não inverte');
+assert.ok(toVisualOrder('שלום 2d6 + 3 עולם').includes('2d6 + 3'));
