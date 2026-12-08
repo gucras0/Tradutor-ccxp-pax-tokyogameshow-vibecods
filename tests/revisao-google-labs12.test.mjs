@@ -42,4 +42,4 @@ assert.deepEqual(glossaryTermsFromReference(tabelas,'livro-regras.pdf'),[]);
 assert.ok(glossaryTermsFromReference('Glossário\n'+tabelas,'glossario.pdf').length>=3);
 assert.ok(glossaryTermsFromReference(tabelas,'termos.csv').length>=3);
 assert.match(app,/glossaryTermsFromReference\(text,f\.name\)/);
-console.log('revisao-google-labs13 ok');
+console.log('revisao-google-labs14 ok');

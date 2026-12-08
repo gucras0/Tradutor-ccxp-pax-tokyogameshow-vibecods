@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint} from './providers.js?v=labs13';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs13';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs13';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs13';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs13';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs13';
+import {AI_PROVIDERS,detectProvider,stripProviderHint} from './providers.js?v=labs14';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs14';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs14';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs14';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs14';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs14';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
 // do professor). Ligada por padrão, ela entra depois da abertura, no
 // idle — o boot não espera por ela; desligada, não carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs13';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs14';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs13`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs14`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -90,7 +90,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs13').then(({CAPAS})=>{
+ import('./capas.js?v=labs14').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -300,11 +300,13 @@ async function exportVisualReport(){
 }
 function renderUploads(){
  let bar=$('uploads');
- if(!bar){bar=el('aside',null,'uploads');bar.id='uploads';$('app').append(bar)}
+ if(!bar){bar=el('details',null,'uploads');bar.id='uploads';$('app').append(bar);
+  // details nativo: recolhido no Android, sem botão nem re-render.
+  bar.ontoggle=()=>{state.uploadsOpen=bar.open};}
  const mb=role=>state.files.filter(x=>!role||x.role===role).reduce((n,x)=>n+x.file.size,0)/1048576;
  const totalMB=mb(),translateMB=mb('traduzir'),refMB=mb('referencia');
  const lim=measuredLimits({deviceMemory:navigator.deviceMemory,hardwareConcurrency:navigator.hardwareConcurrency,jsHeapLimit:performance.memory?.jsHeapSizeLimit});
- bar.hidden=!state.files.length&&state.scene<2;bar.className='uploads'+(state.uploadsOpen?' open':'');bar.replaceChildren(button(`Uploads (${state.files.length}) ${state.uploadsOpen?'▾':'▸'}`,()=>{state.uploadsOpen=!state.uploadsOpen;render()}),el('small',state.noLimits?`Traduzir: ${translateMB.toFixed(1)} MB (sem limite)`:`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: ${lim.translate} MB)`),el('small',state.noLimits?`Referências: ${refMB.toFixed(1)} MB (sem limite)`:`Referências: ${refMB.toFixed(1)} MB (limite recomendado: ${lim.reference} MB)`),el('small',state.noLimits?`Total: ${totalMB.toFixed(1)} MB (sem limite)`:`Total: ${totalMB.toFixed(1)} MB (limite recomendado: ${lim.total} MB${lim.measured?`, medido: ${lim.measured}`:''})`));
+ bar.hidden=!state.files.length&&state.scene<2;bar.className='uploads';bar.open=!!state.uploadsOpen;bar.replaceChildren(el('summary',`Uploads (${state.files.length}) · ${totalMB.toFixed(1)} MB`),el('small',state.noLimits?`Traduzir: ${translateMB.toFixed(1)} MB (sem limite)`:`Traduzir: ${translateMB.toFixed(1)} MB (limite recomendado: ${lim.translate} MB)`),el('small',state.noLimits?`Referências: ${refMB.toFixed(1)} MB (sem limite)`:`Referências: ${refMB.toFixed(1)} MB (limite recomendado: ${lim.reference} MB)`),el('small',state.noLimits?`Total: ${totalMB.toFixed(1)} MB (sem limite)`:`Total: ${totalMB.toFixed(1)} MB (limite recomendado: ${lim.total} MB${lim.measured?`, medido: ${lim.measured}`:''})`));
  const label=el('label');const toggle=el('input');toggle.type='checkbox';toggle.checked=state.noLimits;toggle.onchange=()=>{state.noLimits=toggle.checked;render()};label.append(toggle,document.createTextNode(' Tirar os limites (computador melhor)'));bar.append(label);
  if(!state.noLimits&&(translateMB>lim.translate||refMB>lim.reference||totalMB>lim.total))bar.append(el('small','Passou do limite recomendado: pode faltar memória. Traduza por partes e coloque menos referências de cada vez.'));
  if(!state.files.length)bar.append(el('small','Nenhum arquivo ainda.'));
@@ -359,7 +361,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs13')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs14')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1293,9 +1295,21 @@ const teacherOptions=()=>{if(!state.school||!state.teacherKey)return{};
  return{teacher:{provider:state.teacherProvider,apiKey:state.teacherKey,projectId:state.teacherProjectId,
   ...(tp.model?{model:tp.model}:{}),...(tp.temperature!=null?{temperature:tp.temperature}:{}),
   ...(tp.maxTokens?{maxTokens:tp.maxTokens}:{}),params:tp}};};
+// Progresso no topo, enxuto: barra fina + % sempre visível durante
+// o trabalho, sem precisar rolar até o fim da tela no Android.
+function renderTopProgress(){
+ let top=$('top-progress');
+ if(!top){top=el('div',null,'top-progress');top.id='top-progress';
+  const bar=el('progress');bar.max=100;bar.setAttribute('aria-label','Andamento');
+  top.append(bar,el('small',''));$('app').prepend(top);}
+ const pct=Math.max(0,Math.min(100,Math.round(state.progress||0)));
+ top.hidden=!(pct>0||state.status);
+ top.querySelector('progress').value=pct;
+ top.querySelector('small').textContent=pct?`${pct}%`:'';
+}
 function render(){
  const dlg=$('dialogue'),scrollTop=dlg.scrollTop; // cena nova não reseta o scroll
- renderUploads();
+ renderUploads();renderTopProgress();
  if(storySkin){film?.setScene(state.scene);const goat=$('goat');goat.alt=ALTS[state.scene];
   $('speaker').textContent=t('speaker'+(state.scene+1),SPEAKERS[state.scene]);
   $('text').textContent=t('scene'+(state.scene+1),scenes[state.scene])}
@@ -1434,8 +1448,7 @@ function render(){
   const agentsCard=renderAgents();if(agentsCard)c.append(agentsCard);
   const matchCard=renderMatch();if(matchCard)c.append(matchCard);
   const board=renderPartBoard();if(board)c.append(board);
-  const p=el('progress');p.max=100;p.value=state.progress;p.setAttribute('aria-label','Andamento');
-  c.append(p,el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
+  c.append(el('small',`Traduzir: ${state.files.filter(x=>x.role==='traduzir').map(x=>x.file.name).join(', ')||'nenhum arquivo'} · Referências: ${state.files.filter(x=>x.role==='referencia').length} · ${state.source} → ${state.target}`));
  }
  document.querySelectorAll('input[placeholder]:not([aria-label]),textarea[placeholder]:not([aria-label])').forEach(i=>i.setAttribute('aria-label',i.placeholder));
  if(dlg.scrollTop!==scrollTop)dlg.scrollTop=scrollTop;
@@ -2055,7 +2068,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs13',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs14',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

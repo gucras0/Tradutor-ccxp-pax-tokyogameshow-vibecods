@@ -1,3 +1,7 @@
+## 2026-12-08 — labs14: interface enxuta no Android
+
+Progresso no topo, enxuto: barra fina com % sempre visível durante o trabalho, sem rolar até o fim da tela (a barra duplicada do fim saiu). Uploads virou `details` nativo com `summary` “Uploads (n) · MB”: recolhido no Android, abre no toque, sem botão nem re-render. Versão `labs14`.
+
 ## 2026-12-08 — labs13: prévia, estimativa, testar chave, só diagramar
 
 Antes de traduzir, em Mais opções na primeira página (botão amarelo intacto): **Prévia PDF + estimativa (sem traduzir)** baixa as 10 primeiras páginas diagramadas com o texto original e mostra a estimativa em faixa — páginas, partes, tokens (mín–máx), chamadas à IA (mín–máx com o loop de correção) e custo só quando o preço é conhecido na tabela (desconhecido é dito, nunca inventado). **Testar chave (1 chamada mínima)** manda um “Responda só: OK” com teto de 8 tokens pra conferir chave/empresa/Project ID antes do livro inteiro. **Só diagramar (sem traduzir, sem chave)** baixa o livro inteiro no layout original com o texto como está. Nada disso traduz nem gasta a chave além do teste mínimo dito no botão. Versão `labs13` no Tradutor.

@@ -8,8 +8,8 @@ assert.match(app,/\$\('app'\)\.append\(bar\)/,'uploads entra no fluxo do app, n�
 assert.doesNotMatch(app,/document\.body\.append\(bar\)/);
 const mobile=css.slice(css.indexOf('Android retrato reorganizado'));
 assert.match(mobile,/\.uploads\{position:relative;order:0;top:auto;bottom:auto/,'bolha fora do caminho no retrato');
-assert.match(mobile,/\.uploads:not\(\.open\)\{max-height:none/,'recolhida é só o botão');
-assert.match(mobile,/\.uploads>button\{min-height:52px/,'toque grande');
+assert.match(mobile,/\.uploads:not\(\[open\]\)\{max-height:none/,'recolhida é só o summary');
+assert.match(mobile,/\.uploads>summary\{min-height:48px/,'toque grande');
 assert.match(mobile,/#dialogue\{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y\}/,'diálogo rola');
 assert.match(mobile,/#credits-end\{flex:0 0 auto;max-height:148px\}/,'rodapé compacto no fluxo');
 assert.doesNotMatch(mobile,/\.uploads\{position:fixed/,'sem bolha fixa cobrindo texto');

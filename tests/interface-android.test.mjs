@@ -1,0 +1,11 @@
+import assert from 'node:assert';import fs from 'node:fs';
+const app=fs.readFileSync(new URL('../assets/app.js',import.meta.url),'utf8');
+const css=fs.readFileSync(new URL('../assets/app.css',import.meta.url),'utf8');
+assert.match(app,/renderTopProgress/,'progresso no topo');
+assert.match(app,/top-progress/);
+assert.match(css,/\.top-progress\{order:-1/);
+assert.match(app,/el\('details',null,'uploads'\)/,'uploads em details');
+assert.match(app,/el\('summary',`Uploads/,'summary com contagem');
+assert.ok(!css.includes('.uploads:not(.open)>:not(button)'),'details recolhe sozinho');
+assert.match(css,/\.uploads>summary/);
+console.log('interface-android ok');
