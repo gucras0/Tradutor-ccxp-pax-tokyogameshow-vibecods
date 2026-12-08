@@ -68,7 +68,7 @@ const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 assert.match(app, /ocrScanned:false/, 'OCR desligado por padrão');
-assert.match(app, /moreOptions\('Mais opções: tipo, aprender, exemplo pronto e compartilhar',\.\.\.ocrToggleNodes\(\)/);
+assert.match(app, /moreOptions\('Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo'[\s\S]*?\.\.\.ocrToggleNodes\(\)/);
 assert.match(app, /cerca de meio minuto a um minuto por página/, 'avisa o tempo na UI');
 assert.match(app, /pages\.every\(t=>String\(t\|\|''\)\.trim\(\)\.length<20\)/, 'livro todo sem texto e sem OCR para');
 assert.match(app, /a IA não deve inventar/);

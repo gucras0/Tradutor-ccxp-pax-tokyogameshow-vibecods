@@ -6,7 +6,7 @@ const app = fs.readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8'
 const css = fs.readFileSync(new URL('../assets/app.css', import.meta.url), 'utf8');
 assert.ok(app.includes('const moreOptions='), 'recolhido num toque só');
 for (const label of [
-  'Mais opções: tipo, aprender, exemplo pronto e compartilhar',
+  'Mais opções: prévia, estimativa, testar chave, só diagramar, tipo e exemplo',
   'Mais opções: entrar na IA pelo chat',
   'Mais opções: biblioteca, privacidade e acessibilidade',
   'Mais opções do livro: audiolivro, leitor, revisão e ferramentas',
