@@ -35,9 +35,12 @@ async function precache(full = false) {
   return cached;
 }
 self.addEventListener('install', e => e.waitUntil(precache(true).catch(() => {}).then(() => self.skipWaiting())));
+// Activate só apaga cache com o prefixo deste app: Tradutor e Sala
+// moram na mesma origem (gucras0.github.io) e dividem o CacheStorage
+// — sem o filtro, um derrubava o offline do outro a cada versão.
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== RUNTIME).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => (k.startsWith('tradutor-livros-rpg-') || k.startsWith('tradutor-runtime-')) && k !== CACHE && k !== RUNTIME).map(k => caches.delete(k))))
     .then(() => self.clients.claim())));
 self.addEventListener('message', e => {
   if (e.data?.type !== 'precache') return;
