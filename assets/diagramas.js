@@ -5,7 +5,11 @@
 // não inventa conceito nem termo: desenha só o que já está no grafo, e o
 // glossário continua mandando na terminologia.
 const clean=s=>String(s||'').trim();
-export const escXml=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// Texto do livro/da IA nunca vira marcação: escapa & < > " ' e tira
+// controle inválido em XML — vale na tela (innerHTML) e no SVG exportado,
+// que aberto direto no navegador não pode executar script embutido.
+export const escXml=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'')
+ .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 // Quebra o título em linhas curtas que cabem na caixa do nó.
 export function wrapTitle(title,maxChars=20,maxLines=3){
  const words=clean(title).split(/\s+/).filter(Boolean),lines=[];

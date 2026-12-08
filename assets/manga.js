@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=api-fix4';
-import { createZip } from './zip.js?v=api-fix4';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=api-fix4';
-import { layoutBubble, wrapLines } from './layout.js?v=api-fix4';
-import { relevantGlossary } from './pares.js?v=api-fix4';
-import { normalizeText } from './memoria.js?v=api-fix4';
-import { queueId, queuePlan } from './fila.js?v=api-fix4';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=api-fix5';
+import { createZip } from './zip.js?v=api-fix5';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=api-fix5';
+import { layoutBubble, wrapLines } from './layout.js?v=api-fix5';
+import { relevantGlossary } from './pares.js?v=api-fix5';
+import { normalizeText } from './memoria.js?v=api-fix5';
+import { queueId, queuePlan } from './fila.js?v=api-fix5';
 
-import { IMAGE_RE } from './tipos.js?v=api-fix4';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=api-fix4';
+import { IMAGE_RE } from './tipos.js?v=api-fix5';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=api-fix5';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -641,7 +641,7 @@ export function enforceGlossaryNames(text,glossary=[]){
  }
  return out;
 }
-const xmlEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const xmlEsc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 export function comicInfoXml({title='Traduzido',series='',language='pt-BR',pages=0,summary=''}={}){
  return `<?xml version="1.0" encoding="UTF-8"?>\n<ComicInfo><Title>${xmlEsc(title)}</Title><Series>${xmlEsc(series||title)}</Series><LanguageISO>${xmlEsc(language)}</LanguageISO><PageCount>${pages}</PageCount><Summary>${xmlEsc(summary)}</Summary><Notes>Traduzido no Tradutor de Livros RPG, no aparelho da pessoa. Glossário do livro oficial manda.</Notes></ComicInfo>\n`;
 }

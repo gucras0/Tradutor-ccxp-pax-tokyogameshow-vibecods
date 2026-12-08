@@ -1,5 +1,11 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — SVG sem XSS e capas dos CDs no próprio repositório
+
+- **Diagrama escapado por inteiro:** `escXml` agora escapa também a aspa simples (`&apos;`) e remove caracteres de controle inválidos em XML. Título de conceito vindo do livro/da IA (`<img onerror=...>`, `"><script>...`) aparece como texto legível, nunca como marcação — vale na prévia da tela (`innerHTML`) e no SVG exportado, que aberto direto no navegador não executa script embutido. Mesma aspa simples nas outras funções de escape (interop/TBX, relatório visual, ComicInfo do mangá, estatísticas).
+- **Capas sem hotlink:** as 5 capas dos álbuns da Rubik's Cube Human Rights saíram do CDN da Deezer (`cdn-images.dzcdn.net`) e moram no repositório em WebP 500px embutido (`assets/capas.js`, módulo preguiçoso, ~159 KB de imagem no total). Nenhum IP da pessoa é entregue a terceiro só para ver o fundo, o link não quebra se a Deezer mudar a URL, e as capas entram no pré-cache do service worker — fundo funciona offline. Rodízio por abertura, sob demanda e véu claro continuam iguais. Documentado em `docs/privacidade-lgpd.md`.
+- Cache `api-fix5`, teste novo `svg-capas.test.mjs` (49 arquivos de teste).
+
 ## 07/12/2026 — Revisão externa 3 + custo em faixa e roteamento registrado
 
 - **Arte não trava o PDF:** `page.objs.get` ganhou timeout de 3s (`pageObjectWithTimeout`); imagem que nunca resolve devolve `null` e é pulada, em vez de segurar a extração inteira.

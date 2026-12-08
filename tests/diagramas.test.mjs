@@ -28,5 +28,5 @@ assert.equal(vazio.total,0);
 assert.ok(diagramSvg(vazio).includes('Nenhum conceito ainda'));
 assert.equal(diagramFileName(mapa,'png'),'diagrama-mapa-savage-worlds.png');
 assert.ok(wrapTitle('Um conceito com nome bem comprido demais para a caixa').length<=3);
-assert.equal(escXml('<a>&"'), '&lt;a&gt;&amp;&quot;');
+assert.equal(escXml('<a>&"\''), '&lt;a&gt;&amp;&quot;&apos;');
 console.log('diagramas ok');

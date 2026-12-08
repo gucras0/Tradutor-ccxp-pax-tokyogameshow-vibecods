@@ -8,7 +8,7 @@ const RUNTIME = `tradutor-runtime-${VERSION}`;
 const v = path => `${path}?v=${VERSION}`;
 // Todos os módulos do site: offline de verdade não pode depender de a
 // pessoa já ter visitado cada oficina. São ~640 KB no total.
-const MODULES = ['acessibilidade', 'api', 'app', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'cdn', 'concordancia', 'diagramas', 'estatisticas', 'exportar', 'fila', 'filme', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'manga', 'memoria', 'musica', 'obsidian', 'pares', 'privacidade', 'providers', 'relatorio', 'srd', 'tipos', 'zip'];
+const MODULES = ['acessibilidade', 'api', 'app', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'cdn', 'concordancia', 'diagramas', 'estatisticas', 'exportar', 'fila', 'filme', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'manga', 'memoria', 'musica', 'obsidian', 'pares', 'privacidade', 'providers', 'relatorio', 'srd', 'tipos', 'zip'];
 const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'ja', 'ru', 'sl', 'uk', 'az', 'it', 'rm', 'fa', 'af', 'zu', 'xh', 'id', 'eo', 'sv', 'ga', 'jv', 'zh-TW', 'hi', 'ko', 'tr', 'vi', 'th', 'pl', 'nl', 'he', 'tup', 'sux', 'ms'];
 const CORE = ['.', 'index.html', 'funcionalidades.html', 'manifest.webmanifest', v('assets/app.css'),
   ...MODULES.map(name => v(`assets/${name}.js`)),
@@ -65,7 +65,7 @@ self.addEventListener('fetch', e => {
   }
   if (u.origin !== location.origin) return;
   if (e.request.headers.has('range') || /\.(webm|mp4)(\?|$)/.test(u.pathname)) return;
-  if (!/\.(js|css|html|webmanifest|svg|png|json)$/.test(u.pathname) && u.pathname !== '/' && !u.pathname.endsWith('/')) return;
+  if (!/\.(js|css|html|webmanifest|svg|png|webp|json)$/.test(u.pathname) && u.pathname !== '/' && !u.pathname.endsWith('/')) return;
   // Rede primeiro, mas com teto: rede ruim não pode segurar a tela
   // esperando a rede morrer se já há cópia no cache. Passou de 3,5s
   // com cache na mão, serve o cache e atualiza por trás (waitUntil).

@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=api-fix4';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=api-fix4';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=api-fix4';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=api-fix4';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=api-fix4';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=api-fix4';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=api-fix4';
+import {AI_PROVIDERS} from './providers.js?v=api-fix5';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=api-fix5';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=api-fix5';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=api-fix5';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=api-fix5';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=api-fix5';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=api-fix5';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=api-fix4`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=api-fix5`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -23,13 +23,18 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  const end=el0('footer');end.id='credits-end';const credits=el0('p');credits.id='credits-text';credits.innerHTML='<small>Feito por guca0, Rubik\'s Cube Human Rights, Claude, Muse e Google AI. <a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a> · <a id="band-link" href="https://humanrights.bio.link/">Website da banda</a> · <a href="https://tradutor-livros-rpg-api.guca0.workers.dev/statistics" id="stats-link">Estatísticas</a> · <a class="uniao-btn" id="uniao-link" href="funcionalidades.html?lang=pt-BR">botão da união soviética</a> · <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/privacidade-lgpd.md" id="privacy-link">Privacidade (LGPD)</a> · <a href="'+SPOTIFY_PLAYLIST_URL+'">Playlist no Spotify</a> · <button type="button" id="story-toggle" class="story-btn">skin com historinha</button></small>';
  end.append(credits);$('app').append(end);
  // Capas dos álbuns da banda rodiziando de pano de fundo (utilitário):
-// CDN leve 500px, véu claro por cima no CSS, cartão opaco legível.
+// WebP 500px embutido no próprio repositório (assets/capas.js, módulo
+// preguiçoso pré-cacheado offline) — sem hotlink nem IP entregue a CDN
+// de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
- for(const h of ['23fbe1ece825cecbe4dfc1c513922840','ff4a5c6860134b583d97c44901a17f09','e2d15418faad75028cac32c06d7d8232','d143dcd9ed1827fdc95941e3eaeb24cf','9fdfc971ab5e390226ac559b801f4b94']){const im=el0('img');im.dataset.src=`https://cdn-images.dzcdn.net/images/cover/${h}/500x500-000000-80-0-0.jpg`;im.alt='';im.decoding='async';cf.append(im)}
- $('app').prepend(cf);let capa=Math.floor(Math.random()*cf.children.length);
- const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
- showCapa(capa);
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||!document.body.classList.contains('skin-utilitaria'))return;cf.children[capa].classList.remove('on');capa=(capa+1)%cf.children.length;showCapa(capa)},8000)}
+ $('app').prepend(cf);
+ import('./capas.js?v=api-fix5').then(({CAPAS})=>{
+  for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
+  let capa=Math.floor(Math.random()*cf.children.length);
+  const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
+  showCapa(capa);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.hidden||!document.body.classList.contains('skin-utilitaria'))return;cf.children[capa].classList.remove('on');capa=(capa+1)%cf.children.length;showCapa(capa)},8000);
+ }).catch(()=>{})}
 const uniaoBtn=$('uniao-link');if(uniaoBtn)uniaoBtn.onclick=e=>{e.preventDefault();toggleSkin()};}
 // Um player só: música de fundo YouTube rolando automática (musica.js).
 // Spotify nos créditos é só link — dois players quebravam o autoplay.
@@ -269,7 +274,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=api-fix4')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=api-fix5')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1688,7 +1693,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=api-fix4',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=api-fix5',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

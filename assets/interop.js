@@ -1,7 +1,7 @@
 // Interoperabilidade CAT: XLIFF 1.2 / TMX 1.4 / TBX — importar e exportar
 // memória de tradução e glossário nos formatos que as outras ferramentas
 // leem. Tudo no navegador, sem servidor.
-const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const esc=s=>String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 const unesc=s=>String(s||'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
 const stripTags=s=>unesc(String(s||'').replace(/<[^>]+>/g,'')).trim();
 export function exportXliff(segments,{sourceLang='en',targetLang='pt-BR'}={}){

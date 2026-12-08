@@ -2,7 +2,7 @@
 // HTML bonitos num arquivo só — abre em qualquer navegador, mostra
 // para a comunidade, guarda ou imprime. Gerado no aparelho, sem
 // servidor e sem inventar número: só o que está no projeto/grafo.
-export const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const escHtml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const bar = (label, value, total) => `<div class="bar-row"><span>${escHtml(label)}</span><div class="bar"><i style="width:${pct(value, total)}%"></i></div><strong>${value}/${total} · ${pct(value, total)}%</strong></div>`;
 
