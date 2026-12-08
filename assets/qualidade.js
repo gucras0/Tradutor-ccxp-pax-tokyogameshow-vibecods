@@ -243,6 +243,16 @@ export function egressAllowed(meta={},destination='local'){
 export function assertEgress(meta,destination){
  const r=egressAllowed(meta,destination);if(!r.allowed)throw new Error(r.reason);return true;
 }
+// Destino pelo endereço real: só loopback é "local". LAN (192.168…)
+// sai do aparelho, então livro restrito também não vai pra lá.
+export function egressDestination(url=''){
+ const u=String(url||'').trim();
+ if(!u||!/^https?:\/\//i.test(u))return 'local';
+ try{const h=new URL(u).hostname.toLowerCase();
+  return ['localhost','127.0.0.1','::1','[::1]'].includes(h)?'local':'network';
+ }catch{return 'network'}
+}
+export const assertEgressUrl=(meta,url)=>assertEgress(meta,egressDestination(url));
 // Exportar a memória em formato aberto: a comunidade leva os dados.
 const xmlText=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'')
  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
