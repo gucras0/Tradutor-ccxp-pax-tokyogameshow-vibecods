@@ -1,3 +1,12 @@
+## ?v=labs40 — qualidade.js: missingGlyphs, egress, TMX e cleanup (08/12/2026)
+
+- **`missingGlyphs` defensivo:** `supported` inválido (número, objeto solto, booleano) ou função que quebra não derruba mais a auditoria — sem cobertura conhecida, tudo conta como faltando. Nunca finge que a fonte cobre a letra.
+- **Egress conservador:** só loopback inequívoco é local — `localhost`, `*.localhost`, `127.x`, IPv6 `::1` em qualquer escrita e `::ffff:127.x` mapeado. LAN, `0.0.0.0`, `::`, `//host`, esquema estranho e endereço vazio classificam como rede: livro restrito/só local não sai por dúvida de classificação.
+- **TMX com idioma válido:** `srcLang`/`tgtLang` passam por validação leve de código de língua (`gn`, `pt-BR`, `zh-TW`, `gn-x-orto`; `pt_BR` vira `pt-BR`). Nome por extenso, vazio ou com aspas vira erro claro na exportação, não TMX inválido silencioso.
+- **`withCleanup` conferido inteiro:** cleanup → destroy → revoke, cada passo esperado e isolado; limpeza quebrada não troca o resultado nem esconde o erro original (agora travado em teste, com ordem do revoke).
+- **Versão:** index, módulos, htmls e testes casados em `labs40`; `qualidade.js` idêntico nos dois repos, hash do CI atualizado.
+- **Testes:** os 23 do `qualidade.js` ganharam os casos novos nos dois repos.
+
 ## ?v=labs39 — qualidade.js: glossário, Dice, axe-lite e RTL sem falso positivo (08/12/2026)
 
 - **Glossário `wholeWord`:** a fronteira de palavra agora é a mesma do `tokenizeWords` — apóstrofo/hífen entre letras é parte da palavra, então "mba" dentro de "mba'e" e "pytũ" dentro de "pytũ-guasu" não contam como palavra inteira; entre aspas ('mba'), contam.

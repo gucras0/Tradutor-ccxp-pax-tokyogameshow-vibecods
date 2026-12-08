@@ -106,6 +106,16 @@ test('withCleanup: espera cleanup assíncrono, ordem certa, roda no erro', async
   const res = {cleanup:()=>Promise.reject(new Error('x')),destroy:async()=>{log2.push('destroy')},url:'blob:x'};
   await assert.rejects(q.withCleanup(res, async()=>{throw new Error('boom')}), /boom/);
   assert.deepEqual(log2, ['destroy']);
+  // Limpeza quebrada não troca o resultado; recurso nulo não quebra.
+  assert.equal(await q.withCleanup({cleanup:()=>{throw new Error('c')},destroy:async()=>{throw new Error('d')}}, async()=>42), 42);
+  assert.equal(await q.withCleanup(null, async r=>r===null?'ok':'?'), 'ok');
+  // Revoke entra por último, depois de cleanup e destroy.
+  const log3 = [], origRevoke = URL.revokeObjectURL;
+  URL.revokeObjectURL = u=>log3.push('revoke:'+u);
+  try {
+    await q.withCleanup({cleanup:()=>log3.push('cleanup'),destroy:()=>log3.push('destroy'),url:'blob:teste'}, async()=>1);
+  } finally { URL.revokeObjectURL = origRevoke; }
+  assert.deepEqual(log3, ['cleanup','destroy','revoke:blob:teste']);
 });
 
 test('repairCache: respeita prefixo', async () => {
@@ -152,6 +162,15 @@ test('missingGlyphs: exige base e marca combinante', () => {
   const r = q.missingGlyphs('ag\u0303ua ñ', font);
   assert.deepEqual(r.missing.map(m=>m.code), ['U+00F1']);
   assert.ok(q.missingGlyphs('agua', c=>true).ok);
+  assert.ok(q.missingGlyphs('ab', new Set(['a','b'])).ok);
+  assert.ok(q.missingGlyphs('ab', ['ab']).ok);
+  // Entrada inválida não quebra a auditoria: sem cobertura conhecida,
+  // tudo falta (nunca finge que a fonte cobre).
+  for (const bad of [42, true, {}, null, undefined, ()=>{throw new Error('x')}]) {
+    const m = q.missingGlyphs('ab', bad);
+    assert.equal(m.ok, false);
+    assert.deepEqual(m.missing.map(x=>x.char), ['a','b']);
+  }
 });
 
 test('tokenizeWords: \\w racha palavra guarani, a nossa não', () => {
@@ -209,6 +228,18 @@ test('egressAllowed / assertEgress', () => {
   assert.equal(q.egressAllowed({localOnly:true}, 'api').allowed, false);
   assert.ok(q.egressAllowed({}, 'network').allowed);
   assert.throws(()=>q.assertEgress({restricted:true}, 'network'), /só local/);
+  // Só loopback inequívoco é local: IPv6 em qualquer escrita, mapeado
+  // 127.x e *.localhost entram; LAN, 0.0.0.0, :: e dúvida não entram.
+  for (const u of ['http://localhost:11434','http://foo.localhost','http://127.5.0.9',
+    'http://[::1]','http://[0:0:0:0:0:0:0:1]','http://[::ffff:127.0.0.1]',
+    'ws://localhost:1234','assets/i18n/gn.json'])
+    assert.equal(q.egressDestination(u), 'local', u);
+  for (const u of ['','http://192.168.0.10:11434','http://[::ffff:192.168.0.1]',
+    'http://0.0.0.0','http://[::]','//evil.example/x','ftp://localhost',
+    'javascript:alert(1)','https://api.openai.com','http://localhost@evil.example'])
+    assert.equal(q.egressDestination(u), 'network', u);
+  assert.equal(q.assertEgressUrl({localOnly:true},'http://[::1]:11434/v1'), true);
+  assert.throws(()=>q.assertEgressUrl({localOnly:true},'http://192.168.0.10:11434/v1'), /só local/);
 });
 
 test('toTMX: escapa XML, tira controle, normaliza NFC', () => {
@@ -218,6 +249,14 @@ test('toTMX: escapa XML, tira controle, normaliza NFC', () => {
   assert.ok(!x.includes('\u0001'));
   assert.ok(x.includes('<tuv xml:lang="gn">') && x.includes('<prop type="x-origin">revisado</prop>'));
   assert.ok(x.includes('<tmx version="1.4">') && x.endsWith('</tmx>\n'));
+  // Código de língua normalizado (pt_BR → pt-BR); nome por extenso,
+  // vazio ou com aspas é erro claro, não TMX inválido silencioso.
+  const y = q.toTMX([{src:'a',tgt:'b'}], {srcLang:'GN',tgtLang:'pt_br'});
+  assert.ok(y.includes('srclang="gn"') && y.includes('<tuv xml:lang="pt-BR">'));
+  assert.ok(q.toTMX([{src:'a',tgt:'b'}], {srcLang:'gn-x-orto',tgtLang:'zh-TW'}).includes('xml:lang="zh-TW"'));
+  for (const bad of ['', 'guarani brasileiro', 'gn"', 'pt--BR', null])
+    assert.throws(()=>q.toTMX([], {srcLang:bad}), /srcLang inválido/);
+  assert.throws(()=>q.toTMX([], {tgtLang:'português'}), /tgtLang inválido/);
 });
 
 test('toCSV: BOM, aspas duplicadas, sufixo com hífen protegido', () => {

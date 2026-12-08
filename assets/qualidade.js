@@ -147,12 +147,14 @@ export function axeLite({html='',css='',dynamic}={}){
  return {ok:!issues.length,issues};
 }
 // Higiene: destroy/cleanup/revoke SEMPRE, inclusive no erro. Cada passo
-// é esperado (cleanup() do pdf.js devolve Promise) e falha isolada.
+// é esperado (cleanup() do pdf.js devolve Promise) e falha isolada:
+// limpeza que quebra não troca o resultado nem esconde o erro original.
 export async function withCleanup(resource,fn){
  try{return await fn(resource)}
  finally{
   const steps=[()=>resource?.cleanup?.(),()=>resource?.destroy?.(),
-   ()=>{if(resource?.url&&typeof URL!=='undefined')URL.revokeObjectURL(resource.url)}];
+   ()=>{if(resource?.url&&typeof URL!=='undefined'
+     &&typeof URL.revokeObjectURL==='function')URL.revokeObjectURL(resource.url)}];
   for(const step of steps){try{await step()}catch{}}}
 }
 // Reparar cache: apaga só CacheStorage; IndexedDB (memória/glossário/
@@ -201,9 +203,24 @@ export function unicodeAudit(text='',{apostrophe}={}){
 // função (ch)=>boolean (ex.: medir no canvas com a fonte real). Letras
 // com marca combinante (g̃) exigem a base E a marca.
 export function missingGlyphs(text='',supported){
- const ok=typeof supported==='function'?supported:(set=>c=>set.has(c))(new Set(typeof supported==='string'?[...supported]:supported||[]));
+ // Entrada inválida (número, objeto solto, booleano…) não quebra a
+ // auditoria: sem cobertura conhecida, tudo conta como faltando —
+ // apontar demais é seguro, fingir cobertura é que não pode.
+ let ok;
+ if(typeof supported==='function')
+  ok=c=>{try{return !!supported(c)}catch{return false}};
+ else{
+  const set=new Set();
+  try{
+   const entries=typeof supported==='string'?[supported]
+    :supported&&typeof supported[Symbol.iterator]==='function'?supported:[];
+   for(const e of entries){
+    if(typeof e==='string')for(const c of e)set.add(c);
+    else if(Number.isInteger(e)&&e>=0&&e<=0x10FFFF)set.add(String.fromCodePoint(e));}
+  }catch{set.clear()}
+  ok=c=>set.has(c);}
  const miss=new Map();
- for(const ch of nfc(text)){
+ for(const ch of nfc(text??'')){
   if(/[\s\p{Cc}\p{Cf}]/u.test(ch))continue;
   if(!ok(ch))miss.set(ch,(miss.get(ch)||0)+1);}
  return {ok:!miss.size,missing:[...miss].map(([char,n])=>({char,code:u(char),count:n}))};
@@ -289,23 +306,66 @@ export function egressAllowed(meta={},destination='local'){
 export function assertEgress(meta,destination){
  const r=egressAllowed(meta,destination);if(!r.allowed)throw new Error(r.reason);return true;
 }
-// Destino pelo endereço real: só loopback é "local". LAN (192.168…)
-// sai do aparelho, então livro restrito também não vai pra lá.
+// Destino pelo endereço real: só loopback inequívoco é "local". LAN
+// (192.168…) sai do aparelho, então livro restrito também não vai pra
+// lá. Qualquer dúvida (sem endereço, esquema estranho, host que não
+// dá pra provar local) classifica como 'network': barrar demais é
+// seguro, liberar demais vaza o livro.
+const isLoopbackHost=host=>{
+ let h=String(host||'').toLowerCase().replace(/\.$/,'');
+ if(h.startsWith('[')&&h.endsWith(']'))h=h.slice(1,-1);
+ if(h==='localhost'||h.endsWith('.localhost'))return true;
+ if(/^127(?:\.\d{1,3}){3}$/.test(h))return h.split('.').every(n=>Number(n)<=255);
+ if(!h.includes(':'))return false;
+ // IPv6 expandido: ::1 em qualquer escrita e ::ffff:127.x (mapeado).
+ const dotted=h.match(/^(.*:)(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+ if(dotted)h=dotted[1]+((Number(dotted[2])<<8)|Number(dotted[3])).toString(16)
+  +':'+((Number(dotted[4])<<8)|Number(dotted[5])).toString(16);
+ const halves=h.split('::');
+ if(halves.length>2)return false;
+ const head=halves[0]?halves[0].split(':'):[];
+ const tail=halves.length===2&&halves[1]?halves[1].split(':'):[];
+ if(halves.length===1&&head.length!==8)return false;
+ if(head.length+tail.length>8)return false;
+ const g=[...head,...Array(8-head.length-tail.length).fill('0'),...tail]
+  .map(x=>/^[0-9a-f]{1,4}$/.test(x)?parseInt(x,16):NaN);
+ if(g.some(Number.isNaN))return false;
+ if(g.slice(0,7).every(n=>n===0)&&g[7]===1)return true;
+ return g.slice(0,5).every(n=>n===0)&&g[5]===0xffff&&(g[6]>>8)===127;
+};
 export function egressDestination(url=''){
- const u=String(url||'').trim();
- if(!u||!/^https?:\/\//i.test(u))return 'local';
- try{const h=new URL(u).hostname.toLowerCase();
-  return ['localhost','127.0.0.1','::1','[::1]'].includes(h)?'local':'network';
+ const u=(url instanceof URL?url.href:typeof url==='string'?url:'')
+  .replace(/[\t\r\n]/g,'').trim();
+ if(!u)return 'network';
+ if(/^(?:data|blob|about):/i.test(u))return 'local';
+ // Caminho relativo (assets/…) é o próprio site; '//host' não é.
+ if(!u.startsWith('//')&&!/^[a-z][a-z0-9+.-]*:/i.test(u))return 'local';
+ try{const p=new URL(u.startsWith('//')?'https:'+u:u);
+  if(!['http:','https:','ws:','wss:'].includes(p.protocol))return 'network';
+  return isLoopbackHost(p.hostname)?'local':'network';
  }catch{return 'network'}
 }
 export const assertEgressUrl=(meta,url)=>assertEgress(meta,egressDestination(url));
 // Exportar a memória em formato aberto: a comunidade leva os dados.
 const xmlText=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'')
  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// Código de língua razoável (BCP 47 leve): 'gn', 'pt-BR', 'zh-TW',
+// 'tup', 'gn-x-orto'. 'pt_BR' vira 'pt-BR'. Nome por extenso,
+// vazio ou com aspas/espaço é erro claro — TMX com xml:lang inválido
+// só quebra na ferramenta da comunidade, longe daqui.
+const langTag=(value,name)=>{
+ const tag=String(value??'').trim().replace(/_/g,'-');
+ if(tag.length>35||!/^(?:[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*|[xXiI](?:-[A-Za-z0-9]{1,8})+)$/.test(tag))
+  throw new Error(`${name} inválido para TMX: use código de língua (ex.: gn, pt-BR), não "${String(value??'')}".`);
+ return tag.split('-').map((p,i)=>i===0?p.toLowerCase()
+  :p.length===2||/^\d{3}$/.test(p)?p.toUpperCase()
+  :p.length===4?p[0].toUpperCase()+p.slice(1).toLowerCase():p.toLowerCase()).join('-');
+};
 export function toTMX(segments=[],{srcLang='gn',tgtLang='pt',tool='qualidade.js'}={}){
+ const src=langTag(srcLang,'srcLang'),tgt=langTag(tgtLang,'tgtLang');
  const tuv=(lang,t)=>`<tuv xml:lang="${xmlText(lang)}"><seg>${xmlText(nfc(t??''))}</seg></tuv>`;
- const tu=segments.map(s=>`<tu>${s?.origin?`<prop type="x-origin">${xmlText(s.origin)}</prop>`:''}${tuv(srcLang,s?.src)}${tuv(tgtLang,s?.tgt)}</tu>`).join('\n');
- return `<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="${xmlText(tool)}" creationtoolversion="1" segtype="sentence" o-tmf="unknown" adminlang="pt-BR" srclang="${xmlText(srcLang)}" datatype="plaintext"/><body>\n${tu}\n</body></tmx>\n`;
+ const tu=(Array.isArray(segments)?segments:[]).map(s=>`<tu>${s?.origin?`<prop type="x-origin">${xmlText(s.origin)}</prop>`:''}${tuv(src,s?.src)}${tuv(tgt,s?.tgt)}</tu>`).join('\n');
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="${xmlText(tool)}" creationtoolversion="1" segtype="sentence" o-tmf="unknown" adminlang="pt-BR" srclang="${xmlText(src)}" datatype="plaintext"/><body>\n${tu}\n</body></tmx>\n`;
 }
 // CSV com BOM (Excel lê UTF-8). Sufixos como "-kuéra" começam com "-" e o
 // Excel tenta calcular como fórmula; `safeExcel` prefixa ' nessas células.
