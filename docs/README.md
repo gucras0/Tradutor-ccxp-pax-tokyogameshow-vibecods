@@ -70,3 +70,4 @@ o manual, não a história.
   sem maquiar.
 - Se um documento brigar com o site, o site manda e o documento está
   errado: abra um ticket que a gente corrige o documento.
+- [x] 🧪 IA Labs — donate for more (canto superior direito) com experimental ON/OFF do Golly ligado leve por padrão; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)

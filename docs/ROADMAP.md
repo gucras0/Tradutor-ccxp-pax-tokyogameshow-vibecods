@@ -41,6 +41,7 @@ Padrão utilitário direto, sem historinha; a visual novel é skin opcional no r
 - [x] Bolha flutuante 💬 streaming das IAs subjetivando; referências científicas e FOSS explicados
 - [x] Mundo criado pelo hash da API (provedor+código, nunca a chave) e upload de parâmetros do professor
 - [x] 37 línguas, guarani em segundo; música da banda; offline; estatísticas anônimas
+- [x] 🧪 IA Labs — donate for more (canto superior direito) com experimental ON/OFF do Golly ligado leve por padrão; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
 - [ ] Testar rodada completa com chave real no Android, do PDF ao livro impresso
 - [ ] APK/TWA só se precisar; função nova só se a comunidade pedir
 
