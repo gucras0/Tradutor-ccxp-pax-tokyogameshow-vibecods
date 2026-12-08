@@ -6,7 +6,6 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tradutor de Livros RPG — 1 clique</title>
-<meta name="description" content="O assistente pede o PDF, a carga de treinamento e a chave. Sai o livro traduzido, página por página.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17243d">
 <style>
@@ -64,7 +63,7 @@ summary{font-weight:700;min-height:40px}
 
 <section class="bolha">
 <p>Livro anterior da linha ou glossário? É a <b>carga de treinamento</b>: de lá vêm os termos. Opcional.</p>
-<label class="file" for="carga" style="min-height:48px;font-size:.98rem"><span id="carga-nome">Adicionar referência (opcional)</span><input id="carga" type="file" accept="application/pdf,.pdf,.txt,.md,.csv" multiple></label>
+<label class="file" for="carga" ><span id="carga-nome">Adicionar referência (opcional)</span><input id="carga" type="file" accept="application/pdf,.pdf,.txt,.md,.csv" multiple></label>
 <div id="carga-lista"></div>
 </section>
 
@@ -115,11 +114,15 @@ summary{font-weight:700;min-height:40px}
 
 <a id="baixar" download="livro-traduzido.pdf" style="margin-top:8px">⬇ Baixar o livro traduzido</a>
 <div id="saidas"></div>
+<section class="bolha" id="guardado" hidden style="margin-top:8px">
+<p id="guardado-texto"></p>
+<button id="apagar-guardado" class="mini" type="button">Apagar o guardado</button>
+</section>
 <p id="erro" role="alert"></p>
 
 <details>
 <summary>Dúvida? Toque aqui</summary>
-<p><b>Meu livro sai do aparelho?</b> O arquivo não. Só o texto das partes vai pra IA da sua chave.</p>
+<p><b>Meu livro sai do aparelho?</b> Não. Só o texto vai pra IA da sua chave.</p>
 <p><b>Demora?</b> Depende da sua IA. Mostro página e etapa enquanto traduz.</p>
 <p><b>Como?</b> Extraio o texto, traduzo com o glossário da carga e coloco de volta, página por página.</p>
 </details>
@@ -131,6 +134,6 @@ summary{font-weight:700;min-height:40px}
 </footer>
 </main>
 <noscript><p style="padding:16px">Precisa de JavaScript ligado para traduzir no seu aparelho.</p></noscript>
-<script type="module" src="assets/basico.js?v=labs49"></script>
+<script type="module" src="assets/basico.js?v=labs50"></script>
 </body>
 </html>

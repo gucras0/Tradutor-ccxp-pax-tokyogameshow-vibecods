@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs49';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs49';
-import { createZip, bytesToBase64 } from './zip.js?v=labs49';
-import { exportDocument } from './exportar.js?v=labs49';
-import { splitChapters } from './audiolivro.js?v=labs49';
-import { AI_PROVIDERS } from './providers.js?v=labs49';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs49';
-import { srdSearchLinks } from './srd.js?v=labs49';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs49';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs50';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs50';
+import { createZip, bytesToBase64 } from './zip.js?v=labs50';
+import { exportDocument } from './exportar.js?v=labs50';
+import { splitChapters } from './audiolivro.js?v=labs50';
+import { AI_PROVIDERS } from './providers.js?v=labs50';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs50';
+import { srdSearchLinks } from './srd.js?v=labs50';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs50';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -339,7 +339,7 @@ export function exportReport(project) {
 
 // Extrai texto COM geometria (posição/fonte), colunas detectadas e arte
 // embutida por página — antes jogava tudo fora e sobrava texto corrido.
-export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress } = {}) {
+export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, signal } = {}) {
   const pdfjsLib = await loadPdfJs();
   const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
   // fontExtraProperties: sem isso o PDF.js não entrega os bytes da fonte
@@ -352,6 +352,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
   try {
   for (let number = 1; number <= pdf.numPages; number++) {
+    if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
     const page = await pdf.getPage(number);
     const viewport = page.getViewport({ scale: 1 });
     pageSizes.push({ width: viewport.width, height: viewport.height });
@@ -1029,6 +1030,15 @@ export function providerCallOptions(base = {}, override = {}, prompt) {
 }
 
 const sleepDefault = ms => new Promise(resolve => setTimeout(resolve, ms));
+// Espera de retry que para na hora quando a pessoa aperta Parar:
+// sem isso, o 429 dormia até 30s e o botão parecia não funcionar.
+function abortableSleep(ms, signal, sleepImpl = sleepDefault) {
+  if (signal?.aborted) return Promise.reject(providerError('Chamada cancelada.', { code: 'aborted' }));
+  if (!signal?.addEventListener) return sleepImpl(ms);
+  return Promise.race([sleepImpl(ms), new Promise((_, reject) =>
+    signal.addEventListener('abort', () =>
+      reject(providerError('Chamada cancelada.', { code: 'aborted' })), { once: true }))]);
+}
 function providerError(message, { status = 0, code = '', retryable = false } = {}) {
   const error = new Error(message);
   error.status = status;
@@ -1060,7 +1070,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
       const response = await fetchImpl(url, { ...init, signal: controller.signal });
       if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
         const wait = Math.min(30000, Math.max(retryAfterMs(response), retryDelayMs * 2 ** attempt));
-        await sleepImpl(wait);
+        await abortableSleep(wait, signal, sleepImpl);
         continue;
       }
       return response;
@@ -1071,7 +1081,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
         timedOut ? `${networkMessage} (tempo esgotado: ${Math.round(timeoutMs / 1000)}s sem resposta).` : networkMessage,
         { code: timedOut ? 'timeout' : 'network', retryable: true });
       if (attempt >= maxRetries) throw lastError;
-      await sleepImpl(Math.min(30000, retryDelayMs * 2 ** attempt));
+      await abortableSleep(Math.min(30000, retryDelayMs * 2 ** attempt), signal, sleepImpl);
     } finally {
       if (timer) clearTimeout(timer);
       signal?.removeEventListener?.('abort', onAbort);
@@ -1421,7 +1431,7 @@ export async function automateTranslation(project, options = {}) {
   const repeated = new Map();
   let cursor = 0, failure = null;
   const worker = async () => {
-    while (!failure && cursor < pending.length) {
+    while (!failure && !options.signal?.aborted && cursor < pending.length) {
       const index = pending[cursor++];
       const part = parts[index];
       try {

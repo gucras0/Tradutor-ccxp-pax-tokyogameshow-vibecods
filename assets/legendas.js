@@ -1,8 +1,9 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=labs49';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=labs49';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=labs50';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=labs50';
 export {visibleLength};
 
-export { isSubtitleFile } from './tipos.js?v=labs49';
+import { isSubtitleFile } from './tipos.js?v=labs50';
+export { isSubtitleFile };
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
 
@@ -121,6 +122,7 @@ export async function makeSubtitles(files, options = {}) {
     const batchSize = 40;
     const totalBatches = Math.max(1, Math.ceil(cues.length / batchSize));
     for (let batch = 0; batch < totalBatches; batch++) {
+      if (options.signal?.aborted) throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
       const slice = cues.slice(batch * batchSize, (batch + 1) * batchSize);
       if (!slice.length) break;
       options.onProgress?.({phase: 'traduzindo', batch: batch + 1, total: totalBatches, file: file.name});
@@ -131,7 +133,7 @@ export async function makeSubtitles(files, options = {}) {
       try {
         const raw = await translateWithProvider({...options, prompt});
         translated = parseTranslationBatch(raw, slice.length);
-      } catch { translated = null; }
+      } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e; translated = null; }
       slice.forEach((cue, i) => {
         if (translated && translated[i].trim()) cue.text = translated[i].trim();
         else failed.add(cue);

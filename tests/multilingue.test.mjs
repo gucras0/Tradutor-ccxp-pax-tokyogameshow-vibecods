@@ -1,4 +1,4 @@
-// Menu multilíngue labs49: catálogo amplo contado (não só as 37),
+// Menu multilíngue labs50: catálogo amplo contado (não só as 37),
 // busca, todas/nenhuma, língua livre, estimativa por língua e total
 // ao vivo, escola por língua, fila sequencial com falha isolada,
 // parar/retomar, ZIP com PDF por língua + relatório estimativa ×

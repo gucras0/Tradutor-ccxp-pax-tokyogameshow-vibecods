@@ -1,5 +1,5 @@
 // Tradutor básico de 1 clique (labs49).
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs49';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs50';
 
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
@@ -67,18 +67,23 @@ export const formatTime = seconds => seconds < 90 ? Math.round(seconds) + 's'
   : seconds < 5400 ? Math.round(seconds / 60) + ' min'
   : (seconds / 3600).toFixed(1).replace('.', ',') + ' h';
 
-export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary }, hooks = {}) {
+export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary, preTranslations }, hooks = {}) {
   const { onStage = () => {}, signal } = hooks;
   const { provider, apiKey: cleanKey, endpoint, alternates } = keyOptions(keys?.length ? keys : collectKeys([key]));
 
   onStage('Extraindo o texto do livro…', 0);
-  const doc = preDoc || await api.extractPdfDocument(book, {
+  const doc = preDoc || await api.extractPdfDocument(book, { signal,
     onProgress: p => onStage('Extraindo o texto do livro…', p?.page && p?.total ? Math.round(p.page / p.total * 15) : 0,
       p?.page ? `Página ${p.page} de ${p.total}` : '')
   });
   if (!doc.pages.some(p => p.trim())) throw new Error('Não achei texto nesse PDF. Se for livro escaneado (foto das páginas), ele precisa de OCR antes.');
   const glossary = preGlossary || await glossaryFromTraining(api, training, s => onStage(s, 16));
   const project = api.createProject({ pages: doc.pages, glossary, pdfName: book.name });
+  // prontas e o motor pula — sem regastar chave nelas.
+  (preTranslations || []).forEach((text, i) => {
+    if (text && project.parts[i]) project.parts[i].translation = text;
+  });
+  hooks.onProject?.(project);
   project.layoutPages = doc.layoutPages; project.pageSizes = doc.pageSizes;
   const totalPages = doc.pages.length;
   onStage('Traduzindo…', 18, `${totalPages} páginas · ${glossary.length} termos da carga`);
@@ -128,13 +133,12 @@ export async function runQueue(items = [], runOne, { signal, onItem = () => {} }
     onItem(items[i], i, items.length);
     try { outs.push(await runOne(items[i], i)); }
     catch (error) {
-      if (signal?.aborted) throw error;
+      if (signal?.aborted) { error.outs = outs; error.failures = failures; throw error; }
       failures.push(`${items[i].label || i + 1}: ${error?.message || error}`);
     }
   }
   return { outs, failures };
 }
-// Glossários de várias cargas juntos, sem termo repetido.
 export function mergeGlossaries(lists = []) {
   const seen = new Set(), out = [];
   for (const term of lists.flat()) {
@@ -143,6 +147,24 @@ export function mergeGlossaries(lists = []) {
     seen.add(k); out.push(term);
   }
   return out;
+}
+
+export function progressSnapshot({ done = [], parts = {}, glossary = [], languages = [], fileNames = [] } = {}) {
+  return { v: 1, savedAt: Date.now(), languages, fileNames, glossary,
+    done: done.map(d => ({ cacheKey: d.cacheKey, name: d.name, type: d.type, data: d.data })),
+    parts };
+}
+export function restoreSnapshot(data) {
+  if (!data || data.v !== 1) return null;
+  const clean = progressSnapshot(data);
+  clean.savedAt = data.savedAt || 0;
+  return clean;
+}
+export function snapshotBytes(snap) {
+  if (!snap) return 0;
+  let n = JSON.stringify({ ...snap, done: [] }).length;
+  for (const d of snap.done || []) n += d.data?.length || d.data?.byteLength || 0;
+  return n;
 }
 
 export function nextStep({ hasBook = false, hasKey = false, done = false } = {}) {
@@ -156,6 +178,64 @@ if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
+  const doneCache = new Map(); // retomada sem regastar o que terminou
+  const savedParts = new Map(); let savedGlossary = [], currentProject = null, currentJobKey = '';
+  const idb = () => new Promise((resolve, reject) => {
+    const req = indexedDB.open('tradutor-basico', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('progresso');
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  const idbOp = async (mode, fn) => {
+    const db = await idb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('progresso', mode);
+      const req = fn(tx.objectStore('progresso'));
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  };
+  let lastSave = 0;
+  const saveProgress = async (languages = [], glossary = savedGlossary, force = false) => {
+    if (!force && Date.now() - lastSave < 5000) return;
+    lastSave = Date.now();
+    try {
+      const snap = progressSnapshot({
+        done: [...doneCache.entries()].map(([cacheKey, o]) => ({ cacheKey, name: o.name, type: o.type, data: o.data })),
+        parts: Object.fromEntries(savedParts), glossary, languages,
+        fileNames: bookFiles.map(f => f.name) });
+      await idbOp('readwrite', store => store.put(snap, 'atual'));
+      paintGuardado(snap);
+    } catch {}
+  };
+  const paintGuardado = snap => {
+    if (!snap || (!snap.done?.length && !Object.keys(snap.parts || {}).length)) {
+      $('guardado').hidden = true; return;
+    }
+    const mb = (snapshotBytes(snap) / 1048576).toFixed(1).replace('.', ',');
+    $('guardado').hidden = false;
+    $('guardado-texto').textContent =
+      `Guardado neste aparelho: ${snap.done.length} arquivo(s) pronto(s), progresso de ${Object.keys(snap.parts || {}).length} tradução(ões), ~${mb} MB. Fechar a aba não perde. A chave nunca é guardada — cola de novo pra continuar.` +
+      (snapshotBytes(snap) > 50 * 1048576 ? ' Está grande: baixa o pronto e apaga o guardado pra liberar espaço.' : '');
+  };
+  $('apagar-guardado').addEventListener('click', async () => {
+    try { await idbOp('readwrite', store => store.delete('atual')); } catch {}
+    doneCache.clear(); savedParts.clear(); savedGlossary = [];
+    $('guardado').hidden = true;
+    say('Guardado apagado. Começamos do zero quando você quiser.');
+  });
+  (async () => {
+    try {
+      const snap = restoreSnapshot(await idbOp('readonly', store => store.get('atual')));
+      if (!snap) return;
+      snap.done.forEach(d => doneCache.set(d.cacheKey, { name: d.name, type: d.type, data: d.data }));
+      Object.entries(snap.parts || {}).forEach(([k, v]) => savedParts.set(k, v));
+      savedGlossary = snap.glossary || [];
+      paintGuardado(snap);
+      if (snap.done.length || savedParts.size)
+        say('Achei tradução guardada. Mesmo livro + chave de novo + Traduzir: continuo sem regastar o pronto.');
+    } catch {}
+  })();
   const say = text => { $('assistente').textContent = text; };
   const refresh = () => say(nextStep({
     hasBook: bookFiles.length > 0, hasKey: !!$('chave').value.trim() }));
@@ -175,7 +255,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=labs49');
+    const mod = await import('./multilingue.js?v=labs50');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -249,7 +329,7 @@ if (typeof document !== 'undefined') {
       say(`Recebi: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
       try {
         if (kind === 'livro') {
-          const api = await import('./api.js?v=labs49');
+          const api = await import('./api.js?v=labs50');
           const doc = await api.extractPdfDocument(book, {
             onProgress: p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`) });
           charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
@@ -305,7 +385,11 @@ if (typeof document !== 'undefined') {
     input.focus();
     say('Cola a outra chave aí — estourou o limite, giro pra ela.');
   });
-  $('parar').addEventListener('click', () => controller?.abort());
+  $('parar').addEventListener('click', () => {
+    controller?.abort();
+    $('etapa').textContent = 'Parado.';
+    say('Parei. O que terminou fica pra baixar; apertar Traduzir retoma sem regastar o pronto.');
+  });
 
   $('traduzir').addEventListener('click', async () => {
     const files = [...bookFiles], book = files[0];
@@ -329,25 +413,34 @@ if (typeof document !== 'undefined') {
       $('detalhe').style.whiteSpace = 'pre-line';
       $('barra').value = pct;
       say(stage + (detail ? ' ' + detail : ''));
+      if (currentProject && currentJobKey) {
+        savedParts.set(currentJobKey, currentProject.parts.map(part => part.translation || ''));
+        saveProgress(chosenLanguages(), savedGlossary);
+      }
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = await import('./api.js?v=labs49');
-      const glossary = mergeGlossaries(await Promise.all(trainingFiles.map(f =>
-        glossaryFromTraining(api, f, s => onStage(s, 5)))));
+      const api = await import('./api.js?v=labs50');
+      const glossary = trainingFiles.length
+        ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
+            glossaryFromTraining(api, f, s => onStage(s, 5)))))
+        : savedGlossary;
+      savedGlossary = glossary;
       const { provider, apiKey: cleanKey, endpoint, alternates } = keyOptions(keys);
-      const runOne = async (language, book, jobFiles) => {
+      const runOne = async (language, book, jobFiles, jobKey = '') => {
         const kind = detectKind(book.name);
         const base = book.name.replace(/\.[^.]+$/, '');
         const doc = extractedFor === book ? extracted : null;
         if (kind === 'livro') {
           const out = await translateBasic(api,
-            { book, training: null, key, keys, language, doc: doc?.pages ? doc : null, glossary },
-            { onStage, signal: controller.signal });
+            { book, training: null, key, keys, language, doc: doc?.pages ? doc : null, glossary,
+              preTranslations: savedParts.get(jobKey) },
+            { onStage, signal: controller.signal,
+              onProject: project => { currentProject = project; currentJobKey = jobKey; } });
           return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf' };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs49');
+          const { makeSubtitles } = await import('./legendas.js?v=labs50');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -356,7 +449,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs49');
+          const { makeManga } = await import('./manga.js?v=labs50');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates,
@@ -382,11 +475,17 @@ if (typeof document !== 'undefined') {
           jobs.push({ language, file, jobFiles: allManga ? files : [file],
             label: `${file.name} → ${language}` });
       const { outs, failures } = await runQueue(jobs, async job => {
-        const out = await runOne(job.language, job.file, job.jobFiles);
+        const cacheKey = job.file.name + '|' + job.file.size + '|' + job.language;
+        if (doneCache.has(cacheKey)) return doneCache.get(cacheKey);
+        const out = await runOne(job.language, job.file, job.jobFiles, cacheKey);
         const name = languages.length > 1
           ? out.name.replace(/(\.[^.]+)$/, '-' + job.language.replace(/[^\p{L}\p{N}]+/gu, '-') + '$1')
           : out.name;
-        return { ...out, name };
+        const done = { ...out, name };
+        doneCache.set(cacheKey, done);
+        savedParts.delete(cacheKey);
+        await saveProgress(languages, glossary, true);
+        return done;
       }, { signal: controller.signal,
         onItem: (job, i, total) => onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
           Math.round(i / total * 95)) });
@@ -421,10 +520,21 @@ if (typeof document !== 'undefined') {
       say(nextStep({ done: true }));
       link.click();
     } catch (error) {
-      const aborted = error?.name === 'AbortError' || /abort|cancelada/i.test(error?.message || '');
+      const aborted = error?.name === 'AbortError' || error?.code === 'aborted' || /abort|cancelada/i.test(error?.message || '');
+      if (aborted && error.outs?.length) {
+        $('saidas').innerHTML = '';
+        for (const out of error.outs) {
+          const url = URL.createObjectURL(new Blob([out.data], { type: out.type }));
+          outputUrls.push(url);
+          const a = document.createElement('a');
+          a.className = 'saida-linha'; a.href = url; a.download = out.name;
+          a.textContent = '⬇ ' + out.name + ' (pronto)';
+          $('saidas').append(a);
+        }
+      }
       $('erro').className = 'on';
       $('erro').textContent = aborted
-        ? 'Você parou a tradução. Aperta Traduzir para começar de novo.'
+        ? 'Você parou. O que terminou está pra baixar; Traduzir retoma sem regastar o pronto.'
         : 'Não deu: ' + (error?.message || error);
       say(aborted ? 'Parei. Quando quiser, aperta Traduzir de novo.' : 'Deu um problema — olha a mensagem aqui embaixo.');
       onStage('Parado.', 0);
@@ -439,7 +549,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs49'), import('./musica.js?v=labs49')]);
+        import('./capas.js?v=labs50'), import('./musica.js?v=labs50')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -461,5 +571,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs49', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs50', { updateViaCache: 'none' }).catch(() => {}));
 }

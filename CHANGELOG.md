@@ -1,3 +1,10 @@
+## labs50 — 08/12/2026
+
+- Parar na hora: aborta chamada em andamento e fila entre partes/línguas/arquivos, sem gastar mais chave; retomada sem regastar o pronto. Bug de legenda (import faltando) corrigido.
+- Fechar a aba sem perder: progresso guardado no aparelho (IndexedDB), assistente oferece continuar, chave nunca guardada, aviso de espaço e apagar guardado.
+- Roadmap com tudo da rodada: várias chaves, 386 línguas, vários arquivos, parar, persistência, Minetest/escola estacionados.
+- EN: stop-now and close-the-tab persistence; roadmap updated with the whole round.
+
 ## labs49 — 08/12/2026
 
 - Lista de chaves no site básico: botão “+ outra chave” do lado do campo, empresa detectada por chave, tirar uma a uma, só na aba; estourou o limite, gira pra próxima (sem escola/professora).

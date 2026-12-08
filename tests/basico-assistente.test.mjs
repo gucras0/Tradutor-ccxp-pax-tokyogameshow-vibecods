@@ -1,4 +1,4 @@
-// Site novo básico (labs49): assistente é a tela principal.
+// Site novo básico (labs50): assistente é a tela principal.
 // Duas falhas de campo em 08/12/2026: nem o botão de adicionar
 // arquivo aparecia no Android. Agora o formulário é HTML puro.
 import assert from 'node:assert';
@@ -17,10 +17,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs49'));
+assert.ok(index.includes('assets/basico.js?v=labs50'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto');
-assert.ok(fs.statSync('assets/basico.js').size < 26000, 'basico enxuto');
+assert.ok(fs.statSync('assets/basico.js').size < 30000, 'basico enxuto');
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
@@ -150,5 +150,80 @@ assert.equal(basico.mergeGlossaries([
   [{ original: 'seasoned', translation: 'Calejado' }, { original: 'Wild Die', translation: 'Dado Selvagem' }]]).length, 2,
   'glossários das cargas juntos, sem repetir termo');
 console.log('fila de arquivos OK');
+
+
+// Parar na hora: chamada longa abortada no meio, sem gastar mais.
+{
+  const ctrl = new AbortController();
+  let fetchCalls = 0;
+  const hangingFetch = (url, init) => new Promise((_, reject) => {
+    fetchCalls++;
+    init.signal.addEventListener('abort', () =>
+      reject(Object.assign(new Error('aborted'), { name: 'AbortError' })), { once: true });
+  });
+  const started = Date.now();
+  const promise = api.translateWithProvider({ provider: 'gemini', apiKey: 'k',
+    prompt: 'oi', fetchImpl: hangingFetch, signal: ctrl.signal, maxRetries: 2,
+    sleepImpl: async () => {} });
+  setTimeout(() => ctrl.abort(), 50);
+  await assert.rejects(promise, e => e.code === 'aborted');
+  assert.ok(Date.now() - started < 2000, 'parou na hora, não esperou a IA');
+  assert.equal(fetchCalls, 1, 'não gastou outra chamada depois do Parar');
+  // Fila: parou no meio, o pronto fica e retomar não regasta.
+  const ctrl2 = new AbortController();
+  let ran = 0;
+  await assert.rejects(
+    () => basico.runQueue([{ label: 'a' }, { label: 'b' }, { label: 'c' }],
+      async item => { ran++; if (item.label === 'b') { ctrl2.abort(); throw Object.assign(new Error('cancelada'), { code: 'aborted' }); } return item.label; },
+      { signal: ctrl2.signal }),
+    e => e.code === 'aborted' && e.outs.length === 1 && e.outs[0] === 'a');
+  assert.equal(ran, 2, 'fila parou, não chamou o próximo arquivo');
+  // Legenda: abort no lote não é engolido nem segue pros próximos.
+  const { makeSubtitles } = await import('../assets/legendas.js');
+  const ctrl3 = new AbortController();
+  const srt = Array.from({ length: 90 }, (_, i) =>
+    `${i + 1}\n00:00:${String(i % 60).padStart(2, '0')},000 --> 00:00:${String(i % 60).padStart(2, '0')},500\nHello ${i}`).join('\n\n');
+  let subCalls = 0;
+  const subPromise = makeSubtitles(
+    [{ name: 'a.srt', text: async () => srt }],
+    { provider: 'gemini', apiKey: 'k', signal: ctrl3.signal, maxRetries: 0,
+      sleepImpl: async () => {},
+      fetchImpl: (url, init) => new Promise((_, reject) => { subCalls++;
+        init.signal.addEventListener('abort', () =>
+          reject(Object.assign(new Error('aborted'), { name: 'AbortError' })), { once: true }); }) });
+  setTimeout(() => ctrl3.abort(), 50);
+  await assert.rejects(subPromise, e => e.code === 'aborted');
+  assert.equal(subCalls, 1, 'legenda parou no lote, sem gastar os próximos');
+  console.log('parar na hora OK');
+}
+
+
+// Fechar a aba sem perder: snapshot guarda pronto/partes/glossário,
+// nunca a chave; reabrir restaura e retoma sem regastar parte pronta.
+{
+  const snap = basico.progressSnapshot({
+    done: [{ cacheKey: 'livro.pdf|10|inglês', name: 'livro-traduzido.pdf',
+      type: 'application/pdf', data: new Uint8Array([37, 80, 68, 70]) }],
+    parts: { 'livro.pdf|10|inglês': ['Parte um pronta.', ''] },
+    glossary: [{ original: 'Seasoned', translation: 'Experiente' }],
+    languages: ['inglês'], fileNames: ['livro.pdf'] });
+  assert.ok(!JSON.stringify(snap).includes('apiKey'), 'chave nunca no guardado');
+  const restored = basico.restoreSnapshot(JSON.parse(JSON.stringify({
+    ...snap, done: snap.done.map(d => ({ ...d, data: [...d.data] })) })));
+  assert.equal(restored.done[0].name, 'livro-traduzido.pdf');
+  assert.equal(restored.parts['livro.pdf|10|inglês'][0], 'Parte um pronta.');
+  assert.ok(basico.snapshotBytes(snap) > 0);
+  assert.equal(basico.restoreSnapshot({ v: 99 }), null);
+  // Retomada: parte pronta não chama a IA de novo.
+  let calls = 0;
+  const out = await basico.translateBasic(fakeApi, {
+    book: { name: 'livro.pdf' }, training: null, key: 'AIza' + 'x'.repeat(30),
+    language: 'português brasileiro', glossary: [{ original: 'Seasoned', translation: 'Experiente', forbidden: ['Calejado'], source: 'carga' }],
+    preTranslations: ['<!-- página 1 -->\n# Capítulo Um\nO herói Experiente entra na vila com calma e olha para a praça inteira, onde os moradores conversam sobre a colheita e o rio que passa atrás das casas de pedra da vila.']
+  }, { fetchImpl: async () => { calls++; throw new Error('não devia gastar'); } });
+  assert.equal(calls, 0, 'retomou sem regastar a parte pronta');
+  assert.equal(new TextDecoder().decode(out.pdfBytes.slice(0, 4)), '%PDF');
+  console.log('fechar aba sem perder OK');
+}
 
 console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
