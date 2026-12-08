@@ -210,3 +210,7 @@ no meio — e servidor no meio veria a chave e o livro, que é
 justamente o que este site não faz. Por isso o conector universal
 aqui é o nosso: uma função, uma tabela de provedores, chave da pessoa
 direto do navegador para a IA que ela escolheu.
+
+## Adaptador no navegador (labs29)
+
+Uma função (`translateWithProvider`), uma tabela de empresas (`assets/providers.js`), chave direto do navegador pra empresa escolhida. Avaliação honesta: CORS depende da empresa (Anthropic exige o cabeçalho de acesso direto, já enviado; IBM/NVIDIA e outras só confirmam com chave real no Android da comunidade). `content` em lista vira texto. Servidor local: `localhost` funciona da página https; http em IP da rede local é conteúdo misto e o navegador bloqueia — a mensagem diz isso. CSP libera WASM local (`'wasm-unsafe-eval'`) e worker do CDN, mantém object/base/form trancados. CI: `node ci-local.mjs` local = workflow no GitHub (Node 22); o arquivo do workflow sobe pela interface do GitHub.

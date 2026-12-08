@@ -1,3 +1,9 @@
+## ?v=labs29 — CI, adaptador de API e navegador
+
+- **CI que roda na mão e no GitHub igual:** `node ci-local.mjs` faz sintaxe de todo `assets/*.js`, os 23 testes do `qualidade.js`, a suíte inteira, versão única index × assets e CSP mínima. O workflow (`.github/workflows/ci.yml`, Node 22) chama o mesmo roteiro. Honestidade: o arquivo do workflow ainda não sobe pelo conector (403) — sobe pela interface do GitHub; o `ci-local.mjs` já vai no repo e prova o mesmo localmente.
+- **Adaptador:** `content` em lista de partes (`{type:'text',text}`) vira texto nos formatos compatível e Watson — antes devolvia a lista e quebrava quem esperava texto. Servidor local em http na rede (192.168…) a partir da página https: a mensagem de erro agora diz que é conteúdo misto bloqueado pelo navegador e aponta localhost/https, em vez de um "não respondeu" genérico.
+- **Navegador/CSP:** `'wasm-unsafe-eval'` liberado (Tesseract/Transformers/Kokoro/WebLLM rodam WASM no aparelho), worker do CDN liberado, CSS do Google Tradutor de reserva liberado; `object-src 'none'`, `base-uri` e `form-action` continuam trancados.
+
 ## ?v=labs28 — Procedência, revisão, soberania e CI (08/12/2026)
 
 - Procedência por parte ligada no pipeline: máquina (`mt`, rascunho aguardando revisão de falante), `revisado` ao salvar edição na revisão, `comunidade` de pack/memória verificada e `manual`. A origem aparece na tela de revisão, no relatório de tradução e em `procedencia-e-recomendacoes.md` (contagem + parte a parte), e viaja na memória, no pack e no TMX/CSV sem ser rebaixada ao reusar.

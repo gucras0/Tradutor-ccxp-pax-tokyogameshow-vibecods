@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs28';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs28';
-import { createZip, bytesToBase64 } from './zip.js?v=labs28';
-import { exportDocument } from './exportar.js?v=labs28';
-import { splitChapters } from './audiolivro.js?v=labs28';
-import { AI_PROVIDERS } from './providers.js?v=labs28';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs28';
-import { srdSearchLinks } from './srd.js?v=labs28';
-import { provenanceReport as segmentProvenance, egressAllowed } from './qualidade.js?v=labs28';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs29';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs29';
+import { createZip, bytesToBase64 } from './zip.js?v=labs29';
+import { exportDocument } from './exportar.js?v=labs29';
+import { splitChapters } from './audiolivro.js?v=labs29';
+import { AI_PROVIDERS } from './providers.js?v=labs29';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs29';
+import { srdSearchLinks } from './srd.js?v=labs29';
+import { provenanceReport as segmentProvenance, egressAllowed } from './qualidade.js?v=labs29';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1075,6 +1075,13 @@ async function watsonIamToken(apiKey, call) {
 // Resposta cortada no limite de tokens não é tradução pronta: sem
 // detectar, o pedaço faltante só aparecia indiretamente no QA.
 // Cada provedor avisa do seu jeito; todos viram erro claro aqui.
+// Adaptador: content pode vir string ou lista de partes
+// ({type:'text',text}) conforme a empresa/modelo — sempre texto.
+export function textFromContent(content) {
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) return content.map(part => typeof part === 'string' ? part : part?.text || '').join('');
+  return content?.text || '';
+}
 function truncatedError(name, reason) {
   return providerError(`${name} cortou a resposta no limite de tamanho (${reason}). O trecho é grande demais para uma chamada: traduza em partes menores. Nada foi aceito como pronto.`, { code: 'truncated' });
 }
@@ -1146,7 +1153,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     if (!response.ok) await fail(response, data.errors?.[0]?.message || data.message || data.error || `IBM Watson respondeu ${response.status}. Confira o Project ID e a região do projeto.`);
     const choice = data.choices?.[0];
     if (choice?.finish_reason === 'length' || choice?.stop_reason === 'max_tokens') throw truncatedError(config.name, 'length');
-    return choice?.message?.content || '';
+    return textFromContent(choice?.message?.content);
   }
   let url = endpoint || config.endpoint;
   if (url && url.includes('{accountId}')) {
@@ -1164,13 +1171,13 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
     body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], ...extras })
-  }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
+  }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS).${/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url) ? ' Endereço http na rede local a partir de página https é bloqueado pelo navegador (conteúdo misto): use localhost neste aparelho ou https no servidor local.' : ''} Seu trabalho está salvo; tente de novo ou troque de IA.` });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) await fail(response, data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
   const choice = data.choices?.[0];
   if (choice?.finish_reason === 'length') throw truncatedError(config.name, 'finish_reason: length');
   if (choice?.finish_reason === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
-  return choice?.message?.content || '';
+  return textFromContent(choice?.message?.content);
 }
 
 
