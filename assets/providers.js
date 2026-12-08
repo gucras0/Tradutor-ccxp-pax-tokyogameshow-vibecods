@@ -12,6 +12,10 @@ export const AI_PROVIDERS = {
   mistral: { name: 'Mistral', chatUrl: 'https://chat.mistral.ai/chat', api: 'openai-compatible', endpoint: 'https://api.mistral.ai/v1/chat/completions', defaultModel: 'mistral-small-latest', temperature: 0.2 },
   groq: { name: 'Groq', chatUrl: 'https://console.groq.com/playground', api: 'openai-compatible', endpoint: 'https://api.groq.com/openai/v1/chat/completions', defaultModel: 'llama-3.3-70b-versatile', temperature: 0.2 },
   xai: { name: 'xAI / Grok', chatUrl: 'https://grok.com/', api: 'openai-compatible', endpoint: 'https://api.x.ai/v1/chat/completions', defaultModel: 'grok-4', temperature: 0.2 },
+  azure: { name: 'Azure OpenAI (Microsoft)', chatUrl: 'https://oai.azure.com/', api: 'openai-compatible', endpoint: '', defaultModel: '', authHeader: 'api-key', temperature: 0.2 },
+  bedrock: { name: 'Amazon Bedrock (AWS)', chatUrl: 'https://console.aws.amazon.com/bedrock/', api: 'openai-compatible', endpoint: 'https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/chat/completions', defaultModel: 'openai.gpt-oss-120b-1:0', temperature: 0.2 },
+  vertex: { name: 'Google Vertex AI', chatUrl: 'https://console.cloud.google.com/vertex-ai', api: 'openai-compatible', endpoint: '', defaultModel: 'google/gemini-2.5-flash', temperature: 0.2 },
+  oracle: { name: 'Oracle Cloud Generative AI', chatUrl: 'https://cloud.oracle.com/', api: 'openai-compatible', endpoint: 'https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/20231130/actions/v1/chat/completions', defaultModel: 'meta.llama-3.3-70b-instruct', temperature: 0.2 },
   qwen: { name: 'Qwen / Bailian (Alibaba)', chatUrl: 'https://modelstudio.console.alibabacloud.com/', api: 'openai-compatible', endpoint: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', defaultModel: 'qwen-plus', temperature: 0.2 },
   kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' },
   watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true, projectLabel: 'Project ID do IBM Watson (watsonx.ai)', temperature: 0.2, maxTokens: 8192 },
@@ -30,10 +34,32 @@ export const AI_PROVIDERS = {
 // Sem seletor. Chave nunca sai da aba; detecção é local, sem sondar
 // empresa nenhuma com a chave da pessoa. Desconhecida = null (dito
 // na tela), nunca chutada pra outra empresa.
+export const ORACLE_REGIONS=['us-chicago-1','us-ashburn-1','us-phoenix-1','eu-frankfurt-1','ap-hyderabad-1','ap-osaka-1'];
+export function oracleEndpoint(region='us-chicago-1'){
+  const r=ORACLE_REGIONS.includes(region)?region:'us-chicago-1';
+  return `https://inference.generativeai.${r}.oci.oraclecloud.com/20231130/actions/v1/chat/completions`;
+}
 export function stripProviderHint(raw=''){
   const k=String(raw||'').trim().replace(/^Bearer\s+/i,'');
-  const m=k.match(/^(gemini|cerebras|sambanova|github|cloudflare|huggingface|mistral|watson|qwen|bailian|dashscope|alibaba):(.+)$/i);
-  const alias={bailian:'qwen',dashscope:'qwen',alibaba:'qwen'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
+  // Oracle: oracle:CHAVE (Chicago) ou oracle:REGIAO:CHAVE — a chave
+  // Generative AI da OCI é segredo simples sk-... no Authorization,
+  // diferente da chave IAM de par público/privado; precisa estar na
+  // mesma região do modelo e de permissão IAM no compartimento.
+  const o=k.match(/^oracle:(?:([a-z]{2}-[a-z]+-\d):)?(.+)$/i);
+  if(o)return{provider:'oracle',key:o[2].trim(),endpoint:oracleEndpoint((o[1]||'us-chicago-1').toLowerCase())};
+  // Corporativos com endereço próprio da empresa da pessoa:
+  // azure:RECURSO/DEPLOYMENT:CHAVE (api-key no header, deployment
+  // é o modelo), bedrock:[REGIAO:]CHAVE (chave Bedrock oficial),
+  // vertex:PROJETO/LOCAL:TOKEN (token OAuth curto do Google Cloud;
+  // sem service-account JSON no navegador).
+  const az=k.match(/^azure:([a-z0-9][a-z0-9-]*[a-z0-9])\/([\w.-]+):(.+)$/i);
+  if(az)return{provider:'azure',key:az[3].trim(),model:az[2],endpoint:`https://${az[1].toLowerCase()}.openai.azure.com/openai/deployments/${encodeURIComponent(az[2])}/chat/completions?api-version=2024-10-21`};
+  const bd=k.match(/^bedrock:(?:([a-z]{2}-[a-z]+-\d):)?(.+)$/i);
+  if(bd)return{provider:'bedrock',key:bd[2].trim(),endpoint:`https://bedrock-runtime.${(bd[1]||'us-east-1').toLowerCase()}.amazonaws.com/openai/v1/chat/completions`};
+  const vx=k.match(/^vertex:([a-z][a-z0-9-]{4,})\/([a-z]+-[a-z]+\d|global):(.+)$/i);
+  if(vx){const loc=vx[2].toLowerCase();return{provider:'vertex',key:vx[3].trim(),endpoint:loc==='global'?`https://aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/global/endpoints/openapi/chat/completions`:`https://${loc}-aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/${loc}/endpoints/openapi/chat/completions`};}
+  const m=k.match(/^(gemini|cerebras|sambanova|github|cloudflare|huggingface|mistral|watson|qwen|bailian|dashscope|alibaba|oci):(.+)$/i);
+  const alias={bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }
 
 // Servidor local colado no campo (Ollama, LM Studio, LAN): a URL é
@@ -67,7 +93,7 @@ export function detectProvider(raw=''){
   // Formatos sem prefixo próprio: UUID é o formato da SambaNova;
   // token de 40 é o da Cloudflare; 32 alfanumérico, Mistral; 44 com
   // -/_ , Watson. Ambíguo de verdade? A pessoa força com prefixo
-  // "sambanova:" / "cloudflare:" / "mistral:" / "watson:" / "qwen:" na frente
+  // "sambanova:" / "cloudflare:" / "mistral:" / "watson:" / "qwen:" / "oracle:" na frente
   // (chave DashScope/Bailian começa com sk-, igual a outras: sem
   // prefixo não dá pra saber a empresa, então não se adivinha)
   // da chave (stripProviderHint tira antes de enviar). Sem chute

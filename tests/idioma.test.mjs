@@ -53,7 +53,7 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 // Página funcional: entra no idioma do sistema, dicionário próprio
-assert.match(app, /from '\.\/idioma\.js\?v=labs54'/);
+assert.match(app, /from '\.\/idioma\.js\?v=labs55'/);
 assert.match(app, /applyLanguage\(detectLanguage\(\{search:location\.search/);
 assert.match(app, /languages:navigator\.languages/);
 assert.ok(app.includes('await loadDictionary(code)')); assert.ok(app.includes('languageSeq'), 'token anti-corrida de idioma');
@@ -68,7 +68,7 @@ assert.match(idioma, /if\(isOwnLanguage\(code\)\)\{removeGoogleFallback\(\{doc,l
 // Página sem história: seletor, data-i18n, mesmo idioma, volta levando
 assert.match(page, /<select id="language"/);
 assert.match(page, /data-i18n="f1"/);
-assert.match(page, /from '\.\/assets\/idioma\.js\?v=labs54'/);
+assert.match(page, /from '\.\/assets\/idioma\.js\?v=labs55'/);
 assert.match(page, /const dict=await loadDictionary\(code\)/);
 assert.match(page, /applyGoogleFallback\(code\)/);
 assert.match(page, /uniao-link'\)\.href=`index\.html\?lang=\$\{code\}`/);

@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs54';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs54';
-import { createZip, bytesToBase64 } from './zip.js?v=labs54';
-import { exportDocument } from './exportar.js?v=labs54';
-import { splitChapters } from './audiolivro.js?v=labs54';
-import { AI_PROVIDERS } from './providers.js?v=labs54';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs54';
-import { srdSearchLinks } from './srd.js?v=labs54';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs54';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs55';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs55';
+import { createZip, bytesToBase64 } from './zip.js?v=labs55';
+import { exportDocument } from './exportar.js?v=labs55';
+import { splitChapters } from './audiolivro.js?v=labs55';
+import { AI_PROVIDERS } from './providers.js?v=labs55';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs55';
+import { srdSearchLinks } from './srd.js?v=labs55';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs55';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1229,7 +1229,7 @@ export async function translateWithProvider(options = {}) {
   };
   const response = await fetchWithRetry(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
+    headers: { 'Content-Type': 'application/json', ...(apiKey ? (config.authHeader === 'api-key' ? { 'api-key': apiKey } : { Authorization: `Bearer ${apiKey}` }) : {}) },
     body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], ...extras })
   }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS).${/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url) ? ' Endereço http na rede local a partir de página https é bloqueado pelo navegador (conteúdo misto): use localhost neste aparelho ou https no servidor local.' : ''} Seu trabalho está salvo; tente de novo ou troque de IA.` });
   const data = await response.json().catch(() => ({}));

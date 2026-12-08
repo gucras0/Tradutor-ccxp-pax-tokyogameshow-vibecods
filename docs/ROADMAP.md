@@ -1,7 +1,8 @@
 # Roadmap — Tradutor de Livros RPG
 
-## Rodada do tradutor básico (08/12/2026, labs49–labs54)
+## Rodada do tradutor básico (08/12/2026, labs49–labs55)
 
+- [x] **Corporativos (labs55):** Oracle OCI (`oracle:CHAVE`), Azure OpenAI (`azure:RECURSO/DEPLOYMENT:CHAVE`), Amazon Bedrock (`bedrock:CHAVE`), Google Vertex AI (`vertex:PROJETO/LOCAL:TOKEN`), IBM Watson já tinha — fonte oficial de cada um, tutorial em uma frase, preço desconhecido dito. SAP Generative AI Hub fora, sem fingir: client secret + CORS do tenant pede servidor da empresa. / Corporate providers with clear prefixes; SAP hub needs company server, stated.
 - [x] **Qwen/Bailian (labs54):** provedor Alibaba Model Studio no campo de chaves — cole com `qwen:` na frente (chave `sk-` é ambígua, sem chute), endpoint internacional OpenAI-compatível, `qwen-plus` padrão, tutorial na tela, preço desconhecido dito. / Qwen/Bailian provider with `qwen:` key prefix, international endpoint, unknown price stated.
 
 - [x] **Documento não se perde (labs53):** trocar de página/aplicativo no Android, dar F5 ou fechar e reabrir restaura arquivo original, carga, formulário (língua/várias/rápido), progresso e prontos, guardados no aparelho (IndexedDB); assistente oferece continuar sem regastar. Aviso de espaço com MB; **Apagar o guardado** apaga o documento junto. Chaves seguem “Salvar as chaves” ligado por padrão. / Document survives app switch, F5 and reopen: original file, training load, form, progress and finished outputs restored from on-device IndexedDB; erase removes the document too.

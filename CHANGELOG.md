@@ -1,5 +1,11 @@
 ## labs54 — 08/12/2026
 
+## labs55 — 08/12/2026
+
+- Provedores corporativos: Oracle Cloud Generative AI (`oracle:CHAVE`, região opcional), Azure OpenAI (`azure:RECURSO/DEPLOYMENT:CHAVE`), Amazon Bedrock (`bedrock:CHAVE`, região opcional) e Google Vertex AI (`vertex:PROJETO/LOCAL:TOKEN`). IBM Watson já existia. SAP Generative AI Hub não entra sem servidor da empresa — dito, não fingido. Preço em dinheiro continua desconhecido na tabela datada.
+- EN: corporate providers — Oracle OCI, Azure OpenAI, Amazon Bedrock, Google Vertex AI with clear key prefixes; SAP hub needs a company server, stated honestly.
+
+
 - Provedor Qwen/Bailian (Alibaba Model Studio): cole a chave com `qwen:` na frente (chave DashScope começa com `sk-`, igual a outras empresas — sem prefixo não se adivinha). Endpoint internacional OpenAI-compatível (Singapura), modelo padrão `qwen-plus`, rápido `qwen-turbo`. Tutorial na tela: chave no Model Studio internacional. Preço em dinheiro continua desconhecido na tabela datada — só tokens estimados.
 - EN: Qwen/Bailian provider — paste the key with a `qwen:` prefix (DashScope keys start with `sk-`, like other companies, so no guessing), international OpenAI-compatible endpoint, `qwen-plus` default, money price still unknown in the dated table.
 

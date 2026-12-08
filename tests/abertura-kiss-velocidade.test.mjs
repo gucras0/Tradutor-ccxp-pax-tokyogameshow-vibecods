@@ -1,4 +1,4 @@
-// Retrabalho pós-teste de campo (labs54): uma tela só, abertura leve,
+// Retrabalho pós-teste de campo (labs55): uma tela só, abertura leve,
 // tradução com menos chamadas. Números medidos, não promessa.
 import assert from 'node:assert';
 import fs from 'node:fs';
