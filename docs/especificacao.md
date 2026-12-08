@@ -1,6 +1,6 @@
 # Produto: Tradutor de Livros RPG (site/PWA + desktop)
 
-> **Estado atual (08/12/2026):** site na versão 1.1 em desenvolvimento (build interno `labs44`) no navegador (Web, Android e iOS sem instalar), 37 línguas, pacotes desktop Linux `.deb`, openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app` em `desktop/` (pacotes e site na mesma versão, `labs43`); TempleOS fora por não ter rede. A primeira metade abaixo é a especificação original (época do APK) e fica como histórico; o guia da comunidade, no fim, é o estado atual.
+> **Estado atual (08/12/2026):** site na versão 1.1 em desenvolvimento (build interno `labs65`) no navegador (Web, Android e iOS sem instalar), 37 línguas, pacotes desktop Linux `.deb`, openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app` em `desktop/` (pacotes desktop seguem `labs44` até o fechamento); TempleOS fora por não ter rede. A primeira metade abaixo é a especificação original (época do APK) e fica como histórico; o guia da comunidade, no fim, é o estado atual.
 
 ## Ideia em uma frase
 Um APK Android open-source, publicado no GitHub, que pega o “treinamento” da tradução Savage Worlds/SWADE — método, glossário, prompts, conferências e diagramação página por página — e transforma isso num aplicativo para traduzir o livro no celular.

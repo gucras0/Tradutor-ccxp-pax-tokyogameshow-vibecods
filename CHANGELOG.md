@@ -1,3 +1,8 @@
+## labs65 — 08/12/2026
+
+- Grok apontou inconsistência `labs44` × `labs64` e propôs voltar pra `labs44`. Conferido: imports já estavam todos em `labs64` (raw antigo na leitura dela); a documentação de estado atual é que declarava `labs44`. Unificado no build novo `labs65` em imports/SW/READMEs pt/en/docs atuais (pacotes desktop seguem `labs44` até o fechamento), teste de consistência de versão no CI.
+- EN: single internal build labs65; docs were the real divergence, CI now locks it.
+
 ## labs64 — 08/12/2026
 
 - Falha de campo: tradução parava no meio e não retomava. Causas: parte que falhava travava as seguintes; falha ficava no cache da sessão e retomar na mesma aba nem chamava a IA; cada parte pronta regravava o livro inteiro no aparelho. Agora o resto do livro continua, Retomar chama só as partes que faltam, páginas prontas gravam leve e na hora, e a tela diz há quanto tempo espera a IA.

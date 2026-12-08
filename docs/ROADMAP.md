@@ -1,5 +1,9 @@
 # Roadmap — Tradutor de Livros RPG
 
+## Build atual (08/12/2026, labs65)
+
+- [x] **Versão única (labs65):** revisão da Grok apontou `labs44` × `labs64`; conferido no código, os imports já estavam todos em `labs64` (ela leu raw antigo de `multilingue.js`) — o divergente real era a documentação declarando build `labs44`. Tudo unificado no build novo `labs65` (imports, SW, READMEs pt/en, docs de estado atual; pacotes desktop seguem `labs44` até o fechamento, dito sem fingir), com teste de consistência de versão no CI barrando divergência futura. Voltar pra `labs44` como ela propôs seria regredir o cache. / Single build labs65 everywhere; Grok read a stale raw, docs were the real divergence; CI now locks version consistency; desktop packages stay labs44 until closing, stated plainly.
+
 ## Rodada do tradutor básico (08/12/2026, labs49–labs57)
 
 - [x] **Revisão externa 4 (labs56):** 6 achados conferidos no código e corrigidos — língua livre em escrita não-latina ganha código-hash determinístico (não some em silêncio); divisória/relatório/marcadores do PDF único preservam WinAnsi (acento no papel), nome não-latino com fonte Unicode embutida quando cobre ou âncora no código dito no log, sem `?????`; Mais opções não fecha a cada re-render; cancelar seletor de arquivo não quebra nem derruba o vídeo, `ondrop` valida índice; `basico.js` que falha mostra erro em `#erro`; `.file` ancora o input. / External review 4: non-Latin free language hash code, WinAnsi-preserving single-PDF dividers with Unicode-font-or-code anchor, More-options open state preserved, file-picker cancel guards, visible load error, `.file` positioning.

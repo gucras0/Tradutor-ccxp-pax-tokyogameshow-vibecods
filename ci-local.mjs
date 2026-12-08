@@ -36,6 +36,9 @@ step('versão única index x assets', () => {
       if (other.length) throw new Error(`${dir}/${f} cita ${other[0]}, index é ${v}`);
     }
   }
+  // docs de estado atual declarando outro build também barram (labs65:
+  // a divergência real era a documentação em labs44, não os imports)
+  execFileSync(process.execPath, ['tests/version-consistency.test.mjs'], { stdio: 'pipe' });
 });
 step('CSP mínima do navegador', () => {
   const index = readFileSync('index.html', 'utf8');

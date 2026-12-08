@@ -25,7 +25,7 @@ English during development (see the ritual notice below).
 ## Aviso do ritual — código primeiro, tradução total só no fechamento
 
 **PT:** O produto em desenvolvimento voltou para a **versão 1.1**. Os rótulos
-`labsNN` (hoje build interno `labs44`) são só build/cache interno — **não são
+`labsNN` (hoje build interno `labs65`) são só build/cache interno — **não são
 versão final** e não devem ser declarados como tal. Durante o
 desenvolvimento, documentação nova ou alterada e textos novos de interface
 são escritos **só em português e inglês**. A tradução total para as 37
@@ -37,7 +37,7 @@ inglês, mantendo a paridade de chaves sem fingir tradução). O manifesto
 permanece intacto. **A tradução total é feita de uma vez só, no fechamento** — nada de texto novo nas 37 durante o desenvolvimento, para não gastar tempo com 38 revisões a cada mudança.
 
 **EN:** The product in development is back to **version 1.1**. The `labsNN`
-labels (today internal build `labs44`) are only internal build/cache labels —
+labels (today internal build `labs65`) are only internal build/cache labels —
 **not a final version** and must not be declared as one. During development,
 new or changed documentation and new interface texts are written **in
 Portuguese and English only**. Full translation into the project's 37
@@ -1082,3 +1082,15 @@ Teto do `basico.js` subiu de 47.000 pra 49.000 bytes nesta rodada (retomada de t
 **Teste:** novo `tests/labs64-retomada-meio.test.mjs` — parte que falha não impede o resto, retomar na mesma sessão chama só a parte pendente (1 chamada), partes guardadas contam sem regastar, registro leve e heartbeat travados. `node ci-local.mjs` verde. Limite honesto: aba suspensa pelo Android continua podendo matar a chamada em voo; o pronto fica guardado e Retomar continua — validar no aparelho dele é o teste de campo. Pergunta exata se persistir: em que página/parte parou, qual mensagem apareceu na tela (erro vermelho ou só parou de andar) e se o botão “▶ Retomar” apareceu com quantas páginas.
 
 *EN: field failure — translation stopped mid-book and would not resume. Reproduced: first failing part stopped workers from taking new parts; the rejected promise stayed in the session repeat-cache so resuming in the same tab failed instantly without calling the AI; each finished part rewrote the whole IndexedDB snapshot (book included), so closing/minimizing could kill the tab before commit; 180s timeout × retries looked frozen and the audit phase reset the bar. Fixed: per-part failures no longer block the rest (aggregated error lists missing parts), rejected cache entries are dropped, finished parts persist in a light dedicated record restored over the snapshot, timeout 120s with one timeout retry, waiting heartbeat, audit phase announced, fix-loop parts persist immediately, resume mode survives validation errors.*
+
+## 08/12/2026 — Versão única labs65 (revisão da Grok)
+
+**Problema:** a Grok leu os 9 raws e apontou inconsistência de cache-busting `labs44` × `labs64` — `multilingue.js` importando `idioma.js`/`api.js` com `?v=labs44` enquanto index/basico/api/exportar estavam em `labs64`, e o ROADMAP declarando build `labs44`. Propôs unificar voltando pra `labs44`.
+
+**Conferência no código real:** os imports de `multilingue.js` já estavam em `labs64` — ela leu raw antigo (o mesmo padrão das revisões externas anteriores). Nenhum `?v=labsN` divergente existia em `assets/*.js`/`*.html`; o CI já tinha trava de versão única pra código. O divergente de verdade era a documentação de estado atual: README pt/en, `docs/README.md`, `docs/especificacao.md`, `docs/API.md`, `docs/AUDITORIA.md`, aviso do ritual neste diário e `desktop/README.md` declaravam build interno `labs44`, e o ROADMAP não tinha o build corrente no topo. Voltar pra `labs44` como ela propôs regrediria o cache de quem já está em `labs64` — alternativa descartada.
+
+**Decisão/correção:** unificar pra frente, no build novo `labs65`: todos os `?v=labs64` de código viram `?v=labs65` (12 módulos + 3 HTML + testes que travam a versão corrente), declarações de estado atual atualizadas pra `labs65` (pt/en só, ritual mantido; os outros 35 READMEs intactos até o fechamento), ROADMAP ganha seção "Build atual (labs65)" no topo sem reescrever o histórico abaixo, CHANGELOG com entrada labs65. Pacotes desktop seguem `1.1.0+labs44` de verdade — os textos agora dizem isso explicitamente em vez de "pacotes e site na mesma versão", porque remontar pacote é do ritual de fechamento. Entradas históricas (diário, CHANGELOG antigo, rodadas do roadmap) não foram tocadas: são registro, não estado atual.
+
+**Teste:** novo `tests/version-consistency.test.mjs` deriva a versão do `index.html` (sem número fixo no teste, pra não apodrecer no próximo build) e trava (1) todo `?v=labsN` em `assets/*.js` e `*.html` da raiz, (2) toda declaração de build atual nos docs pt/en listados, (3) build atual no topo do ROADMAP. O passo "versão única" do `ci-local.mjs` agora roda esse teste também — divergência futura de código ou de doc barra o CI. `node ci-local.mjs` verde. Limite honesto: READMEs nas outras 35 línguas seguem declarando o build da época deles até a tradução total do fechamento; teste de campo continua sendo o Android do Gustavo e a comunidade com chave real.
+
+*EN: Grok flagged labs44 × labs64 cache-busting inconsistency and proposed reverting to labs44. Checked against real code: multilingue.js imports were already labs64 (stale raw on her side); no divergent ?v= existed in code and CI already locked that. The real divergence was current-state documentation declaring internal build labs44. Unified forward to new build labs65 across imports/SW/pt-en READMEs/current-state docs, roadmap current-build section on top, history untouched; desktop packages honestly stay 1.1.0+labs44 until closing. New tests/version-consistency.test.mjs derives the version from index.html and locks code + declared docs + roadmap top; ci-local version step runs it. Other 35 READMEs keep their era's build until the closing ritual's full translation.*

@@ -144,7 +144,7 @@ Essas funções são chamáveis pelo módulo JavaScript, por `postMessage` e (as
 
 ## Automação completa v1.2
 
-`automateProject(project)` roda a sequência inteira: auditar → uniformizar → auditar novamente → montar um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido. No site atual (versão 1.1 em desenvolvimento, build interno `labs44`, mesma versão dos pacotes desktop; a API continua `1.7.0` e o Worker publicado não mudou de comportamento, padrão KISS de um botão só) essa sequência roda por dentro do fluxo de tradução; não há um botão separado com esse nome.
+`automateProject(project)` roda a sequência inteira: auditar → uniformizar → auditar novamente → montar um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido. No site atual (versão 1.1 em desenvolvimento, build interno `labs65`; pacotes desktop seguem `labs44` até o fechamento; a API continua `1.7.0` e o Worker publicado não mudou de comportamento, padrão KISS de um botão só) essa sequência roda por dentro do fluxo de tradução; não há um botão separado com esse nome.
 
 
 ## Login nas IAs e automação de tradução v1.3

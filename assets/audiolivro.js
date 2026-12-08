@@ -4,7 +4,7 @@
 // MP3 real: TTS com a chave da pessoa (endpoint OpenAI-compatível
 // /audio/speech), gerado trecho a trecho e concatenado. speechSynthesis
 // do aparelho continua só para ouvir na tela (não é gravável).
-import { assertEgressUrl } from './qualidade.js?v=labs64';
+import { assertEgressUrl } from './qualidade.js?v=labs65';
 
 const clean = text => String(text || '')
   .replace(/<!--[\s\S]*?-->/g, '')

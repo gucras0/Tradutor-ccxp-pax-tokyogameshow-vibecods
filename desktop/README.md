@@ -1,8 +1,8 @@
 # Versões desktop: Linux, openSUSE/Fedora, Windows e macOS
 
-**Versão 1.1 em desenvolvimento** (build interno `labs44`, pacotes `1.1.0+labs44`) — não é versão final. Branch `main` é a 1.1 em desenvolvimento; branch `experimental` pode quebrar. Diário: [../docs/diario-de-desenvolvimento.md](../docs/diario-de-desenvolvimento.md).
+**Versão 1.1 em desenvolvimento** (site build interno `labs65`; pacotes `1.1.0+labs44`, remontados no fechamento) — não é versão final. Branch `main` é a 1.1 em desenvolvimento; branch `experimental` pode quebrar. Diário: [../docs/diario-de-desenvolvimento.md](../docs/diario-de-desenvolvimento.md).
 
-**Version 1.1 in development** (internal build `labs44`, packages `1.1.0+labs44`) — not a final version. The `main` branch is 1.1 in development; the `experimental` branch may break. Diary: [../docs/diario-de-desenvolvimento.md](../docs/diario-de-desenvolvimento.md).
+**Version 1.1 in development** (site internal build `labs65`; packages `1.1.0+labs44`, rebuilt at closing) — not a final version. The `main` branch is 1.1 in development; the `experimental` branch may break. Diary: [../docs/diario-de-desenvolvimento.md](../docs/diario-de-desenvolvimento.md).
 
 - **Linux (.deb, Synaptic/apt):** [`../linux/`](../linux/README.md)
 - **openSUSE/Fedora (.rpm):** [`../opensuse/`](../opensuse/README.md)
