@@ -1,3 +1,8 @@
+## labs56 — 08/12/2026
+
+- Revisão externa 4, 6 achados conferidos no código real e corrigidos: língua livre digitada em escrita não-latina sem (código) não some mais em silêncio — ganha código ASCII determinístico do nome (`x-...`), nome legível mandando no prompt. Divisória, relatório e marcadores do PDF único preservam acento (WinAnsi da Helvetica), travessão/aspas tipográficas mapeados; nome não-latino sai na fonte Unicode embutida quando ela cobre os caracteres, senão ancora no código da língua dito no log — nunca `?????`. "Mais opções" não fecha a cada re-render. Cancelar o seletor de arquivo não quebra nada nem derruba o vídeo atual; arrastar balão valida o índice. Se o `basico.js` falhar ao carregar, a tela mostra o erro em vez de botão morto. Rótulo de arquivo ancora o input (`position:relative`).
+- EN: external review 4 — non-Latin free language gets a deterministic hash code instead of silently vanishing; single-PDF dividers/report/bookmarks preserve WinAnsi accents with typographic mapping, non-Latin names use the embedded Unicode font when it truly covers them or anchor on the language code (said in the log, never `?????`); More-options stays open across re-renders; cancelling a file picker breaks nothing and keeps the current video; bubble drag validates its index; a failed basico.js load shows an error instead of a dead button; file label anchors its input.
+
 ## labs54 — 08/12/2026
 
 ## labs55 — 08/12/2026

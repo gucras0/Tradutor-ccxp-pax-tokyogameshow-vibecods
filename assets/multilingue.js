@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=labs55';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs55';
-import { createZip } from './zip.js?v=labs55';
+import { LANGUAGES } from './idioma.js?v=labs56';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=labs56';
+import { createZip } from './zip.js?v=labs56';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -458,6 +458,21 @@ export function searchLanguages(query = '', list = WORLD_LANGUAGES) {
 
 const slugify = text => normalizeSearch(text).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
+// Língua digitada em escrita não-latina (ex.: ߒߞߏ, ꦧꦱꦗꦮ) sem
+// (código): o slug sai vazio e ela sumia em silêncio (null). Código
+// ASCII determinístico do nome (FNV-1a -> base36): mesmo nome, mesmo
+// código, em qualquer aparelho; nome diferente, código diferente.
+// Não é código ISO inventado fingindo oficial: prefixo x- diz que é
+// âncora local, e o nome legível continua mandando no prompt.
+export const hashLang = name => {
+  let h = 0x811c9dc5;
+  for (const ch of String(name || '').normalize('NFC')) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'x-' + h.toString(36);
+};
+
 // Campo livre: qualquer língua, inclusive indígena pouco conhecida.
 // Aceita "nome", "código" ou "nome (código)". Se já está no catálogo
 // (código ou nome exato), devolve a do catálogo em vez de duplicar.
@@ -472,7 +487,7 @@ export function freeLanguage(text = '', list = WORLD_LANGUAGES) {
   const byName = list.find(l => normalizeSearch(l.ptName) === normalizeSearch(namePart) ||
     normalizeSearch(l.name) === normalizeSearch(namePart));
   if (byName && !codePart) return { ...byName, free: false };
-  const code = codePart || slugify(namePart);
+  const code = codePart || slugify(namePart) || (namePart ? hashLang(namePart) : '');
   if (!code) return null;
   return { code, name: namePart, ptName: namePart, enName: '', free: true };
 }
@@ -678,8 +693,22 @@ export function estimateSinglePdf({ pages = 0, languages = 0, fileBytes = 0, lig
       ? `${languages} línguas de um livro inteiro é arquivo gigante e pode estourar a memória do Android. O ZIP com um PDF por língua é mais seguro.`
       : '' };
 }
-const asciiSafe = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/[^\x20-\x7E]/g, '?');
+// Helvetica padrão do pdf-lib é WinAnsi: acento (á, ç, ã, é) ela
+// desenha — apagar acento era perda sem motivo. Só o que sai do
+// WinAnsi vira '?', com troca tipográfica antes: travessão/meia-risca
+// viram '-', aspas tipográficas viram aspas retas, reticências viram
+// '...', × vira 'x'; · (U+00B7) é WinAnsi e fica. Nome em escrita
+// não-latina não vira '?????' na divisória: ver buildSinglePdf
+// (fonte Unicode embutida quando cobre; senão o código é a âncora).
+export const winAnsiSafe = s => String(s || '').normalize('NFC')
+  .replace(/[\u2014\u2013]/g, '-').replace(/[\u201C\u201D]/g, '"')
+  .replace(/[\u2018\u2019]/g, "'").replace(/\u2026/g, '...')
+  .replace(/\u00D7/g, 'x').replace(/[\t\r]/g, ' ')
+  .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
+const asciiSafe = winAnsiSafe; // nome antigo, mesmo comportamento novo
+// Texto legível depois do WinAnsi? Nome não-latino vira só '?' e
+// espaço: aí quem ancora a divisória/marcador é o código da língua.
+export const winAnsiReadable = s => /[^?\s]/.test(winAnsiSafe(s));
 // Deixar bem leve, local: leve reescreve sem metadados; equilibrado/
 // bemleve renderiza página por página (renderPage injetado, com
 // tons de cinza opcional) e remonta em JPEG na qualidade do nível.
@@ -721,30 +750,78 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
 // sequência, relatório no fim e marcadores por língua. Página por
 // página na cópia; parar não perde as traduções prontas (quem chama
 // guarda donePdfs e oferece o ZIP).
-export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], report = '', onProgress, signal } = {}) {
+export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], report = '', onProgress, signal, fontkit, unicodeFonts } = {}) {
   if (!done.length) throw new Error('Nenhuma língua pronta para montar o PDF único.');
   const out = await pdfLib.PDFDocument.create();
   const font = await out.embedFont(pdfLib.StandardFonts.HelveticaBold);
   const font2 = await out.embedFont(pdfLib.StandardFonts.Helvetica);
+  // Fonte Unicode embutida (Noto via cdn.js + fontkit, já usados no
+  // projeto) só pra divisória/relatório com nome fora do WinAnsi, e
+  // só quando ela cobre os caracteres de verdade (characterSet do
+  // fontkit): Noto Sans não cobre CJK/javanês/nko — desenhar tofu
+  // fingindo nome seria pior que ancorar no código. Sem fonte ou sem
+  // cobertura, a divisória mostra o código legível (âncora) e o nome
+  // original continua no relatório/ZIP; limite dito no retorno.
+  let uniBold = null, uniRegular = null;
+  const coverage = new Map();
+  const coveredBy = (bytes, text) => {
+    try {
+      if (!coverage.has(bytes)) coverage.set(bytes, new Set((fontkit.default || fontkit).create(bytes).characterSet));
+      const set = coverage.get(bytes);
+      return [...String(text)].every(ch => set.has(ch.codePointAt(0)));
+    } catch { return false; }
+  };
+  if (fontkit && unicodeFonts?.bold && unicodeFonts?.regular) {
+    try {
+      out.registerFontkit(fontkit.default || fontkit);
+      uniBold = await out.embedFont(unicodeFonts.bold, { subset: true });
+      uniRegular = await out.embedFont(unicodeFonts.regular, { subset: true });
+    } catch { uniBold = uniRegular = null; }
+  }
+  const needsUni = text => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));
+  // Devolve {text, font} desenhável: WinAnsi na Helvetica, Unicode na
+  // Noto quando cobre, ou null (quem chama ancora no código).
+  const drawable = (text, bold) => {
+    if (!needsUni(text)) return { text: winAnsiSafe(text), font: bold ? font : font2 };
+    const bytes = bold ? unicodeFonts?.bold : unicodeFonts?.regular;
+    const uni = bold ? uniBold : uniRegular;
+    if (uni && coveredBy(bytes, text)) return { text: String(text).normalize('NFC'), font: uni };
+    return null;
+  };
   const marks = [];
+  const anchoredDividers = [];
   for (const { item, result } of done) {
     if (signal?.aborted) throw new Error('Parado por você. As traduções prontas ficam guardadas; baixe o ZIP.');
     const src = await pdfLib.PDFDocument.load(result.pdfBytes, { ignoreEncryption: true });
     const first = src.getPage(0)?.getSize() || { width: 595, height: 842 };
-    marks.push({ title: `${item.lang.ptName || item.lang.name} (${item.lang.code})`, pageIndex: out.getPageCount() });
+    const langName = item.lang.ptName || item.lang.name;
+    // Marcador: nome WinAnsi quando dá; nome não-latino sem leitura
+    // vira "código" (âncora), nunca "????? (código)".
+    marks.push({ title: winAnsiReadable(langName) ? `${winAnsiSafe(langName)} (${item.lang.code})` : String(item.lang.code),
+      pageIndex: out.getPageCount() });
     const div = out.addPage([first.width, first.height]);
-    div.drawText(asciiSafe(item.lang.ptName || item.lang.name), { x: 56, y: first.height - 140, size: 30, font });
-    div.drawText(asciiSafe(`(${item.lang.code})  ·  ${asciiSafe(bookName)}`), { x: 56, y: first.height - 180, size: 14, font: font2 });
+    const title = drawable(langName, true);
+    if (title) div.drawText(title.text, { x: 56, y: first.height - 140, size: 30, font: title.font });
+    else {
+      anchoredDividers.push(item.lang.code);
+      div.drawText(winAnsiSafe(item.lang.code), { x: 56, y: first.height - 140, size: 30, font });
+    }
+    const sub = drawable(`(${item.lang.code})  \u00B7  ${bookName}`, false)
+      || { text: winAnsiSafe(`(${item.lang.code})  \u00B7  ${bookName}`), font: font2 };
+    div.drawText(sub.text, { x: 56, y: first.height - 180, size: 14, font: sub.font });
     const copied = await out.copyPages(src, src.getPageIndices());
-    copied.forEach(p => out.addPage(p));
+    copied.forEach(pg => out.addPage(pg));
     try { onProgress?.({ lang: item.lang.code, pages: out.getPageCount() }); } catch {}
   }
-  // relatório no fim, texto simples paginado
+  // relatório no fim, texto simples paginado (acento preservado)
   const lines = String(report || '').split('\n');
   for (let i = 0; i < lines.length; i += 52) {
     const page = out.addPage([595, 842]);
-    lines.slice(i, i + 52).forEach((line, j) =>
-      page.drawText(asciiSafe(line).slice(0, 110), { x: 48, y: 790 - j * 14, size: 9, font: font2 }));
+    lines.slice(i, i + 52).forEach((line, j) => {
+      const d = drawable(line.slice(0, 110), false)
+        || { text: winAnsiSafe(line).slice(0, 110), font: font2 };
+      if (d.text) page.drawText(d.text, { x: 48, y: 790 - j * 14, size: 9, font: d.font });
+    });
   }
   marks.push({ title: 'Relatorio / Report', pageIndex: out.getPageCount() - Math.max(1, Math.ceil(lines.length / 52)) });
   // marcadores (outline) por língua, via objetos do catálogo
@@ -758,7 +835,7 @@ export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], re
       dest.push(out.getPage(m.pageIndex).ref);
       dest.push(PDFName.of('Fit'));
       const dict = PDFDict.withContext(ctx);
-      dict.set(PDFName.of('Title'), PDFString.of(asciiSafe(m.title)));
+      dict.set(PDFName.of('Title'), PDFString.of(winAnsiSafe(m.title)));
       dict.set(PDFName.of('Parent'), outlineRef);
       dict.set(PDFName.of('Dest'), dest);
       if (i > 0) dict.set(PDFName.of('Prev'), itemRefs[i - 1]);
@@ -775,5 +852,5 @@ export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], re
     out.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
   } catch { /* sem marcadores o PDF continua válido; divisórias ficam */ }
   const bytes = await out.save({ useObjectStreams: true });
-  return { bytes, pages: out.getPageCount(), bookmarks: marks.length };
+  return { bytes, pages: out.getPageCount(), bookmarks: marks.length, anchoredDividers };
 }
