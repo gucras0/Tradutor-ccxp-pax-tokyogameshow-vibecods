@@ -1,4 +1,4 @@
-// Integração final: voltar às 34 desliga o Google em
+// Integração final: voltar às 37 desliga o Google em
 // funcionalidades.html e os perfis de PDF ligam UI -> api -> layout,
 // com preflight guardado/mostrado. Sintético, sem rede nem dado real.
 // Rodar: node tests/integracao-perfis-pdf.test.mjs
@@ -9,7 +9,7 @@ const page = read('funcionalidades.html');
 const app = read('assets/app.js');
 const apiSrc = read('assets/api.js');
 
-// 1) funcionalidades: ramo das 34 desliga o Google antes de pintar o
+// 1) funcionalidades: ramo das 37 desliga o Google antes de pintar o
 // dicionário e respeita o reload (não pinta por cima do DOM reescrito).
 assert.match(page, /applyGoogleFallback,removeGoogleFallback\} from '\.\/assets\/idioma\.js/);
 const own = page.slice(page.indexOf('if(isOwnLanguage(code)){'));
@@ -17,7 +17,7 @@ assert.ok(own.indexOf('if(removeGoogleFallback().reloaded)return;') >= 0
   && own.indexOf('if(removeGoogleFallback().reloaded)return;') < own.indexOf('loadDictionary(code)'),
   'remove o Google (com reload respeitado) antes do dicionário próprio');
 assert.ok(page.indexOf('applyGoogleFallback(code)') > page.indexOf('}else{'),
-  'Google só no ramo fora das 34');
+  'Google só no ramo fora das 37');
 // Escolha guardada antes do possível reload: volta na mesma língua.
 assert.ok(page.indexOf('localStorage.setItem(LANGUAGE_STORAGE_KEY,code)')
   < page.indexOf('removeGoogleFallback()'), 'língua guardada antes do reload');
@@ -71,7 +71,7 @@ const files = await api.exportBookFormats(project, ['txt'],
   { profile: 'grafica', showCreditFooter: true });
 assert.equal(files.length, 1);
 
-// 4) Textos novos nas 34 línguas (paridade completa em
+// 4) Textos novos nas 37 línguas (paridade completa em
 // traducoes-completas; aqui as chaves novas e o guarani em segundo).
 const keys = JSON.parse(read('assets/i18n/keys.json'));
 const gn = JSON.parse(read('assets/i18n/gn.json'));
@@ -81,4 +81,4 @@ for (let i = 93; i <= 106; i++) {
   assert.ok(app.includes(keys[`y${i}`]) || ['ok'].includes(keys[`y${i}`]),
     `texto y${i} usado na UI`);
 }
-console.log('integracao-perfis-pdf ok — Google desligado nas 34, perfis UI->api->layout, preflight, y93-y106');
+console.log('integracao-perfis-pdf ok — Google desligado nas 37, perfis UI->api->layout, preflight, y93-y106');

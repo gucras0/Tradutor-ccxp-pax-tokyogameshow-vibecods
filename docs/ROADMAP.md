@@ -4,7 +4,7 @@
 
 - Site publicado no GitHub Pages, em duas skins ligadas pelo **botão da união soviética** dentro do próprio aplicativo: com historinha e sem historinha, explicando cada função direto + roadmap; apertar de novo volta, sem perder estado nem música.
 - Sem barra de botões no topo: Traduzir e Aprender moram no menu inicial, cada botão no seu menu e com explicação.
-- Tradução própria em 34 línguas, abertura de cerca de 2 KB, suíte de testes verde.
+- Tradução própria em 37 línguas, abertura de cerca de 2 KB, suíte de testes verde.
 - Nenhum ticket aberto na última verificação (07/12/2026).
 
 ## Como usar, passo a passo

@@ -2,10 +2,10 @@
 // sem história): entra no idioma do sistema/navegador, o seletor troca e
 // a escolha fica guardada no aparelho. O botão da união soviética leva o
 // idioma junto (?lang=), para a outra versão abrir na mesma língua.
-// Tradução própria do site, nas 34 línguas dos READMEs: dicionário nosso
+// Tradução própria do site, nas 37 línguas dos READMEs: dicionário nosso
 // em assets/i18n/<código>.json, carregado sob demanda, funciona offline
-// depois de guardado. Só se o idioma fugir das 34 é que entra o Google
-// Tradutor, como reserva para esse caso — nunca nas 34.
+// depois de guardado. Só se o idioma fugir das 37 é que entra o Google
+// Tradutor, como reserva para esse caso — nunca nas 37.
 export const LANGUAGE_STORAGE_KEY='tradutor-idioma';
 export const LANGUAGES=[
  {code:'pt-BR',name:'português brasileiro',label:'Selecione seu idioma'},
@@ -42,6 +42,9 @@ export const LANGUAGES=[
  {code:'pl',name:'Polski',label:'Wybierz swój język'},
  {code:'nl',name:'Nederlands',label:'Kies je taal'},
  {code:'he',name:'עברית',label:'בחירת השפה שלך'},
+ {code:'tup',name:'Tupi (tupinambá)',label:'Eiporavo nde ñe\'ẽ'},
+ {code:'sux',name:'Eme-ĝir15 (sumério)',label:'eme-zu šu-ti'},
+ {code:'ms',name:'Bahasa Melayu',label:'Pilih bahasa anda'},
 ];
 const byCode=new Map(LANGUAGES.map(l=>[l.code,l]));
 export function normalizeLanguage(tag){
@@ -64,10 +67,10 @@ const fallbackCode=candidate=>{
 export function detectLanguage({search='',stored=null,languages=[]}={}){
  let fromUrl=null;
  try{fromUrl=new URLSearchParams(search).get('lang')}catch{}
- // ?lang= explícito manda, inclusive fora das 34 (reserva Google).
+ // ?lang= explícito manda, inclusive fora das 37 (reserva Google).
  if(fromUrl)return normalizeLanguage(fromUrl)||fallbackCode(fromUrl)||'pt-BR';
- // Escolha guardada e sistema: primeiro qualquer uma das 34 (tradução
- // própria); Google só se nenhuma das línguas da pessoa estiver nas 34.
+ // Escolha guardada e sistema: primeiro qualquer uma das 37 (tradução
+ // própria); Google só se nenhuma das línguas da pessoa estiver nas 37.
  for(const candidate of [stored,...languages]){
   const code=normalizeLanguage(candidate);
   if(code)return code;
@@ -89,7 +92,7 @@ export const isRtlCode=code=>['he','ar','fa','ur'].includes(code.slice(0,2));
 // das páginas: dicionário vazio, texto original. Falha de rede/offline
 // sem cache: volta vazio e a página fica em português, sem quebrar.
 const dictionaries=new Map();
-export async function loadDictionary(code,{base='assets/i18n/',version='impressao1',fetchFn=fetch}={}){
+export async function loadDictionary(code,{base='assets/i18n/',version='linguas37',fetchFn=fetch}={}){
  if(code==='pt-BR')return {};
  if(dictionaries.has(code))return dictionaries.get(code);
  try{
@@ -103,7 +106,7 @@ export async function loadDictionary(code,{base='assets/i18n/',version='impressa
 // pt→tradução inteiro — botão, ajuda, placeholder e status estático,
 // não só os rótulos principais. Carregada uma vez, sob demanda.
 let sourceLabels=null;
-export async function loadSourceLabels({base='assets/i18n/',version='impressao1',fetchFn=fetch}={}){
+export async function loadSourceLabels({base='assets/i18n/',version='linguas37',fetchFn=fetch}={}){
  if(sourceLabels)return sourceLabels;
  try{
   const res=await fetchFn(`${base}keys.json?v=${version}`);
@@ -170,7 +173,7 @@ export function translateDom(root,ptMap){
  }
 }
 
-// Volta para uma das 34 depois do Google: desliga e remove o widget
+// Volta para uma das 37 depois do Google: desliga e remove o widget
 // (script, iframe/banner, container, classes e cookie googtrans).
 // Se ele já traduziu a página, o texto foi reescrito no DOM (embrulhado
 // em <font>) e não há original guardado para restaurar à mão — remover
@@ -213,7 +216,7 @@ export function removeGoogleFallback({doc=document,loc=location}={}){
  if(reloaded)loc.reload();
  return {removed:true,reloaded,wasTranslated};
 }
-// Reserva fora das 34: Google Tradutor da página, só para idioma que
+// Reserva fora das 37: Google Tradutor da página, só para idioma que
 // não tem dicionário próprio. Nas 34 ele nunca é chamado — e se estava
 // ligado de uma língua anterior, é desligado/removido aqui.
 export function applyGoogleFallback(code,{doc=document,loc=location}={}){

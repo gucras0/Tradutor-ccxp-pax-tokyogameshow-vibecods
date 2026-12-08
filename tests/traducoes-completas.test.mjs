@@ -6,7 +6,7 @@ import { LANGUAGES } from '../assets/idioma.js';
 assert.deepEqual(LANGUAGES.slice(0, 3).map(l => l.code), ['pt-BR', 'gn', 'en']);
 
 // Interface inteira traduzida: fonte pt com as chaves novas (x*) e
-// cada uma das outras 33 línguas com exatamente as mesmas chaves,
+// cada uma das outras 36 línguas com exatamente as mesmas chaves,
 // sem vazio e sem copiar o português (nome próprio à parte).
 const keys = JSON.parse(readFileSync(new URL('../assets/i18n/keys.json', import.meta.url), 'utf8'));
 const xKeys = Object.keys(keys).filter(k => /^[xy]\d+$/.test(k));
@@ -32,5 +32,5 @@ assert.match(app, /loadSourceLabels/);
 assert.match(app, /\{\.\.\.PT_LABELS,\.\.\.source\}/);
 assert.match(idioma, /keys\.json\?v=\$\{version\}/);
 assert.match(idioma, /\['placeholder','title','aria-label','alt'\]/);
-assert.ok(sw.includes('assets/i18n/keys.json?v=impressao1'), 'SW guarda a fonte pt para offline');
-console.log(`traduções completas ok — ${Object.keys(keys).length} chaves × 34 línguas, guarani em segundo`);
+assert.ok(sw.includes('assets/i18n/keys.json?v=linguas37'), 'SW guarda a fonte pt para offline');
+console.log(`traduções completas ok — ${Object.keys(keys).length} chaves × 37 línguas, guarani em segundo`);

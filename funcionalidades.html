@@ -139,7 +139,7 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 </ul></section>
 <section id="roadmap"><h2 data-i18n="f82">Roadmap — onde estamos e para onde vamos</h2>
 <ul>
-<li data-i18n="f83">Estado atual (07/12/2026): site publicado no GitHub Pages, duas versões ligadas pelo botão da união soviética, tradução própria em 34 línguas, abertura de cerca de 2 KB, suíte de testes verde e nenhum ticket aberto na última verificação.</li>
+<li data-i18n="f83">Estado atual (07/12/2026): site publicado no GitHub Pages, duas versões ligadas pelo botão da união soviética, tradução própria em 37 línguas, abertura de cerca de 2 KB, suíte de testes verde e nenhum ticket aberto na última verificação.</li>
 <li data-i18n="f84">Agora: teste da comunidade no Android — livro pequeno com chave nova, uma página de mangá ou comic, uma legenda, Aprender com o livro, música rolando sem parar e menus sem cobrir o texto.</li>
 <li data-i18n="f85">Tickets: achou defeito, abra um ticket no GitHub contando o aparelho, o que apertou e o que aconteceu. Defeito confirmado vira correção; nada é postado sem aprovação.</li>
 <li data-i18n="f86">Próximo, conforme o teste: corrigir o que a comunidade achar e fechar o que ficar pendente, sem invenção nova por enquanto.</li>
@@ -164,9 +164,9 @@ main>h1,main>p{background:#fff;border:1px solid #d8cfba;border-radius:16px;paddi
 // Mesma regra da versão com história: entra no idioma do
 // sistema/navegador (ou no ?lang= do botão da união soviética, ou na
 // escolha guardada), seletor troca e guarda, e o botão leva o idioma
-// de volta. Nas 34 línguas, tradução própria do site (dicionário em
-// assets/i18n); só fora das 34 entra o Google Tradutor como reserva.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=impressao1';
+// de volta. Nas 37 línguas, tradução própria do site (dicionário em
+// assets/i18n); só fora das 37 entra o Google Tradutor como reserva.
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,applyGoogleFallback,removeGoogleFallback} from './assets/idioma.js?v=linguas37';
 const sel=document.getElementById('language');
 sel.innerHTML=LANGUAGES.map(l=>`<option data-lang="${l.code}" value="${l.name}">${l.name}</option>`).join('');
 const originals=new Map();
@@ -184,7 +184,7 @@ async function applyLanguage(code,{save=false}={}){
  document.getElementById('uniao-link').href=`index.html?lang=${code}`;
  if(save)try{localStorage.setItem(LANGUAGE_STORAGE_KEY,code)}catch{}
  if(isOwnLanguage(code)){
-  // Voltou às 34 com o Google ligado de uma língua anterior? Desliga/
+  // Voltou às 37 com o Google ligado de uma língua anterior? Desliga/
   // remove o widget; se ele já reescreveu o DOM, removeGoogleFallback
   // recarrega uma vez (escolha já guardada acima, ?lang= segue na URL)
   // e não pintamos o dicionário por cima do texto reescrito.
@@ -199,7 +199,7 @@ async function applyLanguage(code,{save=false}={}){
   if(dict.soviet)uniao.textContent=dict.soviet;
  }else{
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.innerHTML=originals.get(el)});
-  applyGoogleFallback(code); // fora das 34: reserva, só nesse caso
+  applyGoogleFallback(code); // fora das 37: reserva, só nesse caso
  }
 }
 sel.onchange=e=>applyLanguage(e.target.selectedOptions[0]?.dataset.lang||'pt-BR',{save:true});

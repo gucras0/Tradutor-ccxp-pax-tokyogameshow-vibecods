@@ -1,16 +1,16 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS} from './providers.js?v=impressao1';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=impressao1';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=impressao1';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=impressao1';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=impressao1';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=impressao1';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=impressao1';
+import {AI_PROVIDERS} from './providers.js?v=linguas37';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=linguas37';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=linguas37';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=linguas37';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=linguas37';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=linguas37';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=linguas37';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=impressao1`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=linguas37`);
 const $=id=>document.getElementById(id);
 // O index é só a abertura (~2 KB): música, seletor de língua, créditos e
 // sugestões de língua nascem aqui, quando o app carrega sob demanda.
@@ -144,7 +144,7 @@ const scenes=[
 ];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 // Conteúdo do livro da pessoa não é interface: notranslate + translate=no
-// para nem o dicionário próprio nem o Google (fora das 34) mexerem nele.
+// para nem o dicionário próprio nem o Google (fora das 37) mexerem nele.
 const noTranslate=node=>{node.classList.add('notranslate');node.setAttribute('translate','no');return node};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 const plural=(n,singular,pluralForm)=>n===1?singular:pluralForm; // concordância de número nas mensagens
@@ -269,7 +269,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=impressao1')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=linguas37')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -1627,8 +1627,8 @@ $('back').onclick=()=>go(state.scene-1);
 $('next').onclick=()=>state.scene===4?start():go(state.scene+1);
 // Idioma: entra no idioma do sistema/navegador (ou no ?lang= do botão
 // da união soviética, ou na escolha guardada) e aplica de verdade.
-// Nas 34 línguas, tradução própria do site (dicionário em assets/i18n);
-// só fora das 34 entra o Google Tradutor como reserva. O seletor
+// Nas 37 línguas, tradução própria do site (dicionário em assets/i18n);
+// só fora das 37 entra o Google Tradutor como reserva. O seletor
 // continua: trocar guarda a escolha neste aparelho.
 const PT_LABELS={"next": "Próxima página", "back": "Voltar", "lucky": "Estou com sorte", "startLearn": "Começar a aprender", "login": "Já fiz login, continuar", "statistics": "Estatísticas", "bandSite": "Website da banda", "privacy": "Privacidade (LGPD)", "playlist": "Playlist no Spotify", "soviet": "botão da união soviética", "typeLearn": "Aprender com o livro", "typeBook": "Livro de RPG", "typeManga": "Mangá", "typeComic": "Comic (quadrinhos)", "typeSubs": "Legendas", "uploads": "Uploads", "translate": "Traduzir", "reference": "Referência", "remove": "Tirar", "delete": "Apagar", "listenScreen": "Ouvir esta tela", "stopVoice": "Parar a voz", "saveOffline": "Guardar para usar offline", "exportAll": "Exportar tudo deste aparelho", "deleteAll": "Apagar tudo deste aparelho", "continueWhere": "Continuar de onde parou", "examMode": "Modo prova", "reviewNow": "Revisar agora", "askCitation": "Perguntar com citação", "check": "Conferir", "nextStep": "Próximo passo", "finish": "Terminar", "hint": "Pedir uma dica", "exampleBook": "Exemplo do próprio livro", "summaryPage": "Resumo de 1 página do passo atual", "listen": "Ouvir", "pause": "Pausar", "resume": "Continuar", "prevChapter": "Capítulo anterior", "nextChapter": "Próximo capítulo", "stop": "Parar", "exportMemory": "Exportar memória", "deleteMemory": "Apagar memória", "exportGraph": "Exportar grafo", "deleteGraph": "Apagar grafo", "saveEdit": "Salvar edição", "addNote": "Adicionar anotação", "deleteNote": "Apagar nota", "sendNotes": "Enviar notas para a IA corrigir de uma vez", "consult": "Consultar", "downloadDict": "Baixar dicionário (.md)", "printOpen": "Abrir para imprimir", "downloadProject": "Baixar projeto (.json)", "saveReference": "Guardar como referência verificável", "useReference": "Usar como referência", "saveReferences": "Guardar referências atuais", "exportLibrary": "Exportar biblioteca", "exportObsidian": "Exportar cofre Obsidian (.zip)", "exportReport": "Exportar relatório visual (HTML)", "storySkin": "skin com historinha"};
 let ptMap={};
@@ -1660,7 +1660,7 @@ async function applyLanguage(code,{save=false}={}){
  const uniao=$('uniao-link');if(uniao)uniao.href=`funcionalidades.html?lang=${code}`;
  if(save)try{localStorage.setItem(LANGUAGE_STORAGE_KEY,code)}catch{}
  if(isOwnLanguage(code)){
-  // Veio de língua fora das 34 com o Google ligado? Desliga/remove o
+  // Veio de língua fora das 37 com o Google ligado? Desliga/remove o
   // widget; se ele já reescreveu o DOM, removeGoogleFallback recarrega
   // uma vez (escolha já guardada acima) e não pintamos por cima.
   if(removeGoogleFallback().reloaded)return;
@@ -1673,7 +1673,7 @@ async function applyLanguage(code,{save=false}={}){
   paintLanguage();
  }else{
   dict={};ptMap={};paintLanguage();
-  applyGoogleFallback(code); // fora das 34: reserva, só nesse caso
+  applyGoogleFallback(code); // fora das 37: reserva, só nesse caso
  }
 }
 $('language').onchange=e=>{

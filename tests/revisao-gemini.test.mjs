@@ -9,7 +9,7 @@ import {
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
-// ---------- 1) Google widget: voltar às 34 desliga/remove ----------
+// ---------- 1) Google widget: voltar às 37 desliga/remove ----------
 // DOM falso mínimo: só o que removeGoogleFallback/applyGoogleFallback usam.
 function fakePage({ translated = false, cookie = '', junk = [], hash = '' } = {}) {
   const classes = new Set(translated ? ['translated-ltr'] : []);
@@ -65,7 +65,7 @@ function fakePage({ translated = false, cookie = '', junk = [], hash = '' } = {}
   assert.equal(page.doc.body.style.top, '');
   assert.equal(page.loc.replaced, '/?lang=gn');
 }
-// applyGoogleFallback numa das 34 desliga o que estava ligado; fora, liga.
+// applyGoogleFallback numa das 37 desliga o que estava ligado; fora, liga.
 {
   const page = fakePage({ translated: true, cookie: 'googtrans=/pt/ca' });
   assert.equal(applyGoogleFallback('gn', page), false);
@@ -77,7 +77,7 @@ function fakePage({ translated = false, cookie = '', junk = [], hash = '' } = {}
   assert.equal(script.id, 'google-translate-script');
   assert.match(script.src, /translate\.google\.com/);
 }
-// app.js: volta às 34 desliga antes de pintar; escolha já guardada.
+// app.js: volta às 37 desliga antes de pintar; escolha já guardada.
 assert.match(read('assets/app.js'), /if\(removeGoogleFallback\(\)\.reloaded\)return;/);
 
 // ---------- 2) notranslate no livro + printHtml lang dinâmico ----------

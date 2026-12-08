@@ -44,7 +44,7 @@ const app = readFileSync('assets/app.js', 'utf8');
 assert.ok(app.includes("'gemini','claude','chatgpt','watson','nvidia','muse'"), 'NVIDIA no seletor da primeira página');
 assert.ok(!/localStorage[^;]*apiKey/.test(app), 'chave fora do localStorage');
 
-// Lista de provedores com NVIDIA nas 34 línguas e nos 34 READMEs.
+// Lista de provedores com NVIDIA nas 37 línguas e nos 37 READMEs.
 for (const code of ['keys', 'en', 'gn', 'he']) {
   const dict = JSON.parse(readFileSync(`assets/i18n/${code}.json`, 'utf8'));
   assert.ok(dict.f69.includes('IBM Watson, NVIDIA'), `f69 com NVIDIA em ${code}`);
@@ -52,4 +52,4 @@ for (const code of ['keys', 'en', 'gn', 'he']) {
 assert.ok(readFileSync('README.md', 'utf8').includes('IBM Watson, NVIDIA'));
 assert.ok(readFileSync('README.gn.md', 'utf8').includes('IBM Watson, NVIDIA'));
 
-console.log('nvidia ok — endpoint, modelo, max_tokens, erros explicados, seletor KISS, 34 línguas');
+console.log('nvidia ok — endpoint, modelo, max_tokens, erros explicados, seletor KISS, 37 línguas');

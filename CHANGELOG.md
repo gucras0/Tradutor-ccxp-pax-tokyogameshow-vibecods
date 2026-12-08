@@ -1,5 +1,12 @@
 # Alterações e versões — Tradutor de Livros RPG
 
+## 07/12/2026 — 37 línguas: tupi, sumério e malaio
+
+- **Três línguas novas na interface inteira:** **tupi (tupinambá, `tup`)**, **sumério (`sux`, em transliteração latina — eme-ĝir15)** e **malaio (`ms`, Bahasa Melayu)** entram no seletor das duas versões, com dicionário próprio completo (660 chaves, guarani continua em segundo, inglês em terceiro) e pré-cache offline. O Google Tradutor continua só reserva fora das 37.
+- **READMEs nas 37 línguas**, paridade mantida, manifesto traduzido nas novas e intacto nas antigas; navegação com tupi, sumério e malaio no fim.
+- **Termos modernos honestos:** tupi e sumério não têm palavra antiga para PDF, chave de API ou mangá — os textos usam compostos descritivos transparentes das raízes das línguas (kuatia, dub, inim…), sempre do mesmo jeito, sem fingir que são termos atestados. Nome próprio e formato (PDF, CBZ, Markdown ZIP) ficam como são.
+- Cache `linguas37`, SW v69.
+
 ## 07/12/2026 — Revisão Gemini + impressão de verdade (perfis, preflight, OCR escaneado)
 
 - **Google Tradutor desliga ao voltar às 34:** quem escolheu língua fora das 34 (widget do Google carregado) e volta para uma das 34 não fica com o widget traduzindo por cima. O widget, scripts, iframes, banner, classes e cookie `googtrans` são removidos; se ele já tinha reescrito o texto da página, recarrega uma vez só nessa troca, com a língua já guardada, sem loop. Vale nas duas versões (funcional e sem história). Google continua só reserva fora das 34.

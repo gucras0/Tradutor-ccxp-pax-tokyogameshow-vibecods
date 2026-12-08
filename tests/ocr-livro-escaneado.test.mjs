@@ -79,7 +79,7 @@ assert.match(manga, /export async function ocrScannedPdfPages/);
 assert.match(manga, /tessedit_pageseg_mode: '3'/, 'segmentação de página de livro, não de balão');
 assert.match(manga, /'por\+eng'/, 'língua automática no livro não usa o jpn+eng do mangá');
 
-// Textos novos nas 34 línguas, guarani em segundo, chaves em paridade.
+// Textos novos nas 37 línguas, guarani em segundo, chaves em paridade.
 const keys = JSON.parse(readFileSync(new URL('../assets/i18n/keys.json', import.meta.url), 'utf8'));
 for (let i = 85; i <= 92; i++) assert.ok(keys[`y${i}`]?.trim(), `keys.y${i}`);
 assert.match(keys.y85, /desligado por padrão/);
@@ -89,4 +89,4 @@ for (let i = 85; i <= 92; i++) {
   assert.deepEqual([...gn[`y${i}`].matchAll(/\{\d+\}/g)].map(m => m[0]),
     [...keys[`y${i}`].matchAll(/\{\d+\}/g)].map(m => m[0]), `gn.y${i} placeholders`);
 }
-console.log('ocr-livro-escaneado ok — detecção, OCR opcional página a página, marcado p/ revisão, 34 línguas');
+console.log('ocr-livro-escaneado ok — detecção, OCR opcional página a página, marcado p/ revisão, 37 línguas');
