@@ -35,6 +35,19 @@ export function stripProviderHint(raw=''){
   const m=k.match(/^(cerebras|sambanova|github|cloudflare|huggingface|mistral|watson):(.+)$/i);
   return m?{provider:m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }
+
+// Servidor local colado no campo (Ollama, LM Studio, LAN): a URL é
+// o endpoint, não uma chave. Normaliza pra /v1/chat/completions
+// quando a pessoa cola só a raiz ou /v1. '' = padrão do provedor.
+export function localEndpoint(raw=''){
+  const k=String(raw||'').trim();
+  if(!/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(k))return '';
+  const base=k.replace(/\/+$/,'');
+  if(/\/chat\/completions$/i.test(base))return base;
+  if(/\/v1$/i.test(base))return base+'/chat/completions';
+  return base+'/v1/chat/completions';
+}
+
 export function detectProvider(raw=''){
   const {provider:hint,key:k}=stripProviderHint(raw);
   if(hint)return hint;

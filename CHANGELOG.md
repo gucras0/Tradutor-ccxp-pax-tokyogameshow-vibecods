@@ -1,4 +1,10 @@
-## ?v=labs20 — Tradução primeiro, resto opcional ON/OFF (08/12/2026)
+## ?v=labs21 — noKey, URL local, progresso, revisor (08/12/2026)
+
+- Ollama/LM Studio/LAN: colar `ollama` ou a URL local no campo único guarda o endereço como endpoint (não como chave), sem Authorization; vale pra aluna, professora (inclusive no loop verificar-corrigir), testar chave e Aprender.
+- Barra de progresso do topo só aparece traduzindo ou com % — aviso comum não mostra barra zerada.
+- Revisor sem projeto avisa pra traduzir/carregar primeiro, sem inventar miolo/capa de 100 páginas.
+
+## ?v=labs21 — Tradução primeiro, resto opcional ON/OFF (08/12/2026)
 
 - O site funciona e a tradução vem primeiro: IA Labs/experimental (partida voxel, Golly, stream) começa OFF a cada abertura, mesmo colando a API; só liga no ON/OFF. Música da banda e capas de fundo ganharam ON/OFF próprio nos créditos (escolha guardada no aparelho). Escola de agentes, skin com historinha e estatísticas já eram opcionais.
 - Botão **Parar tradução** no progresso do topo: cancela a chamada em andamento (AbortController) em livro, mangá e legenda; as partes prontas ficam guardadas para continuar depois.

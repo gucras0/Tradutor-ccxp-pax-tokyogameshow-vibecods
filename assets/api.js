@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs20';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs20';
-import { createZip, bytesToBase64 } from './zip.js?v=labs20';
-import { exportDocument } from './exportar.js?v=labs20';
-import { splitChapters } from './audiolivro.js?v=labs20';
-import { AI_PROVIDERS } from './providers.js?v=labs20';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs20';
-import { srdSearchLinks } from './srd.js?v=labs20';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs21';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs21';
+import { createZip, bytesToBase64 } from './zip.js?v=labs21';
+import { exportDocument } from './exportar.js?v=labs21';
+import { splitChapters } from './audiolivro.js?v=labs21';
+import { AI_PROVIDERS } from './providers.js?v=labs21';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs21';
+import { srdSearchLinks } from './srd.js?v=labs21';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1257,8 +1257,8 @@ export async function verifyFixLoop(project, options = {}) {
     // Escola de agentes: a aluna (provider/apiKey) traduziu; quem
     // corrige no loop é a professora (options.teacher), se ligada.
     // Sem escola, a mesma IA corrige — comportamento de sempre.
-    const fixer = options.teacher?.provider && options.teacher?.apiKey ? options.teacher : options;
-    if (!fixer.provider || !fixer.apiKey) break;
+    const fixer = options.teacher?.provider && (options.teacher?.apiKey || AI_PROVIDERS[options.teacher.provider]?.noKey) ? options.teacher : options;
+    if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) break;
     let improved = 0;
     for (const item of failing) {
       const part = project.parts[item.index];
@@ -1318,8 +1318,25 @@ export async function automateTranslation(project, options = {}) {
       const part = parts[index];
       try {
         options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo' });
-        const prompt = buildPrompt(part, project.glossary || [], options);
-        const translation = await translateWithProvider(providerCallOptions(options, null, prompt));
+        // Truncou (MAX_TOKENS): fatia só esta parte ao meio e tenta
+        // de novo, em vez de parar o livro inteiro. 429 com chave de
+        // reserva (options.alternate) gira pra ela uma vez.
+        const translateChunk = async (source, depth = 0) => {
+          const prompt = buildPrompt({ ...part, source }, project.glossary || [], options);
+          try { return await translateWithProvider(providerCallOptions(options, null, prompt)); }
+          catch (error) {
+            if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
+              return translateWithProvider(providerCallOptions({ ...options, ...options.alternate, alternate: null }, null, prompt));
+            if (error?.code !== 'truncated' || depth >= 3) throw error;
+            const paras = source.split(/\n{2,}/);
+            if (paras.length < 2) throw error;
+            const mid = Math.ceil(paras.length / 2);
+            const a = await translateChunk(paras.slice(0, mid).join('\n\n'), depth + 1);
+            const b = await translateChunk(paras.slice(mid).join('\n\n'), depth + 1);
+            return a.trim() + '\n\n' + b.trim();
+          }
+        };
+        const translation = await translateChunk(part.source);
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
         const saved = setTranslation(project, index, translation);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };

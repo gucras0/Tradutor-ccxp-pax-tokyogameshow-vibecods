@@ -6,7 +6,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 const app = fs.readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 const start = app.slice(app.indexOf('async function startLearn()'), app.indexOf('function renderLearnCard()'));
-assert.ok(start.includes("if(!state.apiKey&&!state.localAsk)"), 'IA local sem chave também começa');
+assert.ok(start.includes("if(!state.apiKey&&!state.localAsk&&!AI_PROVIDERS[state.provider]?.noKey)"), 'IA local sem chave também começa');
 assert.ok(start.includes('showStatus('), 'aviso visível com rolagem até ele');
 assert.ok(!start.includes("state.status='Para aprender"), 'sem aviso escondido fora da tela');
 assert.ok(start.includes('Falta o tema: escreva o que você quer aprender no cartão Aprender abaixo'), 'sem tema explica onde escrever');
