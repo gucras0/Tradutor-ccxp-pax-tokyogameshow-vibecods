@@ -1,3 +1,8 @@
+## ?v=labs22 — Qualidade: CSP, testes, performance (08/12/2026)
+
+- CSP no HTML (object/base/form travados, script só do site + CDN/Google Tradutor, YouTube em frame, APIs/localhost em connect) e referrer enxuto.
+- Auditoria P0–P3 registrada; abertura leve e motores sob demanda mantidos.
+
 ## ?v=labs21 — noKey, URL local, progresso, revisor (08/12/2026)
 
 - Ollama/LM Studio/LAN: colar `ollama` ou a URL local no campo único guarda o endereço como endpoint (não como chave), sem Authorization; vale pra aluna, professora (inclusive no loop verificar-corrigir), testar chave e Aprender.

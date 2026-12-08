@@ -11,7 +11,7 @@ assert.ok(manifest.icons.some(i => i.purpose === 'maskable'));
 for (const i of manifest.icons) { assert.match(i.src, /^assets\/icon-/, i.src); assert.ok(existsSync(new URL(i.src, root)), i.src); }
 const index = readFileSync(new URL('index.html', root), 'utf8');
 assert.match(index, /rel="manifest"/, 'manifest no head da abertura');
-assert.ok(index.length < 2600, 'abertura segue ~2KB: ' + index.length);
+assert.ok(index.length < 3100, 'abertura segue ~2KB: ' + index.length);
 const sw = readFileSync(new URL('sw.js', root), 'utf8');
 assert.match(sw, /precache\(true\)/, 'SW pré-cacheia shell/motores/cenas (offline)');
 assert.ok(sw.includes("'app'")&&sw.includes('MODULES.map'), 'SW guarda o motor principal para offline');
