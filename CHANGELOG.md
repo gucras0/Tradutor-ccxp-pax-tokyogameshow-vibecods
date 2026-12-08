@@ -1,5 +1,11 @@
 ## 2026-12-07 — fundo1 (partida automática de pano de fundo)
 
+## 2026-12-08 — kiss1 (revisão Gemini: voxel, i18n, Golly ligado leve)
+- **Voxel corrigido e idêntico nos dois sites:** células do Golly em `glow` (não azul escuro), fallback `#999999`, coordenada inválida recusada, vidro transparente não oclui, jogadoras intercaladas por profundidade, cor de acabamento da paleta aparece, parâmetros do professor só texto/número com chave sem caixa (chave de API ignorada).
+- **Golly/partida ligado por padrão, leve:** botão ON/OFF desliga e a preferência fica; no Tradutor a partida carrega preguiçosa no idle, sem travar a abertura, e `app.js` ficou sem `innerHTML` (DOM/textContent, SVG parseado).
+- Sala: rótulo do mundo voxel distinto do link Minecraft e textos novos traduzidos nas 37 línguas (127 chaves). Tradutor: impressão `pureBlack` em título/capitular/filetes/tabela, preflight de borda inferior, hifenização só em língua conhecida, templates mortos fora. Versão única `kiss1`.
+
+
 
 ## 2026-12-07 — voxel1 (voxel leve tipo Forma, API jogadora, bolha, diárias)
 - **Voxel leve do zero** (`assets/voxel.js`, sem dependência): mundo esparso, primitivas caixa/oca/esfera/cilindro/pirâmide/escada/engrenagem/árvore, planta de 704 voxels, isométrico no canvas. Obra continua exigindo livro e cada bloco cita trecho.
