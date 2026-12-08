@@ -670,5 +670,7 @@
  "y115": "Isometrik (peta)",
  "y116": "Lalat (terbang)",
  "y117": "Tutorial: mengajarkan cara bermain",
- "y118": "Uji beban"
+ "y118": "Uji beban",
+ "learnMore": "Pelajari lebih lanjut",
+ "gollyExplain": "Each pasted API becomes a player: its code is the user and the seed (hash) of the voxel world. The Golly Bot is a light cellular automaton (Game of Life B3/S23, imitating Golly): cells are born and die by a simple rule over the work. On by default, light, and spends no key; turn it off with ON/OFF. The side chat and stream are local staging from the book."
 }

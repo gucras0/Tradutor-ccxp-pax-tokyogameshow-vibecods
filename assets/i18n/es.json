@@ -670,5 +670,7 @@
  "y115": "Isométrico (mapa)",
  "y116": "Mosca (volando)",
  "y117": "Tutorial: enseñar a jugar",
- "y118": "Prueba de carga"
+ "y118": "Prueba de carga",
+ "learnMore": "Saber más",
+ "gollyExplain": "Cada API pegada se vuelve jugadora: su código es el usuario y la semilla (hash) del mundo voxel. El Bot Golly es un autómata celular ligero (Game of Life B3/S23, imitando a Golly): las células nacen y mueren por una regla simple sobre la obra. Encendido por defecto, ligero y sin gastar la clave; apágalo con ON/OFF. El chat y el stream laterales son puesta en escena local desde el libro."
 }

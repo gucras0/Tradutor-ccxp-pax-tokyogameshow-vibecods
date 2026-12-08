@@ -670,5 +670,7 @@
  "y115": "I-isometric (imephu)",
  "y116": "Impukane (ibhabhayo)",
  "y117": "Isifundo: fundisa indlela yokudlala",
- "y118": "Uvavanyo lomthwalo"
+ "y118": "Uvavanyo lomthwalo",
+ "learnMore": "Funda ngakumbi",
+ "gollyExplain": "Each pasted API becomes a player: its code is the user and the seed (hash) of the voxel world. The Golly Bot is a light cellular automaton (Game of Life B3/S23, imitating Golly): cells are born and die by a simple rule over the work. On by default, light, and spends no key; turn it off with ON/OFF. The side chat and stream are local staging from the book."
 }

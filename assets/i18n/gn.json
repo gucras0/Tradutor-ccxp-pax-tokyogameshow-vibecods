@@ -670,5 +670,7 @@
  "y115": "Mapa isométrico",
  "y116": "Mberu (ovevéva)",
  "y117": "Mbo'epy: mbo'e mba'éichapa oñembosarái",
- "y118": "Pohýi ñeha'ã"
+ "y118": "Pohýi ñeha'ã",
+ "learnMore": "Eikuaa hetave",
+ "gollyExplain": "API oñembojehe'a va'ekue peteĩteĩ oiko ñembosaráiha: ikódigo ha'e usuario ha voxel mundo ra'ỹi (hash). Bot Golly ha'e autómata celular vevúi (Game of Life B3/S23, Golly ra'anga): célula kuéra heñói ha omano tembiapo ári regla simple rupi. Oñepyrũ hendýva, vevúi, ndoiporuí clave; embogue ON/OFF rupive. Ñomongeta ha stream ykére ha'e encenación local aranduka guive."
 }

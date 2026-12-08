@@ -670,5 +670,7 @@
  "y115": "Peteĩ reko-anga (yby anga)",
  "y116": "Mba'e'í-pepo (ovevéba)",
  "y117": "Mbo'e-ñembosarái reko: mbo'e mba'eîxapa oñembosarái",
- "y118": "Pohýi-ñeha'ã reko (pohýi ñeha'ã)"
+ "y118": "Pohýi-ñeha'ã reko (pohýi ñeha'ã)",
+ "learnMore": "Eikuaa hetave",
+ "gollyExplain": "Each pasted API becomes a player: its code is the user and the seed (hash) of the voxel world. The Golly Bot is a light cellular automaton (Game of Life B3/S23, imitating Golly): cells are born and die by a simple rule over the work. On by default, light, and spends no key; turn it off with ON/OFF. The side chat and stream are local staging from the book."
 }

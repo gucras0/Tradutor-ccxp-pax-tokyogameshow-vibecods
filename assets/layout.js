@@ -164,14 +164,17 @@ export function toVisualOrder(text = '') {
   }
   return segments.reverse().map(seg => seg.rtl ? [...seg.text].reverse().join('') : seg.text).join('');
 }
+// Só os idiomas com regra de hifenização conhecida; desconhecido
+// (fr/de/tupi/ja/...) devolve null e a hifenização é pulada — nunca
+// aplicar padrão de português a outra língua.
 export function langCode(language = '') {
-  const l = String(language).toLowerCase();
+  const l = String(language ?? '').toLowerCase();
   if (/hebra|עברית|hebrew|^he\b/.test(l)) return 'he';
   if (/portug|pt\b|brasil/.test(l)) return 'pt';
   if (/espa|spanish|castel|es\b/.test(l)) return 'es';
   if (/guarani|avañe|avañe'ẽ|^gn\b/.test(l)) return 'gn';
   if (/ingl|english|en\b/.test(l)) return 'en';
-  return 'pt';
+  return null;
 }
 const VOWELS = 'aeiouáéíóúâêôãõàèìòùäëïöüæœ';
 // Guarani: só hifeniza onde é seguro — nunca parte dígrafo (ch, mb,
@@ -212,7 +215,9 @@ function guaraniHyphenationPoints(word) {
   return points;
 }
 export function hyphenationPoints(word, language = 'pt') {
-  if (language === 'gn' || /guarani/i.test(String(language))) return guaraniHyphenationPoints(word);
+  const code = langCode(language);
+  if (!code || code === 'he') return []; // desconhecido/hebraico: não hifeniza
+  if (code === 'gn') return guaraniHyphenationPoints(word);
   const w = String(word).toLowerCase().replace(/[^a-záéíóúâêôãõàèìòùäëïöüçñ]/gi, '');
   if (w.length < 6 || /[\u0590-\u05ff]/.test(word)) return []; // hebraico não hifeniza assim
   const points = [];
@@ -223,7 +228,7 @@ export function hyphenationPoints(word, language = 'pt') {
     // inseparável (li-vro, a-brir), vogal+vogal hiato (sa-úde) em pt/es.
     if (isV(before) && !isV(at) && isV(after)) points.push(i);
     else if (!isV(before) && 'lr'.includes(at) && isV(after) && 'bcdfgptv'.includes(before)) points.push(i - 1 >= 2 ? i - 1 : i);
-    else if (language !== 'en' && isV(before) && isV(at) && !'iu'.includes(at)) points.push(i);
+    else if (code !== 'en' && isV(before) && isV(at) && !'iu'.includes(at)) points.push(i);
     else if (!isV(before) && !isV(at) && isV(after) && before !== at) points.push(i);
   }
   return [...new Set(points)].filter(i => i >= 2 && i <= w.length - 3).sort((a, b) => a - b);
@@ -240,8 +245,9 @@ export function wrapLines(text, maxWidth, measure, options = {}) {
       // Não coube: tenta hifenizar a palavra no fim da linha (livro real
       // hifeniza; sem isso a coluna justificada abre buracos).
       let placedWord = false;
-      if (options.hyphenate !== false) {
-        const points = hyphenationPoints(word, langCode(options.language));
+      const code = langCode(options.language);
+      if (options.hyphenate !== false && code) {
+        const points = hyphenationPoints(word, code);
         for (const point of [...points].reverse()) {
           const head = `${line} ${word.slice(0, point)}-`;
           if (measure(head) <= maxWidth) {
@@ -421,8 +427,9 @@ export function wrapInlineRuns(runs, widthForLine, measureRun, options = {}) {
       }
       // Não coube: hifeniza a palavra no fim da linha, como wrapLines.
       let placed = false;
-      if (options.hyphenate !== false) {
-        const points = hyphenationPoints(wordPlain(w), langCode(options.language));
+      const code = langCode(options.language);
+      if (options.hyphenate !== false && code) {
+        const points = hyphenationPoints(wordPlain(w), code);
         for (const point of [...points].reverse()) {
           const [head, tail] = splitWord(w, point);
           const headWidth = wordWidth(head) + measureRun('-', head.fragments[head.fragments.length - 1] || {});
@@ -858,8 +865,6 @@ export const TEMPLATES = {
   'livro-3-colunas': { columns: 3, marginRatio: 0.06, maxFont: 9.5 },
   'caixa': { columns: 1, marginRatio: 0.08, maxFont: 10, blockScale: { box: 1.05 } },
   'tabela': { columns: 1, marginRatio: 0.06, maxFont: 10, blockScale: { table: 1 } },
-  'fatura': { columns: 1, marginRatio: 0.08, maxFont: 10.5, blockScale: { table: 0.95, heading: 1.2 } },
-  'contrato': { columns: 1, marginRatio: 0.11, maxFont: 11, blockScale: { paragraph: 1.02 } },
   'balao': { kind: 'balao' },
   'legenda': { kind: 'legenda', maxChars: 42, maxLines: 2 }
 };
@@ -1021,7 +1026,8 @@ export function preflightFromPlan(doc, built, options = {}) {
       marginProblem = true;
     }
     const outside = entry.layout.placed.filter(l => l.text
-      && (l.x < -0.5 || l.x + (l.width || 0) > entry.page.width + 0.5 || l.y > entry.page.height));
+      && (l.x < -0.5 || l.x + (l.width || 0) > entry.page.width + 0.5
+        || l.y + (l.size || 0) > entry.page.height + 0.5));
     if (outside.length) {
       add('margens', 'erro', `Página física ${entry.physicalIndex + 1}: ${outside.length} ${outside.length === 1 ? 'linha' : 'linhas'} fora do trim.`, entry.physicalIndex + 1);
       marginProblem = true;
@@ -1083,7 +1089,13 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const { PDFDocument, StandardFonts, rgb, grayscale, PDFName, PDFString, PDFArray, PDFDict, PDFNumber } = pdfLib;
   const print = normalizePrintOptions(options);
   // Miolo em preto puro (grayscale 0), sem rich black de 4 chapas.
-  const bodyColor = print.pureBlack ? (grayscale ? grayscale(0) : rgb(0, 0, 0)) : rgb(0.08, 0.06, 0.04);
+  // Vale p/ tudo que o motor desenha: corpo, título, capitular, filete
+  // e grade de tabela. Não há opção explícita de cor em options; a
+  // page.headingColor é detectada do original, então o pureBlack vence
+  // ela (com pureBlack:false ela volta a ser respeitada).
+  const pureBlackColor = grayscale ? grayscale(0) : rgb(0, 0, 0);
+  const bodyColor = print.pureBlack ? pureBlackColor : rgb(0.08, 0.06, 0.04);
+  const accentColor = print.pureBlack ? pureBlackColor : rgb(0.45, 0.08, 0.08);
   const pdf = await PDFDocument.create();
   // Metadados de livro de verdade (título/autor/assunto/língua).
   try {
@@ -1093,7 +1105,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     pdf.setKeywords(options.keywords || ['tradução', 'RPG', 'livro']);
     pdf.setProducer('Tradutor de Livros RPG');
     pdf.setCreator('Tradutor de Livros RPG');
-    if (options.language || doc.pages[0]?.language) pdf.setLanguage(langCode(options.language || doc.pages[0].language));
+    const docLang = langCode(options.language || doc.pages[0]?.language);
+    if (docLang) pdf.setLanguage(docLang);
   } catch { /* metadado é bônus */ }
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -1311,7 +1324,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     const drawLine = line => {
       const headingRgb = page.headingColor?.length >= 3
         ? rgb(page.headingColor[0], page.headingColor[1], page.headingColor[2]) : rgb(0.45, 0.08, 0.08);
-      const color = line.type === 'heading' ? headingRgb : bodyColor;
+      const color = line.type === 'heading'
+        ? (print.pureBlack ? pureBlackColor : headingRgb) : bodyColor;
       const runs = line.runs?.length ? line.runs
         : [{ text: line.text, bold: line.bold, italic: line.type === 'box' }];
       const naturalW = runs.reduce((n, r) => n + measure(r.text, line.size, r.bold, r.italic), 0);
@@ -1360,7 +1374,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         const capEntry = fonts.bold;
         const capFont = capEntry.coverage?.has(line.dropCap.codePointAt(0)) ? capEntry.font : serifBold;
         pdfPage.drawText(safeText(line.dropCap), { x: X(line.x), y: Y(line.y + capSize - line.size * 0.55),
-          size: capSize, font: capFont, color: rgb(0.45, 0.08, 0.08) });
+          size: capSize, font: capFont, color: accentColor });
       }
     };
     for (const line of layout.placed) {
@@ -1368,7 +1382,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         const w = line.width || layout.columnWidth;
         pdfPage.drawLine({ start: { x: X(line.x ?? layout.marginLeft), y: Y(line.y) },
           end: { x: X((line.x ?? layout.marginLeft) + w), y: Y(line.y) },
-          color: rgb(0.45, 0.08, 0.08), thickness: 0.8 });
+          color: accentColor, thickness: 0.8 });
         continue;
       }
       if (!line.text) continue;
@@ -1410,16 +1424,17 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       const yBottom = Math.max(...tableLines.map(l => l.y + l.size)) + 3;
       try {
         pdfPage.drawRectangle({ x: X(x0), y: Y(yBottom), width: x1 - x0, height: yBottom - yTop,
-          borderColor: rgb(0.45, 0.35, 0.25), borderWidth: 0.7 });
+          borderColor: print.pureBlack ? pureBlackColor : rgb(0.45, 0.35, 0.25), borderWidth: 0.7 });
         let gx = x0;
         for (const w of widths.slice(0, -1)) {
           gx += w;
           pdfPage.drawLine({ start: { x: X(gx), y: Y(yTop) }, end: { x: X(gx), y: Y(yBottom) },
-            color: rgb(0.65, 0.55, 0.45), thickness: 0.5 });
+            color: print.pureBlack ? pureBlackColor : rgb(0.65, 0.55, 0.45), thickness: 0.5 });
         }
         for (const l of tableLines.slice(1)) {
           const gy = Y(l.y - 2);
-          pdfPage.drawLine({ start: { x: X(x0), y: gy }, end: { x: X(x1), y: gy }, color: rgb(0.75, 0.65, 0.55), thickness: 0.4 });
+          pdfPage.drawLine({ start: { x: X(x0), y: gy }, end: { x: X(x1), y: gy },
+            color: print.pureBlack ? pureBlackColor : rgb(0.75, 0.65, 0.55), thickness: 0.4 });
         }
       } catch { /* grade é enfeite, nunca derruba */ }
     }
@@ -1459,7 +1474,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       let noteY = layout.margin + 16 + (layout.footnotes.length - 1) * noteSize * 1.5;
       pdfPage.drawLine({ start: { x: X(layout.marginLeft), y: oy + noteY + noteSize * 1.6 },
         end: { x: X(layout.marginLeft + layout.columnWidth * 0.45), y: oy + noteY + noteSize * 1.6 },
-        color: rgb(0.45, 0.35, 0.25), thickness: 0.6 });
+        color: print.pureBlack ? pureBlackColor : rgb(0.45, 0.35, 0.25), thickness: 0.6 });
       for (const note of layout.footnotes) {
         const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${safeText(stripInline(note.text))}`;
         pdfPage.drawText(label.slice(0, 150), { x: X(layout.marginLeft), y: oy + noteY, size: noteSize,
