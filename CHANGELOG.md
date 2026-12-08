@@ -1,3 +1,7 @@
+## ?v=labs23 — Bilíngue, grafia tupi/sumério, memória (08/12/2026)
+
+- Memória e glossário casam grafia NFC/NFD e apóstrofo reto/curvo: tupi/guarani (î, ỹ, ') e sumério (ĝ, š, à) não perdem o termo nem o trecho do par bilíngue por diferença de codificação.
+
 ## ?v=labs22 — Qualidade: CSP, testes, performance (08/12/2026)
 
 - CSP no HTML (object/base/form travados, script só do site + CDN/Google Tradutor, YouTube em frame, APIs/localhost em connect) e referrer enxuto.

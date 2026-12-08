@@ -3,7 +3,9 @@
 // zero servidor, zero KV. Limpar os dados do site apaga: exportar guarda.
 export const TM_FORMAT='tradutor-memoria-traducao-v1';
 const DB='tradutor-memoria',STORES=['segmentos','estado'];
-export const normalizeText=s=>String(s||'').replace(/\s+/g,' ').trim().toLowerCase();
+// Grafia: NFC + apóstrofo reto — tupi/guarani (î, ỹ, ') e sumério
+// (ĝ, š, à) casam na memória mesmo se o arquivo vier em NFD ou com ’.
+export const normalizeText=s=>String(s||'').normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
 export function segmentId(source,target=''){let h=5381;const s=target+'\n'+normalizeText(source);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'seg-'+h.toString(36)+'-'+s.length}
 const paragraphs=t=>String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(x=>x&&!/^<!-- página \d+ -->$/.test(x));
 export function segmentsFromProject(project,target=''){

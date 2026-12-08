@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs22';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs22';
-import { createZip, bytesToBase64 } from './zip.js?v=labs22';
-import { exportDocument } from './exportar.js?v=labs22';
-import { splitChapters } from './audiolivro.js?v=labs22';
-import { AI_PROVIDERS } from './providers.js?v=labs22';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs22';
-import { srdSearchLinks } from './srd.js?v=labs22';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs23';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs23';
+import { createZip, bytesToBase64 } from './zip.js?v=labs23';
+import { exportDocument } from './exportar.js?v=labs23';
+import { splitChapters } from './audiolivro.js?v=labs23';
+import { AI_PROVIDERS } from './providers.js?v=labs23';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs23';
+import { srdSearchLinks } from './srd.js?v=labs23';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -27,14 +27,14 @@ function escapeRegExp(text) {
 }
 const WORD_CHAR = /[\p{L}\p{N}_]/u;
 export function termPattern(term, flags = 'iu') {
-  const text = String(term || '').trim();
+  const text = String(term || '').normalize('NFC').replace(/[’‘]/g,"'").trim();
   const body = escapeRegExp(text).replace(/\s+/g, '\\s+');
   const before = text && WORD_CHAR.test(text[0]) ? '(?<![\\p{L}\\p{N}_])' : '';
   const after = text && WORD_CHAR.test(text[text.length - 1]) ? '(?![\\p{L}\\p{N}_])' : '';
   return new RegExp(`${before}${body}${after}`, flags.includes('u') ? flags : flags + 'u');
 }
 export function containsTerm(text, term) {
-  return !!String(term || '').trim() && termPattern(term).test(String(text || ''));
+  return !!String(term || '').trim() && termPattern(term).test(String(text || '').normalize('NFC').replace(/[’‘]/g,"'"));
 }
 function countTerm(text, term) {
   if (!String(term || '').trim()) return 0;
