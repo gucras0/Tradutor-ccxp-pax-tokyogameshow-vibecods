@@ -187,3 +187,11 @@ MIT。见 [LICENSE](LICENSE)。
 - [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
+## 🙏 致谢所咨询的人工智能
+
+- Muse (Meta)
+- Gemini · Google AI (Google)
+- Claude (Anthropic)
+- ChatGPT (OpenAI)
+- NVIDIA AI (NVIDIA)

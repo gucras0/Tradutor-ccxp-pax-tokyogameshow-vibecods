@@ -185,3 +185,11 @@ A jazz band that makes CARNAVAL music and RPG LET'S PLAY coloring books — a ma
 <sub>RouteNote: Amazon Music · Tidal · Boomplay · Pandora · Napster · KKBOX · FLO · Claro Música · Melon · Bugs! · AWA · NetEase · Kuack Media · JioSaavn · iHeartRadio · Nuuday · Tencent (QQ Music, Kugou, Kuwo, JOOX) · Vibe · LINE MUSIC · CapCut · SoundCloud · TikTok · Facebook · Shazam · Resso · Zing MP3 · Kanjian</sub>
 
 </div>
+
+## 🙏 Acknowledgements to the AIs consulted
+
+- Muse (Meta)
+- Gemini · Google AI (Google)
+- Claude (Anthropic)
+- ChatGPT (OpenAI)
+- NVIDIA AI (NVIDIA)

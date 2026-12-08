@@ -187,3 +187,11 @@ Nar jazz, CARNAVAL nar, dub sig7 RPG LET'S PLAY dù — mangá har DriveThruRPG-
 - [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
+## 🙏 Šu-gi4 IA šu-bal-aka-ne
+
+- Muse (Meta)
+- Gemini · Google AI (Google)
+- Claude (Anthropic)
+- ChatGPT (OpenAI)
+- NVIDIA AI (NVIDIA)

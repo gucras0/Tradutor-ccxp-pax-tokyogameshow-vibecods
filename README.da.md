@@ -187,3 +187,11 @@ Jazzband, der laver CARNAVAL-musik og RPG LET'S PLAY-malebøger — mangaserie p
 - [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
+## 🙏 Tak til de konsulterede AI'er
+
+- Muse (Meta)
+- Gemini · Google AI (Google)
+- Claude (Anthropic)
+- ChatGPT (OpenAI)
+- NVIDIA AI (NVIDIA)

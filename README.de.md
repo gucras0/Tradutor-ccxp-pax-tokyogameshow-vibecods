@@ -185,3 +185,11 @@ Eine Jazzband, die KARNEVALSMUSIK und RPG-Ausmalbücher LET'S PLAY macht — ein
 <sub>RouteNote: Amazon Music · Tidal · Boomplay · Pandora · Napster · KKBOX · FLO · Claro Música · Melon · Bugs! · AWA · NetEase · Kuack Media · JioSaavn · iHeartRadio · Nuuday · Tencent (QQ Music, Kugou, Kuwo, JOOX) · Vibe · LINE MUSIC · CapCut · SoundCloud · TikTok · Facebook · Shazam · Resso · Zing MP3 · Kanjian</sub>
 
 </div>
+
+## 🙏 Dank an die konsultierten KIs
+
+- Muse (Meta)
+- Gemini · Google AI (Google)
+- Claude (Anthropic)
+- ChatGPT (OpenAI)
+- NVIDIA AI (NVIDIA)

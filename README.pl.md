@@ -187,3 +187,11 @@ Zespół jazzowy, który robi muzykę CARNAVAL i kolorowanki RPG LET'S PLAY — 
 - [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
+## 🙏 Podziękowania dla konsultowanych SI
+
+- Muse (Meta)
+- Gemini · Google AI (Google)
+- Claude (Anthropic)
+- ChatGPT (OpenAI)
+- NVIDIA AI (NVIDIA)

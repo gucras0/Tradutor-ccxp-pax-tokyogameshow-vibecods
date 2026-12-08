@@ -187,3 +187,11 @@ Iqembu le-jazz elenza umculo we-CARNAVAL nezincwadi zokufaka umbala ze-RPG LET'S
 - [x] Fase 6 ✓ offline · tabelas · miolo · capa · revisor · cognatos
 
 - [x] EleutherAI Minetester (RL · Minetest): https://blog.eleuther.ai/minetester-intro/ — reward relay · lockstep · headless replay (IA Labs, OFF)
+
+## 🙏 Ukubonga kuma-AI okuxoxiwe nawo
+
+- Muse (Meta)
+- Gemini · Google AI (Google)
+- Claude (Anthropic)
+- ChatGPT (OpenAI)
+- NVIDIA AI (NVIDIA)

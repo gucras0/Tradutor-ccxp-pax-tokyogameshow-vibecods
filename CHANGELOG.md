@@ -1,3 +1,9 @@
+## Agradecimentos às IAs consultadas (08/12/2026)
+
+- **Obrigado a todas as IAs consultadas** nas revisões e consultas do projeto: Muse (Meta), Gemini e Google AI (Google), Claude (Anthropic), ChatGPT (OpenAI) e a IA da NVIDIA (NVIDIA).
+- Agradecimento registrado nos READMEs das 37 línguas (seção 🙏 no fim de cada um), sem mexer no manifesto.
+- Sem mudança no site: versão continua `labs41`.
+
 ## Windows, macOS e Linux (.deb) — versões desktop (08/12/2026)
 
 - **Pacote .deb publicado no GitHub** em `linux/`: `tradutor-livros-rpg_1.0.0+labs41_all.deb` (em base64 em partes, com `SHA256SUMS`), instalável pelo Synaptic (Arquivo → Adicionar pacotes baixados) ou `sudo apt install ./...deb` em Debian/Ubuntu/Mint.
