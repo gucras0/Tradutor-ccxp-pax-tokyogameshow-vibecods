@@ -52,7 +52,9 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
       if (res.ok || res.type === 'opaque') {
         const c = res.clone();
-        caches.open(RUNTIME).then(x => x.put(e.request, c)).catch(() => {});
+        // waitUntil: sem ele o SW pode ser suspenso após responder e
+        // o put nunca acontecer.
+        e.waitUntil(caches.open(RUNTIME).then(x => x.put(e.request, c)).catch(() => {}));
       }
       return res;
     })));
@@ -64,7 +66,7 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(e.request).then(res => {
     if (res.ok && res.status === 200) {
       const c = res.clone();
-      caches.open(CACHE).then(x => x.put(e.request, c)).catch(() => {});
+      e.waitUntil(caches.open(CACHE).then(x => x.put(e.request, c)).catch(() => {}));
     }
     return res;
   }).catch(async () =>

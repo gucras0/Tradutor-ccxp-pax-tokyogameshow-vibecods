@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=api-fix1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=api-fix1';
-import { createZip, bytesToBase64 } from './zip.js?v=api-fix1';
-import { exportDocument } from './exportar.js?v=api-fix1';
-import { splitChapters } from './audiolivro.js?v=api-fix1';
-import { AI_PROVIDERS } from './providers.js?v=api-fix1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=api-fix1';
-import { srdSearchLinks } from './srd.js?v=api-fix1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=api-fix2';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=api-fix2';
+import { createZip, bytesToBase64 } from './zip.js?v=api-fix2';
+import { exportDocument } from './exportar.js?v=api-fix2';
+import { splitChapters } from './audiolivro.js?v=api-fix2';
+import { AI_PROVIDERS } from './providers.js?v=api-fix2';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=api-fix2';
+import { srdSearchLinks } from './srd.js?v=api-fix2';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -247,7 +247,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   // fontes de todas as páginas, que era o que estourava a memória no
   // Android ao subir livro de referência grande só pra ler o glossário.
   const pdf = await pdfjsLib.getDocument({ data, fontExtraProperties: !textOnly, disableFontFace: textOnly }).promise;
-  const pages = [], pageSizes = [], layoutPages = [], warnings = [];
+  const pages = [], pageSizes = [], layoutPages = [], warnings = [], pagesWithoutArt = [];
   const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
   try {
   for (let number = 1; number <= pdf.numPages; number++) {
@@ -293,7 +293,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
           if (!artWarned) { artWarned = true; warnings.push('Arte do livro passou do orçamento de memória do aparelho: parte da arte não foi guardada para recolocar (o texto traduz inteiro).'); }
         } else artBytes += image.bytes.length;
       }
-      if (!images.length) warnings.push(`Página ${number}: nenhuma arte embutida extraída.`);
+      if (!images.length) pagesWithoutArt.push(number); // resumo único no fim, não um aviso por página
       layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, boxes, fonts, fontFiles, tableColumnWidths: detectTableWidths(items, viewport.width),
         margins: detectMargins(items, viewport.width, viewport.height),
         headingColor: detectHeadingColor(items), number });
@@ -303,6 +303,8 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
     if (number % 10 === 0) await new Promise(r => setTimeout(r, 0)); // respiro pro GC no Android
   }
   } finally { await pdf.destroy().catch(() => {}); }
+  if (pagesWithoutArt.length) warnings.push(
+    `${pagesWithoutArt.length} ${pagesWithoutArt.length === 1 ? 'página sem arte embutida extraída' : 'páginas sem arte embutida extraída'} (${pagesWithoutArt.slice(0, 12).join(', ')}${pagesWithoutArt.length > 12 ? ', …' : ''}) — página só de texto não tem arte para recolocar; nada a fazer.`);
   const scannedPages = scannedPageNumbers(pages, textOnly ? null : layoutPages);
   if (scannedPages.length) warnings.push(
     `${scannedPages.length} ${scannedPages.length === 1 ? 'página escaneada/só imagem' : 'páginas escaneadas/só imagem'} sem texto extraível (${scannedPages.slice(0, 12).join(', ')}${scannedPages.length > 12 ? ', …' : ''}): OCR opcional, desligado por padrão — ligue em Mais opções para reconhecer o texto página a página.`);
@@ -405,20 +407,52 @@ export async function extractPageArt(pdfjsLib, page, viewport) {
   }
   return { images, boxes: boxes.slice(0, 80), textColors };
 }
+// Pixels do PDF.js -> RGBA. kind 1 = GRAYSCALE_1BPP: 1 bit por pixel,
+// empacotado por linha (stride ceil(width/8), bit mais significativo
+// primeiro, bit ligado = branco). Ler 1 byte por pixel apagava tudo
+// depois do primeiro oitavo da imagem. Se o buffer vier desempa-
+// cotado (1 byte por pixel), respeita esse formato também.
+export function pdfImagePixelsToRgba(image) {
+  const { width, height, data, kind } = image || {};
+  if (!width || !height || !data) return null;
+  const rgba = new Uint8ClampedArray(width * height * 4);
+  if (kind === 3) { // RGBA_32BPP
+    rgba.set(data.subarray(0, rgba.length));
+  } else if (kind === 2) { // RGB_24BPP
+    for (let i = 0; i < width * height; i++) {
+      rgba.set(data.subarray(i * 3, i * 3 + 3), i * 4);
+      rgba[i * 4 + 3] = 255;
+    }
+  } else if (data.length >= width * height) { // cinza desempacotado
+    for (let i = 0; i < width * height; i++) {
+      const v = data[i] ?? 255;
+      rgba.set([v, v, v, 255], i * 4);
+    }
+  } else { // GRAYSCALE_1BPP empacotado
+    const stride = Math.ceil(width / 8);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const byte = data[y * stride + (x >> 3)] ?? 0xff;
+        const v = (byte & (0x80 >> (x & 7))) ? 255 : 0;
+        const i = y * width + x;
+        rgba.set([v, v, v, 255], i * 4);
+      }
+    }
+  }
+  return rgba;
+}
 async function imageToPngBytes(image) {
-  if (typeof document === 'undefined' || !image.data) return null;
-  const { width, height, data, kind } = image;
+  if (typeof document === 'undefined' || (!image.data && !image.bitmap)) return null;
+  const { width, height, kind } = image;
   const canvas = document.createElement('canvas');
   canvas.width = width; canvas.height = height;
   const ctx = canvas.getContext('2d');
-  const rgba = ctx.createImageData(width, height);
-  const channels = kind === 3 ? 4 : kind === 2 ? 3 : 1; // RGBA_32BPP / RGB_24BPP / GRAYSCALE_1BPP aprox.
-  for (let i = 0; i < width * height; i++) {
-    if (channels === 4) rgba.data.set(data.subarray(i * 4, i * 4 + 4), i * 4);
-    else if (channels === 3) { rgba.data.set(data.subarray(i * 3, i * 3 + 3), i * 4); rgba.data[i * 4 + 3] = 255; }
-    else { const v = data[i] ?? 255; rgba.data.set([v, v, v, 255], i * 4); }
+  if (image.bitmap) ctx.drawImage(image.bitmap, 0, 0);
+  else {
+    const rgba = ctx.createImageData(width, height);
+    rgba.data.set(pdfImagePixelsToRgba(image));
+    ctx.putImageData(rgba, 0, 0);
   }
-  ctx.putImageData(rgba, 0, 0);
   // Arte guardada pra recolocar não precisa de resolução cheia nem PNG:
   // teto de 1400px e JPEG (sem alfa) corta a memória retida por página.
   const scale = Math.min(1, 1400 / Math.max(width, height));
@@ -429,7 +463,7 @@ async function imageToPngBytes(image) {
     out.getContext('2d').drawImage(canvas, 0, 0, out.width, out.height);
     canvas.width = canvas.height = 0;
   }
-  const format = channels === 4 ? 'png' : 'jpg';
+  const format = kind === 3 || image.bitmap ? 'png' : 'jpg';
   const blob = await new Promise(resolve => out.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', 0.82));
   out.width = out.height = 0;
   return blob ? { bytes: new Uint8Array(await blob.arrayBuffer()), format } : null;
@@ -798,7 +832,10 @@ export function automateProject(project) {
 // O resto (timeout, retry, fetch de teste) é da chamada e continua.
 export function providerCallOptions(base = {}, override = {}, prompt) {
   const { provider, apiKey, model, endpoint, projectId, teacher, ...call } = base || {};
-  const own = override && override.provider && override.apiKey ? override : base;
+  // Professora sem chave (local/keyless) também é professora: basta
+  // declarar o provider. Exigir apiKey fazia ela cair calada na
+  // config da aluna (modelo/endpoint/chave alheios).
+  const own = override && override.provider ? override : base;
   return {
     ...call,
     provider: own?.provider,
