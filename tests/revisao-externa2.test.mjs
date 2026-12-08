@@ -48,3 +48,12 @@ assert.match(api, /páginas sem arte embutida extraída/);
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 assert.equal((sw.match(/e\.waitUntil\(caches\.open\(/g) || []).length, 2, 'dois puts com waitUntil');
 console.log('revisao-externa2 OK');
+
+// --- abertura: CSS antes do JS, import com catch, keydown aquece ---
+const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+assert.match(index, /await loadCss\(\);/, 'CSS carrega antes de importar o app');
+assert.ok(index.indexOf('await loadCss()') < index.indexOf("import('./assets/app.js"), 'ordem CSS -> JS');
+assert.match(index, /catch\{started=false;/, 'falha no import libera tentar de novo');
+assert.match(index, /Não carregou\. Confira a conexão/, 'falha mostra mensagem, não tela morta');
+assert.match(index, /\['pointerdown','keydown'\]\.forEach/, 'keydown aquece igual ao toque');
+console.log('abertura-css-catch-keydown OK');

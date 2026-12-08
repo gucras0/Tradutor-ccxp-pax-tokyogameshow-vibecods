@@ -6,7 +6,8 @@
 - **Aviso de arte resumido:** página sem arte embutida não gera mais um aviso por página (livro de 200 páginas = 200 avisos). Vira um resumo único com a contagem e as primeiras páginas.
 - **Professora sem chave (local/keyless) respeitada:** `providerCallOptions` exigia provider **e** apiKey da professora; sem chave, caía calado na config da aluna (modelo, endpoint e chave alheios). Agora basta declarar o provider — cada IA usa só o que é dela.
 - **Service worker com `waitUntil` no cache:** a gravação no cache (mesma origem e CDN) entra no `waitUntil` do evento fetch; sem isso o navegador podia suspender o SW logo após responder e o `put` nunca acontecer.
-- Cache `api-fix2`, teste novo `revisao-externa2.test.mjs`.
+- **Abertura sem tela morta:** o CSS carrega antes de importar o JS (sem piscada de layout), falha no `import` mostra mensagem e libera o botão Começar para tentar de novo (`started=false`, antes ficava travado), e teclado (`keydown`) aquece o carregamento igual ao toque.
+- Cache `api-fix3`, teste novo `revisao-externa2.test.mjs`.
 
 ## 07/12/2026 — Robustez do api.js: palavra inteira, professora sem vazamento, timeout/retry, truncamento, offline
 
