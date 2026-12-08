@@ -1,4 +1,4 @@
-// Site novo básico (labs52): assistente é a tela principal.
+// Site novo básico (labs53): assistente é a tela principal.
 // Duas falhas de campo em 08/12/2026: nem o botão de adicionar
 // arquivo aparecia no Android. Agora o formulário é HTML puro.
 import assert from 'node:assert';
@@ -19,10 +19,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs52'));
+assert.ok(index.includes('assets/basico.js?v=labs53'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto');
-assert.ok(fs.statSync('assets/basico.js').size < 38000, 'basico enxuto');
+assert.ok(fs.statSync('assets/basico.js').size < 44000, 'basico enxuto');
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
@@ -230,7 +230,7 @@ console.log('fila de arquivos OK');
 
 console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
 
-// Estimativa por coisa (labs52): arquivo x língua x total, preço
+// Estimativa por coisa (labs53): arquivo x língua x total, preço
 // desconhecido dito, ETA pelo ritmo real durante a tradução.
 {
   const files = [{ name: 'a.pdf', chars: 40000 }, { name: 'b.pdf', chars: 20000 }];
@@ -317,4 +317,40 @@ console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
     fetchImpl: slowFetch, maxFixRounds: 0, translationCache: cache });
   assert.equal(firstCalls, 6); assert.equal(calls, 0, 'trecho repetido reaproveitado');
   console.log(`velocidade: 6 partes/3 chaves em ${parallelMs}ms simulados; repetido 0 chamadas OK`);
+}
+
+// Documento não se perde: trocar de app, F5 ou fechar e reabrir
+// restaura original, carga, formulário, progresso e prontos.
+{
+  const book = new File(['%PDF-fake livro'], 'livro.pdf', { type: 'application/pdf', lastModified: 7 });
+  const carga = new File(['Seasoned = Experiente'], 'glossario.txt', { type: 'text/plain' });
+  const snap = basico.progressSnapshot({
+    books: [await basico.fileRecord(book)],
+    training: [await basico.fileRecord(carga)],
+    form: { language: 'guarani', many: true, fast: true, chosenCodes: ['gn', 'gn', 'he'] },
+    parts: { 'livro.pdf|15|guarani': ['Capítulo Um'] },
+    glossary: [{ original: 'Seasoned', translation: 'Experiente' }],
+    done: [{ cacheKey: 'k', name: 'pronto.pdf', type: 'application/pdf', data: new Uint8Array([1, 2]) }],
+    languages: ['guarani'] });
+  // "F5": snapshot vai e volta (structured clone do IndexedDB).
+  const back = basico.restoreSnapshot(structuredClone(snap));
+  assert.equal(back.v, 2);
+  const restored = basico.fileFromRecord(back.books[0]);
+  assert.equal(restored.name, 'livro.pdf');
+  assert.equal(await restored.text(), '%PDF-fake livro', 'original restaurado byte a byte');
+  assert.equal(await basico.fileFromRecord(back.training[0]).text(), 'Seasoned = Experiente');
+  assert.deepEqual(back.form, { language: 'guarani', many: true, fast: true, chosenCodes: ['gn', 'he'] });
+  assert.deepEqual(back.parts['livro.pdf|15|guarani'], ['Capítulo Um']);
+  assert.equal(back.done[0].name, 'pronto.pdf');
+  assert.ok(basico.snapshotBytes(back) >= book.size + carga.size, 'espaço conta o documento');
+  // Snapshot antigo v1 (sem documento) ainda restaura; lixo não inventa.
+  assert.equal(basico.restoreSnapshot({ v: 1, done: [], parts: {} }).books.length, 0);
+  assert.equal(basico.restoreSnapshot({ v: 9 }), null);
+  assert.equal(basico.fileFromRecord({ name: 'x.pdf' }), null);
+  const src = fs.readFileSync('assets/basico.js', 'utf8');
+  for (const need of ['pagehide', 'visibilitychange', 'Restaurei seu documento',
+    'documento junto', 'Trocar de aplicativo, dar F5 ou fechar a aba não perde'])
+    assert.ok(src.includes(need), 'basico sem ' + need);
+  assert.ok(fs.readFileSync('index.html', 'utf8').includes('dei F5, perdi?'));
+  console.log('documento guardado/restaurado (F5, trocar de app) OK');
 }

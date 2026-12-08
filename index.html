@@ -21,18 +21,18 @@
 <div id="livro-lista"></div>
 </section>
 <section class="bolha">
-<p><b>Carga de treinamento</b> (livro anterior/glossário): de lá vêm os termos. Opcional.</p>
+<p><b>Carga de treinamento</b> (livro anterior/glossário): de lá vêm os termos.</p>
 <label class="file" for="carga"><span id="carga-nome">Adicionar referência (opcional)</span><input id="carga" type="file" accept=".pdf,.txt,.md,.csv" multiple></label>
 <div id="carga-lista"></div>
 </section>
 <section class="bolha">
-<p>Cola sua <b>chave de IA</b> — salva neste aparelho pra não colar de novo. Estourou o limite, giro pra próxima. Sem chave? Grátis no Google AI Studio.</p>
+<p>Cola sua <b>chave de IA</b> — salva neste aparelho. Estourou o limite, giro pra próxima. Sem chave? Grátis no Google AI Studio.</p>
 <div class="linha-chave"><input id="chave" type="password" autocomplete="off" placeholder="Cole a chave" aria-label="Sua chave de IA"><button id="mais-chave" type="button">+ outra chave</button></div>
 <p id="chave-empresa" class="chave-empresa nota"></p>
 <div id="chaves-lista" hidden></div>
 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="check"><input id="salvar-chaves" type="checkbox" checked> Salvar as chaves neste aparelho</label><button id="apagar-chaves" class="mini" type="button" hidden>Apagar chaves salvas</button><label class="check"><input id="rapido" type="checkbox"> Modelo rápido</label></div>
-<p class="nota">Acelera: extraio uma vez, partes grandes, prompt só com termos do trecho, chaves em paralelo, trecho repetido reaproveitado. O tempo principal é o da sua IA.</p>
-<p class="nota">Quem abrir este navegador pode usar a chave salva; desliga ou apaga quando quiser.</p>
+<p class="nota">Acelera: extraio uma vez, partes grandes, chaves em paralelo, trecho repetido reaproveitado. O tempo principal é o da sua IA.</p>
+<p class="nota">Quem abrir este navegador pode usar a chave salva.</p>
 </section>
 <section class="bolha">
 <p>Para qual língua?</p>
@@ -54,7 +54,7 @@
 </select>
 <label class="check"><input id="varias" type="checkbox"> Várias línguas — são 386</label>
 <div id="multi" hidden>
-<p class="nota">386 línguas = o livro 386 vezes. Estimativa antes; sai ZIP.</p>
+<p class="nota">386 línguas = o livro 386 vezes. Sai ZIP.</p>
 <input id="busca-lingua" type="search" placeholder="Buscar língua…" aria-label="Buscar língua">
 <div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class="mini" type="button">Todas (386)</button><button id="marcar-nenhuma" class="mini" type="button">Nenhuma</button></div>
 <div id="multi-lista"></div>
@@ -79,7 +79,7 @@
 <p id="erro" role="alert"></p>
 <details>
 <summary>Dúvida?</summary>
-<p><b>Meu livro sai do aparelho?</b> Não; só o texto vai pra IA da sua chave. <b>Como?</b> Extraio, traduzo com o glossário da carga e coloco de volta, página por página.</p>
+<p><b>Troquei de app / dei F5, perdi?</b> Não: documento, carga e progresso ficam neste aparelho e voltam ao reabrir; apagar o guardado apaga junto. <b>Sai do aparelho?</b> Só o texto, pra IA da sua chave. Extraio, traduzo com o glossário da carga e recoloco página por página.</p>
 </details>
 <footer>
 <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a> ·
@@ -88,6 +88,6 @@
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module" src="assets/basico.js?v=labs52"></script>
+<script type="module" src="assets/basico.js?v=labs53"></script>
 </body>
 </html>

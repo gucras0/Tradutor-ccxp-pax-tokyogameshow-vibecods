@@ -1,3 +1,8 @@
+## labs53 — 08/12/2026
+
+- Documento não se perde: trocar de página/aplicativo no Android, dar F5 ou fechar e reabrir restaura o arquivo original, a carga de treinamento, o formulário (língua, várias línguas, modelo rápido), o progresso e os prontos — tudo guardado neste aparelho (IndexedDB), assistente oferecendo continuar sem regastar. Aviso de espaço em MB; **Apagar o guardado** apaga o documento junto. Chaves seguem a opção salvar, ligada por padrão.
+- EN: the document is not lost — switching page/app on Android, pressing F5 or closing and reopening restores the original file, training load, form, progress and finished outputs from on-device storage; erase removes the document too.
+
 ## labs52 — 08/12/2026
 
 - Salvar as chaves neste aparelho, ligado por padrão por decisão do autor: ao reabrir o site as chaves voltam na lista com a empresa detectada, sem colar de novo. Aviso visível em uma frase (quem abrir este navegador pode usar), desligar ou botão **Apagar chaves salvas** remove na hora. Nunca vai pra servidor, URL, log ou relatório.
