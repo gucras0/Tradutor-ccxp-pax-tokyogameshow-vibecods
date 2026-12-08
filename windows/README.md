@@ -1,10 +1,10 @@
 # Tradutor de Livros RPG no Windows
 
-Versão Windows publicada no GitHub: `tradutor-livros-rpg_1.0.0+labs41_windows.zip` (em base64 neste repo, porque o
-envio por aqui só aceita texto). Baixe a pasta `windows/` (ou clone o repo) e:
+Versão Windows publicada no GitHub: `tradutor-livros-rpg_1.0.0+labs41_windows.zip` (em base64 em partes neste repo, porque o
+envio por aqui só aceita texto e tem limite de tamanho). Baixe a pasta `windows/` (ou clone o repo) e:
 
 ```sh
-base64 -d tradutor-livros-rpg_1.0.0+labs41_windows.zip.b64 > tradutor-livros-rpg_1.0.0+labs41_windows.zip
+cat tradutor-livros-rpg_1.0.0+labs41_windows.zip.b64.part* | base64 -d > tradutor-livros-rpg_1.0.0+labs41_windows.zip
 sha256sum -c SHA256SUMS   # no macOS: shasum -a 256 -c SHA256SUMS
 ```
 

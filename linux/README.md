@@ -16,7 +16,7 @@ O binário vai em base64 neste repositório (o envio por aqui só aceita texto).
 Baixe a pasta `linux/` (ou clone o repo) e decodifique:
 
 ```sh
-base64 -d tradutor-livros-rpg_1.0.0+labs41_all.deb.b64 > tradutor-livros-rpg_1.0.0+labs41_all.deb
+cat tradutor-livros-rpg_1.0.0+labs41_all.deb.b64.part* | base64 -d > tradutor-livros-rpg_1.0.0+labs41_all.deb
 sha256sum -c SHA256SUMS
 ```
 
