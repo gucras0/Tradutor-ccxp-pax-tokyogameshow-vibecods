@@ -1,3 +1,8 @@
+## 2026-12-08 — labs10: revisão Google (FREE_AIS, gratuitas, Minetester, KISS)
+
+Revisão aplicada nos dois sites. **Bug crítico corrigido:** no Tradutor, a lista de IAs gratuitas estava com parênteses em vez de colchetes e os botões saíam com uma letra só apontando pra lugar nenhum — agora nome, link oficial e descrição certos. **Campo único reconhece as gratuitas do indexador:** Cerebras (`csk-`), Hugging Face (`hf_`), GitHub Models (`ghp_`/`github_pat_`), SambaNova (UUID) e Cloudflare Workers AI (token de 40, com campo Account ID que abre sozinho, igual ao Project ID do Watson — e a mensagem da professora Watson agora pede o Project ID, com rótulo no campo). Formato ambíguo pode ser forçado com prefixo (`sambanova:CHAVE`, `cloudflare:CHAVE`), tirado antes de enviar; chave continua só nesta aba e nunca é sondada em outra empresa. **Sem disparo duplicado:** montar a tela só pinta o status, colar dispara uma vez só. **Minetester:** bônus de conclusão só na transição (não soma pra sempre), `move`/`break` validam coordenada e limite do mundo. **KISS:** painel de gratuitas é só busca (traduzida nas 37 línguas) + links oficiais — checkbox que prometia seleção automática e não rodava saiu. No Tradutor ainda: prompt leva só termo do glossário presente no trecho, referência que é livro oficial não vira glossário falso de prosa, busca com debounce e índice em cache, e clique duplo no botão amarelo não traduz duas vezes. Experimental continua começando OFF; site simples primeiro.
+
+
 ## 2026-12-07 — fundo1 (partida automática de pano de fundo)
 
 ## 2026-12-08 — labs9: um campo só de API, empresa detectada

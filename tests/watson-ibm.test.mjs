@@ -44,7 +44,7 @@ assert.equal(calls.length, 3);
 // só quando ele é escolhido; chave e Project ID só na aba.
 const app = readFileSync('assets/app.js', 'utf8');
 assert.ok(app.includes('apiKeyField')&&app.includes('detectProvider'), 'Watson detectado no campo único, Project ID abre sozinho');
-assert.ok(app.includes("state.provider==='watson'"), 'campo Project ID condicional');
+assert.ok(app.includes('AI_PROVIDERS[state.provider]?.needsProjectId'), 'campo Project ID/Account ID condicional');
 assert.ok(app.includes('projectId:state.watsonProjectId'), 'Project ID chega ao motor');
 assert.ok(!/localStorage[^;]*watsonProjectId|localStorage[^;]*apiKey/.test(app), 'chave e Project ID fora do localStorage');
 

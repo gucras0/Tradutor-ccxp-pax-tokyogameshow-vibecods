@@ -405,6 +405,8 @@ export function createMinetesterEnv({seed='escola',goal=null}={}){
     env.world=createVoxelWorld({});env.automaton=createAutomaton({seed:hashSeed(newSeed)});
     env.players=new Map();env.log=[];return env.observation();},
   step(action={}){
+    if(env.done)return{observation:env.observation(),reward:0,done:true,
+      info:{rewardRelay:true,lockstep:true,headless:true,reference:MINETESTER_REFERENCE}};
     env.tick++;stepAutomaton(env.automaton);
     const player=String(action.player||'anon');
     if(!env.players.has(player))env.players.set(player,{player,placed:0,reward:0,x:0,y:1,z:0});
@@ -415,15 +417,19 @@ export function createMinetesterEnv({seed='escola',goal=null}={}){
         &&env.world.cells.size>before){reward=1+(action.excerpt?0.5:0);p.placed++;}
     }else if(action.type==='break'){
       const cell=getVoxel(env.world,action.x,action.y,action.z);
-      if(cell&&cell.owner===player){env.world.cells.delete(voxelKey(action.x|0,action.y|0,action.z|0));reward=0.2;}
+      if(cell&&cell.owner===player){env.world.cells.delete(voxelKey(cell.x,cell.y,cell.z));reward=0.2;}
       else if(cell)reward=-0.5;
     }else if(action.type==='move'){
-      p.x=action.x|0;p.y=action.y|0;p.z=action.z|0;reward=0.01;
+      if(Number.isFinite(action.x)&&Number.isFinite(action.y)&&Number.isFinite(action.z)
+        &&inVoxelBounds(env.world,action.x|0,action.y|0,action.z|0)){
+        p.x=action.x|0;p.y=action.y|0;p.z=action.z|0;reward=0.01;}
+      else reward=-0.1;
     }else if(action.type==='chat'&&action.excerpt)reward=0.5;
     else if(action.type&&action.type!=='idle')reward=-0.1;
-    p.reward+=reward;env.totalReward+=reward;
+    const wasDone=env.done;
     env.done=env.world.cells.size>=env.goal;
-    if(env.done)reward+=10,p.reward+=10,env.totalReward+=10;
+    if(!wasDone&&env.done)reward+=10;
+    p.reward+=reward;env.totalReward+=reward;
     const info={rewardRelay:true,lockstep:true,headless:true,reference:MINETESTER_REFERENCE};
     env.log.push({tick:env.tick,action:{...action},reward});
     return{observation:env.observation(),reward,done:env.done,info};

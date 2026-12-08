@@ -675,7 +675,6 @@
  "gollyExplain": "Cada API pegada se vuelve jugadora: su código es el usuario y la semilla (hash) del mundo voxel. El Bot Golly es un autómata celular ligero (Game of Life B3/S23, imitando a Golly): las células nacen y mueren por una regla simple sobre la obra. Encendido por defecto, ligero y sin gastar la clave; apágalo con ON/OFF. El chat y el stream laterales son puesta en escena local desde el libro.",
  "freeApis": "Ejemplos de APIs gratuitas para probar (revisa el límite en cada sitio): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Pega la clave solo en el campo de API; queda solo en esta pestaña.",
  "phaseName": "Fase: Hospital de Salud Mental de las APIs — escuela de cuidado, refuerzo positivo y descanso de las jugadoras (puesta en escena local).",
- "useAllFree": "Usar todas las IAs gratuitas (indexador: busca, consigue la clave gratis en cada sitio y pégala solo en el campo de API — queda solo en esta pestaña; revisa el límite actual)",
  "searchFree": "Search free AI…",
  "freeTutorial": "Tutorial rápido (actualizado 08/12/2026): 1) Elige una IA gratuita en el indexador. 2) Abre su sitio oficial e inicia sesión/regístrate. 3) Busca API Keys / Create key y crea la clave. 4) Cópiala y pégala solo en el campo de API aquí — nunca en el chat, nunca la compartas; queda solo en esta pestaña. 5) Revisa el límite gratuito actual (cambia). 6) Traduce/entrena; si se acaba la cuota, cambia a otra gratuita seleccionada."
 }

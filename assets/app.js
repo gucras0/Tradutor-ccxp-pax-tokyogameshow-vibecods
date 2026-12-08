@@ -1,21 +1,21 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider} from './providers.js?v=labs9';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs9';
-import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs9';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs9';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs9';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs9';
+import {AI_PROVIDERS,detectProvider,stripProviderHint} from './providers.js?v=labs10';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs10';
+import {createMusic,SPOTIFY_PLAYLIST_URL} from './musica.js?v=labs10';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs10';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs10';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs10';
 // partida.js (e o voxel.js que ele traz) é preguiçoso: só entra via
 // load('partida') quando a partida está ligada ou é necessária
 // (colar API com ON, botão Minecraft, exemplo Adamastor, parâmetros
 // do professor). Ligada por padrão, ela entra depois da abertura, no
 // idle — o boot não espera por ela; desligada, não carrega nada.
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs9';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs10';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs9`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs10`);
 // Apelidos da partida, preenchidos no primeiro load('partida').
 // Enquanto partida for null, nenhum código da partida roda: quem
 // precisa chama ensureMatch() e espera; o painel mostra só o botão.
@@ -90,7 +90,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
 // de terceiro. Véu claro por cima no CSS, cartão opaco legível.
 if(!$('capas-fundo')){const cf=el0('div');cf.id='capas-fundo';cf.setAttribute('aria-hidden','true');
  $('app').prepend(cf);
- import('./capas.js?v=labs9').then(({CAPAS})=>{
+ import('./capas.js?v=labs10').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -219,6 +219,9 @@ const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textCont
 const noTranslate=node=>{node.classList.add('notranslate');node.setAttribute('translate','no');return node};
 const button=(text,fn,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=fn;return b};
 const plural=(n,singular,pluralForm)=>n===1?singular:pluralForm; // concordância de número nas mensagens
+// Busca não re-renderiza a cada tecla: espera a pessoa parar de
+// digitar (debounce) — no Android, render por tecla travava a tela.
+const debounce=(fn,ms=180)=>{let timer;return(...args)=>{clearTimeout(timer);timer=setTimeout(()=>fn(...args),ms)}};
 // Um campo só de API: colou a chave, a empresa é detectada pelo
 // formato dela (detectProvider, local, sem sondar ninguém). Sem
 // seletor de empresa. Desconhecida mostra "API ?" e não é chutada.
@@ -226,11 +229,13 @@ function apiKeyField(value,placeholder,apply){
  const key=el('input');key.type='password';key.autocomplete='off';key.spellcheck=false;
  key.placeholder=placeholder;key.value=value||'';
  const status=el('small','');status.setAttribute('aria-live','polite');
- const sync=()=>{const v=key.value.trim(),id=detectProvider(v);
-  status.textContent=v?(id?'✓ '+AI_PROVIDERS[id].name:'API ?'):'';
-  apply(v,id);};
- if(value)sync();
- key.oninput=sync;key.onpaste=()=>setTimeout(sync,0);
+ const paint=()=>{const v=key.value.trim(),id=detectProvider(v);
+  status.textContent=v?(id?'✓ '+AI_PROVIDERS[id].name:'API ?'):'';return{id,key:stripProviderHint(v).key};};
+ // Montagem só pinta o status: apply/apiJoin só na edição da pessoa,
+ // senão cada render() re-disparava a entrada na partida. Colar já
+ // dispara input no navegador — sem onpaste duplicado.
+ paint();
+ key.oninput=()=>{const{id,key:clean}=paint();apply(clean,id);};
  return[key,status];
 }
 // Perfil do PDF da tela final: 'caseira' é o padrão de sempre (margem
@@ -314,7 +319,7 @@ function renderUploads(){
  lib.append(el('strong',`Biblioteca local (${state.library.length})`),
   el('small','Seus livros de referência ficam aqui, neste aparelho, para a próxima tradução não começar do zero. Busque, use de novo, apague quando quiser — nada sai do seu celular. ⚠ Só um aviso: limpar os dados do site apaga a biblioteca junto, então exporte para guardar.'));
  const search=el('input');search.type='search';search.placeholder='Procurar um termo ou livro…';search.value=state.libraryQuery;
- search.oninput=()=>{state.libraryQuery=search.value;renderUploads();const n=document.querySelector('.library input[type=search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
+ search.oninput=debounce(()=>{state.libraryQuery=search.value;renderUploads();const n=document.querySelector('.library input[type=search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}});
  lib.append(search);
  for(const {item,snippet} of (state.libraryQuery.trim()?searchSemantic(state.library,state.libraryQuery):searchLibrary(state.library,state.libraryQuery))){
   const row=el('div',null,'upload-row');
@@ -354,7 +359,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs9')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs10')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -839,8 +844,12 @@ function renderReaderCard(){
  input.onchange=async()=>{try{const l=await load('leitor');await l.openReader(input.files[0],mount,{onProgress:m=>{state.status=m;render()}});state.status='Livro aberto no leitor local.'}catch(e){state.status='Parou aqui: '+e.message}render()};
  const searchInput=el('input');searchInput.type='search';searchInput.placeholder='Buscar na biblioteca (índice local tipo Pagefind)…';
  const results=el('div');
- searchInput.oninput=async()=>{const b=await load('busca');const hits=b.searchIndex(b.buildIndex(state.library),searchInput.value);
-  results.replaceChildren(...hits.map(h=>noTranslate(el('small',`${h.item.name} — ${h.snippet}`))))};
+ let cachedIndex=null,cachedFor=null;
+ searchInput.oninput=debounce(async()=>{const b=await load('busca');
+  // Índice uma vez por biblioteca, não a cada tecla.
+  if(cachedFor!==state.library){cachedFor=state.library;cachedIndex=b.buildIndex(state.library);}
+  const hits=b.searchIndex(cachedIndex,searchInput.value);
+  results.replaceChildren(...hits.map(h=>noTranslate(el('small',`${h.item.name} — ${h.snippet}`))))});
  card.append(input,mount,el('small','Busca estática local na biblioteca:'),searchInput,results);
  return card;
 }
@@ -907,7 +916,7 @@ function renderDictionaryCard(project){
  card.append(el('strong','Dicionário do livro'),
   el('small','Cada termo do glossário vira verbete, com exemplos do próprio livro. Onde conflitar com o livro oficial, vale o livro.'));
  const search=el('input');search.type='search';search.placeholder='Procurar verbete…';search.value=state.dictQuery;
- search.oninput=()=>{state.dictQuery=search.value;render();const n=document.querySelector('[data-dict-search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}};
+ search.oninput=debounce(()=>{state.dictQuery=search.value;render();const n=document.querySelector('[data-dict-search]');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}});
  search.dataset.dictSearch='1';card.append(search);
  const box=el('div');card.append(box);
  load('leitura').then(leitura=>{
@@ -1305,34 +1314,34 @@ function render(){
   refInput.accept=REFERENCE_ACCEPT;
   refInput.setAttribute('aria-label','Upload do glossário e das referências');
   refInput.onchange=()=>{state.files.push(...[...refInput.files].map(file=>({file,role:'referencia'})));render()};
-  const[key,keyStatus]=apiKeyField(state.apiKey,'Sua chave de API (a empresa é detectada sozinha)',(v,id)=>{const was=state.provider;state.apiKey=v;state.provider=id||'';if(id&&v.length>=8)apiJoin(id);if((was==='watson')!==(id==='watson'))render()});
+  const[key,keyStatus]=apiKeyField(state.apiKey,'Sua chave de API (a empresa é detectada sozinha)',(v,id)=>{const was=state.provider;state.apiKey=v;state.provider=id||'';if(id&&v.length>=8)apiJoin(id);if(!!AI_PROVIDERS[was]?.needsProjectId!==!!AI_PROVIDERS[id]?.needsProjectId)render()});
   const project=el('input');project.autocomplete='off';project.spellcheck=false;
-  project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();
-  project.setAttribute('aria-label','Project ID do IBM Watson');
+  project.placeholder=AI_PROVIDERS[state.provider]?.projectLabel||'Project ID / Account ID';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();
+  project.setAttribute('aria-label',project.placeholder);
   const schoolLabel=el('label');const schoolToggle=el('input');schoolToggle.type='checkbox';schoolToggle.checked=state.school;
   schoolToggle.onchange=()=>{state.school=schoolToggle.checked;render()};
   schoolLabel.append(schoolToggle,document.createTextNode('Escola de agentes (opcional): a IA barata traduz, a forte só corrige o que a auditoria apontar'));
-  const[teacherKey,teacherStatus]=apiKeyField(state.teacherKey,'Chave da professora (empresa detectada sozinha)',(v,id)=>{const was=state.teacherProvider;state.teacherKey=v;state.teacherProvider=id||'';if(id&&v.length>=8)apiJoin(id);if((was==='watson')!==(id==='watson'))render()});
+  const[teacherKey,teacherStatus]=apiKeyField(state.teacherKey,'Chave da professora (empresa detectada sozinha)',(v,id)=>{const was=state.teacherProvider;state.teacherKey=v;state.teacherProvider=id||'';if(id&&v.length>=8)apiJoin(id);if(!!AI_PROVIDERS[was]?.needsProjectId!==!!AI_PROVIDERS[id]?.needsProjectId)render()});
   const teacherProject=el('input');teacherProject.autocomplete='off';teacherProject.spellcheck=false;
-  teacherProject.placeholder='Project ID da professora (Watson)';teacherProject.value=state.teacherProjectId;
+  teacherProject.placeholder=(AI_PROVIDERS[state.teacherProvider]?.projectLabel||'Project ID / Account ID')+' da professora';teacherProject.setAttribute('aria-label',teacherProject.placeholder);teacherProject.value=state.teacherProjectId;
   teacherProject.oninput=()=>state.teacherProjectId=teacherProject.value.trim();
   const target=el('input');target.value=state.target;target.setAttribute('list','languages');
   target.setAttribute('aria-label','Língua da tradução');target.oninput=()=>state.target=target.value;
   const goBtn=button('Traduzir — o livro sai na outra língua',()=>{
    if(!state.files.some(x=>x.role==='traduzir')){showStatus('Falta o livro: faça o upload no item 1 aqui em cima.');return}
    if(!state.apiKey){showStatus('Falta sua chave de API: cole aqui em cima. Ela fica só nesta aba e automatiza a tradução inteira.');return}
-   if(!state.provider){showStatus('Não reconheci a empresa dessa chave pelo formato dela. Confira se colou a chave inteira (Gemini, Claude, ChatGPT, NVIDIA, Groq, OpenRouter, DeepSeek, Mistral, xAI ou IBM Watson).');return}
-   if(state.provider==='watson'&&!state.watsonProjectId){showStatus('Falta o Project ID do IBM Watson: cole no campo que abriu abaixo da chave. Chave e Project ID ficam só nesta aba.');return}
+   if(!state.provider){showStatus('Não reconheci a empresa dessa chave pelo formato dela. Confira se colou a chave inteira (Gemini, Claude, ChatGPT, NVIDIA, Groq, OpenRouter, DeepSeek, Mistral, xAI, IBM Watson, Cerebras, SambaNova, GitHub Models, Cloudflare ou Hugging Face). Formato ambíguo: cole com prefixo, ex. sambanova:CHAVE ou cloudflare:CHAVE.');return}
+   if(AI_PROVIDERS[state.provider]?.needsProjectId&&!state.watsonProjectId){showStatus(`Falta o ${AI_PROVIDERS[state.provider].projectLabel}: cole no campo que abriu abaixo da chave. Chave e esse código ficam só nesta aba.`);return}
    if(state.school&&!state.teacherKey){showStatus('Falta a chave da professora: cole a segunda chave ou desligue a escola.');return}
    if(state.school&&!state.teacherProvider){showStatus('Não reconheci a empresa da chave da professora pelo formato dela. Confira se colou a chave inteira.');return}
-   if(state.school&&state.teacherProvider==='watson'&&!state.teacherProjectId){showStatus('Falta a chave da professora: cole a segunda chave ou desligue a escola.');return}
+   if(state.school&&AI_PROVIDERS[state.teacherProvider]?.needsProjectId&&!state.teacherProjectId){showStatus(`Falta o ${AI_PROVIDERS[state.teacherProvider].projectLabel} da professora: cole no campo que abriu abaixo da chave dela.`);return}
    if(!state.type)state.type='livro';
    go(4);start();
   });
   card.append(el('small','1. Upload do livro'),input,
    el('small','2. Glossário e referências (opcional — livro básico, compêndios, glossário: eles mandam nos termos)'),el('small','Biblioteca em par: suba o mesmo livro ou capítulo nos dois idiomas, marque Par: original e Par: traduzido — ele vira memória e glossário da tradução.'),refInput,
-   el('small','3. Sua chave de API'),key,keyStatus,...(state.provider==='watson'?[el('small','Project ID do IBM Watson (watsonx.ai) — junto da chave, só nesta aba'),project]:[]),
-   schoolLabel,...(state.school?[el('small','Conector guiado: ninguém precisa abrir a Sala de Agentes. Ligue aqui, cole a segunda chave e aperte o mesmo botão amarelo.'),el('small','IA professora (corrige)'),teacherKey,teacherStatus,...(state.teacherProvider==='watson'?[teacherProject]:[]),
+   el('small','3. Sua chave de API'),key,keyStatus,...(AI_PROVIDERS[state.provider]?.needsProjectId?[el('small',AI_PROVIDERS[state.provider].projectLabel+' — junto da chave, só nesta aba'),project]:[]),
+   schoolLabel,...(state.school?[el('small','Conector guiado: ninguém precisa abrir a Sala de Agentes. Ligue aqui, cole a segunda chave e aperte o mesmo botão amarelo.'),el('small','IA professora (corrige)'),teacherKey,teacherStatus,...(AI_PROVIDERS[state.teacherProvider]?.needsProjectId?[el('small',AI_PROVIDERS[state.teacherProvider].projectLabel+' da professora — junto da chave dela, só nesta aba'),teacherProject]:[]),
    (()=>{const wrap=el('label');const file=el('input');file.type='file';file.accept='.json,.txt,.md';
     file.setAttribute('aria-label','Parâmetros do professor (upload)');
     file.onchange=async()=>{const f=file.files?.[0];if(!f)return;
@@ -1347,8 +1356,8 @@ function render(){
  }
  if(state.scene===1){
   const keyCard=el('div',null,'card');keyCard.append(el('strong','Automação completa com chave de API (opcional)'));
-  const[key,keyStatus]=apiKeyField(state.apiKey,'Chave de API (a empresa é detectada sozinha)',(v,id)=>{const was=state.provider;state.apiKey=v;state.provider=id||'';if(id&&v.length>=8)apiJoin(id);if((was==='watson')!==(id==='watson'))render()});keyCard.append(key,keyStatus);
-  if(state.provider==='watson'){const project=el('input');project.autocomplete='off';project.spellcheck=false;project.placeholder='Project ID do watsonx.ai';project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();project.setAttribute('aria-label','Project ID do IBM Watson');keyCard.append(el('small','IBM Watson pede também o Project ID do projeto watsonx.ai:'),project)}
+  const[key,keyStatus]=apiKeyField(state.apiKey,'Chave de API (a empresa é detectada sozinha)',(v,id)=>{const was=state.provider;state.apiKey=v;state.provider=id||'';if(id&&v.length>=8)apiJoin(id);if(!!AI_PROVIDERS[was]?.needsProjectId!==!!AI_PROVIDERS[id]?.needsProjectId)render()});keyCard.append(key,keyStatus);
+  if(AI_PROVIDERS[state.provider]?.needsProjectId){const project=el('input');project.autocomplete='off';project.spellcheck=false;project.placeholder=AI_PROVIDERS[state.provider].projectLabel;project.value=state.watsonProjectId;project.oninput=()=>state.watsonProjectId=project.value.trim();project.setAttribute('aria-label',project.placeholder);keyCard.append(el('small',AI_PROVIDERS[state.provider].name+' pede também o '+AI_PROVIDERS[state.provider].projectLabel+':'),project)}
   keyCard.append(el('small','Cole a chave e aperte o botão amarelo Continuar. Sem chave dá para ver tudo; automatizar precisa da sua chave, que fica só nesta aba.'));
   c.append(keyCard,moreOptions('Mais opções: entrar na IA pelo chat',button(t('login','Já fiz login, continuar'),()=>go(2),'secondary')));
  }
@@ -1430,13 +1439,13 @@ function render(){
 // Glossário das referências (antes copiado nos 3 fluxos). generate=true só
 // no livro: referência sem termos vira glossário gerado pela IA.
 async function loadGlossary(api,refs,{generate=false,online=[],originalText=''}={}){
- const {extractPdfDocument,parseGlossary,generateGlossaryWithProvider}=api;
+ const {extractPdfDocument,plausibleGlossaryTerms,generateGlossaryWithProvider}=api;
  const glossary=[];
  for(const ref of refs){
   const f=ref.file||ref;
   const text=ref.libraryText??(/\.pdf$/i.test(f.name)?(await extractPdfDocument(f,{textOnly:true})).pages.join('\n'):await f.text().catch(()=>''));
   if(text.trim()&&!ref.libraryId&&!autoSaveOff(localStorage))library.save(makeItem({name:f.name,size:f.size,type:f.type,text})).then(async()=>{state.library=await library.list().catch(()=>state.library)}).catch(()=>{});
-  const terms=parseGlossary(text);
+  const terms=plausibleGlossaryTerms(text);
   if(terms.length)glossary.push(...terms);
   else if(generate)glossary.push(...await generateGlossaryWithProvider({provider:state.provider,apiKey:state.apiKey,projectId:state.watsonProjectId,onlineSources:online,originalText,officialText:text,targetLanguage:state.target}).catch(()=>[]));
  }
@@ -1580,10 +1589,13 @@ function renderAgents(){
 // e texto pronto pro YouTube da pessoa. Encenação local, sem IA extra.
 let matchLoading=false;
 function renderMatch(){
- const FREE_AIS=[("Gemini", "https://aistudio.google.com/apikey", "Google"), ("Groq", "https://console.groq.com/keys", "Llama rápido"), ("OpenRouter", "https://openrouter.ai/keys", "vários modelos free"), ("NVIDIA", "https://build.nvidia.com", "nvapi-"), ("Mistral", "https://console.mistral.ai/api-keys", "Europa"), ("Cerebras", "https://cloud.cerebras.ai", "rápido"), ("SambaNova", "https://cloud.sambanova.ai", "Llama"), ("GitHub Models", "https://github.com/marketplace/models", "conta GitHub"), ("Cloudflare Workers AI", "https://dash.cloudflare.com", "Workers"), ("Hugging Face", "https://huggingface.co/settings/tokens", "modelos abertos")];
- const gollyMore=()=>{const d=el('details',null,'golly-more');d.append(el('summary',t('learnMore','Saber mais')),el('p',t('gollyExplain','Cada API colada vira jogadora: o código dela é o usuário e a semente (hash) do mundo voxel. O Bot Golly é um autômato celular leve (Game of Life B3/S23, imitando o Golly): células nascem e morrem por regra simples sobre a obra. Experimental: começa desligado (OFF); ligue no ON/OFF quando quiser — leve e sem gastar a chave. A conversa e a stream na lateral são encenação local a partir do livro.')),el('p',t('freeApis','Exemplos de APIs gratuitas para testar (confira o limite no site): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Cole a chave só no campo da API; ela fica só nesta aba.'))); const uaLabel=el('label');const ua=el('input');ua.type='checkbox';try{ua.checked=localStorage.getItem('tradutor-use-all-free')==='1'}catch{} ua.onchange=()=>{try{localStorage.setItem('tradutor-use-all-free',ua.checked?'1':'0')}catch{}};uaLabel.append(ua,document.createTextNode(' '+t('useAllFree','Usar todas as IAs gratuitas (indexador: pesquise, pegue a chave grátis em cada site e cole só no campo da API — fica só nesta aba; confira o limite atual)')));d.append(uaLabel);
- const fs=el('input');fs.type='search';fs.placeholder=t('searchFree','Pesquisar IA gratuita…');fs.setAttribute('aria-label',fs.placeholder);d.append(fs);
- d.append(el('p',t('freeTutorial','Tutorial rápido (atualizado 08/12/2026): 1) Escolha uma IA gratuita no indexador abaixo. 2) Abra o site oficial dela e faça login/cadastro. 3) Procure API Keys / Create key e crie a chave. 4) Copie e cole só no campo da API aqui — nunca no chat, nunca compartilhe; fica só nesta aba. 5) Confira o limite gratuito atual no site (limite muda). 6) Traduza/treine; se acabar a cota, troque pra outra gratuita selecionada.')));const allBtn=el('button','Selecionar todas gratuitas');allBtn.type='button';d.append(allBtn);const ul=el('ul');let picks=[];try{picks=JSON.parse(localStorage.getItem('tradutor-free-picks')||'[]')}catch{} const paint=q=>{ul.replaceChildren(...FREE_AIS.map(([n,u,desc],i)=>({n,u,desc,i})).filter(x=>(x.n+' '+x.desc).toLowerCase().includes(q.toLowerCase())).map(({n,u,desc,i})=>{const li=el('li');const pick=el('input');pick.type='checkbox';pick.checked=!!picks[i];pick.onchange=()=>{picks[i]=pick.checked;try{localStorage.setItem('tradutor-free-picks',JSON.stringify(picks))}catch{};ua.checked=picks.length>=FREE_AIS.length&&picks.every(Boolean);ua.onchange()};const a=el('a',n);a.href=u;a.target='_blank';a.rel='noopener';li.append(pick,document.createTextNode(' usar '),a,document.createTextNode(' — '+desc));return li}))};paint('');fs.oninput=()=>paint(fs.value);allBtn.onclick=()=>{const on=!(picks.length>=FREE_AIS.length&&picks.every(Boolean));picks=FREE_AIS.map(()=>on);try{localStorage.setItem('tradutor-free-picks',JSON.stringify(picks))}catch{};ua.checked=on;ua.onchange();paint(fs.value)};d.append(ul);
+ const FREE_AIS=[['Gemini','https://aistudio.google.com/apikey','Google'],['Groq','https://console.groq.com/keys','Llama rápido'],['OpenRouter','https://openrouter.ai/keys','vários modelos free'],['NVIDIA','https://build.nvidia.com','nvapi-'],['Mistral','https://console.mistral.ai/api-keys','Europa'],['Cerebras','https://cloud.cerebras.ai','csk-'],['SambaNova','https://cloud.sambanova.ai','Llama'],['GitHub Models','https://github.com/marketplace/models','conta GitHub'],['Cloudflare Workers AI','https://dash.cloudflare.com','Workers AI + Account ID'],['Hugging Face','https://huggingface.co/settings/tokens','hf_']];
+ const gollyMore=()=>{const d=el('details',null,'golly-more');d.append(el('summary',t('learnMore','Saber mais')),el('p',t('gollyExplain','Cada API colada vira jogadora: o código dela é o usuário e a semente (hash) do mundo voxel. O Bot Golly é um autômato celular leve (Game of Life B3/S23, imitando o Golly): células nascem e morrem por regra simples sobre a obra. Experimental: começa desligado (OFF); ligue no ON/OFF quando quiser — leve e sem gastar a chave. A conversa e a stream na lateral são encenação local a partir do livro.')),el('p',t('freeApis','Exemplos de APIs gratuitas para testar (confira o limite no site): Gemini — aistudio.google.com/apikey · Groq — console.groq.com/keys · OpenRouter — openrouter.ai/keys · NVIDIA — build.nvidia.com · Mistral — console.mistral.ai/api-keys. Cole a chave só no campo da API; ela fica só nesta aba.'))); const fs=el('input');fs.type='search';fs.placeholder=t('searchFree','Pesquisar IA gratuita…');fs.setAttribute('aria-label',fs.placeholder);d.append(fs);
+ d.append(el('p',t('freeTutorial','Tutorial rápido (atualizado 08/12/2026): 1) Escolha uma IA gratuita no indexador abaixo. 2) Abra o site oficial dela e faça login/cadastro. 3) Procure API Keys / Create key e crie a chave. 4) Copie e cole só no campo da API aqui — nunca no chat, nunca compartilhe; fica só nesta aba. 5) Confira o limite gratuito atual no site (limite muda). 6) Traduza/treine; se acabar a cota, troque pra outra gratuita.')));const ul=el('ul');
+ // Painel é guia: busca + links oficiais. Sem checkbox que promete
+ // seleção automática e não roda (KISS). Colou a chave no campo
+ // único, a empresa é detectada e entra de verdade.
+ const paint=q=>{ul.replaceChildren(...FREE_AIS.filter(([n,u,desc])=>(n+' '+desc).toLowerCase().includes(q.toLowerCase())).map(([n,u,desc])=>{const li=el('li');const a=el('a',n);a.href=u;a.target='_blank';a.rel='noopener';li.append(a,document.createTextNode(' — '+desc));return li}))};paint('');fs.oninput=()=>paint(fs.value);d.append(ul);
  return d};
  const card=el('div',null,'card match-card');
  card.append(el('strong','Partida ao vivo: elas construindo enquanto traduz'));
@@ -1788,6 +1800,13 @@ function renderPartBoard(){
 function go(n){state.scene=Math.max(0,Math.min(4,n));render();$('text').tabIndex=-1;$('text').focus({preventScroll:true});if(a11y.voz)speakInterface(`${$('speaker').textContent}. ${$('text').textContent}`)}
 function showStatus(msg){state.status=msg;render();document.querySelector('.status-card')?.scrollIntoView({block:'nearest',behavior:'smooth'})}
 async function start(){
+ // Concorrência: clique duplo no botão amarelo não dispara duas
+ // traduções gastando a chave em dobro.
+ if(state.starting){showStatus('Já estou traduzindo — espera terminar, não precisa apertar de novo.');return}
+ state.starting=true;
+ try{return await startWork()}finally{state.starting=false}
+}
+async function startWork(){
  if(state.type==='aprender')return startLearn();
  const translate=state.files.filter(x=>x.role==='traduzir').map(x=>x.file);
  const refs=state.files.filter(x=>x.role==='referencia');
@@ -1976,7 +1995,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs9',{updateViaCache:'none'}).catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=labs10',{updateViaCache:'none'}).catch(()=>{});
 stats('visita');
 library.list().then(items=>{state.library=items;renderUploads()}).catch(()=>{});
 load('memoria').then(async m=>{state.resume=await m.resumeStore.load().catch(()=>null);state.memoryCount=(await m.memoryStore.list().catch(()=>[])).length;if(state.scene===4)render()}).catch(()=>{});

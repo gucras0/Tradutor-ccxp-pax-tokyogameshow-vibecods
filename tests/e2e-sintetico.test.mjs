@@ -21,7 +21,7 @@ const project = api.createProject({
   glossary: 'Seasoned,Experiente,Calejado,SWADE PT-BR\nStrain,Tensão Máxima,,SWADE PT-BR,f'
 });
 check('projeto criado com 2 partes', () => assert.equal(project.parts.length, 2));
-const prompt = api.buildPrompt(project.parts[0], project.glossary);
+const prompt = api.buildPrompt({source:'<!-- página 1 -->\nThe Seasoned hero felt the Strain.'}, project.glossary); // filtro: só termo presente no trecho
 check('prompt cita Experiente e não manda usar Calejado', () => {
   assert.match(prompt, /Experiente/);
 });
@@ -106,7 +106,7 @@ import { readFileSync } from 'node:fs';
 const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
   assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
-  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=labs9`\)/);
+  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=labs10`\)/);
 });
 
 // 8. Limitações atacadas: OCR, MP3, MOBI com imagem, limites medidos

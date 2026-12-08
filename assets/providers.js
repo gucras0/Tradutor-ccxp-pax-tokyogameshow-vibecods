@@ -14,8 +14,13 @@ export const AI_PROVIDERS = {
   xai: { name: 'xAI / Grok', chatUrl: 'https://grok.com/', api: 'openai-compatible', endpoint: 'https://api.x.ai/v1/chat/completions', defaultModel: 'grok-4', temperature: 0.2 },
   qwen: { name: 'Qwen', chatUrl: 'https://chat.qwen.ai/', api: null, defaultModel: '' },
   kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' },
-  watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true, temperature: 0.2, maxTokens: 8192 },
+  watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true, projectLabel: 'Project ID do IBM Watson (watsonx.ai)', temperature: 0.2, maxTokens: 8192 },
   nvidia: { name: 'NVIDIA', chatUrl: 'https://build.nvidia.com/', api: 'openai-compatible', endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions', defaultModel: 'meta/llama-3.3-70b-instruct', temperature: 0.2, maxTokens: 8192 },
+  cerebras: { name: 'Cerebras', chatUrl: 'https://cloud.cerebras.ai/', api: 'openai-compatible', endpoint: 'https://api.cerebras.ai/v1/chat/completions', defaultModel: 'llama-3.3-70b', temperature: 0.2 },
+  sambanova: { name: 'SambaNova', chatUrl: 'https://cloud.sambanova.ai/', api: 'openai-compatible', endpoint: 'https://api.sambanova.ai/v1/chat/completions', defaultModel: 'Meta-Llama-3.3-70B-Instruct', temperature: 0.2 },
+  github: { name: 'GitHub Models', chatUrl: 'https://github.com/marketplace/models', api: 'openai-compatible', endpoint: 'https://models.github.ai/inference/chat/completions', defaultModel: 'openai/gpt-4.1-mini', temperature: 0.2 },
+  cloudflare: { name: 'Cloudflare Workers AI', chatUrl: 'https://dash.cloudflare.com/', api: 'openai-compatible', endpoint: 'https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1/chat/completions', defaultModel: '@cf/meta/llama-3.1-8b-instruct', needsProjectId: true, projectLabel: 'Account ID da Cloudflare', temperature: 0.2 },
+  huggingface: { name: 'Hugging Face', chatUrl: 'https://huggingface.co/chat/', api: 'openai-compatible', endpoint: 'https://router.huggingface.co/v1/chat/completions', defaultModel: 'meta-llama/Llama-3.3-70B-Instruct', temperature: 0.2 },
   muse: { name: 'Muse', chatUrl: 'https://muse.ai/', api: null, defaultModel: '' },
   custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' }
 };
@@ -24,8 +29,14 @@ export const AI_PROVIDERS = {
 // Sem seletor. Chave nunca sai da aba; detecção é local, sem sondar
 // empresa nenhuma com a chave da pessoa. Desconhecida = null (dito
 // na tela), nunca chutada pra outra empresa.
-export function detectProvider(raw=''){
+export function stripProviderHint(raw=''){
   const k=String(raw||'').trim().replace(/^Bearer\s+/i,'');
+  const m=k.match(/^(cerebras|sambanova|github|cloudflare|huggingface|mistral|watson):(.+)$/i);
+  return m?{provider:m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
+}
+export function detectProvider(raw=''){
+  const {provider:hint,key:k}=stripProviderHint(raw);
+  if(hint)return hint;
   if(k.length<8)return null;
   if(/^AIza[\w-]{20,}$/.test(k))return 'gemini';
   if(/^sk-ant-/.test(k))return 'claude';
@@ -33,8 +44,19 @@ export function detectProvider(raw=''){
   if(/^nvapi-/.test(k))return 'nvidia';
   if(/^gsk_/.test(k))return 'groq';
   if(/^xai-/.test(k))return 'xai';
+  if(/^cskb?-/.test(k))return 'cerebras';
+  if(/^hf_/.test(k))return 'huggingface';
+  if(/^(ghp|gho|ghu|ghs|ghr)_/.test(k)||/^github_pat_/.test(k))return 'github';
   if(/^sk-[0-9a-f]{32}$/i.test(k))return 'deepseek';
   if(/^sk-(proj|svcacct)-/.test(k)||/^sk-[\w-]{40,}$/.test(k))return 'chatgpt';
+  // Formatos sem prefixo próprio: UUID é o formato da SambaNova;
+  // token de 40 é o da Cloudflare; 32 alfanumérico, Mistral; 44 com
+  // -/_ , Watson. Ambíguo de verdade? A pessoa força com prefixo
+  // "sambanova:" / "cloudflare:" / "mistral:" / "watson:" na frente
+  // da chave (stripProviderHint tira antes de enviar). Sem chute
+  // pra empresa com prefixo conhecido.
+  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k))return 'sambanova';
+  if(/^[A-Za-z0-9_-]{40}$/.test(k))return 'cloudflare';
   if(/^[A-Za-z0-9]{32}$/.test(k))return 'mistral';
   if(/^[\w-]{44}$/.test(k)&&/[_-]/.test(k))return 'watson';
   return null;

@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=labs9';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs9';
-import { createZip, bytesToBase64 } from './zip.js?v=labs9';
-import { exportDocument } from './exportar.js?v=labs9';
-import { splitChapters } from './audiolivro.js?v=labs9';
-import { AI_PROVIDERS } from './providers.js?v=labs9';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs9';
-import { srdSearchLinks } from './srd.js?v=labs9';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts } from './cdn.js?v=labs10';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs10';
+import { createZip, bytesToBase64 } from './zip.js?v=labs10';
+import { exportDocument } from './exportar.js?v=labs10';
+import { splitChapters } from './audiolivro.js?v=labs10';
+import { AI_PROVIDERS } from './providers.js?v=labs10';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs10';
+import { srdSearchLinks } from './srd.js?v=labs10';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -121,6 +121,26 @@ export function parseGlossary(text = '') {
       /^(tradu[cç][aã]o|translation)$/i.test(term.translation)));
 }
 
+// Referência que é livro oficial (prosa) não é glossário CSV: linha
+// de prosa com vírgula viraria termo falso e o glossário gerado a
+// partir do livro nunca rodava. Só aceita como glossário se a
+// maioria das linhas parseadas tem cara de termo (curto, poucas
+// palavras dos dois lados); senão devolve [] e quem chamou trata o
+// texto como fonte oficial.
+export function plausibleGlossaryTerms(text = '') {
+  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const plausible = parseGlossary(text).filter(t =>
+    t.original.length <= 60 && t.translation.length <= 60 &&
+    t.original.trim().split(/\s+/).length <= 6 &&
+    t.translation.trim().split(/\s+/).length <= 6 &&
+    !/[.!?]$/.test(t.original.trim()));
+  // Linha de glossário é curta e não termina frase; prosa de livro é
+  // linha longa terminando em ponto. Maioria das linhas precisa ter
+  // cara de glossário, senão é fonte oficial, não lista de termos.
+  const glossaryLines = lines.filter(l => l.length <= 110 && !/[.!?]$/.test(l) && /[,;\t|]/.test(l)).length;
+  return plausible.length >= 1 && glossaryLines >= lines.length / 2 ? plausible : [];
+}
+
 export function normalizeGlossary(glossary = []) {
   if (typeof glossary === 'string') return parseGlossary(glossary);
   if (!Array.isArray(glossary)) throw new TypeError('glossary deve ser texto CSV/Markdown ou uma lista de termos.');
@@ -154,13 +174,20 @@ export function makeParts(pages = [], pagesPerPart = 5) {
 }
 
 export function buildPrompt(part, glossary = [], options = {}) {
-  const terms = normalizeGlossary(glossary);
+  // Só termo presente no trecho vai no prompt (filtro, como no
+  // mangá): glossário inteiro em toda parte gastava a chave à toa.
+  // Plural simples do original também conta como presente.
+  const source = String(part.source || '');
+  const terms = normalizeGlossary(glossary).filter(term =>
+    containsTerm(source, term.original) ||
+    containsTerm(source, term.original + 's') ||
+    containsTerm(source, term.original + 'es'));
   const targetLanguage = options.targetLanguage || 'português brasileiro';
   const glossaryText = terms.map(term =>
     `- ${term.original} = ${term.translation}` +
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
-  ).join('\n') || '- Nenhum glossário carregado.';
+  ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
   return `Traduza o trecho abaixo de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir e sem inventar termos.\n\nHierarquia de fontes:\n1. Original manda no sentido.\n2. Livro oficial traduzido e suplementos oficiais mandam na terminologia.\n3. Glossário do usuário vem depois.\n4. Notas de trabalho são a fonte mais fraca.\n\nRegras:\n- Em conflito, a fonte mais alta vence; no Savage Worlds, o SWADE PT-BR vence glossário colado.\n- Verifique o termo no contexto exato; busca solta não é prova.\n- Termo sem fonte fica provisório e marcado, nunca inventado como oficial.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos substituídos.\n- Responda só com a tradução em Markdown.\n\nGlossário:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
 
@@ -1040,7 +1067,11 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
     if (choice?.finish_reason === 'length' || choice?.stop_reason === 'max_tokens') throw truncatedError(config.name, 'length');
     return choice?.message?.content || '';
   }
-  const url = endpoint || config.endpoint;
+  let url = endpoint || config.endpoint;
+  if (url && url.includes('{accountId}')) {
+    if (!projectId) throw new Error(`Falta o ${config.projectLabel || 'Account ID'}: cole no campo que abriu abaixo da chave. Fica só nesta aba.`);
+    url = url.replace('{accountId}', encodeURIComponent(projectId));
+  }
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
   // Família o/gpt-5 rejeita temperature e pede max_completion_tokens.
   const reasoningModel = /^(o\d|gpt-5)/i.test(chosenModel || '');
