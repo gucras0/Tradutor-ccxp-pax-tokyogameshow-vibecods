@@ -1,3 +1,9 @@
+## ?v=labs27 — qualidade.js novo + língua indígena (08/12/2026)
+
+- `assets/qualidade.js` substituído pela versão revisada enviada de fora (mesmo arquivo, byte a byte, na Sala e no Tradutor — md5 conferido): i18n sem falso positivo em ja/zh/th e com placeholders, reparo só do cache deste app, cleanup aguardado, skew só local, axe-lite/RTL completos, storage sem prompt repetido, golden pelo corpo.
+- Língua indígena: `nfc`/`unicodeAudit` (NFC, puso/apóstrofos só avisados, nunca convertidos; caractere perdido, mojibake, fonte legada, invisíveis, diacrítico solto), `missingGlyphs` (tofu), tokenização que não racha "mba'e", glossário aglutinante, procedência de cada trecho (máquina é rascunho até falante revisar), retrotradução só sinalizando suspeito, soberania (livro restrito/só local nunca sai do aparelho) e memória exportável em TMX/CSV aberto pra comunidade levar os dados.
+- 23 testes novos em `tests/qualidade.test.mjs` com exemplos em guarani (`node --test`). Adaptação mínima: `repairCache` segue aceitando a lista de prefixos dos apps (sem seletor, nada é apagado) e `outline:none` segue barrando.
+
 ## ?v=labs26 — Qualidade revisada + língua indígena (08/12/2026)
 
 - Revisão externa do `qualidade.js` aplicada (mesmo arquivo da Sala): ja/zh/th sem falso positivo, placeholders entre línguas, reparo só do cache deste app, cleanup aguardado, skew só local, axe-lite e RTL completos, storage sem prompt repetido, golden pelo corpo.

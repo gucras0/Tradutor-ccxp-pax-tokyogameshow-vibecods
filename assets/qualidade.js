@@ -1,15 +1,17 @@
 // Qualidade avançada, código puro e testável (sem DOM): golden do plano
 // de diagramação, cota de disco, auditoria i18n/RTL, version skew,
 // axe-lite estático, higiene de memória e reparo de cache do SW.
+// + Língua indígena: Unicode (NFC, apóstrofos, fonte legada), glifos,
+// tokenização, glossário, procedência, retrotradução, soberania e TMX.
 // Nada aqui gasta chave nem rede; a tela só chama o que precisa.
-// Arquivo idêntico nos dois repos (sala-de-agentes e Tradutor): corrigiu
-// num, copia pro outro — o teste de qualidade confere os dois iguais.
+// Mesmo arquivo nos dois repos (Sala e Tradutor): mexeu num, copia pro
+// outro — o teste de qualidade confere os dois iguais (md5).
+const has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const u=ch=>'U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
 export function fnv1a(text=''){let h=0x811c9dc5;for(let i=0;i<text.length;i++){h^=text.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,'0')}
 // Golden: retrato determinístico do plano (páginas/linhas/posições).
 // No CI compara com o retrato guardado: texto encavalado, caractere
-// quebrado ou margem deslocada muda o retrato e barra o commit. A
-// comparação é do corpo inteiro (hash de 32 bits sozinho colide); o
-// hash é só o resumo curto pra mensagem.
+// quebrado ou margem deslocada muda o hash e barra o commit.
 export function goldenSnapshot(plan={}){
  const pages=(plan.pages||plan.entries||[]).map(p=>({
   w:Math.round(p.width||p.page?.width||0),h:Math.round(p.height||p.page?.height||0),
@@ -19,10 +21,10 @@ export function goldenSnapshot(plan={}){
 }
 export function compareGolden(actual,expected){
  const a=actual?.hash?actual:goldenSnapshot(actual),e=expected?.hash?expected:goldenSnapshot(expected);
- // Corpo presente dos dois lados decide; hash é reserva (golden antigo
- // guardado só com hash continua comparável, sem undefined na mensagem).
+ const n=v=>v??'?'; // golden guardado só com hash não tem páginas/linhas
+ // Corpo decide quando os dois têm corpo: colisão do hash de 32 bits
+ // não pode deixar plano diferente passar.
  const ok=a.body&&e.body?a.body===e.body:a.hash===e.hash;
- const n=v=>v??'?';
  return {ok,actual:a.hash,expected:e.hash,
   diff:ok?[]:[`golden mudou: ${e.hash} -> ${a.hash} (${n(e.pages)}->${n(a.pages)} páginas, ${n(e.lines)}->${n(a.lines)} linhas)`]};
 }
@@ -39,93 +41,222 @@ export function storageCheck(estimate={},neededBytes=0){
 }
 export async function ensureStorage(nav,neededBytes=0){
  const storage=nav?.storage;if(!storage)return storageCheck({},neededBytes);
- // persisted() antes de persist(): no Firefox persist() pode abrir
- // prompt; se já está persistido, não pede de novo.
  let persisted=false;
  try{persisted=await storage.persisted?.()||false}catch{}
+ // persist() pode abrir prompt (Firefox): só pede se ainda não é persistente.
  if(!persisted){try{persisted=await storage.persist?.()||false}catch{}}
  let estimate={};try{estimate=await storage.estimate?.()||{}}catch{}
  return {...storageCheck(estimate,neededBytes),persisted};
 }
-// Version skew: toda tag ?v= de arquivo local (.js/.css/.json) tem que
-// ser a mesma. Link externo (youtube.com/watch?v=...) não é versão nossa.
+// Version skew: toda tag ?v= dos assets LOCAIS tem que ser a mesma.
+// Ignora links externos (ex.: youtube.com/watch?v=...) e CDNs.
+const ASSET=/([^\s"'`()<>]+?\.(?:m?js|css|json|webmanifest|wasm|svg|png|jpe?g|webp|woff2?))\?([^\s"'`()<>#]*)/g;
 export function versionSkew(sources={}){
  const found={};
  for(const[name,text]of Object.entries(sources)){
-  const vs=[...String(text).matchAll(/[\w./-]+\.(?:js|mjs|css|json)\?v=([A-Za-z0-9._-]+)/g)].map(m=>m[1]);
+  const vs=[];
+  for(const m of String(text).matchAll(ASSET)){
+   if(/^(?:https?:)?\/\//i.test(m[1]))continue;
+   const v=m[2].match(/(?:^|&(?:amp;)?)v=([A-Za-z0-9._-]+)/);
+   if(v)vs.push(v[1]);}
   if(vs.length)found[name]=[...new Set(vs)];}
  const all=[...new Set(Object.values(found).flat())];
  return {ok:all.length<=1,versions:all,found};
 }
-// Línguas sem espaço entre palavras: a frase inteira é um "token" só,
-// então o teste de palavra gigante não vale pra elas (o CSS já usa
-// overflow-wrap:anywhere onde o texto pode vazar em 360px).
-const NO_SPACE_LANGS=/^(ja|zh|th|km|lo|my)(-|$)/;
-const placeholders=s=>[...String(s).matchAll(/\{[^{}]*\}|%[sd]/g)].map(m=>m[0]).sort().join(' ');
-// i18n: paridade de chaves e de placeholders ({0}, %s), vazio e risco
-// de estourar 360px (token gigante sem espaço não quebra e vaza).
+// i18n: paridade de chaves, vazio, placeholders e risco de estourar
+// 360px (token gigante sem espaço não quebra e vaza da tela no celular).
+// Escritas sem espaço (ja/zh/th...) quebram em qualquer ponto: não entram.
+const NOSPACE=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const PLACEHOLDER=/\{\{[^{}]+\}\}|\{[^{}\s]+\}|%(?:\d+\$)?[sdif]/g;
+const ph=s=>[...String(s).matchAll(PLACEHOLDER)].map(m=>m[0]).sort().join('|');
 export function i18nAudit(dicts={},base){
  const codes=Object.keys(dicts);const ref=base&&dicts[base]?base:codes[0];
- const refKeys=Object.keys(dicts[ref]||{});const issues=[];
+ const refDict=dicts[ref]||{};const refKeys=Object.keys(refDict);const issues=[];
  for(const code of codes){const d=dicts[code]||{};
   for(const k of refKeys){
-   if(!Object.hasOwn(d,k))issues.push(`${code}: falta ${k}`);
-   else if(!String(d[k]).trim())issues.push(`${code}: vazio ${k}`);
-   else{
-    if(placeholders(d[k])!==placeholders(dicts[ref][k]))
-     issues.push(`${code}: ${k} placeholders diferem (${placeholders(dicts[ref][k])||'nenhum'} -> ${placeholders(d[k])||'nenhum'})`);
-    if(!NO_SPACE_LANGS.test(code)){
-     const longest=Math.max(...String(d[k]).split(/\s+/).map(w=>w.length));
-     if(longest>42)issues.push(`${code}: ${k} tem palavra de ${longest} letras (risco de vazar em 360px)`);}}}
-  for(const k of Object.keys(d))if(!refKeys.includes(k))issues.push(`${code}: chave extra ${k}`);}
+   if(!has(d,k)){issues.push(`${code}: falta ${k}`);continue}
+   if(typeof d[k]!=='string'){issues.push(`${code}: ${k} não é texto`);continue}
+   const s=d[k];
+   if(!s.trim()){issues.push(`${code}: vazio ${k}`);continue}
+   const longest=Math.max(0,...s.trim().split(/\s+/).filter(w=>!NOSPACE.test(w)).map(w=>[...w].length));
+   if(longest>42)issues.push(`${code}: ${k} tem palavra de ${longest} letras (risco de vazar em 360px)`);
+   if(code!==ref&&typeof refDict[k]==='string'&&ph(refDict[k])!==ph(s))
+    issues.push(`${code}: ${k} com placeholders diferentes de ${ref} (${ph(refDict[k])||'nenhum'} vs ${ph(s)||'nenhum'})`);}
+  for(const k of Object.keys(d))if(!has(refDict,k))issues.push(`${code}: chave extra ${k}`);}
  return {ok:!issues.length,languages:codes.length,keys:refKeys.length,issues};
 }
 // RTL: CSS tem que usar propriedades lógicas, não left/right fixos.
-// Comentário não conta; vale margin/padding/border-*-left/right (com
-// -width/-style/-color), cantos border-*-left/right-radius,
-// text-align/float/clear left|right e left/right de posição.
+const RTL_RULES=[
+ [/(?:margin|padding|border|scroll-margin|scroll-padding)-(?:left|right)(?:-[a-z]+)?\s*:/gi,'*-inline-start/end'],
+ [/border-(?:top|bottom)-(?:left|right)-radius\s*:/gi,'border-start-start-radius e similares'],
+ [/(?<![-\w.#:])(?:left|right)\s*:/gi,'inset-inline-start/end'],
+ [/text-align\s*:\s*(?:left|right)\b/gi,'text-align:start/end'],
+ [/(?:float|clear)\s*:\s*(?:left|right)\b/gi,'inline-start/end']];
 export function rtlCssIssues(css=''){
  const clean=String(css).replace(/\/\*[\s\S]*?\*\//g,'');
  const issues=[];
- const re=/(?:margin|padding|border)(?:-(?:top|bottom))?-(?:left|right)(?:-(?:width|style|color|radius))?\s*:|border-(?:top|bottom)-(?:left|right)-radius\s*:|(?:text-align|float|clear)\s*:\s*(?:left|right)\b|(?<![-\w])(?:left|right)\s*:/g;
- for(const m of clean.matchAll(re))
-  issues.push(`CSS físico ${m[0].trim()} — use *-inline-start/end (RTL ar/fa/he)`);
+ for(const[re,hint]of RTL_RULES)for(const m of clean.matchAll(re))
+  issues.push(`CSS físico ${m[0].trim()} — use ${hint} (RTL ar/fa/he)`);
  return issues;
 }
 // Axe-lite estático: o que dá pra barrar sem navegador (CI). O axe de
 // verdade roda no Playwright; aqui é a rede de segurança barata.
 export function axeLite({html='',css=''}={}){
  const issues=[];
- const cleanHtml=String(html).replace(/<!--[\s\S]*?-->/g,'');
- const cleanCss=String(css).replace(/\/\*[\s\S]*?\*\//g,'');
- for(const m of cleanHtml.matchAll(/<img\b[^>]*>/gi))
-  // alt de verdade (alt, alt="", alt='x'); data-alt não é alt.
-  if(!/(?:^|\s)alt(?:\s*=|\s|\/?>)/i.test(m[0]))issues.push(`img sem alt: ${m[0].slice(0,60)}`);
- for(const m of cleanHtml.matchAll(/tabindex\s*=\s*(?:"([1-9]\d*)"|'([1-9]\d*)'|([1-9]\d*))/gi))
-  issues.push(`tabindex positivo ${m[1]||m[2]||m[3]} quebra a ordem do teclado`);
- if(html&&!/aria-live/.test(cleanHtml))issues.push('sem aria-live: status não é anunciado');
- if(css&&!/:focus-visible/.test(cleanCss))issues.push('sem :focus-visible: teclado sem foco visível');
- // outline:none apaga o foco do teclado mesmo com :focus-visible em
+ const h=String(html).replace(/<!--[\s\S]*?-->/g,''),c=String(css).replace(/\/\*[\s\S]*?\*\//g,'');
+ for(const m of h.matchAll(/<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi))
+  if(!/\salt(?=[\s=\/>])/i.test(m[0]))issues.push(`img sem alt: ${m[0].slice(0,60)}`);
+ for(const m of h.matchAll(/tabindex\s*=\s*["']?([1-9]\d*)/gi))
+  issues.push(`tabindex positivo ${m[1]} quebra a ordem do teclado`);
+ if(/<html\b(?![^>]*\slang\s*=)/i.test(h))issues.push('<html> sem lang: leitor de tela não sabe a língua (ex.: gn, pt-BR)');
+ if(String(html)&&!/aria-live|role\s*=\s*["']?(?:status|alert|log)/i.test(h))issues.push('sem aria-live: status não é anunciado');
+ if(c&&!/:focus-visible/.test(c))issues.push('sem :focus-visible: teclado sem foco visível');
+ // outline:none/0 apaga o foco do teclado mesmo com :focus-visible em
  // outro lugar — é o problema real, então barra direto.
- for(const m of cleanCss.matchAll(/outline\s*:\s*(?:none|0)\b[^;}]*[;}]/g))
-  issues.push(`outline apagado (${m[0].trim()}) — foco do teclado some`);
+ for(const m of c.matchAll(/outline\s*:\s*(?:none|0)\b[^;}]*[;}]/gi))
+  issues.push(`outline removido (outline apagado: ${m[0].trim()}) — foco do teclado some`);
  return {ok:!issues.length,issues};
 }
-// Higiene: cleanup/destroy/revoke SEMPRE, inclusive no erro, e na
-// ordem: cleanup() do pdf.js é Promise — espera antes do destroy().
+// Higiene: destroy/cleanup/revoke SEMPRE, inclusive no erro. Cada passo
+// é esperado (cleanup() do pdf.js devolve Promise) e falha isolada.
 export async function withCleanup(resource,fn){
  try{return await fn(resource)}
- finally{try{await resource?.cleanup?.()}catch{}try{await resource?.destroy?.()}catch{}
-  try{if(resource?.url&&typeof URL!=='undefined')URL.revokeObjectURL(resource.url)}catch{}}
+ finally{
+  const steps=[()=>resource?.cleanup?.(),()=>resource?.destroy?.(),
+   ()=>{if(resource?.url&&typeof URL!=='undefined')URL.revokeObjectURL(resource.url)}];
+  for(const step of steps){try{await step()}catch{}}}
 }
-// Reparar cache: apaga só os caches DESTE app (prefixo do nome). Os
-// dois sites moram na mesma origem do GitHub Pages: apagar tudo
-// derrubaria o offline do outro. Sem prefixo, não apaga nada.
-// IndexedDB (memória/glossário/biblioteca) não é tocado.
-export async function repairCache(cachesLike,prefixes=[]){
- if(!cachesLike?.keys)return {ok:false,deleted:[]};
- const names=await cachesLike.keys();const deleted=[];
- for(const n of names)
-  if(prefixes.some(p=>n.startsWith(p))&&await cachesLike.delete(n))deleted.push(n);
- return {ok:true,deleted,kept:names.filter(n=>!deleted.includes(n))};
+// Reparar cache: apaga só CacheStorage; IndexedDB (memória/glossário/
+// biblioteca) não é tocado. Use `prefix` para não apagar o cache de
+// outro app na mesma origem (ex.: dois projetos em usuario.github.io).
+export async function repairCache(cachesLike,options){
+ // Aceita ['prefixo-','outro-'] (chamadas dos apps), 'prefixo-' ou
+ // {prefix,filter}. Sem seletor, não apaga nada: os dois sites dividem
+ // a origem do GitHub Pages e um não pode derrubar o offline do outro.
+ const prefixes=Array.isArray(options)?options:typeof options==='string'?[options]:options?.prefix?[options.prefix]:[];
+ const filter=options&&!Array.isArray(options)?options.filter:undefined;
+ const deleted=[],kept=[];
+ if(!cachesLike?.keys)return {ok:false,deleted,kept};
+ try{
+  for(const n of await cachesLike.keys()){
+   if((!prefixes.length&&!filter)||(prefixes.length&&!prefixes.some(p=>n.startsWith(p)))||(filter&&!filter(n))){kept.push(n);continue}
+   if(await cachesLike.delete(n))deleted.push(n);}
+  return {ok:true,deleted,kept};
+ }catch(error){return {ok:false,deleted,kept,error:String(error?.message||error)}}
+}
+
+// ───────────── Língua indígena ─────────────
+// Texto em NFC: o mesmo "ẽ" pode ser 1 ou 2 caracteres. Sem normalizar,
+// busca, glossário, memória de tradução e hash do golden divergem.
+export const nfc=(t='')=>String(t).normalize('NFC');
+// Apóstrofos: em várias ortografias é LETRA (puso/saltillo), não pontuação.
+const APOS=["'",'\u2019','\u02BC','\u2018','\u02BB','`','\u00B4'];
+const count=(s,re)=>(s.match(re)||[]).length;
+// Audita um texto (página, segmento, glossário). Só aponta; nunca converte.
+export function unicodeAudit(text='',{apostrophe}={}){
+ const s=String(text),issues=[];
+ if(s!==s.normalize('NFC'))issues.push('texto fora de NFC (letras com til/acento decompostas): busca, glossário e hash vão divergir — use nfc()');
+ const ap={};for(const ch of s)if(APOS.includes(ch))ap[ch]=(ap[ch]||0)+1;
+ const used=Object.keys(ap),list=cs=>cs.map(c=>`${u(c)} ×${ap[c]}`).join(', ');
+ if(apostrophe){const bad=used.filter(c=>c!==apostrophe);
+  if(bad.length)issues.push(`apóstrofo diferente do padrão ${u(apostrophe)}: ${list(bad)}`);}
+ else if(used.length>1)issues.push(`mistura de apóstrofos (${list(used)}): pode ser letra da língua — escolha um padrão e não converta automático`);
+ const fffd=count(s,/\uFFFD/g);if(fffd)issues.push(`${fffd}× U+FFFD: codificação quebrada (caractere perdido na leitura/OCR)`);
+ const moji=count(s,/Ã[\u0080-\u00BF]|â€/g);if(moji)issues.push(`${moji}× sinal de mojibake (UTF-8 lido como Latin-1)`);
+ const pua=count(s,/[\uE000-\uF8FF]/g);if(pua)issues.push(`${pua}× caractere de uso privado: fonte legada do PDF (letras indígenas em código próprio) — o texto copiado sai errado`);
+ const inv=count(s,/[\u00AD\u200B-\u200D\u2060\uFEFF]/g);if(inv)issues.push(`${inv}× invisível (hífen suave/largura zero/BOM): quebra busca e comparação`);
+ const orphan=count(s,/(?:^|[\s\p{P}])\p{M}/gu);if(orphan)issues.push(`${orphan}× diacrítico solto, sem letra-base (OCR/PDF separou o acento)`);
+ return {ok:!issues.length,issues,stats:{nfc:s===s.normalize('NFC'),apostrophes:ap}};
+}
+// Cobertura de fonte: `supported` = string de caracteres, Set/array ou
+// função (ch)=>boolean (ex.: medir no canvas com a fonte real). Letras
+// com marca combinante (g̃) exigem a base E a marca.
+export function missingGlyphs(text='',supported){
+ const ok=typeof supported==='function'?supported:(set=>c=>set.has(c))(new Set(typeof supported==='string'?[...supported]:supported||[]));
+ const miss=new Map();
+ for(const ch of nfc(text)){
+  if(/[\s\p{Cc}\p{Cf}]/u.test(ch))continue;
+  if(!ok(ch))miss.set(ch,(miss.get(ch)||0)+1);}
+ return {ok:!miss.size,missing:[...miss].map(([char,n])=>({char,code:u(char),count:n}))};
+}
+// Palavra Unicode-aware: \w NÃO enxerga ã, ũ, ỹ nem ʼ e racha "mba'e".
+// Mantém apóstrofo/hífen no meio da palavra (mba'e, pytũ-guasu).
+const WORD=/[\p{L}\p{M}\p{N}]+(?:['\u2019\u02BC\u02BB\-\u2010][\p{L}\p{M}\p{N}]+)*/gu;
+export const tokenizeWords=(t='')=>nfc(t).match(WORD)||[];
+export const wordCount=(t='')=>tokenizeWords(t).length;
+// Glossário: todo segmento cujo original tem o termo precisa ter uma das
+// traduções aprovadas. Por padrão busca por trecho (as línguas aglutinam:
+// yvy → yvykuéra); com wholeWord só palavra inteira.
+export function glossaryConsistency(segments=[],glossary={},{wholeWord=false}={}){
+ const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const L='\\p{L}\\p{M}\\p{N}';
+ const find=(text,term)=>{const t=nfc(term).trim();if(!t)return false;
+  const re=new RegExp(wholeWord?`(?<![${L}])${esc(t)}(?![${L}])`:esc(t),'iu');return re.test(nfc(text))};
+ const issues=[];
+ segments.forEach((seg,i)=>{
+  for(const[term,approved]of Object.entries(glossary)){
+   if(!find(seg?.src??'',term))continue;
+   const list=[].concat(approved);
+   if(!list.some(a=>find(seg?.tgt??'',a)))issues.push({index:i,term,expected:list,
+    message:`segmento ${i+1}: "${term}" deve virar ${list.map(a=>`"${a}"`).join(' ou ')}`});}});
+ return {ok:!issues.length,issues};
+}
+// Procedência: toda tradução diz de onde veio. Máquina (mt) é rascunho.
+const ORIGINS=['mt','revisado','comunidade','manual'];
+export function provenanceReport(segments=[],{origins=ORIGINS}={}){
+ const counts={},unlabeled=[],unknown=[];
+ segments.forEach((s,i)=>{const o=s?.origin;
+  if(!o){unlabeled.push(i);return}
+  if(!origins.includes(o))unknown.push(i);
+  counts[o]=(counts[o]||0)+1;});
+ const reviewed=(counts.revisado||0)+(counts.comunidade||0)+(counts.manual||0);
+ return {ok:!unlabeled.length&&!unknown.length,counts,unlabeled,unknown,
+  pendingReview:counts.mt||0,reviewedRatio:segments.length?reviewed/segments.length:1};
+}
+// Retrotradução: similaridade (Dice sobre bigramas de letras, que aguenta
+// aglutinação) entre o original e a tradução de volta. Só SINALIZA trecho
+// suspeito para um falante revisar; nota baixa não prova erro.
+const squash=t=>nfc(t).toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,' ').trim();
+export function diceSimilarity(a='',b=''){
+ const x=[...squash(a)],y=[...squash(b)];
+ if(x.join('')===y.join(''))return 1;
+ if(x.length<2||y.length<2)return 0;
+ const bi=s=>{const m=new Map();for(let i=0;i<s.length-1;i++){const g=s[i]+s[i+1];m.set(g,(m.get(g)||0)+1)}return m};
+ const A=bi(x),B=bi(y);let inter=0;
+ for(const[g,n]of A)inter+=Math.min(n,B.get(g)||0);
+ return 2*inter/((x.length-1)+(y.length-1));
+}
+export function backTranslationFlags(items=[],{min=0.5}={}){
+ const flags=[];
+ items.forEach((it,i)=>{const score=diceSimilarity(it?.src,it?.back);
+  if(score<min)flags.push({index:i,score:Math.round(score*100)/100});});
+ return {ok:!flags.length,flags,min};
+}
+// Soberania: livro marcado como restrito/só local nunca sai do aparelho
+// (nem para API de tradução). Chame antes de QUALQUER envio de rede.
+export function egressAllowed(meta={},destination='local'){
+ if(destination==='local')return {allowed:true,reason:''};
+ if(meta?.restricted||meta?.localOnly)return {allowed:false,
+  reason:'Este livro está marcado como restrito/só local: nada dele sai do aparelho (nem para tradução online).'};
+ return {allowed:true,reason:''};
+}
+export function assertEgress(meta,destination){
+ const r=egressAllowed(meta,destination);if(!r.allowed)throw new Error(r.reason);return true;
+}
+// Exportar a memória em formato aberto: a comunidade leva os dados.
+const xmlText=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'')
+ .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+export function toTMX(segments=[],{srcLang='gn',tgtLang='pt',tool='qualidade.js'}={}){
+ const tuv=(lang,t)=>`<tuv xml:lang="${xmlText(lang)}"><seg>${xmlText(nfc(t??''))}</seg></tuv>`;
+ const tu=segments.map(s=>`<tu>${s?.origin?`<prop type="x-origin">${xmlText(s.origin)}</prop>`:''}${tuv(srcLang,s?.src)}${tuv(tgtLang,s?.tgt)}</tu>`).join('\n');
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<tmx version="1.4"><header creationtool="${xmlText(tool)}" creationtoolversion="1" segtype="sentence" o-tmf="unknown" adminlang="pt-BR" srclang="${xmlText(srcLang)}" datatype="plaintext"/><body>\n${tu}\n</body></tmx>\n`;
+}
+// CSV com BOM (Excel lê UTF-8). Sufixos como "-kuéra" começam com "-" e o
+// Excel tenta calcular como fórmula; `safeExcel` prefixa ' nessas células.
+// Para ida e volta sem alterar nada, prefira o TMX.
+export function toCSV(segments=[],{safeExcel=true}={}){
+ const guard=v=>safeExcel&&/^[=+\-@\t\r]/.test(v)?"'"+v:v;
+ const q=v=>`"${guard(String(v??'')).replace(/"/g,'""')}"`;
+ const rows=segments.map(s=>[nfc(s?.src??''),nfc(s?.tgt??''),s?.origin??''].map(q).join(','));
+ return '\uFEFF'+['src,tgt,origin',...rows].join('\r\n')+'\r\n';
 }
