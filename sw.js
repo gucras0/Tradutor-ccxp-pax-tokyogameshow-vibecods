@@ -14,9 +14,11 @@ const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'j
 // seus imports estáticos. O completo (todos os módulos, 37 línguas,
 // capas) entra sob pedido ou em segundo plano tardio — antes eram
 // ~1 MB de JS + 2,4 MB de dicionários competindo com a abertura.
-const CORE = ['.', 'index.html', 'manifest.webmanifest',
-  v('assets/basico.js'), v('assets/providers.js'),
+const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
+  v('assets/basico.js'), v('assets/providers.js'), v('assets/multilingue.js'),
+  v('assets/api.js'), v('assets/layout.js'), v('assets/cdn.js'),
   'assets/icon-192.png', 'assets/icon-512.png'];
+const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
 // ficam de fora — pesados e de rede, dito na tela.

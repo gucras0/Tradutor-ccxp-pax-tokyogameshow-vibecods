@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs57';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs57';
-import { createZip, bytesToBase64 } from './zip.js?v=labs57';
-import { exportDocument } from './exportar.js?v=labs57';
-import { splitChapters } from './audiolivro.js?v=labs57';
-import { AI_PROVIDERS } from './providers.js?v=labs57';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs57';
-import { srdSearchLinks } from './srd.js?v=labs57';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs57';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs58';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs58';
+import { createZip, bytesToBase64 } from './zip.js?v=labs58';
+import { exportDocument } from './exportar.js?v=labs58';
+import { splitChapters } from './audiolivro.js?v=labs58';
+import { AI_PROVIDERS } from './providers.js?v=labs58';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs58';
+import { srdSearchLinks } from './srd.js?v=labs58';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs58';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1132,7 +1132,7 @@ export async function translateWithProvider(options = {}) {
   const reserves = [...(options.alternates || []), ...(options.alternate ? [options.alternate] : [])]
     .filter(a => a?.provider);
   if (reserves.length) {
-    try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined }); }
+    try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // com reserva, 429 gira já, sem dormir na mesma chave
     catch (error) {
       if (error?.code !== 'rate-limit') throw error;
       const [next, ...remaining] = reserves;

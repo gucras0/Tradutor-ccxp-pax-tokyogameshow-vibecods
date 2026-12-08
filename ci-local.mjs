@@ -80,3 +80,11 @@ step('workflow presente (sobe pela interface do GitHub)', () => {
 });
 console.log(failed ? `\nCI local: ${failed} etapa(s) falharam.` : '\nCI local: tudo verde.');
 process.exit(failed ? 1 : 0);
+
+// Trava: módulo importado pelo index tem que estar no CORE_ESSENTIAL do SW.
+{
+  const idx = readFileSync('index.html', 'utf8');
+  const sw = readFileSync('sw.js', 'utf8');
+  for (const m of idx.matchAll(/assets\/([\w-]+)\.js/g))
+    if (!sw.includes(`assets/${m[1]}.js`)) { console.error('FALHOU: sw CORE sem ' + m[1]); process.exitCode = 1; }
+}

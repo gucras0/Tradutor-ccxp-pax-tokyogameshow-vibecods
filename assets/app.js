@@ -1,15 +1,15 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs57';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs57';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs57';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs57';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs57';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs57';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=labs58';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=labs58';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=labs58';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=labs58';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=labs58';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=labs58';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=labs57`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=labs58`);
 // Pesado e decorativo (capas 212 KB, player YouTube) fora do caminho
 // crítico: só depois da primeira interação ou de 8s parado — a tela
 // de traduzir abre antes. ON/OFF salvo continua mandando.
@@ -93,7 +93,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- import('./capas.js?v=labs57').then(({CAPAS})=>{
+ import('./capas.js?v=labs58').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -394,7 +394,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs57')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=labs58')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -432,7 +432,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=labs57').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=labs58').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -443,7 +443,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=labs57');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=labs58');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -467,8 +467,8 @@ function renderAudiobookCard(){
  const withPlayer=async fn=>{if(!state.audioPlayer){const {createAudiobookPlayer}=await load('audiolivro');state.audioPlayer=createAudiobookPlayer(state.chapters,{language:navigator.language||'pt-BR',onChunk:(chapter,chunk,text)=>{state.audioChapter=chapter;state.audioText=text;if(now.isConnected)now.textContent=`Capítulo ${chapter+1}: ${state.chapters[chapter].title} — ${text}`},onEnd:()=>{state.audioText='Fim do audiolivro.'}})}fn(state.audioPlayer)};
  const row=el('div',null,'grid');
  row.append(button('Ouvir',()=>{stats('audiolivro',{tipo:'livro'});withPlayer(p=>p.play())}),button('Pausar',()=>withPlayer(p=>p.pause()),'secondary'),button('Continuar',()=>withPlayer(p=>p.resume()),'secondary'),button('Capítulo anterior',()=>withPlayer(p=>p.previous()),'secondary'),button('Próximo capítulo',()=>withPlayer(p=>p.next()),'secondary'),button('Parar',()=>withPlayer(p=>p.stop()),'secondary'));
- const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value='1';rate.oninput=()=>withPlayer(p=>p.setRate(Number(rate.value)));
- const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value='1';pitch.oninput=()=>withPlayer(p=>p.setPitch(Number(pitch.value)));
+ const rate=el('input');rate.type='range';rate.min='0.5';rate.max='2';rate.step='0.1';rate.value=String(state.audioRate??1);rate.oninput=()=>{state.audioRate=Number(rate.value);withPlayer(p=>p.setRate(state.audioRate))};
+ const pitch=el('input');pitch.type='range';pitch.min='0.5';pitch.max='1.5';pitch.step='0.1';pitch.value=String(state.audioPitch??1);pitch.oninput=()=>{state.audioPitch=Number(pitch.value);withPlayer(p=>p.setPitch(state.audioPitch))};
  const scriptRow=el('div',null,'grid');
  const script=async format=>{const {narrationScript}=await load('audiolivro');download(`roteiro-narracao.${format}`,new TextEncoder().encode(narrationScript(state.chapters,{format})),format==='md'?'text/markdown':'text/plain')};
  scriptRow.append(button('Roteiro de narração (.md)',()=>script('md'),'secondary'),button('Roteiro (.txt)',()=>script('txt'),'secondary'),
@@ -2353,7 +2353,7 @@ applyLanguage(detectLanguage({search:location.search,
  languages:navigator.languages?.length?navigator.languages:[navigator.language]}));
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)afterInteractionOrIdle(()=>{navigator.serviceWorker.register('sw.js?v=labs57',{updateViaCache:'none'}).then(reg=>{
+if('serviceWorker' in navigator)afterInteractionOrIdle(()=>{navigator.serviceWorker.register('sw.js?v=labs58',{updateViaCache:'none'}).then(reg=>{
  // Offline completo (todos os módulos e línguas) só em segundo plano
  // tardio: na abertura ele competia com a tela e com a tradução.
  setTimeout(()=>{const sw=reg.active||navigator.serviceWorker.controller;

@@ -1,3 +1,8 @@
+## labs58 — 08/12/2026
+
+- Revisão completa conferida: SW CORE_ESSENTIAL com basico/multilingue/api/layout/cdn + trava no CI (navegação já era network-first com waitUntil); RTL preserva “AC 15” (teste); 429 com chave reserva gira na hora sem dormir; gateway corporativo `gateway:https://…|CHAVE`; auditoria.json exportável sem chave junto ao download; audiolivro guarda rate/pitch. Vertex global e fila multilíngue ordenada já estavam certos. Mascaramento LGPD e TMX/TBX na carga vão pro roadmap; SSO/SAP direto e colaboração ao vivo descartados.
+- EN: full review applied where it held; LGPD masking and TMX/TBX load to roadmap.
+
 ## labs57 — 08/12/2026
 
 - Falha de campo: voltar do F5 ou do aplicativo minimizado perdia documento e lugar. Causas: só guardava depois de ler o livro inteiro; gravação resolvia antes de confirmar no disco; gravações simultâneas se atropelavam; erro de restauração era silencioso. Agora guarda ao adicionar, antes de ler, em fila serializada esperando a confirmação; restaura documento, línguas marcadas, etapa/progresso e posição na tela, com o assistente dizendo onde parou. Se não guardar, a tela diz.

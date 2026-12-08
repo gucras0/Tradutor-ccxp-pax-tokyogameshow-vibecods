@@ -1,3 +1,7 @@
+## labs58 — 08/12/2026 — revisão completa
+
+Conferida no código real: SW sem multilingue no CORE procedia (basico já estava; navegação já era network-first com waitUntil — palpite da leitura parcial). CORE_ESSENTIAL + trava CI. RTL já agrupava corridas LTR; teste “AC 15”/“2d6 + 3” trava. Vertex global e fila ordenada já certos. 429 com reserva agora gira sem dormir. Gateway corporativo limpo e auditoria.json sem chave entraram. Audiolivro guarda rate/pitch. Roadmap: mascaramento LGPD, TMX/TBX na carga. Descartados: SSO/SAP direto no navegador, colaboração ao vivo, OCR 300dpi em lote no Android.
+
 ## labs57 — 08/12/2026 — voltar do F5/minimizado não perde documento nem lugar
 
 **Problema (campo, Gustavo):** “voltar depois do F5 ou deixar o aplicativo minimizado no Android não está funcionando”, “a pessoa perde a página e não volta onde estava”.

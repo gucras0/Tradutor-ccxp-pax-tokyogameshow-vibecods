@@ -163,3 +163,5 @@ New ritual: while in development the product is **version 1.1**; `labsNN` is onl
 **Definição do produto (autor):** tela única com 4 coisas — PDF, carga de treinamento (referências/glossário/pares bilíngues, fonte dos termos), chaves e língua/botão. A qualidade vem da carga: termo copiado da referência, transliteração quando a língua pede, uniformização — parecendo profissional por causa da carga de teste. / **Product definition:** one screen, 4 things — PDF, training load (references/glossary/bilingual pairs, the term source), keys, language/button; quality comes from the load.
 
 **Carga ou comunidade:** sem carga da pessoa, fontes abertas (SRD/glossário público/Wikipédia) abaixo do livro oficial e da referência dela, procedência dita, sem login/paywall/livro protegido. / **Load or community:** open sources below the official book and the person's references, provenance stated, no login/paywall/protected book.
+
+- Mascaramento reversível LGPD (opt-in, Mais opções) e TMX/TBX direto na carga de treinamento.

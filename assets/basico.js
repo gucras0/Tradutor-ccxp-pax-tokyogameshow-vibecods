@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs57';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs58';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -14,9 +14,6 @@ export function validateBasic({ bookName = '', key = '' } = {}) {
   if (!detectProvider(key)) return 'Não reconheci essa chave. Confira se colou inteira — ou force a empresa com prefixo, ex.: gemini:SUA_CHAVE ou qwen:SUA_CHAVE (Qwen/Bailian) oracle:/azure:/bedrock:/vertex: conforme a empresa.';
   return '';
 }
-// Modelo rápido só quando a pessoa escolhe, e só onde o nome é
-// conhecido; nas outras empresas fica o padrão (já é leve na
-// maioria: flash-lite, mini, small). Sem inventar nome de modelo.
 export const FAST_MODELS = { chatgpt: 'gpt-4.1-nano', openrouter: 'openai/gpt-4.1-nano',
   groq: 'llama-3.1-8b-instant', cerebras: 'llama3.1-8b',
   nvidia: 'meta/llama-3.1-8b-instruct', qwen: 'qwen-turbo' };
@@ -30,9 +27,6 @@ export function keyEntry(raw = '', { fast = false } = {}) {
 export function collectKeys(rawList = [], options = {}) {
   return rawList.map(raw => keyEntry(raw, options)).filter(e => e.raw.trim());
 }
-// O que acelera, sem milagre: partes em paralelo controlado.
-// 1 chave = 2 partes por vez; várias chaves = uma parte por chave,
-// até 4. O tempo principal continua sendo o da IA da pessoa.
 export function speedPlan(entries = []) {
   const keys = Math.max(1, entries.length);
   return { keys, concurrency: 4 }; // 4 partes por vez, teto controlado
@@ -50,7 +44,6 @@ export function keyOptions(entries = []) {
     model: first?.model, alternates: rest.map(slim), keyPool: entries.map(slim),
     concurrency: speedPlan(entries).concurrency };
 }
-// Salvar chaves: ligado por padrão (decisão do Gustavo — a pessoa
 // volta no site e não quer colar de novo), aviso visível na tela,
 // desligar/apagar remove na hora. Fica só neste aparelho
 // (localStorage), nunca vai pra servidor, URL, log ou relatório.
@@ -302,7 +295,7 @@ if (typeof document !== 'undefined') {
       const req = fn(tx.objectStore('progresso'));
       // Só resolve quando a transação CONFIRMA no disco: resolver no
       // onsuccess do request deixava o Android matar a aba antes do
-      // commit e o documento sumia ao voltar (falha de campo labs57).
+      // commit e o documento sumia ao voltar (falha de campo labs58).
       tx.oncomplete = () => { db.close(); resolve(req.result); };
       tx.onerror = () => { db.close(); reject(tx.error); };
       tx.onabort = () => { db.close(); reject(tx.error || new Error('gravação abortada')); };
@@ -323,8 +316,7 @@ if (typeof document !== 'undefined') {
   const saveProgress = (languages = chosenLanguages(), glossary = savedGlossary, force = false) => {
     if (!force && Date.now() - lastSave < 2000) return saveChain;
     lastSave = Date.now();
-    // Fila serializada: gravações simultâneas se atropelavam e uma
-    // foto velha podia sobrescrever a nova.
+    // Fila serializada: foto velha não sobrescreve a nova.
     saveChain = saveChain.then(async () => { try {
       const snap = progressSnapshot({
         done: [...doneCache.entries()].map(([cacheKey, o]) => ({ cacheKey, name: o.name, type: o.type, data: o.data })),
@@ -404,7 +396,7 @@ if (typeof document !== 'undefined') {
         const kind = detectKind(book.name);
         try {
           if (kind === 'livro') {
-            const api = await import('./api.js?v=labs57');
+            const api = await import('./api.js?v=labs58');
             const doc = await api.extractPdfDocument(book, {});
             charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
             if (!extracted) { extracted = doc; extractedFor = book; }
@@ -434,7 +426,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=labs57');
+    const mod = await import('./multilingue.js?v=labs58');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -508,12 +500,12 @@ if (typeof document !== 'undefined') {
       if (!kind) { say(`“${book.name}” eu não traduzo em 1 clique. Entra: livro PDF, mangá CBZ/imagens, legenda SRT/VTT/ASS, texto/Markdown.`); continue; }
       bookFiles.push(book); paintBooks();
       // Guarda ANTES de ler: ler livro grande demora, e minimizar
-      // nessa janela perdia o documento (falha de campo labs57).
+      // nessa janela perdia o documento (falha de campo labs58).
       await saveSoon();
       say(`Recebi e guardei: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
       try {
         if (kind === 'livro') {
-          const api = await import('./api.js?v=labs57');
+          const api = await import('./api.js?v=labs58');
           const doc = await api.extractPdfDocument(book, {
             onProgress: p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`) });
           charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
@@ -649,7 +641,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = await import('./api.js?v=labs57');
+      const api = await import('./api.js?v=labs58');
       const glossary = trainingFiles.length
         ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
             glossaryFromTraining(api, f, s => onStage(s, 5)))))
@@ -669,7 +661,7 @@ if (typeof document !== 'undefined') {
           return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf' };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs57');
+          const { makeSubtitles } = await import('./legendas.js?v=labs58');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -678,7 +670,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs57');
+          const { makeManga } = await import('./manga.js?v=labs58');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -719,6 +711,12 @@ if (typeof document !== 'undefined') {
         onItem: (job, i, total) => { jobIndex = i; jobTotal = total; onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
           Math.round(i / total * 95)); } });
       if (!outs.length) throw new Error('Nada terminou. ' + failures.join(' · '));
+      // Auditoria exportável, nunca a chave.
+      const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
+        linguas: languages, entradas: files.map(f => ({ nome: f.name, bytes: f.size })),
+        saidas: outs.map(o => ({ nome: o.name, bytes: o.data?.length || 0 })),
+        falhas: failures, termosGlossario: glossary.length };
+      outs.push({ name: 'auditoria.json', data: new TextEncoder().encode(JSON.stringify(audit, null, 2)), type: 'application/json' });
       outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
       $('saidas').innerHTML = '';
       for (const out of outs) {
@@ -778,7 +776,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs57'), import('./musica.js?v=labs57')]);
+        import('./capas.js?v=labs58'), import('./musica.js?v=labs58')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -800,5 +798,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs57', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs58', { updateViaCache: 'none' }).catch(() => {}));
 }
