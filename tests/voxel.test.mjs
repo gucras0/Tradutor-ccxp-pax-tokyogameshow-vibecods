@@ -23,7 +23,7 @@ attachBook(m,{title:'livro.txt',text:'A escola constrói o mundo com informaçã
 matchEvent(m,{progress:100});
 assert.equal(m.blocks.length,bp.length);
 assert.deepEqual([...new Set(m.blocks.map(b=>b.username))].sort(),[nvidia.username,watson.username].sort());
-assert.ok(m.blocks.every(b=>b.excerpt&&b.personality));
+assert.ok(m.blocks.every(b=>b.personality));assert.ok(m.blocks.slice(-10).every(b=>b.excerpt));
 // on/off
 const m2=createMatch('off');joinApiPlayer(m2,'gemini');
 setMatchEnabled(m2,false);matchEvent(m2,{progress:100});matchIdle(m2);
@@ -61,3 +61,17 @@ assert.equal(worldFromApiHash('nvidia','NVI-1').blueprint.length,704);
 assert.ok(parseTeacherParams('temperatura=9').ignored.includes('temperatura'));
 assert.ok(app.includes('Parâmetros do professor'));
 console.log('hash-mundo-professor.test OK');
+const semLivro=createMatch('sem-livro');joinApi(semLivro,'groq');idle(semLivro);
+assert.ok(semLivro.blocks.length>0);
+const antesSL=semLivro.blocks.length;setMatchEnabled(semLivro,false);idle(semLivro);
+assert.equal(semLivro.blocks.length,antesSL);
+setMatchEnabled(semLivro,true);idle(semLivro);
+assert.ok(semLivro.blocks.length>antesSL);
+console.log('onoff-sem-livros.test OK');
+import {createAutomaton,stepAutomaton} from '../assets/partida.js';
+const blinker=createAutomaton({pattern:'blinker'});
+stepAutomaton(blinker);assert.equal(blinker.cells.size,3);
+stepAutomaton(blinker);assert.ok(blinker.cells.has('2,3'));
+console.log('golly-automato.test OK');
+assert.ok(app.includes('Servidor Minecraft')&&app.includes('Bot Golly'));
+console.log('lateral-servidor-bots-golly.test OK');

@@ -317,3 +317,51 @@ export function parseTeacherParams(text=''){
  }
  return {params,ignored};
 }
+
+// Autômato celular leve imitando o Golly (Game of Life de Conway,
+// regra B3/S23, grade esparsa: só célula viva ocupa memória).
+// Sem HashLife pesado: vizinhança contada num Map, teto de células
+// pro Android. Padrões clássicos + sopa semeada pelo hash da API.
+export const LIFE_PATTERNS={
+ glider:[[1,0],[2,1],[0,2],[1,2],[2,2]],
+ blinker:[[0,1],[1,1],[2,1]],
+ block:[[0,0],[1,0],[0,1],[1,1]],
+ pulsar:[[2,0],[3,0],[4,0],[8,0],[9,0],[10,0],[0,2],[5,2],[7,2],[12,2],
+  [0,3],[5,3],[7,3],[12,3],[0,4],[5,4],[7,4],[12,4],
+  [2,5],[3,5],[4,5],[8,5],[9,5],[10,5],[2,7],[3,7],[4,7],[8,7],[9,7],[10,7],
+  [0,8],[5,8],[7,8],[12,8],[0,9],[5,9],[7,9],[12,9],[0,10],[5,10],[7,10],[12,10],
+  [2,12],[3,12],[4,12],[8,12],[9,12],[10,12]],
+};
+export function createAutomaton({width=24,height=16,seed=1,pattern=null}={}){
+ const cells=new Set();
+ if(pattern&&LIFE_PATTERNS[pattern])
+  for(const [x,y] of LIFE_PATTERNS[pattern])cells.add(`${x+2},${y+2}`);
+ else{let h=seed>>>0||1;
+  const rnd=()=>{h=Math.imul(h^h>>>15,2246822519)>>>0;return h/4294967296;};
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++)
+   if(rnd()<0.22)cells.add(`${x},${y}`);}
+ return {width,height,cells,generation:0,rule:'B3/S23'};
+}
+export function stepAutomaton(auto,{maxCells=400}={}){
+ const count=new Map();
+ for(const key of auto.cells){
+  const [x,y]=key.split(',').map(Number);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+   if(!dx&&!dy)continue;
+   const nx=(x+dx+auto.width)%auto.width,ny=(y+dy+auto.height)%auto.height;
+   const k=`${nx},${ny}`;count.set(k,(count.get(k)||0)+1);
+  }
+ }
+ const next=new Set();
+ for(const [k,n] of count)
+  if(n===3||(n===2&&auto.cells.has(k)))next.add(k);
+ auto.cells=new Set([...next].slice(0,maxCells));
+ auto.generation++;
+ return auto;
+}
+export function automatonVoxels(auto,{origin={x:0,y:1,z:0}}={}){
+ return [...auto.cells].map(key=>{
+  const [x,z]=key.split(',').map(Number);
+  return {x:origin.x+x,y:origin.y,z:origin.z+z,material:'light'};
+ });
+}

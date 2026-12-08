@@ -1515,8 +1515,12 @@ function renderMatch(){
   try{localStorage.setItem('tradutor-voxel-on',state.matchOn?'1':'0');
    if(!state.matchOn){const diario=mergeDailyDiary(JSON.parse(localStorage.getItem('tradutor-diario')||'[]'),matchSession(m).diary);
     localStorage.setItem('tradutor-diario',JSON.stringify(diario));}}catch{}
-  if(bgCanvas)bgCanvas.hidden=!state.matchOn;
-  if(state.matchOn)bgStartFromBook();render()};
+  if(state.matchOn){ // ON sem livro: mundo/stream ligam mesmo assim
+   if(!bgCanvas){bgCanvas=el('canvas',null,'match-bg');bgCanvas.width=640;bgCanvas.height=360;
+    bgCanvas.setAttribute('aria-hidden','true');document.body.prepend(bgCanvas);}
+   bgCanvas.hidden=false;bgStartFromBook();bgDraw();}
+  else if(bgCanvas)bgCanvas.hidden=true;
+  render()};
  toggleRow.append(toggle,document.createTextNode(' ⛏️ Minecraft / Minetest voxel — ON/OFF'));
  card.append(toggleRow);
  const layout=el('div',null,'match-layout');
@@ -1524,6 +1528,11 @@ function renderMatch(){
  requestAnimationFrame(()=>{const ctx=canvas.getContext('2d');if(ctx)drawMatch(ctx,m,{camera:state.matchCamera,tick:m.tick})});
  const side=el('aside',null,'match-side');side.setAttribute('aria-live','polite');
  side.append(el('strong','🔴 APIs streamers — 💬 Lateral do delírio'));
+ side.append(el('small',`🖥️ Servidor Minecraft: ${state.matchOn?'ON':'OFF'} · bots: ${m.players.filter(pl=>pl.joined&&pl.online).length} · 🤖 Bot Golly (B3/S23): geração ${m.automaton?.generation||0} · ${m.automaton?.cells.size||0} células`));
+ const serverToggle=button('Servidor ON/OFF',()=>{state.matchOn=!state.matchOn;setMatchEnabled(m,state.matchOn);
+  try{localStorage.setItem('tradutor-voxel-on',state.matchOn?'1':'0')}catch{}
+  if(bgCanvas)bgCanvas.hidden=!state.matchOn;render()});
+ serverToggle.className='secondary';side.append(serverToggle);
  const players=el('ul',null,'match-players');
  for(const pl of m.players.filter(x=>x.joined)){
   const li=el('li');const who=el('strong',`${pl.username} · ${pl.name}`);who.style.color=pl.color;

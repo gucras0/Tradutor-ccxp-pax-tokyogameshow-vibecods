@@ -17,12 +17,12 @@ assert.ok(m.blocks.length > b1);
 assert.ok(m.chat.length >= 2 && m.chat[0].agent && m.chat[0].text);
 matchIdle(m);
 const bIdle = m.blocks.length;
-matchIdle(m); assert.equal(m.blocks.length, bIdle, 'espera não inventa progresso');
+matchIdle(m); assert.ok(m.blocks.length > bIdle, 'ON sem livro: obra livre devagar na espera');
 matchEvent(m, { phase: 'pronto', part: 4, total: 4, progress: 100 });
 assert.equal(m.blocks.length, m.blueprint.length); assert.equal(m.done, true);
 // Humor leve presente (programadores/Elon), sem ofensa pesada
 const all = m.events.map(e => e.line).join(' ');
-assert.match(all + m.chat.map(c => c.text).join(' '), /programador|Elon|glossário/i);
+assert.match(all + m.chat.map(c => c.text).join(' '), /personalidade:|brainfly|reforço positivo/i);
 
 // Feedback aprende: plano reforçado pesa mais, rejeitado menos
 let w = applyFeedback({}, 'cinema', true);

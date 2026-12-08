@@ -4,7 +4,7 @@
 // chamada de IA extra e sem gastar a chave da pessoa: o progresso
 // real da tradução é que levanta a obra. Sessão gravável, replay em
 // timelapse e câmera que aprende com o feedback de quem assiste.
-import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,worldFromApiHash,parseTeacherParams} from './voxel.js?v=voxel1';
+import {createVoxelWorld,voxelBlueprint,applyVoxelOps,playersFromCodes,deliriumLine,drawVoxels,serializeVoxelWorld,apiPlayerCode,personalityFor,trackPlayTime,dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,worldFromApiHash,parseTeacherParams,createAutomaton,stepAutomaton,automatonVoxels} from './voxel.js?v=voxel1';
 export const MATCH_AGENTS=[
  ['gemini','Gemini','#4285f4'],['chatgpt','ChatGPT','#10a37f'],
  ['nvidia','NVIDIA','#76b900'],['claude','Claude','#d97757'],
@@ -51,7 +51,7 @@ export function createMatch(seed){
  const codes=sessionCodes(seed);
  return {seed:seed||'sessao',codes,players:playersFromCodes(MATCH_AGENTS,codes),world:createVoxelWorld(),
   blueprint:voxelBlueprint(),enabled:true,
-  blocks:[],chat:[],events:[],tick:0,layer:0,agent:0,phase:'planejar',done:false,startedAt:Date.now(),lastAt:Date.now()};
+  blocks:[],chat:[],events:[],tick:0,layer:0,agent:0,phase:'planejar',done:false,startedAt:Date.now(),lastAt:Date.now(),automaton:createAutomaton({seed:12345})};
 }
 // Partida começa ao colar a API: cada API colada entra como
 // jogadora (usuário = código único). Obra só com livro.
@@ -78,7 +78,7 @@ export function joinApiPlayer(match,provider,now=Date.now()){
  if(wasJoined&&wasApi)return player;
  player.joined=true;player.online=true;player.joinedAt=now;player.playSeconds=player.playSeconds||0;match.lastAt=now;
  if(!match.blocks.length){const w=worldFromApiHash(provider,player.code);
-  match.blueprint=w.blueprint;match.worldHash=w.hash;match.worldPalette=w.palette;}
+  match.blueprint=w.blueprint;match.worldHash=w.hash;match.worldPalette=w.palette;match.automaton=createAutomaton({seed:w.seed});}
  const excerpt=match.book?.excerpts?.[0]||'';
  match.chat=[{agent:player.name,code:player.code,username:player.username,color:player.color,
   personality:player.personality.signature,
@@ -95,7 +95,7 @@ export function attachBook(match,book){
 }
 // On/off da partida voxel: desligada, nenhum bloco, fala ou replay;
 // os jogadores (cada código API é um usuário) saem do mundo.
-export {dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,worldFromApiHash,parseTeacherParams};
+export {dailyDiaryEntry,mergeDailyDiary,formatPlayTime,streamerChannels,ADAMASTOR_EXAMPLE,worldFromApiHash,parseTeacherParams,createAutomaton,stepAutomaton,automatonVoxels};
 export function setMatchEnabled(match,on){
  if(!match)return match;match.enabled=!!on;
  for(const p of match.players||[])p.online=!!on&&p.joined!==false;
@@ -126,8 +126,7 @@ export function matchEvent(match,{phase='traduzir',part=0,total=0,progress=0,tex
  if(!joinedNow.length)return match;
  const player=joinedNow[match.layer%joinedNow.length];match.agent=match.players.indexOf(player);
  const excerpt=match.book?match.book.excerpts[match.layer%match.book.excerpts.length]:'';
- const line=excerpt?deliriumLine(player,excerpt,match.tick)
-  :`[${player.username}] ${pick(MATCH_LINES[phase]||MATCH_LINES.traduzir,match.tick+part)}`;
+ const line=deliriumLine(player,excerpt,match.tick);
  match.chat=[{agent:player.name,code:player.code,username:player.username,color:player.color,
   personality:player.personality.signature,text:line},...match.chat].slice(0,6);
  match.events.push({t:Date.now(),phase,part,total,progress:Math.round(progress),blocks:match.blocks.length,
@@ -149,6 +148,10 @@ export function matchIdle(match,now=Date.now()){
   +(excerpt?'':' '+pick(MATCH_LINES.espera,match.tick));
  match.chat=[{agent:player.name,code:player.code,username:player.username,color:player.color,
   personality:player.personality.signature,text},...match.chat].slice(0,6);
+ if(match.automaton)stepAutomaton(match.automaton);
+ // sem livro também constrói: obra livre devagar, teto 90%
+ if(!match.book&&match.blocks.length<match.blueprint.length*0.9)
+  matchEvent(match,{progress:Math.min(90,match.blocks.length/match.blueprint.length*100+3),now});
  return match;
 }
 // Feedback de quem assiste: plano reforçado aparece mais no replay,
@@ -170,7 +173,7 @@ export function matchSession(match,{title='livro'}={}){
  return {kind:'escola-partida-ao-vivo',version:2,engine:'voxel-leve',enabled:match.enabled!==false,title,exportedAt:new Date().toISOString(),
   agents:match.players.map(p=>({name:p.name,code:p.code,username:p.username,personality:p.personality,placed:p.placed})),
   players:match.players,codes:match.codes,events:match.events,blocks:match.blocks.length,
-  diary:dailyDiaryEntry(match),worldHash:match.worldHash||null,voxel:serializeVoxelWorld(match.world),done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
+  diary:dailyDiaryEntry(match),worldHash:match.worldHash||null,automaton:{generation:match.automaton?.generation||0,cells:match.automaton?.cells.size||0,rule:'B3/S23'},voxel:serializeVoxelWorld(match.world),done:match.done,auto:!!match.auto,book:match.book?{title:match.book.title}:null};
 }
 export function matchYoutubeText(session){
  return `Título: As IAs construindo um prédio enquanto traduzem um livro — partida ao vivo da Escola de Agentes\n\n`+
@@ -191,9 +194,11 @@ export function agentAtPoint(x,y,{width=640,height=360}={}){
 export function drawMatch(ctx,match,{width=640,height=360,camera='cinema',tick=0}={}){
  ctx.fillStyle='#87b5d9';ctx.fillRect(0,0,width,height);
  ctx.fillStyle='#5da24a';ctx.fillRect(0,height*.78,width,height*.22);
- if(match.enabled!==false)
-  drawVoxels(ctx,match.world,match.players,{width,height,tick,
-   camera:camera==='isometrico'?'iso':camera});
+ if(match.enabled!==false){const w2={...match.world,cells:new Map(match.world.cells)};
+   for(const v of automatonVoxels(match.automaton||createAutomaton({}),{origin:{x:0,y:11,z:0}}))
+    w2.cells.set(`${v.x},${v.y},${v.z}`,v);
+   drawVoxels(ctx,w2,match.players,{width,height,tick,
+    camera:camera==='isometrico'?'iso':camera});}
  if(camera==='mosca'){
   const fx=width/2+Math.cos(tick/2)*width*.32,fy=height*.22+Math.sin(tick/1.7)*26;
   ctx.fillStyle='#f4c542';ctx.beginPath();ctx.arc(fx,fy,7,0,Math.PI*2);ctx.fill();
