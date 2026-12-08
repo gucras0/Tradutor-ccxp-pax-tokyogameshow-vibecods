@@ -15,7 +15,7 @@ fechadura.
 | O quê | Onde fica | Para onde vai | Por quanto tempo |
 |---|---|---|---|
 | Livro, mangá, legenda e referências que você sobe | Na memória da aba, no seu aparelho | Em trechos, só para a IA que **você** escolheu e com a **sua** chave, quando você aperta para traduzir ou aprender | Enquanto a aba estiver aberta; biblioteca/memória/retomada só se guardar (dá para desligar) |
-| Sua chave de API | Só na memória da aba, campo de senha | Direto do seu navegador para a IA escolhida (Google, Anthropic, OpenAI ou outra da lista) | Some ao fechar a aba. Nunca é guardada, nunca passa pelo nosso servidor |
+| Sua chave de API | Só na memória da aba, campo de senha | Direto do seu navegador para a IA da sua chave (a empresa é detectada pelo formato da chave, sem seletor) | Some ao fechar a aba. Nunca é guardada, nunca passa pelo nosso servidor |
 | Biblioteca local | IndexedDB do seu navegador | Para lugar nenhum | Até você apagar, exportar ou limpar os dados do site |
 | Memória de tradução e retomada | IndexedDB do seu navegador | Para lugar nenhum | Idem. Dá para desligar o guardar sozinho |
 | Grafo do Aprender com o livro | IndexedDB do seu navegador | Para lugar nenhum; suas respostas vão para a sua IA, como a conversa | Idem |
@@ -23,7 +23,7 @@ fechadura.
 | Título do livro pesquisado | — | Nome do arquivo sem `.pdf` vira busca em Wikipédia, Wikidata, Open Library e links de fórum, para achar glossário aberto | Não guardamos; quem recebe a busca são esses sites |
 | Capas dos CDs de pano de fundo | WebP embutido no próprio repositório (`assets/capas.js`), pré-cache offline | Para lugar nenhum: sem hotlink, nenhum IP entregue a CDN de terceiro (antes vinham da Deezer) | Enquanto o cache do site existir |
 | Música de fundo | Player do YouTube incorporado | O YouTube sabe que o player tocou, como em qualquer site com vídeo dele | Regra do YouTube, não nossa |
-| Trocar a língua da interface | Google Tradutor no navegador | O Google recebe o texto da página para traduzir a interface | Regra do Google, não nossa |
+| Trocar a língua da interface | Tradução própria do site nas 37 línguas (dicionário em `assets/i18n/`) | Para lugar nenhum nessas 37. Só se o idioma fugir das 37 é que o Google Tradutor entra como reserva, e aí o Google recebe o texto da página | Regra do Google, não nossa, só nesse caso |
 | Hospedagem | GitHub Pages e Cloudflare Workers | Como todo site, o servidor vê o IP da conexão para entregar a página; **nós não guardamos IP** nas estatísticas | Logs são do GitHub/Cloudflare, não nossos |
 
 ## Base legal, em português claro

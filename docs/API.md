@@ -83,7 +83,7 @@ Métodos exportados:
 </script>
 ```
 
-Métodos via `postMessage`: `info`, `parseGlossary`, `createProject`, `buildPrompt`, `qaTranslation`, `exportMarkdown` e `exportReport`.
+Métodos via `postMessage` (os mesmos de `handleApiMessage` em `assets/api.js`): `info`, `parseGlossary`, `createProject`, `buildPrompt`, `qaTranslation`, `exportMarkdown`, `exportReport`, `auditGlossary`, `resolveGlossaryConflicts`, `findRejectedVariants`, `uniformizeProject`, `diagnosePages`, `scannedPageNumbers`, `mergeOcrPages`, `alignmentRecord`, `provenanceReport`, `fullAudit`, `automateProject`, `buildFixPrompt`, `aiProviders`, `buildGlossaryPrompt`, `translatedPages`, `splitMarkdownChapters` e `exportMarkdownZip`.
 
 ## 3. REST com Worker
 
@@ -96,6 +96,14 @@ O arquivo `worker/worker.mjs` expõe:
 - `POST /v1/qa` — `{ "part": {}, "glossary": [] }`
 - `POST /v1/export/markdown` — `{ "project": {} }`
 - `POST /v1/export/report` — `{ "project": {} }`
+- `POST /v1/glossary/audit` — `{ "glossary": [] }`
+- `POST /v1/glossary/resolve` — `{ "glossary": [] }`
+- `POST /v1/uniformize` — `{ "project": {} }`
+- `POST /v1/diagnose` — `{ "pages": ["..."] }`
+- `POST /v1/audit` — `{ "project": {} }`
+- `POST /v1/provenance` — `{ "project": {} }`
+- `POST /v1/alignment` — `{ "project": {} }`
+- `POST /v1/automate` — `{ "project": {} }`
 
 Todas as respostas são JSON e incluem CORS para uso por outros softwares. A API não guarda livros, não recebe chave de IA e não traduz sozinha: ela prepara partes, prompts, conferência e exportação. A tradução continua vindo da IA escolhida pelo usuário ou pelo software cliente.
 
@@ -131,22 +139,22 @@ O treinamento da tradução de Savage Worlds virou funções determinísticas:
 - `fullAudit(project)` — auditoria completa do projeto.
 - `exportProject(project)` / `importProject(text)` — salvar e retomar sem reler o livro.
 
-No site, a seção **5. Método Savage Worlds** expõe auditoria, uniformização, procedência e alinhamento. A seção **6. Exportar e retomar** exporta/importa o projeto JSON.
+Essas funções são chamáveis pelo módulo JavaScript, por `postMessage` e (as de auditoria/uniformização/procedência/alinhamento) pela REST acima; exportar/importar o projeto JSON é `exportProject`/`importProject` no módulo.
 
 
 ## Automação completa v1.2
 
-`automateProject(project)` roda a sequência inteira: auditar → uniformizar → auditar novamente → montar um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido. No site, o botão **Rodar automação completa** executa essa sequência e baixa `pacote-automatico-tradutor.md`. Cada etapa do site mostra a cabra anime dançando.
+`automateProject(project)` roda a sequência inteira: auditar → uniformizar → auditar novamente → montar um pacote único com auditoria, procedência, alinhamento, relatório e Markdown traduzido. No site atual (`labs42`, padrão KISS de um botão só) essa sequência roda por dentro do fluxo de tradução; não há um botão separado com esse nome.
 
 
 ## Login nas IAs e automação de tradução v1.3
 
-A pessoa pode fazer login nas IAs oficiais pelo site: Gemini, Claude, ChatGPT, OpenRouter, DeepSeek, Mistral, Groq, xAI/Grok, Qwen, Kimi e Muse. O site copia o prompt e abre o chat oficial; a senha fica só na IA, nunca no Tradutor. Para automação sem copiar/colar, a pessoa cola a própria chave de API de Gemini, Claude, OpenAI, IBM Watson (watsonx.ai — junto do `projectId` do projeto; a chave da IBM Cloud troca por token IAM no navegador e o chat vai para `us-south.ml.cloud.ibm.com`, modelo padrão `ibm/granite-3-3-8b-instruct`), NVIDIA (chave `nvapi-` do build.nvidia.com, endpoint compatível com OpenAI em `integrate.api.nvidia.com/v1/chat/completions`, modelo padrão `meta/llama-3-3-70b-instruct`), OpenRouter, DeepSeek, Mistral, Groq, xAI ou endpoint compatível com OpenAI. `options.teacher = {provider, apiKey, projectId}` liga a escola de agentes: a aluna (`provider`/`apiKey`) traduz e a professora só corrige no loop verificar-corrigir (e tenta o lote que falhou em mangá/legenda). `automateTranslation(project, options)` traduz as partes pendentes, confere cada uma, uniformiza, roda o loop verificar-corrigir (`verifyFixLoop(project, options)`: audita, corrige local grátis, chama a IA só nas partes com problema até passar ou bater `maxFixRounds`, padrão 2) e monta o pacote final. A chave é usada direto do navegador para a IA escolhida e, se a pessoa marcar, fica só na sessão do navegador.
+Entrar na IA pelo chat é opcional (em Mais opções, “Já fiz login, continuar”) e não automatiza nada: a senha fica só na IA, nunca no Tradutor, e Qwen, Kimi e Muse são só login/copiar-colar, sem chave. Para automação sem copiar/colar, a pessoa cola uma chave só e a empresa é detectada pelo formato dela, sem seletor: Google Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI/Grok, IBM Watson (watsonx.ai — junto do `projectId` do projeto; a chave da IBM Cloud troca por token IAM no navegador e o chat vai para `us-south.ml.cloud.ibm.com`, modelo padrão `ibm/granite-3-3-8b-instruct`), NVIDIA (chave `nvapi-` do build.nvidia.com, endpoint compatível com OpenAI em `integrate.api.nvidia.com/v1/chat/completions`, modelo padrão `meta/llama-3-3-70b-instruct`), Cerebras, SambaNova, GitHub Models, Cloudflare Workers AI (junto do Account ID), Hugging Face, Ollama local sem chave ou API compatível com OpenAI. `options.teacher = {provider, apiKey, projectId}` liga a escola de agentes: a aluna (`provider`/`apiKey`) traduz e a professora só corrige no loop verificar-corrigir (e tenta o lote que falhou em mangá/legenda). `automateTranslation(project, options)` traduz as partes pendentes, confere cada uma, uniformiza, roda o loop verificar-corrigir (`verifyFixLoop(project, options)`: audita, corrige local grátis, chama a IA só nas partes com problema até passar ou bater `maxFixRounds`, padrão 2) e monta o pacote final. A chave é usada direto do navegador para a IA da pessoa e fica só na aba: nunca é guardada (nem em `localStorage`, nem em `sessionStorage`) e some ao fechar a aba.
 
 
 ## Modo simples v1.4
 
-O fluxo simples é: logar na IA, colocar os PDFs e apertar **Fazer o livro**. O site lê o PDF original, lê o PDF oficial traduzido quando houver, monta o glossário só da fonte oficial, traduz todas as partes com a IA escolhida, audita, uniformiza e baixa `livro-traduzido.pdf` página por página em duas colunas, junto do pacote de conferência. Sem chave de API, o login no chat continua disponível no modo copiar/colar.
+O fluxo simples atual é o KISS da primeira página: enviar o livro e o glossário/referências opcionais, colar a chave (empresa detectada pelo formato), escolher a língua e apertar um botão só, **“Traduzir — o livro sai na outra língua”**. O site lê página por página, traduz em partes com a IA da pessoa, audita, uniformiza e entrega o PDF diagramado página por página, junto dos outros formatos e do relatório. “Estou com sorte” continua como opção simples nas telas seguintes; não é o caminho único. Sem chave de API, entrar pelo chat continua disponível no modo copiar/colar, sem automatizar a rodada.
 
 
 ## Markdown inteiro e capítulos em ZIP v1.5
@@ -174,11 +182,14 @@ resposta passa pela mesma conferência. Trocar de IA é trocar o
 | `openrouter`, `deepseek`, `mistral`, `groq`, `xai`, `custom` | compatíveis com OpenAI | `Authorization: Bearer` | endpoint de cada um (ou o seu, em `custom`) | o de cada um |
 | `watson` | IBM Watson (watsonx.ai) | chave da IBM Cloud troca por token IAM em `iam.cloud.ibm.com/identity/token`; token em cache só na memória da aba | `us-south.ml.cloud.ibm.com/ml/v1/text/chat?version=2024-03-14` | `ibm/granite-3-3-8b-instruct` |
 | `nvidia` | NVIDIA | `Authorization: Bearer` com chave `nvapi-` do build.nvidia.com | `integrate.api.nvidia.com/v1/chat/completions` | `meta/llama-3-3-70b-instruct` |
+| `cerebras`, `sambanova`, `github`, `huggingface` | Cerebras, SambaNova, GitHub Models, Hugging Face | `Authorization: Bearer` | endpoint compatível com OpenAI de cada um | o de cada um |
+| `cloudflare` | Cloudflare Workers AI | `Authorization: Bearer` + Account ID no endereço | `api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1/chat/completions` | `@cf/meta/llama-3.1-8b-instruct` |
+| `ollama` | Ollama local | sem chave | `localhost:11434/v1/chat/completions` | `llama3.1` |
 | `qwen`, `kimi`, `muse` | só login | sem chave: copiar/colar no chat oficial | — | — |
 
-O Watson é o único que pede um campo a mais: o **`projectId`** do
-projeto watsonx.ai, junto da chave. Sem ele, a função recusa com erro
-explicado antes de chamar a IBM. Região fora de us-south entra pelo
+Dois pedem um campo a mais, junto da chave e só na aba: o Watson, o
+**`projectId`** do projeto watsonx.ai, e a Cloudflare, o **Account ID**.
+Sem ele, a função recusa com erro explicado antes de chamar a empresa. Região fora de us-south entra pelo
 `endpoint` (ex.: `https://eu-de.ml.cloud.ibm.com`). Se o navegador
 bloquear a chamada (CORS da IBM ou conexão), o erro diz isso na cara,
 sem fingir que traduziu.
@@ -211,6 +222,6 @@ justamente o que este site não faz. Por isso o conector universal
 aqui é o nosso: uma função, uma tabela de provedores, chave da pessoa
 direto do navegador para a IA que ela escolheu.
 
-## Adaptador no navegador (labs29)
+## Adaptador no navegador
 
 Uma função (`translateWithProvider`), uma tabela de empresas (`assets/providers.js`), chave direto do navegador pra empresa escolhida. Avaliação honesta: CORS depende da empresa (Anthropic exige o cabeçalho de acesso direto, já enviado; IBM/NVIDIA e outras só confirmam com chave real no Android da comunidade). `content` em lista vira texto. Servidor local: `localhost` funciona da página https; http em IP da rede local é conteúdo misto e o navegador bloqueia — a mensagem diz isso. CSP libera WASM local (`'wasm-unsafe-eval'`) e worker do CDN, mantém object/base/form trancados. CI: `node ci-local.mjs` local = workflow no GitHub (Node 22); o arquivo do workflow sobe pela interface do GitHub.

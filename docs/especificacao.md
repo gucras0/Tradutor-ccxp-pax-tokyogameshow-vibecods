@@ -1,6 +1,6 @@
 # Produto: Tradutor de Livros RPG (site/PWA + desktop)
 
-> **Estado atual (08/12/2026):** site `labs42` no navegador (Web, Android e iOS sem instalar), 37 línguas, pacotes desktop Linux `.deb`, openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app` em `desktop/`; TempleOS fora por não ter rede. A primeira metade abaixo é a especificação original (época do APK) e fica como histórico; o guia da comunidade, no fim, é o estado atual.
+> **Estado atual (08/12/2026):** site `labs42` no navegador (Web, Android e iOS sem instalar), 37 línguas, pacotes desktop Linux `.deb`, openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app` em `desktop/` (snapshot publicado `labs41`; o site é `labs42`); TempleOS fora por não ter rede. A primeira metade abaixo é a especificação original (época do APK) e fica como histórico; o guia da comunidade, no fim, é o estado atual.
 
 ## Ideia em uma frase
 Um APK Android open-source, publicado no GitHub, que pega o “treinamento” da tradução Savage Worlds/SWADE — método, glossário, prompts, conferências e diagramação página por página — e transforma isso num aplicativo para traduzir o livro no celular.
@@ -178,7 +178,7 @@ E há **referência jurídica brasileira pública**: busca nas fontes oficiais (
 Aprender também ganhou **trilha do objetivo** (marcos até o que a pessoa quer fazer, com percentual), **exemplo tirado do próprio livro** com página, **erro que vira lição** (errou, o conceito volta na revisão e vira flashcard), **resumo de 1 página por capítulo** exportável, **perguntar ao livro só com citação** (sem fonte, a resposta honesta é que não achou; citação inventada é apontada na auditoria) e **progresso por capítulo e revisão do dia**, além de domínio estimado, previsão de revisões, dica progressiva sem entregar a resposta, flashcards cloze e refazer só os capítulos errados da prova.
 
 ### Exportação Obsidian
- biblioteca e grafo viram cofre Markdown ligado (`[[wikilinks]]`, índice, `Biblioteca/`, `Conceitos/`) com mapa em Canvas (`.canvas`), num ZIP gerado no aparelho.
+A biblioteca e grafo viram cofre Markdown ligado (`[[wikilinks]]`, índice, `Biblioteca/`, `Conceitos/`) com mapa em Canvas (`.canvas`), num ZIP gerado no aparelho.
 
 ### Explicação direta (botão da união soviética)
 
@@ -242,4 +242,4 @@ máquina — livro coberto pelo pack fecha 100% no aparelho, sem chave.
 todos os módulos, os 23 testes do `qualidade.js`
 (`node --test tests/qualidade.test.mjs`) e a suíte completa. O
 `qualidade.js` é o mesmo arquivo, byte a byte, na Sala e no Tradutor
-(md5 conferido ao instalar); mexeu num, copia para o outro.
+(sha256 conferido no `ci-local.mjs`); mexeu num, copia para o outro.

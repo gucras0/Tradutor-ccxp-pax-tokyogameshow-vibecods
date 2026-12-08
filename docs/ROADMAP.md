@@ -4,8 +4,8 @@
 
 - Site `labs42` publicado no GitHub Pages. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
 - O **botão da união soviética** alterna entre o tradutor e a explicação direta de cada função + este roadmap, dentro do próprio aplicativo; apertar de novo volta, sem perder estado nem música.
-- Tradução própria em 37 línguas, abertura de cerca de 2 KB, suíte de testes verde.
-- Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar.
+- Tradução própria em 37 línguas, abertura de cerca de 3 KB, suíte de testes verde.
+- Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar. Honestidade: os pacotes publicados são o snapshot `labs41`; o site é `labs42`. Remontar do código atual gera pacote `labs42` (ver `desktop/README.md`).
 - Software pronto para a comunidade testar: instalar em máquina real, traduzir livro real e usar chave real são o teste da comunidade. Achou defeito, abra ticket no GitHub com aparelho, o que apertou e o que aconteceu.
 
 ## Como usar, passo a passo
@@ -65,7 +65,7 @@ A obra virou **voxel leve tipo Forma**, escrito do zero em `assets/voxel.js` (se
 
 **Referências científicas por trás (a pessoa não precisa ver; ficam aqui):** construtivismo e aprender fazendo, pedagogia marista (presença, simplicidade, espírito de família), reforço positivo específico antes da correção e feedback que alimenta a próxima tentativa, e os artigos coreanos citados nesta documentação (Lim & Park 2022; Lee 2015, KEDI, DOI 10.22804/kjep.2015.12.2.004; Kim 2022, DOI 10.1080/03050068.2022.2147633; Kim & Kim 2020, DOI 10.1080/03050068.2020.1812233; Lee Eun-ju, NRF, 2017–2018) — diferenciar sem deixar ninguém pra trás. Construir é a prova visível do entendimento do livro.
 
-**FOSS:** tudo código nosso MIT, zero dependência, roda no GitHub Pages; o mod Minetest/Luanti e o plugin Minecraft ficam na pasta `minecraft/`; a inspiração voxel tipo Forma é só ideia — nenhum código ou arte de terceiro foi copiado. KaibanJS, LangGraph.js e OpenAI Agents SDK (MIT) foram avaliados e entraram só como ideias reimplementadas, por peso no Pages leve.
+**FOSS:** tudo código nosso MIT, zero dependência, roda no GitHub Pages; não há mod Minetest/Luanti nem plugin Minecraft neste repositório; a inspiração voxel tipo Forma é só ideia — nenhum código ou arte de terceiro foi copiado. KaibanJS, LangGraph.js e OpenAI Agents SDK (MIT) foram avaliados e entraram só como ideias reimplementadas, por peso no Pages leve.
 
 ### Resultados (voxel1, medidos)
 

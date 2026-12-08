@@ -1,4 +1,6 @@
-# Auditoria P0–P3 (08/12/2026, labs21)
+# Auditoria P0–P3 (08/12/2026, labs21 — registro histórico)
+
+> Isto é a foto da auditoria feita no `labs21`, não o estado atual. O site hoje é o `labs42`; o que mudou depois está no [CHANGELOG](../CHANGELOG.md).
 
 - **P0 (segurança/dados):** nenhum achado aberto. Chave só na aba (sem localStorage/sessionStorage), `innerHTML` zero nos motores (estatísticas migrada pra DOM), SW não intercepta API externa, experimental OFF ao abrir.
 - **P1 (fluxo quebra):** corrigidos — noKey barrado no botão/teste/professora, URL local descartada (agora endpoint preservado), professora noKey ignorada no loop, barra de progresso vazia em aviso comum, revisor inventando miolo/capa sem projeto, Ollama da Sala fora da rota.

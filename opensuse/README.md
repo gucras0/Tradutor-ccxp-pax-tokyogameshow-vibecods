@@ -1,5 +1,7 @@
 # Tradutor de Livros RPG no openSUSE (.rpm)
 
+
+> Snapshot publicado: `labs41`. O site atual é o `labs42`; remontar do código-fonte atual gera pacote `labs42`. Instalar em máquina real é teste da comunidade.
 Versão openSUSE publicada no GitHub: `tradutor-livros-rpg-1.0.0-labs41.noarch.rpm` (em base64 em partes neste
 repo, porque o envio por aqui só aceita texto). Baixe a pasta `opensuse/`
 (ou clone o repo) e:

@@ -1,5 +1,7 @@
 # Tradutor de Livros RPG no Linux (.deb)
 
+
+> Snapshot publicado: `labs41`. O site atual é o `labs42`; remontar do código-fonte atual gera pacote `labs42`. Instalar em máquina real é teste da comunidade.
 Agora tem suporte a Linux: pacote `.deb` pra Debian, Ubuntu, Mint e derivados,
 instalável pelo Synaptic ou pelo `apt`. O site inteiro vai instalado no aparelho
 (`/usr/share/tradutor-livros-rpg`), com ícone no menu de aplicativos. Clicar no ícone
@@ -39,6 +41,7 @@ Na raiz do repositório clonado:
 python3 linux/build-deb.py
 ```
 
-Isso gera `tradutor-livros-rpg_1.0.0+labs41_all.deb` na pasta `linux/`, a partir dos
-arquivos atuais do repo (sem testes, sem `.github`, sem worker). Precisa de
+Isso gera `tradutor-livros-rpg_1.0.0+labs42_all.deb` na pasta `linux/`, a partir dos
+arquivos atuais do repo (sem testes, sem `.github`, sem worker) — ou seja, o
+site `labs42`, um passo à frente do snapshot `labs41` publicado acima. Precisa de
 `dpkg-deb` (pacote `dpkg-dev` ou o próprio `dpkg`).

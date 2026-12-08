@@ -27,7 +27,9 @@ o manual, não a história.
    (zypper), Windows `.zip` e macOS `.app`, em
    [../desktop/README.md](../desktop/README.md) e nas pastas
    `linux/`, `opensuse/`, `windows/` e `macos/`. TempleOS ficou de
-   fora porque não tem rede. Pacotes soltos, sem repositório
+   fora porque não tem rede. Os pacotes publicados são o snapshot
+   `labs41` e o site é `labs42` (remontar do código gera `labs42`).
+   Pacotes soltos, sem repositório
    APT/OBS e sem assinatura Windows/Apple; instalar em máquina real
    e traduzir livro real com chave de verdade são teste da
    comunidade — quebrou, abra ticket com aparelho + passo onde parou.
@@ -54,6 +56,13 @@ o manual, não a história.
 - **[ROADMAP.md](ROADMAP.md)** — onde o projeto está, teste da
   comunidade, tickets e o que vem depois. O que está fora, está fora
   dito na cara.
+- **[COBERTURA.md](COBERTURA.md)** — cobertura honesta das 37 línguas:
+  sem caso revisado por falante, a língua é experimental.
+- **[AUDITORIA.md](AUDITORIA.md)** — registro histórico da auditoria
+  P0–P3 do `labs21`; o estado atual está no CHANGELOG.
+- **[../formulario-falante.html](../formulario-falante.html)** — formulário
+  do falante: casos revisados por quem fala a língua, exportando
+  `casos.jsonl` do próprio aparelho, sem enviar nada.
 
 ## Quero programar em cima
 
