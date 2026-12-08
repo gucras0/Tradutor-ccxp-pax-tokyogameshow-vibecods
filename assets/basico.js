@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs51';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=labs52';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -14,14 +14,28 @@ export function validateBasic({ bookName = '', key = '' } = {}) {
   if (!detectProvider(key)) return 'Não reconheci essa chave. Confira se colou inteira — ou force a empresa com prefixo, ex.: gemini:SUA_CHAVE.';
   return '';
 }
-export function keyEntry(raw = '') {
+// Modelo rápido só quando a pessoa escolhe, e só onde o nome é
+// conhecido; nas outras empresas fica o padrão (já é leve na
+// maioria: flash-lite, mini, small). Sem inventar nome de modelo.
+export const FAST_MODELS = { chatgpt: 'gpt-4.1-nano', openrouter: 'openai/gpt-4.1-nano',
+  groq: 'llama-3.1-8b-instant', cerebras: 'llama3.1-8b',
+  nvidia: 'meta/llama-3.1-8b-instruct' };
+export function keyEntry(raw = '', { fast = false } = {}) {
   const provider = detectProvider(raw);
   const { key } = stripProviderHint(raw);
   return { raw: String(raw || ''), provider, name: provider ? AI_PROVIDERS[provider].name : '',
-    apiKey: key, endpoint: localEndpoint(raw) || undefined };
+    apiKey: key, endpoint: localEndpoint(raw) || undefined,
+    model: fast ? FAST_MODELS[provider] : undefined };
 }
-export function collectKeys(rawList = []) {
-  return rawList.map(keyEntry).filter(e => e.raw.trim());
+export function collectKeys(rawList = [], options = {}) {
+  return rawList.map(raw => keyEntry(raw, options)).filter(e => e.raw.trim());
+}
+// O que acelera, sem milagre: partes em paralelo controlado.
+// 1 chave = 2 partes por vez; várias chaves = uma parte por chave,
+// até 4. O tempo principal continua sendo o da IA da pessoa.
+export function speedPlan(entries = []) {
+  const keys = Math.max(1, entries.length);
+  return { keys, concurrency: 4 }; // 4 partes por vez, teto controlado
 }
 export function validateKeys(entries = []) {
   if (!entries.length) return 'Cole sua chave de IA. Sem chave, pegue uma grátis no Google AI Studio.';
@@ -31,8 +45,40 @@ export function validateKeys(entries = []) {
 }
 export function keyOptions(entries = []) {
   const [first, ...rest] = entries;
+  const slim = e => ({ provider: e.provider, apiKey: e.apiKey, endpoint: e.endpoint, model: e.model });
   return { provider: first?.provider, apiKey: first?.apiKey, endpoint: first?.endpoint,
-    alternates: rest.map(e => ({ provider: e.provider, apiKey: e.apiKey, endpoint: e.endpoint })) };
+    model: first?.model, alternates: rest.map(slim), keyPool: entries.map(slim),
+    concurrency: speedPlan(entries).concurrency };
+}
+// Salvar chaves: ligado por padrão (decisão do Gustavo — a pessoa
+// volta no site e não quer colar de novo), aviso visível na tela,
+// desligar/apagar remove na hora. Fica só neste aparelho
+// (localStorage), nunca vai pra servidor, URL, log ou relatório.
+export const KEYS_STORAGE = 'tradutor-chaves-salvas';
+export function serializeSavedKeys(rawList = [], enabled = false) {
+  if (!enabled) return null;
+  const keys = rawList.map(k => String(k || '').trim()).filter(Boolean);
+  return keys.length ? JSON.stringify({ v: 1, keys }) : null;
+}
+export function parseSavedKeys(text) {
+  try {
+    const data = JSON.parse(text || '');
+    if (!data || data.v !== 1 || !Array.isArray(data.keys)) return [];
+    return data.keys.map(k => String(k || '').trim()).filter(Boolean);
+  } catch { return []; }
+}
+export function saveKeysTo(storage, rawList = [], enabled = false) {
+  const text = serializeSavedKeys(rawList, enabled);
+  if (!enabled) return false; // desligado pela pessoa: não grava nada
+  if (text) storage.setItem(KEYS_STORAGE, text);
+  else storage.removeItem(KEYS_STORAGE);
+  return !!text;
+}
+export function loadSavedKeys(storage) {
+  try { return parseSavedKeys(storage.getItem(KEYS_STORAGE)); } catch { return []; }
+}
+export function eraseSavedKeys(storage) {
+  try { storage.removeItem(KEYS_STORAGE); } catch {}
 }
 export async function glossaryFromTraining(api, file, onStage = () => {}) {
   if (!file) return [];
@@ -52,8 +98,8 @@ export function estimateTokens(chars = 0, languages = 1) {
 export const formatTokens = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' milhões'
   : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n);
 export function estimateTime(chars = 0, languages = 1) {
-  const parts = Math.max(1, Math.ceil(chars / 20000));
-  const rounds = Math.ceil(parts / 2) * Math.max(1, languages);
+  const parts = Math.max(1, Math.ceil(chars / 16000));
+  const rounds = Math.ceil(parts / 4) * Math.max(1, languages);
   return [rounds * 20, rounds * 60]; // segundos [min, max]
 }
 export const formatTime = seconds => seconds < 90 ? Math.round(seconds) + 's'
@@ -96,7 +142,7 @@ export function liveEta({ startedAt = 0, now = Date.now(), pct = 0, totalTokens 
 }
 export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary, preTranslations }, hooks = {}) {
   const { onStage = () => {}, signal } = hooks;
-  const { provider, apiKey: cleanKey, endpoint, alternates } = keyOptions(keys?.length ? keys : collectKeys([key]));
+  const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, concurrency, model } = keyOptions(keys?.length ? keys : collectKeys([key]));
   onStage('Extraindo o texto do livro…', 0);
   const doc = preDoc || await api.extractPdfDocument(book, { signal,
     onProgress: p => onStage('Extraindo o texto do livro…', p?.page && p?.total ? Math.round(p.page / p.total * 15) : 0,
@@ -113,13 +159,19 @@ export async function translateBasic(api, { book, training, key, keys, language,
   const totalPages = doc.pages.length;
   onStage('Traduzindo…', 18, `${totalPages} páginas · ${glossary.length} termos da carga`);
   await api.automateTranslation(project, {
-    provider, apiKey: cleanKey, endpoint, alternates, targetLanguage: language,
-    signal, concurrency: 2, maxFixRounds: 1, fetchImpl: hooks.fetchImpl,
+    provider, apiKey: cleanKey, endpoint, alternates, keyPool, model, targetLanguage: language,
+    signal, concurrency, maxFixRounds: 1, fetchImpl: hooks.fetchImpl,
+    translationCache: hooks.translationCache,
     onProgress: p => {
+      if (p.phase === 'esperando-limite') {
+        onStage('Esperando o limite da sua IA…', 18,
+          `a IA pediu pausa de ~${Math.ceil(p.waitMs / 1000)}s (tentativa ${p.attempt}); nada se perdeu`);
+        return;
+      }
       const part = project.parts[p.part - 1];
       const pct = 18 + Math.round((p.part / p.total) * 72);
       onStage('Traduzindo…', pct,
-        `Página ${part?.start ?? '?'}–${part?.end ?? '?'} de ${totalPages} · esperando a sua IA responder`);
+        `Página ${part?.start ?? '?'}–${part?.end ?? '?'} de ${totalPages} · parte ${p.part} de ${p.total} · ${concurrency} em paralelo · esperando a sua IA responder`);
     }
   });
   onStage('Colocando o texto de volta no lugar…', 94, 'Diagramando página por página');
@@ -198,6 +250,7 @@ if (typeof document !== 'undefined') {
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
+  const sessionCache = new Map(); // trecho repetido entre arquivos: traduz uma vez
   const savedParts = new Map(); let savedGlossary = [], currentProject = null, currentJobKey = '';
   const idb = () => new Promise((resolve, reject) => {
     const req = indexedDB.open('tradutor-basico', 1);
@@ -234,7 +287,7 @@ if (typeof document !== 'undefined') {
     const mb = (snapshotBytes(snap) / 1048576).toFixed(1).replace('.', ',');
     $('guardado').hidden = false;
     $('guardado-texto').textContent =
-      `Guardado: ${snap.done.length} pronto(s), ${Object.keys(snap.parts || {}).length} em andamento, ~${mb} MB. Fechar a aba não perde; chave nunca guardada.` +
+      `Guardado: ${snap.done.length} pronto(s), ${Object.keys(snap.parts || {}).length} em andamento, ~${mb} MB. Fechar a aba não perde; chave só guardada neste aparelho se “Salvar as chaves” estiver ligado.` +
       (snapshotBytes(snap) > 50 * 1048576 ? ' Está grande: baixa o pronto e apaga o guardado pra liberar espaço.' : '');
   };
   $('apagar-guardado').addEventListener('click', async () => {
@@ -273,7 +326,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=labs51');
+    const mod = await import('./multilingue.js?v=labs52');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -348,7 +401,7 @@ if (typeof document !== 'undefined') {
       say(`Recebi: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
       try {
         if (kind === 'livro') {
-          const api = await import('./api.js?v=labs51');
+          const api = await import('./api.js?v=labs52');
           const doc = await api.extractPdfDocument(book, {
             onProgress: p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`) });
           charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
@@ -378,8 +431,14 @@ if (typeof document !== 'undefined') {
     const e = keyEntry(input.value);
     span.textContent = input.value.trim() ? (e.provider ? '✓ ' + e.name : 'empresa? confira a chave') : '';
   };
-  $('chave').addEventListener('input', () => { paintKeyCompany($('chave'), $('chave-empresa')); refresh(); });
-  $('mais-chave').addEventListener('click', () => {
+  const persistKeys = () => {
+    try {
+      const saved = saveKeysTo(localStorage, allKeyRaws(), $('salvar-chaves').checked);
+      $('apagar-chaves').hidden = !saved;
+    } catch {}
+  };
+  $('chave').addEventListener('input', () => { paintKeyCompany($('chave'), $('chave-empresa')); persistKeys(); refresh(); });
+  const addKeyRow = (value = '', focus = true) => {
     $('chaves-lista').hidden = false;
     const row = document.createElement('div'); row.className = 'chave-extra';
     const input = document.createElement('input');
@@ -394,15 +453,45 @@ if (typeof document !== 'undefined') {
       row.remove();
       extraKeyRows.splice(extraKeyRows.indexOf(entry), 1);
       if (!extraKeyRows.length) $('chaves-lista').hidden = true;
-      refresh();
+      persistKeys(); refresh();
     });
-    input.addEventListener('input', () => { paintKeyCompany(input, span); refresh(); });
+    input.value = value;
+    input.addEventListener('input', () => { paintKeyCompany(input, span); persistKeys(); refresh(); });
     row.append(input, span, remove);
     $('chaves-lista').append(row);
     extraKeyRows.push(entry);
-    input.focus();
+    paintKeyCompany(input, span);
+    if (focus) input.focus();
+  };
+  $('mais-chave').addEventListener('click', () => {
+    addKeyRow();
     say('Cola a outra chave aí — estourou o limite, giro pra ela.');
   });
+  $('salvar-chaves').addEventListener('change', () => {
+    if ($('salvar-chaves').checked) {
+      persistKeys();
+      say('Chaves salvas neste aparelho. Quem abrir este navegador pode usar — apaga quando quiser.');
+    } else {
+      eraseSavedKeys(localStorage);
+      $('apagar-chaves').hidden = true;
+      say('Salvar desligado e chaves salvas apagadas. Nesta aba elas continuam valendo.');
+    }
+  });
+  $('apagar-chaves').addEventListener('click', () => {
+    eraseSavedKeys(localStorage);
+    $('salvar-chaves').checked = false;
+    $('apagar-chaves').hidden = true;
+    say('Chaves salvas apagadas deste aparelho.');
+  });
+  // Reabriu: chaves salvas voltam na lista, empresa detectada.
+  const restoredKeys = loadSavedKeys(localStorage);
+  if (restoredKeys.length) {
+    $('chave').value = restoredKeys[0];
+    paintKeyCompany($('chave'), $('chave-empresa'));
+    restoredKeys.slice(1).forEach(k => addKeyRow(k, false));
+    $('apagar-chaves').hidden = false;
+    refresh();
+  }
   $('parar').addEventListener('click', () => {
     controller?.abort();
     $('etapa').textContent = 'Parado.';
@@ -411,7 +500,7 @@ if (typeof document !== 'undefined') {
   $('traduzir').addEventListener('click', async () => {
     const files = [...bookFiles], book = files[0];
     const key = $('chave').value, languages = chosenLanguages();
-    const keys = collectKeys(allKeyRaws());
+    const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
     let problem = validateBasic({ bookName: book?.name || '', key }) || validateKeys(keys);
     if (!problem && !languages.length) problem = 'Marque pelo menos uma língua.';
     $('erro').className = problem ? 'on' : '';
@@ -447,13 +536,13 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = await import('./api.js?v=labs51');
+      const api = await import('./api.js?v=labs52');
       const glossary = trainingFiles.length
         ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
             glossaryFromTraining(api, f, s => onStage(s, 5)))))
         : savedGlossary;
       savedGlossary = glossary;
-      const { provider, apiKey: cleanKey, endpoint, alternates } = keyOptions(keys);
+      const { provider, apiKey: cleanKey, endpoint, alternates, model } = keyOptions(keys);
       const runOne = async (language, book, jobFiles, jobKey = '') => {
         const kind = detectKind(book.name);
         const base = book.name.replace(/\.[^.]+$/, '');
@@ -462,13 +551,13 @@ if (typeof document !== 'undefined') {
           const out = await translateBasic(api,
             { book, training: null, key, keys, language, doc: doc?.pages ? doc : null, glossary,
               preTranslations: savedParts.get(jobKey) },
-            { onStage, signal: controller.signal,
+            { onStage, signal: controller.signal, translationCache: sessionCache,
               onProject: project => { currentProject = project; currentJobKey = jobKey; } });
           return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf' };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=labs51');
-          const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates,
+          const { makeSubtitles } = await import('./legendas.js?v=labs52');
+          const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
               `lote ${p.batch} de ${p.total}`) });
@@ -476,10 +565,10 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=labs51');
+          const { makeManga } = await import('./manga.js?v=labs52');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
-          const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates,
+          const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal, title: base,
             onProgress: p => onStage((phases[p.phase] || p.phase) + '…',
               Math.round(p.page / p.total * 95), `página ${p.page} de ${p.total}`) });
@@ -487,7 +576,7 @@ if (typeof document !== 'undefined') {
         }
         const text = await book.text();
         const project = api.createProject({ pages: [text], glossary, pdfName: book.name });
-        await api.automateTranslation(project, { provider, apiKey: cleanKey, endpoint, alternates,
+        await api.automateTranslation(project, { provider, apiKey: cleanKey, endpoint, alternates, model, translationCache: sessionCache,
           targetLanguage: language, signal: controller.signal, concurrency: 2, maxFixRounds: 1,
           onProgress: p => onStage('Traduzindo texto…', Math.round(p.part / p.total * 95),
             `parte ${p.part} de ${p.total}`) });
@@ -576,7 +665,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=labs51'), import('./musica.js?v=labs51')]);
+        import('./capas.js?v=labs52'), import('./musica.js?v=labs52')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -598,5 +687,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs51', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=labs52', { updateViaCache: 'none' }).catch(() => {}));
 }

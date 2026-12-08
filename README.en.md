@@ -15,7 +15,7 @@
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 1. Upload the book (PDF, manga or subtitles) and, if you have them, a glossary/references.
-2. Paste your AI key — it stays only in this tab — and choose the language.
+2. Paste your AI key — it is saved on this device so you don't paste it again (you can turn saving off and erase; anyone opening this browser could use it) — and choose the language.
 3. Press Translate and download the translated book.
 
 [Download for your computer (desktop)](desktop/README.md) · [Documentation](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Public statistics](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Band website](https://humanrights.bio.link/)

@@ -1,3 +1,9 @@
+## labs52 — 08/12/2026
+
+- Salvar as chaves neste aparelho, ligado por padrão por decisão do autor: ao reabrir o site as chaves voltam na lista com a empresa detectada, sem colar de novo. Aviso visível em uma frase (quem abrir este navegador pode usar), desligar ou botão **Apagar chaves salvas** remove na hora. Nunca vai pra servidor, URL, log ou relatório.
+- Velocidade: partes de 16 mil caracteres, 4 em paralelo controlado com várias chaves em partes diferentes, trecho repetido reaproveitado entre arquivos, modelo rápido opcional, espera de limite visível no terminal (página/parte/ETA). Dado de campo “ainda na página 20” diagnosticado no diário.
+- EN: save keys on this device, on by default by author's decision, visible warning, turn off/erase removes them; restored on reopen with provider detected; never server/URL/log/report.
+
 ## labs51 — 08/12/2026
 
 - Estimativa por coisa no site básico: por arquivo, por língua e total (tokens em faixa e tempo), visível antes de gastar, detalhe em “Quanto gasta cada coisa?” sem poluir a primeira tela. Preço em dinheiro desconhecido na tabela de 07/12/2026, dito na tela — só tokens estimados.

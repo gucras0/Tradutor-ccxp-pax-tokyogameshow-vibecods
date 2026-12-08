@@ -1,4 +1,4 @@
-// Retrabalho pós-teste de campo (labs51): uma tela só, abertura leve,
+// Retrabalho pós-teste de campo (labs52): uma tela só, abertura leve,
 // tradução com menos chamadas. Números medidos, não promessa.
 import assert from 'node:assert';
 import fs from 'node:fs';
@@ -48,8 +48,8 @@ assert.ok(app.includes("document.documentElement.dir=isRtlCode(code)?'rtl':'ltr'
 const api = await import('../assets/api.js');
 const paginas = (n, chars) => Array.from({ length: n }, (_, i) => `Página ${i} ` + 'x'.repeat(chars));
 assert.equal(api.makeParts(paginas(100, 1200), 5).length, 20, 'antes: 5 fixas');
-assert.equal(api.makeParts(paginas(100, 1200)).length, 10, 'rala: metade das chamadas');
-assert.ok(api.makeParts(paginas(100, 2800)).length <= 15, 'típica: menos chamadas');
+assert.equal(api.makeParts(paginas(100, 1200)).length, 13, 'rala: 8 páginas/parte, 4 em paralelo');
+assert.ok(api.makeParts(paginas(100, 2800)).length <= 20, 'típica: parte de 16 mil, progresso anda');
 assert.ok(api.makeParts(paginas(100, 6000)).every(p => p.end - p.start + 1 <= 4), 'densa: parte menor, sem truncar');
 assert.equal(api.makeParts(paginas(7, 100), 1).length, 7, 'pagesPerPart explícito exato');
 const prompt = api.buildPrompt({ source: '<!-- página 1 -->\nThe Seasoned hero.' },

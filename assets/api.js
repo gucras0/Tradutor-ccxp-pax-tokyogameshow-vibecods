@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs51';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs51';
-import { createZip, bytesToBase64 } from './zip.js?v=labs51';
-import { exportDocument } from './exportar.js?v=labs51';
-import { splitChapters } from './audiolivro.js?v=labs51';
-import { AI_PROVIDERS } from './providers.js?v=labs51';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs51';
-import { srdSearchLinks } from './srd.js?v=labs51';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs51';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs52';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs52';
+import { createZip, bytesToBase64 } from './zip.js?v=labs52';
+import { exportDocument } from './exportar.js?v=labs52';
+import { splitChapters } from './audiolivro.js?v=labs52';
+import { AI_PROVIDERS } from './providers.js?v=labs52';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs52';
+import { srdSearchLinks } from './srd.js?v=labs52';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=labs52';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -172,8 +172,8 @@ export function normalizeGlossary(glossary = []) {
 // ~20 mil caracteres (saída ~5 mil tokens, folga nos tetos usuais),
 // teto de 10 páginas por parte; página densa entra em parte menor e
 // não trunca. pagesPerPart explícito continua exato (testes/uso fino).
-export const PART_CHAR_BUDGET = 20000;
-export const PART_MAX_PAGES = 10;
+export const PART_CHAR_BUDGET = 16000;
+export const PART_MAX_PAGES = 8;
 export function makeParts(pages = [], pagesPerPart) {
   if (!Array.isArray(pages)) throw new TypeError('pages deve ser uma lista de textos, um por página.');
   const groups = [];
@@ -1022,7 +1022,7 @@ export function providerCallOptions(base = {}, override = {}, prompt) {
     projectId: own?.projectId,
     // Lista de chaves de reserva só acompanha a chamada principal;
     // professora/outra IA não herda as chaves da aluna.
-    alternates: own === base ? alternates : undefined,
+    alternates: own === base ? alternates : own?.alternates,
     temperature: own?.temperature ?? ownParams.temperature,
     maxTokens: own?.maxTokens ?? ownParams.maxTokens,
     prompt
@@ -1058,7 +1058,7 @@ function retryAfterMs(response) {
 // Uma chamada com timeout e retry: 429 e 5xx tentam de novo com espera
 // crescente (respeitando Retry-After), rede/timeout também. Erro de
 // chave (401/403) e pedido inválido não repetem — repetir só gasta.
-async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage }) {
+async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry }) {
   let lastError;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
@@ -1070,6 +1070,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
       const response = await fetchImpl(url, { ...init, signal: controller.signal });
       if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
         const wait = Math.min(30000, Math.max(retryAfterMs(response), retryDelayMs * 2 ** attempt));
+        onRetry?.({ waitMs: wait, status: response.status, attempt: attempt + 1 });
         await abortableSleep(wait, signal, sleepImpl);
         continue;
       }
@@ -1140,7 +1141,7 @@ export async function translateWithProvider(options = {}) {
         alternate: undefined, alternates: remaining });
     }
   }
-  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal } = options;
+  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 180000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry } = options;
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
@@ -1160,7 +1161,7 @@ export async function translateWithProvider(options = {}) {
   const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
     ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
   const egress = egressMeta || { restricted, localOnly };
-  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal };
+  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry };
   const fail = async (response, message) => {
     if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true });
     throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : 'http' });
@@ -1379,7 +1380,7 @@ export async function verifyFixLoop(project, options = {}) {
       }
      }
     };
-    await Promise.all(Array.from({ length: Math.min(2, toFix.length) }, fixWorker));
+    await Promise.all(Array.from({ length: Math.min(4, toFix.length) }, fixWorker));
     if (abortErr) throw abortErr; // parar é parar: nada novo começa
     uniformizeProject(project);
     finalConcordanceCheck(project);
@@ -1424,13 +1425,24 @@ export async function automateTranslation(project, options = {}) {
     if (!egress.allowed) throw new Error(egress.reason + ` Faltam ${pending.length} parte(s): complete com memória/pack comunitário ou IA local deste aparelho, ou desmarque "só local" em Mais opções.`);
     if (!options.provider) throw new Error(`Faltam ${pending.length} parte(s) sem tradução e nenhuma IA foi escolhida: cole uma chave, use IA local ou importe um pack comunitário que cubra o livro.`);
   }
-  const concurrency = Math.max(1, Math.min(3, Math.floor(Number(options.concurrency)) || 2));
-  // Trecho idêntico repetido no livro (caixa, tabela, cabeçalho de
-  // capítulo) traduz uma vez só nesta execução: a segunda parte
-  // reaproveita a promessa, sem gastar chamada nem tempo de novo.
-  const repeated = new Map();
+  // Várias chaves trabalhando em paralelo controlado, cada uma em
+  // partes diferentes (options.keyPool): 1 chave = 2 partes por vez
+  // na mesma chave; N chaves = até 4 partes, uma por chave. Estourou
+  // o limite numa, as outras são a reserva da chamada.
+  const keyPool = (options.keyPool || []).filter(e => e?.provider);
+  const concurrency = Math.max(1, Math.min(4,
+    Math.floor(Number(options.concurrency)) || Math.max(4, keyPool.length)));
+  // Trecho idêntico repetido (caixa, tabela, cabeçalho) traduz uma
+  // vez só: reaproveita a promessa, sem gastar chamada nem tempo.
+  // options.translationCache (Map) estende a memória entre arquivos
+  // e línguas da mesma sessão, chaveado por língua+trecho.
+  const repeated = options.translationCache || new Map();
   let cursor = 0, failure = null;
-  const worker = async () => {
+  const worker = async (workerId = 0) => {
+    const ownKey = keyPool.length
+      ? { ...keyPool[workerId % keyPool.length],
+          alternates: keyPool.filter((_, i) => i !== workerId % keyPool.length) }
+      : null;
     while (!failure && !options.signal?.aborted && cursor < pending.length) {
       const index = pending[cursor++];
       const part = parts[index];
@@ -1441,7 +1453,8 @@ export async function automateTranslation(project, options = {}) {
         // reserva (options.alternate) gira pra ela uma vez.
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, project.glossary || [], options);
-          try { return await translateWithProvider(providerCallOptions(options, null, prompt)); }
+          try { return await translateWithProvider(providerCallOptions({ ...options,
+              onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }) }, ownKey, prompt)); }
           catch (error) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
               return translateWithProvider(providerCallOptions(options, options.alternate, prompt));
@@ -1455,8 +1468,9 @@ export async function automateTranslation(project, options = {}) {
           }
         };
         let translation;
-        if (repeated.has(part.source)) translation = await repeated.get(part.source);
-        else { const p = translateChunk(part.source); repeated.set(part.source, p); translation = await p; }
+        const cacheKey = (options.targetLanguage || '') + '\n' + part.source;
+        if (repeated.has(cacheKey)) translation = await repeated.get(cacheKey);
+        else { const p = translateChunk(part.source); repeated.set(cacheKey, p); translation = await p; }
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
         const saved = setTranslation(project, index, translation);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
@@ -1464,7 +1478,7 @@ export async function automateTranslation(project, options = {}) {
       } catch (error) { failure = failure || error; }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
   if (failure) throw failure;
   const loop = await verifyFixLoop(project, options);
   return { results, loop, automation: automateProject(project) };

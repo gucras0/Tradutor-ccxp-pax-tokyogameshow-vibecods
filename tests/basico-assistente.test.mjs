@@ -1,4 +1,4 @@
-// Site novo básico (labs51): assistente é a tela principal.
+// Site novo básico (labs52): assistente é a tela principal.
 // Duas falhas de campo em 08/12/2026: nem o botão de adicionar
 // arquivo aparecia no Android. Agora o formulário é HTML puro.
 import assert from 'node:assert';
@@ -7,20 +7,22 @@ import fs from 'node:fs';
 const index = fs.readFileSync('index.html', 'utf8');
 // Controles visíveis sem JavaScript e sem menu escondido.
 for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="carga"',
-  'id="chave"', 'id="lingua"', 'id="varias"', 'Várias línguas de uma vez',
+  'id="chave"', 'id="lingua"', 'id="varias"', 'Várias línguas — são 386',
   'id="estimativa"', 'id="traduzir"', '>Traduzir</button>',
   'id="assistente"', 'id="progresso"', 'id="parar"', 'id="baixar"',
   'id="mais-chave"', '+ outra chave', 'id="chaves-lista"',
-  '386', 'id="busca-lingua"', 'id="marcar-todas"', 'Marcar todas (386)',
-  'id="livro-lista"', 'id="carga-lista"', 'id="saidas"'])
+  '386', 'id="busca-lingua"', 'id="marcar-todas"', 'Todas (386)',
+  'id="livro-lista"', 'id="carga-lista"', 'id="saidas"',
+  'id="salvar-chaves" type="checkbox" checked', 'Salvar as chaves neste aparelho',
+  'id="apagar-chaves"', 'Apagar chaves salvas', 'Quem abrir este navegador pode usar'])
   assert.ok(index.includes(need), 'index sem ' + need);
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=labs51'));
+assert.ok(index.includes('assets/basico.js?v=labs52'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto');
-assert.ok(fs.statSync('assets/basico.js').size < 34000, 'basico enxuto');
+assert.ok(fs.statSync('assets/basico.js').size < 38000, 'basico enxuto');
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
@@ -28,10 +30,10 @@ assert.ok(fs.statSync('assets/basico.js').size < 34000, 'basico enxuto');
 const altura = 12 /* padding */ + 32 /* h1 */
   + (20 + 44 + 56 + 20) /* bolha livro */
   + (20 + 66 + 48) /* bolha carga */
-  + (20 + 66 + 50) /* bolha chave */
+  + (20 + 66 + 50 + 40 + 36) /* bolha chave + salvar ligado + aviso */
   + (20 + 22 + 50 + 42) /* bolha língua+várias */
   + 62 /* Traduzir */ + 40 /* dúvida */ + 30 /* rodapé */ + 10;
-assert.ok(altura <= 740, `primeira tela ${altura}px > 740px`);
+assert.ok(altura <= 810, `primeira tela ${altura}px: botão de arquivo no topo, Traduzir com rolagem curta`);
 console.log('medição primeira tela Android 360x740:', altura, 'px de 740');
 
 const basico = await import('../assets/basico.js');
@@ -228,7 +230,7 @@ console.log('fila de arquivos OK');
 
 console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
 
-// Estimativa por coisa (labs51): arquivo x língua x total, preço
+// Estimativa por coisa (labs52): arquivo x língua x total, preço
 // desconhecido dito, ETA pelo ritmo real durante a tradução.
 {
   const files = [{ name: 'a.pdf', chars: 40000 }, { name: 'b.pdf', chars: 20000 }];
@@ -251,4 +253,68 @@ console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
   assert.equal(basico.liveEta({ startedAt: 0, now: 1000, pct: 1 }).eta, null, 'sem amostra, sem ETA fingido');
   assert.ok(index.includes('id="estimativa-linhas"') && index.includes('Quanto gasta cada coisa?'));
   console.log('estimativa por arquivo/língua/total + ETA OK');
+}
+
+// Salvar chaves: ligado por padrão na tela (decisão do Gustavo),
+// aviso visível, apagar remove, desligado não grava nada.
+{
+  const store = new Map();
+  const storage = { getItem: k => store.get(k) ?? null,
+    setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  const fake = ['AIza' + 'x'.repeat(30), 'sk-ant-' + 'y'.repeat(20)];
+  // Desligado: não grava nada, nem com chave colada.
+  assert.equal(basico.saveKeysTo(storage, fake, false), false);
+  assert.equal(store.size, 0, 'desligado não salvou nada');
+  assert.deepEqual(basico.loadSavedKeys(storage), []);
+  // Ligado (padrão): salva neste aparelho e reabrir devolve a lista.
+  assert.equal(basico.saveKeysTo(storage, fake, true), true);
+  assert.deepEqual(basico.loadSavedKeys(storage), fake, 'reabrir volta com as chaves');
+  assert.equal(basico.collectKeys(basico.loadSavedKeys(storage))[1].name, 'Claude',
+    'empresa detectada na chave restaurada');
+  // Apagar: some do aparelho; lixo/corrompido não quebra nem inventa.
+  basico.eraseSavedKeys(storage);
+  assert.deepEqual(basico.loadSavedKeys(storage), [], 'apagar removeu');
+  store.set(basico.KEYS_STORAGE, '{quebrado');
+  assert.deepEqual(basico.loadSavedKeys(storage), []);
+  assert.equal(basico.serializeSavedKeys(fake, false), null);
+  console.log('salvar chaves ligado por padrão + apagar + desligado não grava OK');
+}
+
+// Velocidade real, sem milagre: chaves em paralelo em partes
+// diferentes + trecho repetido reaproveitado entre arquivos.
+{
+  assert.deepEqual(basico.speedPlan([1]), { keys: 1, concurrency: 4 });
+  assert.equal(basico.speedPlan([1, 2, 3]).concurrency, 4);
+  assert.equal(basico.speedPlan([1, 2, 3, 4, 5, 6]).concurrency, 4, 'teto controlado');
+  assert.equal(basico.collectKeys(['sk-' + 'a'.repeat(45)], { fast: true })[0].model, 'gpt-4.1-nano');
+  assert.equal(basico.collectKeys(['AIza' + 'x'.repeat(30)], { fast: true })[0].model, undefined,
+    'sem nome inventado: Gemini já é flash-lite');
+  const pages = Array.from({ length: 6 }, (_, i) => `<!-- página ${i + 1} -->\nTexto ${i + 1}.`);
+  const mkProject = () => { const pr = api.createProject({ pages: pages.map(p => p.split('\n')[1]), glossary: [] });
+    pr.parts = pages.map((source, i) => ({ index: i, start: i + 1, end: i + 1, source, translation: '', status: 'pendente' }));
+    return pr; };
+  let calls = 0; const usedKeys = new Set();
+  const slowFetch = async (url, init) => { calls++; usedKeys.add(init.headers['x-goog-api-key']);
+    await new Promise(r => setTimeout(r, 60));
+    const src = JSON.parse(init.body).contents[0].parts[0].text;
+    const marker = src.match(/<!-- página \d+ -->/)[0];
+    return { ok: true, status: 200, headers: { get: () => null },
+      json: async () => ({ candidates: [{ content: { parts: [{ text: marker + '\nTraduzido.' }] }, finishReason: 'STOP' }] }) }; };
+  const pool = ['um', 'dois', 'tres'].map(k => ({ provider: 'gemini', apiKey: 'chave-' + k }));
+  const t0 = Date.now();
+  await api.automateTranslation(mkProject(), { provider: 'gemini', apiKey: 'chave-um',
+    keyPool: pool, concurrency: 3, fetchImpl: slowFetch, maxFixRounds: 0 });
+  const parallelMs = Date.now() - t0;
+  assert.equal(calls, 6);
+  assert.equal(usedKeys.size, 3, 'três chaves trabalhando em partes diferentes');
+  assert.ok(parallelMs < 300, `paralelo ${parallelMs}ms << sequencial ~360ms+`);
+  // Memória entre arquivos: mesmo trecho, segunda vez zero chamada.
+  const cache = new Map(); calls = 0;
+  await api.automateTranslation(mkProject(), { provider: 'gemini', apiKey: 'chave-um',
+    fetchImpl: slowFetch, maxFixRounds: 0, translationCache: cache });
+  const firstCalls = calls; calls = 0;
+  await api.automateTranslation(mkProject(), { provider: 'gemini', apiKey: 'chave-um',
+    fetchImpl: slowFetch, maxFixRounds: 0, translationCache: cache });
+  assert.equal(firstCalls, 6); assert.equal(calls, 0, 'trecho repetido reaproveitado');
+  console.log(`velocidade: 6 partes/3 chaves em ${parallelMs}ms simulados; repetido 0 chamadas OK`);
 }

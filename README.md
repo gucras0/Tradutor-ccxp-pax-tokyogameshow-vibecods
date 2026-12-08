@@ -15,7 +15,7 @@
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
 1. Envie o livro (PDF, mangá ou legenda) e, se tiver, glossário/referências.
-2. Cole sua chave de IA — fica só nesta aba — e escolha a língua.
+2. Cole sua chave de IA — fica salva neste aparelho pra você não colar de novo (dá pra desligar e apagar; quem abrir este navegador pode usar) — e escolha a língua.
 3. Aperte Traduzir e baixe o livro traduzido.
 
 [Baixar para o computador (desktop)](desktop/README.md) · [Documentação](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estatísticas públicas](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Site da banda](https://humanrights.bio.link/)
@@ -115,7 +115,7 @@ A psicologia disso é conhecida: falar a língua do colonizador como se fosse fi
 É simples: você envia o arquivo, a sua IA traduz e o livro volta na outra língua, pronto para imprimir. Só entra arquivo que você envia — nada de baixar livro de link, Scribd ou Drive.
 
 1. **Envie o livro.** PDF, mangá ou legenda. Se tiver glossário ou livros de referência já traduzidos, envie junto: é opcional, mas são eles que mandam nos termos.
-2. **Cole a sua chave de IA.** É a chave da sua conta, e ela fica só nesta aba do navegador — não é guardada. Não precisa escolher a empresa: o site reconhece pelo formato da chave.
+2. **Cole a sua chave de IA.** É a chave da sua conta. Com “Salvar as chaves neste aparelho” ligado (padrão), ela fica guardada neste aparelho e volta ao reabrir o site — quem abrir este navegador pode usar, então desliga ou apaga em aparelho compartilhado. Nunca vai pra servidor nosso. Não precisa escolher a empresa: o site reconhece pelo formato da chave.
 3. **Escolha a língua.** Qualquer língua, escrita livremente, inclusive língua indígena pouco conhecida.
 4. **Aperte um botão só: “Traduzir — o livro sai na outra língua”.** O site lê o arquivo página por página, traduz em partes e mostra o andamento. Você não precisa fazer mais nada.
 

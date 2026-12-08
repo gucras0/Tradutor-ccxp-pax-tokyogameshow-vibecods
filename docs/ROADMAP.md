@@ -1,16 +1,19 @@
 # Roadmap — Tradutor de Livros RPG
 
-## Rodada do tradutor básico (08/12/2026, labs49–labs51)
+## Rodada do tradutor básico (08/12/2026, labs49–labs52)
+
+- [x] **Velocidade + página 20 (labs52):** extrair uma vez, partes de 16 mil/até 8 páginas, prompt só com termos do trecho, 4 partes em paralelo controlado com chaves em partes diferentes, trecho repetido reaproveitado entre arquivos, modelo rápido opcional, espera de limite visível no terminal com página/parte/ETA. Tempo principal é o da IA da pessoa. / Speed: extract once, 16k parts, excerpt-only prompt, 4 controlled parallel across keys, repeated-excerpt reuse, optional fast model, visible rate-limit wait.
+- [x] **Salvar as chaves neste aparelho (labs52):** ligado por padrão por decisão do autor (“eles vão voltar no site e gritar comigo”), aviso visível em uma frase (quem abrir este navegador pode usar), desligar ou **Apagar chaves salvas** remove na hora; nunca servidor/URL/log/relatório; ao reabrir, chaves voltam na lista com empresa detectada. / Save keys on this device, on by default by author's decision, visible warning, turn off/erase removes them, never server/URL/log; restored on reopen with provider detected.
 
 - [x] **Estimativa por coisa + ETA (labs51):** por arquivo, por língua e total em faixa de tokens e tempo antes de gastar; preço desconhecido na tabela datada (07/12/2026) dito na tela; durante, gasto estimado, falta e ETA pelo ritmo real. / Per-file/per-language/total estimate, dated-table price unknown stated, live spent/remaining/ETA.
 
-- **Várias chaves:** botão **+ outra chave** do lado do campo abre a lista, empresa detectada por chave, tirar uma a uma, só na aba; estourou o limite, gira pra próxima. Sem escola/professora.
+- **Várias chaves:** botão **+ outra chave** do lado do campo abre a lista, empresa detectada por chave, tirar uma a uma; estourou o limite, gira pra próxima. Sem escola/professora. Salvas neste aparelho com a opção ligada (padrão), apagáveis.
 - **386 línguas visível:** busca, marcar todas/nenhuma, estimativa de tokens e tempo antes, aviso em uma frase: 386 línguas = o livro 386 vezes.
 - **Vários arquivos:** listado embaixo do item com nome e remover, adicionar outro em seguida, fila um por um sem regastar, download de cada um ou ZIP no fim. Livro e carga.
 - **Parar na hora:** aborta a chamada em andamento, para entre partes/línguas/arquivos, estado mostra parado, sem gastar mais chave; retomada sem regastar o pronto.
-- **Fechar a aba sem perder:** progresso guardado no aparelho (IndexedDB) — prontos, partes, glossário, retomada; chave nunca guardada, cola de novo; aviso de espaço e botão apagar guardado.
+- **Fechar a aba sem perder:** progresso guardado no aparelho (IndexedDB) — prontos, partes, glossário, retomada; chave só guardada neste aparelho se “Salvar as chaves” estiver ligado (padrão); aviso de espaço e botão apagar guardado.
 - **Estacionado:** Minetest/escola parados por não adicionarem nada à tradução; sem gastar processamento, foco total no tradutor básico em 1 clique, sem apagar o que existe.
-- EN: multiple keys with limit rotation, visible 386 languages, multiple queued files listed under each item, stop-now, close-the-tab persistence (key never stored), Minetest/school parked. Focus: basic one-click translator.
+- EN: multiple keys with limit rotation, visible 386 languages, multiple queued files listed under each item, stop-now, close-the-tab persistence (keys saved on-device only with the save option on), Minetest/school parked. Focus: basic one-click translator.
 
 ## Lista de chaves e 386 línguas no site básico (08/12/2026, labs49)
 
@@ -30,7 +33,7 @@
 
 ## Estado atual (08/12/2026)
 
-- **Versão 1.1 em desenvolvimento** (build interno `labs51` (parar na hora + fechar aba sem perder; lista de chaves + 386 línguas no básico; retrabalho pós-teste de campo: uma tela só, abertura leve, menos chamadas — ver diário 08/12/2026); branches `main` = 1.1 em desenvolvimento e `experimental` = pode quebrar). Ritual novo: durante o desenvolvimento, documentação e textos novos só em português e inglês; tradução total para as 37 línguas e versão final só no ritual “fechamos o produto”. Diário didático em `docs/diario-de-desenvolvimento.md`. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
+- **Versão 1.1 em desenvolvimento** (build interno `labs52` (parar na hora + fechar aba sem perder; lista de chaves + 386 línguas no básico; retrabalho pós-teste de campo: uma tela só, abertura leve, menos chamadas — ver diário 08/12/2026); branches `main` = 1.1 em desenvolvimento e `experimental` = pode quebrar). Ritual novo: durante o desenvolvimento, documentação e textos novos só em português e inglês; tradução total para as 37 línguas e versão final só no ritual “fechamos o produto”. Diário didático em `docs/diario-de-desenvolvimento.md`. Padrão direto e utilitário, sem historinha: enviar o livro e o glossário opcional, colar a chave, escolher a língua e apertar um botão só — **“Traduzir — o livro sai na outra língua”**. A visual novel é skin opcional no rodapé.
 - O **botão da união soviética** alterna entre o tradutor e a explicação direta de cada função + este roadmap, dentro do próprio aplicativo; apertar de novo volta, sem perder estado nem música.
 - Tradução própria em 37 línguas, abertura de cerca de 3 KB, suíte de testes verde.
 - Pacotes desktop publicados no GitHub: Linux `.deb` (Synaptic/apt), openSUSE/Fedora `.rpm`, Windows `.zip` e macOS `.app`; Android/iOS seguem no navegador, sem instalar. Pacotes remontados e publicados `1.1.0+labs44` (ver `desktop/README.md`); READMEs novos só pt/en nesta rodada, tradução total no fechamento.
