@@ -34,7 +34,7 @@ async function precache(full = false) {
   }));
   return cached;
 }
-self.addEventListener('install', e => e.waitUntil(precache().catch(() => {}).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil(precache(true).catch(() => {}).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
     .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== RUNTIME).map(k => caches.delete(k))))

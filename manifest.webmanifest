@@ -11,19 +11,19 @@
   "theme_color": "#17243d",
   "icons": [
     {
-      "src": "https://tradutor-livros-rpg-api.guca0.workers.dev/icons/icon-192.png",
+      "src": "assets/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://tradutor-livros-rpg-api.guca0.workers.dev/icons/icon-512.png",
+      "src": "assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://tradutor-livros-rpg-api.guca0.workers.dev/icons/icon-maskable-512.png",
+      "src": "assets/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

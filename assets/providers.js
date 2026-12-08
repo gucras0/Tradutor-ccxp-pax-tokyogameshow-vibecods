@@ -22,6 +22,7 @@ export const AI_PROVIDERS = {
   cloudflare: { name: 'Cloudflare Workers AI', chatUrl: 'https://dash.cloudflare.com/', api: 'openai-compatible', endpoint: 'https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1/chat/completions', defaultModel: '@cf/meta/llama-3.1-8b-instruct', needsProjectId: true, projectLabel: 'Account ID da Cloudflare', temperature: 0.2 },
   huggingface: { name: 'Hugging Face', chatUrl: 'https://huggingface.co/chat/', api: 'openai-compatible', endpoint: 'https://router.huggingface.co/v1/chat/completions', defaultModel: 'meta-llama/Llama-3.3-70B-Instruct', temperature: 0.2 },
   muse: { name: 'Muse', chatUrl: 'https://muse.ai/', api: null, defaultModel: '' },
+  ollama: { name: 'Ollama (local, sem chave)', chatUrl: 'https://ollama.com/', api: 'openai-compatible', endpoint: 'http://localhost:11434/v1/chat/completions', defaultModel: 'llama3.1', temperature: 0.2, noKey: true },
   custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' }
 };
 
@@ -37,6 +38,7 @@ export function stripProviderHint(raw=''){
 export function detectProvider(raw=''){
   const {provider:hint,key:k}=stripProviderHint(raw);
   if(hint)return hint;
+  if(/^ollama$/i.test(k)||/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(k))return 'ollama';
   if(k.length<8)return null;
   if(/^AIza[\w-]{20,}$/.test(k))return 'gemini';
   if(/^sk-ant-/.test(k))return 'claude';

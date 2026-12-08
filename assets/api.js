@@ -2,14 +2,14 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs17';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs17';
-import { createZip, bytesToBase64 } from './zip.js?v=labs17';
-import { exportDocument } from './exportar.js?v=labs17';
-import { splitChapters } from './audiolivro.js?v=labs17';
-import { AI_PROVIDERS } from './providers.js?v=labs17';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs17';
-import { srdSearchLinks } from './srd.js?v=labs17';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=labs18';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=labs18';
+import { createZip, bytesToBase64 } from './zip.js?v=labs18';
+import { exportDocument } from './exportar.js?v=labs18';
+import { splitChapters } from './audiolivro.js?v=labs18';
+import { AI_PROVIDERS } from './providers.js?v=labs18';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=labs18';
+import { srdSearchLinks } from './srd.js?v=labs18';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1059,7 +1059,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
-  if (!apiKey) throw new Error('Falta a chave de API da IA escolhida.');
+  if (!apiKey && !config.noKey) throw new Error('Falta a chave de API da IA escolhida.');
   const chosenModel = model || params?.model || config.defaultModel;
   // Override da pessoa (parâmetros do professor) vence o padrão da
   // empresa; sem override, fica o padrão de sempre.
@@ -1138,7 +1138,7 @@ export async function translateWithProvider({ provider, apiKey, model, endpoint,
   };
   const response = await fetchWithRetry(url, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}` },
+    headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
     body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], ...extras })
   }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
   const data = await response.json().catch(() => ({}));
