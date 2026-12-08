@@ -130,9 +130,16 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 
 ## Načrt
 
-- Preizkusiti polni samodejni tek s pravim ključem API, od PDF do natisnjene knjige, ter OCR/zvočno knjigo na Androidu.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA za Android, če bo kdaj treba — za zdaj HTML/PWA zadostuje.
+- [x] Prva stran KISS: knjiga, glosar/reference, ključ, jezik, en gumb; ostalo v Več možnosti
+- [x] Knjiga/manga/strip/podnapisi z glosarjem na čelu, zanka preverjanja in popravljanja ter končno ujemanje
+- [x] Oblikovanje stran za stranjo in tisk: prelivanje, hrbet, porezava, booklet, preflight
+- [x] Bulk mange in knjig, dvojezična knjižnica v parih, nadaljevalna vrsta
+- [x] Učenje s knjigo, lokalna knjižnica, pomnilnik, pregled drug ob drugem, odprti SRDs
+- [x] Neobvezna šola agentov: učenka prevaja, učiteljica popravlja; NVIDIA in Watson v ključu
+- [x] Samodejna tekma v ozadju z obvezno knjigo, edinstvena koda za vsako UI, ponovitve in MP4
+- [x] 37 jezikov, gvaranščina na drugem mestu; glasba benda; brez povezave; anonimna statistika
+- [ ] Preizkusiti celoten krog s pravim ključem na Androidu, od PDF do natisnjene knjige
+- [ ] APK/TWA samo po potrebi; nova funkcija samo, če jo skupnost zahteva
 
 ## Dokumentacija
 

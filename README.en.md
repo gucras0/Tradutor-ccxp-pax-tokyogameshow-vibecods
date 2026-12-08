@@ -130,9 +130,16 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 
 ## Roadmap
 
-- Test the full automatic run with a real API key, from PDF to printed book, and OCR/audiobook on Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA for Android, if ever needed — for now, HTML/PWA is enough.
+- [x] KISS first page: book, glossary/references, key, language, one button; the rest under More options
+- [x] Book/manga/comic/subtitles with the glossary in charge, a verify-and-correct loop and final concordance
+- [x] Page-by-page layout and printing: reflow, spine, bleed, booklet, preflight
+- [x] bulk manga and books, paired bilingual library, resumable queue
+- [x] Learn from the book, local library, memory, side-by-side review, open SRDs
+- [x] Optional agent school: the student translates, the teacher corrects; NVIDIA and Watson in the key
+- [x] Automatic background match with a mandatory book, a unique code per AI, replays and MP4
+- [x] 37 languages, Guarani second; band music; offline; anonymous statistics
+- [ ] Test a full run with a real key on Android, from PDF to printed book
+- [ ] APK/TWA only if needed; new feature only if the community asks
 
 ## Documentation
 

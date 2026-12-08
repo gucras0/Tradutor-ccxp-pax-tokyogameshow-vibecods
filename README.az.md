@@ -130,9 +130,16 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 
 ## Yol xəritəsi
 
-- Tam avtomatik gedişi real API açarı ilə, PDF-dən çap olunmuş kitaba qədər, və OCR/audiokitabı Android-də sınaqdan keçirmək.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- Android üçün APK/TWA, nə vaxtsa lazım olarsa — hələlik HTML/PWA kifayətdir.
+- [x] KISS ilk səhifəsi: kitab, lüğət/istinadlar, açar, dil, bir düymə; qalanı Əlavə seçimlərdə
+- [x] Lüğətin rəhbərlik etdiyi kitab/manqa/komiks/altyazı, yoxla-düzəlt dövrü və son uzlaşma
+- [x] Səhifə-səhifə tərtibat və çap: reflow, bel, kəsim payı, booklet, preflight
+- [x] Manqa və kitabların bulk emalı, cütlü ikidilli kitabxana, davam etdirilə bilən növbə
+- [x] Kitabdan öyrənmək, yerli kitabxana, yaddaş, yan-yana nəzərdən keçirmə, açıq SRDs
+- [x] İstəyə bağlı agentlər məktəbi: şagird tərcümə edir, müəllim düzəldir; açarda NVIDIA və Watson
+- [x] Məcburi kitabla avtomatik arxa plan oyunu, hər süni intellekt üçün unikal kod, təkrarlar və MP4
+- [x] 37 dil, quarani ikinci; qrupun musiqisi; oflayn; anonim statistika
+- [ ] Android-də real açarla tam dövrü sınaqdan keçirmək, PDF-dən çap olunmuş kitaba qədər
+- [ ] APK/TWA yalnız lazım olsa; yeni funksiya yalnız icma istəsə
 
 ## Sənədlər
 

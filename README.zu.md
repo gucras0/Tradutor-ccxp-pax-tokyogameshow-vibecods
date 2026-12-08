@@ -130,9 +130,16 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 
 ## Imephu yendlela
 
-- Ukuhlola ukusebenza okuzenzakalelayo okuphelele ngokhiye we-API wangempela, kusuka ku-PDF kuya encwadini ephrintiwe, ne-OCR/incwadi elalelwayo ku-Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- I-APK/TWA ye-Android, uma kudingeka ngolunye usuku — okwamanje i-HTML/PWA yanele.
+- [x] Ikhasi lokuqala le-KISS: incwadi, uhlu lwamagama/izinkomba, ukhiye, ulimi, inkinobho eyodwa; okunye ku-Ezinye izinketho
+- [x] Incwadi/i-manga/i-comic/imibhalo engezansi, uhlu lwamagama luphethe, umjikelezo wokuqinisekisa-nokulungisa nokuvumelana kokugcina
+- [x] Ukwakheka kwekhasi ngekhasi nokuphrinta: reflow, umgogodla, ukusika okweqile, booklet, preflight
+- [x] I-bulk yama-manga nezincwadi, umtapo wezilimi ezimbili ngababili, ulayini ongaqhutshwa
+- [x] Ukufunda encwadini, umtapo wendawo, inkumbulo, ukubuyekeza eceleni, SRDs avulekile
+- [x] Isikole sama-ejenti ongakhetha kuso: umfundi uyahumusha, uthisha uyalungisa; NVIDIA, Watson kukhiye
+- [x] Umdlalo wangemuva ozenzakalelayo nencwadi ephoqelekile, ikhodi eyingqayizivele nge-AI ngayinye, ukuphindwa kanye ne-MP4
+- [x] Izilimi ezingu-37, isiGuarani sesibili; umculo weqembu; ungaxhunyiwe ku-inthanethi; izibalo ezingaziwa
+- [ ] Hlola umjikelezo ophelele ngokhiye wangempela ku-Android, kusukela ku-PDF kuya encwadini ephrintiwe
+- [ ] APK/TWA kuphela uma kudingeka; isici esisha kuphela uma umphakathi sicela
 
 ## Imibhalo
 

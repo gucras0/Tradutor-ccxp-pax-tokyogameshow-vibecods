@@ -130,9 +130,16 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 
 ## Roadmap
 
-- Uji pusingan automatik penuh dengan kunci API sebenar, dari PDF ke buku bercetak, dan OCR/buku audio di Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA untuk Android, jika suatu hari diperlukan — buat masa ini, HTML/PWA mencukupi.
+- [x] Halaman pertama KISS: buku, glosari/rujukan, kunci, bahasa, satu butang; selebihnya dalam Pilihan lain
+- [x] Buku/manga/komik/sari kata dengan glosari memimpin, gelung semak-betul dan keselarasan akhir
+- [x] Susun atur halaman demi halaman dan pencetakan: reflow, tulang buku, bleed, booklet, preflight
+- [x] bulk manga dan buku, perpustakaan dwibahasa berpasangan, baris gilir yang boleh disambung semula
+- [x] Belajar daripada buku, perpustakaan tempatan, ingatan, semakan bersebelahan, SRDs terbuka
+- [x] Sekolah ejen pilihan: pelajar menterjemah, guru membetulkan; NVIDIA dan Watson dalam kunci
+- [x] Perlawanan latar belakang automatik dengan buku wajib, kod unik setiap AI, tayangan semula dan MP4
+- [x] 37 bahasa, Guarani di tempat kedua; muzik kumpulan; luar talian; statistik tanpa nama
+- [ ] Uji pusingan penuh dengan kunci sebenar pada Android, daripada PDF hingga buku bercetak
+- [ ] APK/TWA hanya jika perlu; ciri baharu hanya jika komuniti memintanya
 
 ## Dokumentasi
 

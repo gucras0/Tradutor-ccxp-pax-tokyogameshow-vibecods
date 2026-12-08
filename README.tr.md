@@ -130,9 +130,16 @@ Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, 
 
 ## Yol haritası
 
-- Tam otomatik turu gerçek API anahtarıyla, PDF'den basılı kitaba, ve OCR/sesli kitabı Android'de test etmek.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- Android için APK/TWA, bir gün gerekirse — şimdilik HTML/PWA yeter.
+- [x] KISS ilk sayfa: kitap, sözlük/referanslar, anahtar, dil, tek düğme; gerisi Daha fazla seçenek içinde
+- [x] Kitap/manga/çizgi roman/altyazı, sözlük söz sahibi, kontrol-düzelt döngüsü ve son uyum
+- [x] Sayfa sayfa mizanpaj ve baskı: reflow, sırt, taşma, booklet, preflight
+- [x] Manga ve kitap bulk, çiftler hâlinde iki dilli kütüphane, sürdürülebilir kuyruk
+- [x] Kitaptan öğrenme, yerel kütüphane, bellek, yan yana inceleme, açık SRDs
+- [x] İsteğe bağlı ajan okulu: öğrenci çevirir, öğretmen düzeltir; anahtarda NVIDIA ve Watson
+- [x] Zorunlu kitapla otomatik arka plan maçı, her yapay zekâya benzersiz kod, tekrarlar ve MP4
+- [x] 37 dil, Guarani ikinci; grubun müziği; çevrimdışı; anonim istatistikler
+- [ ] Android'de gerçek anahtarla PDF'den basılı kitaba tam turu test etmek
+- [ ] APK/TWA yalnızca gerekirse; yeni özellik yalnızca topluluk isterse
 
 ## Belgeler
 

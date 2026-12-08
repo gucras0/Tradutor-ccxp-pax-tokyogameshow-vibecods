@@ -130,9 +130,16 @@ Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, AP
 
 ## Feuille de route
 
-- Tester l'exécution automatique complète avec une vraie clé d'API, du PDF au livre imprimé, et OCR/livre audio sur Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA pour Android, si un jour il le faut — pour l'instant, HTML/PWA suffit.
+- [x] Première page KISS : livre, glossaire/références, clé, langue, un bouton ; le reste dans Plus d'options
+- [x] Livre/manga/comic/sous-titres avec le glossaire aux commandes, boucle vérifier-corriger et accord final
+- [x] Mise en page page par page et impression : reflow, dos, fond perdu, booklet, preflight
+- [x] Bulk de mangas et de livres, bibliothèque bilingue par paires, file reprenable
+- [x] Apprendre avec le livre, bibliothèque locale, mémoire, révision côte à côte, SRDs ouverts
+- [x] École d'agents facultative : l'élève traduit, la professeure corrige ; NVIDIA et Watson dans la clé
+- [x] Partie de fond automatique avec livre obligatoire, code unique par IA, rediffusions et MP4
+- [x] 37 langues, guarani en deuxième ; musique du groupe ; hors ligne ; statistiques anonymes
+- [ ] Tester un cycle complet avec une vraie clé sur Android, du PDF au livre imprimé
+- [ ] APK/TWA uniquement si nécessaire ; nouvelle fonction uniquement si la communauté la demande
 
 ## Documentation
 

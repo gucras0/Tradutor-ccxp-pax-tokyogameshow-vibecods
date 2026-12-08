@@ -130,9 +130,16 @@ Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig A
 
 ## Køreplan
 
-- Teste det fuldstændige automatiske forløb med virkelig API-nøgle, fra PDF til trykt bog, og OCR/lydbog på Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA til Android, hvis det en dag bliver nødvendigt — foreløbig er HTML/PWA nok.
+- [x] Første side KISS: bog, ordliste/referencer, nøgle, sprog, én knap; resten under Flere indstillinger
+- [x] Bog/manga/tegneserie/undertekster med ordlisten i førersædet, tjek-ret-loop og endelig overensstemmelse
+- [x] Layout side for side og print: reflow, ryg, beskæring, booklet, preflight
+- [x] Bulk af manga og bøger, tosproget bibliotek i par, genoptagelig kø
+- [x] Lær med bogen, lokalt bibliotek, hukommelse, gennemgang side om side, åbne SRDs
+- [x] Valgfri agentskole: eleven oversætter, læreren retter; NVIDIA og Watson i nøglen
+- [x] Automatisk baggrundskamp med obligatorisk bog, unik kode pr. AI, genudsendelser og MP4
+- [x] 37 sprog, guarani som nummer to; bandets musik; offline; anonym statistik
+- [ ] Test en hel runde med en rigtig nøgle på Android, fra PDF til trykt bog
+- [ ] APK/TWA kun hvis nødvendigt; ny funktion kun hvis fællesskabet beder om den
 
 ## Dokumentation
 

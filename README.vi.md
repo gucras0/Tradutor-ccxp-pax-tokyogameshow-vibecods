@@ -130,9 +130,16 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 
 ## Lộ trình
 
-- Kiểm thử vòng tự động đầy đủ với khóa API thật, từ PDF đến sách in, và OCR/sách nói trên Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA cho Android, nếu một ngày cần — hiện tại, HTML/PWA là đủ.
+- [x] Trang đầu KISS: sách, bảng thuật ngữ/tài liệu tham khảo, khóa, ngôn ngữ, một nút; phần còn lại trong Thêm tùy chọn
+- [x] Sách/manga/truyện tranh/phụ đề với bảng thuật ngữ làm chủ, vòng kiểm tra-sửa và nhất quán cuối cùng
+- [x] Bố cục từng trang và in ấn: reflow, gáy sách, tràn lề, booklet, preflight
+- [x] bulk manga và sách, thư viện song ngữ theo cặp, hàng đợi tiếp tục được
+- [x] Học từ sách, thư viện cục bộ, bộ nhớ, rà soát cạnh nhau, SRDs mở
+- [x] Trường tác nhân tùy chọn: học sinh dịch, giáo viên sửa; NVIDIA và Watson trong khóa
+- [x] Trận nền tự động với sách bắt buộc, mã duy nhất cho mỗi AI, phát lại và MP4
+- [x] 37 ngôn ngữ, tiếng Guarani thứ hai; nhạc của ban nhạc; ngoại tuyến; thống kê ẩn danh
+- [ ] Thử trọn vòng bằng khóa thật trên Android, từ PDF đến sách in
+- [ ] APK/TWA chỉ khi cần; tính năng mới chỉ khi cộng đồng yêu cầu
 
 ## Tài liệu
 

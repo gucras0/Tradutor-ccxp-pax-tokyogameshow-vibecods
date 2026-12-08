@@ -130,9 +130,16 @@ Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, ope
 
 ## Padkaart
 
-- Die volledige outomatiese lopie met ’n werklike API-sleutel toets, van die PDF tot die gedrukte boek, en OCR/oudioboek op Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA vir Android, as dit eendag nodig is — vir eers is HTML/PWA genoeg.
+- [x] KISS-voorblad: boek, woordelys/verwysings, sleutel, taal, een knoppie; die res onder Meer opsies
+- [x] Boek/manga/strokiesprent/onderskrifte met die woordelys in beheer, verifieer-en-herstel-lus en finale ooreenstemming
+- [x] Uitleg bladsy vir bladsy en drukwerk: reflow, rug, afloop, booklet, preflight
+- [x] bulk van manga en boeke, tweetalige biblioteek in pare, hervatbare tou
+- [x] Leer uit die boek, plaaslike biblioteek, geheue, hersiening langs mekaar, oop SRDs
+- [x] Opsionele agentskool: die leerling vertaal, die onderwyseres korrigeer; NVIDIA en Watson in die sleutel
+- [x] Outomatiese agtergrondwedstryd met verpligte boek, unieke kode per KI, herhalings en MP4
+- [x] 37 tale, Guarani tweede; die groep se musiek; vanlyn; anonieme statistieke
+- [ ] Toets ’n volledige rondte met ’n regte sleutel op Android, van PDF tot gedrukte boek
+- [ ] APK/TWA net indien nodig; nuwe funksies net as die gemeenskap vra
 
 ## Dokumentasie
 

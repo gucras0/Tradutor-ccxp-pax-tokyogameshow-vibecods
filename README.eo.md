@@ -130,9 +130,16 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 
 ## Vojmapo
 
-- Testi la plenan aŭtomatan rondon kun reala API-ŝlosilo, de la PDF ĝis la presita libro, kaj OCR-on/aŭdlibron en Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA por Android, se iam necesos — nuntempe HTML/PWA sufiĉas.
+- [x] Unua paĝo KISS: libro, glosaro/referencoj, ŝlosilo, lingvo, unu butono; la resto en Pli da opcioj
+- [x] Libro/mangao/komikso/subtitolo kun reganta glosaro, buklo kontroli-korekti kaj fina konkordo
+- [x] Enpaĝigo paĝo post paĝo kaj presado: reflow, dorso, elflua marĝeno, booklet, preflight
+- [x] bulk de mangaoj kaj libroj, dupara dulingva biblioteko, daŭrigebla vico
+- [x] Lerni el la libro, loka biblioteko, memoro, revizio flank-al-flanke, malfermaj SRDs
+- [x] Laŭvola lernejo de agentoj: la lernantino tradukas, la instruistino korektas; NVIDIA kaj Watson en la ŝlosilo
+- [x] Aŭtomata fona matĉo kun deviga libro, unika kodo por ĉiu IA, refojoj kaj MP4
+- [x] 37 lingvoj, la gvarania dua; muziko de la bando; senrete; anonima statistiko
+- [ ] Testi kompletan rondiron kun reala ŝlosilo en Android, de la PDF ĝis la presita libro
+- [ ] APK/TWA nur se necesas; nova funkcio nur se la komunumo petas ĝin
 
 ## Dokumentaro
 

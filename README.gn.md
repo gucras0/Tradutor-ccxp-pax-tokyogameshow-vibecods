@@ -130,9 +130,16 @@ Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, m
 
 ## Tape tenonderã
 
-- Ehechakuaa ronda automática tuichakue clave de API añetegua ndive, PDF-gui aranduka oñemohendáva kuatiápe peve, ha OCR/audiolibro Android-pe.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA Android-pe g̃uarã, oikotevẽramo peteĩ ára — ko'ãga HTML/PWA ha'e porã.
+- [x] Kuatia ypýi KISS: aranduka, ñe'ẽndy/referencia, llave, ñe'ẽ, peteĩ votõ; ambue Hetave mba'épe
+- [x] Aranduka/manga/cómic/subtítulo ñe'ẽndy omotenondévo, ojehecha-ñemohenda jey jey ha ñembojoja pahápe
+- [x] Ñemohenda kuatia kuatia rehe ha ñembojehai: reflow, aranduka apyra, sangría, booklet, preflight
+- [x] bulk manga ha aranduka, aranduka róga mokõi ñe'ẽ ño ndive, fila ikatúva oñepyrũ jey
+- [x] Eñembokatupyry arandukágui, aranduka róga ko'ápe, mandu'a, ñemohenda yke yke rehe, SRDs ojepe'áva
+- [x] Agente mbo'ehao ikatúva ndaipóri: temimbo'e ombohasa, mbo'ehára omohenda; NVIDIA ha Watson llave-pe
+- [x] Ñembosarái tapykue ijehegui aranduka tekotevẽva ndive, código peteĩ añóva peteĩteĩ IA-pe, ñembosarái jey ha MP4
+- [x] 37 ñe'ẽ, guarani mokõiha; aty purahéi; offline; papapy réra'ỹre
+- [ ] Eha'ã opaite llave añetéva ndive Android-pe, PDF-gui aranduka oñembojehaíva peve
+- [ ] APK/TWA tekotevẽ ramo añónte; mba'e pyahu aty ojerure ramo añónte
 
 ## Kuatia ñemombe'u
 

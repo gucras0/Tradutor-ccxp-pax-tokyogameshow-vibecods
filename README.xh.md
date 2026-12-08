@@ -130,9 +130,16 @@ Isayithi yazalwa kwaye yenziwa kwakhona amaxesha amaninzi ngomhla we-06/12/2026:
 
 ## Imephu yendlela
 
-- Ukuvavanya ukusebenza okuzenzekelayo okupheleleyo ngesitshixo se-API sokwenene, ukusuka kwi-PDF ukuya kwincwadi eprintiweyo, ne-OCR/incwadi emanyelwayo kwi-Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- I-APK/TWA ye-Android, ukuba iyafuneka ngenye imini — okwangoku i-HTML/PWA yanele.
+- [x] Iphepha lokuqala le-KISS: incwadi, uluhlu lwamagama/iireferensi, isitshixo, ulwimi, iqhosha elinye; okunye ku-Ezinye iinketho
+- [x] Incwadi/i-manga/i-comic/imibhalo engezantsi, uluhlu lwamagama luphethe, umjikelo wokuqinisekisa-nokulungisa kunye nokuvumelana kokugqibela
+- [x] Uyilo lwephepha ngephepha kunye noshicilelo: reflow, umqolo, ukusika okugqithileyo, booklet, preflight
+- [x] I-bulk yeemanga neencwadi, ithala leelwimi ezimbini ngababini, umgca onokuqhubeka
+- [x] Ukufunda kwincwadi, ithala lasekuhlaleni, inkumbulo, uphononongo ecaleni, SRDs ezivulekileyo
+- [x] Isikolo see-arhente onokukhetha: umfundi uguqulela, utitshala ulungisa; NVIDIA, Watson kwisitshixo
+- [x] Umdlalo wangasemva ozenzekelayo nencwadi enyanzelekileyo, ikhowudi eyodwa nge-AI nganye, ukuphindwa kunye ne-MP4
+- [x] Iilwimi ezingama-37, isiGuarani sesibini; umculo weqela; ungaxhunyiwe kwi-intanethi; iinkcukacha-manani ezingaziwayo
+- [ ] Vavanya umjikelo opheleleyo ngesitshixo sokwenyani kwi-Android, ukusuka kwi-PDF ukuya kwincwadi eshicilelweyo
+- [ ] APK/TWA kuphela ukuba kuyafuneka; inqaku elitsha kuphela ukuba uluntu liyacela
 
 ## Amaxwebhu
 

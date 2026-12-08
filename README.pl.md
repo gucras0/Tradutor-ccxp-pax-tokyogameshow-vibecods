@@ -130,9 +130,16 @@ Witryna narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, p
 
 ## Plan rozwoju
 
-- Przetestować pełny automatyczny przebieg z prawdziwym kluczem API, od PDF do wydrukowanej książki, oraz OCR/audiobook na Androidzie.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA dla Androida, jeśli kiedyś będzie trzeba — na razie HTML/PWA wystarcza.
+- [x] Pierwsza strona KISS: książka, glosariusz/odniesienia, klucz, język, jeden przycisk; reszta w Więcej opcji
+- [x] Książka/manga/komiks/napisy z glosariuszem u steru, pętlą weryfikacji i poprawiania oraz końcową zgodnością
+- [x] Skład strona po stronie i druk: reflow, grzbiet, spad, booklet, preflight
+- [x] bulk mangi i książek, sparowana biblioteka dwujęzyczna, kolejka z możliwością wznowienia
+- [x] Nauka z książki, lokalna biblioteka, pamięć, przegląd obok siebie, otwarte SRDs
+- [x] Opcjonalna szkoła agentów: uczennica tłumaczy, nauczycielka poprawia; NVIDIA i Watson w kluczu
+- [x] Automatyczny mecz w tle z obowiązkową książką, unikalny kod każdej AI, powtórki i MP4
+- [x] 37 języków, guarani na drugim miejscu; muzyka zespołu; offline; anonimowe statystyki
+- [ ] Przetestować pełny przebieg z prawdziwym kluczem na Androidzie, od PDF do wydrukowanej książki
+- [ ] APK/TWA tylko w razie potrzeby; nowa funkcja tylko, jeśli społeczność poprosi
 
 ## Dokumentacja
 

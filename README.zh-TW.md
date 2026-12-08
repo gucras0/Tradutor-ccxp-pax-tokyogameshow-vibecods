@@ -130,9 +130,16 @@ GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執
 
 ## 路線圖
 
-- 用真實 API 金鑰測試完整的自動回合，從 PDF 到印刷書，以及 Android 上的 OCR／有聲書。
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- Android 的 APK/TWA，如果有一天需要——目前 HTML/PWA 就夠了。
+- [x] KISS 首頁：書籍、詞彙表／參考資料、金鑰、語言、一個按鈕；其餘在「更多選項」
+- [x] 書籍／漫畫／漫畫書／字幕，以詞彙表為準，檢查—修正迴圈與最終一致性
+- [x] 逐頁排版與印刷：reflow、書脊、出血、booklet、preflight
+- [x] 漫畫與書籍 bulk、成對雙語圖書館、可續跑佇列
+- [x] 從書中學習、本機圖書館、記憶、並排審閱、開放 SRDs
+- [x] 選用的代理人學校：學生翻譯、老師修正；金鑰中有 NVIDIA 與 Watson
+- [x] 自動背景對局，附必讀書籍、每位 AI 的唯一代碼、重播與 MP4
+- [x] 37 種語言，瓜拉尼語第二；樂團音樂；離線；匿名統計
+- [ ] 在 Android 上用真實金鑰測試完整流程，從 PDF 到印刷成書
+- [ ] 只有需要時才做 APK/TWA；只有社群要求，才新增功能
 
 ## 文件
 

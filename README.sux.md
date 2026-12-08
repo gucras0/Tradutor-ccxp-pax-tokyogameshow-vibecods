@@ -130,9 +130,16 @@ Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, i
 
 ## Har-ĝen
 
-- Har ni-te kin til šà-inim API šà-gal-da kin-igi, PDF-ta dub sar-šè, OCR/dub-gù Android-a.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA Android-šè, šid-ud diš šà-a — a-na-šè, HTML/PWA šà.
+- [x] Igi-šà igi KISS: dub, inim-dub/ki-inim, šà-inim, inim, šu-tur diš; muru4 Šà-šúm šu-ti-a
+- [x] Dub/mangá/dub-igi-šà/inim-tur-igi inim-dub igi-šúm-ta, igi-dù har-ĝen u3 inim-šà til-a
+- [x] Dub-tur diš-diš dù u3 šar-dù: inim har dù, dub-šà-ĝen, dub-tur-šà, booklet, igi šar-dù-a igi-šè
+- [x] bulk mangá u3 dub, é-dub inim-min šà-da, har kin i-zi jey-šè
+- [x] Dub-ta zu, é-dub ki-zu-a, šà-ĝál, igi šà-šà-da, SRDs bad-a
+- [x] Ĝeštug-kin é-dub-ba-a šà-zu-šè: tur-zu inim bal, zu-šúm-lú dù; NVIDIA u3 Watson šà-inim-a
+- [x] É-dub-ba-a šà-kin igi-šà-ta i-zi dub a-na-da, mu-šid diš-àm ĝeštug-kin diš-diš-šè, har-ĝen u3 MP4
+- [x] 37 inim, guarani min-2; nar é-nar-a; inim-šà nu-ĝál-a; šid-igi mu nu-ĝál-a
+- [ ] Har til šà-inim zi-da Android-a igi, PDF-ta dub šar-dù-a-šè
+- [ ] APK/TWA a-na-ta-àm; kin-igi gibil lú-šà inim šúm-ta-àm
 
 ## Dub-inim
 

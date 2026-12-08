@@ -130,9 +130,16 @@ Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTM
 
 ## Treochlár
 
-- An rith uathoibríoch iomlán a thástáil le heochair API fíor, ón PDF go dtí an leabhar clóite, agus OCR/closleabhar ar Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA do Android, má theastaíonn sé lá éigin — faoi láthair is leor HTML/PWA.
+- [x] Céad leathanach KISS: leabhar, gluais/tagairtí, eochair, teanga, cnaipe amháin; an chuid eile i Tuilleadh roghanna
+- [x] Leabhar/manga/greannán/fotheideal leis an ngluais i gceannas, lúb seiceála-ceartúcháin agus comhréir dheiridh
+- [x] Leagan amach leathanach ar leathanach agus priontáil: reflow, dromlach, fuiliú, booklet, preflight
+- [x] bulk manga agus leabhar, leabharlann dhátheangach i bpéirí, scuaine in-athchromtha
+- [x] Foghlaim ón leabhar, leabharlann áitiúil, cuimhne, athbhreithniú taobh le taobh, SRDs oscailte
+- [x] Scoil ghníomhairí roghnach: aistríonn an dalta, ceartaíonn an múinteoir; NVIDIA agus Watson san eochair
+- [x] Cluiche cúlra uathoibríoch le leabhar éigeantach, cód uathúil in aghaidh gach AI, athimirteanna agus MP4
+- [x] 37 teanga, Guaráinis sa dara háit; ceol an bhanna; as líne; staitisticí anaithnide
+- [ ] Babhta iomlán a thástáil le heochair fhíor ar Android, ón PDF go dtí an leabhar clóite
+- [ ] APK/TWA amháin más gá; feidhm nua amháin má iarrann an pobal í
 
 ## Doiciméadacht
 

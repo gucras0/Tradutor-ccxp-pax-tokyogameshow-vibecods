@@ -130,9 +130,16 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 
 ## Roadmap
 
-- Testar la runda automatica cumpletta cun ina clav d'API reala, dal PDF al cudesch stampà, ed OCR/audiocudesch sin Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA per Android, sch'igl dovra in di — per il mument basta HTML/PWA.
+- [x] Emprima pagina KISS: cudesch, glossari/referiments, clav, lingua, in buttun; il rest en Ulteriuras opziuns
+- [x] Cudesch/manga/comic/suttitels cun il glossari che cumonda, ciclus verificar-curreger e concordanza finala
+- [x] Layout pagina per pagina e stampa: reflow, dies, surplì da tagl, booklet, preflight
+- [x] bulk da mangas e cudeschs, biblioteca bilingua en pèrs, cua che po vegnir cuntinuada
+- [x] Emprender dal cudesch, biblioteca locala, memoria, revisiun ina sper l’autra, SRDs averts
+- [x] Scola d’agents facultativa: la scolara translatescha, la magistra curregia; NVIDIA e Watson en il clav
+- [x] Partida automatica en il fund cun cudesch obligatoric, code unic per IA, repetiziuns ed MP4
+- [x] 37 linguas, guarani en segund lieu; musica da la band; offline; statistica anonima
+- [ ] Testar in ciclus cumplet cun in clav real sin Android, dal PDF al cudesch stampà
+- [ ] APK/TWA mo sche necessari; funcziuns novas mo sche la cuminanza las dumonda
 
 ## Documentaziun
 

@@ -2,6 +2,7 @@
 
 ## 2026-12-07 — README explica a partida de fundo + código único por IA
 - **Código único dito por cada IA:** cada uma das 11 agentes ganha um código próprio da sessão (ex.: `GEM-XXXXXX`), diz o código sempre que fala no chat, e o código vai nos blocos, nos eventos e na sessão JSON; outra sessão, outro código. Versão única `codigo1`.
+- Roadmap completo escrito nos 37 READMEs (feito × próximo) e na documentação.
 - Seção nova nos 37 READMEs (guarani em segundo, manifesto intacto): partida automática atrás da interface, livro obrigatório com trecho citado por camada, construção e conversa das 11 agentes sem gasto extra da chave, câmera e feedback de quem assiste, reprises guardadas no aparelho (até 20) e download automático da sessão JSON + timelapse MP4 (WebM dito pelo nome) com texto de YouTube pronto.
 
 - **Automatizado, sem botão extra:** livro adicionado liga sozinho a partida atrás da interface (canvas fixo intocável); tutorial roda sozinho antes, câmera gira pelo feedback, conversa de espera não finge progresso. **Livro obrigatório:** sem livro a partida não começa e cada camada cita um trecho do livro.

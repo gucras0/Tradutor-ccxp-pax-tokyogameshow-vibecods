@@ -130,9 +130,16 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 
 ## Roadmap
 
-- De volledige automatische run testen met echte API-sleutel, van PDF tot gedrukt boek, en OCR/luisterboek op Android.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA voor Android, als het ooit nodig is — voorlopig volstaat HTML/PWA.
+- [x] Eerste pagina KISS: boek, woordenlijst/referenties, sleutel, taal, één knop; de rest onder Meer opties
+- [x] Boek/manga/strip/ondertitels met de woordenlijst aan het roer, controleer-en-corrigeerlus en eindconcordantie
+- [x] Opmaak pagina voor pagina en printen: reflow, rug, afloop, booklet, preflight
+- [x] bulk manga en boeken, gepaarde tweetalige bibliotheek, hervatbare wachtrij
+- [x] Leren van het boek, lokale bibliotheek, geheugen, controle naast elkaar, open SRDs
+- [x] Optionele agentschool: leerling vertaalt, lerares corrigeert; NVIDIA en Watson in de sleutel
+- [x] Automatische achtergrondwedstrijd met verplicht boek, unieke code per AI, herhalingen en MP4
+- [x] 37 talen, Guarani als tweede; bandmuziek; offline; anonieme statistieken
+- [ ] Volledige ronde testen met een echte sleutel op Android, van PDF tot gedrukt boek
+- [ ] APK/TWA alleen als het nodig is; nieuwe functie alleen als de community erom vraagt
 
 ## Documentatie
 

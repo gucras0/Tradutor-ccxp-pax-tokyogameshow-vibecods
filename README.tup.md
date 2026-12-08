@@ -130,9 +130,16 @@ Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opa
 
 ## Tape rechaukaba
 
-- Ea'anga oîebyba oîeapóba oîehegui opab mbokendaba API añete ndive, PDF gui kuatia oîembopóba peve, ha OCR/kuatia enduba Android pe.
-- REST: https://tradutor-livros-rpg-api.guca0.workers.dev (Cloudflare Workers).
-- APK/TWA Android peg̃uarã, peteĩ ara oikotevẽ ramo — ko'ãga, HTML/PWA ikatu.
+- [x] Tobá'anga ypýba KISS: kuatia-aranduka, nhe'enga-kuatia/mba'e-mombe'u, mbokendaba, nhe'enga, peteĩ mba'e-pokoba; ambue Porabopyra ambue pe
+- [x] Kuatia-aranduka/mangá/kuatia-a'anga/nhe'enga-kuatia'í nhe'enga-kuatia omotenondébo, ehecha-emohenda jey jey ha nhe'enga mbojoaba opa pe
+- [x] Kuatia-pehẽngue ñemohenda peteĩteĩ ha ñembojehaí: nhe'enga oîemohenda jey, kuatia-apyra, kuatia-apy mbojoaba, booklet, ehecha tenonde ñembojehaí mboybe
+- [x] bulk mangá ha kuatia-aranduka, kuatia renda mokõi nhe'enga ño ndive, tape oîeñepyrũ jeyba
+- [x] Eñembokatupyry kuatia-aranduka gui, kuatia renda ko renda pe, mandu'aba, ñemohenda yke yke rehe, SRDs oîepe'aba
+- [x] Akanga'anga morombo'etaba nde porabopyra: morombo'eba ombohasa nhe'enga, morombo'ehaba omohenda; NVIDIA ha Watson mbokendaba pe
+- [x] Ñembosaraiba rapykue ijehegui kuatia-aranduka tekotevẽba ndive, papaba-ñemi peteĩ añóba peteĩteĩ akanga'anga pe, ñembosaraiba jey ha MP4
+- [x] 37 nhe'enga, guarani mokõiha; mboraheí aty rehegua; nhe'enga-mbojoaba'ỹre; papaba réra'ỹre
+- [ ] Ehecha tape opa mbokendaba añetéba ndive Android pe, PDF gui kuatia-aranduka oîembojehaíba peve
+- [ ] APK/TWA tekotevẽba ramo añó; mba'e-apopyra pyahu aty ojeruréba ramo añó
 
 ## Kuatia mombe'u
 

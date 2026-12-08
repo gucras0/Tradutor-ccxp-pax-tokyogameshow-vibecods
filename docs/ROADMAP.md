@@ -28,6 +28,18 @@ Padrão utilitário direto, sem historinha; a visual novel é skin opcional no r
 - Defeito se conta em ticket no GitHub: aparelho, o que apertou, o que aconteceu.
 - Defeito confirmado vira correção com teste, changelog e backup. Nada é postado sem aprovação.
 
+## Roadmap completo
+- [x] Primeira página KISS: livro, glossário/referências, chave, língua, um botão; resto em Mais opções
+- [x] Livro/mangá/comic/legenda com glossário mandando, loop verificar-corrigir e concordância final
+- [x] Diagramação página a página e impressão: reflow, lombada, sangria, booklet, preflight
+- [x] Bulk de mangá e livros, biblioteca bilíngue em par, fila retomável
+- [x] Aprender com o livro, biblioteca local, memória, revisão lado a lado, SRDs abertos
+- [x] Escola de agentes opcional: aluna traduz, professora corrige; NVIDIA e Watson na chave
+- [x] Partida de fundo automática com livro obrigatório, código único por IA, reprises e MP4
+- [x] 37 línguas, guarani em segundo; música da banda; offline; estatísticas anônimas
+- [ ] Testar rodada completa com chave real no Android, do PDF ao livro impresso
+- [ ] APK/TWA só se precisar; função nova só se a comunidade pedir
+
 ## Próximo
 
 - Corrigir o que a comunidade achar e fechar o que ficar pendente — sem invenção nova por enquanto.
