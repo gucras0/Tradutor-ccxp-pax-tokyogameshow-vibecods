@@ -1,3 +1,8 @@
+## 1.1.11 — 09/12/2026
+
+- **Línguas africanas e ucraniano:** fonte etiópica (amárico/tigrínia) preguiçosa só quando o texto tem o bloco — Noto Sans já cobria cirílico e iorubá (ẹ ọ ṣ); NFC na extração do PDF; parte menor pra script que tokeniza denso (cirílico/etiópico/tonal); transliteração oficial ucraniana de nome próprio no prompt e em função testada; fontes no precache offline completo.
+- EN: 1.1.11 — African languages and Ukrainian: lazy Ethiopic font only when the text needs it (Noto Sans already covered Cyrillic and Yoruba), NFC on PDF extraction, smaller parts for token-dense scripts, official Ukrainian name transliteration, fonts in full offline precache.
+
 ## 1.1.10 — 08/12/2026
 
 - **Tradução juramentada (opção):** checkbox na tela com explicação do que é — fidelidade integral, termo exato do glossário, nota identificada [N. do T.] sem inventar; fé pública é ato pessoal do tradutor juramentado (TPIC), o site não promete isso, prepara texto fiel + auditoria. Modo registrado no relatório e na auditoria.json.

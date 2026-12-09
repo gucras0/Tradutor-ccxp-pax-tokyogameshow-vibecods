@@ -1,3 +1,8 @@
+## Versão 1.1.11 (09/12/2026) — línguas africanas e ucraniano
+
+- [x] **1.1.11:** fonte etiópica preguiçosa, NFC na extração, chunking por peso de token, transliteração oficial ucraniana, fontes no precache completo. / Lazy Ethiopic font, extraction NFC, token-weighted chunking, official Ukrainian transliteration, fonts in full precache.
+- [ ] Campo: PDF amárico e ucraniano reais no Android, conferir glifo no PDF gerado. / Field: real Amharic and Ukrainian PDFs on Android.
+
 ## Versão 1.1.10 (08/12/2026) — tradução juramentada
 
 - [x] **1.1.10:** opção visível de tradução juramentada com explicação honesta (fé pública = ato do tradutor juramentado TPIC, site não promete); modo reforça prompt/correção e fica registrado em relatório/auditoria. / Sworn-translation option with honest explanation; mode strengthens prompts and is recorded in report/audit.

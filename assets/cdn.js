@@ -13,7 +13,9 @@ const CDN = {
   hebrewFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf',
   hebrewFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf',
   unicodeFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf',
-  unicodeFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf'
+  unicodeFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf',
+  ethiopicFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Regular.ttf',
+  ethiopicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Bold.ttf'
 };
 const cache = new Map();
 function load(key, pick = mod => mod) {
@@ -52,8 +54,22 @@ export const tesseractPaths = () => ({
 });
 // Fonte Unicode (Noto Sans, OFL) só quando o texto sai do WinAnsi
 // (guarani, tupi, grego, cirílico...): sem ela viraria '?' no PDF.
-export async function loadUnicodeFonts() {
-  const [regular, bold] = await Promise.all([CDN.unicodeFont, CDN.unicodeFontBold].map(cachedFont));
+// Script que a fonte precisa cobrir: Noto Sans cobre cirílico
+// (ucraniano Є І Ї Ґ) e Latin Extended Additional (iorubá ẹ ọ ṣ),
+// mas NÃO etiópico (amárico/tigrínia ሀ ለ ሐ) — esse baixa a Noto
+// Sans Ethiopic, preguiçosa, só quando o texto tem o bloco.
+export function scriptNeeds(text = '') {
+  const t = String(text || '');
+  if (/[\u1200-\u137F]/.test(t)) return 'ethiopic';
+  if (/[\u0400-\u04FF]/.test(t)) return 'cyrillic';
+  if (/[\u0100-\u024F\u1E00-\u1EFF]/.test(t)) return 'latin-ext';
+  return 'latin';
+}
+export async function loadUnicodeFonts(text = '') {
+  const ethiopic = scriptNeeds(text) === 'ethiopic';
+  const [regular, bold] = await Promise.all(
+    [ethiopic ? CDN.ethiopicFont : CDN.unicodeFont,
+     ethiopic ? CDN.ethiopicFontBold : CDN.unicodeFontBold].map(cachedFont));
   return { regular, bold };
 }
 export const needsUnicodeFont = (text = '') => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));

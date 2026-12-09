@@ -1,3 +1,15 @@
+## 1.1.11 — 09/12/2026 — línguas africanas e ucraniano
+
+**Problema (IA externa):** WinAnsi do pdf-lib quebra cirílico/iorubá/etiópico; NFD tonal não casa glossário; token de língua de baixo recurso fragmenta e parte por caractere estoura; transliteração ucraniana oficial; glossário de preservação; fontes fora do SW offline.
+
+**Conferência:** já existia fonte Unicode preguiçosa (Noto Sans cobre cirílico Є І Ї Ґ e Latin Extended Additional ẹ ọ ṣ, com fontkit e cobertura conferida), NFC em glossário/QA/exportação, nota [N. do T.] e termo preservado, fontes no precache completo do SW. Não existia: etiópico (Noto Sans não cobre ሀ ለ ሐ — PDF amárico sairia sem glifo), NFC na extração, peso de token no tamanho da parte, transliteração ucraniana.
+
+**Correção:** `scriptNeeds` em `cdn.js` detecta ethiopic/cyrillic/latin-ext; `loadUnicodeFonts(texto)` baixa Noto Sans Ethiopic só quando o texto tem o bloco (nada pesado sem necessidade; URL conferida 200), chamadores passam o texto/nomes; fontes etiópicas entram no `CDN_CORE` (precache completo, não na instalação leve). `itemsToText` e `makeParts` normalizam NFC. `weightedChars`: caractere cirílico/etiópico/tonal pesa 2 no orçamento da parte e na estimativa de tokens — parte menor, sem truncar. `transliterateUkrainian` (Resolução 55/2010 simplificada: Г=H, Х=Kh, Ю=Iu/Yu inicial, patronímico preservado) + cláusula no prompt quando a língua é ucraniano. Glossário de preservação já era o termo sem equivalente/nota aprendida — sem código novo fingido.
+
+**Testes:** novo `tests/linguas-africanas-ucraniano.test.mjs` 5/5 (script, fonte preguiçosa+SW, NFC decomposto, chunking cirílico menor, transliteração Григорій/Харків/Юрій/Щербак) + `ci-local`. Limite honesto: texto misto etiópico+cirílico usa uma fonte Unicode por PDF; campo com PDF amárico/ucraniano real pendente.
+
+*EN: 1.1.11 — African languages and Ukrainian. Already present: lazy Noto Sans (Cyrillic + Yoruba), NFC in glossary/QA/export, preserved terms, fonts in full precache. Missing and fixed: Ethiopic font (lazy, only when text has the block), NFC on extraction, token-weighted part sizing, official Ukrainian transliteration in prompt and tested function. Mixed Ethiopic+Cyrillic uses one Unicode font per PDF; real Amharic/Ukrainian field PDFs pending.*
+
 ## 1.1.10 — 08/12/2026 — opção de tradução juramentada
 
 **Pedido (Gustavo):** "E uma opção para tradução juramentada com uma explicação do que é isso?" Contexto dele: RPG é jogo, vocabulário já foi motivo pra assassinato, ninguém no Brasil sabe o que é um fumble; o mesmo vale pra tradução juramentada; a ideia era um site de tradução juramentada desses livros.

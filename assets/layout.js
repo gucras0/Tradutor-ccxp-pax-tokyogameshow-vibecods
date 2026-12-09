@@ -483,7 +483,9 @@ export function itemsToText(items = [], pageWidth = 595) {
       last.text += ` ${item.text.trim()}`;
     } else lines.push({ column: colOf(item), y: item.y, text: item.text.trim() });
   }
-  return { columns, text: lines.map(l => l.text).join('\n').replace(/[ \t]+/g, ' ').trim() };
+  // NFC na extração: PDF tonal (iorubá) vem decomposto (e + ponto
+  // subscrito + acento) e sem compor o glossário não casa.
+  return { columns, text: lines.map(l => l.text).join('\n').replace(/[ \t]+/g, ' ').trim().normalize('NFC') };
 }
 
 // ---------- layout de página de livro ----------

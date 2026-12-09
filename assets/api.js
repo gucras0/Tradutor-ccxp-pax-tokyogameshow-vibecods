@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.10';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.10';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.10';
-import { exportDocument } from './exportar.js?v=1.1.10';
-import { splitChapters } from './audiolivro.js?v=1.1.10';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.10';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.10';
-import { srdSearchLinks } from './srd.js?v=1.1.10';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.10';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.11';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.11';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.11';
+import { exportDocument } from './exportar.js?v=1.1.11';
+import { splitChapters } from './audiolivro.js?v=1.1.11';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.11';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.11';
+import { srdSearchLinks } from './srd.js?v=1.1.11';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.11';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -178,6 +178,30 @@ export function normalizeGlossary(glossary = []) {
 // teto de 10 páginas por parte; página densa entra em parte menor e
 // não trunca. pagesPerPart explícito continua exato (testes/uso fino).
 export const PART_CHAR_BUDGET = 16000;
+// Peso de token por script: cirílico/etiópico e língua tonal de
+// baixo recurso fragmentam em 2-6 tokens/palavra; parte só por
+// caractere estoura contexto/saída. Caractere fora do latino básico
+// pesa 2 no orçamento (parte menor, sem truncar).
+export const weightedChars = (text = '') => {
+  let n = 0;
+  for (const ch of String(text || '').normalize('NFC'))
+    n += /[\u0400-\u04FF\u1200-\u137F\u1E00-\u1EFF]/.test(ch) ? 2 : 1;
+  return n;
+};
+// Transliteração oficial ucraniana (Resolução 55/2010, simplificada
+// p/ nome próprio): Г=H (não G), Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya
+// inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial, Щ=Shch, Ж=Zh, Ц=Ts,
+// Ч=Ch, Ш=Sh, Ґ=G, Ь omitido.
+export function transliterateUkrainian(text = '') {
+  const map = { а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',ж:'zh',з:'z',и:'y',і:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia',є:'ie',ї:'ii',й:'i' };
+  const initial = { ю:'yu', я:'ya', є:'ye', ї:'yi', й:'y' };
+  return String(text || '').normalize('NFC').replace(/[\u0400-\u04FF]+/g, word =>
+    [...word].map((ch, i) => {
+      const lower = ch.toLowerCase();
+      const out = (i === 0 && initial[lower]) || map[lower] || ch;
+      return ch === lower ? out : out.charAt(0).toUpperCase() + out.slice(1);
+    }).join(''));
+}
 export const PART_MAX_PAGES = 8;
 export function makeParts(pages = [], pagesPerPart) {
   if (!Array.isArray(pages)) throw new TypeError('pages deve ser uma lista de textos, um por página.');
@@ -188,7 +212,7 @@ export function makeParts(pages = [], pagesPerPart) {
   } else {
     let start = 0, chars = 0;
     for (let i = 0; i < pages.length; i++) {
-      const len = String(pages[i] || '').length;
+      const len = weightedChars(pages[i]);
       if (i > start && (chars + len > PART_CHAR_BUDGET || i - start >= PART_MAX_PAGES)) {
         groups.push([start, pages.slice(start, i)]); start = i; chars = 0;
       }
@@ -202,7 +226,7 @@ export function makeParts(pages = [], pagesPerPart) {
       index: parts.length,
       start: i + 1,
       end: i + slice.length,
-      source: slice.map((text, j) => `<!-- página ${i + j + 1} -->\n${text}`).join('\n\n'),
+      source: slice.map((text, j) => `<!-- página ${i + j + 1} -->\n${String(text || '').normalize('NFC')}`).join('\n\n'),
       translation: '',
       status: 'pendente',
       report: ''
@@ -267,7 +291,9 @@ export function buildPrompt(part, glossary = [], options = {}) {
   const noted = (options.noteTerms || []).filter(t => containsTerm(source, t));
   const candidates = (options.candidateTerms || []).map(c => c.term || c).filter(t => containsTerm(source, t) && !noted.includes(t));
   const sworn = options.sworn ? ' MODO JURAMENTADO: fidelidade integral — nada omitir, acrescentar, resumir ou embelezar; números, datas, nomes e siglas conferidos um a um; erro ou ambiguidade do original não se corrige calado: mantém e sinaliza com [N. do T.: ...]; termo do glossário é obrigatório, sem sinônimo.' : '';
-  const extra = sworn + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
+  const ukrainian = /ucran|ukrain|україн/i.test(`${options.targetLanguage || ''} ${options.sourceLanguage || ''}`)
+    ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
+  const extra = sworn + ukrainian + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
   return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé.${extra} Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
@@ -1362,7 +1388,8 @@ export const PRICE_TABLE_AS_OF = '2026-12-07';
 export const MODEL_PRICES = {};
 export function estimateTokenRange(text = '') {
   const chars = String(text || '').length;
-  return { chars, min: Math.ceil(chars / 5), approx: Math.ceil(chars / 4), max: Math.ceil(chars / 3) };
+  const weighted = weightedChars(text);
+  return { chars, min: Math.ceil(weighted / 5), approx: Math.ceil(weighted / 4), max: Math.ceil(weighted / 3) };
 }
 export function estimateCallCost({ prompt = '', expectedOutputChars = null, provider = '', model = '', prices = MODEL_PRICES } = {}) {
   const input = estimateTokenRange(prompt);
@@ -1768,7 +1795,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
     ? await loadHebrewFonts().catch(() => null) : null;
   const unicodeFonts = options.unicodeFonts || (needsUnicodeFont(exportMarkdown(project))
-    ? await loadUnicodeFonts().catch(() => null) : null);
+    ? await loadUnicodeFonts(exportMarkdown(project)).catch(() => null) : null);
   const document = options?.pages ? options : options?.document || options?.doc || buildBookDocument(project);
   // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
   // do layout (sem perfil: margem espelhada, crédito na pág. de créditos).
