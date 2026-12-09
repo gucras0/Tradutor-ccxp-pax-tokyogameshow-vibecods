@@ -161,6 +161,8 @@ export function translateDom(root,ptMap){
   if(!trimmed)continue;
   const translated=translateText(trimmed,ptMap);
   if(translated){node.nodeValue=original.replace(trimmed,translated);continue;}
+  // Q-034: voltar p/ pt-BR (dicionário vazio) restaura o original.
+  if(!original.includes('\n')){if(node.nodeValue!==original)node.nodeValue=original;continue;}
   // Terminal multilinha (etapa EN + log PT no campo): traduz linha
   // a linha, preservando o prefixo '> ' de cada linha do log.
   if(original.includes('\n'))node.nodeValue=original.split('\n').map(line=>{
@@ -258,7 +260,7 @@ export async function applyBasicI18n(doc = document) {
   let ptMap = {};
   const apply = async code => {
     const [src, dict] = await Promise.all([
-      loadSourceLabels({ version: '1.1.35' }), loadDictionary(code, { version: '1.1.35' })]);
+      loadSourceLabels({ version: '1.1.36' }), loadDictionary(code, { version: '1.1.36' })]);
     ptMap = {}; for (const [k, pt] of Object.entries(src)) if (dict[k]) ptMap[pt] = dict[k];
     doc.documentElement.lang = code;
     doc.documentElement.dir = isRtlCode(code) ? 'rtl' : 'ltr';

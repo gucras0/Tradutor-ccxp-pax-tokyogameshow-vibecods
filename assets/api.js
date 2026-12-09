@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.35';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.35';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.35';
-import { exportDocument } from './exportar.js?v=1.1.35';
-import { splitChapters } from './audiolivro.js?v=1.1.35';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.35';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.36';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.36';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.36';
+import { exportDocument } from './exportar.js?v=1.1.36';
+import { splitChapters } from './audiolivro.js?v=1.1.36';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.36';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.35';
-import { srdSearchLinks } from './srd.js?v=1.1.35';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.35';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.36';
+import { srdSearchLinks } from './srd.js?v=1.1.36';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.36';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -601,7 +601,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
     ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
   const sic = /\[sic\]/i.test(source)
     ? ' [sic] do original fica na tradução, logo depois do trecho errado, sem corrigir o erro calado.' : '';
-  const extra = sworn + ukrainian + sic + (options.pivot && pivotPlan(options.sourceLanguage || '', targetLanguage).pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${iso6393Code(targetLanguage)||targetLanguage}; traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.map(cleanPromptField).join(', ')}.` : '') +
+  const extra = sworn + ukrainian + sic + (options.pivot && pivotPlan(options.sourceLanguage || '', targetLanguage).pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${cleanPromptField(iso6393Code(targetLanguage)||targetLanguage)}; // Q-041 traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.map(cleanPromptField).join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.map(cleanPromptField).join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
   const ocr = /<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : '';
   const shadow = String(options.shadowContext || '').trim();
@@ -637,22 +637,50 @@ export function fuzzyTermVariant(translation = '', term = '') {
 // Varredura de entidades: número/dado do original que some na
 // tradução é erro silencioso clássico (dano, CD, data). Conta
 // ocorrência: 2x "2d6" no original pede 2x na tradução.
+// Valores que um token numérico pode valer conforme locale:
+// 1,000 = mil (en) ou 1 (pt); 1,000.50 = 1.000,50. Ambíguo de
+// verdade não acusa — mesma régua de structureIssues (Q-039).
+export function numberValues(token) {
+  const canon = (int, frac = '') => `${int.replace(/^0+(?=\d)/, '')}${frac.replace(/0+$/, '') ? '.' + frac.replace(/0+$/, '') : ''}`;
+  const parts = String(token).split(/[.,]/);
+  const seps = String(token).match(/[.,]/g) || [];
+  if (parts.length === 1) return [canon(parts[0])];
+  if (new Set(seps).size === 2) {
+    const decimalAt = Math.max(token.lastIndexOf('.'), token.lastIndexOf(','));
+    return [canon(token.slice(0, decimalAt).replace(/[.,]/g, ''), token.slice(decimalAt + 1))];
+  }
+  if (parts.length > 2) return [canon(parts.join(''))];
+  const [int, frac] = parts;
+  const values = [canon(int, frac)];
+  if (frac.length === 3 && int !== '0') values.push(canon(int + frac));
+  return values;
+}
 export function entityIssues(source = '', translation = '') {
   const clean = t => String(t || '').replace(/<!--[^>]*-->/g, ' ');
-  const found = clean(source).match(/\b\d+d\d+(?:[+-]\d+)?\b|\b\d+(?:[.,]\d+)?%?\b/gi) || [];
   const issues = [];
-  // Separador decimal muda com locale (2,5 = 2.5): canoniza antes de
-  // contar; fronteira evita "1" casar dentro de "10".
-  const canon = n => n.toLowerCase().replace(',', '.');
-  const dst = clean(translation).match(/\b\d+d\d+(?:[+-]\d+)?\b|\b\d+(?:[.,]\d+)?%?\b/gi) || [];
-  const dstCounts = new Map();
-  for (const n of dst) dstCounts.set(canon(n), (dstCounts.get(canon(n)) || 0) + 1);
-  const counts = new Map();
-  for (const n of found) counts.set(canon(n), (counts.get(canon(n)) || 0) + 1);
-  for (const [n, count] of counts) {
-    const inTranslation = dstCounts.get(n) || 0;
+  // Dado RPG conta exato; número conta por valor de locale, com
+  // ocorrência (2x no original pede 2x na tradução, consumindo).
+  const dice = t => clean(t).match(/\b\d+d\d+(?:[+-]\d+)?\b/gi) || [];
+  const dstDice = new Map();
+  for (const n of dice(translation)) dstDice.set(n.toLowerCase(), (dstDice.get(n.toLowerCase()) || 0) + 1);
+  const diceCounts = new Map();
+  for (const n of dice(source)) diceCounts.set(n.toLowerCase(), (diceCounts.get(n.toLowerCase()) || 0) + 1);
+  for (const [n, count] of diceCounts) {
+    const inTranslation = dstDice.get(n) || 0;
     if (inTranslation < count) issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, ${inTranslation}x na tradução).`);
   }
+  const numbers = t => (clean(t).replace(/\b\d+d\d+(?:[+-]\d+)?\b/gi, ' ')
+    .match(/\b\d+(?:[.,]\d+)*%?\b/g) || []).map(n => n.replace('%', ''));
+  const dstNumbers = numbers(translation).map(numberValues);
+  const srcCounts = new Map();
+  for (const n of numbers(source)) {
+    const values = numberValues(n);
+    const at = dstNumbers.findIndex(v => v.some(x => values.includes(x)));
+    if (at >= 0) { dstNumbers.splice(at, 1); continue; }
+    srcCounts.set(n, (srcCounts.get(n) || 0) + 1);
+  }
+  for (const [n, count] of srcCounts)
+    issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, 0x na tradução).`);
   return issues;
 }
 export function qaTranslation(part, glossary = [], options = {}) {
@@ -699,9 +727,14 @@ export function qaTranslation(part, glossary = [], options = {}) {
       issues.push('Nota [N. do T.: ...] malformada (sem dois-pontos ou sem fechar).');
     const sicSrc = (source.match(/\[sic\]/gi) || []).length, sicDst = (translation.match(/\[sic\]/gi) || []).length;
     if (sicDst > sicSrc) issues.push('[sic] na tradução sem [sic] no original: não invente erro do original.');
-    for (const mark of ['[carimbo', '[selo', '[assinatura', '[anotação'])
-      if (source.toLowerCase().includes(mark) && !translation.toLowerCase().includes(mark))
+    // Q-038: prompt manda selo/assinatura virarem [carimbo] — aceitar
+    // o substituto normalizado; anotação/nota mantêm a própria marca.
+    for (const mark of ['[carimbo', '[selo', '[assinatura', '[anotação', '[nota no documento']) {
+      const ok = translation.toLowerCase().includes(mark) ||
+        (['[selo', '[assinatura'].includes(mark) && translation.toLowerCase().includes('[carimbo'));
+      if (source.toLowerCase().includes(mark) && !ok)
         issues.push(`Marca do documento sumiu: ${mark}...] do original não está na tradução.`);
+    }
     if (srcBody.length > 500 && dstBody.length) {
       const ratio = dstBody.length / srcBody.length;
       if (ratio < 0.35) issues.push(`Tradução curta demais p/ juramentada (${Math.round(ratio * 100)}% do original): suspeita de omissão, conferir.`);
@@ -1325,21 +1358,6 @@ export function structureIssues(part = {}) {
   // valer (1,000 é mil em inglês e 1,000=1 em português: ambíguo de
   // verdade, a conferência não acusa o que não dá para saber); número
   // realmente diferente (2,5 contra 2,6) continua acusado.
-  const numberValues = token => {
-    const canon = (int, frac = '') => `${int.replace(/^0+(?=\d)/, '')}${frac.replace(/0+$/, '') ? '.' + frac.replace(/0+$/, '') : ''}`;
-    const parts = token.split(/[.,]/);
-    const seps = token.match(/[.,]/g) || [];
-    if (parts.length === 1) return [canon(parts[0])];
-    if (new Set(seps).size === 2) { // 1.000,50 / 1,000.50: último separador é o decimal
-      const decimalAt = Math.max(token.lastIndexOf('.'), token.lastIndexOf(','));
-      return [canon(token.slice(0, decimalAt).replace(/[.,]/g, ''), token.slice(decimalAt + 1))];
-    }
-    if (parts.length > 2) return [canon(parts.join(''))]; // 1.000.000: milhar repetido
-    const [int, frac] = parts;
-    const values = [canon(int, frac)];
-    if (frac.length === 3 && int !== '0') values.push(canon(int + frac)); // 1,000 também pode ser mil
-    return values;
-  };
   const numberTokens = text => text.match(/\d+(?:[.,]\d+)*/g) || [];
   const translationValues = new Set(numberTokens(translation).flatMap(numberValues));
   const missingNumbers = [...new Set(numberTokens(source)
@@ -1722,9 +1740,15 @@ export async function readSseStream(response, kind, onToken, signal) {
     if (d.blocked) blocked = d.blocked;
     if (d.text) { out += d.text; onToken?.(d.text, out); }
   };
+  // Q-042: Parar durante stream ocioso cancela o reader na hora —
+  // fetchWithRetry já desanexou o signal ao devolver a resposta.
+  const onAbort = () => { try { reader.cancel()?.catch?.(() => {}); } catch {} };
+  signal?.addEventListener?.('abort', onAbort, { once: true });
+  try {
   for (;;) {
-    if (signal?.aborted) { try { await reader.cancel(); } catch {} throw providerError('Chamada cancelada.', { code: 'aborted' }); }
+    if (signal?.aborted) { onAbort(); throw providerError('Chamada cancelada.', { code: 'aborted' }); }
     const { done, value } = await reader.read();
+    if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
     if (done) break;
     buf += decoder.decode(value, { stream: true });
     const lines = buf.split(/\r?\n/);
@@ -1734,6 +1758,7 @@ export async function readSseStream(response, kind, onToken, signal) {
   buf += decoder.decode();
   if (buf.trim()) handle(buf);
   return { text: out, stop, blocked };
+  } finally { signal?.removeEventListener?.('abort', onAbort); }
 }
 
 export async function translateWithProvider(options = {}) {
@@ -2101,7 +2126,7 @@ export async function verifyFixLoop(project, options = {}) {
     // proibido/obrigatório, tradução curta, número perdido. Fuzzy,
     // resíduo e concordância já passaram pela correção local grátis
     // (rodada 0) e ficam no relatório — não chamam a IA de novo.
-    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Números do original|\[sic\]|N\. do T\.|Marca do documento|juramentada|idêntico ao original|LaTeX|células da tabela|Carimbo\/selo/.test(i));
+    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Estrutura:|Número\/dado do original|Números do original|\[sic\]|N\. do T\.|Marca do documento|juramentada|idêntico ao original|LaTeX|células da tabela|Carimbo\/selo/.test(i));
     const toFix = failing.filter(serious);
     if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
     let improved = 0, abortErr = null, fixCursor = 0;
@@ -2186,6 +2211,15 @@ export async function automateTranslation(project, options = {}) {
   // options.translationCache (Map) estende a memória entre arquivos
   // e línguas da mesma sessão, chaveado por língua+trecho.
   const repeated = options.translationCache || new Map();
+  // Q-035: cache de sessão chaveado também por modo+glossário —
+  // marcar juramentada/pivô ou trocar a carga não reaproveita a
+  // tradução antiga do mesmo trecho.
+  const glossSig = JSON.stringify(normalizeGlossary(project.glossary || [])
+    .map(t => [t.original, t.translation, t.definition || '', t.forbidden, t.source || '']));
+  let glossHash = 5381; for (let i = 0; i < glossSig.length; i++) glossHash = ((glossHash << 5) + glossHash + glossSig.charCodeAt(i)) >>> 0;
+  const cacheSig = [options.targetLanguage || '', options.sourceLanguage || '',
+    options.sworn ? 'jur' : '', options.pivot ? 'pivo' : '', options.consensus ? 'cons' : '',
+    options.enterprise ? 'ent' : '', glossHash.toString(36)].join('|');
   const startedAt = Date.now();
   const candidates = candidateTerms(project.pages?.length ? project.pages : parts.map(p => p.source), project.glossary || []);
   const noteTerms = new Set(parts.flatMap(p => noteTermsFromTranslation(p.translation || '')));
@@ -2251,7 +2285,7 @@ export async function automateTranslation(project, options = {}) {
         };
         let translation;
         try {
-        const cacheKey = (options.targetLanguage || '') + '\n' + part.source;
+        const cacheKey = cacheSig + '\n' + part.source; // Q-035
         if (repeated.has(cacheKey)) translation = await repeated.get(cacheKey);
         else { const p = translateChunk(part.source); repeated.set(cacheKey, p);
           p.catch(() => { if (repeated.get(cacheKey) === p) repeated.delete(cacheKey); }); // falha não fica no cache: retomar chama de novo
@@ -2582,7 +2616,7 @@ export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido
   const extra = `<hr><h2>Pedra Roseta — original | tradução</h2><pre>${esc(rosettaMarkdown(project, { targetLanguage: language }))}</pre>`
     + `<h2>Arca de línguas / glossário com proveniência</h2><pre>${esc(JSON.stringify(languageArk(project, { targetLanguage: language }), null, 2))}</pre>`
     + (audit ? `<h2>Auditoria</h2>${qrSvgText || ''}<pre>${esc(JSON.stringify(audit, null, 2))}</pre>` : '');
-  const html = new TextDecoder().decode(f.data).replace('</body>', extra + '</body>');
+  const html = new TextDecoder().decode(f.data).replace('</body>', () => extra + '</body>'); // Q-043: $&/$$ do texto não corrompem
   return { name: baseName + '-arquivo-unico.html', data: new TextEncoder().encode(html), type: 'text/html;charset=utf-8' };
 }
 export function exportEbooks(project = {}, { baseName = 'livro-traduzido', language = '' } = {}) {

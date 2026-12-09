@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset=utf-8>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.youtube.com;style-src 'self' 'unsafe-inline';font-src 'self' data: https://cdn.jsdelivr.net;img-src 'self' data: blob: https:;media-src 'self' blob: https:;connect-src https: blob: http://localhost:* http://127.0.0.1:*;frame-src 'self' https://www.youtube.com;worker-src 'self' blob: https://cdn.jsdelivr.net;object-src 'none';base-uri 'self';form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -57,9 +57,9 @@
 <label class="check"><input id="consenso" type="checkbox"> Consenso medoide (até 3× nas críticas)</label>
 <label class="check"><input id="pivo" type="checkbox"> Pivotamento ISO 639-3 via inglês</label>
 <label class="check"><input id="enterprise" type="checkbox"> Enterprise/PTU (até 16; a vazão é a da sua conta)</label>
-<label class="nota">Página primeiro <input id="pagina-foco" type="number" min="1" style="width:70px"></label>
-<details id="p2p-bloco"><summary>P2P (glossário)</summary><div id="p2p-ui"></div></details>
-<input id="lingua-livre" type="search" placeholder="ISO:ukr,tlh" aria-label="ISO 639-3">
+<label class=nota>Página primeiro <input id=pagina-foco type=number min=1 style=width:70px></label>
+<details id=p2p-bloco><summary>P2P (glossário)</summary><div id=p2p-ui></div></details>
+<input id="lingua-livre" type=search placeholder=ISO:ukr,tlh aria-label="ISO 639-3">
 <label class="check"><input id="varias" type="checkbox"> Várias línguas — são 386</label>
 <div id="multi" hidden>
 <p class="nota">386×.</p>
@@ -81,7 +81,7 @@
 </section>
 <a id="baixar" download="livro-traduzido.pdf">⬇ Baixar traduzido</a>
 <div id="saidas"></div>
-<details class="bolha" id="espelho-view" hidden><summary>Original | tradução</summary><div id="split-view"></div></details>
+<details class=bolha id=espelho-view hidden><summary>Original | tradução</summary><div id=split-view class=notranslate translate=no></div></details>
 <section class="bolha" id="guardado" hidden>
 <p id="guardado-texto"></p>
 <button id="apagar-guardado" class="mini" type="button">Apagar o guardado</button>
@@ -92,10 +92,10 @@
 <p>F5/fechar não perde: fica neste aparelho. Sai só o texto, pra IA da sua chave.</p>
 </details>
 <footer>
-<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·v1.1.35·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar documento</a>·<button id="musica" type="button" class="mini">🎵 música</button>
+<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·v1.1.36·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar documento</a>·<button id="musica" type="button" class="mini">🎵 música</button>
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module">import('./assets/basico.js?v=1.1.35').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<script type="module">import('./assets/basico.js?v=1.1.36').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>
