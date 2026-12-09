@@ -1,4 +1,4 @@
-// Revisão externa Q-001..Q-011 (1.1.30): cada achado real vira teste.
+// Revisão externa Q-001..Q-011 (1.1.31): cada achado real vira teste.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripProviderHint } from '../assets/providers.js';
@@ -55,7 +55,7 @@ assert.ok(fixCalls >= 1, 'juramentado sério chama correção');
 
 // Q-007/Q-009 código da fila/restore (DOM não roda em node)
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /store\.delete\(checkpointKey\(cacheKey\)\)/);
+assert.match(basico, /store\.delete\(checkpointKey\(jobKey\)\)/); // Q-028: checkpoint na chave estável
 assert.match(basico, /\$\('salvar-chaves'\)\.checked = true; \/\/ restaurada/);
 assert.match(basico, /currentProject = null; currentJobKey = ''; \/\/ onStage/);
 

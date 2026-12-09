@@ -1,4 +1,4 @@
-// Revisão externa Q-023..Q-027 (1.1.30)
+// Revisão externa Q-023..Q-027 (1.1.31)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripProviderHint } from '../assets/providers.js';
@@ -27,7 +27,7 @@ assert.equal(stripProviderHint('oci:sk-teste').key, 'sk-teste');
 assert.match(basico, /input\.addEventListener\('input', \(\) => \{ paintKeyCompany\(input, span\); persistKeys\(\); updateEstimate\(\); refresh\(\); \}\)/);
 console.log('revisão Q-023..Q-027 ok');
 
-// Travas extras 1.1.30
+// Travas extras 1.1.31
 import { splitTruncatedSource } from '../assets/api.js';
 import { translateWithProvider as twp } from '../assets/api.js';
 // CSP: script/default sem blob:/data: (img/font/worker podem, precisam)
@@ -66,7 +66,7 @@ assert.equal(joined.a + joined.sep + joined.b, 'a\nb\nc\nd');
 // imports versão única
 for (const f of ['index.html', 'assets/api.js', 'assets/basico.js'])
   for (const m of readFileSync(f, 'utf8').matchAll(/\?v=([0-9][0-9.]*)/g))
-    assert.equal(m[1], '1.1.30', f + ' ?v=' + m[1]);
+    assert.equal(m[1], '1.1.31', f + ' ?v=' + m[1]);
 console.log('travas CSP/5xx/MAX_TOKENS ok');
 // Integração: MAX_TOKENS em parágrafo único com \n simples fatia e conclui
 import { createProject, automateTranslation } from '../assets/api.js';

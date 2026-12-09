@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.30';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.30';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.30';
-import { exportDocument } from './exportar.js?v=1.1.30';
-import { splitChapters } from './audiolivro.js?v=1.1.30';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.30';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.31';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.31';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.31';
+import { exportDocument } from './exportar.js?v=1.1.31';
+import { splitChapters } from './audiolivro.js?v=1.1.31';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.31';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.30';
-import { srdSearchLinks } from './srd.js?v=1.1.30';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.30';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.31';
+import { srdSearchLinks } from './srd.js?v=1.1.31';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.31';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1738,7 +1738,7 @@ export async function translateWithProvider(options = {}) {
   if (reserves.length) {
     try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // com reserva, 429 gira já, sem dormir na mesma chave
     catch (error) {
-      if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500)) throw error; // chave morta/429/5xx gira pra reserva, pool desliga a morta
+      if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500) && !error?.retryable) throw error; // Q-029: rede/timeout (retryable) também gira pra reserva; com reserva maxRetries=0, sem girar era pior que 1 chave só
       options.onKeyFailure?.({ provider: options.provider, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
       const [next, ...remaining] = reserves;
       return translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,

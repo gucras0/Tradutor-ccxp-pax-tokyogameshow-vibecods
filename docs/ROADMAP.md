@@ -1,3 +1,7 @@
+## Versão 1.1.31 (09/12/2026) — revisão Q-028..Q-029
+- [x] **1.1.31:** checkpoint com chave estável (alternar opção na pausa não perde página guardada; legado ≤1.1.30 adotado), rede/timeout gira pra chave reserva. / External review fixes Q-028..Q-029.
+- [ ] Campo Android: pausar, alternar opção, Retomar; rede instável com 2 chaves — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.30 (09/12/2026) — revisão Q-023..Q-027
 - [x] **1.1.30:** glossário limpo ao remover referência, validar antes de apagar guardado, mensagem Retomar após F5, hash sequencial + motivo saída >64 MB, `oci:` com região + travas CSP blob/data, 5xx gira reserva, MAX_TOKENS split \n. / External review fixes Q-023..Q-027 + locks.
 - [ ] Campo Android: remover referência, do-zero com chave errada, fila grande juramentada — não validado sem reteste. / Field pending.
