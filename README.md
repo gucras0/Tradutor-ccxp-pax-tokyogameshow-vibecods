@@ -14,7 +14,7 @@
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
-1. Envie o livro (PDF, mangá ou legenda) e, se tiver, glossário/referências.
+1. Envie o livro (PDF, mangá ou legenda; até 100 MB por arquivo) e, se tiver, glossário/referências.
 2. Cole sua chave de IA — fica salva neste aparelho pra você não colar de novo (dá pra desligar e apagar; quem abrir este navegador pode usar) — e escolha a língua.
 3. Aperte Traduzir e baixe o livro traduzido.
 

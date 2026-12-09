@@ -129,8 +129,8 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
     const ex = document.createElement('p'); ex.className = 'nota'; ex.textContent = DEAD_SEA[lang];
     const cap = document.createElement('p'); cap.className = 'nota';
     cap.textContent = lang === 'en'
-      ? 'Practical cap: past ~100 MB the original is not stored on the device (resume needs re-adding the file). Reference/training load is optional.'
-      : 'Teto prático: acima de ~100 MB o original não fica guardado no aparelho (retomar pede adicionar de novo). Referência/carga é opcional.';
+      ? 'Hard limit: 100 MB per file — bigger files are not added. Split by chapter. Reference/training load is optional.'
+      : 'Limite duro: 100 MB por arquivo — maior que isso não entra. Divide por capítulo. Referência/carga é opcional.';
     guideBody.append(ul, ex, cap); });
   $('livro-lista')?.after(guide);
   // Tutoriais em todas as opções, recolhidos (KISS), aria no summary.

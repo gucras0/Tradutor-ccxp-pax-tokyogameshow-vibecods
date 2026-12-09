@@ -14,7 +14,7 @@
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
-1. Upload the book (PDF, manga or subtitles) and, if you have them, a glossary/references.
+1. Upload the book (PDF, manga or subtitles; up to 100 MB per file) and, if you have them, a glossary/references.
 2. Paste your AI key — it is saved on this device so you don't paste it again (you can turn saving off and erase; anyone opening this browser could use it) — and choose the language.
 3. Press Translate and download the translated book.
 
