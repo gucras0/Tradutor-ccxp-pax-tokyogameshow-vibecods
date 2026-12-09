@@ -28,7 +28,7 @@
 <div class="linha-chave"><input id="chave" type="password" autocomplete="off" placeholder="Cole a chave" aria-label="Sua chave de IA"><button id="mais-chave" type="button">+ outra chave</button></div>
 <p id="chave-empresa" class="chave-empresa nota"></p>
 <div id="chaves-lista" hidden></div>
-<details><summary>Chave: opções</summary><p class="nota">qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN · NEC/Cisco fora (sem chave pública)</p><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="check"><input id="salvar-chaves" type="checkbox" checked> Salvar as chaves neste aparelho</label><button id="apagar-chaves" class="mini" type="button" hidden>Apagar chaves salvas</button><label class="check"><input id="rapido" type="checkbox"> Modelo rápido</label></div>
+<details><summary>Chave: opções</summary><p class="nota">qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora</p><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="check"><input id="salvar-chaves" type="checkbox" checked> Salvar as chaves neste aparelho</label><button id="apagar-chaves" class="mini" type="button" hidden>Apagar chaves salvas</button><label class="check"><input id="rapido" type="checkbox"> Modelo rápido</label></div>
 <p class="nota">Quem abrir este navegador pode usar a chave salva.</p></details>
 </section>
 <section class="bolha">
@@ -92,10 +92,10 @@
 <p>F5/fechar não perde: fica neste aparelho. Sai só o texto, pra IA da sua chave.</p>
 </details>
 <footer>
-<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·v1.1.42·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar documento</a>·<button id="musica" type="button" class="mini">🎵 música</button>
+<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·v1.1.43·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar documento</a>·<button id="musica" type="button" class="mini">🎵 música</button>
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module">import('./assets/basico.js?v=1.1.42').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<script type="module">import('./assets/basico.js?v=1.1.43').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>

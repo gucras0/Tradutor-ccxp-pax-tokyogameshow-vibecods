@@ -833,5 +833,5 @@
  "basico88": "done",
  "basico89": "stopped",
  "basico90": "PDF page being translated",
- "basico91": "qwen:/tencent:/huawei:/oracle:/bedrock:KEY, azure:RESOURCE/DEPLOY:KEY, vertex:PROJECT/LOCATION:TOKEN · NEC/Cisco out (no public key)"
+ "basico91": "qwen:/tencent:/huawei:/oracle:/bedrock:KEY, azure:RESOURCE/DEPLOY:KEY, vertex:PROJECT/LOCATION:TOKEN, nec:ENDPOINT|KEY (cotomi) · Cisco out"
 }

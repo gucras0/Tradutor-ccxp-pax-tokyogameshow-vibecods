@@ -1,3 +1,6 @@
+## Versão 1.1.43 (09/12/2026) — NEC cotomi SaaS entra; roadmap comercial 1.1.42
+- [x] **1.1.43:** NEC pela Generative AI API (SaaS) oficial OpenAI-compatível (`nec:ENDPOINT|MODELO|CHAVE`, endpoint do contrato, padrão `cotomi-fast-v2.0`; doc pública sem base URL, nenhum endpoint inventado) — corrige a conclusão da 1.1.41; Cisco segue fora. / NEC cotomi via official SaaS API, contract endpoint, no invented base URL.
+- [x] **1.1.42:** roadmap comercial pt/en (`docs/roadmap-comercial.md`): campo, jurídico (licença decisão do autor), segurança, negócio, suporte — sem preço inventado. / Commercial roadmap, no invented prices.
 ## Versão 1.1.41 (09/12/2026) — Tencent/Huawei; NEC/Cisco fora
 - [x] **1.1.41:** `tencent:[MODELO:]CHAVE` (Hunyuan oficial OpenAI-compatível) e `huawei:[cn:][MODELO:]CHAVE` (MaaS Hong Kong/China, modelo assinado no console); NEC cotomi e Cisco Crosswork fora sem fingir (sem chave pública; gateway p/ quem tem a plataforma); CORS sem chave real dito; paralelismo documentado sem prometer MPI/Kubernetes. / Tencent/Huawei providers from official docs; NEC/Cisco honestly out; untested CORS stated; parallelism documented, not MPI/Kubernetes.
 

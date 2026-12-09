@@ -19,9 +19,10 @@ author's decision. No price is invented here.*
   NVIDIA, Groq, OpenRouter, DeepSeek, Mistral, xAI, Cerebras, Hugging
   Face, GitHub Models, SambaNova, Cloudflare, IBM Watson/watsonx,
   Qwen/Bailian, Oracle, Azure, Amazon Bedrock, Google Vertex, Tencent
-  Hunyuan and Huawei MaaS (1.1.41), OpenAI-compatible gateway/custom,
-  and local Ollama. NEC and Cisco honestly declared out (no public
-  LLM key; platform owners use the gateway).
+  Hunyuan, Huawei MaaS (1.1.41) and NEC cotomi SaaS (1.1.43, contract
+  endpoint), OpenAI-compatible gateway/custom, and local Ollama. Cisco
+  honestly declared out (no public LLM key; platform owners use the
+  gateway).
 - **Real in-browser parallelism**: key pool, 4 parts at a time (16 in
   enterprise mode), AIMD, reserve takes over at limits. Not
   MPI/Kubernetes — stated in the README.

@@ -47,15 +47,14 @@ assert.equal(validateKeys([e1, e2]), '');
 assert.equal(priceFor('tencent'), null);
 assert.equal(priceFor('huawei'), null);
 
-// NEC/Cisco fora sem fingir: nenhum provedor inventado, ajuda diz.
-assert.equal(AI_PROVIDERS.nec, undefined);
+// NEC entrou na 1.1.43 (SaaS oficial, endpoint do contrato — ver
+// tests/provedor-nec.test.mjs); Cisco segue fora sem fingir.
 assert.equal(AI_PROVIDERS.cisco, undefined);
-assert.equal(detectProvider('nec:abc123456'), null);
 assert.equal(detectProvider('cisco:abc123456'), null);
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.match(index, /tencent:\/huawei:/);
-assert.match(index, /NEC\/Cisco fora \(sem chave pública\)/);
+assert.match(index, /nec:ENDPOINT\|CHAVE \(cotomi\)/);
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /NEC \(cotomi\) e Cisco não têm chave pública/);
+assert.match(basico, /NEC cotomi \(SaaS\) pede o endpoint do seu contrato/);
 
 console.log('provedores-tencent-huawei ok');

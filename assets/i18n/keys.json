@@ -833,5 +833,5 @@
  "basico88": "pronto",
  "basico89": "parado",
  "basico90": "página do PDF sendo traduzida",
- "basico91": "qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN · NEC/Cisco fora (sem chave pública)"
+ "basico91": "qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora"
 }

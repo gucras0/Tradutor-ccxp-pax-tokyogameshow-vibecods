@@ -19,9 +19,10 @@ autor. Nenhum preço é inventado aqui.*
   ChatGPT, NVIDIA, Groq, OpenRouter, DeepSeek, Mistral, xAI, Cerebras,
   Hugging Face, GitHub Models, SambaNova, Cloudflare, IBM
   Watson/watsonx, Qwen/Bailian, Oracle, Azure, Amazon Bedrock, Google
-  Vertex, Tencent Hunyuan e Huawei MaaS (1.1.41), gateway/custom
-  OpenAI-compatível e Ollama local. NEC e Cisco declarados fora sem
-  fingir (sem chave pública de LLM; quem tem a plataforma usa gateway).
+  Vertex, Tencent Hunyuan, Huawei MaaS (1.1.41) e NEC cotomi SaaS
+  (1.1.43, endpoint do contrato), gateway/custom OpenAI-compatível e
+  Ollama local. Cisco declarado fora sem fingir (sem chave pública de
+  LLM; quem tem a plataforma usa gateway).
 - **Paralelismo real no navegador**: pool de chaves, 4 partes por vez
   (16 no modo enterprise), AIMD, reserva assume no limite. Não é
   MPI/Kubernetes — dito no README.
