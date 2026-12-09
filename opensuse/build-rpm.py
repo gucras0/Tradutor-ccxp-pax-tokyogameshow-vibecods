@@ -25,7 +25,7 @@ exec xdg-open "$URL"
     icon=pkg if a["icon"] else "applications-education"
     if a["icon"]: files[f"/usr/share/icons/hicolor/512x512/apps/{pkg}.png"]=((repo/a["icon"]).read_bytes(),0o100644)
     files[f"/usr/share/applications/{pkg}.desktop"]=(f"[Desktop Entry]\nType=Application\nName={a['name']}\nComment={a['desc']}\nExec={pkg}\nIcon={icon}\nTerminal=false\nCategories={a['cats']}\n".encode(),0o100644)
-    lic=repo/"LICENSE"; files[f"/usr/share/doc/{pkg}/copyright"]=((lic.read_bytes() if lic.exists() else b"MIT\n"),0o100644)
+    lic=repo/"LICENSE"; files[f"/usr/share/doc/{pkg}/copyright"]=((lic.read_bytes() if lic.exists() else b"AGPL-3.0\n"),0o100644)
     files[f"/usr/share/doc/{pkg}/changelog.md"]=((repo/"CHANGELOG.md").read_bytes(),0o100644)
     return files
 def cpio(files):

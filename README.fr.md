@@ -10,7 +10,7 @@
 
 **Traduit des livres de RPG (PDF), des mangas, des bandes dessinées et des sous-titres dans le navigateur. Un PDF entre, un livre traduit sort, prêt à imprimer.**
 
-**MIT · 37 langues · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 langues · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Utiliser maintenant](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Chaque année, des milliers de livres de JDR, de mangas et de jeux n'arrivent ja
 
 Nous avons construit la sortie. **Rubik's Cube Human Rights Translator** tourne entièrement dans votre navigateur — sans installation, sans inscription, sans serveur lisant votre livre. Envoyez le PDF, collez votre propre clé d'IA, choisissez n'importe quelle langue de la Terre, appuyez sur un bouton. Le livre ressort dans l'autre langue, mis en page page par page, au format d'origine, l'art à sa place, prêt à imprimer. Le manga garde ses bulles et ses onomatopées. Les sous-titres gardent leurs temps. Une bibliothèque entière se traduit en file pendant que vous dormez.
 
-Et il n'invente pas : votre glossaire et vos livres de référence commandent chaque terme, audités de la couverture à l'index, avec des corrections locales avant de dépenser un seul appel d'IA supplémentaire. 37 langues d'interface — le guarani en deuxième, l'hébreu et l'arabe de droite à gauche, le tupi et le sumérien inclus. Android, iOS, Linux, Windows, macOS. Open source MIT.
+Et il n'invente pas : votre glossaire et vos livres de référence commandent chaque terme, audités de la couverture à l'index, avec des corrections locales avant de dépenser un seul appel d'IA supplémentaire. 37 langues d'interface — le guarani en deuxième, l'hébreu et l'arabe de droite à gauche, le tupi et le sumérien inclus. Android, iOS, Linux, Windows, macOS. Open source AGPL-3.0.
 
 À côté, l'**École d'agents** : plusieurs IA dans une seule pièce, la bon marché faisant le travail simple, la forte entraînant la faible sur votre contenu — bulletin, examen, diplôme — même en jouant à Minecraft en arrière-plan, en construisant des mondes qui citent votre livre.
 
@@ -201,7 +201,7 @@ Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, AP
 
 ## Licence
 
-MIT. Voir [LICENSE](LICENSE).
+AGPL-3.0. Voir [LICENSE](LICENSE).
 
 ---
 

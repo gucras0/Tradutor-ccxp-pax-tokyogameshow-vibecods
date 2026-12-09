@@ -10,7 +10,7 @@
 
 **Aistríonn sé leabhair RPG (PDF), manga, greannáin agus fotheidil sa bhrabhsálaí. Téann PDF isteach, tagann leabhar aistrithe amach réidh le priontáil.**
 
-**MIT · 37 teanga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 teanga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Úsáid anois é](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Gach bliain, ní shroicheann na mílte leabhar RPG, manga agus cluichí na daoin
 
 Thógamar an bealach amach. Ritheann **Rubik's Cube Human Rights Translator** go hiomlán i do bhrabhsálaí — gan suiteáil, gan clárú, gan freastalaí ag léamh do leabhair. Uaslódáil an PDF, greamaigh d'eochair AI féin, roghnaigh aon teanga ar domhan, brúigh cnaipe amháin. Tagann an leabhar amach sa teanga eile, leagtha amach leathanach ar leathanach, sa mhéid bhunaidh, an ealaín ina háit, réidh le priontáil. Coinníonn manga a boilgeoga agus a onamataipé. Coinníonn fotheidil a gcuid ama. Aistrítear leabharlann iomlán i scuaine agus tú i do chodladh.
 
-Agus ní chumann sé: rialaíonn do ghluais agus do leabhair thagartha gach téarma, iniúchta ón gclúdach go dtí an t-innéacs, le ceartúcháin áitiúla sula gcaitear glao AI breise amháin. 37 teanga chomhéadain — Guaraní sa dara háit, Eabhrais agus Araibis ó dheas go clé, Tupi agus Súiméiris san áireamh. Android, iOS, Linux, Windows, macOS. Foinse oscailte MIT.
+Agus ní chumann sé: rialaíonn do ghluais agus do leabhair thagartha gach téarma, iniúchta ón gclúdach go dtí an t-innéacs, le ceartúcháin áitiúla sula gcaitear glao AI breise amháin. 37 teanga chomhéadain — Guaraní sa dara háit, Eabhrais agus Araibis ó dheas go clé, Tupi agus Súiméiris san áireamh. Android, iOS, Linux, Windows, macOS. Foinse oscailte AGPL-3.0.
 
 Ina aice, an **Scoil ghníomhairí**: roinnt AI i seomra amháin, an ceann saor ag déanamh na hoibre simplí, an ceann láidir ag oiliúint an chinn lag ar d'ábhar — cárta tuairisce, scrúdú, céimniú — fiú ag imirt Minecraft sa chúlra, ag tógáil saolta a luann do leabhar.
 
@@ -201,7 +201,7 @@ Rugadh an suíomh agus athdhéanadh arís agus arís é ar 06/12/2026: MVP i HTM
 
 ## Ceadúnas
 
-MIT. Féach [LICENSE](LICENSE).
+AGPL-3.0. Féach [LICENSE](LICENSE).
 
 ---
 

@@ -10,7 +10,7 @@
 
 **Nerjemahake buku RPG (PDF), manga, komik, lan subtitle ing browser. PDF mlebu, buku terjemahan metu siap dicithak.**
 
-**MIT · 37 basa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 basa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Gunakake saiki](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Saben taun, ewonan buku RPG, manga lan game ora tau tekan wong-wong sing bakal s
 
 Kita mbangun dalan metune. **Rubik's Cube Human Rights Translator** mlaku kabeh ing browser sampeyan — tanpa instal, tanpa ndhaptar, tanpa server sing maca buku sampeyan. Unggah PDF, tempel kunci AI sampeyan dhewe, pilih basa apa wae ing Bumi, pencet siji tombol. Metu buku ing basa liyane, ditata kaca demi kaca, ukuran asline, seni ing panggonane, siap dicetak. Manga njaga balon lan onomatopeane. Subtitle njaga wektune. Perpustakaan wutuh diterjemahake ing antrean nalika sampeyan turu.
 
-Lan ora ngarang: glosarium lan buku referensi sampeyan ngatur saben istilah, diaudit saka sampul tekan indeks, kanthi ndandani lokal sadurunge siji panggilan AI tambahan dibuwang. 37 basa antarmuka — Guarani kapindho, Ibrani lan Arab tengen-menyang-kiwa, Tupi lan Sumeria kalebu. Android, iOS, Linux, Windows, macOS. Sumber terbuka MIT.
+Lan ora ngarang: glosarium lan buku referensi sampeyan ngatur saben istilah, diaudit saka sampul tekan indeks, kanthi ndandani lokal sadurunge siji panggilan AI tambahan dibuwang. 37 basa antarmuka — Guarani kapindho, Ibrani lan Arab tengen-menyang-kiwa, Tupi lan Sumeria kalebu. Android, iOS, Linux, Windows, macOS. Sumber terbuka AGPL-3.0.
 
 Ing sandhinge, **Sekolah agen**: pirang-pirang AI ing siji kamar, sing murah nindakake pakaryan prasaja, sing kuwat nglatih sing ringkih ing konten sampeyan — rapor, ujian, wisuda — malah main Minecraft ing latar mburi, mbangun donya sing ngutip buku sampeyan.
 
@@ -201,7 +201,7 @@ Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API p
 
 ## Lisensi
 
-MIT. Deleng [LICENSE](LICENSE).
+AGPL-3.0. Deleng [LICENSE](LICENSE).
 
 ---
 

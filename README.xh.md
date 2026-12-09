@@ -10,7 +10,7 @@
 
 **Iguqulela iincwadi ze-RPG (PDF), i-manga, iikhathuni nemibhalo engezantsi kwisikhangeli. I-PDF iyangena, incwadi eguqulelweyo iyaphuma ilungele ukushicilelwa.**
 
-**MIT · 37 iilwimi · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 iilwimi · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Yisebenzise ngoku](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Nyaka ngamnye, amawaka eencwadi ze-RPG, i-manga nemidlalo ayifikeleli kwaphela k
 
 Sakha indlela yokuphuma. **Rubik's Cube Human Rights Translator** isebenza ngokupheleleyo kwisikhangeli sakho — akukho kufakela, akukho kubhalisa, akukho mncedisi ufunda incwadi yakho. Layisha i-PDF, ncamathelisa isitshixo sakho se-AI, khetha naluphi na ulwimi eMhlabeni, cofa iqhosha elinye. Kuphuma incwadi ngolunye ulwimi, ibekwe iphepha ngephepha, ngobungakanani bokuqala, ubugcisa busendaweni yabo, ilungele ukushicilelwa. I-manga igcina amaqamza ayo namagama anxibelelana nezandi. Imibhalo engezantsi igcina amaxesha ayo. Ithala leencwadi liphela liguqulelwa emgceni ngelixa ulele.
 
-Kwaye ayiqambi: isichazi-magama sakho neencwadi zakho zereferensi zilawula igama ngalinye, ziphicothwe ukusuka kwikhava ukuya kwisalathiso, kunye nokulungiswa kwendawo ngaphambi kokuba kusetyenziswe umnxeba omnye owongezelelweyo we-AI. Iilwimi ezingama-37 zojongano — isiGuarani okwesibini, isiHebhere nesiArabhu ukusuka ekunene ukuya ekhohlo, isiTupi nesiSumeri ziqukiwe. Android, iOS, Linux, Windows, macOS. Umthombo ovulekileyo we-MIT.
+Kwaye ayiqambi: isichazi-magama sakho neencwadi zakho zereferensi zilawula igama ngalinye, ziphicothwe ukusuka kwikhava ukuya kwisalathiso, kunye nokulungiswa kwendawo ngaphambi kokuba kusetyenziswe umnxeba omnye owongezelelweyo we-AI. Iilwimi ezingama-37 zojongano — isiGuarani okwesibini, isiHebhere nesiArabhu ukusuka ekunene ukuya ekhohlo, isiTupi nesiSumeri ziqukiwe. Android, iOS, Linux, Windows, macOS. Umthombo ovulekileyo we-AGPL-3.0.
 
 Ecaleni kwayo, **Isikolo see-arhente**: ii-AI ezininzi kwigumbi elinye, enexabiso eliphantsi yenza umsebenzi olula, enamandla iqeqesha ebuthathaka kumxholo wakho — ikhadi lengxelo, uviwo, ukuthweswa isidanga — idlala ne-Minecraft ngasemva, yakha ihlabathi elicaphula incwadi yakho.
 
@@ -201,7 +201,7 @@ Isayithi yazalwa kwaye yenziwa kwakhona amaxesha amaninzi ngomhla we-06/12/2026:
 
 ## Ilayisensi
 
-MIT. Jonga [LICENSE](LICENSE).
+AGPL-3.0. Jonga [LICENSE](LICENSE).
 
 ---
 

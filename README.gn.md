@@ -10,7 +10,7 @@
 
 **Ombohasa aranduka RPG (PDF), manga, ta'anga ñemombe'u ha ñe'ẽ kuatia navegador-pe. PDF oike, aranduka ombohasapyréva osẽ oñemohenda hag̃ua kuatiápe.**
 
-**MIT · 37 ñe'ẽ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 ñe'ẽ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Eipuru ko'áğa](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Ary peteĩteĩ, heta aranduka RPG, manga ha ñembosarái ndoguahẽi araka'eve t
 
 Ore rojapo osẽha. **Rubik's Cube Human Rights Translator** omba'apo opaite nde navegador-pe — oñemohenda'ỹre, oñemoñe'ẽ'ỹre, servidor omoñe'ẽ'ỹre nde aranduka. Emondo PDF, emoinge nde llave IA, eiporavo oimeraẽva ñe'ẽ Yvy ári, epyrõ peteĩ botón. Osẽ aranduka ambue ñe'ẽme, oñemohenda kuatia kuatia, original tuichakue, ta'anga hendápe, oñemohenda hag̃ua kuatiápe. Manga oguereko gueteri ibalón ha onomatopeya. Ñe'ẽ kuatia oguereko gueteri iáravo. Peteĩ biblioteca tuichakue oñembohasa fila-pe reke aja.
 
-Ha ndojejapói reí: nde glossário ha nde aranduka referencia omanda peteĩteĩ ñe'ẽ rehe, ojehechauka tapa guive índice peve, oñemyatyrõ hendápe oñegasta mboyve peteĩ llamada IA ambue. 37 ñe'ẽ interfaz-pe — guarani mokõiha, hebreo ha árabe akatúa guive asu gotyo, tupi ha sumerio oike avei. Android, iOS, Linux, Windows, macOS. Código abierto MIT.
+Ha ndojejapói reí: nde glossário ha nde aranduka referencia omanda peteĩteĩ ñe'ẽ rehe, ojehechauka tapa guive índice peve, oñemyatyrõ hendápe oñegasta mboyve peteĩ llamada IA ambue. 37 ñe'ẽ interfaz-pe — guarani mokõiha, hebreo ha árabe akatúa guive asu gotyo, tupi ha sumerio oike avei. Android, iOS, Linux, Windows, macOS. Código abierto AGPL-3.0.
 
 Iyke rehe, **Agente mbo'ehao**: heta IA peteĩ koty-pe, hepy'ỹva ojapo tembiapo hasý'ỹva, mbaretevéva ombo'e ikangývape nde mba'e rehe — boletín, examen, graduación — ojuga gueteri Minecraft tapykue, ojapo yvykuéra omombe'úva nde aranduka.
 
@@ -201,7 +201,7 @@ Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, m
 
 ## Licencia
 
-MIT. Ehecha [LICENSE](LICENSE).
+AGPL-3.0. Ehecha [LICENSE](LICENSE).
 
 ---
 

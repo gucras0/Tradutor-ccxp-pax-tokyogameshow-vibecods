@@ -1,3 +1,8 @@
+## 1.1.44 — 09/12/2026
+
+- **Licença vira GNU AGPL-3.0** (decisão do autor: "vai virar gnu"): quem oferecer uma versão modificada como serviço de rede tem que publicar o código-fonte dela. `LICENSE` é o texto oficial integral da GNU; README nas 37 línguas e roadmap comercial atualizados. Versões até a 1.1.43 continuam MIT para quem as recebeu; a AGPL vale da 1.1.44 em diante. Dependências de terceiros conferidas: nada incompatível embutido (bibliotecas por CDN sob as licenças delas — Apache-2.0/MIT/OFL, compatíveis).
+- EN: 1.1.44 — license becomes GNU AGPL-3.0 (author's decision): anyone offering a modified version as a network service must publish its source. LICENSE is the official GNU text verbatim; READMEs in 37 languages and the commercial roadmap updated. Versions up to 1.1.43 remain MIT for their recipients; AGPL applies from 1.1.44. Third-party dependencies checked: nothing incompatible bundled (CDN libraries under their own Apache-2.0/MIT/OFL licenses, compatible).
+
 ## 1.1.43 — 09/12/2026
 
 - **NEC cotomi entra (correção da 1.1.41):** a pesquisa anterior só achou o appliance empresarial; a documentação oficial da **Generative AI API (SaaS)** da NEC (docs.genai-api.nec-cloud.com) mostra API OpenAI-compatível com Bearer, streaming e modelo `cotomi-fast-v2.0` no exemplo oficial. Como a doc pública não traz base URL, o endpoint é o do contrato da pessoa: cole `nec:ENDPOINT|MODELO|CHAVE` (ou `nec:ENDPOINT|CHAVE`, modelo padrão `cotomi-fast-v2.0`). Endpoint precisa ser https e sem credencial na URL; `nec:CHAVE` sozinho pede o endpoint antes de gastar. CORS do navegador não testado sem chave real. Cisco segue fora sem fingir.

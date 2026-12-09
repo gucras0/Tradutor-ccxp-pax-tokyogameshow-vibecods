@@ -10,7 +10,7 @@
 
 **Übersetzt RPG-Bücher (PDF), Manga, Comics und Untertitel im Browser. PDF geht rein, ein übersetztes Buch kommt raus, bereit zum Drucken.**
 
-**MIT · 37 Sprachen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 Sprachen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Jetzt benutzen](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Jedes Jahr erreichen Tausende von Rollenspielbüchern, Manga und Spielen nie die
 
 Wir haben den Ausweg gebaut. **Rubik's Cube Human Rights Translator** läuft ganz in deinem Browser — keine Installation, keine Anmeldung, kein Server, der dein Buch liest. Lade das PDF hoch, füge deinen eigenen KI-Schlüssel ein, wähle irgendeine Sprache der Erde, drücke einen Knopf. Heraus kommt das Buch in der anderen Sprache, Seite für Seite gesetzt, in Originalgröße, die Kunst an ihrem Platz, bereit zum Drucken. Manga behält seine Sprechblasen und Lautmalereien. Untertitel behalten ihre Zeiten. Eine ganze Bibliothek übersetzt sich in einer Warteschlange, während du schläfst.
 
-Und er erfindet nichts: Dein Glossar und deine Referenzbücher bestimmen jeden Begriff, geprüft vom Umschlag bis zum Index, mit lokalen Korrekturen, bevor ein einziger zusätzlicher KI-Aufruf ausgegeben wird. 37 Oberflächensprachen — Guarani an zweiter Stelle, Hebräisch und Arabisch von rechts nach links, Tupi und Sumerisch inklusive. Android, iOS, Linux, Windows, macOS. MIT Open Source.
+Und er erfindet nichts: Dein Glossar und deine Referenzbücher bestimmen jeden Begriff, geprüft vom Umschlag bis zum Index, mit lokalen Korrekturen, bevor ein einziger zusätzlicher KI-Aufruf ausgegeben wird. 37 Oberflächensprachen — Guarani an zweiter Stelle, Hebräisch und Arabisch von rechts nach links, Tupi und Sumerisch inklusive. Android, iOS, Linux, Windows, macOS. AGPL-3.0 Open Source.
 
 Daneben die **Agentenschule**: mehrere KIs in einem Raum, die billige macht die einfache Arbeit, die starke trainiert die schwache an deinem Inhalt — Zeugnis, Prüfung, Abschluss — sogar Minecraft im Hintergrund spielend und Welten bauend, die dein Buch zitieren.
 
@@ -201,7 +201,7 @@ Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öf
 
 ## Lizenz
 
-MIT. Siehe [LICENSE](LICENSE).
+AGPL-3.0. Siehe [LICENSE](LICENSE).
 
 ---
 

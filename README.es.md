@@ -10,7 +10,7 @@
 
 **Traduce libros de RPG (PDF), manga, historietas y subtítulos en el navegador. Entra un PDF, sale un libro traducido para imprimir.**
 
-**MIT · 37 idiomas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 idiomas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Usar ahora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Cada año, miles de libros de RPG, manga y juegos nunca llegan a las personas qu
 
 Construimos la salida. **Rubik's Cube Human Rights Translator** funciona entero en tu navegador — sin instalar, sin registro, sin un servidor leyendo tu libro. Sube el PDF, pega tu propia clave de IA, elige cualquier lengua de la Tierra, aprieta un botón. Sale el libro en la otra lengua, diagramado página por página, en el tamaño original, con el arte en su lugar, listo para imprimir. El manga mantiene sus globos y onomatopeyas. Los subtítulos mantienen sus tiempos. Una biblioteca entera se traduce en fila mientras duermes.
 
-Y no inventa: tu glosario y tus libros de referencia mandan en cada término, auditados de la portada al índice, con correcciones locales antes de gastar una sola llamada extra de IA. 37 lenguas de interfaz — guaraní en segundo lugar, hebreo y árabe de derecha a izquierda, tupí y sumerio incluidos. Android, iOS, Linux, Windows, macOS. Código abierto MIT.
+Y no inventa: tu glosario y tus libros de referencia mandan en cada término, auditados de la portada al índice, con correcciones locales antes de gastar una sola llamada extra de IA. 37 lenguas de interfaz — guaraní en segundo lugar, hebreo y árabe de derecha a izquierda, tupí y sumerio incluidos. Android, iOS, Linux, Windows, macOS. Código abierto AGPL-3.0.
 
 Junto a él, la **Escuela de agentes**: varias IA en una sala, la barata haciendo el trabajo simple, la fuerte entrenando a la débil con tu contenido — boletín, examen, graduación — incluso jugando Minecraft de fondo, construyendo mundos que citan tu libro.
 
@@ -201,7 +201,7 @@ El sitio nació y fue rehecho varias veces el 06/12/2026: MVP en HTML, API públ
 
 ## Licencia
 
-MIT. Véase [LICENSE](LICENSE).
+AGPL-3.0. Véase [LICENSE](LICENSE).
 
 ---
 

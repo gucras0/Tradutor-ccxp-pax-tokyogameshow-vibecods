@@ -10,7 +10,7 @@
 
 **在瀏覽器裡翻譯 RPG 書籍（PDF）、漫畫、西洋漫畫和字幕。PDF 進去，譯好的書出來，可以直接列印。**
 
-**MIT · 37 種語言 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 種語言 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ 現在就用](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@
 
 我們造出了出路。**Rubik's Cube Human Rights Translator** 完全在你的瀏覽器裡運行——不用安裝、不用註冊、沒有伺服器讀你的書。上傳 PDF，貼上你自己的 AI 金鑰，選擇地球上任何一種語言，按一個按鈕。出來的就是另一種語言的書，逐頁排版、原尺寸、插圖在原位、可以列印。漫畫保留它的氣泡和擬聲詞。字幕保留它的時間軸。一整個書庫在你睡覺時排隊翻譯。
 
-而且它不編造：你的詞彙表和參考書決定每一個術語，從封面到索引都審計過，在花掉任何一次額外的 AI 呼叫之前先做本地修正。37 種介面語言——瓜拉尼語第二，希伯來語和阿拉伯語從右到左，包括圖皮語和蘇美語。Android、iOS、Linux、Windows、macOS。MIT 開源。
+而且它不編造：你的詞彙表和參考書決定每一個術語，從封面到索引都審計過，在花掉任何一次額外的 AI 呼叫之前先做本地修正。37 種介面語言——瓜拉尼語第二，希伯來語和阿拉伯語從右到左，包括圖皮語和蘇美語。Android、iOS、Linux、Windows、macOS。AGPL-3.0 開源。
 
 在它旁邊是**智能體學校**：幾個 AI 在一個房間裡，便宜的做簡單的工作，強的用你的內容訓練弱的——成績單、考試、畢業——甚至在背景玩 Minecraft，建造引用你的書的世界。
 
@@ -201,7 +201,7 @@ GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執
 
 ## 授權
 
-MIT。見 [LICENSE](LICENSE)。
+AGPL-3.0。見 [LICENSE](LICENSE)。
 
 ---
 

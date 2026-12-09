@@ -10,7 +10,7 @@
 
 **Tradukas RPG-librojn (PDF), mangaon, bildstriojn kaj subtitolojn en la retumilo. PDF eniras, tradukita libro eliras preta por presi.**
 
-**MIT · 37 lingvoj · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 lingvoj · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Uzu ĝin nun](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ La programaro estas preta. Komunumo: testu ĝin kaj rakontu, kio rompiĝis (apar
 
 Ni konstruis la eliron. **Rubik's Cube Human Rights Translator** funkcias tute en via retumilo — sen instalado, sen aliĝo, sen servilo leganta vian libron. Alŝutu la PDF-on, algluu vian propran AI-ŝlosilon, elektu ajnan lingvon sur la Tero, premu unu butonon. Eliras la libro en la alia lingvo, aranĝita paĝo post paĝo, en la originala grandeco, la arto sur sia loko, preta por presi. Mangao konservas siajn vezikojn kaj onomatopeojn. Subtekstoj konservas siajn tempojn. Tuta biblioteko tradukiĝas en vico dum vi dormas.
 
-Kaj ĝi ne elpensas: via glosaro kaj viaj referencaj libroj regas ĉiun terminon, reviziitaj de la kovrilo ĝis la indekso, kun lokaj korektoj antaŭ ol unu sola kroma AI-voko estas elspezita. 37 interfacaj lingvoj — la guarania dua, la hebrea kaj la araba de dekstre maldekstren, la tupia kaj la sumera inkluzivitaj. Android, iOS, Linux, Windows, macOS. Malferma fonto MIT.
+Kaj ĝi ne elpensas: via glosaro kaj viaj referencaj libroj regas ĉiun terminon, reviziitaj de la kovrilo ĝis la indekso, kun lokaj korektoj antaŭ ol unu sola kroma AI-voko estas elspezita. 37 interfacaj lingvoj — la guarania dua, la hebrea kaj la araba de dekstre maldekstren, la tupia kaj la sumera inkluzivitaj. Android, iOS, Linux, Windows, macOS. Malferma fonto AGPL-3.0.
 
 Apud ĝi, la **Agentlernejo**: pluraj AI-oj en unu ĉambro, la malmultekosta faras la simplan laboron, la forta trejnas la malfortan sur via enhavo — atestilo, ekzameno, diplomiĝo — eĉ ludante Minecraft en la fono, konstruante mondojn, kiuj citas vian libron.
 
@@ -201,7 +201,7 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 
 ## Permesilo
 
-MIT. Vidu [LICENSE](LICENSE).
+AGPL-3.0. Vidu [LICENSE](LICENSE).
 
 ---
 

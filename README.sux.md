@@ -10,7 +10,7 @@
 
 **Dub RPG (PDF), manga, inim-alam, diš alam-šub igi-du8-a inim-bal. PDF šub, dub inim-bal sar-šúm bad.**
 
-**MIT · 37 eme · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 eme · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ A-na tag](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Mu diš-diš, dub RPG, manga, ešemen šár lú ki-ága-šè nu-ĝen — lú š�
 
 É-ta bad dù-me. **Rubik's Cube Human Rights Translator** igi-du8-ki-zu-a kin-dù — a-na nu-šub, inim nu-sar, é-kin dub-zu nu-zu. PDF šúm, šà-inim ĝeštug-kin-zu šub, eme kalam-a diš-diš šu-ti, šu-tag diš tag. Dub eme muru4-a bad, dub-igi igi-zu, alam šà-gal, alam ki-bi, sar-šúm šu-ti. Manga inim-alam-bi, gù-alam-bi gub. Diš alam-šub ud-bi gub. É-dub šár har-a inim-bal, ù-zu-a.
 
-Inim nu-dù: inim-šúm-zu, dub-šà-zu inim diš-diš gal, dub-šà-ta til-šè igi-zu, ki-bi šub-šúm ĝeštug-kin muru4 diš kù šub nu. Eme 37 igi-du8-ki-a — guarani muru4, hebreo, árabe zi-ta gùb-šè, tupi, eme-ĝir15 šà. Android, iOS, Linux, Windows, macOS. Inim-dù bad MIT.
+Inim nu-dù: inim-šúm-zu, dub-šà-zu inim diš-diš gal, dub-šà-ta til-šè igi-zu, ki-bi šub-šúm ĝeštug-kin muru4 diš kù šub nu. Eme 37 igi-du8-ki-a — guarani muru4, hebreo, árabe zi-ta gùb-šè, tupi, eme-ĝir15 šà. Android, iOS, Linux, Windows, macOS. Inim-dù bad AGPL-3.0.
 
 Ki-bi-a, **É-dub-ba-a**: ĝeštug-kin šár é diš-a, kù-tur kin tur dù, á-gal á-tur šà-šúm-zu-a dù — dub-šid, igi-zu, til — Minecraft šà-a ešemen, kalam dub-zu inim-šúm dù.
 
@@ -201,7 +201,7 @@ Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, i
 
 ## Inim-šub
 
-MIT. [LICENSE](LICENSE) igi.
+AGPL-3.0. [LICENSE](LICENSE) igi.
 
 ---
 

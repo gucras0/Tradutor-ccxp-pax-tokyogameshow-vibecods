@@ -10,7 +10,7 @@
 
 **Menterjemah buku RPG (PDF), manga, komik dan sari kata dalam pelayar. PDF masuk, buku terjemahan keluar sedia dicetak.**
 
-**MIT · 37 bahasa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 bahasa · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Guna sekarang](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Setiap tahun, ribuan buku RPG, manga dan permainan tidak pernah sampai kepada or
 
 Kami membina jalan keluarnya. **Rubik's Cube Human Rights Translator** berjalan sepenuhnya dalam pelayar anda — tanpa pemasangan, tanpa pendaftaran, tanpa pelayan yang membaca buku anda. Muat naik PDF, tampal kunci AI anda sendiri, pilih mana-mana bahasa di Bumi, tekan satu butang. Keluarlah buku dalam bahasa lain, disusun halaman demi halaman, dalam saiz asal, seni di tempatnya, sedia dicetak. Manga mengekalkan belon dan onomatopeianya. Sari kata mengekalkan masanya. Seluruh perpustakaan diterjemahkan dalam baris gilir semasa anda tidur.
 
-Dan ia tidak mereka-reka: glosari dan buku rujukan anda menentukan setiap istilah, diaudit dari kulit sampai indeks, dengan pembaikan tempatan sebelum satu panggilan AI tambahan pun dibelanjakan. 37 bahasa antara muka — Guarani kedua, Ibrani dan Arab kanan-ke-kiri, Tupi dan Sumeria termasuk. Android, iOS, Linux, Windows, macOS. Sumber terbuka MIT.
+Dan ia tidak mereka-reka: glosari dan buku rujukan anda menentukan setiap istilah, diaudit dari kulit sampai indeks, dengan pembaikan tempatan sebelum satu panggilan AI tambahan pun dibelanjakan. 37 bahasa antara muka — Guarani kedua, Ibrani dan Arab kanan-ke-kiri, Tupi dan Sumeria termasuk. Android, iOS, Linux, Windows, macOS. Sumber terbuka AGPL-3.0.
 
 Di sampingnya, **Sekolah ejen**: beberapa AI dalam satu bilik, yang murah membuat kerja mudah, yang kuat melatih yang lemah dengan kandungan anda — kad laporan, peperiksaan, graduasi — malah bermain Minecraft di latar belakang, membina dunia yang memetik buku anda.
 
@@ -201,7 +201,7 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 
 ## Lesen
 
-MIT. Lihat [LICENSE](LICENSE).
+AGPL-3.0. Lihat [LICENSE](LICENSE).
 
 ---
 

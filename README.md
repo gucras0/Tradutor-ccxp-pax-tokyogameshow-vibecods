@@ -10,7 +10,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**MIT · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.7**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.7**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -55,7 +55,7 @@ Todo ano, milhares de livros de RPG, mangás e jogos nunca chegam às pessoas qu
 
 Nós construímos a saída. O **Rubik's Cube Human Rights Translator** roda inteiro no seu navegador — sem instalar, sem cadastro, sem servidor lendo o seu livro. Envie o PDF, cole a sua própria chave de IA, escolha qualquer língua da Terra, aperte um botão. Sai o livro na outra língua, diagramado página por página, no tamanho original, com a arte no lugar, pronto para imprimir. O mangá mantém os balões e as onomatopeias. A legenda mantém os tempos. Uma biblioteca inteira traduz em fila enquanto você dorme.
 
-E ele não inventa: o seu glossário e os seus livros de referência mandam em cada termo, auditados da capa ao índice, com correções locais antes de gastar uma única chamada extra de IA. 37 línguas de interface — guarani em segundo, hebraico e árabe da direita para a esquerda, tupi e sumério incluídos. Android, iOS, Linux, Windows, macOS. Código aberto MIT.
+E ele não inventa: o seu glossário e os seus livros de referência mandam em cada termo, auditados da capa ao índice, com correções locais antes de gastar uma única chamada extra de IA. 37 línguas de interface — guarani em segundo, hebraico e árabe da direita para a esquerda, tupi e sumério incluídos. Android, iOS, Linux, Windows, macOS. Código aberto AGPL-3.0.
 
 Ao lado dele, a **Escola de agentes**: várias IAs numa sala só, a barata fazendo o trabalho simples, a forte treinando a fraca no seu conteúdo — boletim, prova, formatura — até jogando Minecraft ao fundo, construindo mundos que citam o seu livro.
 
@@ -224,7 +224,7 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 
 ## Licença
 
-MIT. Veja [LICENSE](LICENSE).
+GNU AGPL-3.0 (decisão do autor em 09/12/2026, a partir da 1.1.44). Veja [LICENSE](LICENSE). Quem oferecer uma versão modificada como serviço de rede tem que publicar o código-fonte dela. Versões já lançadas sob MIT (até a 1.1.43) continuam MIT para quem as recebeu.
 
 ---
 

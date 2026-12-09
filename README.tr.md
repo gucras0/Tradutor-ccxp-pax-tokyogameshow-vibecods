@@ -10,7 +10,7 @@
 
 **RPG kitaplarını (PDF), mangayı, çizgi romanları ve altyazıları tarayıcıda çevirir. PDF girer, çevrilmiş kitap basılmaya hazır çıkar.**
 
-**MIT · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Şimdi kullan](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Her yıl binlerce RPG kitabı, manga ve oyun, onları sevecek insanlara hiç ula
 
 Çıkış yolunu biz inşa ettik. **Rubik's Cube Human Rights Translator** tamamen tarayıcınızda çalışır — kurulum yok, kayıt yok, kitabınızı okuyan sunucu yok. PDF'yi yükleyin, kendi yapay zekâ anahtarınızı yapıştırın, Dünya'daki herhangi bir dili seçin, bir düğmeye basın. Diğer dilde kitap çıkar, sayfa sayfa dizilmiş, özgün boyutunda, sanatı yerinde, yazdırmaya hazır. Manga baloncuklarını ve yansıma sözcüklerini korur. Altyazılar zamanlarını korur. Bütün bir kütüphane siz uyurken sırada çevrilir.
 
-Ve uydurmaz: sözlüğünüz ve başvuru kitaplarınız her terimi yönetir, kapaktan dizine kadar denetlenir, tek bir ek yapay zekâ çağrısı harcanmadan önce yerel düzeltmelerle. 37 arayüz dili — Guarani ikinci, İbranice ve Arapça sağdan sola, Tupi ve Sümerce dahil. Android, iOS, Linux, Windows, macOS. MIT açık kaynak.
+Ve uydurmaz: sözlüğünüz ve başvuru kitaplarınız her terimi yönetir, kapaktan dizine kadar denetlenir, tek bir ek yapay zekâ çağrısı harcanmadan önce yerel düzeltmelerle. 37 arayüz dili — Guarani ikinci, İbranice ve Arapça sağdan sola, Tupi ve Sümerce dahil. Android, iOS, Linux, Windows, macOS. AGPL-3.0 açık kaynak.
 
 Yanında **Ajan okulu**: bir odada birkaç yapay zekâ, ucuzu basit işi yapıyor, güçlüsü zayıfı sizin içeriğinizle eğitiyor — karne, sınav, mezuniyet — hatta arka planda Minecraft oynuyor, kitabınızdan alıntı yapan dünyalar inşa ediyor.
 
@@ -201,7 +201,7 @@ Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, 
 
 ## Lisans
 
-MIT. Bakın [LICENSE](LICENSE).
+AGPL-3.0. Bakın [LICENSE](LICENSE).
 
 ---
 

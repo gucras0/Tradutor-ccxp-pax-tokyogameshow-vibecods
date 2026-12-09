@@ -10,7 +10,7 @@
 
 **Ombohasa kuatia RPG (PDF), manga, anga kuatia'í ha nhe'enga guýpe navegador pe. PDF oike, kuatia oîembohasába osẽ embopob hag̃ua.**
 
-**MIT · 37 nhe'enga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 nhe'enga · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Eipuru ko'áğa](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Ary peteĩteĩ, heta kuatia RPG, manga ha ñembosarái ndoguahẽi araka'e abáp
 
 Ore roîapo osẽha. **Rubik's Cube Human Rights Translator** oîapo opaite nde navegador pe — oîemoînge'ỹme, oîemoñe'ẽ'ỹme, servidor omoñe'ẽ'ỹme nde kuatia. Emondo PDF, emoî nde mbokendaba akanga'anga, eiporabo oimeraẽ nhe'enga Yby ári, epyrõ peteĩ pyrõhaba. Osẽ kuatia ambue nhe'enga pe, oîemoatyrõba kuatia kuatia, original tuichakue, ta'anga hendápe, embopob hag̃ua. Manga oguereko gueteri ibalón ha onomatopeya. Nhe'enga guýpe oguereko gueteri iárabo. Peteĩ biblioteca tuichakue oîembohasa fila pe reke îa.
 
-Ha ndoîeapói reí: nde glossário ha nde kuatia referencia omanda peteĩteĩ nhe'enga rehe, oîehechauka tapa gui índice pe, oîemyatyrõ hendápe oîegasta mboybe peteĩ llamada akanga'anga ambue. 37 nhe'enga interfaz pe — guarani mokõiha, hebreo ha árabe akatúa gui asu gotyo, tupi ha sumerio oike abe. Android, iOS, Linux, Windows, macOS. Kuatia îepe'aba MIT.
+Ha ndoîeapói reí: nde glossário ha nde kuatia referencia omanda peteĩteĩ nhe'enga rehe, oîehechauka tapa gui índice pe, oîemyatyrõ hendápe oîegasta mboybe peteĩ llamada akanga'anga ambue. 37 nhe'enga interfaz pe — guarani mokõiha, hebreo ha árabe akatúa gui asu gotyo, tupi ha sumerio oike abe. Android, iOS, Linux, Windows, macOS. Kuatia îepe'aba AGPL-3.0.
 
 Iyke rehe, **Morombo'etaba mboîe'ahaba**: heta akanga'anga peteĩ koty pe, repy'íba oîapo tembiapo hasý'ỹba, atã omboîe'a ikangýbape nde mba'e rehe — boletín, examen, graduación — oîuga gueteri Minecraft rapykue, oîapo ybykuéra omombe'úba nde kuatia.
 
@@ -201,7 +201,7 @@ Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opa
 
 ## Moneĩba
 
-MIT. Ehecha [LICENSE](LICENSE).
+AGPL-3.0. Ehecha [LICENSE](LICENSE).
 
 ---
 

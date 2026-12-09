@@ -10,7 +10,7 @@
 
 **ブラウザでRPGブック（PDF）、マンガ、コミック、字幕を翻訳します。PDFを入れると、印刷できる翻訳本が出てきます。**
 
-**MIT · 37 言語 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 言語 · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ 今すぐ使う](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -201,7 +201,7 @@ GitHub Pagesはサイト、モジュール、発見文書を提供する；Pages
 
 ## ライセンス
 
-MIT。[LICENSE](LICENSE)を見る。
+AGPL-3.0。[LICENSE](LICENSE)を見る。
 
 ---
 

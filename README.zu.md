@@ -10,7 +10,7 @@
 
 **Ihumusha izincwadi ze-RPG (PDF), i-manga, amakhathuni nemibhalo engezansi esipheqululini. I-PDF iyangena, incwadi ehunyushiwe iyaphuma ilungele ukuphrintwa.**
 
-**MIT · 37 izilimi · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 izilimi · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Yisebenzise manje](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Njalo ngonyaka, izinkulungwane zezincwadi ze-RPG, i-manga nemidlalo azilokothi z
 
 Sakha indlela yokuphuma. **Rubik's Cube Human Rights Translator** isebenza ngokuphelele esipheqululini sakho — akukho ukufaka, akukho ukubhalisa, akukho seva efunda incwadi yakho. Layisha i-PDF, namathisela ukhiye wakho we-AI, khetha noma yiluphi ulimi eMhlabeni, cindezela inkinobho eyodwa. Kuphuma incwadi ngolunye ulimi, ihlelwe ikhasi ngekhasi, ngosayizi wokuqala, ubuciko busendaweni yabo, ilungele ukuphrintwa. I-manga igcina amabhamuza ayo namagama alingisa imisindo. Imibhalo engezansi igcina izikhathi zayo. Umtapo wonke uyahumusheka emgqeni ngenkathi ulele.
 
-Futhi ayiqambi: isichazamazwi sakho nezincwadi zakho zokubhekisela zilawula igama ngalinye, zihlolwe kusukela kukhava kuya enkombeni, nokulungiswa kwendawo ngaphambi kokuba kusetshenziswe ukushaya okukodwa okwengeziwe kwe-AI. Izilimi ezingu-37 zesixhumi — isiGuarani okwesibili, isiHebheru nesi-Arabhu ukusuka kwesokudla kuya kwesokunxele, isiTupi nesiSumeri kufakiwe. Android, iOS, Linux, Windows, macOS. Umthombo ovulekile we-MIT.
+Futhi ayiqambi: isichazamazwi sakho nezincwadi zakho zokubhekisela zilawula igama ngalinye, zihlolwe kusukela kukhava kuya enkombeni, nokulungiswa kwendawo ngaphambi kokuba kusetshenziswe ukushaya okukodwa okwengeziwe kwe-AI. Izilimi ezingu-37 zesixhumi — isiGuarani okwesibili, isiHebheru nesi-Arabhu ukusuka kwesokudla kuya kwesokunxele, isiTupi nesiSumeri kufakiwe. Android, iOS, Linux, Windows, macOS. Umthombo ovulekile we-AGPL-3.0.
 
 Eceleni kwayo, **Isikole sama-ejenti**: ama-AI amaningana egumbini elilodwa, eshibhile yenza umsebenzi olula, enamandla iqeqesha ebuthakathaka ngokuqukethwe kwakho — ikhadi lombiko, ukuhlolwa, ukuthweswa iziqu — ngisho idlala i-Minecraft ngemuva, yakha imihlaba ecaphuna incwadi yakho.
 
@@ -201,7 +201,7 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 
 ## Ilayisensi
 
-MIT. Bona [LICENSE](LICENSE).
+AGPL-3.0. Bona [LICENSE](LICENSE).
 
 ---
 

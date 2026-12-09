@@ -10,7 +10,7 @@
 
 **Vertaal RPG-boeke (PDF), manga, strokiesprente en onderskrifte in die blaaier. 'n PDF gaan in, 'n vertaalde boek kom uit, gereed om te druk.**
 
-**MIT · 37 tale · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 tale · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Gebruik dit nou](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Elke jaar bereik duisende RPG-boeke, manga en speletjies nooit die mense wat hul
 
 Ons het die uitweg gebou. **Rubik's Cube Human Rights Translator** loop heeltemal in jou blaaier — geen installasie, geen registrasie, geen bediener wat jou boek lees nie. Laai die PDF op, plak jou eie KI-sleutel, kies enige taal op Aarde, druk een knoppie. Uit kom die boek in die ander taal, bladsy vir bladsy uitgelê, in oorspronklike grootte, die kuns op sy plek, gereed om te druk. Manga behou sy borrels en klanknabootsings. Onderskrifte behou hulle tye. 'n Hele biblioteek vertaal in 'n tou terwyl jy slaap.
 
-En dit versin nie: jou glossarium en verwysingsboeke regeer elke term, geoudit van omslag tot indeks, met plaaslike regstellings voordat een enkele ekstra KI-oproep bestee word. 37 koppelvlaktale — Guarani tweede, Hebreeus en Arabies regs-na-links, Tupi en Sumeries ingesluit. Android, iOS, Linux, Windows, macOS. MIT oopbron.
+En dit versin nie: jou glossarium en verwysingsboeke regeer elke term, geoudit van omslag tot indeks, met plaaslike regstellings voordat een enkele ekstra KI-oproep bestee word. 37 koppelvlaktale — Guarani tweede, Hebreeus en Arabies regs-na-links, Tupi en Sumeries ingesluit. Android, iOS, Linux, Windows, macOS. AGPL-3.0 oopbron.
 
 Langsaan, die **Agentskool**: verskeie KI's in een kamer, die goedkoop een doen die eenvoudige werk, die sterk een lei die swak een op jou inhoud op — rapportkaart, eksamen, graduering — selfs Minecraft in die agtergrond speel en wêrelde bou wat jou boek aanhaal.
 
@@ -201,7 +201,7 @@ Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, ope
 
 ## Lisensie
 
-MIT. Sien [LICENSE](LICENSE).
+AGPL-3.0. Sien [LICENSE](LICENSE).
 
 ---
 

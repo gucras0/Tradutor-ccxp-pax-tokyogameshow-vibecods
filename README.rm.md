@@ -10,7 +10,7 @@
 
 **Translatescha cudeschs RPG (PDF), manga, comics e suttitels en il navigatur. In PDF entra, in cudesch translatà sorta, pront per stampar.**
 
-**MIT · 37 linguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 linguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Duvers ussa](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Mintga onn n'arrivan mai millis da cudeschs da RPG, manga e gieus tar las persun
 
 Nus avain construì la sortida. **Rubik's Cube Human Rights Translator** funcziuna dal tuttafatg en tes navigatur — senza installaziun, senza registraziun, senza in server che legia tes cudesch. Chargia il PDF, metta tia atgna clav d'IA, tscherna mintga lingua sin la Terra, smatga in buttun. Or vegn il cudesch en l'autra lingua, mess pagina per pagina, en la grondezza originala, cun l'art a ses lieu, pront per stampar. Il manga mantegn ses balluns e sias onomatopeias. Ils sutitels mantegnan lur temps. In'entira biblioteca vegn translatada en colonna durant che ti dormas.
 
-Ed el n'inventa betg: tes glossari e tes cudeschs da referenza cummondan mintga term, controllads da la cuverta fin a l'index, cun correcturas localas avant che spender ina suletta clamada supplementara d'IA. 37 linguas d'interfatscha — guarani al segund plaz, ebraic ed arab da dretg a sanester, tupi e sumer inclus. Android, iOS, Linux, Windows, macOS. Open source MIT.
+Ed el n'inventa betg: tes glossari e tes cudeschs da referenza cummondan mintga term, controllads da la cuverta fin a l'index, cun correcturas localas avant che spender ina suletta clamada supplementara d'IA. 37 linguas d'interfatscha — guarani al segund plaz, ebraic ed arab da dretg a sanester, tupi e sumer inclus. Android, iOS, Linux, Windows, macOS. Open source AGPL-3.0.
 
 Dasper el, la **Scola d'agents**: pliras IA en ina stanza, la bunmartgada fa la lavur simpla, la ferma trena la flaivla sin tes cuntegn — attest, examen, diplom — schizunt giugond Minecraft en il fund, construind munds che citan tes cudesch.
 
@@ -201,7 +201,7 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 
 ## Licenza
 
-MIT. Guardai [LICENSE](LICENSE).
+AGPL-3.0. Guardai [LICENSE](LICENSE).
 
 ---
 

@@ -10,7 +10,7 @@
 
 **RPG kitablarını (PDF), manqanı, komiksləri və subtitrləri brauzerdə tərcümə edir. PDF girir, tərcümə olunmuş kitab çap üçün hazır çıxır.**
 
-**MIT · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 dil · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ İndi istifadə et](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Hər il minlərlə RPG kitabı, manqa və oyun onları sevəcək insanlara heç 
 
 Biz çıxış yolunu tikdik. **Rubik's Cube Human Rights Translator** tamamilə brauzerinizdə işləyir — quraşdırma yoxdur, qeydiyyat yoxdur, kitabınızı oxuyan server yoxdur. PDF-i yükləyin, öz süni intellekt açarınızı yapışdırın, Yer üzündə istənilən dili seçin, bir düyməyə basın. Kitab başqa dildə çıxır, səhifə-səhifə düzülmüş, orijinal ölçüdə, şəkillər yerində, çap etməyə hazır. Manqa balonlarını və onomatopeyalarını saxlayır. Subtitrlər vaxtlarını saxlayır. Bütün kitabxana siz yatarkən növbədə tərcümə olunur.
 
-Və o uydurmur: lüğətiniz və arayış kitablarınız hər termini idarə edir, üz qabığından indeksə qədər yoxlanılır, bir əlavə süni intellekt çağırışı xərclənməzdən əvvəl yerli düzəlişlərlə. 37 interfeys dili — quarani ikinci, ivrit və ərəb sağdan sola, tupi və şumer daxildir. Android, iOS, Linux, Windows, macOS. MIT açıq mənbə.
+Və o uydurmur: lüğətiniz və arayış kitablarınız hər termini idarə edir, üz qabığından indeksə qədər yoxlanılır, bir əlavə süni intellekt çağırışı xərclənməzdən əvvəl yerli düzəlişlərlə. 37 interfeys dili — quarani ikinci, ivrit və ərəb sağdan sola, tupi və şumer daxildir. Android, iOS, Linux, Windows, macOS. AGPL-3.0 açıq mənbə.
 
 Onun yanında **Agent məktəbi**: bir otaqda bir neçə süni intellekt, ucuzu sadə işi görür, güclüsü zəifi sizin məzmununuzda öyrədir — qiymət cədvəli, imtahan, məzuniyyət — hətta arxa planda Minecraft oynayır, kitabınızdan sitat gətirən dünyalar qurur.
 
@@ -201,7 +201,7 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 
 ## Lisenziya
 
-MIT. Baxın [LICENSE](LICENSE).
+AGPL-3.0. Baxın [LICENSE](LICENSE).
 
 ---
 

@@ -10,7 +10,7 @@
 
 **Dịch sách RPG (PDF), manga, truyện tranh và phụ đề trong trình duyệt. PDF vào, sách đã dịch ra sẵn sàng để in.**
 
-**MIT · 37 ngôn ngữ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 ngôn ngữ · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Dùng ngay](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Mỗi năm, hàng nghìn cuốn sách RPG, manga và trò chơi không bao giờ
 
 Chúng tôi đã xây lối ra. **Rubik's Cube Human Rights Translator** chạy hoàn toàn trong trình duyệt của bạn — không cài đặt, không đăng ký, không máy chủ đọc sách của bạn. Tải PDF lên, dán khóa AI của riêng bạn, chọn bất kỳ ngôn ngữ nào trên Trái Đất, nhấn một nút. Cuốn sách ra bằng ngôn ngữ kia, trình bày từng trang, đúng kích thước gốc, tranh ở đúng chỗ, sẵn sàng để in. Manga giữ bong bóng thoại và từ tượng thanh. Phụ đề giữ thời gian của chúng. Cả một thư viện được dịch trong hàng đợi trong khi bạn ngủ.
 
-Và nó không bịa: bảng thuật ngữ và sách tham khảo của bạn quyết định mọi thuật ngữ, được kiểm tra từ bìa đến mục lục, với sửa chữa tại chỗ trước khi tốn một lần gọi AI thêm nào. 37 ngôn ngữ giao diện — Guarani thứ hai, tiếng Hebrew và tiếng Ả Rập từ phải sang trái, gồm cả tiếng Tupi và tiếng Sumer. Android, iOS, Linux, Windows, macOS. Mã nguồn mở MIT.
+Và nó không bịa: bảng thuật ngữ và sách tham khảo của bạn quyết định mọi thuật ngữ, được kiểm tra từ bìa đến mục lục, với sửa chữa tại chỗ trước khi tốn một lần gọi AI thêm nào. 37 ngôn ngữ giao diện — Guarani thứ hai, tiếng Hebrew và tiếng Ả Rập từ phải sang trái, gồm cả tiếng Tupi và tiếng Sumer. Android, iOS, Linux, Windows, macOS. Mã nguồn mở AGPL-3.0.
 
 Bên cạnh nó là **Trường tác nhân**: vài AI trong một phòng, AI rẻ làm việc đơn giản, AI mạnh huấn luyện AI yếu trên nội dung của bạn — bảng điểm, kỳ thi, tốt nghiệp — thậm chí chơi Minecraft ở nền, xây những thế giới trích dẫn sách của bạn.
 
@@ -201,7 +201,7 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 
 ## Giấy phép
 
-MIT. Xem [LICENSE](LICENSE).
+AGPL-3.0. Xem [LICENSE](LICENSE).
 
 ---
 

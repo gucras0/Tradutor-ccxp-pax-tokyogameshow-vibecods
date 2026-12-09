@@ -2,7 +2,7 @@ Name:           tradutor-livros-rpg
 Version:        1.1.0
 Release:        1
 Summary:        Tradutor de Livros RPG offline no aparelho
-License:        MIT
+License:        AGPL-3.0
 URL:            https://humanrights.bio.link/
 BuildArch:      noarch
 Requires:       python3, xdg-utils

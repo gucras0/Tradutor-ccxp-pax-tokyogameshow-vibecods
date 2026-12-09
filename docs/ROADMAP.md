@@ -1,3 +1,6 @@
+## Versão 1.1.44 (09/12/2026) — licença GNU AGPL-3.0
+- [x] **1.1.44:** decisão do autor ("vai virar gnu", AGPL escolhida sobre GPL clássica pela cláusula de rede): `LICENSE` oficial da GNU, READMEs 37 línguas, roadmap comercial; até 1.1.43 segue MIT p/ quem recebeu; dependências CDN compatíveis conferidas. / License becomes GNU AGPL-3.0 (network clause); prior MIT releases remain MIT for recipients.
+
 ## Versão 1.1.43 (09/12/2026) — NEC cotomi SaaS entra; roadmap comercial 1.1.42
 - [x] **1.1.43:** NEC pela Generative AI API (SaaS) oficial OpenAI-compatível (`nec:ENDPOINT|MODELO|CHAVE`, endpoint do contrato, padrão `cotomi-fast-v2.0`; doc pública sem base URL, nenhum endpoint inventado) — corrige a conclusão da 1.1.41; Cisco segue fora. / NEC cotomi via official SaaS API, contract endpoint, no invented base URL.
 - [x] **1.1.42:** roadmap comercial pt/en (`docs/roadmap-comercial.md`): campo, jurídico (licença decisão do autor), segurança, negócio, suporte — sem preço inventado. / Commercial roadmap, no invented prices.

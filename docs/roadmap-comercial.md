@@ -39,8 +39,11 @@ autor. Nenhum preço é inventado aqui.*
   testes locais (`ci-local`), revisão externa numerada Q-001..Q-049
   conferida item a item, um commit por rodada. Para uma banca ou um
   cliente corporativo, isso é o histórico de qualidade.
-- **Licença atual: MIT** (`LICENSE`, guca0 / Rubik's Cube Human
-  Rights). Documento de privacidade/LGPD já existe
+- **Licença atual: GNU AGPL-3.0** (`LICENSE`, texto oficial da GNU;
+  decisão do autor em 09/12/2026 — "não vai trocar, vai virar gnu" —
+  aplicada na 1.1.44). Versões já lançadas sob MIT (até a 1.1.43)
+  continuam MIT para quem as recebeu; a AGPL vale da 1.1.44 em
+  diante. Documento de privacidade/LGPD já existe
   (`docs/privacidade-lgpd.md`), escrito sem juridiquês.
 
 ## Fase 1 — Campo e validação (antes de vender)
@@ -60,19 +63,30 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 
 ## Fase 2 — Jurídico
 
-- [ ] **Licença: decisão do autor.** Hoje é MIT. Alternativas e
-  trocas, sem escolher por ele:
-  - **MIT (atual)**: qualquer um usa, inclusive comercialmente, sem
-    devolver nada. Máxima adoção, mínima proteção contra uma empresa
-    fechar uma cópia e vender sem contribuir.
-  - **Apache-2.0**: igual liberdade, com concessão expressa de
-    patentes e aviso de mudanças. Padrão corporativo; facilita entrar
-    em empresa grande.
-  - **AGPL-3.0**: quem oferecer como serviço de rede tem que abrir o
-    código. Protege contra fechamento, mas afasta parte do mercado
-    corporativo e complica uso interno de cliente.
-  - Trocar licença depois exige concordância de quem contribuiu;
-    decidir cedo é mais barato.
+- [x] **Licença: GNU AGPL-3.0, decidida e aplicada (1.1.44).**
+  O autor decidiu em 09/12/2026: "não vai trocar, vai virar gnu", e
+  escolheu a AGPL-3.0 entre AGPL e GPL clássica. Motivo registrado:
+  o produto roda no navegador e pode ser hospedado por empresa —
+  quem oferecer versão modificada como serviço de rede tem que
+  publicar o código-fonte dela (é a cláusula de rede da AGPL, que a
+  GPL clássica não tem). Efeitos honestos:
+  - Uso comercial continua permitido (implantar, suportar, treinar,
+    hospedar cobrando) — o que a AGPL proíbe é fechar o código de
+    versão modificada oferecida pela rede.
+  - Parte do mercado corporativo evita AGPL; cliente que quiser
+    versão fechada precisa de licença comercial separada do autor
+    (dual licensing é decisão futura dele, não prometida aqui).
+  - Versões até a 1.1.43 foram lançadas sob MIT e continuam MIT
+    para quem as recebeu — licença concedida não se revoga; a AGPL
+    vale da 1.1.44 em diante.
+  - Dependências de terceiros conferidas na troca: nada incompatível
+    embutido — bibliotecas vêm por CDN sob as licenças delas
+    (PDF.js/Tesseract Apache-2.0, pdf-lib/fontkit MIT, JSZip
+    MIT/GPL, fontes Noto OFL), todas compatíveis com AGPL-3.0 e com
+    os avisos delas preservados; código próprio do repo é do autor.
+  - [ ] Antes de aceitar contribuição externa relevante: registrar
+    concordância do contribuidor com AGPL-3.0 (trocar depois exige
+    concordância de quem contribuiu).
 - [ ] Termos de uso: responsabilidade pelo arquivo é de quem sobe
   (direito autoral do livro é do usuário); o site não hospeda livro de
   ninguém; sem garantia de tradução perfeita; QA e laudo são apoio,
@@ -136,8 +150,8 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 
 1. Fechar a Fase 1 (campo) — é o que a banca e o primeiro cliente
    vão perguntar.
-2. Decidir licença e escrever termos (Fase 2) — barato agora, caro
-   depois.
+2. Licença decidida (AGPL-3.0, 1.1.44); escrever termos (Fase 2) —
+   barato agora, caro depois.
 3. CNPJ/nota/contrato (Fase 4) em paralelo com a página comercial.
 4. Auditoria externa e acessibilidade (Fase 3) quando houver o
    primeiro cliente pagante ou edital pedindo.
@@ -145,4 +159,4 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 
 *Limite honesto: este roadmap não é parecer jurídico nem plano de
 negócio validado. É o mapa do que falta, na ordem, a partir do estado
-real da 1.1.41.*
+real da 1.1.41, licença atualizada na 1.1.44.*

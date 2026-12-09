@@ -10,7 +10,7 @@
 
 **Vertaalt RPG-boeken (PDF), manga, strips en ondertitels in de browser. Een PDF gaat erin, een vertaald boek komt eruit, klaar om te printen.**
 
-**MIT · 37 talen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 talen · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Nu gebruiken](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Elk jaar bereiken duizenden RPG-boeken, manga en games nooit de mensen die ervan
 
 Wij bouwden de uitweg. **Rubik's Cube Human Rights Translator** draait helemaal in je browser — geen installatie, geen aanmelding, geen server die je boek leest. Upload de PDF, plak je eigen AI-sleutel, kies elke taal op aarde, druk op één knop. Er komt het boek in de andere taal uit, pagina voor pagina opgemaakt, in originele grootte, de kunst op zijn plek, klaar om te printen. Manga behoudt zijn ballonnen en klanknabootsingen. Ondertitels behouden hun tijden. Een hele bibliotheek vertaalt in een wachtrij terwijl je slaapt.
 
-En hij verzint niets: je woordenlijst en referentieboeken bepalen elke term, gecontroleerd van omslag tot index, met lokale correcties voordat één extra AI-oproep wordt besteed. 37 interfacetalen — Guarani tweede, Hebreeuws en Arabisch rechts-naar-links, Tupi en Soemerisch inbegrepen. Android, iOS, Linux, Windows, macOS. MIT open source.
+En hij verzint niets: je woordenlijst en referentieboeken bepalen elke term, gecontroleerd van omslag tot index, met lokale correcties voordat één extra AI-oproep wordt besteed. 37 interfacetalen — Guarani tweede, Hebreeuws en Arabisch rechts-naar-links, Tupi en Soemerisch inbegrepen. Android, iOS, Linux, Windows, macOS. AGPL-3.0 open source.
 
 Ernaast de **Agentschool**: meerdere AI's in één kamer, de goedkope doet het eenvoudige werk, de sterke traint de zwakke op jouw inhoud — rapport, examen, afstuderen — zelfs Minecraft spelend op de achtergrond en werelden bouwend die je boek citeren.
 
@@ -201,7 +201,7 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 
 ## Licentie
 
-MIT. Zie [LICENSE](LICENSE).
+AGPL-3.0. Zie [LICENSE](LICENSE).
 
 ---
 

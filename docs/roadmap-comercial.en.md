@@ -40,8 +40,11 @@ author's decision. No price is invented here.*
   local tests (`ci-local`), numbered external review Q-001..Q-049
   checked item by item, one commit per round. For an exam board or a
   corporate client, that is the quality history.
-- **Current license: MIT** (`LICENSE`, guca0 / Rubik's Cube Human
-  Rights). A privacy/LGPD document already exists
+- **Current license: GNU AGPL-3.0** (`LICENSE`, official GNU text;
+  author's decision on 2026-12-09, applied in 1.1.44). Versions
+  already released under MIT (up to 1.1.43) remain MIT for their
+  recipients; AGPL applies from 1.1.44 onward. A privacy/LGPD
+  document already exists
   (`docs/privacidade-lgpd.md`), written without legalese.
 
 ## Phase 1 — Field and validation (before selling)
@@ -61,19 +64,29 @@ Companies buy what was tested. Pending, not declared validated:
 
 ## Phase 2 — Legal
 
-- [ ] **License: the author's decision.** Today it is MIT.
-  Alternatives and tradeoffs, without choosing for him:
-  - **MIT (current)**: anyone may use it, including commercially,
-    owing nothing back. Maximum adoption, minimum protection against
-    a company closing a copy and selling it without contributing.
-  - **Apache-2.0**: same freedom, with an express patent grant and
-    change notices. Corporate standard; eases entry into large
-    companies.
-  - **AGPL-3.0**: whoever offers it as a network service must open
-    the code. Protects against closing, but deters part of the
-    corporate market and complicates client internal use.
-  - Changing the license later needs contributors' agreement;
-    deciding early is cheaper.
+- [x] **License: GNU AGPL-3.0, decided and applied (1.1.44).**
+  The author decided on 2026-12-09 and chose AGPL-3.0 over classic
+  GPL: the product runs in the browser and can be hosted by a
+  company, so anyone offering a modified version as a network
+  service must publish its source (the AGPL network clause classic
+  GPL lacks). Honest effects:
+  - Commercial use stays allowed (deploy, support, train, host for
+    a fee) — AGPL forbids closing the source of a modified version
+    offered over a network.
+  - Part of the corporate market avoids AGPL; a client wanting a
+    closed version needs a separate commercial license from the
+    author (dual licensing is his future decision, not promised).
+  - Versions up to 1.1.43 were released under MIT and remain MIT
+    for their recipients — a granted license is not revoked; AGPL
+    applies from 1.1.44 onward.
+  - Third-party dependencies checked at the switch: nothing
+    incompatible bundled — libraries load from CDN under their own
+    licenses (PDF.js/Tesseract Apache-2.0, pdf-lib/fontkit MIT,
+    JSZip MIT/GPL, Noto fonts OFL), all AGPL-3.0-compatible with
+    their notices preserved; the repo's own code is the author's.
+  - [ ] Before accepting significant external contributions: record
+    the contributor's agreement to AGPL-3.0 (changing later needs
+    contributors' agreement).
 - [ ] Terms of use: responsibility for the file belongs to whoever
   uploads it (book copyright is the user's); the site hosts nobody's
   book; no guarantee of a perfect translation; QA and report are
@@ -137,8 +150,8 @@ Companies buy what was tested. Pending, not declared validated:
 
 1. Close Phase 1 (field) — what the board and the first client will
    ask.
-2. Decide the license and write terms (Phase 2) — cheap now,
-   expensive later.
+2. License decided (AGPL-3.0, 1.1.44); write terms (Phase 2) —
+   cheap now, expensive later.
 3. CNPJ/invoicing/contract (Phase 4) in parallel with the commercial
    page.
 4. External audit and accessibility (Phase 3) when the first paying

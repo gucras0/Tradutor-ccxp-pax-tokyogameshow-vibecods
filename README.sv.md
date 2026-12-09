@@ -10,7 +10,7 @@
 
 **Översätter RPG-böcker (PDF), manga, serier och undertexter i webbläsaren. En PDF går in, en översatt bok kommer ut redo att skriva ut.**
 
-**MIT · 37 språk · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 språk · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Använd den nu](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Varje år når tusentals RPG-böcker, manga och spel aldrig de människor som sk
 
 Vi byggde utvägen. **Rubik's Cube Human Rights Translator** körs helt i din webbläsare — ingen installation, ingen registrering, ingen server som läser din bok. Ladda upp PDF:en, klistra in din egen AI-nyckel, välj vilket språk som helst på jorden, tryck på en knapp. Ut kommer boken på det andra språket, satt sida för sida, i originalstorlek, konsten på plats, redo att skriva ut. Manga behåller sina bubblor och ljudhärmande ord. Undertexter behåller sina tider. Ett helt bibliotek översätts i kö medan du sover.
 
-Och den hittar inte på: din ordlista och dina referensböcker styr varje term, granskade från omslag till index, med lokala rättningar innan ett enda extra AI-anrop spenderas. 37 gränssnittsspråk — guarani på andra plats, hebreiska och arabiska höger-till-vänster, tupi och sumeriska inkluderade. Android, iOS, Linux, Windows, macOS. MIT öppen källkod.
+Och den hittar inte på: din ordlista och dina referensböcker styr varje term, granskade från omslag till index, med lokala rättningar innan ett enda extra AI-anrop spenderas. 37 gränssnittsspråk — guarani på andra plats, hebreiska och arabiska höger-till-vänster, tupi och sumeriska inkluderade. Android, iOS, Linux, Windows, macOS. AGPL-3.0 öppen källkod.
 
 Bredvid den, **Agentskolan**: flera AI:er i ett rum, den billiga gör det enkla arbetet, den starka tränar den svaga på ditt innehåll — betyg, prov, examen — till och med spelar Minecraft i bakgrunden och bygger världar som citerar din bok.
 
@@ -201,7 +201,7 @@ Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig
 
 ## Licens
 
-MIT. Se [LICENSE](LICENSE).
+AGPL-3.0. Se [LICENSE](LICENSE).
 
 ---
 

@@ -10,7 +10,7 @@
 
 **Tłumaczy książki RPG (PDF), mangę, komiksy i napisy w przeglądarce. PDF wchodzi, przetłumaczona książka wychodzi gotowa do druku.**
 
-**MIT · 37 języków · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 języków · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Użyj teraz](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Co roku tysiące książek RPG, mangi i gier nigdy nie dociera do ludzi, którzy
 
 Zbudowaliśmy wyjście. **Rubik's Cube Human Rights Translator** działa w całości w twojej przeglądarce — bez instalacji, bez rejestracji, bez serwera czytającego twoją książkę. Wgraj PDF, wklej własny klucz AI, wybierz dowolny język na Ziemi, naciśnij jeden przycisk. Wychodzi książka w drugim języku, złożona strona po stronie, w oryginalnym rozmiarze, z grafiką na miejscu, gotowa do druku. Manga zachowuje dymki i onomatopeje. Napisy zachowują czasy. Cała biblioteka tłumaczy się w kolejce, gdy śpisz.
 
-I nie wymyśla: twój glosariusz i twoje książki referencyjne rządzą każdym terminem, sprawdzone od okładki po indeks, z lokalnymi poprawkami, zanim zostanie wydane choć jedno dodatkowe wywołanie AI. 37 języków interfejsu — guarani drugi, hebrajski i arabski od prawej do lewej, tupi i sumeryjski w zestawie. Android, iOS, Linux, Windows, macOS. Otwarte źródło MIT.
+I nie wymyśla: twój glosariusz i twoje książki referencyjne rządzą każdym terminem, sprawdzone od okładki po indeks, z lokalnymi poprawkami, zanim zostanie wydane choć jedno dodatkowe wywołanie AI. 37 języków interfejsu — guarani drugi, hebrajski i arabski od prawej do lewej, tupi i sumeryjski w zestawie. Android, iOS, Linux, Windows, macOS. Otwarte źródło AGPL-3.0.
 
 Obok niego **Szkoła agentów**: kilka AI w jednym pokoju, tania robi prostą pracę, silna trenuje słabą na twojej treści — świadectwo, egzamin, ukończenie — nawet grając w Minecrafta w tle i budując światy cytujące twoją książkę.
 
@@ -201,7 +201,7 @@ Witryna narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, p
 
 ## Licencja
 
-MIT. Zobacz [LICENSE](LICENSE).
+AGPL-3.0. Zobacz [LICENSE](LICENSE).
 
 ---
 

@@ -10,7 +10,7 @@
 
 **Prevaja knjige RPG (PDF), mango, stripe in podnapise v brskalniku. PDF gre noter, prevedena knjiga pride ven, pripravljena za tisk.**
 
-**MIT · 37 jezikov · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
+**AGPL-3.0 · 37 jezikov · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1**
 
 # [▶ Uporabi zdaj](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -37,7 +37,7 @@ Vsako leto tisoči knjig za igre vlog, mange in iger nikoli ne pridejo do ljudi,
 
 Zgradili smo izhod. **Rubik's Cube Human Rights Translator** deluje v celoti v vašem brskalniku — brez namestitve, brez prijave, brez strežnika, ki bere vašo knjigo. Naložite PDF, prilepite svoj ključ umetne inteligence, izberite kateri koli jezik na Zemlji, pritisnite en gumb. Ven pride knjiga v drugem jeziku, postavljena stran za stranjo, v izvirni velikosti, z umetnostjo na mestu, pripravljena za tisk. Manga ohrani svoje oblačke in onomatopeje. Podnapisi ohranijo svoje čase. Cela knjižnica se prevaja v vrsti, medtem ko spite.
 
-In ne izmišljuje si: vaš glosar in vaše referenčne knjige vladajo vsakemu izrazu, revidirani od platnice do kazala, z lokalnimi popravki, preden se porabi en sam dodaten klic umetne inteligence. 37 jezikov vmesnika — guarani drugi, hebrejščina in arabščina z desne proti levi, tupi in sumerščina vključena. Android, iOS, Linux, Windows, macOS. Odprta koda MIT.
+In ne izmišljuje si: vaš glosar in vaše referenčne knjige vladajo vsakemu izrazu, revidirani od platnice do kazala, z lokalnimi popravki, preden se porabi en sam dodaten klic umetne inteligence. 37 jezikov vmesnika — guarani drugi, hebrejščina in arabščina z desne proti levi, tupi in sumerščina vključena. Android, iOS, Linux, Windows, macOS. Odprta koda AGPL-3.0.
 
 Ob njem **Šola agentov**: več umetnih inteligenc v eni sobi, poceni opravlja preprosto delo, močna uri šibko na vaši vsebini — spričevalo, izpit, diploma — celo igra Minecraft v ozadju in gradi svetove, ki citirajo vašo knjigo.
 
@@ -201,7 +201,7 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 
 ## Licenca
 
-MIT. Glej [LICENSE](LICENSE).
+AGPL-3.0. Glej [LICENSE](LICENSE).
 
 ---
 
