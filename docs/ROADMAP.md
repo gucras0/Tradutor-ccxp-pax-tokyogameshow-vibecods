@@ -1,3 +1,6 @@
+## Versão 1.1.39 (09/12/2026) — prévia máquina virtual
+- [x] **1.1.39:** quadro abaixo da tela de traduzir com a página do PDF + IAs trabalhando nela (painéis por parte, palavras ao vivo no streaming, chegada honesta sem streaming, região destacada, interruptor guardado). / VM-style frame below the translate screen with the PDF page and AIs working on it (per-part panes, live words when streaming, honest on-arrival otherwise, highlighted region, saved toggle).
+
 ## Versão 1.1.38 (09/12/2026) — revisão Q-048
 - [x] **1.1.38:** entityIssues casa número não ambíguo primeiro (ambíguo `1,000` não rouba o `1`); Gemini hydrogen segue não confirmado em fonte oficial direta. / Unambiguous numbers match first in entity QA; Gemini hydrogen still unconfirmed on a direct official source.
 

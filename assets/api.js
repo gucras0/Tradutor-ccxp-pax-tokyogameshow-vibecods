@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.38';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.38';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.38';
-import { exportDocument } from './exportar.js?v=1.1.38';
-import { splitChapters } from './audiolivro.js?v=1.1.38';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.38';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.39';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.39';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.39';
+import { exportDocument } from './exportar.js?v=1.1.39';
+import { splitChapters } from './audiolivro.js?v=1.1.39';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.39';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.38';
-import { srdSearchLinks } from './srd.js?v=1.1.38';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.38';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.39';
+import { srdSearchLinks } from './srd.js?v=1.1.39';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.39';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2263,7 +2263,9 @@ export async function automateTranslation(project, options = {}) {
       const part = parts[index];
       let lease = null;
       try {
-        options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo' });
+        options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo',
+          start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
+          targetLanguage: options.targetLanguage || '' }); // prévia VM: página/trecho, sem chave
         // Truncou (MAX_TOKENS): fatia só esta parte ao meio e tenta
         // de novo, em vez de parar o livro inteiro. 429 com chave de
         // reserva (options.alternate) gira pra ela uma vez.
@@ -2277,7 +2279,11 @@ export async function automateTranslation(project, options = {}) {
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
-                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text }) } : {}) }); }
+                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
+              start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
+              targetLanguage: options.targetLanguage || '',
+              provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
+              poolIndex: ownKey?.poolIndex ?? null }) } : {}) }); } // prévia: quem trabalha, nunca o valor da chave
           catch (error) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
               return translateWithProvider(providerCallOptions(options, options.alternate, prompt));
@@ -2327,7 +2333,11 @@ export async function automateTranslation(project, options = {}) {
         attempted++; if (saved.qa.ok) firstPassOk++;
         for (const t of noteTermsFromTranslation(translation)) noteTerms.add(t);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
-        options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
+        options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema',
+          start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
+          translation: String(translation || '').slice(-2000), targetLanguage: options.targetLanguage || '',
+          provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
+          poolIndex: ownKey?.poolIndex ?? null }); // sem streaming, prévia mostra na chegada (honesto)
         } finally { if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, plan.aimdCap); } }
       } catch (error) {
         const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) st.aimd = aimdOnRateLimit(st.aimd); st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }

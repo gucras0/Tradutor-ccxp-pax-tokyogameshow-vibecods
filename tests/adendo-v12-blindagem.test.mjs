@@ -64,7 +64,7 @@ assert.ok(!structureIssues({ source: '[carimbo] texto', translation: '[carimbo] 
 // CSP: http só localhost (Ollama local), nada de http genérico
 for (const f of ['index.html', 'funcionalidades.html']) {
   const html = readFileSync(f, 'utf8');
-  assert.ok(html.includes('connect-src https: http://localhost:* http://127.0.0.1:*'), f + ' CSP Ollama');
+  assert.ok(html.includes('connect-src https: blob: http://localhost:* http://127.0.0.1:*'), f + ' CSP Ollama');
   assert.ok(!html.includes('connect-src https: http:;'), f + ' sem http genérico');
 }
 

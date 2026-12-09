@@ -1,3 +1,8 @@
+## 1.1.39 — 09/12/2026
+
+- **Prévia "máquina virtual" abaixo da tela de traduzir:** quadro com a página do PDF sendo traduzida (uma por vez, teto 1200px) e as IAs trabalhando nela — até 4 painéis com parte, provedor/modelo/número da chave, língua, status, trecho original e as palavras chegando ao vivo com as últimas destacadas; região da página destacada pela geometria do texto. Provedor sem streaming mostra a parte na chegada, com aviso — sem fingir ao vivo e sem gasto extra. Interruptor "mostrar prévia" guardado no aparelho.
+- EN: 1.1.39 — "virtual machine" preview below the translate screen: the PDF page being translated (one at a time, 1200px cap) with the AIs working on it — up to 4 panes with part, provider/model/key slot, language, status, source excerpt and words arriving live with the latest highlighted; page region highlighted from text geometry. Non-streaming providers show the part on arrival, labeled — no fake live reveal, no extra spend. "Show preview" toggle saved on device.
+
 ## 1.1.38 — 09/12/2026
 
 - **Revisão externa Q-048 (conferido real):** QA de números não acusa mais falso positivo quando número ambíguo de locale (`1,000` = 1 ou 1000) vem antes de um `1` e a tradução inverte a ordem (`$1,000 for 1 item` → `1 item por US$ 1000`) — número não ambíguo casa primeiro. `gemini-4-hydrogen`: revisor repetiu a afirmação via links de grounding, agora com preço diferente do parecer anterior (US$ 1,50/US$ 7,50, sem a promoção antes citada) — material do revisor, não verificado em fonte oficial direta; modelo/preço não assumidos, padrão segue o de sempre.

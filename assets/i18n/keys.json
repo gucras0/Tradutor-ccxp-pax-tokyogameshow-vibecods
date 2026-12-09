@@ -822,5 +822,15 @@
  "basico77": "Carga {0} de {1} lida: {2} termo(s) de “{3}”",
  "basico78": "Arquivo {0} de {1}: {2} → {3}",
  "basico79": "Guardado neste aparelho: {0} documento(s), {1} referência(s), {2} pronto(s), ~{3} MB. Trocar de aplicativo, dar F5 ou fechar a aba não perde.",
- "basico80": "Guardado neste aparelho: {0} documento(s), {1} referência(s), {2} pronto(s), ~{3} MB. Trocar de aplicativo, dar F5 ou fechar a aba não perde. Está grande: baixa o pronto e apaga o guardado pra liberar espaço."
+ "basico80": "Guardado neste aparelho: {0} documento(s), {1} referência(s), {2} pronto(s), ~{3} MB. Trocar de aplicativo, dar F5 ou fechar a aba não perde. Está grande: baixa o pronto e apaga o guardado pra liberar espaço.",
+ "basico81": "prévia ao vivo — IA traduzindo",
+ "basico82": "mostrar prévia",
+ "basico83": "sem streaming: aparece quando a parte chega",
+ "basico84": "parte {0} de {1} · ",
+ "basico85": " · chave {0}",
+ "basico86": "aguardando",
+ "basico87": "traduzindo",
+ "basico88": "pronto",
+ "basico89": "parado",
+ "basico90": "página do PDF sendo traduzida"
 }
