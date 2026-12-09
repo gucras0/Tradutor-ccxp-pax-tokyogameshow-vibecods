@@ -237,6 +237,7 @@ SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*
 - **1.1.54:** teste de regressão do despacho endurecido (revisão da IA convidada): trava pré-headers/corpo, AbortError realista, determinístico, caso carga. Só teste. Reteste Android pendente.
 - **1.1.55:** prévia nunca branco calado: canvas escondido até pintar, página 1 no preparo, estado dito pt/en com motivo de falha. Reteste Android pendente.
 - **1.1.59:** formatos sob demanda (veredito da IA convidada): PDF/EPUB/MOBI só no clique de baixar, um por vez, URL revogada, sem auto-download; ZIP sequencial só no clique. Streaming p/ disco segue pendente. Reteste Android pendente.
+- **1.1.60:** wake lock na rodada (hipótese IA convidada) com fallback dito no log; volta pra aba readquire, loga resume-check e chamada abortada gira no retry existente. Reteste Android (tela apagada) pendente.
 - **1.1.58:** checkpoint de último suspiro da IA convidada (~300B active/clean, throttle 3s, visibility/pagehide, reabrir active avisa + ticket; Modo Missão fora) + formatos serializados EPUB→MOBI nomeados. Streaming p/ disco segue pendente. Reteste Android pendente.
 - **1.1.57:** pipeline de extração da IA convidada: tempo por sub-etapa no log/ticket, cleanup garantido, cache do extraído com fingerprint leve; despacho antecipado registrado como não feito (token em fonte não-final). Reteste Android pendente.
 - **1.1.56:** extração nunca calada: progresso página a página pra todo ouvinte (fan-out+replay), auto-referência em fatias, heartbeat nomeia etapa/página. Reteste Android pendente.

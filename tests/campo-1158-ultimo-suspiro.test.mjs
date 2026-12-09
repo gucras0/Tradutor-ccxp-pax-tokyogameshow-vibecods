@@ -110,9 +110,9 @@ const basico = read('assets/basico.js');
 assert.match(basico, /createLastBreath\(/);
 assert.match(basico, /ultimo-suspiro-aviso/);
 assert.match(basico, /addEventListener\('pagehide'.*breath\.flush/);
-assert.match(basico, /visibilitychange.*breath\.flush/);
+assert.match(basico, /visibilitychange[\s\S]*?breath\.flush/); // 1.1.60: handler multilinha wake lock
 assert.match(basico, /lastBreath: suddenDeath/);
-assert.match(basico, /lazyEbook/); // 1.1.59: sob demanda substitui serializado na UI
+assert.match(basico, /lazyEbook/); // 1.1.60: sob demanda substitui serializado na UI
 assert.match(basico, /markBreath\('build-' \+ format/);
 assert.match(basico, /breath\.clear\(\); suddenDeath = null/); // Modo Missão
 assert.ok(!basico.includes('api.exportEbooks('), 'sem geração paralela/solta');

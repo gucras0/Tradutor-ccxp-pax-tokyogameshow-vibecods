@@ -1,7 +1,7 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.59';
-import { createLastBreath, lastBreathText } from './terminal.js?v=1.1.59';
-export const APP_VERSION = '1.1.59';
-// 1.1.59 (veredito da IA convidada): formato só nasce no clique de
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.60';
+import { createLastBreath, lastBreathText, createWakeLockGuard } from './terminal.js?v=1.1.60';
+export const APP_VERSION = '1.1.60';
+// 1.1.60 (veredito da IA convidada): formato só nasce no clique de
 // baixar. Descritor preguiçoso {name,type,format,make} não segura
 // bytes; gerar um, baixar, revogar a URL e soltar — nunca os três
 // (PDF+EPUB+MOBI) residentes juntos no Android de entrada.
@@ -256,7 +256,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.59');
+  const { parseInterop } = await import('./interop.js?v=1.1.60');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -340,7 +340,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
         const from = Math.max(1, totalPages - 39);
         const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
         onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
-        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.59')).ocrScannedPdfPages;
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.60')).ocrScannedPdfPages;
         const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
           onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
             p.total ? p.index / p.total : 0) });
@@ -569,7 +569,7 @@ export function createPdfPreviewRenderer(file, { maxSide = 1200, loadPdfJsFn = n
   // resolver compartilham UM documento/URL (antes abriam dois e a 1ª
   // blob: vazava). Falha limpa a memo p/ próxima tentativa reler.
   const open = () => (openPromise ??= (async () => {
-    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.59')).loadPdfJs;
+    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.60')).loadPdfJs;
     const pdfjs = await loadPdfJs();
     if (typeof Blob !== 'undefined' && file instanceof Blob && URL.createObjectURL) {
       url = URL.createObjectURL(file);
@@ -631,7 +631,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
  onStage('Estação Espacial: motor local neste aparelho',20,
   `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
- if(!fn){const m=await import('./local-ia.js?v=1.1.59');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.60');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
@@ -658,7 +658,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   let ocrPages = [];
   if (scanned.length && ocrLocal) {
     onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
-    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.59');
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.60');
     const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
       { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
     doc.pages = merged.pages; ocrPages = merged.ocrPages;
@@ -728,7 +728,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
     await localFill();
   }
   if (!project.metrics) finalizeLocalProject(api, project, { sworn: !!sworn, language });
-  // 1.1.59: com deferPdf o PDF só nasce no clique de baixar.
+  // 1.1.60: com deferPdf o PDF só nasce no clique de baixar.
   const pdfBytes = deferPdf ? null : await (async () => {
     onStage('Colocando o texto de volta no lugar…', 94, 'Diagramando página por página');
     return api.exportPdfBook(project, { swornPageNumbers: !!sworn, diplomatic: !!diplomatic }); })();
@@ -1272,7 +1272,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.59').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.60').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   let missionOn = false, forensicBypass = false; // R-005: padrão desligado
   // 1.1.50: terminal hacker + ETA/barra honesta + folgado (módulo à parte)
@@ -1305,6 +1305,10 @@ if (typeof document !== 'undefined') {
     visibility: () => document.visibilityState,
     enabled: () => !missionOn });
   let suddenDeath = breath.sudden;
+  // 1.1.60: wake lock só na rodada; sem suporte/recusa loga e segue.
+  const wakeGuard = createWakeLockGuard({
+    wakeLock: navigator.wakeLock || null,
+    log: (kind, data) => logUnified(kind, data) });
   const paintSuddenDeath = () => { if (!suddenDeath) return;
     const en = !String(uiLangNow()).toLowerCase().startsWith('pt');
     const [index, total] = suddenDeath.idx.split('/').map(Number);
@@ -1458,7 +1462,7 @@ if (typeof document !== 'undefined') {
     if (!entry) {
       entry = { listeners: new Set(), last: null, promise: null };
       entry.promise = (async () => {
-        const api = await import('./api.js?v=1.1.59');
+        const api = await import('./api.js?v=1.1.60');
         const t0 = performance.now();
         const cacheKey = missionOn ? null
           : extractedCacheKey(book, await lightFingerprint(book));
@@ -1522,7 +1526,18 @@ if (typeof document !== 'undefined') {
   let scrollTimer = 0;
   addEventListener('scroll', () => { clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => saveProgress(), 800); }, { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running) breath.flush(); savePartsOnly(true); saveSoon(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { wakeGuard.hidden();
+      if (running) breath.flush(); savePartsOnly(true); saveSoon(); return; }
+    // Voltou: readquire wake lock e confere retomada. Chamada que a
+    // suspensão abortou cai no retry/reserva do api.js (rede=retryable);
+    // aqui só nomeamos no log e salvamos o pronto — nunca recomeça.
+    if (running) { breath.flush();
+      wakeGuard.visible(inflightApi.size).then(r => {
+        if (r.seconds >= 30) say(term?.termLang(uiLangNow()) === 'en'
+          ? `Back after ${r.seconds}s hidden — finished parts are saved; a call the suspension aborted retries/rotates on its own.`
+          : `Voltou depois de ${r.seconds}s escondida — o pronto está guardado; chamada que a suspensão abortou tenta de novo/gira sozinha.`);
+      }).catch(() => {}); savePartsOnly(true); } });
   const paintGuardado = snap => {
     const docs = (snap?.books?.length || 0) + (snap?.training?.length || 0);
     if (!snap || (!docs && !snap.done?.length && !savedParts.size)) {
@@ -1670,7 +1685,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.59');
+    const mod = await import('./multilingue.js?v=1.1.60');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -1708,7 +1723,7 @@ if (typeof document !== 'undefined') {
   $('rapido').addEventListener('change', () => { updateEstimate(); saveSoon(); });
   $('juramentado').addEventListener('change', saveSoon);
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.59').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.60').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2) })).catch(() => {});
   });
@@ -1870,7 +1885,7 @@ if (typeof document !== 'undefined') {
 
   // 1.1.50: monta log hacker/ETA + Botão do folgado (antes da guia,
   // p/ o tutorial do folgado ancorar no botão).
-  import('./terminal.js?v=1.1.59').then(m => {
+  import('./terminal.js?v=1.1.60').then(m => {
     term = m; tracker = m.createTracker();
     logBox = m.mountLogBox({ getLang: uiLangNow, buffer: m.createUnifiedLog({ seed: unifiedSeed }) }); unifiedSeed.length = 0;
     (() => { const adv = $('avancado'); if (!adv || $('auto-referencia')) return;
@@ -1939,7 +1954,7 @@ if (typeof document !== 'undefined') {
         const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
         const problem = validateKeys(keys);
         if (problem) throw new Error(problem);
-        const api = await import('./api.js?v=1.1.59');
+        const api = await import('./api.js?v=1.1.60');
         const opts = keyOptions(keys);
         const prompt = m.folgadoPrompt({ lang, goal, language: $('lingua').value });
         for (let attempt = 0; attempt < cap; attempt++) {
@@ -2259,7 +2274,7 @@ if (typeof document !== 'undefined') {
     dlg.addEventListener('click', e => { if (e.target === dlg) closeModalSafely(dlg); });
     document.querySelector('h1')?.before(a); })();
   let guia = null;
-  import('./guia.js?v=1.1.59').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
+  import('./guia.js?v=1.1.60').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
   document.addEventListener('click', e => {
     if (!recordingOn()) return;
     const el = e.target.closest?.('button,a,summary,label,input,select');
@@ -2467,7 +2482,7 @@ if (typeof document !== 'undefined') {
       if (t && t !== lastErr) { lastErr = t; banner.hidden = !recordingOn(); } })
       .observe(erroEl, { childList: true, characterData: true, subtree: true });
   })();
-  // 1.1.59: descritores preguiçosos — PDF/EPUB/MOBI (MOBI mantido,
+  // 1.1.60: descritores preguiçosos — PDF/EPUB/MOBI (MOBI mantido,
   // aparelho do Gustavo) só geram no clique de cada baixar.
   const lazyEbook = (api, project, base, language, format) => ({
     name: base + '-traduzido.' + format, format,
@@ -2557,6 +2572,7 @@ if (typeof document !== 'undefined') {
   // checkpoint guardado, UI livre mesmo se a chamada abandonada demorar
   // a morrer. finally da rodada antiga não clobbera rodada nova.
   const stopNow = async () => {
+    wakeGuard.stop().catch(() => {});
     breath.clean('idle'); // parada intencional não vira morte súbita
     controller?.abort();
     logUnified('stopped', {});
@@ -2608,6 +2624,7 @@ if (typeof document !== 'undefined') {
     const myController = controller;
     tracker?.reset(); auditLogged.clear(); streamLogged.clear(); dispatchInfo.clear(); watchdogLogged.clear(); inflightApi.clear();
     markBreath('prepare', 0, files.length * languages.length, true);
+    wakeGuard.start().catch(() => {}); // tela acesa na rodada (fallback dito no log)
     logUnified('progress', { what: 'início da rodada / run started' }); preview.showWaiting();
     { const firstBook = files.find(f => detectKind(f.name) === 'livro');
       if (firstBook) preview.setFile(firstBook); } // p.1 pinta durante o preparo, sem branco calado
@@ -2669,7 +2686,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.59');
+      const api = loadedApi = await import('./api.js?v=1.1.60');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [], scannedZero = []; var scannedZeroCount = 0;
@@ -2812,7 +2829,7 @@ if (typeof document !== 'undefined') {
                   return api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language }).data; } }] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.59');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.60');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
             onApiEvent: e => feedEvent({ type: 'api', ...e }, jobKey),
@@ -2825,7 +2842,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.59');
+          const { makeManga } = await import('./manga.js?v=1.1.60');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
@@ -2939,7 +2956,7 @@ if (typeof document !== 'undefined') {
         ...(swornOn ? { sha256: f.size <= HASH_MAX_BYTES ? await hashOf(await f.arrayBuffer()) : null,
           ...(f.size > HASH_MAX_BYTES ? { sha256Motivo: 'original acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) });
       const saidas = []; for (const o of flat) { const n = o.data?.length || 0;
-        // 1.1.59: formato sob demanda ainda não existe — auditoria
+        // 1.1.60: formato sob demanda ainda não existe — auditoria
         // diz isso, não inventa bytes/hash de arquivo não gerado.
         saidas.push(o.data ? { nome: o.name, bytes: n,
           ...(swornOn ? { sha256: n <= HASH_MAX_BYTES ? await hashOf(o.data) : null,
@@ -2977,7 +2994,7 @@ if (typeof document !== 'undefined') {
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.59').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.60').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       const batchProject = [...outs].reverse().find(o => o.project)?.project;
@@ -3010,6 +3027,7 @@ if (typeof document !== 'undefined') {
       if (controller !== myController) { /* rodada nova assumiu: não clobbera */ }
       else {
         preview.finish(controller?.signal?.aborted);
+        wakeGuard.stop().catch(() => {});
         breath.clean('idle');
         running = false, resumeMode = false;
         $('traduzir').disabled = false;
@@ -3026,7 +3044,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.59'), import('./musica.js?v=1.1.59')]);
+        import('./capas.js?v=1.1.60'), import('./musica.js?v=1.1.60')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -3049,5 +3067,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.59', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.60', { updateViaCache: 'none' }).catch(() => {});
 }

@@ -71,6 +71,8 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
     case 'extract-timing': return `${t} ⏱ ${en ? 'extract timing' : 'tempo de extração'} ${sanitizeLogText(String(d.what || '')).slice(0, 40)}: ${en ? 'open' : 'abrir'} ${Math.round(d.openMs||0)}ms · ${en ? 'text' : 'texto'} ${Math.round(d.textMs||0)}ms · layout ${Math.round(d.layoutMs||0)}ms · ${en ? 'art/fonts' : 'arte/fontes'} ${Math.round(d.artMs||0)}ms · total ${Math.round(d.ms||0)}ms · ${d.pages ?? '?'} ${en ? 'pages' : 'páginas'}${d.cacheHit ? (en ? ' · cache hit (no re-extract)' : ' · cache (sem reextrair)') : ''}`;
+    case 'wake-lock': return `${t} 🔆 ${en ? 'screen wake lock' : 'tela acesa (wake lock)'}: ${cleanName(d.code) || '?'}${d.seconds != null ? ` · ${Math.round(d.seconds)}s` : ''}`;
+    case 'resume-check': return `${t} ↩ ${en ? 'back to the tab' : 'voltou pra aba'}: ${d.seconds ?? '?'}s ${en ? 'hidden' : 'escondida'} · ${d.parts ?? 0} ${en ? 'call(s) in flight' : 'chamada(s) em voo'}${d.code ? ' · ' + cleanName(d.code) : ''}`;
     case 'last-breath': return `${t} 🫀 ${en ? 'last breath' : 'último suspiro'}: ${cleanName(d.step) || '?'} ${d.part ?? '?'}/${d.total ?? '?'}${d.heapMB != null ? ` · heap ${Math.round(d.heapMB)}MB` : ''} · ${cleanName(d.vis) || '?'}${d.ageSec != null ? ` · ${Math.round(d.ageSec)}s` : ''}`;
     case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'folgado': return `${t} 🦥 ${en ? 'lazy-AI button' : 'botão do folgado'}: ${String(d.what || '').slice(0, 80)}`;
@@ -222,6 +224,44 @@ export function lastBreathText(rec, lang = 'pt', now = Date.now()) {
   return (en ? 'Last breath (previous session ended without a clean finish — tab closed/killed, not proof of OOM): '
     : 'Último suspiro (sessão anterior terminou sem fechamento limpo — aba fechada/morta, não é prova de OOM): ')
     + `step=${rec.step} idx=${rec.idx} heapMB=${rec.heapMB ?? '?'} vis=${rec.vis} ageSec=${ageSec} version=${rec.v || '?'}`;
+}
+
+// 1.1.60 (hipótese da IA convidada): tela apagada/aba em segundo
+// plano congela timers e derruba fetch no Android. Wake Lock segura
+// a tela acesa SÓ durante a rodada; sem suporte/recusa, diz no log e
+// segue (fallback honesto: checkpoint+retomada continuam valendo).
+// Ao voltar pra aba: readquire se ainda rodando e confere a retomada.
+export function createWakeLockGuard({ wakeLock = null, log = () => {},
+  now = () => Date.now() } = {}) {
+  let sentinel = null, wanted = false, state = wakeLock?.request ? 'idle' : 'unsupported';
+  let hiddenAt = 0;
+  const acquire = async () => {
+    if (!wanted || sentinel) return state;
+    if (!wakeLock?.request) { if (state !== 'unsupported') state = 'unsupported';
+      log('wake-lock', { code: 'unsupported' }); return state; }
+    try { sentinel = await wakeLock.request('screen'); state = 'active';
+      sentinel.addEventListener?.('release', () => { sentinel = null;
+        if (state === 'active') state = 'released'; });
+      log('wake-lock', { code: 'active' });
+    } catch { sentinel = null; state = 'denied';
+      log('wake-lock', { code: 'denied' }); }
+    return state; };
+  return { get state() { return state; }, get wanted() { return wanted; },
+    async start() { wanted = true; return acquire(); },
+    async stop() { wanted = false; const s = sentinel; sentinel = null;
+      if (state === 'active') state = 'released';
+      try { await s?.release?.(); } catch {}
+      if (s) log('wake-lock', { code: 'released' }); return state; },
+    hidden() { hiddenAt = now(); return hiddenAt; },
+    // Voltou pra aba: segundos escondida + readquire + código fechado
+    // pra UI/log decidirem a retomada (rede abortada gira na reserva).
+    async visible(inflight = 0) { const seconds = hiddenAt
+        ? Math.max(0, Math.round((now() - hiddenAt) / 1000)) : 0;
+      hiddenAt = 0;
+      const code = !wanted ? 'idle' : inflight > 0 ? 'inflight' : 'preparing';
+      if (wanted) await acquire();
+      log('resume-check', { seconds, parts: inflight, code });
+      return { seconds, inflight, code, state }; } };
 }
 // Etapa/detalhe vindos do motor (pt) traduzidos na exibição: varredura
 // das linhas conhecidas p/ UI em inglês nunca mostrar português.
