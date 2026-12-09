@@ -127,3 +127,44 @@ export function detectProvider(raw=''){
   if(/^[\w-]{44}$/.test(k)&&/[_-]/.test(k))return 'watson';
   return null;
 }
+
+// Tabela de preços datada (USD por 1M de tokens, entrada/saída
+// separados, cache quando a empresa publica). Conferida nas páginas
+// oficiais abertas em 09/12/2026; preço muda sem aviso, por isso a
+// data e a fonte vão junto em cada linha. Modelo fora da tabela =
+// preço desconhecido dito, nunca chutado pelo nome parecido (ex.:
+// mistral-small-latest e grok-4 ficaram fora: fontes divergiam ou o
+// modelo saiu da lista atual). Chave é provedor:modelo porque o
+// mesmo modelo custa diferente em empresas diferentes.
+export const PRICE_TABLE_AS_OF = '2026-12-09';
+const P = (inputPer1M, outputPer1M, extra = {}) => ({ inputPer1M, outputPer1M, currency: 'USD', asOf: PRICE_TABLE_AS_OF, ...extra });
+export const MODEL_PRICES = {
+  'gemini:gemini-3.5-flash-lite': P(0.30, 2.50, { cachedInputPer1M: 0.03, batchInputPer1M: 0.15, batchOutputPer1M: 1.25, source: 'https://ai.google.dev/gemini-api/docs/pricing', note: 'tier pago; cache tem armazenamento cobrado à parte' }),
+  'claude:claude-sonnet-4-5': P(3, 15, { cachedInputPer1M: 0.30, cacheWritePer1M: 3.75, batchInputPer1M: 1.5, batchOutputPer1M: 7.5, source: 'https://platform.claude.com/docs/en/about-claude/pricing', note: 'prompt até 200k tokens; acima disso a empresa cobra mais' }),
+  'chatgpt:gpt-4.1-mini': P(0.40, 1.60, { cachedInputPer1M: 0.10, batchInputPer1M: 0.20, batchOutputPer1M: 0.80, source: 'https://developers.openai.com/api/docs/pricing' }),
+  'chatgpt:gpt-4.1-nano': P(0.10, 0.40, { cachedInputPer1M: 0.025, source: 'https://developers.openai.com/api/docs/pricing' }),
+  'deepseek:deepseek-chat': P(0.15, 0.60, { cachedInputPer1M: 0.003, peakMultiplier: 2, source: 'https://api-docs.deepseek.com/quick_start/pricing/', note: 'fora de pico; pico (01–04h e 06–10h UTC, dias úteis) dobra — faixa usa fora de pico no mínimo e pico no máximo' }),
+  'deepseek:deepseek-flash': P(0.15, 0.60, { cachedInputPer1M: 0.003, peakMultiplier: 2, source: 'https://api-docs.deepseek.com/quick_start/pricing/', note: 'fora de pico; pico dobra' }),
+  'deepseek:deepseek-v4-pro': P(0.66, 1.98, { cachedInputPer1M: 0.022, peakMultiplier: 2, source: 'https://api-docs.deepseek.com/quick_start/pricing/', note: 'fora de pico; pico dobra' }),
+  'groq:llama-3.3-70b-versatile': P(0.59, 0.79, { source: 'https://groq.com/pricing', note: 'sem preço de cache publicado' }),
+  'qwen:qwen-plus': P(0.40, 1.20, { cachedInputPer1M: 0.08, source: 'https://www.alibabacloud.com/help/en/model-studio/billing-for-model-studio', note: 'internacional (Singapura), pedido até 256k tokens, sem thinking; acima disso ou com thinking custa mais' })
+};
+// Preço de um provedor/modelo: tabela injetada (plano da pessoa)
+// vence, depois a datada; aceita chave provedor:modelo, modelo ou
+// provedor (compatibilidade). Modelo vazio = padrão do provedor.
+// Ollama local não cobra por token (energia do aparelho não entra).
+export function priceFor(provider = '', model = '', prices = null) {
+  const m = model || AI_PROVIDERS[provider]?.defaultModel || '';
+  const lookup = table => table?.[`${provider}:${m}`] || table?.[m] || table?.[provider] || null;
+  const found = lookup(prices) || lookup(MODEL_PRICES);
+  if (found && Number.isFinite(found.inputPer1M) && Number.isFinite(found.outputPer1M))
+    return { ...found, provider, model: m, currency: found.currency || 'USD', asOf: found.asOf || PRICE_TABLE_AS_OF };
+  if (provider === 'ollama')
+    return { inputPer1M: 0, outputPer1M: 0, currency: 'USD', asOf: PRICE_TABLE_AS_OF, provider, model: m, note: 'local neste aparelho: sem custo de API por token' };
+  return null;
+}
+export function formatMoney(value, currency = 'USD') {
+  if (!Number.isFinite(value)) return '?';
+  const symbol = currency === 'USD' ? 'US$' : currency + ' ';
+  return symbol + (value < 0.01 && value > 0 ? value.toFixed(4) : value.toFixed(2)).replace('.', ',');
+}

@@ -19,10 +19,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=1.1.22'));
+assert.ok(index.includes('assets/basico.js?v=1.1.23'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 10600, 'index enxuto'); // labs63: import().catch coube enxugando CSS/texto, teto intacto
-assert.ok(fs.statSync('assets/basico.js').size < 80500, 'basico enxuto (1.1.22: enterprise; 1.1.20: espelho ONU+OCR local+TMX/QR+painel banca; 1.1.17: checkpoint por job; 1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
+assert.ok(fs.statSync('assets/basico.js').size < 82500, 'basico enxuto (1.1.23: estimativa com preço na tela; enterprise; 1.1.20: espelho ONU+OCR local+TMX/QR+painel banca; 1.1.17: checkpoint por job; 1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
@@ -240,11 +240,11 @@ console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
   assert.equal(b.total[1], b.perFile[0].total[1] + b.perFile[1].total[1], 'total soma arquivos');
   assert.ok(b.time[1] > b.perFile[0].time[1], 'tempo total soma');
   assert.equal(b.price.known, false);
-  assert.equal(b.price.asOf, '2026-12-07');
+  assert.equal(b.price.asOf, '2026-12-09');
   const lines = basico.estimateLines(files, 3).join('\n');
   assert.match(lines, /a\.pdf: .* por língua/);
   assert.match(lines, /Total \(2 arquivo\(s\) × 3 língua\(s\)\)/);
-  assert.match(lines, /Preço em dinheiro: desconhecido na tabela de 07\/12\/2026/);
+  assert.match(lines, /Preço em dinheiro: desconhecido na tabela de 09\/12\/2026/);
   assert.match(basico.estimateLines([{ name: 'm.cbz', chars: 0 }], 1)[0], /depois do OCR/);
   const live = basico.liveEta({ startedAt: 0, now: 60000, pct: 25, totalTokens: [100000, 200000] });
   assert.deepEqual(live.spent, [25000, 50000], 'gasto pelo progresso');

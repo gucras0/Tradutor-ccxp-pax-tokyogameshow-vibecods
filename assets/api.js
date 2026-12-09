@@ -2,15 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.22';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.22';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.22';
-import { exportDocument } from './exportar.js?v=1.1.22';
-import { splitChapters } from './audiolivro.js?v=1.1.22';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.22';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.22';
-import { srdSearchLinks } from './srd.js?v=1.1.22';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.22';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.23';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.23';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.23';
+import { exportDocument } from './exportar.js?v=1.1.23';
+import { splitChapters } from './audiolivro.js?v=1.1.23';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.23';
+export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.23';
+import { srdSearchLinks } from './srd.js?v=1.1.23';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.23';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1852,12 +1853,11 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
 // Estimativa de custo em faixa, nunca número fingido de exato.
 // Token é estimativa por caracteres (min /5, aprox /4, max /3 —
 // código e língua com acento/dígrafo tokenizam mais denso). Preço:
-// tabela datada; modelo sem preço conhecido devolve custo null e
+// tabela datada em providers.js (entrada/saída/cache/batch/moeda/
+// fonte por provedor:modelo); modelo fora dela devolve custo null e
 // "desconhecido" — preço inventado é pior que preço ausente. Quem
-// sabe o preço do próprio plano injeta options.prices:
-// { [providerOuModelo]: { inputPer1M, outputPer1M, asOf, currency } }.
-export const PRICE_TABLE_AS_OF = '2026-12-07';
-export const MODEL_PRICES = {};
+// sabe o preço do próprio plano injeta options.prices no mesmo
+// formato; injetado vence a tabela.
 export function estimateTokenRange(text = '') {
   const chars = String(text || '').length;
   const weighted = weightedChars(text);
@@ -1867,10 +1867,10 @@ export function estimateTokenRange(text = '') {
 // escolha da chave p/ parte narrativa — parte difícil é qualidade
 // primeiro (tier já penaliza fraca), custo não manda nela. Preço
 // desconhecido = penalidade 0: não inventa preço p/ rotear.
-export function routeCostPenalty(entry = {}, hard = false, prices = MODEL_PRICES) {
+export function routeCostPenalty(entry = {}, hard = false, prices = null) {
   if (hard) return 0;
-  const price = prices?.[entry.model] || prices?.[entry.provider] || null;
-  if (!price || !Number.isFinite(price.inputPer1M) || !Number.isFinite(price.outputPer1M)) return 0;
+  const price = priceFor(entry.provider, entry.model, prices);
+  if (!price) return 0;
   return Math.round(((price.inputPer1M + price.outputPer1M) / 2) * 200);
 }
 // Pipeline heterogêneo: cada chave ganha um papel pelo modelo real
@@ -1890,7 +1890,36 @@ export function pipelinePlan(keyPool = []) {
   return { roles, batedores: roles.filter(r => r === 'batedor').length,
     redatores: roles.filter(r => r === 'redator').length,
     juizes: roles.filter(r => r === 'juiz').length,
-    auditores: roles.filter(r => r === 'auditor').length };
+    auditores: roles.filter(r => r === 'auditor').length,
+    exodia: exodiaPlan(keyPool) };
+}
+// Êxodia (arquivo ai_studio_code conferido): as 5 peças são os papéis
+// que já roteiam — batedor, juiz, redator, muralha (auditor Granite/
+// watsonx) e operário (qualquer chave, o fallback). O arquivo chamava
+// pool.obterChavePorTipo/despacharRequisicao que não existem, classificava
+// pelo texto da chave ('ibm' no token, prefixo 'r1-'), usava nomes de
+// provedor que o site não usa (watsonx/anthropic), fixava ucraniano→
+// português, mandava o trecho sem cerca anti-injeção e "auditava" com
+// console.log alegando ZDR. Nada disso entrou: sem chamada extra em
+// sequência (custo escondido), sem chancela fingida — peça que falta é
+// dita em `faltando`, e chave única continua fazendo tudo.
+export function exodiaPlan(keyPool = []) {
+  const roles = keyPool.map(e => pipelineRole(e));
+  const pecas = { batedor: roles.includes('batedor'), juiz: roles.includes('juiz'),
+    redator: roles.includes('redator'), muralha: roles.includes('auditor'),
+    operario: keyPool.length > 0 };
+  const faltando = Object.keys(pecas).filter(k => !pecas[k]);
+  return { pecas, faltando, completo: faltando.length === 0 };
+}
+// Parte crítica também por litígio/lei, detectado local sem gastar
+// chamada de batedor: artigo, KZpP, догана, звільнення, justa causa…
+const LITIGIO = /(кзпп|догана|звільнення|статт[яюі]|прогул|наказ про|justa causa|artigo\s+\d|art\.\s*\d|processo disciplinar|demiss)/i;
+export function isCriticalPart(src = '', glossary = []) {
+  const text = String(src || '');
+  return ((text.match(/\|/g) || []).length >= 4) ||
+    ((text.match(/\d/g) || []).length >= 20) ||
+    LITIGIO.test(text) ||
+    (glossary || []).filter(g => containsTerm(text, g.original)).length >= 3;
 }
 export function rolePenalty(entry = {}, hard = false) {
   const role = pipelineRole(entry);
@@ -1908,24 +1937,42 @@ export function forensicQrPayload(audit = {}) {
     diplomatico: !!audit.diplomatico, linguas: audit.linguas || [],
     entradas: short(audit.entradas), saidas: short(audit.saidas) });
 }
-export function estimateCallCost({ prompt = '', expectedOutputChars = null, provider = '', model = '', prices = MODEL_PRICES } = {}) {
+export function estimateCallCost({ prompt = '', expectedOutputChars = null, provider = '', model = '', prices = null, cachedInputChars = 0, batch = false } = {}) {
   const input = estimateTokenRange(prompt);
   const output = expectedOutputChars != null ? estimateTokenRange('x'.repeat(expectedOutputChars))
     : { chars: null, min: Math.round(input.min * 0.8), approx: input.approx, max: Math.round(input.max * 1.3) };
-  const price = prices?.[model] || prices?.[provider] || null;
-  const known = !!(price && Number.isFinite(price.inputPer1M) && Number.isFinite(price.outputPer1M));
+  const price = priceFor(provider, model, prices);
+  const known = !!price;
+  // Cache: só a parte repetida declarada (âncora estática do prompt
+  // nas partes seguintes) entra no preço de cache, e só se a empresa
+  // publica esse preço; sem preço de cache, cobra entrada cheia.
+  const cached = estimateTokenRange('x'.repeat(Math.max(0, cachedInputChars || 0)));
+  const inRate = batch && Number.isFinite(price?.batchInputPer1M) ? price.batchInputPer1M : price?.inputPer1M;
+  const outRate = batch && Number.isFinite(price?.batchOutputPer1M) ? price.batchOutputPer1M : price?.outputPer1M;
+  const cacheRate = Number.isFinite(price?.cachedInputPer1M) ? price.cachedInputPer1M : inRate;
+  const cost = (inp, out, mult = 1) => {
+    const hit = Math.min(inp, cached.approx);
+    return ((inp - hit) * inRate + hit * cacheRate + out * outRate) / 1e6 * mult;
+  };
   return {
-    tokens: { input, output,
+    tokens: { input, output, cachedInput: cached,
       total: { min: input.min + output.min, approx: input.approx + output.approx, max: input.max + output.max } },
     price: known
-      ? { known: true, inputPer1M: price.inputPer1M, outputPer1M: price.outputPer1M, asOf: price.asOf || PRICE_TABLE_AS_OF, currency: price.currency || 'USD' }
-      : { known: false, asOf: PRICE_TABLE_AS_OF },
+      ? { known: true, provider: price.provider, model: price.model, inputPer1M: price.inputPer1M, outputPer1M: price.outputPer1M,
+          ...(Number.isFinite(price.cachedInputPer1M) ? { cachedInputPer1M: price.cachedInputPer1M } : {}),
+          ...(Number.isFinite(price.cacheWritePer1M) ? { cacheWritePer1M: price.cacheWritePer1M } : {}),
+          ...(Number.isFinite(price.batchInputPer1M) ? { batchInputPer1M: price.batchInputPer1M, batchOutputPer1M: price.batchOutputPer1M } : {}),
+          ...(price.peakMultiplier ? { peakMultiplier: price.peakMultiplier } : {}),
+          asOf: price.asOf, currency: price.currency, ...(price.source ? { source: price.source } : {}), ...(price.note ? { note: price.note } : {}) }
+      : { known: false, provider, model: model || AI_PROVIDERS[provider]?.defaultModel || '', asOf: PRICE_TABLE_AS_OF },
     costRange: known ? {
-      min: (input.min * price.inputPer1M + output.min * price.outputPer1M) / 1e6,
-      max: (input.max * price.inputPer1M + output.max * price.outputPer1M) / 1e6,
-      currency: price.currency || 'USD'
+      min: cost(input.min, output.min),
+      approx: cost(input.approx, output.approx),
+      // Máximo inclui horário de pico quando a empresa cobra pico.
+      max: cost(input.max, output.max, price.peakMultiplier || 1),
+      currency: price.currency
     } : null,
-    note: known ? 'faixa estimada; preço da tabela datada pode ter mudado'
+    note: known ? `faixa estimada em ${price.currency}; preço da tabela de ${price.asOf} pode ter mudado${price.note ? '; ' + price.note : ''}`
       : 'preço desconhecido nesta tabela: só a faixa de tokens é estimada'
   };
 }
@@ -1940,7 +1987,7 @@ export function estimateLoopCost(project = {}, options = {}) {
   const fixer = options;
   const perCall = failing.map(item => estimateCallCost({
     prompt: buildFixPrompt(item.part, item.issues, project.glossary || [], options),
-    provider: fixer.provider || '', model: fixer.model || '', prices: options.prices || MODEL_PRICES }));
+    provider: fixer.provider || '', model: fixer.model || '', prices: options.prices || null }));
   const sum = (list, pick) => list.reduce((acc, item) => acc + pick(item), 0);
   const tokens = {
     min: sum(perCall, c => c.tokens.total.min),
@@ -2094,9 +2141,7 @@ export async function automateTranslation(project, options = {}) {
   // hedged request por padrão: duplicar chamada dobra custo.
   const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false, aimd: plan.aimdStart }));
   let criticalParts = 0, narrativeParts = 0, hedges = 0, consensusReport = null;
-  const hardPart = src => ((src.match(/\|/g) || []).length >= 4) ||
-    ((src.match(/\d/g) || []).length >= 20) ||
-    (project.glossary || []).filter(g => containsTerm(src, g.original)).length >= 3;
+  const hardPart = src => isCriticalPart(src, project.glossary || []);
   const checkoutKey = hard => {
     if (!keyPool.length) return null;
     let best = 0, bestScore = Infinity;
@@ -2515,20 +2560,24 @@ export function parseJsonArray(raw, expected = null) {
 export function estimateBookTranslation(project = {}, options = {}) {
   const parts = project.parts || [];
   let input = { min: 0, approx: 0, max: 0 }, output = { min: 0, approx: 0, max: 0 };
-  let costMin = 0, costMax = 0, priceKnown = parts.length > 0;
-  for (const part of parts) {
+  let costMin = 0, costApprox = 0, costMax = 0, currency = 'USD', priceKnown = parts.length > 0;
+  parts.forEach((part, i) => {
+    // Âncora estática repete em toda parte: da 2ª em diante ela é a
+    // parte que o cache de prompt da empresa pode reaproveitar.
     const est = estimateCallCost({ prompt: buildPrompt(part, project.glossary || [], options),
       expectedOutputChars: String(part.source || '').length,
-      provider: options.provider || '', model: options.model || '', prices: options.prices });
+      provider: options.provider || '', model: options.model || '', prices: options.prices,
+      cachedInputChars: i ? PROMPT_ANCHOR.length : 0 });
     for (const k of ['min', 'approx', 'max']) { input[k] += est.tokens.input[k]; output[k] += est.tokens.output[k]; }
-    if (est.costRange) { costMin += est.costRange.min; costMax += est.costRange.max; }
+    if (est.costRange) { costMin += est.costRange.min; costApprox += est.costRange.approx; costMax += est.costRange.max; currency = est.costRange.currency; }
     else priceKnown = false;
-  }
+  });
   return { pages: project.pages?.length || 0, parts: parts.length,
     chars: parts.reduce((n, part) => n + String(part.source || '').length, 0),
     tokens: { input, output, total: { min: input.min + output.min, approx: input.approx + output.approx, max: input.max + output.max } },
     calls: { min: parts.length, max: parts.length * 3 },
-    costRange: priceKnown ? { min: costMin, max: costMax, currency: 'USD' } : null,
+    costRange: priceKnown ? { min: costMin, approx: costApprox, max: costMax, currency } : null,
+    price: priceFor(options.provider || '', options.model || '', options.prices) ? { known: true, asOf: PRICE_TABLE_AS_OF, currency } : { known: false, asOf: PRICE_TABLE_AS_OF },
     note: priceKnown ? 'faixa estimada; preço datado pode ter mudado'
       : 'preço desconhecido nesta tabela: só a faixa de tokens e chamadas é estimada' };
 }

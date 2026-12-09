@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.22';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.23';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -212,7 +212,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.22');
+  const { parseInterop } = await import('./interop.js?v=1.1.23');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -274,8 +274,14 @@ export function estimateTime(chars = 0, languages = 1) {
 export const formatTime = seconds => seconds < 90 ? Math.round(seconds) + 's'
   : seconds < 5400 ? Math.round(seconds / 60) + ' min'
   : (seconds / 3600).toFixed(1).replace('.', ',') + ' h';
-export const PRICE_AS_OF = '2026-12-07';
-export function estimateBreakdown(files = [], languages = 1) {
+export const PRICE_AS_OF = PRICE_TABLE_AS_OF;
+// Estimativa com dinheiro quando a chave é de modelo com preço na
+// tabela datada: faixa de tokens total dividida meio a meio entre
+// entrada e saída (dito na linha), preço de cada chave; com várias
+// chaves a faixa vai da mais barata à mais cara. Chave de modelo
+// fora da tabela (ou nenhuma chave) = preço desconhecido dito,
+// nunca chutado. Cache/batch não entram aqui: dependem do uso.
+export function estimateBreakdown(files = [], languages = 1, keys = []) {
   const langs = Math.max(1, languages);
   const perFile = files.map(f => {
     const t = estimateTokens(f.chars || 0, langs);
@@ -283,14 +289,22 @@ export function estimateBreakdown(files = [], languages = 1) {
       total: t.total, time: estimateTime(f.chars || 0, langs) };
   });
   const sum = (pick, i) => perFile.reduce((n, f) => n + pick(f)[i], 0);
-  return { languages: langs, perFile,
-    total: [sum(f => f.total, 0), sum(f => f.total, 1)],
+  const total = [sum(f => f.total, 0), sum(f => f.total, 1)];
+  const priced = keys.map(k => priceFor(k.provider, k.model)).filter(Boolean);
+  const known = keys.length > 0 && priced.length === keys.length && total[1] > 0;
+  const cost = known ? {
+    min: Math.min(...priced.map(pr => total[0] / 2 * (pr.inputPer1M + pr.outputPer1M) / 1e6)),
+    max: Math.max(...priced.map(pr => total[1] / 2 * (pr.inputPer1M + pr.outputPer1M) / 1e6 * (pr.peakMultiplier || 1))),
+    currency: priced[0].currency,
+    models: priced.map(pr => `${pr.provider}:${pr.model}`)
+  } : null;
+  return { languages: langs, perFile, total,
     time: [sum(f => f.time, 0), sum(f => f.time, 1)],
-    price: { known: false, asOf: PRICE_AS_OF } };
+    price: { known, asOf: PRICE_AS_OF, ...(cost ? { cost } : {}) } };
 }
 const faixa = r => `${formatTokens(r[0])}–${formatTokens(r[1])} tokens`;
-export function estimateLines(files = [], languages = 1) {
-  const b = estimateBreakdown(files, languages);
+export function estimateLines(files = [], languages = 1, keys = []) {
+  const b = estimateBreakdown(files, languages, keys);
   const lines = b.perFile.map(f => f.chars
     ? `📕 ${f.name}: ${faixa(f.perLanguage)} por língua` +
       (b.languages > 1 ? ` · ${faixa(f.total)} nas ${b.languages} línguas` : '') +
@@ -298,7 +312,9 @@ export function estimateLines(files = [], languages = 1) {
     : `📕 ${f.name}: estimativa depois de ler (mangá: depois do OCR)`);
   if (b.perFile.length > 1 || b.languages > 1)
     lines.push(`Total (${b.perFile.length} arquivo(s) × ${b.languages} língua(s)): ${faixa(b.total)} · tempo ~${formatTime(b.time[0])}–${formatTime(b.time[1])}, depende da sua IA.`);
-  lines.push('Preço em dinheiro: desconhecido na tabela de 07/12/2026 — estimo só os tokens. / Price: unknown in the 2026-12-07 table; tokens only.');
+  lines.push(b.price.known
+    ? `Preço estimado: ${formatMoney(b.price.cost.min, b.price.cost.currency)}–${formatMoney(b.price.cost.max, b.price.cost.currency)} (tabela de 09/12/2026, ${b.price.cost.models.join(', ')}; metade entrada/metade saída, sem cache/batch; pode ter mudado). / Estimated price from the 2026-12-09 table; half input/half output, cache/batch excluded.`
+    : 'Preço em dinheiro: desconhecido na tabela de 09/12/2026 para essa chave/modelo — estimo só os tokens. / Price: unknown in the 2026-12-09 table for this key/model; tokens only.');
   return lines;
 }
 export function liveEta({ startedAt = 0, now = Date.now(), pct = 0, totalTokens = [0, 0] } = {}) {
@@ -337,7 +353,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
  onStage('Estação Espacial: motor local neste aparelho',20,
   `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
- if(!fn){const m=await import('./local-ia.js?v=1.1.22');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.23');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
@@ -364,7 +380,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   let ocrPages = [];
   if (scanned.length && ocrLocal) {
     onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
-    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.22');
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.23');
     const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
       { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
     doc.pages = merged.pages; ocrPages = merged.ocrPages;
@@ -628,7 +644,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.22').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.23').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
@@ -687,7 +703,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1.22');
+      const api = await import('./api.js?v=1.1.23');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -869,7 +885,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.22');
+    const mod = await import('./multilingue.js?v=1.1.23');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -893,17 +909,20 @@ if (typeof document !== 'undefined') {
     if (!bookFiles.length) { $('estimativa').textContent = 'Adicione o arquivo para ver quanto gasta.'; $('estimativa-linhas').textContent = ''; return; }
     if (!langs.length) { $('estimativa').textContent = 'Marque pelo menos uma língua para ver a estimativa.'; return; }
     const files = bookFiles.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 }));
-    const b = estimateBreakdown(files, langs.length);
+    const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
+    const b = estimateBreakdown(files, langs.length, keys);
     $('estimativa').textContent = b.total[1]
-      ? `Estimativa antes de gastar: ${faixa(b.total)} no total · tempo ~${formatTime(b.time[0])}–${formatTime(b.time[1])}. Preço: desconhecido (tabela de 07/12/2026).`
+      ? `Estimativa antes de gastar: ${faixa(b.total)} no total · tempo ~${formatTime(b.time[0])}–${formatTime(b.time[1])}. ` +
+        (b.price.known ? `Preço estimado: ${formatMoney(b.price.cost.min, b.price.cost.currency)}–${formatMoney(b.price.cost.max, b.price.cost.currency)} (tabela de 09/12/2026).`
+          : 'Preço: desconhecido para essa chave/modelo (tabela de 09/12/2026).')
       : 'Estimativa depois de ler o arquivo (mangá: depois do OCR dos balões).';
-    $('estimativa-linhas').textContent = estimateLines(files, langs.length).join('\n');
+    $('estimativa-linhas').textContent = estimateLines(files, langs.length, keys).join('\n');
   };
   $('lingua').addEventListener('change', () => { updateEstimate(); saveSoon(); });
-  $('rapido').addEventListener('change', saveSoon);
+  $('rapido').addEventListener('change', () => { updateEstimate(); saveSoon(); });
   $('juramentado').addEventListener('change', saveSoon);
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.22').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.23').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2) })).catch(() => {});
   });
@@ -997,7 +1016,7 @@ if (typeof document !== 'undefined') {
       $('apagar-chaves').hidden = !saved;
     } catch {}
   };
-  $('chave').addEventListener('input', () => { paintKeyCompany($('chave'), $('chave-empresa')); persistKeys(); refresh(); });
+  $('chave').addEventListener('input', () => { paintKeyCompany($('chave'), $('chave-empresa')); persistKeys(); updateEstimate(); refresh(); });
   const addKeyRow = (value = '', focus = true) => {
     $('chaves-lista').hidden = false;
     const row = document.createElement('div'); row.className = 'chave-extra';
@@ -1150,7 +1169,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.22');
+      const api = loadedApi = await import('./api.js?v=1.1.23');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [];
@@ -1196,7 +1215,7 @@ if (typeof document !== 'undefined') {
               api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language })] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.22');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.23');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -1205,7 +1224,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.22');
+          const { makeManga } = await import('./manga.js?v=1.1.23');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -1267,7 +1286,7 @@ if (typeof document !== 'undefined') {
       const swornOn = $('juramentado').checked;
       const hashOf = async bytes => swornOn ? await sha256Hex(bytes).catch(() => null) : undefined;
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
-        metadados: { versao: '1.1.22', modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
+        metadados: { versao: '1.1.23', modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
           notas: currentProject?.metrics?.noteTerms || [], divergencias: failures },
         linguas: languages,
         entradas: await Promise.all(files.map(async f => ({ nome: f.name, bytes: f.size,
@@ -1285,7 +1304,7 @@ if (typeof document !== 'undefined') {
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.22').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.23').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       const batchOut = $('enterprise')?.checked && currentProject?.parts?.some(p => !p.translation)
@@ -1326,7 +1345,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.22'), import('./musica.js?v=1.1.22')]);
+        import('./capas.js?v=1.1.23'), import('./musica.js?v=1.1.23')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -1350,5 +1369,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.22', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.23', { updateViaCache: 'none' }).catch(() => {});
 }

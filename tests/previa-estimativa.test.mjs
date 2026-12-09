@@ -9,7 +9,8 @@ const est=estimateBookTranslation(project,{provider:'groq'});
 assert.equal(est.pages,2);assert.equal(est.parts,2);
 assert.ok(est.tokens.total.max>est.tokens.total.min>0);
 assert.deepEqual(est.calls,{min:2,max:6});
-assert.equal(est.costRange,null,'preço desconhecido dito, não inventado');
+assert.ok(est.costRange.max>0,'groq com preço na tabela datada');
+assert.equal(estimateBookTranslation(project,{provider:'nvidia'}).costRange,null,'preço desconhecido dito, não inventado');
 // testar chave: 1 chamada mínima, teto de tokens
 let body;const r=await testProviderKey({provider:'groq',apiKey:'x',
  fetchImpl:async(u,o)=>{body=JSON.parse(o.body);return{ok:true,status:200,json:async()=>({choices:[{message:{content:'OK'}}]})}}});

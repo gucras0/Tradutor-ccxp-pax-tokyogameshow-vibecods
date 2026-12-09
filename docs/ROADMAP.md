@@ -1,6 +1,11 @@
-## Versão 1.1.22 (09/12/2026) — pacote de banca
+## Versão 1.1.23 (09/12/2026) — preços de tokens + Êxodia
 
-- [x] **1.1.22:** pacote de banca em `docs/pacote-banca-vizine.md` (consenso explicado, métricas definidas, demo offline, emboscadas, checklist de campo), roteiro atualizado, demo sintética ucraniana, outlier do consenso 0,25→0,15 calibrado no exemplo canônico. / Exam-board package, updated script, synthetic demo, calibrated consensus outlier threshold.
+- [x] **1.1.23:** tabela de preços datada por provedor:modelo (entrada/saída/cache/batch/pico, USD, fonte oficial), estimativa min/aprox/max com cache da âncora, dinheiro na tela básica p/ modelo conhecido, desconhecido dito. Êxodia 5 peças sobre papéis reais (`exodiaPlan`, falta dita), litígio local vira parte crítica. / Dated per-model price table, money estimate, Exodia five pieces over real roles.
+- [ ] Campo Android: conferir estimativa em dinheiro com chave real e fatura depois. / Field: money estimate vs real invoice.
+
+## Versão 1.1.23 (09/12/2026) — pacote de banca
+
+- [x] **1.1.23:** pacote de banca em `docs/pacote-banca-vizine.md` (consenso explicado, métricas definidas, demo offline, emboscadas, checklist de campo), roteiro atualizado, demo sintética ucraniana, outlier do consenso 0,25→0,15 calibrado no exemplo canônico. / Exam-board package, updated script, synthetic demo, calibrated consensus outlier threshold.
 - [ ] Campo Android: executar o checklist do pacote no aparelho antes da banca (QR com câmera, modo avião, consenso com chaves reais). / Run the package field checklist on the device before the exam.
 
 ## Versão 1.1.21 (09/12/2026) — enterprise/PTU + watsonx regiões + batch

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enterprisePlan, batchJsonl, parseBatchResults, consensusInspector, expertReport } from '../assets/api.js?v=1.1.22';
-import { stripProviderHint, detectProvider, watsonEndpoint, WATSON_REGIONS } from '../assets/providers.js?v=1.1.22';
-import { cleanForm } from '../assets/basico.js?v=1.1.22';
+import { enterprisePlan, batchJsonl, parseBatchResults, consensusInspector, expertReport } from '../assets/api.js?v=1.1.23';
+import { stripProviderHint, detectProvider, watsonEndpoint, WATSON_REGIONS } from '../assets/providers.js?v=1.1.23';
+import { cleanForm } from '../assets/basico.js?v=1.1.23';
 
 // Sem enterprise: teto de varejo intacto.
 assert.deepEqual(enterprisePlan({ keys: 1 }), { cap: 4, concurrency: 4, aimdCap: 4, aimdStart: 2 });
@@ -54,7 +54,7 @@ assert.equal(insp.candidates[2].outlier, true);
 // Laudo: método, hashes, métricas, limite TPIC dito.
 const laudo = expertReport({ geradoEm: '2026-12-09', provedor: 'watson', modelo: 'ibm/granite-3-3-8b-instruct',
   linguas: ['português brasileiro'], termosGlossario: 43, falhas: [],
-  metadados: { versao: '1.1.22', modo: 'juramentado', notas: ['x'] },
+  metadados: { versao: '1.1.23', modo: 'juramentado', notas: ['x'] },
   entradas: [{ nome: 'original.pdf', bytes: 10, sha256: 'a'.repeat(64) }],
   saidas: [{ nome: 'traduzido.pdf', bytes: 12, sha256: 'b'.repeat(64) }],
   metricas: { parts: 3, attempted: 3, firstPassRate: 100, repairCalls: 0, wallMs: 900, criticalParts: 1, narrativeParts: 2 } });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { consensusInspector, pipelineRole, pipelinePlan, rolePenalty } from '../assets/api.js?v=1.1.22';
+import { consensusInspector, pipelineRole, pipelinePlan, rolePenalty, exodiaPlan, isCriticalPart } from '../assets/api.js?v=1.1.23';
 
 const pacote = readFileSync('docs/pacote-banca-vizine.md', 'utf8');
 for (const need of ['Consenso explicado', 'trigramas', 'medoide', 'outlier',
@@ -27,8 +27,19 @@ assert.equal(pipelineRole({ provider: 'watson' }), 'auditor');
 assert.equal(pipelineRole({ provider: 'deepseek', model: 'deepseek-reasoner' }), 'juiz');
 assert.equal(pipelineRole({ provider: 'chatgpt', model: 'gpt-4o' }), 'redator');
 assert.equal(pipelineRole({ provider: 'gemini', model: 'gemini-2.0-flash-lite' }), 'batedor');
-assert.deepEqual(pipelinePlan([{ provider: 'watson' }, { provider: 'gemini', model: 'gemini-2.0-flash-lite' }]),
-  { roles: ['auditor', 'batedor'], batedores: 1, redatores: 0, juizes: 0, auditores: 1 });
+const plano = pipelinePlan([{ provider: 'watson' }, { provider: 'gemini', model: 'gemini-2.0-flash-lite' }]);
+assert.deepEqual(plano.roles, ['auditor', 'batedor']);
+assert.equal(plano.auditores, 1); assert.equal(plano.batedores, 1);
+// Êxodia 5 peças: falta juiz/redator é dito, não fingido; completo só com as 5.
+assert.deepEqual(plano.exodia.faltando, ['juiz', 'redator']);
+assert.equal(plano.exodia.completo, false);
+const completo = exodiaPlan([{ provider: 'gemini' }, { provider: 'deepseek', model: 'deepseek-reasoner' },
+  { provider: 'claude' }, { provider: 'watson' }]);
+assert.equal(completo.completo, true);
+assert.deepEqual(exodiaPlan([]).faltando, ['batedor', 'juiz', 'redator', 'muralha', 'operario']);
+// Litígio detectado local vira parte crítica sem chamada extra.
+assert.ok(isCriticalPart('Звільнення за статтею 40 КЗпП, догана'));
+assert.ok(!isCriticalPart('Era uma vez um dragão na montanha.'));
 // Narrativa prefere batedor; crítica prefere redator; juiz/auditor reservados.
 assert.ok(rolePenalty({ provider: 'gemini', model: 'gemini-2.0-flash-lite' }, false)
   < rolePenalty({ provider: 'watson' }, false));

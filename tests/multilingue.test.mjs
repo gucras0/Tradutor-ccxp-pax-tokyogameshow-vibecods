@@ -64,9 +64,10 @@ const project = createProject({
           '## Village\n\n' + 'The bell rang twice at dawn. '.repeat(40)],
   pdfName: 'livro.pdf', glossary: [], pagesPerPart: 1
 });
-const base = estimateBookTranslation(project, { provider: 'groq', targetLanguage: '' });
+const base = estimateBookTranslation(project, { provider: 'nvidia', targetLanguage: '' });
 assert.ok(base.tokens.total.max > base.tokens.total.min > 0);
 assert.equal(base.costRange, null, 'preço desconhecido na tabela datada');
+assert.ok(estimateBookTranslation(project, { provider: 'groq' }).costRange.max > 0, 'groq entrou na tabela 09/12/2026');
 const semEscola = languageEstimate(base, null);
 const comEscola = languageEstimate(base); // escola removida: estimativa sem extra
 assert.equal(comEscola.tokens.total.max, semEscola.tokens.total.max);
