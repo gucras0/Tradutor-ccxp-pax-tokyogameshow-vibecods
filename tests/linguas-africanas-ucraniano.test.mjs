@@ -16,7 +16,7 @@ test('scriptNeeds: etiópico, cirílico, latin-ext, latino', () => {
 test('fonte etiópica preguiçosa e no precache completo do SW', () => {
   const c = readFileSync('assets/cdn.js', 'utf8');
   assert.match(c, /NotoSansEthiopic-Regular/);
-  assert.match(c, /scriptNeeds\(text\) === 'ethiopic'/);
+  assert.match(c, /ethiopicFont/);
   assert.match(readFileSync('sw.js', 'utf8'), /NotoSansEthiopic-Bold/);
   assert.match(readFileSync('assets/api.js', 'utf8'), /loadUnicodeFonts\(exportMarkdown\(project\)\)/);
 });

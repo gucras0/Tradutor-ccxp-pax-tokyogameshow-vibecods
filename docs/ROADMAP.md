@@ -1,3 +1,9 @@
+## Versão 1.1.12 (09/12/2026) — pilares universais conferidos
+
+- [x] **1.1.12:** fonte por script preguiçosa (índico/árabe/tailandês), varredura de entidades no QA. Pool/RTL/auto-fit/dossiê já existiam, conferidos. / Lazy per-script fonts, entity sweep; pool/RTL/auto-fit/dossier already present.
+- [ ] CJK no PDF: fonte completa pesada demais pro celular; hoje divisória ancora no código e EPUB usa fonte do leitor. Só com fonte subset leve comprovada. / CJK PDF font only with proven light subset.
+- [ ] WebGPU offline: sem ganho medido pra tradução/glossário; só retomar com medição. / WebGPU only with measured gain.
+
 ## Versão 1.1.11 (09/12/2026) — línguas africanas e ucraniano
 
 - [x] **1.1.11:** fonte etiópica preguiçosa, NFC na extração, chunking por peso de token, transliteração oficial ucraniana, fontes no precache completo. / Lazy Ethiopic font, extraction NFC, token-weighted chunking, official Ukrainian transliteration, fonts in full precache.

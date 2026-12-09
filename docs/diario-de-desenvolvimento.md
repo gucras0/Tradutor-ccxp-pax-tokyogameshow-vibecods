@@ -1,3 +1,15 @@
+## 1.1.12 — 09/12/2026 — pilares universais conferidos
+
+**Pedido (IA externa):** 5 pilares — pool de chaves, RTL/CJK/índico, varredura de entidades, auto-fit, dossiê de evidência, WebGPU offline.
+
+**Conferência:** já existiam pool heterogêneo com work-stealing/cooldown (1.1.7), RTL hebraico/árabe com margem espelhada e EPUB dir=rtl, auto-fit de fonte por página com overflow pra continuação, dossiê de evidência (auditoria.json + SHA-256 + métricas + notas, 1.1.10), fonte preguiçosa por script etiópico/cirílico/iorubá (1.1.11). Não existia: fonte índica/árabe/tailandesa (Noto Sans não cobre devanágari/bengali/tâmil/tailandês/árabe — PDF sairia sem glifo) e varredura de número/dado no QA.
+
+**Correção leve:** `scriptNeeds` reconhece devanagari/bengali/tamil/thai/arabic/cjk; `loadUnicodeFonts` baixa só a fonte do bloco presente (URLs conferidas 200); devanágari/árabe/tailandês no precache offline completo. `entityIssues` no `qaTranslation`: número/dado (2d6+2, CD, %) contado no original × tradução, sumiu ou mudou reprova e entra no reparo. CJK detectado mas fonte completa fora de propósito (pesada pro celular; divisória ancora no código, EPUB usa fonte do leitor) e WebGPU sem ganho medido — roadmap honesto, sem código fingido.
+
+**Testes:** novo `tests/pilares-universais.test.mjs` 2/2 + `ci-local`. Limite: uma fonte Unicode por PDF em texto misto de scripts; campo com PDF índico/árabe real pendente.
+
+*EN: 1.1.12 — universal pillars checked. Already present: heterogeneous key pool, RTL, per-page auto-fit, evidence dossier, lazy Ethiopic/Cyrillic/Yoruba fonts. Added: lazy Devanagari/Bengali/Tamil/Thai/Arabic fonts and entity sweep in QA (missing/changed numbers and dice fail). Heavy CJK font and WebGPU parked honestly in the roadmap.*
+
 ## 1.1.11 — 09/12/2026 — línguas africanas e ucraniano
 
 **Problema (IA externa):** WinAnsi do pdf-lib quebra cirílico/iorubá/etiópico; NFD tonal não casa glossário; token de língua de baixo recurso fragmenta e parte por caractere estoura; transliteração ucraniana oficial; glossário de preservação; fontes fora do SW offline.

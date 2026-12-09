@@ -1,3 +1,8 @@
+## 1.1.12 — 09/12/2026
+
+- **Pilares universais conferidos:** fonte preguiçosa por script (devanágari, bengali, tâmil, tailandês, árabe — além de etiópico/cirílico/iorubá); varredura de entidades no QA (número/dado do original que some reprova). Pool de chaves, RTL, auto-fit de fonte e dossiê de evidência (auditoria+hash) já existiam. CJK pesado e WebGPU offline no roadmap honesto, sem fingir.
+- EN: 1.1.12 — lazy per-script fonts (Devanagari/Bengali/Tamil/Thai/Arabic), entity sweep in QA; key pool, RTL, auto-fit and evidence dossier already existed; heavy CJK and WebGPU parked honestly in the roadmap.
+
 ## 1.1.11 — 09/12/2026
 
 - **Línguas africanas e ucraniano:** fonte etiópica (amárico/tigrínia) preguiçosa só quando o texto tem o bloco — Noto Sans já cobria cirílico e iorubá (ẹ ọ ṣ); NFC na extração do PDF; parte menor pra script que tokeniza denso (cirílico/etiópico/tonal); transliteração oficial ucraniana de nome próprio no prompt e em função testada; fontes no precache offline completo.

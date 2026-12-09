@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.11';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.11';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.11';
-import { exportDocument } from './exportar.js?v=1.1.11';
-import { splitChapters } from './audiolivro.js?v=1.1.11';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.11';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.11';
-import { srdSearchLinks } from './srd.js?v=1.1.11';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.11';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.12';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.12';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.12';
+import { exportDocument } from './exportar.js?v=1.1.12';
+import { splitChapters } from './audiolivro.js?v=1.1.12';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.12';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.12';
+import { srdSearchLinks } from './srd.js?v=1.1.12';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.12';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -321,6 +321,21 @@ export function fuzzyTermVariant(translation = '', term = '') {
   return best;
 }
 
+// Varredura de entidades: número/dado do original que some na
+// tradução é erro silencioso clássico (dano, CD, data). Conta
+// ocorrência: 2x "2d6" no original pede 2x na tradução.
+export function entityIssues(source = '', translation = '') {
+  const clean = t => String(t || '').replace(/<!--[^>]*-->/g, ' ');
+  const found = clean(source).match(/\b\d+d\d+(?:[+-]\d+)?\b|\b\d+(?:[.,]\d+)?%?\b/gi) || [];
+  const issues = [];
+  const counts = new Map();
+  for (const n of found) counts.set(n.toLowerCase(), (counts.get(n.toLowerCase()) || 0) + 1);
+  for (const [n, count] of counts) {
+    const inTranslation = (clean(translation).toLowerCase().match(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+    if (inTranslation < count) issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, ${inTranslation}x na tradução).`);
+  }
+  return issues;
+}
 export function qaTranslation(part, glossary = [], options = {}) {
   const targetLanguage = (typeof options === 'string' ? options : options.targetLanguage) || part.targetLanguage || part.target || '';
   const terms = normalizeGlossary(glossary);
@@ -351,7 +366,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
         : `Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
-  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...concordanceIssues(translation, terms));
+  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...concordanceIssues(translation, terms), ...entityIssues(source, translation));
   // Página curta (capa, título): piso proporcional ao corpo, sem o
   // marcador de página — 80 fixo reprovava tradução completa curta.
   const sourceBody = String(part.source || '').replace(/<!--[^>]*-->/g, '').trim();

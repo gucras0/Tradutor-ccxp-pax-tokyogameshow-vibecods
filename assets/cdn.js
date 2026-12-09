@@ -15,7 +15,17 @@ const CDN = {
   unicodeFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf',
   unicodeFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf',
   ethiopicFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Regular.ttf',
-  ethiopicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Bold.ttf'
+  ethiopicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Bold.ttf',
+  devanagariFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Regular.ttf',
+  devanagariFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Bold.ttf',
+  bengaliFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansBengali/NotoSansBengali-Regular.ttf',
+  bengaliFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansBengali/NotoSansBengali-Bold.ttf',
+  tamilFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansTamil/NotoSansTamil-Regular.ttf',
+  tamilFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansTamil/NotoSansTamil-Bold.ttf',
+  thaiFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansThai/NotoSansThai-Regular.ttf',
+  thaiFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansThai/NotoSansThai-Bold.ttf',
+  arabicFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansArabic/NotoSansArabic-Regular.ttf',
+  arabicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansArabic/NotoSansArabic-Bold.ttf'
 };
 const cache = new Map();
 function load(key, pick = mod => mod) {
@@ -61,15 +71,30 @@ export const tesseractPaths = () => ({
 export function scriptNeeds(text = '') {
   const t = String(text || '');
   if (/[\u1200-\u137F]/.test(t)) return 'ethiopic';
+  if (/[\u0900-\u097F]/.test(t)) return 'devanagari';
+  if (/[\u0980-\u09FF]/.test(t)) return 'bengali';
+  if (/[\u0B80-\u0BFF]/.test(t)) return 'tamil';
+  if (/[\u0E00-\u0E7F]/.test(t)) return 'thai';
+  if (/[\u0600-\u06FF\u0750-\u077F]/.test(t)) return 'arabic';
+  if (/[\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]/.test(t)) return 'cjk';
   if (/[\u0400-\u04FF]/.test(t)) return 'cyrillic';
   if (/[\u0100-\u024F\u1E00-\u1EFF]/.test(t)) return 'latin-ext';
   return 'latin';
 }
+// Fonte por script, preguiçosa: só baixa a do bloco presente.
+// CJK fica fora de propósito: fonte completa é pesada demais pro
+// celular; divisória ancora no código e EPUB usa fonte do leitor.
+const SCRIPT_FONTS = {
+  ethiopic: ['ethiopicFont', 'ethiopicFontBold'],
+  devanagari: ['devanagariFont', 'devanagariFontBold'],
+  bengali: ['bengaliFont', 'bengaliFontBold'],
+  tamil: ['tamilFont', 'tamilFontBold'],
+  thai: ['thaiFont', 'thaiFontBold'],
+  arabic: ['arabicFont', 'arabicFontBold']
+};
 export async function loadUnicodeFonts(text = '') {
-  const ethiopic = scriptNeeds(text) === 'ethiopic';
-  const [regular, bold] = await Promise.all(
-    [ethiopic ? CDN.ethiopicFont : CDN.unicodeFont,
-     ethiopic ? CDN.ethiopicFontBold : CDN.unicodeFontBold].map(cachedFont));
+  const [r, b] = SCRIPT_FONTS[scriptNeeds(text)] || ['unicodeFont', 'unicodeFontBold'];
+  const [regular, bold] = await Promise.all([CDN[r], CDN[b]].map(cachedFont));
   return { regular, bold };
 }
 export const needsUnicodeFont = (text = '') => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));
