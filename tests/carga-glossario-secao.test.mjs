@@ -1,6 +1,5 @@
 // Carga: seção Glossário de livro de regras + prosa TXT/MD (revisão do
-// Claude conferida no código local, 08/12/2026; sem o .md dele aqui,
-// implementado pela descrição). Apêndice devolvia 0 termos porque a
+// Claude conferida no código local, 08/12/2026; .md conferido depois, 1.1.3). Apêndice devolvia 0 termos porque a
 // maioria era calculada sobre o livro inteiro; prosa com vírgula virava
 // termo porque TXT/MD aceitava tudo que parseGlossary parseava.
 import assert from 'node:assert/strict';
@@ -44,4 +43,11 @@ assert.deepEqual(run('glossario.txt', 'Seasoned,Experiente\n' + 'x'.repeat(150) 
 // CSV explícito mantém termo longo (arquivo tabular é glossário declarado).
 assert.equal(run('carga.csv',
   'Termo Longo Com Muitas Palavras Aqui,Traducao Tambem Longa Com Muitas Palavras\n').length, 1);
+// Casos do .md do Claude (1.1.3): título Markdown, fim da seção, CSV longo.
+assert.deepEqual(run('regras.md', 'Prosa, com virgula aqui.\n# Glossary\nHunter,Cacador\nBeast,Fera\n'),
+  ['Hunter', 'Beast']);
+assert.deepEqual(run('regras.txt', 'Terminologia\nVampire,Vampiro\n'), ['Vampire']);
+assert.deepEqual(run('regras.txt', 'Glossário\nVampire,Vampiro\n' +
+  'Isto e prosa comum, sem termo nenhum aqui.\n'.repeat(60) + 'Smite,Ferir\n'), ['Vampire']);
+assert.equal(run('g.csv', 'Long,' + 'palavra '.repeat(30).trim() + '\n').length, 1);
 console.log('carga: seção Glossário achada, prosa TXT/MD sem termo falso OK');

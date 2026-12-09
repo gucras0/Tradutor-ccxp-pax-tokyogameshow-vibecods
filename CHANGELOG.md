@@ -1,3 +1,8 @@
+## 1.1.3 — 08/12/2026
+
+- **Conferência do .md do Claude:** título `# Glossary`/`Terminologia` abre a seção, seção fecha após prosa, CSV com definição longa entra.
+- EN: 1.1.3 — Markdown/Terminologia glossary titles, section closes after prose, long CSV definitions kept.
+
 ## 1.1.2 — 08/12/2026
 
 - **Seção Glossário da carga:** apêndice "Glossário" de livro de regras agora entrega os termos (antes devolvia 0, maioria diluída na prosa do livro); prosa TXT/MD com vírgula não vira mais termo falso; linha acima de 200 caracteres nunca é guardada.

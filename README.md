@@ -10,7 +10,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**MIT · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.2**
+**MIT · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.3**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 

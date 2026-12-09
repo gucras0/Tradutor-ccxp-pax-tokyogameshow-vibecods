@@ -1,3 +1,7 @@
+## Versão 1.1.3 (08/12/2026) — conferência do .md do Claude
+
+- [x] **1.1.3:** diferenças reais do .md aplicadas (título Markdown/Terminologia, fim de seção, CSV longo); resto já estava na 1.1.2. / Real differences applied; the rest was already in 1.1.2.
+
 # Roadmap — Tradutor de Livros RPG
 
 ## Versão 1.1.2 (08/12/2026) — seção Glossário da carga

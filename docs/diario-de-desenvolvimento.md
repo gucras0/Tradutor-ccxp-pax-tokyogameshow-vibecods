@@ -1,3 +1,12 @@
+## 1.1.3 — 08/12/2026 — conferência do .md do Claude contra a 1.1.2
+
+**Problema:** Gustavo mandou o `carga-grande-no-navegador.md` do Claude depois da 1.1.2 publicada pela descrição dele. Conferido arquivo por arquivo: o `basico.js` dele difere do nosso só no coletor de glossário e na versão.
+**Diagnóstico (reproduzido):** rodando o teste inteiro dele contra a 1.1.2, falhava em `# Glossary` (título Markdown não abria seção). Conferindo os outros casos dele: seção nunca fechava (termo-forma após 60 linhas de prosa entrava), "Terminologia" não abria seção, CSV com definição acima de 200 caracteres era descartado, e lote vazio ainda chamava `parseGlossary` (linha de 90 KB "parseada" no espião dele).
+**Decisão:** aplicar só essas diferenças, sem substituir o arquivo: título aceita `#` e Terminologia/Terminology; 40 linhas de prosa fecham a seção (contadas antes da deduplicação, prosa repetida conta); teto de 200 caracteres não vale pra CSV/TSV; lote vazio não parseia. O resto do .md já estava na 1.1.1/1.1.2 (memória em partes, apêndice, prosa sem termo falso) — nada refeito. Casos dele entraram em `tests/carga-glossario-secao.test.mjs`; o teste inteiro dele, incluindo 80 MB de prosa com heap retido < 60 MB, passa contra o código corrigido.
+**Testes:** `tests/carga-glossario-secao.test.mjs` + `ci-local` verdes. `basico.js` 60.893 bytes (teto 61.000).
+**Limite honesto:** glossário em prosa ("Termo — definição") e alinhar termos entre livro PT e EN seguem sem extração; teste de campo com os dois livros reais no Android segue pendente.
+**EN:** 1.1.3 — Claude's .md checked against 1.1.2; only the real differences applied (Markdown/Terminologia section titles, section closes after 40 prose lines, CSV long definitions kept, empty batch no longer parsed).
+
 ## 1.1.2 — 08/12/2026 — seção Glossário da carga e prosa sem termo falso
 
 **Problema:** revisão do Claude (Anthropic) sobre a carga grande, conferida no código local — não tínhamos o `.md` dele aqui, implementação pela descrição conferida, sem fingir leitura do arquivo. Memória já estava corrigida na 1.1.1; restavam dois problemas reais no coletor de glossário (`glossaryCollector` em `assets/basico.js`), reproduzidos antes da correção: (1) livro de regras em PDF com apêndice "Glossário" devolvia 0 termos, porque a maioria de linhas-termo era calculada sobre o livro inteiro e a prosa diluía o apêndice; (2) em TXT/MD, frase de prosa com vírgula virava "termo", porque o coletor aceitava tudo que `parseGlossary` parseava.
