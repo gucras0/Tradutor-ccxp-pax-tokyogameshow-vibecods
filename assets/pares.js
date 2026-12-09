@@ -3,7 +3,7 @@
 // que se repetem nos dois lados viram glossário — a tradução nova nasce
 // da tradução oficial que a pessoa já tem, sem inventar termo.
 // Tudo no aparelho; nada sai daqui além dos trechos para a IA da pessoa.
-import { segmentId, normalizeText } from './memoria.js?v=1.1.12';
+import { segmentId, normalizeText } from './memoria.js?v=1.1.13';
 
 const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
 

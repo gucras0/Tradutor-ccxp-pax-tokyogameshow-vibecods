@@ -1,3 +1,8 @@
+## 1.1.13 — 09/12/2026
+
+- **Blindagem (adendo v1.2 conferido):** checkpoint por job no IndexedDB (snapshot sem duplicar partes, legado ainda lê); imagem amostrada direto pro teto sem canvas gigante; trecho do livro cercado no prompt contra prompt injection; LaTeX mascarado e restaurado intacto; QA acusa célula de tabela, fórmula e carimbo/selo sumidos; CSP http só localhost (Ollama local).
+- EN: 1.1.13 — per-job IndexedDB checkpoint, sampled-to-cap images, fenced source against prompt injection, LaTeX masking, table-cell/formula/stamp QA, localhost-only http in CSP.
+
 ## 1.1.12 — 09/12/2026
 
 - **Pilares universais conferidos:** fonte preguiçosa por script (devanágari, bengali, tâmil, tailandês, árabe — além de etiópico/cirílico/iorubá); varredura de entidades no QA (número/dado do original que some reprova). Pool de chaves, RTL, auto-fit de fonte e dossiê de evidência (auditoria+hash) já existiam. CJK pesado e WebGPU offline no roadmap honesto, sem fingir.

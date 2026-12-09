@@ -1,3 +1,8 @@
+## Versão 1.1.13 (09/12/2026) — blindagem do adendo v1.2
+
+- [x] **1.1.13:** checkpoint por job, imagem sem OOM de canvas, cerca anti prompt-injection, LaTeX masking, QA tabela/carimbo, CSP localhost. / Per-job checkpoint, no canvas OOM, anti-injection fence, LaTeX masking, table/stamp QA, localhost CSP.
+- [ ] Campo Android: livro grande com tabela/fórmula/carimbo, fechar no meio e retomar. / Field: large book with tables/formulas/stamps, close mid-way and resume.
+
 ## Versão 1.1.12 (09/12/2026) — pilares universais conferidos
 
 - [x] **1.1.12:** fonte por script preguiçosa (índico/árabe/tailandês), varredura de entidades no QA. Pool/RTL/auto-fit/dossiê já existiam, conferidos. / Lazy per-script fonts, entity sweep; pool/RTL/auto-fit/dossier already present.
