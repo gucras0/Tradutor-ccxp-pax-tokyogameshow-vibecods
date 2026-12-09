@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;base-uri 'self';form-action 'self'">
+<title>Mesma ordem, executando · Tradutor v1.1.69</title>
+<meta name="description" content="Console de execução na ordem combinada: corpus, SRI, P2P, crypto, Anthropic, Android, MOBI, chaves, banca. Sem medição inventada.">
+<style>
+:root{--ink:#0b1020;--surface:#111827;--line:#22344f;--green2:#7ee787;--amber:#f4c542;--red:#f85149;--text:#e8f5e9;--muted:#c3d4de;--faint:#9db4c0;--grad:linear-gradient(115deg,#2ea043,#39d2c0 24%,#79c0ff 50%,#d2a8ff 74%,#f4c542);--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.55}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;color:#000;padding:12px;z-index:99}
+.nav{position:sticky;top:0;background:rgba(11,16,32,.94);border-bottom:1px solid #2ea043;padding:10px 16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:10}
+.nav b{font-family:var(--mono);color:var(--green2)}.ver{color:var(--amber);border:1px solid var(--amber);border-radius:999px;padding:2px 8px;font-size:11px}
+.nav a{color:var(--muted);text-decoration:none;padding:10px;border-radius:999px;font-family:var(--mono);font-size:12px;min-height:48px;display:inline-flex;align-items:center}
+main{max-width:1100px;margin:auto;padding:26px 16px 90px}h1{font-family:var(--mono);font-size:clamp(25px,4vw,42px)}h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);max-width:66ch}.order{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:20px 0}
+.ostep{border:1px solid var(--line);border-left:4px solid var(--oc);border-radius:14px;padding:14px;background:var(--surface);color:inherit;text-decoration:none;min-height:48px}
+.lane{border:1px solid var(--line);border-top:4px solid var(--oc);border-radius:18px;background:rgba(17,24,39,.65);padding:18px;margin:22px 0;scroll-margin-top:90px}
+.lane h2{font-family:var(--mono);color:var(--oc);margin:0 0 8px}.tag{font-family:var(--mono);font-size:11px;color:var(--amber)}
+dt{font-family:var(--mono);color:var(--green2);margin-top:10px}dd{margin:2px 0;color:var(--muted)}
+label.check{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}input[type=checkbox]{width:28px;height:28px;accent-color:#2ea043}
+textarea{width:100%;background:#05080f;color:var(--text);border:1.5px solid var(--line);border-radius:10px;padding:10px;font-family:var(--mono)}
+button{min-height:48px;border-radius:11px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);padding:10px 14px;font-weight:700;cursor:pointer}
+button.primary{background:var(--amber);color:#17243d;border:none}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.verdict{font-family:var(--mono);margin-top:10px}.ok{color:var(--green2)}.bad{color:var(--red)}
+footer{border-top:1px solid #2ea043;padding:24px;text-align:center;color:var(--faint);font-family:var(--mono);font-size:12px}footer a{color:var(--green2)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head><body>
+<a class="skip" href="#corpus">Pular para as faixas</a>
+<header class="nav"><b>tradutor@ordem:~$</b><span class="ver">v1.1.69</span><nav aria-label="Faixas" id="nav"></nav></header>
+<main>
+<p style="font-family:var(--mono);color:var(--green2)">SÓ TRADUTOR · LOCAL GRÁTIS ANTES DE APARELHO/CHAVE/DECISÃO</p>
+<h1>Mesma ordem,<br><span class="grad">executando.</span></h1>
+<p class="lede">Console reconstruído da página enviada pelo Gustavo em 09/12/2026 20:31 (truncada no chat): 9 faixas corpus → banca, fato/hipótese/critério de pronto/o que não fazer, marcadores só neste aparelho e conferência de stdout colado. Nada de medição inventada; Android/MOBI/chave/banca seguem pendentes até prova real. Fontes do sistema e CSP restritiva (sem jsdelivr).</p>
+<div class="order" id="order"></div>
+<div id="lanes"></div>
+<section class="lane" style="--oc:#f4c542" aria-labelledby="pacote-h"><h2 id="pacote-h">Pacote</h2>
+<p class="lede">Relatório do que você marcou e colou. Nada é enviado.</p>
+<div class="row"><button class="primary" id="dlMd">⬇ Relatório .md</button><button id="dlJson">⬇ Estado .json</button><button id="copyMd">Copiar relatório</button></div>
+<p class="verdict" id="toast" role="status" aria-live="polite"></p></section>
+<section class="lane" style="--oc:#f85149"><h2>Limites honestos</h2><p class="lede">Não prova Android, Kindle, CORS, chave real nem banca. Base Qwen citada 1.1.63; estado 1.1.68/1.1.69 registrado no CHANGELOG/diário. Sem linha vista ou exit code, é “não li/não medido”.</p></section>
+</main>
+<footer><a href="index.html">Tradutor</a> · <a href="contrato-ticket.html">Contrato do ticket</a> · <a href="agpl.html">Licença AGPL</a> · nada sai deste aparelho</footer>
+<script>
+"use strict";
+var LANES=[{"id": "corpus", "t": "1 corpus", "c": "#7ee787", "lote": "A · Node/local", "fato": "Contrato mínimo já existe: corpus-v2/pairs.json (3 pares com procedência) + tools/corpus-v2-validate.mjs schema fechado.", "hip": "Volume sem procedência vira verdade por acúmulo.", "pronto": "3 pares conferidos à mão passam; sem-fonte/kind=ia/duplicata reprovam.", "nao": "Não gerar corpus com IA como verdade; não usar livro restrito."}, {"id": "sri", "t": "2 SRI", "c": "#79c0ff", "lote": "B · leitura", "fato": "cdn.js:36-92 SRI sha384 confere antes de executar (1.1.68). Lacunas: foliate/transformers/kokoro/webllm versão fixada sem SRI; OCR core/tessdata sem SRI declarado.", "hip": "Versão flutuante tornaria hash impossível — aqui versão é fixa.", "pronto": "Toda URL externa com versão fixa; byte alterado não executa; lacunas declaradas.", "nao": "Não afrouxar CSP; não +esm dinâmico."}, {"id": "p2p", "t": "3 P2P", "c": "#39d2c0", "lote": "B · leitura + UX 1.1.69", "fato": "WebRTC manual sem STUN/TURN/servidor (p2p.js:37 iceServers:[]); gate de egress corrigido 1.1.68; link #p2p=/QR/copiar/tutorial 1.1.69.", "hip": "Sinalização externa seria saída de rede — não há.", "pronto": "Glossário restrito/Missão não sai; dois aparelhos reais conectam (reteste pendente).", "nao": "Não testar com glossário restrito antes do gate; não habilitar por padrão."}, {"id": "crypto", "t": "4 crypto", "c": "#d2a8ff", "lote": "C · decisão", "fato": "Existe deleção por prefixo (forensicClear) + Modo Missão nada em disco. Não é crypto-shredding.", "hip": "Chave só na aba + LMK mata o Retomar.", "pronto": "Modelo de ameaça com adversário nomeado; decisão registrada (fazer ou sair do roadmap com motivo).", "nao": "Não chamar deleção de crypto-shredding; não prometer irrecuperável."}, {"id": "anthropic", "t": "5 Anthropic", "c": "#f4c542", "lote": "C · decisão", "fato": "Caminho anthropic existe; AGPL, chave da pessoa, cerca anti-injeção, log allowlist. Formulário não lido pelo Qwen.", "hip": "O que fortalece é o verificável, sem medição nova.", "pronto": "Submetido sem métrica inventada nem promessa de fé pública.", "nao": "Não inventar uso/volume; não afirmar CORS testado."}, {"id": "android", "t": "6 Android", "c": "#f85149", "lote": "D · aparelho", "fato": "Instrumento último-suspiro existe; anti-OOM extração; teto 100MB. Reteste pendente.", "hip": "Ponto de morte pode ser fallback arrayBuffer >100MB.", "pronto": "1 arquivo >100MB modo avião: sobrevive com páginas contadas ou último suspiro nomeia etapa/heap.", "nao": "Não chave real primeiro; não afirmar OOM sem registro."}, {"id": "mobi", "t": "7 MOBI", "c": "#ff9e64", "lote": "D · mesma sessão", "fato": "Escritor PalmDB/PalmDOC/EXTH conferido exportar.js:250-473 (1.1.68). Aparelho do Gustavo.", "hip": "Risco é abrir no Kindle antigo, não gerar.", "pronto": "1 MOBI pequeno, primeira página legível no aparelho.", "nao": "Não declarar ok porque baixou; não livro gigante no teste."}, {"id": "chaves", "t": "8 chaves", "c": "#58a6ff", "lote": "E · gasto mínimo", "fato": "testProviderKey 1 chamada maxTokens 8 por família; egress qualidade.js:300-348.", "hip": "Watsonx IAM e Anthropic direct-browser são elos frágeis (hipótese).", "pronto": "1 teste por família registrado ok/status; nenhuma chave em log/ticket.", "nao": "Não traduzir livro pra testar chave; não colar chave."}, {"id": "banca", "t": "9 banca", "c": "#7ee787", "lote": "F · caso completo", "fato": "Laudo MQM + checklist auditor + hashes validar.html existem; sem score único, sem fé pública.", "hip": "Falta caso real completo conferido à mão.", "pronto": "1 caso pequeno: hashes conferem, checklist com data/faltas, limites declarados.", "nao": "Não marcar sem conferir; não prometer TPIC."}];
+var KEY='tradutor-ordem-v1',state={marks:{},outs:{}};
+try{var s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.marks)state.marks=s.marks;if(s.outs)state.outs=s.outs;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+var nav=document.getElementById('nav'),order=document.getElementById('order'),box=document.getElementById('lanes');
+LANES.forEach(function(L){
+ var a=el('a',null,L.t);a.href='#'+L.id;nav.append(a);
+ var o=el('a','ostep');o.href='#'+L.id;o.style.setProperty('--oc',L.c);
+ o.append(el('b',null,L.t),el('div',null,L.lote),el('div',null,state.marks[L.id]?'✓ marcado':'pendente'));order.append(o);
+ var sec=el('section','lane');sec.id=L.id;sec.style.setProperty('--oc',L.c);sec.setAttribute('aria-labelledby',L.id+'-h');
+ var h=el('h2',null,L.t);h.id=L.id+'-h';sec.append(h,el('span','tag',L.lote));
+ var dl=el('dl');
+ [['Fato',L.fato],['Hipótese',L.hip],['Critério de pronto',L.pronto],['O que NÃO fazer',L.nao]].forEach(function(p){dl.append(el('dt',null,p[0]),el('dd',null,p[1]));});
+ sec.append(dl);
+ var lab=el('label','check');var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!state.marks[L.id];
+ cb.addEventListener('change',function(){state.marks[L.id]=cb.checked;save();location.reload();});
+ lab.append(cb,el('span',null,'Critério provado (marcar só com evidência)'));sec.append(lab);
+ var ta=document.createElement('textarea');ta.rows=4;ta.value=state.outs[L.id]||'';ta.placeholder='Cole stdout real (ok/FALHA)…';ta.setAttribute('aria-label','stdout '+L.t);
+ ta.addEventListener('input',function(){state.outs[L.id]=ta.value;save();});
+ var btn=el('button',null,'Conferir saída');var out=el('p','verdict');out.setAttribute('aria-live','polite');
+ btn.addEventListener('click',function(){var t=ta.value,ok=(t.match(/^ok\s/gim)||[]).length,bad=(t.match(/^FALHA/gim)||[]).length;
+  out.textContent=!t.trim()?'sem saída':(bad?'✗ '+bad+' falha(s), '+ok+' ok':'✓ '+ok+' ok, 0 falha (só do texto colado)');
+  out.className='verdict '+(bad?'bad':'ok');});
+ var row=el('div','row');row.append(btn);sec.append(ta,row,out);box.append(sec);
+});
+function report(){var md='# Ordem — Tradutor v1.1.69\n\n';LANES.forEach(function(L){md+='- ['+(state.marks[L.id]?'x':' ')+'] '+L.t+' — '+L.pronto+'\n';});md+='\nLimites: Android/MOBI/chave/banca só com prova real.\n';return md;}
+function dl(name,text,type){var u=URL.createObjectURL(new Blob([text],{type:type}));var a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u)},4000);}
+document.getElementById('dlMd').onclick=function(){dl('ordem.md',report(),'text/markdown')};
+document.getElementById('dlJson').onclick=function(){dl('ordem.json',JSON.stringify(state,null,2),'application/json')};
+document.getElementById('copyMd').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(report());document.getElementById('toast').textContent='relatório copiado';};
+</script></body></html>

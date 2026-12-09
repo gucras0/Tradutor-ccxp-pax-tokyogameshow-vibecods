@@ -27,7 +27,7 @@ const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
 // ficam de fora — pesados e de rede, dito na tela.
-const SHELL = [...CORE, 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'licenca.html', 'conformidade-agpl.html', 'contrato-ticket.html', v('assets/app.css'),
+const SHELL = [...CORE, 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'licenca.html', 'conformidade-agpl.html', 'contrato-ticket.html', 'ordem.html', v('assets/app.css'),
   ...MODULES.map(name => v(`assets/${name}.js`)),
   ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
   'assets/icon-maskable-512.png', v('assets/logo-rubiks-cube-human-rights.svg'),
