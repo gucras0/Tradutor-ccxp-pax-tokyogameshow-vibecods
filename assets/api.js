@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.51';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.51';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.51';
-import { exportDocument } from './exportar.js?v=1.1.51';
-import { splitChapters } from './audiolivro.js?v=1.1.51';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.51';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.52';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.52';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.52';
+import { exportDocument } from './exportar.js?v=1.1.52';
+import { splitChapters } from './audiolivro.js?v=1.1.52';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.52';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.51';
-import { srdSearchLinks } from './srd.js?v=1.1.51';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.51';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.52';
+import { srdSearchLinks } from './srd.js?v=1.1.52';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.52';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1723,7 +1723,7 @@ function retryAfterMs(response) {
 // Uma chamada com timeout e retry: 429 e 5xx tentam de novo com espera
 // crescente (respeitando Retry-After), rede/timeout também. Erro de
 // chave (401/403) e pedido inválido não repetem — repetir só gasta.
-async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry }) {
+async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry, onAttempt }) {
   let lastError;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
@@ -1732,6 +1732,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
     signal?.addEventListener?.('abort', onAbort, { once: true });
     const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
+      onAttempt?.(attempt); // log ANTES do fetch, toda tentativa
       const response = await fetchImpl(url, { ...init, signal: controller.signal });
       if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
         const wait = Math.min(30000, Math.max(retryAfterMs(response), retryDelayMs * 2 ** attempt));
@@ -1747,7 +1748,9 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
         timedOut ? `${networkMessage} (tempo esgotado: ${Math.round(timeoutMs / 1000)}s sem resposta).` : networkMessage,
         { code: timedOut ? 'timeout' : 'network', retryable: true });
       if (attempt >= maxRetries || (timedOut && attempt >= 1)) throw lastError; // timeout: 1 repetição, não 3x120s parado
-      await abortableSleep(Math.min(30000, retryDelayMs * 2 ** attempt), signal, sleepImpl);
+      const waitMs = Math.min(30000, retryDelayMs * 2 ** attempt);
+      onRetry?.({ waitMs, status: 0, attempt: attempt + 1, code: lastError.code }); // retry de rede/timeout também loga (campo: dormia calado)
+      await abortableSleep(waitMs, signal, sleepImpl);
     } finally {
       if (timer) clearTimeout(timer);
       signal?.removeEventListener?.('abort', onAbort);
@@ -1872,37 +1875,87 @@ export async function readSseStream(response, kind, onToken, signal) {
 export async function translateWithProvider(options = {}) {
   if (options._apiLogged) return translateWithProviderInner(options);
   const started = Date.now();
-  const meta = { provider: options.provider || '',
-    model: options.model || AI_PROVIDERS[options.provider]?.defaultModel || '',
-    poolIndex: options.poolIndex ?? null };
+  const promptChars = String(options.prompt || '').length;
+  // 1.1.52 campo: retry travado 150-180s sem linha de API e sem
+  // saber qual API/token. Log ANTES do fetch (dispatch), heartbeat
+  // a cada 10s por chamada em voo, deadline de 120s sem 1º token
+  // (TTFT) que aborta e gira pra reserva, erro no log unificado.
+  const meta = { provider: options.provider || 'desconhecida',
+    model: options.model || AI_PROVIDERS[options.provider]?.defaultModel || 'desconhecido',
+    poolIndex: options.poolIndex ?? (options.apiKey ? 0 : null),
+    part: options.part ?? null, total: options.total ?? null };
   const emit = (kind, extra = {}) => { try { options.onApiEvent?.({ kind, ...meta, ...extra }); } catch {} };
-  emit('api-start', { promptTokens: Math.round(String(options.prompt || '').length / 4) });
-  let chunks = 0, chars = 0, ttft = null, lastStreamLog = 0;
+  const dispatch = attempt => emit('api-dispatch', { attempt,
+    chars: promptChars, promptChars, promptTokens: Math.round(promptChars / 4),
+    reserves: (options.alternates || []).length + (options.alternate ? 1 : 0) });
+  dispatch(1);
+  emit('api-start', { chars: promptChars, promptChars, promptTokens: Math.round(promptChars / 4) });
+  let chunks = 0, chars = 0, ttft = null, lastStreamLog = 0, lastTokenAt = 0;
   const onToken = typeof options.onToken === 'function' ? (delta, text) => {
-    chunks++; chars = String(text || '').length;
+    chunks++; chars = String(text || '').length; lastTokenAt = Date.now();
     if (ttft == null) { ttft = Date.now() - started; emit('api-ttft', { ms: ttft }); }
     if (Date.now() - lastStreamLog >= 3000) { lastStreamLog = Date.now();
       emit('api-stream', { chunks, tokens: Math.round(chars / 4) }); }
     options.onToken(delta, text);
   } : options.onToken;
-  const onRetry = r => { emit('api-retry', { status: r.status, waitMs: r.waitMs, attempt: r.attempt });
+  const onRetry = r => { emit('api-retry', { status: r.status || 0, waitMs: r.waitMs,
+      attempt: r.attempt, code: r.code || (r.status === 429 ? 'rate-limit' : 'server'),
+      what: r.code === 'timeout' ? 'tempo esgotado, tentando de novo'
+        : r.code === 'network' ? 'rede falhou, tentando de novo' : '' });
     options.onRetry?.(r); };
+  const onAttempt = attempt => { if (attempt > 0) dispatch(attempt + 1);
+    options.onAttempt?.(attempt); };
+  // Com reserva, heartbeat/deadline são de cada chave (wrapper
+  // recursivo): o externo só anuncia a cadeia, senão o deadline de
+  // 120s do externo mataria a reserva que acabou de girar.
+  const chained = (options.alternates || []).length + (options.alternate ? 1 : 0) > 0;
+  const heartbeatMs = chained ? 0 : (options.heartbeatMs ?? 10000);
+  const heartbeat = heartbeatMs > 0 ? setInterval(() => {
+    emit('api-waiting', { seconds: Math.round((Date.now() - started) / 1000),
+      chunks, what: ttft == null ? 'sem primeiro token ainda'
+        : `streaming, último token há ${Math.round((Date.now() - lastTokenAt) / 1000)}s` });
+  }, heartbeatMs) : null;
+  // Deadline sem TTFT: cobre headers E corpo travado (fetchWithRetry
+  // só cronometrava até os headers; json()/SSE travado era eterno).
+  const ttftTimeoutMs = chained ? 0 : (options.ttftTimeoutMs ?? options.timeoutMs ?? 120000);
+  const controller = new AbortController();
+  const onOuterAbort = () => controller.abort();
+  if (options.signal?.aborted) controller.abort();
+  else options.signal?.addEventListener?.('abort', onOuterAbort, { once: true });
+  let deadlineTimer = null;
   try {
-    // Parar tem que parar JÁ (campo: 524s): fetch recebe o abort, mas
-    // corpo JSON/SSE travado pode nunca rejeitar — corrida com o sinal
-    // destrava a tela na hora; a chamada abandonada morre pelo abort.
-    const inner = translateWithProviderInner({ ...options, _apiLogged: true, onToken, onRetry });
+    const inner = translateWithProviderInner({ ...options, _apiLogged: true,
+      onToken, onRetry, onAttempt, signal: controller.signal });
     inner.catch(() => {});
-    const out = options.signal ? await Promise.race([inner, new Promise((_, reject) => {
-      if (options.signal.aborted) reject(providerError('Chamada cancelada.', { code: 'aborted' }));
-      else options.signal.addEventListener('abort',
+    const deadline = ttftTimeoutMs > 0 ? new Promise((_, reject) => {
+      deadlineTimer = setTimeout(() => {
+        if (ttft != null) return; // já respondeu: streaming segue
+        const secs = Math.round(ttftTimeoutMs / 1000);
+        emit('api-timeout', { seconds: secs, code: 'timeout',
+          what: `sem primeiro token em ${secs}s — abortando e girando pra reserva se houver` });
+        controller.abort();
+        reject(providerError(
+          `${meta.provider}/${meta.model} (chave #${(meta.poolIndex ?? 0) + 1}) não mandou o primeiro token em ${secs}s. Abortado pra girar pra reserva ou parar sem travar; o pronto está guardado.`,
+          { code: 'timeout', retryable: true }));
+      }, ttftTimeoutMs);
+    }) : null;
+    const aborted = new Promise((_, reject) => {
+      if (options.signal?.aborted) reject(providerError('Chamada cancelada.', { code: 'aborted' }));
+      else options.signal?.addEventListener?.('abort',
         () => reject(providerError('Chamada cancelada.', { code: 'aborted' })), { once: true });
-    })]) : await inner;
-    emit('api-done', { ms: Date.now() - started, tokens: Math.round(String(out || '').length / 4), chunks });
+    });
+    const out = await Promise.race([inner, aborted, ...(deadline ? [deadline] : [])]);
+    if (!chained) emit('api-done', { ms: Date.now() - started, tokens: Math.round(String(out || '').length / 4), chunks });
     return out;
   } catch (error) {
-    emit('api-error', { ms: Date.now() - started, status: error?.status || 0, code: error?.code || 'error' });
+    if (!chained) emit('api-error', { ms: Date.now() - started, status: error?.status || 0,
+      code: error?.code || 'error',
+      what: String(error?.message || error || '').slice(0, 200) });
     throw error;
+  } finally {
+    if (heartbeat) clearInterval(heartbeat);
+    if (deadlineTimer) clearTimeout(deadlineTimer);
+    options.signal?.removeEventListener?.('abort', onOuterAbort);
   }
 }
 async function translateWithProviderInner(options = {}) {
@@ -1915,7 +1968,7 @@ async function translateWithProviderInner(options = {}) {
   const reserves = [...(options.alternates || []), ...(options.alternate ? [options.alternate] : [])]
     .filter(a => a?.provider);
   if (reserves.length) {
-    try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // com reserva, 429 gira já, sem dormir na mesma chave
+    try { return await translateWithProvider({ ...options, _apiLogged: false, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // _apiLogged:false: primária também loga dispatch/heartbeat/deadline (campo 1.1.52) // com reserva, 429 gira já, sem dormir na mesma chave
     catch (error) {
       if (error && typeof error === 'object' && error.failedPoolIndex == null && options.poolIndex != null) error.failedPoolIndex = options.poolIndex; // Q-046
       if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500) && !error?.retryable) throw error; // Q-029: rede/timeout (retryable) também gira pra reserva; com reserva maxRetries=0, sem girar era pior que 1 chave só
@@ -1947,7 +2000,7 @@ async function translateWithProviderInner(options = {}) {
   const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
     ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
   const egress = egressMeta || { restricted, localOnly };
-  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry };
+  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt };
   const fail = async (response, message) => {
     if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true, retryAfterMs: retryAfterMs(response) });
     throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : response.status >= 500 ? 'server' : 'http', retryable: response.status >= 500, retryAfterMs: retryAfterMs(response) }); // 5xx gira pra reserva

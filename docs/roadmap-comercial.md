@@ -233,3 +233,4 @@ SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*
 - **1.1.49:** guia de arquivos leve→pesado + tutoriais em todas as opções (acessibilidade) + estado GitHub visível honesto. Reteste Android pendente.
 - **1.1.50:** ETA real, barra honesta, log hacker por fetch, Parar que para + watchdog, auto-referência, Botão do folgado v1 (molde seguro). Reteste Android pendente.
 - **1.1.51:** ticket Contribua consertado (abre/fecha/envia/copia), log unificado progresso+fetch+etapa+erros sanitizado na caixa e no ticket, diálogo da carga escaneada simples, Avançado explicado + tutoriais Google (AI Studio sem cartão, GitHub com Google). Reteste Android pendente.
+- **1.1.52:** retry travado resolvido: despacho logado antes do fetch (API/modelo/chave/parte/chars), heartbeat 10s, timeout 120s sem 1º token gira pra reserva, erro no log/ticket. Reteste Android pendente.

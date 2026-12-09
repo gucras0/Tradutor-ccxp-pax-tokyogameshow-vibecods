@@ -1,3 +1,7 @@
+## Versão 1.1.52 (09/12/2026) — retry travado: dispatch prévio/heartbeat 10s/timeout TTFT 120s gira reserva
+- [x] **1.1.52:** log antes do fetch (provedor/modelo/chave #/parte/chars/~tokens, desconhecido dito), heartbeat 10s por chamada em voo, retry rede/timeout loga espera+despacho por tentativa, deadline 120s sem 1º token aborta corpo travado e gira pra reserva, erro no log unificado+ticket sanitizado. Causa-raiz: primária com reserva pulava wrapper de log (`_apiLogged`) e timeout só até headers. / Pre-fetch dispatch, 10s heartbeat, 120s no-TTFT rotate; field retest pending.
+- [ ] Campo Android: chamada travada girando no aparelho — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.51 (09/12/2026) — ticket consertado/log unificado/carga escaneada simples/Avançado explicado
 - [x] **1.1.51:** modal Contribua abre/fecha/envia/copia de verdade (causa-raiz: diálogo sem cor + build/canvas antes do showModal + copiar falso), log único progresso+fetch+etapa+erros (buffer 300, allowlist, sanitizado com teto na caixa e no ticket, sem chave/livro/arquivo), diálogo da referência escaneada em linguagem simples com botão principal "Continuar sem esses termos" e detalhes recolhidos pt/en, Avançado explicado simples + tutoriais Google (AI Studio grátis sem cartão AIza/AQ.; GitHub com login Google) com links. / Ticket fixed, unified log, plain scanned dialog, Advanced + Google tutorials; field retest pending.
 - [ ] Campo Android: ticket/log/diálogo/Avançado no aparelho — não validado sem reteste. / Field pending.

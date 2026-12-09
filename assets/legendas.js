@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=1.1.51';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=1.1.51';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=1.1.52';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=1.1.52';
 export {visibleLength};
 
-import { isSubtitleFile } from './tipos.js?v=1.1.51';
+import { isSubtitleFile } from './tipos.js?v=1.1.52';
 export { isSubtitleFile };
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;
@@ -131,7 +131,7 @@ export async function makeSubtitles(files, options = {}) {
       const prompt = `Traduza estas falas de legenda de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}. Fala curta de legenda: no máximo ~42 caracteres por linha, até 2 linhas por fala, natural e fácil de ler no tempo da cena. Se o destino for hebraico/RTL, escreva em ordem lógica, sem marcas de direção. ${options.sworn ? 'MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; número/data/nome conferidos; erro do original mantido com [sic]; termo do glossário obrigatório. ' : ''}Mantenha nomes consistentes${glossaryText ? `. Glossário: ${glossaryText}` : ''}. NÃO traduza nem remova tags como <i>, </i>, {\\an8}; mantenha-as no mesmo lugar. Se houver nome de falante no início, mantenha. Contexto das falas anteriores (não traduza, só contexto): ${JSON.stringify(context)}. Responda SÓ um JSON array de strings com exatamente ${slice.length} itens, mesma ordem.\n${JSON.stringify(slice.map(c => c.text))}`;
       let translated = null;
       try {
-        const raw = await translateWithProvider({...options, prompt});
+        const raw = await translateWithProvider({...options, prompt, part: batch + 1, total: totalBatches});
         translated = parseTranslationBatch(raw, slice.length);
       } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e; translated = null; }
       slice.forEach((cue, i) => {

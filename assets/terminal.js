@@ -56,13 +56,16 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'job': return `${t} ▶ ${String(d.label || '').slice(0, 60)}`;
     case 'finish': return `${t} ■ ${en ? 'finished' : 'terminou'}${d.ms != null ? ` (${Math.round(d.ms / 1000)}s)` : ''}`;
     case 'stopped': return `${t} ■ ${en ? 'stopped — finished parts are saved, resume continues' : 'parado — pronto guardado, Retomar continua'}`;
-    case 'api-start': return `${t} ⇢ fetch ${part} ${who || 'AI'}${key ? ' · ' + key : ''} · ~${d.promptTokens ?? '?'} tokens ${en ? 'sent (text not logged)' : 'enviados (texto não vai pro log)'}`;
+    case 'api-dispatch': return `${t} ⇢ ${en ? 'dispatch' : 'despacho'} ${part} ${who || (en ? 'unknown API' : 'API desconhecida')}${key ? ' · ' + key : ''} · ${d.chars ?? d.promptChars ?? '?'} chars · ~${d.promptTokens ?? '?'} tokens${d.attempt > 1 ? ` · ${en ? 'try' : 'tentativa'} ${d.attempt}` : ''}${d.reserves ? ` · ${d.reserves} ${en ? 'reserve key(s)' : 'chave(s) reserva'}` : ''}`;
+    case 'api-start': return `${t} ⇢ fetch ${part} ${who || 'AI'}${key ? ' · ' + key : ''} · ${d.chars ?? '?'} chars · ~${d.promptTokens ?? '?'} tokens ${en ? 'sent (text not logged)' : 'enviados (texto não vai pro log)'}`;
+    case 'api-waiting': return `${t} ⏳ fetch ${part} ${who || 'AI'}${key ? ' · ' + key : ''} · ${en ? 'waiting' : 'esperando'} ${d.seconds ?? '?'}s${d.what ? ' · ' + sanitizeLogText(String(d.what)).slice(0, 80) : ''}`;
+    case 'api-timeout': return `${t} ✗ fetch ${part} ${who || 'AI'}${key ? ' · ' + key : ''} · ${en ? 'no first token in' : 'sem primeiro token em'} ${d.seconds ?? 120}s — ${en ? 'aborting, rotating to reserve if any' : 'abortando, girando pra reserva se houver'}`;
     case 'api-ttft': return `${t} ⚡ fetch ${part} TTFT ${Math.round(d.ms)}ms · ${who}${key ? ' · ' + key : ''}`;
     case 'api-stream': return `${t} … fetch ${part} ${d.chunks} chunks · ~${d.tokens} tokens · ${who}${key ? ' · ' + key : ''}`;
-    case 'api-retry': return `${t} ↻ fetch ${part} HTTP ${d.status ?? '?'}${d.status === 429 ? ' (rate limit)' : ''} · ${en ? 'retry in' : 'tenta de novo em'} ${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'}) · ${who}${key ? ' · ' + key : ''}`;
+    case 'api-retry': return `${t} ↻ fetch ${part} ${d.status ? 'HTTP ' + d.status : cleanName(d.code) || 'retry'}${d.status === 429 ? ' (rate limit)' : ''} · ${en ? 'retry in' : 'tenta de novo em'} ${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'}) · ${who}${key ? ' · ' + key : ''}`;
     case 'api-done': return `${t} ✓ fetch ${part} ${en ? 'done' : 'respondeu'} ${Math.round(d.ms)}ms · ~${d.tokens ?? '?'} tokens · ${who}${key ? ' · ' + key : ''}`;
-    case 'api-error': return `${t} ✗ fetch ${part} ${d.status ? 'HTTP ' + d.status + ' ' : ''}${cleanName(d.code) || 'error'} · ${Math.round(d.ms || 0)}ms · ${who}${key ? ' · ' + key : ''}`;
-    case 'watchdog': return `${t} ⚠ ${part} ${en ? 'waiting' : 'esperando'} ${d.seconds}s (>180s) · ${who}${key ? ' · ' + key : ''} — ${en ? 'tap Stop, then Resume to rotate key/provider' : 'toca Parar e depois Retomar pra girar chave/provedor'}`;
+    case 'api-error': return `${t} ✗ fetch ${part} ${d.status ? 'HTTP ' + d.status + ' ' : ''}${cleanName(d.code) || 'error'} · ${Math.round(d.ms || 0)}ms · ${who}${key ? ' · ' + key : ''}${d.what ? ' · ' + sanitizeLogText(String(d.what)).slice(0, 140) : ''}`;
+    case 'watchdog': return `${t} ⚠ ${part} ${en ? 'waiting' : 'esperando'} ${d.seconds}s (>120s) · ${who}${key ? ' · ' + key : ''} — ${en ? 'tap Stop, then Resume to rotate key/provider' : 'toca Parar e depois Retomar pra girar chave/provedor'}`;
     case 'stage': return `${t} ▸ ${en ? 'stage' : 'etapa'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
@@ -90,7 +93,7 @@ export function sanitizeLogText(text = '') {
 // tem teto por linha. A caixa de log e o ticket leem DESTE buffer.
 export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
-  'waitMs','seconds','issues','parts','poolIndex','promptTokens'];
+  'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves'];
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
