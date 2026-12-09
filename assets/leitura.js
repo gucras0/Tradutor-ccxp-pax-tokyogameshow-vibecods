@@ -4,7 +4,7 @@
 // baixar e compartilhar o arquivo ela mesma.
 export const PROJECT_FORMAT='tradutor-projeto-v1';
 export const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
-export const escapeHtml=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export const escapeHtml=s=>String(s||'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clean=t=>String(t||'').replace(/<!--\s*página\s*\d+\s*-->/gi,'').replace(/^#{1,6}\s+/gm,'').trim();
 export const paragraphs=t=>clean(t).split(/\n\s*\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
 export const sentences=t=>clean(t).replace(/\s+/g,' ').match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g)?.map(s=>s.trim()).filter(Boolean)||[];

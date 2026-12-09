@@ -1,3 +1,8 @@
+## 1.1.5 — 08/12/2026
+
+- **Nota de termo sem equivalente + EPUB sem caractere de controle:** termo sem equivalente consagrado (ex.: fumble) sai com nota curta identificada inline `[N. do T.: ...]`, sem inventar tradução nem deixar em inglês calado; caractere de controle do PDF não quebra mais EPUB/DOCX. Computação quântica conferida e estacionada no roadmap: no navegador é só simulador clássico, sem ganho medido pra tradução.
+- EN: 1.1.5 — identified inline translator's note for terms with no established equivalent; XML-invalid control chars stripped from EPUB/DOCX; quantum computing checked and parked (browser = classical simulator, no measured gain).
+
 ## 1.1.4 — 08/12/2026
 
 - **Glossário em prosa da carga:** seção Glossary/Glossário/Lexicon com "termo: definição" / "term — definition" agora extrai as entradas; par PT×EN quando o parêntese traz o outro idioma; glossários monolíngues PT e EN alinhados pela definição, sem par inventado.

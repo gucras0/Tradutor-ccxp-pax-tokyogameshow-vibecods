@@ -1,8 +1,8 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.4';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.4';
+import { createZip } from './zip.js?v=1.1.5';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.5';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -24,7 +24,13 @@ export const EXPORT_FORMATS = [
   { id: 'txt', label: 'TXT (texto puro)', ext: 'txt', mime: 'text/plain;charset=utf-8' }
 ];
 
-export const escapeXml = text => String(text ?? '')
+// Caractere de controle vindo do PDF (\u0000-\u0008, \u000B, \u000C,
+// \u000E-\u001F, \uFFFE/\uFFFF, surrogate solto) é inválido em XML 1.0:
+// sem tirar, EPUB/DOCX/NCX/OPF quebram no leitor estrito. Mesmo
+// saneamento de diagramas.js/qualidade.js, aqui na saída.
+export const escapeXml = text => String(text ?? '').normalize('NFC')
+  .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
+  .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 

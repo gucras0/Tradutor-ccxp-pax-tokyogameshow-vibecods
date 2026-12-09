@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.4';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.4';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.4';
-import { exportDocument } from './exportar.js?v=1.1.4';
-import { splitChapters } from './audiolivro.js?v=1.1.4';
-import { AI_PROVIDERS } from './providers.js?v=1.1.4';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.4';
-import { srdSearchLinks } from './srd.js?v=1.1.4';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.4';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.5';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.5';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.5';
+import { exportDocument } from './exportar.js?v=1.1.5';
+import { splitChapters } from './audiolivro.js?v=1.1.5';
+import { AI_PROVIDERS } from './providers.js?v=1.1.5';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.5';
+import { srdSearchLinks } from './srd.js?v=1.1.5';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.5';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -221,7 +221,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
-  return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem fonte fica provisório e marcado. Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${part.source}`;
+  return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé. Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
 
 // Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
@@ -881,7 +881,8 @@ export function englishResidueIssues(text = '', targetLanguage = '') {
     .filter(([pattern]) => pattern.test(target)).flatMap(([, words]) => words));
   const words = ['the', 'and', 'with', 'from', 'this', 'that', 'when', 'your', 'you', 'are', 'for', 'not', 'damage', 'armor', 'weapon']
     .filter(word => !native.has(word));
-  const found = words.filter(word => new RegExp(`\\b${word}\\b`, 'i').test(text));
+  const semNota = String(text).replace(/\[N\. do T\.:[^\]]*\]/gi, ' ');
+  const found = words.filter(word => new RegExp(`\\b${word}\\b`, 'i').test(semNota));
   return found.length ? [`Possível resíduo em inglês: ${found.join(', ')}.`] : [];
 }
 
@@ -1294,7 +1295,7 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum termo do glossário neste trecho.';
-  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${part.source}\n\nTradução atual:\n${part.translation}`;
+  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${part.source}\n\nTradução atual:\n${part.translation}`;
 }
 
 // Estimativa de custo em faixa, nunca número fingido de exato.

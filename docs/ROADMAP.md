@@ -1,3 +1,9 @@
+## Versão 1.1.5 (08/12/2026) — nota de termo, controle XML e quântica estacionada
+
+- [x] **1.1.5:** nota `[N. do T.: ...]` pra termo sem equivalente; EPUB/DOCX sem caractere de controle inválido em XML. / Translator's note for no-equivalent terms; XML-invalid control chars stripped.
+- [ ] Computação quântica: estacionada. No navegador é simulador clássico (Quirk/Cirq/QVM); hardware real do Google é acesso restrito, sem cliente JS, exigiria backend. Só retomar com ganho real medido pra tradução/glossário. / Quantum parked until a measured gain exists.
+- [ ] Índice paralelo de notas `[NT-01]` + apêndice (sugestão da IA do Google): só se a nota inline se mostrar insuficiente em campo. / Parallel notes index only if inline notes prove insufficient.
+
 ## Versão 1.1.4 (08/12/2026) — glossário em prosa
 
 - [x] **1.1.4:** glossário em prosa mapeado nos livros reais e extraído na carga; alinhamento PT×EN pela definição. / Prose glossary mapped from real books and extracted; PT×EN alignment by definition.
