@@ -1,5 +1,7 @@
 ## 1.1.66 — 09/12/2026
 
+- Página `contrato-ticket.html` publicada (HTML do Gustavo, CSP/fontes do sistema, golden 5bd72fa4 exit 0), linkada das páginas AGPL e no pré-cache offline. Index sem link: teto de 10.600 bytes (10.596). EN: ticket-contract page published.
+
 - Contrato do ticket (proposta Qwen, verificada no código real): `tests/ticket-contract.mjs` seed fixa, relógio congelado, fetch proibido, determinismo, cerca de sanitização, gate de prévia e golden lido à mão (`tests/ticket.golden.txt`, sha256 5bd72fa4…). Import headless resolve mesmo com `?v=`; zero token/rede/issue. EN: ticket contract test, deterministic golden, preview gate proven.
 
 - **Defeito da máquina de treino corrigido:** `id="copySnippet"` estava duplicado em `agpl.html`/`licenca.html` — o botão do snippet do rodapé estava morto e o primeiro acumulava dois handlers. Segundo botão vira `copySnippetRodape` com handler próprio; os dois copiam. `conformidade-agpl.html` conferido sem duplicado. Teste novo varre id duplicado nas três páginas AGPL. Reteste Android pendente.

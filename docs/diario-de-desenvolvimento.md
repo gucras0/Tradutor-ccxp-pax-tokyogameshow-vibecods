@@ -1678,3 +1678,7 @@ Problema: a máquina de treino/teste de página achou defeito genuíno nas pági
 ## 09/12/2026 — contrato do ticket (Qwen)
 
 Problema: máquina de treino sem contrato gera ticket falso. Decisão: teste Node seed fixa/relógio congelado/fetch proibido, determinismo byte a byte, invariantes de sanitização, gate previewed=false lança, golden lido manualmente (chave vira [chave], arquivo vira [arquivo]). Verificado contra 1.1.66: exports/assinaturas conferem, import ?v= resolve no Node, nenhum shim, nenhuma linha de produção alterada. Limites: não prova Android/rede/render; lastBreath fora (now não injetável).
+
+## 09/12/2026 — contrato-ticket.html publicada
+
+Página do Gustavo recuperada exata do chat (md5 conferido), adaptações CSP/sem fonte externa/1.1.66/golden aceito. Link nas páginas AGPL + SW precache; index 10.596/10.600 sem espaço. Junto do tests/ticket-contract.mjs.

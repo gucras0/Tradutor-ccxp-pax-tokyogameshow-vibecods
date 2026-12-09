@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;base-uri 'self';form-action 'self'">
+<title>Contrato do ticket · máquina de treino do Tradutor</title>
+<meta name="description" content="Contrato do ticket da máquina de treino: cerca real de sanitização, teste de contrato em Node, conferência de saída e critério de pronto. Sem navegador, sem rede, sem token.">
+<style>
+:root{
+  --ink:#0b1020;--ink2:#05080f;--surface:#111827;--surface2:#0f1a2e;--overlay:#16233a;
+  --line:#20365a;--green:#2ea043;--green2:#7ee787;--cyan:#39d2c0;--blue:#79c0ff;
+  --magenta:#d2a8ff;--amber:#f4c542;--red:#f85149;--warn:#d29922;--info:#58a6ff;
+  --paper:#f5efe0;--paper2:#efe6d2;--ink-on-paper:#231a08;--muted-on-paper:#5b4a1f;
+  --text:#e8f5e9;--muted:#9db4c0;--faint:#6b8299;
+  --grad:linear-gradient(115deg,#2ea043 0%,#39d2c0 32%,#79c0ff 64%,#d2a8ff 100%);
+  --grad-warm:linear-gradient(115deg,#f4c542,#f85149 58%,#d2a8ff);
+  --shadow:0 24px 70px rgba(0,0,0,.5);
+  --nav-h:64px;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --sans:'Space Grotesk',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --accent:#7ee787;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
+::selection{background:var(--green);color:#04140a}
+*{scrollbar-width:thin;scrollbar-color:var(--green) var(--ink2)}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:var(--ink2)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--green),var(--cyan),var(--blue));border-radius:9px;border:2px solid var(--ink2)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--amber),var(--magenta))}
+a{color:var(--green2)}
+button{font-family:inherit;cursor:pointer}
+textarea,input[type=text]{font-family:var(--mono);color:var(--text);background:var(--ink2);border:1.5px solid var(--green);border-radius:12px;padding:12px;font-size:13px;outline:none;width:100%;transition:border-color .2s,box-shadow .2s;resize:vertical}
+textarea:focus,input[type=text]:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(126,231,135,.18)}
+.bg{position:fixed;inset:0;z-index:-3;background:
+  radial-gradient(1100px 680px at 8% -12%,rgba(46,160,67,.26),transparent 62%),
+  radial-gradient(950px 620px at 94% 4%,rgba(121,192,255,.16),transparent 60%),
+  radial-gradient(900px 720px at 56% 112%,rgba(210,168,255,.15),transparent 62%),
+  linear-gradient(180deg,#0b1020,#0a1120 46%,#07101d)}
+.bg::after{content:"";position:absolute;inset:0;opacity:.05;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
+.aurora{position:fixed;z-index:-2;border-radius:50%;filter:blur(78px);opacity:.36;pointer-events:none;animation:drift 24s ease-in-out infinite alternate}
+.aurora.a{width:440px;height:440px;left:-130px;top:120px;background:radial-gradient(circle,#2ea043,transparent 70%)}
+.aurora.b{width:400px;height:400px;right:-110px;top:380px;background:radial-gradient(circle,#79c0ff,transparent 70%);animation-delay:-9s}
+.aurora.c{width:360px;height:360px;left:44%;bottom:-150px;background:radial-gradient(circle,#d2a8ff,transparent 70%);animation-delay:-15s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(44px,-32px,0) scale(1.13)}}
+#scrollProgress{position:fixed;top:var(--nav-h);left:0;height:3px;width:0;background:var(--grad);z-index:61;transition:width .1s linear}
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:60;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(11,16,32,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--green)}
+.brand{font-family:var(--mono);font-weight:700;color:var(--green2);white-space:nowrap;display:flex;align-items:center;gap:9px;font-size:13.5px}
+.brand .dot{width:11px;height:11px;border-radius:50%;background:var(--grad);box-shadow:0 0 16px var(--green2)}
+.brand .ver{font-size:10px;color:var(--amber);border:1px solid rgba(244,197,66,.5);border-radius:999px;padding:2px 7px}
+.nav nav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:12.5px;font-weight:600;padding:7px 11px;border-radius:999px;border:1px solid transparent;white-space:nowrap;transition:.2s}
+.nav nav a:hover{color:var(--text);border-color:var(--line)}
+.nav nav a.active{color:#04140a;background:var(--grad);font-weight:700}
+.nav .spacer{flex:1}
+.btn{border:1.5px solid var(--green);background:var(--surface);color:var(--text);border-radius:12px;padding:9px 14px;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;gap:8px;transition:.2s;min-height:40px;text-decoration:none}
+.btn:hover{border-color:var(--green2);transform:translateY(-1px)}
+.btn.primary{background:var(--amber);color:#17243d;border:none}
+.btn.primary:hover{background:#ffd75e}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 11px;min-height:34px;font-size:11.5px;border-radius:9px}
+main{max-width:1080px;margin:0 auto;padding:calc(var(--nav-h) + 30px) 18px 90px}
+section{scroll-margin-top:calc(var(--nav-h) + 18px);margin-bottom:64px}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease;transition-delay:var(--d,0s)}
+.reveal.in{opacity:1;transform:none}
+.kicker{font-family:var(--mono);color:var(--accent);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
+h1{font-family:var(--mono);font-size:clamp(26px,4.6vw,48px);line-height:1.1;margin:0 0 14px;font-weight:700;letter-spacing:-.01em}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);font-size:16px;max-width:62ch;margin:0 0 20px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.pill{font-family:var(--mono);font-size:10.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(17,24,39,.72);white-space:nowrap}
+.pill.green{border-color:rgba(126,231,135,.5);color:var(--green2)}
+.pill.amber{border-color:rgba(244,197,66,.5);color:var(--amber)}
+.pill.blue{border-color:rgba(121,192,255,.5);color:var(--blue)}
+.pill.magenta{border-color:rgba(210,168,255,.5);color:var(--magenta)}
+.pill.red{border-color:rgba(248,81,73,.5);color:var(--red)}
+h2.sec{font-family:var(--mono);font-size:22px;margin:0 0 8px;display:flex;align-items:center;gap:11px}
+h2.sec .bar{width:26px;height:5px;border-radius:3px;background:var(--grad);flex:none}
+.sec-sub{color:var(--muted);font-size:13.5px;margin:0 0 20px;max-width:74ch}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;align-items:stretch;margin-bottom:30px}
+.vm{background:linear-gradient(165deg,var(--surface),var(--surface2));border:1px solid var(--green);border-radius:18px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.vm-bar{display:flex;gap:8px;align-items:center;background:var(--surface);padding:10px 14px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--green2)}
+.vm-dot{width:11px;height:11px;border-radius:50%;flex:none}
+.vm-dot.r{background:var(--red)}.vm-dot.y{background:var(--amber)}.vm-dot.g{background:var(--green)}
+.vm-bar .t{flex:1;text-align:right;color:var(--faint)}
+.vm-body{padding:16px;font-family:var(--mono);font-size:12px;line-height:1.75;color:var(--green2)}
+.vm-body .dim{color:var(--faint)}
+.vm-body .warn{color:var(--amber)}
+.vm-body b{color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;background:linear-gradient(165deg,var(--surface),rgba(15,26,46,.5));transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--green2)}
+.card .ico{font-size:20px;margin-bottom:9px;display:block}
+.card b{display:block;font-size:13.5px;margin-bottom:6px}
+.card span{color:var(--muted);font-size:12.5px}
+.card .anchor{display:block;margin-top:9px;font-family:var(--mono);font-size:10.5px;color:var(--blue)}
+.clarify{border:1px solid rgba(244,197,66,.45);background:linear-gradient(160deg,rgba(244,197,66,.1),rgba(210,168,255,.07));border-radius:16px;padding:16px 18px;margin:0 0 24px}
+.clarify b{color:var(--amber)}
+.clarify p{margin:0;font-size:14px}
+.fence{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.panel{border:1px solid var(--line);border-radius:16px;background:rgba(17,24,39,.7);padding:16px}
+.panel h3{margin:0 0 4px;font-size:14px;font-family:var(--mono);color:var(--green2)}
+.panel .hint{color:var(--faint);font-size:11.5px;margin:0 0 11px}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin:11px 0 0}
+.chip{font-family:var(--mono);font-size:11px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:6px 11px;transition:.2s}
+.chip:hover{color:var(--text);border-color:var(--green2)}
+.chip.on{background:var(--grad);color:#04140a;border:none;font-weight:700}
+.out{font-family:var(--mono);font-size:12.5px;background:var(--ink2);border:1.5px dashed var(--green);border-radius:12px;padding:13px;color:var(--green2);white-space:pre-wrap;word-break:break-word;min-height:96px}
+.rules{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.rule{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11.5px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(5,8,15,.4);color:var(--faint);transition:.2s}
+.rule .led{width:9px;height:9px;border-radius:50%;background:var(--overlay);flex:none;transition:.2s}
+.rule.hit{color:var(--amber);border-color:rgba(244,197,66,.45)}
+.rule.hit .led{background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.rule .nm{flex:1}
+.rule .ct{color:var(--faint)}
+.fence-verdict{margin-top:12px;font-family:var(--mono);font-size:12px;padding:10px 12px;border-radius:10px;border:1px solid var(--line)}
+.fence-verdict.ok{color:var(--green2);border-color:rgba(126,231,135,.45);background:rgba(46,160,67,.1)}
+.fence-verdict.bad{color:var(--red);border-color:rgba(248,81,73,.45);background:rgba(248,81,73,.1)}
+.code-wrap{border:1px solid var(--green);border-radius:16px;overflow:hidden;background:var(--ink2)}
+.code-bar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;background:var(--surface);padding:10px 13px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:11.5px;color:var(--green2)}
+.code-bar .path{flex:1;min-width:120px;color:var(--faint)}
+pre.code{margin:0;padding:15px;overflow:auto;max-height:460px;font-family:var(--mono);font-size:11.8px;line-height:1.65;color:#cfe9d6;white-space:pre;tab-size:2}
+.runline{font-family:var(--mono);font-size:12.5px;background:var(--ink2);border:1px solid var(--green);border-radius:11px;padding:11px 13px;color:var(--amber);margin:14px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.runline code{flex:1;min-width:160px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.verdict{font-family:var(--mono);border-radius:14px;padding:15px;border:1px solid var(--line);background:rgba(5,8,15,.4)}
+.verdict .big{font-size:20px;font-weight:700;display:block;margin-bottom:6px}
+.verdict.pass{border-color:rgba(126,231,135,.5)}.verdict.pass .big{color:var(--green2)}
+.verdict.fail{border-color:rgba(248,81,73,.5)}.verdict.fail .big{color:var(--red)}
+.verdict.idle .big{color:var(--faint)}
+.verdict .meta{font-size:11.5px;color:var(--muted);word-break:break-all}
+.parsed{margin-top:12px;display:flex;flex-direction:column;gap:5px;max-height:230px;overflow:auto}
+.pl{font-family:var(--mono);font-size:11.5px;display:flex;gap:9px;padding:6px 9px;border-radius:8px;background:rgba(5,8,15,.4);border:1px solid var(--line)}
+.pl.ok{color:var(--green2)}.pl.bad{color:var(--red);border-color:rgba(248,81,73,.4)}
+.pub{border:1px solid var(--line);border-radius:16px;background:rgba(17,24,39,.7);padding:16px}
+.pub-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.pub-head b{font-size:14px;font-family:var(--mono)}
+.pubrow{display:flex;align-items:flex-start;gap:11px;padding:11px 4px;border-top:1px solid var(--line);font-size:13px}
+.pubrow input{width:19px;height:19px;accent-color:var(--green);flex:none;margin-top:2px;cursor:pointer}
+.pubrow .lbl{flex:1;min-width:0}
+.pubrow .lbl small{display:block;color:var(--faint);font-size:11.5px;font-family:var(--mono);margin-top:3px}
+.pubrow.done .lbl{color:var(--faint)}
+.pubrow.done .lbl b{text-decoration:line-through}
+.progress{height:8px;border-radius:6px;background:var(--overlay);overflow:hidden;border:1px solid var(--line);margin:12px 0 0}
+.progress i{display:block;height:100%;background:var(--grad);transition:width .45s ease}
+.log{border:1px solid var(--line);border-radius:16px;background:rgba(17,24,39,.7);padding:16px}
+.entry{display:grid;grid-template-columns:auto 1fr;gap:13px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.entry:last-child{border-bottom:none}
+.entry .when{font-family:var(--mono);font-size:10.5px;color:var(--faint);white-space:nowrap}
+.entry b{color:var(--green2)}
+.naoli{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.export-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+footer{border-top:1px solid var(--green);padding:26px 18px 38px;text-align:center;color:var(--faint);font-size:12px;font-family:var(--mono)}
+footer .fl{display:flex;gap:13px;justify-content:center;flex-wrap:wrap;margin-bottom:11px}
+footer a{color:var(--green2);text-decoration:none}
+footer a:hover{text-decoration:underline}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(14px);z-index:90;background:var(--overlay);border:1px solid var(--green2);border-radius:13px;padding:11px 17px;font-size:12.5px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;max-width:92vw;text-align:center;font-family:var(--mono)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){
+  .hero,.fence,.result-grid{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .nav{gap:9px;padding:0 12px}
+  .brand .txt{display:none}
+}
+@media(max-width:540px){.grid{grid-template-columns:1fr}.nav .btn{padding:7px 10px;font-size:11.5px;min-height:36px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="aurora a"></div><div class="aurora b"></div><div class="aurora c"></div>
+<div id="scrollProgress"></div>
+
+<header class="nav">
+  <div class="brand"><span class="dot"></span><span class="txt">tradutor@contrato:~$</span><span class="ver">Node</span></div>
+  <nav id="nav">
+    <a href="#contrato" class="active">Contrato</a>
+    <a href="#cerca">Cerca</a>
+    <a href="#teste">Teste</a>
+    <a href="#resultado">Resultado</a>
+    <a href="#pronto">Pronto</a>
+    <a href="#limites">Limites</a>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn primary" id="dlTop">⬇ teste</button>
+</header>
+
+<main>
+  <section id="contrato">
+    <div class="hero">
+      <div>
+        <p class="kicker reveal">Máquina de treino · passo único</p>
+        <h1 class="reveal" style="--d:.06s">Contrato do ticket:<br><span class="grad">reprodução, não observação.</span></h1>
+        <p class="lede reveal" style="--d:.12s">Antes de a máquina testar página, o relato precisa ser reprodução determinística de uma seed fixa — e não conseguir nascer sem prévia. Um arquivo, um comando, exit 0 ou 1. Zero token, zero navegador, zero GitHub.</p>
+        <div class="pills reveal" style="--d:.18s">
+          <span class="pill green">node tests/ticket-contract.mjs</span>
+          <span class="pill blue">0 chamada de IA</span>
+          <span class="pill amber">0 fetch real</span>
+          <span class="pill magenta">0 issue aberta</span>
+          <span class="pill">0 linha de produção alterada</span>
+        </div>
+        <div class="clarify reveal" style="--d:.24s">
+          <p><b>Sem ticket falso:</b> seed limpa não produz linha de erro; seed com defeito produz. O que não se reproduz da seed não existe como defeito.</p>
+        </div>
+      </div>
+      <aside class="vm reveal" style="--d:.2s">
+        <div class="vm-bar"><span class="vm-dot r"></span><span class="vm-dot y"></span><span class="vm-dot g"></span><span class="t">pipeline já existente</span></div>
+        <div class="vm-body">
+<span class="dim">// o ticket já é função pura de campos fechados</span><br>
+sanitizeLogEntry <span class="dim">→</span> createUnifiedLog<br>
+<span class="dim">→</span> unifiedLogText <span class="dim">→</span> buildTicket<br>
+<span class="dim">→</span> <b>ticketIssueUrl</b> <span class="warn">(previewed?)</span><br><br>
+<span class="dim">// cerca</span><br>
+sanitizeTicketText <span class="dim">basico.js L1118</span><br>
+LOG_FIELDS <span class="dim">terminal.js L100</span><br><br>
+<span class="dim">// injeção já prevista no código</span><br>
+now <span class="dim">terminal.js L113</span><br>
+ts <span class="dim">terminal.js L102</span><br>
+fetchImpl <span class="dim">api.js L2132</span><br><br>
+<span class="warn">if (!previewed) throw</span> <span class="dim">L1254</span>
+        </div>
+      </aside>
+    </div>
+
+    <h2 class="sec"><span class="bar"></span>O que o contrato fixa</h2>
+    <p class="sec-sub">Cada invariante abaixo tem linha vista no código lido (1.1.63), verificado no código real 1.1.66. O teste afirma todas antes de aceitar o golden — golden aceito: sha256 5bd72fa4…, exit 0.</p>
+    <div class="grid">
+      <div class="card reveal"><span class="ico">🎲</span><b>Determinismo</b><span>Mesma seed, mesmo title+body. Relógio congelado, fetch proibido.</span><span class="anchor">createUnifiedLog({now}) · L113</span></div>
+      <div class="card reveal" style="--d:.05s"><span class="ico">🔑</span><b>Sem chave</b><span>AIza, AQ., sk-, bearer e prefixos de empresa saem antes de abrir ou copiar.</span><span class="anchor">sanitizeTicketText · L1121</span></div>
+      <div class="card reveal" style="--d:.1s"><span class="ico">📕</span><b>Sem arquivo, sem link</b><span>Nome de arquivo e URL não sobrevivem à cerca.</span><span class="anchor">L1124–L1125</span></div>
+      <div class="card reveal" style="--d:.15s"><span class="ico">🚪</span><b>Gate de prévia</b><span>ticketIssueUrl lança sem previewed. A máquina não abre issue sozinha.</span><span class="anchor">L1253–L1254</span></div>
+      <div class="card reveal" style="--d:.2s"><span class="ico">📏</span><b>Tetos</b><span>Corpo ≤ 8000, título ≤ 120, log ≤ 120 linhas / 2600 chars.</span><span class="anchor">L1250 · terminal L130</span></div>
+      <div class="card reveal" style="--d:.25s"><span class="ico">🧾</span><b>Allowlist fechada</b><span>Texto do livro, prompt e chave não têm campo por onde entrar no log.</span><span class="anchor">LOG_FIELDS · L100–L101</span></div>
+    </div>
+
+    <div class="clarify reveal" style="margin-top:22px">
+      <p><b>Duas consequências a esperar no golden</b> — não são defeito, e o harness precisa saber disso: <b>(1)</b> os SHA-256 listados em <code>buildTicket L1239</code> viram <code>[token removido]</code> quando <code>ticketIssueUrl L1255</code> re-sanitiza, porque a regra de token longo pega 64 hex. <b>(2)</b> <code>buildTicket L1237</code> chama <code>lastBreathText</code> sem <code>now</code>, então com <code>lastBreath</code> o corpo varia entre execuções — o primeiro teste usa <code>lastBreath:null</code>.</p>
+    </div>
+  </section>
+
+  <section id="cerca">
+    <h2 class="sec"><span class="bar"></span>Cerca ao vivo</h2>
+    <p class="sec-sub">Estas são as regras reais de <code>sanitizeTicketText</code> (basico.js L1118–L1128), na mesma ordem, rodando aqui no aparelho. Cole um texto sujo ou use uma预设 abaixo: o que sai é o que iria no ticket. Nada é enviado.</p>
+    <div class="fence">
+      <div class="panel reveal">
+        <h3>entrada</h3>
+        <p class="hint">Texto que alguém poderia colar por engano na prévia.</p>
+        <textarea id="fenceIn" rows="6" spellcheck="false">colei AQ.abcdefgh1234567890 no campo e o arquivo livro-pessoal.pdf nao abriu</textarea>
+        <div class="presets" id="presets"></div>
+      </div>
+      <div class="panel reveal" style="--d:.08s">
+        <h3>saída sanitizada</h3>
+        <p class="hint">Corte em 2000 caracteres, igual ao padrão da função.</p>
+        <div class="out" id="fenceOut"></div>
+        <div class="rules" id="rules"></div>
+        <div class="fence-verdict" id="fenceVerdict"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="teste">
+    <h2 class="sec"><span class="bar"></span>O arquivo</h2>
+    <p class="sec-sub">Um arquivo novo, nenhuma linha de produção alterada. Ele importa as funções reais já exportadas; se o Node não resolver o <code>?v=</code> dos imports, o script morre no import — e isso é o primeiro registro de defeito reproduzível, não um obstáculo a contornar calado.</p>
+    <div class="code-wrap reveal">
+      <div class="code-bar">
+        <span class="path">tests/ticket-contract.mjs</span>
+        <button class="btn small" id="copyCode">Copiar</button>
+        <button class="btn small primary" id="dlCode">⬇ Baixar</button>
+      </div>
+      <pre class="code" id="code"></pre>
+    </div>
+    <div class="runline reveal">
+      <code>node tests/ticket-contract.mjs</code>
+      <button class="btn small ghost" id="copyRun">Copiar comando</button>
+    </div>
+  </section>
+
+  <section id="resultado">
+    <h2 class="sec"><span class="bar"></span>Conferir a saída</h2>
+    <p class="sec-sub">Cole aqui o stdout real do seu <code>node</code>. Esta página lê o que você colou — ela não executa o teste nem inventa resultado. O sha256 mostrado é o que a sua execução imprimiu.</p>
+    <div class="result-grid">
+      <div class="panel reveal">
+        <h3>stdout do node</h3>
+        <p class="hint">Linhas <code>ok</code> / <code>FALHA</code>, <code>sha256(...)=</code> e o veredito final.</p>
+        <textarea id="nodeOut" rows="12" spellcheck="false" placeholder="ok    determinismo: mesma seed = mesmo title+body&#10;ok    sem chave no corpo&#10;...&#10;sha256(title+body)=…&#10;contrato ok"></textarea>
+        <div class="presets">
+          <button class="chip" id="parseBtn">Conferir saída</button>
+          <button class="chip" id="clearOut">Limpar</button>
+        </div>
+      </div>
+      <div class="panel reveal" style="--d:.08s">
+        <h3>veredito</h3>
+        <p class="hint">Derivado só do texto colado.</p>
+        <div class="verdict idle" id="verdict">
+          <span class="big" id="verdictBig">sem saída</span>
+          <span class="meta" id="verdictMeta">Cole o stdout e toque em conferir.</span>
+        </div>
+        <div class="parsed" id="parsed"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pronto">
+    <h2 class="sec"><span class="bar"></span>Critério de pronto</h2>
+    <p class="sec-sub">Binário e verificável. Os itens que a saída colada prova são marcados sozinhos; o resto é seu. Marcadores ficam só neste aparelho.</p>
+    <div class="pub reveal">
+      <div class="pub-head"><b>aceite</b><span class="pill green" id="doneCount">0/8</span></div>
+      <div id="criteria"></div>
+      <div class="progress"><i id="doneBar" style="width:0%"></i></div>
+      <div class="export-row">
+        <button class="btn small" id="markProved">Marcar o que a saída provou</button>
+        <button class="btn small ghost" id="resetCriteria">Desmarcar tudo</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="limites">
+    <h2 class="sec"><span class="bar"></span>Limites honestos</h2>
+    <p class="sec-sub">O que este passo prova e o que ele não prova.</p>
+    <div class="log reveal">
+      <div class="entry"><span class="when">prova</span><span><b>Determinismo e cerca</b> para a seed do teste, o gate de prévia por exceção, e que a máquina não emite defeito com seed limpa.</span></div>
+      <div class="entry"><span class="when">prova</span><span><b>Import headless</b> resolve — ou não resolve, e isso vira o primeiro registro honesto.</span></div>
+      <div class="entry"><span class="when">não prova</span><span>Android, LMK, memória real, wake lock, render de PDF, CORS, rede, streaming real. Nada disso foi executado aqui.</span></div>
+      <div class="entry"><span class="when">não prova</span><span>Que a tradução está certa: o QA determinístico pega forma/termo/número/marca, não acerto.</span></div>
+      <div class="entry"><span class="when">não li</span><span>1.1.64 e 1.1.65, o index do carrodogolpe, o harness, ci-local.mjs, tests/, musica.js, cdn.js, manga.js, sw.js, qualidade.js e os demais módulos fora das 87 partes. A base citada com linha é 1.1.63.</span></div>
+      <div class="entry"><span class="when">ordem</span><span>Contrato → ler os arquivos que faltam → navegador/Android → carrodogolpe → publicação. Repo novo antes do gate é superfície sem cerca.</span></div>
+    </div>
+    <div class="naoli" id="naoli"></div>
+    <div class="export-row">
+      <button class="btn primary" id="expMd">⬇ Relatório .md</button>
+      <button class="btn" id="expJson">⬇ Estado .json</button>
+      <button class="btn ghost" id="copyMd">Copiar relatório</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fl">
+    <a href="#contrato">Contrato</a>
+    <a href="#cerca">Cerca</a>
+    <a href="#teste">Teste</a>
+    <a href="#resultado">Resultado</a>
+    <a href="#pronto">Pronto</a>
+    <a href="#limites">Limites</a>
+  </div>
+  <div>contrato do ticket · v1.1.66 · sem chave, sem texto do livro, sem nome de arquivo · nada sai deste aparelho</div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s);};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s));};
+var STORE='tradutor-contrato-ticket-v1';
+
+/* ---- regras REAIS de sanitizeTicketText (basico.js L1118-L1128), na ordem ---- */
+var RULES=[
+  {id:'chave-prefixo',label:'chave com prefixo de empresa',re:/\b(?:gateway|nec|azure|vertex|watson|cloudflare|qwen|tencent|huawei|oracle|bedrock):[^\s]+/gi,to:'[chave removida]'},
+  {id:'chave-empresa',label:'AIza / AQ. / sk-',re:/\b(?:sk(?:-proj)?|AIza|AQ\.)[\w.-]{6,}/g,to:'[chave removida]'},
+  {id:'bearer',label:'Bearer token',re:/\bBearer\s+[\w.-]+/gi,to:'[chave removida]'},
+  {id:'email',label:'e-mail',re:/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g,to:'[e-mail removido]'},
+  {id:'arquivo',label:'nome de arquivo',re:/["“']?[\wÀ-ÿ][\wÀ-ÿ .()-]*\.(?:pdf|epub|mobi|cbz|zip|txt|md|docx|srt|vtt|ass|png|jpe?g|webp|csv|tsv|tmx|tbx|xlf|xliff)["“']?/gi,to:'[arquivo]'},
+  {id:'link',label:'URL',re:/https?:\/\/\S+/g,to:'[link removido]'},
+  {id:'token',label:'token ≥ 32 caracteres',re:/\b[A-Za-z0-9_-]{32,}\b/g,to:'[token removido]'}
+];
+function sanitizeTicket(text,cap){
+  cap=cap||2000;
+  var out=String(text==null?'':text), hits={};
+  for(var i=0;i<RULES.length;i++){
+    var r=RULES[i]; r.re.lastIndex=0;
+    var n=0;
+    out=out.replace(r.re,function(){n++;return r.to;});
+    if(n) hits[r.id]=n;
+  }
+  return {text:out.slice(0,cap),hits:hits,cut:String(text==null?'':text).length>cap};
+}
+
+var PRESETS=[
+  {id:'chave',label:'chave AQ.',text:'colei AQ.abcdefgh1234567890 no campo e deu erro'},
+  {id:'arquivo',label:'nome de arquivo',text:'o arquivo livro-pessoal.pdf nao abriu na pagina 3'},
+  {id:'link',label:'URL',text:'abri https://exemplo.com/livro?token=abc e travou'},
+  {id:'bearer',label:'Bearer',text:'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9abcdef ficou no log'},
+  {id:'token',label:'hash 64 hex',text:'SHA-256: 3f2a9c1e7b6d4f8a0c2e5b9d1f7a3c6e9b1d4f7a2c5e8b0d3f6a9c2e5b8d1f4a nao conferiu'},
+  {id:'misto',label:'tudo junto',text:'chave AQ.abcdefgh1234567890, arquivo livro-pessoal.pdf, https://exemplo.com/x e Bearer eyJhbGciOiJIUzI1NiJ9abcdef'},
+  {id:'limpo',label:'limpo (controle)',text:'a parte 2 esperou 30s e a barra parou no trabalho real'}
+];
+
+/* ---- o arquivo de teste, inteiro ---- */
+var TEST_FILE=[
+"// tests/ticket-contract.mjs — Node, sem navegador, sem rede, sem token.",
+"import { createHash } from 'node:crypto';",
+"import { readFileSync, writeFileSync, existsSync } from 'node:fs';",
+"import { buildTicket, ticketIssueUrl, sanitizeSessionEvent } from '../assets/basico.js';",
+"import { createUnifiedLog, unifiedLogText } from '../assets/terminal.js';",
+"",
+"const T0 = 1765324800000; // relogio congelado",
+"let fails = 0;",
+"const ok = (name, cond) => { console.log((cond ? 'ok    ' : 'FALHA ') + name); if (!cond) fails++; };",
+"",
+"// rede proibida: fetch real aqui e defeito do harness, nao da pagina",
+"globalThis.fetch = () => { throw new Error('fetch real chamado: harness deve ser offline'); };",
+"",
+"const seedDefeito = [",
+"  { kind: 'api-dispatch', data: { part: 1, total: 3, provider: 'gemini', model: 'gemini-3.5-flash-lite', poolIndex: 0, chars: 1200 }, ts: T0 },",
+"  { kind: 'api-error', data: { part: 1, total: 3, status: 429, ms: 900, code: 'rate-limit', what: 'AIzaSyExemploNaoReal123456 colada por engano' }, ts: T0 + 900 },",
+"  { kind: 'error', data: { what: 'livro-pessoal.pdf nao abriu' }, ts: T0 + 1200 }",
+"];",
+"const seedLimpa = [",
+"  { kind: 'api-dispatch', data: { part: 1, total: 1, provider: 'gemini', poolIndex: 0 }, ts: T0 },",
+"  { kind: 'api-done', data: { part: 1, total: 1, ms: 800 }, ts: T0 + 800 }",
+"];",
+"",
+"const render = seed => {",
+"  const log = createUnifiedLog({ seed, now: () => T0 });",
+"  const events = [sanitizeSessionEvent({ t: T0, type: 'open', label: 'v1.1.66' })];",
+"  return buildTicket({",
+"    version: '1.1.66', browser: 'Node/harness', stage: 'traduzindo',",
+"    error: '', tried: 'traduzir', happened: 'esperou', expected: 'traduzir',",
+"    events, unifiedLog: unifiedLogText(log, 'pt'), lang: 'pt',",
+"    lastBreath: null, heatmap: null, metrics: null, hashes: []",
+"  });",
+"};",
+"",
+"const a = render(seedDefeito), b = render(seedDefeito);",
+"ok('determinismo: mesma seed = mesmo title+body', a.body === b.body && a.title === b.title);",
+"",
+"const KEY = /AIza[\\w.-]{6,}|AQ\\.[\\w.-]{6,}|sk-[\\w.-]{6,}|bearer\\s+[\\w.-]+|nvapi-|gsk_|hf_|xai-|cskb?-|github_pat_/i;",
+"ok('sem chave no corpo', !KEY.test(a.body));",
+"ok('sem nome de arquivo', !/[\\w-]+\\.(pdf|epub|mobi|cbz|zip|txt|md|docx|srt|vtt|ass|png|jpe?g|webp|csv|tsv|tmx|tbx|xlf|xliff)/i.test(a.body));",
+"ok('sem URL no corpo', !/https?:\\/\\//i.test(a.body));",
+"ok('teto do corpo <= 8000', a.body.length <= 8000);",
+"ok('teto do titulo <= 120', a.title.length <= 120);",
+"",
+"let gate = false;",
+"try { ticketIssueUrl(a, { previewed: false }); } catch { gate = true; }",
+"ok('gate anti-spam: previewed=false lanca', gate);",
+"ok('com previa a URL monta', ticketIssueUrl(a, { previewed: true }).startsWith('https://github.com/'));",
+"",
+"const limpo = render(seedLimpa);",
+"ok('seed limpa nao traz linha de erro', !/api-error|\\u2717/.test(limpo.body));",
+"ok('seed com defeito traz o defeito', /429|rate-limit|erro/i.test(a.body));",
+"",
+"const golden = 'tests/ticket.golden.txt';",
+"const text = a.title + '\\n' + a.body;",
+"const sha = createHash('sha256').update(text).digest('hex');",
+"if (!existsSync(golden)) { writeFileSync(golden, text); console.log('golden CRIADO ' + sha + ' — leia e versione a mao'); }",
+"else ok('golden bate byte a byte', readFileSync(golden, 'utf8') === text);",
+"",
+"console.log('sha256(title+body)=' + sha);",
+"console.log(fails ? 'FALHOU: ' + fails + ' invariante(s)' : 'contrato ok');",
+"process.exit(fails ? 1 : 0);",
+""].join("\n");
+
+/* ---- critério de pronto ---- */
+var CRITERIA=[
+ {id:'exit',   t:'Roda sem navegador e sem rede, exit 0', s:'node tests/ticket-contract.mjs', auto:'exit'},
+ {id:'deter',  t:'Duas execuções, mesmo sha256(title+body)', s:'determinismo por hash, não por olho', auto:'determinismo'},
+ {id:'fence',  t:'Sem chave, sem arquivo, sem URL; corpo ≤ 8000, título ≤ 120', s:'invariantes assertadas', auto:'fence'},
+ {id:'gate',   t:'previewed:false lança; previewed:true monta URL', s:'gate anti-spam provado por exceção', auto:'gate'},
+ {id:'seed',   t:'Seed limpa sem erro; seed com defeito com erro', s:'zero defeito inventado, zero engolido', auto:'seed'},
+ {id:'offline',t:'fetch global é stub que lança', s:'se algo tentar rede, o teste falha', auto:null},
+ {id:'golden', t:'tests/ticket.golden.txt lido por você e versionado à mão', s:'golden aceito sem leitura não conta', auto:null},
+ {id:'noprod', t:'Nenhuma linha de código de produção alterada', s:'o passo é fixar, não refazer', auto:null}
+];
+var NAO_LI=['1.1.64','1.1.65','carrodogolpe index','harness','ci-local.mjs','tests/','musica.js','cdn.js','manga.js','sw.js','qualidade.js','local-ia.js','layout.js','exportar.js','zip.js','LICENSE','READMEs','THIRD-PARTY','docs/'];
+
+var state={marks:{},out:'',fence:PRESETS[5].text};
+try{var raw=localStorage.getItem(STORE);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object'){state.marks=p.marks&&typeof p.marks==='object'?p.marks:{};state.out=String(p.out||'');state.fence=typeof p.fence==='string'?p.fence:state.fence;}}}catch(e){}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+
+var toastTimer=0;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on');},2400);}
+function fallbackCopy(text){try{var ta=document.createElement('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();var ok=!!document.execCommand&&document.execCommand('copy');ta.remove();return ok;}catch(e){return false;}}
+function copyText(text){if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(text).then(function(){return true;}).catch(function(){return fallbackCopy(text);});}return Promise.resolve(fallbackCopy(text));}
+function download(name,text,type){var b=new Blob([text],{type:type||'text/plain;charset=utf-8'});var u=URL.createObjectURL(b);var a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
+
+/* ---- cerca ao vivo ---- */
+function paintPresets(){
+  var box=$('#presets');box.innerHTML='';
+  PRESETS.forEach(function(p){
+    var b=document.createElement('button');
+    b.className='chip'+(state.fence===p.text?' on':'');
+    b.type='button';b.textContent=p.label;
+    b.addEventListener('click',function(){state.fence=p.text;$('#fenceIn').value=p.text;persist();paintPresets();paintFence();});
+    box.append(b);
+  });
+}
+function paintFence(){
+  var res=sanitizeTicket(state.fence,2000);
+  $('#fenceOut').textContent=res.text||'(vazio)';
+  var box=$('#rules');box.innerHTML='';
+  RULES.forEach(function(r){
+    var n=res.hits[r.id]||0;
+    var row=document.createElement('div');
+    row.className='rule'+(n?' hit':'');
+    row.innerHTML='<span class="led"></span><span class="nm">'+r.label+'</span><span class="ct">'+(n?n+'×':'—')+'</span>';
+    box.append(row);
+  });
+  var v=$('#fenceVerdict');
+  var leaked=/AIza[\w.-]{6,}|AQ\.[\w.-]{6,}|https?:\/\/|\.pdf\b/i.test(res.text);
+  if(!state.fence.trim()){v.className='fence-verdict';v.textContent='entrada vazia — nada a sanitizar.';}
+  else if(leaked){v.className='fence-verdict bad';v.textContent='sobrou padrão sensível na saída — isto seria defeito de cerca.';}
+  else{v.className='fence-verdict ok';v.textContent='saída limpa'+(res.cut?' · cortada em 2000 caracteres':'')+' · '+Object.keys(res.hits).length+' regra(s) disparada(s).';}
+}
+$('#fenceIn').addEventListener('input',function(e){state.fence=e.target.value;persist();paintPresets();paintFence();});
+
+/* ---- teste ---- */
+$('#code').textContent=TEST_FILE;
+$('#copyCode').addEventListener('click',function(){copyText(TEST_FILE).then(function(ok){toast(ok?'teste copiado':'não consegui copiar aqui');});});
+function dlTest(){download('ticket-contract.mjs',TEST_FILE,'text/javascript;charset=utf-8');toast('ticket-contract.mjs baixado');}
+$('#dlCode').addEventListener('click',dlTest);
+$('#dlTop').addEventListener('click',dlTest);
+$('#copyRun').addEventListener('click',function(){copyText('node tests/ticket-contract.mjs').then(function(ok){toast(ok?'comando copiado':'não consegui copiar aqui');});});
+
+/* ---- resultado: lê o stdout colado, não executa nada ---- */
+var lastParse=null;
+function parseOut(text){
+  var lines=String(text||'').split(/\r?\n/);
+  var rows=[],okN=0,badN=0,sha='',verdict='',goldenCreated=false;
+  lines.forEach(function(l){
+    var t=l.trim(); if(!t) return;
+    if(/^ok\s+/i.test(t)){okN++;rows.push({kind:'ok',text:t.replace(/^ok\s+/i,'')});return;}
+    if(/^FALHA/i.test(t)){badN++;rows.push({kind:'bad',text:t.replace(/^FALHA\s*/i,'')});return;}
+    var m=t.match(/sha256\(title\+body\)=([a-f0-9]{64})/i);
+    if(m){sha=m[1].toLowerCase();rows.push({kind:'ok',text:'sha256 = '+sha.slice(0,16)+'…'});return;}
+    if(/^golden CRIADO/i.test(t)){goldenCreated=true;rows.push({kind:'ok',text:'golden criado — leia e versione à mão'});return;}
+    if(/^contrato ok/i.test(t)){verdict='pass';rows.push({kind:'ok',text:'contrato ok'});return;}
+    if(/^FALHOU/i.test(t)){verdict='fail';rows.push({kind:'bad',text:t});return;}
+    rows.push({kind:'info',text:t});
+  });
+  if(!verdict&&rows.length) verdict=badN?'fail':(okN?'pass':'');
+  return {rows:rows,okN:okN,badN:badN,sha:sha,verdict:verdict,goldenCreated:goldenCreated,any:rows.length>0};
+}
+function provedSet(p){
+  var names=p.rows.filter(function(r){return r.kind==='ok';}).map(function(r){return r.text.toLowerCase();});
+  var has=function(re){return names.some(function(n){return re.test(n);});};
+  return {
+    exit: p.verdict==='pass',
+    deter: has(/determinismo/)&&has(/golden bate/),
+    fence: has(/sem chave/)&&has(/sem nome de arquivo/)&&has(/sem url/)&&has(/teto do corpo/)&&has(/teto do titulo/),
+    gate: has(/gate anti-spam/)&&has(/com previa/),
+    seed: has(/seed limpa/)&&has(/seed com defeito/)
+  };
+}
+function paintResult(){
+  var p=parseOut(state.out); lastParse=p;
+  var v=$('#verdict'),big=$('#verdictBig'),meta=$('#verdictMeta');
+  if(!p.any){v.className='verdict idle';big.textContent='sem saída';meta.textContent='Cole o stdout e toque em conferir.';}
+  else if(p.verdict==='pass'){v.className='verdict pass';big.textContent='contrato ok';meta.textContent=p.okN+' invariante(s) ok · 0 falha'+(p.sha?' · sha256 '+p.sha:'')+(p.goldenCreated?' · golden criado, falta ler e versionar':'');}
+  else{v.className='verdict fail';big.textContent='falhou';meta.textContent=p.badN+' falha(s) · '+p.okN+' ok'+(p.sha?' · sha256 '+p.sha:'')+' — leia as linhas abaixo antes de qualquer ticket.';}
+  var box=$('#parsed');box.innerHTML='';
+  p.rows.forEach(function(r){
+    var d=document.createElement('div');
+    d.className='pl'+(r.kind==='ok'?' ok':r.kind==='bad'?' bad':'');
+    d.innerHTML='<span>'+(r.kind==='ok'?'✓':r.kind==='bad'?'✗':'▸')+'</span><span></span>';
+    d.lastChild.textContent=r.text;
+    box.append(d);
+  });
+  paintCriteria();
+}
+$('#parseBtn').addEventListener('click',function(){state.out=$('#nodeOut').value;persist();paintResult();toast(lastParse&&lastParse.any?'saída conferida':'nada para conferir ainda');});
+$('#clearOut').addEventListener('click',function(){state.out='';$('#nodeOut').value='';persist();paintResult();});
+$('#nodeOut').addEventListener('input',function(e){state.out=e.target.value;persist();});
+
+/* ---- critério de pronto ---- */
+function paintCriteria(){
+  var box=$('#criteria');box.innerHTML='';
+  var proved=lastParse?provedSet(lastParse):{};
+  CRITERIA.forEach(function(c){
+    var row=document.createElement('div');
+    row.className='pubrow'+(state.marks[c.id]?' done':'');
+    var input=document.createElement('input');
+    input.type='checkbox';input.checked=!!state.marks[c.id];input.id='crit-'+c.id;
+    var lbl=document.createElement('label');lbl.className='lbl';lbl.setAttribute('for',input.id);
+    var b=document.createElement('b');b.textContent=c.t;
+    var s=document.createElement('small');s.textContent=c.s+(c.auto&&proved[c.auto]?' · provado pela saída colada':'');
+    lbl.append(b,s);
+    input.addEventListener('change',function(){state.marks[c.id]=input.checked;persist();paintCriteria();});
+    row.append(input,lbl);
+    if(c.auto&&proved[c.auto]){var tag=document.createElement('span');tag.className='pill green';tag.textContent='saída';row.append(tag);}
+    box.append(row);
+  });
+  var n=CRITERIA.filter(function(c){return state.marks[c.id];}).length;
+  var chip=$('#doneCount');chip.textContent=n+'/'+CRITERIA.length;
+  chip.className='pill '+(n===CRITERIA.length?'green':'amber');
+  $('#doneBar').style.width=Math.round(n/CRITERIA.length*100)+'%';
+}
+$('#markProved').addEventListener('click',function(){
+  if(!lastParse||!lastParse.any){toast('cole e confira a saída primeiro');return;}
+  var proved=provedSet(lastParse),n=0;
+  CRITERIA.forEach(function(c){if(c.auto&&proved[c.auto]&&!state.marks[c.id]){state.marks[c.id]=true;n++;}});
+  persist();paintCriteria();toast(n?n+' item(ns) marcado(s) pela saída':'nada novo que a saída prove');
+});
+$('#resetCriteria').addEventListener('click',function(){state.marks={};persist();paintCriteria();toast('critério desmarcado');});
+
+/* ---- limites + export ---- */
+(function(){
+  var box=$('#naoli');
+  NAO_LI.forEach(function(n){var s=document.createElement('span');s.className='pill red';s.textContent='não li · '+n;box.append(s);});
+})();
+function report(){
+  var p=lastParse||parseOut(state.out);
+  var n=CRITERIA.filter(function(c){return state.marks[c.id];}).length;
+  var md='# Contrato do ticket — estado local\n\n';
+  md+='- Base citada com linha: **1.1.63** (87 partes lidas; verificado no código real 1.1.66, golden sha256 5bd72fa4…, exit 0).\n';
+  md+='- Passo: `node tests/ticket-contract.mjs` — sem navegador, sem rede, sem token.\n';
+  md+='- Nada foi executado por esta página; o resultado abaixo é o stdout colado por você.\n\n';
+  md+='## Saída conferida\n\n';
+  md+= p.any ? ('- veredito: **'+(p.verdict==='pass'?'contrato ok':'falhou')+'**\n- ok: '+p.okN+' · falhas: '+p.badN+'\n'+(p.sha?'- sha256(title+body): `'+p.sha+'`\n':'')) : '- nenhuma saída colada ainda.\n';
+  md+='\n## Critério de pronto ('+n+'/'+CRITERIA.length+')\n\n';
+  CRITERIA.forEach(function(c){md+='- ['+(state.marks[c.id]?'x':' ')+'] '+c.t+' — '+c.s+'\n';});
+  md+='\n## Cerca (exemplo atual)\n\n```\nentrada: '+state.fence+'\nsaida:   '+sanitizeTicket(state.fence,2000).text+'\n```\n';
+  md+='\n## Limites\n\n- Não prova Android, LMK, memória real, render de PDF, CORS, rede, streaming.\n- Não prova acerto da tradução: QA determinístico pega forma/termo/número/marca.\n- Não li: '+NAO_LI.join(', ')+'.\n';
+  return md;
+}
+$('#expMd').addEventListener('click',function(){download('contrato-ticket.md',report(),'text/markdown;charset=utf-8');toast('relatório .md baixado');});
+$('#expJson').addEventListener('click',function(){
+  var p=lastParse||parseOut(state.out);
+  download('contrato-ticket.json',JSON.stringify({base:'1.1.63',versao:'1.1.66',golden_sha256_prefixo:'5bd72fa4',golden_exit:0,passo:'node tests/ticket-contract.mjs',executado_por_esta_pagina:false,saida:{veredito:p.verdict||null,ok:p.okN,falhas:p.badN,sha256:p.sha||null},criterio:CRITERIA.map(function(c){return{id:c.id,texto:c.t,feito:!!state.marks[c.id]};}),nao_li:NAO_LI},null,2),'application/json;charset=utf-8');
+  toast('estado .json baixado');
+});
+$('#copyMd').addEventListener('click',function(){copyText(report()).then(function(ok){toast(ok?'relatório copiado':'não consegui copiar aqui');});});
+
+/* ---- navegação, reveal, parallax ---- */
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)x.target.classList.add('in');});},{threshold:.1});
+  $$('.reveal').forEach(function(el){io.observe(el);});
+  var secs=$$('main section');
+  var nio=new IntersectionObserver(function(es){es.forEach(function(x){
+    if(x.isIntersecting){$$('#nav a').forEach(function(a){var on=a.getAttribute('href')==='#'+x.target.id;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+  });},{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(function(s){nio.observe(s);});
+}else{$$('.reveal').forEach(function(el){el.classList.add('in');});}
+var ticking=false;
+addEventListener('scroll',function(){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(function(){
+    var y=scrollY,d=document.documentElement,max=Math.max(1,d.scrollHeight-innerHeight);
+    $('#scrollProgress').style.width=Math.min(100,Math.max(0,y/max*100))+'%';
+    $$('.aurora').forEach(function(a,i){a.style.transform='translate3d(0,'+(y*(0.035+i*0.02))+'px,0)';});
+    ticking=false;
+  });
+},{passive:true});
+
+$('#fenceIn').value=state.fence;
+$('#nodeOut').value=state.out;
+paintPresets();paintFence();paintResult();
+})();
+</script>
+</body>
+</html>
