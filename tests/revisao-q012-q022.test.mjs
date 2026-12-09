@@ -1,4 +1,4 @@
-// Revisão externa Q-012..Q-022 (1.1.28): cada achado real vira teste.
+// Revisão externa Q-012..Q-022 (1.1.29): cada achado real vira teste.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripProviderHint } from '../assets/providers.js';
@@ -92,5 +92,20 @@ assert.equal(localProj.targetLanguage, 'inglês');
 assert.equal(localProj.sworn, true);
 assert.equal(localProj.parts[0].status, 'conferida');
 assert.match(basico, /project\.targetLanguage = language; project\.sworn = !!sworn/);
+
+// Patches do revisor conferidos contra 1.1.29: só diferença real entrou (1.1.29)
+assert.notEqual(stripProviderHint('gateway:http://localhost.evil.com/v1|m|k').provider, 'custom');
+assert.notEqual(stripProviderHint('gateway:http://localhost@evil.com/v1|m|k').provider, 'custom');
+assert.notEqual(stripProviderHint('custom:http://127.0.0.1.evil.com/v1|m|k').provider, 'custom');
+assert.equal(stripProviderHint('gateway:http://127.0.0.1:1234/v1|m|k').provider, 'custom');
+assert.match(basico, /currentJobKey\.startsWith\(prefix\)/);
+assert.match(basico, /Estação Espacial sem chave cobre PDF e texto; para legenda\/mangá/);
+assert.match(basico, /lingua-livre'\)\.disabled = \$\('varias'\)\.checked/);
+assert.notEqual(doneCacheKey(f, 'inglês', {}, []), doneCacheKey(f, 'inglês', { fast: true }, []));
+assert.notEqual(doneCacheKey(f, 'inglês', {}, []), doneCacheKey(f, 'inglês', { ocrLocal: true }, []));
+assert.match(buildPrompt({ source: 'x' }, [], { sourceLanguage: '   ', targetLanguage: '  ' }),
+  /Traduza de detectar automaticamente para português brasileiro/);
+assert.deepEqual(translatedPages({ parts: [
+  { translation: '<!-- página 1 -->\nfica' }, { translation: '<!-- página 1 -->\n' }] }), ['fica']);
 
 console.log('revisão Q-012..Q-022 OK');

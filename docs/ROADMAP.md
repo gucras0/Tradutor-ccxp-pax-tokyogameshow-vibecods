@@ -1,3 +1,7 @@
+## Versão 1.1.29 (09/12/2026) — patches do revisor × 1.1.28
+- [x] **1.1.29:** só diferença real dos patches Q-012..Q-022: localhost estrito, remover job atual não ressuscita checkpoint, mensagem offline exata, ISO com placeholder/disabled, cache rápido/OCR. / Only real patch differences applied.
+- [ ] Campo Android: LM Studio, remover+F5, língua livre — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.28 (09/12/2026) — revisão Q-012..Q-022
 - [x] **1.1.28:** fatias concatenam, checkpoint apagado no IDB, JSON-stream fallback, [sic] sem inventar, fix prompt limpo, offline só livro/texto, língua livre ISO, accept TBX/TMX, gateway localhost, cache por modo/glossário, targetLanguage offline. / External review fixes Q-012..Q-022.
 - [ ] Campo Android: página gigante, remover/do-zero+F5, gateway JSON, legenda/mangá offline, língua livre, LM Studio local — não validado sem reteste. / Field pending.

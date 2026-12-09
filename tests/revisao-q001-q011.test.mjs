@@ -1,4 +1,4 @@
-// Revisão externa Q-001..Q-011 (1.1.28): cada achado real vira teste.
+// Revisão externa Q-001..Q-011 (1.1.29): cada achado real vira teste.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripProviderHint } from '../assets/providers.js';

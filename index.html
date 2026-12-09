@@ -57,12 +57,12 @@
 <label class="check"><input id="consenso" type="checkbox"> Consenso medoide (até 3× nas críticas)</label>
 <label class="check"><input id="pivo" type="checkbox"> Pivotamento ISO 639-3 via inglês</label>
 <label class="check"><input id="enterprise" type="checkbox"> Enterprise/PTU (até 16; a vazão é a da sua conta)</label>
-<label class="nota">Página primeiro (opcional) <input id="pagina-foco" type="number" min="1" style="width:70px"></label>
-<details id="p2p-bloco"><summary>P2P local (glossário sem servidor)</summary><div id="p2p-ui"></div></details>
-<label>ISO<input id="lingua-livre" type="text"></label>
+<label class="nota">Página primeiro <input id="pagina-foco" type="number" min="1" style="width:70px"></label>
+<details id="p2p-bloco"><summary>P2P (glossário)</summary><div id="p2p-ui"></div></details>
+<input id="lingua-livre" type="search" placeholder="ISO:ukr,tlh" aria-label="ISO 639-3">
 <label class="check"><input id="varias" type="checkbox"> Várias línguas — são 386</label>
 <div id="multi" hidden>
-<p class="nota">386× livro.</p>
+<p class="nota">386×.</p>
 <input id="busca-lingua" type="search" placeholder="Buscar língua…" aria-label="Buscar língua">
 <div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class="mini" type="button">Todas (386)</button><button id="marcar-nenhuma" class="mini" type="button">Nenhuma</button></div>
 <div id="multi-lista"></div>
@@ -92,10 +92,10 @@
 <p>F5/fechar não perde: fica neste aparelho. Sai só o texto, pra IA da sua chave.</p>
 </details>
 <footer>
-<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·Versão 1.1.28·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar documento</a>·<button id="musica" type="button" class="mini">🎵 música</button>
+<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·Versão 1.1.29·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar documento</a>·<button id="musica" type="button" class="mini">🎵 música</button>
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module">import('./assets/basico.js?v=1.1.28').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<script type="module">import('./assets/basico.js?v=1.1.29').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>

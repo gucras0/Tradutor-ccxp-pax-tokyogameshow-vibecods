@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.28';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.28';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.28';
-import { exportDocument } from './exportar.js?v=1.1.28';
-import { splitChapters } from './audiolivro.js?v=1.1.28';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.28';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.29';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.29';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.29';
+import { exportDocument } from './exportar.js?v=1.1.29';
+import { splitChapters } from './audiolivro.js?v=1.1.29';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.29';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.28';
-import { srdSearchLinks } from './srd.js?v=1.1.28';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.28';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.29';
+import { srdSearchLinks } from './srd.js?v=1.1.29';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.29';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -606,7 +606,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
   const shadowText = shadow ? `\n\nContexto anterior (só leitura, NÃO traduza nem repita):\n<<<CONTEXTO>>>\n${maskLatex(shadow.replace(/<<<\/?(FONTE|TRADUCAO|CONTEXTO)>>>/g, '‹$1›')).text}\n<<<\/CONTEXTO>>>` : '';
   // Dinâmico só depois da âncora: língua, extras, glossário do
   // trecho, sombra e trecho — nessa ordem, sempre.
-  return `${PROMPT_ANCHOR}\n\nTraduza de ${cleanPromptField(options.sourceLanguage || 'detectar automaticamente')} para ${cleanPromptField(targetLanguage)}.${extra}${ocr}\n\nGlossário deste trecho:\n${glossaryText}${shadowText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
+  return `${PROMPT_ANCHOR}\n\nTraduza de ${cleanPromptField(options.sourceLanguage) || 'detectar automaticamente'} para ${cleanPromptField(targetLanguage) || 'português brasileiro'}.${extra}${ocr}\n\nGlossário deste trecho:\n${glossaryText}${shadowText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
 }
 
 // Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
@@ -2405,7 +2405,7 @@ export function translatedPages(project = {}) {
   const pages = [];
   const pattern = /<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g;
   for (const match of text.matchAll(pattern)) { const idx = Number(match[1]) - 1; const chunk = match[2].trim();
-    pages[idx] = pages[idx] ? `${pages[idx]}\n\n${chunk}` : chunk; } // fatia de página gigante concatena (Q-012)
+    pages[idx] = pages[idx] && chunk ? `${pages[idx]}\n\n${chunk}` : (pages[idx] || chunk); } // fatia de página gigante concatena (Q-012)
   return pages;
 }
 
