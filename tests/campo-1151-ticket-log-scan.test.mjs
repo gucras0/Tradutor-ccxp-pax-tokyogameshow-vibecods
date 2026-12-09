@@ -51,7 +51,7 @@ assert.equal(await copyTextHonest('x', { clipboard: null, doc: fakeDoc }), true)
 // submit: URL com teto, sem segredo, prévia obrigatória
 const bigLog = Array.from({ length: 300 }, (_, i) =>
   `[12:00:00] progresso parte ${i} AIzaSEGREDO123456 meu-livro.pdf`).join('\n');
-const t = buildTicket({ version: '1.1.55', unifiedLog: bigLog,
+const t = buildTicket({ version: '1.1.56', unifiedLog: bigLog,
   events: Array.from({ length: 200 }, () => ({ t: 0, type: 'click', id: 'traduzir' })) });
 assert.ok(t.body.includes('Log unificado'));
 for (const s of ['SEGREDO', 'meu-livro']) assert.ok(!t.body.includes(s), 'ticket vazou ' + s);
@@ -148,6 +148,6 @@ for (const need of ["'avancado-explicacao'", "'link-ai-studio'",
   'Advanced in plain words'])
   assert.ok(guia.includes(need), 'guia sem ' + need);
 
-assert.ok(index.includes('v1.1.55') && index.includes('?v=1.1.55'));
+assert.ok(index.includes('v1.1.56') && index.includes('?v=1.1.56'));
 assert.ok(Buffer.byteLength(index) < 10600, 'index enxuto');
 console.log('campo-1151 ticket+log-unificado+scan+avancado-google ok');

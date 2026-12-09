@@ -1,3 +1,8 @@
+## 1.1.56 — 09/12/2026
+
+- **Campo: 186s preparando sem despacho (print 15:41):** a extração do livro começava na restauração sem progresso e a auto-referência recebia a mesma Promise em voo sem nenhuma página — silêncio até acabar, só heartbeat genérico. Agora todo ouvinte da extração recebe página a página (com a última página na hora pra quem chega no meio), a auto-referência roda em fatias com progresso, e o heartbeat de preparo nomeia a etapa e a página atual pt/en. Nunca 186s de silêncio. Reteste Android pendente.
+- EN: 1.1.56 — field: 186s preparing with no dispatch (15:41 screenshot). Book extraction started on restore with no progress callback and self-reference awaited the same in-flight promise with no page updates — silence until done, generic heartbeat only. Now every extraction listener gets page-by-page progress (late joiners get the last page immediately), self-reference runs in slices with progress, and the preparing heartbeat names the stage and current page PT/EN. Never 186s of silence. Android retest pending.
+
 ## 1.1.55 — 09/12/2026
 
 - **Campo: prévia em branco calada (print 15:24):** o quadro abria antes do arquivo ser ligado (carga/auto-referência no meio) e o canvas vazio aparecia como retângulo branco sem motivo; falha de render escondia a página em silêncio. Agora o canvas nasce escondido, a página 1 desenha já durante o preparo, e o estado da página é sempre dito pt/en: preparando / desenhando página N / página N / em branco no original / falhou com motivo (tradução continua) / sem imagem de página pra este arquivo. Nunca branco em silêncio. Reteste Android pendente.

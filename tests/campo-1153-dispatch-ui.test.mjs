@@ -1,8 +1,8 @@
-// 1.1.55 campo: espera 81s/42s sem linha de dispatch. Causa: timer
+// 1.1.56 campo: espera 81s/42s sem linha de dispatch. Causa: timer
 // de espera contava desde o último progresso (extração/auto-ref),
 // antes de qualquer despacho. Agora: dispatch antes do fetch no
 // caminho da UI (translateBasic), heartbeat nomeado, preparo dito.
-// 1.1.55 (revisão da IA convidada): mock trava a Promise do fetch
+// 1.1.56 (revisão da IA convidada): mock trava a Promise do fetch
 // antes dos headers E caso travando no corpo; AbortError realista
 // (DOMException) com assert de signal; determinístico via promessa
 // fetchCalled (sem setTimeout fixo); caso com carga de treinamento
@@ -89,4 +89,4 @@ assert.equal(stageOf('Traduzindo…'), 'traduzindo');
 const basico = read('assets/basico.js');
 assert.match(basico, /inflightApi\.size \? L\.waitingAi\(waited, inflightWho\(\)\) : L\.preparing\(waited\)/);
 assert.match(basico, /logUnified\('preparing'/);
-console.log('campo-1153 dispatch-ui + preparo honesto ok (headers/body/carga, 1.1.55)');
+console.log('campo-1153 dispatch-ui + preparo honesto ok (headers/body/carga, 1.1.56)');

@@ -235,4 +235,5 @@ SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47, ticket+recorder 1.1.48.*
 - **1.1.53:** honest waiting: local preparation stated as preparation; waiting only with named dispatch (API/model/key/part). Android retest pending.
 - **1.1.54:** dispatch regression test hardened (guest AI review): pre-headers/body stall, realistic AbortError, deterministic, training-load case. Test only. Android retest pending.
 - **1.1.55:** preview never blank-silent: canvas hidden until painted, page 1 during preparation, state stated PT/EN with failure reason. Android retest pending.
+- **1.1.56:** extraction never silent: page-by-page progress to every listener (fan-out+replay), self-reference in slices, heartbeat names stage/page. Android retest pending.
 - **1.1.52:** stuck retry fixed: dispatch logged before fetch (API/model/key/part/chars), 10s heartbeat, 120s no-first-token timeout rotates to reserve, error in log/ticket. Android retest pending.

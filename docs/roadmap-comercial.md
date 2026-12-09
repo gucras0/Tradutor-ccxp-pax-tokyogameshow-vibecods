@@ -236,4 +236,5 @@ SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*
 - **1.1.53:** espera honesta: preparo local dito como preparo; esperando só com despacho nomeado (API/modelo/chave/parte). Reteste Android pendente.
 - **1.1.54:** teste de regressão do despacho endurecido (revisão da IA convidada): trava pré-headers/corpo, AbortError realista, determinístico, caso carga. Só teste. Reteste Android pendente.
 - **1.1.55:** prévia nunca branco calado: canvas escondido até pintar, página 1 no preparo, estado dito pt/en com motivo de falha. Reteste Android pendente.
+- **1.1.56:** extração nunca calada: progresso página a página pra todo ouvinte (fan-out+replay), auto-referência em fatias, heartbeat nomeia etapa/página. Reteste Android pendente.
 - **1.1.52:** retry travado resolvido: despacho logado antes do fetch (API/modelo/chave/parte/chars), heartbeat 10s, timeout 120s sem 1º token gira pra reserva, erro no log/ticket. Reteste Android pendente.

@@ -53,7 +53,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'checkpoint': return `${t} 💾 ${en ? 'checkpoint saved' : 'checkpoint guardado'}: ${d.parts} ${en ? 'part(s) ready' : 'parte(s) pronta(s)'}`;
     case 'wait-limit': return `${t} ⏳ ${en ? 'AI asked to pause' : 'IA pediu pausa'} ~${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'})`;
     case 'waiting': return `${t} ⏳ ${en ? 'waiting for' : 'esperando'} ${who || (en ? 'AI' : 'a IA')}${key ? ' · ' + key : ''}${part ? ' · ' + part : ''} ${d.seconds}s · ${en ? 'bar holds at real work done' : 'barra parada no trabalho real'}`;
-    case 'preparing': return `${t} ⏳ ${en ? 'preparing on this device' : 'preparando neste aparelho'} ${d.seconds}s — ${en ? 'no AI call dispatched yet (extracting/pre-study)' : 'nenhuma chamada de IA despachada ainda (extração/pré-estudo)'}`;
+    case 'preparing': return `${t} ⏳ ${en ? 'preparing on this device' : 'preparando neste aparelho'} ${d.seconds}s — ${en ? 'no AI call dispatched yet (extracting/pre-study)' : 'nenhuma chamada de IA despachada ainda (extração/pré-estudo)'}${d.what ? ' · ' + sanitizeLogText(String(d.what)).slice(0, 120) : ''}`;
     case 'job': return `${t} ▶ ${String(d.label || '').slice(0, 60)}`;
     case 'finish': return `${t} ■ ${en ? 'finished' : 'terminou'}${d.ms != null ? ` (${Math.round(d.ms / 1000)}s)` : ''}`;
     case 'stopped': return `${t} ■ ${en ? 'stopped — finished parts are saved, resume continues' : 'parado — pronto guardado, Retomar continua'}`;
@@ -359,7 +359,7 @@ export function stageOf(stage = '', detail = '') {
   if (/colocando|diagramando|montando|assembl|empacotando|desenhando/.test(x)) return 'montando';
   if (/extraindo|ocr|detectando|lendo os balões|extract/.test(x)) return 'extraindo';
   if (/traduzindo|translating|traduzir texto|traduzir legendas|traduzir balões/.test(x)) return 'traduzindo';
-  return 'extraindo'; // 1.1.55: preparo/espera sem despacho não é 'traduzindo'
+  return 'extraindo'; // 1.1.56: preparo/espera sem despacho não é 'traduzindo'
 }
 // --- DOM: caixa de log hacker ------------------------------------
 export function mountLogBox({ getLang = () => 'pt', buffer = null } = {}) {

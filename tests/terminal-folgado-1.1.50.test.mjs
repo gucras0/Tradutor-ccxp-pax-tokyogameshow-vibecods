@@ -77,7 +77,7 @@ const out = await translateWithProvider({ provider: 'deepseek', apiKey: 'sk-segr
   prompt: 'texto secreto do livro', fetchImpl: fakeFetch,
   onToken: () => {}, onApiEvent: e => events.push(e) });
 assert.equal(out, 'olá mundo');
-assert.deepEqual(events.map(e => e.kind), ['api-dispatch', 'api-start', 'api-ttft', 'api-stream', 'api-done']); // 1.1.55 dispatch antes do fetch
+assert.deepEqual(events.map(e => e.kind), ['api-dispatch', 'api-start', 'api-ttft', 'api-stream', 'api-done']); // 1.1.56 dispatch antes do fetch
 assert.ok(!JSON.stringify(events).includes('segredo'), 'log sem chave/texto');
 // folgado: molde seguro aceita JSON, rejeita código/HTML/URL
 const plan = parseFolgadoPlan('```json\n{"title":"Mar Morto","greeting":"Oi","help":"Passos","theme":"papel","order":["lingua","arquivo","traduzir","hack"],"glossary":[{"original":"shalom","translation":"paz"}]}\n```');
@@ -134,4 +134,4 @@ assert.ok(basicoSrc.includes('Contribute by donating tokens and submitting ticke
 assert.ok(!basicoSrc.includes('Me ajude'));
 assert.ok(basicoSrc.includes('github-login-dialog') && basicoSrc.includes('X-Frame-Options'));
 assert.ok(basicoSrc.includes('ticket-fechar-x') && basicoSrc.includes('showModal'));
-console.log('terminal-folgado-1.1.55 ok');
+console.log('terminal-folgado-1.1.56 ok');

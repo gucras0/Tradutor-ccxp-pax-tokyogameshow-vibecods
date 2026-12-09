@@ -90,7 +90,7 @@ const file = new Blob(['%PDF-fake'], { type: 'application/pdf' });
 // Fiação: paint só desesconde em ok, falha zera shownPage (tenta de
 // novo), setFile(null) zera o canvas.
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-// 1.1.55: paint virou paintPage com estado dito — ok desesconde,
+// 1.1.56: paint virou paintPage com estado dito — ok desesconde,
 // falha esconde o canvas mas MOSTRA o motivo (nunca branco calado).
 assert.match(basico, /shownPage = page; failedPage = 0; pageWrap\.hidden = false;/);
 assert.match(basico, /pageWrap\.hidden = true; region\.hidden = true;\n\s+setPageState\('falhou'/);
