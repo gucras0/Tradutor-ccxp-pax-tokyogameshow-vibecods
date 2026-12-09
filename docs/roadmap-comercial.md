@@ -244,3 +244,4 @@ SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*
 - **1.1.52:** retry travado resolvido: despacho logado antes do fetch (API/modelo/chave/parte/chars), heartbeat 10s, timeout 120s sem 1º token gira pra reserva, erro no log/ticket. Reteste Android pendente.
 - 1.1.62: extração rápida (operadores 1x/página, fonte conhecida pula) + Document AI opcional opt-in com conta da pessoa, custo/privacidade ditos. Reteste Android pendente.
 - 1.1.61: diretório FreeLLMs (verificado) no tutorial de chave grátis pt/en, com ressalva de terceiro.
+- **1.1.63:** juramentada MQM/checklist/correção parcial + matriz implementável×humano, página comercial sem preço, CONTRIBUTING AGPL. Reteste Android pendente.

@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { qaTranslation, expertReport, mqmClassify, auditorChecklistState } from '../assets/api.js?v=1.1.63';
+import { auditorChecklistSnapshot, AUDITOR_CHECKLIST_UI } from '../assets/basico.js?v=1.1.63';
+const glossary=[{original:'Seasoned',translation:'Experiente',forbidden:['Calejado']}];
+const mk=t=>({start:1,end:1,source:'<!-- página 1 --> Seasoned hero walks far away.',translation:'<!-- página 1 --> '+t});
+assert.ok(qaTranslation(mk('Herói Experiente e Calejado caminha bastante.'),glossary).issues.some(i=>i.includes('Correção parcial')));
+assert.ok(!qaTranslation(mk('Herói Experiente caminha bastante aqui.'),glossary).issues.some(i=>i.includes('parcial')||i.includes('proibido')));
+assert.ok(qaTranslation(mk('Herói Calejado caminha bastante aqui.'),glossary).issues.some(i=>i.includes('proibido')));
+assert.deepEqual(mqmClassify('Correção parcial de termo: x'),{category:'terminologia',severity:'maior'});
+assert.equal(mqmClassify('Número/dado do original sumiu: 42').severity,'crítico');
+const laudo=expertReport({juramentadoDetalhe:{problemasQa:['Job 1 parte 1: Correção parcial de termo: x'],
+ checklistAuditor:{checked:['termos'],conferidoEm:'2026-12-09T20:00:00Z'}}});
+assert.ok(laudo.includes('categoria MQM')&&laudo.includes('[terminologia/maior]'));
+assert.ok(!/% de qualidade|score de qualidade: \d/i.test(laudo));
+assert.ok(laudo.includes('- [x] Termos')&&laudo.includes('- [ ] Números'));
+assert.equal(auditorChecklistState(['termos']).filter(x=>x.checked).length,1);
+assert.equal(AUDITOR_CHECKLIST_UI.length,7);
+assert.equal(auditorChecklistSnapshot(['termos','lixo']).completo,false);
+assert.equal(auditorChecklistSnapshot(AUDITOR_CHECKLIST_UI.map(x=>x[0])).completo,true);
+const basico=readFileSync('assets/basico.js','utf8');
+assert.ok(basico.includes('checklist-auditor')&&basico.includes('auditorGate()'));
+assert.ok(basico.includes('refreshAuditChecklist'));
+const index=readFileSync('index.html','utf8');
+assert.ok(index.includes('lang="pt-BR"')&&index.includes('aria-label'));
+console.log('campo-1163 juramentado MQM/checklist: ok');

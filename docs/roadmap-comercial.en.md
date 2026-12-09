@@ -243,3 +243,4 @@ SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47, ticket+recorder 1.1.48.*
 - **1.1.52:** stuck retry fixed: dispatch logged before fetch (API/model/key/part/chars), 10s heartbeat, 120s no-first-token timeout rotates to reserve, error in log/ticket. Android retest pending.
 - 1.1.62: faster extraction (operator list once per page, known fonts skipped) + optional opt-in Document AI on the person's account, cost/privacy stated. Android retest pending.
 - 1.1.61: verified FreeLLMs directory in the PT/EN free-key tutorial, third-party caveat.
+- **1.1.63:** sworn MQM/checklist/partial-correction + implementable-vs-human matrix, commercial page with no invented price, AGPL contributing agreement. Android retest pending.

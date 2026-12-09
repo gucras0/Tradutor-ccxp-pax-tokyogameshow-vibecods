@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.62';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.62';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.62';
-import { exportDocument } from './exportar.js?v=1.1.62';
-import { splitChapters } from './audiolivro.js?v=1.1.62';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.62';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.63';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.63';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.63';
+import { exportDocument } from './exportar.js?v=1.1.63';
+import { splitChapters } from './audiolivro.js?v=1.1.63';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.63';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.62';
-import { srdSearchLinks } from './srd.js?v=1.1.62';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.62';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.63';
+import { srdSearchLinks } from './srd.js?v=1.1.63';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.63';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -629,6 +629,65 @@ export function consensusInspector(candidates=[]) {
     index: i, score: Math.round(score * 1000) / 1000,
     chosen: i === index, outlier: i !== index && score < best - 0.15 })) };
 }
+// 1.1.63 — revisão bibliográfica juramentada (Öztaș et al.;
+// MQM/W3C; Rouabah; Lei 14.195/2021 art. 27): achado de QA vira
+// categoria MQM + severidade, sem score único de qualidade.
+export const MQM_CATEGORIES = ['precisão','terminologia','fluência','estilo','convenções locais','formato'];
+export function mqmClassify(issue = '') {
+  const t = String(issue);
+  if (/Correção parcial|Termo proibido|Termo obrigatório|Termo quase|Variante rejeitada/i.test(t))
+    return { category: 'terminologia', severity: /Correção parcial|proibido/i.test(t) ? 'maior' : 'maior' };
+  if (/Número\/dado|sumiu ou mudou|omissão|acréscimo|idêntico ao original|curta demais|longa demais/i.test(t))
+    return { category: 'precisão', severity: /Número|idêntico/i.test(t) ? 'crítico' : 'maior' };
+  if (/marcador|Marca do documento|carimbo|tabela|estrutura|\[sic\]|Nota \[N\. do T/i.test(t))
+    return { category: 'formato', severity: 'maior' };
+  if (/concordância|gênero|número gramatical/i.test(t))
+    return { category: 'fluência', severity: 'menor' };
+  if (/inglês|resíduo|não traduzid/i.test(t))
+    return { category: 'precisão', severity: 'maior' };
+  return { category: 'precisão', severity: 'menor' };
+}
+export const AUDITOR_CHECKLIST = [
+  { id: 'termos', pt: 'Termos do glossário conferidos (sem variante rejeitada)', en: 'Glossary terms checked (no rejected variant)' },
+  { id: 'numeros-datas', pt: 'Números, datas, valores e dados conferidos um a um', en: 'Numbers, dates, amounts and dice checked one by one' },
+  { id: 'negacoes', pt: 'Negações e condições (não, nunca, se, salvo) conferidas', en: 'Negations and conditions checked' },
+  { id: 'nomes-siglas', pt: 'Nomes próprios e siglas conferidos', en: 'Proper names and acronyms checked' },
+  { id: 'carimbos', pt: 'Carimbos, selos, assinaturas e anotações presentes', en: 'Stamps, seals, signatures and annotations present' },
+  { id: 'sic-lacunas', pt: '[sic], [lacuna] e [N. do T.] conferidos, nada inventado', en: '[sic], [lacuna] and translator notes checked, nothing invented' },
+  { id: 'omissao-acrescimo', pt: 'Sem omissão nem acréscimo: original ao lado, parágrafo a parágrafo', en: 'No omission or addition: original alongside, paragraph by paragraph' },
+];
+export function auditorChecklistState(state = {}) {
+  const checked = new Set(Array.isArray(state) ? state : Object.keys(state || {}).filter(k => state[k]));
+  return AUDITOR_CHECKLIST.map(item => ({ ...item, checked: checked.has(item.id) }));
+}
+
+function mqmFindings(audit = {}) {
+  const raw = audit.juramentadoDetalhe?.achadosMqm || audit.achadosMqm ||
+    (audit.juramentadoDetalhe?.problemasQa || []).flatMap(x => String(x).split('\n'));
+  return raw.map(x => typeof x === 'string'
+    ? { issue: x.replace(/^Job \d+ parte \d+:\s*/, ''), ...mqmClassify(x) }
+    : { issue: String(x.issue || x.texto || ''), category: x.category || x.categoria || mqmClassify(x.issue || '').category,
+        severity: x.severity || x.severidade || mqmClassify(x.issue || '').severity })
+    .filter(x => x.issue && !/Conferência básica aprovada/.test(x.issue));
+}
+function mqmReportLines(audit = {}) {
+  const findings = mqmFindings(audit);
+  const count = (k, v) => findings.filter(f => f[k] === v).length;
+  return ['## Achados QA por categoria MQM (sem score único)',
+    'Categoria/severidade por achado (MQM/W3C); métrica automática não aprova juramentada e nenhum percentual de qualidade é calculado aqui.',
+    ...MQM_CATEGORIES.map(c => `- ${c}: ${count('category', c)}`),
+    `- severidade: crítico ${count('severity', 'crítico')} · maior ${count('severity', 'maior')} · menor ${count('severity', 'menor')}`,
+    ...(findings.length ? findings.slice(0, 60).map(f => `- [${f.category}/${f.severity}] ${f.issue}`) : ['- nenhum achado restante do QA determinístico (não prova acerto)'])];
+}
+function auditorChecklistLines(audit = {}) {
+  const state = audit.juramentadoDetalhe?.checklistAuditor || audit.checklistAuditor || {};
+  const items = auditorChecklistState(state.checked || state);
+  return ['## Checklist do auditor humano (registrado)',
+    'Papel humano: auditor especialista/garantidor; fé pública é ato pessoal do TPIC (Lei nº 14.195/2021, art. 27). Item não marcado fica dito, não escondido.',
+    ...items.map(i => `- [${i.checked ? 'x' : ' '}] ${i.pt}`),
+    `- Conferido em: ${state.conferidoEm || 'não registrado'} · por: ${state.por || 'não registrado'}`];
+}
+
 // Laudo pericial (documento de conferência, não certidão): método,
 // cadeia de custódia com hashes, métricas medidas e limites, em
 // Markdown legível por banca/juiz/professor. Fé pública continua
@@ -648,6 +707,8 @@ export function expertReport(audit = {}) {
     `- Problemas de QA restantes: ${(audit.juramentadoDetalhe?.problemasQa || []).length}` +
       ((audit.juramentadoDetalhe?.problemasQa || []).length ? ` — ${(audit.juramentadoDetalhe.problemasQa).slice(0, 20).join(' · ')}` : ' (nenhum detectado pelo QA determinístico; não prova acerto)'),
     ...((meta.notas || []).length ? ['', '## Notas do tradutor [N. do T.]', ...(meta.notas || []).map((n, i) => `${i + 1}. ${n}`)] : []), '',
+    ...mqmReportLines(audit), '',
+    ...auditorChecklistLines(audit), '',
     '## Limites honestos',
     'Este laudo comprova integridade dos arquivos listados (hash confere = bytes iguais) e registra o método. Não comprova que a tradução está certa — isso é conferência humana do texto — e não é certidão de Tradutor Público e Intérprete Comercial (TPIC): fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021), que este site não promete. Validação pública do hash: página validar.html deste site, cálculo local, sem enviar arquivo.'].join('\n') + '\n';
 }
@@ -801,6 +862,9 @@ export function qaTranslation(part, glossary = [], options = {}) {
     issues.push('[sic] do original sumiu: erro do original se mantém marcado, não se corrige calado.');
   for (const term of terms) {
     if (!term.translation) continue; // monolíngue: QA não exige tradução que a carga não deu
+    const usedEarly = containsTerm(translation, term.translation) ||
+      containsTerm(translation, term.translation + 's') ||
+      containsTerm(translation, term.translation + 'es');
     for (const forbidden of term.forbidden) {
       // Proibido dentro da tradução certa ("Espada" em "Espada Longa")
       // não é erro; só conta ocorrência fora dela, como palavra inteira.
@@ -808,7 +872,9 @@ export function qaTranslation(part, glossary = [], options = {}) {
       if (containsTerm(term.translation, forbidden)) {
         outside = translation.replace(termPattern(term.translation, 'giu'), ' ');
       }
-      if (containsTerm(outside, forbidden)) issues.push(`Termo proibido encontrado: ${forbidden} (use ${term.translation}).`);
+      if (containsTerm(outside, forbidden)) issues.push(usedEarly
+        ? `Correção parcial de termo: ${term.translation} presente, mas a variante rejeitada ${forbidden} continua na mesma parte — remova ${forbidden}, não basta inserir o termo certo.`
+        : `Termo proibido encontrado: ${forbidden} (use ${term.translation}).`);
     }
     // Plural simples da tradução ("Experientes") conta como termo usado.
     const used = containsTerm(translation, term.translation) ||
@@ -858,6 +924,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
   return {
     ok: issues.length === 0,
     issues,
+    findings: issues.map(issue => ({ issue, ...mqmClassify(issue) })),
     report: issues.length ? issues.join('\n') : 'Conferência básica aprovada: marcadores e termos verificados.'
   };
 }
@@ -890,7 +957,7 @@ export function setTranslation(project, partIndex, translation, { origin = 'mt' 
   part.origin = PART_ORIGINS.includes(origin) ? origin : 'mt';
   if (part.origin !== 'mt') part.reviewedAt = new Date().toISOString();
   const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '', sworn: !!project.sworn });
-  part.report = qa.report;
+  part.report = qa.report; part.findings = qa.findings || [];
   part.status = qa.ok ? 'conferida' : 'com problema';
   return { part, qa };
 }
@@ -975,7 +1042,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   timings.openMs = performance.now() - t0;
   const pages = [], pageSizes = [], layoutPages = [], warnings = [], pagesWithoutArt = [];
   const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
-  const fontFileByStyle = new Map(); // 1.1.62: estilo já resolvido não relê em toda página
+  const fontFileByStyle = new Map(); // 1.1.63: estilo já resolvido não relê em toda página
   let lastYield = performance.now();
   const imageCache = new Map(); // mesma imagem (logo/cabeçalho) em N páginas: codifica uma vez
   const countedArt = new Set(); // bytes já no orçamento, documento inteiro (Q-011)
@@ -1130,7 +1197,7 @@ export async function extractPdfDocumentAi(input, { config, onProgress, signal,
 // reembutir no livro traduzido com fontkit. Subset pode não ter glifo do
 // texto traduzido — o render confere e cai no mapeamento, relatando.
 export async function extractPageFonts(page, textContent, known = new Map()) {
-  // 1.1.62: sem getOperatorList próprio (quem chama já leu 1x e
+  // 1.1.63: sem getOperatorList próprio (quem chama já leu 1x e
   // partilha com a arte), estilo conhecido pula, novos em paralelo.
   const names = Object.keys(textContent.styles || {}).filter(n => !known.has(n));
   const found = await Promise.all(names.map(async name => {
@@ -1206,7 +1273,7 @@ export function pageObjectWithTimeout(page, id, timeoutMs = 3000) {
 // Arte embutida: operator list + matriz de transformação corrente.
 // Converte para PNG via canvas quando há DOM; sem canvas, registra e avisa.
 export async function extractPageArt(pdfjsLib, page, viewport, imageCache = new Map(), preOps = null) {
-  const ops = preOps || await page.getOperatorList(); // 1.1.62: reusa a leitura de quem chama
+  const ops = preOps || await page.getOperatorList(); // 1.1.63: reusa a leitura de quem chama
   const { OPS } = pdfjsLib;
   const images = [], boxes = [], textColors = [];
   let matrix = [1, 0, 0, 1, 0, 0], fillColor = null, strokeColor = null, pendingPath = null;
@@ -1515,7 +1582,7 @@ export function uniformizeProject(project) {
     }
     part.translation = text;
     const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '', sworn: !!project.sworn });
-    part.report = qa.report;
+    part.report = qa.report; part.findings = qa.findings || [];
     part.status = qa.ok ? 'conferida' : 'com problema';
   }
   return { substitutions, recommendations: resolved.recommendations, remaining: findRejectedVariants(project) };
@@ -3126,7 +3193,7 @@ export function installPostMessageApi({ targetOrigin = '*' } = {}) {
 if (typeof window !== 'undefined') {
   window.TradutorLivrosRPG = {
     API_NAME, API_VERSION, parseGlossary, normalizeGlossary, makeParts,
-    buildPrompt, batchJsonl, parseBatchResults, enterprisePlan, consensusInspector, expertReport, candidateTerms, noteTermsFromTranslation, qaTranslation, createProject, setTranslation,
+    buildPrompt, batchJsonl, parseBatchResults, enterprisePlan, consensusInspector, expertReport, mqmClassify, MQM_CATEGORIES, AUDITOR_CHECKLIST, auditorChecklistState, candidateTerms, noteTermsFromTranslation, qaTranslation, createProject, setTranslation,
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
