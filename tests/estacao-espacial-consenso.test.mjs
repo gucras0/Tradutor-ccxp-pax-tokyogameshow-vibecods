@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { medoidConsensus, iso6393Code, pivotPlan, buildPrompt } from '../assets/api.js?v=1.1.26';
-import { guessNllbSource, fillMissingLocally, opfsCheckpoint, cleanForm } from '../assets/basico.js?v=1.1.26';
+import { medoidConsensus, iso6393Code, pivotPlan, buildPrompt } from '../assets/api.js?v=1.1.27';
+import { guessNllbSource, fillMissingLocally, opfsCheckpoint, cleanForm } from '../assets/basico.js?v=1.1.27';
 import fs from 'node:fs';
 
 // medoide: candidato central vence o divergente
@@ -12,7 +12,7 @@ assert.equal(iso6393Code('ucraniano'), 'ukr');
 assert.equal(iso6393Code('yor'), 'yor');
 assert.equal(iso6393Code('língua inventada xyz'), null);
 const pv = pivotPlan('iorubá', 'guarani');
-assert.equal(pv.pivot, 'eng'); assert.equal(pv.costMultiplier, 2);
+assert.equal(pv.pivot, 'eng'); assert.equal(pv.costMultiplier, 1); // etapa mental, 1 chamada (Q-005)
 assert.equal(pivotPlan('inglês', 'português').costMultiplier, 1);
 assert.match(buildPrompt({ source: 'hello' }, [], { targetLanguage: 'guarani', pivot: true }), /PIVOTAMENTO ISO 639-3/);
 assert.doesNotMatch(buildPrompt({ source: 'hello' }, [], { targetLanguage: 'guarani' }), /PIVOTAMENTO/);

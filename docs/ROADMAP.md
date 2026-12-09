@@ -1,3 +1,7 @@
+## Versão 1.1.27 (09/12/2026) — revisão Q-001..Q-011
+- [x] **1.1.27:** projectId watson/cloudflare, gateway com modelo, offline sem chave, stamp bracket-only, ISO/TMX honesto, sworn sério no loop, checkpoint apagado, lease.idx, salvar-chaves restore, auditoria consolidada/local, arte uma vez, glossário cercado. / External review fixes Q-001..Q-011.
+- [ ] Campo Android: watson/cloudflare/gateway reais, offline sem chave, fila 2+ jobs — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.26 (09/12/2026) — validar Q-001/Q-002
 - [x] **1.1.26:** SHA-256 incremental em blocos (memória constante, sem teto de tamanho), sem cálculo paralelo em clique repetido, resultado sem procedência fingida (referência informada, fonte confiável separada). / Incremental hashing, no parallel runs, honest provenance wording.
 - [ ] Campo Android: validar arquivo grande real (>32 MiB) e QR — não validado sem reteste. / Field: large file + QR validation.

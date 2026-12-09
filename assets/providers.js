@@ -77,10 +77,26 @@ export function stripProviderHint(raw=''){
   if(bd)return{provider:'bedrock',key:bd[2].trim(),endpoint:`https://bedrock-runtime.${(bd[1]||'us-east-1').toLowerCase()}.amazonaws.com/openai/v1/chat/completions`};
   const vx=k.match(/^vertex:([a-z][a-z0-9-]{4,})\/([a-z]+-[a-z]+\d+|global):(.+)$/i);
   if(vx){const loc=vx[2].toLowerCase();return{provider:'vertex',key:vx[3].trim(),endpoint:loc==='global'?`https://aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/global/endpoints/openapi/chat/completions`:`https://${loc}-aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/${loc}/endpoints/openapi/chat/completions`};}
+  // Watson/Cloudflare pedem código junto da chave (Project/Account
+  // ID): watson:[REGIAO:]PROJECT_ID:CHAVE, cloudflare:ACCOUNT_ID:CHAVE.
+  // Sem o código, validateKeys barra antes de gastar (Q-001 revisor).
+  const wxp=k.match(/^watsonx?:(us-south|eu-de|eu-gb|jp-tok|au-syd|ca-tor):([^:\s]+):(.+)$/i);
+  if(wxp)return{provider:'watson',key:wxp[3].trim(),projectId:wxp[2].trim(),endpoint:watsonEndpoint(wxp[1])};
   const wx=k.match(/^watsonx?:(us-south|eu-de|eu-gb|jp-tok|au-syd|ca-tor):(.+)$/i);
   if(wx)return{provider:'watson',key:wx[2].trim(),endpoint:watsonEndpoint(wx[1])};
-  const gw=k.match(/^gateway:(https:\/\/[^|\s]+)\|(.+)$/i);
-  if(gw)return{provider:'custom',key:gw[2].trim(),endpoint:gw[1]};
+  const wp=k.match(/^watsonx?:([0-9a-f]{8}-[0-9a-f-]{20,}):(.+)$/i);
+  if(wp)return{provider:'watson',key:wp[2].trim(),projectId:wp[1].trim(),endpoint:watsonEndpoint('us-south')};
+  const cf=k.match(/^cloudflare:([A-Za-z0-9_-]{16,}):(.+)$/i);
+  if(cf)return{provider:'cloudflare',key:cf[2].trim(),projectId:cf[1].trim()};
+  // Empresa desconhecida OpenAI-compatível: gateway:URL|MODELO|CHAVE
+  // (modelo é obrigatório na maioria; sem ele validateKeys barra).
+  // Forma antiga gateway:URL|CHAVE continua lida, mas não valida.
+  const gw=k.match(/^gateway:(https:\/\/[^|\s]+)\|([^|]+)\|(.+)$/i);
+  if(gw)return{provider:'custom',key:gw[3].trim(),model:gw[2].trim(),endpoint:gw[1]};
+  const gw2=k.match(/^gateway:(https:\/\/[^|\s]+)\|(.+)$/i);
+  if(gw2)return{provider:'custom',key:gw2[2].trim(),endpoint:gw2[1]};
+  const cu=k.match(/^custom:(https:\/\/[^|\s]+)\|([^|]+)\|(.+)$/i);
+  if(cu)return{provider:'custom',key:cu[3].trim(),model:cu[2].trim(),endpoint:cu[1]};
   const m=k.match(/^(gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|cloudflare|huggingface|watson|watsonx|qwen|bailian|dashscope|alibaba|oci|ollama|custom):(.+)$/i);
   const alias={watsonx:'watson',bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle',openai:'chatgpt'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }

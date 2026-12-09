@@ -29,7 +29,7 @@ test('basico: retomada texto, chave no 2º campo, keyPool definido', () => {
   assert.match(basico, /savedParts\.get\(jobKey\)/);
   assert.match(basico, /currentProject = project; currentJobKey = jobKey;/);
   assert.match(basico, /keys\[0\]\?\.raw \|\| \$\('chave'\)\.value/);
-  assert.match(basico, /alternates, keyPool, model \} = keyOptions\(keys\)/);
+  assert.match(basico, /alternates, keyPool, model, projectId \} = keyOptions\(keys\)/);
   assert.match(basico, /extractBookOnce/);
   assert.match(basico, /renderOutputs\(loadedApi, error\.outs/);
 });
