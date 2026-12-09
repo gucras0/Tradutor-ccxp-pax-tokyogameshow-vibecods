@@ -71,6 +71,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
     case 'extract-timing': return `${t} ⏱ ${en ? 'extract timing' : 'tempo de extração'} ${sanitizeLogText(String(d.what || '')).slice(0, 40)}: ${en ? 'open' : 'abrir'} ${Math.round(d.openMs||0)}ms · ${en ? 'text' : 'texto'} ${Math.round(d.textMs||0)}ms · layout ${Math.round(d.layoutMs||0)}ms · ${en ? 'art/fonts' : 'arte/fontes'} ${Math.round(d.artMs||0)}ms · total ${Math.round(d.ms||0)}ms · ${d.pages ?? '?'} ${en ? 'pages' : 'páginas'}${d.cacheHit ? (en ? ' · cache hit (no re-extract)' : ' · cache (sem reextrair)') : ''}`;
+    case 'last-breath': return `${t} 🫀 ${en ? 'last breath' : 'último suspiro'}: ${cleanName(d.step) || '?'} ${d.part ?? '?'}/${d.total ?? '?'}${d.heapMB != null ? ` · heap ${Math.round(d.heapMB)}MB` : ''} · ${cleanName(d.vis) || '?'}${d.ageSec != null ? ` · ${Math.round(d.ageSec)}s` : ''}`;
     case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'folgado': return `${t} 🦥 ${en ? 'lazy-AI button' : 'botão do folgado'}: ${String(d.what || '').slice(0, 80)}`;
     default: return `${t} ${kind}`;
@@ -95,12 +96,12 @@ export function sanitizeLogText(text = '') {
 // tem teto por linha. A caixa de log e o ticket leem DESTE buffer.
 export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
-  'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit'];
+  'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec'];
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
     d[f] = Number(data[f]);
-  for (const f of ['provider','model','code'])
+  for (const f of ['provider','model','code','step','vis'])
     if (data[f]) d[f] = cleanName(data[f]);
   for (const f of ['what','label'])
     if (data[f]) d[f] = sanitizeLogText(String(data[f]).replace(/\s+/g, ' ')).slice(0, 200);
@@ -134,6 +135,94 @@ export function unifiedLogLines(entries = [], lang = 'pt',
 }
 export const unifiedLogText = (entries, lang, opts) =>
   unifiedLogLines(entries, lang, opts).join('\n');
+// 1.1.58 (IA convidada): checkpoint de último suspiro. OOM/LMK mata
+// o renderer sem catch/pagehide útil; sobra só o que já estava gravado.
+// Um registro fechado ~300B no localStorage (sem texto/chave/arquivo),
+// active durante trabalho pesado, clean em fim/parada intencional.
+// Reabrir em active (mesma aba recarregada ou registro velho) = sessão
+// anterior terminou sem fechamento limpo — dito, sem afirmar OOM.
+// Registro active fresco de outra aba não é roubado nem vira falso
+// alarme. Modo Missão: enabled()=false, nada grava (zero remanência).
+export const LAST_BREATH_KEY = 'tradutor-ultimo-suspiro';
+export const LAST_BREATH_STEPS = ['prepare','reference','extract','pre-study','translate','qa','build-pdf','build-epub','build-mobi','build-zip','download','idle'];
+const breathStep = v => LAST_BREATH_STEPS.includes(v) ? v : 'prepare';
+const breathNum = (v, max = 1000000) => Number.isFinite(Number(v))
+  ? Math.min(max, Math.max(0, Math.round(Number(v)))) : 0;
+export function lastBreathRecord({ version = '', run = '', status = 'active',
+  step = 'prepare', index = 0, total = 0, ts = Date.now(), startedAt = ts,
+  heapBytes = null, visibility = 'visible' } = {}) {
+  return { v: String(version).replace(/[^0-9.]/g, '').slice(0, 12),
+    run: String(run).replace(/[^\w-]/g, '').slice(0, 24),
+    st: status === 'clean' ? 'clean' : 'active', step: breathStep(step),
+    idx: `${breathNum(index)}/${breathNum(total)}`, ts: breathNum(ts, 9999999999999),
+    ms: breathNum(ts - startedAt, 86400000),
+    heapMB: heapBytes == null || !Number.isFinite(Number(heapBytes)) ? null
+      : breathNum(Number(heapBytes) / 1048576, 100000),
+    vis: visibility === 'hidden' ? 'hidden' : 'visible' };
+}
+export function parseLastBreath(raw) {
+  try { const o = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!o || !['active','clean'].includes(o.st)) return null;
+    const [index, total] = String(o.idx || '0/0').split('/').map(Number);
+    return { ...lastBreathRecord({ version: o.v, run: o.run, status: o.st,
+      step: o.step, index, total, ts: o.ts, startedAt: o.ts - (o.ms || 0),
+      heapBytes: o.heapMB == null ? null : o.heapMB * 1048576,
+      visibility: o.vis }), index: breathNum(index), total: breathNum(total) };
+  } catch { return null; }
+}
+export function createLastBreath({ storage = null, version = '', runId = '',
+  now = () => Date.now(), heapBytes = () => null,
+  visibility = () => 'visible', enabled = () => true,
+  sameSessionRun = '', staleMs = 20000, throttleMs = 3000 } = {}) {
+  const read = () => { try { return parseLastBreath(storage?.getItem(LAST_BREATH_KEY)); }
+    catch { return null; } };
+  const previous = read();
+  const ageMs = previous ? Math.max(0, now() - previous.ts) : 0;
+  const sudden = previous?.st === 'active' &&
+    (previous.run === sameSessionRun || ageMs > staleMs) ? previous : null;
+  let blocked = previous?.st === 'active' && !sudden && previous.run !== runId;
+  let current = null, lastWrite = 0, lastStep = '';
+  const write = rec => { try { if (storage && enabled())
+    storage.setItem(LAST_BREATH_KEY, JSON.stringify(rec)); } catch {} };
+  const unblockIfStale = () => { if (!blocked) return true;
+    const stored = read();
+    if (!stored || stored.st === 'clean' || stored.run === runId ||
+        now() - stored.ts > staleMs) { blocked = false; return true; }
+    return false; };
+  return { previous, sudden, get blocked() { return blocked; },
+    mark(step, index = 0, total = 0, { force = false } = {}) {
+      if (!enabled() || !unblockIfStale()) return null;
+      const ts = now(), cleanStep = breathStep(step);
+      current = lastBreathRecord({ version, run: runId, status: 'active',
+        step: cleanStep, index, total, ts,
+        startedAt: current?.step === cleanStep ? current.ts - current.ms : ts,
+        heapBytes: heapBytes(), visibility: visibility() });
+      if (force || cleanStep !== lastStep || ts - lastWrite >= throttleMs) {
+        write(current); lastWrite = ts; lastStep = cleanStep; }
+      return current; },
+    flush() { if (current && enabled() && unblockIfStale()) {
+      current = lastBreathRecord({ ...current, index: current.idx.split('/')[0],
+        total: current.idx.split('/')[1], ts: now(),
+        startedAt: current.ts - current.ms, heapBytes: heapBytes(),
+        visibility: visibility() });
+      write(current); lastWrite = now(); } return current; },
+    clean(step = 'idle') { if (!unblockIfStale()) return null;
+      current = lastBreathRecord({ version, run: runId, status: 'clean',
+        step, index: 0, total: 0, ts: now(), heapBytes: heapBytes(),
+        visibility: visibility() });
+      write(current); lastWrite = now(); lastStep = current.step;
+      return current; },
+    clear() { current = null; try { storage?.removeItem(LAST_BREATH_KEY); } catch {} },
+    current: () => current ? { ...current } : null };
+}
+export function lastBreathText(rec, lang = 'pt', now = Date.now()) {
+  if (!rec) return '';
+  const en = termLang(lang) === 'en';
+  const ageSec = Math.max(0, Math.round((now - rec.ts) / 1000));
+  return (en ? 'Last breath (previous session ended without a clean finish — tab closed/killed, not proof of OOM): '
+    : 'Último suspiro (sessão anterior terminou sem fechamento limpo — aba fechada/morta, não é prova de OOM): ')
+    + `step=${rec.step} idx=${rec.idx} heapMB=${rec.heapMB ?? '?'} vis=${rec.vis} ageSec=${ageSec} version=${rec.v || '?'}`;
+}
 // Etapa/detalhe vindos do motor (pt) traduzidos na exibição: varredura
 // das linhas conhecidas p/ UI em inglês nunca mostrar português.
 const STAGE_EN = [

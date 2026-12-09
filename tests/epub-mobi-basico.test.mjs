@@ -107,7 +107,7 @@ assert.ok(new TextDecoder().decode(books[0].data).includes('<dc:language>he</dc:
 
 // Ligação no básico + frase na tela
 const basico = fs.readFileSync('assets/basico.js','utf8');
-assert.ok(basico.includes('api.exportEbooks(out.project'));
+assert.ok(basico.includes('exportEbooksSerialized')); // 1.1.58 serializado
 assert.ok(basico.includes('o.extras'));
 const index = fs.readFileSync('index.html','utf8');
 assert.ok(index.includes('PDF+EPUB+MOBI') && index.includes('Kindle novo: EPUB'));

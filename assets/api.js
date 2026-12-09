@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.57';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.57';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.57';
-import { exportDocument } from './exportar.js?v=1.1.57';
-import { splitChapters } from './audiolivro.js?v=1.1.57';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.57';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.58';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.58';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.58';
+import { exportDocument } from './exportar.js?v=1.1.58';
+import { splitChapters } from './audiolivro.js?v=1.1.58';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.58';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.57';
-import { srdSearchLinks } from './srd.js?v=1.1.57';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.57';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.58';
+import { srdSearchLinks } from './srd.js?v=1.1.58';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.58';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2847,6 +2847,24 @@ export function exportEbooks(project = {}, { baseName = 'livro-traduzido', langu
     const f = exportDocument(doc, format, { language: code, baseName });
     return { name: f.name, data: f.data, type: f.mime };
   });
+}
+// 1.1.58 (IA convidada): formatos SERIALIZADOS — EPUB termina (e o
+// checkpoint de último suspiro nomeia build-epub) antes do MOBI
+// começar, com respiro entre eles pro Android respirar/GC. Honesto:
+// as saídas prontas seguem retidas p/ links/ZIP; streaming p/ disco
+// (IndexedDB/OPFS) é rodada própria, não fingido aqui.
+export async function exportEbooksSerialized(project = {},
+  { baseName = 'livro-traduzido', language = '', onFormat = () => {},
+    yieldFn = () => new Promise(r => setTimeout(r, 0)) } = {}) {
+  const doc = buildBookDocument(project);
+  const code = languageCode(language), outs = [];
+  for (const format of ['epub', 'mobi']) {
+    onFormat(format);
+    const f = exportDocument(doc, format, { language: code, baseName });
+    outs.push({ name: f.name, data: f.data, type: f.mime });
+    await yieldFn();
+  }
+  return outs;
 }
 
 // Concordância final: motor em concordancia.js (janela inteira do sintagma).

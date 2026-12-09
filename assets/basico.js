@@ -1,4 +1,6 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.57';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.58';
+import { createLastBreath, lastBreathText } from './terminal.js?v=1.1.58';
+export const APP_VERSION = '1.1.58';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -223,7 +225,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.57');
+  const { parseInterop } = await import('./interop.js?v=1.1.58');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -307,7 +309,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
         const from = Math.max(1, totalPages - 39);
         const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
         onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
-        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.57')).ocrScannedPdfPages;
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.58')).ocrScannedPdfPages;
         const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
           onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
             p.total ? p.index / p.total : 0) });
@@ -536,7 +538,7 @@ export function createPdfPreviewRenderer(file, { maxSide = 1200, loadPdfJsFn = n
   // resolver compartilham UM documento/URL (antes abriam dois e a 1ª
   // blob: vazava). Falha limpa a memo p/ próxima tentativa reler.
   const open = () => (openPromise ??= (async () => {
-    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.57')).loadPdfJs;
+    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.58')).loadPdfJs;
     const pdfjs = await loadPdfJs();
     if (typeof Blob !== 'undefined' && file instanceof Blob && URL.createObjectURL) {
       url = URL.createObjectURL(file);
@@ -598,7 +600,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
  onStage('Estação Espacial: motor local neste aparelho',20,
   `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
- if(!fn){const m=await import('./local-ia.js?v=1.1.57');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.58');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
@@ -625,7 +627,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   let ocrPages = [];
   if (scanned.length && ocrLocal) {
     onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
-    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.57');
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.58');
     const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
       { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
     doc.pages = merged.pages; ocrPages = merged.ocrPages;
@@ -1154,7 +1156,7 @@ export function sessionSummary(events = [], { partsDone = 0, lang = 'pt' } = {})
 }
 export function buildTicket({ version = '', browser = '', stage = '', error = '',
   tried = '', happened = '', expected = '', metrics = null, hashes = [],
-  events = [], heatmap = null, partsDone = 0, lang = 'pt', githubUser = '', unifiedLog = '' } = {}) {
+  events = [], heatmap = null, partsDone = 0, lang = 'pt', githubUser = '', unifiedLog = '', lastBreath = null } = {}) {
   const en = String(lang).toLowerCase().startsWith('en');
   const ks = (metrics?.keyStats || []).slice(0, 16).map((k, i) =>
     `#${i + 1} ${teleName(k.provider) || '?'}${teleName(k.model) ? ' ' + teleName(k.model) : ''} chamadas=${teleNum(k.calls)} falhas=${teleNum(k.failures)}`);
@@ -1174,6 +1176,7 @@ export function buildTicket({ version = '', browser = '', stage = '', error = ''
     (en ? 'Browser/device: ' : 'Navegador/aparelho: ') + sanitizeTicketText(browser, 160),
     (en ? 'Stage: ' : 'Etapa: ') + sanitizeTicketText(stage, 200),
     error ? (en ? 'Error: ' : 'Erro: ') + sanitizeTicketText(error, 400) : '',
+    lastBreath ? sanitizeTicketText(lastBreathText(lastBreath, lang), 320) : '',
     ks.length ? (en ? 'Keys (index only):\n' : 'Chaves (só índice):\n') + ks.join('\n') : '',
     hs.length ? 'SHA-256:\n' + hs.join('\n') : '',
     sessionSummary(events, { partsDone, lang }).text,
@@ -1236,7 +1239,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.57').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.58').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   let missionOn = false, forensicBypass = false; // R-005: padrão desligado
   // 1.1.50: terminal hacker + ETA/barra honesta + folgado (módulo à parte)
@@ -1256,6 +1259,58 @@ if (typeof document !== 'undefined') {
   addEventListener('error', e => logError(e?.message || 'erro na página'));
   addEventListener('unhandledrejection', e => logError(e?.reason?.message || e?.reason || 'promessa rejeitada'));
   const uiLangNow = () => document.documentElement.lang || localStorage.getItem('tradutor-idioma') || 'pt';
+  // 1.1.58 (IA convidada): último suspiro ~300B. Active no trabalho
+  // pesado, clean no fim/parada; reabrir active = aviso + ticket.
+  // Modo Missão não grava; active fresco de outra aba não é roubado.
+  const breathRunId = Date.now().toString(36) + '-' +
+    Math.random().toString(36).slice(2, 8);
+  let sameSessionRun = '';
+  try { sameSessionRun = sessionStorage.getItem('tradutor-suspiro-run') || ''; } catch {}
+  const breath = createLastBreath({ storage: localStorage, version: APP_VERSION,
+    runId: breathRunId, sameSessionRun, staleMs: 12000,
+    heapBytes: () => performance.memory?.usedJSHeapSize ?? null,
+    visibility: () => document.visibilityState,
+    enabled: () => !missionOn });
+  let suddenDeath = breath.sudden;
+  const paintSuddenDeath = () => { if (!suddenDeath) return;
+    const en = !String(uiLangNow()).toLowerCase().startsWith('pt');
+    const [index, total] = suddenDeath.idx.split('/').map(Number);
+    logUnified('last-breath', { step: suddenDeath.step, part: index, total,
+      heapMB: suddenDeath.heapMB, vis: suddenDeath.vis,
+      ageSec: Math.max(0, Math.round((Date.now() - suddenDeath.ts) / 1000)) });
+    const banner = document.createElement('p');
+    banner.id = 'ultimo-suspiro-aviso'; banner.className = 'bolha nota';
+    banner.setAttribute('role', 'status');
+    banner.textContent = en
+      ? `The previous session ended without a clean finish at ${suddenDeath.step} ${suddenDeath.idx} (tab closed or killed by Android; this is not proof of OOM). Saved parts are still here — Resume continues without re-spending. The last-breath record goes in the ticket if you report it.`
+      : `A sessão anterior terminou sem fechamento limpo em ${suddenDeath.step} ${suddenDeath.idx} (aba fechada ou morta pelo Android; não é prova de OOM). As partes guardadas continuam aqui — Retomar continua sem regastar. O registro de último suspiro vai no ticket se você relatar.`;
+    document.querySelector('main')?.prepend(banner); };
+  if (suddenDeath) { paintSuddenDeath(); breath.clean('idle'); }
+  else if (breath.blocked) { // outra aba viva ou morte há <12s: confere 1x
+    const prev = breath.previous;
+    setTimeout(() => { if (running || suddenDeath || !prev) return;
+      try { const raw = JSON.parse(localStorage.getItem('tradutor-ultimo-suspiro') || 'null');
+        if (raw?.st === 'active' && raw.run === prev.run && raw.ts === prev.ts) {
+          suddenDeath = prev; paintSuddenDeath(); breath.clean('idle'); } } catch {} }, 12500);
+  }
+  const markBreath = (step, index = 0, total = 0, force = false) => {
+    if (missionOn) return null;
+    try { sessionStorage.setItem('tradutor-suspiro-run', breathRunId); } catch {}
+    return breath.mark(step, index, total, { force }); };
+  const breathFromStage = (stage = '', detail = '') => {
+    const text = `${stage} ${detail}`.toLowerCase();
+    const m = text.match(/(?:página|pagina|parte|lote|escaneada)\s+(\d+)\s+de\s+(\d+)/);
+    const step = /epub/.test(text) ? 'build-epub'
+      : /mobi/.test(text) ? 'build-mobi'
+      : /zip|empacotando/.test(text) ? 'build-zip'
+      : /baixar|download/.test(text) ? 'download'
+      : /colocando|diagramando|montando o pdf|gerando o pdf/.test(text) ? 'build-pdf'
+      : /conferindo|corrigindo|glossário e marcadores/.test(text) ? 'qa'
+      : /traduzindo|tradução/.test(text) ? 'translate'
+      : /termos do próprio|auto-referência|pré-estudo/.test(text) ? 'pre-study'
+      : /extraindo|lendo o original|ocr local/.test(text) ? 'extract'
+      : /carga|referência/.test(text) ? 'reference' : 'prepare';
+    markBreath(step, m ? Number(m[1]) : 0, m ? Number(m[2]) : 0); };
   const auditLogged = new Set(), streamLogged = new Map(), dispatchInfo = new Map(), watchdogLogged = new Set();
   const inflightApi = new Map(); // 1.1.53: só há 'esperando IA' com despacho em voo nomeado
   const inflightWho = () => [...inflightApi.values()].map(x => `${x.provider || 'IA'}${x.model ? '/' + x.model : ''}${x.poolIndex != null ? ' chave #' + (x.poolIndex + 1) : ''}${x.part != null ? ' parte ' + x.part + '/' + x.total : ''}`).join(' + ');
@@ -1285,6 +1340,7 @@ if (typeof document !== 'undefined') {
       tracker?.startPart(jobId, e.part);
       dispatchInfo.set(jobId + '|' + e.part, { provider: e.provider, model: e.model, poolIndex: e.poolIndex });
       inflightApi.set([jobId, e.part, e.provider, e.poolIndex].join('|'), { provider: e.provider, model: e.model, poolIndex: e.poolIndex, part: e.part, total: e.total });
+      markBreath('translate', e.part, e.total);
       logUnified('dispatch', { part: e.part, total: e.total, provider: e.provider, model: e.model, poolIndex: e.poolIndex, label: e.language });
     } else if (e.status === 'conferida' || e.status === 'com problema') {
       const ms = tracker?.donePart(jobId, e.part);
@@ -1369,7 +1425,7 @@ if (typeof document !== 'undefined') {
     if (!entry) {
       entry = { listeners: new Set(), last: null, promise: null };
       entry.promise = (async () => {
-        const api = await import('./api.js?v=1.1.57');
+        const api = await import('./api.js?v=1.1.58');
         const t0 = performance.now();
         const cacheKey = missionOn ? null
           : extractedCacheKey(book, await lightFingerprint(book));
@@ -1382,7 +1438,7 @@ if (typeof document !== 'undefined') {
             pages: doc.pages.length, cacheHit: 1 });
         } else {
           doc = await api.extractPdfDocument(book, { onProgress: p => {
-            entry.last = p;
+            entry.last = p; markBreath('extract', p?.page || 0, p?.total || 0);
             for (const l of [...entry.listeners]) { try { l(p); } catch {} }
           } });
           const tm = doc.timings || {};
@@ -1393,6 +1449,7 @@ if (typeof document !== 'undefined') {
           if (record) idbOp('readwrite', store => store.put(record, cacheKey)).catch(() => {});
         }
         charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
+        if (!running) breath.clean('idle');
         if (!extracted) { extracted = doc; extractedFor = book; }
         return doc;
       })().finally(() => extractingMap.delete(book));
@@ -1428,11 +1485,11 @@ if (typeof document !== 'undefined') {
     return saveChain;
   };
   const saveSoon = () => saveProgress(chosenLanguages(), savedGlossary, true);
-  addEventListener('pagehide', () => { savePartsOnly(true); saveSoon(); });
+  addEventListener('pagehide', () => { if (running) breath.flush(); else breath.clean('idle'); savePartsOnly(true); saveSoon(); });
   let scrollTimer = 0;
   addEventListener('scroll', () => { clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => saveProgress(), 800); }, { passive: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { savePartsOnly(true); saveSoon(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (running) breath.flush(); savePartsOnly(true); saveSoon(); } });
   const paintGuardado = snap => {
     const docs = (snap?.books?.length || 0) + (snap?.training?.length || 0);
     if (!snap || (!docs && !snap.done?.length && !savedParts.size)) {
@@ -1580,7 +1637,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.57');
+    const mod = await import('./multilingue.js?v=1.1.58');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -1618,7 +1675,7 @@ if (typeof document !== 'undefined') {
   $('rapido').addEventListener('change', () => { updateEstimate(); saveSoon(); });
   $('juramentado').addEventListener('change', saveSoon);
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.57').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.58').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2) })).catch(() => {});
   });
@@ -1780,7 +1837,7 @@ if (typeof document !== 'undefined') {
 
   // 1.1.50: monta log hacker/ETA + Botão do folgado (antes da guia,
   // p/ o tutorial do folgado ancorar no botão).
-  import('./terminal.js?v=1.1.57').then(m => {
+  import('./terminal.js?v=1.1.58').then(m => {
     term = m; tracker = m.createTracker();
     logBox = m.mountLogBox({ getLang: uiLangNow, buffer: m.createUnifiedLog({ seed: unifiedSeed }) }); unifiedSeed.length = 0;
     (() => { const adv = $('avancado'); if (!adv || $('auto-referencia')) return;
@@ -1849,7 +1906,7 @@ if (typeof document !== 'undefined') {
         const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
         const problem = validateKeys(keys);
         if (problem) throw new Error(problem);
-        const api = await import('./api.js?v=1.1.57');
+        const api = await import('./api.js?v=1.1.58');
         const opts = keyOptions(keys);
         const prompt = m.folgadoPrompt({ lang, goal, language: $('lingua').value });
         for (let attempt = 0; attempt < cap; attempt++) {
@@ -2097,9 +2154,11 @@ if (typeof document !== 'undefined') {
       missionOn = box.checked; warn.hidden = !missionOn;
       if (missionOn) { // o que já estava guardado não alimenta a missão
         savedParts.clear(); doneCache.clear(); sessionCache.clear();
+        breath.clear(); suddenDeath = null;
+        try { sessionStorage.removeItem('tradutor-suspiro-run'); } catch {}
         $('guardado').hidden = true; paintRetomar();
         say('Modo Missão ligado: zero remanência em disco nesta aba. Baixa o parcial sempre que der — fechar a aba perde o não baixado.');
-      } else say('Modo Missão desligado: guardar e retomar voltam ao normal.');
+      } else { breath.clean('idle'); say('Modo Missão desligado: guardar e retomar voltam ao normal.'); }
     });
     destroy.addEventListener('click', async () => {
       if (!confirm('Destruição forense: apagar guardado, chaves salvas, caches e bancos deste app neste aparelho e recarregar limpo? O que não foi baixado se perde.')) return;
@@ -2123,7 +2182,7 @@ if (typeof document !== 'undefined') {
   const recordingOn = () => localStorage.getItem('tradutor-gravar-sessao') === 'on';
   const recorder = createSessionRecorder({ storage: localStorage,
     persist: () => !missionOn && recordingOn() });
-  if (recordingOn()) recorder.record({ type: 'open', label: 'v1.1.57' });
+  if (recordingOn()) recorder.record({ type: 'open', label: 'v' + APP_VERSION });
   const heatmap = createHeatmap({ storage: localStorage,
     persist: () => !missionOn && recordingOn() });
   document.addEventListener('click', e => {
@@ -2167,7 +2226,7 @@ if (typeof document !== 'undefined') {
     dlg.addEventListener('click', e => { if (e.target === dlg) closeModalSafely(dlg); });
     document.querySelector('h1')?.before(a); })();
   let guia = null;
-  import('./guia.js?v=1.1.57').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
+  import('./guia.js?v=1.1.58').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
   document.addEventListener('click', e => {
     if (!recordingOn()) return;
     const el = e.target.closest?.('button,a,summary,label,input,select');
@@ -2275,7 +2334,7 @@ if (typeof document !== 'undefined') {
       if (logBox?.text) return logBox.text(uiLangNow());
       return unifiedSeed.map(e => `${e.kind} ${e.data?.what || e.data?.label || ''}`).join('\n');
     } catch { return ''; } };
-    const build = () => buildTicket({ version: '1.1.56',
+    const build = () => buildTicket({ version: APP_VERSION, lastBreath: suddenDeath,
       browser: navigator.userAgent, stage: $('etapa')?.textContent || '',
       error: $('erro')?.textContent || '', tried: fields.tried.value,
       happened: fields.happened.value, expected: fields.expected.value,
@@ -2355,7 +2414,7 @@ if (typeof document !== 'undefined') {
           localStorage.setItem('tradutor-gravar-sessao', on ? 'on' : 'off');
         const box = $('gravar-sessao'); if (box) box.checked = on;
         if (!on) { recorder.clear(); heatmap.clear(); }
-        else recorder.record({ type: 'open', label: 'v1.1.57' });
+        else recorder.record({ type: 'open', label: 'v' + APP_VERSION });
         ask.remove(); };
       yes.addEventListener('click', () => choose(true));
       no.addEventListener('click', () => choose(false)); }
@@ -2375,7 +2434,15 @@ if (typeof document !== 'undefined') {
       if (t && t !== lastErr) { lastErr = t; banner.hidden = !recordingOn(); } })
       .observe(erroEl, { childList: true, characterData: true, subtree: true });
   })();
+  const ebooksSerialized = (api, project, base, language) =>
+    api.exportEbooksSerialized(project, { baseName: base + '-traduzido', language,
+      onFormat: format => { markBreath('build-' + format, 0, 1, true);
+        onStageSafe(format); } });
+  const onStageSafe = format => { try {
+    $('etapa').textContent = format === 'epub' ? 'Gerando EPUB…' : 'Gerando MOBI…';
+  } catch {} };
   const renderOutputs = async (api, rawOuts, failures = [], { multi = false, autoDownload = false, suffix = '' } = {}) => {
+    markBreath('download', 0, rawOuts?.length || 0, true);
     const outs = flattenOuts(rawOuts, multi);
     outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
     $('saidas').innerHTML = '';
@@ -2391,7 +2458,9 @@ if (typeof document !== 'undefined') {
     if (outs.length > 1 || failures.length) {
       const zipFiles = outs.map(o => ({ name: o.name, data: o.data }));
       if (failures.length) zipFiles.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
+      markBreath('build-zip', 0, zipFiles.length, true);
       blob = new Blob([await api.createZipAsync(zipFiles)], { type: 'application/zip' });
+      markBreath('download', zipFiles.length, zipFiles.length, true);
       filename = 'traduzidos.zip';
       $('baixar').textContent = '⬇ Baixar tudo num ZIP (' + outs.length + ' arquivo(s))';
     } else {
@@ -2410,6 +2479,7 @@ if (typeof document !== 'undefined') {
   // checkpoint guardado, UI livre mesmo se a chamada abandonada demorar
   // a morrer. finally da rodada antiga não clobbera rodada nova.
   const stopNow = async () => {
+    breath.clean('idle'); // parada intencional não vira morte súbita
     controller?.abort();
     logUnified('stopped', {});
     running = false;
@@ -2459,6 +2529,7 @@ if (typeof document !== 'undefined') {
     controller = new AbortController();
     const myController = controller;
     tracker?.reset(); auditLogged.clear(); streamLogged.clear(); dispatchInfo.clear(); watchdogLogged.clear(); inflightApi.clear();
+    markBreath('prepare', 0, files.length * languages.length, true);
     logUnified('progress', { what: 'início da rodada / run started' }); preview.showWaiting();
     { const firstBook = files.find(f => detectKind(f.name) === 'livro');
       if (firstBook) preview.setFile(firstBook); } // p.1 pinta durante o preparo, sem branco calado
@@ -2479,7 +2550,7 @@ if (typeof document !== 'undefined') {
       logBox?.setEta(term.etaText(lang, snap) + ' · ' + L.elapsed(term.fmtDur(live.elapsed)) +
         (estTotal[1] ? ' · ' + L.spent(faixa(live.spent), faixa(live.remaining)) : ''));
     };
-    const heartbeat = setInterval(() => { const waited = Math.round((Date.now() - lastProgressAt) / 1000);
+    const heartbeat = setInterval(() => { if (running) breath.flush(); const waited = Math.round((Date.now() - lastProgressAt) / 1000);
       if (!running || waited < 5) return;
       paintEta(waited); // barra NÃO avança no timer: só o relógio de espera
       if (waited >= 10) { const first = [...inflightApi.values()][0];
@@ -2496,7 +2567,7 @@ if (typeof document !== 'undefined') {
       }
       if (waited >= 20 && term) { const L = term.STR[term.termLang(uiLangNow())];
         say(inflightApi.size ? `${L.translating} ${L.waitingAi(waited, inflightWho())}. ${missionOn ? L.missionWait : L.notStuck}` : `${L.preparing(waited)}.`); } }, 5000);
-    const onStage = (stage, pct = 0, detail = '') => { lastProgressAt = Date.now();
+    const onStage = (stage, pct = 0, detail = '') => { lastProgressAt = Date.now(); breathFromStage(stage, detail);
       const lang = uiLangNow();
       const snap = tracker ? tracker.global() : { frac: null };
       let barPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
@@ -2520,7 +2591,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.57');
+      const api = loadedApi = await import('./api.js?v=1.1.58');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [], scannedZero = []; var scannedZeroCount = 0;
@@ -2646,8 +2717,9 @@ if (typeof document !== 'undefined') {
                 if (f) previewShown = true;
                 say(`Guardei: ${savedInfoNow().pages} página(s) prontas. Parar ou fechar não perde.` +
                   (f ? ' Prévia: “' + f.translation.replace(/<!--[^>]*-->/g, '').trim().replace(/\s+/g, ' ').slice(0, 160) + '…”' : '')); } });
+          const ebooks = await ebooksSerialized(api, out.project, base, language);
           return { project: out.project, language, name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf',
-            extras: [...api.exportEbooks(out.project, { baseName: base + '-traduzido', language }),
+            extras: [...ebooks,
               api.exportTmxBook(out.project, { baseName: base + '-traduzido', targetLanguage: language }),
               { name: base + '-pedra-roseta.md', type: 'text/markdown;charset=utf-8',
                 data: new TextEncoder().encode(api.rosettaMarkdown(out.project, { targetLanguage: language })) },
@@ -2656,7 +2728,7 @@ if (typeof document !== 'undefined') {
               api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language })] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.57');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.58');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
             onApiEvent: e => feedEvent({ type: 'api', ...e }, jobKey),
@@ -2669,7 +2741,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.57');
+          const { makeManga } = await import('./manga.js?v=1.1.58');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
@@ -2721,12 +2793,12 @@ if (typeof document !== 'undefined') {
           project.targetLanguage = language;
           return { project, language, name: base + '-espelho-onu.pdf', type: 'application/pdf',
             data: await api.exportPdfBook(project, { diplomatic: true, swornPageNumbers: $('juramentado').checked }),
-            extras: [...api.exportEbooks(project, { baseName: base + '-traduzido', language }), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
+            extras: [...await ebooksSerialized(api, project, base, language), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
         }
         const ext = /\.md$/i.test(book.name) ? '.md' : '.txt';
         return { project, language, name: base + '-traduzido' + ext,
           data: new TextEncoder().encode(api.exportMarkdown(project)), type: 'text/plain;charset=utf-8',
-          extras: [...api.exportEbooks(project, { baseName: base + '-traduzido', language }), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
+          extras: [...await ebooksSerialized(api, project, base, language), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
       };
       const allManga = files.length > 1 && files.every(f => detectKind(f.name) === 'manga');
       const jobs = [];
@@ -2774,7 +2846,7 @@ if (typeof document !== 'undefined') {
         ...(swornOn ? { sha256: n <= HASH_MAX_BYTES ? await hashOf(o.data || new Uint8Array()) : null,
           ...(n > HASH_MAX_BYTES ? { sha256Motivo: 'saída acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) }); }
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
-        metadados: { versao: '1.1.57', modoMissao: missionOn, modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
+        metadados: { versao: APP_VERSION, modoMissao: missionOn, modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
           notas: consolidateAudit(outs.map(o => o.project)).notas, divergencias: failures },
         linguas: languages,
         entradas, saidas,
@@ -2804,7 +2876,7 @@ if (typeof document !== 'undefined') {
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.57').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.58').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       const batchProject = [...outs].reverse().find(o => o.project)?.project;
@@ -2837,6 +2909,7 @@ if (typeof document !== 'undefined') {
       if (controller !== myController) { /* rodada nova assumiu: não clobbera */ }
       else {
         preview.finish(controller?.signal?.aborted);
+        breath.clean('idle');
         running = false, resumeMode = false;
         $('traduzir').disabled = false;
         $('traduzir').textContent = 'Traduzir';
@@ -2852,7 +2925,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.57'), import('./musica.js?v=1.1.57')]);
+        import('./capas.js?v=1.1.58'), import('./musica.js?v=1.1.58')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -2875,5 +2948,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.57', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.58', { updateViaCache: 'none' }).catch(() => {});
 }

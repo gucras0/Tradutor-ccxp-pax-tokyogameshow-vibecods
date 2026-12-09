@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enterprisePlan, batchJsonl, parseBatchResults, consensusInspector, expertReport } from '../assets/api.js?v=1.1.57';
-import { stripProviderHint, detectProvider, watsonEndpoint, WATSON_REGIONS } from '../assets/providers.js?v=1.1.57';
-import { cleanForm } from '../assets/basico.js?v=1.1.57';
+import { enterprisePlan, batchJsonl, parseBatchResults, consensusInspector, expertReport } from '../assets/api.js?v=1.1.58';
+import { stripProviderHint, detectProvider, watsonEndpoint, WATSON_REGIONS } from '../assets/providers.js?v=1.1.58';
+import { cleanForm } from '../assets/basico.js?v=1.1.58';
 
 // Sem enterprise: teto de varejo intacto.
 assert.deepEqual(enterprisePlan({ keys: 1 }), { cap: 4, concurrency: 4, aimdCap: 4, aimdStart: 2 });
