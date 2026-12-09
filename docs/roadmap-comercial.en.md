@@ -235,6 +235,7 @@ SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47, ticket+recorder 1.1.48.*
 - **1.1.53:** honest waiting: local preparation stated as preparation; waiting only with named dispatch (API/model/key/part). Android retest pending.
 - **1.1.54:** dispatch regression test hardened (guest AI review): pre-headers/body stall, realistic AbortError, deterministic, training-load case. Test only. Android retest pending.
 - **1.1.55:** preview never blank-silent: canvas hidden until painted, page 1 during preparation, state stated PT/EN with failure reason. Android retest pending.
+- **1.1.59:** on-demand formats (guest-AI verdict): PDF/EPUB/MOBI only on download tap, one at a time, URL revoked, no auto-download; sequential ZIP only on click. Streaming to disk still pending. Android retest pending.
 - **1.1.58:** guest-AI last-breath checkpoint (~300B active/clean, 3s throttle, visibility/pagehide, reopening active warns + ticket; Mission Mode excluded) + serialized EPUB→MOBI formats named. Streaming to disk still pending. Android retest pending.
 - **1.1.57:** guest-AI extraction pipeline: per-sub-stage timings in log/ticket, guaranteed cleanup, extracted cache with light fingerprint; early dispatch recorded as not shipped (tokens on a non-final source). Android retest pending.
 - **1.1.56:** extraction never silent: page-by-page progress to every listener (fan-out+replay), self-reference in slices, heartbeat names stage/page. Android retest pending.

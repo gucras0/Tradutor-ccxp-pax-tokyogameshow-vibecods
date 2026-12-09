@@ -1,6 +1,37 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.58';
-import { createLastBreath, lastBreathText } from './terminal.js?v=1.1.58';
-export const APP_VERSION = '1.1.58';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.59';
+import { createLastBreath, lastBreathText } from './terminal.js?v=1.1.59';
+export const APP_VERSION = '1.1.59';
+// 1.1.59 (veredito da IA convidada): formato só nasce no clique de
+// baixar. Descritor preguiçoso {name,type,format,make} não segura
+// bytes; gerar um, baixar, revogar a URL e soltar — nunca os três
+// (PDF+EPUB+MOBI) residentes juntos no Android de entrada.
+export const yieldToUi = () => new Promise(r => setTimeout(r, 0));
+export async function materializeSequentially(outs = [],
+  { yieldFn = yieldToUi, onFormat = () => {} } = {}) {
+  const files = [];
+  for (const out of outs) {
+    onFormat(out);
+    files.push({ name: out.name, data: out.data ?? await out.make() });
+    await yieldFn(); // respiro entre formatos pro GC/Android
+  }
+  return files;
+}
+export async function downloadOnDemand(out,
+  { createUrl = b => URL.createObjectURL(b),
+    revokeUrl = u => URL.revokeObjectURL(u),
+    trigger = () => {}, yieldFn = yieldToUi,
+    revokeAfterMs = 4000, schedule = (fn, ms) => setTimeout(fn, ms) } = {}) {
+  await yieldFn();
+  let data = out.data ?? await out.make();
+  const bytes = data?.length || 0;
+  const url = createUrl(new Blob([data], { type: out.type }));
+  data = null; // bytes soltos; quem segura é o Blob, até revogar
+  try { trigger(url, out.name); } finally {
+    await yieldFn();
+    schedule(() => revokeUrl(url), revokeAfterMs);
+  }
+  return { name: out.name, bytes };
+}
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -225,7 +256,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.58');
+  const { parseInterop } = await import('./interop.js?v=1.1.59');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -309,7 +340,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
         const from = Math.max(1, totalPages - 39);
         const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
         onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
-        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.58')).ocrScannedPdfPages;
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.59')).ocrScannedPdfPages;
         const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
           onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
             p.total ? p.index / p.total : 0) });
@@ -538,7 +569,7 @@ export function createPdfPreviewRenderer(file, { maxSide = 1200, loadPdfJsFn = n
   // resolver compartilham UM documento/URL (antes abriam dois e a 1ª
   // blob: vazava). Falha limpa a memo p/ próxima tentativa reler.
   const open = () => (openPromise ??= (async () => {
-    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.58')).loadPdfJs;
+    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.59')).loadPdfJs;
     const pdfjs = await loadPdfJs();
     if (typeof Blob !== 'undefined' && file instanceof Blob && URL.createObjectURL) {
       url = URL.createObjectURL(file);
@@ -600,7 +631,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
  onStage('Estação Espacial: motor local neste aparelho',20,
   `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
- if(!fn){const m=await import('./local-ia.js?v=1.1.58');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.59');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
@@ -615,7 +646,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
   opfsCheckpoint(project.parts.map(x=>x.translation||''));
   onStage('Estação Espacial: traduzindo local',20+Math.round(done/missing.length*70),`parte local ${done} de ${missing.length}`);}
  return done;}
-export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary, preTranslations, sworn, diplomatic, ocrLocal, focusPage, spaceStation, consensus, pivot, enterprise }, hooks = {}) {
+export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary, preTranslations, sworn, diplomatic, ocrLocal, focusPage, spaceStation, consensus, pivot, enterprise, deferPdf }, hooks = {}) {
   const { onStage = () => {}, signal } = hooks;
   const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, concurrency, model, projectId } = keyOptions(keys?.length ? keys : collectKeys([key]));
   onStage('Extraindo o texto do livro…', 0);
@@ -627,7 +658,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   let ocrPages = [];
   if (scanned.length && ocrLocal) {
     onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
-    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.58');
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.59');
     const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
       { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
     doc.pages = merged.pages; ocrPages = merged.ocrPages;
@@ -697,8 +728,10 @@ export async function translateBasic(api, { book, training, key, keys, language,
     await localFill();
   }
   if (!project.metrics) finalizeLocalProject(api, project, { sworn: !!sworn, language });
-  onStage('Colocando o texto de volta no lugar…', 94, 'Diagramando página por página');
-  const pdfBytes = await api.exportPdfBook(project, { swornPageNumbers: !!sworn, diplomatic: !!diplomatic });
+  // 1.1.59: com deferPdf o PDF só nasce no clique de baixar.
+  const pdfBytes = deferPdf ? null : await (async () => {
+    onStage('Colocando o texto de volta no lugar…', 94, 'Diagramando página por página');
+    return api.exportPdfBook(project, { swornPageNumbers: !!sworn, diplomatic: !!diplomatic }); })();
   onStage('Pronto!', 100, `${totalPages} páginas traduzidas para ${language}`);
   return { pdfBytes, project };
 }
@@ -1239,7 +1272,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.58').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.59').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   let missionOn = false, forensicBypass = false; // R-005: padrão desligado
   // 1.1.50: terminal hacker + ETA/barra honesta + folgado (módulo à parte)
@@ -1425,7 +1458,7 @@ if (typeof document !== 'undefined') {
     if (!entry) {
       entry = { listeners: new Set(), last: null, promise: null };
       entry.promise = (async () => {
-        const api = await import('./api.js?v=1.1.58');
+        const api = await import('./api.js?v=1.1.59');
         const t0 = performance.now();
         const cacheKey = missionOn ? null
           : extractedCacheKey(book, await lightFingerprint(book));
@@ -1637,7 +1670,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.58');
+    const mod = await import('./multilingue.js?v=1.1.59');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -1675,7 +1708,7 @@ if (typeof document !== 'undefined') {
   $('rapido').addEventListener('change', () => { updateEstimate(); saveSoon(); });
   $('juramentado').addEventListener('change', saveSoon);
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.58').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.59').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2) })).catch(() => {});
   });
@@ -1837,7 +1870,7 @@ if (typeof document !== 'undefined') {
 
   // 1.1.50: monta log hacker/ETA + Botão do folgado (antes da guia,
   // p/ o tutorial do folgado ancorar no botão).
-  import('./terminal.js?v=1.1.58').then(m => {
+  import('./terminal.js?v=1.1.59').then(m => {
     term = m; tracker = m.createTracker();
     logBox = m.mountLogBox({ getLang: uiLangNow, buffer: m.createUnifiedLog({ seed: unifiedSeed }) }); unifiedSeed.length = 0;
     (() => { const adv = $('avancado'); if (!adv || $('auto-referencia')) return;
@@ -1906,7 +1939,7 @@ if (typeof document !== 'undefined') {
         const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
         const problem = validateKeys(keys);
         if (problem) throw new Error(problem);
-        const api = await import('./api.js?v=1.1.58');
+        const api = await import('./api.js?v=1.1.59');
         const opts = keyOptions(keys);
         const prompt = m.folgadoPrompt({ lang, goal, language: $('lingua').value });
         for (let attempt = 0; attempt < cap; attempt++) {
@@ -2226,7 +2259,7 @@ if (typeof document !== 'undefined') {
     dlg.addEventListener('click', e => { if (e.target === dlg) closeModalSafely(dlg); });
     document.querySelector('h1')?.before(a); })();
   let guia = null;
-  import('./guia.js?v=1.1.58').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
+  import('./guia.js?v=1.1.59').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
   document.addEventListener('click', e => {
     if (!recordingOn()) return;
     const el = e.target.closest?.('button,a,summary,label,input,select');
@@ -2434,45 +2467,90 @@ if (typeof document !== 'undefined') {
       if (t && t !== lastErr) { lastErr = t; banner.hidden = !recordingOn(); } })
       .observe(erroEl, { childList: true, characterData: true, subtree: true });
   })();
-  const ebooksSerialized = (api, project, base, language) =>
-    api.exportEbooksSerialized(project, { baseName: base + '-traduzido', language,
-      onFormat: format => { markBreath('build-' + format, 0, 1, true);
-        onStageSafe(format); } });
-  const onStageSafe = format => { try {
-    $('etapa').textContent = format === 'epub' ? 'Gerando EPUB…' : 'Gerando MOBI…';
-  } catch {} };
-  const renderOutputs = async (api, rawOuts, failures = [], { multi = false, autoDownload = false, suffix = '' } = {}) => {
-    markBreath('download', 0, rawOuts?.length || 0, true);
+  // 1.1.59: descritores preguiçosos — PDF/EPUB/MOBI (MOBI mantido,
+  // aparelho do Gustavo) só geram no clique de cada baixar.
+  const lazyEbook = (api, project, base, language, format) => ({
+    name: base + '-traduzido.' + format, format,
+    type: format === 'epub' ? 'application/epub+zip' : 'application/x-mobipocket-ebook',
+    make: async () => { markBreath('build-' + format, 0, 1, true);
+      $('etapa').textContent = 'Gerando ' + format.toUpperCase() + '…';
+      await yieldToUi();
+      return api.exportEbookFormat(project, format,
+        { baseName: base + '-traduzido', language }).data; } });
+  const lazyPdf = (api, project, name, opts) => ({ name, format: 'pdf',
+    type: 'application/pdf',
+    make: async () => { markBreath('build-pdf', 0, 1, true);
+      $('etapa').textContent = 'Gerando PDF…'; await yieldToUi();
+      return api.exportPdfBook(project, opts); } });
+  const lazyText = (name, type, makeText) => ({ name, type,
+    make: async () => { await yieldToUi();
+      return new TextEncoder().encode(makeText()); } });
+  const triggerDownload = (url, name) => { const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); };
+  const renderOutputs = async (api, rawOuts, failures = [], { multi = false, suffix = '' } = {}) => {
     const outs = flattenOuts(rawOuts, multi);
     outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
+    if (downloadUrl) { URL.revokeObjectURL(downloadUrl); downloadUrl = null; }
     $('saidas').innerHTML = '';
+    const note = document.createElement('p'); note.className = 'nota';
+    note.textContent = 'Cada formato só é gerado quando você toca pra baixar — um por vez, pra não estourar a memória do celular. / Each format is generated only when you tap to download — one at a time.';
+    $('saidas').append(note);
+    const busy = new Set();
+    const baixarUm = async (out, btn) => {
+      if (busy.has(out)) return; busy.add(out);
+      const label = btn.textContent; btn.disabled = true;
+      btn.textContent = 'Gerando ' + out.name + '…';
+      try {
+        markBreath('download', 0, 1, true);
+        await downloadOnDemand(out, { trigger: triggerDownload });
+        btn.textContent = '⬇ ' + out.name + suffix + ' (baixado — toque pra gerar de novo)';
+        breath.clean('idle');
+      } catch (e) {
+        btn.textContent = label;
+        $('erro').className = 'on';
+        $('erro').textContent = 'Não deu pra gerar ' + out.name + ': ' + (e?.message || e);
+        logError(e?.message || e);
+      } finally { busy.delete(out); btn.disabled = false; }
+    };
     for (const out of outs) {
-      const url = URL.createObjectURL(new Blob([out.data], { type: out.type }));
-      outputUrls.push(url);
-      const a = document.createElement('a');
-      a.className = 'saida-linha'; a.href = url; a.download = out.name;
-      a.textContent = '⬇ ' + out.name + suffix;
-      $('saidas').append(a);
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'saida-linha mini';
+      btn.textContent = '⬇ ' + out.name + suffix;
+      btn.addEventListener('click', () => baixarUm(out, btn));
+      $('saidas').append(btn);
     }
-    let blob, filename;
-    if (outs.length > 1 || failures.length) {
-      const zipFiles = outs.map(o => ({ name: o.name, data: o.data }));
-      if (failures.length) zipFiles.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
-      markBreath('build-zip', 0, zipFiles.length, true);
-      blob = new Blob([await api.createZipAsync(zipFiles)], { type: 'application/zip' });
-      markBreath('download', zipFiles.length, zipFiles.length, true);
-      filename = 'traduzidos.zip';
-      $('baixar').textContent = '⬇ Baixar tudo num ZIP (' + outs.length + ' arquivo(s))';
-    } else {
-      blob = new Blob([outs[0].data], { type: outs[0].type });
-      filename = outs[0].name;
-      $('baixar').textContent = '⬇ Baixar o livro traduzido';
-    }
-    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
-    downloadUrl = URL.createObjectURL(blob);
     const link = $('baixar');
-    link.href = downloadUrl; link.download = filename; link.className = 'on';
-    if (autoDownload) link.click();
+    link.removeAttribute('href'); link.className = 'on';
+    if (outs.length > 1 || failures.length) {
+      link.textContent = '⬇ Baixar tudo num ZIP (' + outs.length + ' arquivo(s), gera um por vez)';
+      link.onclick = async ev => { ev.preventDefault();
+        if (link.dataset.busy) return; link.dataset.busy = '1';
+        const label = link.textContent;
+        try {
+          // ZIP só no clique: gera sequencial com respiro entre
+          // formatos; o ZIP em si segura o conjunto (dito no diário).
+          const files = await materializeSequentially(outs,
+            { onFormat: out => { markBreath('build-' + (out.format || 'zip'), 0, 1, true);
+                link.textContent = 'Gerando ' + out.name + ' pro ZIP…'; } });
+          if (failures.length) files.push({ name: 'relatorio.txt',
+            data: new TextEncoder().encode('Não terminaram:\n' + failures.join('\n')) });
+          markBreath('build-zip', 0, files.length, true);
+          link.textContent = 'Montando o ZIP…'; await yieldToUi();
+          const zip = await api.createZipAsync(files);
+          files.length = 0;
+          await downloadOnDemand({ name: 'traduzidos.zip', type: 'application/zip', data: zip },
+            { trigger: triggerDownload });
+          breath.clean('idle');
+        } catch (e) { $('erro').className = 'on';
+          $('erro').textContent = 'Não deu pra montar o ZIP: ' + (e?.message || e);
+          logError(e?.message || e);
+        } finally { delete link.dataset.busy; link.textContent = label; } };
+    } else {
+      link.textContent = '⬇ Baixar o livro traduzido';
+      link.onclick = ev => { ev.preventDefault();
+        const btn = $('saidas').querySelector('button');
+        if (btn) baixarUm(outs[0], btn); };
+    }
     return outs;
   };
   // Parar destrava a tela NA HORA (campo 524s): aborta fetch/SSE,
@@ -2591,7 +2669,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.58');
+      const api = loadedApi = await import('./api.js?v=1.1.59');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [], scannedZero = []; var scannedZeroCount = 0;
@@ -2701,7 +2779,7 @@ if (typeof document !== 'undefined') {
         if (kind === 'livro') {
           preview.setFile(book);
           const out = await translateBasic(api,
-            { book, training: null, key, keys, language, sworn: $('juramentado').checked, diplomatic: $('diplomatico').checked, ocrLocal: $('ocr-local').checked, spaceStation: $('estacao-espacial')?.checked, consensus: $('consenso')?.checked, pivot: $('pivo')?.checked, enterprise: $('enterprise')?.checked, focusPage: Number($('pagina-foco')?.value) || undefined, doc: doc?.pages ? doc : null, glossary,
+            { book, training: null, key, keys, language, sworn: $('juramentado').checked, diplomatic: $('diplomatico').checked, ocrLocal: $('ocr-local').checked, spaceStation: $('estacao-espacial')?.checked, consensus: $('consenso')?.checked, pivot: $('pivo')?.checked, enterprise: $('enterprise')?.checked, deferPdf: true, focusPage: Number($('pagina-foco')?.value) || undefined, doc: doc?.pages ? doc : null, glossary,
               preTranslations: savedParts.get(jobKey) },
             { onStage, signal: controller.signal, translationCache: sessionCache,
               onPreview: e => preview.event(e),
@@ -2717,18 +2795,24 @@ if (typeof document !== 'undefined') {
                 if (f) previewShown = true;
                 say(`Guardei: ${savedInfoNow().pages} página(s) prontas. Parar ou fechar não perde.` +
                   (f ? ' Prévia: “' + f.translation.replace(/<!--[^>]*-->/g, '').trim().replace(/\s+/g, ' ').slice(0, 160) + '…”' : '')); } });
-          const ebooks = await ebooksSerialized(api, out.project, base, language);
-          return { project: out.project, language, name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf',
-            extras: [...ebooks,
-              api.exportTmxBook(out.project, { baseName: base + '-traduzido', targetLanguage: language }),
-              { name: base + '-pedra-roseta.md', type: 'text/markdown;charset=utf-8',
-                data: new TextEncoder().encode(api.rosettaMarkdown(out.project, { targetLanguage: language })) },
-              { name: base + '-arca-linguas.json', type: 'application/json',
-                data: new TextEncoder().encode(JSON.stringify(api.languageArk(out.project, { targetLanguage: language }), null, 2)) },
-              api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language })] };
+          return { ...lazyPdf(api, out.project, base + '-traduzido.pdf',
+              { swornPageNumbers: $('juramentado').checked, diplomatic: $('diplomatico').checked }),
+            project: out.project, language,
+            extras: [lazyEbook(api, out.project, base, language, 'epub'),
+              lazyEbook(api, out.project, base, language, 'mobi'),
+              { name: base + '-traduzido-memoria.tmx', type: 'application/x-tmx+xml',
+                make: async () => { await yieldToUi();
+                  return api.exportTmxBook(out.project, { baseName: base + '-traduzido', targetLanguage: language }).data; } },
+              lazyText(base + '-pedra-roseta.md', 'text/markdown;charset=utf-8',
+                () => api.rosettaMarkdown(out.project, { targetLanguage: language })),
+              lazyText(base + '-arca-linguas.json', 'application/json',
+                () => JSON.stringify(api.languageArk(out.project, { targetLanguage: language }), null, 2)),
+              { name: base + '-traduzido-arquivo-unico.html', type: 'text/html;charset=utf-8',
+                make: async () => { await yieldToUi();
+                  return api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language }).data; } }] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.58');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.59');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
             onApiEvent: e => feedEvent({ type: 'api', ...e }, jobKey),
@@ -2741,7 +2825,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.58');
+          const { makeManga } = await import('./manga.js?v=1.1.59');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
@@ -2791,14 +2875,26 @@ if (typeof document !== 'undefined') {
         if (!project.metrics) finalizeLocalProject(api, project, { sworn: $('juramentado').checked, language });
         if ($('diplomatico').checked) {
           project.targetLanguage = language;
-          return { project, language, name: base + '-espelho-onu.pdf', type: 'application/pdf',
-            data: await api.exportPdfBook(project, { diplomatic: true, swornPageNumbers: $('juramentado').checked }),
-            extras: [...await ebooksSerialized(api, project, base, language), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
+          return { ...lazyPdf(api, project, base + '-espelho-onu.pdf',
+              { diplomatic: true, swornPageNumbers: $('juramentado').checked }),
+            project, language,
+            extras: [lazyEbook(api, project, base, language, 'epub'),
+              lazyEbook(api, project, base, language, 'mobi'),
+              { name: base + '-traduzido-memoria.tmx', type: 'application/x-tmx+xml',
+                make: async () => { await yieldToUi();
+                  return api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language }).data; } }] };
         }
         const ext = /\.md$/i.test(book.name) ? '.md' : '.txt';
-        return { project, language, name: base + '-traduzido' + ext,
-          data: new TextEncoder().encode(api.exportMarkdown(project)), type: 'text/plain;charset=utf-8',
-          extras: [...await ebooksSerialized(api, project, base, language), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
+        return { ...lazyText(base + '-traduzido' + ext, 'text/plain;charset=utf-8',
+            () => api.exportMarkdown(project)),
+          project, language,
+          extras: [lazyPdf(api, project, base + '-traduzido.pdf',
+              { swornPageNumbers: $('juramentado').checked }),
+            lazyEbook(api, project, base, language, 'epub'),
+            lazyEbook(api, project, base, language, 'mobi'),
+            { name: base + '-traduzido-memoria.tmx', type: 'application/x-tmx+xml',
+              make: async () => { await yieldToUi();
+                return api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language }).data; } }] };
       };
       const allManga = files.length > 1 && files.every(f => detectKind(f.name) === 'manga');
       const jobs = [];
@@ -2842,9 +2938,14 @@ if (typeof document !== 'undefined') {
       const entradas = []; for (const f of files) entradas.push({ nome: f.name, bytes: f.size, // Q-026: 1 buffer por vez
         ...(swornOn ? { sha256: f.size <= HASH_MAX_BYTES ? await hashOf(await f.arrayBuffer()) : null,
           ...(f.size > HASH_MAX_BYTES ? { sha256Motivo: 'original acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) });
-      const saidas = []; for (const o of flat) { const n = o.data?.length || 0; saidas.push({ nome: o.name, bytes: n,
-        ...(swornOn ? { sha256: n <= HASH_MAX_BYTES ? await hashOf(o.data || new Uint8Array()) : null,
-          ...(n > HASH_MAX_BYTES ? { sha256Motivo: 'saída acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) }); }
+      const saidas = []; for (const o of flat) { const n = o.data?.length || 0;
+        // 1.1.59: formato sob demanda ainda não existe — auditoria
+        // diz isso, não inventa bytes/hash de arquivo não gerado.
+        saidas.push(o.data ? { nome: o.name, bytes: n,
+          ...(swornOn ? { sha256: n <= HASH_MAX_BYTES ? await hashOf(o.data) : null,
+            ...(n > HASH_MAX_BYTES ? { sha256Motivo: 'saída acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) }
+          : { nome: o.name, bytes: null, sobDemanda: true,
+            ...(swornOn ? { sha256: null, sha256Motivo: 'formato gerado só no clique de baixar (sob demanda); hash não calculado antes de existir' } : {}) }); }
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
         metadados: { versao: APP_VERSION, modoMissao: missionOn, modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
           notas: consolidateAudit(outs.map(o => o.project)).notas, divergencias: failures },
@@ -2876,7 +2977,7 @@ if (typeof document !== 'undefined') {
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.58').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.59').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       const batchProject = [...outs].reverse().find(o => o.project)?.project;
@@ -2886,7 +2987,7 @@ if (typeof document !== 'undefined') {
       const laudoOut = swornOn ? [{ name: 'laudo-pericial.md', type: 'text/markdown',
         data: new TextEncoder().encode(api.expertReport(audit)) }] : [];
       const allOuts = [...outs, ...qrOut, ...batchOut, ...laudoOut, { name: 'auditoria.json', data: new TextEncoder().encode(JSON.stringify(audit, null, 2)), type: 'application/json' }];
-      await renderOutputs(api, allOuts, failures, { multi: languages.length > 1, autoDownload: true }); paintSplit([...outs].reverse().find(o => o.project)?.project || currentProject);
+      await renderOutputs(api, allOuts, failures, { multi: languages.length > 1, autoDownload: false }); paintSplit([...outs].reverse().find(o => o.project)?.project || currentProject);
       const panel = metricsPanelText(consolidated.metrics, failures);
       if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · ') + (panel ? ' ' + panel : ''));
       else say(nextStep({ done: true }) + (panel ? ' ' + panel : ''));
@@ -2925,7 +3026,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.58'), import('./musica.js?v=1.1.58')]);
+        import('./capas.js?v=1.1.59'), import('./musica.js?v=1.1.59')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -2948,5 +3049,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.58', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.59', { updateViaCache: 'none' }).catch(() => {});
 }

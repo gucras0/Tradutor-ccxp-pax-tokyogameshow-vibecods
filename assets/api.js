@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.58';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.58';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.58';
-import { exportDocument } from './exportar.js?v=1.1.58';
-import { splitChapters } from './audiolivro.js?v=1.1.58';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.58';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.59';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.59';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.59';
+import { exportDocument } from './exportar.js?v=1.1.59';
+import { splitChapters } from './audiolivro.js?v=1.1.59';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.59';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.58';
-import { srdSearchLinks } from './srd.js?v=1.1.58';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.58';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.59';
+import { srdSearchLinks } from './srd.js?v=1.1.59';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.59';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2847,6 +2847,16 @@ export function exportEbooks(project = {}, { baseName = 'livro-traduzido', langu
     const f = exportDocument(doc, format, { language: code, baseName });
     return { name: f.name, data: f.data, type: f.mime };
   });
+}
+// 1.1.59 (veredito da IA convidada): UM formato por vez, só no
+// clique de baixar — EPUB e MOBI (mantido: aparelho do Gustavo)
+// nunca nascem juntos nem antes da hora.
+export function exportEbookFormat(project = {}, format,
+  { baseName = 'livro-traduzido', language = '' } = {}) {
+  if (!['epub', 'mobi'].includes(format)) throw new Error('formato de ebook desconhecido: ' + format);
+  const f = exportDocument(buildBookDocument(project), format,
+    { language: languageCode(language), baseName });
+  return { name: f.name, data: f.data, type: f.mime };
 }
 // 1.1.58 (IA convidada): formatos SERIALIZADOS — EPUB termina (e o
 // checkpoint de último suspiro nomeia build-epub) antes do MOBI
