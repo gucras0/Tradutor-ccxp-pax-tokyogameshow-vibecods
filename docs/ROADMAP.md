@@ -1,3 +1,8 @@
+## Versão 1.1.7 (08/12/2026) — pool de chaves heterogêneo
+
+- [x] **1.1.7:** checkout dinâmico de chave por latência/falha, roteamento por dificuldade da parte, estatísticas por chave nas métricas. / Latency/failure-aware key checkout, difficulty routing, per-key stats.
+- [ ] Hedged request opt-in explícito (duplica chamada/custo): só com aviso e teto, se campo mostrar cauda de latência. / Explicit opt-in hedged requests only if field shows tail latency.
+
 ## Versão 1.1.6 (08/12/2026) — estudo em fases e métricas
 
 - [x] **1.1.6:** pré-estudo local de candidatos, nota aprendida entre partes, métricas do episódio, footerNotes em todos os formatos. / Local pre-study, note learning, episode metrics, footerNotes everywhere.

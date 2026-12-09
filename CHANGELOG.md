@@ -1,3 +1,8 @@
+## 1.1.7 — 08/12/2026
+
+- **Pool de chaves heterogêneo:** parte puxa a chave ociosa mais rápida/sem falha (work-stealing), parte difícil prefere chave sem falha; sem hedged request duplicando custo.
+- EN: 1.1.7 — heterogeneous key pool with latency/failure-aware checkout and difficulty routing; no hedged requests by default.
+
 ## 1.1.6 — 08/12/2026
 
 - **Estudo em fases + métricas:** pré-estudo local de candidatos a termo, nota [N. do T.] aprendida pras partes seguintes, métricas do episódio no relatório; footerNotes em todos os formatos.

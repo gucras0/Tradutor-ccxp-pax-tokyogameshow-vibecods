@@ -1,4 +1,4 @@
-// Estudo em fases (Voyager/Minetester) conferido contra 1.1.6:
+// Estudo em fases (Voyager/Minetester) conferido contra 1.1.7:
 // já existia subglossário/4 paralelo/QA imediato/reparo pontual.
 // Faltava: pré-estudo local de candidatos, nota aprendida pras
 // partes seguintes e métricas do episódio.

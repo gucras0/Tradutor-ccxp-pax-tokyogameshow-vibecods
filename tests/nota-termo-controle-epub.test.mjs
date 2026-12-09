@@ -1,4 +1,4 @@
-// 1.1.6 — resposta da IA do Google conferida: ela não leu o código
+// 1.1.7 — resposta da IA do Google conferida: ela não leu o código
 // (inventário quase tudo "não"), então os dois pontos foram auditados
 // aqui: caractere de controle do PDF no EPUB e nota de termo sem
 // equivalente. Os dois eram reais.

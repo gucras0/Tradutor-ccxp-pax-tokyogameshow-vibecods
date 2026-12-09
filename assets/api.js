@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.6';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.6';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.6';
-import { exportDocument } from './exportar.js?v=1.1.6';
-import { splitChapters } from './audiolivro.js?v=1.1.6';
-import { AI_PROVIDERS } from './providers.js?v=1.1.6';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.6';
-import { srdSearchLinks } from './srd.js?v=1.1.6';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.6';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.7';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.7';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.7';
+import { exportDocument } from './exportar.js?v=1.1.7';
+import { splitChapters } from './audiolivro.js?v=1.1.7';
+import { AI_PROVIDERS } from './providers.js?v=1.1.7';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.7';
+import { srdSearchLinks } from './srd.js?v=1.1.7';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.7';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1522,19 +1522,45 @@ export async function automateTranslation(project, options = {}) {
   const noteTerms = new Set(parts.flatMap(p => noteTermsFromTranslation(p.translation || '')));
   let firstPassOk = 0, attempted = 0;
   let cursor = 0, failure = null; const failures = [];
+  // Pool heterogêneo (Tail at Scale/RouteBalance): fila única
+  // work-stealing já existia (cursor); chave não é fixa por worker.
+  // Cada parte faz checkout da chave ociosa com melhor histórico
+  // (latência média + falhas); parte difícil (tabela/número/termo)
+  // prefere chave sem falha, fácil prefere a mais rápida. Sem
+  // hedged request por padrão: duplicar chamada dobra custo.
+  const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0 }));
+  let criticalParts = 0, narrativeParts = 0, hedges = 0;
+  const hardPart = src => ((src.match(/\|/g) || []).length >= 4) ||
+    ((src.match(/\d/g) || []).length >= 20) ||
+    (project.glossary || []).filter(g => src.toLowerCase().includes(String(g.original).toLowerCase())).length >= 3;
+  const checkoutKey = hard => {
+    if (!keyPool.length) return null;
+    let best = 0, bestScore = Infinity;
+    keyStats.forEach((st, i) => {
+      const avg = st.emaMs; // EMA: latência recente pesa mais que média histórica
+      const cooling = Math.max(0, st.cooldownUntil - Date.now());
+      const score = (hard ? st.failures * 1e7 + avg : avg + st.failures * 5000)
+        + st.inflight * 1e5 + cooling * 10; // cooldown evita chave em 429, sem travar se todas esfriam
+      if (score < bestScore) { bestScore = score; best = i; }
+    });
+    keyStats[best].inflight++;
+    return { idx: best, entry: { ...keyPool[best],
+      alternates: keyPool.filter((_, i) => i !== best) } };
+  };
   const worker = async (workerId = 0) => {
-    const ownKey = keyPool.length
-      ? { ...keyPool[workerId % keyPool.length],
-          alternates: keyPool.filter((_, i) => i !== workerId % keyPool.length) }
-      : null;
     while (!options.signal?.aborted && cursor < pending.length) { // parte que falha não trava o resto do livro
       const index = pending[cursor++];
       const part = parts[index];
+      let lease = null;
       try {
         options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo' });
         // Truncou (MAX_TOKENS): fatia só esta parte ao meio e tenta
         // de novo, em vez de parar o livro inteiro. 429 com chave de
         // reserva (options.alternate) gira pra ela uma vez.
+        const critical = hardPart(part.source); critical ? criticalParts++ : narrativeParts++;
+        lease = checkoutKey(critical);
+        const ownKey = lease?.entry || null;
+        const leaseStart = Date.now();
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await translateWithProvider(providerCallOptions({ ...options,
@@ -1552,18 +1578,36 @@ export async function automateTranslation(project, options = {}) {
           }
         };
         let translation;
+        try {
         const cacheKey = (options.targetLanguage || '') + '\n' + part.source;
         if (repeated.has(cacheKey)) translation = await repeated.get(cacheKey);
         else { const p = translateChunk(part.source); repeated.set(cacheKey, p);
           p.catch(() => { if (repeated.get(cacheKey) === p) repeated.delete(cacheKey); }); // falha não fica no cache: retomar chama de novo
-          translation = await p; }
+          // Hedging só opt-in explícito (options.hedge): duplica
+          // chamada/custo, então nunca por padrão nem escondido.
+          // Só nos últimos 10% e com chave ociosa de reserva.
+          if (options.hedge && keyPool.length > 1 && pending.length - cursor <= Math.max(1, Math.ceil(pending.length * 0.1))) {
+            const reserve = checkoutKey(critical);
+            if (reserve && reserve.idx !== lease?.idx) {
+              hedges++;
+              const delay = options.hedgeDelayMs ?? Math.max(1000, (keyStats[lease?.idx]?.emaMs || 0) * 2);
+              const second = new Promise(r => setTimeout(r, delay)).then(() =>
+                translateWithProvider(providerCallOptions(options, reserve.entry,
+                  buildPrompt(part, project.glossary || [], { ...options, noteTerms: [...noteTerms], candidateTerms: candidates }))));
+              second.catch(() => {});
+              try { translation = await Promise.race([p, second]); }
+              finally { keyStats[reserve.idx].inflight--; }
+            } else { if (reserve) keyStats[reserve.idx].inflight--; translation = await p; }
+          } else translation = await p; }
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
         const saved = setTranslation(project, index, translation);
         attempted++; if (saved.qa.ok) firstPassOk++;
         for (const t of noteTermsFromTranslation(translation)) noteTerms.add(t);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
         options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
+        } finally { if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; } }
       } catch (error) {
+        if (lease) { const st = keyStats[lease.idx]; st.failures++; st.cooldownUntil = Date.now() + (error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else failures.push({ part: index + 1, error });
       }
@@ -1584,7 +1628,9 @@ export async function automateTranslation(project, options = {}) {
     repairCalls: loop.aiCalls || 0,
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
-    candidateTerms: candidates, noteTerms: [...noteTerms] };
+    candidateTerms: candidates, noteTerms: [...noteTerms],
+    criticalParts, narrativeParts, hedges,
+    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,calls:st.calls,failures:st.failures,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };
 }
