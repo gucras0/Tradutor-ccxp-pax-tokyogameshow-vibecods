@@ -1,5 +1,9 @@
 # Roadmap — Tradutor de Livros RPG
 
+## Versão 1.1.1 (08/12/2026) — arquivo/carga gigante
+
+- [x] **1.1.1:** correção de campo — carga de ~250 MB derrubava a aba no Android. Leitura em partes, sem cópia inteira na memória, um livro de carga por vez. / Field fix: ~250 MB training load crashed the tab; now streamed in parts.
+
 ## Versão 1.1 final (08/12/2026) — fechamos o produto
 
 - [x] **Fechamento 1.1 final:** decisão do Gustavo em 08/12/2026. Tradução total dos textos novos nas 37 línguas, pacotes desktop remontados na versão final, versão única `1.1` sem build interno. / 1.1 final closing: full translation of new texts into the 37 languages, desktop packages rebuilt, single 1.1 version.

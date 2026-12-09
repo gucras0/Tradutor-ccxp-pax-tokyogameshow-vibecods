@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.1';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -70,25 +70,132 @@ export function loadSavedKeys(storage) {
 export function eraseSavedKeys(storage) {
   try { storage.removeItem(KEYS_STORAGE); } catch {}
 }
+// Carga de treinamento gigante (250 MB travou no Android): nunca
+// carregar o arquivo inteiro numa string. Lê em pedaços de 4 MB,
+// extrai termo a termo com teto e deduplicação — só os termos
+// relevantes ficam na memória, o resto passa e vai embora.
+export const GLOSSARY_MAX_TERMS = 8000;
+const plausibleTerm = t => t.original.length <= 60 && t.translation.length <= 60 &&
+  t.original.trim().split(/\s+/).length <= 6 &&
+  t.translation.trim().split(/\s+/).length <= 6 &&
+  !/[.!?]$/.test(t.original.trim());
+export function glossaryCollector(api, { filename = '', maxTerms = GLOSSARY_MAX_TERMS } = {}) {
+  const isPdf = /\.pdf$/i.test(filename);
+  const headerRe = /(gloss[aá]rio|glossary|termo\s+original|original\s*[,;|\t]\s*(tradu|translation)|termo\s*[,;|\t]\s*(tradu|translation))/i;
+  const terms = new Map(), seenLines = new Set(); let partial = '', batch = [];
+  let totalLines = 0, glossaryLines = 0, headerFound = false;
+  const flush = () => {
+    if (!batch.length) return;
+    for (const term of api.parseGlossary(batch.join('\n'))) {
+      const key = term.original.toLowerCase();
+      if (!terms.has(key) && terms.size < maxTerms)
+        terms.set(key, { ...term, plausible: plausibleTerm(term) });
+    }
+    batch = [];
+  };
+  const line = raw => {
+    const text = raw.trim(); if (!text) return;
+    totalLines++;
+    if (text.length <= 110 && !/[.!?]$/.test(text) && /[,;\t|]/.test(text)) glossaryLines++;
+    if (seenLines.has(text)) return;
+    if (seenLines.size < 100000) seenLines.add(text);
+    batch.push(text);
+    if (batch.length >= 2000) flush();
+  };
+  return {
+    push(text) {
+      if (!headerFound && headerRe.test(text)) headerFound = true;
+      const parts = (partial + text).split(/\r?\n/);
+      partial = parts.pop();
+      // Linha absurda sem quebra (prosa colada): não guarda infinita.
+      if (partial.length > 100000) { line(partial); partial = ''; }
+      parts.forEach(line);
+    },
+    finish() {
+      if (partial) line(partial);
+      flush();
+      const all = [...terms.values()];
+      const plausible = all.filter(t => t.plausible)
+        .map(({ plausible: _p, ...term }) => term);
+      const majority = plausible.length >= 1 && glossaryLines >= totalLines / 2;
+      if (isPdf) return headerFound && majority ? plausible : [];
+      const parsed = all.map(({ plausible: _p, ...term }) => term);
+      return parsed.length ? parsed : (majority ? plausible : []);
+    }
+  };
+}
+export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () => {}) {
+  const decoder = new TextDecoder();
+  let read = 0;
+  if (!file.stream && !file.slice && file.text) { yield await file.text(); return; }
+  if (file.stream) {
+    const reader = file.stream().getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      read += value.byteLength; onBytes(read);
+      const text = decoder.decode(value, { stream: true });
+      if (text) yield text;
+    }
+  } else {
+    for (let off = 0; off < file.size; off += chunkBytes) {
+      const buf = await file.slice(off, off + chunkBytes).arrayBuffer();
+      read += buf.byteLength; onBytes(read);
+      const text = decoder.decode(buf, { stream: true });
+      if (text) yield text;
+    }
+  }
+  const tail = decoder.decode();
+  if (tail) yield tail;
+}
+async function glossaryFromInteropChunks(file, onStage) {
+  const { parseInterop } = await import('./interop.js?v=1.1.1');
+  const terms = new Map(); let buffer = '';
+  const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
+  const take = (final = false) => {
+    const blocks = [...buffer.matchAll(blockRe)].map(m => m[0]);
+    if (blocks.length) {
+      const last = blocks[blocks.length - 1];
+      buffer = buffer.slice(buffer.lastIndexOf(last) + last.length);
+      try {
+        const inter = parseInterop(file.name, blocks.join('\n'));
+        const list = inter.kind === 'glossario' ? inter.glossary
+          : inter.segments.filter(x => x.source.length <= 120)
+              .map(x => ({ original: x.source, translation: x.translation, source: 'TMX/XLIFF importado' }));
+        for (const term of list) {
+          const key = term.original.toLowerCase();
+          if (!terms.has(key) && terms.size < GLOSSARY_MAX_TERMS) terms.set(key, term);
+        }
+      } catch {}
+    }
+    if (!final && buffer.length > 8 * 1048576) buffer = buffer.slice(-1048576);
+  };
+  for await (const chunk of textChunks(file, 4 * 1048576,
+      read => onStage(`Lendo a carga de treinamento… ${Math.round(read / file.size * 100)}%`))) {
+    buffer += chunk; take();
+  }
+  take(true);
+  return [...terms.values()];
+}
 export async function glossaryFromTraining(api, file, onStage = () => {}) {
   if (!file) return [];
   onStage('Lendo a carga de treinamento…');
+  const collector = glossaryCollector(api, { filename: file.name });
   if (/\.pdf$/i.test(file.name)) {
-    const doc = await api.extractPdfDocument(file, { textOnly: true });
-    return api.glossaryTermsFromReference(doc.pages.join('\n'), file.name);
+    // Página a página, sem juntar o livro inteiro numa string só.
+    await api.extractPdfDocument(file, { textOnly: true, collectPages: false,
+      onPage: text => collector.push(text + '\n'),
+      onProgress: p => onStage(`Lendo a carga de treinamento… página ${p.page} de ${p.total}`) });
+    return collector.finish();
   }
-  const text = await file.text();
-  if (/\.(tmx|tbx|xlf|xliff)$/i.test(file.name)) {
-    const { parseInterop } = await import('./interop.js?v=1.1');
-    const inter = parseInterop(file.name, text);
-    if (inter.kind === 'glossario') return inter.glossary;
-    // TMX/XLIFF é memória: frase curta vira termo travado; frase longa
-    // não entra no glossário (incharia o prompt sem travar termo).
-    return inter.segments.filter(s => s.source.length <= 120)
-      .map(s => ({ original: s.source, translation: s.translation, source: 'TMX/XLIFF importado' }));
+  if (/\.(tmx|tbx|xlf|xliff)$/i.test(file.name))
+    return glossaryFromInteropChunks(file, onStage);
+  for await (const chunk of textChunks(file, 4 * 1048576,
+      read => onStage(`Lendo a carga de treinamento… ${Math.round(read / file.size * 100)}%`))) {
+    collector.push(chunk);
+    await new Promise(r => setTimeout(r, 0)); // respiro: tela não congela
   }
-  const parsed = api.parseGlossary(text);
-  return parsed.length ? parsed : api.glossaryTermsFromReference(text, file.name);
+  return collector.finish();
 }
 export function estimateTokens(chars = 0, languages = 1) {
   const per = [Math.round(chars / 4 * 1.8), Math.round(chars / 3 * 2.4)];
@@ -231,13 +338,27 @@ export function mergeGlossaries(lists = []) {
   }
   return out;
 }
+// Arquivo grande (200 MB) não pode virar cópia de bytes na memória:
+// o Blob/File vai direto pro IndexedDB (disco do navegador), sem
+// arrayBuffer. Antes: cópia no fileRecord + clone no IndexedDB +
+// outra cópia na extração = >1 GB de RAM e a aba morria no Android.
+export const LARGE_FILE_BYTES = 50 * 1048576;
+export const DONE_PERSIST_MAX = 25 * 1048576;
+export const PERSIST_MAX_BYTES = 100 * 1048576;
+export const largeFileWarning = file => (file?.size || 0) > LARGE_FILE_BYTES
+  ? `Arquivo grande (${Math.round(file.size / 1048576)} MB): leio em partes, sem copiar ele inteiro pra memória. Pode demorar; deixa a aba aberta. Se o aparelho não tiver espaço pra guardar o original, fecho a aba = adiciona o arquivo de novo (as páginas prontas ficam guardadas).`
+  : '';
 export async function fileRecord(file) {
   return { name: file.name, type: file.type || '', size: file.size || 0,
-    lastModified: file.lastModified || 0,
-    data: new Uint8Array(await file.arrayBuffer()) };
+    lastModified: file.lastModified || 0, data: file };
 }
 export function fileFromRecord(rec) {
   if (!rec?.name || !rec.data) return null;
+  if (typeof Blob !== 'undefined' && rec.data instanceof Blob) {
+    if (typeof File !== 'undefined')
+      return new File([rec.data], rec.name, { type: rec.type || rec.data.type || '', lastModified: rec.lastModified || 0 });
+    return Object.assign(rec.data, { name: rec.name, lastModified: rec.lastModified || 0 });
+  }
   const data = rec.data instanceof Uint8Array ? rec.data : new Uint8Array(rec.data);
   if (typeof File !== 'undefined')
     return new File([data], rec.name, { type: rec.type || '', lastModified: rec.lastModified || 0 });
@@ -255,13 +376,15 @@ export function cleanForm(form = {}) {
 }
 export function progressSnapshot({ done = [], parts = {}, glossary = [], languages = [], fileNames = [],
   books = [], training = [], form = {} } = {}) {
-  const rec = f => ({ name: f.name, type: f.type || '', size: f.size || f.data?.length || 0,
-    lastModified: f.lastModified || 0, data: f.data });
+  const rec = f => ({ name: f.name, type: f.type || '', size: f.size || f.data?.length || f.data?.size || 0,
+    lastModified: f.lastModified || 0, ...(f.key ? { key: f.key } : { data: f.data }) });
   return { v: 2, savedAt: Date.now(), languages, fileNames, glossary,
-    books: books.filter(f => f?.name && f.data).map(rec),
-    training: training.filter(f => f?.name && f.data).map(rec),
+    books: books.filter(f => f?.name && (f.data || f.key)).map(rec),
+    training: training.filter(f => f?.name && (f.data || f.key)).map(rec),
     form: cleanForm(form),
-    done: done.map(d => ({ cacheKey: d.cacheKey, name: d.name, type: d.type, data: d.data })),
+    done: done.map(d => ({ cacheKey: d.cacheKey, name: d.name, type: d.type,
+      bytes: d.data?.length || d.data?.size || d.bytes || 0,
+      data: (d.data?.length || d.data?.size || 0) <= DONE_PERSIST_MAX ? d.data : null })),
     parts };
 }
 export function restoreSnapshot(data) {
@@ -274,7 +397,7 @@ export function snapshotBytes(snap) {
   if (!snap) return 0;
   let n = JSON.stringify({ ...snap, done: [], books: [], training: [] }).length;
   for (const d of [...(snap.done || []), ...(snap.books || []), ...(snap.training || [])])
-    n += d.data?.length || d.data?.byteLength || d.size || 0;
+    n += d.data?.length || d.data?.byteLength || d.data?.size || d.bytes || d.size || 0;
   return n;
 }
 export function mergeSavedParts(oldParts = [], newParts = []) {
@@ -302,13 +425,12 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.1').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
   const sessionCache = new Map(); // trecho repetido entre arquivos: traduz uma vez
   const savedParts = new Map(); let savedGlossary = [], currentProject = null, currentJobKey = '';
-  const recordCache = new WeakMap(); // bytes do original lidos uma vez
   const extractingMap = new Map(); // evita extrair o mesmo PDF duas vezes na restauração
   const idb = () => new Promise((resolve, reject) => {
     const req = indexedDB.open('tradutor-basico', 1);
@@ -327,15 +449,42 @@ if (typeof document !== 'undefined') {
     });
   };
   let lastSave = 0, saveChain = Promise.resolve();
-  const recordOf = async file => {
-    if (!recordCache.has(file)) recordCache.set(file, await fileRecord(file));
-    return recordCache.get(file);
+  const persistedFiles = new Set(), skippedFiles = new Set();
+  const fileKey = file => `arquivo:${file.name}|${file.size}|${file.lastModified || 0}`;
+  const metaOf = file => ({ name: file.name, type: file.type || '', size: file.size || 0,
+    lastModified: file.lastModified || 0, key: fileKey(file) });
+  // Original gravado UMA vez, como Blob, em chave própria. O snapshot
+  // (regravado a cada progresso/rolagem) leva só metadados — antes
+  // levava o livro inteiro de 200 MB em toda gravação.
+  const saveFilesOnce = async files => {
+    for (const file of files) {
+      const key = fileKey(file);
+      if (persistedFiles.has(key) || skippedFiles.has(key)) continue;
+      if (file.size > PERSIST_MAX_BYTES) {
+        skippedFiles.add(key);
+        say(`“${file.name}” tem ${Math.round(file.size / 1048576)} MB: não guardo o original inteiro no aparelho (estoura memória/espaço). Leio em partes e guardo só páginas prontas e glossário; se fechar a aba, adiciona o arquivo de novo e retoma sem regastar.`);
+        continue;
+      }
+      try {
+        const est = await navigator.storage?.estimate?.().catch(() => null);
+        if (est?.quota && est.usage + file.size > est.quota * 0.95) {
+          skippedFiles.add(key);
+          say(`Sem espaço neste aparelho pra guardar o original “${file.name}” (${Math.round(file.size / 1048576)} MB). Traduzo mesmo assim; se fechar a aba, adiciona o arquivo de novo — as páginas prontas ficam guardadas.`);
+          continue;
+        }
+        await idbOp('readwrite', store => store.put(file, key));
+        persistedFiles.add(key);
+      } catch {
+        skippedFiles.add(key);
+        say(`Não consegui guardar o original “${file.name}” neste aparelho. Traduzo mesmo assim; se fechar a aba, adiciona o arquivo de novo — as páginas prontas ficam guardadas.`);
+      }
+    }
   };
   const extractBookOnce = async (book, onProgress) => {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1');
+      const api = await import('./api.js?v=1.1.1');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -352,11 +501,12 @@ if (typeof document !== 'undefined') {
     if (!force && Date.now() - lastSave < 2000) return saveChain;
     lastSave = Date.now();
     saveChain = saveChain.then(async () => { try {
+      await saveFilesOnce([...bookFiles, ...trainingFiles]);
       const snap = progressSnapshot({
         done: [...doneCache.entries()].map(([cacheKey, o]) => ({ cacheKey, name: o.name, type: o.type, data: o.data })),
         parts: Object.fromEntries(savedParts), glossary, languages,
-        books: await Promise.all(bookFiles.map(recordOf)),
-        training: await Promise.all(trainingFiles.map(recordOf)),
+        books: bookFiles.filter(f => persistedFiles.has(fileKey(f))).map(metaOf),
+        training: trainingFiles.filter(f => persistedFiles.has(fileKey(f))).map(metaOf),
         form: formNow(),
         fileNames: bookFiles.map(f => f.name) });
       await idbOp('readwrite', store => store.put(snap, 'atual'));
@@ -410,7 +560,19 @@ if (typeof document !== 'undefined') {
   };
   $('retomar')?.addEventListener('click', () => { resumeMode = true; $('traduzir').click(); });
   $('apagar-guardado').addEventListener('click', async () => {
-    try { await idbOp('readwrite', store => { store.delete('atual'); return store.delete('partes'); }); } catch {}
+    try {
+      const db = await idb();
+      await new Promise(resolve => {
+        const tx = db.transaction('progresso', 'readwrite'), store = tx.objectStore('progresso');
+        store.delete('atual'); store.delete('partes');
+        const keysReq = store.getAllKeys();
+        keysReq.onsuccess = () => keysReq.result.filter(k => String(k).startsWith('arquivo:'))
+          .forEach(k => store.delete(k));
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = tx.onabort = () => { db.close(); resolve(); };
+      });
+    } catch {}
+    persistedFiles.clear(); skippedFiles.clear();
     doneCache.clear(); savedParts.clear(); savedGlossary = [];
     bookFiles.length = 0; trainingFiles.length = 0; charsByFile.clear();
     extracted = null; extractedFor = null; currentProject = null; currentJobKey = '';
@@ -424,19 +586,25 @@ if (typeof document !== 'undefined') {
       const partsRec = await idbOp('readonly', store => store.get('partes')).catch(() => null);
       if (!snap && !partsRec?.parts) return;
       if (!snap) { Object.entries(partsRec.parts).forEach(([k, v]) => savedParts.set(k, v)); paintRetomar(); return; }
-      snap.done.forEach(d => doneCache.set(d.cacheKey, { name: d.name, type: d.type, data: d.data }));
+      snap.done.filter(d => d.data).forEach(d => doneCache.set(d.cacheKey, { name: d.name, type: d.type, data: d.data }));
       Object.entries(snap.parts || {}).forEach(([k, v]) => savedParts.set(k, v));
       if (partsRec?.parts && (partsRec.savedAt || 0) >= (snap.savedAt || 0))
         Object.entries(partsRec.parts).forEach(([k, v]) =>
           savedParts.set(k, mergeSavedParts(savedParts.get(k) || [], v)));
       savedGlossary = snap.glossary || [];
+      const restoreFile = async rec => {
+        if (rec.data) return fileFromRecord(rec); // snapshot antigo, bytes dentro
+        if (!rec.key) return null;
+        const blob = await idbOp('readonly', store => store.get(rec.key)).catch(() => null);
+        if (!blob) return null;
+        persistedFiles.add(rec.key);
+        return fileFromRecord({ ...rec, data: blob });
+      };
       for (const rec of snap.books || []) {
-        const file = fileFromRecord(rec); if (!file) continue;
-        bookFiles.push(file); recordCache.set(file, rec);
+        const file = await restoreFile(rec); if (file) bookFiles.push(file);
       }
       for (const rec of snap.training || []) {
-        const file = fileFromRecord(rec); if (!file) continue;
-        trainingFiles.push(file); recordCache.set(file, rec);
+        const file = await restoreFile(rec); if (file) trainingFiles.push(file);
       }
       const form = cleanForm(snap.form);
       if ([...$('lingua').options].some(o => o.value === form.language)) $('lingua').value = form.language;
@@ -485,7 +653,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1');
+    const mod = await import('./multilingue.js?v=1.1.1');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -541,6 +709,8 @@ if (typeof document !== 'undefined') {
       bookFiles.splice(bookFiles.indexOf(file), 1);
       charsByFile.delete(file);
       if (extractedFor === file) { extracted = null; extractedFor = null; }
+      persistedFiles.delete(fileKey(file)); skippedFiles.delete(fileKey(file));
+      idbOp('readwrite', store => store.delete(fileKey(file))).catch(() => {});
       const prefix = `${file.name}|${file.size}|`;
       [...savedParts.keys()].filter(k => k.startsWith(prefix)).forEach(k => savedParts.delete(k));
       [...doneCache.keys()].filter(k => k.startsWith(prefix)).forEach(k => doneCache.delete(k));
@@ -552,6 +722,8 @@ if (typeof document !== 'undefined') {
     $('carga-nome').textContent = trainingFiles.length ? '+ Adicionar outra referência' : 'Adicionar referência (opcional)';
     renderFileList($('carga-lista'), trainingFiles, '📚', file => {
       trainingFiles.splice(trainingFiles.indexOf(file), 1);
+      persistedFiles.delete(fileKey(file)); skippedFiles.delete(fileKey(file));
+      idbOp('readwrite', store => store.delete(fileKey(file))).catch(() => {});
       paintTraining(); saveSoon();
     });
   };
@@ -562,8 +734,8 @@ if (typeof document !== 'undefined') {
       const kind = detectKind(book.name);
       if (!kind) { say(`“${book.name}” eu não traduzo em 1 clique. Entra: livro PDF, mangá CBZ/imagens, legenda SRT/VTT/ASS, texto/Markdown.`); continue; }
       bookFiles.push(book); paintBooks();
-      await saveSoon();
-      say(`Recebi e guardei: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
+      saveSoon(); // guarda em segundo plano; ler não espera gravar 200 MB
+      say(largeFileWarning(book) || `Recebi: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
       try {
         if (kind === 'livro') {
           await extractBookOnce(book, p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`));
@@ -583,8 +755,9 @@ if (typeof document !== 'undefined') {
     const added = [...($('carga').files || [])];
     $('carga').value = '';
     trainingFiles.push(...added); paintTraining();
-    saveSoon().then(() => { if (added.length) say('Carga guardada neste aparelho — os termos dela mandam na tradução.'); });
-    if (added.length) say('Carga guardada — os termos dela mandam. Pode adicionar outra.');
+    saveSoon(); // guarda em segundo plano, sem travar a tela
+    const big = added.map(largeFileWarning).find(Boolean);
+    if (added.length) say(big || 'Carga guardada — os termos dela mandam. Pode adicionar outra.');
   });
   const paintKeyCompany = (input, span) => {
     const e = keyEntry(input.value);
@@ -749,11 +922,22 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1');
-      const glossary = trainingFiles.length
-        ? mergeGlossaries(await Promise.all(trainingFiles.map(f =>
-            glossaryFromTraining(api, f, s => onStage(s, 5)))))
-        : savedGlossary;
+      const api = loadedApi = await import('./api.js?v=1.1.1');
+      let glossary = savedGlossary;
+      if (trainingFiles.length) {
+        const lists = [];
+        for (let i = 0; i < trainingFiles.length; i++) {
+          const f = trainingFiles[i];
+          onStage(`Carga ${i + 1} de ${trainingFiles.length}: “${f.name}”`, 5);
+          const terms = await glossaryFromTraining(api, f,
+            s => onStage(`Carga ${i + 1} de ${trainingFiles.length} — ${s}`, 5));
+          lists.push(terms);
+          onStage(`Carga ${i + 1} de ${trainingFiles.length} lida: ${terms.length} termo(s) de “${f.name}”`, 6);
+        }
+        glossary = mergeGlossaries(lists).slice(0, GLOSSARY_MAX_TERMS);
+        if (!glossary.length)
+          say('Carga lida em partes, sem travar — mas nenhum glossário pronto foi achado nela (livro de referência sem lista de termos). Traduzo sem termos travados; se tiver um glossário CSV/TBX, adiciona ele na carga.');
+      }
       savedGlossary = glossary;
       const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, model } = keyOptions(keys);
       const runOne = async (language, book, jobFiles, jobKey = '') => {
@@ -778,7 +962,7 @@ if (typeof document !== 'undefined') {
             extras: api.exportEbooks(out.project, { baseName: base + '-traduzido', language }) };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.1');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -787,7 +971,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1');
+          const { makeManga } = await import('./manga.js?v=1.1.1');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -870,7 +1054,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1'), import('./musica.js?v=1.1')]);
+        import('./capas.js?v=1.1.1'), import('./musica.js?v=1.1.1')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -892,5 +1076,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=1.1', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=1.1.1', { updateViaCache: 'none' }).catch(() => {}));
 }

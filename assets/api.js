@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1';
-import { exportDocument } from './exportar.js?v=1.1';
-import { splitChapters } from './audiolivro.js?v=1.1';
-import { AI_PROVIDERS } from './providers.js?v=1.1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1';
-import { srdSearchLinks } from './srd.js?v=1.1';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.1';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.1';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.1';
+import { exportDocument } from './exportar.js?v=1.1.1';
+import { splitChapters } from './audiolivro.js?v=1.1.1';
+import { AI_PROVIDERS } from './providers.js?v=1.1.1';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.1';
+import { srdSearchLinks } from './srd.js?v=1.1.1';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.1';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -343,15 +343,32 @@ export function exportReport(project) {
 
 // Extrai texto COM geometria (posição/fonte), colunas detectadas e arte
 // embutida por página — antes jogava tudo fora e sobrava texto corrido.
-export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, signal } = {}) {
+export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, onPage, collectPages = true, signal } = {}) {
   const pdfjsLib = await loadPdfJs();
-  const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
+  // Livro de 200-250 MB: NÃO copiar o arquivo inteiro pra memória com
+  // arrayBuffer. Blob/File entra por URL de objeto e o PDF.js lê em
+  // fluxo/faixas (rangeChunkSize) direto do disco do navegador.
+  // Se o navegador não aceitar faixa em blob:, cai pra cópia única.
+  let objectUrl = null, pdf = null;
+  const docParams = { fontExtraProperties: !textOnly, disableFontFace: textOnly };
   // fontExtraProperties: sem isso o PDF.js não entrega os bytes da fonte
   // (font.data vem undefined) e a reembutição nunca acontece.
   // textOnly (referência/Aprender/biblioteca): só texto — sem arte nem
   // fontes de todas as páginas, que era o que estourava a memória no
   // Android ao subir livro de referência grande só pra ler o glossário.
-  const pdf = await pdfjsLib.getDocument({ data, fontExtraProperties: !textOnly, disableFontFace: textOnly }).promise;
+  if (typeof Blob !== 'undefined' && input instanceof Blob &&
+      typeof URL !== 'undefined' && URL.createObjectURL) {
+    objectUrl = URL.createObjectURL(input);
+    try {
+      pdf = await pdfjsLib.getDocument({ url: objectUrl, rangeChunkSize: 1048576, ...docParams }).promise;
+    } catch { pdf = null; }
+  }
+  if (!pdf) {
+    const data = input instanceof ArrayBuffer ? input
+      : input instanceof Uint8Array ? input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength)
+      : await input.arrayBuffer();
+    pdf = await pdfjsLib.getDocument({ data, ...docParams }).promise;
+  }
   const pages = [], pageSizes = [], layoutPages = [], warnings = [], pagesWithoutArt = [];
   const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
   const imageCache = new Map(); // mesma imagem (logo/cabeçalho) em N páginas: codifica uma vez
@@ -370,7 +387,8 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
         fontName: item.fontName || '', fontFamily: style.fontFamily || '' };
     });
     const { columns, text } = itemsToText(items, viewport.width);
-    pages.push(text);
+    onPage?.(text, number, pdf.numPages);
+    pages.push(collectPages ? text : '');
     if (!textOnly) {
       const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
       // Fonte repetida em toda página entra uma vez só (objeto partilhado),
@@ -410,10 +428,13 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
     onProgress?.({ page: number, total: pdf.numPages });
     if (number % 10 === 0) await new Promise(r => setTimeout(r, 0)); // respiro pro GC no Android
   }
-  } finally { await pdf.destroy().catch(() => {}); }
+  } finally {
+    await pdf.destroy().catch(() => {});
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+  }
   if (pagesWithoutArt.length) warnings.push(
     `${pagesWithoutArt.length} ${pagesWithoutArt.length === 1 ? 'página sem arte embutida extraída' : 'páginas sem arte embutida extraída'} (${pagesWithoutArt.slice(0, 12).join(', ')}${pagesWithoutArt.length > 12 ? ', …' : ''}) — página só de texto não tem arte para recolocar; nada a fazer.`);
-  const scannedPages = scannedPageNumbers(pages, textOnly ? null : layoutPages);
+  const scannedPages = collectPages ? scannedPageNumbers(pages, textOnly ? null : layoutPages) : [];
   if (scannedPages.length) warnings.push(
     `${scannedPages.length} ${scannedPages.length === 1 ? 'página escaneada/só imagem' : 'páginas escaneadas/só imagem'} sem texto extraível (${scannedPages.slice(0, 12).join(', ')}${scannedPages.length > 12 ? ', …' : ''}): OCR opcional, desligado por padrão — ligue em Mais opções para reconhecer o texto página a página.`);
   return { pages, pageSizes, layoutPages, warnings, scannedPages };

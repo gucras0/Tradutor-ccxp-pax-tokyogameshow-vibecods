@@ -74,7 +74,7 @@ assert.match(app, /pages\.every\(t=>String\(t\|\|''\)\.trim\(\)\.length<20\)/, '
 assert.match(app, /a IA não deve inventar/);
 assert.match(app, /load\('manga'\)[\s\S]{0,200}ocrScannedPdfPages\(bookFile/);
 assert.match(app, /OCR da página escaneada \$\{index\} de \$\{total\}/);
-assert.match(api, /scannedPages = scannedPageNumbers\(pages, textOnly \? null : layoutPages\)/);
+assert.match(api, /scannedPages = collectPages \? scannedPageNumbers\(pages, textOnly \? null : layoutPages\) : \[\]/);
 assert.match(manga, /export async function ocrScannedPdfPages/);
 assert.match(manga, /tessedit_pageseg_mode: '3'/, 'segmentação de página de livro, não de balão');
 assert.match(manga, /'por\+eng'/, 'língua automática no livro não usa o jpn+eng do mangá');

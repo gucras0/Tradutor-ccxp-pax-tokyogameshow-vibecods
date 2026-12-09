@@ -1,3 +1,8 @@
+## 1.1.1 — 08/12/2026
+
+- **Arquivo/carga de 200–250 MB sem travar:** original como Blob uma vez só (snapshot só metadados), acima de 100 MB não guarda o original no aparelho com aviso honesto, PDF lido em faixas, glossário da carga extraído em pedaços/página a página com teto de termos, dois livros de carga um por vez.
+- EN: 1.1.1 — 200–250 MB files/training load stream in parts instead of crashing the tab.
+
 ## 1.1 final — 08/12/2026
 
 - **Fechamos o produto:** versão 1.1 final declarada em todo lugar, sem build interno. Tradução total dos textos novos da tela básica nas 37 línguas (seletor português, guarani, inglês primeiro; hebraico RTL), pacotes desktop remontados na 1.1 final, manifesto intacto.
