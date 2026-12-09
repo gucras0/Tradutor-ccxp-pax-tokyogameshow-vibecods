@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.3';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.4';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -79,8 +79,14 @@ const plausibleTerm = t => t.original.length <= 60 && t.translation.length <= 60
 export function glossaryCollector(api, { filename = '', maxTerms = GLOSSARY_MAX_TERMS } = {}) {
   const isPdf = /\.pdf$/i.test(filename), tabular = /\.(csv|tsv)$/i.test(filename);
   const headerRe = /(gloss[aá]rio|glossary|termo\s+original|original\s*[,;|\t]\s*(tradu|translation)|termo\s*[,;|\t]\s*(tradu|translation))/i;
-  const headingRe = /^#{0,4}\s*(ap[êe]ndice|anexo|appendix|cap[íi]tulo|chapter)?[\s:.\w-]{0,12}?(gloss[aá]rio|glossary|terminologia|terminology)(\s+(de|of)\s+\w+)?\s*:?$/i;
-  const terms = new Map(), section = new Map(), seenLines = new Set();
+  const headingRe = /^#{0,4}\s*(ap[êe]ndice|anexo|appendix|cap[íi]tulo|chapter)?[\s:.\w-]{0,12}?(gloss[aá]rio|glossary|terminologia|terminology|l[ée]xico|lexicon)(\s+(de|of)\s+\w+)?\s*:?$/i;
+  const terms = new Map(), section = new Map(), seenLines = new Set(), prose = new Map();
+  // Glossário em prosa real (mapeado 08/12/2026 nos livros do Gustavo):
+  // "termo: definição" (Glossário PT / Glossary EN) e "term — definition"
+  // (Lexicon EN), monolíngue, sem par na linha; par só quando o parêntese
+  // traz o outro idioma. Qualificador no mesmo idioma não é tradução.
+  const entryRe = /^([\p{L}0-9][\p{L}0-9'’.-]*(?: [\p{L}0-9][\p{L}0-9'’.-]*){0,3}?)(?:\s*\(([^)]{1,40})\))?\s*[:—–]\s+([A-ZÀ-Þ0-9"“].{9,})$/u;
+  let current = null;
   let partial = '', batch = [], sectionBatch = [], inSection = false;
   let totalLines = 0, headerFound = false, proseRun = 0;
   const words = t => t.trim().split(/\s+/).length;
@@ -102,7 +108,23 @@ export function glossaryCollector(api, { filename = '', maxTerms = GLOSSARY_MAX_
     if (headingRe.test(text)) { inSection = true; headerFound = true; proseRun = 0; return; }
     if (headerRe.test(text)) headerFound = true;
     const termLike = text.length <= 110 && !/[.!?]$/.test(text) && /[,;\t|]/.test(text);
-    if (inSection) { if (termLike) proseRun = 0; else if (++proseRun >= 40) inSection = false; }
+    if (inSection) {
+      const m = !termLike && text.match(entryRe);
+      const stop = /^(the|an|a|or|and|also|within|from|into|that|this|with|without|when|than|then|os|as|o|um|uma|de|do|da|em|no|na|por|pelo|pela|que|com|sem|ao|aos)$/i;
+      if (m && m[1].trim().split(/\s+/).length <= 4 && m[3].length >= 15 &&
+          !m[1].trim().split(/\s+/).some(w => stop.test(w))) {
+        proseRun = 0;
+        current = { term: m[1].trim(), paren: (m[2] || '').trim(), definition: m[3].trim(), lines: 1 };
+        if (!prose.has(current.term.toLowerCase()) && prose.size < maxTerms)
+          prose.set(current.term.toLowerCase(), current);
+        return;
+      }
+      if (current && !termLike && current.lines < 8 && current.definition.length < 700) {
+        current.definition += ' ' + text; current.lines++; return;
+      }
+      current = null;
+      if (termLike) proseRun = 0; else if (++proseRun >= 40) inSection = false;
+    }
     if (seenLines.has(text)) return;
     if (seenLines.size < 100000) seenLines.add(text);
     if (inSection) { if (termLike) sectionBatch.push(text); }
@@ -121,7 +143,27 @@ export function glossaryCollector(api, { filename = '', maxTerms = GLOSSARY_MAX_
       flush();
       const strip = list => list.map(({ plausible: _p, strict: _s, ...term }) => term);
       const sectionTerms = strip([...section.values()].filter(t => t.plausible));
-      if (sectionTerms.length) return sectionTerms;
+      // Prosa: parêntese no outro idioma (acento de um lado só) vira par;
+      // monolíngue fica com definição p/ alinhar PT×EN no mergeGlossaries.
+      const accent = s => /[à-ÿ]/i.test(s), prosePairs = [], mono = [];
+      const ptDef = s => (s.toLowerCase().match(/\b(que|de|uma|um|para|com|por|é|são|ao|na|no|do|da)\b/g) || []).length >
+        (s.toLowerCase().match(/\b(the|of|to|and|an|is|for|with)\b/g) || []).length;
+      for (const e of prose.values()) {
+        // Par: acento de um lado só, ou definição em PT com parêntese
+        // (termo PT + original EN). Definição EN sem acento = qualificador.
+        if (e.paren && (accent(e.term) !== accent(e.paren) || ptDef(e.definition)))
+          prosePairs.push(accent(e.paren) && !accent(e.term)
+            ? { original: e.term, translation: e.paren, source: 'glossário em prosa da carga' }
+            : { original: e.paren, translation: e.term, source: 'glossário em prosa da carga' });
+        else mono.push({ original: e.term, translation: '', definition: e.definition,
+          source: 'glossário em prosa da carga' });
+      }
+      const seenPair = new Set(sectionTerms.map(t => t.original.toLowerCase()));
+      // Seção de glossário em prosa: linha de definição com vírgula não é
+      // par CSV — com entradas em prosa, os pares da seção saem.
+      const pairs = [...(prose.size >= 3 ? [] : sectionTerms),
+        ...prosePairs.filter(t => !seenPair.has(t.original.toLowerCase()))];
+      if (pairs.length || mono.length) return [...pairs, ...mono];
       const all = [...terms.values()];
       const plausible = strip(all.filter(t => t.plausible));
       const strictCount = all.filter(t => t.strict).length;
@@ -158,7 +200,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.3');
+  const { parseInterop } = await import('./interop.js?v=1.1.4');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -339,11 +381,52 @@ export async function runQueue(items = [], runOne, { signal, onItem = () => {} }
   return { outs, failures };
 }
 export function mergeGlossaries(lists = []) {
-  const seen = new Set(), out = [];
+  const seen = new Set(), out = [], mono = [];
   for (const term of lists.flat()) {
     const k = String(term.original || '').toLowerCase();
     if (!k || seen.has(k)) continue;
-    seen.add(k); out.push(term);
+    seen.add(k);
+    if (term.translation) out.push(term); else if (term.definition) mono.push(term);
+  }
+  // Glossários monolíngues PT×EN (livro traduzido + original na carga):
+  // alinha pela definição — cognatos (radical de 5 letras) e números em
+  // comum, casamento mútuo único e com margem. Sem certeza, não inventa
+  // par: monolíngue sem alinhamento sai (não é termo travado).
+  const accent = s => /[à-ÿ]/i.test(s || '');
+  const stems = s => new Set(String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .toLowerCase().match(/[a-z]{4,}|\d+/g)?.map(w => w.slice(0, 5)) || []);
+  const pt = mono.filter(t => accent(t.original + t.definition));
+  const en = mono.filter(t => !accent(t.original + t.definition));
+  if (pt.length && en.length) {
+    const index = new Map();
+    en.forEach((t, i) => { for (const w of stems(t.definition)) {
+      if (!index.has(w)) index.set(w, []); index.get(w).push(i); } });
+    const bestFor = t => {
+      const score = new Map();
+      for (const w of stems(t.definition))
+        for (const i of index.get(w) || []) score.set(i, (score.get(i) || 0) + 1);
+      return [...score.entries()].sort((a, b) => b[1] - a[1]);
+    };
+    const claimed = new Set();
+    for (const t of pt) {
+      const ranked = bestFor(t);
+      if (!ranked.length || ranked[0][1] < 3) continue;
+      if (ranked[1] && ranked[0][1] <= ranked[1][1]) continue; // empate: sem certeza
+      const i = ranked[0][0];
+      if (claimed.has(i)) continue;
+      // Mútuo: do lado EN, este PT também precisa ser o melhor único.
+      const back = pt.map(p => [p, [...stems(p.definition)]
+        .filter(w => stems(en[i].definition).has(w)).length])
+        .sort((a, b) => b[1] - a[1]);
+      if (back[0][0] !== t || (back[1] && back[0][1] <= back[1][1])) continue;
+      claimed.add(i);
+      const original = en[i].original, k = original.toLowerCase();
+      if (!seen.has(k) || out.every(x => x.original.toLowerCase() !== k)) {
+        seen.add(k);
+        out.push({ original, translation: t.original,
+          source: 'glossários PT×EN alinhados pela definição' });
+      }
+    }
   }
   return out;
 }
@@ -434,7 +517,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.3').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.4').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
@@ -493,7 +576,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1.3');
+      const api = await import('./api.js?v=1.1.4');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -662,7 +745,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.3');
+    const mod = await import('./multilingue.js?v=1.1.4');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -931,7 +1014,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.3');
+      const api = loadedApi = await import('./api.js?v=1.1.4');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [];
@@ -971,7 +1054,7 @@ if (typeof document !== 'undefined') {
             extras: api.exportEbooks(out.project, { baseName: base + '-traduzido', language }) };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.3');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.4');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -980,7 +1063,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.3');
+          const { makeManga } = await import('./manga.js?v=1.1.4');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -1063,7 +1146,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.3'), import('./musica.js?v=1.1.3')]);
+        import('./capas.js?v=1.1.4'), import('./musica.js?v=1.1.4')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -1085,5 +1168,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=1.1.3', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=1.1.4', { updateViaCache: 'none' }).catch(() => {}));
 }

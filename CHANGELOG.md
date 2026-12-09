@@ -1,3 +1,8 @@
+## 1.1.4 — 08/12/2026
+
+- **Glossário em prosa da carga:** seção Glossary/Glossário/Lexicon com "termo: definição" / "term — definition" agora extrai as entradas; par PT×EN quando o parêntese traz o outro idioma; glossários monolíngues PT e EN alinhados pela definição, sem par inventado.
+- EN: 1.1.4 — prose glossary extraction from training-load books, PT×EN alignment by definition, no invented pairs.
+
 ## 1.1.3 — 08/12/2026
 
 - **Conferência do .md do Claude:** título `# Glossary`/`Terminologia` abre a seção, seção fecha após prosa, CSV com definição longa entra.

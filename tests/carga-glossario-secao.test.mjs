@@ -51,3 +51,33 @@ assert.deepEqual(run('regras.txt', 'Glossário\nVampire,Vampiro\n' +
   'Isto e prosa comum, sem termo nenhum aqui.\n'.repeat(60) + 'Smite,Ferir\n'), ['Vampire']);
 assert.equal(run('g.csv', 'Long,' + 'palavra '.repeat(30).trim() + '\n').length, 1);
 console.log('carga: seção Glossário achada, prosa TXT/MD sem termo falso OK');
+
+// Glossário em prosa (1.1.4, formato real mapeado nos livros do Gustavo,
+// fixture inventada): "termo: definição" e "term — definition" monolíngues,
+// par só quando o parêntese traz o outro idioma.
+const proseRun = (filename, text) => {
+  const c = basico.glossaryCollector(api, { filename });
+  c.push(text);
+  return c.finish();
+};
+const en = proseRun('regras.pdf',
+  'Lexicon\n' +
+  'moonpool — The number of silver dice rolled for a lunar action, determined by adding Resolve to Occult in a normal lunar ritual.\n' +
+  'aggravated (damage) — A grievous wound marked in the last health box.\n' +
+  'Vampiro (Vampire) — Criatura noturna que bebe sangue.\n');
+assert.deepEqual(en.filter(t => t.translation).map(t => [t.original, t.translation]),
+  [['Vampire', 'Vampiro']], 'parêntese no outro idioma vira par PT×EN');
+assert.deepEqual(en.filter(t => !t.translation).map(t => t.original),
+  ['moonpool', 'aggravated'], 'monolíngue fica com definição, qualificador não vira tradução');
+assert.ok(en.find(t => t.original === 'moonpool').definition.includes('silver dice'));
+const pt = proseRun('regras-pt.pdf',
+  'Glossário\n' +
+  'piscina lunar: O número de dados prateados rolados para uma ação lunar, determinado somando Determinação ao Oculto num ritual lunar normal.\n' +
+  'dano agravado: Um ferimento grave marcado na última caixa de saúde.\n');
+const merged = basico.mergeGlossaries([en, pt]);
+assert.deepEqual(merged.map(t => [t.original, t.translation]),
+  [['Vampire', 'Vampiro'], ['moonpool', 'piscina lunar']],
+  'PT×EN alinhados pela definição (cognatos), sem par inventado no empate/sem certeza');
+// Prosa comum fora de seção não vira entrada de glossário.
+assert.deepEqual(proseRun('livro.pdf', 'Nota: isto é só uma observação longa do texto corrido.\n'), []);
+console.log('carga: glossário em prosa (termo: definição / term — definition) OK');

@@ -1,3 +1,9 @@
+## Versão 1.1.4 (08/12/2026) — glossário em prosa
+
+- [x] **1.1.4:** glossário em prosa mapeado nos livros reais e extraído na carga; alinhamento PT×EN pela definição. / Prose glossary mapped from real books and extracted; PT×EN alignment by definition.
+- [ ] Carga escaneada sem texto (livro PT só-imagem): OCR da carga ou aviso específico. / Scanned training load needs OCR or a specific warning.
+- [ ] Teste de campo Android com os livros reais na carga. / Real-device field test with the real training books.
+
 ## Versão 1.1.3 (08/12/2026) — conferência do .md do Claude
 
 - [x] **1.1.3:** diferenças reais do .md aplicadas (título Markdown/Terminologia, fim de seção, CSV longo); resto já estava na 1.1.2. / Real differences applied; the rest was already in 1.1.2.
