@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.20';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.20';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.20';
-import { exportDocument } from './exportar.js?v=1.1.20';
-import { splitChapters } from './audiolivro.js?v=1.1.20';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.20';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.20';
-import { srdSearchLinks } from './srd.js?v=1.1.20';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.20';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.21';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.21';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.21';
+import { exportDocument } from './exportar.js?v=1.1.21';
+import { splitChapters } from './audiolivro.js?v=1.1.21';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.21';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.21';
+import { srdSearchLinks } from './srd.js?v=1.1.21';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.21';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -433,6 +433,39 @@ export function aimdOnSuccess(limit, cap = 4) {
   const l = Math.max(1, Number(limit) || 1);
   return Math.min(cap, l + 1 / l);
 }
+// Enterprise/PTU (opt-in declarado): quem tem vazão reservada
+// (PTU, tier corporativo) não precisa do teto de varejo — teto 16
+// em paralelo, AIMD começa em 4 e sobe até 16, 429 continua
+// cortando pela metade. Sem ligar, teto 4 de sempre. Vazão real
+// é a da conta da pessoa: o site não promete número nenhum.
+export function enterprisePlan({ enterprise = false, keys = 1, concurrency } = {}) {
+  const req = Math.floor(Number(concurrency)) || 0;
+  if (!enterprise) return { cap: 4, concurrency: Math.max(1, Math.min(4, req || Math.max(4, keys))), aimdCap: 4, aimdStart: 2 };
+  return { cap: 16, concurrency: Math.min(16, Math.max(req, Math.min(16, Math.max(8, keys * 4)))), aimdCap: 16, aimdStart: 4 };
+}
+// Lote assíncrono (Batch API): partes que faltam viram JSONL no
+// formato de lote compatível com OpenAI (custom_id parte-N), pra
+// pessoa mandar no endpoint de lote do provedor dela e importar
+// o resultado depois. Formato de lote varia por provedor (watsonx
+// tem o dele): conferir antes de enviar — nada é enviado daqui.
+export function batchJsonl(project, options = {}) {
+  const model = options.model || '';
+  return (project?.parts || []).map((part, i) => part.translation ? null : JSON.stringify({
+    custom_id: `parte-${i + 1}`, method: 'POST', url: '/v1/chat/completions',
+    body: { model, messages: [{ role: 'user', content: buildPrompt(part, project.glossary || [], options) }] }
+  })).filter(Boolean).join('\n') + ((project?.parts || []).some(p => !p.translation) ? '\n' : '');
+}
+export function parseBatchResults(text = '') {
+  const out = [];
+  for (const line of String(text).split(/\n+/)) {
+    if (!line.trim()) continue;
+    let row; try { row = JSON.parse(line); } catch { continue; }
+    const m = String(row.custom_id || '').match(/parte-(\d+)/);
+    const content = row.response?.body?.choices?.[0]?.message?.content ?? row.text ?? row.translation ?? '';
+    if (m && String(content).trim()) out.push({ part: Number(m[1]), text: String(content) });
+  }
+  return out.sort((a, b) => a.part - b.part);
+}
 export function aimdOnRateLimit(limit) {
   return Math.max(1, (Number(limit) || 1) / 2);
 }
@@ -479,6 +512,36 @@ export function medoidConsensus(candidates=[]){
  const scores=list.map((_,i)=>gs.reduce((n,g,j)=>j===i?n:n+sim(gs[i],g),0)/(list.length-1));
  const index=scores.indexOf(Math.max(...scores));
  return {text:list[index],index,scores};}
+// Inspetor do consenso: não só elege o medoide — mostra o placar
+// de cada candidato e marca outlier (similaridade média muito
+// abaixo do eleito). Inspeção é leitura, não juiz pago nem voto
+// de verdade: consenso parecido pode estar errado junto, dito.
+export function consensusInspector(candidates=[]) {
+  const { text, index, scores } = medoidConsensus(candidates);
+  const best = scores[index] ?? 1;
+  return { chosenIndex: index, text, candidates: scores.map((score, i) => ({
+    index: i, score: Math.round(score * 1000) / 1000,
+    chosen: i === index, outlier: i !== index && score < best - 0.25 })) };
+}
+// Laudo pericial (documento de conferência, não certidão): método,
+// cadeia de custódia com hashes, métricas medidas e limites, em
+// Markdown legível por banca/juiz/professor. Fé pública continua
+// sendo ato pessoal do TPIC — o laudo diz isso na primeira página.
+export function expertReport(audit = {}) {
+  const m = audit.metricas || {}, meta = audit.metadados || {};
+  const line = f => `- ${f.nome} (${f.bytes ?? '?'} bytes)${f.sha256 ? ` — SHA-256 \`${f.sha256}\`` : ' — sem hash calculado (motivo na auditoria)'}`;
+  return ['# Laudo de tradução documental auditável', '',
+    `Gerado em: ${audit.geradoEm || ''} · Versão: ${meta.versao || ''} · Modo: ${meta.modo || 'normal'}`,
+    `Provedor/modelo declarados: ${audit.provedor || '?'} / ${audit.modelo || '?'} · Línguas: ${(audit.linguas || []).join(', ')}`, '',
+    '## Método', 'Extração de texto com geometria, glossário com proveniência (livro oficial vence), tradução em partes com QA determinístico (termo, número, estrutura), concordância uniformizada e diagramação página a página. Hash SHA-256 calculado neste aparelho (Web Crypto) sobre os bytes de entrada e saída.', '',
+    '## Cadeia de custódia', 'Entradas:', ...(audit.entradas || []).map(line), 'Saídas:', ...(audit.saidas || []).map(line), '',
+    '## Métricas medidas nesta rodada',
+    `- Partes: ${m.parts ?? '?'} · chamadas agora: ${m.attempted ?? '?'} · aprovadas de primeira: ${m.firstPassRate ?? '?'}% · reparos: ${m.repairCalls ?? '?'}`,
+    `- Tempo de parede: ${m.wallMs ?? '?'} ms · parte crítica/narrativa: ${m.criticalParts ?? '?'}/${m.narrativeParts ?? '?'}`,
+    `- Termos de glossário: ${audit.termosGlossario ?? '?'} · notas [N. do T.]: ${(meta.notas || []).length} · falhas: ${(audit.falhas || []).length}`, '',
+    '## Limites honestos',
+    'Este laudo comprova integridade dos arquivos listados (hash confere = bytes iguais) e registra o método. Não comprova que a tradução está certa — isso é conferência humana do texto — e não é certidão de Tradutor Público e Intérprete Comercial (TPIC): fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021), que este site não promete. Validação pública do hash: página validar.html deste site, cálculo local, sem enviar arquivo.'].join('\n') + '\n';
+}
 // ISO 639-3 + pivotamento: catálogo embutido tem 386; as ~7.000
 // línguas do ISO 639-3 entram pelo código/nome livre (lista inteira
 // no aparelho pesaria sem uso). Pivot só opt-in, custo dito.
@@ -1977,8 +2040,8 @@ export async function automateTranslation(project, options = {}) {
   // na mesma chave; N chaves = até 4 partes, uma por chave. Estourou
   // o limite numa, as outras são a reserva da chamada.
   const keyPool = (options.keyPool || []).filter(e => e?.provider);
-  const concurrency = Math.max(1, Math.min(4,
-    Math.floor(Number(options.concurrency)) || Math.max(4, keyPool.length)));
+  const plan = enterprisePlan({ enterprise: !!options.enterprise, keys: keyPool.length, concurrency: options.concurrency });
+  const concurrency = plan.concurrency;
   // Trecho idêntico repetido (caixa, tabela, cabeçalho) traduz uma
   // vez só: reaproveita a promessa, sem gastar chamada nem tempo.
   // options.translationCache (Map) estende a memória entre arquivos
@@ -1995,8 +2058,8 @@ export async function automateTranslation(project, options = {}) {
   // (latência média + falhas); parte difícil (tabela/número/termo)
   // prefere chave sem falha, fácil prefere a mais rápida. Sem
   // hedged request por padrão: duplicar chamada dobra custo.
-  const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false, aimd: 2 }));
-  let criticalParts = 0, narrativeParts = 0, hedges = 0;
+  const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false, aimd: plan.aimdStart }));
+  let criticalParts = 0, narrativeParts = 0, hedges = 0, consensusReport = null;
   const hardPart = src => ((src.match(/\|/g) || []).length >= 4) ||
     ((src.match(/\d/g) || []).length >= 20) ||
     (project.glossary || []).filter(g => containsTerm(src, g.original)).length >= 3;
@@ -2068,7 +2131,7 @@ export async function automateTranslation(project, options = {}) {
                 buildPrompt(part,project.glossary||[],{...options,noteTerms:[...noteTerms],candidateTerms:candidates}))))]);
             const ok=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
             if(!ok.length)throw settled[0].reason;
-            translation=medoidConsensus(ok).text; hedges+=ok.length-1;
+            const insp=consensusInspector(ok); translation=insp.text; consensusReport={part:index+1,chosenIndex:insp.chosenIndex,candidates:insp.candidates}; hedges+=ok.length-1;
           } else if (options.hedge && keyPool.length > 1 && pending.length - cursor <= Math.max(1, Math.ceil(pending.length * 0.1))) {
             const reserve = checkoutKey(critical);
             if (reserve && reserve.idx !== lease?.idx) {
@@ -2089,7 +2152,7 @@ export async function automateTranslation(project, options = {}) {
         for (const t of noteTermsFromTranslation(translation)) noteTerms.add(t);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
         options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
-        } finally { if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd); } }
+        } finally { if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, plan.aimdCap); } }
       } catch (error) {
         if (lease) { const st = keyStats[lease.idx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) st.aimd = aimdOnRateLimit(st.aimd); st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
@@ -2113,7 +2176,7 @@ export async function automateTranslation(project, options = {}) {
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     candidateTerms: candidates, noteTerms: [...noteTerms],
-    criticalParts, narrativeParts, hedges, sworn: !!project.sworn,
+    criticalParts, narrativeParts, hedges, sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, consensus: consensusReport,
     keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };
@@ -2570,7 +2633,7 @@ export function installPostMessageApi({ targetOrigin = '*' } = {}) {
 if (typeof window !== 'undefined') {
   window.TradutorLivrosRPG = {
     API_NAME, API_VERSION, parseGlossary, normalizeGlossary, makeParts,
-    buildPrompt, candidateTerms, noteTermsFromTranslation, qaTranslation, createProject, setTranslation,
+    buildPrompt, batchJsonl, parseBatchResults, enterprisePlan, consensusInspector, expertReport, candidateTerms, noteTermsFromTranslation, qaTranslation, createProject, setTranslation,
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,

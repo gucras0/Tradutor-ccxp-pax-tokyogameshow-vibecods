@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<title>Validar documento — Tradutor de Livros RPG</title>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;line-height:1.5}label{display:block;margin:16px 0 4px;font-weight:700}input,textarea{width:100%;box-sizing:border-box;padding:10px;font-size:16px}button{padding:12px 20px;font-size:16px;margin-top:16px}#resultado{margin-top:20px;padding:16px;border:2px solid #888;border-radius:8px;white-space:pre-wrap;word-break:break-all}.ok{border-color:#1a7f37;background:#e6f4ea}.erro{border-color:#b3261e;background:#fdecea}</style>
+</head>
+<body>
+<h1>Validar documento</h1>
+<p>Confira se um arquivo é exatamente o que saiu do Tradutor: o SHA-256 é calculado <strong>neste aparelho</strong> (Web Crypto) e comparado com o hash da auditoria/QR. Nada é enviado — não há servidor. Hash igual = bytes iguais; isso prova integridade, não que a tradução está certa, e não é certidão de tradutor juramentado (TPIC).</p>
+<label for="arquivo">Arquivo pra conferir</label>
+<input id="arquivo" type="file">
+<label for="esperado">SHA-256 esperado (da auditoria, do laudo ou do QR)</label>
+<textarea id="esperado" rows="3" placeholder="cole o hash de 64 caracteres, ou o JSON da auditoria/QR inteiro"></textarea>
+<button id="conferir" type="button">Conferir</button>
+<div id="resultado" hidden></div>
+<p><a href="./">Voltar ao Tradutor</a></p>
+<script>
+const $ = id => document.getElementById(id);
+function hashesEsperados(texto) {
+  return [...new Set((String(texto).match(/[0-9a-f]{64}/gi) || []).map(h => h.toLowerCase()))];
+}
+async function sha256Hex(file) {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+if (params.get('verify')) $('esperado').value = params.get('verify');
+$('conferir').addEventListener('click', async () => {
+  const box = $('resultado'); box.hidden = false; box.className = '';
+  const file = $('arquivo').files[0];
+  const esperado = hashesEsperados($('esperado').value);
+  if (!file) { box.textContent = 'Escolha o arquivo primeiro.'; return; }
+  if (!esperado.length) { box.textContent = 'Cole o SHA-256 esperado (64 caracteres) ou o JSON da auditoria.'; return; }
+  box.textContent = 'Calculando neste aparelho…';
+  try {
+    const atual = await sha256Hex(file);
+    const bate = esperado.includes(atual);
+    box.className = bate ? 'ok' : 'erro';
+    box.textContent = (bate
+      ? '✅ ÍNTEGRO — o arquivo confere com o hash da auditoria. Nenhum byte mudou.'
+      : '❌ DIVERGENTE — o arquivo NÃO confere com nenhum hash colado. Foi alterado, é outro arquivo, ou o hash é de outra saída.') +
+      '\n\nArquivo: ' + file.name + ' (' + file.size + ' bytes)\nSHA-256 calculado: ' + atual +
+      '\nHash(es) esperado(s): ' + esperado.join('\n');
+  } catch (e) { box.className = 'erro'; box.textContent = 'Não consegui calcular: ' + (e.message || e); }
+});
+</script>
+</body>
+</html>

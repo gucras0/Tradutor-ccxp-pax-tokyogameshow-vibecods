@@ -1,3 +1,11 @@
+## 1.1.21 — 09/12/2026
+
+- **Enterprise/PTU (opt-in, sem promessa de vazão):** checkbox "Enterprise/PTU" sobe o teto de 4 pra 16 partes em paralelo e o AIMD por chave (começa 4, teto 16; 429 continua cortando pela metade). Desligado por padrão; a vazão real é a da conta da pessoa (PTU/tier dela), o site não promete número.
+- **watsonx por região (sharding):** `watson:eu-de:CHAVE`, `watson:jp-tok:CHAVE` etc. (us-south/eu-de/eu-gb/jp-tok/au-syd/ca-tor) — várias chaves em regiões diferentes e o pool distribui as partes entre datacenters. Sem região, us-south como antes; modelo Granite segue o padrão do provedor.
+- **Lote assíncrono (Batch):** com enterprise ligado, parte que falta sai em `lote-batch.jsonl` (formato de lote compatível com OpenAI, `custom_id parte-N`) pra mandar no endpoint de lote do provedor; `parseBatchResults` importa o resultado. Formato varia por provedor (watsonx tem o dele) — conferir antes de enviar, nada é enviado daqui.
+- **Laudo pericial + inspetor de consenso + validação pública:** modo juramentado entrega `laudo-pericial.md` (método, cadeia de custódia com hashes, métricas medidas, limite TPIC dito — não é certidão); consenso registra placar por candidato com outlier marcado (`consensusInspector`, nas métricas); página pública `validar.html` confere SHA-256 de arquivo contra auditoria/QR calculando neste aparelho, sem enviar nada (aceita `#verify=`).
+- EN: 1.1.21 — opt-in Enterprise/PTU concurrency (cap 16, AIMD 4→16, no throughput promised), watsonx per-region keys for multi-datacenter sharding via the key pool, batch JSONL export of missing parts + result parser.
+
 ## 1.1.20 — 09/12/2026
 
 - **Estação Espacial (opt-in):** rede/chave cai ou não há chave → motor local NLLB-200 preenche só as partes que faltam, com aviso honesto na tela, parte marcada `local-nllb`, checkpoint por parte + espelho OPFS. Desligado por padrão; nada baixa sem ligar.

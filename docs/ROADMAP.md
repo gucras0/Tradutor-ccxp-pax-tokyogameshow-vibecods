@@ -1,3 +1,7 @@
+## Versão 1.1.21 (09/12/2026) — enterprise/PTU + watsonx regiões + batch
+
+- [x] **1.1.21:** enterprise/PTU opt-in (teto 16, AIMD 4→16, sem prometer vazão), watsonx por região (`watson:eu-de:CHAVE`…) com sharding pelo pool, lote JSONL das partes que faltam + importador de resultado. / Opt-in enterprise concurrency, per-region watsonx sharding, batch JSONL export/import; laudo pericial no juramentado, inspetor de consenso com outlier, validar.html pública local. / Expert report, consensus inspector, public local validation page.
+
 ## Versão 1.1.20 (09/12/2026) — Estação Espacial + consenso/pivotamento
 
 - [x] **1.1.20:** híbrido rede→local opt-in (NLLB preenche só o que falta, aviso honesto, OPFS), consenso medoide opt-in até 3× em parte crítica, pivotamento ISO 639-3 opt-in via inglês; 386 no catálogo, ~7.000 pelo código livre. / Opt-in network→local hybrid, medoid consensus, ISO 639-3 pivoting.

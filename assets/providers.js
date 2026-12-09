@@ -43,6 +43,15 @@ export function modelTier(provider='', model=''){
   if(/(opus|sonnet|reasoner|-pro\b|pro-|gpt-4o(?!-)|gpt-5(?!-)|large|max|70b|120b|405b|o[134]\b)/.test(m))return 'strong';
   return AI_PROVIDERS[provider]?.tier||'fast';
 }
+// watsonx.ai por região: watson:eu-de:CHAVE (Frankfurt), jp-tok,
+// au-syd, ca-tor, eu-gb; sem região, us-south. Várias chaves em
+// regiões diferentes = sharding de verdade: o pool distribui as
+// partes entre elas. Região fora da lista não se adivinha.
+export const WATSON_REGIONS=['us-south','eu-de','eu-gb','jp-tok','au-syd','ca-tor'];
+export function watsonEndpoint(region='us-south'){
+  const r=WATSON_REGIONS.includes(String(region||'').trim().toLowerCase())?String(region).trim().toLowerCase():'us-south';
+  return `https://${r}.ml.cloud.ibm.com`;
+}
 export const ORACLE_REGIONS=['us-chicago-1','us-ashburn-1','us-phoenix-1','eu-frankfurt-1','ap-hyderabad-1','ap-osaka-1'];
 export function oracleEndpoint(region='us-chicago-1'){
   const clean=String(region||'').trim().toLowerCase();
@@ -68,10 +77,12 @@ export function stripProviderHint(raw=''){
   if(bd)return{provider:'bedrock',key:bd[2].trim(),endpoint:`https://bedrock-runtime.${(bd[1]||'us-east-1').toLowerCase()}.amazonaws.com/openai/v1/chat/completions`};
   const vx=k.match(/^vertex:([a-z][a-z0-9-]{4,})\/([a-z]+-[a-z]+\d+|global):(.+)$/i);
   if(vx){const loc=vx[2].toLowerCase();return{provider:'vertex',key:vx[3].trim(),endpoint:loc==='global'?`https://aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/global/endpoints/openapi/chat/completions`:`https://${loc}-aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/${loc}/endpoints/openapi/chat/completions`};}
+  const wx=k.match(/^watsonx?:(us-south|eu-de|eu-gb|jp-tok|au-syd|ca-tor):(.+)$/i);
+  if(wx)return{provider:'watson',key:wx[2].trim(),endpoint:watsonEndpoint(wx[1])};
   const gw=k.match(/^gateway:(https:\/\/[^|\s]+)\|(.+)$/i);
   if(gw)return{provider:'custom',key:gw[2].trim(),endpoint:gw[1]};
-  const m=k.match(/^(gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|cloudflare|huggingface|watson|qwen|bailian|dashscope|alibaba|oci|ollama|custom):(.+)$/i);
-  const alias={bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle',openai:'chatgpt'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
+  const m=k.match(/^(gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|cloudflare|huggingface|watson|watsonx|qwen|bailian|dashscope|alibaba|oci|ollama|custom):(.+)$/i);
+  const alias={watsonx:'watson',bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle',openai:'chatgpt'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }
 
 // Servidor local colado no campo (Ollama, LM Studio, LAN): a URL é
