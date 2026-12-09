@@ -1,0 +1,11 @@
+{
+  "v": 1,
+  "pairs": [
+    {"id":"p1","sourceLang":"en","targetLang":"pt-BR","original":"Seasoned","translation":"Experiente",
+     "provenance":{"source":"SWADE Edição Aventura PT-BR (livro oficial)","reference":"Estágio; conferido contra o livro em 05/12/2026 (Seasoned=Experiente; Calejado é só personalidade de Aliado)","checkedBy":"Gustavo/Muse","checkedAt":"2026-12-05","license":"termo de jogo, uso referencial"}},
+    {"id":"p2","sourceLang":"en","targetLang":"pt-BR","original":"Armor Piercing","translation":"Penetração de Armadura",
+     "provenance":{"source":"SWADE Edição Aventura PT-BR (livro oficial)","reference":"PA = Penetração de Armadura apenas; conferido 05/12/2026","checkedBy":"Gustavo/Muse","checkedAt":"2026-12-05","license":"termo de jogo, uso referencial"}},
+    {"id":"p3","sourceLang":"pt-BR","targetLang":"en","original":"Traduzir","translation":"Translate",
+     "provenance":{"source":"Tradutor (este repo, AGPL)","reference":"README.en.md: Press Translate; interface pt-BR Traduzir","checkedBy":"Muse","checkedAt":"2026-12-09","license":"AGPL-3.0"}}
+  ]
+}

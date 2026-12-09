@@ -1,3 +1,7 @@
+## 1.1.67 — 09/12/2026
+
+- Qwen ordem 2–4: teste de hedging com stub (sem opt-in 0 hedge/20 chamadas; com opt-in só últimos 10% — achou e corrigiu 3/20=15% por cursor já avançado, agora 2/20 e contador == 20+hedges); teste dedicado AGPL-13/teleName (já corrigido na 1.1.64, verificado); corpus-v2 contrato mínimo (`corpus-v2/pairs.json` 3 pares com procedência conferida + `tools/corpus-v2-validate.mjs` schema fechado, sem-fonte/campo-extra reprovam). EN: hedging stub test (found+fixed 15%→10%), AGPL-13 teleName verified, corpus-v2 minimal contract with provenance.
+
 ## 1.1.66 — 09/12/2026
 
 - Página `contrato-ticket.html` publicada (HTML do Gustavo, CSP/fontes do sistema, golden 5bd72fa4 exit 0), linkada das páginas AGPL e no pré-cache offline. Index sem link: teto de 10.600 bytes (10.596). EN: ticket-contract page published.

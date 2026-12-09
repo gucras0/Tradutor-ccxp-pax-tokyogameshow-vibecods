@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path'; import { tmpdir } from 'node:os';
+const run=obj=>{const f=join(mkdtempSync(join(tmpdir(),'corpus-')),'c.json');writeFileSync(f,JSON.stringify(obj));
+  try{execFileSync(process.execPath,['tools/corpus-v2-validate.mjs',f],{stdio:'pipe'});return 0}catch(e){return e.status}};
+const good=JSON.parse(readFileSync('corpus-v2/pairs.json','utf8'));
+assert.equal(good.pairs.length,3);
+assert.equal(run(good),0,'3 pares conferidos passam');
+const noSrc=structuredClone(good); delete noSrc.pairs[0].provenance;
+assert.notEqual(run(noSrc),0,'par sem fonte reprova');
+const emptySrc=structuredClone(good); emptySrc.pairs[1].provenance.source='';
+assert.notEqual(run(emptySrc),0,'fonte vazia reprova');
+const extra=structuredClone(good); extra.pairs[0].inventado='x';
+assert.notEqual(run(extra),0,'campo desconhecido reprova');
+console.log('corpus-v2: ok (3 pares, sem-fonte/campo-extra reprovam)');

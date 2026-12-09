@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.66';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.66';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.66';
-import { exportDocument } from './exportar.js?v=1.1.66';
-import { splitChapters } from './audiolivro.js?v=1.1.66';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.66';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.67';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.67';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.67';
+import { exportDocument } from './exportar.js?v=1.1.67';
+import { splitChapters } from './audiolivro.js?v=1.1.67';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.67';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.66';
-import { srdSearchLinks } from './srd.js?v=1.1.66';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.66';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.67';
+import { srdSearchLinks } from './srd.js?v=1.1.67';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.67';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2652,7 +2652,7 @@ export async function automateTranslation(project, options = {}) {
             const ok=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
             if(!ok.length)throw settled[0].reason;
             const insp=consensusInspector(ok); translation=insp.text; consensusReport={part:index+1,chosenIndex:insp.chosenIndex,candidates:insp.candidates}; hedges+=ok.length-1;
-          } else if (options.hedge && keyPool.length > 1 && pending.length - cursor <= Math.max(1, Math.ceil(pending.length * 0.1))) {
+          } else if (options.hedge && keyPool.length > 1 && pending.length - cursor + 1 <= Math.max(1, Math.ceil(pending.length * 0.1))) {
             const reserve = checkoutKey(critical, scheduler.weights.get(index) || 0);
             if (reserve && reserve.idx !== lease?.idx) {
               hedges++;
