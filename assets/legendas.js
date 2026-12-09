@@ -1,8 +1,8 @@
-import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=1.1.15';
-import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=1.1.15';
+import {applyConcordance, correctionsReport,parseJsonArray,translateWithProvider,providerCallOptions} from './api.js?v=1.1.16';
+import {isRtlLanguage,layoutSubtitle,visibleLength} from './layout.js?v=1.1.16';
 export {visibleLength};
 
-import { isSubtitleFile } from './tipos.js?v=1.1.15';
+import { isSubtitleFile } from './tipos.js?v=1.1.16';
 export { isSubtitleFile };
 
 const TIME_RE = /(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})\s*-->\s*(\d{1,2}:\d{2}:\d{2}[,.]\d{1,3}|\d{1,2}:\d{2}[,.]\d{1,3})(.*)$/;

@@ -1,3 +1,8 @@
+## 1.1.16 — 09/12/2026
+
+- **ISS/offline e velocidade conferidos:** âncora estática do prompt (`PROMPT_ANCHOR`, regras byte a byte no topo, dinâmico depois — prompt caching de prefixo OpenAI/DeepSeek/Gemini e `cache_control` na Anthropic, glossário em ordem determinística); streaming SSE (OpenAI-compatível, Anthropic, Gemini) só com `onToken`, prévia ao vivo com throttle na tela, truncamento/bloqueio continuam erro. Micro-chunk paralelo, pool/AIMD, shadow, Transformers local opcional e Ollama já existiam. NLLB-200/OPFS, pipeline preditiva por viewport e WebRTC P2P no roadmap honesto, sem código fingido. Wikipedia langlinks como termo canônico (`wikipediaLanglinkTerm`, rank 30, abaixo do livro oficial/glossário — oficial vence e a forma divergente vira proibida), ligado na pesquisa de fontes online.
+- EN: 1.1.16 — static prompt anchor for prefix prompt caching (Anthropic cache_control), SSE streaming with throttled live preview; NLLB/OPFS, predictive pipeline and WebRTC parked honestly in the roadmap.
+
 ## 1.1.15 — 09/12/2026
 
 - **Paralelismo no limite conferido:** AIMD por chave (sucesso sobe devagar, 429 corta pela metade com jitter — chaves não tomam limite nem acordam juntas); shadow context (fim da parte anterior cercado no prompt, só leitura, teto 700 caracteres); fila de prioridade (parte em foco e vizinhas primeiro); ZIP grande em worker com buffers transferíveis (pool pelos núcleos, fallback síncrono). Pool work-stealing, worker do PDF.js/OCR já existiam. COOP/COEP **não** entrou: require-corp quebraria o YouTube da música e CDN sem CORP, sem ganho medido de SharedArrayBuffer.

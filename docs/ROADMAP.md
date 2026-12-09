@@ -1,3 +1,11 @@
+## Versão 1.1.16 (09/12/2026) — ISS/offline e velocidade
+
+- [x] **1.1.16:** âncora estática do prompt (prompt caching de prefixo + cache_control Anthropic), streaming SSE com prévia ao vivo. / Static prompt anchor, SSE streaming live preview.
+- [ ] NLLB-200 local (Transformers.js/WebGPU) + OPFS pros pesos: modelo de ~600 MB–1,5 GB não cabe no precache nem no celular comum; só opt-in com aviso de peso, medido em aparelho real, reaproveitando o local-ia opcional que já existe. / Local NLLB + OPFS only as measured opt-in.
+- [ ] Pipeline preditiva por viewport: motor já tem prioridade foco/vizinhas (1.1.15); falta a tela alimentar a página visível. / Predictive pipeline needs the screen to feed the visible page.
+- [ ] WebRTC P2P local: sinalização sem servidor no Pages é o gargalo (precisa trocar SDP na mão/QR); só se campo pedir grupo sem internet. / Local WebRTC P2P only if field asks; signaling is the blocker.
+- [ ] Campo Android: conferir prévia chegando e tempo até a 1ª palavra com chave real. / Field: live preview and time-to-first-word with a real key.
+
 ## Versão 1.1.15 (09/12/2026) — paralelismo no limite
 
 - [x] **1.1.15:** AIMD por chave, shadow context, prioridade foco/vizinhas, ZIP grande em worker transferível. / Per-key AIMD, shadow context, focus priority, worker ZIP.

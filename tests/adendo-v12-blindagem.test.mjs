@@ -1,4 +1,4 @@
-// Adendo v1.2 conferido contra 1.1.15: checkpoint por job, OOM
+// Adendo v1.2 conferido contra 1.1.16: checkpoint por job, OOM
 // canvas, prompt injection, tabela 2D, LaTeX, carimbo, CSP Ollama.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

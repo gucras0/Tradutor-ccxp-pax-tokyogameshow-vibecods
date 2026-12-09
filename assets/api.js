@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.15';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.15';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.15';
-import { exportDocument } from './exportar.js?v=1.1.15';
-import { splitChapters } from './audiolivro.js?v=1.1.15';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.15';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.15';
-import { srdSearchLinks } from './srd.js?v=1.1.15';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.15';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.16';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.16';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.16';
+import { exportDocument } from './exportar.js?v=1.1.16';
+import { splitChapters } from './audiolivro.js?v=1.1.16';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.16';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.16';
+import { srdSearchLinks } from './srd.js?v=1.1.16';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.16';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -345,6 +345,14 @@ export function priorityOrder(pending = [], focusPart = 0) {
   return [...pending].sort((a, b) => rank(a) - rank(b) || a - b);
 }
 
+// Âncora estática do prompt (prompt caching): regras fixas byte a
+// byte no topo, idênticas em toda parte/língua/livro — provedor com
+// KV-cache de prefixo (OpenAI/DeepSeek/Gemini implícito, Anthropic
+// cache_control) reaproveita em vez de recalcular. Nada dinâmico
+// (língua, glossário, sombra, trecho) pode entrar aqui: um byte
+// diferente no topo mata o cache de todas as chamadas seguintes.
+export const PROMPT_ANCHOR = `Traduza sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé. Mantenha os marcadores <!-- página N --> exatamente onde estão. Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Carimbo/selo/assinatura vira marca identificada [carimbo], sem inventar conteúdo. Caixa/IPA/PUA exatos (Q≠q).` + FENCE_RULE + ' Responda só com a tradução em Markdown.';
+
 export function buildPrompt(part, glossary = [], options = {}) {
   // Só termo presente no trecho vai no prompt (filtro, como no
   // mangá): glossário inteiro em toda parte gastava a chave à toa.
@@ -353,7 +361,10 @@ export function buildPrompt(part, glossary = [], options = {}) {
   const terms = normalizeGlossary(glossary).filter(term =>
     containsTerm(source, term.original) ||
     containsTerm(source, term.original + 's') ||
-    containsTerm(source, term.original + 'es'));
+    containsTerm(source, term.original + 'es'))
+    // Ordem determinística: mesmo conjunto de termos = mesmo texto,
+    // glossário reordenado não quebra o cache de prefixo à toa.
+    .sort((a, b) => a.original < b.original ? -1 : a.original > b.original ? 1 : 0);
   const targetLanguage = options.targetLanguage || 'português brasileiro';
   const glossaryText = terms.map(term =>
     `- ${term.original} = ${term.translation}` +
@@ -367,9 +378,12 @@ export function buildPrompt(part, glossary = [], options = {}) {
     ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
   const extra = sworn + ukrainian + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
+  const ocr = /<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : '';
   const shadow = String(options.shadowContext || '').trim();
   const shadowText = shadow ? `\n\nContexto anterior (só leitura, NÃO traduza nem repita):\n<<<CONTEXTO>>>\n${maskLatex(shadow.replace(/<<<\/?(FONTE|TRADUCAO|CONTEXTO)>>>/g, '‹$1›')).text}\n<<<\/CONTEXTO>>>` : '';
-  return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé.${extra} Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Carimbo/selo/assinatura vira marca identificada [carimbo], sem inventar conteúdo. Caixa/IPA/PUA exatos (Q≠q).${FENCE_RULE} Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}${shadowText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
+  // Dinâmico só depois da âncora: língua, extras, glossário do
+  // trecho, sombra e trecho — nessa ordem, sempre.
+  return `${PROMPT_ANCHOR}\n\nTraduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}.${extra}${ocr}\n\nGlossário deste trecho:\n${glossaryText}${shadowText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
 }
 
 // Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
@@ -1267,7 +1281,7 @@ export function automateProject(project) {
 // ela não define os dela — provedor diferente com modelo alheio quebra.
 // O resto (timeout, retry, fetch de teste) é da chamada e continua.
 export function providerCallOptions(base = {}, override = {}, prompt) {
-  const { provider, apiKey, model, endpoint, projectId, teacher, alternate, alternates, params, temperature, maxTokens, ...call } = base || {};
+  const { provider, apiKey, model, endpoint, projectId, teacher, alternate, alternates, params, temperature, maxTokens, onToken, ...call } = base || {}; // onToken do usuário não vaza: só a chamada principal injeta o dela
   // Professora sem chave (local/keyless) também é professora: basta
   // declarar o provider. Exigir apiKey fazia ela cair calada na
   // config da aluna (modelo/endpoint/chave alheios).
@@ -1388,6 +1402,58 @@ function truncatedError(name, reason) {
   return providerError(`${name} cortou a resposta no limite de tamanho (${reason}). O trecho é grande demais para uma chamada: traduza em partes menores. Nada foi aceito como pronto.`, { code: 'truncated' });
 }
 
+// Streaming SSE: primeira palavra na tela em ~100ms em vez de
+// esperar a parte inteira (percepção de velocidade da propaganda é
+// isto, não mágica). Só liga com onToken; sem ele, caminho antigo
+// intacto. Extrator por família de API; evento que não é texto
+// (ping, usage, [DONE]) é ignorado, truncamento continua erro.
+export function sseDelta(kind, data) {
+  if (!data || typeof data !== 'object') return { text: '' };
+  if (kind === 'anthropic') {
+    if (data.type === 'content_block_delta') return { text: data.delta?.text || '' };
+    if (data.type === 'message_delta') return { text: '', stop: data.delta?.stop_reason || '' };
+    if (data.type === 'error') return { text: '', error: data.error?.message || 'erro no streaming' };
+    return { text: '' };
+  }
+  if (kind === 'gemini') {
+    const c = data.candidates?.[0];
+    return { text: c?.content?.parts?.map(x => x.text || '').join('') || '',
+      stop: c?.finishReason || '', blocked: data.promptFeedback?.blockReason || '' };
+  }
+  const choice = data.choices?.[0];
+  return { text: textFromContent(choice?.delta?.content), stop: choice?.finish_reason || '' };
+}
+export async function readSseStream(response, kind, onToken, signal) {
+  const reader = response.body?.getReader?.();
+  if (!reader) throw providerError('Streaming sem corpo de resposta.', { code: 'network', retryable: true });
+  const decoder = new TextDecoder();
+  let buf = '', out = '', stop = '', blocked = '';
+  const handle = line => {
+    const t = line.trim();
+    if (!t.startsWith('data:')) return;
+    const payload = t.slice(5).trim();
+    if (!payload || payload === '[DONE]') return;
+    let data; try { data = JSON.parse(payload); } catch { return; }
+    const d = sseDelta(kind, data);
+    if (d.error) throw providerError(d.error, { code: 'http' });
+    if (d.stop) stop = d.stop;
+    if (d.blocked) blocked = d.blocked;
+    if (d.text) { out += d.text; onToken?.(d.text, out); }
+  };
+  for (;;) {
+    if (signal?.aborted) { try { await reader.cancel(); } catch {} throw providerError('Chamada cancelada.', { code: 'aborted' }); }
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    const lines = buf.split(/\r?\n/);
+    buf = lines.pop() || '';
+    for (const line of lines) handle(line);
+  }
+  buf += decoder.decode();
+  if (buf.trim()) handle(buf);
+  return { text: out, stop, blocked };
+}
+
 export async function translateWithProvider(options = {}) {
   // Rodízio de chaves: quem tem várias IAs cadastra todas; se a
   // principal estoura o limite (429 depois dos retries), a mesma
@@ -1408,7 +1474,7 @@ export async function translateWithProvider(options = {}) {
         alternate: undefined, alternates: remaining });
     }
   }
-  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 120000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry } = options;
+  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 120000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry, onToken } = options;
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
@@ -1436,11 +1502,18 @@ export async function translateWithProvider(options = {}) {
 
   if (config.api === 'gemini') {
     assertEgressUrl(egress, 'https://generativelanguage.googleapis.com');
-    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:generateContent`, {
+    const streaming = typeof onToken === 'function';
+    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:${streaming ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...((effTemp != null || effMax) ? { generationConfig: { ...(effTemp != null ? { temperature: effTemp } : {}), ...(effMax ? { maxOutputTokens: effMax } : {}) } } : {}) })
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
+    if (streaming && response.ok && response.body?.getReader) {
+      const r = await readSseStream(response, 'gemini', onToken, signal);
+      if (r.stop === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
+      if (!r.text && r.blocked) throw providerError(`${config.name} bloqueou o trecho (${r.blocked}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+      return r.text;
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`);
     const candidate = data.candidates?.[0];
@@ -1458,8 +1531,20 @@ export async function translateWithProvider(options = {}) {
         'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true'
       },
-      body: JSON.stringify({ model: chosenModel, max_tokens: effMax || 8192, ...(effTemp != null ? { temperature: effTemp } : {}), messages: [{ role: 'user', content: prompt }] })
+      // Âncora estática vira system com cache_control: prefixo
+      // idêntico entre partes reaproveita o KV-cache da Anthropic.
+      body: JSON.stringify({ model: chosenModel, max_tokens: effMax || 8192, ...(effTemp != null ? { temperature: effTemp } : {}),
+        ...(typeof onToken === 'function' ? { stream: true } : {}),
+        ...(String(prompt).startsWith(PROMPT_ANCHOR)
+          ? { system: [{ type: 'text', text: PROMPT_ANCHOR, cache_control: { type: 'ephemeral' } }],
+              messages: [{ role: 'user', content: String(prompt).slice(PROMPT_ANCHOR.length).trimStart() }] }
+          : { messages: [{ role: 'user', content: prompt }] }) })
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
+    if (typeof onToken === 'function' && response.ok && response.body?.getReader) {
+      const r = await readSseStream(response, 'anthropic', onToken, signal);
+      if (r.stop === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
+      return r.text;
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Claude respondeu ${response.status}.`);
     if (data.stop_reason === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
@@ -1497,8 +1582,19 @@ export async function translateWithProvider(options = {}) {
   const response = await fetchWithRetry(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...(apiKey ? (config.authHeader === 'api-key' ? { 'api-key': apiKey } : { Authorization: `Bearer ${apiKey}` }) : {}) },
-    body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }], ...extras })
+    // Âncora no topo da mensagem: prefixo byte a byte igual entre
+    // partes é o que o cache automático (OpenAI/DeepSeek/Qwen)
+    // reaproveita. Mensagem única mantém compatível quem não tem
+    // system de verdade.
+    body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }],
+      ...(typeof onToken === 'function' ? { stream: true } : {}), ...extras })
   }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS).${/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url) ? ' Endereço http na rede local a partir de página https é bloqueado pelo navegador (conteúdo misto): use localhost neste aparelho ou https no servidor local.' : ''} Seu trabalho está salvo; tente de novo ou troque de IA.` });
+  if (typeof onToken === 'function' && response.ok && response.body?.getReader) {
+    const r = await readSseStream(response, 'openai', onToken, signal);
+    if (r.stop === 'length') throw truncatedError(config.name, 'finish_reason: length');
+    if (r.stop === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+    return r.text;
+  }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) await fail(response, data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
   const choice = data.choices?.[0];
@@ -1757,11 +1853,11 @@ export async function automateTranslation(project, options = {}) {
         const leaseStart = Date.now();
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
-          try { return await translateWithProvider(providerCallOptions({ ...options,
+          try { return await translateWithProvider({ ...providerCallOptions({ ...options,
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               onKeyFailure: f => { const i = keyPool.findIndex((e, j) => e.provider === f.provider && !keyStats[j].disabled);
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
-                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt)); }
+                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text }) } : {}) }); }
           catch (error) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
               return translateWithProvider(providerCallOptions(options, options.alternate, prompt));
@@ -1835,6 +1931,31 @@ export async function automateTranslation(project, options = {}) {
 
 
 
+// Wikipedia langlinks: título canônico do mesmo artigo na outra
+// língua (ex.: en "Savage Worlds" -> pt) é pista forte de termo
+// consagrado, mas continua ABAIXO do livro oficial/glossário/SRD
+// (rank 30): resolveGlossaryConflicts faz o oficial vencer e a
+// forma da Wikipedia virar proibida quando diverge. Sem langlink,
+// devolve null — não inventa par.
+export async function wikipediaLanglinkTerm(term, options = {}) {
+  const from = String(options.from || 'en').toLowerCase();
+  const to = String(options.to || 'pt').toLowerCase();
+  const title = String(term || '').trim();
+  if (!title || !/^[a-z][a-z-]{1,11}$/.test(from) || !/^[a-z][a-z-]{1,11}$/.test(to) || from === to) return null;
+  if (!egressAllowed(options, 'network').allowed) return null;
+  const fetchFn = options.fetch || globalThis.fetch;
+  const url = `https://${from}.wikipedia.org/w/api.php?action=query&prop=langlinks&titles=${encodeURIComponent(title)}&lllang=${to}&lllimit=1&redirects=1&format=json&origin=*`;
+  try {
+    const data = await (await fetchFn(url)).json();
+    const page = Object.values(data?.query?.pages || {})[0];
+    const link = page?.langlinks?.[0];
+    if (!link?.['*']) return null;
+    return { original: page.title || title, translation: link['*'],
+      source: `Wikipedia langlink ${from}→${to}`, sourceType: 'wikipedia', rank: SOURCE_RANKS.wikipedia,
+      url: `https://${to}.wikipedia.org/wiki/${encodeURIComponent(link['*'].replaceAll(' ', '_'))}` };
+  } catch { return null; }
+}
+
 export async function researchOnlineSources(query, options = {}) {
   const q = String(query || '').trim();
   if (!q) return [];
@@ -1867,6 +1988,11 @@ export async function researchOnlineSources(query, options = {}) {
       for (const item of data?.docs || []) add(item.title, `https://openlibrary.org${item.key}`, [item.author_name?.join(', '), item.first_publish_year].filter(Boolean).join(' — '), 'catalogo');
     })()
   ];
+  jobs.push((async () => {
+    const pair = await wikipediaLanglinkTerm(q, { fetch: fetchFn });
+    if (pair) add(pair.translation, pair.url,
+      `Título canônico via langlink da Wikipedia (${pair.original} → ${pair.translation}); abaixo do livro oficial e do glossário.`, 'wikipedia');
+  })());
   await Promise.allSettled(jobs);
   for (const e of srdSearchLinks(q)) if (e.open) add(e.name, e.url, `SRD aberto oficial (${e.license}); abaixo do livro oficial e do glossário.`, 'srd-oficial');
   const forumQuery = encodeURIComponent(`${q} glossário tradução termos`);
