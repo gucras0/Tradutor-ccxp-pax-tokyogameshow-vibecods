@@ -1,3 +1,6 @@
+## Versão 1.1.35 (09/12/2026) — revisão Q-032
+- [x] **1.1.35:** translateBasic repassa ocrLocal/signal à carga (Q-032); diálogo scan agregado intencional (Q-033). / translateBasic forwards ocrLocal/signal to training load; aggregated scan dialog intentional.
+
 ## Versão 1.1.34 (09/12/2026) — campo: cache de carga vazio
 - [x] **1.1.34:** cache de carga só vale com termos; vazio/escaneado relê (retry com OCR funciona), plural do aviso scan. / Training cache only valid with terms; empty/scanned re-reads so OCR retry works.
 

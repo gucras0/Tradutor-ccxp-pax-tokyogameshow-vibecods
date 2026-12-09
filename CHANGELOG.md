@@ -1,3 +1,8 @@
+## 1.1.35 — 09/12/2026
+
+- **Revisão externa Q-032:** `translateBasic()` agora repassa `ocrLocal`/`signal` (e `ocrFn` opcional) à leitura da carga de treinamento — OCR de carga escaneada funciona também nesse caminho, igual à UI. Q-033 (diálogo de scan agregado) conferido: decisão agregada é intencional (um diálogo só, não um por arquivo), sem alteração.
+- EN: 1.1.35 — external review Q-032: `translateBasic()` now forwards `ocrLocal`/`signal` (and optional `ocrFn`) to training-load reading, so scanned-load OCR works on that path too, same as the UI. Q-033 (aggregated scan dialog) checked: aggregation is intentional (one dialog, not one per file), unchanged.
+
 ## 1.1.34 — 09/12/2026
 
 - **Campo Android 1.1.33 (screenshot 10:56):** diálogo em English (corrigido), mas ainda nomeava as duas cargas com 0 termos. Diagnóstico: cache de carga lida guardava também resultado vazio/escaneado — ligar "Local OCR" e tentar de novo batia no cache e repetia o diálogo sem reler o arquivo. Agora só cache com termos vale (`usableCachedTraining`); resultado vazio nunca é gravado e cache vazio antigo é ignorado (relê). Mensagem de scan com 2+ arquivos ganha plural correto (EN/PT).

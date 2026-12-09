@@ -258,7 +258,7 @@ export async function applyBasicI18n(doc = document) {
   let ptMap = {};
   const apply = async code => {
     const [src, dict] = await Promise.all([
-      loadSourceLabels({ version: '1.1.34' }), loadDictionary(code, { version: '1.1.34' })]);
+      loadSourceLabels({ version: '1.1.35' }), loadDictionary(code, { version: '1.1.35' })]);
     ptMap = {}; for (const [k, pt] of Object.entries(src)) if (dict[k]) ptMap[pt] = dict[k];
     doc.documentElement.lang = code;
     doc.documentElement.dir = isRtlCode(code) ? 'rtl' : 'ltr';
