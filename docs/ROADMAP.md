@@ -1,3 +1,6 @@
+## Versão 1.1.34 (09/12/2026) — campo: cache de carga vazio
+- [x] **1.1.34:** cache de carga só vale com termos; vazio/escaneado relê (retry com OCR funciona), plural do aviso scan. / Training cache only valid with terms; empty/scanned re-reads so OCR retry works.
+
 ## Versão 1.1.33 (09/12/2026) — campo Chronicles/Mundo
 - [x] **1.1.33:** monolíngue sem par não descarta (definição fica, sem inventar), aviso scan por arquivo no idioma da UI, terminal multilinha traduz. / Monolingual terms kept with definition, per-file scan warning in UI language, multiline log translation.
 

@@ -34,9 +34,10 @@ import { translateWithProvider as twp } from '../assets/api.js';
 const idx = readFileSync('index.html', 'utf8');
 const csp = idx.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 const directive = name => csp.split(';').find(d => d.trim().startsWith(name)) || '';
-for (const d of ['default-src', 'script-src', 'connect-src', 'frame-src', 'object-src', 'base-uri', 'form-action'])
+for (const d of ['default-src', 'script-src', 'frame-src', 'object-src', 'base-uri', 'form-action'])
   assert.doesNotMatch(directive(d), /\b(blob|data):/, d + ' sem blob/data');
 assert.doesNotMatch(directive('script-src'), /'unsafe-eval'/, 'sem unsafe-eval (só wasm-unsafe-eval)');
+assert.match(directive('connect-src'), /blob:/, 'connect blob: PDF.js lê File em faixas (campo 1.1.33)'); assert.doesNotMatch(directive('connect-src'), /\bdata:/);
 assert.match(directive('worker-src'), /blob:/, 'worker blob continua (zip/OCR)');
 assert.match(directive('img-src'), /blob:/); assert.match(directive('img-src'), /data:/);
 // 5xx gira pra reserva (sem dormir retry na mesma chave)
@@ -66,7 +67,7 @@ assert.equal(joined.a + joined.sep + joined.b, 'a\nb\nc\nd');
 // imports versão única
 for (const f of ['index.html', 'assets/api.js', 'assets/basico.js'])
   for (const m of readFileSync(f, 'utf8').matchAll(/\?v=([0-9][0-9.]*)/g))
-    assert.equal(m[1], '1.1.33', f + ' ?v=' + m[1]);
+    assert.equal(m[1], '1.1.34', f + ' ?v=' + m[1]);
 console.log('travas CSP/5xx/MAX_TOKENS ok');
 // Integração: MAX_TOKENS em parágrafo único com \n simples fatia e conclui
 import { createProject, automateTranslation } from '../assets/api.js';

@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.33';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.33';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.33';
-import { exportDocument } from './exportar.js?v=1.1.33';
-import { splitChapters } from './audiolivro.js?v=1.1.33';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.33';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.34';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.34';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.34';
+import { exportDocument } from './exportar.js?v=1.1.34';
+import { splitChapters } from './audiolivro.js?v=1.1.34';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.34';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.33';
-import { srdSearchLinks } from './srd.js?v=1.1.33';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.33';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.34';
+import { srdSearchLinks } from './srd.js?v=1.1.34';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.34';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -805,7 +805,7 @@ export function translatorNotes(project = {}) {
   return notes;
 }
 
-export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, onPage, collectPages = true, signal } = {}) {
+export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, onPage, collectPages = true, signal, pageNumbers = null } = {}) {
   const pdfjsLib = await loadPdfJs();
   // Livro de 200-250 MB: NÃO copiar o arquivo inteiro pra memória com
   // arrayBuffer. Blob/File entra por URL de objeto e o PDF.js lê em
@@ -836,7 +836,8 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   const imageCache = new Map(); // mesma imagem (logo/cabeçalho) em N páginas: codifica uma vez
   const countedArt = new Set(); // bytes já no orçamento, documento inteiro (Q-011)
   try {
-  for (let number = 1; number <= pdf.numPages; number++) {
+  const wanted = pageNumbers?.length ? [...new Set(pageNumbers.filter(n=>n>=1&&n<=pdf.numPages))].sort((a,b)=>a-b) : null;
+  for (const number of wanted || Array.from({length:pdf.numPages},(_,i)=>i+1)) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
     const page = await pdf.getPage(number);
     const viewport = page.getViewport({ scale: 1 });

@@ -7,10 +7,10 @@ import * as basico from '../assets/basico.js';
 import * as api from '../assets/api.js';
 
 // Scan sem texto: para cedo (25 págs), marca scanned, 0 termos dito.
-let read = 0;
+let read = 0, readCount = 0;
 const scanApi = { parseGlossary: api.parseGlossary,
   extractPdfDocument: async (file, o) => {
-    for (let n = 1; n <= 228; n++) { read = n;
+    for (const n of (o.pageNumbers || Array.from({length:228},(_,i)=>i+1))) { read = n; readCount++;
       if (o.onPage('', n, 228) === false) break;
       o.onProgress({ page: n, total: 228 }); }
     return { pages: [] }; } };
@@ -18,7 +18,7 @@ const stages = [];
 const terms = await basico.glossaryFromTraining(scanApi,
   new File(['x'], 'o-mundo-das-trevas.pdf'), (s, frac) => stages.push([s, frac]));
 assert.equal(terms.length, 0);
-assert.equal(read, 25, 'scan sem texto não lê 228 páginas');
+assert.ok(readCount <= 25 + 42, 'scan sem texto para cedo + amostra meio/fim, não lê 228: ' + readCount);
 assert.equal(terms.trainingScan.scanned, true);
 assert.equal(terms.trainingScan.totalPages, 228);
 assert.equal(terms.trainingScan.stoppedEarly, true);
