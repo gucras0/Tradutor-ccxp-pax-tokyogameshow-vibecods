@@ -1,3 +1,11 @@
+## 1.1.25 — 09/12/2026
+
+- **Falha de campo 1.1.23 (screenshot, juramentada marcada):** carga PT escaneada sem camada de texto era lida 228 páginas pra devolver 0 termos calado e seguir. Agora scan se detecta cedo (25 páginas sem texto = para de ler), diz que é escaneado, e sem termo nenhum pergunta antes de gastar a chave — com juramentada marcada, avisa que termo exato depende do glossário. OCR local ligado faz OCR da carga nas últimas 40 páginas (onde o glossário costuma ficar, dito na tela, termo marcado p/ conferir; arquivo >100 MB não entra inteiro na memória pra OCR).
+- **Progresso que anda:** carga mapeia página→barra proporcional (antes fixo em 5%), barra com cor visível, um botão de parar só (antes Parar amarelo + Stop), espera da IA atualiza o detalhe com os segundos.
+- **UI English misturada:** textos dinâmicos do screenshot (carga/arquivo/guardado/estimativa) e textos KISS encurtados ganharam chave pt+en no dicionário (outras línguas caem no pt até o fechamento da tradução total); versão do dicionário acompanha o build (cache velho misturava).
+- **Auditoria do módulo juramentada (comunidade):** QA juramentada existia no prompt mas nunca chegava no `qaTranslation` — agora chega (nota malformada, [sic] inventado, carimbo/selo que some, omissão/acréscimo grosseiro, trecho idêntico); disclaimer sem fé pública de TPIC em toda página do PDF juramentado; juramentada sem glossário nenhum confirma antes de gastar; auditoria leva glossário aplicado/QA restante/notas e o laudo lista; mangá/legenda recebem o modo juramentado no prompt.
+- EN: 1.1.25 — field failure fix: scanned training load detected early (stops at 25 textless pages), stated plainly, confirmation before spending when it yields 0 terms (sworn mode warned exact terms depend on the glossary), opt-in local OCR of the load's last 40 pages; proportional progress, visible bar, single stop button, waiting heartbeat; dynamic/KISS strings added to the pt+en dictionary.
+
 ## 1.1.24 — 09/12/2026
 
 - **KISS:** avançado/referência/opções de chave recolhidos, juramentado visível, soltar arquivo em qualquer lugar (na referência = carga), conta de chaves, split-view original|tradução com teto, barra = total. Nada removido.

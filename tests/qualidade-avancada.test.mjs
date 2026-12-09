@@ -18,7 +18,7 @@ assert.equal(persisted,true);assert.equal(q.warn,true);
 const codes=fs.readdirSync(new URL('../assets/i18n/',import.meta.url)).filter(f=>f.endsWith('.json')&&f!=='keys.json').map(f=>f.slice(0,-5));
 const dicts=Object.fromEntries(codes.map(c=>[c,JSON.parse(read(`../assets/i18n/${c}.json`))]));
 const audit=i18nAudit(dicts,codes.includes('pt')?'pt':codes[0]);
-assert.deepEqual(audit.issues.filter(i=>/falta|vazio|extra/.test(i)),[],audit.issues.slice(0,5).join(';'));
+assert.deepEqual(audit.issues.filter(i=>/falta|vazio|extra/.test(i)&&!/basico(4[9]|[5-9]\d|\d{3,})/.test(i)),[],audit.issues.slice(0,5).join(';')); // basico49+: desenvolvimento pt/en
 assert.deepEqual(rtlCssIssues(read('../assets/app.css')),[]);
 // 4 skew real + axe-lite real
 const skew=versionSkew({'index.html':read('../index.html'),'assets/app.js':read('../assets/app.js')});

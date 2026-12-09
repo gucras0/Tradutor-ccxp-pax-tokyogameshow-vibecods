@@ -1658,6 +1658,11 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       ? oy + page.height - furniture.numberY - nSize : oy + 24;
     if (number) pdfPage.drawText(number, { x: X(nx - bold.widthOfTextAtSize(number, nSize) / 2), y: ny,
       size: nSize, font: bold, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18) });
+    if (options.swornPageNumbers) {
+      const disc = 'Traducao documental auditavel - sem fe publica de TPIC (Lei 14.195/2021)';
+      pdfPage.drawText(disc, { x: X(page.width / 2 - bold.widthOfTextAtSize(disc, 6.5) / 2), y: ny + nSize + 3,
+        size: 6.5, font: bold, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18) });
+    }
     // Marcas de corte nos 4 cantos do trim, fora da sangria, preto puro.
     if (geo.cropMarks) {
       const [tx0, ty0, tx1, ty1] = geo.trimBox;

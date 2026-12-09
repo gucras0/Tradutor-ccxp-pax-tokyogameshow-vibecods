@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.24';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.24';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.24';
-import { exportDocument } from './exportar.js?v=1.1.24';
-import { splitChapters } from './audiolivro.js?v=1.1.24';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.24';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.25';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.25';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.25';
+import { exportDocument } from './exportar.js?v=1.1.25';
+import { splitChapters } from './audiolivro.js?v=1.1.25';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.25';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.24';
-import { srdSearchLinks } from './srd.js?v=1.1.24';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.24';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.25';
+import { srdSearchLinks } from './srd.js?v=1.1.25';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.25';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -541,7 +541,10 @@ export function expertReport(audit = {}) {
     '## Métricas medidas nesta rodada',
     `- Partes: ${m.parts ?? '?'} · chamadas agora: ${m.attempted ?? '?'} · aprovadas de primeira: ${m.firstPassRate ?? '?'}% · reparos: ${m.repairCalls ?? '?'}`,
     `- Tempo de parede: ${m.wallMs ?? '?'} ms · parte crítica/narrativa: ${m.criticalParts ?? '?'}/${m.narrativeParts ?? '?'}`,
-    `- Termos de glossário: ${audit.termosGlossario ?? '?'} · notas [N. do T.]: ${(meta.notas || []).length} · falhas: ${(audit.falhas || []).length}`, '',
+    `- Termos de glossário: ${audit.termosGlossario ?? '?'} · notas [N. do T.]: ${(meta.notas || []).length} · falhas: ${(audit.falhas || []).length}`,
+    `- Problemas de QA restantes: ${(audit.juramentadoDetalhe?.problemasQa || []).length}` +
+      ((audit.juramentadoDetalhe?.problemasQa || []).length ? ` — ${(audit.juramentadoDetalhe.problemasQa).slice(0, 20).join(' · ')}` : ' (nenhum detectado pelo QA determinístico; não prova acerto)'),
+    ...((meta.notas || []).length ? ['', '## Notas do tradutor [N. do T.]', ...(meta.notas || []).map((n, i) => `${i + 1}. ${n}`)] : []), '',
     '## Limites honestos',
     'Este laudo comprova integridade dos arquivos listados (hash confere = bytes iguais) e registra o método. Não comprova que a tradução está certa — isso é conferência humana do texto — e não é certidão de Tradutor Público e Intérprete Comercial (TPIC): fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021), que este site não promete. Validação pública do hash: página validar.html deste site, cálculo local, sem enviar arquivo.'].join('\n') + '\n';
 }
@@ -677,6 +680,27 @@ export function qaTranslation(part, glossary = [], options = {}) {
     }
   }
   issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...concordanceIssues(translation, terms), ...entityIssues(source, translation));
+  if (typeof options === 'object' && options.sworn) {
+    // Juramentada: o que o QA comum não pegava — nota malformada,
+    // [sic] inventado, carimbo que some, omissão/acréscimo grosseiro
+    // e trecho longo idêntico ao original (não traduziu).
+    const body = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
+    const srcBody = body(source), dstBody = body(translation);
+    if (/\[N\. do T\.(?!:)/.test(translation) || (translation.match(/\[N\. do T\.:/g) || []).length !== (translation.match(/\[N\. do T\.:[^\]]*\]/g) || []).length)
+      issues.push('Nota [N. do T.: ...] malformada (sem dois-pontos ou sem fechar).');
+    const sicSrc = (source.match(/\[sic\]/gi) || []).length, sicDst = (translation.match(/\[sic\]/gi) || []).length;
+    if (sicDst > sicSrc) issues.push('[sic] na tradução sem [sic] no original: não invente erro do original.');
+    for (const mark of ['[carimbo', '[selo', '[assinatura', '[anotação'])
+      if (source.toLowerCase().includes(mark) && !translation.toLowerCase().includes(mark))
+        issues.push(`Marca do documento sumiu: ${mark}...] do original não está na tradução.`);
+    if (srcBody.length > 500 && dstBody.length) {
+      const ratio = dstBody.length / srcBody.length;
+      if (ratio < 0.35) issues.push(`Tradução curta demais p/ juramentada (${Math.round(ratio * 100)}% do original): suspeita de omissão, conferir.`);
+      if (ratio > 2.8) issues.push(`Tradução longa demais p/ juramentada (${Math.round(ratio * 100)}% do original): suspeita de acréscimo, conferir.`);
+    }
+    if (srcBody.length > 200 && srcBody === dstBody)
+      issues.push('Trecho longo idêntico ao original: não foi traduzido.');
+  }
   // Página curta (capa, título): piso proporcional ao corpo, sem o
   // marcador de página — 80 fixo reprovava tradução completa curta.
   const sourceBody = String(part.source || '').replace(/<!--[^>]*-->/g, '').trim();
@@ -718,7 +742,7 @@ export function setTranslation(project, partIndex, translation, { origin = 'mt' 
   part.translation = String(translation || '');
   part.origin = PART_ORIGINS.includes(origin) ? origin : 'mt';
   if (part.origin !== 'mt') part.reviewedAt = new Date().toISOString();
-  const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '' });
+  const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '', sworn: !!project.sworn });
   part.report = qa.report;
   part.status = qa.ok ? 'conferida' : 'com problema';
   return { part, qa };
@@ -818,7 +842,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
     const { columns, text: bodyText } = itemsToText(items, viewport.width);
     const marks = annotationMarkers(await page.getAnnotations?.().catch(() => []) || []);
     const text = marks.length ? `${bodyText}\n${marks.join('\n')}` : bodyText;
-    onPage?.(text, number, pdf.numPages);
+    if (onPage?.(text, number, pdf.numPages) === false) break; // quem lê pode parar cedo (carga escaneada sem texto)
     pages.push(collectPages ? text : '');
     if (!textOnly) {
       const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
@@ -1258,7 +1282,7 @@ export function uniformizeProject(project) {
       }
     }
     part.translation = text;
-    const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '' });
+    const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '', sworn: !!project.sworn });
     part.report = qa.report;
     part.status = qa.ok ? 'conferida' : 'com problema';
   }
@@ -1983,7 +2007,7 @@ export function estimateCallCost({ prompt = '', expectedOutputChars = null, prov
 export function estimateLoopCost(project = {}, options = {}) {
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 2));
   const failing = (project.parts || []).map((part, index) => ({ part, index,
-    issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues : [] }))
+    issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : [] }))
     .filter(item => item.issues.length);
   const fixer = options;
   const perCall = failing.map(item => estimateCallCost({
@@ -2013,7 +2037,7 @@ export async function verifyFixLoop(project, options = {}) {
   const rounds = [];
   let aiCalls = 0;
   const auditParts = () => (project.parts || []).map((part, index) => ({
-    index, issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues : []
+    index, issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : []
   }));
   const totalIssues = list => list.reduce((sum, item) => sum + item.issues.length, 0);
   options.onProgress?.({ phase: 'auditando', round: 0, part: 0, total: (project.parts || []).length });
@@ -2060,7 +2084,7 @@ export async function verifyFixLoop(project, options = {}) {
       fixed = unmaskLatex(fixed, part.source || '');
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };
-      const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '' }).issues;
+      const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues;
       if (candidateIssues.length < item.issues.length) {
         part.translation = fixed;
         improved++;

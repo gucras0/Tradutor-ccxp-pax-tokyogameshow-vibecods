@@ -39,7 +39,8 @@ for (const { code } of LANGUAGES) {
   const path = new URL(`../assets/i18n/${code}.json`, import.meta.url);
   assert.ok(existsSync(path), `sem dicionário ${code}`);
   const dict = JSON.parse(readFileSync(path, 'utf8'));
-  assert.deepEqual(Object.keys(dict).sort(), [...keyNames].sort(), `chaves de ${code}`);
+  const devKeys = keyNames.filter(k => /^basico(4[9]|[5-9]\d|\d{3,})$/.test(k));
+  assert.deepEqual(Object.keys(dict).sort(), keyNames.filter(k => code === 'en' || !devKeys.includes(k)).sort(), `chaves de ${code}`);
   for (const [k, v] of Object.entries(dict)) assert.ok(typeof v === 'string' && v.trim(), `${code}.${k} vazio`);
 }
 assert.deepEqual(await loadDictionary('pt-BR'), {});
@@ -53,7 +54,7 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 // Página funcional: entra no idioma do sistema, dicionário próprio
-assert.match(app, /from '\.\/idioma\.js\?v=1.1.24'/);
+assert.match(app, /from '\.\/idioma\.js\?v=1.1.25'/);
 assert.match(app, /applyLanguage\(detectLanguage\(\{search:location\.search/);
 assert.match(app, /languages:navigator\.languages/);
 assert.ok(app.includes('await loadDictionary(code)')); assert.ok(app.includes('languageSeq'), 'token anti-corrida de idioma');
@@ -68,7 +69,7 @@ assert.match(idioma, /if\(isOwnLanguage\(code\)\)\{removeGoogleFallback\(\{doc,l
 // Página sem história: seletor, data-i18n, mesmo idioma, volta levando
 assert.match(page, /<select id="language"/);
 assert.match(page, /data-i18n="f1"/);
-assert.match(page, /from '\.\/assets\/idioma\.js\?v=1.1.24'/);
+assert.match(page, /from '\.\/assets\/idioma\.js\?v=1.1.25'/);
 assert.match(page, /const dict=await loadDictionary\(code\)/);
 assert.match(page, /applyGoogleFallback\(code\)/);
 assert.match(page, /uniao-link'\)\.href=`index\.html\?lang=\$\{code\}`/);

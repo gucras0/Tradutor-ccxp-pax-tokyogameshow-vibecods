@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.24';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.25';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -212,7 +212,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.24');
+  const { parseInterop } = await import('./interop.js?v=1.1.25');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -240,16 +240,55 @@ async function glossaryFromInteropChunks(file, onStage) {
   take(true);
   return [...terms.values()];
 }
-export async function glossaryFromTraining(api, file, onStage = () => {}) {
+export async function glossaryFromTraining(api, file, onStage = () => {}, opts = {}) {
   if (!file) return [];
   onStage('Lendo a carga de treinamento…');
   const collector = glossaryCollector(api, { filename: file.name });
   if (/\.pdf$/i.test(file.name)) {
     // Página a página, sem juntar o livro inteiro numa string só.
+    // Campo 09/12/2026 (1.1.23): carga PT escaneada, 228 páginas lidas
+    // pra devolver 0 termos calado. Scan sem camada de texto se
+    // detecta cedo: 25 páginas sem texto = para de ler, diz que é
+    // escaneado e só OCR (opt-in) tira termo dela.
+    let pages = 0, textPages = 0, chars = 0, totalPages = 0, stoppedEarly = false;
     await api.extractPdfDocument(file, { textOnly: true, collectPages: false,
-      onPage: text => collector.push(text + '\n'),
-      onProgress: p => onStage(`Lendo a carga de treinamento… página ${p.page} de ${p.total}`) });
-    return collector.finish();
+      onPage: (text, number, total) => {
+        pages = number; totalPages = total || number;
+        const n = String(text || '').trim().length;
+        chars += n; if (n >= 20) textPages++;
+        collector.push(text + '\n');
+        if (number >= 25 && total > 25 && chars < 500) { stoppedEarly = true; return false; }
+      },
+      onProgress: p => onStage(`Lendo a carga de treinamento… página ${p.page} de ${p.total}`,
+        p.total ? p.page / p.total : 0) });
+    const scanned = totalPages > 0 && chars / Math.max(1, pages) < 20;
+    let terms = collector.finish();
+    const scan = { scanned, pages, totalPages, textPages, chars, stoppedEarly, ocrPages: 0 };
+    if (scanned && !terms.length && opts.ocrLocal) {
+      // OCR da carga é opt-in e caro: glossário costuma ficar no
+      // apêndice, então OCR nas últimas 40 páginas, dito na tela —
+      // não finge que leu o livro inteiro. Arquivo gigante não entra
+      // inteiro na memória pra OCR (arrayBuffer): acima de 100 MB, não.
+      if (file.size > 100 * 1048576) {
+        scan.ocrSkipped = 'arquivo acima de 100 MB';
+        onStage('Carga escaneada sem texto: OCR não rodou (arquivo acima de 100 MB, memória do aparelho).');
+      } else {
+        const from = Math.max(1, totalPages - 39);
+        const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
+        onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.25')).ocrScannedPdfPages;
+        const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
+          onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
+            p.total ? p.index / p.total : 0) });
+        const ocrCollector = glossaryCollector(api, { filename: file.name });
+        for (const r of results || []) if (r?.text) ocrCollector.push(r.text + '\n');
+        terms = ocrCollector.finish();
+        scan.ocrPages = pageNumbers.length;
+        terms.forEach(t => { t.source = (t.source || 'carga') + ' (OCR da carga escaneada, conferir)'; });
+      }
+    }
+    terms.trainingScan = scan;
+    return terms;
   }
   if (/\.(tmx|tbx|xlf|xliff)$/i.test(file.name))
     return glossaryFromInteropChunks(file, onStage);
@@ -353,7 +392,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
  onStage('Estação Espacial: motor local neste aparelho',20,
   `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
- if(!fn){const m=await import('./local-ia.js?v=1.1.24');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.25');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
@@ -380,7 +419,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   let ocrPages = [];
   if (scanned.length && ocrLocal) {
     onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
-    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.24');
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.25');
     const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
       { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
     doc.pages = merged.pages; ocrPages = merged.ocrPages;
@@ -644,7 +683,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.24').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.25').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
@@ -703,7 +742,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1.24');
+      const api = await import('./api.js?v=1.1.25');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -885,7 +924,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.24');
+    const mod = await import('./multilingue.js?v=1.1.25');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -922,7 +961,7 @@ if (typeof document !== 'undefined') {
   $('rapido').addEventListener('change', () => { updateEstimate(); saveSoon(); });
   $('juramentado').addEventListener('change', saveSoon);
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.24').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.25').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2) })).catch(() => {});
   });
@@ -1167,7 +1206,8 @@ if (typeof document !== 'undefined') {
       files.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 })), languages.length).total;
     let jobIndex = 0, jobTotal = 1, previewShown = false, loadedApi = null, lastProgressAt = Date.now();
     const heartbeat = setInterval(() => { const waited = Math.round((Date.now() - lastProgressAt) / 1000);
-      if (running && waited >= 20) say(`Traduzindo… esperando a sua IA há ${waited}s. Não travou: parte pronta está guardada; se a aba dormir ou você parar, Retomar continua daqui.`); }, 5000);
+      if (running && waited >= 20) { const msg = `Traduzindo… esperando a sua IA há ${waited}s. Não travou: parte pronta está guardada; se a aba dormir ou você parar, Retomar continua daqui.`;
+        say(msg); $('detalhe').textContent = (logLines.slice(-5).join('\n') + '\n> ' + msg).trim(); } }, 5000);
     const onStage = (stage, pct = 0, detail = '') => { lastProgressAt = Date.now();
       const globalPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
       const live = liveEta({ startedAt, pct: globalPct, totalTokens: estTotal });
@@ -1186,21 +1226,45 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.24');
+      const api = loadedApi = await import('./api.js?v=1.1.25');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
-        const lists = [];
+        const lists = [], scannedZero = []; var scannedZeroCount = 0;
         for (let i = 0; i < trainingFiles.length; i++) {
           const f = trainingFiles[i];
-          onStage(`Carga ${i + 1} de ${trainingFiles.length}: “${f.name}”`, 5);
+          onStage(`Carga ${i + 1} de ${trainingFiles.length}: “${f.name}”`, 2 + i / trainingFiles.length * 8);
           const terms = await glossaryFromTraining(api, f,
-            s => onStage(`Carga ${i + 1} de ${trainingFiles.length} — ${s}`, 5));
+            (s, frac = 0) => onStage(`Carga ${i + 1} de ${trainingFiles.length} — ${s}`,
+              2 + (i + Math.min(1, frac || 0)) / trainingFiles.length * 8),
+            { ocrLocal: $('ocr-local').checked, signal: controller.signal });
           lists.push(terms);
-          onStage(`Carga ${i + 1} de ${trainingFiles.length} lida: ${terms.length} termo(s) de “${f.name}”`, 6);
+          if (terms.trainingScan?.scanned && !terms.length) { scannedZero.push(f.name); scannedZeroCount++; }
+          onStage(`Carga ${i + 1} de ${trainingFiles.length} lida: ${terms.length} termo(s) de “${f.name}”`,
+            2 + (i + 1) / trainingFiles.length * 8,
+            terms.trainingScan?.scanned
+              ? `escaneada sem camada de texto (${terms.trainingScan.totalPages} páginas${terms.trainingScan.stoppedEarly ? ', parei de ler na página ' + terms.trainingScan.pages : ''}${terms.trainingScan.ocrPages ? ', OCR nas últimas ' + terms.trainingScan.ocrPages : ''})`
+              : '');
         }
         glossary = mergeGlossaries(lists).slice(0, GLOSSARY_MAX_TERMS);
-        if (!glossary.length)
+        if (scannedZero.length && !glossary.length) {
+          // Campo 1.1.23 + juramentada marcada: seguir calado sem
+          // termo nenhum é a falha. Juramentada promete termo exato —
+          // sem glossário da carga, quem decide é a pessoa, antes de
+          // gastar a chave.
+          const swornOn = $('juramentado').checked;
+          const msg = `A carga “${scannedZero.join('”, “')}” é escaneada, sem camada de texto: 0 termos dela.` +
+            (swornOn ? ' Com tradução juramentada marcada, termo exato depende do glossário — sem ele, não prometo termo exato da carga.' : '') +
+            ' Continuar sem os termos dessa carga? Cancelar = ligar “OCR local” no Avançado (lento, últimas páginas da carga) ou adicionar um glossário CSV/TBX e tentar de novo.';
+          if (!confirm(msg)) throw new Error('Carga escaneada sem texto (0 termos) — nada gasto. Liga “OCR local” no Avançado ou adiciona um glossário CSV/TBX e aperta Traduzir de novo.');
+          say('Continuando sem os termos da carga escaneada, por sua escolha. O resto do glossário (se houver) continua mandando.');
+        } else if (scannedZero.length) {
+          say(`Aviso: a carga “${scannedZero.join('”, “')}” é escaneada sem texto e deu 0 termos; os termos das outras cargas continuam valendo.`);
+        } else if (!glossary.length)
           say('Carga lida em partes, sem travar — mas nenhum glossário pronto foi achado nela (livro de referência sem lista de termos). Traduzo sem termos travados; se tiver um glossário CSV/TBX, adiciona ele na carga.');
+      }
+      if ($('juramentado').checked && !glossary.length && !(typeof scannedZeroCount !== 'undefined' && scannedZeroCount)) {
+        if (!confirm('Tradução juramentada marcada, mas nenhum termo de glossário foi carregado (sem carga ou carga sem lista de termos). Termo exato vai depender só da IA, sem glossário mandando. Continuar assim? Cancelar = adicionar referência/glossário e tentar de novo.'))
+          throw new Error('Juramentada sem glossário — nada gasto. Adiciona a referência (livro anterior/glossário) e aperta Traduzir de novo.');
       }
       savedGlossary = glossary;
       const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, model } = keyOptions(keys);
@@ -1232,20 +1296,20 @@ if (typeof document !== 'undefined') {
               api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language })] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.24');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.25');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
-            targetLanguage: language, glossary, signal: controller.signal,
+            targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
               `lote ${p.batch} de ${p.total}`) });
           const f = out.files[0];
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.24');
+          const { makeManga } = await import('./manga.js?v=1.1.25');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
-            targetLanguage: language, glossary, signal: controller.signal, title: base,
+            targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal, title: base,
             onProgress: p => onStage((phases[p.phase] || p.phase) + '…',
               Math.round(p.page / p.total * 95), `página ${p.page} de ${p.total}`) });
           return { name: base + '-traduzido.cbz', data: out.cbzBytes, type: 'application/vnd.comicbook+zip' };
@@ -1303,7 +1367,7 @@ if (typeof document !== 'undefined') {
       const swornOn = $('juramentado').checked;
       const hashOf = async bytes => swornOn ? await sha256Hex(bytes).catch(() => null) : undefined;
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
-        metadados: { versao: '1.1.24', modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
+        metadados: { versao: '1.1.25', modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
           notas: currentProject?.metrics?.noteTerms || [], divergencias: failures },
         linguas: languages,
         entradas: await Promise.all(files.map(async f => ({ nome: f.name, bytes: f.size,
@@ -1314,6 +1378,12 @@ if (typeof document !== 'undefined') {
         falhas: failures, termosGlossario: glossary.length, juramentado: $('juramentado').checked, diplomatico: $('diplomatico').checked,
         notaJuramentada: $('juramentado').checked ? 'Fidelidade integral, termo exato, nota identificada. Fé pública é ato pessoal do tradutor juramentado (TPIC); o site não a promete. / Full fidelity, exact terms, identified notes. Public faith is the sworn translator personal act (TPIC); the site does not promise it.' : '' };
       audit.metricas = currentProject?.metrics || null;
+      if (swornOn) audit.juramentadoDetalhe = {
+        glossarioAplicado: glossary.map(t => ({ original: t.original, traducao: t.translation, fonte: t.source || '' })),
+        notas: currentProject?.metrics?.noteTerms || [],
+        problemasQa: (currentProject?.parts || []).flatMap((part, i) =>
+          part.status === 'com problema' ? [`Parte ${i + 1}: ${part.report || 'com problema'}`] : []),
+        limite: 'QA determinístico pega forma/termo/número/marca; não prova acerto nem fé pública de TPIC.' };
       audit.failsafe = 'Parte pronta fica guardada neste aparelho; parar/fechar/F5 retoma sem regastar. Cache/guardado não é apresentado como chamada ao vivo.';
       if (swornOn) { audit.qrForense = api.forensicQrPayload(audit);
         // Caixa-preta: cada saída encadeada no hash da anterior —
@@ -1321,7 +1391,7 @@ if (typeof document !== 'undefined') {
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.24').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.25').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       const batchOut = $('enterprise')?.checked && currentProject?.parts?.some(p => !p.translation)
@@ -1362,7 +1432,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.24'), import('./musica.js?v=1.1.24')]);
+        import('./capas.js?v=1.1.25'), import('./musica.js?v=1.1.25')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -1386,5 +1456,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.24', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.25', { updateViaCache: 'none' }).catch(() => {});
 }

@@ -1,3 +1,9 @@
+## Versão 1.1.25 (09/12/2026) — falha de campo carga scan
+- [x] Auditoria juramentada: QA sworn ligada, disclaimer TPIC por página, sem-glossário confirma, auditoria/laudo com glossário+QA+notas, mangá/legenda no modo. / Sworn audit gaps closed.
+
+- [x] **1.1.25:** carga escaneada sem texto detectada cedo (para na pág. 25), 0 termos dito com confirmação antes de gastar (juramentada avisada), OCR local opt-in nas últimas 40 págs. da carga, progresso proporcional/barra visível/um parar, i18n dinâmico pt+en. / Scanned-load early detection, stated 0 terms with confirmation, opt-in load OCR, proportional progress, dynamic i18n.
+- [ ] Campo Android: reteste com a mesma carga PT escaneada + juramentada (confirmar/OCR) — não validado sem reteste. / Field retest with the same scanned PT load + sworn mode.
+
 ## Versão 1.1.24 (09/12/2026) — KISS + salvaguardas
 
 - [x] **1.1.24:** tela KISS (avançado recolhido, dropzone, conta de chaves, split-view com teto), confirmação de custo >10 línguas, fila/log O(1), sanitização adversarial do glossário sem apagar texto juramentado. / KISS screen, cost confirmation, O(1) caps, adversarial sanitization.
