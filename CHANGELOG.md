@@ -1,3 +1,8 @@
+## 1.1.54 — 09/12/2026
+
+- **Teste de dispatch endurecido (revisão da IA convidada):** o teste de campo da espera sem despacho agora trava a Promise do fetch antes dos headers e, em caso separado, o corpo depois dos headers; rejeita com `AbortError` realista conferindo o `AbortSignal` e o aborto limpo; é determinístico (promessa do mock, sem timer fixo); e cobre leitura de carga de treinamento provando que preparo local não vira "esperando IA". Só teste — comportamento do site inalterado, nenhum defeito novo achado. Reteste Android pendente.
+- EN: 1.1.54 — dispatch regression test hardened per guest AI review (pre-headers and stalled-body fetch mocks, realistic AbortError + signal assert, deterministic fetchCalled promise, training-load preparation case). Test only; site behavior unchanged, no new bug found. Android retest pending.
+
 ## 1.1.53 — 09/12/2026
 
 - **Campo: espera sem linha de despacho (81s/42s):** causa-raiz — o relógio "esperando a sua IA" contava desde o último progresso (leitura da referência/extração/auto-referência), antes de qualquer chamada despachada, e a etapa caía em "traduzindo" por padrão; além disso `part/total: null` do wrapper apagava parte/total do despacho. Agora: "esperando" só com despacho em voo e nomeia provedor/modelo/chave #/parte; antes do despacho diz "preparando neste aparelho — nenhuma chamada de IA despachada ainda" (extração/pré-estudo), etapa idem; despacho antes do fetch em todos os caminhos com parte/total preservados, heartbeat por chamada em voo. Teste simula caminho da UI (translateBasic) com fetch travado e confere despacho antes do fetch. Reteste Android pendente.

@@ -1,3 +1,7 @@
+## Versão 1.1.54 (09/12/2026) — teste de dispatch endurecido (IA convidada)
+- [x] **1.1.54:** mock trava fetch pré-headers + corpo pós-headers, AbortError realista com assert de signal/aborto limpo, determinístico sem timer fixo, caso carga de treinamento (preparo local ≠ esperando IA). Só teste, site inalterado. / Hardened dispatch test; field retest pending.
+- [ ] Campo Android: despacho visível no aparelho — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.53 (09/12/2026) — espera sem despacho: preparo honesto + despacho nomeado
 - [x] **1.1.53:** "esperando IA" só com despacho em voo nomeando provedor/modelo/chave #/parte; antes, "preparando neste aparelho — nenhuma chamada despachada ainda"; etapa não cai mais em traduzindo por padrão; parte/total do despacho preservados (null apagava). Causa-raiz: relógio de espera desde último progresso pré-despacho. / Honest preparing vs named waiting; field retest pending.
 - [ ] Campo Android: despacho visível no aparelho — não validado sem reteste. / Field pending.

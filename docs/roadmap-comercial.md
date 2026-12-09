@@ -234,4 +234,5 @@ SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*
 - **1.1.50:** ETA real, barra honesta, log hacker por fetch, Parar que para + watchdog, auto-referência, Botão do folgado v1 (molde seguro). Reteste Android pendente.
 - **1.1.51:** ticket Contribua consertado (abre/fecha/envia/copia), log unificado progresso+fetch+etapa+erros sanitizado na caixa e no ticket, diálogo da carga escaneada simples, Avançado explicado + tutoriais Google (AI Studio sem cartão, GitHub com Google). Reteste Android pendente.
 - **1.1.53:** espera honesta: preparo local dito como preparo; esperando só com despacho nomeado (API/modelo/chave/parte). Reteste Android pendente.
+- **1.1.54:** teste de regressão do despacho endurecido (revisão da IA convidada): trava pré-headers/corpo, AbortError realista, determinístico, caso carga. Só teste. Reteste Android pendente.
 - **1.1.52:** retry travado resolvido: despacho logado antes do fetch (API/modelo/chave/parte/chars), heartbeat 10s, timeout 120s sem 1º token gira pra reserva, erro no log/ticket. Reteste Android pendente.

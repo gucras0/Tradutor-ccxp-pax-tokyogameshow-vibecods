@@ -1,3 +1,11 @@
+## 1.1.54 — 09/12/2026 — teste de dispatch endurecido (revisão da IA convidada)
+
+**Problema/pedido:** a IA convidada revisou o teste da 1.1.53 (trecho cortado na cópia, declarou não ter lido api/basico/terminal) e apontou quatro melhorias de fidelidade do mock.
+**Decisão/implementação (só teste, nenhum comportamento do site muda):** (1) mock trava a Promise do fetch ANTES dos headers (servidor travado pré-TTFB) e caso separado travando no corpo json() pós-headers; (2) rejeição com DOMException 'AbortError' realista + assert de que fetch recebe AbortSignal, e assert de aborto limpo (code 'aborted', sem cair em retry); (3) determinístico: promessa fetchCalled resolvida pelo mock substitui setTimeout fixo de 300ms (máquina lenta não aborta antes do fetch); (4) caso com carga de treinamento real (CSV via glossaryFromTraining): etapa de leitura da carga aparece, stageOf não chama preparo de 'traduzindo' e nenhum dispatch sai antes da carga lida — o print de campo era [reading reference]. Crédito: IA convidada (Google), revisão do teste.
+**Testes:** campo-1153-dispatch-ui reescrito verde nos três casos (headers/body/carga, ~0,2s); nenhum defeito real novo descoberto — aborto limpo nos dois modos de trava; ci-local completo.
+**Limites:** reteste Android pendente; mock de fetch não prova comportamento de provedor real nem de WebView.
+*EN: 1.1.54 — dispatch test hardened per guest AI review: fetch promise stalls pre-headers plus a stalled-body case, realistic DOMException AbortError with signal assert and clean-abort assert, deterministic fetchCalled promise instead of a fixed 300ms timer, and a real training-load case proving local preparation never reads as waiting-for-AI. Test only; no site behavior change; no new bug found. Android retest pending.*
+
 ## 1.1.53 — 09/12/2026 — espera 81s/42s sem linha de despacho
 
 **Problema/pedido (campo, prints 14:51/15:01):** log com etapa/esperando, nenhuma linha de despacho provedor/modelo/chave/parte; etapa presa em [reading reference] com "waiting for your AI".

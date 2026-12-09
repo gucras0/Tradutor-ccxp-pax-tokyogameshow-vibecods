@@ -233,4 +233,5 @@ SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47, ticket+recorder 1.1.48.*
 - **1.1.50:** real ETA, honest bar, per-fetch hacker log, working Stop + watchdog, self-reference, Lazy-AI button v1 (safe template). Android retest pending.
 - **1.1.51:** Contribute ticket fixed (open/close/send/copy), unified progress+fetch+stage+error log sanitized in box and ticket, plain scanned-reference dialog, Advanced explained + Google tutorials (AI Studio no card, GitHub with Google). Android retest pending.
 - **1.1.53:** honest waiting: local preparation stated as preparation; waiting only with named dispatch (API/model/key/part). Android retest pending.
+- **1.1.54:** dispatch regression test hardened (guest AI review): pre-headers/body stall, realistic AbortError, deterministic, training-load case. Test only. Android retest pending.
 - **1.1.52:** stuck retry fixed: dispatch logged before fetch (API/model/key/part/chars), 10s heartbeat, 120s no-first-token timeout rotates to reserve, error in log/ticket. Android retest pending.
