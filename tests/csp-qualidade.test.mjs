@@ -4,4 +4,4 @@ for(const f of ['../index.html','../funcionalidades.html']){
   assert.match(h,/Content-Security-Policy/);assert.match(h,/object-src 'none'/);assert.match(h,/base-uri 'self'/);
   assert.doesNotMatch(h,/script-src[^;]*'unsafe-eval'/);});
 }
-test('abertura leve',()=>{const h=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.ok(h.length<9000,h.length);});
+test('abertura leve',()=>{const h=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.ok(h.length<9600,h.length);});

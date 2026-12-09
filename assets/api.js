@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.9';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.9';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.9';
-import { exportDocument } from './exportar.js?v=1.1.9';
-import { splitChapters } from './audiolivro.js?v=1.1.9';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.9';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.9';
-import { srdSearchLinks } from './srd.js?v=1.1.9';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.9';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.10';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.10';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.10';
+import { exportDocument } from './exportar.js?v=1.1.10';
+import { splitChapters } from './audiolivro.js?v=1.1.10';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.10';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.10';
+import { srdSearchLinks } from './srd.js?v=1.1.10';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.10';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -266,7 +266,8 @@ export function buildPrompt(part, glossary = [], options = {}) {
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
   const noted = (options.noteTerms || []).filter(t => containsTerm(source, t));
   const candidates = (options.candidateTerms || []).map(c => c.term || c).filter(t => containsTerm(source, t) && !noted.includes(t));
-  const extra = (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
+  const sworn = options.sworn ? ' MODO JURAMENTADO: fidelidade integral — nada omitir, acrescentar, resumir ou embelezar; números, datas, nomes e siglas conferidos um a um; erro ou ambiguidade do original não se corrige calado: mantém e sinaliza com [N. do T.: ...]; termo do glossário é obrigatório, sem sinônimo.' : '';
+  const extra = sworn + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
   return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé.${extra} Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
@@ -384,7 +385,8 @@ export function exportReport(project) {
   const m = project.metrics;
   const metricsLine = m ? `Episódio: ${m.firstPassOk}/${m.attempted} partes aprovadas de primeira (${m.firstPassRate}%), ${m.repairCalls} chamada(s) de reparo, ${m.attemptsPerPart} tentativa(s)/parte, ${Math.round(m.wallMs / 1000)}s${m.candidateTerms?.length ? `; candidatos a termo sem glossário: ${m.candidateTerms.slice(0, 20).map(c => c.term).join(', ')}` : ''}.\n` : '';
   const provLine = `Procedência: ${Object.entries(prov.counts).map(([k, v]) => `${k} ${v}`).join(' · ') || 'sem tradução'}${prov.pendingReview ? ` — ${prov.pendingReview} parte(s) de máquina aguardando revisão de falante` : ''}.\n`;
-  return `# Relatório de tradução\n\nPDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n${provLine}${metricsLine}${ocr}\n` +
+  const swornLine = project.sworn ? 'Modo: tradução juramentada (fidelidade integral, termo exato, nota identificada, auditoria). Fé pública é ato pessoal do tradutor juramentado (TPIC); este relatório não a substitui. / Sworn mode: full fidelity, exact terms, identified notes, audit. Public faith is the sworn translator\'s personal act (TPIC); this report does not replace it.\n' : '';
+  return `# Relatório de tradução\n\n${swornLine}PDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n${provLine}${metricsLine}${ocr}\n` +
     project.parts.map((part, i) =>
       `## Parte ${i + 1} · páginas ${part.start}–${part.end}\nStatus: ${part.status}\n\n${part.report || 'Sem conferência.'}`
     ).join('\n\n') + '\n\n' + correctionsReport(project.concordanceCorrections || []) + '\n';
@@ -1346,7 +1348,7 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum termo do glossário neste trecho.';
-  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${part.source}\n\nTradução atual:\n${part.translation}`;
+  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original sinalizado em [N. do T.: ...], nunca corrigido calado.' : ''}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${part.source}\n\nTradução atual:\n${part.translation}`;
 }
 
 // Estimativa de custo em faixa, nunca número fingido de exato.
@@ -1491,6 +1493,7 @@ export async function automateTranslation(project, options = {}) {
   if (options.targetLanguage) project.targetLanguage = options.targetLanguage;
   if (options.restricted != null) project.restricted = !!options.restricted;
   if (options.localOnly != null) project.localOnly = !!options.localOnly;
+  if (options.sworn != null) project.sworn = !!options.sworn;
   const parts = project.parts || [];
   const results = new Array(parts.length);
   const pending = [];
@@ -1641,7 +1644,7 @@ export async function automateTranslation(project, options = {}) {
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     candidateTerms: candidates, noteTerms: [...noteTerms],
-    criticalParts, narrativeParts, hedges,
+    criticalParts, narrativeParts, hedges, sworn: !!project.sworn,
     keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };
@@ -1773,7 +1776,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const { pdfBytes, report, preflight } = await renderPdfDocument(document, pdfLib,
     { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, unicodeFonts, language: project.targetLanguage,
       profile: opts.profile ?? opts.pdfProfile, showCreditFooter: opts.showCreditFooter,
-      creditFooterMode: opts.creditFooterMode });
+      creditFooterMode: opts.creditFooterMode, swornPageNumbers: !!opts.swornPageNumbers });
   project.layoutReport = report;
   project.preflight = preflight;
   return pdfBytes;

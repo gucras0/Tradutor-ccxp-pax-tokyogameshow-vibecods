@@ -1,3 +1,9 @@
+## Versão 1.1.10 (08/12/2026) — tradução juramentada
+
+- [x] **1.1.10:** opção visível de tradução juramentada com explicação honesta (fé pública = ato do tradutor juramentado TPIC, site não promete); modo reforça prompt/correção e fica registrado em relatório/auditoria. / Sworn-translation option with honest explanation; mode strengthens prompts and is recorded in report/audit.
+- [x] Auditoria 1.1.9 conferida: SW imediato + navegação sem barra, `sk-` ambíguo sem chute, pdf externo coerente; hash/metadados/Página X de Y na juramentada. / 1.1.9 audit checked; sworn hash/metadata/page numbers.
+- [ ] Campo Android: traduzir com o modo ligado e conferir nota/auditoria no aparelho. / Android field check with sworn mode on.
+
 ## Versão 1.1.9 (08/12/2026) — ajustes finos conferidos
 
 - [x] **1.1.9:** `modelTier` pelo nome do modelo no roteamento do pool; falso positivo de substring e guarda NaN conferidos e inexistentes na 1.1.8. / Model-name routing tier; substring/NaN findings checked, not present.

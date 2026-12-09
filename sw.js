@@ -75,7 +75,7 @@ self.addEventListener('fetch', e => {
   }
   if (u.origin !== location.origin) return;
   if (e.request.headers.has('range') || /\.(webm|mp4)(\?|$)/.test(u.pathname)) return;
-  if (!/\.(js|css|html|webmanifest|svg|png|webp|json)$/.test(u.pathname) && u.pathname !== '/' && !u.pathname.endsWith('/')) return;
+  if (e.request.mode !== 'navigate' && !/\.(js|css|html|webmanifest|svg|png|webp|json)$/.test(u.pathname) && u.pathname !== '/' && !u.pathname.endsWith('/')) return; // navegação sem barra final (…/Tradutor-…) também é a entrada
   // Rede primeiro, mas com teto: rede ruim não pode segurar a tela
   // esperando a rede morrer se já há cópia no cache. Passou de 3,5s
   // com cache na mão, serve o cache e atualiza por trás (waitUntil).

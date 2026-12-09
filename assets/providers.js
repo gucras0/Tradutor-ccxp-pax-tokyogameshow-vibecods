@@ -101,7 +101,7 @@ export function detectProvider(raw=''){
   if(/^hf_/.test(k))return 'huggingface';
   if(/^(ghp|gho|ghu|ghs|ghr)_/.test(k)||/^github_pat_/.test(k))return 'github';
   if(/^sk-[0-9a-f]{32}$/i.test(k))return 'deepseek';
-  if(/^sk-(proj|svcacct)-/.test(k)||/^sk-[\w-]{40,}$/.test(k))return 'chatgpt';
+  if(/^sk-(proj|svcacct)-/.test(k))return 'chatgpt'; // sk- longo pelado é ambíguo (Qwen/Bailian, Oracle, OpenAI antigo): sem prefixo não se adivinha — qwen:/chatgpt: na frente
   // Formatos sem prefixo próprio: UUID é o formato da SambaNova;
   // token de 40 é o da Cloudflare; 32 alfanumérico, Mistral; 44 com
   // -/_ , Watson. Ambíguo de verdade? A pessoa força com prefixo

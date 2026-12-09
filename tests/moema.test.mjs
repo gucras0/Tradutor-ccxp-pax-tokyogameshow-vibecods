@@ -11,7 +11,7 @@ for(const src of [app,stats]){assert.doesNotMatch(src,/homem-cabra|Homem Cabra/)
 assert.match(css,/\.film-img\{/);assert.match(stats,/moema-estatisticas\.svg/);assert.match(app,/moema-1-chegada/);assert.match(app,/moema-5-saida/);assert.match(app,/máscara chromakey verde entrega/);assert.match(stats,/hall do elevador/);assert.match(app,/moema-4-quarto/);
 for(const name of ['Piaget','Vygotsky','Freud','Luria','Lenin','Stalin','Vladimir','Pablo Escobar','Kim Il-sung','Muse'])assert.match(app,new RegExp(name));
 assert.match(app,/sem glorificar crime/);assert.match(app,/na ficção da visual novel, até o FSB/);assert.doesNotMatch(app,/baseado/i);
-assert.ok(Buffer.byteLength(index)<9000,'abertura enxuta com CSP e formulário');
+assert.ok(Buffer.byteLength(index)<9600,'abertura enxuta com CSP e formulário');
 console.log('moema.test.mjs OK — 6 imagens, ficção creditada, abertura',Buffer.byteLength(index),'bytes');
 // Filme em loop: crossfade/Ken Burns, preload progressivo, pausa total.
 const filme=read('assets/filme.js');

@@ -119,6 +119,8 @@ It is simple: you upload the file, your AI translates it, and the book comes bac
 3. **Choose the language.** Any language, written freely, including a little-known Indigenous language.
 4. **Press one single button: “Translate — the book comes out in the other language”.** The site reads the file page by page, translates it in parts and shows the progress. You do not need to do anything else.
 
+**Sworn translation (option on screen):** full fidelity — nothing omitted, added or invented; the glossary rules the term and, with no established equivalent, an identified translator's note [N. do T.] goes in. Public faith is the sworn translator's (TPIC) personal act: the site does not promise it, it prepares faithful text plus audit for review.
+
 Terms are never invented: if the official translated book or the glossary already has the right word, that word wins, from the start of the book to the end. When the translation is done, the site checks the result and only sends the parts with problems back to the AI to fix. What is already right stays as it is.
 
 You download the translated book as a PDF laid out page by page, at the original size, ready to print. If you want, it also comes out as DOCX, EPUB, MOBI, HTML, Markdown (ZIP by chapters) and TXT, and you can listen to it as an audiobook. Manga comes back as CBZ and PDF; subtitles come back in the same format, with the timings untouched.

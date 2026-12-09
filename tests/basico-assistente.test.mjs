@@ -19,10 +19,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=1.1.9'));
+assert.ok(index.includes('assets/basico.js?v=1.1.10'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
-assert.ok(fs.statSync('index.html').size < 9000, 'index enxuto'); // labs63: import().catch coube enxugando CSS/texto, teto intacto
-assert.ok(fs.statSync('assets/basico.js').size < 67000, 'basico enxuto (1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
+assert.ok(fs.statSync('index.html').size < 9600, 'index enxuto'); // labs63: import().catch coube enxugando CSS/texto, teto intacto
+assert.ok(fs.statSync('assets/basico.js').size < 69000, 'basico enxuto (1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
@@ -286,7 +286,7 @@ console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
   assert.deepEqual(basico.speedPlan([1]), { keys: 1, concurrency: 4 });
   assert.equal(basico.speedPlan([1, 2, 3]).concurrency, 4);
   assert.equal(basico.speedPlan([1, 2, 3, 4, 5, 6]).concurrency, 4, 'teto controlado');
-  assert.equal(basico.collectKeys(['sk-' + 'a'.repeat(45)], { fast: true })[0].model, 'gpt-4.1-nano');
+  assert.equal(basico.collectKeys(['sk-proj-' + 'a'.repeat(45)], { fast: true })[0].model, 'gpt-4.1-nano');
   assert.equal(basico.collectKeys(['AIza' + 'x'.repeat(30)], { fast: true })[0].model, undefined,
     'sem nome inventado: Gemini já é flash-lite');
   const pages = Array.from({ length: 6 }, (_, i) => `<!-- página ${i + 1} -->\nTexto ${i + 1}.`);

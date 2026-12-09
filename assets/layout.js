@@ -1538,10 +1538,13 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     }
     // Com continuação inserida, o fólio é o físico (bate com sumário);
     // sem reflow, preserva o número original da página.
-    const number = kind === 'blank' || (layout.cover && physicalIndex === 0) ? ''
+    // Juramentada: toda página numerada "Página X de Y" (físicas),
+    // inclusive capa — conferência folha a folha.
+    const number = options.swornPageNumbers ? `Página ${physicalIndex + 1} de ${plan.length}`
+      : kind === 'blank' || (layout.cover && physicalIndex === 0) ? ''
       : continuations ? String(physicalIndex + 1) : String(page.number ?? index + 1);
     const nSize = Math.min(11, Math.max(8, furniture.numberSize || 9));
-    const nx = continuations ? page.width / 2 : (furniture.numberX ?? page.width / 2);
+    const nx = continuations || options.swornPageNumbers ? page.width / 2 : (furniture.numberX ?? page.width / 2);
     const ny = !continuations && furniture.numberY != null
       ? oy + page.height - furniture.numberY - nSize : oy + 24;
     if (number) pdfPage.drawText(number, { x: X(nx - bold.widthOfTextAtSize(number, nSize) / 2), y: ny,

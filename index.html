@@ -51,6 +51,8 @@
 <option value="árabe">العربية</option>
 <option value="tupi">Tupi</option>
 </select>
+<label class="check"><input id="juramentado" type="checkbox"> Tradução juramentada (termo exato)</label>
+<details><summary>O que é tradução juramentada?</summary><p class="nota">Fidelidade integral: nada omitir, acrescentar ou inventar; o glossário manda no termo; sem equivalente, nota identificada [N. do T.]. Fé pública é ato pessoal do tradutor juramentado (TPIC) — este site não promete isso: ele prepara o texto fiel e a auditoria pra conferência.</p></details>
 <label class="check"><input id="varias" type="checkbox"> Várias línguas — são 386</label>
 <div id="multi" hidden>
 <p class="nota">386 línguas = o livro 386 vezes. Sai ZIP.</p>
@@ -82,10 +84,10 @@
 <p><b>Troquei de app / dei F5, perdi?</b> Não: fica neste aparelho e volta ao reabrir. <b>Sai?</b> Só o texto, pra IA da sua chave.</p>
 </details>
 <footer>
-<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·Versão 1.1.9·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<button id="musica" type="button" class="mini">🎵 música</button>
+<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·Versão 1.1.10·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<button id="musica" type="button" class="mini">🎵 música</button>
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module">import('./assets/basico.js?v=1.1.9').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<script type="module">import('./assets/basico.js?v=1.1.10').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>

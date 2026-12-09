@@ -119,6 +119,8 @@ A psicologia disso é conhecida: falar a língua do colonizador como se fosse fi
 3. **Escolha a língua.** Qualquer língua, escrita livremente, inclusive língua indígena pouco conhecida.
 4. **Aperte um botão só: “Traduzir — o livro sai na outra língua”.** O site lê o arquivo página por página, traduz em partes e mostra o andamento. Você não precisa fazer mais nada.
 
+**Tradução juramentada (opção na tela):** fidelidade integral — nada omitir, acrescentar ou inventar; o glossário manda no termo e, sem equivalente consagrado, sai nota identificada [N. do T.]. Fé pública é ato pessoal do tradutor juramentado (TPIC): o site não promete isso, ele prepara o texto fiel e a auditoria pra conferência.
+
 Termo não se inventa: se o livro oficial já traduzido ou o glossário já tem a palavra certa, é ela que vale, do começo ao fim do livro. Quando a tradução termina, o site confere o resultado e só manda a IA corrigir as partes com problema. O que já está certo fica como está.
 
 Você baixa o livro traduzido em PDF diagramado página por página, no tamanho do original, pronto para imprimir. Se quiser, ele também sai em DOCX, EPUB, MOBI, HTML, Markdown (ZIP por capítulos) e TXT, e dá para ouvir como audiolivro. Mangá volta em CBZ e PDF; legenda volta no mesmo formato, com os tempos intactos.

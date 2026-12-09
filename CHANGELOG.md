@@ -1,3 +1,9 @@
+## 1.1.10 — 08/12/2026
+
+- **Tradução juramentada (opção):** checkbox na tela com explicação do que é — fidelidade integral, termo exato do glossário, nota identificada [N. do T.] sem inventar; fé pública é ato pessoal do tradutor juramentado (TPIC), o site não promete isso, prepara texto fiel + auditoria. Modo registrado no relatório e na auditoria.json.
+- **Auditoria 1.1.9:** SW registra sem esperar `load` e atende navegação sem barra final; chave `sk-` longa pelada não vira ChatGPT por chute (Qwen pede prefixo); `exportDocument('pdf')` coerente (externo, sai pelo api.js). Hash SHA-256 original/saídas, metadados/notas/divergências na auditoria e "Página X de Y" no PDF juramentado.
+- EN: 1.1.10 — sworn-translation option with explanation: full fidelity, exact glossary terms, identified notes, no invented terms; public faith remains the sworn translator's (TPIC) personal act, the site prepares faithful text plus audit.
+
 ## 1.1.9 — 08/12/2026
 
 - **Ajustes finos conferidos:** tier de roteamento pelo nome do modelo (`modelTier`: gpt-4o/gemini-pro/sonnet/reasoner = strong; mini/haiku/turbo = fast), não só pelo provedor. Filtro de glossário já usava fronteira Unicode (termo curto não casa dentro de outra palavra) e `normalizeKeyLimit` não existe — registrados sem código fingido.
