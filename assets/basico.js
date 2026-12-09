@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.17';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.18';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -212,7 +212,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.17');
+  const { parseInterop } = await import('./interop.js?v=1.1.18');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -319,7 +319,7 @@ export function livePreview(onStage, totalPages = 0) {
       `parte ${part} de ${total} · chegando: “${clean.slice(-140)}”`);
   };
 }
-export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary, preTranslations, sworn }, hooks = {}) {
+export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary, preTranslations, sworn, diplomatic, ocrLocal }, hooks = {}) {
   const { onStage = () => {}, signal } = hooks;
   const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, concurrency, model } = keyOptions(keys?.length ? keys : collectKeys([key]));
   onStage('Extraindo o texto do livro…', 0);
@@ -327,7 +327,19 @@ export async function translateBasic(api, { book, training, key, keys, language,
     onProgress: p => onStage('Extraindo o texto do livro…', p?.page && p?.total ? Math.round(p.page / p.total * 15) : 0,
       p?.page ? `Página ${p.page} de ${p.total}` : '')
   });
-  if (!doc.pages.some(p => p.trim())) throw new Error('Sem texto nesse PDF — escaneado precisa de OCR antes.');
+  const scanned = api.scannedPageNumbers ? api.scannedPageNumbers(doc.pages, doc.layoutPages) : [];
+  let ocrPages = [];
+  if (scanned.length && ocrLocal) {
+    onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.18');
+    const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
+      { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
+    doc.pages = merged.pages; ocrPages = merged.ocrPages;
+    if (merged.failed.length) onStage('OCR local terminou com falhas', 17, `sem texto reconhecido: p. ${merged.failed.join(', p. ')}`);
+  }
+  if (!doc.pages.some(p => p.trim())) throw new Error(scanned.length
+    ? 'Sem texto nesse PDF — escaneado: liga “OCR local (escaneado)” e tenta de novo.'
+    : 'Sem texto nesse PDF.');
   const glossary = preGlossary || await glossaryFromTraining(api, training, s => onStage(s, 16));
   const project = api.createProject({ pages: doc.pages, glossary, pdfName: book.name });
   (preTranslations || []).forEach((text, i) => {
@@ -336,7 +348,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   hooks.onProject?.(project);
   const resumed = savedPartsInfo(preTranslations || [], project.parts);
   if (resumed.parts) onStage('Continuando de onde parou…', 18, resumeLine(resumed));
-  project.layoutPages = doc.layoutPages; project.pageSizes = doc.pageSizes;
+  project.layoutPages = doc.layoutPages; project.pageSizes = doc.pageSizes; project.ocrPages = ocrPages;
   const totalPages = doc.pages.length;
   onStage('Traduzindo…', 18, `${totalPages} páginas · ${glossary.length} termos da carga`);
   await api.automateTranslation(project, {
@@ -363,7 +375,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
     }
   });
   onStage('Colocando o texto de volta no lugar…', 94, 'Diagramando página por página');
-  const pdfBytes = await api.exportPdfBook(project, { swornPageNumbers: !!sworn });
+  const pdfBytes = await api.exportPdfBook(project, { swornPageNumbers: !!sworn, diplomatic: !!diplomatic });
   onStage('Pronto!', 100, `${totalPages} páginas traduzidas para ${language}`);
   return { pdfBytes, project };
 }
@@ -481,7 +493,7 @@ export function fileFromRecord(rec) {
 }
 export function cleanForm(form = {}) {
   return { language: String(form.language || 'português brasileiro'),
-    many: !!form.many, fast: !!form.fast, sworn: !!form.sworn,
+    many: !!form.many, fast: !!form.fast, sworn: !!form.sworn, diplomatic: !!form.diplomatic, ocrLocal: !!form.ocrLocal,
     chosenCodes: [...new Set((form.chosenCodes || []).map(String))].slice(0, 500),
     stage: String(form.stage || '').slice(0, 300),
     detail: String(form.detail || '').slice(0, 300),
@@ -549,6 +561,19 @@ export function collectCheckpoints(entries = []) {
   return out;
 }
 
+// Painel de métricas da banca: número medido NESTA rodada, dito como
+// medido. Parte guardada/cache reaproveitada não é chamada ao vivo e
+// não entra como se fosse — attempted conta só parte chamada agora.
+export function metricsPanelText(metrics, failures = []) {
+  if (!metrics) return '';
+  const secs = Math.round((metrics.wallMs || 0) / 1000);
+  return `Métricas medidas nesta rodada: ${metrics.attempted} parte(s) chamada(s) agora, ` +
+    `${metrics.firstPassOk} aprovada(s) de primeira (${metrics.firstPassRate}%), ` +
+    `${metrics.repairCalls} chamada(s) de reparo, ${secs}s de parede` +
+    (metrics.criticalParts != null ? `, ${metrics.criticalParts} parte(s) crítica(s)/${metrics.narrativeParts} narrativa(s)` : '') +
+    (failures.length ? `, ${failures.length} falha(s) listada(s)` : '') +
+    '. Parte guardada ou de cache não conta como chamada ao vivo.';
+}
 export function nextStep({ hasBook = false, hasKey = false, done = false } = {}) {
   if (done) return 'Pronto! Baixa aí embaixo 👇 Quer traduzir outro? É só trocar o livro.';
   if (!hasBook) return 'Oi! Eu traduzo seu livro em 1 clique. Primeiro: coloca o livro aqui 👇';
@@ -557,7 +582,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.17').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.18').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
@@ -616,7 +641,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1.17');
+      const api = await import('./api.js?v=1.1.18');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -626,7 +651,7 @@ if (typeof document !== 'undefined') {
     return p;
   };
   const formNow = () => ({ language: $('lingua').value, many: $('varias').checked,
-    fast: $('rapido').checked, sworn: $('juramentado').checked, chosenCodes: [...chosenCodes],
+    fast: $('rapido').checked, sworn: $('juramentado').checked, diplomatic: $('diplomatico').checked, ocrLocal: $('ocr-local').checked, chosenCodes: [...chosenCodes],
     stage: $('etapa')?.textContent || '', detail: $('detalhe')?.textContent || '',
     pct: Number($('barra')?.value) || 0, scrollY: scrollY });
   const saveProgress = (languages = chosenLanguages(), glossary = savedGlossary, force = false) => {
@@ -747,6 +772,8 @@ if (typeof document !== 'undefined') {
       if ([...$('lingua').options].some(o => o.value === form.language)) $('lingua').value = form.language;
       $('rapido').checked = form.fast;
       $('juramentado').checked = form.sworn;
+      $('diplomatico').checked = form.diplomatic;
+      $('ocr-local').checked = form.ocrLocal;
       form.chosenCodes.forEach(c => chosenCodes.add(c));
       if (form.many) {
         $('varias').checked = true; $('multi').hidden = false; $('lingua').disabled = true;
@@ -792,7 +819,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.17');
+    const mod = await import('./multilingue.js?v=1.1.18');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -825,6 +852,8 @@ if (typeof document !== 'undefined') {
   $('lingua').addEventListener('change', () => { updateEstimate(); saveSoon(); });
   $('rapido').addEventListener('change', saveSoon);
   $('juramentado').addEventListener('change', saveSoon);
+  $('diplomatico').addEventListener('change', saveSoon);
+  $('ocr-local').addEventListener('change', saveSoon);
   $('varias').addEventListener('change', () => {
     $('multi').hidden = !$('varias').checked;
     $('lingua').disabled = $('varias').checked;
@@ -1062,7 +1091,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.17');
+      const api = loadedApi = await import('./api.js?v=1.1.18');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [];
@@ -1089,7 +1118,7 @@ if (typeof document !== 'undefined') {
         }
         if (kind === 'livro') {
           const out = await translateBasic(api,
-            { book, training: null, key, keys, language, sworn: $('juramentado').checked, doc: doc?.pages ? doc : null, glossary,
+            { book, training: null, key, keys, language, sworn: $('juramentado').checked, diplomatic: $('diplomatico').checked, ocrLocal: $('ocr-local').checked, doc: doc?.pages ? doc : null, glossary,
               preTranslations: savedParts.get(jobKey) },
             { onStage, signal: controller.signal, translationCache: sessionCache,
               onProject: project => { currentProject = project; currentJobKey = jobKey; },
@@ -1099,10 +1128,16 @@ if (typeof document !== 'undefined') {
                 say(`Guardei: ${savedInfoNow().pages} página(s) prontas. Parar ou fechar não perde.` +
                   (f ? ' Prévia: “' + f.translation.replace(/<!--[^>]*-->/g, '').trim().replace(/\s+/g, ' ').slice(0, 160) + '…”' : '')); } });
           return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf',
-            extras: api.exportEbooks(out.project, { baseName: base + '-traduzido', language }) };
+            extras: [...api.exportEbooks(out.project, { baseName: base + '-traduzido', language }),
+              api.exportTmxBook(out.project, { baseName: base + '-traduzido', targetLanguage: language }),
+              { name: base + '-pedra-roseta.md', type: 'text/markdown;charset=utf-8',
+                data: new TextEncoder().encode(api.rosettaMarkdown(out.project, { targetLanguage: language })) },
+              { name: base + '-arca-linguas.json', type: 'application/json',
+                data: new TextEncoder().encode(JSON.stringify(api.languageArk(out.project, { targetLanguage: language }), null, 2)) },
+              api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language })] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.17');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.18');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -1111,7 +1146,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.17');
+          const { makeManga } = await import('./manga.js?v=1.1.18');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -1130,10 +1165,16 @@ if (typeof document !== 'undefined') {
             if (p.status === 'conferida' || p.status === 'com problema') { persistParts(true); paintRetomar(); }
             onStage('Traduzindo texto…', Math.round(p.part / p.total * 95), `parte ${p.part} de ${p.total}`);
           } });
+        if ($('diplomatico').checked) {
+          project.targetLanguage = language;
+          return { name: base + '-espelho-onu.pdf', type: 'application/pdf',
+            data: await api.exportPdfBook(project, { diplomatic: true, swornPageNumbers: $('juramentado').checked }),
+            extras: [...api.exportEbooks(project, { baseName: base + '-traduzido', language }), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
+        }
         const ext = /\.md$/i.test(book.name) ? '.md' : '.txt';
         return { name: base + '-traduzido' + ext,
           data: new TextEncoder().encode(api.exportMarkdown(project)), type: 'text/plain;charset=utf-8',
-          extras: api.exportEbooks(project, { baseName: base + '-traduzido', language }) };
+          extras: [...api.exportEbooks(project, { baseName: base + '-traduzido', language }), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
       };
       const allManga = files.length > 1 && files.every(f => detectKind(f.name) === 'manga');
       const jobs = [];
@@ -1161,7 +1202,7 @@ if (typeof document !== 'undefined') {
       const swornOn = $('juramentado').checked;
       const hashOf = async bytes => swornOn ? await sha256Hex(bytes).catch(() => null) : undefined;
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
-        metadados: { versao: '1.1.17', modo: swornOn ? 'juramentado' : 'normal', linguas: languages,
+        metadados: { versao: '1.1.18', modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, linguas: languages,
           notas: currentProject?.metrics?.noteTerms || [], divergencias: failures },
         linguas: languages,
         entradas: await Promise.all(files.map(async f => ({ nome: f.name, bytes: f.size,
@@ -1169,12 +1210,21 @@ if (typeof document !== 'undefined') {
             ...(f.size > HASH_MAX_BYTES ? { sha256Motivo: 'original acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) }))),
         saidas: await Promise.all(flat.map(async o => ({ nome: o.name, bytes: o.data?.length || 0,
           ...(swornOn ? { sha256: await hashOf(o.data || new Uint8Array()) } : {}) }))),
-        falhas: failures, termosGlossario: glossary.length, juramentado: $('juramentado').checked,
+        falhas: failures, termosGlossario: glossary.length, juramentado: $('juramentado').checked, diplomatico: $('diplomatico').checked,
         notaJuramentada: $('juramentado').checked ? 'Fidelidade integral, termo exato, nota identificada. Fé pública é ato pessoal do tradutor juramentado (TPIC); o site não a promete. / Full fidelity, exact terms, identified notes. Public faith is the sworn translator personal act (TPIC); the site does not promise it.' : '' };
+      audit.metricas = currentProject?.metrics || null;
+      audit.failsafe = 'Parte pronta fica guardada neste aparelho; parar/fechar/F5 retoma sem regastar. Cache/guardado não é apresentado como chamada ao vivo.';
+      if (swornOn) { audit.qrForense = api.forensicQrPayload(audit);
+        // Caixa-preta: cada saída encadeada no hash da anterior —
+        // trocar um arquivo quebra a cadeia na conferência.
+        let prev = audit.entradas[0]?.sha256 || '';
+        audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
+      }
       const allOuts = [...outs, { name: 'auditoria.json', data: new TextEncoder().encode(JSON.stringify(audit, null, 2)), type: 'application/json' }];
       await renderOutputs(api, allOuts, failures, { multi: languages.length > 1, autoDownload: true });
-      if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · '));
-      else say(nextStep({ done: true }));
+      const panel = metricsPanelText(currentProject?.metrics, failures);
+      if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · ') + (panel ? ' ' + panel : ''));
+      else say(nextStep({ done: true }) + (panel ? ' ' + panel : ''));
     } catch (error) {
       const aborted = error?.name === 'AbortError' || error?.code === 'aborted' || /abort|cancelada/i.test(error?.message || '');
       if (aborted && error.outs?.length && loadedApi) {
@@ -1203,7 +1253,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.17'), import('./musica.js?v=1.1.17')]);
+        import('./capas.js?v=1.1.18'), import('./musica.js?v=1.1.18')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -1227,5 +1277,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.17', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.18', { updateViaCache: 'none' }).catch(() => {});
 }

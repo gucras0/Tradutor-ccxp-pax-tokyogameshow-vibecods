@@ -1,3 +1,11 @@
+## Versão 1.1.18 (09/12/2026) — espelho ONU + ucraniano trabalhista
+
+- [x] **1.1.18:** layout diplomático espelhado como opção (original | tradução, A4, filete central, reflow), glossário de referência ucraniano trabalhista/Tito-Iugoslávia com proveniência (rank 45), [sic] no prompt juramentado e no QA. / UN mirrored layout option, Ukrainian labor/Tito reference glossary with provenance, [sic] preserved.
+- [ ] Campo Android: documento ucraniano real no espelho ONU (alinhamento por parágrafo, cirílico à esquerda). / Field: real Ukrainian document in the mirror.
+- [x] Eficiência: TMX na tela básica, roteador de custo (narrativa), payload QR forense na auditoria, OCR local opt-in na tela básica. / TMX export, cost routing, forensic QR payload, opt-in local OCR.
+- [ ] QR forense imagem: encoder próprio medido (payload já sai na auditoria). / QR image encoder; payload already shipped.
+- [ ] P2P local: sinalização sem servidor segue o gargalo (ver 1.1.16). / P2P signaling still the blocker.
+
 ## Versão 1.1.17 (09/12/2026) — módulos universais
 
 - [x] **1.1.17:** segmentação de página gigante, validador locale, Wikidata Q-ID, RTL ampliado, quebra sem espaços. / Oversize segmentation, locale numbers, Wikidata Q-ID, wider RTL, no-space wrap.

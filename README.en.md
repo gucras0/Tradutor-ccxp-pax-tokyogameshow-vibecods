@@ -119,6 +119,8 @@ It is simple: you upload the file, your AI translates it, and the book comes bac
 3. **Choose the language.** Any language, written freely, including a little-known Indigenous language.
 4. **Press one single button: “Translate — the book comes out in the other language”.** The site reads the file page by page, translates it in parts and shows the progress. You do not need to do anything else.
 
+**UN mirror (option on screen):** diplomatic PDF with the original on the left and the translation on the right, paragraph-aligned, for term-by-term checking. **Ukrainian labor:** built-in reference glossary (labor contract, union, strike; Tito/Yugoslavia/self-management) with stated provenance — below the official book and your glossary, which win. Errors in the original stay marked [sic], never silently corrected.
+
 **Sworn translation (option on screen):** full fidelity — nothing omitted, added or invented; the glossary rules the term and, with no established equivalent, an identified translator's note [N. do T.] goes in. Public faith is the sworn translator's (TPIC) personal act: the site does not promise it, it prepares faithful text plus audit for review.
 
 Terms are never invented: if the official translated book or the glossary already has the right word, that word wins, from the start of the book to the end. When the translation is done, the site checks the result and only sends the parts with problems back to the AI to fix. What is already right stays as it is.

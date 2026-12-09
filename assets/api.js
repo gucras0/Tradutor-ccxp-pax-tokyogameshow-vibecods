@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.17';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.17';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.17';
-import { exportDocument } from './exportar.js?v=1.1.17';
-import { splitChapters } from './audiolivro.js?v=1.1.17';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.17';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.17';
-import { srdSearchLinks } from './srd.js?v=1.1.17';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.17';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.18';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.18';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.18';
+import { exportDocument } from './exportar.js?v=1.1.18';
+import { splitChapters } from './audiolivro.js?v=1.1.18';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.18';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.18';
+import { srdSearchLinks } from './srd.js?v=1.1.18';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.18';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -222,6 +222,78 @@ export function transliterateUkrainian(text = '') {
       return ch === lower ? out : out.charAt(0).toUpperCase() + out.slice(1);
     }).join(''));
 }
+
+// Referência incorporada (09/12/2026, pedido do autor): ucraniano
+// trabalhista + Tito/Iugoslávia, p/ documento que chega sem carga de
+// treinamento. Proveniência dita em cada termo e hierarquia baixa
+// (rank 45): livro oficial, glossário do usuário e carga vencem —
+// isto é pista conferível, não fonte oficial nem termo inventado
+// calado. Só termo presente no trecho entra no prompt, e só p/
+// destino português (equivalente é PT; p/ outra língua não finge).
+export const REFERENCE_GLOSSARY_SOURCE = 'referência incorporada 09/12/2026 (ucraniano trabalhista/Tito-Iugoslávia) — conferir fonte oficial; livro oficial e glossário do usuário vencem';
+const refTerm = (original, translation, forbidden = []) => ({ original, translation, forbidden,
+  source: REFERENCE_GLOSSARY_SOURCE, gender: '', sourceType: 'referencia-incorporada' });
+export const UKRAINIAN_LABOR_GLOSSARY = [
+  refTerm('трудовий договір', 'contrato de trabalho', ['contrato laboral']),
+  refTerm('колективний договір', 'convenção coletiva de trabalho'),
+  refTerm('Кодекс законів про працю', 'Código de Leis do Trabalho', ['Código Trabalhista']),
+  refTerm('працівник', 'trabalhador'),
+  refTerm('роботодавець', 'empregador', ['patrão']),
+  refTerm('заробітна плата', 'salário'),
+  refTerm('мінімальна заробітна плата', 'salário mínimo'),
+  refTerm('прожитковий мінімум', 'mínimo de subsistência'),
+  refTerm('робочий час', 'jornada de trabalho'),
+  refTerm('понаднормова робота', 'trabalho extraordinário (hora extra)'),
+  refTerm('відпустка', 'férias'),
+  refTerm('лікарняний', 'licença médica (atestado)'),
+  refTerm('декретна відпустка', 'licença-maternidade'),
+  refTerm('профспілка', 'sindicato'),
+  refTerm('страйк', 'greve'),
+  refTerm('звільнення', 'demissão'),
+  refTerm('скорочення', 'redução de quadro'),
+  refTerm('вихідна допомога', 'indenização rescisória'),
+  refTerm('випробувальний термін', 'período de experiência'),
+  refTerm('трудова книжка', 'livro de trabalho (carteira de trabalho)'),
+  refTerm('трудовий стаж', 'tempo de serviço'),
+  refTerm('охорона праці', 'segurança e saúde no trabalho'),
+  refTerm('трудовий спір', 'conflito trabalhista'),
+  refTerm('комісія по трудових спорах', 'comissão de conflitos trabalhistas'),
+  refTerm('дисциплінарне стягнення', 'sanção disciplinar'),
+  refTerm('матеріальна відповідальність', 'responsabilidade material'),
+  refTerm('соціальне страхування', 'seguro social'),
+  refTerm('єдиний соціальний внесок', 'contribuição social única'),
+  refTerm('пенсія', 'aposentadoria (pensão)'),
+  refTerm('безробіття', 'desemprego'),
+  refTerm('центр зайнятості', 'centro de emprego'),
+  refTerm('сумісництво', 'acúmulo de vínculos (segundo emprego)'),
+  refTerm('дистанційна робота', 'trabalho remoto'),
+  // Tito / Iugoslávia: nome e conceito histórico não se domesticam.
+  refTerm('Тіто', 'Tito'),
+  refTerm('Югославія', 'Iugoslávia', ['Jugoslávia']),
+  refTerm('СФРЮ', 'República Socialista Federativa da Iugoslávia (RSFI)'),
+  refTerm('самоврядування', 'autogestão'),
+  refTerm('робітниче самоврядування', 'autogestão operária'),
+  refTerm('суспільна власність', 'propriedade social'),
+  refTerm('робітнича рада', 'conselho de trabalhadores'),
+  refTerm('самоврядний соціалізм', 'socialismo autogestionário'),
+  refTerm('Рух неприєднання', 'Movimento dos Não-Alinhados'),
+  refTerm('неприєднання', 'não-alinhamento')
+];
+// Relevante = presente no trecho (flexão ucraniana: radical da 1ª
+// palavra casa, ex. трудового/працівника) e destino português.
+export function ukrainianLaborTerms(text = '', targetLanguage = 'português brasileiro') {
+  if (!/portug|pt\b|brasil/i.test(String(targetLanguage || ''))) return [];
+  const src = String(text || '').normalize('NFC').toLowerCase();
+  if (!/[\u0400-\u04FF]/.test(src)) return [];
+  return UKRAINIAN_LABOR_GLOSSARY.filter(term => {
+    if (containsTerm(text, term.original)) return true;
+    // Todas as palavras pelo radical: só a 1ª casava трудова книжка/
+    // трудовий спір em qualquer "трудового" — falso positivo.
+    return term.original.toLowerCase().split(/\s+/)
+      .every(w => src.includes(w.slice(0, Math.min(5, w.length))));
+  });
+}
+
 export const PART_MAX_PAGES = 8;
 // Página única maior que o orçamento (certidão densa, texto sem
 // páginas): fatia por sentença (Intl.Segmenter, entende língua sem
@@ -398,14 +470,19 @@ export function buildPrompt(part, glossary = [], options = {}) {
   // mangá): glossário inteiro em toda parte gastava a chave à toa.
   // Plural simples do original também conta como presente.
   const source = String(part.source || '');
-  const terms = normalizeGlossary(glossary).filter(term =>
+  const targetLanguage = options.targetLanguage || 'português brasileiro';
+  const userTerms = normalizeGlossary(glossary);
+  const userOriginals = new Set(userTerms.map(t => t.original.toLowerCase()));
+  const terms = [...userTerms.filter(term =>
     containsTerm(source, term.original) ||
     containsTerm(source, term.original + 's') ||
-    containsTerm(source, term.original + 'es'))
+    containsTerm(source, term.original + 'es')),
+    // Referência incorporada só onde o usuário/carga não falou.
+    ...ukrainianLaborTerms(source, targetLanguage)
+      .filter(term => !userOriginals.has(term.original.toLowerCase()))]
     // Ordem determinística: mesmo conjunto de termos = mesmo texto,
     // glossário reordenado não quebra o cache de prefixo à toa.
     .sort((a, b) => a.original < b.original ? -1 : a.original > b.original ? 1 : 0);
-  const targetLanguage = options.targetLanguage || 'português brasileiro';
   const glossaryText = terms.map(term =>
     `- ${term.original} = ${term.translation}` +
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
@@ -413,10 +490,13 @@ export function buildPrompt(part, glossary = [], options = {}) {
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
   const noted = (options.noteTerms || []).filter(t => containsTerm(source, t));
   const candidates = (options.candidateTerms || []).map(c => c.term || c).filter(t => containsTerm(source, t) && !noted.includes(t));
-  const sworn = options.sworn ? ' MODO JURAMENTADO: fidelidade integral — nada omitir, acrescentar, resumir ou embelezar; números, datas, nomes e siglas conferidos um a um; erro ou ambiguidade do original não se corrige calado: mantém e sinaliza com [N. do T.: ...]; termo do glossário é obrigatório, sem sinônimo.' : '';
+  const sworn = options.sworn ? ' MODO JURAMENTADO: fidelidade integral — nada omitir, acrescentar, resumir ou embelezar; números, datas, nomes e siglas conferidos um a um; erro ou ambiguidade do original não se corrige calado: mantém, marca [sic] logo depois do trecho errado e sinaliza com [N. do T.: ...] se precisar explicar; termo do glossário é obrigatório, sem sinônimo.' : '';
   const ukrainian = /ucran|ukrain|україн/i.test(`${options.targetLanguage || ''} ${options.sourceLanguage || ''}`)
+    || /[іїєґІЇЄҐ]/.test(source)
     ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
-  const extra = sworn + ukrainian + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
+  const sic = /\[sic\]/i.test(source)
+    ? ' [sic] do original fica na tradução, logo depois do trecho errado, sem corrigir o erro calado.' : '';
+  const extra = sworn + ukrainian + sic + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
   const ocr = /<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : '';
   const shadow = String(options.shadowContext || '').trim();
@@ -479,6 +559,8 @@ export function qaTranslation(part, glossary = [], options = {}) {
     if (!translation.includes(`<!-- página ${page} -->`)) issues.push(`Falta marcador da página ${page}.`);
   }
   const source = String(part.source || '');
+  if (/\[sic\]/i.test(source) && !/\[sic\]/i.test(translation))
+    issues.push('[sic] do original sumiu: erro do original se mantém marcado, não se corrige calado.');
   for (const term of terms) {
     for (const forbidden of term.forbidden) {
       // Proibido dentro da tradução certa ("Espada" em "Espada Longa")
@@ -976,6 +1058,7 @@ export const SOURCE_RANKS = {
   'glossario-usuario': 60,
   'pagina-oficial': 50,
   'catalogo': 40,
+  'referencia-incorporada': 45,
   'wikipedia': 30,
   'nota': 10,
   'ia': 0
@@ -1671,7 +1754,7 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum termo do glossário neste trecho.';
-  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original sinalizado em [N. do T.: ...], nunca corrigido calado.' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`;
+  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original mantido com [sic] e sinalizado em [N. do T.: ...], nunca corrigido calado; [sic] que já estava fica.' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`;
 }
 
 // Estimativa de custo em faixa, nunca número fingido de exato.
@@ -1687,6 +1770,27 @@ export function estimateTokenRange(text = '') {
   const chars = String(text || '').length;
   const weighted = weightedChars(text);
   return { chars, min: Math.ceil(weighted / 5), approx: Math.ceil(weighted / 4), max: Math.ceil(weighted / 3) };
+}
+// Roteador de custo: preço conhecido (tabela datada/injetado) pesa na
+// escolha da chave p/ parte narrativa — parte difícil é qualidade
+// primeiro (tier já penaliza fraca), custo não manda nela. Preço
+// desconhecido = penalidade 0: não inventa preço p/ rotear.
+export function routeCostPenalty(entry = {}, hard = false, prices = MODEL_PRICES) {
+  if (hard) return 0;
+  const price = prices?.[entry.model] || prices?.[entry.provider] || null;
+  if (!price || !Number.isFinite(price.inputPer1M) || !Number.isFinite(price.outputPer1M)) return 0;
+  return Math.round(((price.inputPer1M + price.outputPer1M) / 2) * 200);
+}
+// Payload forense pronto p/ QR: compacto, só hash/modo/línguas —
+// sem texto do livro, sem chave. A imagem do QR é roadmap (encoder
+// próprio medido); o payload já sai na auditoria p/ conferir.
+export function forensicQrPayload(audit = {}) {
+  const short = list => (list || []).slice(0, 8).map(f => ({
+    nome: String(f.nome || '').slice(0, 60), ...(f.sha256 ? { sha256: f.sha256 } : {}) }));
+  return JSON.stringify({ v: 1, tipo: 'tradutor-auditoria',
+    geradoEm: audit.geradoEm || '', modo: audit.metadados?.modo || (audit.juramentado ? 'juramentado' : 'normal'),
+    diplomatico: !!audit.diplomatico, linguas: audit.linguas || [],
+    entradas: short(audit.entradas), saidas: short(audit.saidas) });
 }
 export function estimateCallCost({ prompt = '', expectedOutputChars = null, provider = '', model = '', prices = MODEL_PRICES } = {}) {
   const input = estimateTokenRange(prompt);
@@ -1878,7 +1982,8 @@ export async function automateTranslation(project, options = {}) {
       const tier = modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel);
       const tierPenalty = hard ? (tier === 'fast' ? 2000 : 0) : (tier === 'strong' ? 2000 : 0);
       const score = (st.disabled ? 1e12 : 0) + (hard ? st.failures * 1e7 + avg : avg + st.failures * 5000)
-        + st.inflight * 1e5 + (st.inflight >= Math.floor(st.aimd) ? 1e9 : 0) + cooling * 10 + tierPenalty; // AIMD: chave saturada sai da frente // cooldown evita chave em 429; chave morta (401/403) sai do pool; tier só desempata
+        + st.inflight * 1e5 + (st.inflight >= Math.floor(st.aimd) ? 1e9 : 0) + cooling * 10 + tierPenalty
+        + routeCostPenalty(keyPool[i], hard, options.prices); // AIMD satura sai da frente; cooldown 429; morta sai; tier/custo desempatam
       if (score < bestScore) { bestScore = score; best = i; }
     });
     keyStats[best].inflight++;
@@ -2125,6 +2230,7 @@ export function buildBookDocument(project = {}) {
         boxes: (geometry.boxes || []).map(box => scaleBox(box, sx, sy)),
         fonts: geometry.fonts || [], fontFiles: geometry.fontFiles || [],
         language: project.targetLanguage || '', originalItems: geometry.items || [],
+        originalText: String(project.pages?.[index] || '').replace(/<!--[^>]*-->/g, '').trim(),
         marginX: geometry.margins?.marginX ? geometry.margins.marginX * sx : undefined,
         marginY: geometry.margins?.marginY ? geometry.margins.marginY * sy : undefined,
         headingColor: geometry.headingColor || null,
@@ -2146,8 +2252,9 @@ export async function exportPdfBook(project = {}, options = {}) {
   const fontkit = await loadFontkit().catch(() => null);
   const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
     ? await loadHebrewFonts().catch(() => null) : null;
-  const unicodeFonts = options.unicodeFonts || (needsUnicodeFont(exportMarkdown(project))
-    ? await loadUnicodeFonts(exportMarkdown(project)).catch(() => null) : null);
+  const allText = exportMarkdown(project) + '\n' + (options.diplomatic ? (project.pages || []).join('\n') : '');
+  const unicodeFonts = options.unicodeFonts || (needsUnicodeFont(allText)
+    ? await loadUnicodeFonts(allText).catch(() => null) : null);
   const document = options?.pages ? options : options?.document || options?.doc || buildBookDocument(project);
   // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
   // do layout (sem perfil: margem espelhada, crédito na pág. de créditos).
@@ -2155,7 +2262,10 @@ export async function exportPdfBook(project = {}, options = {}) {
   const { pdfBytes, report, preflight } = await renderPdfDocument(document, pdfLib,
     { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, unicodeFonts, language: project.targetLanguage,
       profile: opts.profile ?? opts.pdfProfile, showCreditFooter: opts.showCreditFooter,
-      creditFooterMode: opts.creditFooterMode, swornPageNumbers: !!opts.swornPageNumbers });
+      creditFooterMode: opts.creditFooterMode, swornPageNumbers: !!opts.swornPageNumbers,
+      diplomatic: !!opts.diplomatic,
+      originalLabel: opts.originalLabel || 'Original',
+      translationLabel: opts.translationLabel || `Tradução${project.targetLanguage ? ' — ' + project.targetLanguage : ''}` });
   project.layoutReport = report;
   project.preflight = preflight;
   return pdfBytes;
@@ -2178,6 +2288,56 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
 const LANGUAGE_CODES = { 'português brasileiro': 'pt-BR', guarani: 'gn', 'inglês': 'en', espanhol: 'es',
   'japonês': 'ja', hebraico: 'he', 'alemão': 'de', 'francês': 'fr', italiano: 'it', russo: 'ru',
   'chinês': 'zh', coreano: 'ko', 'árabe': 'ar', tupi: 'tup' };
+// Memória TMX da rodada (eficiência fase 1): par página original x
+// traduzida p/ reaproveitar em outra ferramenta/livro sem regastar.
+// Língua-fonte desconhecida sai 'und' honesto, não chute.
+export function exportTmxBook(project = {}, { baseName = 'livro-traduzido', targetLanguage = '' } = {}) {
+  const strip = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
+  const translated = translatedPages(project);
+  const segments = (project.pages || []).map((src, i) => ({
+    src: strip(src), tgt: strip(translated[i] || ''), origin: (project.parts?.[0]?.origin || 'mt') + '; tmx-commons: compartilhar com proveniência'
+  })).filter(sg => sg.src && sg.tgt);
+  const code = LANGUAGE_CODES[String(targetLanguage || project.targetLanguage || '').toLowerCase()] || 'pt-BR';
+  return { name: baseName + '-memoria.tmx', type: 'application/x-tmx+xml',
+    data: new TextEncoder().encode(toTMX(segments, { srcLang: 'und', tgtLang: code, tool: 'Tradutor de Livros RPG' })) };
+}
+// Pedra Roseta: mesmo texto nas duas línguas, parágrafo a parágrafo
+// em Markdown (o espelho ONU é a versão PDF disto). Sobra de um lado
+// fica visível, não some.
+export function rosettaMarkdown(project = {}, { targetLanguage = '' } = {}) {
+  const strip = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
+  const paras = t => strip(t).split(/\n{2,}/).map(x => x.trim()).filter(Boolean);
+  const translated = translatedPages(project);
+  const lines = [`# Pedra Roseta — original | ${targetLanguage || project.targetLanguage || 'tradução'}`, ''];
+  (project.pages || []).forEach((src, i) => {
+    const a = paras(src), b = paras(translated[i] || '');
+    lines.push(`## Página ${i + 1}`, '', '| Original | Tradução |', '|---|---|');
+    for (let k = 0; k < Math.max(a.length, b.length); k++)
+      lines.push(`| ${(a[k] || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')} | ${(b[k] || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')} |`);
+    lines.push('');
+  });
+  return lines.join('\n');
+}
+// Arca de línguas: manifesto portátil da rodada (línguas, glossário
+// com proveniência, contagem TMX) p/ guardar/reabrir sem servidor.
+// TMX commons: a memória sai p/ compartilhar com proveniência dita,
+// nunca como texto sem dono.
+export function languageArk(project = {}, { targetLanguage = '' } = {}) {
+  const translated = translatedPages(project);
+  return { v: 1, tipo: 'arca-de-linguas', geradoEm: new Date().toISOString(),
+    documento: project.pdfName || '', linguaDestino: targetLanguage || project.targetLanguage || '',
+    paginas: project.pages?.length || 0,
+    segmentosTmx: (project.pages || []).filter((src, i) => String(src).trim() && String(translated[i] || '').trim()).length,
+    glossario: normalizeGlossary(project.glossary || []),
+    tmxCommons: 'Memória TMX da rodada pode ser compartilhada mantendo a proveniência de cada termo/segmento.' };
+}
+// Arquivo único: HTML autocontido do livro traduzido (um arquivo só,
+// abre em qualquer navegador, sem pasta de assets).
+export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido', language = '' } = {}) {
+  const f = exportDocument(buildBookDocument(project), 'html',
+    { language: LANGUAGE_CODES[String(language).toLowerCase()] || 'pt-BR', baseName });
+  return { name: baseName + '-arquivo-unico.html', data: f.data, type: 'text/html;charset=utf-8' };
+}
 export function exportEbooks(project = {}, { baseName = 'livro-traduzido', language = '' } = {}) {
   const doc = buildBookDocument(project);
   const code = LANGUAGE_CODES[String(language).toLowerCase()] || language || 'pt-BR';

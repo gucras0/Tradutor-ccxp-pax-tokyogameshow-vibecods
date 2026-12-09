@@ -20,7 +20,8 @@ export function normalizePage(page = {}) {
     fonts: page.fonts || [], fontFiles: page.fontFiles || [], language: page.language || '',
     originalItems: page.originalItems || [], marginX: page.marginX || null,
     marginY: page.marginY || null, headingColor: page.headingColor || null,
-    footerNotes: page.footerNotes || [], number: page.number || null
+    footerNotes: page.footerNotes || [], number: page.number || null,
+    originalText: page.originalText || '', originalLanguage: page.originalLanguage || ''
   };
 }
 export const textBlock = (type, text, extra = {}) => ({ type, text: String(text || ''), ...extra });
@@ -920,6 +921,69 @@ export function applyTemplate(page, templateName) {
     maxFont: template.maxFont || page.maxFont };
 }
 
+// ---------- layout diplomático espelhado (ONU) ----------
+// Original à esquerda, tradução à direita, mesma linha de base por
+// parágrafo, calha central com filete — conferência visual termo a
+// termo (certidão, contrato, documento trabalhista). A4 sempre: a
+// página do livro em 2 colunas espelhadas ficaria ilegível. Arte/caixa
+// do original NÃO entra (é folha de conferência, não o livro); o que
+// não cabe reflui pra folha espelhada seguinte, sem perder linha.
+export const DIPLOMATIC_PAGE = Object.freeze({ width: 595.28, height: 841.89, margin: 40, gutter: 20, fontSize: 8.5 });
+export function diplomaticRows(originalText = '', translatedText = '') {
+  const blocks = text => parseMarkdownBlocks(String(text || ''))
+    .map(b => stripInline(b.text)).filter(Boolean);
+  const orig = blocks(originalText), trad = blocks(translatedText);
+  const n = Math.max(orig.length, trad.length);
+  return Array.from({ length: n }, (_, i) => ({ original: orig[i] || '', translation: trad[i] || '' }));
+}
+// Devolve 1+ layouts (folhas A4) p/ UMA página-fonte. measure igual
+// ao layoutBookPage. Linha colocada: {text,x,y,size,width,type,side}.
+export function layoutDiplomaticPages(page, measure, options = {}) {
+  const { width, height, margin, gutter } = DIPLOMATIC_PAGE;
+  const size = Math.max(8, options.diplomaticFontSize || DIPLOMATIC_PAGE.fontSize);
+  const lineH = size * 1.3, colW = (width - margin * 2 - gutter) / 2;
+  const leftX = margin, rightX = margin + colW + gutter;
+  const top = margin + 26, bottom = height - margin - 18;
+  const rows = diplomaticRows(page.originalText || '', (page.blocks || []).map(b => b.text).join('\n\n'));
+  const wrapped = rows.map(row => ({
+    left: row.original ? wrapLines(row.original, colW, t => measure(t, size, false, false),
+      { language: page.originalLanguage || options.sourceLanguage }) : [],
+    right: row.translation ? wrapLines(row.translation, colW, t => measure(t, size, false, false),
+      { language: options.language || page.language }) : []
+  }));
+  const layouts = [];
+  let placed = [], y = top;
+  const header = () => {
+    placed.push({ text: options.originalLabel || 'Original', x: leftX, y: margin, size: 9, width: colW, type: 'diplomatic-header', bold: true, side: 'original' });
+    placed.push({ text: options.translationLabel || 'Tradução', x: rightX, y: margin, size: 9, width: colW, type: 'diplomatic-header', bold: true, side: 'translation' });
+    placed.push({ text: '', x: margin + colW + gutter / 2, y: margin + 14, y2: height - margin - 8, size, type: 'vrule' });
+  };
+  const flush = () => { layouts.push({ placed, overflow: [], overflowLines: 0, fits: true, cover: false,
+    footnotes: [], columns: 2, columnWidth: colW, margin, marginLeft: margin, marginRight: margin,
+    innerMargin: margin, outerMargin: margin, side: 'recto', fontSize: size, rtl: false, diplomatic: true });
+    placed = []; y = top; header(); };
+  header();
+  for (const row of wrapped) {
+    let li = 0, ri = 0;
+    while (li < row.left.length || ri < row.right.length) {
+      const room = Math.floor((bottom - y) / lineH);
+      if (room < 1) { flush(); continue; }
+      const take = Math.min(room, Math.max(row.left.length - li, row.right.length - ri));
+      for (let k = 0; k < take; k++) {
+        if (row.left[li]) placed.push({ text: row.left[li], x: leftX, y: y + k * lineH, size, width: colW, type: 'paragraph', side: 'original' });
+        if (row.right[ri]) placed.push({ text: row.right[ri], x: rightX, y: y + k * lineH, size, width: colW, type: 'paragraph', side: 'translation' });
+        li++; ri++;
+      }
+      y += take * lineH;
+    }
+    y += lineH * 0.55; // respiro entre parágrafos, dos dois lados juntos
+    if (y > bottom) flush();
+  }
+  if (placed.some(l => l.type === 'paragraph') || !layouts.length) flush();
+  else layouts.push(...[]); // última folha só com cabeçalho não sai
+  return layouts;
+}
+
 
 // ---------- plano físico + preflight ----------
 // Plano físico ANTES de desenhar/conferir: página original que não cabe
@@ -937,6 +1001,21 @@ export function buildPhysicalPlan(doc, options = {}, measureForPage) {
     const extra = measureForPage ? measureForPage(page, index) : {};
     const measure = extra.measure || options.measure || fallbackMeasure;
     const language = options.language || page.language;
+    if (options.diplomatic) {
+      // Folha espelhada A4 por página-fonte (1+ físicas): página do
+      // plano é a folha diplomática, sem arte/caixa do original.
+      const sheet = { ...page, width: DIPLOMATIC_PAGE.width, height: DIPLOMATIC_PAGE.height,
+        images: [], boxes: [], originalItems: [], columns: 2 };
+      sourceFirstPhysical.set(index, plan.length);
+      layoutDiplomaticPages(page, measure, { ...options, language }).forEach((layout, k) => {
+        const entry = { page: sheet, index, physicalIndex: plan.length,
+          kind: k ? 'continuation' : 'original', chunk: k || undefined, layout, measure, ...extra,
+          headerHeading: options.translationLabel || 'Tradução' };
+        if (k) continuations++;
+        plan.push(entry);
+      });
+      return;
+    }
     const layout = layoutBookPage(page, measure, { ...options, pageIndex: plan.length, language });
     sourceFirstPhysical.set(index, plan.length);
     const entries = [{ page, index, physicalIndex: plan.length, kind: 'original', layout, measure, ...extra }];
@@ -1319,6 +1398,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   report.push(...built.warnings);
   if (continuations)
     report.push(`Reflow: ${continuations} ${continuations === 1 ? 'página' : 'páginas'} de continuação ${continuations === 1 ? 'inserida' : 'inseridas'} na fonte mínima de ${print.minFontSize}pt; total físico ${plan.length} páginas (original ${doc.pages.length}), numeração e sumário recalculados p/ as páginas físicas.`);
+  if (options.diplomatic)
+    report.push(`Layout diplomático espelhado (ONU): original à esquerda, tradução à direita, A4, ${plan.length} folhas p/ ${doc.pages.length} páginas-fonte; arte/caixas do original fora da folha de conferência.`);
   if (print.profile)
     report.push(`Perfil PDF: ${PDF_PROFILES[print.profile].label}.`);
   if (print.imposition === 'booklet')
@@ -1437,6 +1518,12 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       }
     };
     for (const line of layout.placed) {
+      if (line.type === 'vrule') {
+        pdfPage.drawLine({ start: { x: X(line.x), y: Y(line.y) },
+          end: { x: X(line.x), y: Y(line.y2 ?? page.height - line.y) },
+          color: accentColor, thickness: 0.5, opacity: 0.35 });
+        continue;
+      }
       if (line.type === 'rule') {
         const w = line.width || layout.columnWidth;
         pdfPage.drawLine({ start: { x: X(line.x ?? layout.marginLeft), y: Y(line.y) },

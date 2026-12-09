@@ -1,3 +1,12 @@
+## 1.1.18 — 09/12/2026
+
+- **Espelho ONU (opção na tela):** PDF diplomático espelhado — original à esquerda, tradução à direita, parágrafo alinhado na mesma linha, filete central, folha A4, excedente reflui sem perder linha; desligado por padrão, guardado no formulário, registrado na auditoria. Vale p/ livro e texto.
+- **Ucraniano trabalhista/Tito:** glossário de referência incorporado (43 termos) com proveniência em cada termo, rank abaixo do glossário do usuário/carga — só termo presente no trecho, só p/ português. Erro do original se mantém marcado **[sic]** (prompt juramentado + QA reprova se sumir).
+- **Eficiência 5 fases:** memória TMX sai junto na tela básica; roteador prefere chave barata em parte narrativa (preço conhecido, difícil é qualidade); payload forense pronto p/ QR na auditoria juramentada; OCR local opt-in na tela básica p/ PDF escaneado. P2P e imagem do QR seguem no roadmap, sem fingir.
+- **Banca:** painel de métricas medidas na rodada (cache/guardado não conta como ao vivo), failsafe dito na auditoria, roteiro de 5 min e testes de emboscada em `docs/roteiro-banca-5min.md`.
+- **Pedra Roseta/arca/caixa-preta:** Roseta em Markdown, manifesto arca de línguas, HTML em arquivo único e cadeia de hashes (caixa-preta) na auditoria juramentada; TMX commons com proveniência.
+- EN: 1.1.18 — UN mirrored layout option (original | translation, A4); built-in Ukrainian labor/Tito reference glossary with provenance below the user glossary; [sic] preserved and QA-checked.
+
 ## 1.1.17 — 09/12/2026
 
 - **5 módulos universais conferidos:** já existiam ontologia langlink, prompt cache, validador de números, BiDi e auto-fit. Buracos reais: página única maior que o orçamento não fatiava (agora `splitOversizeText` por sentença via Intl.Segmenter, grafema no limite); validador acusava 2,5≠2.5 e casava 1 dentro de 10 (canoniza separador, fronteira); Wikidata só por título (agora `wikidataLabelTerm` Q-ID, rank abaixo do oficial); RTL sem siríaco/thaana e quebra de linha vazava em língua sem espaço (segmentação de palavra/grafema).
