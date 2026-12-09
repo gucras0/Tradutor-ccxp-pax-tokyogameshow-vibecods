@@ -1,3 +1,8 @@
+## 1.1.66 — 09/12/2026
+
+- **Defeito da máquina de treino corrigido:** `id="copySnippet"` estava duplicado em `agpl.html`/`licenca.html` — o botão do snippet do rodapé estava morto e o primeiro acumulava dois handlers. Segundo botão vira `copySnippetRodape` com handler próprio; os dois copiam. `conformidade-agpl.html` conferido sem duplicado. Teste novo varre id duplicado nas três páginas AGPL. Reteste Android pendente.
+- EN: 1.1.66 — training-machine defect fixed: duplicate `copySnippet` id in `agpl.html`/`licenca.html` left the footer-snippet button dead and stacked two handlers on the first; second button renamed `copySnippetRodape` with its own handler, both copy. `conformidade-agpl.html` checked clean. New test scans all three AGPL pages for duplicate ids. Android retest pending.
+
 ## 1.1.65 — 09/12/2026
 
 - **Páginas AGPL publicadas:** `licenca.html` unificada (licença, código-fonte, terceiros, soberania, registro — SPA por rota) e `conformidade-agpl.html` (painel de conformidade com tarefas/prova, persistido no aparelho), linkadas do rodapé e no pré-cache offline. Adaptadas do HTML mandado pelo Gustavo: Q-050/Q-051 já corrigidos na 1.1.64 (não mais pendentes), oferta de fonte fixada no commit `8ec2b34`, sem fonte externa (CSP barraria), página unificada completada onde o chat cortou (FAQ/fonte/terceiros/soberania/registro/script). AGPL permite vender; não vender é decisão nossa, não cláusula. Reteste Android pendente.

@@ -1,4 +1,4 @@
-// 1.1.65: páginas AGPL do Gustavo (unificada + painel de conformidade),
+// 1.1.66: páginas AGPL do Gustavo (unificada + painel de conformidade),
 // adaptadas: Q-050/Q-051 corrigidos, oferta fixada 8ec2b34, sem fonte
 // externa (CSP style-src 'self' barraria jsdelivr), link no rodapé.
 import assert from 'node:assert/strict';
@@ -44,7 +44,7 @@ assert.ok(Buffer.byteLength(index) < 10600, 'index acima do teto: ' + Buffer.byt
 // Offline: páginas no pré-cache completo do SW.
 assert.ok(sw.includes("'licenca.html'") && sw.includes("'conformidade-agpl.html'"), 'SW sem páginas AGPL');
 
-console.log('1.1.65 páginas AGPL: unificada + painel, oferta fixada, sem CDN, rodapé e SW ok');
+console.log('1.1.66 páginas AGPL: unificada + painel, oferta fixada, sem CDN, rodapé e SW ok');
 
 assert.ok(existsSync('agpl.html'),'agpl.html canônica existe');
 const agpl=readFileSync('agpl.html','utf8');
