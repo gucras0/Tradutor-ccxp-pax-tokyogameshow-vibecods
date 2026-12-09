@@ -1,3 +1,8 @@
+## 1.1.38 — 09/12/2026
+
+- **Revisão externa Q-048 (conferido real):** QA de números não acusa mais falso positivo quando número ambíguo de locale (`1,000` = 1 ou 1000) vem antes de um `1` e a tradução inverte a ordem (`$1,000 for 1 item` → `1 item por US$ 1000`) — número não ambíguo casa primeiro. `gemini-4-hydrogen`: revisor repetiu a afirmação via links de grounding, agora com preço diferente do parecer anterior (US$ 1,50/US$ 7,50, sem a promoção antes citada) — material do revisor, não verificado em fonte oficial direta; modelo/preço não assumidos, padrão segue o de sempre.
+- EN: 1.1.38 — external review Q-048, verified real: number QA no longer false-positives when a locale-ambiguous number (`1,000` = 1 or 1000) precedes a `1` and the translation inverts the order — unambiguous numbers match first. Gemini hydrogen remains reviewer-supplied via grounding redirects, with prices now differing from the previous report — not verified on a direct official source, default unchanged.
+
 ## 1.1.37 — 09/12/2026
 
 - **Revisão externa Q-045..Q-047 (todos conferidos reais):** idioma da interface fora do português não gira mais em loop de tradução a 60fps (só escreve no DOM quando o texto muda — bateria do Android agradece); chave reserva recusada (401) não desabilita mais a chave principal saudável no pool; prompt de pivotamento sem comentário de código dentro. `gemini-4-hydrogen` continua sem confirmação em fonte oficial direta — modelo/preço não assumidos, padrão segue o de sempre.

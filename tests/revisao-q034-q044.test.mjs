@@ -1,4 +1,4 @@
-// Revisão externa Q-034..Q-044 (1.1.37)
+// Revisão externa Q-034..Q-044 (1.1.38)
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as api from '../assets/api.js';

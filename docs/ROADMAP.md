@@ -1,3 +1,6 @@
+## Versão 1.1.38 (09/12/2026) — revisão Q-048
+- [x] **1.1.38:** entityIssues casa número não ambíguo primeiro (ambíguo `1,000` não rouba o `1`); Gemini hydrogen segue não confirmado em fonte oficial direta. / Unambiguous numbers match first in entity QA; Gemini hydrogen still unconfirmed on a direct official source.
+
 ## Versão 1.1.37 (09/12/2026) — revisão Q-045..Q-047
 - [x] **1.1.37:** translateDom sem atribuição idêntica (observer não gira); 401 da reserva não mata a principal (poolIndex); prompt de pivô sem comentário. / No identical DOM writes, reserve 401 keeps main key alive, clean pivot prompt.
 

@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.37';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.37';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.37';
-import { exportDocument } from './exportar.js?v=1.1.37';
-import { splitChapters } from './audiolivro.js?v=1.1.37';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.37';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.38';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.38';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.38';
+import { exportDocument } from './exportar.js?v=1.1.38';
+import { splitChapters } from './audiolivro.js?v=1.1.38';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.38';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.37';
-import { srdSearchLinks } from './srd.js?v=1.1.37';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.37';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.38';
+import { srdSearchLinks } from './srd.js?v=1.1.38';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.38';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -673,8 +673,11 @@ export function entityIssues(source = '', translation = '') {
     .match(/\b\d+(?:[.,]\d+)*%?\b/g) || []).map(n => n.replace('%', ''));
   const dstNumbers = numbers(translation).map(numberValues);
   const srcCounts = new Map();
-  for (const n of numbers(source)) {
-    const values = numberValues(n);
+  // Q-048: não ambíguo casa primeiro — "1,000" (vale 1 ou 1000) não
+  // pode consumir o "1" da tradução e deixar o "1" do original órfão.
+  const srcTokens = numbers(source).map(n => ({ n, values: numberValues(n) }))
+    .sort((a, b) => a.values.length - b.values.length);
+  for (const { n, values } of srcTokens) {
     const at = dstNumbers.findIndex(v => v.some(x => values.includes(x)));
     if (at >= 0) { dstNumbers.splice(at, 1); continue; }
     srcCounts.set(n, (srcCounts.get(n) || 0) + 1);
