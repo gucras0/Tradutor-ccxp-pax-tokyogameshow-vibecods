@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.49';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.49';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.49';
-import { exportDocument } from './exportar.js?v=1.1.49';
-import { splitChapters } from './audiolivro.js?v=1.1.49';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.49';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.50';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.50';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.50';
+import { exportDocument } from './exportar.js?v=1.1.50';
+import { splitChapters } from './audiolivro.js?v=1.1.50';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.50';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.49';
-import { srdSearchLinks } from './srd.js?v=1.1.49';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.49';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.50';
+import { srdSearchLinks } from './srd.js?v=1.1.50';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.50';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1867,7 +1867,45 @@ export async function readSseStream(response, kind, onToken, signal) {
   } finally { signal?.removeEventListener?.('abort', onAbort); }
 }
 
+// 1.1.50: log por fetch da API (metadados só: provedor/modelo/índice
+// da chave, TTFT, chunks, retry/429, ms — nunca chave, nunca texto).
 export async function translateWithProvider(options = {}) {
+  if (options._apiLogged) return translateWithProviderInner(options);
+  const started = Date.now();
+  const meta = { provider: options.provider || '',
+    model: options.model || AI_PROVIDERS[options.provider]?.defaultModel || '',
+    poolIndex: options.poolIndex ?? null };
+  const emit = (kind, extra = {}) => { try { options.onApiEvent?.({ kind, ...meta, ...extra }); } catch {} };
+  emit('api-start', { promptTokens: Math.round(String(options.prompt || '').length / 4) });
+  let chunks = 0, chars = 0, ttft = null, lastStreamLog = 0;
+  const onToken = typeof options.onToken === 'function' ? (delta, text) => {
+    chunks++; chars = String(text || '').length;
+    if (ttft == null) { ttft = Date.now() - started; emit('api-ttft', { ms: ttft }); }
+    if (Date.now() - lastStreamLog >= 3000) { lastStreamLog = Date.now();
+      emit('api-stream', { chunks, tokens: Math.round(chars / 4) }); }
+    options.onToken(delta, text);
+  } : options.onToken;
+  const onRetry = r => { emit('api-retry', { status: r.status, waitMs: r.waitMs, attempt: r.attempt });
+    options.onRetry?.(r); };
+  try {
+    // Parar tem que parar JÁ (campo: 524s): fetch recebe o abort, mas
+    // corpo JSON/SSE travado pode nunca rejeitar — corrida com o sinal
+    // destrava a tela na hora; a chamada abandonada morre pelo abort.
+    const inner = translateWithProviderInner({ ...options, _apiLogged: true, onToken, onRetry });
+    inner.catch(() => {});
+    const out = options.signal ? await Promise.race([inner, new Promise((_, reject) => {
+      if (options.signal.aborted) reject(providerError('Chamada cancelada.', { code: 'aborted' }));
+      else options.signal.addEventListener('abort',
+        () => reject(providerError('Chamada cancelada.', { code: 'aborted' })), { once: true });
+    })]) : await inner;
+    emit('api-done', { ms: Date.now() - started, tokens: Math.round(String(out || '').length / 4), chunks });
+    return out;
+  } catch (error) {
+    emit('api-error', { ms: Date.now() - started, status: error?.status || 0, code: error?.code || 'error' });
+    throw error;
+  }
+}
+async function translateWithProviderInner(options = {}) {
   // Rodízio de chaves: quem tem várias IAs cadastra todas; se a
   // principal estoura o limite (429 depois dos retries), a mesma
   // chamada gira pra próxima chave da lista, isolada (modelo/
@@ -1885,7 +1923,7 @@ export async function translateWithProvider(options = {}) {
       const [next, ...remaining] = reserves;
       try { return await translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
         model: next.model, endpoint: next.endpoint, projectId: next.projectId, poolIndex: next.poolIndex,
-        alternate: undefined, alternates: remaining }); }
+        _apiLogged: false, alternate: undefined, alternates: remaining }); }
       catch (e2) { if (e2 && typeof e2 === 'object' && e2.failedPoolIndex == null && next.poolIndex != null) e2.failedPoolIndex = next.poolIndex; throw e2; }
     }
   }
@@ -2245,7 +2283,7 @@ export async function verifyFixLoop(project, options = {}) {
       options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length });
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
-      try { fixed = await translateWithProvider(providerCallOptions(options, fixer, prompt)); aiCalls++; }
+      try { fixed = await translateWithProvider({ ...providerCallOptions(options, fixer, prompt), onApiEvent: e => options.onApiEvent?.({ part: item.index + 1, total: project.parts.length, ...e }) }); aiCalls++; }
       catch (err) { aiCalls++; if (err?.code === 'aborted') { abortErr = err; break; } continue; }
       fixed = unmaskLatex(fixed, part.source || '');
       if (!fixed.trim()) continue;
@@ -2356,19 +2394,24 @@ export async function automateTranslation(project, options = {}) {
       const part = parts[index];
       let lease = null;
       try {
+        const critical0 = hardPart(part.source);
+        lease = checkoutKey(critical0, scheduler.weights.get(index) || 0);
         options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo',
           start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
-          targetLanguage: options.targetLanguage || '' }); // prévia VM: página/trecho, sem chave
+          provider: lease?.entry?.provider || options.provider || '',
+          model: lease?.entry?.model || options.model || '',
+          poolIndex: lease?.entry?.poolIndex ?? null,
+          targetLanguage: options.targetLanguage || '' }); // prévia VM + log: quem trabalha, sem chave
         // Truncou (MAX_TOKENS): fatia só esta parte ao meio e tenta
         // de novo, em vez de parar o livro inteiro. 429 com chave de
         // reserva (options.alternate) gira pra ela uma vez.
-        const critical = hardPart(part.source); critical ? criticalParts++ : narrativeParts++;
-        lease = checkoutKey(critical, scheduler.weights.get(index) || 0);
+        const critical = critical0; critical ? criticalParts++ : narrativeParts++;
         const ownKey = lease?.entry || null;
         const leaseStart = Date.now();
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await translateWithProvider({ ...providerCallOptions({ ...options,
+              onApiEvent: e => options.onApiEvent?.({ part: index + 1, total: parts.length, ...e }),
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;

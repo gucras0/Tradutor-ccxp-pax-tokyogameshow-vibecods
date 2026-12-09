@@ -1,3 +1,8 @@
+## Versão 1.1.50 (09/12/2026) — ETA/log hacker/Parar/auto-referência/folgado v1
+- [x] **1.1.50:** ETA faixa ritmo real (estimando até 1ª parte), barra ponderada parada esperando com segundos, log por fetch pt/en sanitizado, etapa+prévia esperando, Parar destrava (abort race) + watchdog >180s girar chave, original referência de si mesmo desligável sem duplicar, Botão do folgado v1 molde seguro custo/teto/prévia/desfazer. / Real ETA, honest bar, per-fetch log, working Stop + watchdog, self-reference, Lazy-AI v1; field retest pending.
+- [ ] Folgado resto: descoberta segura de API desconhecida, código de barras local, glossário Mar Morto com proveniência — desenho próprio, não fingir. / Lazy-AI remainder needs its own safety design.
+- [ ] Campo Android: ETA/log/Parar/folgado no aparelho — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.49 (09/12/2026) — guia de arquivos + tutoriais + GitHub visível
 - [x] **1.1.49:** guia leve→pesado junto do upload (★ txt/md, Mar Morto, scan/teto avisados), tutoriais "como faz?" todas opções pt/en aria, estado GitHub honesto no topo (conferido neste aparelho, sem fingir sessão), ticket com @usuário. / File guide, tutorials everywhere, honest GitHub state; field retest pending.
 

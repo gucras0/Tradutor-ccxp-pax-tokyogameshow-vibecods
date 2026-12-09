@@ -17,6 +17,23 @@ export const AI_PROVIDERS = {
   vertex: { name: 'Google Vertex AI', chatUrl: 'https://console.cloud.google.com/vertex-ai', api: 'openai-compatible', endpoint: '', defaultModel: 'google/gemini-2.5-flash', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
   oracle: { name: 'Oracle Cloud Generative AI', chatUrl: 'https://cloud.oracle.com/', api: 'openai-compatible', endpoint: 'https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/20231130/actions/v1/chat/completions', defaultModel: 'meta.llama-3.3-70b-instruct', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
   qwen: { name: 'Qwen / Bailian (Alibaba)', chatUrl: 'https://modelstudio.console.alibabacloud.com/', api: 'openai-compatible', endpoint: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', defaultModel: 'qwen-plus', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  // Tencent Hunyuan (doc oficial cloud.tencent.com/document/product/1729/111007):
+  // OpenAI-compatível, Bearer, modelo do exemplo oficial. Serviço migrando
+  // p/ TokenHub: modelo novo pode pedir tencent:MODELO:CHAVE.
+  tencent: { name: 'Tencent Hunyuan', chatUrl: 'https://console.cloud.tencent.com/hunyuan/start', api: 'openai-compatible', endpoint: 'https://api.hunyuan.cloud.tencent.com/v1/chat/completions', defaultModel: 'hunyuan-turbos-latest', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  // Huawei Cloud MaaS/ModelArts (doc oficial support.huaweicloud.com
+  // model-call-maas/model-call-021, 02/12/2026): OpenAI-compatível só
+  // CN-Hong Kong (ap-southeast-1), Bearer, modelo precisa estar assinado
+  // no console; lista oficial traz glm-5.3/deepseek-v4.1-flash-1017.
+  // huawei:cn:MODELO:CHAVE usa o host da China (api.modelarts-maas.com).
+  huawei: { name: 'Huawei Cloud MaaS (ModelArts/Pangu)', chatUrl: 'https://console-intl.huaweicloud.com/modelarts/', api: 'openai-compatible', endpoint: 'https://api-ap-southeast-1.modelarts-maas.com/openai/v1/chat/completions', defaultModel: 'glm-5.3', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  // NEC Generative AI API (SaaS) (doc oficial docs.genai-api.nec-cloud.com/
+  // user-guide/development/api/genai-oai-api.html): OpenAI-compatível,
+  // bearerAuth, stream, modelo do exemplo oficial cotomi-fast-v2.0, sem
+  // function_call/logit_bias. A doc pública NÃO traz base URL: endpoint é
+  // do tenant/contrato da pessoa — nec:ENDPOINT|MODELO|CHAVE (modelo pode
+  // omitir = cotomi-fast-v2.0). Sem endpoint inventado.
+  nec: { name: 'NEC cotomi (Generative AI API SaaS)', chatUrl: 'https://docs.genai-api.nec-cloud.com/user-guide/development/api/genai-oai-api.html', api: 'openai-compatible', endpoint: '', defaultModel: 'cotomi-fast-v2.0', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
   kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' , tier: 'raw', supportsSystemPrompt: false },
   watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true, projectLabel: 'Project ID do IBM Watson (watsonx.ai)', temperature: 0.2, maxTokens: 8192 , tier: 'strong', supportsSystemPrompt: true },
   nvidia: { name: 'NVIDIA', chatUrl: 'https://build.nvidia.com/', api: 'openai-compatible', endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions', defaultModel: 'meta/llama-3.3-70b-instruct', temperature: 0.2, maxTokens: 8192 , tier: 'strong', supportsSystemPrompt: true },
@@ -64,7 +81,7 @@ export function stripProviderHint(raw=''){
   // Generative AI da OCI é segredo simples sk-... no Authorization,
   // diferente da chave IAM de par público/privado; precisa estar na
   // mesma região do modelo e de permissão IAM no compartimento.
-  const o=k.match(/^oracle:(?:([a-z]{2}-[a-z]+-\d+):)?(.+)$/i);
+  const o=k.match(/^(?:oracle|oci):(?:([a-z]{2}-[a-z]+-\d+):)?(.+)$/i); // Q-027: oci: também extrai região
   if(o)return{provider:'oracle',key:o[2].trim(),endpoint:oracleEndpoint((o[1]||'us-chicago-1').toLowerCase())};
   // Corporativos com endereço próprio da empresa da pessoa:
   // azure:RECURSO/DEPLOYMENT:CHAVE (api-key no header, deployment
@@ -88,15 +105,34 @@ export function stripProviderHint(raw=''){
   if(wp)return{provider:'watson',key:wp[2].trim(),projectId:wp[1].trim(),endpoint:watsonEndpoint('us-south')};
   const cf=k.match(/^cloudflare:([A-Za-z0-9_-]{16,}):(.+)$/i);
   if(cf)return{provider:'cloudflare',key:cf[2].trim(),projectId:cf[1].trim()};
+  // NEC SaaS: nec:ENDPOINT|MODELO|CHAVE ou nec:ENDPOINT|CHAVE (modelo
+  // padrão cotomi-fast-v2.0). Endpoint https do contrato, sem credencial
+  // na URL; nec:CHAVE sozinho não valida (validateKeys barra pedindo o
+  // endpoint) porque a doc oficial pública não publica base URL.
+  const nec=k.match(/^(?:nec|cotomi):(https:\/\/[^|\s]+)\|(?:([^|]+)\|)?(.+)$/i);
+  if(nec){let u=null;try{u=new URL(nec[1])}catch{}
+    if(u&&u.protocol==='https:'&&!u.username&&!u.password)
+      return{provider:'nec',key:nec[3].trim(),model:(nec[2]||'cotomi-fast-v2.0').trim(),endpoint:nec[1]};
+    return{provider:null,key:k};}
+  if(/^(?:nec|cotomi):https?:\/\//i.test(k))return{provider:null,key:k}; // endpoint malformado/http/credencial não vira nec sem endpoint
+  if(/^(?:nec|cotomi):/i.test(k))return{provider:'nec',key:k.replace(/^(?:nec|cotomi):/i,'').trim()};
   // Empresa desconhecida OpenAI-compatível: gateway:URL|MODELO|CHAVE
   // (modelo é obrigatório na maioria; sem ele validateKeys barra).
   // Forma antiga gateway:URL|CHAVE continua lida, mas não valida.
-  const gw=k.match(/^gateway:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?[^|\s]*)\|([^|]+)\|(.+)$/i); // http só localhost (LM Studio/vLLM, Q-020)
+  const gw=k.match(/^gateway:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/[^|\s]*)?)\|([^|]+)\|(.+)$/i); // http só localhost (LM Studio/vLLM, Q-020)
   if(gw)return{provider:'custom',key:gw[3].trim(),model:gw[2].trim(),endpoint:gw[1]};
-  const gw2=k.match(/^gateway:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?[^|\s]*)\|(.+)$/i);
+  const gw2=k.match(/^gateway:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/[^|\s]*)?)\|(.+)$/i);
   if(gw2)return{provider:'custom',key:gw2[2].trim(),endpoint:gw2[1]};
-  const cu=k.match(/^custom:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?[^|\s]*)\|([^|]+)\|(.+)$/i);
+  const cu=k.match(/^custom:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(?:\/[^|\s]*)?)\|([^|]+)\|(.+)$/i);
   if(cu)return{provider:'custom',key:cu[3].trim(),model:cu[2].trim(),endpoint:cu[1]};
+  if(/^custom:https?:\/\//i.test(k))return{provider:null,key:k}; // custom:URL malformada não vira custom sem endpoint
+  // Tencent/Huawei: tencent:[MODELO:]CHAVE, huawei:[cn:][MODELO:]CHAVE.
+  // Modelo é segmento sem espaço; chave com ':' depois dele fica inteira.
+  const tc=k.match(/^(?:tencent|hunyuan):(?:([a-z0-9][\w.-]*):)?(.+)$/i);
+  if(tc&&!/^https?:$/i.test(tc[1]||''))return{provider:'tencent',key:tc[2].trim(),...(tc[1]?{model:tc[1]}:{})};
+  const hw=k.match(/^(?:huawei|modelarts|maas):(?:(cn):)?(?:([a-z0-9][\w.-]*):)?(.+)$/i);
+  if(hw)return{provider:'huawei',key:hw[3].trim(),...(hw[2]?{model:hw[2]}:{}),
+    ...(hw[1]?{endpoint:'https://api.modelarts-maas.com/openai/v1/chat/completions'}:{})};
   const m=k.match(/^(gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|cloudflare|huggingface|watson|watsonx|qwen|bailian|dashscope|alibaba|oci|ollama|custom):(.+)$/i);
   const alias={watsonx:'watson',bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle',openai:'chatgpt'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }

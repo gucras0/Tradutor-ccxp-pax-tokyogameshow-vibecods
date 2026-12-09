@@ -50,7 +50,7 @@ const basicoSrc = readFileSync('assets/basico.js', 'utf8');
 const index = readFileSync('index.html', 'utf8');
 assert.match(basicoSrc, /juramentada marcada, termo exato depende do glossário/);
 assert.match(basicoSrc, /confirm\(msg\)/);
-assert.match(basicoSrc, /esperando a sua IA há/);
+assert.match(readFileSync('assets/terminal.js','utf8'), /esperando a sua IA há/); // 1.1.50 heartbeat bilíngue no terminal
 assert.ok(index.includes('accent-color:#2ea043'), 'barra de progresso visível');
 assert.ok(index.includes('#parar{display:none}'), 'um botão de parar só');
 assert.ok(index.includes('<summary>Dúvida?</summary>'), 'texto casa com o dicionário');

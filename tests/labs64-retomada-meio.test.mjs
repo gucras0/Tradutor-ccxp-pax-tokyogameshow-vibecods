@@ -51,7 +51,7 @@ assert.equal(info.parts, project.parts.length);
 // heartbeat de espera e fase de conferência sem zerar a barra.
 const src = fs.readFileSync('assets/basico.js', 'utf8');
 assert.ok(src.includes("'partes'"), 'partes gravadas em registro próprio leve');
-assert.ok(src.includes('esperando a sua IA há'), 'heartbeat diz há quanto tempo espera');
+assert.ok(fs.readFileSync('assets/terminal.js','utf8').includes('esperando a sua IA há'), 'heartbeat diz há quanto tempo espera');
 const apiSrc = fs.readFileSync('assets/api.js', 'utf8');
 assert.ok(apiSrc.includes("phase: 'auditando'"), 'fase de conferência anunciada');
 console.log('labs64: para no meio não trava o resto, retomar na mesma sessão chama só o pendente');

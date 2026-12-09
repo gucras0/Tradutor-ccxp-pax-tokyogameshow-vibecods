@@ -230,3 +230,4 @@ from the real state of 1.1.41, AGPL 1.1.44, FSF/GNU 1.1.45,
 SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47, ticket+recorder 1.1.48.*
 
 - **1.1.49:** lightest-to-heaviest file guide + tutorials on every option (accessibility) + honest visible GitHub state. Android retest pending.
+- **1.1.50:** real ETA, honest bar, per-fetch hacker log, working Stop + watchdog, self-reference, Lazy-AI button v1 (safe template). Android retest pending.

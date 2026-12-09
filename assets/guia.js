@@ -1,4 +1,4 @@
-// 1.1.49: guia de arquivos + tutoriais "como faz?" em todas as opções
+// 1.1.50: guia de arquivos + tutoriais "como faz?" em todas as opções
 // (acessibilidade) + estado GitHub visível e honesto. Tutoriais pt/en;
 // outras línguas caem em inglês por enquanto (declarado na tela e no
 // diário — tradução total volta no fechamento, ritual do projeto).
@@ -53,8 +53,14 @@ export const TUTORIALS = [
     pt: ['Modo Missão (no Avançado): nada gravado no aparelho, só memória da aba.', 'Fechar/matar a aba perde o não baixado — baixe o parcial sempre que der.', 'Destruição forense apaga guardado/chaves/caches deste app e recarrega limpo.'],
     en: ['Mission Mode (in Advanced): nothing stored on the device, tab memory only.', 'Closing/killing the tab loses anything not downloaded — download partials often.', 'Forensic destruction clears this app\u2019s saved data/keys/caches and reloads clean.'] },
   { id: 'ticket', anchor: 'relatar-problema',
-    pt: ['Deu defeito? Relatar problema monta o ticket sem chave e sem livro.', 'Você lê a prévia, edita e envia em 1 clique pro GitHub.', 'Sem conta: crie grátis com login do Google, ou copie o ticket.'],
+    pt: ['Deu defeito? Contribua doando tokens e submetendo tickets: monta o ticket sem chave e sem livro.', 'Você lê a prévia, edita e envia em 1 clique pro GitHub.', 'Sem conta: crie grátis com login do Google, ou copie o ticket.'],
     en: ['Something broke? Report a problem builds the ticket with no key and no book.', 'You read the preview, edit, and send in 1 click to GitHub.', 'No account: create one free with Google sign-in, or copy the ticket.'] },
+  { id: 'folgado', anchor: 'botao-folgado',
+    pt: ['Botão do folgado da IA: cola quantas chaves quiser (20+, NEC, IBM, desconhecida via gateway:URL|MODELO|CHAVE).', 'Sua IA monta textos/ordem/tema/glossário num molde seguro — código executável nunca; custo dito antes, teto de chamadas, prévia e desfazer.', 'Mar Morto: transcrição leve + juramentado + [lacuna]. Boleto: confira número/código antes de mandar texto pra IA.'],
+    en: ['Lazy-AI button: paste as many keys as you want (20+, NEC, IBM, unknown via gateway:URL|MODEL|KEY).', 'Your AI sets up texts/order/theme/glossary in a safe template — never executable code; cost stated first, call cap, preview and undo.', 'Dead Sea: light transcription + sworn + [lacuna]. Bill: check numbers/barcode before sending text to an AI.'] },
+  { id: 'log-eta', anchor: 'progresso',
+    pt: ['A barra só anda com parte pronta (peso = tamanho da parte); esperando IA ela para e mostra os segundos.', 'ETA sai do ritmo real depois da 1ª parte pronta — antes disso, "estimando".', 'O log mostra cada chamada: provedor/modelo/chave, TTFT, streaming, 429, tempo. Sem chave e sem texto do livro; dá pra copiar.'],
+    en: ['The bar only moves with finished parts (weight = part size); waiting for the AI it holds and shows the seconds.', 'ETA comes from the real pace after the first finished part — before that, "estimating".', 'The log shows each call: provider/model/key, TTFT, streaming, 429, timing. No key, no book text; you can copy it.'] },
   { id: 'musica', anchor: 'musica',
     pt: ['Música da banda Rubik\u2019s Cube Human Rights de fundo.', 'Toque pra ligar/desligar; desligada não carrega o YouTube.'],
     en: ['Rubik\u2019s Cube Human Rights band music in the background.', 'Tap to turn on/off; off loads no YouTube at all.'] },
@@ -134,7 +140,7 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
   if (entrar) entrar.after(bar); else document.querySelector('h1')?.before(bar);
   let clickedLogin = false;
   try { clickedLogin = localStorage.getItem('tradutor-github-entrou') === '1'; } catch {}
-  entrar?.addEventListener('click', () => { clickedLogin = true;
+  document.addEventListener('tradutor-github-entrou', () => { clickedLogin = true;
     if (!missionOn()) try { localStorage.setItem('tradutor-github-entrou', '1'); } catch {}
     rerender(); });
   renderers.push(lang => {

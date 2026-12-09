@@ -1,4 +1,4 @@
-// 1.1.49 — R-001..R-005 (IA convidada, resposta JSON ao roadmap).
+// 1.1.50 — R-001..R-005 (IA convidada, resposta JSON ao roadmap).
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { clusterTelemetry, telemetryPanelText, missionBlocksWrite,
@@ -43,7 +43,7 @@ const mkStorage = init => { const m = new Map(Object.entries(init)); return {
 const local = mkStorage({ 'tradutor-chaves-salvas': 'x', 'tradutor-idioma': 'pt', 'sala-de-agentes': 'fica' });
 const session = mkStorage({ 'tradutor-temp': 'x', 'outro': 'fica' });
 const deletedDbs = [];
-const caches = new Map([['tradutor-livros-rpg-1.1.49', 1], ['tradutor-runtime-1.1.49', 1], ['sala-cache', 1]]);
+const caches = new Map([['tradutor-livros-rpg-1.1.50', 1], ['tradutor-runtime-1.1.50', 1], ['sala-cache', 1]]);
 const done = await forensicClear({ local, session,
   deleteDb: async n => deletedDbs.push(n),
   cacheStorage: { keys: async () => [...caches.keys()], delete: async k => caches.delete(k) } });

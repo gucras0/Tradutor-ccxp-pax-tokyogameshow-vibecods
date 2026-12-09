@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.49';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.50';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -222,7 +222,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.49');
+  const { parseInterop } = await import('./interop.js?v=1.1.50');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -306,7 +306,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
         const from = Math.max(1, totalPages - 39);
         const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
         onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
-        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.49')).ocrScannedPdfPages;
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.50')).ocrScannedPdfPages;
         const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
           onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
             p.total ? p.index / p.total : 0) });
@@ -328,6 +328,16 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
     await new Promise(r => setTimeout(r, 0)); // respiro: tela não congela
   }
   return collector.finish();
+}
+// 1.1.50: original como referência de si mesmo — termos do glossário/
+// léxico do próprio arquivo (procedência marcada), reusando as páginas
+// já extraídas: nenhuma cópia nova guardada, nenhum arquivo duplicado.
+// Referência explícita da pessoa continua mandando (merge põe ela antes).
+export function selfReferenceTerms(api, pages = [], filename = '') {
+  const collector = glossaryCollector(api, { filename });
+  for (const page of pages) collector.push(String(page || '') + '\n');
+  return collector.finish().map(t => ({ ...t,
+    source: 'auto-referencia-original' + (t.source ? ' · ' + t.source : '') }));
 }
 export function estimateTokens(chars = 0, languages = 1) {
   const per = [Math.round(chars / 4 * 1.8), Math.round(chars / 3 * 2.4)];
@@ -480,7 +490,7 @@ export function createPdfPreviewRenderer(file, { maxSide = 1200, loadPdfJsFn = n
   // resolver compartilham UM documento/URL (antes abriam dois e a 1ª
   // blob: vazava). Falha limpa a memo p/ próxima tentativa reler.
   const open = () => (openPromise ??= (async () => {
-    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.49')).loadPdfJs;
+    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.50')).loadPdfJs;
     const pdfjs = await loadPdfJs();
     if (typeof Blob !== 'undefined' && file instanceof Blob && URL.createObjectURL) {
       url = URL.createObjectURL(file);
@@ -542,7 +552,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
  onStage('Estação Espacial: motor local neste aparelho',20,
   `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
- if(!fn){const m=await import('./local-ia.js?v=1.1.49');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.50');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
@@ -569,7 +579,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   let ocrPages = [];
   if (scanned.length && ocrLocal) {
     onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
-    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.49');
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.50');
     const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
       { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
     doc.pages = merged.pages; ocrPages = merged.ocrPages;
@@ -606,9 +616,12 @@ export async function translateBasic(api, { book, training, key, keys, language,
     // Pipeline por viewport: página em foco traduz primeiro (+vizinhas).
     focusPart: focusPage ? (project.parts.findIndex(p => focusPage >= p.start && focusPage <= p.end) + 1 || undefined) : undefined,
     translationCache: hooks.translationCache,
+    onApiEvent: e => hooks.onEvent?.({ type: 'api', ...e, language }),
     onToken: e => { livePreview(onStage, totalPages)(e);
+      hooks.onEvent?.({ type: 'token', ...e, language });
       hooks.onPreview?.({ type: 'token', ...e, language, project }); },
     onProgress: p => {
+      hooks.onEvent?.({ type: 'progress', ...p, language });
       if (p.status === 'traduzindo') hooks.onPreview?.({ type: 'start', ...p, language, project });
       if (p.status === 'conferida' || p.status === 'com problema')
         hooks.onPreview?.({ type: 'done', ...p, language, project });
@@ -1114,9 +1127,42 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.49').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.50').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   let missionOn = false, forensicBypass = false; // R-005: padrão desligado
+  // 1.1.50: terminal hacker + ETA/barra honesta + folgado (módulo à parte)
+  let term = null, logBox = null, tracker = null, folgadoUndo = null;
+  let lastProgressAt = Date.now();
+  const uiLangNow = () => document.documentElement.lang || localStorage.getItem('tradutor-idioma') || 'pt';
+  const auditLogged = new Set(), streamLogged = new Map(), dispatchInfo = new Map(), watchdogLogged = new Set();
+  const feedEvent = (e, jobId) => {
+    if (!term || !tracker || !e) return;
+    lastProgressAt = Date.now();
+    if (e.type === 'api') { logBox?.log(e.kind, e); return; }
+    if (e.type === 'token') {
+      const ttft = tracker.token(jobId, e.part);
+      if (ttft != null) logBox?.log('ttft', { part: e.part, total: e.total, ms: ttft, provider: e.provider, model: e.model });
+      const k = jobId + '|' + e.part, now = Date.now();
+      if (now - (streamLogged.get(k) || 0) >= 4000) { streamLogged.set(k, now);
+        logBox?.log('stream', { part: e.part, total: e.total, tokens: Math.round(String(e.text || '').length / 4), poolIndex: e.poolIndex }); }
+      return;
+    }
+    if (e.phase === 'esperando-limite') { logBox?.log('wait-limit', e); return; }
+    if (e.phase === 'auditando' || e.phase === 'sem-correcao') {
+      if (!auditLogged.has(jobId)) { auditLogged.add(jobId); logBox?.log('audit', {}); } return; }
+    if (e.phase === 'loop' && !e.status) { logBox?.log('repair', { part: e.part, total: e.total, issues: e.issues }); return; }
+    if (e.status === 'traduzindo') {
+      tracker.setJob(jobId, { label: e.language || '', total: e.total });
+      tracker.startPart(jobId, e.part);
+      dispatchInfo.set(jobId + '|' + e.part, { provider: e.provider, model: e.model, poolIndex: e.poolIndex });
+      logBox?.log('dispatch', { part: e.part, total: e.total, provider: e.provider, model: e.model, poolIndex: e.poolIndex, label: e.language });
+    } else if (e.status === 'conferida' || e.status === 'com problema') {
+      const ms = tracker.donePart(jobId, e.part);
+      logBox?.log('done', { part: e.part, total: e.total, ms, provider: e.provider, model: e.model, poolIndex: e.poolIndex });
+      logBox?.log(e.status === 'conferida' ? 'qa-ok' : 'qa-problem',
+        { part: e.part, total: e.total, issues: Array.isArray(e.issues) ? e.issues.length : e.issues });
+    }
+  };
   let lastTicketData = null; // 1.1.48: métricas/hashes p/ ticket (sem chave/texto)
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
@@ -1187,7 +1233,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1.49');
+      const api = await import('./api.js?v=1.1.50');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -1372,7 +1418,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.49');
+    const mod = await import('./multilingue.js?v=1.1.50');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -1410,7 +1456,7 @@ if (typeof document !== 'undefined') {
   $('rapido').addEventListener('change', () => { updateEstimate(); saveSoon(); });
   $('juramentado').addEventListener('change', saveSoon);
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.49').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.50').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2) })).catch(() => {});
   });
@@ -1568,6 +1614,109 @@ if (typeof document !== 'undefined') {
     $('salvar-chaves').checked = true; // restaurada = salvar ligado (Q-009)
     refresh();
   }
+
+  // 1.1.50: monta log hacker/ETA + Botão do folgado (antes da guia,
+  // p/ o tutorial do folgado ancorar no botão).
+  import('./terminal.js?v=1.1.50').then(m => {
+    term = m; tracker = m.createTracker();
+    logBox = m.mountLogBox({ getLang: uiLangNow });
+    (() => { const adv = $('avancado'); if (!adv || $('auto-referencia')) return;
+      const label = document.createElement('label'); label.className = 'check';
+      const box = document.createElement('input'); box.type = 'checkbox'; box.id = 'auto-referencia';
+      box.checked = localStorage.getItem('tradutor-auto-ref') !== 'off';
+      const text = document.createElement('span');
+      const paint = () => { text.textContent = m.termLang(uiLangNow()) === 'en'
+        ? ' Original as its own reference (its glossary/lexicon terms, provenance marked)'
+        : ' Original como referência de si mesmo (termos do glossário/léxico dele, procedência marcada)'; };
+      label.append(box, text); adv.append(label); paint();
+      new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      box.addEventListener('change', () => { if (!missionOn)
+        localStorage.setItem('tradutor-auto-ref', box.checked ? 'on' : 'off'); });
+    })();
+    const sectionsById = () => {
+      const main = document.querySelector('main');
+      const bolhas = [...main.querySelectorAll(':scope > section.bolha')];
+      const map = { arquivo: bolhas[0], referencia: $('carga-bloco'),
+        chave: bolhas.find(b => b.querySelector('#chave')),
+        lingua: bolhas.find(b => b.querySelector('#lingua')), traduzir: $('traduzir') };
+      return map;
+    };
+    const applyPlan = (plan, persist = true) => {
+      const map = sectionsById(), main = document.querySelector('main');
+      if (!folgadoUndo) folgadoUndo = { order: [...main.children],
+        bg: document.body.style.background, h1: document.querySelector('h1')?.style.color || '',
+        btn: $('traduzir').style.background, greeting: $('assistente').textContent,
+        glossaryLen: savedGlossary.length };
+      const theme = m.FOLGADO_THEMES[plan.theme] || m.FOLGADO_THEMES.verde;
+      document.body.style.background = theme.bg;
+      const h1 = document.querySelector('h1'); if (h1) h1.style.color = theme.accent;
+      $('traduzir').style.background = theme.button;
+      const anchor = $('retomar');
+      for (const id of plan.order) if (map[id]) main.insertBefore(map[id], anchor);
+      if (plan.greeting) say(plan.greeting);
+      let help = $('folgado-help');
+      if (plan.help) { if (!help) { help = document.createElement('p');
+          help.id = 'folgado-help'; help.className = 'bolha nota';
+          $('folgado-painel')?.after(help); }
+        help.textContent = (plan.title ? plan.title + ' — ' : '') + plan.help; }
+      for (const g of plan.glossary)
+        if (!savedGlossary.some(t => t.original.toLowerCase() === g.original.toLowerCase()))
+          savedGlossary.push({ ...g, source: 'folgado-sugerido' });
+      if (persist && !missionOn) try { localStorage.setItem('tradutor-folgado', JSON.stringify(plan)); } catch {}
+    };
+    m.mountFolgado({ say, getLang: uiLangNow,
+      log: (k, d) => logBox?.log(k, d),
+      keyCount: () => allKeyRaws().filter(k => k.trim()).length,
+      addKeys: list => { let added = 0;
+        for (const k of list) { if (allKeyRaws().includes(k)) continue;
+          if (!$('chave').value.trim()) { $('chave').value = k;
+            paintKeyCompany($('chave'), $('chave-empresa')); }
+          else addKeyRow(k, false);
+          added++; }
+        persistKeys(); updateEstimate(); refresh(); return added; },
+      costLine: lang => { const en = lang === 'en';
+        const first = collectKeys(allKeyRaws())[0];
+        const price = first ? priceFor(first.provider, first.model) : null;
+        const base = en ? `1 setup call ≈ ${m.FOLGADO_TOKENS[0]}–${m.FOLGADO_TOKENS[1]} tokens on your key`
+          : `1 chamada de montagem ≈ ${m.FOLGADO_TOKENS[0]}–${m.FOLGADO_TOKENS[1]} tokens na sua chave`;
+        return price ? base + ` ≈ ${formatMoney(m.FOLGADO_TOKENS[0] / 1e6 * price.inputPer1M, price.currency)}–${formatMoney(m.FOLGADO_TOKENS[1] / 1e6 * price.outputPer1M, price.currency)} (${price.provider}:${price.model}, ${en ? 'dated table, may differ' : 'tabela datada, pode diferir'}).`
+          : base + (en ? '; money price unknown for this key/model — tokens only, never guessed.'
+            : '; preço em dinheiro desconhecido pra essa chave/modelo — só tokens, nunca chutado.'); },
+      buildPlan: async ({ goal, cap, lang }) => {
+        const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
+        const problem = validateKeys(keys);
+        if (problem) throw new Error(problem);
+        const api = await import('./api.js?v=1.1.50');
+        const opts = keyOptions(keys);
+        const prompt = m.folgadoPrompt({ lang, goal, language: $('lingua').value });
+        for (let attempt = 0; attempt < cap; attempt++) {
+          const reply = await api.translateWithProvider({ provider: opts.provider,
+            apiKey: opts.apiKey, endpoint: opts.endpoint, model: opts.model,
+            projectId: opts.projectId, alternates: opts.alternates, prompt,
+            maxTokens: 900, temperature: 0.2,
+            onApiEvent: e => logBox?.log(e.kind, e) });
+          const plan = m.parseFolgadoPlan(reply);
+          if (plan) return plan;
+        }
+        return null;
+      },
+      applyPlan,
+      undoPlan: () => { if (!folgadoUndo) return false;
+        const main = document.querySelector('main');
+        for (const el of folgadoUndo.order) main.append(el);
+        document.body.style.background = folgadoUndo.bg;
+        const h1 = document.querySelector('h1'); if (h1) h1.style.color = folgadoUndo.h1;
+        $('traduzir').style.background = folgadoUndo.btn;
+        say(folgadoUndo.greeting);
+        savedGlossary = savedGlossary.slice(0, folgadoUndo.glossaryLen);
+        $('folgado-help')?.remove();
+        folgadoUndo = null;
+        try { localStorage.removeItem('tradutor-folgado'); } catch {}
+        return true; },
+    });
+    try { const saved = !missionOn && localStorage.getItem('tradutor-folgado');
+      if (saved) { const plan = m.parseFolgadoPlan(saved); if (plan) applyPlan(plan, false); } } catch {}
+  }).catch(() => {});
   const langSlug = s => String(s || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'lingua';
   const flattenOuts = (list, multi) => list.flatMap(o => [o, ...(o.extras || []).map(e =>
     ({ ...e, name: multi && o.lang ? e.name.replace(/(\.[^.]+)$/, '-' + langSlug(o.lang) + '$1') : e.name }))]);
@@ -1620,6 +1769,7 @@ if (typeof document !== 'undefined') {
     const region = document.createElement('div'); region.id = 'previa-regiao'; region.hidden = true;
     pageWrap.append(canvas, region);
     const note = document.createElement('p'); note.className = 'nota';
+    note.id = 'previa-estado';
     note.textContent = 'sem streaming: aparece quando a parte chega';
     const panesBox = document.createElement('div');
     panesBox.setAttribute('aria-live', 'off'); // sem spam no leitor de tela
@@ -1636,6 +1786,14 @@ if (typeof document !== 'undefined') {
     body.hidden = !toggle.checked;
     const paint = () => {
       frame.hidden = false;
+      const en = !String(document.documentElement.lang || 'pt').toLowerCase().startsWith('pt');
+      const active0 = panes.filter(x => x.status === 'traduzindo');
+      note.textContent = active0.some(x => x.streamed)
+        ? (en ? 'streaming live from your AI' : 'streaming ao vivo da sua IA')
+        : active0.length
+          ? (en ? 'waiting for your AI — no streaming on this call yet; the part appears when it arrives'
+                : 'esperando a sua IA — sem streaming nesta chamada ainda; a parte aparece quando chegar')
+          : (en ? 'preview: page + parts as they arrive' : 'prévia: página + partes conforme chegam');
       if (!enabled()) return;
       panesBox.replaceChildren();
       for (const pane of panes) {
@@ -1701,6 +1859,7 @@ if (typeof document !== 'undefined') {
               interactive_done: parts.slice(0, 2).filter(x => x.translation).length,
               lpt_pending: parts.filter(x => !x.translation).length,
               hedged_runs: pr?.metrics?.hedges || 0 } }); } catch {} },
+      showWaiting() { frame.hidden = false; panes = []; paint(); },
       finish(stopped) { if (stopped) panes = previewReduce(panes, { type: 'stop' });
         paint(); renderer?.close(); renderer = null; }
     };
@@ -1770,22 +1929,51 @@ if (typeof document !== 'undefined') {
   const recordingOn = () => localStorage.getItem('tradutor-gravar-sessao') === 'on';
   const recorder = createSessionRecorder({ storage: localStorage,
     persist: () => !missionOn && recordingOn() });
-  if (recordingOn()) recorder.record({ type: 'open', label: 'v1.1.49' });
+  if (recordingOn()) recorder.record({ type: 'open', label: 'v1.1.50' });
   const heatmap = createHeatmap({ storage: localStorage,
     persist: () => !missionOn && recordingOn() });
   document.addEventListener('click', e => {
     if (!recordingOn()) return;
     heatmap.hit(e.clientX / Math.max(1, innerWidth), e.clientY / Math.max(1, innerHeight));
   }, true);
-  // Entrar no GitHub no topo (conta grátis com Google; tutorial linkado).
-  (() => { const a = document.createElement('a'); a.id = 'entrar-github';
-    a.href = 'https://github.com/login'; a.target = '_blank'; a.rel = 'noopener';
-    a.textContent = 'Entrar no GitHub'; a.className = 'mini';
-    a.style.cssText = 'float:right;color:#7ee787;text-decoration:none';
-    a.title = 'Sem conta? Cria grátis com login do Google — tutorial no Relatar problema';
+  // Entrar no GitHub: modal pequeno no meio, com fechar. GitHub
+  // bloqueia iframe (X-Frame-Options) — login embutido é impossível
+  // sem fingir; modal explica, abre nova aba, estado fica aqui.
+  (() => { const a = document.createElement('button'); a.id = 'entrar-github';
+    a.type = 'button'; a.className = 'mini';
+    a.style.cssText = 'float:right;color:#7ee787';
+    const dlg = document.createElement('dialog'); dlg.id = 'github-login-dialog';
+    dlg.style.cssText = 'max-width:420px;width:92vw;max-height:88vh;overflow:auto;border-radius:14px;margin:auto';
+    const h = document.createElement('h2');
+    const body = document.createElement('p'); body.className = 'nota';
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'mini';
+    open.id = 'github-login-abrir';
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'mini';
+    close.id = 'github-login-fechar';
+    row.append(open, close); dlg.append(h, body, row); document.body.append(dlg);
+    const paint = () => { const en = term?.termLang(uiLangNow()) === 'en' ||
+        !String(uiLangNow()).toLowerCase().startsWith('pt');
+      a.textContent = en ? 'Sign in to GitHub' : 'Entrar no GitHub';
+      h.textContent = a.textContent;
+      body.textContent = en
+        ? 'GitHub blocks embedding its login page here (X-Frame-Options), so it opens in a new tab. This site stays exactly as it is — sign in there (free account with Google works), come back to this tab, and close this box.'
+        : 'O GitHub bloqueia embutir a página de login aqui dentro (X-Frame-Options), então ela abre em nova aba. Este site fica do jeitinho que está — entra lá (conta grátis com Google serve), volta pra esta aba e fecha esta caixinha.';
+      open.textContent = en ? 'Open GitHub in a new tab' : 'Abrir GitHub em nova aba';
+      close.textContent = en ? 'Close' : 'Fechar'; };
+    paint();
+    new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    a.addEventListener('click', () => { paint(); dlg.showModal(); });
+    open.addEventListener('click', () => {
+      if (!missionOn) try { localStorage.setItem('tradutor-github-entrou', '1'); } catch {}
+      document.dispatchEvent(new CustomEvent('tradutor-github-entrou'));
+      window.open('https://github.com/login', '_blank', 'noopener'); });
+    close.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     document.querySelector('h1')?.before(a); })();
   let guia = null;
-  import('./guia.js?v=1.1.49').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
+  import('./guia.js?v=1.1.50').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
   document.addEventListener('click', e => {
     if (!recordingOn()) return;
     const el = e.target.closest?.('button,a,summary,label,input,select');
@@ -1812,10 +2000,23 @@ if (typeof document !== 'undefined') {
         if (!missionOn) localStorage.setItem('tradutor-gravar-sessao', box.checked ? 'on' : 'off');
         if (!box.checked) recorder.clear(); }); }
     const dlg = document.createElement('dialog'); dlg.id = 'ticket-dialog';
-    dlg.style.cssText = 'max-width:560px;width:92vw;border-radius:14px';
-    const h = document.createElement('h2'); h.textContent = 'Relatar problema';
+    dlg.style.cssText = 'max-width:560px;width:92vw;max-height:88vh;overflow:auto;border-radius:14px;margin:auto';
+    const h = document.createElement('h2');
+    const xBtn = document.createElement('button'); xBtn.type = 'button';
+    xBtn.id = 'ticket-fechar-x'; xBtn.className = 'mini';
+    xBtn.style.cssText = 'float:right'; xBtn.textContent = '✕';
+    xBtn.setAttribute('aria-label', 'Fechar / Close');
+    xBtn.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     const intro = document.createElement('p'); intro.className = 'nota';
-    intro.textContent = 'Conta com suas palavras. O ticket vai sem chave e sem texto do livro — você lê tudo antes de enviar.';
+    const paintTicket = () => { const en = !String(uiLangNow()).toLowerCase().startsWith('pt');
+      h.textContent = en ? 'Contribute by donating tokens and submitting tickets'
+        : 'Contribua doando tokens e submetendo tickets';
+      intro.textContent = en
+        ? 'Tell it in your words. The ticket carries no key and no book text — you read everything first. Sending opens GitHub in a new tab (it blocks embedding); this box and the site stay as they are — close to return.'
+        : 'Conta com suas palavras. O ticket vai sem chave e sem texto do livro — você lê tudo antes de enviar. Enviar abre o GitHub em nova aba (ele bloqueia embutir); esta caixinha e o site ficam como estão — fecha pra voltar.'; };
+    paintTicket();
+    new MutationObserver(paintTicket).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
     const fields = {};
     for (const [key, labelText] of [['tried', 'O que você tentou fazer?'],
       ['happened', 'O que aconteceu?'], ['expected', 'O que era pra acontecer?']]) {
@@ -1848,10 +2049,10 @@ if (typeof document !== 'undefined') {
       const max = Math.max(1, ...g);
       g.forEach((v, i) => { ctx.fillStyle = `rgba(244,197,66,${v / max})`;
         ctx.fillRect((i % HEAT_COLS) * 24, Math.floor(i / HEAT_COLS) * 24, 23, 23); }); };
-    dlg.prepend(h, intro); dlg.append(prevLab, heatCanvas, tutorial, row);
+    dlg.prepend(xBtn, h, intro); dlg.append(prevLab, heatCanvas, tutorial, row);
     document.body.append(dlg);
     let previewed = false;
-    const build = () => buildTicket({ version: '1.1.49',
+    const build = () => buildTicket({ version: '1.1.50',
       browser: navigator.userAgent, stage: $('etapa')?.textContent || '',
       error: $('erro')?.textContent || '', tried: fields.tried.value,
       happened: fields.happened.value, expected: fields.expected.value,
@@ -1880,8 +2081,13 @@ if (typeof document !== 'undefined') {
     for (const [id, where] of [['relatar-problema', 'footer'],
       ['relatar-problema-erro', 'erro']]) {
       const btn = document.createElement('button'); btn.type = 'button';
-      btn.id = id; btn.className = 'mini'; btn.textContent = 'Relatar problema';
-      btn.setAttribute('aria-label', 'Relatar problema no GitHub');
+      btn.id = id; btn.className = 'mini';
+      const paintBtn = () => { btn.textContent = !String(uiLangNow()).toLowerCase().startsWith('pt')
+        ? 'Contribute by donating tokens and submitting tickets'
+        : 'Contribua doando tokens e submetendo tickets';
+        btn.setAttribute('aria-label', btn.textContent); };
+      paintBtn();
+      new MutationObserver(paintBtn).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
       btn.addEventListener('click', openDialog);
       if (where === 'footer') document.querySelector('footer')?.append('·', btn);
       else $('erro')?.after(btn); }
@@ -1901,7 +2107,7 @@ if (typeof document !== 'undefined') {
           localStorage.setItem('tradutor-gravar-sessao', on ? 'on' : 'off');
         const box = $('gravar-sessao'); if (box) box.checked = on;
         if (!on) { recorder.clear(); heatmap.clear(); }
-        else recorder.record({ type: 'open', label: 'v1.1.49' });
+        else recorder.record({ type: 'open', label: 'v1.1.50' });
         ask.remove(); };
       yes.addEventListener('click', () => choose(true));
       no.addEventListener('click', () => choose(false)); }
@@ -1952,20 +2158,25 @@ if (typeof document !== 'undefined') {
     if (autoDownload) link.click();
     return outs;
   };
-  $('parar').addEventListener('click', async () => {
+  // Parar destrava a tela NA HORA (campo 524s): aborta fetch/SSE,
+  // checkpoint guardado, UI livre mesmo se a chamada abandonada demorar
+  // a morrer. finally da rodada antiga não clobbera rodada nova.
+  const stopNow = async () => {
     controller?.abort();
-    await persistParts(true);
-    const info = savedInfoNow();
-    $('etapa').textContent = 'Parado.';
-    say('Parei. ' + (resumeLine(info) || 'Traduzir retoma sem regastar o pronto.'));
-  });
+    logBox?.log('stopped', {});
+    running = false;
+    $('traduzir').disabled = false;
+    $('traduzir').textContent = 'Traduzir';
+    $('parar').style.display = 'none';
+    $('etapa').textContent = term?.termLang(uiLangNow()) === 'en' ? 'Stopped.' : 'Parado.';
+    await Promise.race([persistParts(true), new Promise(r => setTimeout(r, 2000))]);
+    paintRetomar();
+    say((term?.termLang(uiLangNow()) === 'en' ? 'Stopped, nothing lost. ' : 'Parei sem perder nada. ') +
+      (resumeLine(savedInfoNow()) || ''));
+  };
+  $('parar').addEventListener('click', stopNow);
   $('traduzir').addEventListener('click', async () => {
-    if (running) { // clicar de novo PARA, nunca recomeça nem apaga
-      controller?.abort();
-      await persistParts(true);
-      say('Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'O pronto está guardado.'));
-      return;
-    }
+    if (running) { await stopNow(); return; } // clicar de novo PARA, nunca recomeça
     if ($('varias').checked && !catalog) await loadCatalog();
     const files = [...bookFiles], book = files[0];
     const languages = chosenLanguages();
@@ -1991,38 +2202,70 @@ if (typeof document !== 'undefined') {
     running = true;
     $('traduzir').disabled = false;
     $('traduzir').textContent = '⏸ Parar — o pronto fica guardado';
+    $('parar').style.display = 'block';
+    $('parar').textContent = term?.termLang(uiLangNow()) === 'en' ? '⏸ Stop now — finished parts are saved' : '⏸ Parar agora — o pronto fica guardado';
     const guardado = savedInfoNow();
     if (guardado.parts) say(resumeLine(guardado));
     $('baixar').className = '';
     $('progresso').className = 'bolha on';
     controller = new AbortController();
-    const logLines = [];
+    const myController = controller;
+    tracker?.reset(); auditLogged.clear(); streamLogged.clear(); dispatchInfo.clear(); watchdogLogged.clear();
+    logBox?.clear(); preview.showWaiting();
     const startedAt = Date.now();
     const estTotal = estimateBreakdown(
       files.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 })), languages.length).total;
-    let jobIndex = 0, jobTotal = 1, previewShown = false, loadedApi = null, lastProgressAt = Date.now();
+    let jobIndex = 0, jobTotal = 1, previewShown = false, loadedApi = null, barMax = 0, lastStage = '';
+    lastProgressAt = Date.now();
+    const paintEta = (waited = 0) => {
+      if (!term || !tracker) return;
+      const lang = uiLangNow(), L = term.STR[term.termLang(lang)];
+      const snap = tracker.global();
+      const label = snap.total ? L.progress(barMax, snap.done, snap.total)
+        : L.progressNoParts(barMax);
+      logBox?.setProgress(label + (waited >= 5 ? ' · ' + L.waitingAi(waited) : '') +
+        (snap.inflight ? ' · ' + L.keysFlying(snap.inflight) : ''));
+      const live = liveEta({ startedAt, pct: barMax, totalTokens: estTotal });
+      logBox?.setEta(term.etaText(lang, snap) + ' · ' + L.elapsed(term.fmtDur(live.elapsed)) +
+        (estTotal[1] ? ' · ' + L.spent(faixa(live.spent), faixa(live.remaining)) : ''));
+    };
     const heartbeat = setInterval(() => { const waited = Math.round((Date.now() - lastProgressAt) / 1000);
-      if (running && waited >= 20) { const msg = missionOn ? `Traduzindo… esperando a sua IA há ${waited}s. Modo Missão: nada em disco — se a aba morrer, perde o não baixado; baixa o parcial quando der.` : `Traduzindo… esperando a sua IA há ${waited}s. Não travou: parte pronta está guardada; se a aba dormir ou você parar, Retomar continua daqui.`;
-        say(msg); $('detalhe').textContent = (logLines.slice(-5).join('\n') + '\n> ' + msg).trim(); } }, 5000);
+      if (!running || waited < 5) return;
+      paintEta(waited); // barra NÃO avança no timer: só o relógio de espera
+      if (waited >= 10) logBox?.log('waiting', { seconds: waited });
+      for (const ip of tracker?.inflightParts() || []) {
+        const secs = Math.round((Date.now() - ip.startedAt) / 1000), k = ip.jobId + '|' + ip.part;
+        if (secs > 180 && !watchdogLogged.has(k)) { watchdogLogged.add(k);
+          logBox?.log('watchdog', { part: ip.part, total: ip.total, seconds: secs, ...dispatchInfo.get(k) });
+          $('parar').style.display = 'block';
+          say(term?.termLang(uiLangNow()) === 'en'
+            ? `Part ${ip.part} waiting ${secs}s — tap Stop now, then Resume to rotate key/provider. Finished parts are saved.`
+            : `Parte ${ip.part} esperando há ${secs}s — toca Parar agora e depois Retomar pra girar chave/provedor. O pronto está guardado.`); }
+      }
+      if (waited >= 20 && term) { const L = term.STR[term.termLang(uiLangNow())];
+        say(`${L.translating} ${L.waitingAi(waited)}. ${missionOn ? L.missionWait : L.notStuck}`); } }, 5000);
     const onStage = (stage, pct = 0, detail = '') => { lastProgressAt = Date.now();
-      const globalPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
-      const live = liveEta({ startedAt, pct: globalPct, totalTokens: estTotal });
-      if (estTotal[1] && globalPct > 0 && globalPct < 100)
-        detail += ` · gasto até agora ≈ ${faixa(live.spent)} · falta ≈ ${faixa(live.remaining)}` +
-          (live.eta != null ? ` · ETA ~${formatTime(live.eta)} no ritmo atual` : ' · ETA estimando…') +
-          ` · já foram ${formatTime(live.elapsed)}`;
-      $('etapa').textContent = stage;
-      const line = '> ' + stage + (detail ? ' ' + detail : '');
-      if (logLines[logLines.length - 1] !== line) { logLines.push(line); if (logLines.length > 50) logLines.splice(0, logLines.length - 50); } // O(1): log não cresce com o livro
-      $('detalhe').textContent = logLines.slice(-6).join('\n');
-      $('detalhe').style.whiteSpace = 'pre-line';
-      $('barra').value = globalPct;
-      say(stage + (detail ? ' ' + detail : ''));
+      const lang = uiLangNow();
+      const snap = tracker ? tracker.global() : { frac: null };
+      let barPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
+      if (term) barPct = term.weightedBar({ extractFrac: Math.min(1, pct / 18),
+        translateFrac: snap.frac, qaFrac: pct >= 92 ? (pct - 92) / 4 : 0, done: pct >= 100 && jobIndex >= jobTotal - 1 });
+      barMax = pct >= 100 && jobIndex >= jobTotal - 1 ? 100 : Math.max(barMax, Math.min(99, barPct));
+      const stageShown = term ? term.stageLabel(lang, stage) : stage;
+      const detailShown = term ? term.detailLabel(lang, detail) : detail;
+      $('etapa').textContent = stageShown;
+      $('detalhe').textContent = detailShown;
+      $('barra').value = barMax;
+      logBox?.setStage(stage, detail);
+      if (stage !== lastStage) { lastStage = stage;
+        logBox?.log('stage', { what: stageShown.replace(/“[^”]*”/g, '').replace(/:.*$/, '') }); }
+      paintEta(0);
+      say(stageShown + (detailShown ? ' ' + detailShown : ''));
       persistParts(false);
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.49');
+      const api = loadedApi = await import('./api.js?v=1.1.50');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [], scannedZero = []; var scannedZeroCount = 0;
@@ -2067,6 +2310,32 @@ if (typeof document !== 'undefined') {
           throw new Error('Juramentada sem glossário — nada gasto. Adiciona a referência (livro anterior/glossário) e aperta Traduzir de novo.');
       }
       savedGlossary = glossary;
+      // Auto-referência (ligada por padrão, desligável no Avançado):
+      // termos do próprio original entram DEPOIS da referência da
+      // pessoa, sem guardar cópia — páginas vêm da extração cacheada.
+      let selfTerms = 0;
+      if ($('auto-referencia')?.checked !== false) {
+        const lists = [];
+        for (const f of files) {
+          const kind = detectKind(f.name);
+          try {
+            if (kind === 'livro') {
+              const doc = extractedFor === f && extracted?.pages ? extracted
+                : await extractBookOnce(f, p => onStage('Lendo o original como referência…', 12,
+                    `página ${p.page} de ${p.total}`));
+              if (doc?.pages) lists.push(selfReferenceTerms(api, doc.pages, f.name));
+            } else if (kind === 'texto' && f.size <= 20 * 1048576) {
+              lists.push(selfReferenceTerms(api, [await f.text()], f.name));
+            }
+          } catch {}
+        }
+        const self = mergeGlossaries(lists);
+        if (self.length) { selfTerms = self.length;
+          glossary = mergeGlossaries([glossary, self]).slice(0, GLOSSARY_MAX_TERMS);
+          onStage('Original como referência de si mesmo', 14,
+            `${selfTerms} termo(s) do próprio arquivo (procedência marcada; referência sua manda)`);
+          logBox?.log('stage', { what: 'self-reference ' + selfTerms }); }
+      }
       const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, concurrency, model, projectId } = keyOptions(keys);
       const runOne = async (language, book, jobFiles, jobKey = '') => {
         const kind = detectKind(book.name);
@@ -2082,8 +2351,14 @@ if (typeof document !== 'undefined') {
               preTranslations: savedParts.get(jobKey) },
             { onStage, signal: controller.signal, translationCache: sessionCache,
               onPreview: e => preview.event(e),
-              onProject: project => { currentProject = project; currentJobKey = jobKey; },
-              onPartDone: project => { persistParts(true); paintRetomar();
+              onEvent: e => feedEvent(e, jobKey),
+              onProject: project => { currentProject = project; currentJobKey = jobKey;
+                tracker?.setJob(jobKey, { label: language, total: project.parts.length,
+                  weights: project.parts.map(x => String(x.source || '').length) });
+                tracker?.markDone(jobKey, project.parts.map((x, i) => x.translation ? i + 1 : 0).filter(Boolean)); },
+              onPartDone: project => { persistParts(true).then(() =>
+                  logBox?.log('checkpoint', { parts: savedInfoNow().parts, mission: missionOn }));
+                paintRetomar();
                 const f = !previewShown && project?.parts?.find(x => x.translation);
                 if (f) previewShown = true;
                 say(`Guardei: ${savedInfoNow().pages} página(s) prontas. Parar ou fechar não perde.` +
@@ -2098,22 +2373,29 @@ if (typeof document !== 'undefined') {
               api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language })] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.49');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.50');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
-            onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
-              `lote ${p.batch} de ${p.total}`) });
+            onApiEvent: e => feedEvent({ type: 'api', ...e }, jobKey),
+            onProgress: p => { tracker?.setJob(jobKey, { label: language, total: p.total });
+              tracker?.doneUpTo(jobKey, p.batch, p.total);
+              logBox?.log('done', { part: p.batch, total: p.total });
+              onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
+              `lote ${p.batch} de ${p.total}`); } });
           const f = out.files[0];
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.49');
+          const { makeManga } = await import('./manga.js?v=1.1.50');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal, title: base,
-            onProgress: p => onStage((phases[p.phase] || p.phase) + '…',
-              Math.round(p.page / p.total * 95), `página ${p.page} de ${p.total}`) });
+            onApiEvent: e => feedEvent({ type: 'api', ...e }, jobKey),
+            onProgress: p => { tracker?.setJob(jobKey, { label: language, total: p.total });
+              tracker?.doneUpTo(jobKey, p.page, p.total);
+              onStage((phases[p.phase] || p.phase) + '…',
+              Math.round(p.page / p.total * 95), `página ${p.page} de ${p.total}`); } });
           return { name: base + '-traduzido.cbz', data: out.cbzBytes, type: 'application/vnd.comicbook+zip' };
         }
         preview.setFile(null);
@@ -2122,6 +2404,9 @@ if (typeof document !== 'undefined') {
         project.targetLanguage = language; project.sworn = $('juramentado').checked; // Q-022
         (savedParts.get(jobKey) || []).forEach((t, i) => { if (t && project.parts[i]) project.parts[i].translation = t; });
         currentProject = project; currentJobKey = jobKey;
+        tracker?.setJob(jobKey, { label: language, total: project.parts.length,
+          weights: project.parts.map(x => String(x.source || '').length) });
+        tracker?.markDone(jobKey, project.parts.map((x, i) => x.translation ? i + 1 : 0).filter(Boolean));
         const spaceOn=!!$('estacao-espacial')?.checked;
         const localFill=()=>fillMissingLocally(project,{language,onStage,signal:controller.signal,
           onPartDone:(pr,p)=>{ const part=pr.parts[p.part-1];
@@ -2133,12 +2418,17 @@ if (typeof document !== 'undefined') {
         else try{ await api.automateTranslation(project, { provider, apiKey: cleanKey, endpoint, alternates, keyPool, model, projectId, translationCache: sessionCache,
           targetLanguage: language, signal: controller.signal, concurrency, maxFixRounds: 1, sworn: $('juramentado').checked,
           consensus: !!$('consenso')?.checked, pivot: !!$('pivo')?.checked, enterprise: !!$('enterprise')?.checked, // Q-037: txt/md igual PDF
-          onToken: e => preview.event({ type: 'token', ...e, language, project }),
+          onApiEvent: e => feedEvent({ type: 'api', ...e, language }, jobKey),
+          onToken: e => { feedEvent({ type: 'token', ...e, language }, jobKey);
+            preview.event({ type: 'token', ...e, language, project }); },
           onProgress: p => {
+            feedEvent({ type: 'progress', ...p, language }, jobKey);
             if (p.status === 'traduzindo') preview.event({ type: 'start', ...p, language, project });
             if (p.status === 'conferida' || p.status === 'com problema') {
               preview.event({ type: 'done', ...p, language, project });
-              persistParts(true); paintRetomar(); }
+              persistParts(true).then(() => logBox?.log('checkpoint',
+                { parts: savedInfoNow().parts, mission: missionOn }));
+              paintRetomar(); }
             onStage('Traduzindo texto…', Math.round(p.part / p.total * 95), `parte ${p.part} de ${p.total}`);
           } }); }catch(e){ if(!spaceOn||controller.signal.aborted)throw e;
           onStage('Rede/chave falhou — Estação Espacial local',20,`${e?.message||e} · só as partes que faltam vão pro local`);
@@ -2182,10 +2472,11 @@ if (typeof document !== 'undefined') {
         savedParts.delete(jobKey);
         await idbOp('readwrite', store => store.delete(checkpointKey(jobKey))).catch(() => {});
         if (currentJobKey === jobKey) { currentProject = null; currentJobKey = ''; } // Q-007: job pronto não ressuscita no Retomar
-        await saveProgress(languages, glossary, true);
+        await saveProgress(languages, savedGlossary, true);
         return done;
       }, { signal: controller.signal,
         onItem: (job, i, total) => { jobIndex = i; jobTotal = total;
+          logBox?.log('job', { label: `${i + 1}/${total} → ${job.language}` });
           currentProject = null; currentJobKey = ''; // onStage não regrava checkpoint do job anterior
           onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
           Math.round(i / total * 95)); } });
@@ -2200,11 +2491,11 @@ if (typeof document !== 'undefined') {
         ...(swornOn ? { sha256: n <= HASH_MAX_BYTES ? await hashOf(o.data || new Uint8Array()) : null,
           ...(n > HASH_MAX_BYTES ? { sha256Motivo: 'saída acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) }); }
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
-        metadados: { versao: '1.1.49', modoMissao: missionOn, modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
+        metadados: { versao: '1.1.50', modoMissao: missionOn, modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
           notas: consolidateAudit(outs.map(o => o.project)).notas, divergencias: failures },
         linguas: languages,
         entradas, saidas,
-        falhas: failures, termosGlossario: glossary.length, juramentado: $('juramentado').checked, diplomatico: $('diplomatico').checked,
+        falhas: failures, termosGlossario: glossary.length, autoReferencia: { ligada: $('auto-referencia')?.checked !== false, termosDoOriginal: selfTerms, fonte: 'auto-referencia-original' }, juramentado: $('juramentado').checked, diplomatico: $('diplomatico').checked,
         notaJuramentada: $('juramentado').checked ? 'Fidelidade integral, termo exato, nota identificada. Fé pública é ato pessoal do tradutor juramentado (TPIC); o site não a promete. / Full fidelity, exact terms, identified notes. Public faith is the sworn translator personal act (TPIC); the site does not promise it.' : '' };
       const consolidated = consolidateAudit(outs.map(o => o.project));
       audit.metricas = consolidated.metrics;
@@ -2230,7 +2521,7 @@ if (typeof document !== 'undefined') {
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.49').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.50').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       const batchProject = [...outs].reverse().find(o => o.project)?.project;
@@ -2258,13 +2549,17 @@ if (typeof document !== 'undefined') {
       say(aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta “Retomar a tradução”.')
         : 'Deu um problema — olha a mensagem aqui embaixo. O pronto continua guardado.');
     } finally {
-      preview.finish(controller?.signal?.aborted);
       clearInterval(heartbeat);
-      running = false, resumeMode = false;
-      $('traduzir').disabled = false;
-      $('traduzir').textContent = 'Traduzir';
-      paintRetomar();
-      controller = null;
+      if (controller !== myController) { /* rodada nova assumiu: não clobbera */ }
+      else {
+        preview.finish(controller?.signal?.aborted);
+        running = false, resumeMode = false;
+        $('traduzir').disabled = false;
+        $('traduzir').textContent = 'Traduzir';
+        $('parar').style.display = 'none';
+        paintRetomar();
+        controller = null;
+      }
     }
   });
   let music = null, coverTimer = null;
@@ -2273,7 +2568,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.49'), import('./musica.js?v=1.1.49')]);
+        import('./capas.js?v=1.1.50'), import('./musica.js?v=1.1.50')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -2296,5 +2591,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.49', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.50', { updateViaCache: 'none' }).catch(() => {});
 }

@@ -231,3 +231,4 @@ real da 1.1.41, licença na 1.1.44, FSF/GNU na 1.1.45 e
 SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*
 
 - **1.1.49:** guia de arquivos leve→pesado + tutoriais em todas as opções (acessibilidade) + estado GitHub visível honesto. Reteste Android pendente.
+- **1.1.50:** ETA real, barra honesta, log hacker por fetch, Parar que para + watchdog, auto-referência, Botão do folgado v1 (molde seguro). Reteste Android pendente.

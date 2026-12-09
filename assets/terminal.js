@@ -1,0 +1,492 @@
+// 1.1.50: terminal hacker + ETA honesto + Botão do folgado da IA v1.
+// Log/ETA/progresso pt/en de verdade (defeito de campo: UI em inglês
+// com linha "Traduzindo… esperando…" em português). Outras línguas
+// caem em inglês por enquanto, declarado — igual aos tutoriais 1.1.50.
+// Nada aqui faz rede: quem chama a IA é o basico.js pelo ponto único
+// (api.js), com a chave da pessoa. Log nunca leva chave nem texto do
+// livro: só metadados (parte, provedor/modelo, índice da chave, tempos).
+export const termLang = lang =>
+  String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+export const STR = {
+  pt: { translating: 'Traduzindo…', waitingAi: s => `esperando a sua IA há ${s}s`,
+    notStuck: 'Não travou: parte pronta está guardada; parar/fechar retoma daqui.',
+    missionWait: 'Modo Missão: nada em disco — baixa o parcial quando der.',
+    estimating: 'ETA: estimando — sai depois da 1ª parte pronta',
+    eta: (a, b) => `ETA ~${a}–${b} no ritmo real das partes prontas`,
+    parts: (d, t) => `partes ${d}/${t}`, keysFlying: n => `${n} chave(s) trabalhando`,
+    logTitle: 'log — o que a IA está fazendo', autoscroll: 'rolar sozinho',
+    copyLog: 'copiar log', copied: 'log copiado (sem chave, sem texto do livro)',
+    progress: (pct, d, t) => `${pct}% · partes ${d}/${t}`,
+    progressNoParts: pct => `${pct}% · ainda sem partes (lendo o arquivo)`,
+    elapsed: s => `já foram ${s}`, spent: (a, b) => `gasto ≈ ${a} · falta ≈ ${b} tokens` },
+  en: { translating: 'Translating…', waitingAi: s => `waiting for your AI for ${s}s`,
+    notStuck: 'Not stuck: finished parts are saved; stop/close resumes from here.',
+    missionWait: 'Mission Mode: nothing on disk — download partials when you can.',
+    estimating: 'ETA: estimating — appears after the first part finishes',
+    eta: (a, b) => `ETA ~${a}–${b} at the real pace of finished parts`,
+    parts: (d, t) => `parts ${d}/${t}`, keysFlying: n => `${n} key(s) working`,
+    logTitle: 'log — what the AI is doing', autoscroll: 'autoscroll',
+    copyLog: 'copy log', copied: 'log copied (no key, no book text)',
+    progress: (pct, d, t) => `${pct}% · parts ${d}/${t}`,
+    progressNoParts: pct => `${pct}% · no parts yet (reading the file)`,
+    elapsed: s => `${s} elapsed`, spent: (a, b) => `spent ≈ ${a} · left ≈ ${b} tokens` },
+};
+const cleanName = v => String(v || '').replace(/[^\w./:+-]/g, '').slice(0, 60);
+export const clockOf = ts => new Date(ts).toTimeString().slice(0, 8);
+// Uma linha de log por evento, montada só de metadados fechados.
+export function logEvent(lang, kind, d = {}, ts = Date.now()) {
+  const en = termLang(lang) === 'en', t = `[${clockOf(ts)}]`;
+  const part = d.part != null ? (en ? `part ${d.part}/${d.total}` : `parte ${d.part}/${d.total}`) : '';
+  const who = [cleanName(d.provider), cleanName(d.model)].filter(Boolean).join('/');
+  const key = d.poolIndex != null ? (en ? `key #${d.poolIndex + 1}` : `chave #${d.poolIndex + 1}`) : '';
+  const job = d.label ? ` (${String(d.label).slice(0, 40)})` : '';
+  switch (kind) {
+    case 'dispatch': return `${t} → ${part}${job} ${en ? 'dispatched to' : 'despachada pra'} ${who || 'AI'}${key ? ' · ' + key : ''}`;
+    case 'ttft': return `${t} ⚡ ${part} ${en ? 'first token in' : '1º token em'} ${Math.round(d.ms)}ms${who ? ' · ' + who : ''}`;
+    case 'stream': return `${t} … ${part} ${en ? 'streaming' : 'chegando'} ~${d.tokens} tokens${key ? ' · ' + key : ''}`;
+    case 'done': return `${t} ✓ ${part} ${en ? 'done' : 'pronta'}${d.ms != null ? ` em ${Math.round(d.ms / 100) / 10}s`.replace(' em ', en ? ' in ' : ' em ') : ''}${who ? ' · ' + who : ''}${key ? ' · ' + key : ''}`;
+    case 'qa-ok': return `${t} ✓ ${part} QA ${en ? 'ok (glossary/markers)' : 'ok (glossário/marcadores)'}`;
+    case 'qa-problem': return `${t} ! ${part} QA: ${d.issues ?? '?'} ${en ? 'issue(s) — repair queue' : 'problema(s) — fila de reparo'}`;
+    case 'repair': return `${t} ↻ ${en ? 'repairing only' : 'corrigindo só'} ${part}${d.issues != null ? ` (${d.issues})` : ''}`;
+    case 'audit': return `${t} 🔍 ${en ? 'auditing glossary/markers (local first, no key spent)' : 'conferindo glossário/marcadores (local primeiro, sem gastar chave)'}`;
+    case 'checkpoint': return `${t} 💾 ${en ? 'checkpoint saved' : 'checkpoint guardado'}: ${d.parts} ${en ? 'part(s) ready' : 'parte(s) pronta(s)'}`;
+    case 'wait-limit': return `${t} ⏳ ${en ? 'AI asked to pause' : 'IA pediu pausa'} ~${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'})`;
+    case 'waiting': return `${t} ⏳ ${en ? 'waiting for AI' : 'esperando a IA'} ${d.seconds}s · ${en ? 'bar holds at real work done' : 'barra parada no trabalho real'}`;
+    case 'job': return `${t} ▶ ${String(d.label || '').slice(0, 60)}`;
+    case 'finish': return `${t} ■ ${en ? 'finished' : 'terminou'}${d.ms != null ? ` (${Math.round(d.ms / 1000)}s)` : ''}`;
+    case 'stopped': return `${t} ■ ${en ? 'stopped — finished parts are saved, resume continues' : 'parado — pronto guardado, Retomar continua'}`;
+    case 'api-start': return `${t} ⇢ fetch ${part} ${who || 'AI'}${key ? ' · ' + key : ''} · ~${d.promptTokens ?? '?'} tokens ${en ? 'sent (text not logged)' : 'enviados (texto não vai pro log)'}`;
+    case 'api-ttft': return `${t} ⚡ fetch ${part} TTFT ${Math.round(d.ms)}ms · ${who}${key ? ' · ' + key : ''}`;
+    case 'api-stream': return `${t} … fetch ${part} ${d.chunks} chunks · ~${d.tokens} tokens · ${who}${key ? ' · ' + key : ''}`;
+    case 'api-retry': return `${t} ↻ fetch ${part} HTTP ${d.status ?? '?'}${d.status === 429 ? ' (rate limit)' : ''} · ${en ? 'retry in' : 'tenta de novo em'} ${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'}) · ${who}${key ? ' · ' + key : ''}`;
+    case 'api-done': return `${t} ✓ fetch ${part} ${en ? 'done' : 'respondeu'} ${Math.round(d.ms)}ms · ~${d.tokens ?? '?'} tokens · ${who}${key ? ' · ' + key : ''}`;
+    case 'api-error': return `${t} ✗ fetch ${part} ${d.status ? 'HTTP ' + d.status + ' ' : ''}${cleanName(d.code) || 'error'} · ${Math.round(d.ms || 0)}ms · ${who}${key ? ' · ' + key : ''}`;
+    case 'watchdog': return `${t} ⚠ ${part} ${en ? 'waiting' : 'esperando'} ${d.seconds}s (>180s) · ${who}${key ? ' · ' + key : ''} — ${en ? 'tap Stop, then Resume to rotate key/provider' : 'toca Parar e depois Retomar pra girar chave/provedor'}`;
+    case 'stage': return `${t} ▸ ${en ? 'stage' : 'etapa'}: ${String(d.what || '').slice(0, 80)}`;
+    case 'folgado': return `${t} 🦥 ${en ? 'lazy-AI button' : 'botão do folgado'}: ${String(d.what || '').slice(0, 80)}`;
+    default: return `${t} ${kind}`;
+  }
+}
+// Cópia do log: cerca contra chave/token colado por acidente.
+export function sanitizeLogText(text = '') {
+  return String(text || '')
+    .replace(/AIza[\w-]{10,}/g, '[chave]')
+    .replace(/\bAQ\.[\w-]{10,}/g, '[chave]')
+    .replace(/\bsk-[\w-]{8,}/g, '[chave]')
+    .replace(/bearer\s+[\w.-]+/gi, 'bearer [chave]')
+    .replace(/(gateway|nec|azure|vertex|watson|cloudflare):[^\s|]+\|[^\s]+/gi, '$1:[chave]')
+    .replace(/\b[A-Za-z0-9_-]{40,}\b/g, '[token]')
+    .slice(0, 30000);
+}
+// Etapa/detalhe vindos do motor (pt) traduzidos na exibição: varredura
+// das linhas conhecidas p/ UI em inglês nunca mostrar português.
+const STAGE_EN = [
+  [/^Traduzindo…$/, 'Translating…'], [/^Traduzindo texto…$/, 'Translating text…'],
+  [/^Traduzindo legendas…$/, 'Translating subtitles…'], [/^Traduzindo balões…$/, 'Translating speech balloons…'],
+  [/^Extraindo o texto do livro…$/, 'Extracting the book text…'],
+  [/^Conferindo glossário e marcadores…$/, 'Checking glossary and markers…'],
+  [/^Corrigindo só a parte com problema…$/, 'Repairing only the problem part…'],
+  [/^Esperando o limite da sua IA…$/, 'Waiting out your AI limit…'],
+  [/^Carregando o motor…$/, 'Loading the engine…'], [/^Pronto!$/, 'Done!'],
+  [/^Parado\.$/, 'Stopped.'], [/^Colocando o texto de volta no lugar…$/, 'Putting the text back in place…'],
+  [/^Continuando de onde parou…$/, 'Resuming where it stopped…'],
+  [/^OCR local…$/, 'Local OCR…'], [/^OCR local das páginas escaneadas…$/, 'Local OCR of scanned pages…'],
+  [/^Detectando mangá ou quadrinhos…$/, 'Detecting manga/comics…'],
+  [/^Lendo os balões \(OCR\)…$/, 'Reading balloons (OCR)…'],
+  [/^Desenhando de volta…$/, 'Drawing back…'], [/^Empacotando CBZ…$/, 'Packing CBZ…'],
+  [/^Estação Espacial.*$/, 'Space Station: local engine on this device'],
+  [/^Rede\/chave falhou.*$/, 'Network/key failed — local Space Station'],
+  [/^Arquivo (\d+) de (\d+):/, 'File $1 of $2:'],
+  [/^Lendo o original como referência…$/, 'Reading the original as its own reference…'],
+  [/^Original como referência de si mesmo$/, 'Original as its own reference'], [/^Carga (\d+) de (\d+)/, 'Reference $1 of $2'],
+];
+export function stageLabel(lang, stage = '') {
+  if (termLang(lang) === 'pt') return stage;
+  for (const [re, en] of STAGE_EN) if (re.test(stage)) return stage.replace(re, en);
+  return stage;
+}
+export function detailLabel(lang, detail = '') {
+  if (termLang(lang) === 'pt') return detail;
+  return String(detail)
+    .replace(/Página (\d+) de (\d+)/g, 'Page $1 of $2')
+    .replace(/parte (\d+) de (\d+)/g, 'part $1 of $2')
+    .replace(/lote (\d+) de (\d+)/g, 'batch $1 of $2')
+    .replace(/página (\d+) de (\d+)/g, 'page $1 of $2')
+    .replace(/(\d+) em paralelo/g, '$1 in parallel')
+    .replace(/esperando a sua IA responder/g, 'waiting for your AI to answer')
+    .replace(/(\d+) páginas/g, '$1 pages')
+    .replace(/(\d+) termos da carga/g, '$1 reference terms')
+    .replace(/correção local primeiro, sem gastar chave/g, 'local fix first, no key spent')
+    .replace(/Diagramando página por página/g, 'Laying out page by page')
+    .replace(/a IA pediu pausa de ~(\d+)s \(tentativa (\d+)\); nada se perdeu/g,
+      'the AI asked to pause ~$1s (try $2); nothing was lost')
+    .replace(/escaneada (\d+) de (\d+) \(página (\d+)\)/g, 'scanned $1 of $2 (page $3)')
+    .replace(/(\d+) termo\(s\) do próprio arquivo \(procedência marcada; referência sua manda\)/g, '$1 term(s) from the file itself (provenance marked; your reference wins)');
+}
+// --- ETA + progresso honesto -------------------------------------
+// % = trabalho pesado pronto/total: extração 5, tradução 87 (peso =
+// caracteres da parte), QA/reparo 4, diagramação 4. Timer NUNCA avança
+// a barra: esperando IA, ela para e o rótulo mostra os segundos.
+export function weightedBar({ extractFrac = 0, translateFrac = null, qaFrac = 0, done = false } = {}) {
+  if (done) return 100;
+  const ex = Math.min(1, Math.max(0, extractFrac)) * 5;
+  const tr = translateFrac == null ? 0 : Math.min(1, Math.max(0, translateFrac)) * 87;
+  const qa = Math.min(1, Math.max(0, qaFrac)) * 4;
+  return Math.min(99, Math.floor(ex + tr + qa));
+}
+export function createTracker({ now = () => Date.now() } = {}) {
+  const jobs = new Map();
+  const job = id => {
+    if (!jobs.has(id)) jobs.set(id, { label: '', total: 0, weights: [], done: new Set(),
+      started: new Map(), firstToken: new Set(), inflight: new Set(),
+      emaPerWeight: 0, samples: 0, lastDoneAt: 0 });
+    return jobs.get(id);
+  };
+  const weightOf = (j, part) => Math.max(1, j.weights[part - 1] || 1);
+  return {
+    setJob(id, { label = '', total = 0, weights = [] } = {}) {
+      const j = job(id); j.label = label;
+      if (total) j.total = total;
+      if (weights.length) j.weights = weights;
+      // partes já prontas (retomada) contam como trabalho feito, sem
+      // fingir ritmo: só entram no %; ETA espera parte nova terminar.
+      return j;
+    },
+    markDone(id, parts = []) { const j = job(id); parts.forEach(p => j.done.add(p)); },
+    startPart(id, part) { const j = job(id); j.inflight.add(part);
+      if (!j.started.has(part)) j.started.set(part, now()); },
+    token(id, part) { const j = job(id);
+      if (j.firstToken.has(part) || !j.started.has(part)) return null;
+      j.firstToken.add(part); return now() - j.started.get(part); },
+    donePart(id, part) {
+      const j = job(id), t = now();
+      const ms = j.started.has(part) ? t - j.started.get(part) : null;
+      j.inflight.delete(part); j.done.add(part); j.lastDoneAt = t;
+      if (ms != null && ms > 0) {
+        const rate = ms / weightOf(j, part); // ms por unidade de peso
+        j.emaPerWeight = j.samples ? j.emaPerWeight * 0.65 + rate * 0.35 : rate;
+        j.samples++;
+      }
+      return ms;
+    },
+    // legenda/mangá: avanço por lote/página, ritmo entre lotes.
+    doneUpTo(id, n, total) {
+      const j = job(id), t = now();
+      if (total) j.total = total;
+      const before = j.done.size;
+      for (let p = 1; p <= n; p++) j.done.add(p);
+      if (j.done.size > before && j.lastDoneAt) {
+        const rate = (t - j.lastDoneAt) / (j.done.size - before);
+        j.emaPerWeight = j.samples ? j.emaPerWeight * 0.65 + rate * 0.35 : rate;
+        j.samples++;
+      }
+      j.lastDoneAt = t;
+    },
+    snapshot(id) {
+      const j = jobs.get(id);
+      if (!j || !j.total) return { known: false, done: 0, total: 0, frac: null, inflight: 0 };
+      const totalW = Array.from({ length: j.total }, (_, i) => weightOf(j, i + 1))
+        .reduce((a, b) => a + b, 0);
+      const doneW = [...j.done].reduce((a, p) => a + weightOf(j, p), 0);
+      const remainingW = Math.max(0, totalW - doneW);
+      const inflight = Math.max(1, j.inflight.size);
+      let eta = null;
+      if (remainingW === 0) eta = [0, 0];
+      else if (j.samples > 0) {
+        const base = remainingW * j.emaPerWeight / inflight / 1000; // s
+        const [lo, hi] = j.samples === 1 ? [0.55, 1.9] : j.samples <= 3 ? [0.7, 1.6] : [0.8, 1.35];
+        eta = [base * lo, base * hi];
+      }
+      return { known: eta != null, done: j.done.size, total: j.total,
+        frac: totalW ? doneW / totalW : null, inflight: j.inflight.size,
+        samples: j.samples, eta, label: j.label };
+    },
+    // Global = soma dos jobs conhecidos (arquivo×língua sequenciais);
+    // job futuro sem total conhecido marca unknownJobs — ETA diz isso.
+    global() {
+      let done = 0, total = 0, doneW = 0, totalW = 0, etaLo = 0, etaHi = 0,
+        anyEta = false, unknownJobs = 0, inflight = 0;
+      for (const [id, j] of jobs) {
+        const s = this.snapshot(id);
+        if (!j.total) { unknownJobs++; continue; }
+        done += s.done; total += s.total; inflight += s.inflight;
+        const tw = Array.from({ length: j.total }, (_, i) => weightOf(j, i + 1)).reduce((a, b) => a + b, 0);
+        totalW += tw; doneW += (s.frac || 0) * tw;
+        if (s.eta) { etaLo += s.eta[0]; etaHi += s.eta[1]; anyEta = true; }
+        else if (s.done < s.total) unknownJobs++;
+      }
+      return { done, total, frac: totalW ? doneW / totalW : null, inflight,
+        eta: anyEta ? [etaLo, etaHi] : null, unknownJobs };
+    },
+    inflightParts() { const out = [];
+      for (const [id, j] of jobs) for (const part of j.inflight)
+        out.push({ jobId: id, part, total: j.total, startedAt: j.started.get(part) || 0 });
+      return out; },
+    reset() { jobs.clear(); },
+  };
+}
+export const fmtDur = s => s < 90 ? `${Math.max(1, Math.round(s))}s`
+  : s < 5400 ? `${Math.round(s / 60)} min` : `${(s / 3600).toFixed(1)} h`;
+export function etaText(lang, snap) {
+  const L = STR[termLang(lang)];
+  if (!snap || !snap.eta) return L.estimating;
+  if (snap.eta[1] <= 0) return termLang(lang) === 'en' ? 'ETA: done' : 'ETA: pronto';
+  return L.eta(fmtDur(snap.eta[0]), fmtDur(snap.eta[1])) +
+    (snap.unknownJobs ? (termLang(lang) === 'en'
+      ? ` (+${snap.unknownJobs} job(s) not measured yet)` : ` (+${snap.unknownJobs} job(s) ainda sem medida)`) : '');
+}
+// --- Botão do folgado da IA v1: molde seguro ----------------------
+// A IA da pessoa sugere TEXTOS/ORDEM/TEMA/GLOSSÁRIO em JSON fechado.
+// Código executável, HTML, URL e chave são rejeitados na validação;
+// a tela renderiza tudo com textContent. Prévia antes, desfazer depois.
+export const FOLGADO_THEMES = {
+  verde: { bg: '#0b1020', accent: '#7ee787', button: '#f4c542' },
+  dourado: { bg: '#171106', accent: '#f4c542', button: '#7ee787' },
+  azul: { bg: '#06121f', accent: '#79c0ff', button: '#f4c542' },
+  roxo: { bg: '#150a24', accent: '#d2a8ff', button: '#f4c542' },
+  papel: { bg: '#f5efe0', accent: '#5b4a1f', button: '#2ea043' },
+};
+export const FOLGADO_ORDER = ['arquivo', 'referencia', 'chave', 'lingua', 'traduzir'];
+const CODE_RE = /<|>|javascript:|data:text|https?:\/\/|\bfunction\b|=>|\beval\b|\bimport\b|on\w+\s*=|\$\{|;\s*\w+\s*\(/i;
+const cleanText = (v, cap) => {
+  const s = String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, cap);
+  return s && !CODE_RE.test(s) ? s : '';
+};
+export function parseFolgadoPlan(text = '') {
+  const raw = String(text || '');
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  let data; try { data = JSON.parse(m[0]); } catch { return null; }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const plan = {
+    title: cleanText(data.title, 60),
+    greeting: cleanText(data.greeting, 240),
+    help: cleanText(data.help, 400),
+    theme: FOLGADO_THEMES[data.theme] ? data.theme : 'verde',
+    order: [...new Set((Array.isArray(data.order) ? data.order : [])
+      .filter(id => FOLGADO_ORDER.includes(id)))],
+    glossary: (Array.isArray(data.glossary) ? data.glossary : []).slice(0, 20)
+      .map(g => ({ original: cleanText(g?.original, 60), translation: cleanText(g?.translation, 60) }))
+      .filter(g => g.original && g.translation),
+  };
+  if (plan.order.length < 2) plan.order = [...FOLGADO_ORDER];
+  if (!plan.title && !plan.greeting && !plan.help && !plan.glossary.length) return null;
+  return plan;
+}
+export function folgadoPrompt({ lang = 'pt', goal = '', language = '' } = {}) {
+  const en = termLang(lang) === 'en';
+  return (en
+    ? 'You set up a 1-click book translator screen for this person. Reply with ONLY one JSON object, no code, no HTML, no URLs, no keys: {"title":"<=60 chars","greeting":"<=240 chars","help":"<=400 chars, simple steps","theme":"verde|dourado|azul|roxo|papel","order":["arquivo","referencia","chave","lingua","traduzir"],"glossary":[{"original":"term","translation":"term"}]}. Glossary: at most 20 likely terms for the goal, only if confident; empty list if unsure — never invent official terms.'
+    : 'Você monta a tela de um tradutor de livros em 1 clique pra esta pessoa. Responda SÓ com um objeto JSON, sem código, sem HTML, sem URL, sem chave: {"title":"<=60 caracteres","greeting":"<=240 caracteres","help":"<=400 caracteres, passos simples","theme":"verde|dourado|azul|roxo|papel","order":["arquivo","referencia","chave","lingua","traduzir"],"glossary":[{"original":"termo","translation":"termo"}]}. Glossário: no máximo 20 termos prováveis pro objetivo, só com confiança; lista vazia se não souber — nunca invente termo oficial.')
+    + `\n${en ? 'Goal' : 'Objetivo'}: ${String(goal).slice(0, 300) || (en ? 'translate my file' : 'traduzir meu arquivo')}`
+    + (language ? `\n${en ? 'Target language' : 'Língua de saída'}: ${String(language).slice(0, 60)}` : '');
+}
+// Estimativa da chamada de montar: ~1,5k tokens entrada + 0,8k saída.
+export const FOLGADO_TOKENS = [1800, 2600];
+export function parseKeysPaste(text = '') {
+  return [...new Set(String(text || '').split(/[\s,;]+/).map(s => s.trim()).filter(Boolean))];
+}
+export const FOLGADO_EXAMPLES = {
+  pt: ['Exemplo Mar Morto: objetivo "manuscritos do Mar Morto" → a IA sugere tela com juramentado em destaque no texto de ajuda, glossário hebraico/aramaico sugerido (você confere termo a termo; [lacuna] nunca se completa) e transcrição .txt/.md leve em vez de scan.',
+    'Exemplo boleto: objetivo "boleto que chegou na minha mão, em outro país" → a IA sugere ordem arquivo→língua→traduzir e ajuda simples. Aviso honesto: número/código de barras do boleto é dado sensível — confira antes de mandar qualquer texto pra IA; o site não lê código de barras nesta versão.'],
+  en: ['Dead Sea example: goal "Dead Sea Scrolls" → the AI suggests help text highlighting sworn mode, a suggested Hebrew/Aramaic glossary (you check term by term; [lacuna] is never filled in) and a light .txt/.md transcription instead of a scan.',
+    'Bill example: goal "a bill handed to me in another country" → the AI suggests file→language→translate order and simple help. Honest warning: bill numbers/barcodes are sensitive — check before sending any text to an AI; this version does not read barcodes.'],
+};
+export const STAGES = {
+  pt: [['carga','lendo carga'],['extraindo','extraindo'],['traduzindo','traduzindo'],['qa','QA/reparo'],['montando','montando'],['pronto','pronto']],
+  en: [['carga','reading reference'],['extraindo','extracting'],['traduzindo','translating'],['qa','QA/repair'],['montando','assembling'],['pronto','done']],
+};
+export function stageOf(stage = '', detail = '') {
+  const x = (stage + ' ' + detail).toLowerCase();
+  if (/pronto|done/.test(x)) return 'pronto';
+  if (/carga|reference|glossário da carga/.test(x) && /lendo|reading|carga \d/.test(x)) return 'carga';
+  if (/conferindo|corrigindo|audit|repair|qa/.test(x)) return 'qa';
+  if (/colocando|diagramando|montando|assembl|empacotando|desenhando/.test(x)) return 'montando';
+  if (/extraindo|ocr|detectando|lendo os balões|extract/.test(x)) return 'extraindo';
+  if (/traduz|translat|esperando|waiting|carregando o motor|loading/.test(x)) return 'traduzindo';
+  return 'traduzindo';
+}
+// --- DOM: caixa de log hacker ------------------------------------
+export function mountLogBox({ getLang = () => 'pt' } = {}) {
+  const host = document.getElementById('progresso'); if (!host) return null;
+  const style = document.createElement('style');
+  style.textContent = '#log-hacker{background:#020604;border:1px solid #2ea043;border-radius:10px;padding:8px;margin-top:8px}' +
+    '#log-hacker pre{margin:6px 0;max-height:180px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace;' +
+    'font-size:.8rem;line-height:1.45;color:#7ee787;white-space:pre-wrap;word-break:break-word}' +
+    '#log-hacker .log-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:.85rem}' +
+    '#eta-linha{font-weight:800;color:#f4c542;margin:6px 0 0}#progresso-rotulo{font-weight:800;margin:6px 0 0}';
+  document.head.append(style);
+  const chips = document.createElement('p'); chips.id = 'etapa-atual';
+  chips.style.cssText = 'font-weight:800;margin:6px 0 0;color:#7ee787';
+  chips.setAttribute('aria-live', 'polite');
+  const label = document.createElement('p'); label.id = 'progresso-rotulo';
+  label.setAttribute('aria-live', 'polite');
+  const eta = document.createElement('p'); eta.id = 'eta-linha';
+  eta.setAttribute('aria-live', 'polite');
+  const box = document.createElement('div'); box.id = 'log-hacker';
+  const bar = document.createElement('div'); bar.className = 'log-bar';
+  const title = document.createElement('strong');
+  const autoLabel = document.createElement('label'); autoLabel.className = 'check';
+  const auto = document.createElement('input'); auto.type = 'checkbox'; auto.checked = true;
+  auto.id = 'log-autoscroll';
+  const autoText = document.createElement('span');
+  autoLabel.append(auto, autoText);
+  const copy = document.createElement('button'); copy.type = 'button';
+  copy.className = 'mini'; copy.id = 'copiar-log';
+  bar.append(title, autoLabel, copy);
+  const pre = document.createElement('pre'); pre.id = 'log-linhas';
+  pre.setAttribute('aria-live', 'off'); // sem spam no leitor de tela
+  box.append(bar, pre);
+  const barra = document.getElementById('barra');
+  if (barra) { barra.before(chips, label, eta); barra.after(box); } else host.append(chips, label, eta, box);
+  const events = []; // {kind,data,ts} — re-renderiza na língua atual
+  let stageId = '', stageDetail = '';
+  const paintStage = () => {
+    const lang = termLang(getLang());
+    chips.textContent = STAGES[lang].map(([id, name]) =>
+      id === stageId ? `[${name}${stageDetail ? ' ' + stageDetail : ''}]` : name).join(' → ');
+  };
+  const CAP = 200;
+  const render = () => {
+    const lang = getLang(), L = STR[termLang(lang)];
+    title.textContent = '> ' + L.logTitle;
+    autoText.textContent = ' ' + L.autoscroll;
+    copy.textContent = L.copyLog;
+    pre.textContent = events.map(e => logEvent(lang, e.kind, e.data, e.ts)).join('\n');
+    if (auto.checked) pre.scrollTop = pre.scrollHeight;
+  };
+  copy.addEventListener('click', async () => {
+    const text = sanitizeLogText(pre.textContent);
+    try { await navigator.clipboard.writeText(text); }
+    catch { const ta = document.createElement('textarea'); ta.value = text;
+      document.body.append(ta); ta.select(); document.execCommand?.('copy'); ta.remove(); }
+    copy.textContent = STR[termLang(getLang())].copied;
+    setTimeout(render, 2500);
+  });
+  new MutationObserver(() => { render(); paintStage(); }).observe(document.documentElement,
+    { attributes: true, attributeFilter: ['lang'] });
+  render(); paintStage();
+  return {
+    log(kind, data = {}) {
+      const last = events[events.length - 1];
+      if (kind === 'waiting' && last?.kind === 'waiting') events.pop(); // 1 linha viva
+      events.push({ kind, data, ts: Date.now() });
+      if (events.length > CAP) events.splice(0, events.length - CAP);
+      render();
+    },
+    setProgress(text) { label.textContent = text; },
+    setStage(stage, detail = '') { stageId = stageOf(stage, detail);
+      const m = String(detail).match(/(?:parte|part) (\d+)\/(\d+)|(?:parte|part) (\d+) de (\d+)/);
+      stageDetail = stageId === 'traduzindo' && m ? `${m[1] || m[3]}/${m[2] || m[4]}` : '';
+      paintStage(); },
+    setEta(text) { eta.textContent = text; },
+    clear() { events.length = 0; label.textContent = ''; eta.textContent = ''; stageId=''; paintStage(); render(); },
+    lines: () => pre.textContent.split('\n').filter(Boolean),
+  };
+}
+// --- DOM: Botão do folgado ---------------------------------------
+export function mountFolgado({ say = () => {}, getLang = () => 'pt', addKeys = () => 0,
+  keyCount = () => 0, costLine = () => '', buildPlan = async () => null,
+  applyPlan = () => {}, undoPlan = () => false, log = () => {} } = {}) {
+  const anchor = document.getElementById('traduzir'); if (!anchor) return null;
+  const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'botao-folgado';
+  btn.style.cssText = 'background:#2ea043;color:#fff;margin-bottom:8px';
+  const panel = document.createElement('section'); panel.className = 'bolha';
+  panel.id = 'folgado-painel'; panel.hidden = true;
+  const intro = document.createElement('p');
+  const keysTa = document.createElement('textarea'); keysTa.id = 'folgado-chaves';
+  keysTa.rows = 4; keysTa.style.cssText = 'width:100%;font-size:16px;background:#0b1020;color:#e8f5e9;border:2px solid #2ea043;border-radius:10px;padding:9px';
+  keysTa.setAttribute('autocomplete', 'off');
+  const addBtn = document.createElement('button'); addBtn.type = 'button'; addBtn.className = 'mini';
+  const goal = document.createElement('input'); goal.type = 'text'; goal.id = 'folgado-objetivo';
+  const capLabel = document.createElement('label'); capLabel.className = 'check';
+  const cap = document.createElement('input'); cap.type = 'number';
+  cap.min = '1'; cap.max = '3'; cap.value = '1'; cap.style.width = '64px';
+  const capText = document.createElement('span');
+  capLabel.append(capText, cap);
+  const cost = document.createElement('p'); cost.className = 'nota'; cost.id = 'folgado-custo';
+  const buildBtn = document.createElement('button'); buildBtn.type = 'button'; buildBtn.id = 'folgado-montar';
+  const preview = document.createElement('pre'); preview.id = 'folgado-previa';
+  preview.style.cssText = 'white-space:pre-wrap;word-break:break-word;font-size:.85rem';
+  const row = document.createElement('div');
+  row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+  const applyBtn = document.createElement('button'); applyBtn.type = 'button'; applyBtn.className = 'mini';
+  applyBtn.hidden = true;
+  const undoBtn = document.createElement('button'); undoBtn.type = 'button'; undoBtn.className = 'mini';
+  const examples = document.createElement('div');
+  row.append(applyBtn, undoBtn);
+  panel.append(intro, keysTa, addBtn, goal, capLabel, cost, buildBtn, preview, row, examples);
+  anchor.before(btn, panel);
+  let plan = null, busy = false;
+  const render = () => {
+    const lang = termLang(getLang()), en = lang === 'en';
+    btn.textContent = en ? '🦥 Lazy-AI button — your AI sets it up' : '🦥 Botão do folgado da IA — sua IA monta pra você';
+    intro.textContent = en
+      ? 'Paste as many keys as you want (20+, NEC, IBM, unknown companies via gateway:URL|MODEL|KEY — no invented endpoints). Your AI, with your tokens, suggests texts/order/theme/glossary inside a safe template. No executable code from the AI, ever. You preview, apply, or undo.'
+      : 'Cola quantas chaves quiser (20+, NEC, IBM, empresa desconhecida via gateway:URL|MODELO|CHAVE — sem inventar endpoint). Sua IA, com seus tokens, sugere textos/ordem/tema/glossário dentro de um molde seguro. Código executável da IA, nunca. Você vê a prévia, aplica ou desfaz.';
+    keysTa.placeholder = en ? 'Paste keys here, one per line (unlimited)' : 'Cola as chaves aqui, uma por linha (sem limite)';
+    keysTa.setAttribute('aria-label', keysTa.placeholder);
+    addBtn.textContent = en ? `Add keys to the pool (${keyCount()} now)` : `Adicionar chaves ao pool (${keyCount()} agora)`;
+    goal.placeholder = en ? 'Goal, e.g. Dead Sea Scrolls / a bill from another country' : 'Objetivo, ex.: manuscritos do Mar Morto / boleto de outro país';
+    goal.setAttribute('aria-label', goal.placeholder);
+    capText.textContent = en ? 'Spend cap (AI calls to set up): ' : 'Teto de gasto (chamadas de IA pra montar): ';
+    cost.textContent = costLine(lang);
+    buildBtn.textContent = en ? 'Build my setup with my AI' : 'Montar minha tela com minha IA';
+    applyBtn.textContent = en ? 'Apply preview' : 'Aplicar prévia';
+    undoBtn.textContent = en ? 'Undo setup' : 'Desfazer montagem';
+    examples.replaceChildren(...FOLGADO_EXAMPLES[lang].map(t => {
+      const p = document.createElement('p'); p.className = 'nota'; p.textContent = t; return p;
+    }));
+  };
+  btn.addEventListener('click', () => { panel.hidden = !panel.hidden; render(); });
+  addBtn.addEventListener('click', () => {
+    const list = parseKeysPaste(keysTa.value);
+    const added = addKeys(list);
+    keysTa.value = '';
+    log('folgado', { what: `${added} key(s) added to pool` });
+    say(termLang(getLang()) === 'en'
+      ? `${added} key(s) added — pool now has ${keyCount()}. Unknown company? Use gateway:URL|MODEL|KEY.`
+      : `${added} chave(s) adicionada(s) — pool com ${keyCount()} agora. Empresa desconhecida? Usa gateway:URL|MODELO|CHAVE.`);
+    render();
+  });
+  buildBtn.addEventListener('click', async () => {
+    if (busy) return;
+    const lang = termLang(getLang()), en = lang === 'en';
+    const capN = Math.min(3, Math.max(1, Number(cap.value) || 1));
+    if (!confirm((en ? 'This spends your key: ' : 'Isso gasta sua chave: ') + costLine(lang) +
+      (en ? `\nCap: ${capN} call(s). Continue?` : `\nTeto: ${capN} chamada(s). Continuar?`))) return;
+    busy = true; buildBtn.disabled = true;
+    try {
+      plan = await buildPlan({ goal: goal.value.trim(), cap: capN, lang });
+      if (!plan) { say(en ? 'The AI reply was not a safe template — nothing applied, nothing faked.'
+        : 'A resposta da IA não veio no molde seguro — nada aplicado, nada fingido.'); return; }
+      preview.textContent = [plan.title, plan.greeting, plan.help,
+        (en ? 'theme: ' : 'tema: ') + plan.theme,
+        (en ? 'order: ' : 'ordem: ') + plan.order.join(' → '),
+        ...plan.glossary.map(g => `${g.original} = ${g.translation}`)].filter(Boolean).join('\n');
+      applyBtn.hidden = false;
+      log('folgado', { what: en ? 'preview ready (not applied yet)' : 'prévia pronta (ainda não aplicada)' });
+      say(en ? 'Preview ready below — check it, then Apply or ignore it.'
+        : 'Prévia pronta aqui embaixo — confere e aplica, ou ignora.');
+    } catch (e) {
+      say((en ? 'Could not build: ' : 'Não consegui montar: ') + (e?.message || e));
+    } finally { busy = false; buildBtn.disabled = false; render(); }
+  });
+  applyBtn.addEventListener('click', () => {
+    if (!plan) return;
+    applyPlan(plan); applyBtn.hidden = true;
+    log('folgado', { what: 'setup applied (undo available)' });
+    say(termLang(getLang()) === 'en' ? 'Applied. Undo restores the previous screen.'
+      : 'Aplicado. Desfazer volta a tela anterior.');
+  });
+  undoBtn.addEventListener('click', () => {
+    const ok = undoPlan();
+    say(ok ? (termLang(getLang()) === 'en' ? 'Undone — back to the previous screen.'
+      : 'Desfeito — tela anterior de volta.')
+      : (termLang(getLang()) === 'en' ? 'Nothing to undo.' : 'Nada pra desfazer.'));
+  });
+  new MutationObserver(render).observe(document.documentElement,
+    { attributes: true, attributeFilter: ['lang'] });
+  render();
+  return { render };
+}

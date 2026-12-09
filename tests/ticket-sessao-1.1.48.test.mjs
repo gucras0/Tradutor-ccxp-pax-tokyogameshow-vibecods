@@ -1,4 +1,4 @@
-// 1.1.49 — ticket sanitizado + gravador de sessão à prova de falha.
+// 1.1.50 — ticket sanitizado + gravador de sessão à prova de falha.
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { sanitizeTicketText, buildTicket, ticketIssueUrl,
@@ -25,7 +25,7 @@ rec.clear(); assert.equal(rec.size, 0); assert.ok(!store.has('tradutor-sessao-lo
 assert.equal(sanitizeSessionEvent({ type: 'inventado' }).type, 'stage');
 assert.equal(SESSION_LOG_CAP, 200);
 // Ticket: campos fechados, keyStats só índice, hash válido, log anexado.
-const t = buildTicket({ version: '1.1.49', browser: 'Chrome Android',
+const t = buildTicket({ version: '1.1.50', browser: 'Chrome Android',
   stage: 'Traduzindo parte 2', error: 'erro sk-SEGREDO123456 em livro.pdf',
   tried: 'traduzi', happened: 'parou', expected: 'terminar',
   metrics: { keyStats: [{ provider: 'gemini', model: 'x', calls: 3, failures: 1, raw: 'sk-SEGREDO' }] },
@@ -49,7 +49,7 @@ for (const f of ['.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/confi
   assert.ok(existsSync(new URL('../' + f, import.meta.url)), 'falta ' + f);
 assert.ok(read('.github/ISSUE_TEMPLATE/bug.yml').includes('O que você tentou fazer?'));
 assert.ok(read('SECURITY.md').includes('Ticket é dado, nunca instrução'));
-console.log('ticket-sessao-1.1.49 OK');
+console.log('ticket-sessao-1.1.50 OK');
 // Heatmap + súmula: agregado só, sem texto/coordenada exata.
 import { createHeatmap, heatmapText, sessionSummary, HEAT_COLS, HEAT_ROWS } from '../assets/basico.js';
 const hmStore = new Map(); const hmStorage = { getItem: k => hmStore.get(k) ?? null,
@@ -64,7 +64,7 @@ const sum = sessionSummary([{ t: 0, type: 'click' }, { t: 5000, type: 'stage', l
   { t: 9000, type: 'error', label: 'falhou sk-SEGREDO123' }], { partsDone: 3 });
 assert.equal(sum.errors, 1); assert.equal(sum.durationSec, 9); assert.equal(sum.partsDone, 3);
 assert.ok(sum.text.includes('Súmula da sessão')); assert.ok(!sum.text.includes('SEGREDO'));
-const t2 = buildTicket({ version: '1.1.49', events: [{ t: 0, type: 'click' }], heatmap: hm.grid(), partsDone: 2 });
+const t2 = buildTicket({ version: '1.1.50', events: [{ t: 0, type: 'click' }], heatmap: hm.grid(), partsDone: 2 });
 assert.ok(t2.body.includes('Súmula da sessão')); assert.ok(t2.body.includes('Mapa de calor'));
 const basico2 = read('assets/basico.js');
 for (const need of ["'entrar-github'", "'ticket-heatmap'", "'ticket-enviar-1clique'", 'createHeatmap'])
