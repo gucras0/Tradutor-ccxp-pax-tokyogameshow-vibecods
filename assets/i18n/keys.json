@@ -791,7 +791,7 @@
  "basico46": "Preço: desconhecido.",
  "basico47": "Erro: {0}",
  "basico48": "Versão 1.1 final",
- "basico49": "Oi! Traduzo em 1 clique: livro, mangá, legenda, texto. Solta o arquivo ou toca 👇",
+ "basico49": "Traduzo em 1 clique: livro, mangá, legenda, texto. Solta o arquivo 👇",
  "basico50": "Referência (termos)",
  "basico51": "Adicionar referência",
  "basico52": "Chave de IA",
@@ -833,5 +833,6 @@
  "basico88": "pronto",
  "basico89": "parado",
  "basico90": "página do PDF sendo traduzida",
- "basico91": "qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora"
+ "basico91": "qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora",
+ "basico92": "Código-fonte AGPL"
 }

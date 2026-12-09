@@ -47,7 +47,7 @@ assert.equal(validateKeys([e1, e2]), '');
 assert.equal(priceFor('tencent'), null);
 assert.equal(priceFor('huawei'), null);
 
-// NEC entrou na 1.1.44 (SaaS oficial, endpoint do contrato — ver
+// NEC entrou na 1.1.45 (SaaS oficial, endpoint do contrato — ver
 // tests/provedor-nec.test.mjs); Cisco segue fora sem fingir.
 assert.equal(AI_PROVIDERS.cisco, undefined);
 assert.equal(detectProvider('cisco:abc123456'), null);

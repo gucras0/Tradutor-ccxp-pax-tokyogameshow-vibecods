@@ -18,7 +18,7 @@
 2. Paste your AI key — it is saved on this device so you don't paste it again (you can turn saving off and erase; anyone opening this browser could use it) — and choose the language.
 3. Press Translate and download the translated book.
 
-[Download for your computer (desktop)](desktop/README.md) · [Documentation](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Public statistics](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Commercial roadmap](docs/roadmap-comercial.en.md) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Band website](https://humanrights.bio.link/)
+[Download for your computer (desktop)](desktop/README.md) · [Documentation](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Public statistics](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Commercial roadmap](docs/roadmap-comercial.en.md) · [Free software (FSF/GNU)](docs/software-livre-fsf.en.md) · [Third-party licenses](THIRD-PARTY-LICENSES.md) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Band website](https://humanrights.bio.link/)
 
 | Platform | How to use it |
 |---|---|

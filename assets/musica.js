@@ -17,7 +17,7 @@ export const MIN_TRACK_SECONDS = 120;
 export function pickPlaylist(rng = Math.random) {
   return PLAYLISTS[Math.min(PLAYLISTS.length - 1, Math.floor(rng() * PLAYLISTS.length))];
 }
-export function createMusic({ doc = document, win = window, rng = Math.random, bgMount = null } = {}) {
+export function createMusic({ doc = document, win = window, rng = Math.random, bgMount = null, enabled: startEnabled = true } = {}) {
   const standalone = !!win.matchMedia?.('(display-mode: standalone)')?.matches || win.navigator?.standalone === true;
   let interacted = standalone || !!win.__interacted;
 
@@ -26,7 +26,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   bg.title = "Rubik's Cube Human Rights — música de fundo";
   (bgMount || doc.getElementById('credits-end') || doc.body)?.append(bg); // rodapé persistente fora do diálogo re-renderizado
   let player = null, ready = false, playing = false, skips = 0, loaded = false;
-  let wantSound = interacted, soundOn = false, watchdog = null, enabled = true;
+  let wantSound = interacted, soundOn = false, watchdog = null, enabled = startEnabled !== false;
   function confirmSound() {
     if (soundOn || !wantSound || !ready || !player) return;
     if (playing && player.isMuted?.() === false) {
@@ -60,7 +60,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
     holder.style.pointerEvents = 'none';
     bg.append(holder);
     const initPlayer = () => {
-      player = new win.YT.Player('music-bg-player', {
+      player = new win.YT.Player('music-bg-player', { host: 'https://www.youtube-nocookie.com',
         width: 200, height: 200,
         playerVars: { listType: 'playlist', list: pickPlaylist(rng), autoplay: 1,
           mute: interacted ? 0 : 1, playsinline: 1, rel: 0, controls: 0,
@@ -100,7 +100,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   for (const ev of ['pointerdown','keydown','click'])
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
 
-  load(); // já na abertura: pronto antes do primeiro clique
+  if (enabled) load(); // ligada: já na abertura; desligada guardada: nenhum script do YouTube carrega
   return { load, setEnabled(on) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} } else { load(); ensurePlaying(); } }, get enabled() { return enabled; },
     get ready() { return ready; }, get playing() { return playing; },
     get interacted() { return interacted; }, get soundOn() { return soundOn; } };

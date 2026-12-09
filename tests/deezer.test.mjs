@@ -17,7 +17,7 @@ assert.match(src, /autoplay: 1,\s*\n?\s*mute: interacted \? 0 : 1/, 'autoplay mu
 assert.doesNotMatch(src, /\.loadPlaylist|\.cuePlaylist/, 'desmutar nunca recarrega playlist (bug botão vermelho)');
 assert.match(src, /player\.unMute\?\.\(\); player\.setVolume\?\.\(100\); player\.playVideo\(\);/, 'toque só desmuta');
 assert.match(src, /pointerdown/, 'primeira interação desmuta');
-assert.match(src, /\n  load\(\); \/\/ já na abertura/, 'fundo YouTube carrega já na abertura, pronto no clique');
+assert.match(src, /if \(enabled\) load\(\);/, 'ligada carrega já na abertura; desligada guardada não carrega YouTube (1.1.45)');
 assert.doesNotMatch(src, /DEEZER|deezer/, 'sem Deezer morto');
 assert.doesNotMatch(src, /'scroll'|'wheel'/, 'sem listener de scroll/wheel');
 assert.doesNotMatch(src, /requestIdleCallback/, 'sem idle: clique antes do ready perdia o gesto e o som');

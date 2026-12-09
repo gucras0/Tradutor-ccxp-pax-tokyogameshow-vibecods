@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.44';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.44';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.44';
-import { exportDocument } from './exportar.js?v=1.1.44';
-import { splitChapters } from './audiolivro.js?v=1.1.44';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.44';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.45';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.45';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.45';
+import { exportDocument } from './exportar.js?v=1.1.45';
+import { splitChapters } from './audiolivro.js?v=1.1.45';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.45';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.44';
-import { srdSearchLinks } from './srd.js?v=1.1.44';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.44';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.45';
+import { srdSearchLinks } from './srd.js?v=1.1.45';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.45';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2629,7 +2629,7 @@ export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido
   // Arquivo único completo: tradução + Pedra Roseta + arca/glossário
   // + auditoria/QR quando há — um .html só, abre offline, sem assets.
   const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const extra = `<hr><h2>Pedra Roseta — original | tradução</h2><pre>${esc(rosettaMarkdown(project, { targetLanguage: language }))}</pre>`
+  const extra = `<hr><p>Gerado pelo Tradutor de Livros RPG (software livre, GNU AGPL-3.0). Código-fonte correspondente: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods — licença: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/LICENSE</p><h2>Pedra Roseta — original | tradução</h2><pre>${esc(rosettaMarkdown(project, { targetLanguage: language }))}</pre>`
     + `<h2>Arca de línguas / glossário com proveniência</h2><pre>${esc(JSON.stringify(languageArk(project, { targetLanguage: language }), null, 2))}</pre>`
     + (audit ? `<h2>Auditoria</h2>${qrSvgText || ''}<pre>${esc(JSON.stringify(audit, null, 2))}</pre>` : '');
   const html = new TextDecoder().decode(f.data).replace('</body>', () => extra + '</body>'); // Q-043: $&/$$ do texto não corrompem

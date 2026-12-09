@@ -1,0 +1,70 @@
+# Licenças de terceiros / Third-party licenses
+
+O Tradutor de Livros RPG é software livre sob **GNU AGPL-3.0** (veja
+[LICENSE](LICENSE)). Este arquivo lista tudo que ele carrega de fora,
+com licença e fonte. Nada de terceiro vem embutido no repositório como
+código executável: bibliotecas e fontes livres baixam preguiçosamente
+(só quando o fluxo precisa) do CDN, sob as licenças delas, que mandam
+sobre aqueles arquivos. Modelos e serviços não livres são **opcionais,
+opt-in e nunca exigidos** — estão marcados como tal.
+
+## Bibliotecas livres (CDN, lazy)
+
+| Componente | Uso | Licença | Fonte |
+|---|---|---|---|
+| PDF.js (`pdfjs-dist` 4.2.67) | ler/renderizar PDF | Apache-2.0 | https://github.com/mozilla/pdf.js |
+| pdf-lib 1.17.1 | gerar PDF | MIT | https://github.com/Hopding/pdf-lib |
+| @pdf-lib/fontkit 1.1.1 | embutir fonte no PDF | MIT | https://github.com/Hopding/fontkit |
+| JSZip 3.10.1 | ZIP/EPUB/CBZ | MIT **ou** GPL-3.0 (dual, à escolha) | https://github.com/Stuk/jszip |
+| Tesseract.js 5 + tesseract.js-core 5 | OCR local | Apache-2.0 | https://github.com/naptha/tesseract.js |
+| tessdata 4.0.0 (dados de língua do OCR) | OCR local | Apache-2.0 | https://github.com/tesseract-ocr/tessdata |
+| foliate-js 1.0.1 | leitor EPUB/MOBI/CBZ opcional | MIT | https://github.com/johnfactotum/foliate-js |
+| Transformers.js (`@huggingface/transformers` 3.5.2) | motor de modelo local opt-in | Apache-2.0 | https://github.com/huggingface/transformers.js |
+| kokoro-js 1.2.1 + modelo Kokoro | voz local do audiolivro opt-in | Apache-2.0 | https://github.com/hexgrad/kokoro |
+| WebLLM (`@mlc-ai/web-llm` 0.2.79) | motor local pesado opt-in | Apache-2.0 | https://github.com/mlc-ai/web-llm |
+| Whisper (modelo, via Transformers.js) | transcrição local opt-in | MIT | https://github.com/openai/whisper |
+
+## Fontes livres (CDN, lazy, só o bloco presente)
+
+| Fonte | Licença | Fonte |
+|---|---|---|
+| Noto Sans / Hebrew / Ethiopic / Devanagari / Bengali / Tamil / Thai / Arabic | SIL OFL-1.1 | https://github.com/googlefonts/noto-fonts |
+| Noto Sans CJK (SC/JP/KR) | SIL OFL-1.1 | https://github.com/googlefonts/noto-cjk |
+| OpenDyslexic (só se ligar a opção de acessibilidade) | SIL OFL-1.1 | https://opendyslexic.org |
+
+## Arte e mídia do próprio projeto
+
+Ícones, capas, SVGs, vídeos da Moema e tutorial em quadrinhos são do
+projeto (Rubik's Cube Human Rights) e seguem a AGPL-3.0 do repositório,
+salvo aviso contrário no arquivo. A música de fundo é da banda e toca
+via YouTube (serviço externo, ver abaixo) — a gravação não é
+relicenciada por este arquivo.
+
+## Não livre — opcional, opt-in, nunca exigido
+
+Estes itens **não são software livre** pelos critérios da Free Software
+Foundation. Eles não vêm embutidos, não carregam sem a pessoa pedir e o
+núcleo traduz sem eles (modelo local livre, Ollama na própria máquina
+ou Estação Espacial):
+
+| Item | Licença/termos | Como entra |
+|---|---|---|
+| Modelo NLLB-200 (Meta) | CC-BY-NC 4.0 (não comercial) | opt-in pesado (~600 MB), aviso na tela |
+| Modelo Llama 3.2 (Meta, via WebLLM) | Llama Community License | opt-in pesado, aviso na tela |
+| Provedores de IA (Gemini, Claude, ChatGPT, Tencent, Huawei, NEC etc.) | termos de cada empresa | chave da própria pessoa; texto vai só pra empresa escolhida |
+| YouTube (player da música da banda) | termos do Google | música de fundo desligável; desligada guardada, nenhum script do YouTube carrega; embed `youtube-nocookie.com` |
+| Google Tradutor (widget) | termos do Google | só pra língua de interface fora das 37 próprias |
+| Spotify / Patreon | termos deles | só links nos créditos, nenhum player/script |
+| Estatísticas/vídeos no Cloudflare Workers | infraestrutura do autor | contagem agregada anônima; site funciona sem |
+
+## English summary
+
+The translator itself is free software under GNU AGPL-3.0. Third-party
+libraries and fonts above are free software (Apache-2.0/MIT/OFL-1.1,
+JSZip dual MIT/GPL-3.0), loaded lazily from CDN under their own
+licenses. Non-free items (NLLB CC-BY-NC model, Llama community-license
+model, AI providers with the user's own key, YouTube music player,
+Google Translate fallback outside the 37 built-in languages) are
+optional, opt-in, clearly labeled, and never required: the core
+translates with a local free model, Ollama on the user's machine, or
+the offline Space Station mode.

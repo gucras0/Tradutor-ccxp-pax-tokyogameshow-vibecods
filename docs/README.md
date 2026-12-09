@@ -59,6 +59,12 @@ o manual, não a história.
   ao uso comercial: campo, jurídico, segurança, negócio e suporte,
   em fases, sem preço inventado. EN:
   [roadmap-comercial.en.md](roadmap-comercial.en.md).
+- **[software-livre-fsf.md](software-livre-fsf.md)** — alinhamento
+  com os critérios da FSF/GNU sem fingir certificação: núcleo AGPL,
+  serviços proprietários opcionais, celular da ONU (PWA) e site do
+  UNDP (hospedar/embutir, obrigação AGPL). EN:
+  [software-livre-fsf.en.md](software-livre-fsf.en.md). Inventário:
+  [../THIRD-PARTY-LICENSES.md](../THIRD-PARTY-LICENSES.md).
 - **[COBERTURA.md](COBERTURA.md)** — cobertura honesta das 37 línguas:
   sem caso revisado por falante, a língua é experimental.
 - **[AUDITORIA.md](AUDITORIA.md)** — registro histórico da auditoria

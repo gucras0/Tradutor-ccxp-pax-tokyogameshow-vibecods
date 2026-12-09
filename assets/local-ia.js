@@ -5,9 +5,9 @@
 // sai do navegador — só o modelo vem do CDN, quando a pessoa aceita.
 export const LOCAL_AI_OPTIONS=[
  {id:'transformers-texto',label:'IA de texto local (Transformers.js)',peso:'~100–500 MB de modelo, uma vez',aviso:'Baixa o modelo para o seu aparelho e roda nele. No celular pode demorar e esquentar.'},
- {id:'webllm',label:'IA de texto local pesada (WebLLM)',peso:'~1–4 GB de modelo',aviso:'Só para computador com GPU. No celular, provavelmente não vale a pena.'},
+ {id:'webllm',label:'IA de texto local pesada (WebLLM)',peso:'~1–4 GB de modelo',aviso:'Só para computador com GPU. No celular, provavelmente não vale a pena. Modelo Llama sob licença comunitária da Meta (não é software livre) — opcional, nunca exigido.'},
  {id:'whisper',label:'Transcrever áudio local (Whisper)',peso:'~40–150 MB de modelo',aviso:'O áudio não sai do aparelho. Modelo pequeno erra mais; confira a transcrição.'},
- {id:'nllb',label:'Tradutor local NLLB-200 (200 línguas, sem chave)',peso:'~600 MB de modelo, uma vez (OPFS/cache)',aviso:'Opt-in pesado: baixa uma vez, roda neste aparelho (WebGPU se houver, senão WASM lento). Qualidade abaixo de IA grande; confira termo no glossário.'},
+ {id:'nllb',label:'Tradutor local NLLB-200 (200 línguas, sem chave)',peso:'~600 MB de modelo, uma vez (OPFS/cache)',aviso:'Opt-in pesado: baixa uma vez, roda neste aparelho (WebGPU se houver, senão WASM lento). Qualidade abaixo de IA grande; confira termo no glossário. Licença do modelo NLLB: CC-BY-NC 4.0 (não comercial, não é software livre) — opcional, nunca exigido.'},
  {id:'kokoro',label:'Voz local do audiolivro (Kokoro, MP3 sem chave)',peso:'~80–330 MB de modelo',aviso:'Gera a voz no seu aparelho, sem chave e sem custo por uso. Pode demorar por capítulo.'},
 ];
 const CDN={transformers:'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2',kokoro:'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1',webllm:'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79'};

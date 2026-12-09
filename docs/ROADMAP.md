@@ -1,3 +1,6 @@
+## Versão 1.1.45 (09/12/2026) — alinhamento FSF/GNU, ONU/UNDP
+- [x] **1.1.45:** `THIRD-PARTY-LICENSES.md` (livres Apache/MIT/OFL, JSZip dual; não livres opcionais ditos), oferta de fonte AGPL no rodapé e no arquivo-único, YouTube nocookie e desligado sem script, avisos CC-BY-NC/Llama na tela, `docs/software-livre-fsf.md` pt/en com checklist PWA/UNDP e limite honesto (FSF não certifica/endossa; Pages sem frame-ancestors). / FSF/GNU alignment: third-party inventory, AGPL source offer, nocookie/off YouTube, model license warnings, UN/UNDP checklist, no fake endorsement.
+
 ## Versão 1.1.44 (09/12/2026) — licença GNU AGPL-3.0
 - [x] **1.1.44:** decisão do autor ("vai virar gnu", AGPL escolhida sobre GPL clássica pela cláusula de rede): `LICENSE` oficial da GNU, READMEs 37 línguas, roadmap comercial; até 1.1.43 segue MIT p/ quem recebeu; dependências CDN compatíveis conferidas. / License becomes GNU AGPL-3.0 (network clause); prior MIT releases remain MIT for recipients.
 
