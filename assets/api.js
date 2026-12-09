@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.40';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.40';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.40';
-import { exportDocument } from './exportar.js?v=1.1.40';
-import { splitChapters } from './audiolivro.js?v=1.1.40';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.40';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.41';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.41';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.41';
+import { exportDocument } from './exportar.js?v=1.1.41';
+import { splitChapters } from './audiolivro.js?v=1.1.41';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.41';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.40';
-import { srdSearchLinks } from './srd.js?v=1.1.40';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.40';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.41';
+import { srdSearchLinks } from './srd.js?v=1.1.41';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.41';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };

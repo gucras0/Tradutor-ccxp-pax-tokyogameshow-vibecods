@@ -1,3 +1,6 @@
+## Versão 1.1.41 (09/12/2026) — Tencent/Huawei; NEC/Cisco fora
+- [x] **1.1.41:** `tencent:[MODELO:]CHAVE` (Hunyuan oficial OpenAI-compatível) e `huawei:[cn:][MODELO:]CHAVE` (MaaS Hong Kong/China, modelo assinado no console); NEC cotomi e Cisco Crosswork fora sem fingir (sem chave pública; gateway p/ quem tem a plataforma); CORS sem chave real dito; paralelismo documentado sem prometer MPI/Kubernetes. / Tencent/Huawei providers from official docs; NEC/Cisco honestly out; untested CORS stated; parallelism documented, not MPI/Kubernetes.
+
 ## Versão 1.1.40 (09/12/2026) — revisão Q-049
 - [x] **1.1.40:** prévia sem corrida de canvas (open memoizado, render anterior cancelado, página não some em tradução paralela, falha tenta de novo); Gemini hydrogen segue não confirmado em fonte oficial direta. / Preview canvas race fixed (memoized open, previous render cancelled, page survives parallel translation, failures retry); Gemini hydrogen still unconfirmed on a direct official source.
 
