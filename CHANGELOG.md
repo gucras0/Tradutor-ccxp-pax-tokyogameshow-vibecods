@@ -1,3 +1,9 @@
+## 1.1.20 — 09/12/2026
+
+- **Estação Espacial (opt-in):** rede/chave cai ou não há chave → motor local NLLB-200 preenche só as partes que faltam, com aviso honesto na tela, parte marcada `local-nllb`, checkpoint por parte + espelho OPFS. Desligado por padrão; nada baixa sem ligar.
+- **Consenso medoide (opt-in, custo dito):** parte crítica chama até 3 chaves e o medoide (mais parecido com todos) vence — até 3× só nessas partes. **Pivotamento ISO 639-3 (opt-in):** via inglês no prompt, código declarado; catálogo embutido 386, ~7.000 línguas ISO 639-3 pelo código/nome livre.
+- EN: 1.1.20 — opt-in Space Station hybrid (network→local NLLB fills only missing parts, OPFS checkpoint mirror), opt-in medoid consensus (up to 3× on critical parts, declared), opt-in ISO 639-3 pivoting via English.
+
 ## 1.1.19 — 09/12/2026
 
 - **Tudo que é leve/real das sugestões da noite:** QR forense em imagem (encoder próprio, SVG na saída juramentada), P2P local sem servidor (código copiar/colar, mesma rede, troca glossário/TMX), fonte CJK preguiçosa por bloco (JP/KR/SC, só regular, cache), NLLB-200 local opt-in (~600 MB uma vez, WebGPU detectado/fallback WASM, OPFS), página em foco traduz primeiro, arquivo único completo (tradução+Roseta+arca/auditoria/QR).

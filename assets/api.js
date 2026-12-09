@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.19';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.19';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.19';
-import { exportDocument } from './exportar.js?v=1.1.19';
-import { splitChapters } from './audiolivro.js?v=1.1.19';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.19';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.19';
-import { srdSearchLinks } from './srd.js?v=1.1.19';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.19';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.20';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.20';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.20';
+import { exportDocument } from './exportar.js?v=1.1.20';
+import { splitChapters } from './audiolivro.js?v=1.1.20';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.20';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.20';
+import { srdSearchLinks } from './srd.js?v=1.1.20';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.20';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -465,6 +465,33 @@ export function priorityOrder(pending = [], focusPart = 0) {
 // diferente no topo mata o cache de todas as chamadas seguintes.
 export const PROMPT_ANCHOR = `Traduza sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé. Mantenha os marcadores <!-- página N --> exatamente onde estão. Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Carimbo/selo/assinatura vira marca identificada [carimbo], sem inventar conteúdo. Caixa/IPA/PUA exatos (Q≠q).` + FENCE_RULE + ' Responda só com a tradução em Markdown.';
 
+// Consenso medoide (opt-in, custo declarado): entre candidatos de
+// chaves diferentes, vence o mais parecido com todos os outros
+// (similaridade de n-gramas de caractere) — sem juiz extra pago.
+export function medoidConsensus(candidates=[]){
+ const list=candidates.map(String).filter(x=>x.trim());
+ if(list.length<2)return {text:list[0]||'',index:0,scores:list.map(()=>1)};
+ const grams=t=>{const x=' '+t.toLowerCase().replace(/\s+/g,' ')+' ';const m=new Map();
+  for(let i=0;i+3<=x.length;i++)m.set(x.slice(i,i+3),(m.get(x.slice(i,i+3))||0)+1);return m};
+ const gs=list.map(grams);
+ const sim=(a,b)=>{let hit=0,total=0;for(const[k,v]of a){total+=v;hit+=Math.min(v,b.get(k)||0)}
+  for(const v of b.values())total+=v;return total?2*hit/total:0};
+ const scores=list.map((_,i)=>gs.reduce((n,g,j)=>j===i?n:n+sim(gs[i],g),0)/(list.length-1));
+ const index=scores.indexOf(Math.max(...scores));
+ return {text:list[index],index,scores};}
+// ISO 639-3 + pivotamento: catálogo embutido tem 386; as ~7.000
+// línguas do ISO 639-3 entram pelo código/nome livre (lista inteira
+// no aparelho pesaria sem uso). Pivot só opt-in, custo dito.
+export const ISO639_3={'português brasileiro':'por','português':'por',inglês:'eng',espanhol:'spa',guarani:'grn',ucraniano:'ukr',russo:'rus',iorubá:'yor',suaíli:'swh',amárico:'amh',haúça:'hau',zulu:'zul',tupi:'tup',hebraico:'heb',árabe:'arb',japonês:'jpn',chinês:'zho',coreano:'kor',alemão:'deu',francês:'fra',italiano:'ita',esperanto:'epo',klingon:'tlh'};
+export function iso6393Code(name=''){const x=String(name).trim().toLowerCase();
+ return ISO639_3[x]||(/^[a-z]{3}$/.test(x)?x:null)}
+export function pivotPlan(source='',target=''){
+ const src=iso6393Code(source),tgt=iso6393Code(target);
+ const high=new Set(['eng','por','spa','fra','deu','zho','rus','arb']);
+ const pivot=(!src||!high.has(src))&&tgt&&!high.has(tgt)?'eng':null;
+ return {source:src,target:tgt,pivot,costMultiplier:pivot?2:1,
+  note:pivot?`Pivotamento ${src||'?'}→eng→${tgt}: 2 etapas, custo ~2×, só com opt-in.`
+    :'Sem pivotamento: direto, custo 1×.'};}
 export function buildPrompt(part, glossary = [], options = {}) {
   // Só termo presente no trecho vai no prompt (filtro, como no
   // mangá): glossário inteiro em toda parte gastava a chave à toa.
@@ -496,7 +523,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
     ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
   const sic = /\[sic\]/i.test(source)
     ? ' [sic] do original fica na tradução, logo depois do trecho errado, sem corrigir o erro calado.' : '';
-  const extra = sworn + ukrainian + sic + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
+  const extra = sworn + ukrainian + sic + (options.pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${iso6393Code(targetLanguage)||targetLanguage}; traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
   const ocr = /<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : '';
   const shadow = String(options.shadowContext || '').trim();
@@ -2032,7 +2059,17 @@ export async function automateTranslation(project, options = {}) {
           // Hedging só opt-in explícito (options.hedge): duplica
           // chamada/custo, então nunca por padrão nem escondido.
           // Só nos últimos 10% e com chave ociosa de reserva.
-          if (options.hedge && keyPool.length > 1 && pending.length - cursor <= Math.max(1, Math.ceil(pending.length * 0.1))) {
+          if (options.consensus && critical && keyPool.length > 1) {
+            // Opt-in declarado: até 3 chaves na parte crítica, medoide
+            // escolhe; custo até 3× só nessas partes, dito na tela.
+            const others=keyPool.filter((_,i)=>i!==lease?.idx).slice(0,2);
+            const settled=await Promise.allSettled([p,...others.map(e=>
+              translateWithProvider(providerCallOptions(options,e,
+                buildPrompt(part,project.glossary||[],{...options,noteTerms:[...noteTerms],candidateTerms:candidates}))))]);
+            const ok=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
+            if(!ok.length)throw settled[0].reason;
+            translation=medoidConsensus(ok).text; hedges+=ok.length-1;
+          } else if (options.hedge && keyPool.length > 1 && pending.length - cursor <= Math.max(1, Math.ceil(pending.length * 0.1))) {
             const reserve = checkoutKey(critical);
             if (reserve && reserve.idx !== lease?.idx) {
               hedges++;

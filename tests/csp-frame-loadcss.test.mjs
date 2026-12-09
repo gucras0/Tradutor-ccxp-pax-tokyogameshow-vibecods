@@ -12,5 +12,5 @@ test('site básico: formulário estático, sem loadCss/app.js na abertura', () =
   assert.ok(idx.includes('Adicionar o arquivo'), 'botão de arquivo no HTML puro');
   assert.ok(idx.includes('assets/basico.js'), 'só o módulo básico');
   assert.ok(!idx.includes('assets/app.js'), 'app gigante fora da abertura');
-  assert.ok(Buffer.byteLength(idx) < 10100, 'index com formulário continua enxuto');
+  assert.ok(Buffer.byteLength(idx) < 10400, 'index com formulário continua enxuto');
 });

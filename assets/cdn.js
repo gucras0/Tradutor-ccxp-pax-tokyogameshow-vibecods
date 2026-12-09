@@ -87,7 +87,7 @@ export function scriptNeeds(text = '') {
   return 'latin';
 }
 // Fonte por script, preguiçosa: só baixa a do bloco presente.
-// CJK entra preguiçosa (1.1.19): kana→JP, hangul→KR, han→SC.
+// CJK entra preguiçosa (1.1.20): kana→JP, hangul→KR, han→SC.
 const SCRIPT_FONTS = {
   ethiopic: ['ethiopicFont', 'ethiopicFontBold'],
   devanagari: ['devanagariFont', 'devanagariFontBold'],

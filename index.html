@@ -55,6 +55,9 @@
 <details><summary>O que é tradução juramentada?</summary><p class="nota">Fidelidade integral: nada omitir, acrescentar ou inventar; o glossário manda no termo; sem equivalente, nota identificada [N. do T.]. Fé pública é ato pessoal do tradutor juramentado (TPIC) — este site não promete isso: ele prepara o texto fiel e a auditoria pra conferência.</p></details>
 <label class="check"><input id="diplomatico" type="checkbox"> Espelho ONU (original | tradução)</label>
 <label class="check"><input id="ocr-local" type="checkbox"> OCR local (escaneado)</label>
+<label class="check"><input id="estacao-espacial" type="checkbox"> Estação Espacial (local se a rede cair)</label>
+<label class="check"><input id="consenso" type="checkbox"> Consenso medoide (até 3× nas partes críticas)</label>
+<label class="check"><input id="pivo" type="checkbox"> Pivotamento ISO 639-3 via inglês</label>
 <label class="nota">Página pra traduzir primeiro (opcional) <input id="pagina-foco" type="number" min="1" style="width:70px"></label>
 <details id="p2p-bloco"><summary>P2P local (trocar glossário sem servidor)</summary><div id="p2p-ui"></div></details>
 <label class="check"><input id="varias" type="checkbox"> Várias línguas — são 386</label>
@@ -88,10 +91,10 @@
 <p><b>Troquei de app / dei F5, perdi?</b> Não: fica neste aparelho e volta ao reabrir. <b>Sai?</b> Só o texto, pra IA da sua chave.</p>
 </details>
 <footer>
-<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·Versão 1.1.19·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<button id="musica" type="button" class="mini">🎵 música</button>
+<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·Versão 1.1.20·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<button id="musica" type="button" class="mini">🎵 música</button>
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module">import('./assets/basico.js?v=1.1.19').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<script type="module">import('./assets/basico.js?v=1.1.20').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>

@@ -1,3 +1,7 @@
+## Versão 1.1.20 (09/12/2026) — Estação Espacial + consenso/pivotamento
+
+- [x] **1.1.20:** híbrido rede→local opt-in (NLLB preenche só o que falta, aviso honesto, OPFS), consenso medoide opt-in até 3× em parte crítica, pivotamento ISO 639-3 opt-in via inglês; 386 no catálogo, ~7.000 pelo código livre. / Opt-in network→local hybrid, medoid consensus, ISO 639-3 pivoting.
+
 ## Versão 1.1.19 (09/12/2026) — tudo que é leve/real
 
 - [x] **1.1.19:** QR forense imagem (encoder próprio v1–40-M, SVG juramentado), P2P manual sem servidor (mesma rede), CJK preguiçoso JP/KR/SC, NLLB-200 opt-in + WebGPU/OPFS detectados, página em foco, arquivo único completo. / Own QR encoder, manual-signaling P2P, lazy CJK, opt-in NLLB, focus page, complete single file.

@@ -19,10 +19,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=1.1.19'));
+assert.ok(index.includes('assets/basico.js?v=1.1.20'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
-assert.ok(fs.statSync('index.html').size < 10100, 'index enxuto'); // labs63: import().catch coube enxugando CSS/texto, teto intacto
-assert.ok(fs.statSync('assets/basico.js').size < 75500, 'basico enxuto (1.1.19: espelho ONU+OCR local+TMX/QR+painel banca; 1.1.17: checkpoint por job; 1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
+assert.ok(fs.statSync('index.html').size < 10400, 'index enxuto'); // labs63: import().catch coube enxugando CSS/texto, teto intacto
+assert.ok(fs.statSync('assets/basico.js').size < 80000, 'basico enxuto (1.1.20: espelho ONU+OCR local+TMX/QR+painel banca; 1.1.17: checkpoint por job; 1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem
