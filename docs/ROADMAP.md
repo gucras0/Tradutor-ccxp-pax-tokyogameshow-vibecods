@@ -1,3 +1,7 @@
+## Versão 1.1.32 (09/12/2026) — revisão Q-030..Q-031
+- [x] **1.1.32:** erro inline SSE mostra mensagem real (status gira reserva), reasoning `openai/o3*`/`openai/gpt-5*` sem temperature. / External review fixes Q-030..Q-031.
+- [ ] Campo Android/navegador: PDF >16 KB, F5+Retomar+do-zero, chave OpenAI-compatível/OpenRouter real — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.31 (09/12/2026) — revisão Q-028..Q-029
 - [x] **1.1.31:** checkpoint com chave estável (alternar opção na pausa não perde página guardada; legado ≤1.1.30 adotado), rede/timeout gira pra chave reserva. / External review fixes Q-028..Q-029.
 - [ ] Campo Android: pausar, alternar opção, Retomar; rede instável com 2 chaves — não validado sem reteste. / Field pending.

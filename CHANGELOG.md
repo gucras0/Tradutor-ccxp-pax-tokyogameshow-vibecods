@@ -1,3 +1,8 @@
+## 1.1.32 — 09/12/2026
+
+- **Revisão externa Q-030..Q-031:** erro inline no streaming SSE de provedor OpenAI-compatível/Gemini (`data: {"error":...}` com HTTP 200) agora mostra a mensagem real da API em vez de "tradução vazia", com status preservado (429/401/403/5xx inline giram pra chave reserva igual ao erro HTTP); modelo reasoning com prefixo de agregador (`openai/o3-mini`, `openai/gpt-5` via OpenRouter/GitHub Models) não recebe mais `temperature` e usa `max_completion_tokens`, sem HTTP 400 — modelo comum continua com `temperature`/`max_tokens`.
+- EN: 1.1.32 — external review Q-030..Q-031: inline SSE errors from OpenAI-compatible/Gemini providers now surface the real API message instead of "empty translation", preserving status so inline 429/401/403/5xx rotate to the reserve key; aggregator-prefixed reasoning models (`openai/o3-mini`, `openai/gpt-5`) no longer receive `temperature` and use `max_completion_tokens`; regular models unchanged.
+
 ## 1.1.31 — 09/12/2026
 
 - **Revisão externa Q-028..Q-029:** checkpoint/Retomar volta a usar chave estável (arquivo+tamanho+língua) — alternar Modelo rápido, Espelho ONU, Pivotamento ou glossário durante a pausa não perde mais as páginas já guardadas/pagas; modo+glossário continuam só na chave do resultado pronto (`doneCache`, Q-021 preservado). Checkpoint gravado pela ≤1.1.30 com a chave de modo é adotado na chave estável ao retomar, sem regastar. Com chave de reserva cadastrada, erro de rede/timeout (`retryable`) agora gira pra reserva igual a 429/auth/5xx — antes, com `maxRetries: 0` por ter reserva, falhava sem retry e sem girar (pior que ter 1 chave só); erro 400 continua sem girar, e sem reserva o retry na mesma chave continua. Teto do `basico.js` 98.000→99.000 registrado.

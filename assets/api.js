@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.31';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.31';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.31';
-import { exportDocument } from './exportar.js?v=1.1.31';
-import { splitChapters } from './audiolivro.js?v=1.1.31';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.31';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.32';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.32';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.32';
+import { exportDocument } from './exportar.js?v=1.1.32';
+import { splitChapters } from './audiolivro.js?v=1.1.32';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.32';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.31';
-import { srdSearchLinks } from './srd.js?v=1.1.31';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.31';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.32';
+import { srdSearchLinks } from './srd.js?v=1.1.32';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.32';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1680,6 +1680,11 @@ function truncatedError(name, reason) {
 // (ping, usage, [DONE]) é ignorado, truncamento continua erro.
 export function sseDelta(kind, data) {
   if (!data || typeof data !== 'object') return { text: '' };
+  // Q-030: OpenAI-compatível/Gemini podem mandar erro inline no SSE
+  // (HTTP 200 + data: {"error":...}); sem isto virava "tradução vazia"
+  // e escondia a mensagem real. Status preservado p/ girar reserva.
+  if (data.error) return { text: '', error: data.error?.message || String(data.error),
+    errorStatus: Number(data.error?.code || data.error?.status) || 0 };
   if (kind === 'anthropic') {
     if (data.type === 'content_block_delta') return { text: data.delta?.text || '' };
     if (data.type === 'message_delta') return { text: '', stop: data.delta?.stop_reason || '' };
@@ -1707,7 +1712,7 @@ export async function readSseStream(response, kind, onToken, signal) {
     if (!payload || payload === '[DONE]') return;
     let data; try { data = JSON.parse(payload); } catch { return; }
     const d = sseDelta(kind, data);
-    if (d.error) throw providerError(d.error, { code: 'http' });
+    if (d.error) throw providerError(d.error, { code: d.errorStatus === 429 ? 'rate-limit' : d.errorStatus === 401 || d.errorStatus === 403 ? 'auth' : d.errorStatus >= 500 ? 'server' : 'http', status: d.errorStatus || 0, retryable: d.errorStatus === 429 || d.errorStatus >= 500 }); // Q-030
     if (d.stop) stop = d.stop;
     if (d.blocked) blocked = d.blocked;
     if (d.text) { out += d.text; onToken?.(d.text, out); }
@@ -1846,7 +1851,7 @@ export async function translateWithProvider(options = {}) {
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
   assertEgressUrl(egress, url);
   // Família o/gpt-5 rejeita temperature e pede max_completion_tokens.
-  const reasoningModel = /^(o\d|gpt-5)/i.test(chosenModel || '');
+  const reasoningModel = /^(?:openai\/)?(o\d|gpt-5)/i.test(chosenModel || ''); // Q-031: OpenRouter/GitHub prefixam openai/
   const extras = {
     ...(effTemp != null && !reasoningModel ? { temperature: effTemp } : {}),
     ...(effMax ? { [reasoningModel ? 'max_completion_tokens' : 'max_tokens']: effMax } : {})
