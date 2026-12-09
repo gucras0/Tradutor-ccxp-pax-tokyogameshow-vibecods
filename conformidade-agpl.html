@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;base-uri 'self';form-action 'self'">
+<title>Tradutor · Decisão AGPL & Conformidade</title>
+<style>
+:root{--ink:#071019;--ink2:#0b1020;--surface:#0d1424;--surface2:#111c30;--overlay:#16233a;--line:#223451;--green:#2ea043;--green2:#7ee787;--amber:#f4c542;--blue:#79c0ff;--magenta:#d2a8ff;--red:#f85149;--text:#e8f5e9;--muted:#9db4c0;--faint:#6b8299;--grad:linear-gradient(120deg,#2ea043,#79c0ff 55%,#d2a8ff);--shadow:0 18px 50px rgba(0,0,0,.45);--nav-h:64px;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.5;overflow-x:hidden}
+::selection{background:var(--green);color:#04140a}
+*{scrollbar-width:thin;scrollbar-color:var(--green) var(--ink2)}
+a{color:var(--green2)}button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;color:var(--text);background:var(--ink2);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(126,231,135,.18)}
+.bg{position:fixed;inset:0;z-index:-2;background:radial-gradient(1200px 700px at 12% -10%,rgba(46,160,67,.22),transparent 60%),radial-gradient(1000px 600px at 90% 10%,rgba(121,192,255,.16),transparent 60%),radial-gradient(900px 700px at 60% 110%,rgba(210,168,255,.14),transparent 60%),linear-gradient(180deg,#071019,#0b1020 45%,#08111f)}
+.aurora{position:fixed;z-index:-1;border-radius:50%;filter:blur(70px);opacity:.35;pointer-events:none;animation:drift 22s ease-in-out infinite alternate}
+.aurora.a{width:420px;height:420px;left:-120px;top:120px;background:radial-gradient(circle,#2ea043,transparent 70%)}
+.aurora.b{width:380px;height:380px;right:-100px;top:340px;background:radial-gradient(circle,#79c0ff,transparent 70%);animation-delay:-8s}
+.aurora.c{width:340px;height:340px;left:40%;bottom:-140px;background:radial-gradient(circle,#d2a8ff,transparent 70%);animation-delay:-14s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(40px,-30px,0) scale(1.12)}}
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:50;display:flex;align-items:center;gap:18px;padding:0 20px;background:rgba(7,16,25,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--mono);font-weight:700;color:var(--green2);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand .dot{width:10px;height:10px;border-radius:50%;background:var(--grad);box-shadow:0 0 14px var(--green2)}
+.nav nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap;transition:.2s}
+.nav nav a:hover{color:var(--text);border-color:var(--line)}
+.nav nav a.active{color:#04140a;background:var(--grad);font-weight:700}
+.nav .spacer{flex:1}
+.btn{border:1.5px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;padding:10px 14px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px;transition:.2s;min-height:42px}
+.btn:hover{border-color:var(--green2);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);color:#04140a;border:none}
+.btn.danger{border-color:rgba(248,81,73,.5);color:var(--red)}
+.btn.danger:hover{background:rgba(248,81,73,.12)}
+.btn.ghost{background:transparent}
+.btn.small{padding:6px 10px;min-height:34px;font-size:12px;border-radius:9px}
+main{max-width:1180px;margin:0 auto;padding:calc(var(--nav-h) + 28px) 20px 80px}
+section{scroll-margin-top:calc(var(--nav-h) + 16px);margin-bottom:64px}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+.hero{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:stretch}
+.kicker{font-family:var(--mono);color:var(--amber);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px}
+h1{font-size:clamp(30px,4.6vw,52px);line-height:1.08;margin:0 0 14px;font-weight:700}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);font-size:16px;max-width:56ch;margin:0 0 20px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.pill{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(13,20,36,.7)}
+.pill.green{border-color:rgba(126,231,135,.5);color:var(--green2)}
+.pill.amber{border-color:rgba(244,197,66,.5);color:var(--amber)}
+.pill.blue{border-color:rgba(121,192,255,.5);color:var(--blue)}
+.decision-card{background:linear-gradient(160deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.decision-card::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
+.decision-card h2{margin:0 0 8px;font-size:18px}
+.decision-card p{color:var(--muted);font-size:13.5px;margin:0 0 16px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--ink2);margin-bottom:10px}
+.switch-row .lbl{font-weight:700;font-size:13px}
+.switch-row .sub{color:var(--faint);font-size:11.5px}
+.switch{position:relative;width:52px;height:28px;flex:none}
+.switch input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.switch .track{position:absolute;inset:0;border-radius:999px;background:var(--overlay);border:1.5px solid var(--line);transition:.25s}
+.switch .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:.25s}
+.switch input:checked ~ .track{background:rgba(46,160,67,.35);border-color:var(--green2)}
+.switch input:checked ~ .knob{left:27px;background:var(--green2);box-shadow:0 0 12px var(--green2)}
+.note-line{font-family:var(--mono);font-size:11.5px;color:var(--green2);border-left:3px solid var(--green);padding-left:10px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:26px}
+.tri .cell{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(13,20,36,.65)}
+.tri .cell b{display:block;font-size:13px;margin-bottom:6px}
+.tri .cell span{color:var(--muted);font-size:12.5px}
+.tri .cell .ico{font-size:20px;margin-bottom:8px;display:block}
+h2.sec{font-size:24px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+h2.sec .bar{width:26px;height:4px;border-radius:2px;background:var(--grad)}
+.sec-sub{color:var(--muted);font-size:13.5px;margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,var(--surface),rgba(13,20,36,.4))}
+.stat .n{font-size:26px;font-weight:700;font-family:var(--mono)}
+.stat .l{color:var(--faint);font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+.stat.green .n{color:var(--green2)}.stat.amber .n{color:var(--amber)}.stat.blue .n{color:var(--blue)}.stat.red .n{color:var(--red)}
+.progress{height:8px;border-radius:6px;background:var(--overlay);overflow:hidden;margin-bottom:20px;border:1px solid var(--line)}
+.progress i{display:block;height:100%;background:var(--grad);transition:width .5s ease}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input[type=search]{flex:1;min-width:200px}
+.toolbar select{min-width:140px}
+.views{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chip{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;transition:.2s}
+.chip:hover{color:var(--text);border-color:var(--green2)}
+.chip.active{background:var(--grad);color:#04140a;border:none}
+.chip .x{margin-left:6px;opacity:.7}
+.bulkbar{display:none;align-items:center;gap:10px;padding:10px 14px;border:1px solid rgba(244,197,66,.4);background:rgba(244,197,66,.08);border-radius:14px;margin-bottom:14px}
+.bulkbar.on{display:flex}
+.bulkbar .count{font-family:var(--mono);color:var(--amber);font-weight:700}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:linear-gradient(160deg,var(--surface),rgba(13,20,36,.5));transition:border-color .2s,transform .2s,opacity .2s;cursor:pointer}
+.card:hover{border-color:var(--green2);transform:translateY(-2px)}
+.card.dragging{opacity:.4}
+.card.dragover{border-color:var(--amber);border-style:dashed}
+.card .grip{color:var(--faint);cursor:grab;font-size:16px;user-select:none}
+.card input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}
+.card .title{font-weight:700;font-size:14.5px;margin-bottom:4px}
+.card .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.tag.st-pendente{color:var(--amber);border-color:rgba(244,197,66,.4)}
+.tag.st-andamento{color:var(--blue);border-color:rgba(121,192,255,.4)}
+.tag.st-concluido{color:var(--green2);border-color:rgba(126,231,135,.4)}
+.tag.st-bloqueado{color:var(--red);border-color:rgba(248,81,73,.4)}
+.tag.pr-critica{color:var(--red);border-color:rgba(248,81,73,.5);font-weight:700}
+.tag.pr-alta{color:var(--amber);border-color:rgba(244,197,66,.4)}
+.tag.pr-media{color:var(--blue);border-color:rgba(121,192,255,.4)}
+.tag.pr-baixa{color:var(--muted)}
+.card .file{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.card .actions{display:flex;gap:6px}
+.iconbtn{border:1px solid var(--line);background:var(--ink2);color:var(--muted);border-radius:9px;width:34px;height:34px;display:grid;place-items:center;font-size:14px;transition:.2s}
+.iconbtn:hover{color:var(--text);border-color:var(--green2)}
+.iconbtn.del:hover{color:var(--red);border-color:var(--red)}
+.empty{border:1px dashed var(--line);border-radius:16px;padding:40px;text-align:center;color:var(--faint)}
+.sources-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.src{border:1px solid var(--line);border-radius:16px;padding:18px;background:rgba(13,20,36,.65)}
+.src h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+.src p{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+.src .row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px}
+.src .row:first-of-type{border-top:none}
+.matrix{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+.matrix th,.matrix td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+.matrix th{color:var(--faint);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.ok{color:var(--green2)}.warn{color:var(--amber)}.bad{color:var(--red)}.info{color:var(--blue)}
+.log{border:1px solid var(--line);border-radius:18px;background:rgba(13,20,36,.65);padding:20px}
+.log .entry{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.log .entry:last-child{border-bottom:none}
+.log .when{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
+.log .what{font-size:13.5px}
+.log .what b{color:var(--green2)}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+footer{border-top:1px solid var(--line);padding:26px 20px;text-align:center;color:var(--faint);font-size:12.5px;font-family:var(--mono)}
+.drawer-scrim,.modal-scrim{position:fixed;inset:0;background:rgba(4,8,14,.6);backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.drawer-scrim.on,.modal-scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:var(--surface);border-left:1px solid var(--line);z-index:70;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:var(--shadow)}
+.drawer.on{transform:none}
+.drawer header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line)}
+.drawer header h3{margin:0;font-size:16px}
+.drawer .body{padding:18px;overflow-y:auto;flex:1}
+.drawer .field{margin-bottom:14px}
+.drawer .field .k{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.drawer .field .v{font-size:13.5px}
+.drawer .evidence{font-family:var(--mono);font-size:12px;background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--green2);white-space:pre-wrap}
+.drawer footer{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
+.modal{position:fixed;inset:0;display:grid;place-items:center;z-index:80;pointer-events:none}
+.modal .box{width:min(560px,92vw);max-height:88vh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);transform:translateY(16px) scale(.98);opacity:0;transition:.25s;pointer-events:none}
+.modal.on .box{transform:none;opacity:1;pointer-events:auto}
+.modal h3{margin:0 0 16px;font-size:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .full{grid-column:1/-1}
+.form-grid label{display:block;font-size:11.5px;color:var(--faint);font-family:var(--mono);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%}
+.form-grid textarea{min-height:70px;resize:vertical}
+.modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:10px;align-items:center}
+.toast{background:var(--overlay);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow);font-size:13px;animation:pop .3s ease}
+.toast .undo{color:var(--amber);font-weight:700;background:none;border:none;font-size:13px}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.saveview{display:none;gap:8px;align-items:center;margin-bottom:14px}
+.saveview.on{display:flex}
+.saveview input{flex:1;max-width:260px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.tri{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.sources-grid{grid-template-columns:1fr}.card{grid-template-columns:auto auto 1fr;grid-template-rows:auto auto}.card .actions{grid-column:1/-1;justify-content:flex-end}.form-grid{grid-template-columns:1fr}.nav{gap:10px;padding:0 12px}.brand span.txt{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="aurora a"></div><div class="aurora b"></div><div class="aurora c"></div>
+<header class="nav">
+  <div class="brand"><span class="dot"></span><span class="txt">tradutor@agpl:~$</span></div>
+  <nav id="nav">
+    <a href="#decisao" class="active">Decisão</a>
+    <a href="#painel">Conformidade</a>
+    <a href="#fontes">Fontes</a>
+    <a href="#registro">Registro</a>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn primary" id="newTask">+ Nova tarefa</button>
+</header>
+<main>
+  <section id="decisao" class="reveal">
+    <div class="hero">
+      <div>
+        <p class="kicker">Registro de licença · Tradutor 1.1.65</p>
+        <h1>AGPL permite vender.<br><span class="grad">Não vender é decisão nossa,</span> não cláusula.</h1>
+        <p class="lede">A GNU AGPL-3.0 garante uso, estudo, modificação e redistribuição — inclusive comercial. Proibir venda seria restrição adicional (§7) incompatível com a AGPL e com as dependências MIT/Apache. A política de não vender é uma escolha de negócio, registrada aqui, sem alterar a licença.</p>
+        <div class="pills">
+          <span class="pill green">AGPL-3.0</span>
+          <span class="pill amber">Guardado</span>
+          <span class="pill blue">Cláusula de rede §13</span>
+          <span class="pill">MIT até 1.1.43 para quem recebeu</span>
+        </div>
+        <div class="tri">
+          <div class="cell"><span class="ico">⚖️</span><b>A licença permite</b><span>Uso comercial, venda, modificação e redistribuição sob AGPL-3.0.</span></div>
+          <div class="cell"><span class="ico">🧭</span><b>A decisão é nossa</b><span>Não vender é política do projeto, não texto da licença.</span></div>
+          <div class="cell"><span class="ico">🔗</span><b>Fonte fixada</b><span>Oferta de Código-Fonte Correspondente fixada no commit 8ec2b34 (Q-051, 1.1.64).</span></div>
+        </div>
+      </div>
+      <aside class="decision-card">
+        <h2>Política comercial</h2>
+        <p>Interruptor de decisão — não altera a AGPL. Fica registrado no diário abaixo.</p>
+        <div class="switch-row">
+          <div><div class="lbl">Não vender</div><div class="sub">decisão de negócio</div></div>
+          <label class="switch"><input type="checkbox" id="noSell" checked><span class="track"></span><span class="knob"></span></label>
+        </div>
+        <div class="switch-row">
+          <div><div class="lbl">Oferta de fonte fixada</div><div class="sub">commit 8ec2b34 da versão servida</div></div>
+          <label class="switch"><input type="checkbox" id="pinned" checked><span class="track"></span><span class="knob"></span></label>
+        </div>
+        <p class="note-line" id="decisionNote">não vender = decisão nossa, não cláusula.</p>
+      </aside>
+    </div>
+  </section>
+  <section id="painel" class="reveal">
+    <h2 class="sec"><span class="bar"></span>Painel de conformidade</h2>
+    <p class="sec-sub">Tarefas reais do roadmap AGPL. Arraste para reordenar, selecione em lote, edite na gaveta. Tudo persiste neste aparelho.</p>
+    <div class="stats">
+      <div class="stat green"><div class="n" id="stDone">0</div><div class="l">concluídas</div></div>
+      <div class="stat amber"><div class="n" id="stPending">0</div><div class="l">pendentes</div></div>
+      <div class="stat blue"><div class="n" id="stDoing">0</div><div class="l">em andamento</div></div>
+      <div class="stat red"><div class="n" id="stBlocked">0</div><div class="l">bloqueadas / não li</div></div>
+    </div>
+    <div class="progress"><i id="progBar" style="width:0%"></i></div>
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Buscar título, arquivo, evidência…" aria-label="Buscar">
+      <select id="fStatus" aria-label="Filtrar status">
+        <option value="">Status: todos</option><option value="pendente">Pendente</option><option value="andamento">Em andamento</option><option value="concluido">Concluído</option><option value="bloqueado">Bloqueado</option>
+      </select>
+      <select id="fCat" aria-label="Filtrar categoria">
+        <option value="">Categoria: todas</option><option>Fonte</option><option>Licença</option><option>Terceiros</option><option>Privacidade</option><option>Docs</option><option>Empacotamento</option><option>Cadeia</option>
+      </select>
+      <select id="sortBy" aria-label="Ordenar">
+        <option value="manual">Ordem manual</option><option value="priority">Prioridade</option><option value="title">Título</option><option value="updated">Atualizado</option>
+      </select>
+      <button class="btn small ghost" id="toggleSaveView">Salvar visão</button>
+    </div>
+    <div class="saveview" id="saveViewRow">
+      <input type="text" id="viewName" placeholder="Nome da visão (ex.: Críticos pendentes)">
+      <button class="btn small primary" id="saveViewBtn">Salvar</button>
+      <button class="btn small ghost" id="cancelViewBtn">Cancelar</button>
+    </div>
+    <div class="views" id="views"></div>
+    <div class="bulkbar" id="bulkbar">
+      <span class="count" id="bulkCount">0 selecionadas</span>
+      <button class="btn small" id="bulkDone">Concluir</button>
+      <button class="btn small danger" id="bulkDelete">Excluir</button>
+      <button class="btn small ghost" id="bulkClear">Limpar seleção</button>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="fontes" class="reveal">
+    <h2 class="sec"><span class="bar"></span>Fontes & terceiros</h2>
+    <p class="sec-sub">Oferta de Código-Fonte Correspondente e matriz de compatibilidade. O que não foi lido está dito como “não li”.</p>
+    <div class="sources-grid">
+      <div class="src">
+        <h3>🔗 Oferta de fonte (§13)</h3>
+        <p>Usuários de rede devem receber a fonte exata da versão que roda. Desde a 1.1.64 a oferta está fixada no commit verificado da 1.1.63 (Q-051 corrigido).</p>
+        <div class="row"><span>index.html · rodapé</span><span class="ok">fixada em 8ec2b34</span></div>
+        <div class="row"><span>api.js · arquivo único</span><span class="ok">fixada em 8ec2b34</span></div>
+        <div class="row"><span>licenca.html · oferta em texto</span><span class="ok">fixada em 8ec2b34</span></div>
+        <div class="row"><span>Repositório</span><a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34" target="_blank" rel="noopener">abrir fonte</a></div>
+        <div class="row"><span>Tag v1.1.63</span><span class="warn">não existe; pino é o commit</span></div>
+      </div>
+      <div class="src">
+        <h3>📄 Licença & docs</h3>
+        <p>Arquivos licença-críticos fora das 87 partes recebidas pelo revisor.</p>
+        <div class="row"><span>LICENSE integral</span><span class="bad">não li</span></div>
+        <div class="row"><span>READMEs 37 línguas</span><span class="bad">não li</span></div>
+        <div class="row"><span>THIRD-PARTY-LICENSES.md</span><span class="bad">não li</span></div>
+        <div class="row"><span>docs/roadmap-comercial.md</span><span class="bad">não li</span></div>
+        <div class="row"><span>Resíduo “MIT” nos 7 lidos</span><span class="ok">nenhum</span></div>
+      </div>
+      <div class="src" style="grid-column:1/-1">
+        <h3>🧩 Matriz de compatibilidade</h3>
+        <table class="matrix">
+          <thead><tr><th>Componente</th><th>Licença esperada</th><th>Compatível AGPL</th><th>Confirmar em</th></tr></thead>
+          <tbody>
+            <tr><td>pdf.js</td><td>Apache-2.0</td><td class="ok">sim</td><td class="warn">cdn.js · não li</td></tr>
+            <tr><td>pdf-lib / fontkit</td><td>MIT</td><td class="ok">sim</td><td class="warn">cdn.js · não li</td></tr>
+            <tr><td>JSZip</td><td>MIT/GPL dual</td><td class="ok">sim</td><td class="warn">zip.js · não li</td></tr>
+            <tr><td>Fontes hebraico/unicode</td><td>OFL</td><td class="ok">sim</td><td class="warn">cdn.js · não li</td></tr>
+            <tr><td>NLLB-200 local</td><td>CC-BY-NC</td><td class="warn">não-livre · opcional</td><td class="warn">local-ia.js · não li</td></tr>
+            <tr><td>Llama comunitária</td><td>licença comunitária</td><td class="warn">opcional</td><td class="warn">local-ia.js · não li</td></tr>
+            <tr><td>YouTube / música</td><td>serviço proprietário</td><td class="info">opcional, desligável</td><td class="warn">musica.js · não li</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="registro" class="reveal">
+    <h2 class="sec"><span class="bar"></span>Registro da decisão</h2>
+    <p class="sec-sub">Diário persistido neste aparelho. Exporte para o roadmap-comercial.</p>
+    <div class="log" id="log"></div>
+    <div class="export-row">
+      <button class="btn primary" id="exportMd">⬇ Exportar Markdown</button>
+      <button class="btn" id="exportJson">⬇ Exportar JSON</button>
+      <button class="btn ghost" id="copyMd">Copiar Markdown</button>
+    </div>
+  </section>
+</main>
+
+<footer>software livre, GNU AGPL-3.0 · v1.1.65 · não vender é decisão nossa, não cláusula · painel local, nada sai deste aparelho · <a href="licenca.html">licenca.html</a></footer>
+
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <header><h3 id="drawerTitle">Detalhe</h3><button class="iconbtn" id="drawerClose" aria-label="Fechar">✕</button></header>
+  <div class="body" id="drawerBody"></div>
+  <footer>
+    <button class="btn small" id="drawerEdit">Editar</button>
+    <button class="btn small" id="drawerToggle">Concluir</button>
+    <button class="btn small danger" id="drawerDelete">Excluir</button>
+  </footer>
+</aside>
+
+<div class="modal-scrim" id="modalScrim"></div>
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="box">
+    <h3 id="modalTitle">Nova tarefa</h3>
+    <form id="taskForm">
+      <div class="form-grid">
+        <div class="full"><label>Título</label><input name="title" required maxlength="120"></div>
+        <div><label>Status</label><select name="status"><option value="pendente">Pendente</option><option value="andamento">Em andamento</option><option value="concluido">Concluído</option><option value="bloqueado">Bloqueado</option></select></div>
+        <div><label>Prioridade</label><select name="priority"><option value="critica">Crítica</option><option value="alta">Alta</option><option value="media">Média</option><option value="baixa">Baixa</option></select></div>
+        <div><label>Categoria</label><select name="category"><option>Fonte</option><option>Licença</option><option>Terceiros</option><option>Privacidade</option><option>Docs</option><option>Empacotamento</option><option>Cadeia</option></select></div>
+        <div><label>Responsável</label><input name="owner" maxlength="60" placeholder="autor / revisor"></div>
+        <div><label>Arquivo</label><input name="file" maxlength="80" placeholder="assets/api.js"></div>
+        <div><label>Linha</label><input name="line" maxlength="40" placeholder="L2970"></div>
+        <div class="full"><label>Evidência / critério de prova</label><textarea name="evidence" maxlength="600"></textarea></div>
+        <div class="full"><label>Nota</label><textarea name="note" maxlength="400"></textarea></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn ghost" id="modalCancel">Cancelar</button>
+        <button type="submit" class="btn primary">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=> (crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(36).slice(2,8));
+const now=()=>Date.now();
+const fmt=ts=>new Date(ts).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const STORE="tradutor-agpl-painel-v2";
+const STATUS={pendente:"Pendente",andamento:"Em andamento",concluido:"Concluído",bloqueado:"Bloqueado"};
+const PRIO={critica:"Crítica",alta:"Alta",media:"Média",baixa:"Baixa"};
+const PRIO_ORDER={critica:0,alta:1,media:2,baixa:3};
+
+const seedTasks=[
+ {title:"Q-051 · Fixar oferta de fonte na versão servida (§13)",status:"concluido",priority:"critica",category:"Fonte",file:"index.html + assets/api.js",line:"rodapé / arquivo único",evidence:"Corrigido na 1.1.64: rodapé e arquivo único apontam /tree/8ec2b34 e /blob/8ec2b34/LICENSE (commit verificado da 1.1.63, sem tag inventada). licenca.html (1.1.65) repete a oferta fixada.",note:"A cada rodada o pino avança pro commit dela.",owner:"autor"},
+ {title:"Verificar LICENSE integral contra texto oficial AGPL-3.0",status:"bloqueado",priority:"critica",category:"Licença",file:"LICENSE",line:"—",evidence:"diff vazio contra gnu.org/licenses/agpl-3.0.txt; nenhum acréscimo/restrição.",note:"não li LICENSE (só tamanho 34523 via metadado API).",owner:"revisor"},
+ {title:"Varredura de resíduo MIT como licença atual",status:"bloqueado",priority:"alta",category:"Licença",file:"LICENSE / READMEs / spec",line:"—",evidence:"grep 'MIT' como licença atual = 0 nos 5 arquivos da decisão; menção histórica 'até 1.1.43' permitida.",note:"não li esses arquivos.",owner:"revisor"},
+ {title:"THIRD-PARTY: matriz + separação de opcionais NC/comunitários",status:"pendente",priority:"alta",category:"Terceiros",file:"THIRD-PARTY-LICENSES.md",line:"—",evidence:"Apache/MIT/OFL/JSZip dual com versão; NLLB CC-BY-NC e Llama comunitária opcionais, não embutidos, não exigidos no caminho básico.",note:"não li THIRD-PARTY/cdn/zip/local-ia.",owner:"autor"},
+ {title:"Q-050 · teleName descartar chave AQ. e prefixos",status:"concluido",priority:"alta",category:"Privacidade",file:"assets/basico.js",line:"teleName",evidence:"Corrigido na 1.1.64: teleName barra AQ./nvapi-/gsk_/hf_/xai-/cskb-/github_pat_, alinhado com sanitizeTicketText; teste campo-1164 cobre.",note:"Guard antigo só descartava sk-/AIza/bearer; AQ. passava.",owner:"revisor"},
+ {title:"SPDX/copyright por arquivo + bump de versão",status:"pendente",priority:"media",category:"Licença",file:"arquivos servidos",line:"L1",evidence:"grep SPDX-License-Identifier: AGPL-3.0-or-later em todos os servidos; manifesto refeito após mudança de bytes.",note:"Muda bytes; aplicar só com nova versão congelada.",owner:"autor"},
+ {title:"SW: cache versionado + oferta de fonte offline",status:"bloqueado",priority:"alta",category:"Cadeia",file:"sw.js",line:"—",evidence:"Versão servida == pino da oferta; precache inclui LICENSE/link; índice velho não ressuscita.",note:"não li sw.js.",owner:"autor"},
+ {title:"SRI fail-closed em cdn.js/manga.js",status:"bloqueado",priority:"alta",category:"Cadeia",file:"assets/cdn.js + manga.js",line:"—",evidence:"fetch→sha384→blob→import; falha fecha; fontes fixadas por commit; +esm dinâmico fora; CSP script-src blob: presente.",note:"não li cdn.js/manga.js.",owner:"revisor"},
+ {title:"Docs: saída não-AGPL, sem fé pública, telemetria local",status:"pendente",priority:"media",category:"Docs",file:"docs/termos-e-privacidade.md",line:"—",evidence:"Seção explícita: tradução gerada não é licenciada AGPL pelo software; direitos do texto original e da tradução são do usuário/autor.",note:"não li docs; posso redigir a seção.",owner:"autor"},
+ {title:"Registro AGPL sem cláusula anti-venda",status:"concluido",priority:"media",category:"Docs",file:"docs/roadmap-comercial.md",line:"—",evidence:"AGPL permite venda; não vender é decisão de negócio. Proibir venda seria restrição §7 incompatível.",note:"Decisão registrada neste painel e em licenca.html.",owner:"autor"},
+ {title:"CONTRIBUTING: DCO + inbound=outbound AGPL",status:"pendente",priority:"baixa",category:"Docs",file:"CONTRIBUTING.md",line:"—",evidence:"DCO + contribuições sob AGPL-3.0-or-later; política de marca não restringe direitos AGPL.",note:"não li CONTRIBUTING (436 bytes).",owner:"autor"},
+ {title:"spec openSUSE com License AGPL-3.0",status:"bloqueado",priority:"baixa",category:"Empacotamento",file:"opensuse/*.spec",line:"—",evidence:"rpmlint License tag AGPL-3.0; Source aponta pino; validar.html calcula SHA-256 local e linka fonte.",note:"não li spec/validar.html.",owner:"autor"},
+ {title:"Música desligada guardada não carrega YouTube",status:"bloqueado",priority:"media",category:"Terceiros",file:"assets/musica.js",line:"—",evidence:"createMusic({enabled:false}) não carrega script YouTube; call site importa módulo mesmo com 'off'.",note:"não li musica.js internals.",owner:"revisor"},
+ {title:"Checklist de release com prova por item",status:"pendente",priority:"media",category:"Cadeia",file:"ci-local.mjs",line:"—",evidence:"Cada item com comando/asserção verificável; nenhum ok sem evidência; ?v= uniforme; manifesto re-hash.",note:"Depende dos passos anteriores.",owner:"autor"}
+].map((t,i)=>({...t,id:uid(),order:i,updated:now()-i*3600000}));
+
+const seedViews=[
+ {id:"v-all",name:"Todos",q:"",status:"",cat:"",sort:"manual"},
+ {id:"v-crit",name:"Críticos pendentes",q:"",status:"pendente",cat:"",sort:"priority"},
+ {id:"v-naoli",name:"Não lidos",q:"não li",status:"",cat:"",sort:"manual"},
+ {id:"v-done",name:"Concluídos",q:"",status:"concluido",cat:"",sort:"updated"}
+];
+const seedLog=[
+ {ts:now()-86400000*2,what:"<b>Decisão:</b> licença vira GNU AGPL-3.0 (cláusula de rede). MIT até 1.1.43 para quem recebeu."},
+ {ts:now()-86400000,what:"<b>Esclarecimento:</b> AGPL permite vender — não vender é decisão nossa, não cláusula."},
+ {ts:now()-3600000,what:"<b>Achados:</b> Q-050 (teleName AQ.) e Q-051 (oferta de fonte não fixada) confirmados por linha vista."},
+ {ts:now()-1800000,what:"<b>1.1.64:</b> Q-050 e Q-051 corrigidos; limite duro de 100 MB por arquivo; oferta fixada em 8ec2b34."},
+ {ts:now(),what:"<b>1.1.65:</b> licenca.html e conformidade-agpl.html publicados; painel persistido neste aparelho."}
+];
+
+let state={tasks:seedTasks,views:seedViews,log:seedLog,decision:{noSell:true,pinned:true},activeView:"v-all"};
+try{const raw=localStorage.getItem(STORE);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.tasks))state={...state,...p};}}catch(e){}
+let selected=new Set(),lastDeleted=null,dragId=null,drawerId=null,editId=null;
+const filters={q:"",status:"",cat:"",sort:"manual"};
+
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(state));}catch(e){}}
+function addLog(what){state.log.unshift({ts:now(),what});state.log=state.log.slice(0,60);persist();renderLog();}
+function toast(msg,undo){const t=document.createElement("div");t.className="toast";t.innerHTML="<span>"+esc(msg)+"</span>"+(undo?'<button class="undo">Desfazer</button>':"");$("#toasts").append(t);if(undo)t.querySelector(".undo").addEventListener("click",()=>{undo();t.remove();});setTimeout(()=>t.remove(),6000);}
+
+function visible(){
+ let list=state.tasks.filter(t=>{
+  if(filters.status&&t.status!==filters.status)return false;
+  if(filters.cat&&t.category!==filters.cat)return false;
+  if(filters.q){const hay=(t.title+" "+t.file+" "+t.evidence+" "+t.note+" "+t.line).toLowerCase();if(!hay.includes(filters.q.toLowerCase()))return false;}
+  return true;
+ });
+ if(filters.sort==="priority")list.sort((a,b)=>PRIO_ORDER[a.priority]-PRIO_ORDER[b.priority]||a.order-b.order);
+ else if(filters.sort==="title")list.sort((a,b)=>a.title.localeCompare(b.title,"pt"));
+ else if(filters.sort==="updated")list.sort((a,b)=>b.updated-a.updated);
+ else list.sort((a,b)=>a.order-b.order);
+ return list;
+}
+function renderStats(){
+ const c={concluido:0,pendente:0,andamento:0,bloqueado:0};
+ state.tasks.forEach(t=>c[t.status]++);
+ $("#stDone").textContent=c.concluido;$("#stPending").textContent=c.pendente;$("#stDoing").textContent=c.andamento;$("#stBlocked").textContent=c.bloqueado;
+ const pct=state.tasks.length?Math.round(c.concluido/state.tasks.length*100):0;
+ $("#progBar").style.width=pct+"%";
+}
+function renderViews(){
+ const box=$("#views");box.innerHTML="";
+ state.views.forEach(v=>{
+  const b=document.createElement("button");b.className="chip"+(state.activeView===v.id?" active":"");
+  b.innerHTML=esc(v.name)+(v.id.startsWith("v-")?"":'<span class="x">✕</span>');
+  b.addEventListener("click",e=>{
+   if(e.target.classList.contains("x")){state.views=state.views.filter(x=>x.id!==v.id);if(state.activeView===v.id)state.activeView="v-all";persist();renderViews();return;}
+   state.activeView=v.id;filters.q=v.q;filters.status=v.status;filters.cat=v.cat;filters.sort=v.sort;
+   $("#q").value=v.q;$("#fStatus").value=v.status;$("#fCat").value=v.cat;$("#sortBy").value=v.sort;
+   persist();renderViews();renderList();
+  });
+  box.append(b);
+ });
+}
+function renderList(){
+ const list=$("#list");const items=visible();list.innerHTML="";
+ if(!items.length){list.innerHTML='<div class="empty">Nada por aqui com esses filtros. Limpa a busca ou cria uma tarefa.</div>';renderStats();renderBulk();return;}
+ items.forEach(t=>{
+  const card=document.createElement("article");card.className="card";card.dataset.id=t.id;
+  card.draggable=filters.sort==="manual";
+  card.innerHTML=
+   '<span class="grip" title="Arrastar para reordenar">⠿</span>'+
+   '<input type="checkbox" class="sel" aria-label="Selecionar" '+(selected.has(t.id)?"checked":"")+'>'+
+   '<div><div class="title">'+esc(t.title)+'</div><div class="meta">'+
+     '<span class="tag st-'+t.status+'">'+STATUS[t.status]+'</span>'+
+     '<span class="tag pr-'+t.priority+'">'+PRIO[t.priority]+'</span>'+
+     '<span class="tag">'+esc(t.category)+'</span>'+
+     (t.file?'<span class="file">'+esc(t.file)+(t.line?" · "+esc(t.line):"")+'</span>':"")+
+   '</div></div>'+
+   '<div class="actions">'+
+     '<button class="iconbtn" data-action="toggle" title="Concluir/pendente">'+(t.status==="concluido"?"↺":"✓")+'</button>'+
+     '<button class="iconbtn" data-action="edit" title="Editar">✎</button>'+
+     '<button class="iconbtn del" data-action="delete" title="Excluir">🗑</button>'+
+   '</div>';
+  card.addEventListener("click",e=>{
+   const act=e.target.closest("[data-action]");
+   if(e.target.classList.contains("sel")){e.target.checked?selected.add(t.id):selected.delete(t.id);renderBulk();return;}
+   if(act){e.stopPropagation();const a=act.dataset.action;
+    if(a==="toggle")toggleStatus(t.id);
+    else if(a==="edit")openModal(t.id);
+    else if(a==="delete")deleteTasks([t.id]);
+    return;}
+   openDrawer(t.id);
+  });
+  card.addEventListener("dragstart",e=>{dragId=t.id;card.classList.add("dragging");e.dataTransfer.effectAllowed="move";});
+  card.addEventListener("dragend",()=>{dragId=null;card.classList.remove("dragging");document.querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover"));});
+  card.addEventListener("dragover",e=>{if(filters.sort!=="manual")return;e.preventDefault();card.classList.add("dragover");});
+  card.addEventListener("dragleave",()=>card.classList.remove("dragover"));
+  card.addEventListener("drop",e=>{e.preventDefault();card.classList.remove("dragover");if(!dragId||dragId===t.id)return;
+   const arr=state.tasks.slice().sort((a,b)=>a.order-b.order);
+   const from=arr.findIndex(x=>x.id===dragId),to=arr.findIndex(x=>x.id===t.id);
+   const [m]=arr.splice(from,1);arr.splice(to,0,m);arr.forEach((x,i)=>x.order=i);
+   state.tasks=arr;persist();renderList();addLog("<b>Reordenado:</b> "+esc(m.title));
+  });
+  list.append(card);
+ });
+ renderStats();renderBulk();
+}
+function renderBulk(){
+ const bar=$("#bulkbar");const n=selected.size;
+ bar.classList.toggle("on",n>0);$("#bulkCount").textContent=n+" selecionada"+(n===1?"":"s");
+}
+function renderLog(){
+ const box=$("#log");box.innerHTML="";
+ state.log.forEach(e=>{const d=document.createElement("div");d.className="entry";d.innerHTML='<span class="when">'+fmt(e.ts)+'</span><span class="what">'+e.what+'</span>';box.append(d);});
+}
+function renderDecision(){
+ $("#noSell").checked=state.decision.noSell;$("#pinned").checked=state.decision.pinned;
+ $("#decisionNote").textContent=state.decision.noSell?"não vender = decisão nossa, não cláusula.":"vender permitido pela AGPL; política comercial livre.";
+}
+function toggleStatus(id){
+ const t=state.tasks.find(x=>x.id===id);if(!t)return;
+ t.status=t.status==="concluido"?"pendente":"concluido";t.updated=now();persist();renderList();
+ if(drawerId===id)openDrawer(id);
+ addLog("<b>"+(t.status==="concluido"?"Concluído":"Reaberto")+":</b> "+esc(t.title));
+}
+function deleteTasks(ids){
+ const removed=[];ids.forEach(id=>{const i=state.tasks.findIndex(x=>x.id===id);if(i>=0)removed.push({item:state.tasks[i],index:i});});
+ if(!removed.length)return;
+ state.tasks=state.tasks.filter(x=>!ids.includes(x.id));ids.forEach(id=>selected.delete(id));
+ lastDeleted=removed;persist();renderList();if(drawerId&&ids.includes(drawerId))closeDrawer();
+ addLog("<b>Excluído:</b> "+removed.length+" tarefa(s)");
+ toast(removed.length+" tarefa(s) excluída(s).",()=>{
+  lastDeleted.sort((a,b)=>a.index-b.index).forEach(r=>state.tasks.splice(Math.min(r.index,state.tasks.length),0,r.item));
+  state.tasks.forEach((x,i)=>x.order=i);persist();renderList();addLog("<b>Desfeito:</b> exclusão restaurada.");
+ });
+}
+function openDrawer(id){
+ const t=state.tasks.find(x=>x.id===id);if(!t)return;drawerId=id;
+ $("#drawerTitle").textContent=t.title;
+ $("#drawerBody").innerHTML=
+  '<div class="field"><div class="k">Status</div><div class="v"><span class="tag st-'+t.status+'">'+STATUS[t.status]+'</span> <span class="tag pr-'+t.priority+'">'+PRIO[t.priority]+'</span> <span class="tag">'+esc(t.category)+'</span></div></div>'+
+  '<div class="field"><div class="k">Arquivo / linha</div><div class="v">'+esc(t.file||"—")+(t.line?" · "+esc(t.line):"")+'</div></div>'+
+  '<div class="field"><div class="k">Responsável</div><div class="v">'+esc(t.owner||"—")+'</div></div>'+
+  '<div class="field"><div class="k">Evidência / critério de prova</div><div class="evidence">'+esc(t.evidence||"—")+'</div></div>'+
+  '<div class="field"><div class="k">Nota</div><div class="v">'+esc(t.note||"—")+'</div></div>'+
+  '<div class="field"><div class="k">Atualizado</div><div class="v">'+fmt(t.updated)+'</div></div>';
+ $("#drawerToggle").textContent=t.status==="concluido"?"Reabrir":"Concluir";
+ $("#drawer").classList.add("on");$("#drawerScrim").classList.add("on");$("#drawer").setAttribute("aria-hidden","false");
+}
+function closeDrawer(){drawerId=null;$("#drawer").classList.remove("on");$("#drawerScrim").classList.remove("on");$("#drawer").setAttribute("aria-hidden","true");}
+function openModal(id){
+ editId=id||null;const f=$("#taskForm");f.reset();
+ $("#modalTitle").textContent=id?"Editar tarefa":"Nova tarefa";
+ if(id){const t=state.tasks.find(x=>x.id===id);if(t){["title","status","priority","category","owner","file","line","evidence","note"].forEach(k=>{if(f[k])f[k].value=t[k]||"";});}}
+ $("#modal").classList.add("on");$("#modalScrim").classList.add("on");$("#modal").setAttribute("aria-hidden","false");
+ setTimeout(()=>f.title.focus(),60);
+}
+function closeModal(){$("#modal").classList.remove("on");$("#modalScrim").classList.remove("on");$("#modal").setAttribute("aria-hidden","true");editId=null;}
+function saveTask(data){
+ if(editId){const t=state.tasks.find(x=>x.id===editId);if(t){Object.assign(t,data,{updated:now()});addLog("<b>Editado:</b> "+esc(t.title));}}
+ else{const t={...data,id:uid(),order:state.tasks.length,updated:now()};state.tasks.push(t);addLog("<b>Criado:</b> "+esc(t.title));}
+ persist();renderList();closeModal();if(drawerId)openDrawer(drawerId);
+}
+function buildMd(){
+ const d=state.decision;
+ let md="# Registro de licença — Tradutor 1.1.65\n\n";
+ md+="- Licença: GNU AGPL-3.0 (cláusula de rede §13).\n";
+ md+="- AGPL permite vender. Não vender é decisão nossa, não cláusula.\n";
+ md+="- Política comercial: "+(d.noSell?"não vender (decisão de negócio)":"vender permitido")+".\n";
+ md+="- Oferta de fonte fixada na versão: "+(d.pinned?"sim, commit 8ec2b34 (Q-051, 1.1.64)":"pendente (Q-051)")+".\n\n";
+ md+="## Tarefas de conformidade\n\n| Status | Prioridade | Categoria | Tarefa | Arquivo | Prova |\n|---|---|---|---|---|---|\n";
+ visible().forEach(t=>{md+="| "+STATUS[t.status]+" | "+PRIO[t.priority]+" | "+t.category+" | "+t.title+" | "+(t.file||"—")+" | "+(t.evidence||"—").replace(/\|/g,"/")+" |\n";});
+ md+="\n## Diário\n\n";state.log.forEach(e=>{md+="- "+fmt(e.ts)+" — "+e.what.replace(/<[^>]+>/g,"")+"\n";});
+ return md;
+}
+function download(name,text,type){const b=new Blob([text],{type});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);}
+
+$("#q").addEventListener("input",e=>{filters.q=e.target.value;state.activeView="";renderViews();renderList();});
+$("#fStatus").addEventListener("change",e=>{filters.status=e.target.value;state.activeView="";renderViews();renderList();});
+$("#fCat").addEventListener("change",e=>{filters.cat=e.target.value;state.activeView="";renderViews();renderList();});
+$("#sortBy").addEventListener("change",e=>{filters.sort=e.target.value;state.activeView="";renderViews();renderList();});
+$("#newTask").addEventListener("click",()=>openModal(null));
+$("#modalCancel").addEventListener("click",closeModal);
+$("#modalScrim").addEventListener("click",closeModal);
+$("#taskForm").addEventListener("submit",e=>{e.preventDefault();const f=e.target;const data={};["title","status","priority","category","owner","file","line","evidence","note"].forEach(k=>data[k]=f[k].value.trim());if(!data.title)return;saveTask(data);});
+$("#drawerClose").addEventListener("click",closeDrawer);
+$("#drawerScrim").addEventListener("click",closeDrawer);
+$("#drawerEdit").addEventListener("click",()=>{if(drawerId)openModal(drawerId);});
+$("#drawerToggle").addEventListener("click",()=>{if(drawerId)toggleStatus(drawerId);});
+$("#drawerDelete").addEventListener("click",()=>{if(drawerId)deleteTasks([drawerId]);});
+$("#bulkDone").addEventListener("click",()=>{selected.forEach(id=>{const t=state.tasks.find(x=>x.id===id);if(t){t.status="concluido";t.updated=now();}});addLog("<b>Lote concluído:</b> "+selected.size);selected.clear();persist();renderList();});
+$("#bulkDelete").addEventListener("click",()=>deleteTasks([...selected]));
+$("#bulkClear").addEventListener("click",()=>{selected.clear();renderList();});
+$("#toggleSaveView").addEventListener("click",()=>$("#saveViewRow").classList.toggle("on"));
+$("#cancelViewBtn").addEventListener("click",()=>$("#saveViewRow").classList.remove("on"));
+$("#saveViewBtn").addEventListener("click",()=>{const name=$("#viewName").value.trim();if(!name)return;state.views.push({id:uid(),name,q:filters.q,status:filters.status,cat:filters.cat,sort:filters.sort});$("#viewName").value="";$("#saveViewRow").classList.remove("on");persist();renderViews();toast("Visão salva: "+name);});
+$("#noSell").addEventListener("change",e=>{state.decision.noSell=e.target.checked;persist();renderDecision();addLog("<b>Política comercial:</b> "+(e.target.checked?"não vender (decisão nossa, não cláusula)":"vender permitido pela AGPL")+".");});
+$("#pinned").addEventListener("change",e=>{state.decision.pinned=e.target.checked;persist();renderDecision();addLog("<b>Oferta de fonte §13:</b> "+(e.target.checked?"fixada no commit 8ec2b34":"pendente de fixar (Q-051)")+".");});
+$("#exportMd").addEventListener("click",()=>download("registro-agpl.md",buildMd(),"text/markdown"));
+$("#exportJson").addEventListener("click",()=>download("registro-agpl.json",JSON.stringify(state,null,2),"application/json"));
+$("#copyMd").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(buildMd());toast("Markdown copiado.");}catch(e){toast("Não consegui copiar aqui.");}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer();closeModal();}});
+
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add("in");}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+const secs=[...document.querySelectorAll("main section")];
+const navIo=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#"+x.target.id));}}),{rootMargin:"-40% 0px -55% 0px"});
+secs.forEach(s=>navIo.observe(s));
+let ticking=false;
+addEventListener("scroll",()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY;document.querySelectorAll(".aurora").forEach((a,i)=>{a.style.transform="translate3d(0,"+(y*(0.04+i*0.02))+"px,0)";});ticking=false;});},{passive:true});
+
+renderDecision();renderViews();renderList();renderLog();
+})();
+</script>
+</body>
+</html>

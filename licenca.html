@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;base-uri 'self';form-action 'self'">
+<title>Tradutor · AGPL-3.0 — licença, código-fonte e soberania</title>
+<meta name="description" content="Páginas AGPL do Tradutor: GNU AGPL-3.0, oferta de código-fonte correspondente, terceiros, soberania e registro da decisão. AGPL permite vender; não vender é decisão do projeto, não cláusula.">
+<style>
+
+:root{--ink:#060b14;--ink2:#0a1120;--surface:#0c1526;--surface2:#101c31;--overlay:#15243c;--line:#20365a;--green:#2ea043;--green2:#7ee787;--amber:#f4c542;--blue:#79c0ff;--magenta:#d2a8ff;--red:#f85149;--cyan:#39d2c0;--paper:#f5efe0;--paper2:#efe6d2;--ink-on-paper:#231a08;--muted-on-paper:#5b4a1f;--text:#e8f5e9;--muted:#9db4c0;--faint:#6b8299;--grad:linear-gradient(115deg,#2ea043 0%,#39d2c0 34%,#79c0ff 66%,#d2a8ff 100%);--grad-warm:linear-gradient(115deg,#f4c542,#f85149 58%,#d2a8ff);--shadow:0 24px 70px rgba(0,0,0,.5);--nav-h:66px;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
+::selection{background:var(--green);color:#04140a}
+*{scrollbar-width:thin;scrollbar-color:var(--green) var(--ink2)}
+a{color:var(--green2)}button{font-family:inherit;cursor:pointer}
+.bg{position:fixed;inset:0;z-index:-3;background:radial-gradient(1100px 680px at 10% -12%,rgba(46,160,67,.26),transparent 62%),radial-gradient(950px 620px at 92% 6%,rgba(121,192,255,.18),transparent 60%),radial-gradient(900px 720px at 58% 112%,rgba(210,168,255,.16),transparent 62%),linear-gradient(180deg,#060b14,#0a1120 46%,#07101d)}
+.aurora{position:fixed;z-index:-2;border-radius:50%;filter:blur(78px);opacity:.4;pointer-events:none;animation:drift 24s ease-in-out infinite alternate}
+.aurora.a{width:460px;height:460px;left:-140px;top:110px;background:radial-gradient(circle,#2ea043,transparent 70%)}
+.aurora.b{width:420px;height:420px;right:-120px;top:360px;background:radial-gradient(circle,#79c0ff,transparent 70%);animation-delay:-9s}
+.aurora.c{width:380px;height:380px;left:42%;bottom:-160px;background:radial-gradient(circle,#d2a8ff,transparent 70%);animation-delay:-15s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(46px,-34px,0) scale(1.14)}}
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:60;display:flex;align-items:center;gap:16px;padding:0 20px;background:rgba(6,11,20,.74);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{font-family:var(--mono);font-weight:700;color:var(--green2);white-space:nowrap;display:flex;align-items:center;gap:9px;font-size:14px}
+.brand .dot{width:11px;height:11px;border-radius:50%;background:var(--grad);box-shadow:0 0 16px var(--green2)}
+.nav nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.nav nav::-webkit-scrollbar{display:none}
+.nav nav a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:8px 12px;border-radius:999px;border:1px solid transparent;white-space:nowrap;transition:.2s}
+.nav nav a:hover{color:var(--text);border-color:var(--line)}
+.nav nav a.active{color:#04140a;background:var(--grad);font-weight:700}
+.nav .spacer{flex:1}
+.btn{border:1.5px solid var(--line);background:var(--surface2);color:var(--text);border-radius:12px;padding:10px 15px;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:8px;transition:.2s;min-height:42px;text-decoration:none}
+.btn:hover{border-color:var(--green2);transform:translateY(-1px)}
+.btn.primary{background:var(--grad);color:#04140a;border:none}
+main{max-width:1120px;margin:0 auto;padding:calc(var(--nav-h) + 30px) 20px 90px}
+section{scroll-margin-top:calc(var(--nav-h) + 18px);margin-bottom:72px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s ease,transform .65s ease}
+.reveal.in{opacity:1;transform:none}
+.kicker{font-family:var(--mono);color:var(--amber);font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin:0 0 12px}
+h1{font-size:clamp(34px,5.4vw,62px);line-height:1.05;margin:0 0 16px;font-weight:700;letter-spacing:-.01em}
+h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--muted);font-size:17px;max-width:60ch;margin:0 0 22px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}
+.pill{font-family:var(--mono);font-size:11px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(12,21,38,.72)}
+.pill.green{border-color:rgba(126,231,135,.5);color:var(--green2)}
+.pill.amber{border-color:rgba(244,197,66,.5);color:var(--amber)}
+.pill.blue{border-color:rgba(121,192,255,.5);color:var(--blue)}
+.pill.magenta{border-color:rgba(210,168,255,.5);color:var(--magenta)}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:30px;align-items:stretch}
+.seal{background:linear-gradient(165deg,var(--surface),var(--surface2));border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:16px}
+.seal::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--grad)}
+.seal svg{width:100%;height:auto;display:block}
+.seal .cap{font-family:var(--mono);font-size:11.5px;color:var(--faint);text-align:center}
+.clarify{border:1px solid rgba(244,197,66,.45);background:linear-gradient(160deg,rgba(244,197,66,.1),rgba(210,168,255,.07));border-radius:18px;padding:18px 20px;margin-top:6px}
+.clarify b{color:var(--amber)}.clarify p{margin:0;font-size:15px}
+h2.sec{font-size:26px;margin:0 0 8px;display:flex;align-items:center;gap:11px;letter-spacing:-.01em}
+h2.sec .bar{width:28px;height:5px;border-radius:3px;background:var(--grad)}
+.sec-sub{color:var(--muted);font-size:14px;margin:0 0 22px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px;background:linear-gradient(165deg,var(--surface),rgba(12,21,38,.5));transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:var(--green2)}
+.card .ico{font-size:22px;margin-bottom:10px;display:block}
+.card b{display:block;font-size:14.5px;margin-bottom:6px}
+.card span{color:var(--muted);font-size:13px}
+.paper{background:linear-gradient(170deg,var(--paper),var(--paper2));color:var(--ink-on-paper);border-radius:22px;padding:26px;box-shadow:var(--shadow);border:1px solid #d8c9a6;position:relative;overflow:hidden}
+.paper::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--grad-warm)}
+.paper h3{margin:0 0 6px;font-size:19px}
+.paper p{color:var(--muted-on-paper);font-size:13.5px;margin:0 0 16px}
+.offer{font-family:var(--mono);font-size:12.5px;background:#fffdf6;border:1.5px dashed #b9a575;border-radius:14px;padding:16px;color:#3a2d10;white-space:pre-wrap;word-break:break-word;margin-bottom:16px}
+.paper .row{display:flex;gap:10px;flex-wrap:wrap}
+.paper .btn{border-color:#b9a575;background:#fffdf6;color:#3a2d10}
+.paper .btn:hover{border-color:#2ea043}
+.paper .btn.primary{background:linear-gradient(115deg,#2ea043,#39d2c0);color:#04140a;border:none}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.linkcard{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(12,21,38,.66);text-decoration:none;color:var(--text);transition:.2s;display:block}
+.linkcard:hover{border-color:var(--green2);transform:translateY(-2px)}
+.linkcard b{display:block;font-size:14px;margin-bottom:5px}
+.linkcard span{color:var(--faint);font-size:12px;font-family:var(--mono)}
+.tablewrap{border:1px solid var(--line);border-radius:18px;overflow:auto;background:rgba(12,21,38,.66)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{color:var(--faint);font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.08em;background:rgba(6,11,20,.5)}
+tr:last-child td{border-bottom:none}
+.ok{color:var(--green2)}.warn{color:var(--amber)}.bad{color:var(--red)}.info{color:var(--blue)}.mut{color:var(--muted)}
+.tag{font-family:var(--mono);font-size:10.5px;padding:3px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.g{color:var(--green2);border-color:rgba(126,231,135,.4)}
+.tag.a{color:var(--amber);border-color:rgba(244,197,66,.4)}
+.tag.b{color:var(--blue);border-color:rgba(121,192,255,.4)}
+.sov{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sov .card{border-left:3px solid var(--green)}
+.sov .card:nth-child(2){border-left-color:var(--blue)}
+.sov .card:nth-child(3){border-left-color:var(--magenta)}
+details.faq{border:1px solid var(--line);border-radius:16px;background:rgba(12,21,38,.66);margin-bottom:10px;overflow:hidden}
+details.faq summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:700;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{content:"+";font-family:var(--mono);color:var(--green2);font-size:18px;transition:transform .2s}
+details.faq[open] summary::after{transform:rotate(45deg)}
+details.faq .body{padding:0 18px 16px;color:var(--muted);font-size:13.5px}
+footer{border-top:1px solid var(--line);padding:30px 20px 40px;text-align:center;color:var(--faint);font-size:12.5px;font-family:var(--mono)}
+footer .fl{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+footer a{color:var(--green2);text-decoration:none}
+footer a:hover{text-decoration:underline}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(14px);z-index:90;background:var(--overlay);border:1px solid var(--green2);border-radius:14px;padding:12px 18px;font-size:13px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.links{grid-template-columns:1fr}.sov{grid-template-columns:1fr}.nav{gap:10px;padding:0 12px}.brand .txt{display:none}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+body[data-route="fonte"]{--accent:#79c0ff}body[data-route="terceiros"]{--accent:#d2a8ff}body[data-route="soberania"]{--accent:#39d2c0}body[data-route="registro"]{--accent:#f4c542}
+:root{--accent:#7ee787}[hidden]{display:none!important}
+#scrollProgress{position:fixed;top:var(--nav-h);left:0;height:3px;width:0;background:var(--grad);z-index:61}
+section[data-page].enter{animation:pageIn .45s ease both}@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.kicker{color:var(--accent)}.reveal{transition-delay:var(--d,0s)}
+.seal .ring{animation:spin 46s linear infinite;transform-origin:160px 160px}@keyframes spin{to{transform:rotate(360deg)}}
+.gen{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-bottom:16px}
+.gen label{display:block;font-family:var(--mono);font-size:11px;color:var(--muted-on-paper);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.gen input{width:100%;background:#fffdf6;border:1.5px solid #b9a575;border-radius:10px;padding:10px 12px;color:#3a2d10;font-family:inherit;font-size:14px}
+.sov .card:nth-child(4){border-left-color:var(--cyan)}.sov .card:nth-child(5){border-left-color:var(--amber)}
+.log{border:1px solid var(--line);border-radius:18px;background:rgba(12,21,38,.66);padding:20px;margin-bottom:18px}
+.log .entry{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.log .entry:last-child{border-bottom:none}
+.log .when{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
+.log .what{font-size:13.5px}.log .what b{color:var(--accent)}
+.export-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.snippet{font-family:var(--mono);font-size:12.5px;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--green2);white-space:pre-wrap;word-break:break-word;margin:12px 0}
+.btn.ghost{background:transparent}.btn.small{padding:7px 11px;min-height:34px;font-size:12px;border-radius:9px}
+@media(max-width:900px){.gen{grid-template-columns:1fr}.nav .btn span{display:none}}
+</style>
+</head>
+<body data-route="licenca">
+<div class="bg"></div>
+<div class="aurora a"></div><div class="aurora b"></div><div class="aurora c"></div>
+<div id="scrollProgress"></div>
+<header class="nav">
+  <div class="brand"><span class="dot"></span><span class="txt">tradutor@agpl:~$</span></div>
+  <nav id="nav">
+    <a href="#licenca" class="active">Licença</a>
+    <a href="#fonte">Código-fonte</a>
+    <a href="#terceiros">Terceiros</a>
+    <a href="#soberania">Soberania</a>
+    <a href="#registro">Registro</a>
+  </nav>
+  <div class="spacer"></div>
+  <button class="btn primary" id="copyTop">Copiar oferta</button>
+  <button class="btn ghost" id="downloadTop">⬇ <span>oferta.txt</span></button>
+</header>
+<main>
+  <section data-page="licenca" id="licenca">
+    <div class="hero">
+      <div>
+        <p class="kicker reveal">Página pública de licença · Tradutor 1.1.65</p>
+        <h1 class="reveal" style="--d:.06s">Software livre,<br><span class="grad">GNU AGPL-3.0.</span></h1>
+        <p class="lede reveal" style="--d:.12s">O Tradutor é software livre: você pode usar, estudar, modificar e redistribuir — inclusive comercialmente. Quem roda uma versão modificada em rede deve oferecer o código-fonte correspondente aos usuários (§13).</p>
+        <div class="pills reveal" style="--d:.18s">
+          <span class="pill green">AGPL-3.0</span>
+          <span class="pill blue">Cláusula de rede §13</span>
+          <span class="pill amber">Sem garantia</span>
+          <span class="pill magenta">Código-fonte correspondente</span>
+        </div>
+        <div class="clarify reveal" style="--d:.24s">
+          <p><b>AGPL permite vender.</b> Não vender é decisão nossa, não cláusula. Proibir venda seria restrição adicional incompatível com a AGPL e com as dependências permissivas. A política comercial do projeto é uma escolha de negócio, separada do texto da licença.</p>
+        </div>
+      </div>
+      <aside class="seal reveal" style="--d:.2s" aria-label="Selo AGPL">
+        <svg viewBox="0 0 320 320" role="img" aria-label="GNU AGPL-3.0 — software livre">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ea043"/><stop offset=".4" stop-color="#39d2c0"/><stop offset=".72" stop-color="#79c0ff"/><stop offset="1" stop-color="#d2a8ff"/></linearGradient>
+            <radialGradient id="g2" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#101c31"/><stop offset="1" stop-color="#060b14"/></radialGradient>
+          </defs>
+          <circle cx="160" cy="160" r="150" fill="url(#g2)" stroke="url(#g1)" stroke-width="4"/>
+          <circle class="ring" cx="160" cy="160" r="126" fill="none" stroke="#20365a" stroke-width="1.5" stroke-dasharray="4 7"/>
+          <circle cx="160" cy="160" r="104" fill="none" stroke="url(#g1)" stroke-width="2" opacity=".7"/>
+          <text x="160" y="120" text-anchor="middle" font-family="monospace" font-size="15" fill="#7ee787" letter-spacing="3">GNU</text>
+          <text x="160" y="168" text-anchor="middle" font-family="sans-serif" font-size="44" font-weight="700" fill="url(#g1)">AGPL</text>
+          <text x="160" y="200" text-anchor="middle" font-family="monospace" font-size="16" fill="#f4c542" letter-spacing="2">3.0</text>
+          <text x="160" y="238" text-anchor="middle" font-family="monospace" font-size="11" fill="#9db4c0">software livre · rede §13</text>
+          <path d="M60 262 Q160 300 260 262" fill="none" stroke="url(#g1)" stroke-width="2" opacity=".6"/>
+        </svg>
+        <div class="cap">Use · estude · modifique · redistribua · ofereça a fonte</div>
+      </aside>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><span class="ico">🧭</span><b>Usar</b><span>Para qualquer fim, inclusive comercial, sem pedir permissão.</span></div>
+      <div class="card reveal" style="--d:.06s"><span class="ico">🔍</span><b>Estudar</b><span>O código-fonte está disponível para ler e entender.</span></div>
+      <div class="card reveal" style="--d:.12s"><span class="ico">🛠️</span><b>Modificar</b><span>Versões modificadas devem manter a AGPL e avisar mudanças.</span></div>
+      <div class="card reveal" style="--d:.18s"><span class="ico">🔗</span><b>Redistribuir</b><span>Cópias e versões modificadas sob AGPL, com fonte correspondente.</span></div>
+    </div>
+    <h2 class="sec" style="margin-top:40px"><span class="bar"></span>Perguntas frequentes</h2>
+    <p class="sec-sub">Respostas curtas, sem juridiquês. O texto legal completo está em LICENSE.</p>
+    <details class="faq reveal" open>
+      <summary>Posso vender o Tradutor ou cobrar por ele?</summary>
+      <div class="body">Sim. A AGPL-3.0 permite uso comercial e venda. O projeto pode decidir não vender, mas isso é política de negócio, não cláusula da licença. Adicionar “proibido vender” ao texto seria restrição adicional incompatível com a AGPL.</div>
+    </details>
+    <details class="faq reveal">
+      <summary>A tradução gerada pelo site é AGPL?</summary>
+      <div class="body">Não. A saída (livro traduzido, PDF/EPUB/MOBI, memória TMX) não é derivado do programa. Os direitos do texto original e da tradução são do usuário/autor. A AGPL cobre o software, não o conteúdo que ele processa.</div>
+    </details>
+    <details class="faq reveal">
+      <summary>O site promete fé pública de tradutor juramentado?</summary>
+      <div class="body">Não. Fé pública é ato pessoal do Tradutor Público e Intérprete Comercial (TPIC), nos termos da Lei nº 14.195/2021. O modo juramentado ajuda na fidelidade e na auditoria, mas não substitui o ato do TPIC.</div>
+    </details>
+    <details class="faq reveal">
+      <summary>Preciso de serviço proprietário pra usar?</summary>
+      <div class="body">Não no caminho básico: a chave de IA é da pessoa (ou modo sem rede, Estação Espacial), música/YouTube é decoração desligável e modelos não-livres são opcionais ditos. Nada proprietário é exigido pra traduzir.</div>
+    </details>
+    <details class="faq reveal">
+      <summary>Até quando era MIT?</summary>
+      <div class="body">Até a 1.1.43, para quem recebeu naquela época. Da 1.1.44 em diante, GNU AGPL-3.0, com cláusula de rede.</div>
+    </details>
+  </section>
+  <section data-page="fonte" id="fonte" hidden>
+    <p class="kicker reveal">Código-fonte correspondente · §13</p>
+    <h1 class="reveal">A fonte da versão<br><span class="grad">que roda.</span></h1>
+    <p class="lede reveal">Quem interage com o Tradutor pela rede deve receber a fonte exata da versão servida. A oferta está fixada no commit verificado da 1.1.63 (Q-051, corrigido na 1.1.64); a cada rodada o pino avança pro commit dela.</p>
+    <div class="paper reveal">
+      <h3>Oferta em texto</h3>
+      <p>Gere a oferta do seu fork: repositório e commit/tag da versão servida. O padrão abaixo é o nosso, fixado em 8ec2b34.</p>
+      <div class="gen">
+        <div><label for="genRepo">Repositório (dono/nome)</label><input id="genRepo" value="gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods"></div>
+        <div><label for="genRef">Commit ou tag da versão</label><input id="genRef" value="8ec2b34"></div>
+        <button class="btn" id="genBtn" type="button">Gerar oferta</button>
+      </div>
+      <div class="offer" id="offerText">Tradutor — software livre sob GNU AGPL-3.0.
+Código-fonte correspondente: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34
+Licença: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/8ec2b34/LICENSE
+Sem garantia. Fé pública é ato pessoal do tradutor juramentado (TPIC); este site não a promete.
+AGPL permite vender; não vender é decisão do projeto, não cláusula.</div>
+      <div class="row">
+        <button class="btn primary" id="copyOffer" type="button">Copiar oferta</button>
+        <button class="btn" id="downloadOffer" type="button">Baixar oferta (.txt)</button>
+        <a class="btn" href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34" target="_blank" rel="noopener">Abrir fonte fixada</a>
+      </div>
+    </div>
+    <div class="links">
+      <a class="linkcard reveal" href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34" target="_blank" rel="noopener"><b>Fonte correspondente</b><span>tree/8ec2b34 (1.1.63)</span></a>
+      <a class="linkcard reveal" href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/8ec2b34/LICENSE" target="_blank" rel="noopener"><b>LICENSE</b><span>blob/8ec2b34/LICENSE</span></a>
+      <a class="linkcard reveal" href="conformidade-agpl.html"><b>Painel de conformidade</b><span>conformidade-agpl.html</span></a>
+    </div>
+    <h2 class="sec" style="margin-top:40px"><span class="bar"></span>Snippet pro rodapé</h2>
+    <p class="sec-sub">Pra quem serve um fork em rede: link visível pra fonte correspondente da versão servida.</p>
+    <div class="snippet" id="snippet">&lt;a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34"&gt;Código-fonte AGPL&lt;/a&gt;</div>
+    <button class="btn small" id="copySnippet" type="button">Copiar snippet</button>
+  </section>
+
+  <section data-page="terceiros" id="terceiros" hidden>
+    <p class="kicker reveal">Componentes de terceiros</p>
+    <h1 class="reveal">Livre no caminho básico,<br><span class="grad">opcional dito.</span></h1>
+    <p class="lede reveal">A lista completa e as versões exatas ficam em THIRD-PARTY-LICENSES.md no repositório. Modelos/serviços não-livres são opcionais e não exigidos no caminho básico.</p>
+    <div class="tablewrap reveal">
+      <table>
+        <thead><tr><th>Componente</th><th>Licença</th><th>Papel</th><th>Observação</th></tr></thead>
+        <tbody>
+          <tr><td>pdf.js</td><td><span class="tag g">Apache-2.0</span></td><td>Extração/render de PDF</td><td class="mut">Compatível com AGPL-3.0</td></tr>
+          <tr><td>pdf-lib / fontkit</td><td><span class="tag g">MIT</span></td><td>Montagem de PDF / fontes</td><td class="mut">Compatível com AGPL-3.0</td></tr>
+          <tr><td>JSZip</td><td><span class="tag g">MIT/GPL dual</span></td><td>Empacotamento ZIP/CBZ</td><td class="mut">Compatível com AGPL-3.0</td></tr>
+          <tr><td>Fontes hebraico/unicode</td><td><span class="tag g">OFL</span></td><td>Glifos de escrita</td><td class="mut">Licença de fonte, não do software</td></tr>
+          <tr><td>NLLB-200 local</td><td><span class="tag a">CC-BY-NC</span></td><td>Tradução local opcional</td><td class="warn">Não-livre; opcional, não embutido, não exigido</td></tr>
+          <tr><td>Llama comunitária</td><td><span class="tag a">Licença comunitária</span></td><td>Modelo local opcional</td><td class="warn">Restrições próprias; opcional</td></tr>
+          <tr><td>YouTube / música</td><td><span class="tag b">Serviço proprietário</span></td><td>Decoração opcional</td><td class="info">Desligável; não exigido no caminho básico</td></tr>
+          <tr><td>IA da pessoa (Gemini/etc.)</td><td><span class="tag b">Termos do provedor</span></td><td>Tradução com chave própria</td><td class="info">Não faz parte do programa; a pessoa escolhe</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="links">
+      <a class="linkcard reveal" href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/THIRD-PARTY-LICENSES.md" target="_blank" rel="noopener"><b>THIRD-PARTY-LICENSES.md</b><span>lista completa no repo</span></a>
+      <a class="linkcard reveal" href="conformidade-agpl.html"><b>Matriz no painel</b><span>o que falta confirmar, dito</span></a>
+      <a class="linkcard reveal" href="#fonte"><b>Oferta de fonte</b><span>§13, fixada em 8ec2b34</span></a>
+    </div>
+  </section>
+
+  <section data-page="soberania" id="soberania" hidden>
+    <p class="kicker reveal">Soberania</p>
+    <h1 class="reveal">O livro é seu,<br><span class="grad">a chave é sua.</span></h1>
+    <p class="lede reveal">O site roda no navegador e não guarda livro nem chave em servidor nosso. Qualquer um pode abrir o seu próprio site — e ouvir a nossa música.</p>
+    <div class="sov">
+      <div class="card reveal"><span class="ico">📚</span><b>O texto sai só pra sua IA</b><span>O livro é lido no aparelho e o texto vai pra IA da chave que você colou — ou pra nenhuma, no modo sem rede. Sem chave pública nossa.</span></div>
+      <div class="card reveal"><span class="ico">🔑</span><b>A chave fica no aparelho</b><span>Salvar chaves é opção sua, neste navegador, com botão de apagar. Nada de chave em servidor, log, ticket ou estatística.</span></div>
+      <div class="card reveal"><span class="ico">🌍</span><b>Qualquer um pode abrir o seu</b><span>É AGPL: clone, publique o seu site, ouça a nossa música. Quem modificar e servir em rede oferece a fonte correspondente (§13).</span></div>
+      <div class="card reveal"><span class="ico">🛡️</span><b>Limite que não quebra</b><span>Até 100 MB por arquivo, avisado no site: arquivo maior não entra e nada quebra — divida por capítulo.</span></div>
+      <div class="card reveal"><span class="ico">🎵</span><b>A nossa música</b><span>Rubik's Cube Human Rights de fundo, desligável. Não é rickroll: é a música do projeto, e ela viaja com o código.</span></div>
+    </div>
+  </section>
+
+  <section data-page="registro" id="registro" hidden>
+    <p class="kicker reveal">Registro da decisão</p>
+    <h1 class="reveal">Decidido, dito,<br><span class="grad">registrado.</span></h1>
+    <p class="lede reveal">AGPL permite vender; não vender é decisão nossa, não cláusula. O painel completo, com tarefas e prova por item, fica em <a href="conformidade-agpl.html">conformidade-agpl.html</a>.</p>
+    <div class="log reveal">
+      <div class="entry"><span class="when">1.1.44</span><span class="what"><b>Decisão:</b> licença vira GNU AGPL-3.0 (cláusula de rede). MIT até 1.1.43 para quem recebeu.</span></div>
+      <div class="entry"><span class="when">09/12</span><span class="what"><b>Esclarecimento:</b> AGPL permite vender — não vender é decisão nossa, não cláusula. Distribuir com a AGPL, sem CNPJ nem cliente.</span></div>
+      <div class="entry"><span class="when">1.1.64</span><span class="what"><b>Q-050/Q-051 corrigidos:</b> telemetria barra chave AQ. e cia; oferta de fonte fixada no commit 8ec2b34. Limite duro de 100 MB por arquivo.</span></div>
+      <div class="entry"><span class="when">1.1.65</span><span class="what"><b>Páginas AGPL:</b> esta página unificada e o painel de conformidade publicados e linkados do rodapé.</span></div>
+    </div>
+    <div class="export-row">
+      <button class="btn primary" id="copyOffer2" type="button">Copiar oferta de fonte</button>
+      <a class="btn" href="conformidade-agpl.html">Abrir painel de conformidade</a>
+      <a class="btn ghost" href="./">Voltar ao Tradutor</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="fl">
+    <a href="./">Tradutor</a>
+    <a href="conformidade-agpl.html">Conformidade AGPL</a>
+    <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34" target="_blank" rel="noopener">Código-fonte AGPL</a>
+    <a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/8ec2b34/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+  </div>
+  software livre, GNU AGPL-3.0 · v1.1.65 · AGPL permite vender; não vender é decisão nossa, não cláusula
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var ROUTES=["licenca","fonte","terceiros","soberania","registro"];
+var toast=document.getElementById("toast"),timer=null;
+function show(msg){toast.textContent=msg;toast.classList.add("on");clearTimeout(timer);timer=setTimeout(function(){toast.classList.remove("on")},2600)}
+function offer(){return document.getElementById("offerText").textContent.trim()}
+function copyText(text,msg){
+  function fallback(){
+    var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();
+    try{document.execCommand("copy");show(msg)}catch(e){show("Não consegui copiar aqui.")}
+    ta.remove();
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){show(msg)},fallback);
+  }else fallback();
+}
+function downloadOffer(){
+  var blob=new Blob([offer()+"\n"],{type:"text/plain;charset=utf-8"});
+  var url=URL.createObjectURL(blob);var a=document.createElement("a");
+  a.href=url;a.download="oferta-codigo-fonte-agpl.txt";document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);show("Oferta baixada.");
+}
+document.getElementById("copyTop").addEventListener("click",function(){copyText(offer(),"Oferta de fonte copiada.")});
+document.getElementById("downloadTop").addEventListener("click",downloadOffer);
+document.getElementById("copyOffer").addEventListener("click",function(){copyText(offer(),"Oferta de fonte copiada.")});
+document.getElementById("copyOffer2").addEventListener("click",function(){copyText(offer(),"Oferta de fonte copiada.")});
+document.getElementById("downloadOffer").addEventListener("click",downloadOffer);
+document.getElementById("copySnippet").addEventListener("click",function(){
+  copyText(document.getElementById("snippet").textContent.trim(),"Snippet copiado.");
+});
+document.getElementById("genBtn").addEventListener("click",function(){
+  var repo=document.getElementById("genRepo").value.trim().replace(/^https?:\/\/github\.com\//,"").replace(/\/+$/,"");
+  var ref=document.getElementById("genRef").value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!/^[\w.-]+$/.test(ref)){show("Repositório ou commit inválido.");return;}
+  document.getElementById("offerText").textContent=
+    "Tradutor — software livre sob GNU AGPL-3.0.\n"+
+    "Código-fonte correspondente: https://github.com/"+repo+"/tree/"+ref+"\n"+
+    "Licença: https://github.com/"+repo+"/blob/"+ref+"/LICENSE\n"+
+    "Sem garantia. Fé pública é ato pessoal do tradutor juramentado (TPIC); este site não a promete.\n"+
+    "AGPL permite vender; não vender é decisão do projeto, não cláusula.";
+  document.getElementById("snippet").textContent=
+    '<a href="https://github.com/'+repo+"/tree/"+ref+'">Código-fonte AGPL</a>';
+  show("Oferta gerada pra "+repo+" @ "+ref+".");
+});
+function route(){
+  var hash=(location.hash||"#licenca").slice(1);
+  if(ROUTES.indexOf(hash)<0)hash="licenca";
+  document.body.dataset.route=hash;
+  document.querySelectorAll("section[data-page]").forEach(function(s){
+    var on=s.dataset.page===hash;
+    s.hidden=!on;
+    if(on){s.classList.remove("enter");void s.offsetWidth;s.classList.add("enter");
+      s.querySelectorAll(".reveal").forEach(function(el){el.classList.add("in")});}
+  });
+  document.querySelectorAll("#nav a").forEach(function(a){
+    a.classList.toggle("active",a.getAttribute("href")==="#"+hash);
+  });
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting)x.target.classList.add("in")})},{threshold:.12});
+document.querySelectorAll(".reveal").forEach(function(el){io.observe(el)});
+var ticking=false;
+addEventListener("scroll",function(){
+  if(ticking)return;ticking=true;
+  requestAnimationFrame(function(){
+    var y=scrollY,h=document.documentElement.scrollHeight-innerHeight;
+    document.getElementById("scrollProgress").style.width=(h>0?(y/h*100):0)+"%";
+    document.querySelectorAll(".aurora").forEach(function(a,i){a.style.transform="translate3d(0,"+(y*(0.04+i*0.02))+"px,0)"});
+    ticking=false;
+  });
+},{passive:true});
+route();
+})();
+</script>
+</body>
+</html>
