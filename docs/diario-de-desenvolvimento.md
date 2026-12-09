@@ -1,3 +1,8 @@
+## 1.1.17 — 09/12/2026 — 5 módulos universais
+
+**Pedido (IA externa):** segmentador Intl, ontologia Wikidata, prompt cache, validador de números, BiDi auto-fit. **Conferência:** prompt cache (1.1.16), langlink (1.1.16), entityIssues/structureIssues, toVisualOrder e fitFontSize já existiam. Buracos: página >orçamento ia inteira numa chamada; entityIssues substring/separador; sem Q-ID; RTL sem siríaco (U+0700) / thaana (U+0780); wrapLines palavra sem espaço vazava. **Correção:** splitOversizeText por sentença (marcador repetido, costura aceita consecutivo), canonização decimal+fronteira, wikidataLabelTerm (pageprops→wbgetentities, rank 30), faixas RTL ampliadas, quebra por Intl.Segmenter word/grafema. **Testes:** tests/modulos-universais.test.mjs + ci-local; teste pool ajustado (página gigante agora fatia, livro do teste menor). Limite: campo Android pendente; Q-ID depende de rede/CORS real.
+*EN: 1.1.17 — five universal modules checked; oversize sentence split, locale-aware numbers, Wikidata Q-ID, wider RTL, no-space wrapping.*
+
 ## 1.1.16 — 09/12/2026 — ISS/offline e velocidade (brainfly oculto)
 
 **Pedido (IA externa):** funcionar air-gapped (ISS) e instantâneo com conexão — prompt caching com âncora estática, streaming token a token, micro-chunk paralelo, Transformers.js/NLLB-200 + OPFS, pipeline preditiva, WebRTC P2P local.

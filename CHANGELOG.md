@@ -1,3 +1,8 @@
+## 1.1.17 — 09/12/2026
+
+- **5 módulos universais conferidos:** já existiam ontologia langlink, prompt cache, validador de números, BiDi e auto-fit. Buracos reais: página única maior que o orçamento não fatiava (agora `splitOversizeText` por sentença via Intl.Segmenter, grafema no limite); validador acusava 2,5≠2.5 e casava 1 dentro de 10 (canoniza separador, fronteira); Wikidata só por título (agora `wikidataLabelTerm` Q-ID, rank abaixo do oficial); RTL sem siríaco/thaana e quebra de linha vazava em língua sem espaço (segmentação de palavra/grafema).
+- EN: 1.1.17 — oversize-page sentence segmentation, locale-aware number validation, Wikidata Q-ID labels, Syriac/Thaana RTL, no-space line breaking.
+
 ## 1.1.16 — 09/12/2026
 
 - **ISS/offline e velocidade conferidos:** âncora estática do prompt (`PROMPT_ANCHOR`, regras byte a byte no topo, dinâmico depois — prompt caching de prefixo OpenAI/DeepSeek/Gemini e `cache_control` na Anthropic, glossário em ordem determinística); streaming SSE (OpenAI-compatível, Anthropic, Gemini) só com `onToken`, prévia ao vivo com throttle na tela, truncamento/bloqueio continuam erro. Micro-chunk paralelo, pool/AIMD, shadow, Transformers local opcional e Ollama já existiam. NLLB-200/OPFS, pipeline preditiva por viewport e WebRTC P2P no roadmap honesto, sem código fingido. Wikipedia langlinks como termo canônico (`wikipediaLanglinkTerm`, rank 30, abaixo do livro oficial/glossário — oficial vence e a forma divergente vira proibida), ligado na pesquisa de fontes online.

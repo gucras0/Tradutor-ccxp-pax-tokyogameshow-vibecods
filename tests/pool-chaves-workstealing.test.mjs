@@ -4,7 +4,7 @@
 // (duplicar chamada dobra custo, não entra por padrão).
 import assert from 'node:assert';
 import { createProject, automateTranslation } from '../assets/api.js';
-const book = Array.from({length:8},(_,i)=>`Pagina ${i+1} texto simples para traduzir conferir bem. `.repeat(600));
+const book = Array.from({length:8},(_,i)=>`Pagina ${i+1} texto simples para traduzir conferir bem. `.repeat(300));
 let calls=0;
 const fetchImpl=async(url,init)=>{calls++;const slow=String(url).includes('generativelanguage');
   await new Promise(r=>setTimeout(r,slow?60:1));

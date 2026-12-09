@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.16';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.16';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.16';
-import { exportDocument } from './exportar.js?v=1.1.16';
-import { splitChapters } from './audiolivro.js?v=1.1.16';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.16';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.16';
-import { srdSearchLinks } from './srd.js?v=1.1.16';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.16';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.17';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.17';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.17';
+import { exportDocument } from './exportar.js?v=1.1.17';
+import { splitChapters } from './audiolivro.js?v=1.1.17';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.17';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.17';
+import { srdSearchLinks } from './srd.js?v=1.1.17';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.17';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -223,6 +223,33 @@ export function transliterateUkrainian(text = '') {
     }).join(''));
 }
 export const PART_MAX_PAGES = 8;
+// Página única maior que o orçamento (certidão densa, texto sem
+// páginas): fatia por sentença (Intl.Segmenter, entende língua sem
+// espaço) sem cortar palavra; sentença gigante cai p/ grafema.
+export function splitOversizeText(text = '', budget = PART_CHAR_BUDGET) {
+  const clean = String(text || '').normalize('NFC');
+  if (weightedChars(clean) <= budget) return [clean];
+  let units;
+  try { units = [...new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(clean)].map(x => x.segment); }
+  catch { units = clean.split(/(?<=\n)/); }
+  const chunks = []; let cur = '';
+  const push = () => { if (cur) chunks.push(cur); cur = ''; };
+  for (const unit of units) {
+    if (weightedChars(unit) > budget) {
+      push();
+      let piece = '';
+      for (const g of graphemes(unit)) {
+        if (piece && weightedChars(piece + g) > budget) { chunks.push(piece); piece = ''; }
+        piece += g;
+      }
+      cur = piece; continue;
+    }
+    if (cur && weightedChars(cur + unit) > budget) push();
+    cur += unit;
+  }
+  push();
+  return chunks.length ? chunks : [clean];
+}
 export function makeParts(pages = [], pagesPerPart) {
   if (!Array.isArray(pages)) throw new TypeError('pages deve ser uma lista de textos, um por página.');
   const groups = [];
@@ -230,15 +257,28 @@ export function makeParts(pages = [], pagesPerPart) {
     const per = Math.max(1, Number(pagesPerPart) || 5);
     for (let i = 0; i < pages.length; i += per) groups.push([i, pages.slice(i, i + per)]);
   } else {
-    let start = 0, chars = 0;
-    for (let i = 0; i < pages.length; i++) {
-      const len = weightedChars(pages[i]);
-      if (i > start && (chars + len > PART_CHAR_BUDGET || i - start >= PART_MAX_PAGES)) {
-        groups.push([start, pages.slice(start, i)]); start = i; chars = 0;
+    // Unidade = página, ou fatia de página gigante (mesma página,
+    // marcador repetido; costura aceita duplicado consecutivo).
+    const units = pages.flatMap((page, i) =>
+      splitOversizeText(page).map(text => ({ page: i, text })));
+    let group = [], chars = 0;
+    for (const unit of units) {
+      const len = weightedChars(unit.text);
+      const span = group.length ? unit.page - group[0].page + 1 : 1;
+      if (group.length && (chars + len > PART_CHAR_BUDGET || span > PART_MAX_PAGES)) {
+        groups.push(group); group = []; chars = 0;
       }
-      chars += len;
+      group.push(unit); chars += len;
     }
-    if (start < pages.length) groups.push([start, pages.slice(start)]);
+    if (group.length) groups.push(group);
+    const parts = groups.map(unitsInPart => ({
+      index: 0, start: unitsInPart[0].page + 1,
+      end: unitsInPart[unitsInPart.length - 1].page + 1,
+      source: unitsInPart.map(u => `<!-- página ${u.page + 1} -->\n${u.text}`).join('\n\n'),
+      translation: '', status: 'pendente', report: ''
+    }));
+    parts.forEach((part, i) => { part.index = i; });
+    return parts;
   }
   const parts = [];
   for (const [i, slice] of groups) {
@@ -416,10 +456,16 @@ export function entityIssues(source = '', translation = '') {
   const clean = t => String(t || '').replace(/<!--[^>]*-->/g, ' ');
   const found = clean(source).match(/\b\d+d\d+(?:[+-]\d+)?\b|\b\d+(?:[.,]\d+)?%?\b/gi) || [];
   const issues = [];
+  // Separador decimal muda com locale (2,5 = 2.5): canoniza antes de
+  // contar; fronteira evita "1" casar dentro de "10".
+  const canon = n => n.toLowerCase().replace(',', '.');
+  const dst = clean(translation).match(/\b\d+d\d+(?:[+-]\d+)?\b|\b\d+(?:[.,]\d+)?%?\b/gi) || [];
+  const dstCounts = new Map();
+  for (const n of dst) dstCounts.set(canon(n), (dstCounts.get(canon(n)) || 0) + 1);
   const counts = new Map();
-  for (const n of found) counts.set(n.toLowerCase(), (counts.get(n.toLowerCase()) || 0) + 1);
+  for (const n of found) counts.set(canon(n), (counts.get(canon(n)) || 0) + 1);
   for (const [n, count] of counts) {
-    const inTranslation = (clean(translation).toLowerCase().match(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+    const inTranslation = dstCounts.get(n) || 0;
     if (inTranslation < count) issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, ${inTranslation}x na tradução).`);
   }
   return issues;
@@ -1157,7 +1203,9 @@ export function seamIssues(project = {}) {
   }
   const sorted = [...markers].sort((a, b) => a - b);
   if (markers.some((page, index) => page !== sorted[index])) issues.push('Costura: marcadores de página fora de ordem.');
-  const duplicates = markers.filter((page, index) => markers.indexOf(page) !== index);
+  // Página gigante fatiada repete o marcador em partes consecutivas:
+  // duplicado só é erro se não for consecutivo.
+  const duplicates = markers.filter((page, index) => markers.indexOf(page) !== index && markers[index - 1] !== page);
   if (duplicates.length) issues.push(`Costura: páginas duplicadas: ${[...new Set(duplicates)].join(', ')}.`);
   return issues;
 }
@@ -1953,6 +2001,28 @@ export async function wikipediaLanglinkTerm(term, options = {}) {
     return { original: page.title || title, translation: link['*'],
       source: `Wikipedia langlink ${from}→${to}`, sourceType: 'wikipedia', rank: SOURCE_RANKS.wikipedia,
       url: `https://${to}.wikipedia.org/wiki/${encodeURIComponent(link['*'].replaceAll(' ', '_'))}` };
+  } catch { return null; }
+}
+
+// Wikidata Q-ID: rótulo curado na língua alvo (abaixo do oficial,
+// rank wikipedia). Via pageprops wikibase_item + wbgetentities.
+export async function wikidataLabelTerm(term, options = {}) {
+  const from = String(options.from || 'en').toLowerCase();
+  const to = String(options.to || 'pt').toLowerCase();
+  const title = String(term || '').trim();
+  if (!title || !/^[a-z][a-z-]{1,11}$/.test(from) || !/^[a-z][a-z-]{1,11}$/.test(to) || from === to) return null;
+  if (!egressAllowed(options, 'network').allowed) return null;
+  const fetchFn = options.fetch || globalThis.fetch;
+  try {
+    const pp = await (await fetchFn(`https://${from}.wikipedia.org/w/api.php?action=query&prop=pageprops&ppprop=wikibase_item&titles=${encodeURIComponent(title)}&redirects=1&format=json&origin=*`)).json();
+    const qid = Object.values(pp?.query?.pages || {})[0]?.pageprops?.wikibase_item;
+    if (!/^Q\d+$/.test(qid || '')) return null;
+    const data = await (await fetchFn(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=labels&languages=${to}&format=json&origin=*`)).json();
+    const label = data?.entities?.[qid]?.labels?.[to]?.value;
+    if (!label) return null;
+    return { original: title, translation: label, source: `Wikidata ${qid} ${from}→${to}`,
+      sourceType: 'wikipedia', rank: SOURCE_RANKS.wikipedia,
+      url: `https://www.wikidata.org/wiki/${qid}` };
   } catch { return null; }
 }
 

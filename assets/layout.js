@@ -153,9 +153,9 @@ export function isRtlLanguage(language = '') {
 // segmentos por direção invertidos, caracteres RTL invertidos.
 export function toVisualOrder(text = '') {
   const str = String(text);
-  if (!/[\u0590-\u05ff\u0600-\u06ff]/.test(str)) return str;
+  if (!/[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u0780-\u07bf\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(str)) return str;
   const tokens = str.split(/(\s+)/).filter(t => t !== '');
-  const isRtl = t => /[\u0590-\u05ff\u0600-\u06ff]/.test(t);
+  const isRtl = t => /[\u0590-\u05ff\u0600-\u06ff\u0700-\u074f\u0750-\u077f\u0780-\u07bf\u08a0-\u08ff\ufb1d-\ufdff\ufe70-\ufeff]/.test(t);
   const segments = [];
   for (const token of tokens) {
     const rtl = isRtl(token);
@@ -244,7 +244,24 @@ export function wrapLines(text, maxWidth, measure, options = {}) {
     let line = '';
     for (const word of words) {
       const trial = line ? `${line} ${word}` : word;
-      if (measure(trial) <= maxWidth || !line) { line = trial; continue; }
+      if (measure(trial) <= maxWidth) { line = trial; continue; }
+      if (!line && measure(word) > maxWidth) {
+        // Língua sem espaço (tailandês/CJK): segmenta, não vaza.
+        let segs; try { segs = [...new Intl.Segmenter(undefined, { granularity: 'word' }).segment(word)].map(x => x.segment); }
+        catch { segs = [...word]; }
+        if (segs.length < 2) segs = [...word];
+        for (const seg of segs) {
+          if (line && measure(line + seg) > maxWidth) { lines.push(line); line = ''; }
+          if (measure(seg) > maxWidth) {
+            for (const g of seg) {
+              if (line && measure(line + g) > maxWidth) { lines.push(line); line = ''; }
+              line += g;
+            }
+          } else line += seg;
+        }
+        continue;
+      }
+      if (!line) { line = trial; continue; }
       // Não coube: tenta hifenizar a palavra no fim da linha (livro real
       // hifeniza; sem isso a coluna justificada abre buracos).
       let placedWord = false;

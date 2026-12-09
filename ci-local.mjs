@@ -25,8 +25,8 @@ step('suíte inteira', () => {
 });
 step('versão única index x assets', () => {
   const index = readFileSync('index.html', 'utf8');
-  const m = index.match(/\?v=(1\.1\.16)/);
-  if (!m) throw new Error('index sem ?v=1.1.16');
+  const m = index.match(/\?v=(1\.1\.17)/);
+  if (!m) throw new Error('index sem ?v=1.1.17');
   const v = m[1];
   for (const dir of ['assets', '.']) {
     for (const f of readdirSync(dir)) {

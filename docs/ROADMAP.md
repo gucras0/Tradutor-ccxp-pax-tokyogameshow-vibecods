@@ -1,3 +1,7 @@
+## Versão 1.1.17 (09/12/2026) — módulos universais
+
+- [x] **1.1.17:** segmentação de página gigante, validador locale, Wikidata Q-ID, RTL ampliado, quebra sem espaços. / Oversize segmentation, locale numbers, Wikidata Q-ID, wider RTL, no-space wrap.
+
 ## Versão 1.1.16 (09/12/2026) — ISS/offline e velocidade
 
 - [x] **1.1.16:** âncora estática do prompt (prompt caching de prefixo + cache_control Anthropic), streaming SSE com prévia ao vivo. / Static prompt anchor, SSE streaming live preview.
