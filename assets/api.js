@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.13';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.13';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.13';
-import { exportDocument } from './exportar.js?v=1.1.13';
-import { splitChapters } from './audiolivro.js?v=1.1.13';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.13';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.13';
-import { srdSearchLinks } from './srd.js?v=1.1.13';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.13';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.14';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.14';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.14';
+import { exportDocument } from './exportar.js?v=1.1.14';
+import { splitChapters } from './audiolivro.js?v=1.1.14';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.14';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.14';
+import { srdSearchLinks } from './srd.js?v=1.1.14';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.14';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -26,13 +26,31 @@ export const API_NAME = 'tradutor-livros-rpg';
 function escapeRegExp(text) {
   return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
-const WORD_CHAR = /[\p{L}\p{N}_]/u;
+const WORD_CHAR = /[\p{L}\p{N}_\uE000-\uF8FF]/u;
+// Grafema de verdade (Intl.Segmenter): marca combinante, clique IPA
+// com diacrítico e ZWJ não partem no meio. Fallback: codepoints.
+export function graphemes(text = '') {
+  const s = String(text || '');
+  try {
+    return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)]
+      .map(x => x.segment);
+  } catch { return [...s]; }
+}
+// Conlang caixa-sensível (Klingon: Q ≠ q, tlhIngan) e PUA (pIqaD):
+// dobrar caixa funde fonema distinto. Termo com maiúscula interna ou
+// PUA casa exato; termo comum segue insensível (início de frase).
+export function isCaseSensitiveTerm(term = '') {
+  const t = String(term || '');
+  return /[\uE000-\uF8FF]/.test(t) || /[a-zà-ÿ][A-ZÀ-Þ]|[A-ZÀ-Þ][a-zà-ÿ]+[A-ZÀ-Þ]/.test(t)
+    || /^[A-Z][a-z]+['ʼ]/.test(t);
+}
 export function termPattern(term, flags = 'iu') {
   const text = String(term || '').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'").trim();
   const body = escapeRegExp(text).replace(/\s+/g, '\\s+');
-  const before = text && WORD_CHAR.test(text[0]) ? '(?<![\\p{L}\\p{N}_])' : '';
-  const after = text && WORD_CHAR.test(text[text.length - 1]) ? '(?![\\p{L}\\p{N}_])' : '';
-  return new RegExp(`${before}${body}${after}`, flags.includes('u') ? flags : flags + 'u');
+  const before = text && WORD_CHAR.test(text[0]) ? '(?<![\\p{L}\\p{N}_\\uE000-\\uF8FF])' : '';
+  const after = text && WORD_CHAR.test(text[text.length - 1]) ? '(?![\\p{L}\\p{N}_\\uE000-\\uF8FF])' : '';
+  const useFlags = isCaseSensitiveTerm(text) ? flags.replace('i', '') : flags;
+  return new RegExp(`${before}${body}${after}`, useFlags.includes('u') ? useFlags : useFlags + 'u');
 }
 export function containsTerm(text, term) {
   return !!String(term || '').trim() && termPattern(term).test(String(text || '').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'"));
@@ -184,8 +202,10 @@ export const PART_CHAR_BUDGET = 16000;
 // pesa 2 no orçamento (parte menor, sem truncar).
 export const weightedChars = (text = '') => {
   let n = 0;
-  for (const ch of String(text || '').normalize('NFC'))
-    n += /[\u0400-\u04FF\u1200-\u137F\u1E00-\u1EFF]/.test(ch) ? 2 : 1;
+  // Por grafema: marca combinante não paga token sozinha; script
+  // denso (cirílico/etiópico/tonal/IPA-clique/PUA conlang) pesa 2.
+  for (const g of graphemes(String(text || '').normalize('NFC')))
+    n += /[\u0400-\u04FF\u1200-\u137F\u1E00-\u1EFF\u0180-\u02FF\uE000-\uF8FF]/.test(g) ? 2 : 1;
   return n;
 };
 // Transliteração oficial ucraniana (Resolução 55/2010, simplificada
@@ -317,7 +337,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
     ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
   const extra = sworn + ukrainian + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
-  return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé.${extra} Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Carimbo/selo/assinatura vira marca identificada [carimbo], sem inventar conteúdo.${FENCE_RULE} Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
+  return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé.${extra} Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Carimbo/selo/assinatura vira marca identificada [carimbo], sem inventar conteúdo. Caixa/IPA/PUA exatos (Q≠q).${FENCE_RULE} Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
 }
 
 // Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2

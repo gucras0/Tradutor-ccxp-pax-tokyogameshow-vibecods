@@ -1,3 +1,8 @@
+## 1.1.14 — 09/12/2026
+
+- **Linguagem não:** grafema via Intl.Segmenter, Klingon caixa-sensível (Q≠q), PUA com fronteira de palavra, peso de token por grafema com clique IPA denso.
+- EN: 1.1.14 — grapheme segmentation, case-sensitive conlangs, PUA boundaries, grapheme token weight.
+
 ## 1.1.13 — 09/12/2026
 
 - **Blindagem (adendo v1.2 conferido):** checkpoint por job no IndexedDB (snapshot sem duplicar partes, legado ainda lê); imagem amostrada direto pro teto sem canvas gigante; trecho do livro cercado no prompt contra prompt injection; LaTeX mascarado e restaurado intacto; QA acusa célula de tabela, fórmula e carimbo/selo sumidos; CSP http só localhost (Ollama local).

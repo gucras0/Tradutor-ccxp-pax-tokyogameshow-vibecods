@@ -1,3 +1,8 @@
+## Versão 1.1.14 (09/12/2026) — linguagem não
+
+- [x] **1.1.14:** Segmenter, Klingon/PUA, IPA denso. / Segmenter, Klingon/PUA, dense IPA.
+- [ ] Campo: livro conlang/low-resource real. / Field: real conlang/low-resource book.
+
 ## Versão 1.1.13 (09/12/2026) — blindagem do adendo v1.2
 
 - [x] **1.1.13:** checkpoint por job, imagem sem OOM de canvas, cerca anti prompt-injection, LaTeX masking, QA tabela/carimbo, CSP localhost. / Per-job checkpoint, no canvas OOM, anti-injection fence, LaTeX masking, table/stamp QA, localhost CSP.
