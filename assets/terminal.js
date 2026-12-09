@@ -359,7 +359,7 @@ export function stageOf(stage = '', detail = '') {
   if (/colocando|diagramando|montando|assembl|empacotando|desenhando/.test(x)) return 'montando';
   if (/extraindo|ocr|detectando|lendo os balões|extract/.test(x)) return 'extraindo';
   if (/traduzindo|translating|traduzir texto|traduzir legendas|traduzir balões/.test(x)) return 'traduzindo';
-  return 'extraindo'; // 1.1.54: preparo/espera sem despacho não é 'traduzindo'
+  return 'extraindo'; // 1.1.55: preparo/espera sem despacho não é 'traduzindo'
 }
 // --- DOM: caixa de log hacker ------------------------------------
 export function mountLogBox({ getLang = () => 'pt', buffer = null } = {}) {

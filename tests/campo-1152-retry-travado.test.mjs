@@ -1,4 +1,4 @@
-// 1.1.54 — campo: retry travado 150-180s, sem linha de API, sem
+// 1.1.55 — campo: retry travado 150-180s, sem linha de API, sem
 // saber qual API/token. Dispatch antes do fetch, heartbeat 10s,
 // timeout 120s sem TTFT gira pra reserva, erro no log+ticket.
 import assert from 'node:assert/strict';
@@ -94,7 +94,7 @@ assert.match(logTxt, /despacho parte 1\/4/);
 assert.match(logTxt, /esperando \d+s/);
 assert.match(logTxt, /sem primeiro token/);
 assert.ok(!logTxt.includes('sk-1') && !logTxt.includes('sk-2'));
-const ticket = buildTicket({ version: '1.1.54', unifiedLog: logTxt });
+const ticket = buildTicket({ version: '1.1.55', unifiedLog: logTxt });
 assert.ok(ticket.body.includes('Log unificado'));
 assert.match(ticket.body, /sem primeiro token/);
 assert.ok(!ticket.body.includes('sk-'));

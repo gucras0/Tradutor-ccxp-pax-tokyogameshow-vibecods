@@ -1,3 +1,8 @@
+## 1.1.55 — 09/12/2026
+
+- **Campo: prévia em branco calada (print 15:24):** o quadro abria antes do arquivo ser ligado (carga/auto-referência no meio) e o canvas vazio aparecia como retângulo branco sem motivo; falha de render escondia a página em silêncio. Agora o canvas nasce escondido, a página 1 desenha já durante o preparo, e o estado da página é sempre dito pt/en: preparando / desenhando página N / página N / em branco no original / falhou com motivo (tradução continua) / sem imagem de página pra este arquivo. Nunca branco em silêncio. Reteste Android pendente.
+- EN: 1.1.55 — field: silent blank preview (15:24 screenshot). The frame opened before the file was bound and the empty canvas showed as an unexplained white rectangle; render failures hid the page silently. Now the canvas starts hidden, page 1 paints during preparation, and the page state is always stated PT/EN: preparing / drawing page N / page N / blank in the original / failed with reason (translation continues) / no page image for this file. Never blank silence. Android retest pending.
+
 ## 1.1.54 — 09/12/2026
 
 - **Teste de dispatch endurecido (revisão da IA convidada):** o teste de campo da espera sem despacho agora trava a Promise do fetch antes dos headers e, em caso separado, o corpo depois dos headers; rejeita com `AbortError` realista conferindo o `AbortSignal` e o aborto limpo; é determinístico (promessa do mock, sem timer fixo); e cobre leitura de carga de treinamento provando que preparo local não vira "esperando IA". Só teste — comportamento do site inalterado, nenhum defeito novo achado. Reteste Android pendente.
