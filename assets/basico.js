@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.47';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.48';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -222,7 +222,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.47');
+  const { parseInterop } = await import('./interop.js?v=1.1.48');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -306,7 +306,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
         const from = Math.max(1, totalPages - 39);
         const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
         onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
-        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.47')).ocrScannedPdfPages;
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.48')).ocrScannedPdfPages;
         const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
           onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
             p.total ? p.index / p.total : 0) });
@@ -480,7 +480,7 @@ export function createPdfPreviewRenderer(file, { maxSide = 1200, loadPdfJsFn = n
   // resolver compartilham UM documento/URL (antes abriam dois e a 1ª
   // blob: vazava). Falha limpa a memo p/ próxima tentativa reler.
   const open = () => (openPromise ??= (async () => {
-    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.47')).loadPdfJs;
+    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.48')).loadPdfJs;
     const pdfjs = await loadPdfJs();
     if (typeof Blob !== 'undefined' && file instanceof Blob && URL.createObjectURL) {
       url = URL.createObjectURL(file);
@@ -542,7 +542,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
  onStage('Estação Espacial: motor local neste aparelho',20,
   `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
- if(!fn){const m=await import('./local-ia.js?v=1.1.47');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.48');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
@@ -569,7 +569,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   let ocrPages = [];
   if (scanned.length && ocrLocal) {
     onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
-    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.47');
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.48');
     const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
       { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
     doc.pages = merged.pages; ocrPages = merged.ocrPages;
@@ -955,6 +955,124 @@ export async function forensicClear({ local = null, session = null, deleteDb = n
     if (APP_CACHE_PREFIXES.some(pre => k.startsWith(pre))) { await cacheStorage.delete(k); done.caches++; }
   return done;
 }
+
+// 1.1.48: ticket + gravador de sessão. Sanitizador é a cerca: chave,
+// bearer, nome de arquivo pessoal e token longo nunca entram no ticket
+// nem no log — nem se a pessoa colar por engano na prévia (re-sanitiza
+// na hora de abrir/copiar). Texto do livro não é coletado por desenho:
+// o ticket só monta campos fechados + o que a pessoa escrever.
+export function sanitizeTicketText(text = '', cap = 2000) {
+  return String(text || '')
+    .replace(/\b(?:sk|AIza|AQ\.)[\w.-]{8,}/g, '[chave removida]')
+    .replace(/\bBearer\s+[\w.-]+/gi, '[chave removida]')
+    .replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, '[e-mail removido]')
+    .replace(/["“”']?[\wÀ-ÿ][\wÀ-ÿ .()-]*\.(?:pdf|epub|mobi|cbz|zip|txt|md|docx|srt|vtt|ass|png|jpe?g|webp)["“”']?/gi, '[arquivo]')
+    .replace(/https?:\/\/\S+/g, '[link removido]')
+    .replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[token removido]')
+    .slice(0, cap);
+}
+export const SESSION_LOG_CAP = 200;
+export function sanitizeSessionEvent(e = {}) {
+  const type = ['click', 'stage', 'error', 'open', 'ticket'].includes(e.type) ? e.type : 'stage';
+  return { t: Number.isFinite(Number(e.t)) && e.t !== '' && e.t != null ? Number(e.t) : Date.now(), type,
+    id: sanitizeTicketText(e.id || '', 60).replace(/[^\w-]/g, ''),
+    label: sanitizeTicketText(e.label || '', 120) };
+}
+export function createSessionRecorder({ cap = SESSION_LOG_CAP, storage = null,
+  storageKey = 'tradutor-sessao-log', persist = () => true } = {}) {
+  let events = [];
+  try { const raw = storage?.getItem(storageKey);
+    if (raw) events = JSON.parse(raw).slice(-cap).map(sanitizeSessionEvent); } catch {}
+  const save = () => { try { if (storage && persist())
+    storage.setItem(storageKey, JSON.stringify(events)); } catch {} };
+  return {
+    record(e) { events.push(sanitizeSessionEvent(e));
+      if (events.length > cap) events.splice(0, events.length - cap); save(); },
+    list: () => events.map(e => ({ ...e })),
+    clear() { events = []; try { storage?.removeItem(storageKey); } catch {} },
+    get size() { return events.length; }
+  };
+}
+
+// Heatmap local: grade agregada de cliques (contagens por célula,
+// coordenadas relativas à tela). Sem texto, sem elemento, sem posição
+// exata — só onde a mão vai, pra achar botão escondido/confuso.
+export const HEAT_COLS = 8, HEAT_ROWS = 12;
+export function createHeatmap({ storage = null, storageKey = 'tradutor-heatmap',
+  persist = () => true } = {}) {
+  let grid = Array(HEAT_COLS * HEAT_ROWS).fill(0);
+  try { const raw = storage?.getItem(storageKey); const parsed = raw && JSON.parse(raw);
+    if (Array.isArray(parsed) && parsed.length === grid.length)
+      grid = parsed.map(v => Math.min(9999, Math.max(0, Number(v) || 0))); } catch {}
+  const save = () => { try { if (storage && persist())
+    storage.setItem(storageKey, JSON.stringify(grid)); } catch {} };
+  return {
+    hit(xRatio, yRatio) { const x = Math.min(HEAT_COLS - 1, Math.max(0, Math.floor(xRatio * HEAT_COLS)));
+      const y = Math.min(HEAT_ROWS - 1, Math.max(0, Math.floor(yRatio * HEAT_ROWS)));
+      grid[y * HEAT_COLS + x] = Math.min(9999, grid[y * HEAT_COLS + x] + 1); save(); },
+    grid: () => [...grid], total: () => grid.reduce((a, v) => a + v, 0),
+    clear() { grid = grid.map(() => 0); try { storage?.removeItem(storageKey); } catch {} }
+  };
+}
+export function heatmapText(grid = [], lang = 'pt') {
+  const en = String(lang).toLowerCase().startsWith('en');
+  const rows = [];
+  for (let y = 0; y < HEAT_ROWS; y++)
+    rows.push(grid.slice(y * HEAT_COLS, (y + 1) * HEAT_COLS).join(' '));
+  return (en ? `Click heatmap ${HEAT_COLS}x${HEAT_ROWS} (counts only):\n`
+    : `Mapa de calor de cliques ${HEAT_COLS}x${HEAT_ROWS} (só contagens):\n`) + rows.join('\n');
+}
+// Súmula da sessão: passos/erros/duração/partes — agregado, sem conteúdo.
+export function sessionSummary(events = [], { partsDone = 0, lang = 'pt' } = {}) {
+  const list = (events || []).map(sanitizeSessionEvent);
+  const en = String(lang).toLowerCase().startsWith('en');
+  const count = t => list.filter(e => e.type === t).length;
+  const secs = list.length > 1 ? Math.round((list[list.length - 1].t - list[0].t) / 1000) : 0;
+  const stages = [...new Set(list.filter(e => e.type === 'stage').map(e => e.label))].slice(-8);
+  return { clicks: count('click'), stages: count('stage'), errors: count('error'),
+    durationSec: secs, partsDone: teleNum(partsDone),
+    text: (en ? `Session summary: ${count('click')} clicks, ${count('stage')} stages, ${count('error')} error(s), ${secs}s, ${teleNum(partsDone)} part(s) done. Last stages: ${stages.join(' → ') || '-'}`
+      : `Súmula da sessão: ${count('click')} cliques, ${count('stage')} etapas, ${count('error')} erro(s), ${secs}s, ${teleNum(partsDone)} parte(s) prontas. Últimas etapas: ${stages.join(' → ') || '-'}`) };
+}
+export function buildTicket({ version = '', browser = '', stage = '', error = '',
+  tried = '', happened = '', expected = '', metrics = null, hashes = [],
+  events = [], heatmap = null, partsDone = 0, lang = 'pt' } = {}) {
+  const en = String(lang).toLowerCase().startsWith('en');
+  const ks = (metrics?.keyStats || []).slice(0, 16).map((k, i) =>
+    `#${i + 1} ${teleName(k.provider) || '?'}${teleName(k.model) ? ' ' + teleName(k.model) : ''} chamadas=${teleNum(k.calls)} falhas=${teleNum(k.failures)}`);
+  const hs = (hashes || []).filter(h => /^[a-f0-9]{64}$/i.test(h || '')).slice(0, 8);
+  const log = (events || []).slice(-SESSION_LOG_CAP).map(sanitizeSessionEvent)
+    .map(e => `${new Date(e.t).toISOString()} ${e.type}${e.id ? ' #' + e.id : ''}${e.label ? ' ' + e.label : ''}`);
+  const body = [
+    en ? '## What I tried' : '## O que eu tentei fazer',
+    sanitizeTicketText(tried) || '(descreva aqui / describe here)', '',
+    en ? '## What happened' : '## O que aconteceu',
+    sanitizeTicketText(happened || error) || '(descreva aqui / describe here)', '',
+    en ? '## What should have happened' : '## O que era pra acontecer',
+    sanitizeTicketText(expected) || '(descreva aqui / describe here)', '',
+    '---',
+    (en ? 'Version: ' : 'Versão: ') + sanitizeTicketText(version, 30),
+    (en ? 'Browser/device: ' : 'Navegador/aparelho: ') + sanitizeTicketText(browser, 160),
+    (en ? 'Stage: ' : 'Etapa: ') + sanitizeTicketText(stage, 200),
+    error ? (en ? 'Error: ' : 'Erro: ') + sanitizeTicketText(error, 400) : '',
+    ks.length ? (en ? 'Keys (index only):\n' : 'Chaves (só índice):\n') + ks.join('\n') : '',
+    hs.length ? 'SHA-256:\n' + hs.join('\n') : '',
+    sessionSummary(events, { partsDone, lang }).text,
+    heatmap?.length ? heatmapText(heatmap, lang) : '',
+    log.length ? (en ? 'Session log (screen events only, no typed text/key/book):\n'
+      : 'Registro da sessão (só eventos da tela, sem texto digitado/chave/livro):\n') + log.join('\n') : '',
+    en ? 'No key and no book text in this ticket.' : 'Sem chave e sem texto do livro neste ticket.'
+  ].filter(x => x !== '').join('\n');
+  return { title: sanitizeTicketText(
+    (en ? '[bug] ' : '[problema] ') + (stage || error || 'Tradutor'), 120), body };
+}
+export function ticketIssueUrl(ticket, { previewed = false } = {}) {
+  if (!previewed) throw new Error('prévia obrigatória antes de abrir o ticket');
+  const body = sanitizeTicketText(ticket?.body || '', 6000);
+  const title = sanitizeTicketText(ticket?.title || '[problema] Tradutor', 120);
+  return 'https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues/new?template=bug.yml&title='
+    + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+}
 export function metricsPanelText(metrics, failures = []) {
   if (!metrics) return '';
   const secs = Math.round((metrics.wallMs || 0) / 1000);
@@ -995,9 +1113,10 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.47').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.48').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   let missionOn = false, forensicBypass = false; // R-005: padrão desligado
+  let lastTicketData = null; // 1.1.48: métricas/hashes p/ ticket (sem chave/texto)
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
   const sessionCache = new Map(); // trecho repetido entre arquivos: traduz uma vez
@@ -1067,7 +1186,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1.47');
+      const api = await import('./api.js?v=1.1.48');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -1252,7 +1371,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.47');
+    const mod = await import('./multilingue.js?v=1.1.48');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -1290,7 +1409,7 @@ if (typeof document !== 'undefined') {
   $('rapido').addEventListener('change', () => { updateEstimate(); saveSoon(); });
   $('juramentado').addEventListener('change', saveSoon);
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.47').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.48').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2) })).catch(() => {});
   });
@@ -1643,6 +1762,162 @@ if (typeof document !== 'undefined') {
       location.reload();
     });
   })();
+
+  // 1.1.48: gravador de sessão + Relatar problema. Grava SÓ eventos da
+  // tela (clique por id/rótulo, etapa, erro) neste aparelho; nada sai
+  // sem a pessoa ver a prévia e clicar. Modo Missão: RAM só.
+  const recordingOn = () => localStorage.getItem('tradutor-gravar-sessao') === 'on';
+  const recorder = createSessionRecorder({ storage: localStorage,
+    persist: () => !missionOn && recordingOn() });
+  if (recordingOn()) recorder.record({ type: 'open', label: 'v1.1.48' });
+  const heatmap = createHeatmap({ storage: localStorage,
+    persist: () => !missionOn && recordingOn() });
+  document.addEventListener('click', e => {
+    if (!recordingOn()) return;
+    heatmap.hit(e.clientX / Math.max(1, innerWidth), e.clientY / Math.max(1, innerHeight));
+  }, true);
+  // Entrar no GitHub no topo (conta grátis com Google; tutorial linkado).
+  (() => { const a = document.createElement('a'); a.id = 'entrar-github';
+    a.href = 'https://github.com/login'; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = 'Entrar no GitHub'; a.className = 'mini';
+    a.style.cssText = 'float:right;color:#7ee787;text-decoration:none';
+    a.title = 'Sem conta? Cria grátis com login do Google — tutorial no Relatar problema';
+    document.querySelector('h1')?.before(a); })();
+  document.addEventListener('click', e => {
+    if (!recordingOn()) return;
+    const el = e.target.closest?.('button,a,summary,label,input,select');
+    if (!el || el.type === 'password' || el.type === 'file') return;
+    recorder.record({ type: 'click', id: el.id || '',
+      label: (el.textContent || el.getAttribute?.('aria-label') || '').trim().slice(0, 80) });
+  }, true);
+  for (const [id, type] of [['etapa', 'stage'], ['erro', 'error']]) {
+    const el = $(id); if (!el) continue; let last = '';
+    new MutationObserver(() => { const t = el.textContent.trim();
+      if (t && t !== last) { last = t; if (recordingOn()) recorder.record({ type, label: t.slice(0, 160) }); } })
+      .observe(el, { childList: true, characterData: true, subtree: true });
+  }
+  (() => {
+    const adv = $('avancado');
+    if (adv) { const label = document.createElement('label'); label.className = 'check';
+      const box = document.createElement('input'); box.type = 'checkbox'; box.id = 'gravar-sessao';
+      box.checked = recordingOn();
+      label.append(box, document.createTextNode(' Gravar sessão neste aparelho (só eventos da tela, p/ relatar problema)'));
+      const note = document.createElement('p'); note.className = 'nota';
+      note.textContent = 'Na primeira abertura o site pergunta antes de gravar; sem escolha, não grava. Grava cliques/etapas/erros aqui no aparelho, nunca texto digitado, chave, nome de arquivo ou texto do livro. Nada é enviado: só vai no ticket se você ver a prévia e clicar em enviar.';
+      adv.append(label, note);
+      box.addEventListener('change', () => {
+        if (!missionOn) localStorage.setItem('tradutor-gravar-sessao', box.checked ? 'on' : 'off');
+        if (!box.checked) recorder.clear(); }); }
+    const dlg = document.createElement('dialog'); dlg.id = 'ticket-dialog';
+    dlg.style.cssText = 'max-width:560px;width:92vw;border-radius:14px';
+    const h = document.createElement('h2'); h.textContent = 'Relatar problema';
+    const intro = document.createElement('p'); intro.className = 'nota';
+    intro.textContent = 'Conta com suas palavras. O ticket vai sem chave e sem texto do livro — você lê tudo antes de enviar.';
+    const fields = {};
+    for (const [key, labelText] of [['tried', 'O que você tentou fazer?'],
+      ['happened', 'O que aconteceu?'], ['expected', 'O que era pra acontecer?']]) {
+      const lab = document.createElement('label'); lab.textContent = labelText;
+      const ta = document.createElement('textarea'); ta.id = 'ticket-' + key;
+      ta.rows = 2; ta.style.width = '100%'; fields[key] = ta; lab.append(ta); dlg.append(lab); }
+    const prevLab = document.createElement('label');
+    prevLab.textContent = 'Prévia do ticket (pode editar; chave/texto do livro são removidos de novo ao enviar)';
+    const preview = document.createElement('textarea'); preview.id = 'ticket-preview';
+    preview.rows = 12; preview.style.width = '100%'; prevLab.append(preview);
+    const tutorial = document.createElement('p'); tutorial.className = 'nota';
+    const tlink = document.createElement('a'); tlink.href = 'docs/tutorial-conta-github.md';
+    tlink.target = '_blank'; tlink.rel = 'noopener';
+    tlink.textContent = 'Sem conta no GitHub? Cria com login do Google em 2 minutos';
+    tutorial.append(tlink);
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+    const mkBtn = (id, text) => { const btn = document.createElement('button');
+      btn.type = 'button'; btn.id = id; btn.className = 'mini'; btn.textContent = text;
+      row.append(btn); return btn; };
+    const refresh = mkBtn('ticket-atualizar', 'Atualizar prévia');
+    const openBtn = mkBtn('ticket-abrir', 'Abrir no GitHub e enviar');
+    const copyBtn = mkBtn('ticket-copiar', 'Copiar ticket (sem conta)');
+    const clearBtn = mkBtn('ticket-limpar-log', 'Apagar registro da sessão');
+    const closeBtn = mkBtn('ticket-fechar', 'Fechar');
+    const heatCanvas = document.createElement('canvas'); heatCanvas.id = 'ticket-heatmap';
+    heatCanvas.width = HEAT_COLS * 24; heatCanvas.height = HEAT_ROWS * 24;
+    heatCanvas.setAttribute('aria-label', 'Mapa de calor de cliques (só contagens)');
+    const paintHeat = () => { const ctx = heatCanvas.getContext('2d'); const g = heatmap.grid();
+      const max = Math.max(1, ...g);
+      g.forEach((v, i) => { ctx.fillStyle = `rgba(244,197,66,${v / max})`;
+        ctx.fillRect((i % HEAT_COLS) * 24, Math.floor(i / HEAT_COLS) * 24, 23, 23); }); };
+    dlg.prepend(h, intro); dlg.append(prevLab, heatCanvas, tutorial, row);
+    document.body.append(dlg);
+    let previewed = false;
+    const build = () => buildTicket({ version: '1.1.48',
+      browser: navigator.userAgent, stage: $('etapa')?.textContent || '',
+      error: $('erro')?.textContent || '', tried: fields.tried.value,
+      happened: fields.happened.value, expected: fields.expected.value,
+      metrics: lastTicketData?.metrics, hashes: lastTicketData?.hashes || [],
+      events: recorder.list(), heatmap: heatmap.grid(),
+      partsDone: lastTicketData?.metrics?.firstPassOk || 0, lang: document.documentElement.lang || 'pt' });
+    const showPreview = () => { const t = build();
+      preview.value = t.title + '\n\n' + t.body; previewed = true; };
+    refresh.addEventListener('click', showPreview);
+    openBtn.addEventListener('click', () => {
+      if (!previewed) { showPreview(); return; }
+      const [title, ...rest] = preview.value.split('\n');
+      recorder.record({ type: 'ticket', label: 'abriu GitHub' });
+      window.open(ticketIssueUrl({ title, body: rest.join('\n') }, { previewed }),
+        '_blank', 'noopener'); });
+    copyBtn.addEventListener('click', async () => {
+      if (!previewed) showPreview();
+      await navigator.clipboard?.writeText(sanitizeTicketText(preview.value, 8000)).catch(() => {});
+      say('Ticket copiado. Cola onde quiser — sem chave, sem texto do livro.'); });
+    clearBtn.addEventListener('click', () => { recorder.clear(); heatmap.clear(); showPreview();
+      say('Registro da sessão apagado deste aparelho.'); });
+    closeBtn.addEventListener('click', () => dlg.close());
+    const openDialog = () => { recorder.record({ type: 'ticket', label: 'abriu relatar' });
+      if (!fields.happened.value) fields.happened.value = $('erro')?.textContent || '';
+      showPreview(); paintHeat(); dlg.showModal(); };
+    for (const [id, where] of [['relatar-problema', 'footer'],
+      ['relatar-problema-erro', 'erro']]) {
+      const btn = document.createElement('button'); btn.type = 'button';
+      btn.id = id; btn.className = 'mini'; btn.textContent = 'Relatar problema';
+      btn.setAttribute('aria-label', 'Relatar problema no GitHub');
+      btn.addEventListener('click', openDialog);
+      if (where === 'footer') document.querySelector('footer')?.append('·', btn);
+      else $('erro')?.after(btn); }
+    // Primeira abertura: pergunta antes de gravar; sem escolha, não grava.
+    if (localStorage.getItem('tradutor-gravar-sessao') === null) {
+      const ask = document.createElement('div'); ask.id = 'gravar-sessao-pergunta';
+      ask.className = 'bolha'; ask.setAttribute('role', 'dialog');
+      const q = document.createElement('p');
+      q.textContent = 'Gravar log da sessão pra ajudar a corrigir defeitos? Grava só cliques, etapas e erros neste aparelho — nunca texto digitado, chave ou livro. Nada é enviado sem você ver e clicar.';
+      const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'mini';
+      yes.id = 'gravar-sim'; yes.textContent = 'Gravar';
+      const no = document.createElement('button'); no.type = 'button'; no.className = 'mini';
+      no.id = 'gravar-nao'; no.textContent = 'Não gravar';
+      ask.append(q, yes, ' ', no);
+      document.querySelector('main')?.prepend(ask);
+      const choose = on => { if (!missionOn)
+          localStorage.setItem('tradutor-gravar-sessao', on ? 'on' : 'off');
+        const box = $('gravar-sessao'); if (box) box.checked = on;
+        if (!on) { recorder.clear(); heatmap.clear(); }
+        else recorder.record({ type: 'open', label: 'v1.1.48' });
+        ask.remove(); };
+      yes.addEventListener('click', () => choose(true));
+      no.addEventListener('click', () => choose(false)); }
+    // Defeito: ticket já preparado, envio em 1 clique com consentimento.
+    // Envio silencioso ao GitHub é impossível sem conta/consentimento da
+    // pessoa — 1 clique na prévia é o piso honesto, dito na tela.
+    const banner = document.createElement('p'); banner.id = 'ticket-defeito';
+    banner.hidden = true; banner.className = 'nota';
+    const bannerBtn = document.createElement('button'); bannerBtn.type = 'button';
+    bannerBtn.className = 'mini'; bannerBtn.id = 'ticket-enviar-1clique';
+    bannerBtn.textContent = 'Relato pronto — revisar e enviar em 1 clique';
+    banner.append('Deu defeito? O relato já está preparado (sem chave, sem livro). Nada é enviado sozinho: o GitHub pede sua conta e seu clique. ', bannerBtn);
+    $('erro')?.after(banner);
+    bannerBtn.addEventListener('click', openDialog);
+    const erroEl = $('erro'); let lastErr = '';
+    if (erroEl) new MutationObserver(() => { const t = erroEl.textContent.trim();
+      if (t && t !== lastErr) { lastErr = t; banner.hidden = !recordingOn(); } })
+      .observe(erroEl, { childList: true, characterData: true, subtree: true });
+  })();
   const renderOutputs = async (api, rawOuts, failures = [], { multi = false, autoDownload = false, suffix = '' } = {}) => {
     const outs = flattenOuts(rawOuts, multi);
     outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
@@ -1744,7 +2019,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.47');
+      const api = loadedApi = await import('./api.js?v=1.1.48');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [], scannedZero = []; var scannedZeroCount = 0;
@@ -1820,7 +2095,7 @@ if (typeof document !== 'undefined') {
               api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language })] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.47');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.48');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -1829,7 +2104,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.47');
+          const { makeManga } = await import('./manga.js?v=1.1.48');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
@@ -1922,7 +2197,7 @@ if (typeof document !== 'undefined') {
         ...(swornOn ? { sha256: n <= HASH_MAX_BYTES ? await hashOf(o.data || new Uint8Array()) : null,
           ...(n > HASH_MAX_BYTES ? { sha256Motivo: 'saída acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) }); }
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
-        metadados: { versao: '1.1.47', modoMissao: missionOn, modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
+        metadados: { versao: '1.1.48', modoMissao: missionOn, modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
           notas: consolidateAudit(outs.map(o => o.project)).notas, divergencias: failures },
         linguas: languages,
         entradas, saidas,
@@ -1937,7 +2212,9 @@ if (typeof document !== 'undefined') {
             state: k.disabled ? 'disabled' : 'idle', aimd: k.aimd, emaMs: k.emaMs,
             calls: k.calls, failures: k.failures })),
           queue: { total: consolidated.metrics?.parts || 0, hedged_runs: consolidated.metrics?.hedges || 0 } });
-        audit.telemetriaCluster = telemetry.current(); } catch {}
+        audit.telemetriaCluster = telemetry.current();
+        lastTicketData = { metrics: consolidated.metrics,
+          hashes: [...entradas, ...saidas].map(x => x.sha256).filter(Boolean) }; } catch {}
       if (swornOn) audit.juramentadoDetalhe = {
         glossarioAplicado: glossary.map(t => ({ original: t.original, traducao: t.translation, fonte: t.source || '' })),
         notas: consolidated.notas,
@@ -1950,7 +2227,7 @@ if (typeof document !== 'undefined') {
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.47').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.48').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       const batchProject = [...outs].reverse().find(o => o.project)?.project;
@@ -1993,7 +2270,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.47'), import('./musica.js?v=1.1.47')]);
+        import('./capas.js?v=1.1.48'), import('./musica.js?v=1.1.48')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -2016,5 +2293,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.47', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.48', { updateViaCache: 'none' }).catch(() => {});
 }

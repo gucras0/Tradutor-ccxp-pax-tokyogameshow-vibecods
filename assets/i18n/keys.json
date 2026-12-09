@@ -840,5 +840,17 @@
  "basico95": "Modo Missão (zero remanência em disco)",
  "basico96": "Destruição forense imediata",
  "basico97": "cluster (telemetria)",
- "basico98": "mostrar telemetria"
+ "basico98": "mostrar telemetria",
+ "basico99": "Relatar problema",
+ "basico100": "O que você tentou fazer?",
+ "basico101": "O que aconteceu?",
+ "basico102": "O que era pra acontecer?",
+ "basico103": "Abrir no GitHub e enviar",
+ "basico104": "Copiar ticket (sem conta)",
+ "basico105": "Apagar registro da sessão",
+ "basico106": "Atualizar prévia",
+ "basico107": "Gravar sessão neste aparelho (só eventos da tela, p/ relatar problema)",
+ "basico108": "Sem conta no GitHub? Cria com login do Google em 2 minutos",
+ "basico109": "Entrar no GitHub",
+ "basico110": "Relato pronto — revisar e enviar em 1 clique"
 }

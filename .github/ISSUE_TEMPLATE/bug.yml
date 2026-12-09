@@ -1,0 +1,27 @@
+name: Relatar problema / Report a problem
+description: Algo não funcionou — conta com suas palavras / Something did not work — tell us in your own words
+labels: ["bug"]
+body:
+  - type: textarea
+    id: tentou
+    attributes: {label: "O que você tentou fazer? / What did you try to do?"}
+    validations: {required: true}
+  - type: textarea
+    id: aconteceu
+    attributes: {label: "O que aconteceu? / What happened?"}
+    validations: {required: true}
+  - type: textarea
+    id: esperado
+    attributes: {label: "O que era pra acontecer? / What should have happened?"}
+  - type: textarea
+    id: ticket
+    attributes:
+      label: "Ticket do site (versão, etapa, registro da sessão) / Site ticket"
+      description: "Se veio do botão Relatar problema, já está preenchido. Nunca cole chave de IA nem texto do seu livro."
+  - type: checkboxes
+    id: confirmacao
+    attributes:
+      label: Confirmação / Confirmation
+      options:
+        - label: "Não colei chave de IA nem texto do livro / No AI key and no book text pasted"
+          required: true

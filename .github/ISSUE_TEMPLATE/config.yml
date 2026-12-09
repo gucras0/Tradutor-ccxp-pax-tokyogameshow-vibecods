@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Vulnerabilidade de segurança / Security vulnerability
+    url: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/security/advisories/new
+    about: Canal privado — nunca publique exploit em issue pública / Private channel — never post an exploit in a public issue
+  - name: Sem conta no GitHub? / No GitHub account?
+    url: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/docs/tutorial-conta-github.md
+    about: Conta grátis com login do Google em 2 minutos, ou copie o ticket no site / Free account with Google sign-in, or copy the ticket on the site

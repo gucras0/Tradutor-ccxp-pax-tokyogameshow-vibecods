@@ -193,8 +193,7 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
   promessa vinculante; SLA comercial só com contrato B2B. Formalizar
   só prometer o que dá para cumprir com a equipe real;
   começar sem SLA ou com prazo de resposta simples.
-- [ ] **Próximo passo — ticket GitHub anti-hack de IA** (registrado na
-  1.1.47; botão entra na próxima versão): botão **"Relatar problema"**
+- [x] **Ticket GitHub anti-hack de IA (1.1.48)**: botão **"Relatar problema"**
   no site abrindo issue do GitHub **pré-preenchida e sanitizada**
   (versão, aparelho/navegador, etapa do erro — **nunca chave, nunca
   texto do livro**; a pessoa lê/edita antes de enviar) + issue form
@@ -229,4 +228,4 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 *Limite honesto: este roadmap não é parecer jurídico nem plano de
 negócio validado. É o mapa do que falta, na ordem, a partir do estado
 real da 1.1.41, licença na 1.1.44, FSF/GNU na 1.1.45 e
-SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47.*
+SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*

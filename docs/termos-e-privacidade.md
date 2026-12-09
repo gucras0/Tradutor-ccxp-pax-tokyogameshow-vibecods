@@ -58,3 +58,7 @@ sem revisão — e diz isso na tela, no laudo e aqui.
 Software livre **GNU AGPL-3.0** (da 1.1.44; até a 1.1.43, MIT para
 quem recebeu). Sem garantia, nos termos das seções 15–16 da AGPL.
 Suporte: `docs/suporte-sla.md`.
+
+**Registro de sessão (1.1.48):** só neste aparelho e só depois de você aceitar na primeira abertura, guarda os últimos 200 eventos da tela (cliques por botão, etapas, erros) para relatar problema — nunca texto digitado, chave, nome de arquivo ou texto do livro. Nada é enviado: só entra no ticket se você ver a prévia e clicar em enviar. Interruptor no Avançado e botão apagar no diálogo; Modo Missão mantém só em RAM.
+
+**Mapa de calor (1.1.48):** grade local 8×12 contando cliques por região da tela, sem texto nem posição exata; vai no ticket só com prévia+clique, apaga junto do registro da sessão.

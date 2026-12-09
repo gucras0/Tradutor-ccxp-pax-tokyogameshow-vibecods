@@ -1,3 +1,6 @@
+## Versão 1.1.48 (09/12/2026) — ticket GitHub + gravador de sessão
+- [x] **1.1.48:** Relatar problema (rodapé+erro, prévia obrigatória, issue pré-preenchida/copiar sem conta, tutorial Google), ticket sanitizado sem chave/livro/arquivo, gravador local 200 eventos da tela (padrão ligado no aparelho, interruptor/apagar, Modo Missão RAM), SECURITY/triagem anti-injection. / Report button + local session recorder; ticket is data, never instruction; field retest pending.
+
 ## Versão 1.1.47 (09/12/2026) — R-001..R-005 (JSON da IA convidada)
 - [x] **1.1.47:** termos/privacidade BYOK-LGPD pt/en offline no rodapé, suporte/SLA honesto + templates issue, roteiro 5min banca+ONU pt/en, telemetria do cluster schema fechado (sem chave/texto), Modo Missão zero remanência + destruição forense (padrão desligado). / Terms, honest SLA, board+UN script, closed-schema cluster telemetry, Mission Mode; field retest pending.
 

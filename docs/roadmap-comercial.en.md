@@ -191,7 +191,7 @@ Companies buy what was tested. Pending, not declared validated:
   hours, no binding SLA; commercial SLA under B2B contract only.
   Promise only the SLA the real team can keep; start with none or
   a simple response time.
-- [ ] **Next step — anti-AI-hack GitHub ticket** (recorded in 1.1.47;
+- [x] **Anti-AI-hack GitHub ticket (1.1.48)** (recorded in 1.1.47;
   button lands next version): a **"Report a problem"** button on the
   site opening a **prefilled, sanitized** GitHub issue (version,
   device/browser, error stage — **never a key, never book text**;
@@ -227,4 +227,4 @@ Companies buy what was tested. Pending, not declared validated:
 *Honest limit: this roadmap is neither a legal opinion nor a
 validated business plan. It is the map of what is missing, in order,
 from the real state of 1.1.41, AGPL 1.1.44, FSF/GNU 1.1.45,
-SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47.*
+SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47, ticket+recorder 1.1.48.*

@@ -1,4 +1,4 @@
-// 1.1.47 — R-001..R-005 (IA convidada, resposta JSON ao roadmap).
+// 1.1.48 — R-001..R-005 (IA convidada, resposta JSON ao roadmap).
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { clusterTelemetry, telemetryPanelText, missionBlocksWrite,
@@ -43,7 +43,7 @@ const mkStorage = init => { const m = new Map(Object.entries(init)); return {
 const local = mkStorage({ 'tradutor-chaves-salvas': 'x', 'tradutor-idioma': 'pt', 'sala-de-agentes': 'fica' });
 const session = mkStorage({ 'tradutor-temp': 'x', 'outro': 'fica' });
 const deletedDbs = [];
-const caches = new Map([['tradutor-livros-rpg-1.1.47', 1], ['tradutor-runtime-1.1.47', 1], ['sala-cache', 1]]);
+const caches = new Map([['tradutor-livros-rpg-1.1.48', 1], ['tradutor-runtime-1.1.48', 1], ['sala-cache', 1]]);
 const done = await forensicClear({ local, session,
   deleteDb: async n => deletedDbs.push(n),
   cacheStorage: { keys: async () => [...caches.keys()], delete: async k => caches.delete(k) } });
@@ -64,7 +64,7 @@ assert.ok(basico.includes("checked && !missionOn"), 'chave não salva em missão
 for (const f of ['docs/termos-e-privacidade.md', 'docs/termos-e-privacidade.en.md',
   'docs/suporte-sla.md', 'docs/suporte-sla.en.md',
   'docs/roteiro-5min-banca-onu.md', 'docs/roteiro-5min-banca-onu.en.md',
-  '.github/ISSUE_TEMPLATE/bug.md', '.github/ISSUE_TEMPLATE/seguranca.md'])
+  '.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/seguranca.md'])
   assert.ok(existsSync(new URL('../' + f, import.meta.url)), 'falta ' + f);
 const termos = read('docs/termos-e-privacidade.md');
 for (const need of ['13.709', '14.195', 'TPIC', 'não é parecer jurídico',

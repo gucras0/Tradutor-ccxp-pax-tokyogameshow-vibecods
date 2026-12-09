@@ -840,5 +840,17 @@
  "basico95": "Mission Mode (zero disk remanence)",
  "basico96": "Immediate forensic destruction",
  "basico97": "cluster (telemetry)",
- "basico98": "show telemetry"
+ "basico98": "show telemetry",
+ "basico99": "Report a problem",
+ "basico100": "What did you try to do?",
+ "basico101": "What happened?",
+ "basico102": "What should have happened?",
+ "basico103": "Open on GitHub and send",
+ "basico104": "Copy ticket (no account)",
+ "basico105": "Delete session log",
+ "basico106": "Refresh preview",
+ "basico107": "Record session on this device (screen events only, to report a problem)",
+ "basico108": "No GitHub account? Create one with Google sign-in in 2 minutes",
+ "basico109": "Sign in to GitHub",
+ "basico110": "Report ready — review and send in 1 click"
 }

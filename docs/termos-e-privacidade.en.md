@@ -59,3 +59,7 @@ use — and says so on screen, in the report, and here.
 Free software under **GNU AGPL-3.0** (from 1.1.44; up to 1.1.43,
 MIT for its recipients). No warranty, per AGPL sections 15–16.
 Support: `docs/suporte-sla.en.md`.
+
+**Session log (1.1.48):** on this device only and only after first-open opt-in, keeps the last 200 screen events (button clicks, stages, errors) to report a problem — never typed text, keys, filenames or book text. Nothing is sent: it only enters a ticket if you preview it and click send. Toggle in Advanced, clear button in the dialog; Mission Mode keeps it in RAM only.
+
+**Click heatmap (1.1.48):** local 8x12 grid counting clicks per screen region, no text or exact position; only enters a ticket with preview+click, cleared with the session log.
