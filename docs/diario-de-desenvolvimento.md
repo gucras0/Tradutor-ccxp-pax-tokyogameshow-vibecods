@@ -6,6 +6,7 @@
 **Arquivos:** assets/basico.js, assets/terminal.js, assets/api.js, tests/campo-1153-dispatch-ui.test.mjs, bump 1.1.53, CHANGELOG/ROADMAP/roadmap-comercial pt/en.
 **Testes:** translateBasic real + fetch travado: despacho antes do fetch com provedor/parte/chave/chars; waiting nomeado; preparing pt/en; stageOf; ci-local.
 **Limites:** reteste Android pendente; extração longa de PDF grande segue sendo preparo local (agora dito), não acelera por si.
+**Veredito hipóteses IA convidada (JSON, 'não li' honesto):** (1) outro caminho de IA furando o wrapper — FALSA no caminho de campo: funil único `translateWithProvider` (ci-local barra fetch fora do ponto único), livro/legenda/mangá/texto/folgado todos passam onApiEvent; app.js (tela completa) chama sem logger, mas não é o caminho dos prints. (2) travado antes do despacho com timer de espera ligado — VERDADEIRA, causa-raiz acima. (3) logger não propagado — PARCIAL: propagava, mas part/total null apagavam a parte da linha. (4) cache/WebView — não provada, sem evidência.
 *EN: 1.1.53 — waiting clock ran pre-dispatch (extraction/self-reference) and stage defaulted to translating; null part/total erased dispatch part. Now named waiting only in flight, honest preparing before dispatch, UI-path stalled-fetch test. Android retest pending.*
 
 ## 1.1.52 — 09/12/2026 — retry travado 150–180s sem log de API, API/token desconhecidos
