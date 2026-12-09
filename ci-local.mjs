@@ -23,6 +23,7 @@ step('suíte inteira', () => {
   for (const f of readdirSync('tests').filter(f => f.endsWith('.test.mjs')).sort())
     execFileSync(process.execPath, ['tests/' + f], { stdio: 'pipe' });
 });
+step('contrato do ticket (Qwen)', () => run('node tests/ticket-contract.mjs', ['tests/ticket-contract.mjs']));
 step('versão única index x assets', () => {
   const index = readFileSync('index.html', 'utf8');
   const m = index.match(/\?v=(1\.1\.\d+)/);

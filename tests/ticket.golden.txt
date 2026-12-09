@@ -1,0 +1,19 @@
+[problema] traduzindo
+## O que eu tentei fazer
+traduzir
+## O que aconteceu
+esperou
+## O que era pra acontecer
+traduzir
+---
+Versão: 1.1.66
+Navegador/aparelho: Node/harness
+Etapa: traduzindo
+Súmula da sessão: 0 cliques, 0 etapas, 0 erro(s), 0s, 0 parte(s) prontas. Últimas etapas: -
+Log unificado (progresso + fetch da IA + etapa + erros, sanitizado, com teto; sem chave/texto do livro/nome de arquivo):
+[00:00:00] ⇢ despacho parte 1/3 gemini/gemini-3.5-flash-lite · chave #1 · 1200 chars · ~? tokens
+[00:00:00] ✗ fetch parte 1/3 HTTP 429 rate-limit · 900ms ·  · [chave] colada por engano
+[00:00:01] ✗ erro: [arquivo] nao abriu
+Registro da sessão (só eventos da tela, sem texto digitado/chave/livro):
+2025-12-10T00:00:00.000Z open v1.1.66
+Sem chave e sem texto do livro neste ticket.
