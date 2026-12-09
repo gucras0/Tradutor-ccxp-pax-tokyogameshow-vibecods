@@ -49,5 +49,5 @@ assert.ok(!sw.includes('Cross-Origin-Embedder-Policy') &&
 const api = fs.readFileSync('assets/api.js', 'utf8');
 assert.ok(api.includes('aimdOnRateLimit(keyStats[i].aimd)'), '429 corta AIMD no pool');
 assert.ok(api.includes('shadowContext(parts, index)'), 'shadow ligado na tradução');
-assert.ok(api.includes('priorityOrder(pending, options.focusPart)'), 'prioridade ligada');
+assert.ok(api.includes('createPartScheduler(pending, parts'), 'SLIW-LPT ligado (1.1.46; priorityOrder segue exportada)');
 console.log('paralelismo-limite ok — AIMD, shadow, prioridade, ZIP worker, sem COOP/COEP');

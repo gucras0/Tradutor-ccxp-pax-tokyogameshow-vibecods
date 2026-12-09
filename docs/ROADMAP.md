@@ -1,3 +1,6 @@
+## Versão 1.1.46 (09/12/2026) — SLIW-LPT + SRI (festa do input)
+- [x] **1.1.46:** escalonador SLIW-LPT (janela interativa 0,1+foco; resto por peso zero-call com envelhecimento; pesada prefere strong) e SRI sha384 em todo código de CDN + fontes fixadas por commit (hash errado não executa; +esm dinâmico fora; OCR core/foliate/modelos locais não fixados, dito); roadmap comercial pt/en com protocolo de campo e checklist corrigido. / SLIW-LPT scheduler and CDN SRI, fail-closed; honest unpinned list; field retest pending.
+
 ## Versão 1.1.45 (09/12/2026) — alinhamento FSF/GNU, ONU/UNDP
 - [x] **1.1.45:** `THIRD-PARTY-LICENSES.md` (livres Apache/MIT/OFL, JSZip dual; não livres opcionais ditos), oferta de fonte AGPL no rodapé e no arquivo-único, YouTube nocookie e desligado sem script, avisos CC-BY-NC/Llama na tela, `docs/software-livre-fsf.md` pt/en com checklist PWA/UNDP e limite honesto (FSF não certifica/endossa; Pages sem frame-ancestors). / FSF/GNU alignment: third-party inventory, AGPL source offer, nocookie/off YouTube, model license warnings, UN/UNDP checklist, no fake endorsement.
 

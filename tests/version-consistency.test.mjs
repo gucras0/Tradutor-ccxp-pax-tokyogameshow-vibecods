@@ -5,14 +5,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 const index = readFileSync('index.html', 'utf8');
-assert.ok(index.includes('?v=1.1.45'), 'index sem ?v=1.1.45');
-assert.ok(index.includes('v1.1.45'), 'index sem declaração v1.1.45');
+assert.ok(index.includes('?v=1.1.46'), 'index sem ?v=1.1.46');
+assert.ok(index.includes('v1.1.46'), 'index sem declaração v1.1.46');
 for (const dir of ['assets', '.']) {
   for (const f of readdirSync(dir)) {
     if (!/\.(js|html)$/.test(f)) continue;
     const text = readFileSync(dir + '/' + f, 'utf8');
     for (const x of text.matchAll(/\?v=([0-9][A-Za-z0-9.]*)/g))
-      assert.equal(x[1], '1.1.45', `${dir}/${f} cita ?v=${x[1]}`);
+      assert.equal(x[1], '1.1.46', `${dir}/${f} cita ?v=${x[1]}`);
   }
 }
 for (const f of readdirSync('.').filter(f => /^README(\..+)?\.md$/.test(f))) {
@@ -24,4 +24,4 @@ for (const f of ['docs/README.md','docs/especificacao.md','docs/API.md','docs/AU
   const text = readFileSync(f, 'utf8');
   assert.ok(text.includes('1.1 final') || text.includes('1.1 Final'), `${f} sem 1.1 final`);
 }
-console.log('versão 1.1.45: código, READMEs 37 e docs consistentes');
+console.log('versão 1.1.46: código, READMEs 37 e docs consistentes');

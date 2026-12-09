@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.45';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.45';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.45';
-import { exportDocument } from './exportar.js?v=1.1.45';
-import { splitChapters } from './audiolivro.js?v=1.1.45';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.45';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.46';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.46';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.46';
+import { exportDocument } from './exportar.js?v=1.1.46';
+import { splitChapters } from './audiolivro.js?v=1.1.46';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.46';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.45';
-import { srdSearchLinks } from './srd.js?v=1.1.45';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.45';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.46';
+import { srdSearchLinks } from './srd.js?v=1.1.46';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.46';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -490,6 +490,108 @@ export function priorityOrder(pending = [], focusPart = 0) {
   if (!pending.includes(focus)) return [...pending];
   const rank = i => i === focus ? 0 : Math.abs(i - focus) === 1 ? 1 : 2;
   return [...pending].sort((a, b) => rank(a) - rank(b) || a - b);
+}
+
+// SLIW-LPT (festa do input, 5 trocas com IA convidada, 1.1.46):
+// janela interativa (partes 0,1 + foco, ordem de leitura) primeiro —
+// a pessoa vê a página 1 traduzindo na hora — e o resto por peso
+// decrescente (Longest Processing Time first): parte pesada sai cedo
+// e não ancora o fechamento do livro. Envelhecimento por rodadas de
+// despacho: a cada 3 despachos LPT, o 4º é a parte restante mais
+// antiga (menor índice), então parte leve nunca espera o livro
+// inteiro (relógio igual pra todas não reordenaria nada). Peso é
+// zero-call: chars ponderados + pipes*15 + números*8 + termos*25.
+const CONTINUOUS_SCRIPT = /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\u0E00-\u0E7F]/u;
+export function buildGlossaryIndex(glossary = []) {
+  const buckets = new Map();
+  for (const item of glossary || []) {
+    const orig = String(item?.original || item || '').normalize('NFC').trim();
+    if (!orig) continue;
+    const key = [...orig][0].toLowerCase();
+    if (!buckets.has(key)) buckets.set(key, []);
+    const continuous = CONTINUOUS_SCRIPT.test(orig);
+    // Padrão SEM /g: regex global com .test() avança lastIndex e o
+    // mesmo termo alterna casa/não-casa (armadilha do código revisado).
+    buckets.get(key).push({ original: orig, lower: orig.toLowerCase(), continuous,
+      pattern: continuous ? null : termPattern(orig, 'iu') });
+  }
+  return { buckets, size: [...buckets.values()].reduce((n, b) => n + b.length, 0) };
+}
+export function countGlossaryTerms(text = '', index = null) {
+  if (!index?.size || !text) return 0;
+  const clean = String(text).normalize('NFC').replace(/[’‘ʼʻʾ`´]/g, "'");
+  const lower = clean.toLowerCase();
+  let hits = 0;
+  for (const ch of new Set(lower)) {
+    for (const c of index.buckets.get(ch) || []) {
+      if (c.continuous ? lower.includes(c.lower) : c.pattern.test(clean)) hits++;
+    }
+  }
+  return hits;
+}
+export function partWeight(part, glossaryOrIndex = []) {
+  const src = String(part?.source ?? part ?? '');
+  const index = glossaryOrIndex?.buckets ? glossaryOrIndex : buildGlossaryIndex(glossaryOrIndex);
+  const pipes = (src.match(/\|/g) || []).length;
+  const numbers = (src.match(/\b\d+(?:[.,]\d+)*\b/g) || []).length;
+  return weightedChars(src) + pipes * 15 + numbers * 8 + countGlossaryTerms(src, index) * 25;
+}
+export const HEAVY_PART_WEIGHT = 8000;
+export function createPartScheduler(pending = [], parts = [], { focusPart = 0, glossary = [] } = {}) {
+  const t0 = globalThis.performance?.now?.() ?? Date.now();
+  const index = buildGlossaryIndex(glossary);
+  const weights = new Map(pending.map(i => [i, partWeight(parts[i], index)]));
+  const focus = Math.floor(Number(focusPart)) - 1;
+  const interactive = [...new Set([0, 1, focus])].filter(i => pending.includes(i)).sort((a, b) => a - b);
+  const rest = pending.filter(i => !interactive.includes(i))
+    .sort((a, b) => weights.get(b) - weights.get(a) || a - b);
+  const queue = [...interactive];
+  let dispatched = 0, background = 0;
+  const schedulerMs = Math.round(((globalThis.performance?.now?.() ?? Date.now()) - t0) * 10) / 10;
+  return {
+    weights, schedulerMs,
+    remaining: () => queue.length + rest.length,
+    hasNext: () => queue.length + rest.length > 0,
+    next() {
+      let picked;
+      if (queue.length) picked = queue.shift();
+      else if (!rest.length) return undefined;
+      else if (background % 4 === 3) { // envelhecimento: mais antiga restante
+        const oldest = Math.min(...rest);
+        rest.splice(rest.indexOf(oldest), 1); picked = oldest; background++;
+      } else { picked = rest.shift(); background++; }
+      dispatched++;
+      return picked;
+    },
+    // Ordem completa simulada (teste/telemetria): não consome a fila real.
+    previewOrder() {
+      const q = [...queue], r = [...rest]; let bg = background; const out = [];
+      while (q.length || r.length) {
+        if (q.length) out.push(q.shift());
+        else if (bg % 4 === 3) { const o = Math.min(...r); r.splice(r.indexOf(o), 1); out.push(o); bg++; }
+        else { out.push(r.shift()); bg++; }
+      }
+      return out;
+    }
+  };
+}
+// Escolha da chave (extraída p/ teste): pesada/crítica prefere tier
+// strong e menor EMA*(inflight+1); leve prefere rápida. AIMD saturado,
+// cooldown e chave morta continuam saindo da frente (comportamento 1.1.45).
+export function pickKeyIndex(keyPool = [], keyStats = [], { hard = false, weight = 0, now = Date.now(), prices = null } = {}) {
+  const heavy = hard || weight >= HEAVY_PART_WEIGHT;
+  let best = 0, bestScore = Infinity;
+  keyStats.forEach((st, i) => {
+    const cooling = Math.max(0, st.cooldownUntil - now);
+    const tier = modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel);
+    const tierPenalty = heavy ? (tier === 'fast' ? 20000 : 0) : (tier === 'strong' ? 2000 : 0);
+    const score = (st.disabled ? 1e12 : 0) + (heavy ? st.failures * 1e7 : st.failures * 5000)
+      + (st.emaMs || 0) * (st.inflight + 1) + st.inflight * 1e5
+      + (st.inflight >= Math.floor(st.aimd) ? 1e9 : 0) + cooling * 10 + tierPenalty
+      + routeCostPenalty(keyPool[i], heavy, prices) + (keyPool.length > 1 ? rolePenalty(keyPool[i], heavy) : 0);
+    if (score < bestScore) { bestScore = score; best = i; }
+  });
+  return best;
 }
 
 // Âncora estática do prompt (prompt caching): regras fixas byte a
@@ -2190,7 +2292,8 @@ export async function automateTranslation(project, options = {}) {
     if (part.translation && !options.retranslate) results[index] = { part: index + 1, skipped: true };
     else pending.push(index);
   });
-  pending = priorityOrder(pending, options.focusPart);
+  const scheduler = createPartScheduler(pending, parts, { focusPart: options.focusPart, glossary: project.glossary || [] });
+  pending = scheduler.previewOrder(); // ordem de despacho SLIW-LPT; montagem segue o índice
   // Pool pequeno: 2 partes em paralelo por padrão (metade do tempo
   // de espera de rede), 1 se a pessoa/chave gratuita pedir
   // (options.concurrency), teto 3 pra não estourar limite de RPM.
@@ -2240,19 +2343,9 @@ export async function automateTranslation(project, options = {}) {
   const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false, aimd: plan.aimdStart }));
   let criticalParts = 0, narrativeParts = 0, hedges = 0, consensusReport = null;
   const hardPart = src => isCriticalPart(src, project.glossary || []);
-  const checkoutKey = hard => {
+  const checkoutKey = (hard, weight = 0) => {
     if (!keyPool.length) return null;
-    let best = 0, bestScore = Infinity;
-    keyStats.forEach((st, i) => {
-      const avg = st.emaMs; // EMA: latência recente pesa mais que média histórica
-      const cooling = Math.max(0, st.cooldownUntil - Date.now());
-      const tier = modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel);
-      const tierPenalty = hard ? (tier === 'fast' ? 2000 : 0) : (tier === 'strong' ? 2000 : 0);
-      const score = (st.disabled ? 1e12 : 0) + (hard ? st.failures * 1e7 + avg : avg + st.failures * 5000)
-        + st.inflight * 1e5 + (st.inflight >= Math.floor(st.aimd) ? 1e9 : 0) + cooling * 10 + tierPenalty
-        + routeCostPenalty(keyPool[i], hard, options.prices) + (keyPool.length > 1 ? rolePenalty(keyPool[i], hard) : 0); // AIMD satura sai da frente; cooldown 429; morta sai; tier/custo desempatam
-      if (score < bestScore) { bestScore = score; best = i; }
-    });
+    const best = pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices });
     keyStats[best].inflight++;
     return { idx: best, entry: { ...keyPool[best], poolIndex: best,
       alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i })).filter((_, i) => i !== best) } };
@@ -2270,7 +2363,7 @@ export async function automateTranslation(project, options = {}) {
         // de novo, em vez de parar o livro inteiro. 429 com chave de
         // reserva (options.alternate) gira pra ela uma vez.
         const critical = hardPart(part.source); critical ? criticalParts++ : narrativeParts++;
-        lease = checkoutKey(critical);
+        lease = checkoutKey(critical, scheduler.weights.get(index) || 0);
         const ownKey = lease?.entry || null;
         const leaseStart = Date.now();
         const translateChunk = async (source, depth = 0) => {
@@ -2315,7 +2408,7 @@ export async function automateTranslation(project, options = {}) {
             if(!ok.length)throw settled[0].reason;
             const insp=consensusInspector(ok); translation=insp.text; consensusReport={part:index+1,chosenIndex:insp.chosenIndex,candidates:insp.candidates}; hedges+=ok.length-1;
           } else if (options.hedge && keyPool.length > 1 && pending.length - cursor <= Math.max(1, Math.ceil(pending.length * 0.1))) {
-            const reserve = checkoutKey(critical);
+            const reserve = checkoutKey(critical, scheduler.weights.get(index) || 0);
             if (reserve && reserve.idx !== lease?.idx) {
               hedges++;
               const delay = options.hedgeDelayMs ?? Math.max(1000, (keyStats[lease?.idx]?.emaMs || 0) * 2);
@@ -2362,7 +2455,7 @@ export async function automateTranslation(project, options = {}) {
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     candidateTerms: candidates, noteTerms: [...noteTerms],
-    criticalParts, narrativeParts, hedges, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, consensus: consensusReport,
+    criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, consensus: consensusReport,
     keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };

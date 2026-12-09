@@ -58,6 +58,18 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
   navegador em Tencent e Huawei (não testado sem chave).
 - [ ] Casos de falantes (~30, formulário já existe): falante não vê a
   saída da máquina; só então baseline de avaliação é salvo.
+- [ ] **Protocolo mínimo de campo (festa do input, 1.1.46)** — o menor
+  teste que prova o cluster sem gastar cota: aparelho de entrada
+  (4 GB RAM), 8 páginas de SRD aberto (regras + 1 tabela densa,
+  ~22 mil chars), 2 chaves gratuitas (Gemini + Groq), 1 rodada normal
+  e 1 juramentada com glossário de 50 termos; no meio do streaming da
+  2ª parte, matar a aba no gerenciador de tarefas, reabrir e Retomar.
+  Passa se: sem crash/recarga forçada da aba, janela interativa
+  streama antes da parte pesada (sem tela em branco >15s), retomada
+  gasta só a parte que faltava, 8 páginas em <45s sem 429 e custo
+  US$ 0 nas cotas gratuitas. Não passa: crash, retraduzir parte pronta
+  ou >90s sem erro de limite. **Ainda não executado** — é o reteste
+  Android pendente, agora com roteiro e critério.
 - [ ] Livro grande real de ponta a ponta com chave real, custo e tempo
   medidos e publicados.
 
@@ -105,6 +117,26 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 
 ## Fase 3 — Segurança e acessibilidade
 
+- [x] **SRI nos CDNs (1.1.46)**: todo código executável carregado de
+  CDN (PDF.js + worker, pdf-lib, JSZip, Tesseract + worker, fontkit,
+  pako) e as fontes Noto (fixadas por commit) são conferidos por
+  sha384 antes de executar/entrar no PDF; hash errado fecha a porta
+  com erro nomeado, nada roda. Bundles `+esm` dinâmicos do jsDelivr
+  saíram (o próprio jsDelivr veda SRI neles). Não fixados, dito:
+  core WASM/traineddata do OCR (baixados pelo worker, vários arquivos
+  por língua), foliate-js e modelos locais (imports transitivos/
+  downloads de modelo) — item futuro se cliente exigir.
+- [x] **Sanitização**: prévia e split-view usam `textContent`, sem
+  injetar HTML vindo da IA — não é regex parcial (correção ao
+  checklist da IA convidada, conferido no código).
+- [ ] **Modo efêmero corporativo de chaves** (item futuro): salvar
+  chaves ligado por padrão é decisão do autor para o público geral
+  (com aviso e botão apagar); para empresa/ONU, opção de chave só em
+  memória da aba, sem persistir em disco.
+- [x] **Laudo/cadeia de custódia já presente** (escolha única da festa
+  do input p/ banca + ONU): SHA-256 entrada/saída, proveniência de
+  termos, QA determinístico, trava de egress (`assertEgressUrl`) e
+  disclaimer TPIC — falta apresentar bem, não construir.
 - [ ] Auditoria de segurança externa (hoje: revisão entre IAs + testes
   próprios; não é auditoria independente).
 - [ ] Acessibilidade conferida com ferramenta real (axe/Playwright) e
@@ -159,4 +191,5 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 
 *Limite honesto: este roadmap não é parecer jurídico nem plano de
 negócio validado. É o mapa do que falta, na ordem, a partir do estado
-real da 1.1.41, licença atualizada na 1.1.44.*
+real da 1.1.41, licença na 1.1.44, FSF/GNU na 1.1.45 e
+SRI/SLIW-LPT na 1.1.46.*

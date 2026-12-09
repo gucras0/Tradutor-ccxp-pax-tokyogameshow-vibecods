@@ -4,57 +4,139 @@ const CDN = {
   pdfjs: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs',
   pdfWorker: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs',
   pdfLib: 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js',
-  jsZip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm',
-  tesseract: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.esm.min.js',
-  tesseractWorker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/worker.min.js',
-  tesseractCore: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5',
+  jsZip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  tesseract: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.esm.min.js',
+  tesseractWorker: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',
+  tesseractCore: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.0',
   tessdata: 'https://tessdata.projectnaptha.com/4.0.0',
-  fontkit: 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/+esm',
-  hebrewFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf',
-  hebrewFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf',
-  unicodeFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Regular.ttf',
-  unicodeFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSans/NotoSans-Bold.ttf',
-  ethiopicFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Regular.ttf',
-  ethiopicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Bold.ttf',
-  devanagariFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Regular.ttf',
-  devanagariFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Bold.ttf',
-  bengaliFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansBengali/NotoSansBengali-Regular.ttf',
-  bengaliFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansBengali/NotoSansBengali-Bold.ttf',
-  tamilFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansTamil/NotoSansTamil-Regular.ttf',
-  tamilFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansTamil/NotoSansTamil-Bold.ttf',
-  thaiFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansThai/NotoSansThai-Regular.ttf',
-  thaiFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansThai/NotoSansThai-Bold.ttf',
-  arabicFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansArabic/NotoSansArabic-Regular.ttf',
-  arabicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansArabic/NotoSansArabic-Bold.ttf',
+  fontkit: 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.es.js',
+  pako: 'https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js',
+  hebrewFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf',
+  hebrewFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf',
+  unicodeFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Regular.ttf',
+  unicodeFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Bold.ttf',
+  ethiopicFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Regular.ttf',
+  ethiopicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Bold.ttf',
+  devanagariFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Regular.ttf',
+  devanagariFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Bold.ttf',
+  bengaliFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansBengali/NotoSansBengali-Regular.ttf',
+  bengaliFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansBengali/NotoSansBengali-Bold.ttf',
+  tamilFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansTamil/NotoSansTamil-Regular.ttf',
+  tamilFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansTamil/NotoSansTamil-Bold.ttf',
+  thaiFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansThai/NotoSansThai-Regular.ttf',
+  thaiFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansThai/NotoSansThai-Bold.ttf',
+  arabicFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansArabic/NotoSansArabic-Regular.ttf',
+  arabicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansArabic/NotoSansArabic-Bold.ttf',
   // CJK preguiçosa: ~16 MB cada, só baixa a do bloco presente e fica
   // no cache de fontes; negrito reusa a regular (não baixar 2x16 MB).
-  cjkScFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf',
-  cjkJpFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf',
-  cjkKrFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/OTF/Korean/NotoSansCJKkr-Regular.otf'
+  cjkScFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf',
+  cjkJpFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf',
+  cjkKrFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/OTF/Korean/NotoSansCJKkr-Regular.otf'
+};
+// SRI (1.1.46): sha384 dos arquivos reais baixados das URLs fixadas
+// acima. import() dinâmico não aceita atributo integrity, então o
+// caminho é fetch -> confere hash -> blob -> import. Hash não bateu:
+// fecha a porta com erro honesto, sem executar código nenhum.
+// Bundles +esm do jsDelivr são gerados na hora ("Do NOT use SRI"):
+// saíram; entram os dist fixos das versões. Fontes fixadas por commit.
+export const CDN_INTEGRITY = {
+  pdfjs: 'sha384-ZCFxELU1bvPx4evkYZ+4CxkApXPjaMxGVdWGuBjqwJe5aBdx8oSItpalx5V4e5Yh',
+  pdfWorker: 'sha384-VmWqohaIr0TG8Z7jJ6XGckbkf8x1MwGKHoL/4uTODvpnyUCDVNhQfrEmWTvzn0Os',
+  pdfLib: 'sha384-zLjz0wyamZ9fUxTFyrzCYwGprnweF4gGevYdGIw/bptum5NQvuZPNHFx/ItkRseg',
+  jsZip: 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG',
+  tesseract: 'sha384-QQzZA46xA/VjjQvj6owZDvSOm5wwh/sb9wG3cf1XT2fC/4FT9H9BEhCur31NYnos',
+  tesseractWorker: 'sha384-zxn+VqofFzXpH99dUb3fa4ywoSBQJPy6/6oEaJHPlblZXr53a0g1Jl6720vgSzB7',
+  fontkit: 'sha384-EgcTltlsMPeSVJxgY9BNf6j1peSUDSGXf4d30rnd4OcE01aP2J7Wp9husyLwa5nU',
+  pako: 'sha384-4NCF4sE5VX/W8Juvr+V9At6hCk146OuwgRSD6r857Tlar3RMK6IkyQ7W0xnNCZnG',
+  hebrewFont: 'sha384-YNkGHzAUxVzjtCiIJCsx3CfyG5QAdDBbPWnaMZdwxgFZiVRtTZgN347nlljXr/T7',
+  hebrewFontBold: 'sha384-Hxk9IFqOtO5jyFeXNShBFtPpg1qYBzqaUqXJQFXvZrXmrtqNH63XBeETISkRchnG',
+  unicodeFont: 'sha384-IU9bwXV9U4u+/d6SAnnIQjFJ4+0tJ0sAB6ap2p+hUOcOuBwRSfny47aTQfxV+rx1',
+  unicodeFontBold: 'sha384-VDC4hbpvx59NJmiRdD7dUbhC49xZXsmQD2PaGXG6G/uXDD/kdnSAd6cEPnIeVtYE',
+  ethiopicFont: 'sha384-AF4q3Q55dthspduLuH8iFNSqKv4nCgojcKdNfGelZE9/T/GDM5tiG+yQdjMH284e',
+  ethiopicFontBold: 'sha384-Le9RfrFaM59E4d0Dxjp49jW222eZ1kBYtz4EfoWo6viwAQftGHRoEllyRJ4RHBMm',
+  devanagariFont: 'sha384-sJyBel8yVirXhAbVGGKnTaQLUMJ/Zb+v+EojENZodCYQH9DVLDvmjoIx6aMNbci8',
+  devanagariFontBold: 'sha384-X7ErKT6swb55V/ISL+XncrIfFW4qgxPs4WY8IlB9FdTd/+pxOWl77OZzhphuGfth',
+  bengaliFont: 'sha384-KdbsTy/seHcBPWzBN01Fbp0WGoGJd2prSEPeTfG2A1jGT7LRG5RZOUa2+4QpfxyB',
+  bengaliFontBold: 'sha384-ih3o3QNH/mhzb+ZSJyHFUitd4N/OWv+iyXyixPzOohiGYPwGYYIO1AXNSkruaIRS',
+  tamilFont: 'sha384-Hrn2ey+ANBTRPl5PpVHVIETuiVbLkfBvsEEH/zPrtxxL3GevokCsF8BnsxC5cS/v',
+  tamilFontBold: 'sha384-VQN/i0XHNjE5aF6ulIBKJaciF+c8b49uMtCOa7KShyvx/KmmulutlThis2LBLnQC',
+  thaiFont: 'sha384-H+SYN4ccDSfWirbV8NBFtL3cyrA/YfSzzv4z469OA/mtqGTsCKew28iZO6Ii8JmW',
+  thaiFontBold: 'sha384-ui78isrTPFm4+I1jrZPy1iJ8yzAyP+b4pKhYLiwUODkIDuTec/COZXsCdzqG3kgZ',
+  arabicFont: 'sha384-7iJ62MHaykPoWSq+HKiss8QSpobV6os5RNXe7DO/2TabkqIwK4CUVm7BusTixnhs',
+  arabicFontBold: 'sha384-PIRSvdnWPBo5H4CpcmxTd4qUOpbXNtX3maAzauWDa6xUUmOj0nooucn9yTwqoMQ/',
+  cjkScFont: 'sha384-Wb7Eftm90sqyUJAeQeENNhM8yh5ciOdm2MsnXLWxcHxlnRLTaKfw5Fi0+SsKeuvd',
+  cjkJpFont: 'sha384-rRVayyK0LIKzZqITFhEOM8rYOoL477LEsHaF8mAkeg6ZLaJqgv3MAEVX2u3RLVJ2',
+  cjkKrFont: 'sha384-8VRd+41skKGvDFyMqU3Kui8bklb/x3DGi4WrvbUfPrOFWLLMR8x/MWWAhQCw/vuC',
 };
 const cache = new Map();
-function load(key, pick = mod => mod) {
-  if (!cache.has(key)) cache.set(key, import(CDN[key]).then(pick));
+const b64 = buf => { let bin = ''; const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin); };
+// Confere sha384 de bytes contra o SRI esperado. Exportado p/ teste.
+export async function verifySri(bytes, integrity, subtle = globalThis.crypto?.subtle) {
+  if (!integrity) return true;
+  const expected = String(integrity).replace(/^sha384-/, '');
+  if (!subtle) throw new Error('Sem Web Crypto neste navegador: não dá pra conferir a integridade da biblioteca do CDN.');
+  const digest = await subtle.digest('SHA-384', bytes);
+  return b64(digest) === expected;
+}
+// Baixa e confere ANTES de executar. Falha de hash = erro nomeando a
+// biblioteca, nada roda. fetchFn/subtle injetáveis p/ teste com mock.
+export async function fetchVerified(key, { fetchFn = fetch, subtle } = {}) {
+  const url = CDN[key], integrity = CDN_INTEGRITY[key];
+  const res = await fetchFn(url, { credentials: 'omit' });
+  if (!res.ok) throw new Error(`Biblioteca ${key} não baixou do CDN (HTTP ${res.status}).`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (!(await verifySri(bytes, integrity, subtle)))
+    throw new Error(`Integridade SRI não conferiu para ${key}: o arquivo do CDN não é o esperado e não foi executado.`);
+  return bytes;
+}
+const blobUrl = (bytes, type = 'text/javascript') =>
+  URL.createObjectURL(new Blob([bytes], { type }));
+// UMD (JSZip/pako) vira ESM embrulhado DEPOIS da conferência de hash.
+const umdToEsm = bytes => new TextEncoder().encode(
+  'const module={exports:{}};const exports=module.exports;\n' +
+  new TextDecoder().decode(bytes) + '\nexport default module.exports;');
+function load(key, pick = mod => mod, transform = null) {
+  if (!cache.has(key)) cache.set(key, (async () => {
+    let bytes = await fetchVerified(key);
+    if (transform) bytes = await transform(bytes);
+    return pick(await import(blobUrl(bytes)));
+  })());
   return cache.get(key);
 }
 export async function loadPdfJs() {
-  const pdfjs = await load('pdfjs');
-  pdfjs.GlobalWorkerOptions.workerSrc = CDN.pdfWorker;
+  const [pdfjs, workerBytes] = await Promise.all([load('pdfjs'), fetchVerified('pdfWorker')]);
+  pdfjs.GlobalWorkerOptions.workerSrc = blobUrl(workerBytes);
   return pdfjs;
 }
 export const loadPdfLib = () => load('pdfLib');
 // fontkit só quando exporta PDF com fonte original p/ reembutir (lazy).
-export const loadFontkit = () => load('fontkit', mod => mod.default || mod);
+// O dist importa 'pako' (bare): troca pelo blob do pako já conferido.
+export const loadFontkit = () => load('fontkit', mod => mod.default || mod, async bytes => {
+  const pakoUrl = blobUrl(umdToEsm(await fetchVerified('pako')));
+  return new TextEncoder().encode(new TextDecoder().decode(bytes)
+    .replace(/from\s*'pako'/, `from '${pakoUrl}'`));
+});
 // Fonte hebraica (Noto Sans Hebrew, OFL) só ao exportar PDF p/ hebraico.
 const fontCache=new Map();
+const FONT_INTEGRITY = Object.fromEntries(Object.entries(CDN)
+  .filter(([k]) => CDN_INTEGRITY[k] && /Font$/.test(k)).map(([k, url]) => [url, CDN_INTEGRITY[k]]));
 export async function cachedFont(url){
  if(fontCache.has(url))return fontCache.get(url);
  const job=(async()=>{
+  const integrity = FONT_INTEGRITY[url];
+  const checked = async bytes => { // fonte trocada no CDN não entra no PDF
+    if (!(await verifySri(bytes, integrity))) throw new Error('fonte: integridade SRI não conferiu');
+    return bytes; };
   try{const c=await caches.open('tradutor-fontes-v1');const hit=await c.match(url);
-   if(hit)return new Uint8Array(await hit.arrayBuffer());
+   if(hit)return checked(new Uint8Array(await hit.arrayBuffer()));
    const r=await fetch(url);if(!r.ok)throw new Error('fonte');
-   c.put(url,r.clone()).catch(()=>{});return new Uint8Array(await r.arrayBuffer());
-  }catch{const r=await fetch(url);if(!r.ok)throw new Error('fonte');return new Uint8Array(await r.arrayBuffer());}
+   const bytes=await checked(new Uint8Array(await r.arrayBuffer()));
+   c.put(url,new Response(bytes)).catch(()=>{});return bytes;
+  }catch(e){ if(/SRI/.test(e?.message||''))throw e;
+   const r=await fetch(url);if(!r.ok)throw new Error('fonte');
+   return checked(new Uint8Array(await r.arrayBuffer()));}
  })();
  fontCache.set(url,job);return job;
 }
@@ -62,11 +144,18 @@ export async function loadHebrewFonts() {
   const [regular, bold] = await Promise.all([CDN.hebrewFont, CDN.hebrewFontBold].map(cachedFont));
   return { regular, bold };
 }
-export const loadJsZip = () => load('jsZip', mod => mod.default);
+export const loadJsZip = () => load('jsZip', mod => mod.default, umdToEsm);
 export const loadTesseract = () => load('tesseract', mod => mod.default);
 export const tesseractPaths = () => ({
   workerPath: CDN.tesseractWorker, corePath: CDN.tesseractCore, langPath: CDN.tessdata
 });
+// Worker do OCR conferido por hash antes de subir (blob). Core WASM e
+// traineddata são baixados pelo próprio worker de corePath/langPath
+// (vários arquivos por língua): não SRI-fixados — dito no diário/roadmap.
+export async function tesseractPathsVerified() {
+  const workerBytes = await fetchVerified('tesseractWorker');
+  return { workerPath: blobUrl(workerBytes), corePath: CDN.tesseractCore, langPath: CDN.tessdata };
+}
 // Fonte Unicode (Noto Sans, OFL) só quando o texto sai do WinAnsi
 // (guarani, tupi, grego, cirílico...): sem ela viraria '?' no PDF.
 // Script que a fonte precisa cobrir: Noto Sans cobre cirílico

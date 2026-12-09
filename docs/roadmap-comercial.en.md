@@ -59,6 +59,18 @@ Companies buy what was tested. Pending, not declared validated:
   for Tencent and Huawei (untested without a key).
 - [ ] Speaker cases (~30, form already exists): the speaker never
   sees machine output; only then is an evaluation baseline saved.
+- [ ] **Minimal field protocol (input party, 1.1.46)** — smallest test
+  proving the cluster without burning quota: entry-level phone
+  (4 GB RAM), 8 pages of open SRD (rules + 1 dense table, ~22k
+  chars), 2 free keys (Gemini + Groq), one normal run and one sworn
+  run with a 50-term glossary; mid-stream on part 2, kill the tab in
+  the Android task manager, reopen and Resume. Passes if: no tab
+  crash/forced reload, interactive window streams before the heavy
+  part (no blank screen >15s), resume spends only the missing part,
+  8 pages in <45s with no 429, US$ 0 on free tiers. Fails on crash,
+  re-translating a finished part, or >90s without a rate error.
+  **Not yet executed** — this is the pending Android retest, now with
+  a script and pass/fail criteria.
 - [ ] One large real book end to end with a real key, cost and time
   measured and published.
 
@@ -104,6 +116,26 @@ Companies buy what was tested. Pending, not declared validated:
 
 ## Phase 3 — Security and accessibility
 
+- [x] **CDN SRI (1.1.46)**: every executable loaded from a CDN
+  (PDF.js + worker, pdf-lib, JSZip, Tesseract + worker, fontkit,
+  pako) and the Noto fonts (pinned by commit) are sha384-checked
+  before running or entering the PDF; a mismatched hash fails closed
+  with a named error, nothing runs. jsDelivr dynamic `+esm` bundles
+  are out (jsDelivr itself forbids SRI on them). Not pinned, stated:
+  OCR core WASM/traineddata (downloaded by the worker, many files per
+  language), foliate-js and local models (transitive imports/model
+  downloads) — future item if a client requires it.
+- [x] **Sanitization**: preview and split-view use `textContent`,
+  never injecting AI HTML — not partial regex (correction to the
+  guest AI's checklist, verified in code).
+- [ ] **Corporate ephemeral key mode** (future item): save-keys on by
+  default is the author's decision for the general public (with
+  warning and erase button); for company/UN use, an option keeping
+  keys only in tab memory, never on disk.
+- [x] **Report/chain of custody already present** (the input party's
+  single choice for board + UN): input/output SHA-256, term
+  provenance, deterministic QA, egress lock (`assertEgressUrl`) and
+  the TPIC disclaimer — it needs presenting well, not building.
 - [ ] External security audit (today: review between AIs + own tests;
   not an independent audit).
 - [ ] Accessibility checked with real tooling (axe/Playwright) and a

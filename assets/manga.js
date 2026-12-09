@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.45';
-import { createZip } from './zip.js?v=1.1.45';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPaths } from './cdn.js?v=1.1.45';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.45';
-import { relevantGlossary } from './pares.js?v=1.1.45';
-import { normalizeText } from './memoria.js?v=1.1.45';
-import { queueId, queuePlan } from './fila.js?v=1.1.45';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.46';
+import { createZip } from './zip.js?v=1.1.46';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.46';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.46';
+import { relevantGlossary } from './pares.js?v=1.1.46';
+import { normalizeText } from './memoria.js?v=1.1.46';
+import { queueId, queuePlan } from './fila.js?v=1.1.46';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.45';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.45';
+import { IMAGE_RE } from './tipos.js?v=1.1.46';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.46';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -350,7 +350,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   // de OCR que já existe, com inglês de reserva.
   const lang = /detectar|auto/i.test(sourceLanguage || '') || !sourceLanguage
     ? 'por+eng' : ocrLanguageFor(sourceLanguage);
-  const worker = await Tesseract.createWorker(lang, 1, tesseractPaths());
+  const worker = await Tesseract.createWorker(lang, 1, await tesseractPathsVerified());
   try {
     // Página de livro: segmentação automática (não a esparsa de balão).
     await worker.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(() => {});
@@ -388,7 +388,7 @@ export async function makeManga(files, options = {}) {
   const Tesseract = await loadTesseract();
   if (probe) {
     progress('detectando', 1, pages.length);
-    const probeWorker = await Tesseract.createWorker('jpn+eng', 1, tesseractPaths());
+    const probeWorker = await Tesseract.createWorker('jpn+eng', 1, await tesseractPathsVerified());
     try {
       const canvas = await pageCanvas(pages[0]);
       const { data } = await probeWorker.recognize(canvas);
@@ -397,7 +397,7 @@ export async function makeManga(files, options = {}) {
     } catch { /* mantém automático por língua */ } finally { await probeWorker.terminate().catch(() => {}); }
   }
   const kind = direction === 'rtl' ? 'mangá' : 'quadrinhos';
-  const worker = await Tesseract.createWorker(probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng') : ocrLanguageFor(options.sourceLanguage), 1, tesseractPaths());
+  const worker = await Tesseract.createWorker(probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng') : ocrLanguageFor(options.sourceLanguage), 1, await tesseractPathsVerified());
   await worker.setParameters({ tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' }).catch(() => {});
   const report = [`# Relatório do modo ${kind}`, '',
     'Balão de fala: texto apagado e tradução dentro. Onomatopeia/texto fora de balão: arte intacta, notinha com asterisco ao lado e lista no rodapé da página. Confira onomatopeias e texto sobre arte.', ''];

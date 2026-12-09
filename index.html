@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset=utf-8>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://www.youtube.com;style-src 'self' 'unsafe-inline';font-src 'self' data: https://cdn.jsdelivr.net;img-src 'self' data: blob: https:;media-src 'self' blob: https:;connect-src https: blob: http://localhost:* http://127.0.0.1:*;frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;worker-src 'self' blob: https://cdn.jsdelivr.net;object-src 'none';base-uri 'self';form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://www.youtube.com;style-src 'self' 'unsafe-inline';font-src 'self' data: https://cdn.jsdelivr.net;img-src 'self' data: blob: https:;media-src 'self' blob: https:;connect-src https: blob: http://localhost:* http://127.0.0.1:*;frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com;worker-src 'self' blob: https://cdn.jsdelivr.net;object-src 'none';base-uri 'self';form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tradutor — 1 clique</title>
@@ -25,10 +25,10 @@
 </section>
 <section class="bolha">
 <p>🔑 <b>Chave de IA</b> <span id="chave-conta" class="nota"></span> — sem chave? AI Studio grátis.</p>
-<div class="linha-chave"><input id="chave" type="password" autocomplete="off" placeholder="Cole a chave" aria-label="Sua chave de IA"><button id="mais-chave" type="button">+ outra chave</button></div>
+<div class="linha-chave"><input id="chave" type="password" autocomplete="off" placeholder="Cole a chave" aria-label="Sua chave de IA"><button id="mais-chave">+ outra chave</button></div>
 <p id="chave-empresa" class="chave-empresa nota"></p>
 <div id="chaves-lista" hidden></div>
-<details><summary>Chave: opções</summary><p class="nota">qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora</p><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="check"><input id="salvar-chaves" type="checkbox" checked> Salvar as chaves neste aparelho</label><button id="apagar-chaves" class="mini" type="button" hidden>Apagar chaves salvas</button><label class="check"><input id="rapido" type="checkbox"> Modelo rápido</label></div>
+<details><summary>Chave: opções</summary><p class="nota">qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora</p><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="check"><input id="salvar-chaves" type="checkbox" checked> Salvar as chaves neste aparelho</label><button id="apagar-chaves" class="mini" hidden>Apagar chaves salvas</button><label class="check"><input id="rapido" type="checkbox"> Modelo rápido</label></div>
 <p class="nota">Quem abrir este navegador pode usar a chave salva.</p></details>
 </section>
 <section class="bolha">
@@ -64,27 +64,27 @@
 <div id="multi" hidden>
 <p class="nota">386×.</p>
 <input id="busca-lingua" type="search" placeholder="Buscar língua…" aria-label="Buscar língua">
-<div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class="mini" type="button">Todas (386)</button><button id="marcar-nenhuma" class="mini" type="button">Nenhuma</button></div>
+<div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class="mini">Todas (386)</button><button id="marcar-nenhuma" class="mini">Nenhuma</button></div>
 <div id="multi-lista"></div>
 </div>
 </details><p id="estimativa" style="font-weight:700;margin:8px 0 0">Sai PDF+EPUB+MOBI (Kindle novo: EPUB).</p>
 <details><summary>Quanto gasta cada coisa?</summary><p id="estimativa-linhas" style="white-space:pre-line"></p></details>
 </section>
-<button id="retomar" type="button" hidden>▶ Retomar a tradução</button>
-<button id="traduzir" type="button">Traduzir</button>
+<button id="retomar" hidden>▶ Retomar a tradução</button>
+<button id="traduzir">Traduzir</button>
 <section class="bolha" id="progresso" aria-live="polite">
 <p class="quem">progresso</p>
 <p id="etapa"></p>
 <p id="detalhe"></p>
 <progress id="barra" max="100" value="0"></progress>
-<button id="parar" type="button">Parar</button>
+<button id="parar">Parar</button>
 </section>
 <a id="baixar" download="livro-traduzido.pdf">⬇ Baixar traduzido</a>
 <div id="saidas"></div>
 <details class=bolha id=espelho-view hidden><summary>Original | tradução</summary><div id=split-view class=notranslate translate=no></div></details>
 <section class="bolha" id="guardado" hidden>
 <p id="guardado-texto"></p>
-<button id="apagar-guardado" class="mini" type="button">Apagar o guardado</button>
+<button id="apagar-guardado" class="mini">Apagar o guardado</button>
 </section>
 <p id="erro" role="alert"></p>
 <details>
@@ -92,10 +92,10 @@
 <p>F5/fechar não perde. Sai só o texto, pra IA da sua chave.</p>
 </details>
 <footer>
-<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·v1.1.45·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Exp.</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar</a>·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods">Código-fonte AGPL</a>·<button id="musica" type="button" class="mini">🎵 música</button>
+<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·v1.1.46·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Exp.</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar</a>·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods">Código-fonte AGPL</a>·<button id="musica" class="mini">🎵 música</button>
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module">import('./assets/basico.js?v=1.1.45').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<script type="module">import('./assets/basico.js?v=1.1.46').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>
