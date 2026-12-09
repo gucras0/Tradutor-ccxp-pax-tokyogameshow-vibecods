@@ -61,7 +61,7 @@ assert.match(basico, /currentProject = null; currentJobKey = ''; \/\/ onStage/);
 
 // Q-008 lease.idx, não primeira do provedor
 const apiSrc = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
-assert.match(apiSrc, /onKeyFailure: f => \{ const i = lease\?\.idx/);
+assert.match(apiSrc, /onKeyFailure: f => \{ const i = f\.poolIndex \?\? lease\?\.idx/); // Q-046 refina Q-008
 assert.ok(!apiSrc.includes('keyPool.findIndex((e, j) => e.provider === f.provider'));
 
 // Q-010 consolidação fila + local com status/métricas

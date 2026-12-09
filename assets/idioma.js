@@ -160,15 +160,15 @@ export function translateDom(root,ptMap){
   const trimmed=original.trim();
   if(!trimmed)continue;
   const translated=translateText(trimmed,ptMap);
-  if(translated){node.nodeValue=original.replace(trimmed,translated);continue;}
+  if(translated){const next=original.replace(trimmed,translated);if(node.nodeValue!==next)node.nodeValue=next;continue;} // Q-045: atribuir igual dispara characterData e o observer re-agenda a 60fps
   // Q-034: voltar p/ pt-BR (dicionário vazio) restaura o original.
   if(!original.includes('\n')){if(node.nodeValue!==original)node.nodeValue=original;continue;}
   // Terminal multilinha (etapa EN + log PT no campo): traduz linha
   // a linha, preservando o prefixo '> ' de cada linha do log.
-  if(original.includes('\n'))node.nodeValue=original.split('\n').map(line=>{
+  if(original.includes('\n')){const next=original.split('\n').map(line=>{
    const m=line.match(/^(\s*>\s*)(.*)$/);const body=m?m[2]:line;
    const t=translateText(body.trim(),ptMap);
-   return t?(m?m[1]:'')+t:line;}).join('\n');
+   return t?(m?m[1]:'')+t:line;}).join('\n');if(node.nodeValue!==next)node.nodeValue=next;}
  }
  for(const el of root.querySelectorAll?.('[placeholder],[title],[aria-label],[alt]')||[]){
   if(el.closest?.('.notranslate,[translate="no"],pre,code,textarea'))continue;
@@ -179,7 +179,7 @@ export function translateDom(root,ptMap){
    if(value==null)continue;
    if(!(attr in saved))saved[attr]=value;
    const original=saved[attr];
-   el.setAttribute(attr,translateText(original.trim(),ptMap)||original);
+   const next=translateText(original.trim(),ptMap)||original;if(el.getAttribute(attr)!==next)el.setAttribute(attr,next);
   }
  }
 }
@@ -260,7 +260,7 @@ export async function applyBasicI18n(doc = document) {
   let ptMap = {};
   const apply = async code => {
     const [src, dict] = await Promise.all([
-      loadSourceLabels({ version: '1.1.36' }), loadDictionary(code, { version: '1.1.36' })]);
+      loadSourceLabels({ version: '1.1.37' }), loadDictionary(code, { version: '1.1.37' })]);
     ptMap = {}; for (const [k, pt] of Object.entries(src)) if (dict[k]) ptMap[pt] = dict[k];
     doc.documentElement.lang = code;
     doc.documentElement.dir = isRtlCode(code) ? 'rtl' : 'ltr';

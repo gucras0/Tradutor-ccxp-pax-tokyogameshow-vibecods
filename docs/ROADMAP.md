@@ -1,3 +1,6 @@
+## Versão 1.1.37 (09/12/2026) — revisão Q-045..Q-047
+- [x] **1.1.37:** translateDom sem atribuição idêntica (observer não gira); 401 da reserva não mata a principal (poolIndex); prompt de pivô sem comentário. / No identical DOM writes, reserve 401 keeps main key alive, clean pivot prompt.
+
 ## Versão 1.1.36 (09/12/2026) — revisão Q-034..Q-044
 - [x] **1.1.36:** UI volta p/ pt-BR restaurando original; cache de sessão por modo+glossário; língua livre `ISO:ukr,tlh`; txt/md com consenso/pivô/enterprise; QA juramentado aceita [carimbo] por selo/assinatura; números de locale no entityIssues; Estrutura: séria no reparo; pivô limpo; Parar cancela SSE ocioso; HTML único sem corrupção $$; split-view notranslate. / UI language restore, mode+glossary session cache, ISO list field, txt/md options parity, sworn stamp QA, locale numbers, serious structure loss, clean pivot, idle SSE cancel, safe single-file HTML, notranslate split view.
 

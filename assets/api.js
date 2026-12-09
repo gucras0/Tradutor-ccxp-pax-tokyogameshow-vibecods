@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.36';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.36';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.36';
-import { exportDocument } from './exportar.js?v=1.1.36';
-import { splitChapters } from './audiolivro.js?v=1.1.36';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.36';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.37';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.37';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.37';
+import { exportDocument } from './exportar.js?v=1.1.37';
+import { splitChapters } from './audiolivro.js?v=1.1.37';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.37';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.36';
-import { srdSearchLinks } from './srd.js?v=1.1.36';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.36';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.37';
+import { srdSearchLinks } from './srd.js?v=1.1.37';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.37';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -601,7 +601,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
     ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
   const sic = /\[sic\]/i.test(source)
     ? ' [sic] do original fica na tradução, logo depois do trecho errado, sem corrigir o erro calado.' : '';
-  const extra = sworn + ukrainian + sic + (options.pivot && pivotPlan(options.sourceLanguage || '', targetLanguage).pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${cleanPromptField(iso6393Code(targetLanguage)||targetLanguage)}; // Q-041 traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.map(cleanPromptField).join(', ')}.` : '') +
+  const extra = sworn + ukrainian + sic + (options.pivot && pivotPlan(options.sourceLanguage || '', targetLanguage).pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${cleanPromptField(iso6393Code(targetLanguage) || targetLanguage)}; traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.map(cleanPromptField).join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.map(cleanPromptField).join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
   const ocr = /<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : '';
   const shadow = String(options.shadowContext || '').trim();
@@ -1560,7 +1560,7 @@ export function automateProject(project) {
 // ela não define os dela — provedor diferente com modelo alheio quebra.
 // O resto (timeout, retry, fetch de teste) é da chamada e continua.
 export function providerCallOptions(base = {}, override = {}, prompt) {
-  const { provider, apiKey, model, endpoint, projectId, teacher, alternate, alternates, params, temperature, maxTokens, onToken, ...call } = base || {}; // onToken do usuário não vaza: só a chamada principal injeta o dela
+  const { provider, apiKey, model, endpoint, projectId, poolIndex, teacher, alternate, alternates, params, temperature, maxTokens, onToken, ...call } = base || {}; // onToken do usuário não vaza: só a chamada principal injeta o dela
   // Professora sem chave (local/keyless) também é professora: basta
   // declarar o provider. Exigir apiKey fazia ela cair calada na
   // config da aluna (modelo/endpoint/chave alheios).
@@ -1578,6 +1578,7 @@ export function providerCallOptions(base = {}, override = {}, prompt) {
     model: own?.model || ownParams.model,
     endpoint: own?.endpoint,
     projectId: own?.projectId,
+    poolIndex: own?.poolIndex, // Q-046: índice no pool viaja com a chave, p/ penalizar quem falhou
     // Lista de chaves de reserva só acompanha a chamada principal;
     // professora/outra IA não herda as chaves da aluna.
     alternates: own === base ? alternates : own?.alternates,
@@ -1773,12 +1774,14 @@ export async function translateWithProvider(options = {}) {
   if (reserves.length) {
     try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // com reserva, 429 gira já, sem dormir na mesma chave
     catch (error) {
+      if (error && typeof error === 'object' && error.failedPoolIndex == null && options.poolIndex != null) error.failedPoolIndex = options.poolIndex; // Q-046
       if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500) && !error?.retryable) throw error; // Q-029: rede/timeout (retryable) também gira pra reserva; com reserva maxRetries=0, sem girar era pior que 1 chave só
-      options.onKeyFailure?.({ provider: options.provider, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
+      options.onKeyFailure?.({ provider: options.provider, poolIndex: options.poolIndex, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
       const [next, ...remaining] = reserves;
-      return translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
-        model: next.model, endpoint: next.endpoint, projectId: next.projectId,
-        alternate: undefined, alternates: remaining });
+      try { return await translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
+        model: next.model, endpoint: next.endpoint, projectId: next.projectId, poolIndex: next.poolIndex,
+        alternate: undefined, alternates: remaining }); }
+      catch (e2) { if (e2 && typeof e2 === 'object' && e2.failedPoolIndex == null && next.poolIndex != null) e2.failedPoolIndex = next.poolIndex; throw e2; }
     }
   }
   const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 120000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry, onToken } = options;
@@ -2248,8 +2251,8 @@ export async function automateTranslation(project, options = {}) {
       if (score < bestScore) { bestScore = score; best = i; }
     });
     keyStats[best].inflight++;
-    return { idx: best, entry: { ...keyPool[best],
-      alternates: keyPool.filter((_, i) => i !== best) } };
+    return { idx: best, entry: { ...keyPool[best], poolIndex: best,
+      alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i })).filter((_, i) => i !== best) } };
   };
   const worker = async (workerId = 0) => {
     while (!options.signal?.aborted && cursor < pending.length) { // parte que falha não trava o resto do livro
@@ -2269,7 +2272,7 @@ export async function automateTranslation(project, options = {}) {
           const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await translateWithProvider({ ...providerCallOptions({ ...options,
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
-              onKeyFailure: f => { const i = lease?.idx ?? -1; // chave arrendada, não a 1ª do provedor (Q-008)
+              onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
                   keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text }) } : {}) }); }
           catch (error) {
@@ -2295,7 +2298,7 @@ export async function automateTranslation(project, options = {}) {
           if (options.consensus && critical && keyPool.length > 1) {
             // Opt-in declarado: até 3 chaves na parte crítica, medoide
             // escolhe; custo até 3× só nessas partes, dito na tela.
-            const others=keyPool.filter((_,i)=>i!==lease?.idx).slice(0,2);
+            const others=keyPool.map((e,i)=>({...e,poolIndex:i})).filter((_,i)=>i!==lease?.idx).slice(0,2);
             const settled=await Promise.allSettled([p,...others.map(e=>
               translateWithProvider(providerCallOptions(options,e,
                 buildPrompt(part,project.glossary||[],{...options,noteTerms:[...noteTerms],candidateTerms:candidates}))))]);
@@ -2324,7 +2327,7 @@ export async function automateTranslation(project, options = {}) {
         options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
         } finally { if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, plan.aimdCap); } }
       } catch (error) {
-        if (lease) { const st = keyStats[lease.idx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) st.aimd = aimdOnRateLimit(st.aimd); st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) st.aimd = aimdOnRateLimit(st.aimd); st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else failures.push({ part: index + 1, error });
       }
