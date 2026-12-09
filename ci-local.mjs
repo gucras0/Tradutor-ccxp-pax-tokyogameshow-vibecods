@@ -57,6 +57,7 @@ const EGRESS_ALLOW=[
   ['api.js',/fetchImpl = fetch/,'ponto único de saída, com assertEgressUrl'],
   ['api.js',/options\.fetch \|\| globalThis\.fetch/,'pesquisa de fontes, com egressAllowed antes'],
   ['audiolivro.js',/fetchImpl = fetch/,'TTS, com assertEgressUrl'],
+  ['guia.js',/api\.github\.com\/users\//,'conta pública GitHub digitada pela pessoa, sem texto do livro/chave'],
 ];
 step('soberania: fetch só no ponto único', () => {
   const bad = [];

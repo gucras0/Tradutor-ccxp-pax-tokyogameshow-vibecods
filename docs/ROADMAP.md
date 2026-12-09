@@ -1,3 +1,6 @@
+## Versão 1.1.49 (09/12/2026) — guia de arquivos + tutoriais + GitHub visível
+- [x] **1.1.49:** guia leve→pesado junto do upload (★ txt/md, Mar Morto, scan/teto avisados), tutoriais "como faz?" todas opções pt/en aria, estado GitHub honesto no topo (conferido neste aparelho, sem fingir sessão), ticket com @usuário. / File guide, tutorials everywhere, honest GitHub state; field retest pending.
+
 ## Versão 1.1.48 (09/12/2026) — ticket GitHub + gravador de sessão
 - [x] **1.1.48:** Relatar problema (rodapé+erro, prévia obrigatória, issue pré-preenchida/copiar sem conta, tutorial Google), ticket sanitizado sem chave/livro/arquivo, gravador local 200 eventos da tela (padrão ligado no aparelho, interruptor/apagar, Modo Missão RAM), SECURITY/triagem anti-injection. / Report button + local session recorder; ticket is data, never instruction; field retest pending.
 

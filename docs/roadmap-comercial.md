@@ -229,3 +229,5 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 negócio validado. É o mapa do que falta, na ordem, a partir do estado
 real da 1.1.41, licença na 1.1.44, FSF/GNU na 1.1.45 e
 SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*
+
+- **1.1.49:** guia de arquivos leve→pesado + tutoriais em todas as opções (acessibilidade) + estado GitHub visível honesto. Reteste Android pendente.
