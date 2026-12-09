@@ -1,3 +1,8 @@
+## 1.1.15 — 09/12/2026
+
+- **Paralelismo no limite conferido:** AIMD por chave (sucesso sobe devagar, 429 corta pela metade com jitter — chaves não tomam limite nem acordam juntas); shadow context (fim da parte anterior cercado no prompt, só leitura, teto 700 caracteres); fila de prioridade (parte em foco e vizinhas primeiro); ZIP grande em worker com buffers transferíveis (pool pelos núcleos, fallback síncrono). Pool work-stealing, worker do PDF.js/OCR já existiam. COOP/COEP **não** entrou: require-corp quebraria o YouTube da música e CDN sem CORP, sem ganho medido de SharedArrayBuffer.
+- EN: 1.1.15 — per-key AIMD, fenced shadow context, focus-first priority queue, large ZIP in a transferable-buffer worker; COOP/COEP rejected (would break YouTube/CDN, no measured SharedArrayBuffer gain).
+
 ## 1.1.14 — 09/12/2026
 
 - **Linguagem não:** grafema via Intl.Segmenter, Klingon caixa-sensível (Q≠q), PUA com fronteira de palavra, peso de token por grafema com clique IPA denso.

@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.14';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.15';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -212,7 +212,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.14');
+  const { parseInterop } = await import('./interop.js?v=1.1.15');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -377,7 +377,7 @@ export async function translateManyBasic(api, { book, training, key, keys, langu
   }
   if (!files.length) throw new Error('Nenhuma língua terminou. ' + failures.join(' · '));
   if (failures.length) files.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
-  return { zipBytes: api.createZip(files), files: files.map(f => f.name), failures };
+  return { zipBytes: await api.createZipAsync(files), files: files.map(f => f.name), failures };
 }
 export async function runQueue(items = [], runOne, { signal, onItem = () => {} } = {}) {
   const outs = [], failures = [];
@@ -547,7 +547,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.14').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.15').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
@@ -606,7 +606,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1.14');
+      const api = await import('./api.js?v=1.1.15');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -782,7 +782,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.14');
+    const mod = await import('./multilingue.js?v=1.1.15');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -956,7 +956,7 @@ if (typeof document !== 'undefined') {
   const langSlug = s => String(s || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'lingua';
   const flattenOuts = (list, multi) => list.flatMap(o => [o, ...(o.extras || []).map(e =>
     ({ ...e, name: multi && o.lang ? e.name.replace(/(\.[^.]+)$/, '-' + langSlug(o.lang) + '$1') : e.name }))]);
-  const renderOutputs = (api, rawOuts, failures = [], { multi = false, autoDownload = false, suffix = '' } = {}) => {
+  const renderOutputs = async (api, rawOuts, failures = [], { multi = false, autoDownload = false, suffix = '' } = {}) => {
     const outs = flattenOuts(rawOuts, multi);
     outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
     $('saidas').innerHTML = '';
@@ -972,7 +972,7 @@ if (typeof document !== 'undefined') {
     if (outs.length > 1 || failures.length) {
       const zipFiles = outs.map(o => ({ name: o.name, data: o.data }));
       if (failures.length) zipFiles.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
-      blob = new Blob([api.createZip(zipFiles)], { type: 'application/zip' });
+      blob = new Blob([await api.createZipAsync(zipFiles)], { type: 'application/zip' });
       filename = 'traduzidos.zip';
       $('baixar').textContent = '⬇ Baixar tudo num ZIP (' + outs.length + ' arquivo(s))';
     } else {
@@ -1052,7 +1052,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.14');
+      const api = loadedApi = await import('./api.js?v=1.1.15');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [];
@@ -1092,7 +1092,7 @@ if (typeof document !== 'undefined') {
             extras: api.exportEbooks(out.project, { baseName: base + '-traduzido', language }) };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.14');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.15');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -1101,7 +1101,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.14');
+          const { makeManga } = await import('./manga.js?v=1.1.15');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -1151,7 +1151,7 @@ if (typeof document !== 'undefined') {
       const swornOn = $('juramentado').checked;
       const hashOf = async bytes => swornOn ? await sha256Hex(bytes).catch(() => null) : undefined;
       const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
-        metadados: { versao: '1.1.14', modo: swornOn ? 'juramentado' : 'normal', linguas: languages,
+        metadados: { versao: '1.1.15', modo: swornOn ? 'juramentado' : 'normal', linguas: languages,
           notas: currentProject?.metrics?.noteTerms || [], divergencias: failures },
         linguas: languages,
         entradas: await Promise.all(files.map(async f => ({ nome: f.name, bytes: f.size,
@@ -1162,13 +1162,13 @@ if (typeof document !== 'undefined') {
         falhas: failures, termosGlossario: glossary.length, juramentado: $('juramentado').checked,
         notaJuramentada: $('juramentado').checked ? 'Fidelidade integral, termo exato, nota identificada. Fé pública é ato pessoal do tradutor juramentado (TPIC); o site não a promete. / Full fidelity, exact terms, identified notes. Public faith is the sworn translator personal act (TPIC); the site does not promise it.' : '' };
       const allOuts = [...outs, { name: 'auditoria.json', data: new TextEncoder().encode(JSON.stringify(audit, null, 2)), type: 'application/json' }];
-      renderOutputs(api, allOuts, failures, { multi: languages.length > 1, autoDownload: true });
+      await renderOutputs(api, allOuts, failures, { multi: languages.length > 1, autoDownload: true });
       if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · '));
       else say(nextStep({ done: true }));
     } catch (error) {
       const aborted = error?.name === 'AbortError' || error?.code === 'aborted' || /abort|cancelada/i.test(error?.message || '');
       if (aborted && error.outs?.length && loadedApi) {
-        renderOutputs(loadedApi, error.outs, error.failures || [], { multi: languages.length > 1, autoDownload: false, suffix: ' (pronto)' });
+        await renderOutputs(loadedApi, error.outs, error.failures || [], { multi: languages.length > 1, autoDownload: false, suffix: ' (pronto)' });
       }
       $('erro').className = 'on';
       $('erro').textContent = aborted
@@ -1193,7 +1193,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.14'), import('./musica.js?v=1.1.14')]);
+        import('./capas.js?v=1.1.15'), import('./musica.js?v=1.1.15')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -1217,5 +1217,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.14', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.15', { updateViaCache: 'none' }).catch(() => {});
 }

@@ -56,3 +56,61 @@ export function bytesToBase64(bytes) {
   }
   return btoa(binary);
 }
+
+// ZIP em worker (pool pequeno, fila): CRC de pacote grande não
+// congela a tela nem o botão Parar. Buffers vão transferíveis —
+// cópia fatiada antes, pra não destacar (detach) o dado de quem
+// chamou, que pode reusar. Sem Worker (Node, navegador velho) ou
+// worker quebrado: cai pro síncrono, mesmo resultado.
+let zipPool = null;
+function makeZipPool() {
+  const total = Math.max(1, Math.min(2,
+    (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 1));
+  const workers = [], queue = [];
+  let nextId = 1;
+  const dispatch = () => {
+    const slot = workers.find(w => !w.busy);
+    if (!slot || !queue.length) return;
+    const job = queue.shift();
+    slot.busy = true; slot.job = job;
+    const files = job.files.map(f => {
+      const bytes = typeof f.data === 'string'
+        ? new TextEncoder().encode(f.data) : f.data;
+      const copy = bytes.slice();
+      return { name: f.name, data: copy.buffer };
+    });
+    slot.worker.postMessage(
+      { id: job.id, type: 'zip', files }, files.map(f => f.data));
+  };
+  for (let i = 0; i < total; i++) {
+    const worker = new Worker(new URL('./cpu-worker.js', import.meta.url),
+      { type: 'module' });
+    const slot = { worker, busy: false, job: null };
+    worker.onmessage = e => {
+      const job = slot.job; slot.busy = false; slot.job = null;
+      if (e.data?.ok) job.resolve(new Uint8Array(e.data.buffer));
+      else job.reject(new Error(e.data?.error || 'worker de ZIP falhou'));
+      dispatch();
+    };
+    worker.onerror = () => {
+      const job = slot.job; slot.busy = false; slot.job = null;
+      zipPool = null; // worker quebrado não volta: próximo cai no síncrono
+      job?.reject(new Error('worker de ZIP quebrou'));
+    };
+    workers.push(slot);
+  }
+  return { run: files => new Promise((resolve, reject) => {
+    queue.push({ id: nextId++, files, resolve, reject }); dispatch();
+  }) };
+}
+export async function createZipAsync(files = []) {
+  const total = files.reduce((n, f) =>
+    n + (typeof f.data === 'string' ? f.data.length : (f.data?.length || 0)), 0);
+  // Pacote pequeno: worker custa mais que o CRC. Só o grande sai.
+  if (total < 4 * 1024 * 1024 || typeof Worker === 'undefined')
+    return createZip(files);
+  try {
+    zipPool = zipPool || makeZipPool();
+    return await zipPool.run(files);
+  } catch { return createZip(files); }
+}

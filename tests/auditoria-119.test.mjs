@@ -9,7 +9,7 @@ const api = read('assets/api.js'), basico = read('assets/basico.js'), sw = read(
 assert.match(api, /function providerError\(/, 'providerError definido');
 // 2. SW registra sem esperar load (import dinâmico pode chegar depois)
 assert.ok(!basico.includes("addEventListener('load', () => navigator.serviceWorker.register"), 'SW não espera load');
-assert.ok(basico.includes("navigator.serviceWorker.register('sw.js?v=1.1.14'"), 'SW registrado na entrada');
+assert.ok(basico.includes("navigator.serviceWorker.register('sw.js?v=1.1.15'"), 'SW registrado na entrada');
 // 3. SW atende navegação sem barra final
 assert.ok(sw.includes("e.request.mode !== 'navigate'"), 'navegação sem barra entra no SW');
 // 4. Qwen sk- pelado não vira ChatGPT por chute; com prefixo resolve

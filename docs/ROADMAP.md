@@ -1,3 +1,9 @@
+## Versão 1.1.15 (09/12/2026) — paralelismo no limite
+
+- [x] **1.1.15:** AIMD por chave, shadow context, prioridade foco/vizinhas, ZIP grande em worker transferível. / Per-key AIMD, shadow context, focus priority, worker ZIP.
+- [ ] COOP/COEP/SharedArrayBuffer: só se um dia não quebrar YouTube/CDN e houver ganho medido. / Only if it stops breaking YouTube/CDN with measured gain.
+- [ ] Campo Android: livro com muitas chaves, conferir 429 sem estouro de manada e ZIP grande sem congelar. / Field: many keys, no 429 stampede, large ZIP without freezing.
+
 ## Versão 1.1.14 (09/12/2026) — linguagem não
 
 - [x] **1.1.14:** Segmenter, Klingon/PUA, IPA denso. / Segmenter, Klingon/PUA, dense IPA.

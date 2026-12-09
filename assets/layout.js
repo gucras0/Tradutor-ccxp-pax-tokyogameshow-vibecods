@@ -162,7 +162,10 @@ export function toVisualOrder(text = '') {
     if (segments.length && segments[segments.length - 1].rtl === rtl) segments[segments.length - 1].text += token;
     else segments.push({ rtl, text: token });
   }
-  return segments.reverse().map(seg => seg.rtl ? [...seg.text].reverse().join('') : seg.text).join('');
+  const graphemes = s => { try {
+    return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map(x => x.segment);
+  } catch { return [...s]; } };
+  return segments.reverse().map(seg => seg.rtl ? graphemes(seg.text).reverse().join('') : seg.text).join('');
 }
 // Só os idiomas com regra de hifenização conhecida; desconhecido
 // (fr/de/tupi/ja/...) devolve null e a hifenização é pulada — nunca

@@ -1,3 +1,17 @@
+## 1.1.15 — 09/12/2026 — paralelismo no limite do navegador
+
+**Pedido (IA externa):** três frentes — rede (AIMD nas chaves), CPU (worker pool transferível), GPU (WebGPU); mais shadow context, fila de prioridade por viewport e COOP/COEP via SW pra SharedArrayBuffer no GitHub Pages.
+
+**Conferência:** já existiam pool heterogêneo work-stealing com cooldown/EMA/tier e teto 4 (1.1.7–1.1.9), worker do PDF.js e do Tesseract, hash via Web Crypto (assíncrono, fora da thread principal na prática). Não existia: AIMD (chaves disparavam juntas e tomavam 429 juntas), contexto da parte anterior (frase atravessando fronteira perdia coesão), prioridade (ordem estrita), worker pro ZIP (CRC de pacote grande na thread principal congelava tela/botão).
+
+**Correção:** AIMD por chave no pool (começa 2, sucesso +1/limite até 4, 429 corta pela metade + jitter no cooldown, chave saturada sai da frente no checkout, métrica `aimd` no relatório). Shadow context: últimos 2 parágrafos da parte anterior, teto 700 caracteres, cercado `<<<CONTEXTO>>>` com "não traduza nem repita" e cerca falsa neutralizada; parte fatiada por truncamento não repete contexto. Prioridade: `options.focusPart` põe foco e vizinhas na frente, resto na ordem, resultado por índice (ordem do livro intacta). ZIP: `assets/cpu-worker.js` + pool em `zip.js` (até 2 workers pelos núcleos, fila, buffers transferíveis com cópia fatiada pra não destacar o dado de quem chamou, só pacote ≥4 MB, fallback síncrono idêntico byte a byte); ligado no ZIP de várias línguas e no baixar-tudo; worker no pré-cache offline completo.
+
+**Recusado com motivo:** COOP/COEP injetado pelo SW — `require-corp` bloqueia iframe do YouTube (música da banda, regra dele) e recurso de CDN sem CORP; SharedArrayBuffer/WASM multithread sem ganho medido pra tradução/ZIP store. WebGPU segue no roadmap honesto (1.1.12). Teste trava a ausência dos cabeçalhos pra ninguém reintroduzir sem medir.
+
+**Testes:** novo `tests/paralelismo-limite.test.mjs` + `ci-local`. Limite: prioridade é do motor (`focusPart`), tela ainda não tem viewport de página pra alimentar; shadow gasta até ~700 caracteres a mais por parte; campo Android pendente.
+
+*EN: 1.1.15 — browser-limit parallelism checked. Already present: work-stealing key pool, PDF.js/Tesseract workers. Added per-key AIMD (slow increase, halving on 429 with jitter), fenced 700-char shadow context from the previous part, focus-first priority queue, and large-ZIP offloading to a transferable-buffer worker pool with byte-identical synchronous fallback. COOP/COEP via service worker rejected: require-corp would break the YouTube music iframe and CDN resources, with no measured SharedArrayBuffer gain.*
+
 ## 1.1.14 — 09/12/2026 — engenharia de linguagem não (low-resource/conlang)
 
 **Pedido (IA externa):** arquitetura de integridade universal sem engenharia de linguagem não — língua de baixo recurso, Intl.Segmenter, cliques IPA, conlangs PUA/caixa-sensível (Klingon).
