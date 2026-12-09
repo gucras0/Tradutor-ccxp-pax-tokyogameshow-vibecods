@@ -227,3 +227,4 @@ Jazzband, der laver CARNAVAL-musik og RPG LET'S PLAY-malebøger — mangaserie p
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

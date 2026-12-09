@@ -227,3 +227,4 @@ AGPL-3.0. Vidu [LICENSE](LICENSE).
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

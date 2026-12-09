@@ -227,3 +227,4 @@ Zespół jazzowy, który robi muzykę CARNAVAL i kolorowanki RPG LET'S PLAY — 
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

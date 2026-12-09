@@ -227,3 +227,4 @@ CARNAVAL 음악과 RPG LET'S PLAY 색칠 책을 만드는 재즈 밴드입니다
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

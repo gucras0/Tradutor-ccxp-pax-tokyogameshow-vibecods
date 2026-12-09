@@ -227,3 +227,4 @@ Band da jazz che fa musica da CARNEVAL e cudeschs da colurar RPG LET'S PLAY — 
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

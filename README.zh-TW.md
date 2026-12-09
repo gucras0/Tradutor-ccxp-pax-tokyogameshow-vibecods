@@ -227,3 +227,4 @@ AGPL-3.0。見 [LICENSE](LICENSE)。
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

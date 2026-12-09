@@ -227,3 +227,4 @@ Jazzband die CARNAVAL-muziek en RPG LET'S PLAY-kleurboeken maakt — mangareeks 
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

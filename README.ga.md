@@ -227,3 +227,4 @@ Banna snagcheoil a dhéanann ceol CARNAVAL agus leabhair dathúcháin RPG LET'S 
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

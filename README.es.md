@@ -227,3 +227,4 @@ Banda de jazz que hace música de CARNAVAL y libros para colorear de RPG LET'S P
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

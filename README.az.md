@@ -227,3 +227,4 @@ KARNAVAL musiqisi və RPG LET'S PLAY rəngləmə kitabları edən caz qrupu — 
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

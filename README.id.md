@@ -227,3 +227,4 @@ Band jazz yang membuat musik CARNAVAL dan buku mewarnai RPG LET'S PLAY — seri 
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

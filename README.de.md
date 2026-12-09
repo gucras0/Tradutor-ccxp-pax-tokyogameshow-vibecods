@@ -227,3 +227,4 @@ Eine Jazzband, die KARNEVALSMUSIK und RPG-Ausmalbücher LET'S PLAY macht — ein
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

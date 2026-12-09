@@ -250,5 +250,6 @@ Banda de jazz que faz música de CARNAVAL e livros de colorir de RPG LET'S PLAY 
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)
 
 > **Núcleo:** arquivo, língua, sua chave (reserva opcional) e um botão; traduzindo, só a janela de progresso. O resto mora em Mais opções. Sem chave pública — crie uma grátis, veja o exemplo sem chave ou use Ollama local.

@@ -227,3 +227,4 @@ Mboraheí aty jazz oapóba mboraheí CARNAVAL rehegua ha kuatia anga reko RPG LE
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

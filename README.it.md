@@ -227,3 +227,4 @@ Band jazz che fa musica di CARNEVALE e libri da colorare RPG LET'S PLAY — seri
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

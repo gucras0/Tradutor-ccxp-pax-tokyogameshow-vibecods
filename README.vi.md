@@ -227,3 +227,4 @@ Ban nhạc jazz làm nhạc CARNAVAL và sách tô màu RPG LET'S PLAY — loạ
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

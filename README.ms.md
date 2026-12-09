@@ -227,3 +227,4 @@ Kumpulan muzik jazz yang membuat muzik KARNAVAL dan buku mewarna RPG LET'S PLAY 
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)

@@ -227,3 +227,4 @@ Jazzgroep wat CARNAVAL-musiek en LET'S PLAY RPG-inkleurboeke maak — manga-reek
 - ChatGPT (OpenAI)
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
+- Qwen (Alibaba)
