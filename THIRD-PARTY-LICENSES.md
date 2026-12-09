@@ -30,7 +30,7 @@ opt-in e nunca exigidos** — estão marcados como tal.
 |---|---|---|
 | Noto Sans / Hebrew / Ethiopic / Devanagari / Bengali / Tamil / Thai / Arabic | SIL OFL-1.1 | https://github.com/googlefonts/noto-fonts |
 | Noto Sans CJK (SC/JP/KR) | SIL OFL-1.1 | https://github.com/googlefonts/noto-cjk |
-| OpenDyslexic (só se ligar a opção de acessibilidade) | SIL OFL-1.1 | https://opendyslexic.org |
+| OpenDyslexic (só se já instalada no aparelho; o site não baixa fonte externa — CSP) | SIL OFL-1.1 | https://opendyslexic.org |
 
 ## Arte e mídia do próprio projeto
 

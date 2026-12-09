@@ -1,3 +1,7 @@
+## 1.1.68 — 09/12/2026
+
+- Qwen lote 1 (leitura): cdn/p2p/exportar/qualidade/musica + LICENSE/terceiros lidos com linha em `docs/agpl-reemissao-lote1.md` (AGPL-01..14 reemitidos). Defeitos corrigidos: P2P enviava glossário sem gate de egress (Modo Missão/restrito agora barra, `p2pShareAllowed`); fonte OpenDyslexic externa era barrada pela CSP (agora só instalada/sistema). SRI conferido no cdn.js; lacunas declaradas fora dele (foliate/transformers/kokoro/webllm versão fixada sem SRI, core/tessdata OCR). EN: lote-1 reading, P2P egress gate, CSP-blocked font fixed, AGPL-01..14 reissued with lines.
+
 ## 1.1.67 — 09/12/2026
 
 - Qwen ordem 2–4: teste de hedging com stub (sem opt-in 0 hedge/20 chamadas; com opt-in só últimos 10% — achou e corrigiu 3/20=15% por cursor já avançado, agora 2/20 e contador == 20+hedges); teste dedicado AGPL-13/teleName (já corrigido na 1.1.64, verificado); corpus-v2 contrato mínimo (`corpus-v2/pairs.json` 3 pares com procedência conferida + `tools/corpus-v2-validate.mjs` schema fechado, sem-fonte/campo-extra reprovam). EN: hedging stub test (found+fixed 15%→10%), AGPL-13 teleName verified, corpus-v2 minimal contract with provenance.

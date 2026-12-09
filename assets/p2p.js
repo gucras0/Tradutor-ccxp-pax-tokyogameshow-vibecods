@@ -60,7 +60,11 @@ export function createP2p({ onMessage = () => {}, onState = () => {}, RTC = glob
   };
 }
 // UI mínima, preguiçosa: só monta quando a pessoa abre o bloco.
-export function initP2pUi(root, { getShareText = () => '' } = {}) {
+// Egress: P2P sai do aparelho (outro aparelho). Modo Missão/restrito
+// barra o envio — glossário pode vir de livro restrito (Qwen lote 1).
+export const p2pShareAllowed = ({ missionOn = false, restricted = false, localOnly = false } = {}) =>
+  !(missionOn || restricted || localOnly);
+export function initP2pUi(root, { getShareText = () => '', canShare = () => true } = {}) {
   if (!root || root.dataset.pronto) return; root.dataset.pronto = '1';
   root.innerHTML = `<p class="nota">Dois aparelhos na mesma rede, sem servidor: um gera o código, o outro cola e devolve o código-resposta. Internet aberta pode não fechar (sem servidor de travessia).</p>
 <textarea id="p2p-codigo" rows="3" style="width:100%" aria-label="Código P2P"></textarea>
@@ -79,5 +83,5 @@ export function initP2pUi(root, { getShareText = () => '' } = {}) {
   $('p2p-oferta').onclick = run(async () => { $('p2p-codigo').value = await make().offer(); });
   $('p2p-responder').onclick = run(async () => { $('p2p-codigo').value = await make().answer($('p2p-codigo').value); });
   $('p2p-aceitar').onclick = run(async () => { await make().accept($('p2p-codigo').value); });
-  $('p2p-enviar').onclick = run(async () => { make().send(getShareText() || '(sem glossário nesta rodada)'); });
+  $('p2p-enviar').onclick = run(async () => { if (!canShare()) throw new Error('Modo Missão/restrito: glossário não sai deste aparelho.'); make().send(getShareText() || '(sem glossário nesta rodada)'); });
 }
