@@ -1,4 +1,4 @@
-// Revisão externa Q-012..Q-022 (1.1.29): cada achado real vira teste.
+// Revisão externa Q-012..Q-022 (1.1.30): cada achado real vira teste.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripProviderHint } from '../assets/providers.js';
@@ -93,7 +93,7 @@ assert.equal(localProj.sworn, true);
 assert.equal(localProj.parts[0].status, 'conferida');
 assert.match(basico, /project\.targetLanguage = language; project\.sworn = !!sworn/);
 
-// Patches do revisor conferidos contra 1.1.29: só diferença real entrou (1.1.29)
+// Patches do revisor conferidos contra 1.1.30: só diferença real entrou (1.1.30)
 assert.notEqual(stripProviderHint('gateway:http://localhost.evil.com/v1|m|k').provider, 'custom');
 assert.notEqual(stripProviderHint('gateway:http://localhost@evil.com/v1|m|k').provider, 'custom');
 assert.notEqual(stripProviderHint('custom:http://127.0.0.1.evil.com/v1|m|k').provider, 'custom');

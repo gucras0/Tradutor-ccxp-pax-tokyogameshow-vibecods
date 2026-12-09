@@ -1,3 +1,7 @@
+## Versão 1.1.30 (09/12/2026) — revisão Q-023..Q-027
+- [x] **1.1.30:** glossário limpo ao remover referência, validar antes de apagar guardado, mensagem Retomar após F5, hash sequencial + motivo saída >64 MB, `oci:` com região + travas CSP blob/data, 5xx gira reserva, MAX_TOKENS split \n. / External review fixes Q-023..Q-027 + locks.
+- [ ] Campo Android: remover referência, do-zero com chave errada, fila grande juramentada — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.29 (09/12/2026) — patches do revisor × 1.1.28
 - [x] **1.1.29:** só diferença real dos patches Q-012..Q-022: localhost estrito, remover job atual não ressuscita checkpoint, mensagem offline exata, ISO com placeholder/disabled, cache rápido/OCR. / Only real patch differences applied.
 - [ ] Campo Android: LM Studio, remover+F5, língua livre — não validado sem reteste. / Field pending.

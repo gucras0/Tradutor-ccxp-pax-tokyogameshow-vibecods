@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { consensusInspector, pipelineRole, pipelinePlan, rolePenalty, exodiaPlan, isCriticalPart } from '../assets/api.js?v=1.1.29';
+import { consensusInspector, pipelineRole, pipelinePlan, rolePenalty, exodiaPlan, isCriticalPart } from '../assets/api.js?v=1.1.30';
 
 const pacote = readFileSync('docs/pacote-banca-vizine.md', 'utf8');
 for (const need of ['Consenso explicado', 'trigramas', 'medoide', 'outlier',

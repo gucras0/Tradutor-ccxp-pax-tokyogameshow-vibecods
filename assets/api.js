@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.29';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.29';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.29';
-import { exportDocument } from './exportar.js?v=1.1.29';
-import { splitChapters } from './audiolivro.js?v=1.1.29';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.29';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.30';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.30';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.30';
+import { exportDocument } from './exportar.js?v=1.1.30';
+import { splitChapters } from './audiolivro.js?v=1.1.30';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.30';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.29';
-import { srdSearchLinks } from './srd.js?v=1.1.29';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.29';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.30';
+import { srdSearchLinks } from './srd.js?v=1.1.30';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.30';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1654,6 +1654,21 @@ export function textFromContent(content) {
   if (Array.isArray(content)) return content.map(part => typeof part === 'string' ? part : part?.text || '').join('');
   return content?.text || '';
 }
+// Corte MAX_TOKENS: divide na quebra de linha mais perto do meio
+// (\n\n primeiro, \n simples depois) — parágrafo único com linhas
+// também fatia, sem cortar palavra no meio.
+export function splitTruncatedSource(source = '') {
+  const text = String(source || '');
+  for (const sep of ['\n\n', '\n']) {
+    const cuts = []; let i = text.indexOf(sep);
+    while (i > 0) { if (text.slice(0, i).trim() && text.slice(i + sep.length).trim()) cuts.push(i); i = text.indexOf(sep, i + sep.length); }
+    if (!cuts.length) continue;
+    const mid = text.length / 2;
+    const cut = cuts.reduce((best, c) => Math.abs(c - mid) < Math.abs(best - mid) ? c : best, cuts[0]);
+    return { a: text.slice(0, cut), b: text.slice(cut + sep.length), sep };
+  }
+  return null;
+}
 function truncatedError(name, reason) {
   return providerError(`${name} cortou a resposta no limite de tamanho (${reason}). O trecho é grande demais para uma chamada: traduza em partes menores. Nada foi aceito como pronto.`, { code: 'truncated' });
 }
@@ -1723,7 +1738,7 @@ export async function translateWithProvider(options = {}) {
   if (reserves.length) {
     try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // com reserva, 429 gira já, sem dormir na mesma chave
     catch (error) {
-      if (error?.code !== 'rate-limit' && error?.code !== 'auth') throw error; // chave morta gira pra reserva uma vez, pool desliga a morta
+      if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500)) throw error; // chave morta/429/5xx gira pra reserva, pool desliga a morta
       options.onKeyFailure?.({ provider: options.provider, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
       const [next, ...remaining] = reserves;
       return translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
@@ -1754,7 +1769,7 @@ export async function translateWithProvider(options = {}) {
   const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry };
   const fail = async (response, message) => {
     if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true, retryAfterMs: retryAfterMs(response) });
-    throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : 'http', retryAfterMs: retryAfterMs(response) });
+    throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : response.status >= 500 ? 'server' : 'http', retryable: response.status >= 500, retryAfterMs: retryAfterMs(response) }); // 5xx gira pra reserva
   };
 
   if (config.api === 'gemini') {
@@ -2217,12 +2232,11 @@ export async function automateTranslation(project, options = {}) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
               return translateWithProvider(providerCallOptions(options, options.alternate, prompt));
             if (error?.code !== 'truncated' || depth >= 3) throw error;
-            const paras = source.split(/\n{2,}/);
-            if (paras.length < 2) throw error;
-            const mid = Math.ceil(paras.length / 2);
-            const a = await translateChunk(paras.slice(0, mid).join('\n\n'), depth + 1);
-            const b = await translateChunk(paras.slice(mid).join('\n\n'), depth + 1);
-            return a.trim() + '\n\n' + b.trim();
+            const split = splitTruncatedSource(source); // \n\n ou \n simples
+            if (!split) throw error;
+            const a = await translateChunk(split.a, depth + 1);
+            const b = await translateChunk(split.b, depth + 1);
+            return a.trim() + split.sep + b.trim();
           }
         };
         let translation;
