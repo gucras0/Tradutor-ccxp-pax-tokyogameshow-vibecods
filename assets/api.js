@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.61';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.61';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.61';
-import { exportDocument } from './exportar.js?v=1.1.61';
-import { splitChapters } from './audiolivro.js?v=1.1.61';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.61';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.62';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.62';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.62';
+import { exportDocument } from './exportar.js?v=1.1.62';
+import { splitChapters } from './audiolivro.js?v=1.1.62';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.62';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.61';
-import { srdSearchLinks } from './srd.js?v=1.1.61';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.61';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.62';
+import { srdSearchLinks } from './srd.js?v=1.1.62';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.62';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -975,6 +975,8 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   timings.openMs = performance.now() - t0;
   const pages = [], pageSizes = [], layoutPages = [], warnings = [], pagesWithoutArt = [];
   const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
+  const fontFileByStyle = new Map(); // 1.1.62: estilo já resolvido não relê em toda página
+  let lastYield = performance.now();
   const imageCache = new Map(); // mesma imagem (logo/cabeçalho) em N páginas: codifica uma vez
   const countedArt = new Set(); // bytes já no orçamento, documento inteiro (Q-011)
   try {
@@ -1007,17 +1009,26 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
       const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
       // Fonte repetida em toda página entra uma vez só (objeto partilhado),
       // com teto total: antes cada página guardava cópia de até 4 MB.
-      const fontFiles = [];
-      for (const file of await extractPageFonts(page, textContent).catch(() => [])) {
+      // 1.1.62 campo (287 págs. lento, ticket #12): a lista de
+      // operadores era lida 2x por página (fontes + arte) e cada
+      // fonte era resolvida de novo em toda página. Agora: 1 leitura
+      // partilhada, fonte só na 1ª vez que o estilo aparece (em
+      // paralelo), resto vem do mapa. 287 págs = 287 leituras a menos.
+      const ops = await page.getOperatorList().catch(() => null);
+      for (const file of await extractPageFonts(page, textContent, fontFileByStyle).catch(() => [])) {
         const key = `${file.name}:${file.data.length}`;
         if (!fontCache.has(key)) {
-          if (fontBytes + file.data.length > 8_000_000) continue;
+          if (fontBytes + file.data.length > 8_000_000) { fontFileByStyle.set(file.styleName, null); continue; }
           fontBytes += file.data.length; fontCache.set(key, file);
         }
-        fontFiles.push(fontCache.get(key));
+        fontFileByStyle.set(file.styleName, fontCache.get(key));
       }
-      const { images, boxes, textColors } = await extractPageArt(pdfjsLib, page, viewport, imageCache)
-        .catch(() => ({ images: [], boxes: [], textColors: [] }));
+      const fontFiles = [...new Set(Object.keys(textContent.styles || {})
+        .map(n => fontFileByStyle.get(n)).filter(Boolean))];
+      const { images, boxes, textColors } = ops
+        ? await extractPageArt(pdfjsLib, page, viewport, imageCache, ops)
+          .catch(() => ({ images: [], boxes: [], textColors: [] }))
+        : { images: [], boxes: [], textColors: [] };
       // Cor por índice só vale alinhada: itens já vêm filtrados (sem
       // vazios) e extractPageArt filtra showText vazio em sincronia.
       // Se mesmo assim as contagens divergirem (operador que não vira
@@ -1045,7 +1056,9 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
     if (stopEarly) break;
     onProgress?.({ page: number, total: pdf.numPages,
       timings: { ...timings, totalMs: performance.now() - t0 } });
-    if (number % 10 === 0) await new Promise(r => setTimeout(r, 0)); // respiro pro GC no Android
+    // respiro por tempo, não por contagem: página rápida não paga timer
+    if (performance.now() - lastYield > 50) { lastYield = performance.now();
+      await new Promise(r => setTimeout(r, 0)); }
   }
   } finally {
     await pdf.destroy().catch(() => {});
@@ -1060,13 +1073,67 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   return { pages, pageSizes, layoutPages, warnings, scannedPages, timings };
 }
 
+// 1.1.62 (pedido do Gustavo): Google Document AI OPCIONAL, desligado
+// por padrão, com a conta da própria pessoa. Honesto: NÃO é chave de
+// API simples — é token OAuth curto do Google Cloud + processor
+// Enterprise Document OCR criado no projeto dela (faturamento dela;
+// preço oficial conferido 09/12/2026: 1.000 págs/mês grátis, depois
+// US$ 1,50/1.000 págs). As páginas do PDF SAEM do aparelho pra Google.
+// Online aceita 15 págs/40 MB por chamada: livro vai em blocos de 15
+// (pdf-lib corta), texto volta por página; layout/arte NÃO voltam —
+// saída sem arte recolocada, dito no aviso. CORS/conta real: não
+// testado aqui (sem conta) — erro da Google aparece com o status.
+export function parseDocumentAiConfig(raw = '') {
+  const m = String(raw).trim().match(/^docai:([a-z][a-z0-9-]{4,})\/([a-z]{2}(?:-[a-z]+\d+)?)\/([A-Za-z0-9_-]+):(.+)$/i);
+  return m ? { project: m[1], location: m[2].toLowerCase(), processor: m[3], token: m[4].trim() } : null;
+}
+export const documentAiEndpoint = cfg =>
+  `https://${cfg.location}-documentai.googleapis.com/v1/projects/${cfg.project}/locations/${cfg.location}/processors/${cfg.processor}:process`;
+export function documentAiPages(doc = {}) {
+  const text = String(doc.text || '');
+  const pages = (doc.pages || []).map(pg => (pg.layout?.textAnchor?.textSegments || [])
+    .map(s => text.slice(Number(s.startIndex || 0), Number(s.endIndex || 0))).join(''));
+  return pages.length ? pages : (text ? [text] : []);
+}
+export async function extractPdfDocumentAi(input, { config, onProgress, signal,
+  fetchImpl = fetch, pdfLib = null, chunkPages = 15 } = {}) {
+  const cfg = typeof config === 'string' ? parseDocumentAiConfig(config) : config;
+  if (!cfg?.token) throw new Error('Document AI ligado sem configuração: cola docai:PROJETO/LOCAL/PROCESSOR:TOKEN no Avançado (token OAuth do seu Google Cloud) ou desliga o Document AI. Nada foi enviado.');
+  const t0 = performance.now();
+  const { PDFDocument } = pdfLib || await loadPdfLib();
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(await input.arrayBuffer());
+  const src = await PDFDocument.load(bytes, { ignoreEncryption: true });
+  const total = src.getPageCount(), pages = [];
+  for (let start = 0; start < total; start += chunkPages) {
+    if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+    const idx = Array.from({ length: Math.min(chunkPages, total - start) }, (_, i) => start + i);
+    const chunk = await PDFDocument.create();
+    (await chunk.copyPages(src, idx)).forEach(p => chunk.addPage(p));
+    const chunkBytes = await chunk.save();
+    if (chunkBytes.length > 40 * 1048576) throw new Error(`Document AI: bloco das páginas ${start + 1}–${start + idx.length} passou de 40 MB (limite online da Google). Nada desse bloco foi enviado; usa a extração local ou OCR local.`);
+    const res = await fetchImpl(documentAiEndpoint(cfg), { method: 'POST', signal,
+      headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rawDocument: { content: bytesToBase64(chunkBytes), mimeType: 'application/pdf' } }) });
+    if (!res.ok) throw new Error(`Document AI respondeu ${res.status} no bloco da página ${start + 1} (token vencido, processor/local errados ou faturamento?). Nada inventado; confere no seu Google Cloud ou desliga e usa o local.`);
+    const got = documentAiPages((await res.json())?.document || {});
+    while (got.length < idx.length) got.push('');
+    pages.push(...got.slice(0, idx.length));
+    onProgress?.({ page: Math.min(total, start + idx.length), total });
+  }
+  return { pages, pageSizes: [], layoutPages: [],
+    warnings: ['Extração via Google Document AI (sua conta): texto por página, sem layout/arte recolocados na saída.'],
+    scannedPages: [], timings: { openMs: 0, textMs: performance.now() - t0, layoutMs: 0,
+      artMs: 0, totalMs: performance.now() - t0, pages: pages.length, documentAi: 1 } };
+}
+
 // Fontes originais embutidas no PDF (bytes via PDF.js commonObjs), p/
 // reembutir no livro traduzido com fontkit. Subset pode não ter glifo do
 // texto traduzido — o render confere e cai no mapeamento, relatando.
-async function extractPageFonts(page, textContent) {
-  await page.getOperatorList().catch(() => null); // força carregar fontes
-  const files = [];
-  for (const name of Object.keys(textContent.styles || {})) {
+export async function extractPageFonts(page, textContent, known = new Map()) {
+  // 1.1.62: sem getOperatorList próprio (quem chama já leu 1x e
+  // partilha com a arte), estilo conhecido pula, novos em paralelo.
+  const names = Object.keys(textContent.styles || {}).filter(n => !known.has(n));
+  const found = await Promise.all(names.map(async name => {
     const font = await new Promise(resolve => {
       try {
         const loaded = page.commonObjs.get(name, resolve);
@@ -1074,11 +1141,10 @@ async function extractPageFonts(page, textContent) {
       } catch { resolve(null); }
       setTimeout(() => resolve(null), 800);
     });
-    if (font?.data?.length && font.data.length < 4_000_000) {
-      files.push({ name: font.name || name, data: font.data });
-    }
-  }
-  return files;
+    return font?.data?.length && font.data.length < 4_000_000
+      ? { name: font.name || name, data: font.data, styleName: name } : null;
+  }));
+  return found.filter(Boolean);
 }
 
 // Caixa de um constructPath do PDF.js 4.x. O formato dos args é
@@ -1139,8 +1205,8 @@ export function pageObjectWithTimeout(page, id, timeoutMs = 3000) {
 
 // Arte embutida: operator list + matriz de transformação corrente.
 // Converte para PNG via canvas quando há DOM; sem canvas, registra e avisa.
-export async function extractPageArt(pdfjsLib, page, viewport, imageCache = new Map()) {
-  const ops = await page.getOperatorList();
+export async function extractPageArt(pdfjsLib, page, viewport, imageCache = new Map(), preOps = null) {
+  const ops = preOps || await page.getOperatorList(); // 1.1.62: reusa a leitura de quem chama
   const { OPS } = pdfjsLib;
   const images = [], boxes = [], textColors = [];
   let matrix = [1, 0, 0, 1, 0, 0], fillColor = null, strokeColor = null, pendingPath = null;

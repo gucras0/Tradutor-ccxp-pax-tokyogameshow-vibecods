@@ -242,4 +242,5 @@ SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47, ticket+gravador na 1.1.48.*
 - **1.1.57:** pipeline de extração da IA convidada: tempo por sub-etapa no log/ticket, cleanup garantido, cache do extraído com fingerprint leve; despacho antecipado registrado como não feito (token em fonte não-final). Reteste Android pendente.
 - **1.1.56:** extração nunca calada: progresso página a página pra todo ouvinte (fan-out+replay), auto-referência em fatias, heartbeat nomeia etapa/página. Reteste Android pendente.
 - **1.1.52:** retry travado resolvido: despacho logado antes do fetch (API/modelo/chave/parte/chars), heartbeat 10s, timeout 120s sem 1º token gira pra reserva, erro no log/ticket. Reteste Android pendente.
+- 1.1.62: extração rápida (operadores 1x/página, fonte conhecida pula) + Document AI opcional opt-in com conta da pessoa, custo/privacidade ditos. Reteste Android pendente.
 - 1.1.61: diretório FreeLLMs (verificado) no tutorial de chave grátis pt/en, com ressalva de terceiro.
