@@ -134,4 +134,4 @@ assert.ok(basicoSrc.includes('Contribute by donating tokens and submitting ticke
 assert.ok(!basicoSrc.includes('Me ajude'));
 assert.ok(basicoSrc.includes('github-login-dialog') && basicoSrc.includes('X-Frame-Options'));
 assert.ok(basicoSrc.includes('ticket-fechar-x') && basicoSrc.includes('showModal'));
-console.log('terminal-folgado-1.1.50 ok');
+console.log('terminal-folgado-1.1.51 ok');

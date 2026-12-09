@@ -1,3 +1,5 @@
+// 1.1.51: Avançado explicado simples + tutoriais Google passo a passo
+// (AI Studio grátis sem cartão AIza/AQ.; GitHub com login Google).
 // 1.1.50: guia de arquivos + tutoriais "como faz?" em todas as opções
 // (acessibilidade) + estado GitHub visível e honesto. Tutoriais pt/en;
 // outras línguas caem em inglês por enquanto (declarado na tela e no
@@ -35,8 +37,8 @@ export const TUTORIALS = [
     pt: ['Referência é opcional: glossário ou livro anterior com os termos certos.', 'Serve pra IA não inventar tradução de termo.', 'Arquivo leve .txt/.md/.csv funciona melhor que PDF scan.'],
     en: ['Reference is optional: a glossary or earlier book with the right terms.', 'It stops the AI inventing term translations.', 'A light .txt/.md/.csv beats a scanned PDF.'] },
   { id: 'chave', anchor: 'chave',
-    pt: ['Sem chave? aistudio.google.com → Get API key → Create API key. Grátis, sem cartão.', 'Cole a chave aqui: começa com AIza ou AQ. — o site reconhece sozinho.', 'A chave vai direto do seu navegador pra IA; nunca cole chave em ticket.'],
-    en: ['No key? aistudio.google.com → Get API key → Create API key. Free, no card.', 'Paste the key here: it starts with AIza or AQ. — the site detects it.', 'The key goes straight from your browser to the AI; never paste a key in a ticket.'] },
+    pt: ['Chave grátis do Google, sem cartão: abre aistudio.google.com no navegador.', 'Entra com sua conta Google (a mesma do Gmail).', 'Toca em "Get API key" (pegar chave) e depois "Create API key" (criar chave). Se pedir projeto, aceita o que ele sugerir.', 'Copia a chave que aparece: ela começa com AIza ou AQ. — as duas servem aqui.', 'Volta nesta página e cola a chave no campo "Cole a chave". O site reconhece sozinho que é do Google.', 'A chave vai direto do seu navegador pra IA do Google. Nunca cole sua chave em ticket nem mande pra ninguém.'],
+    en: ['Free Google key, no card: open aistudio.google.com in your browser.', 'Sign in with your Google account (the same as Gmail).', 'Tap "Get API key", then "Create API key". If it asks for a project, accept the one it suggests.', 'Copy the key it shows: it starts with AIza or AQ. — both work here.', 'Come back to this page and paste the key into "Paste the key". The site detects it is Google on its own.', 'The key goes straight from your browser to Google AI. Never paste your key in a ticket or send it to anyone.'] },
   { id: 'lingua', anchor: 'lingua',
     pt: ['Escolha a língua de saída.', 'Várias línguas (386) fica no Avançado — é o livro 386 vezes, confira a estimativa antes.', 'Língua fora da lista: campo ISO no Avançado, ex. ISO:ukr.'],
     en: ['Pick the output language.', 'Many languages (386) is in Advanced — that is the book 386 times, check the estimate first.', 'Language not listed: ISO field in Advanced, e.g. ISO:ukr.'] },
@@ -44,8 +46,26 @@ export const TUTORIALS = [
     pt: ['Ligue pra termo exato, nada omitir/inventar, [N. do T.] quando não há equivalente.', 'Fé pública é ato do tradutor juramentado (TPIC) — o site não promete isso.', 'Sai laudo com SHA-256 pra conferir os arquivos.'],
     en: ['Turn on for exact terms, nothing omitted/invented, [N. do T.] when no equivalent exists.', 'Public faith is the sworn translator act (TPIC) — this site does not promise it.', 'You get a report with SHA-256 to verify the files.'] },
   { id: 'avancado', anchor: 'avancado',
-    pt: ['Espelho ONU: original e tradução lado a lado.', 'OCR local: lê PDF scan no aparelho (lento).', 'Estação Espacial: sem rede, IA local. Consenso: até 3 IAs nas partes críticas (gasta mais).', 'Enterprise: até 16 partes por vez, a vazão é a da sua conta.'],
-    en: ['UN Mirror: original and translation side by side.', 'Local OCR: reads scanned PDF on-device (slow).', 'Space Station: no network, local AI. Consensus: up to 3 AIs on critical parts (costs more).', 'Enterprise: up to 16 parts at once, throughput is your account\u2019s.'] },
+    pt: ['Avançado é opcional: sem mexer aqui, o Traduzir já funciona. Liga só o que você entender e quiser.',
+      'Espelho ONU: sai original e tradução lado a lado, pra conferir.',
+      'OCR local: tenta ler PDF que é foto de página, aqui no aparelho. Lento, mas sem mandar a foto pra fora.',
+      'Estação Espacial: traduz sem internet, com IA neste aparelho. Mais fraca e lenta — é pra emergência.',
+      'Consenso: pergunta pra até 3 IAs nas partes difíceis e fica com a resposta do meio. Gasta mais chave.',
+      'Pivotamento: traduz primeiro pro inglês e depois pra língua final. Ajuda em língua rara, pode perder nuance.',
+      'Enterprise: manda até 16 partes ao mesmo tempo. Só vale se sua conta de IA aguenta esse ritmo.',
+      'Página primeiro: começa traduzindo pela página que você indicar (a que importa).',
+      'Várias línguas (386): o mesmo livro em muitas línguas — gasta a chave uma vez por língua. Confere a estimativa.',
+      'Modo Missão e gravar sessão: estão aqui dentro também — cada um tem seu "Como faz?".'],
+    en: ['Advanced is optional: Translate already works without touching it. Turn on only what you understand and want.',
+      'UN Mirror: original and translation side by side, to check.',
+      'Local OCR: tries to read a PDF that is page photos, here on the device. Slow, but the photo never leaves.',
+      'Space Station: translates with no internet, AI on this device. Weaker and slower — for emergencies.',
+      'Consensus: asks up to 3 AIs on hard parts and keeps the middle answer. Spends more key.',
+      'Pivoting: translates into English first, then into the final language. Helps rare languages, can lose nuance.',
+      'Enterprise: sends up to 16 parts at once. Only worth it if your AI account handles that pace.',
+      'Page first: starts translating from the page you pick (the one that matters).',
+      'Many languages (386): the same book in many languages — spends key once per language. Check the estimate.',
+      'Mission Mode and session recording also live in here — each has its own "How does it work?".'] },
   { id: 'previa', anchor: 'previa-vm',
     pt: ['A prévia mostra a página e as IAs trabalhando, ao vivo.', 'Texto que forma é rascunho — o final sai no download.', 'Pode desligar a prévia se o celular estiver lento.'],
     en: ['The preview shows the page and the AIs working, live.', 'Forming text is a draft — the final is in the download.', 'Turn the preview off if the phone is slow.'] },
@@ -53,14 +73,22 @@ export const TUTORIALS = [
     pt: ['Modo Missão (no Avançado): nada gravado no aparelho, só memória da aba.', 'Fechar/matar a aba perde o não baixado — baixe o parcial sempre que der.', 'Destruição forense apaga guardado/chaves/caches deste app e recarrega limpo.'],
     en: ['Mission Mode (in Advanced): nothing stored on the device, tab memory only.', 'Closing/killing the tab loses anything not downloaded — download partials often.', 'Forensic destruction clears this app\u2019s saved data/keys/caches and reloads clean.'] },
   { id: 'ticket', anchor: 'relatar-problema',
-    pt: ['Deu defeito? Contribua doando tokens e submetendo tickets: monta o ticket sem chave e sem livro.', 'Você lê a prévia, edita e envia em 1 clique pro GitHub.', 'Sem conta: crie grátis com login do Google, ou copie o ticket.'],
-    en: ['Something broke? Report a problem builds the ticket with no key and no book.', 'You read the preview, edit, and send in 1 click to GitHub.', 'No account: create one free with Google sign-in, or copy the ticket.'] },
+    pt: ['Deu defeito? Toca em "Contribua doando tokens e submetendo tickets" (rodapé): monta o ticket sem chave, sem livro e sem nome de arquivo, com o log unificado sanitizado.',
+      'Você lê a prévia, edita se quiser e toca "Abrir no GitHub e enviar".',
+      'Sem conta no GitHub? Cria grátis com Google: abre github.com/signup, toca "Continue with Google", escolhe sua conta Google.',
+      'Escolhe um nome de usuário (seu nome público lá) e confirma. Se pedir, confirma o e-mail pelo código/link que chega.',
+      'Volta nesta aba e envia o ticket. Sem conta mesmo: toca "Copiar ticket" e cola onde quiser.'],
+    en: ['Something broke? Tap "Contribute by donating tokens and submitting tickets" (footer): it builds the ticket with no key, no book and no filename, plus the sanitized unified log.',
+      'Read the preview, edit if you want, then tap "Open on GitHub and send".',
+      'No GitHub account? Create one free with Google: open github.com/signup, tap "Continue with Google", pick your Google account.',
+      'Choose a username (your public name there) and confirm. If asked, confirm your email with the code/link that arrives.',
+      'Come back to this tab and send the ticket. No account at all: tap "Copy ticket" and paste it anywhere.'] },
   { id: 'folgado', anchor: 'botao-folgado',
     pt: ['Botão do folgado da IA: cola quantas chaves quiser (20+, NEC, IBM, desconhecida via gateway:URL|MODELO|CHAVE).', 'Sua IA monta textos/ordem/tema/glossário num molde seguro — código executável nunca; custo dito antes, teto de chamadas, prévia e desfazer.', 'Mar Morto: transcrição leve + juramentado + [lacuna]. Boleto: confira número/código antes de mandar texto pra IA.'],
     en: ['Lazy-AI button: paste as many keys as you want (20+, NEC, IBM, unknown via gateway:URL|MODEL|KEY).', 'Your AI sets up texts/order/theme/glossary in a safe template — never executable code; cost stated first, call cap, preview and undo.', 'Dead Sea: light transcription + sworn + [lacuna]. Bill: check numbers/barcode before sending text to an AI.'] },
   { id: 'log-eta', anchor: 'progresso',
-    pt: ['A barra só anda com parte pronta (peso = tamanho da parte); esperando IA ela para e mostra os segundos.', 'ETA sai do ritmo real depois da 1ª parte pronta — antes disso, "estimando".', 'O log mostra cada chamada: provedor/modelo/chave, TTFT, streaming, 429, tempo. Sem chave e sem texto do livro; dá pra copiar.'],
-    en: ['The bar only moves with finished parts (weight = part size); waiting for the AI it holds and shows the seconds.', 'ETA comes from the real pace after the first finished part — before that, "estimating".', 'The log shows each call: provider/model/key, TTFT, streaming, 429, timing. No key, no book text; you can copy it.'] },
+    pt: ['A barra só anda com parte pronta (peso = tamanho da parte); esperando IA ela para e mostra os segundos.', 'ETA sai do ritmo real depois da 1ª parte pronta — antes disso, "estimando".', 'Um log só: progresso, cada chamada à IA (provedor/modelo/chave, tempos), etapa e erros, tudo na mesma caixa. Sem chave, sem texto do livro, sem nome de arquivo; dá pra copiar e ele vai sanitizado no ticket.'],
+    en: ['The bar only moves with finished parts (weight = part size); waiting for the AI it holds and shows the seconds.', 'ETA comes from the real pace after the first finished part — before that, "estimating".', 'One single log: progress, each AI call (provider/model/key, timing), stage and errors, all in the same box. No key, no book text, no filename; you can copy it and it goes sanitized into the ticket.'] },
   { id: 'musica', anchor: 'musica',
     pt: ['Música da banda Rubik\u2019s Cube Human Rights de fundo.', 'Toque pra ligar/desligar; desligada não carrega o YouTube.'],
     en: ['Rubik\u2019s Cube Human Rights band music in the background.', 'Tap to turn on/off; off loads no YouTube at all.'] },
@@ -120,6 +148,34 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
     const host = anchor.closest('section,details,footer') || anchor;
     host.append(d);
   }
+  // 1.1.51: explicação simples do Avançado + tutoriais Google com
+  // link, dentro do próprio Avançado (recolhido, pt/en).
+  (() => { const adv = $('avancado'); if (!adv || $('avancado-explicacao')) return;
+    const d = details('avancado-explicacao',
+      'Explicação simples do Avançado + chave grátis e conta GitHub (Google)',
+      'Advanced in plain words + free key and GitHub account (Google)');
+    const body = document.createElement('div'); d.append(body);
+    const links = document.createElement('p'); links.className = 'nota';
+    const mkLink = (href, id) => { const a = document.createElement('a');
+      a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.id = id;
+      a.style.color = '#7ee787'; return a; };
+    const aStudio = mkLink('https://aistudio.google.com/', 'link-ai-studio');
+    const aGithub = mkLink('https://github.com/signup', 'link-github-signup');
+    links.append(aStudio, document.createTextNode(' · '), aGithub);
+    d.append(links); adv.append(d);
+    renderers.push(lang => { const en = lang === 'en';
+      const tut = id => TUTORIALS.find(t => t.id === id)[lang];
+      body.textContent = '';
+      for (const id of ['avancado', 'chave', 'ticket']) {
+        const ol = document.createElement('ol');
+        for (const step of tut(id)) { const li = document.createElement('li');
+          li.textContent = step; ol.append(li); }
+        body.append(ol); }
+      aStudio.textContent = en ? 'Open Google AI Studio (free key, no card)'
+        : 'Abrir o Google AI Studio (chave grátis, sem cartão)';
+      aGithub.textContent = en ? 'Create a GitHub account with Google'
+        : 'Criar conta no GitHub com o Google'; });
+  })();
   // Estado GitHub visível e honesto: site estático NÃO lê sessão do
   // github.com (outra origem, sem backend). O que dá: marcar neste
   // aparelho + conferir conta pública pela API. Nunca fingir login.

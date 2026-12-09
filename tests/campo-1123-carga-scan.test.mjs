@@ -48,8 +48,10 @@ assert.equal(t2.trainingScan.pages, 60);
 // Tela: confirmação juramentada sem termos, um parar só, barra visível.
 const basicoSrc = readFileSync('assets/basico.js', 'utf8');
 const index = readFileSync('index.html', 'utf8');
-assert.match(basicoSrc, /juramentada marcada, termo exato depende do glossário/);
-assert.match(basicoSrc, /confirm\(msg\)/);
+// 1.1.51: diálogo simples no lugar do confirm() técnico (campo)
+assert.match(basicoSrc, /tradução juramentada ligada, termo exato costuma vir do glossário/);
+assert.match(basicoSrc, /askScannedTerms/);
+assert.match(readFileSync('assets/terminal.js','utf8'), /Continuar sem esses termos/);
 assert.match(readFileSync('assets/terminal.js','utf8'), /esperando a sua IA há/); // 1.1.50 heartbeat bilíngue no terminal
 assert.ok(index.includes('accent-color:#2ea043'), 'barra de progresso visível');
 assert.ok(index.includes('#parar{display:none}'), 'um botão de parar só');

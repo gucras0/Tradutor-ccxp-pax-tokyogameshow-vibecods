@@ -1,4 +1,5 @@
-// 1.1.50: terminal hacker + ETA honesto + Botão do folgado da IA v1.
+// 1.1.51: log UNIFICADO (progresso+fetch+etapa+erros, um buffer só)
+// + terminal hacker/ETA + Botão do folgado + diálogo da carga escaneada.
 // Log/ETA/progresso pt/en de verdade (defeito de campo: UI em inglês
 // com linha "Traduzindo… esperando…" em português). Outras línguas
 // caem em inglês por enquanto, declarado — igual aos tutoriais 1.1.50.
@@ -62,7 +63,10 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'api-done': return `${t} ✓ fetch ${part} ${en ? 'done' : 'respondeu'} ${Math.round(d.ms)}ms · ~${d.tokens ?? '?'} tokens · ${who}${key ? ' · ' + key : ''}`;
     case 'api-error': return `${t} ✗ fetch ${part} ${d.status ? 'HTTP ' + d.status + ' ' : ''}${cleanName(d.code) || 'error'} · ${Math.round(d.ms || 0)}ms · ${who}${key ? ' · ' + key : ''}`;
     case 'watchdog': return `${t} ⚠ ${part} ${en ? 'waiting' : 'esperando'} ${d.seconds}s (>180s) · ${who}${key ? ' · ' + key : ''} — ${en ? 'tap Stop, then Resume to rotate key/provider' : 'toca Parar e depois Retomar pra girar chave/provedor'}`;
-    case 'stage': return `${t} ▸ ${en ? 'stage' : 'etapa'}: ${String(d.what || '').slice(0, 80)}`;
+    case 'stage': return `${t} ▸ ${en ? 'stage' : 'etapa'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
+    case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
+    case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
+    case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'folgado': return `${t} 🦥 ${en ? 'lazy-AI button' : 'botão do folgado'}: ${String(d.what || '').slice(0, 80)}`;
     default: return `${t} ${kind}`;
   }
@@ -70,14 +74,61 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
 // Cópia do log: cerca contra chave/token colado por acidente.
 export function sanitizeLogText(text = '') {
   return String(text || '')
-    .replace(/AIza[\w-]{10,}/g, '[chave]')
-    .replace(/\bAQ\.[\w-]{10,}/g, '[chave]')
-    .replace(/\bsk-[\w-]{8,}/g, '[chave]')
+    .replace(/\b(?:gateway|nec|azure|vertex|watson|cloudflare|qwen|tencent|huawei|oracle|bedrock):[^\s]+/gi, '[chave]')
+    .replace(/\b(?:sk(?:-proj)?|AIza|AQ\.)[\w.-]{6,}/g, '[chave]')
     .replace(/bearer\s+[\w.-]+/gi, 'bearer [chave]')
-    .replace(/(gateway|nec|azure|vertex|watson|cloudflare):[^\s|]+\|[^\s]+/gi, '$1:[chave]')
-    .replace(/\b[A-Za-z0-9_-]{40,}\b/g, '[token]')
+    .replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, '[e-mail]')
+    .replace(/https?:\/\/\S+/g, '[link]')
+    .replace(/["“”']?[\wÀ-ÿ][\wÀ-ÿ .()-]*\.(?:pdf|epub|mobi|cbz|zip|txt|md|docx|srt|vtt|ass|png|jpe?g|webp|csv|tsv|tmx|tbx|xlf|xliff)["“”']?/gi, '[arquivo]')
+    .replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[token]')
     .slice(0, 30000);
 }
+// --- Log unificado 1.1.51: UM buffer p/ progresso + fetch hacker +
+// etapa + erros. Entrada é lista fechada de campos (allowlist):
+// texto do livro, prompt, chave e nome de arquivo NÃO têm campo pra
+// entrar; o que é texto livre (etapa/erro) passa pelo sanitizador e
+// tem teto por linha. A caixa de log e o ticket leem DESTE buffer.
+export const UNIFIED_LOG_CAP = 300;
+const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
+  'waitMs','seconds','issues','parts','poolIndex','promptTokens'];
+export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
+  const d = {};
+  for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
+    d[f] = Number(data[f]);
+  for (const f of ['provider','model','code'])
+    if (data[f]) d[f] = cleanName(data[f]);
+  for (const f of ['what','label'])
+    if (data[f]) d[f] = sanitizeLogText(String(data[f]).replace(/\s+/g, ' ')).slice(0, 200);
+  return { kind: String(kind || 'info').replace(/[^\w-]/g, '').slice(0, 24) || 'info',
+    data: d, ts: Number.isFinite(Number(ts)) ? Number(ts) : Date.now() };
+}
+export function createUnifiedLog({ cap = UNIFIED_LOG_CAP, seed = [],
+  now = () => Date.now() } = {}) {
+  const entries = [];
+  const push = (kind, data = {}, ts) => {
+    const e = sanitizeLogEntry(kind, data, ts ?? now());
+    const last = entries[entries.length - 1];
+    if (e.kind === 'waiting' && last?.kind === 'waiting') entries.pop();
+    entries.push(e);
+    if (entries.length > cap) entries.splice(0, entries.length - cap);
+    return e;
+  };
+  for (const e of seed || []) push(e.kind, e.data || {}, e.ts);
+  return { push, list: () => entries.map(e => ({ ...e, data: { ...e.data } })),
+    clear: () => { entries.length = 0; }, get size() { return entries.length; } };
+}
+// Linhas p/ caixa/ticket: sanitizadas de novo, teto de linhas e de
+// caracteres (vale o fim — o defeito costuma estar nas últimas).
+export function unifiedLogLines(entries = [], lang = 'pt',
+  { maxLines = 120, maxChars = 2600 } = {}) {
+  const list = Array.isArray(entries) ? entries : entries?.list?.() || [];
+  let lines = list.slice(-maxLines)
+    .map(e => sanitizeLogText(logEvent(lang, e.kind, e.data || {}, e.ts)).slice(0, 240));
+  while (lines.length > 1 && lines.join('\n').length > maxChars) lines.shift();
+  return lines;
+}
+export const unifiedLogText = (entries, lang, opts) =>
+  unifiedLogLines(entries, lang, opts).join('\n');
 // Etapa/detalhe vindos do motor (pt) traduzidos na exibição: varredura
 // das linhas conhecidas p/ UI em inglês nunca mostrar português.
 const STAGE_EN = [
@@ -307,7 +358,7 @@ export function stageOf(stage = '', detail = '') {
   return 'traduzindo';
 }
 // --- DOM: caixa de log hacker ------------------------------------
-export function mountLogBox({ getLang = () => 'pt' } = {}) {
+export function mountLogBox({ getLang = () => 'pt', buffer = null } = {}) {
   const host = document.getElementById('progresso'); if (!host) return null;
   const style = document.createElement('style');
   style.textContent = '#log-hacker{background:#020604;border:1px solid #2ea043;border-radius:10px;padding:8px;margin-top:8px}' +
@@ -339,20 +390,21 @@ export function mountLogBox({ getLang = () => 'pt' } = {}) {
   box.append(bar, pre);
   const barra = document.getElementById('barra');
   if (barra) { barra.before(chips, label, eta); barra.after(box); } else host.append(chips, label, eta, box);
-  const events = []; // {kind,data,ts} — re-renderiza na língua atual
+  const unified = buffer || createUnifiedLog(); // buffer único 1.1.51
+  const events = unified.list; // compat: lista viva do buffer
   let stageId = '', stageDetail = '';
   const paintStage = () => {
     const lang = termLang(getLang());
     chips.textContent = STAGES[lang].map(([id, name]) =>
       id === stageId ? `[${name}${stageDetail ? ' ' + stageDetail : ''}]` : name).join(' → ');
   };
-  const CAP = 200;
+  const CAP = UNIFIED_LOG_CAP;
   const render = () => {
     const lang = getLang(), L = STR[termLang(lang)];
     title.textContent = '> ' + L.logTitle;
     autoText.textContent = ' ' + L.autoscroll;
     copy.textContent = L.copyLog;
-    pre.textContent = events.map(e => logEvent(lang, e.kind, e.data, e.ts)).join('\n');
+    pre.textContent = unified.list().map(e => logEvent(lang, e.kind, e.data, e.ts)).join('\n');
     if (auto.checked) pre.scrollTop = pre.scrollHeight;
   };
   copy.addEventListener('click', async () => {
@@ -367,20 +419,17 @@ export function mountLogBox({ getLang = () => 'pt' } = {}) {
     { attributes: true, attributeFilter: ['lang'] });
   render(); paintStage();
   return {
-    log(kind, data = {}) {
-      const last = events[events.length - 1];
-      if (kind === 'waiting' && last?.kind === 'waiting') events.pop(); // 1 linha viva
-      events.push({ kind, data, ts: Date.now() });
-      if (events.length > CAP) events.splice(0, events.length - CAP);
-      render();
-    },
+    buffer: unified,
+    log(kind, data = {}) { unified.push(kind, data); render(); },
+    refresh: render,
+    text: (lang = getLang(), opts) => unifiedLogText(unified, lang, opts),
     setProgress(text) { label.textContent = text; },
     setStage(stage, detail = '') { stageId = stageOf(stage, detail);
       const m = String(detail).match(/(?:parte|part) (\d+)\/(\d+)|(?:parte|part) (\d+) de (\d+)/);
       stageDetail = stageId === 'traduzindo' && m ? `${m[1] || m[3]}/${m[2] || m[4]}` : '';
       paintStage(); },
     setEta(text) { eta.textContent = text; },
-    clear() { events.length = 0; label.textContent = ''; eta.textContent = ''; stageId=''; paintStage(); render(); },
+    clear() { unified.clear(); label.textContent = ''; eta.textContent = ''; stageId=''; paintStage(); render(); },
     lines: () => pre.textContent.split('\n').filter(Boolean),
   };
 }
@@ -489,4 +538,61 @@ export function mountFolgado({ say = () => {}, getLang = () => 'pt', addKeys = (
     { attributes: true, attributeFilter: ['lang'] });
   render();
   return { render };
+}
+
+// --- Carga escaneada: linguagem simples, UM botão principal --------
+// Campo: o confirm() nativo com textão técnico travava a pessoa.
+// Agora: frase curta, botão principal óbvio, detalhe recolhido.
+export function scannedTermsText(lang = 'pt', { count = 1, sworn = false } = {}) {
+  const en = termLang(lang) === 'en', n = Math.max(1, Number(count) || 1);
+  if (en) return {
+    title: n > 1 ? 'These reference files are page photos' : 'This reference file is page photos',
+    body: 'I could not read any terms from it. The translation can go on without these terms — the AI still translates, just without that list of exact terms.',
+    main: 'Continue without these terms', secondary: 'Stop and change the file',
+    detailsTitle: 'Details (only if you want)',
+    details: [`${n} scanned reference file(s): no readable text inside, so 0 terms came out.`,
+      sworn ? 'Sworn translation is on: exact terms usually come from the glossary, so without this list I cannot promise those exact terms.' : 'Nothing was spent yet: no AI call was made for this.',
+      'Want the terms anyway? Turn on "Local OCR" in Advanced (slow, reads the last pages on this device), or add a glossary file (.csv/.txt) as reference, then press Translate again.'] };
+  return {
+    title: n > 1 ? 'Esses arquivos de referência são foto de página' : 'Esse arquivo de referência é foto de página',
+    body: 'Não consegui ler nenhum termo dele. A tradução pode continuar sem esses termos — a IA traduz do mesmo jeito, só sem essa lista de termos certos.',
+    main: 'Continuar sem esses termos', secondary: 'Parar e trocar o arquivo',
+    detailsTitle: 'Detalhes (só se quiser)',
+    details: [`${n} arquivo(s) de referência escaneado(s): sem texto legível dentro, então saíram 0 termos.`,
+      sworn ? 'A tradução juramentada está ligada: termo exato costuma vir do glossário, então sem essa lista não prometo esses termos exatos.' : 'Nada foi gasto ainda: nenhuma chamada de IA foi feita por isso.',
+      'Quer os termos mesmo assim? Liga "OCR local" no Avançado (lento, lê as últimas páginas neste aparelho), ou adiciona um glossário (.csv/.txt) como referência, e aperta Traduzir de novo.'] };
+}
+export function askScannedTerms({ lang = 'pt', count = 1, sworn = false,
+  doc = typeof document !== 'undefined' ? document : null } = {}) {
+  const t = scannedTermsText(lang, { count, sworn });
+  if (!doc?.createElement || !doc.body) return Promise.resolve(false);
+  return new Promise(resolve => {
+    const dlg = doc.createElement('dialog'); dlg.id = 'carga-escaneada-dialog';
+    dlg.style.cssText = 'max-width:480px;width:92vw;max-height:88vh;overflow:auto;border-radius:14px;margin:auto;background:#111827;color:#e8f5e9;border:2px solid #2ea043;padding:16px';
+    const h = doc.createElement('h2'); h.textContent = t.title;
+    const body = doc.createElement('p'); body.textContent = t.body;
+    const main = doc.createElement('button'); main.type = 'button';
+    main.id = 'carga-escaneada-continuar'; main.textContent = t.main;
+    const row = doc.createElement('div');
+    row.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin-top:8px';
+    const secondary = doc.createElement('button'); secondary.type = 'button';
+    secondary.className = 'mini'; secondary.id = 'carga-escaneada-parar';
+    secondary.textContent = t.secondary;
+    const details = doc.createElement('details'); details.id = 'carga-escaneada-detalhes';
+    const summary = doc.createElement('summary'); summary.textContent = t.detailsTitle;
+    details.append(summary);
+    for (const line of t.details) { const p = doc.createElement('p');
+      p.className = 'nota'; p.textContent = line; details.append(p); }
+    row.append(secondary); dlg.append(h, body, main, row, details);
+    doc.body.append(dlg);
+    let done = false;
+    const finish = ok => { if (done) return; done = true;
+      try { dlg.close(); } catch {} dlg.remove?.(); resolve(ok); };
+    main.addEventListener('click', () => finish(true));
+    secondary.addEventListener('click', () => finish(false));
+    dlg.addEventListener('click', e => { if (e.target === dlg) finish(false); });
+    dlg.addEventListener('cancel', () => finish(false));
+    try { if (!dlg.open) dlg.showModal(); } catch { dlg.setAttribute?.('open', ''); }
+    main.focus?.();
+  });
 }
