@@ -2,7 +2,7 @@
 // adaptadas: Q-050/Q-051 corrigidos, oferta fixada 8ec2b34, sem fonte
 // externa (CSP style-src 'self' barraria jsdelivr), link no rodapé.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 
 const licenca = readFileSync('licenca.html', 'utf8');
 const painel = readFileSync('conformidade-agpl.html', 'utf8');
@@ -24,7 +24,8 @@ for (const [nome, html] of [['licenca', licenca], ['conformidade', painel]]) {
 assert.ok(licenca.includes('AGPL-3.0 — licença, código-fonte e soberania'));
 for (const rota of ['licenca', 'fonte', 'terceiros', 'soberania', 'registro'])
   assert.ok(licenca.includes(`data-page="${rota}"`), 'licenca sem rota ' + rota);
-assert.ok(licenca.includes('Preciso de serviço proprietário pra usar?'), 'FAQ cortado não completado');
+assert.ok(licenca.includes('Preciso de serviço proprietário para usar o caminho básico?'), 'FAQ cortado não completado');
+assert.ok(licenca.includes('Checklist de publicação') && licenca.includes('data-pub='), 'licenca sem checklist da versão 19:05');
 assert.ok(licenca.includes('/blob/8ec2b34/LICENSE'), 'licenca sem LICENSE fixada');
 assert.ok(!licenca.includes('pendente publicar'), 'licenca ainda diz tag pendente');
 
@@ -36,7 +37,7 @@ assert.ok(painel.includes('pinned:true') || painel.includes('pinned: true') || p
 assert.ok(!painel.includes('>não fixada<'), 'painel ainda diz oferta não fixada');
 
 // Rodapé linka a licença sem estourar o teto da abertura.
-assert.ok(index.includes('href="licenca.html"'), 'index sem link licenca.html');
+assert.ok(index.includes('href="agpl.html"'), 'index sem link agpl.html');
 assert.ok(index.includes('/tree/8ec2b34">Fonte AGPL'), 'index sem fonte fixada');
 assert.ok(Buffer.byteLength(index) < 10600, 'index acima do teto: ' + Buffer.byteLength(index));
 
@@ -44,3 +45,8 @@ assert.ok(Buffer.byteLength(index) < 10600, 'index acima do teto: ' + Buffer.byt
 assert.ok(sw.includes("'licenca.html'") && sw.includes("'conformidade-agpl.html'"), 'SW sem páginas AGPL');
 
 console.log('1.1.65 páginas AGPL: unificada + painel, oferta fixada, sem CDN, rodapé e SW ok');
+
+assert.ok(existsSync('agpl.html'),'agpl.html canônica existe');
+const agpl=readFileSync('agpl.html','utf8');
+for(const m of ['matrixTable','exportMd','exportJson','versionInput','refInput','8ec2b34','Posso hospedar uma versão modificada']) assert.ok(agpl.includes(m),'agpl: '+m);
+assert.ok(index.includes('href="agpl.html"'),'rodapé linka agpl.html');

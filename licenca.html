@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src 'self' data:;base-uri 'self';form-action 'self'">
 <title>Tradutor · AGPL-3.0 — licença, código-fonte e soberania</title>
-<meta name="description" content="Páginas AGPL do Tradutor: GNU AGPL-3.0, oferta de código-fonte correspondente, terceiros, soberania e registro da decisão. AGPL permite vender; não vender é decisão do projeto, não cláusula.">
+<meta name="description" content="Página pública unificada de licença do Tradutor 1.1.65: GNU AGPL-3.0, oferta de código-fonte correspondente, terceiros, soberania e registro da decisão. AGPL permite vender; não vender é decisão do projeto, não cláusula.">
 <style>
 
-:root{--ink:#060b14;--ink2:#0a1120;--surface:#0c1526;--surface2:#101c31;--overlay:#15243c;--line:#20365a;--green:#2ea043;--green2:#7ee787;--amber:#f4c542;--blue:#79c0ff;--magenta:#d2a8ff;--red:#f85149;--cyan:#39d2c0;--paper:#f5efe0;--paper2:#efe6d2;--ink-on-paper:#231a08;--muted-on-paper:#5b4a1f;--text:#e8f5e9;--muted:#9db4c0;--faint:#6b8299;--grad:linear-gradient(115deg,#2ea043 0%,#39d2c0 34%,#79c0ff 66%,#d2a8ff 100%);--grad-warm:linear-gradient(115deg,#f4c542,#f85149 58%,#d2a8ff);--shadow:0 24px 70px rgba(0,0,0,.5);--nav-h:66px;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root{--ink:#0b1020;--ink2:#05080f;--surface:#111827;--surface2:#0f1a2e;--overlay:#15243c;--line:#20365a;--green:#2ea043;--green2:#7ee787;--amber:#f4c542;--blue:#79c0ff;--magenta:#d2a8ff;--red:#f85149;--cyan:#39d2c0;--paper:#f5efe0;--paper2:#efe6d2;--ink-on-paper:#231a08;--muted-on-paper:#5b4a1f;--text:#e8f5e9;--muted:#9db4c0;--faint:#6b8299;--grad:linear-gradient(115deg,#2ea043 0%,#39d2c0 34%,#79c0ff 66%,#d2a8ff 100%);--grad-warm:linear-gradient(115deg,#f4c542,#f85149 58%,#d2a8ff);--shadow:0 24px 70px rgba(0,0,0,.5);--nav-h:66px;--mono:ui-monospace,Menlo,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
 body{margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);line-height:1.55;overflow-x:hidden}
 ::selection{background:var(--green);color:#04140a}
@@ -125,6 +125,17 @@ section[data-page].enter{animation:pageIn .45s ease both}@keyframes pageIn{from{
 .snippet{font-family:var(--mono);font-size:12.5px;background:var(--ink2);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--green2);white-space:pre-wrap;word-break:break-word;margin:12px 0}
 .btn.ghost{background:transparent}.btn.small{padding:7px 11px;min-height:34px;font-size:12px;border-radius:9px}
 @media(max-width:900px){.gen{grid-template-columns:1fr}.nav .btn span{display:none}}
+
+.pub{border:1px solid var(--line);border-radius:18px;background:rgba(17,24,39,.66);padding:18px;margin-top:22px}
+.pub-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.pub-head b{font-size:15px}
+.pubrow{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--line);font-size:13.5px}
+.pubrow input{width:20px;height:20px;accent-color:var(--green);flex:none;cursor:pointer}
+.pubrow .lbl{flex:1;min-width:0}
+.pubrow.done .lbl{color:var(--faint);text-decoration:line-through}
+.pub-note{color:var(--faint);font-size:12px;margin:10px 0 0}
+@media(max-width:520px){.pubrow{flex-wrap:wrap}}
+.gen{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.gen label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.matrix-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}.snippet{font-family:var(--mono);background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}.export-row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 </style>
 </head>
 <body data-route="licenca">
@@ -187,27 +198,13 @@ section[data-page].enter{animation:pageIn .45s ease both}@keyframes pageIn{from{
     </div>
     <h2 class="sec" style="margin-top:40px"><span class="bar"></span>Perguntas frequentes</h2>
     <p class="sec-sub">Respostas curtas, sem juridiquês. O texto legal completo está em LICENSE.</p>
-    <details class="faq reveal" open>
-      <summary>Posso vender o Tradutor ou cobrar por ele?</summary>
-      <div class="body">Sim. A AGPL-3.0 permite uso comercial e venda. O projeto pode decidir não vender, mas isso é política de negócio, não cláusula da licença. Adicionar “proibido vender” ao texto seria restrição adicional incompatível com a AGPL.</div>
-    </details>
-    <details class="faq reveal">
-      <summary>A tradução gerada pelo site é AGPL?</summary>
-      <div class="body">Não. A saída (livro traduzido, PDF/EPUB/MOBI, memória TMX) não é derivado do programa. Os direitos do texto original e da tradução são do usuário/autor. A AGPL cobre o software, não o conteúdo que ele processa.</div>
-    </details>
-    <details class="faq reveal">
-      <summary>O site promete fé pública de tradutor juramentado?</summary>
-      <div class="body">Não. Fé pública é ato pessoal do Tradutor Público e Intérprete Comercial (TPIC), nos termos da Lei nº 14.195/2021. O modo juramentado ajuda na fidelidade e na auditoria, mas não substitui o ato do TPIC.</div>
-    </details>
-    <details class="faq reveal">
-      <summary>Preciso de serviço proprietário pra usar?</summary>
-      <div class="body">Não no caminho básico: a chave de IA é da pessoa (ou modo sem rede, Estação Espacial), música/YouTube é decoração desligável e modelos não-livres são opcionais ditos. Nada proprietário é exigido pra traduzir.</div>
-    </details>
-    <details class="faq reveal">
-      <summary>Até quando era MIT?</summary>
-      <div class="body">Até a 1.1.43, para quem recebeu naquela época. Da 1.1.44 em diante, GNU AGPL-3.0, com cláusula de rede.</div>
-    </details>
-  </section>
+    <details class="faq reveal" open><summary>Posso vender o Tradutor ou cobrar por ele?</summary><div class="body">Sim. A AGPL-3.0 permite uso comercial e venda. O projeto pode decidir não vender, mas isso é política de negócio, não cláusula da licença. Adicionar “proibido vender” ao texto seria restrição adicional incompatível com a AGPL.</div></details>
+<details class="faq reveal"><summary>A tradução gerada pelo site é AGPL?</summary><div class="body">Não. A saída (livro traduzido, PDF/EPUB/MOBI, memória TMX) não é derivado do programa. Os direitos do texto original e da tradução são do usuário/autor. A AGPL cobre o software, não o conteúdo que ele processa.</div></details>
+<details class="faq reveal"><summary>O site promete fé pública de tradutor juramentado?</summary><div class="body">Não. Fé pública é ato pessoal do Tradutor Público e Intérprete Comercial (TPIC), nos termos da Lei nº 14.195/2021. O modo juramentado ajuda na fidelidade e na auditoria, mas não substitui o ato do TPIC.</div></details>
+<details class="faq reveal"><summary>Preciso de serviço proprietário para usar o caminho básico?</summary><div class="body">O programa é livre. A tradução usa a IA que a pessoa escolher (com a chave dela) ou motor local opcional. Música/YouTube é decoração desligável. Modelos não-livres são opcionais e declarados, não exigidos.</div></details>
+<details class="faq reveal"><summary>Onde está o código-fonte correspondente à versão que roda?</summary><div class="body">No repositório público, fixado no commit 8ec2b34 (versão 1.1.63 servida; Q-051 corrigido na 1.1.64). Veja a página Código-fonte.</div></details>
+<details class="faq reveal"><summary>Posso hospedar uma versão modificada?</summary><div class="body">Sim, sob AGPL-3.0. Se usuários interagirem com ela pela rede, você deve oferecer o código-fonte correspondente dessa versão modificada, com avisos de mudança e a licença intacta.</div></details>
+</section>
   <section data-page="fonte" id="fonte" hidden>
     <p class="kicker reveal">Código-fonte correspondente · §13</p>
     <h1 class="reveal">A fonte da versão<br><span class="grad">que roda.</span></h1>
@@ -220,7 +217,7 @@ section[data-page].enter{animation:pageIn .45s ease both}@keyframes pageIn{from{
         <div><label for="genRef">Commit ou tag da versão</label><input id="genRef" value="8ec2b34"></div>
         <button class="btn" id="genBtn" type="button">Gerar oferta</button>
       </div>
-      <div class="offer" id="offerText">Tradutor — software livre sob GNU AGPL-3.0.
+      <div class="gen"><div><label for="versionInput">Versão servida</label><input id="versionInput" type="text" value="1.1.65" autocomplete="off"></div><div><label for="refInput">Tag ou commit</label><input id="refInput" type="text" value="8ec2b34" autocomplete="off"></div><div><span class="pill green" id="offerStatus">fixado em 8ec2b34</span></div></div><div class="offer" id="offerText">Tradutor — software livre sob GNU AGPL-3.0.
 Código-fonte correspondente: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34
 Licença: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/8ec2b34/LICENSE
 Sem garantia. Fé pública é ato pessoal do tradutor juramentado (TPIC); este site não a promete.
@@ -246,8 +243,9 @@ AGPL permite vender; não vender é decisão do projeto, não cláusula.</div>
     <p class="kicker reveal">Componentes de terceiros</p>
     <h1 class="reveal">Livre no caminho básico,<br><span class="grad">opcional dito.</span></h1>
     <p class="lede reveal">A lista completa e as versões exatas ficam em THIRD-PARTY-LICENSES.md no repositório. Modelos/serviços não-livres são opcionais e não exigidos no caminho básico.</p>
-    <div class="tablewrap reveal">
-      <table>
+    <div class="matrix-tools reveal"><input type="search" id="matrixSearch" placeholder="Filtrar componente, licença ou papel…" aria-label="Filtrar componente"> <span class="pill blue" id="matrixCount">componentes</span></div>
+<div class="tablewrap reveal">
+      <table id="matrixTable">
         <thead><tr><th>Componente</th><th>Licença</th><th>Papel</th><th>Observação</th></tr></thead>
         <tbody>
           <tr><td>pdf.js</td><td><span class="tag g">Apache-2.0</span></td><td>Extração/render de PDF</td><td class="mut">Compatível com AGPL-3.0</td></tr>
@@ -290,6 +288,20 @@ AGPL permite vender; não vender é decisão do projeto, não cláusula.</div>
       <div class="entry"><span class="when">09/12</span><span class="what"><b>Esclarecimento:</b> AGPL permite vender — não vender é decisão nossa, não cláusula. Distribuir com a AGPL, sem CNPJ nem cliente.</span></div>
       <div class="entry"><span class="when">1.1.64</span><span class="what"><b>Q-050/Q-051 corrigidos:</b> telemetria barra chave AQ. e cia; oferta de fonte fixada no commit 8ec2b34. Limite duro de 100 MB por arquivo.</span></div>
       <div class="entry"><span class="when">1.1.65</span><span class="what"><b>Páginas AGPL:</b> esta página unificada e o painel de conformidade publicados e linkados do rodapé.</span></div>
+    </div>
+
+    <div class="export-row reveal"><button class="btn primary" id="exportMd">⬇ Exportar Markdown</button> <button class="btn" id="exportJson">⬇ Exportar JSON</button> <button class="btn ghost" id="copyMd">Copiar Markdown</button></div>
+<h2 class="sec"><span class="bar"></span>Entrar no rodapé do index</h2><p class="sec-sub">Esta página é <b>agpl.html</b> na raiz do site, linkada no rodapé junto de Termos e Suporte.</p>
+<div class="snippet reveal">&lt;a href="agpl.html"&gt;Licença AGPL&lt;/a&gt;</div><button class="btn reveal" id="copySnippet">Copiar snippet</button>
+<div class="pub reveal">
+      <div class="pub-head"><b>Checklist de publicação</b><span class="pill green" id="pubCount">0/6</span></div>
+      <label class="pubrow"><input type="checkbox" data-pub="fonte"><span class="lbl">Oferta de fonte fixada no commit da versão servida (§13)</span></label>
+      <label class="pubrow"><input type="checkbox" data-pub="license"><span class="lbl">LICENSE integral conferido contra o texto oficial GNU</span></label>
+      <label class="pubrow"><input type="checkbox" data-pub="terceiros"><span class="lbl">THIRD-PARTY-LICENSES.md atualizado, opcionais não-livres ditos</span></label>
+      <label class="pubrow"><input type="checkbox" data-pub="rodape"><span class="lbl">Rodapé linka licenca.html e a fonte correspondente</span></label>
+      <label class="pubrow"><input type="checkbox" data-pub="offline"><span class="lbl">Páginas no pré-cache offline (SW)</span></label>
+      <label class="pubrow"><input type="checkbox" data-pub="android"><span class="lbl">Reteste no Android: rotas, copiar oferta, painel</span></label>
+      <p class="pub-note">Marcado fica guardado neste aparelho. Item marcado aqui não prova o fato — prova é o link, o diff e o reteste.</p>
     </div>
     <div class="export-row">
       <button class="btn primary" id="copyOffer2" type="button">Copiar oferta de fonte</button>
@@ -383,6 +395,35 @@ addEventListener("scroll",function(){
     ticking=false;
   });
 },{passive:true});
+
+var PUB_KEY="tradutor-agpl-publicacao-v1";
+function pubState(){try{return JSON.parse(localStorage.getItem(PUB_KEY)||"{}")}catch(e){return{}}}
+function renderPub(){
+  var st=pubState(),done=0,boxes=document.querySelectorAll("[data-pub]");
+  boxes.forEach(function(b){b.checked=!!st[b.dataset.pub];b.closest(".pubrow").classList.toggle("done",b.checked);if(b.checked)done++;});
+  document.getElementById("pubCount").textContent=done+"/"+boxes.length;
+}
+document.querySelectorAll("[data-pub]").forEach(function(b){
+  b.addEventListener("change",function(){
+    var st=pubState();st[b.dataset.pub]=b.checked;
+    try{localStorage.setItem(PUB_KEY,JSON.stringify(st))}catch(e){}
+    renderPub();
+  });
+});
+
+function buildMd(){return '# Registro AGPL — Tradutor 1.1.65\n\n- Licença: GNU AGPL-3.0\n- Não vender: decisão do projeto, não cláusula (AGPL permite vender)\n- Fonte fixada: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34\n- Q-050/Q-051: corrigidos na 1.1.64\n';}
+function buildJson(){return JSON.stringify({produto:'Tradutor',versao:'1.1.65',licenca:'AGPL-3.0',naoVender:'decisão do projeto, não cláusula',fonte:'https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34',q050:'corrigido na 1.1.64',q051:'corrigido na 1.1.64'},null,2);}
+function dl(name,text,type){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}
+function on(id,fn){var el=document.getElementById(id);if(el)el.addEventListener('click',fn);}
+on('exportMd',function(){dl('registro-agpl.md',buildMd(),'text/markdown;charset=utf-8');});
+on('exportJson',function(){dl('registro-agpl.json',buildJson(),'application/json;charset=utf-8');});
+on('copyMd',function(){copyText(buildMd());});
+on('copySnippet',function(){copyText('<a href="agpl.html">Licença AGPL</a>');});
+var ms=document.getElementById('matrixSearch');
+function filt(){var q=ms?ms.value.trim().toLowerCase():'',rows=document.querySelectorAll('#matrixTable tbody tr'),n=0;rows.forEach(function(tr){var hit=!q||tr.textContent.toLowerCase().indexOf(q)>=0;tr.hidden=!hit;if(hit)n++;});var c=document.getElementById('matrixCount');if(c)c.textContent=n+' de '+rows.length+' componentes';}
+if(ms)ms.addEventListener('input',filt);filt();
+['versionInput','refInput'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',function(){var ref=(document.getElementById('refInput').value||'').trim();document.getElementById('offerStatus').textContent=ref?('fixado em '+ref):'raiz do repositório';});});
+renderPub();
 route();
 })();
 </script>
