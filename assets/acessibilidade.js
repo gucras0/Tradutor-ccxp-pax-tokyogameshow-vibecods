@@ -31,3 +31,19 @@ export function speakInterface(text,{lang='pt-BR',synth=globalThis.speechSynthes
  utter.lang=lang;synth.speak(utter);return true;
 }
 export function stopInterfaceVoice(synth=globalThis.speechSynthesis){synth?.cancel()}
+
+export function applyKissA11y(doc=document){
+ const st=doc.createElement('style');
+ st.textContent=':focus-visible{outline:3px solid #f4c542;outline-offset:2px}'
+  +'summary,.check{min-height:48px;display:flex;align-items:center;cursor:pointer}'
+  +'.mini,footer a{min-height:48px;display:inline-flex;align-items:center;padding:6px 12px}'
+  +'input[type=checkbox]{width:28px;height:28px;flex:none}'
+  +'#pular{position:absolute;left:-9999px}#pular:focus{left:8px;top:8px;z-index:9;background:#f4c542;color:#17243d;padding:12px;border-radius:10px;font-weight:800}'
+  +'@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}';
+ doc.head.append(st);
+ const skip=doc.createElement('a');skip.id='pular';skip.href='#traduzir';
+ skip.textContent=(doc.documentElement.lang||'pt').startsWith('en')?'Skip to Translate':'Pular pro Traduzir';
+ doc.body.prepend(skip);
+ doc.querySelector('main')?.setAttribute('aria-label','Tradutor');
+ doc.getElementById('barra')?.setAttribute('aria-label','Progresso / Progress');
+}
