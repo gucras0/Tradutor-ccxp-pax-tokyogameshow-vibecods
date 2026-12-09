@@ -1,8 +1,8 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.5';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.5';
+import { createZip } from './zip.js?v=1.1.6';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.6';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -74,6 +74,7 @@ export function exportMarkdownDoc(doc) {
       else if (block.type === 'box') out.push(...String(block.text).split('\n').map(l => `> ${l}`), '');
       else out.push(block.text, '');
     }
+    for (const note of page.footerNotes || []) out.push(note, '');
   });
   return out.join('\n').trim() + '\n';
 }
@@ -99,7 +100,7 @@ export function exportHtml(doc, { language = 'pt-BR' } = {}) {
   const pages = doc.pages.map((page, i) => {
     const images = (page.images || []).filter(img => img.bytes)
       .map(img => `<img alt="Arte da página ${page.number ?? i + 1}" src="data:image/${img.format === 'png' ? 'png' : 'jpeg'};base64,${bytesToBase64(img.bytes)}">`).join('\n');
-    return `<section class="pagina" id="pagina-${page.number ?? i + 1}">\n${images}\n${page.blocks.map(b => blockHtml(b)).join('\n')}\n</section>`;
+    return `<section class="pagina" id="pagina-${page.number ?? i + 1}">\n${images}\n${page.blocks.map(b => blockHtml(b)).join('\n')}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}\n</section>`;
   }).join('\n');
   return `<!doctype html>\n<html lang="${escapeXml(language)}" dir="${dirOf(language)}">\n<head>\n<meta charset="utf-8">\n` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${escapeXml(doc.title || 'Livro traduzido')}</title>\n` +
@@ -161,6 +162,7 @@ export function exportDocx(doc) {
       else if (block.type === 'list') listItems(block).forEach(item => body.push(docxParagraph(item, 'ListBullet')));
       else body.push(docxParagraph(block.text));
     }
+    for (const note of page.footerNotes || []) body.push(docxParagraph(note));
     body.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
   }
   const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n` +
@@ -208,7 +210,7 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
       return html;
     }).join('\n');
     const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
-      `<head><title>Página ${page.number ?? i + 1}</title></head><body>${images}${blocks}</body></html>`;
+      `<head><title>Página ${page.number ?? i + 1}</title></head><body>${images}${blocks}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}</body></html>`;
     files.push({ name: `OEBPS/${pageName}`, data: content });
     manifest.push(`<item id="pagina-${i + 1}" href="${pageName}" media-type="application/xhtml+xml"/>`);
     spine.push(`<itemref idref="pagina-${i + 1}"/>`);
@@ -268,7 +270,7 @@ function mobiHtml(doc) {
   const pages = doc.pages.map((page, i) => {
     const imgs = (page.images || []).filter(img => img.bytes?.length)
       .map(() => `<p><img recindex="${String(++imageIndex).padStart(5, '0')}"/></p>`).join('\n');
-    return (i ? '<mbp:pagebreak/>' : '') + imgs + page.blocks.map(b => blockHtml(b)).join('\n');
+    return (i ? '<mbp:pagebreak/>' : '') + imgs + page.blocks.map(b => blockHtml(b)).join('\n') + (page.footerNotes || []).map(n => `<p>${inlineHtml(n)}</p>`).join('');
   }).join('\n');
   return `<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">` +
     `<title>${escapeXml(doc.title || 'Livro traduzido')}</title></head><body>` +
@@ -323,7 +325,11 @@ export function palmdocCompress(block) {
 export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   const encoder = new TextEncoder();
   const title = String(doc.title || 'Livro traduzido');
-  const text = encoder.encode(mobiHtml(doc));
+  // Encode por página e concatena bytes: não guarda string do livro
+  // inteiro + cópia em bytes ao mesmo tempo (RAM no Android).
+  const chunks = mobiHtml(doc).split(/(?=<mbp:pagebreak\/>)/).map(c => encoder.encode(c));
+  const text = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  let off = 0; for (const c of chunks) { text.set(c, off); off += c.length; }
   const RECORD_SIZE = 4096;
   const textRecords = [];
   for (let i = 0; i < text.length; i += RECORD_SIZE) {

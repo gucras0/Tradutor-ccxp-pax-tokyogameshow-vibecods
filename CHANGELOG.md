@@ -1,3 +1,8 @@
+## 1.1.6 — 08/12/2026
+
+- **Estudo em fases + métricas:** pré-estudo local de candidatos a termo, nota [N. do T.] aprendida pras partes seguintes, métricas do episódio no relatório; footerNotes em todos os formatos.
+- EN: 1.1.6 — local candidate-term pre-study, translator-note learning across parts, episode metrics, footerNotes in every format.
+
 ## 1.1.5 — 08/12/2026
 
 - **Nota de termo sem equivalente + EPUB sem caractere de controle:** termo sem equivalente consagrado (ex.: fumble) sai com nota curta identificada inline `[N. do T.: ...]`, sem inventar tradução nem deixar em inglês calado; caractere de controle do PDF não quebra mais EPUB/DOCX. Computação quântica conferida e estacionada no roadmap: no navegador é só simulador clássico, sem ganho medido pra tradução.

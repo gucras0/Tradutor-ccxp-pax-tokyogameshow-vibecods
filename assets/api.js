@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.5';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.5';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.5';
-import { exportDocument } from './exportar.js?v=1.1.5';
-import { splitChapters } from './audiolivro.js?v=1.1.5';
-import { AI_PROVIDERS } from './providers.js?v=1.1.5';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.5';
-import { srdSearchLinks } from './srd.js?v=1.1.5';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.5';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.6';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.6';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.6';
+import { exportDocument } from './exportar.js?v=1.1.6';
+import { splitChapters } from './audiolivro.js?v=1.1.6';
+import { AI_PROVIDERS } from './providers.js?v=1.1.6';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.6';
+import { srdSearchLinks } from './srd.js?v=1.1.6';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.6';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -206,6 +206,44 @@ export function makeParts(pages = [], pagesPerPart) {
   return parts;
 }
 
+
+// Pré-estudo local (custo zero, sem chamada): candidatos a termo de
+// regra fora do glossário — negrito/itálico do original e nome
+// capitalizado repetido. Candidato não é termo travado: só avisa o
+// prompt/relatório pra não inventar nem deixar calado (fumble).
+export function candidateTerms(pages = [], glossary = []) {
+  const known = new Set(normalizeGlossary(glossary).flatMap(t => [t.original.toLowerCase(), t.translation.toLowerCase()]));
+  const counts = new Map();
+  const add = (term, weight = 1) => {
+    const clean = String(term || '').trim().replace(/\s+/g, ' ');
+    if (clean.length < 3 || clean.length > 40 || known.has(clean.toLowerCase())) return;
+    if (/^(the|and|chapter|page|pagina|página|capitulo|capítulo|table|tabela|figure|figura|appendix|apendice|apêndice|introduction|introducao|introdução|contents|sumario|sumário)$/i.test(clean)) return;
+    if (new Set(clean.toLowerCase().split(' ')).size === 1 && clean.includes(' ')) return;
+    counts.set(clean, (counts.get(clean) || 0) + weight);
+  };
+  for (const page of pages || []) {
+    const text = String(page || '');
+    for (const m of text.matchAll(/\*\*([^*]{3,40})\*\*|\*([^*]{3,40})\*/g)) add(m[1] || m[2], 2);
+    for (const m of text.matchAll(/\b([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,}){0,2})\b/g)) { add(m[1]); add(m[1].split(' ')[0]); }
+  }
+  return [...counts].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 80)
+    .map(([term, count]) => ({ term, count }));
+}
+// Termo que já ganhou nota [N. do T.] numa parte pronta: as partes
+// seguintes aprendem (skill library do livro) e não repetem a nota
+// nem inventam tradução pro mesmo termo.
+export function noteTermsFromTranslation(translation = '') {
+  const terms = [];
+  for (const m of String(translation).matchAll(/([\p{L}][\p{L}\p{N}'-]*(?:\s+[\p{L}][\p{L}\p{N}'-]*){0,2})\s*\[N\. do T\.:/gu)) {
+    const words = m[1].split(/\s+/);
+    let tail = words.length;
+    while (tail > 1 && /^[A-ZÀ-Þ]/.test(words[tail - 1]) && /^[A-ZÀ-Þ]/.test(words[tail - 2])) tail--;
+    const term = words.slice(tail - 1).join(' ');
+    if (!terms.includes(term)) terms.push(term);
+  }
+  return terms;
+}
+
 export function buildPrompt(part, glossary = [], options = {}) {
   // Só termo presente no trecho vai no prompt (filtro, como no
   // mangá): glossário inteiro em toda parte gastava a chave à toa.
@@ -221,7 +259,11 @@ export function buildPrompt(part, glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
     (term.source ? ` [fonte: ${term.source}]` : '')
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
-  return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé. Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${part.source}`;
+  const noted = (options.noteTerms || []).filter(t => containsTerm(source, t));
+  const candidates = (options.candidateTerms || []).map(c => c.term || c).filter(t => containsTerm(source, t) && !noted.includes(t));
+  const extra = (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
+    (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
+  return `Traduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}, sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé.${extra} Mantenha os marcadores <!-- página N --> exatamente onde estão.${/<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : ''} Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Responda só com a tradução em Markdown.\n\nGlossário deste trecho:\n${glossaryText}\n\nTrecho:\n${part.source}`;
 }
 
 // Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
@@ -334,8 +376,10 @@ export function exportReport(project) {
     ? `\nOCR (conferir): ${project.ocrPages.length} ${project.ocrPages.length === 1 ? 'página escaneada reconhecida' : 'páginas escaneadas reconhecidas'} (${project.ocrPages.map(o => `p. ${o.page}${o.confidence != null ? `, ${Math.round(o.confidence)}%` : ''}`).join('; ')}). Texto de OCR erra: confira contra a imagem.${project.ocrFailed?.length ? ` Sem texto reconhecido: p. ${project.ocrFailed.join(', p. ')}.` : ''}\n`
     : '';
   const prov = segmentProvenance((project.parts || []).filter(p => p.translation).map(p => ({ origin: p.origin || 'mt' })));
+  const m = project.metrics;
+  const metricsLine = m ? `Episódio: ${m.firstPassOk}/${m.attempted} partes aprovadas de primeira (${m.firstPassRate}%), ${m.repairCalls} chamada(s) de reparo, ${m.attemptsPerPart} tentativa(s)/parte, ${Math.round(m.wallMs / 1000)}s${m.candidateTerms?.length ? `; candidatos a termo sem glossário: ${m.candidateTerms.slice(0, 20).map(c => c.term).join(', ')}` : ''}.\n` : '';
   const provLine = `Procedência: ${Object.entries(prov.counts).map(([k, v]) => `${k} ${v}`).join(' · ') || 'sem tradução'}${prov.pendingReview ? ` — ${prov.pendingReview} parte(s) de máquina aguardando revisão de falante` : ''}.\n`;
-  return `# Relatório de tradução\n\nPDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n${provLine}${ocr}\n` +
+  return `# Relatório de tradução\n\nPDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n${provLine}${metricsLine}${ocr}\n` +
     project.parts.map((part, i) =>
       `## Parte ${i + 1} · páginas ${part.start}–${part.end}\nStatus: ${part.status}\n\n${part.report || 'Sem conferência.'}`
     ).join('\n\n') + '\n\n' + correctionsReport(project.concordanceCorrections || []) + '\n';
@@ -1473,6 +1517,10 @@ export async function automateTranslation(project, options = {}) {
   // options.translationCache (Map) estende a memória entre arquivos
   // e línguas da mesma sessão, chaveado por língua+trecho.
   const repeated = options.translationCache || new Map();
+  const startedAt = Date.now();
+  const candidates = candidateTerms(project.pages?.length ? project.pages : parts.map(p => p.source), project.glossary || []);
+  const noteTerms = new Set(parts.flatMap(p => noteTermsFromTranslation(p.translation || '')));
+  let firstPassOk = 0, attempted = 0;
   let cursor = 0, failure = null; const failures = [];
   const worker = async (workerId = 0) => {
     const ownKey = keyPool.length
@@ -1488,7 +1536,7 @@ export async function automateTranslation(project, options = {}) {
         // de novo, em vez de parar o livro inteiro. 429 com chave de
         // reserva (options.alternate) gira pra ela uma vez.
         const translateChunk = async (source, depth = 0) => {
-          const prompt = buildPrompt({ ...part, source }, project.glossary || [], options);
+          const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await translateWithProvider(providerCallOptions({ ...options,
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }) }, ownKey, prompt)); }
           catch (error) {
@@ -1511,6 +1559,8 @@ export async function automateTranslation(project, options = {}) {
           translation = await p; }
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
         const saved = setTranslation(project, index, translation);
+        attempted++; if (saved.qa.ok) firstPassOk++;
+        for (const t of noteTermsFromTranslation(translation)) noteTerms.add(t);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
         options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
       } catch (error) {
@@ -1529,7 +1579,14 @@ export async function automateTranslation(project, options = {}) {
     throw error;
   }
   const loop = await verifyFixLoop(project, options);
-  return { results, loop, automation: automateProject(project) };
+  const metrics = { attempted, firstPassOk,
+    firstPassRate: attempted ? Math.round(firstPassOk / attempted * 100) : 100,
+    repairCalls: loop.aiCalls || 0,
+    attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
+    wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
+    candidateTerms: candidates, noteTerms: [...noteTerms] };
+  project.metrics = metrics;
+  return { results, loop, metrics, automation: automateProject(project) };
 }
 
 
@@ -1869,7 +1926,7 @@ export function installPostMessageApi({ targetOrigin = '*' } = {}) {
 if (typeof window !== 'undefined') {
   window.TradutorLivrosRPG = {
     API_NAME, API_VERSION, parseGlossary, normalizeGlossary, makeParts,
-    buildPrompt, qaTranslation, createProject, setTranslation,
+    buildPrompt, candidateTerms, noteTermsFromTranslation, qaTranslation, createProject, setTranslation,
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,

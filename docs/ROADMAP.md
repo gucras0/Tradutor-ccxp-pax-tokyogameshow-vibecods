@@ -1,3 +1,9 @@
+## Versão 1.1.6 (08/12/2026) — estudo em fases e métricas
+
+- [x] **1.1.6:** pré-estudo local de candidatos, nota aprendida entre partes, métricas do episódio, footerNotes em todos os formatos. / Local pre-study, note learning, episode metrics, footerNotes everywhere.
+- [ ] Ablação antes/depois: ligar/desligar pré-estudo e nota aprendida medindo aprovadas de primeira e reparos em livro real. / Ablation experiment on a real book.
+- [ ] RAM exportHtml: streaming de verdade só se campo mostrar queda (hoje string única por desenho do formato). / True HTML streaming only if field shows a crash.
+
 ## Versão 1.1.5 (08/12/2026) — nota de termo, controle XML e quântica estacionada
 
 - [x] **1.1.5:** nota `[N. do T.: ...]` pra termo sem equivalente; EPUB/DOCX sem caractere de controle inválido em XML. / Translator's note for no-equivalent terms; XML-invalid control chars stripped.

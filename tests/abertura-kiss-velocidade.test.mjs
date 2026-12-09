@@ -56,7 +56,7 @@ const prompt = api.buildPrompt({ source: '<!-- página 1 -->\nThe Seasoned hero.
   [{ original: 'Seasoned', translation: 'Experiente', forbidden: ['Calejado'], source: 'SWADE' },
    { original: 'Ausente', translation: 'Nunca', forbidden: [], source: 'x' }]);
 assert.ok(prompt.includes('Experiente') && !prompt.includes('Nunca'), 'prompt só com termo do trecho');
-assert.ok(prompt.length < 850, // 1.1.5: nota [N. do T.] de termo sem equivalente
+assert.ok(prompt.length < 850, // 1.1.6: nota [N. do T.] de termo sem equivalente
    `prompt enxuto: ${prompt.length} caracteres`);
 
 // Verify-fix: problema só de relatório (fuzzy) não gasta chamada.
