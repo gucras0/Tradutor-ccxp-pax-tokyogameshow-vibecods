@@ -1,3 +1,6 @@
+## Versão 1.1.33 (09/12/2026) — campo Chronicles/Mundo
+- [x] **1.1.33:** monolíngue sem par não descarta (definição fica, sem inventar), aviso scan por arquivo no idioma da UI, terminal multilinha traduz. / Monolingual terms kept with definition, per-file scan warning in UI language, multiline log translation.
+
 ## Versão 1.1.32 (09/12/2026) — revisão Q-030..Q-031
 - [x] **1.1.32:** erro inline SSE mostra mensagem real (status gira reserva), reasoning `openai/o3*`/`openai/gpt-5*` sem temperature. / External review fixes Q-030..Q-031.
 - [ ] Campo Android/navegador: PDF >16 KB, F5+Retomar+do-zero, chave OpenAI-compatível/OpenRouter real — não validado sem reteste. / Field pending.

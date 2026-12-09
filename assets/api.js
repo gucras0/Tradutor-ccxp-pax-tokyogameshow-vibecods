@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.32';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.32';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.32';
-import { exportDocument } from './exportar.js?v=1.1.32';
-import { splitChapters } from './audiolivro.js?v=1.1.32';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.32';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.33';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.33';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.33';
+import { exportDocument } from './exportar.js?v=1.1.33';
+import { splitChapters } from './audiolivro.js?v=1.1.33';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.33';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.32';
-import { srdSearchLinks } from './srd.js?v=1.1.32';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.32';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.33';
+import { srdSearchLinks } from './srd.js?v=1.1.33';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.33';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -185,9 +185,10 @@ export function normalizeGlossary(glossary = []) {
     translation: String(term.translation || ''),
     forbidden: Array.isArray(term.forbidden) ? term.forbidden.map(String) : [],
     source: String(term.source || ''),
+    definition: String(term.definition || ''),
     gender: String(term.gender || '').toLowerCase(),
     sourceType: String(term.sourceType || '').toLowerCase()
-  })).map(clean).filter(term => term.original && term.translation);
+  })).map(clean).filter(term => term.original && (term.translation || term.definition)); // monolíngue fica
 }
 
 // Parte pelo tamanho do texto, não por páginas fixas: página rala
@@ -586,8 +587,9 @@ export function buildPrompt(part, glossary = [], options = {}) {
     // Ordem determinística: mesmo conjunto de termos = mesmo texto,
     // glossário reordenado não quebra o cache de prefixo à toa.
     .sort((a, b) => a.original < b.original ? -1 : a.original > b.original ? 1 : 0);
-  const glossaryText = terms.map(term =>
-    `- ${cleanPromptField(term.original)} = ${cleanPromptField(term.translation)}` +
+  const glossaryText = terms.map(term => (term.translation
+    ? `- ${cleanPromptField(term.original)} = ${cleanPromptField(term.translation)}`
+    : `- ${cleanPromptField(term.original)} = (sem equivalente na carga; definição da carga: “${cleanPromptField(term.definition)}”) — não invente tradução consagrada; na 1ª vez, nota [N. do T.: explicação curta a partir da definição], depois só o termo original`) +
     (term.forbidden.length ? ` (proibido: ${term.forbidden.map(cleanPromptField).join(', ')})` : '') +
     (term.source ? ` [fonte: ${cleanPromptField(term.source)}]` : '')
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
@@ -665,6 +667,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
   if (/\[sic\]/i.test(source) && !/\[sic\]/i.test(translation))
     issues.push('[sic] do original sumiu: erro do original se mantém marcado, não se corrige calado.');
   for (const term of terms) {
+    if (!term.translation) continue; // monolíngue: QA não exige tradução que a carga não deu
     for (const forbidden of term.forbidden) {
       // Proibido dentro da tradução certa ("Espada" em "Espada Longa")
       // não é erro; só conta ocorrência fora dela, como palavra inteira.
@@ -1265,6 +1268,7 @@ export function findRejectedVariants(projectOrText, glossary = []) {
   const terms = normalizeGlossary(glossary.length ? glossary : projectOrText.glossary || []);
   const findings = [];
   for (const term of terms) {
+    if (!term.translation) continue; // monolíngue: QA não exige tradução que a carga não deu
     for (const forbidden of term.forbidden) {
       let outside = text;
       if (containsTerm(term.translation, forbidden)) {

@@ -76,8 +76,8 @@ const pt = proseRun('regras-pt.pdf',
   'dano agravado: Um ferimento grave marcado na última caixa de saúde.\n');
 const merged = basico.mergeGlossaries([en, pt]);
 assert.deepEqual(merged.map(t => [t.original, t.translation]),
-  [['Vampire', 'Vampiro'], ['moonpool', 'piscina lunar']],
-  'PT×EN alinhados pela definição (cognatos), sem par inventado no empate/sem certeza');
+  [['Vampire', 'Vampiro'], ['moonpool', 'piscina lunar'], ['aggravated', ''], ['dano agravado', '']],
+  'PT×EN alinhados pela definição; sem par fica monolíngue com definição, sem inventar (campo Chronicles 1.1.33)');
 // Prosa comum fora de seção não vira entrada de glossário.
 assert.deepEqual(proseRun('livro.pdf', 'Nota: isto é só uma observação longa do texto corrido.\n'), []);
 console.log('carga: glossário em prosa (termo: definição / term — definition) OK');

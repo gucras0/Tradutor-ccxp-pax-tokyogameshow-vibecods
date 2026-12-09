@@ -1,4 +1,4 @@
-// Revisão externa Q-030..Q-031 (1.1.32)
+// Revisão externa Q-030..Q-031 (1.1.33)
 import assert from 'node:assert/strict';
 import { sseDelta, readSseStream, translateWithProvider as twp } from '../assets/api.js';
 

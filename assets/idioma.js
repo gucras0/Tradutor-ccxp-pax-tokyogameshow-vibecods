@@ -160,7 +160,13 @@ export function translateDom(root,ptMap){
   const trimmed=original.trim();
   if(!trimmed)continue;
   const translated=translateText(trimmed,ptMap);
-  node.nodeValue=translated?original.replace(trimmed,translated):original;
+  if(translated){node.nodeValue=original.replace(trimmed,translated);continue;}
+  // Terminal multilinha (etapa EN + log PT no campo): traduz linha
+  // a linha, preservando o prefixo '> ' de cada linha do log.
+  if(original.includes('\n'))node.nodeValue=original.split('\n').map(line=>{
+   const m=line.match(/^(\s*>\s*)(.*)$/);const body=m?m[2]:line;
+   const t=translateText(body.trim(),ptMap);
+   return t?(m?m[1]:'')+t:line;}).join('\n');
  }
  for(const el of root.querySelectorAll?.('[placeholder],[title],[aria-label],[alt]')||[]){
   if(el.closest?.('.notranslate,[translate="no"],pre,code,textarea'))continue;
@@ -252,7 +258,7 @@ export async function applyBasicI18n(doc = document) {
   let ptMap = {};
   const apply = async code => {
     const [src, dict] = await Promise.all([
-      loadSourceLabels({ version: '1.1.32' }), loadDictionary(code, { version: '1.1.32' })]);
+      loadSourceLabels({ version: '1.1.33' }), loadDictionary(code, { version: '1.1.33' })]);
     ptMap = {}; for (const [k, pt] of Object.entries(src)) if (dict[k]) ptMap[pt] = dict[k];
     doc.documentElement.lang = code;
     doc.documentElement.dir = isRtlCode(code) ? 'rtl' : 'ltr';
