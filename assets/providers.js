@@ -4,30 +4,30 @@
 // vai no corpo. Modelo novo que rejeita temperature (família o/gpt-5)
 // ou endpoint custom desconhecido não recebe campo que pode recusar.
 export const AI_PROVIDERS = {
-  gemini: { name: 'Google Gemini', chatUrl: 'https://gemini.google.com/app', api: 'gemini', defaultModel: 'gemini-3.5-flash-lite' },
-  claude: { name: 'Claude', chatUrl: 'https://claude.ai/new', api: 'anthropic', defaultModel: 'claude-sonnet-4-5', maxTokens: 8192 },
-  chatgpt: { name: 'ChatGPT / OpenAI', chatUrl: 'https://chatgpt.com/', api: 'openai-compatible', endpoint: 'https://api.openai.com/v1/chat/completions', defaultModel: 'gpt-4.1-mini', temperature: 0.2 },
-  openrouter: { name: 'OpenRouter', chatUrl: 'https://openrouter.ai/chat', api: 'openai-compatible', endpoint: 'https://openrouter.ai/api/v1/chat/completions', defaultModel: 'openai/gpt-4.1-mini', temperature: 0.2 },
-  deepseek: { name: 'DeepSeek', chatUrl: 'https://chat.deepseek.com/', api: 'openai-compatible', endpoint: 'https://api.deepseek.com/chat/completions', defaultModel: 'deepseek-chat', temperature: 0.2 },
-  mistral: { name: 'Mistral', chatUrl: 'https://chat.mistral.ai/chat', api: 'openai-compatible', endpoint: 'https://api.mistral.ai/v1/chat/completions', defaultModel: 'mistral-small-latest', temperature: 0.2 },
-  groq: { name: 'Groq', chatUrl: 'https://console.groq.com/playground', api: 'openai-compatible', endpoint: 'https://api.groq.com/openai/v1/chat/completions', defaultModel: 'llama-3.3-70b-versatile', temperature: 0.2 },
-  xai: { name: 'xAI / Grok', chatUrl: 'https://grok.com/', api: 'openai-compatible', endpoint: 'https://api.x.ai/v1/chat/completions', defaultModel: 'grok-4', temperature: 0.2 },
-  azure: { name: 'Azure OpenAI (Microsoft)', chatUrl: 'https://oai.azure.com/', api: 'openai-compatible', endpoint: '', defaultModel: '', authHeader: 'api-key', temperature: 0.2 },
-  bedrock: { name: 'Amazon Bedrock (AWS)', chatUrl: 'https://console.aws.amazon.com/bedrock/', api: 'openai-compatible', endpoint: 'https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/chat/completions', defaultModel: 'openai.gpt-oss-120b-1:0', temperature: 0.2 },
-  vertex: { name: 'Google Vertex AI', chatUrl: 'https://console.cloud.google.com/vertex-ai', api: 'openai-compatible', endpoint: '', defaultModel: 'google/gemini-2.5-flash', temperature: 0.2 },
-  oracle: { name: 'Oracle Cloud Generative AI', chatUrl: 'https://cloud.oracle.com/', api: 'openai-compatible', endpoint: 'https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/20231130/actions/v1/chat/completions', defaultModel: 'meta.llama-3.3-70b-instruct', temperature: 0.2 },
-  qwen: { name: 'Qwen / Bailian (Alibaba)', chatUrl: 'https://modelstudio.console.alibabacloud.com/', api: 'openai-compatible', endpoint: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', defaultModel: 'qwen-plus', temperature: 0.2 },
-  kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' },
-  watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true, projectLabel: 'Project ID do IBM Watson (watsonx.ai)', temperature: 0.2, maxTokens: 8192 },
-  nvidia: { name: 'NVIDIA', chatUrl: 'https://build.nvidia.com/', api: 'openai-compatible', endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions', defaultModel: 'meta/llama-3.3-70b-instruct', temperature: 0.2, maxTokens: 8192 },
-  cerebras: { name: 'Cerebras', chatUrl: 'https://cloud.cerebras.ai/', api: 'openai-compatible', endpoint: 'https://api.cerebras.ai/v1/chat/completions', defaultModel: 'llama-3.3-70b', temperature: 0.2 },
-  sambanova: { name: 'SambaNova', chatUrl: 'https://cloud.sambanova.ai/', api: 'openai-compatible', endpoint: 'https://api.sambanova.ai/v1/chat/completions', defaultModel: 'Meta-Llama-3.3-70B-Instruct', temperature: 0.2 },
-  github: { name: 'GitHub Models', chatUrl: 'https://github.com/marketplace/models', api: 'openai-compatible', endpoint: 'https://models.github.ai/inference/chat/completions', defaultModel: 'openai/gpt-4.1-mini', temperature: 0.2 },
-  cloudflare: { name: 'Cloudflare Workers AI', chatUrl: 'https://dash.cloudflare.com/', api: 'openai-compatible', endpoint: 'https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1/chat/completions', defaultModel: '@cf/meta/llama-3.1-8b-instruct', needsProjectId: true, projectLabel: 'Account ID da Cloudflare', temperature: 0.2 },
-  huggingface: { name: 'Hugging Face', chatUrl: 'https://huggingface.co/chat/', api: 'openai-compatible', endpoint: 'https://router.huggingface.co/v1/chat/completions', defaultModel: 'meta-llama/Llama-3.3-70B-Instruct', temperature: 0.2 },
-  muse: { name: 'Muse', chatUrl: 'https://muse.ai/', api: null, defaultModel: '' },
-  ollama: { name: 'Ollama (local, sem chave)', chatUrl: 'https://ollama.com/', api: 'openai-compatible', endpoint: 'http://localhost:11434/v1/chat/completions', defaultModel: 'llama3.1', temperature: 0.2, noKey: true },
-  custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' }
+  gemini: { name: 'Google Gemini', chatUrl: 'https://gemini.google.com/app', api: 'gemini', defaultModel: 'gemini-3.5-flash-lite' , tier: 'fast', supportsSystemPrompt: true },
+  claude: { name: 'Claude', chatUrl: 'https://claude.ai/new', api: 'anthropic', defaultModel: 'claude-sonnet-4-5', maxTokens: 8192 , tier: 'strong', supportsSystemPrompt: true },
+  chatgpt: { name: 'ChatGPT / OpenAI', chatUrl: 'https://chatgpt.com/', api: 'openai-compatible', endpoint: 'https://api.openai.com/v1/chat/completions', defaultModel: 'gpt-4.1-mini', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  openrouter: { name: 'OpenRouter', chatUrl: 'https://openrouter.ai/chat', api: 'openai-compatible', endpoint: 'https://openrouter.ai/api/v1/chat/completions', defaultModel: 'openai/gpt-4.1-mini', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  deepseek: { name: 'DeepSeek', chatUrl: 'https://chat.deepseek.com/', api: 'openai-compatible', endpoint: 'https://api.deepseek.com/chat/completions', defaultModel: 'deepseek-chat', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  mistral: { name: 'Mistral', chatUrl: 'https://chat.mistral.ai/chat', api: 'openai-compatible', endpoint: 'https://api.mistral.ai/v1/chat/completions', defaultModel: 'mistral-small-latest', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  groq: { name: 'Groq', chatUrl: 'https://console.groq.com/playground', api: 'openai-compatible', endpoint: 'https://api.groq.com/openai/v1/chat/completions', defaultModel: 'llama-3.3-70b-versatile', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  xai: { name: 'xAI / Grok', chatUrl: 'https://grok.com/', api: 'openai-compatible', endpoint: 'https://api.x.ai/v1/chat/completions', defaultModel: 'grok-4', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  azure: { name: 'Azure OpenAI (Microsoft)', chatUrl: 'https://oai.azure.com/', api: 'openai-compatible', endpoint: '', defaultModel: '', authHeader: 'api-key', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  bedrock: { name: 'Amazon Bedrock (AWS)', chatUrl: 'https://console.aws.amazon.com/bedrock/', api: 'openai-compatible', endpoint: 'https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1/chat/completions', defaultModel: 'openai.gpt-oss-120b-1:0', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  vertex: { name: 'Google Vertex AI', chatUrl: 'https://console.cloud.google.com/vertex-ai', api: 'openai-compatible', endpoint: '', defaultModel: 'google/gemini-2.5-flash', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  oracle: { name: 'Oracle Cloud Generative AI', chatUrl: 'https://cloud.oracle.com/', api: 'openai-compatible', endpoint: 'https://inference.generativeai.us-chicago-1.oci.oraclecloud.com/20231130/actions/v1/chat/completions', defaultModel: 'meta.llama-3.3-70b-instruct', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  qwen: { name: 'Qwen / Bailian (Alibaba)', chatUrl: 'https://modelstudio.console.alibabacloud.com/', api: 'openai-compatible', endpoint: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions', defaultModel: 'qwen-plus', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' , tier: 'raw', supportsSystemPrompt: false },
+  watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true, projectLabel: 'Project ID do IBM Watson (watsonx.ai)', temperature: 0.2, maxTokens: 8192 , tier: 'strong', supportsSystemPrompt: true },
+  nvidia: { name: 'NVIDIA', chatUrl: 'https://build.nvidia.com/', api: 'openai-compatible', endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions', defaultModel: 'meta/llama-3.3-70b-instruct', temperature: 0.2, maxTokens: 8192 , tier: 'strong', supportsSystemPrompt: true },
+  cerebras: { name: 'Cerebras', chatUrl: 'https://cloud.cerebras.ai/', api: 'openai-compatible', endpoint: 'https://api.cerebras.ai/v1/chat/completions', defaultModel: 'llama-3.3-70b', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  sambanova: { name: 'SambaNova', chatUrl: 'https://cloud.sambanova.ai/', api: 'openai-compatible', endpoint: 'https://api.sambanova.ai/v1/chat/completions', defaultModel: 'Meta-Llama-3.3-70B-Instruct', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  github: { name: 'GitHub Models', chatUrl: 'https://github.com/marketplace/models', api: 'openai-compatible', endpoint: 'https://models.github.ai/inference/chat/completions', defaultModel: 'openai/gpt-4.1-mini', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
+  cloudflare: { name: 'Cloudflare Workers AI', chatUrl: 'https://dash.cloudflare.com/', api: 'openai-compatible', endpoint: 'https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1/chat/completions', defaultModel: '@cf/meta/llama-3.1-8b-instruct', needsProjectId: true, projectLabel: 'Account ID da Cloudflare', temperature: 0.2, tier: 'fast', supportsSystemPrompt: true },
+  huggingface: { name: 'Hugging Face', chatUrl: 'https://huggingface.co/chat/', api: 'openai-compatible', endpoint: 'https://router.huggingface.co/v1/chat/completions', defaultModel: 'meta-llama/Llama-3.3-70B-Instruct', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  muse: { name: 'Muse', chatUrl: 'https://muse.ai/', api: null, defaultModel: '' , tier: 'raw', supportsSystemPrompt: false },
+  ollama: { name: 'Ollama (local, sem chave)', chatUrl: 'https://ollama.com/', api: 'openai-compatible', endpoint: 'http://localhost:11434/v1/chat/completions', defaultModel: 'llama3.1', temperature: 0.2, noKey: true , tier: 'fast', supportsSystemPrompt: true },
+  custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' , tier: 'strong', supportsSystemPrompt: true }
 };
 
 // Um campo só: a empresa é detectada pelo formato/prefixo da chave.
@@ -61,8 +61,8 @@ export function stripProviderHint(raw=''){
   if(vx){const loc=vx[2].toLowerCase();return{provider:'vertex',key:vx[3].trim(),endpoint:loc==='global'?`https://aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/global/endpoints/openapi/chat/completions`:`https://${loc}-aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/${loc}/endpoints/openapi/chat/completions`};}
   const gw=k.match(/^gateway:(https:\/\/[^|\s]+)\|(.+)$/i);
   if(gw)return{provider:'custom',key:gw[2].trim(),endpoint:gw[1]};
-  const m=k.match(/^(gemini|cerebras|sambanova|github|cloudflare|huggingface|mistral|watson|qwen|bailian|dashscope|alibaba|oci):(.+)$/i);
-  const alias={bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
+  const m=k.match(/^(gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|cloudflare|huggingface|watson|qwen|bailian|dashscope|alibaba|oci|ollama|custom):(.+)$/i);
+  const alias={bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle',openai:'chatgpt'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
 }
 
 // Servidor local colado no campo (Ollama, LM Studio, LAN): a URL é

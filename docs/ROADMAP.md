@@ -1,3 +1,7 @@
+## Versão 1.1.8 (08/12/2026) — conferência providers/pool
+
+- [x] **1.1.8:** prefixo de provedor conhecido, Retry-After no cooldown, chave morta desligada, tier no roteamento. / Known-provider prefixes, Retry-After cooldown, dead-key disable, tier routing.
+
 ## Versão 1.1.7 (08/12/2026) — pool de chaves heterogêneo
 
 - [x] **1.1.7:** checkout dinâmico de chave por latência/falha, roteamento por dificuldade da parte, estatísticas por chave nas métricas. / Latency/failure-aware key checkout, difficulty routing, per-key stats.

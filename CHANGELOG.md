@@ -1,3 +1,8 @@
+## 1.1.8 — 08/12/2026
+
+- **Conferência providers/pool:** prefixo `deepseek:`/`chatgpt:` e qualquer provedor conhecido resolve `sk-` ambíguo; erro 429 carrega Retry-After pro cooldown do pool; chave morta 401/403 gira pra reserva e desliga no pool; tier fast/strong desempata roteamento; nota [N. do T.] dentro do valor do glossário não repete nem trava QA; paralelismo de 1 livro provado em teste. Achados que não existiam na 1.1.7 (normalizeKeyLimit, slice(0,60) cego, google_translate no pool) registrados no diário, sem código fingido.
+- EN: 1.1.8 — known-provider key prefixes resolve ambiguous sk-; 429 Retry-After reaches pool cooldown; dead 401/403 keys rotate to reserve and disable; fast/strong tier tie-breaks routing.
+
 ## 1.1.7 — 08/12/2026
 
 - **Pool de chaves heterogêneo:** parte puxa a chave ociosa mais rápida/sem falha (work-stealing), parte difícil prefere chave sem falha; sem hedged request duplicando custo.

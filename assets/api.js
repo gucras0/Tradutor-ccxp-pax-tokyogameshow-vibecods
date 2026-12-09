@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.7';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.7';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.7';
-import { exportDocument } from './exportar.js?v=1.1.7';
-import { splitChapters } from './audiolivro.js?v=1.1.7';
-import { AI_PROVIDERS } from './providers.js?v=1.1.7';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.7';
-import { srdSearchLinks } from './srd.js?v=1.1.7';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.7';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.8';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.8';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.8';
+import { exportDocument } from './exportar.js?v=1.1.8';
+import { splitChapters } from './audiolivro.js?v=1.1.8';
+import { AI_PROVIDERS } from './providers.js?v=1.1.8';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.8';
+import { srdSearchLinks } from './srd.js?v=1.1.8';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.8';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -154,7 +154,12 @@ export function glossaryTermsFromReference(text = '', filename = '') {
 }
 
 export function normalizeGlossary(glossary = []) {
-  if (typeof glossary === 'string') return parseGlossary(glossary);
+  // Nota dentro do valor do glossário (fumble = "fumble [N. do T.:
+  // falha crítica]") repetia a nota em toda parte e o QA exigia a
+  // nota sempre. Valor limpo = termo; nota é só na 1ª vez do livro
+  // (prompt + noteTerms aprendidos cuidam disso).
+  const clean = t => ({ ...t, translation: String(t.translation || '').replace(/\s*\[N\. do T\.:[^\]]*\]/g, '').trim() });
+  if (typeof glossary === 'string') return parseGlossary(glossary).map(clean);
   if (!Array.isArray(glossary)) throw new TypeError('glossary deve ser texto CSV/Markdown ou uma lista de termos.');
   return glossary.map(term => ({
     original: String(term.original || ''),
@@ -163,7 +168,7 @@ export function normalizeGlossary(glossary = []) {
     source: String(term.source || ''),
     gender: String(term.gender || '').toLowerCase(),
     sourceType: String(term.sourceType || '').toLowerCase()
-  })).filter(term => term.original && term.translation);
+  })).map(clean).filter(term => term.original && term.translation);
 }
 
 // Parte pelo tamanho do texto, não por páginas fixas: página rala
@@ -1118,11 +1123,12 @@ function abortableSleep(ms, signal, sleepImpl = sleepDefault) {
     signal.addEventListener('abort', () =>
       reject(providerError('Chamada cancelada.', { code: 'aborted' })), { once: true }))]);
 }
-function providerError(message, { status = 0, code = '', retryable = false } = {}) {
+function providerError(message, { status = 0, code = '', retryable = false, retryAfterMs = 0 } = {}) {
   const error = new Error(message);
   error.status = status;
   error.code = code;
   error.retryable = retryable;
+  error.retryAfterMs = retryAfterMs; // pool usa pra cooldown sem chutar
   return error;
 }
 function retryAfterMs(response) {
@@ -1213,7 +1219,8 @@ export async function translateWithProvider(options = {}) {
   if (reserves.length) {
     try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // com reserva, 429 gira já, sem dormir na mesma chave
     catch (error) {
-      if (error?.code !== 'rate-limit') throw error;
+      if (error?.code !== 'rate-limit' && error?.code !== 'auth') throw error; // chave morta gira pra reserva uma vez, pool desliga a morta
+      options.onKeyFailure?.({ provider: options.provider, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
       const [next, ...remaining] = reserves;
       return translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
         model: next.model, endpoint: next.endpoint, projectId: next.projectId,
@@ -1242,8 +1249,8 @@ export async function translateWithProvider(options = {}) {
   const egress = egressMeta || { restricted, localOnly };
   const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry };
   const fail = async (response, message) => {
-    if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true });
-    throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : 'http' });
+    if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true, retryAfterMs: retryAfterMs(response) });
+    throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : 'http', retryAfterMs: retryAfterMs(response) });
   };
 
   if (config.api === 'gemini') {
@@ -1528,7 +1535,7 @@ export async function automateTranslation(project, options = {}) {
   // (latência média + falhas); parte difícil (tabela/número/termo)
   // prefere chave sem falha, fácil prefere a mais rápida. Sem
   // hedged request por padrão: duplicar chamada dobra custo.
-  const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0 }));
+  const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false }));
   let criticalParts = 0, narrativeParts = 0, hedges = 0;
   const hardPart = src => ((src.match(/\|/g) || []).length >= 4) ||
     ((src.match(/\d/g) || []).length >= 20) ||
@@ -1539,8 +1546,10 @@ export async function automateTranslation(project, options = {}) {
     keyStats.forEach((st, i) => {
       const avg = st.emaMs; // EMA: latência recente pesa mais que média histórica
       const cooling = Math.max(0, st.cooldownUntil - Date.now());
-      const score = (hard ? st.failures * 1e7 + avg : avg + st.failures * 5000)
-        + st.inflight * 1e5 + cooling * 10; // cooldown evita chave em 429, sem travar se todas esfriam
+      const tier = AI_PROVIDERS[keyPool[i]?.provider]?.tier;
+      const tierPenalty = hard ? (tier === 'fast' ? 2000 : 0) : (tier === 'strong' ? 2000 : 0);
+      const score = (st.disabled ? 1e12 : 0) + (hard ? st.failures * 1e7 + avg : avg + st.failures * 5000)
+        + st.inflight * 1e5 + cooling * 10 + tierPenalty; // cooldown evita chave em 429; chave morta (401/403) sai do pool; tier só desempata
       if (score < bestScore) { bestScore = score; best = i; }
     });
     keyStats[best].inflight++;
@@ -1564,7 +1573,10 @@ export async function automateTranslation(project, options = {}) {
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await translateWithProvider(providerCallOptions({ ...options,
-              onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }) }, ownKey, prompt)); }
+              onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
+              onKeyFailure: f => { const i = keyPool.findIndex((e, j) => e.provider === f.provider && !keyStats[j].disabled);
+                if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
+                  keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0))); } } }, ownKey, prompt)); }
           catch (error) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
               return translateWithProvider(providerCallOptions(options, options.alternate, prompt));
@@ -1607,7 +1619,7 @@ export async function automateTranslation(project, options = {}) {
         options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
         } finally { if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; } }
       } catch (error) {
-        if (lease) { const st = keyStats[lease.idx]; st.failures++; st.cooldownUntil = Date.now() + (error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000); }
+        if (lease) { const st = keyStats[lease.idx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else failures.push({ part: index + 1, error });
       }
@@ -1630,7 +1642,7 @@ export async function automateTranslation(project, options = {}) {
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     candidateTerms: candidates, noteTerms: [...noteTerms],
     criticalParts, narrativeParts, hedges,
-    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,calls:st.calls,failures:st.failures,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
+    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,tier:AI_PROVIDERS[keyPool[i]?.provider]?.tier,calls:st.calls,failures:st.failures,disabled:st.disabled,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };
 }

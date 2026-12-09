@@ -1,3 +1,15 @@
+## 1.1.8 — 08/12/2026 — conferência providers/pool achado por achado
+
+**Problema:** IA externa apontou normalizeKeyLimit com ReferenceError, buildPrompt com slice(0,60) cego, callProvider sem signal/erro estruturado, google_translate no pool, sk- ambíguo e falta de tier/supportsSystemPrompt.
+
+**Conferência:** normalizeKeyLimit, PROVIDER_SPECS, callProvider e google_translate como provedor não existem na 1.1.7 (leitura velha/de outro código); buildPrompt já filtra só termo presente no trecho, sem slice; signal/timeout/erro estruturado/Retry-After no retry já existiam. Reais: prefixo `deepseek:`/`chatgpt:` não era aceito pra resolver sk- ambíguo, Retry-After não chegava ao cooldown do pool, chave morta 401/403 não desligava nem girava pra reserva, sem tier pra desempatar roteamento. Extra da mesma rodada: srd.js é só links (sem glossário), mas nota dentro do valor do glossário repetia em toda parte e QA exigia sempre — valor limpo na normalização, nota só na 1ª vez; paralelismo de 1 livro/1 chave já era 4 partes em automateTranslation (correção de campo da página 20), provado com maxInflight em teste, sem reduzir.
+
+**Decisão:** aceitar prefixo de qualquer provedor conhecido, erro carrega retryAfterMs, pool respeita no cooldown (teto 5 min), auth gira pra reserva uma vez e desliga a chave morta, tier fast/strong + supportsSystemPrompt como metadado e desempate (parte crítica prefere strong, narrativa prefere fast). Sem custo extra por padrão.
+
+**Testes:** novo tests/revisao-providers-pool.test.mjs (prefixos, glossário >60 com termo presente, Retry-After 17s no erro, chave 401 desligada e reserva traduzindo); ci-local verde. Limite: tier é pelo provedor/modelo padrão, não mede modelo customizado da pessoa; campo Android pendente.
+
+**EN:** 1.1.8 — external findings checked one by one: three did not exist in 1.1.7; real ones fixed (known-provider prefixes for ambiguous sk-, Retry-After into pool cooldown, dead 401/403 key rotates and disables, fast/strong tier tie-break).
+
 ## 1.1.7 — 08/12/2026 — pool de chaves heterogêneo (work-stealing de verdade)
 
 **Problema:** literatura multi-modelo (Tail at Scale; RouteBalance/Mind the Delay; deriva terminológica entre modelos; cascata cega/herding). Conferido: fila única work-stealing já existia (cursor compartilhado, parte que falha não trava o resto), glossário travado + subglossário por trecho já segura deriva, QA determinístico já é o juiz (sem cascata de reescrita entre modelos), 429 já gira pra reserva sem dormir.
