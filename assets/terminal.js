@@ -9,7 +9,7 @@
 export const termLang = lang =>
   String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
 export const STR = {
-  pt: { translating: 'Traduzindo…', waitingAi: s => `esperando a sua IA há ${s}s`,
+  pt: { translating: 'Traduzindo…', waitingAi: (s, who='') => `esperando ${who || 'a sua IA'} há ${s}s`, preparing: s => `preparando neste aparelho há ${s}s — nenhuma chamada de IA despachada ainda`,
     notStuck: 'Não travou: parte pronta está guardada; parar/fechar retoma daqui.',
     missionWait: 'Modo Missão: nada em disco — baixa o parcial quando der.',
     estimating: 'ETA: estimando — sai depois da 1ª parte pronta',
@@ -20,7 +20,7 @@ export const STR = {
     progress: (pct, d, t) => `${pct}% · partes ${d}/${t}`,
     progressNoParts: pct => `${pct}% · ainda sem partes (lendo o arquivo)`,
     elapsed: s => `já foram ${s}`, spent: (a, b) => `gasto ≈ ${a} · falta ≈ ${b} tokens` },
-  en: { translating: 'Translating…', waitingAi: s => `waiting for your AI for ${s}s`,
+  en: { translating: 'Translating…', waitingAi: (s, who='') => `waiting for ${who || 'your AI'} for ${s}s`, preparing: s => `preparing on this device for ${s}s — no AI call dispatched yet`,
     notStuck: 'Not stuck: finished parts are saved; stop/close resumes from here.',
     missionWait: 'Mission Mode: nothing on disk — download partials when you can.',
     estimating: 'ETA: estimating — appears after the first part finishes',
@@ -52,7 +52,8 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'audit': return `${t} 🔍 ${en ? 'auditing glossary/markers (local first, no key spent)' : 'conferindo glossário/marcadores (local primeiro, sem gastar chave)'}`;
     case 'checkpoint': return `${t} 💾 ${en ? 'checkpoint saved' : 'checkpoint guardado'}: ${d.parts} ${en ? 'part(s) ready' : 'parte(s) pronta(s)'}`;
     case 'wait-limit': return `${t} ⏳ ${en ? 'AI asked to pause' : 'IA pediu pausa'} ~${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'})`;
-    case 'waiting': return `${t} ⏳ ${en ? 'waiting for AI' : 'esperando a IA'} ${d.seconds}s · ${en ? 'bar holds at real work done' : 'barra parada no trabalho real'}`;
+    case 'waiting': return `${t} ⏳ ${en ? 'waiting for' : 'esperando'} ${who || (en ? 'AI' : 'a IA')}${key ? ' · ' + key : ''}${part ? ' · ' + part : ''} ${d.seconds}s · ${en ? 'bar holds at real work done' : 'barra parada no trabalho real'}`;
+    case 'preparing': return `${t} ⏳ ${en ? 'preparing on this device' : 'preparando neste aparelho'} ${d.seconds}s — ${en ? 'no AI call dispatched yet (extracting/pre-study)' : 'nenhuma chamada de IA despachada ainda (extração/pré-estudo)'}`;
     case 'job': return `${t} ▶ ${String(d.label || '').slice(0, 60)}`;
     case 'finish': return `${t} ■ ${en ? 'finished' : 'terminou'}${d.ms != null ? ` (${Math.round(d.ms / 1000)}s)` : ''}`;
     case 'stopped': return `${t} ■ ${en ? 'stopped — finished parts are saved, resume continues' : 'parado — pronto guardado, Retomar continua'}`;
@@ -111,7 +112,7 @@ export function createUnifiedLog({ cap = UNIFIED_LOG_CAP, seed = [],
   const push = (kind, data = {}, ts) => {
     const e = sanitizeLogEntry(kind, data, ts ?? now());
     const last = entries[entries.length - 1];
-    if (e.kind === 'waiting' && last?.kind === 'waiting') entries.pop();
+    if ((e.kind === 'waiting' || e.kind === 'preparing') && last?.kind === e.kind) entries.pop();
     entries.push(e);
     if (entries.length > cap) entries.splice(0, entries.length - cap);
     return e;
@@ -357,8 +358,8 @@ export function stageOf(stage = '', detail = '') {
   if (/conferindo|corrigindo|audit|repair|qa/.test(x)) return 'qa';
   if (/colocando|diagramando|montando|assembl|empacotando|desenhando/.test(x)) return 'montando';
   if (/extraindo|ocr|detectando|lendo os balões|extract/.test(x)) return 'extraindo';
-  if (/traduz|translat|esperando|waiting|carregando o motor|loading/.test(x)) return 'traduzindo';
-  return 'traduzindo';
+  if (/traduzindo|translating|traduzir texto|traduzir legendas|traduzir balões/.test(x)) return 'traduzindo';
+  return 'extraindo'; // 1.1.53: preparo/espera sem despacho não é 'traduzindo'
 }
 // --- DOM: caixa de log hacker ------------------------------------
 export function mountLogBox({ getLang = () => 'pt', buffer = null } = {}) {

@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.52';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.52';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.52';
-import { exportDocument } from './exportar.js?v=1.1.52';
-import { splitChapters } from './audiolivro.js?v=1.1.52';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.52';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.53';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.53';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.53';
+import { exportDocument } from './exportar.js?v=1.1.53';
+import { splitChapters } from './audiolivro.js?v=1.1.53';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.53';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.52';
-import { srdSearchLinks } from './srd.js?v=1.1.52';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.52';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.53';
+import { srdSearchLinks } from './srd.js?v=1.1.53';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.53';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1876,14 +1876,14 @@ export async function translateWithProvider(options = {}) {
   if (options._apiLogged) return translateWithProviderInner(options);
   const started = Date.now();
   const promptChars = String(options.prompt || '').length;
-  // 1.1.52 campo: retry travado 150-180s sem linha de API e sem
+  // 1.1.53 campo: retry travado 150-180s sem linha de API e sem
   // saber qual API/token. Log ANTES do fetch (dispatch), heartbeat
   // a cada 10s por chamada em voo, deadline de 120s sem 1º token
   // (TTFT) que aborta e gira pra reserva, erro no log unificado.
   const meta = { provider: options.provider || 'desconhecida',
     model: options.model || AI_PROVIDERS[options.provider]?.defaultModel || 'desconhecido',
     poolIndex: options.poolIndex ?? (options.apiKey ? 0 : null),
-    part: options.part ?? null, total: options.total ?? null };
+    part: options.part ?? undefined, total: options.total ?? undefined }; // 1.1.53: null apagava parte/total do wrapper
   const emit = (kind, extra = {}) => { try { options.onApiEvent?.({ kind, ...meta, ...extra }); } catch {} };
   const dispatch = attempt => emit('api-dispatch', { attempt,
     chars: promptChars, promptChars, promptTokens: Math.round(promptChars / 4),
@@ -1968,7 +1968,7 @@ async function translateWithProviderInner(options = {}) {
   const reserves = [...(options.alternates || []), ...(options.alternate ? [options.alternate] : [])]
     .filter(a => a?.provider);
   if (reserves.length) {
-    try { return await translateWithProvider({ ...options, _apiLogged: false, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // _apiLogged:false: primária também loga dispatch/heartbeat/deadline (campo 1.1.52) // com reserva, 429 gira já, sem dormir na mesma chave
+    try { return await translateWithProvider({ ...options, _apiLogged: false, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // _apiLogged:false: primária também loga dispatch/heartbeat/deadline (campo 1.1.53) // com reserva, 429 gira já, sem dormir na mesma chave
     catch (error) {
       if (error && typeof error === 'object' && error.failedPoolIndex == null && options.poolIndex != null) error.failedPoolIndex = options.poolIndex; // Q-046
       if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500) && !error?.retryable) throw error; // Q-029: rede/timeout (retryable) também gira pra reserva; com reserva maxRetries=0, sem girar era pior que 1 chave só
@@ -2336,7 +2336,7 @@ export async function verifyFixLoop(project, options = {}) {
       options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length });
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
-      try { fixed = await translateWithProvider({ ...providerCallOptions(options, fixer, prompt), onApiEvent: e => options.onApiEvent?.({ part: item.index + 1, total: project.parts.length, ...e }) }); aiCalls++; }
+      try { fixed = await translateWithProvider({ ...providerCallOptions(options, fixer, prompt), onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; }
       catch (err) { aiCalls++; if (err?.code === 'aborted') { abortErr = err; break; } continue; }
       fixed = unmaskLatex(fixed, part.source || '');
       if (!fixed.trim()) continue;
@@ -2464,7 +2464,7 @@ export async function automateTranslation(project, options = {}) {
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await translateWithProvider({ ...providerCallOptions({ ...options,
-              onApiEvent: e => options.onApiEvent?.({ part: index + 1, total: parts.length, ...e }),
+              onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }),
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;

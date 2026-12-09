@@ -1,3 +1,13 @@
+## 1.1.53 — 09/12/2026 — espera 81s/42s sem linha de despacho
+
+**Problema/pedido (campo, prints 14:51/15:01):** log com etapa/esperando, nenhuma linha de despacho provedor/modelo/chave/parte; etapa presa em [reading reference] com "waiting for your AI".
+**Causa-raiz:** (1) timer de espera do basico contava desde `lastProgressAt` (última etapa: referência lida/diálogo), cobrindo extração do livro/auto-referência/pré-estudo ANTES de `automateTranslation` despachar — espera de IA anunciada sem chamada nenhuma; (2) `stageOf` caía em 'traduzindo' por padrão e tratava waiting/loading como traduzindo; (3) reproduzido no caminho UI: despacho saía com `part:null,total:null` — meta do wrapper com null sobrescrevia parte/total injetados pelo worker (`{part,total,...e}`), linha sem parte.
+**Decisão:** mapa de chamadas em voo no basico (api-dispatch/start entra, done/error/timeout sai; progresso traduzindo também registra); heartbeat/rótulo só diz "esperando <provedor/modelo chave # parte>" com voo, senão "preparando neste aparelho — nenhuma chamada de IA despachada ainda" (log kind preparing, dedupe); etapa desconhecida/preparo = extraindo, traduzindo só explícito; meta sem null (undefined) e wrappers preservam parte/total; etapa de preparo antes da auto-referência. Alternativa descartada: só logar mais cedo — mentiria despacho inexistente.
+**Arquivos:** assets/basico.js, assets/terminal.js, assets/api.js, tests/campo-1153-dispatch-ui.test.mjs, bump 1.1.53, CHANGELOG/ROADMAP/roadmap-comercial pt/en.
+**Testes:** translateBasic real + fetch travado: despacho antes do fetch com provedor/parte/chave/chars; waiting nomeado; preparing pt/en; stageOf; ci-local.
+**Limites:** reteste Android pendente; extração longa de PDF grande segue sendo preparo local (agora dito), não acelera por si.
+*EN: 1.1.53 — waiting clock ran pre-dispatch (extraction/self-reference) and stage defaulted to translating; null part/total erased dispatch part. Now named waiting only in flight, honest preparing before dispatch, UI-path stalled-fetch test. Android retest pending.*
+
 ## 1.1.52 — 09/12/2026 — retry travado 150–180s sem log de API, API/token desconhecidos
 
 **Problema/pedido (campo):** chamada em retry travada 150–180s, nenhuma linha de log de API, sem saber qual API/token (chave) estava trabalhando. Pedidos: logar ANTES do despacho do fetch (provedor/modelo/índice da chave/parte/caracteres), heartbeat a cada 10s por chamada em voo, timeout/rotação aos 120s sem primeiro token (TTFT) pra reserva, erro visível no log unificado e no ticket; teste com fetch travado logando e girando.

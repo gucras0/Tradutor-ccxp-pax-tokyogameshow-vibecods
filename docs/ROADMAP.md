@@ -1,3 +1,7 @@
+## Versão 1.1.53 (09/12/2026) — espera sem despacho: preparo honesto + despacho nomeado
+- [x] **1.1.53:** "esperando IA" só com despacho em voo nomeando provedor/modelo/chave #/parte; antes, "preparando neste aparelho — nenhuma chamada despachada ainda"; etapa não cai mais em traduzindo por padrão; parte/total do despacho preservados (null apagava). Causa-raiz: relógio de espera desde último progresso pré-despacho. / Honest preparing vs named waiting; field retest pending.
+- [ ] Campo Android: despacho visível no aparelho — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.52 (09/12/2026) — retry travado: dispatch prévio/heartbeat 10s/timeout TTFT 120s gira reserva
 - [x] **1.1.52:** log antes do fetch (provedor/modelo/chave #/parte/chars/~tokens, desconhecido dito), heartbeat 10s por chamada em voo, retry rede/timeout loga espera+despacho por tentativa, deadline 120s sem 1º token aborta corpo travado e gira pra reserva, erro no log unificado+ticket sanitizado. Causa-raiz: primária com reserva pulava wrapper de log (`_apiLogged`) e timeout só até headers. / Pre-fetch dispatch, 10s heartbeat, 120s no-TTFT rotate; field retest pending.
 - [ ] Campo Android: chamada travada girando no aparelho — não validado sem reteste. / Field pending.
