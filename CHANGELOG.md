@@ -1,3 +1,8 @@
+## 1.1.9 — 08/12/2026
+
+- **Ajustes finos conferidos:** tier de roteamento pelo nome do modelo (`modelTier`: gpt-4o/gemini-pro/sonnet/reasoner = strong; mini/haiku/turbo = fast), não só pelo provedor. Filtro de glossário já usava fronteira Unicode (termo curto não casa dentro de outra palavra) e `normalizeKeyLimit` não existe — registrados sem código fingido.
+- EN: 1.1.9 — routing tier by model name, not just provider; glossary filter already used Unicode word boundaries.
+
 ## 1.1.8 — 08/12/2026
 
 - **Conferência providers/pool:** prefixo `deepseek:`/`chatgpt:` e qualquer provedor conhecido resolve `sk-` ambíguo; erro 429 carrega Retry-After pro cooldown do pool; chave morta 401/403 gira pra reserva e desliga no pool; tier fast/strong desempata roteamento; nota [N. do T.] dentro do valor do glossário não repete nem trava QA; paralelismo de 1 livro provado em teste. Achados que não existiam na 1.1.7 (normalizeKeyLimit, slice(0,60) cego, google_translate no pool) registrados no diário, sem código fingido.

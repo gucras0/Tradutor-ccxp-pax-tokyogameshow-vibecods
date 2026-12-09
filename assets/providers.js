@@ -34,6 +34,15 @@ export const AI_PROVIDERS = {
 // Sem seletor. Chave nunca sai da aba; detecção é local, sem sondar
 // empresa nenhuma com a chave da pessoa. Desconhecida = null (dito
 // na tela), nunca chutada pra outra empresa.
+// Tier pelo modelo que a pessoa realmente usa, não só pelo provedor:
+// chave ChatGPT com modelo forte roteia parte crítica; Claude Haiku
+// roteia narrativa. Nome desconhecido cai no tier do provedor.
+export function modelTier(provider='', model=''){
+  const m=String(model||'').toLowerCase();
+  if(/(^|[-/])(mini|nano|haiku|flash-lite|turbo|instant|small|lite|8b|7b|3b|1b)/.test(m))return 'fast';
+  if(/(opus|sonnet|reasoner|-pro\b|pro-|gpt-4o(?!-)|gpt-5(?!-)|large|max|70b|120b|405b|o[134]\b)/.test(m))return 'strong';
+  return AI_PROVIDERS[provider]?.tier||'fast';
+}
 export const ORACLE_REGIONS=['us-chicago-1','us-ashburn-1','us-phoenix-1','eu-frankfurt-1','ap-hyderabad-1','ap-osaka-1'];
 export function oracleEndpoint(region='us-chicago-1'){
   const clean=String(region||'').trim().toLowerCase();

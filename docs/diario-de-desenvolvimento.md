@@ -1,3 +1,15 @@
+## 1.1.9 — 08/12/2026 — três ajustes finos conferidos contra a 1.1.8
+
+**Problema:** IA externa conferiu a 1.1.7 e apontou (1) filtro do glossário por substring com falso positivo (`ac`/`hit` dentro de `attack`/`with`), sugerindo `\b`; (2) todos os provedores LLM com tier fast, sem diferenciar modelo forte no override; (3) guarda NaN em `normalizeKeyLimit(val, max)` não numérico.
+
+**Conferência:** (1) não existia na 1.1.8 — `buildPrompt` filtra com `containsTerm`, fronteira Unicode (letra/número/_ dos dois lados), melhor que o `\b` ASCII sugerido, que quebraria termo acentuado; teste novo prova `ac`/`hit` fora de `attack with care` e `ac` casando em `(AC)`. Único substring restante era a contagem de termos pra classificar parte crítica em `hardPart` — trocado pra `containsTerm` também. (3) `normalizeKeyLimit` não existe no código (leitura de outro código, como na rodada anterior); nada a guardar, sem função fingida. (2) real em parte: tier existia por provedor (claude/xai/azure/bedrock/oracle/qwen/watson/nvidia/sambanova/huggingface/custom strong), mas modelo customizado da pessoa era ignorado — chave ChatGPT com gpt-4o roteava como fast, Claude Haiku como strong.
+
+**Decisão/correção:** `modelTier(provider, model)` em `assets/providers.js` — nome forte (opus/sonnet/reasoner/-pro/gpt-4o/gpt-5/large/max/70b+) promove, nome rápido (mini/nano/haiku/flash-lite/turbo/instant/small/lite/8b-) rebaixa, desconhecido cai no tier do provedor. Pegadinha pega em teste: `gemini` contém `mini` — padrão rápido exige fronteira `-`/`/`/início. Pool e métricas usam `modelTier` com o modelo da chave (ou padrão do provedor). Sem custo extra: tier só desempata checkout.
+
+**Testes:** novo `tests/revisao-ajustes-finos.test.mjs` (borda de palavra, prompt sem falso positivo, modelTier forte/rápido/reserva); `node ci-local.mjs` verde. Limite: tier por nome é heurística de roteamento, não mede qualidade; campo Android pendente.
+
+**EN:** 1.1.9 — three fine adjustments checked against 1.1.8: glossary substring false positives and normalizeKeyLimit NaN guard did not exist (containsTerm already uses Unicode boundaries, better than ASCII \b; the function is absent); real one fixed — routing tier now follows the model name via modelTier, provider as fallback, with the gemini-contains-mini trap covered by test.
+
 ## 1.1.8 — 08/12/2026 — conferência providers/pool achado por achado
 
 **Problema:** IA externa apontou normalizeKeyLimit com ReferenceError, buildPrompt com slice(0,60) cego, callProvider sem signal/erro estruturado, google_translate no pool, sk- ambíguo e falta de tier/supportsSystemPrompt.

@@ -1,3 +1,7 @@
+## Versão 1.1.9 (08/12/2026) — ajustes finos conferidos
+
+- [x] **1.1.9:** `modelTier` pelo nome do modelo no roteamento do pool; falso positivo de substring e guarda NaN conferidos e inexistentes na 1.1.8. / Model-name routing tier; substring/NaN findings checked, not present.
+
 ## Versão 1.1.8 (08/12/2026) — conferência providers/pool
 
 - [x] **1.1.8:** prefixo de provedor conhecido, Retry-After no cooldown, chave morta desligada, tier no roteamento. / Known-provider prefixes, Retry-After cooldown, dead-key disable, tier routing.

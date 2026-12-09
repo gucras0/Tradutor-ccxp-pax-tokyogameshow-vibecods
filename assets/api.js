@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.8';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.8';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.8';
-import { exportDocument } from './exportar.js?v=1.1.8';
-import { splitChapters } from './audiolivro.js?v=1.1.8';
-import { AI_PROVIDERS } from './providers.js?v=1.1.8';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.8';
-import { srdSearchLinks } from './srd.js?v=1.1.8';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.8';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.9';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.9';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.9';
+import { exportDocument } from './exportar.js?v=1.1.9';
+import { splitChapters } from './audiolivro.js?v=1.1.9';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.9';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.9';
+import { srdSearchLinks } from './srd.js?v=1.1.9';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.9';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1539,14 +1539,14 @@ export async function automateTranslation(project, options = {}) {
   let criticalParts = 0, narrativeParts = 0, hedges = 0;
   const hardPart = src => ((src.match(/\|/g) || []).length >= 4) ||
     ((src.match(/\d/g) || []).length >= 20) ||
-    (project.glossary || []).filter(g => src.toLowerCase().includes(String(g.original).toLowerCase())).length >= 3;
+    (project.glossary || []).filter(g => containsTerm(src, g.original)).length >= 3;
   const checkoutKey = hard => {
     if (!keyPool.length) return null;
     let best = 0, bestScore = Infinity;
     keyStats.forEach((st, i) => {
       const avg = st.emaMs; // EMA: latência recente pesa mais que média histórica
       const cooling = Math.max(0, st.cooldownUntil - Date.now());
-      const tier = AI_PROVIDERS[keyPool[i]?.provider]?.tier;
+      const tier = modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel);
       const tierPenalty = hard ? (tier === 'fast' ? 2000 : 0) : (tier === 'strong' ? 2000 : 0);
       const score = (st.disabled ? 1e12 : 0) + (hard ? st.failures * 1e7 + avg : avg + st.failures * 5000)
         + st.inflight * 1e5 + cooling * 10 + tierPenalty; // cooldown evita chave em 429; chave morta (401/403) sai do pool; tier só desempata
@@ -1642,7 +1642,7 @@ export async function automateTranslation(project, options = {}) {
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     candidateTerms: candidates, noteTerms: [...noteTerms],
     criticalParts, narrativeParts, hedges,
-    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,tier:AI_PROVIDERS[keyPool[i]?.provider]?.tier,calls:st.calls,failures:st.failures,disabled:st.disabled,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
+    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };
 }
