@@ -1,3 +1,8 @@
+## 1.1.2 — 08/12/2026
+
+- **Seção Glossário da carga:** apêndice "Glossário" de livro de regras agora entrega os termos (antes devolvia 0, maioria diluída na prosa do livro); prosa TXT/MD com vírgula não vira mais termo falso; linha acima de 200 caracteres nunca é guardada.
+- EN: 1.1.2 — Glossary appendix in a training-load book now yields its terms; TXT/MD prose no longer becomes fake glossary terms; 200-char line cap.
+
 ## 1.1.1 — 08/12/2026
 
 - **Arquivo/carga de 200–250 MB sem travar:** original como Blob uma vez só (snapshot só metadados), acima de 100 MB não guarda o original no aparelho com aviso honesto, PDF lido em faixas, glossário da carga extraído em pedaços/página a página com teto de termos, dois livros de carga um por vez.

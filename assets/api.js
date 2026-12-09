@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.1';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.1';
-import { createZip, bytesToBase64 } from './zip.js?v=1.1.1';
-import { exportDocument } from './exportar.js?v=1.1.1';
-import { splitChapters } from './audiolivro.js?v=1.1.1';
-import { AI_PROVIDERS } from './providers.js?v=1.1.1';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.1';
-import { srdSearchLinks } from './srd.js?v=1.1.1';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.1';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.2';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.2';
+import { createZip, bytesToBase64 } from './zip.js?v=1.1.2';
+import { exportDocument } from './exportar.js?v=1.1.2';
+import { splitChapters } from './audiolivro.js?v=1.1.2';
+import { AI_PROVIDERS } from './providers.js?v=1.1.2';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.2';
+import { srdSearchLinks } from './srd.js?v=1.1.2';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl } from './qualidade.js?v=1.1.2';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };

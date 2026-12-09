@@ -1,4 +1,4 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.1';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint } from './providers.js?v=1.1.2';
 export function detectKind(name = '') {
   if (/\.pdf$/i.test(name)) return 'livro';
   if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
@@ -80,47 +80,59 @@ const plausibleTerm = t => t.original.length <= 60 && t.translation.length <= 60
   t.translation.trim().split(/\s+/).length <= 6 &&
   !/[.!?]$/.test(t.original.trim());
 export function glossaryCollector(api, { filename = '', maxTerms = GLOSSARY_MAX_TERMS } = {}) {
-  const isPdf = /\.pdf$/i.test(filename);
+  const isPdf = /\.pdf$/i.test(filename), tabular = /\.(csv|tsv)$/i.test(filename);
   const headerRe = /(gloss[aá]rio|glossary|termo\s+original|original\s*[,;|\t]\s*(tradu|translation)|termo\s*[,;|\t]\s*(tradu|translation))/i;
-  const terms = new Map(), seenLines = new Set(); let partial = '', batch = [];
-  let totalLines = 0, glossaryLines = 0, headerFound = false;
-  const flush = () => {
-    if (!batch.length) return;
-    for (const term of api.parseGlossary(batch.join('\n'))) {
+  const headingRe = /^(ap[êe]ndice|anexo|appendix|cap[íi]tulo|chapter)?[\s:.\w-]{0,12}?(gloss[aá]rio|glossary)(\s+(de|of)\s+\w+)?\s*:?$/i;
+  const terms = new Map(), section = new Map(), seenLines = new Set();
+  let partial = '', batch = [], sectionBatch = [], inSection = false;
+  let totalLines = 0, headerFound = false;
+  const words = t => t.trim().split(/\s+/).length;
+  const strict = t => plausibleTerm(t) && words(t.original) <= 3 && words(t.translation) <= 3;
+  const flushInto = (lines, map) => {
+    for (const term of api.parseGlossary(lines.join('\n'))) {
       const key = term.original.toLowerCase();
-      if (!terms.has(key) && terms.size < maxTerms)
-        terms.set(key, { ...term, plausible: plausibleTerm(term) });
+      if (!map.has(key) && map.size < maxTerms)
+        map.set(key, { ...term, plausible: plausibleTerm(term), strict: strict(term) });
     }
-    batch = [];
   };
+  const flush = () => { flushInto(batch, terms); batch = [];
+    flushInto(sectionBatch, section); sectionBatch = []; };
   const line = raw => {
     const text = raw.trim(); if (!text) return;
+    if (/^\|?[\s:|-]+\|?$/.test(text)) return;
+    if (text.length > 200) return; // prosa longa nunca vira termo
     totalLines++;
-    if (text.length <= 110 && !/[.!?]$/.test(text) && /[,;\t|]/.test(text)) glossaryLines++;
+    if (headingRe.test(text)) { inSection = true; headerFound = true; return; }
+    if (headerRe.test(text)) headerFound = true;
+    const termLike = text.length <= 110 && !/[.!?]$/.test(text) && /[,;\t|]/.test(text);
     if (seenLines.has(text)) return;
     if (seenLines.size < 100000) seenLines.add(text);
-    batch.push(text);
-    if (batch.length >= 2000) flush();
+    // Na seção Glossário só linha-termo entra.
+    if (inSection) { if (termLike) sectionBatch.push(text); }
+    else batch.push(text);
+    if (batch.length + sectionBatch.length >= 2000) flush();
   };
   return {
     push(text) {
-      if (!headerFound && headerRe.test(text)) headerFound = true;
       const parts = (partial + text).split(/\r?\n/);
       partial = parts.pop();
-      // Linha absurda sem quebra (prosa colada): não guarda infinita.
       if (partial.length > 100000) { line(partial); partial = ''; }
       parts.forEach(line);
     },
     finish() {
       if (partial) line(partial);
       flush();
+      const strip = list => list.map(({ plausible: _p, strict: _s, ...term }) => term);
+      const sectionTerms = strip([...section.values()].filter(t => t.plausible));
+      if (sectionTerms.length) return sectionTerms;
       const all = [...terms.values()];
-      const plausible = all.filter(t => t.plausible)
-        .map(({ plausible: _p, ...term }) => term);
-      const majority = plausible.length >= 1 && glossaryLines >= totalLines / 2;
+      const plausible = strip(all.filter(t => t.plausible));
+      const strictCount = all.filter(t => t.strict).length;
+      const majority = plausible.length >= 1 && strictCount > totalLines / 2;
       if (isPdf) return headerFound && majority ? plausible : [];
-      const parsed = all.map(({ plausible: _p, ...term }) => term);
-      return parsed.length ? parsed : (majority ? plausible : []);
+      if (tabular) return strip(all);
+      // TXT/MD: prosa com vírgula não é glossário; maioria estrita prova.
+      return majority ? plausible : [];
     }
   };
 }
@@ -149,7 +161,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.1');
+  const { parseInterop } = await import('./interop.js?v=1.1.2');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -425,7 +437,7 @@ export function nextStep({ hasBook = false, hasKey = false, done = false } = {})
 }
 if (typeof document !== 'undefined') {
   const $ = id => document.getElementById(id);
-  import('./idioma.js?v=1.1.1').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./idioma.js?v=1.1.2').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
   const doneCache = new Map(); // retomada sem regastar o que terminou
@@ -484,7 +496,7 @@ if (typeof document !== 'undefined') {
     if (extractedFor === book && extracted) return extracted;
     if (extractingMap.has(book)) return extractingMap.get(book);
     const p = (async () => {
-      const api = await import('./api.js?v=1.1.1');
+      const api = await import('./api.js?v=1.1.2');
       const doc = await api.extractPdfDocument(book, { onProgress });
       charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
       if (!extracted) { extracted = doc; extractedFor = book; }
@@ -653,7 +665,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.1');
+    const mod = await import('./multilingue.js?v=1.1.2');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -922,7 +934,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.1');
+      const api = loadedApi = await import('./api.js?v=1.1.2');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [];
@@ -962,7 +974,7 @@ if (typeof document !== 'undefined') {
             extras: api.exportEbooks(out.project, { baseName: base + '-traduzido', language }) };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.1');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.2');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
             targetLanguage: language, glossary, signal: controller.signal,
             onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
@@ -971,7 +983,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.1');
+          const { makeManga } = await import('./manga.js?v=1.1.2');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
@@ -1054,7 +1066,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.1'), import('./musica.js?v=1.1.1')]);
+        import('./capas.js?v=1.1.2'), import('./musica.js?v=1.1.2')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -1076,5 +1088,5 @@ if (typeof document !== 'undefined') {
   if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
   else setTimeout(startBackground, 1500);
   if ('serviceWorker' in navigator)
-    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=1.1.1', { updateViaCache: 'none' }).catch(() => {}));
+    addEventListener('load', () => navigator.serviceWorker.register('sw.js?v=1.1.2', { updateViaCache: 'none' }).catch(() => {}));
 }
