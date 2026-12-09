@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.18';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.18';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.18';
-import { exportDocument } from './exportar.js?v=1.1.18';
-import { splitChapters } from './audiolivro.js?v=1.1.18';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.18';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.18';
-import { srdSearchLinks } from './srd.js?v=1.1.18';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.18';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.19';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.19';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.19';
+import { exportDocument } from './exportar.js?v=1.1.19';
+import { splitChapters } from './audiolivro.js?v=1.1.19';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.19';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.19';
+import { srdSearchLinks } from './srd.js?v=1.1.19';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.19';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2333,10 +2333,17 @@ export function languageArk(project = {}, { targetLanguage = '' } = {}) {
 }
 // Arquivo único: HTML autocontido do livro traduzido (um arquivo só,
 // abre em qualquer navegador, sem pasta de assets).
-export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido', language = '' } = {}) {
+export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido', language = '', audit = null, qrSvgText = '' } = {}) {
   const f = exportDocument(buildBookDocument(project), 'html',
     { language: LANGUAGE_CODES[String(language).toLowerCase()] || 'pt-BR', baseName });
-  return { name: baseName + '-arquivo-unico.html', data: f.data, type: 'text/html;charset=utf-8' };
+  // Arquivo único completo: tradução + Pedra Roseta + arca/glossário
+  // + auditoria/QR quando há — um .html só, abre offline, sem assets.
+  const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const extra = `<hr><h2>Pedra Roseta — original | tradução</h2><pre>${esc(rosettaMarkdown(project, { targetLanguage: language }))}</pre>`
+    + `<h2>Arca de línguas / glossário com proveniência</h2><pre>${esc(JSON.stringify(languageArk(project, { targetLanguage: language }), null, 2))}</pre>`
+    + (audit ? `<h2>Auditoria</h2>${qrSvgText || ''}<pre>${esc(JSON.stringify(audit, null, 2))}</pre>` : '');
+  const html = new TextDecoder().decode(f.data).replace('</body>', extra + '</body>');
+  return { name: baseName + '-arquivo-unico.html', data: new TextEncoder().encode(html), type: 'text/html;charset=utf-8' };
 }
 export function exportEbooks(project = {}, { baseName = 'livro-traduzido', language = '' } = {}) {
   const doc = buildBookDocument(project);

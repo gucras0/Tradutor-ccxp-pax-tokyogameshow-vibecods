@@ -1,3 +1,9 @@
+## Versão 1.1.19 (09/12/2026) — tudo que é leve/real
+
+- [x] **1.1.19:** QR forense imagem (encoder próprio v1–40-M, SVG juramentado), P2P manual sem servidor (mesma rede), CJK preguiçoso JP/KR/SC, NLLB-200 opt-in + WebGPU/OPFS detectados, página em foco, arquivo único completo. / Own QR encoder, manual-signaling P2P, lazy CJK, opt-in NLLB, focus page, complete single file.
+- [ ] Campo Android: QR com câmera real, P2P dois aparelhos mesma rede, CJK real no PDF, NLLB em aparelho real, foco em livro grande. / Field: real camera QR, two-device P2P, real CJK PDF, real-device NLLB, focus on a large book.
+- [ ] P2P internet aberta: só com TURN opt-in declarado se campo pedir (hoje mesma rede, dito na tela). / Open-internet P2P only with declared opt-in TURN if field asks.
+
 ## Versão 1.1.18 (09/12/2026) — espelho ONU + ucraniano trabalhista
 
 - [x] **1.1.18:** layout diplomático espelhado como opção (original | tradução, A4, filete central, reflow), glossário de referência ucraniano trabalhista/Tito-Iugoslávia com proveniência (rank 45), [sic] no prompt juramentado e no QA. / UN mirrored layout option, Ukrainian labor/Tito reference glossary with provenance, [sic] preserved.

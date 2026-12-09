@@ -7,6 +7,7 @@ export const LOCAL_AI_OPTIONS=[
  {id:'transformers-texto',label:'IA de texto local (Transformers.js)',peso:'~100–500 MB de modelo, uma vez',aviso:'Baixa o modelo para o seu aparelho e roda nele. No celular pode demorar e esquentar.'},
  {id:'webllm',label:'IA de texto local pesada (WebLLM)',peso:'~1–4 GB de modelo',aviso:'Só para computador com GPU. No celular, provavelmente não vale a pena.'},
  {id:'whisper',label:'Transcrever áudio local (Whisper)',peso:'~40–150 MB de modelo',aviso:'O áudio não sai do aparelho. Modelo pequeno erra mais; confira a transcrição.'},
+ {id:'nllb',label:'Tradutor local NLLB-200 (200 línguas, sem chave)',peso:'~600 MB de modelo, uma vez (OPFS/cache)',aviso:'Opt-in pesado: baixa uma vez, roda neste aparelho (WebGPU se houver, senão WASM lento). Qualidade abaixo de IA grande; confira termo no glossário.'},
  {id:'kokoro',label:'Voz local do audiolivro (Kokoro, MP3 sem chave)',peso:'~80–330 MB de modelo',aviso:'Gera a voz no seu aparelho, sem chave e sem custo por uso. Pode demorar por capítulo.'},
 ];
 const CDN={transformers:'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.2',kokoro:'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1',webllm:'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79'};
@@ -51,4 +52,32 @@ export async function loadWebLlm({onProgress}={}){
   const out=await engine.chat.completions.create({messages:[{role:'user',content:prompt}]});
   return out?.choices?.[0]?.message?.content||'';
  };
+}
+
+// WebGPU/OPFS medidos, sem fingir: detecção real, fallback WASM.
+export async function detectWebGpu(nav=globalThis.navigator){
+ try{ if(!nav?.gpu) return {available:false,motivo:'sem navigator.gpu'};
+  const adapter=await nav.gpu.requestAdapter();
+  return adapter?{available:true}:{available:false,motivo:'sem adaptador GPU'};
+ }catch(e){ return {available:false,motivo:String(e?.message||e)} }
+}
+export async function opfsStatus(nav=globalThis.navigator){
+ try{ if(!nav?.storage?.getDirectory) return {available:false};
+  await nav.storage.getDirectory();
+  const est=await nav.storage.estimate?.().catch(()=>null);
+  return {available:true,usage:est?.usage??null,quota:est?.quota??null};
+ }catch{ return {available:false} }
+}
+export const NLLB_CODES={'português brasileiro':'por_Latn','português':'por_Latn',inglês:'eng_Latn',espanhol:'spa_Latn',guarani:'grn_Latn',japonês:'jpn_Jpan',chinês:'zho_Hans',coreano:'kor_Hang',árabe:'arb_Arab',russo:'rus_Cyrl',ucraniano:'ukr_Cyrl',alemão:'deu_Latn',francês:'fra_Latn',italiano:'ita_Latn',hebraico:'heb_Hebr',iorubá:'yor_Latn',suaíli:'swh_Latn',amárico:'amh_Ethi',haúça:'hau_Latn',zulu:'zul_Latn',tupi:'tup_Latn'};
+export const nllbCode=name=>NLLB_CODES[String(name||'').toLowerCase()]||(/^[a-z]{3}_[A-Z][a-z]{3}$/.test(name||'')?name:null);
+export async function loadNllb({onProgress,nav=globalThis.navigator}={}){
+ const gpu=await detectWebGpu(nav); const opfs=await opfsStatus(nav);
+ onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; ${gpu.available?'WebGPU':'WASM — pode demorar'}${opfs.available?', OPFS disponível':''})…`);
+ const {pipeline,env}=await import(/* @vite-ignore */CDN.transformers);
+ if(env) env.useBrowserCache=true; // pesos no cache/OPFS do navegador
+ const pipe=await pipeline('translation','Xenova/nllb-200-distilled-600M',
+  {dtype:gpu.available?'q4':'q8',...(gpu.available?{device:'webgpu'}:{})});
+ return async (text,{src='eng_Latn',tgt='por_Latn'}={})=>{
+  const out=await pipe(text,{src_lang:src,tgt_lang:tgt});
+  return out?.[0]?.translation_text||'' };
 }

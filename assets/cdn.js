@@ -25,7 +25,12 @@ const CDN = {
   thaiFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansThai/NotoSansThai-Regular.ttf',
   thaiFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansThai/NotoSansThai-Bold.ttf',
   arabicFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansArabic/NotoSansArabic-Regular.ttf',
-  arabicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansArabic/NotoSansArabic-Bold.ttf'
+  arabicFontBold: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@main/hinted/ttf/NotoSansArabic/NotoSansArabic-Bold.ttf',
+  // CJK preguiçosa: ~16 MB cada, só baixa a do bloco presente e fica
+  // no cache de fontes; negrito reusa a regular (não baixar 2x16 MB).
+  cjkScFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf',
+  cjkJpFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/OTF/Japanese/NotoSansCJKjp-Regular.otf',
+  cjkKrFont: 'https://cdn.jsdelivr.net/gh/googlefonts/noto-cjk@main/Sans/OTF/Korean/NotoSansCJKkr-Regular.otf'
 };
 const cache = new Map();
 function load(key, pick = mod => mod) {
@@ -82,18 +87,26 @@ export function scriptNeeds(text = '') {
   return 'latin';
 }
 // Fonte por script, preguiçosa: só baixa a do bloco presente.
-// CJK fica fora de propósito: fonte completa é pesada demais pro
-// celular; divisória ancora no código e EPUB usa fonte do leitor.
+// CJK entra preguiçosa (1.1.19): kana→JP, hangul→KR, han→SC.
 const SCRIPT_FONTS = {
   ethiopic: ['ethiopicFont', 'ethiopicFontBold'],
   devanagari: ['devanagariFont', 'devanagariFontBold'],
   bengali: ['bengaliFont', 'bengaliFontBold'],
   tamil: ['tamilFont', 'tamilFontBold'],
   thai: ['thaiFont', 'thaiFontBold'],
-  arabic: ['arabicFont', 'arabicFontBold']
+  arabic: ['arabicFont', 'arabicFontBold'],
+  'cjk-sc': ['cjkScFont', 'cjkScFont'], 'cjk-jp': ['cjkJpFont', 'cjkJpFont'],
+  'cjk-kr': ['cjkKrFont', 'cjkKrFont']
 };
+export function cjkScript(text = '') {
+  const t = String(text || '');
+  if (/[\u3040-\u30FF]/.test(t)) return 'cjk-jp';
+  if (/[\uAC00-\uD7AF]/.test(t)) return 'cjk-kr';
+  if (/[\u4E00-\u9FFF]/.test(t)) return 'cjk-sc';
+  return null;
+}
 export async function loadUnicodeFonts(text = '') {
-  const [r, b] = SCRIPT_FONTS[scriptNeeds(text)] || ['unicodeFont', 'unicodeFontBold'];
+  const [r, b] = SCRIPT_FONTS[cjkScript(text) || scriptNeeds(text)] || ['unicodeFont', 'unicodeFontBold'];
   const [regular, bold] = await Promise.all([CDN[r], CDN[b]].map(cachedFont));
   return { regular, bold };
 }

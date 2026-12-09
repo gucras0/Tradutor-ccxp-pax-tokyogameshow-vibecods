@@ -1,3 +1,8 @@
+## 1.1.19 — 09/12/2026
+
+- **Tudo que é leve/real das sugestões da noite:** QR forense em imagem (encoder próprio, SVG na saída juramentada), P2P local sem servidor (código copiar/colar, mesma rede, troca glossário/TMX), fonte CJK preguiçosa por bloco (JP/KR/SC, só regular, cache), NLLB-200 local opt-in (~600 MB uma vez, WebGPU detectado/fallback WASM, OPFS), página em foco traduz primeiro, arquivo único completo (tradução+Roseta+arca/auditoria/QR).
+- EN: 1.1.19 — own QR encoder (forensic SVG in sworn mode), serverless manual-signaling P2P, lazy CJK fonts, opt-in local NLLB-200 with WebGPU/OPFS detection, focus-page priority, complete single-file HTML.
+
 ## 1.1.18 — 09/12/2026
 
 - **Espelho ONU (opção na tela):** PDF diplomático espelhado — original à esquerda, tradução à direita, parágrafo alinhado na mesma linha, filete central, folha A4, excedente reflui sem perder linha; desligado por padrão, guardado no formulário, registrado na auditoria. Vale p/ livro e texto.

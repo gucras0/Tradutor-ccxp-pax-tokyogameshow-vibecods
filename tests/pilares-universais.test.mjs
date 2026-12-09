@@ -13,7 +13,7 @@ test('scriptNeeds índico/árabe/tailandês/CJK', () => {
   assert.equal(cdn.scriptNeeds('中文'), 'cjk');
   const c = readFileSync('assets/cdn.js', 'utf8');
   assert.match(c, /NotoSansDevanagari-Regular/);
-  assert.match(c, /CJK fica fora/);
+  assert.match(c, /CJK entra preguiçosa/);
 });
 
 test('varredura de entidades: número/dado que some reprova', () => {
