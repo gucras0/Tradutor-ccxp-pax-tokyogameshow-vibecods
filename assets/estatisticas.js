@@ -1,6 +1,6 @@
 // Estatísticas agregadas e anônimas. Só contadores: nenhum IP, nome,
 // fingerprint, conteúdo, chave ou localização precisa é aceito ou guardado.
-import { pruneCounters } from './privacidade.js?v=1.1.39';
+import { pruneCounters } from './privacidade.js?v=1.1.40';
 export const STAT_EVENTS = ['visita', 'tipo', 'comecou', 'terminou', 'exportou', 'erro', 'audiolivro', 'mp3', 'api'];
 const TIPOS = ['livro', 'manga', 'comic', 'legenda', 'aprender'];
 const FORMATOS = ['pdf', 'docx', 'epub', 'mobi', 'html', 'markdown', 'txt', 'cbz', 'srt', 'vtt', 'ass', 'mp3'];
@@ -175,7 +175,7 @@ export function statsPanelHtml(stats, lang = 'pt') {
 function paused(){return manual||document.hidden||failed}
 var blocked=false;function tryPlay(){if(paused())return;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){blocked=true;paint()})}
 function paint(){var show=!failed;v.style.opacity=show?'1':'0';img.style.opacity=show?'0':'1';v.setAttribute('aria-pressed',String(manual));if(blocked&&!manual){btn.textContent='▶';btn.style.opacity='1'}if(paused())v.pause()}
-function load(){failed=false;blocked=false;v.poster=base+imgs[i]+'.svg';img.src=base+imgs[i]+'.svg';var vb='https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';v.replaceChildren(...[['webm','video/webm; codecs=vp9'],['mp4','video/mp4']].map(([ext,type])=>{const so=document.createElement('source');so.src=vb+imgs[i]+'.'+ext+'?v=1.1.39';so.type=type;return so}));v.load();tryPlay();paint()}
+function load(){failed=false;blocked=false;v.poster=base+imgs[i]+'.svg';img.src=base+imgs[i]+'.svg';var vb='https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';v.replaceChildren(...[['webm','video/webm; codecs=vp9'],['mp4','video/mp4']].map(([ext,type])=>{const so=document.createElement('source');so.src=vb+imgs[i]+'.'+ext+'?v=1.1.40';so.type=type;return so}));v.load();tryPlay();paint()}
 function schedule(){clearTimeout(timer);paint();tryPlay();if(paused())return;started=Date.now();timer=setTimeout(function(){i=(i+1)%imgs.length;remaining=30000;load();schedule()},remaining)}
 function freeze(){if(timer&&started)remaining=Math.max(500,remaining-(Date.now()-started));clearTimeout(timer);timer=null;paint()}
 v.addEventListener('error',function(e){if(e.target===v||e.target===v.lastElementChild){failed=true;paint()}},true);v.addEventListener('playing',function(){blocked=false;failed=false;paint()});v.addEventListener('canplay',tryPlay);document.addEventListener('pointerdown',function(e){if(e.target===btn||e.target===v)return;if(blocked&&!manual){blocked=false;tryPlay()}});v.style.cursor='pointer';v.title='Toque para pausar ou retomar o filme';var iconTimer=null;function flash(s){btn.textContent=s;btn.style.opacity='1';clearTimeout(iconTimer);iconTimer=setTimeout(function(){if(!blocked)btn.style.opacity='0'},750)}v.setAttribute('role','button');v.setAttribute('tabindex','0');v.setAttribute('aria-label','Filme das cenas de Moema: toque para pausar ou retomar');v.addEventListener('click',function(){if(blocked&&!manual){blocked=false;flash('▶');schedule();return}manual=!manual;flash(manual?'⏸':'▶');manual?freeze():schedule()});

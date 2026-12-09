@@ -19,10 +19,10 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=1.1.39'));
+assert.ok(index.includes('assets/basico.js?v=1.1.40'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 10600, 'index enxuto'); // labs63: import().catch coube enxugando CSS/texto, teto intacto
-assert.ok(fs.statSync('assets/basico.js').size < 118000, 'basico enxuto (1.1.39: prévia VM PDF+IAs, teto 104→118k; 1.1.38: cache carga vazio, teto 103→104k; 1.1.33: campo Chronicles monolíngue+aviso bilíngue, teto 99→101k; 1.1.31: revisão Q028-Q029 jobKey estável+legado, teto 98→99k; 1.1.30: revisão Q023-Q027; 1.1.29: revisão Q012-Q022 checkpoint/cache/língua livre; 1.1.27: revisão Q001-Q011 fila/local; 1.1.25: carga scan campo + i18n dinâmico; 1.1.24: KISS dropzone/split-view/conta de chaves; 1.1.23: estimativa com preço na tela; enterprise; 1.1.20: espelho ONU+OCR local+TMX/QR+painel banca; 1.1.17: checkpoint por job; 1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
+assert.ok(fs.statSync('assets/basico.js').size < 120000, 'basico enxuto (1.1.40: Q-049 corrida canvas prévia, teto 118→120k; 1.1.39: prévia VM PDF+IAs, teto 104→118k; 1.1.38: cache carga vazio, teto 103→104k; 1.1.33: campo Chronicles monolíngue+aviso bilíngue, teto 99→101k; 1.1.31: revisão Q028-Q029 jobKey estável+legado, teto 98→99k; 1.1.30: revisão Q023-Q027; 1.1.29: revisão Q012-Q022 checkpoint/cache/língua livre; 1.1.27: revisão Q001-Q011 fila/local; 1.1.25: carga scan campo + i18n dinâmico; 1.1.24: KISS dropzone/split-view/conta de chaves; 1.1.23: estimativa com preço na tela; enterprise; 1.1.20: espelho ONU+OCR local+TMX/QR+painel banca; 1.1.17: checkpoint por job; 1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
 
 // Medição de layout Android retrato (360×740): soma das alturas
 // mínimas declaradas no CSS + textos de uma/duas linhas. Sem

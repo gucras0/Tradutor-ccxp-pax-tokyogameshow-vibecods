@@ -1,3 +1,6 @@
+## Versão 1.1.40 (09/12/2026) — revisão Q-049
+- [x] **1.1.40:** prévia sem corrida de canvas (open memoizado, render anterior cancelado, página não some em tradução paralela, falha tenta de novo); Gemini hydrogen segue não confirmado em fonte oficial direta. / Preview canvas race fixed (memoized open, previous render cancelled, page survives parallel translation, failures retry); Gemini hydrogen still unconfirmed on a direct official source.
+
 ## Versão 1.1.39 (09/12/2026) — prévia máquina virtual
 - [x] **1.1.39:** quadro abaixo da tela de traduzir com a página do PDF + IAs trabalhando nela (painéis por parte, palavras ao vivo no streaming, chegada honesta sem streaming, região destacada, interruptor guardado). / VM-style frame below the translate screen with the PDF page and AIs working on it (per-part panes, live words when streaming, honest on-arrival otherwise, highlighted region, saved toggle).
 

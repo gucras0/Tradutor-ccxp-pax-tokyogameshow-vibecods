@@ -1,3 +1,8 @@
+## 1.1.40 — 09/12/2026
+
+- **Revisão externa Q-049 (conferido real):** a página do PDF na prévia "máquina virtual" não some mais no meio da tradução paralela — troca de página cancela o desenho anterior em vez de desenhar dois ao mesmo tempo no mesmo quadro (o PDF.js recusava e a miniatura sumia pelo resto), abertura do documento é uma só (sem vazar URL), e falha tenta de novo no próximo evento em vez de esconder pra sempre. `gemini-4-hydrogen` segue afirmação do revisor via grounding, sem confirmação em fonte oficial direta — padrão inalterado.
+- EN: 1.1.40 — external review Q-049, verified real: the PDF page in the "virtual machine" preview no longer vanishes mid parallel translation — page switches cancel the previous render instead of drawing two at once on one canvas (PDF.js rejected that and the thumbnail disappeared for the rest of the run), the document opens once (no leaked blob URL), and failures retry on the next event instead of hiding forever. Gemini hydrogen remains reviewer-supplied via grounding, unconfirmed on a direct official source; default unchanged.
+
 ## 1.1.39 — 09/12/2026
 
 - **Prévia "máquina virtual" abaixo da tela de traduzir:** quadro com a página do PDF sendo traduzida (uma por vez, teto 1200px) e as IAs trabalhando nela — até 4 painéis com parte, provedor/modelo/número da chave, língua, status, trecho original e as palavras chegando ao vivo com as últimas destacadas; região da página destacada pela geometria do texto. Provedor sem streaming mostra a parte na chegada, com aviso — sem fingir ao vivo e sem gasto extra. Interruptor "mostrar prévia" guardado no aparelho.
