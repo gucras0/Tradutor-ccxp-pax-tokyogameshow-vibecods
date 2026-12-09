@@ -7,6 +7,14 @@ cadeia de custódia SHA-256 e retomada sem regastar. Versão da demo:
 a que estiver no rodapé da tela (conferir antes; URL com `?v=` da
 versão atual). Tudo abaixo é conferível no código e nos testes.
 
+## 0. Reformulação UNIFESP (resposta direta)
+
+Juramentada de qualquer documento que o site lê = fidelidade integral +
+auditoria, sem fé pública de TPIC e sem prometer acerto. Não quebra o
+PC: teto em fila/log/split-view/hash/carga e retomada sem regastar.
+Brainfly na API: âncora de cache + streaming + micro-partes paralelas.
+Humano com tesoura: confirma custo antes de gastar, parar nunca apaga.
+
 ## 1. A tese em 30 segundos
 
 "Não confiamos cegamente numa IA só. O livro oficial e o glossário da

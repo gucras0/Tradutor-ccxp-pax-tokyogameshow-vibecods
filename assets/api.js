@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.23';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.23';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.23';
-import { exportDocument } from './exportar.js?v=1.1.23';
-import { splitChapters } from './audiolivro.js?v=1.1.23';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.23';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.24';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.24';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.24';
+import { exportDocument } from './exportar.js?v=1.1.24';
+import { splitChapters } from './audiolivro.js?v=1.1.24';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.24';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.23';
-import { srdSearchLinks } from './srd.js?v=1.1.23';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.23';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.24';
+import { srdSearchLinks } from './srd.js?v=1.1.24';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.24';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -558,6 +558,7 @@ export function pivotPlan(source='',target=''){
  return {source:src,target:tgt,pivot,costMultiplier:pivot?2:1,
   note:pivot?`Pivotamento ${src||'?'}→eng→${tgt}: 2 etapas, custo ~2×, só com opt-in.`
     :'Sem pivotamento: direto, custo 1×.'};}
+export const cleanPromptField = v => String(v ?? '').replace(/<<<\/?(FONTE|TRADUCAO|CONTEXTO)>>>/g, '‹$1›').replace(/\s+/g, ' ').trim().slice(0, 200);
 export function buildPrompt(part, glossary = [], options = {}) {
   // Só termo presente no trecho vai no prompt (filtro, como no
   // mangá): glossário inteiro em toda parte gastava a chave à toa.
@@ -577,9 +578,9 @@ export function buildPrompt(part, glossary = [], options = {}) {
     // glossário reordenado não quebra o cache de prefixo à toa.
     .sort((a, b) => a.original < b.original ? -1 : a.original > b.original ? 1 : 0);
   const glossaryText = terms.map(term =>
-    `- ${term.original} = ${term.translation}` +
-    (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
-    (term.source ? ` [fonte: ${term.source}]` : '')
+    `- ${cleanPromptField(term.original)} = ${cleanPromptField(term.translation)}` +
+    (term.forbidden.length ? ` (proibido: ${term.forbidden.map(cleanPromptField).join(', ')})` : '') +
+    (term.source ? ` [fonte: ${cleanPromptField(term.source)}]` : '')
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
   const noted = (options.noteTerms || []).filter(t => containsTerm(source, t));
   const candidates = (options.candidateTerms || []).map(c => c.term || c).filter(t => containsTerm(source, t) && !noted.includes(t));
@@ -589,8 +590,8 @@ export function buildPrompt(part, glossary = [], options = {}) {
     ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
   const sic = /\[sic\]/i.test(source)
     ? ' [sic] do original fica na tradução, logo depois do trecho errado, sem corrigir o erro calado.' : '';
-  const extra = sworn + ukrainian + sic + (options.pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${iso6393Code(targetLanguage)||targetLanguage}; traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.join(', ')}.` : '') +
-    (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
+  const extra = sworn + ukrainian + sic + (options.pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${iso6393Code(targetLanguage)||targetLanguage}; traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.map(cleanPromptField).join(', ')}.` : '') +
+    (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.map(cleanPromptField).join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
   const ocr = /<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : '';
   const shadow = String(options.shadowContext || '').trim();
   const shadowText = shadow ? `\n\nContexto anterior (só leitura, NÃO traduza nem repita):\n<<<CONTEXTO>>>\n${maskLatex(shadow.replace(/<<<\/?(FONTE|TRADUCAO|CONTEXTO)>>>/g, '‹$1›')).text}\n<<<\/CONTEXTO>>>` : '';

@@ -1,3 +1,9 @@
+## 1.1.24 — 09/12/2026
+
+- **KISS:** avançado/referência/opções de chave recolhidos, juramentado visível, soltar arquivo em qualquer lugar (na referência = carga), conta de chaves, split-view original|tradução com teto, barra = total. Nada removido.
+- **Salvaguardas:** confirma antes de gastar em >10 línguas, fila máx. 50 arquivos, log O(1), glossário sanitizado como instrução sem tocar o texto juramentado.
+- EN: 1.1.24 — KISS screen without losing functions; cost confirmation, capped queue/log/split-view, adversarial glossary sanitization preserving sworn source.
+
 ## 1.1.23 — 09/12/2026
 
 - **Preço dos tokens de verdade:** tabela datada (09/12/2026) em `assets/providers.js` — entrada/saída separados, cache (leitura/escrita), batch, pico, moeda USD e fonte oficial por `provedor:modelo` (Gemini 3.5 Flash-Lite, Claude Sonnet 4.5, GPT-4.1 mini/nano, DeepSeek chat/flash/v4-pro, Groq Llama 3.3 70B, Qwen-Plus; Ollama local = sem custo de API). Modelo fora da tabela continua "preço desconhecido" dito (Mistral/Grok ficaram fora: fonte divergente/modelo fora da lista atual). Estimativa ganha faixa min/aprox/max, cache da âncora repetida da 2ª parte em diante, batch quando pedido e pico DeepSeek no máximo. Tela básica mostra dinheiro estimado quando a chave é de modelo conhecido (metade entrada/metade saída, dito), atualizando ao colar a chave.

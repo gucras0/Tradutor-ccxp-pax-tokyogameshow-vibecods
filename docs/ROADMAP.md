@@ -1,3 +1,7 @@
+## Versão 1.1.24 (09/12/2026) — KISS + salvaguardas
+
+- [x] **1.1.24:** tela KISS (avançado recolhido, dropzone, conta de chaves, split-view com teto), confirmação de custo >10 línguas, fila/log O(1), sanitização adversarial do glossário sem apagar texto juramentado. / KISS screen, cost confirmation, O(1) caps, adversarial sanitization.
+
 ## Versão 1.1.23 (09/12/2026) — preços de tokens + Êxodia
 
 - [x] **1.1.23:** tabela de preços datada por provedor:modelo (entrada/saída/cache/batch/pico, USD, fonte oficial), estimativa min/aprox/max com cache da âncora, dinheiro na tela básica p/ modelo conhecido, desconhecido dito. Êxodia 5 peças sobre papéis reais (`exodiaPlan`, falta dita), litígio local vira parte crítica. / Dated per-model price table, money estimate, Exodia five pieces over real roles.
