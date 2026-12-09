@@ -94,7 +94,7 @@ assert.match(logTxt, /despacho parte 1\/4/);
 assert.match(logTxt, /esperando \d+s/);
 assert.match(logTxt, /sem primeiro token/);
 assert.ok(!logTxt.includes('sk-1') && !logTxt.includes('sk-2'));
-const ticket = buildTicket({ version: '1.1.56', unifiedLog: logTxt });
+const ticket = buildTicket({ version: '1.1.57', unifiedLog: logTxt });
 assert.ok(ticket.body.includes('Log unificado'));
 assert.match(ticket.body, /sem primeiro token/);
 assert.ok(!ticket.body.includes('sk-'));

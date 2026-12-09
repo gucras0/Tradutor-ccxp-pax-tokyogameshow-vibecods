@@ -70,6 +70,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'stage': return `${t} ▸ ${en ? 'stage' : 'etapa'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
+    case 'extract-timing': return `${t} ⏱ ${en ? 'extract timing' : 'tempo de extração'} ${sanitizeLogText(String(d.what || '')).slice(0, 40)}: ${en ? 'open' : 'abrir'} ${Math.round(d.openMs||0)}ms · ${en ? 'text' : 'texto'} ${Math.round(d.textMs||0)}ms · layout ${Math.round(d.layoutMs||0)}ms · ${en ? 'art/fonts' : 'arte/fontes'} ${Math.round(d.artMs||0)}ms · total ${Math.round(d.ms||0)}ms · ${d.pages ?? '?'} ${en ? 'pages' : 'páginas'}${d.cacheHit ? (en ? ' · cache hit (no re-extract)' : ' · cache (sem reextrair)') : ''}`;
     case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'folgado': return `${t} 🦥 ${en ? 'lazy-AI button' : 'botão do folgado'}: ${String(d.what || '').slice(0, 80)}`;
     default: return `${t} ${kind}`;
@@ -94,7 +95,7 @@ export function sanitizeLogText(text = '') {
 // tem teto por linha. A caixa de log e o ticket leem DESTE buffer.
 export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
-  'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves'];
+  'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit'];
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')

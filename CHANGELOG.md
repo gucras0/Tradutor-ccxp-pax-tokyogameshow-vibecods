@@ -1,3 +1,8 @@
+## 1.1.57 — 09/12/2026
+
+- **Pipeline de extração (IA convidada):** tempo medido por sub-etapa (abrir/texto/layout/arte+fontes e auto-referência) no log e no ticket — nunca mais 186s sem saber onde foi; `page.cleanup()` garantido também em erro/parada; cache do livro extraído (.md por página + layout) no aparelho com fingerprint leve (amostra início/fim, sem hash do livro inteiro), apagado junto com o guardado e fora do Modo Missão. Despacho da 1ª parte antes da extração completa não entrou: gastaria token numa fonte que não é a parte final (registrado no diário). Reteste Android pendente.
+- EN: 1.1.57 — guest-AI extraction pipeline: measured per-sub-stage timings (open/text/layout/art+fonts, self-reference) in log and ticket; page.cleanup guaranteed on error/early stop; extracted book cache (.md per page + layout) on device with a light fingerprint, cleared with saved data, bypassed in Mission Mode. Early first-part dispatch not shipped (would spend tokens on a non-final source; recorded in the diary). Android retest pending.
+
 ## 1.1.56 — 09/12/2026
 
 - **Campo: 186s preparando sem despacho (print 15:41):** a extração do livro começava na restauração sem progresso e a auto-referência recebia a mesma Promise em voo sem nenhuma página — silêncio até acabar, só heartbeat genérico. Agora todo ouvinte da extração recebe página a página (com a última página na hora pra quem chega no meio), a auto-referência roda em fatias com progresso, e o heartbeat de preparo nomeia a etapa e a página atual pt/en. Nunca 186s de silêncio. Reteste Android pendente.

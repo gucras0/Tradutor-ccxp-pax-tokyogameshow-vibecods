@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.56';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.56';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.56';
-import { exportDocument } from './exportar.js?v=1.1.56';
-import { splitChapters } from './audiolivro.js?v=1.1.56';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.56';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.57';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.57';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.57';
+import { exportDocument } from './exportar.js?v=1.1.57';
+import { splitChapters } from './audiolivro.js?v=1.1.57';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.57';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.56';
-import { srdSearchLinks } from './srd.js?v=1.1.56';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.56';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.57';
+import { srdSearchLinks } from './srd.js?v=1.1.57';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.57';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -944,6 +944,9 @@ export function translatorNotes(project = {}) {
 }
 
 export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, onPage, collectPages = true, signal, pageNumbers = null } = {}) {
+  // 1.1.57 (IA convidada): tempo por sub-etapa medido, não estimado —
+  // abrir / texto / layout / arte+fontes vão pro log e pro ticket.
+  const t0 = performance.now(), timings = { openMs: 0, textMs: 0, layoutMs: 0, artMs: 0, totalMs: 0, pages: 0 };
   const pdfjsLib = await loadPdfJs();
   // Livro de 200-250 MB: NÃO copiar o arquivo inteiro pra memória com
   // arrayBuffer. Blob/File entra por URL de objeto e o PDF.js lê em
@@ -969,6 +972,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
       : await input.arrayBuffer();
     pdf = await pdfjsLib.getDocument({ data, ...docParams }).promise;
   }
+  timings.openMs = performance.now() - t0;
   const pages = [], pageSizes = [], layoutPages = [], warnings = [], pagesWithoutArt = [];
   const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
   const imageCache = new Map(); // mesma imagem (logo/cabeçalho) em N páginas: codifica uma vez
@@ -977,10 +981,14 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   const wanted = pageNumbers?.length ? [...new Set(pageNumbers.filter(n=>n>=1&&n<=pdf.numPages))].sort((a,b)=>a-b) : null;
   for (const number of wanted || Array.from({length:pdf.numPages},(_,i)=>i+1)) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+    const tp = performance.now();
     const page = await pdf.getPage(number);
+    let stopEarly = false;
+    try {
     const viewport = page.getViewport({ scale: 1 });
     pageSizes.push({ width: viewport.width, height: viewport.height });
     const textContent = await page.getTextContent();
+    timings.textMs += performance.now() - tp; const tl = performance.now();
     const items = textContent.items.filter(item => item.str?.trim()).map(item => {
       const [, , , , x, y] = item.transform;
       const fontSize = Math.hypot(item.transform[2], item.transform[3]) || item.height || 10;
@@ -991,7 +999,9 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
     const { columns, text: bodyText } = itemsToText(items, viewport.width);
     const marks = annotationMarkers(await page.getAnnotations?.().catch(() => []) || []);
     const text = marks.length ? `${bodyText}\n${marks.join('\n')}` : bodyText;
-    if (onPage?.(text, number, pdf.numPages) === false) break; // quem lê pode parar cedo (carga escaneada sem texto)
+    timings.layoutMs += performance.now() - tl; const ta = performance.now();
+    if (onPage?.(text, number, pdf.numPages) === false) stopEarly = true; // quem lê pode parar cedo (carga escaneada sem texto)
+    else {
     pages.push(collectPages ? text : '');
     if (!textOnly) {
       const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
@@ -1028,8 +1038,13 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
         margins: detectMargins(items, viewport.width, viewport.height),
         headingColor: detectHeadingColor(items), number });
     }
-    page.cleanup();
-    onProgress?.({ page: number, total: pdf.numPages });
+    timings.artMs += performance.now() - ta;
+    }
+    } finally { page.cleanup(); } // 1.1.57: cleanup também em erro/parada cedo
+    timings.pages = pages.length;
+    if (stopEarly) break;
+    onProgress?.({ page: number, total: pdf.numPages,
+      timings: { ...timings, totalMs: performance.now() - t0 } });
     if (number % 10 === 0) await new Promise(r => setTimeout(r, 0)); // respiro pro GC no Android
   }
   } finally {
@@ -1041,7 +1056,8 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   const scannedPages = collectPages ? scannedPageNumbers(pages, textOnly ? null : layoutPages) : [];
   if (scannedPages.length) warnings.push(
     `${scannedPages.length} ${scannedPages.length === 1 ? 'página escaneada/só imagem' : 'páginas escaneadas/só imagem'} sem texto extraível (${scannedPages.slice(0, 12).join(', ')}${scannedPages.length > 12 ? ', …' : ''}): OCR opcional, desligado por padrão — ligue em Mais opções para reconhecer o texto página a página.`);
-  return { pages, pageSizes, layoutPages, warnings, scannedPages };
+  timings.totalMs = performance.now() - t0; timings.pages = pages.length;
+  return { pages, pageSizes, layoutPages, warnings, scannedPages, timings };
 }
 
 // Fontes originais embutidas no PDF (bytes via PDF.js commonObjs), p/

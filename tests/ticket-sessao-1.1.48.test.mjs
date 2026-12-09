@@ -25,7 +25,7 @@ rec.clear(); assert.equal(rec.size, 0); assert.ok(!store.has('tradutor-sessao-lo
 assert.equal(sanitizeSessionEvent({ type: 'inventado' }).type, 'stage');
 assert.equal(SESSION_LOG_CAP, 200);
 // Ticket: campos fechados, keyStats só índice, hash válido, log anexado.
-const t = buildTicket({ version: '1.1.56', browser: 'Chrome Android',
+const t = buildTicket({ version: '1.1.57', browser: 'Chrome Android',
   stage: 'Traduzindo parte 2', error: 'erro sk-SEGREDO123456 em livro.pdf',
   tried: 'traduzi', happened: 'parou', expected: 'terminar',
   metrics: { keyStats: [{ provider: 'gemini', model: 'x', calls: 3, failures: 1, raw: 'sk-SEGREDO' }] },
@@ -64,7 +64,7 @@ const sum = sessionSummary([{ t: 0, type: 'click' }, { t: 5000, type: 'stage', l
   { t: 9000, type: 'error', label: 'falhou sk-SEGREDO123' }], { partsDone: 3 });
 assert.equal(sum.errors, 1); assert.equal(sum.durationSec, 9); assert.equal(sum.partsDone, 3);
 assert.ok(sum.text.includes('Súmula da sessão')); assert.ok(!sum.text.includes('SEGREDO'));
-const t2 = buildTicket({ version: '1.1.56', events: [{ t: 0, type: 'click' }], heatmap: hm.grid(), partsDone: 2 });
+const t2 = buildTicket({ version: '1.1.57', events: [{ t: 0, type: 'click' }], heatmap: hm.grid(), partsDone: 2 });
 assert.ok(t2.body.includes('Súmula da sessão')); assert.ok(t2.body.includes('Mapa de calor'));
 const basico2 = read('assets/basico.js');
 for (const need of ["'entrar-github'", "'ticket-heatmap'", "'ticket-enviar-1clique'", 'createHeatmap'])
