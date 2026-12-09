@@ -2,8 +2,9 @@
 
 Regra da apresentação: **nada fingido**. Parte guardada/cache se apresenta
 como guardada, nunca como chamada ao vivo. Métrica é a medida na rodada.
-Fé pública não se promete. QR é payload na auditoria (imagem é roadmap).
-P2P é roadmap. Se a rede cair, o failsafe é o assunto — não um truque.
+Fé pública não se promete. QR forense sai em imagem (SVG) no juramentado
+ e `validar.html` confere hash localmente. P2P é mesma rede, código
+copiar/colar. Pacote completo: `docs/pacote-banca-vizine.md`.
 
 ## 0:00–1:00 — O problema
 
@@ -36,8 +37,8 @@ falha listada e a retomada — não trocar por resultado velho calado.
 
 ## 4:00–5:00 — Auditoria e métricas
 
-Abrir `auditoria.json`: hashes SHA-256 (juramentado), payload forense
-pronto p/ QR, métricas medidas nesta rodada (partes chamadas agora,
+Abrir `auditoria.json` e o `laudo-pericial.md`: hashes SHA-256
+(juramentado), `qr-forense.svg`, métricas medidas nesta rodada (partes chamadas agora,
 aprovadas de primeira, reparos, tempo) e a memória TMX que sai junto.
 Fechar com os limites: alinhamento do espelho é por parágrafo; glossário
 de referência não é fonte oficial; campo Android é o teste que vale.
@@ -53,8 +54,15 @@ de referência não é fonte oficial; campo Android é o teste que vale.
   com problema.
 - **"E documento escaneado?"** OCR local opt-in, neste aparelho, texto
   marcado p/ conferir — OCR erra e isso é dito.
-- **"Funciona sem internet?"** Interface e guardado sim (offline);
-  tradução nova precisa da IA da chave ou modelo local opcional.
-  P2P entre aparelhos é roadmap, não promessa.
-- **"Cadê o QR?"** Payload forense sai na auditoria; a imagem do QR é
-  roadmap. Não mostrar QR de outro lugar como se fosse do sistema.
+- **"Funciona sem internet?"** Interface, guardado, retomada,
+  exportação do pronto e validação de hash sim (offline); tradução
+  nova precisa da IA da chave ou motor local já baixado (opt-in).
+  P2P é mesma rede com código copiar/colar, sem servidor nosso.
+- **"Cadê o QR?"** `qr-forense.svg` sai no modo juramentado (encoder
+  próprio); escanear abre a validação com os hashes. Conferir com a
+  câmera antes, no checklist do pacote da banca.
+- **"Consenso é aprendizado de máquina?"** É seleção por medoide
+  (similaridade média de trigramas) entre saídas — família do
+  consensus decoding, não agrupamento por consenso nem
+  semissupervisionado. Erro correlacionado pode vencer junto; por
+  isso é opt-in e o QA determinístico continua depois.

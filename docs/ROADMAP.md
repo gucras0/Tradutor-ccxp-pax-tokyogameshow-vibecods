@@ -1,3 +1,8 @@
+## Versão 1.1.22 (09/12/2026) — pacote de banca
+
+- [x] **1.1.22:** pacote de banca em `docs/pacote-banca-vizine.md` (consenso explicado, métricas definidas, demo offline, emboscadas, checklist de campo), roteiro atualizado, demo sintética ucraniana, outlier do consenso 0,25→0,15 calibrado no exemplo canônico. / Exam-board package, updated script, synthetic demo, calibrated consensus outlier threshold.
+- [ ] Campo Android: executar o checklist do pacote no aparelho antes da banca (QR com câmera, modo avião, consenso com chaves reais). / Run the package field checklist on the device before the exam.
+
 ## Versão 1.1.21 (09/12/2026) — enterprise/PTU + watsonx regiões + batch
 
 - [x] **1.1.21:** enterprise/PTU opt-in (teto 16, AIMD 4→16, sem prometer vazão), watsonx por região (`watson:eu-de:CHAVE`…) com sharding pelo pool, lote JSONL das partes que faltam + importador de resultado. / Opt-in enterprise concurrency, per-region watsonx sharding, batch JSONL export/import; laudo pericial no juramentado, inspetor de consenso com outlier, validar.html pública local. / Expert report, consensus inspector, public local validation page.

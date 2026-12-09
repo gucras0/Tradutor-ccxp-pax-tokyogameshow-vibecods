@@ -1,3 +1,10 @@
+## 1.1.22 — 09/12/2026
+
+- **Pacote de banca (prova prática):** `docs/pacote-banca-vizine.md` — tese em 30s, consenso medoide explicado com a matemática real (trigramas, Dice, placar médio, outlier; parentesco honesto com consensus decoding, sem alegar agrupamento por consenso nem semissupervisionado), definição exata de cada métrica, demo offline dito certo (o que funciona sem rede e o que não), 12 emboscadas com resposta e prova, checklist de campo Android e reprodutibilidade. Roteiro de 5 min atualizado (QR/P2P não são mais roadmap). Documento sintético de demo ucraniano trabalhista, dito fictício na primeira linha.
+- **Outlier do consenso calibrado:** limiar 0,25→0,15 — no exemplo canônico (duas traduções convergentes + alucinação) o divergente ficava 0,23 abaixo do eleito e não era marcado; o par convergente fica a 0,005. Teste novo trava o exemplo.
+- **Pipeline heterogêneo:** papel por chave pelo modelo real (batedor rápido na narrativa, redator frontier na crítica, juiz reasoning e auditor Granite reservados pra correção séria), registrado nas métricas; preferência, nunca trava — chave única faz tudo.
+- EN: 1.1.22 — heterogeneous pipeline roles per key (fast scout, frontier writer, reasoning judge, Granite auditor reserved for serious fixes). — exam-board package (medoid consensus math explained honestly, metric definitions, offline demo scope, 12 ambush Q&As with proofs, Android field checklist, synthetic Ukrainian demo document); consensus outlier threshold calibrated 0.25→0.15 so the canonical hallucination example is actually flagged.
+
 ## 1.1.21 — 09/12/2026
 
 - **Enterprise/PTU (opt-in, sem promessa de vazão):** checkbox "Enterprise/PTU" sobe o teto de 4 pra 16 partes em paralelo e o AIMD por chave (começa 4, teto 16; 429 continua cortando pela metade). Desligado por padrão; a vazão real é a da conta da pessoa (PTU/tier dela), o site não promete número.

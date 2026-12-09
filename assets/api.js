@@ -2,15 +2,15 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.21';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.21';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.21';
-import { exportDocument } from './exportar.js?v=1.1.21';
-import { splitChapters } from './audiolivro.js?v=1.1.21';
-import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.21';
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.21';
-import { srdSearchLinks } from './srd.js?v=1.1.21';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.21';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.22';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.22';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.22';
+import { exportDocument } from './exportar.js?v=1.1.22';
+import { splitChapters } from './audiolivro.js?v=1.1.22';
+import { AI_PROVIDERS, modelTier } from './providers.js?v=1.1.22';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.22';
+import { srdSearchLinks } from './srd.js?v=1.1.22';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.22';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -514,14 +514,16 @@ export function medoidConsensus(candidates=[]){
  return {text:list[index],index,scores};}
 // Inspetor do consenso: não só elege o medoide — mostra o placar
 // de cada candidato e marca outlier (similaridade média muito
-// abaixo do eleito). Inspeção é leitura, não juiz pago nem voto
+// abaixo do eleito; limiar 0,15: no exemplo canônico da banca o
+// alucinado fica 0,23 abaixo e o par convergente a 0,005 — 0,25
+// não marcava nem esse caso). Inspeção é leitura, não juiz pago nem voto
 // de verdade: consenso parecido pode estar errado junto, dito.
 export function consensusInspector(candidates=[]) {
   const { text, index, scores } = medoidConsensus(candidates);
   const best = scores[index] ?? 1;
   return { chosenIndex: index, text, candidates: scores.map((score, i) => ({
     index: i, score: Math.round(score * 1000) / 1000,
-    chosen: i === index, outlier: i !== index && score < best - 0.25 })) };
+    chosen: i === index, outlier: i !== index && score < best - 0.15 })) };
 }
 // Laudo pericial (documento de conferência, não certidão): método,
 // cadeia de custódia com hashes, métricas medidas e limites, em
@@ -1871,6 +1873,30 @@ export function routeCostPenalty(entry = {}, hard = false, prices = MODEL_PRICES
   if (!price || !Number.isFinite(price.inputPer1M) || !Number.isFinite(price.outputPer1M)) return 0;
   return Math.round(((price.inputPer1M + price.outputPer1M) / 2) * 200);
 }
+// Pipeline heterogêneo: cada chave ganha um papel pelo modelo real
+// dela — batedor (rápido, varre narrativa), redator (frontier forte,
+// parte crítica), juiz (reasoning, reservado p/ correção/consenso),
+// auditor (Granite/watsonx, reservado p/ correção). Papel é
+// preferência de roteamento, nunca trava: chave única faz tudo, e
+// cooldown/falha continuam mandando no checkout.
+export function pipelineRole(entry = {}) {
+  const model = String(entry.model || AI_PROVIDERS[entry.provider]?.defaultModel || '').toLowerCase();
+  if (entry.provider === 'watson' || /granite/.test(model)) return 'auditor';
+  if (/(reasoner|qwq|thinking|(^|[-/])r1\b|(^|[-/])o[134]\b)/.test(model)) return 'juiz';
+  return modelTier(entry.provider, model) === 'strong' ? 'redator' : 'batedor';
+}
+export function pipelinePlan(keyPool = []) {
+  const roles = keyPool.map(e => pipelineRole(e));
+  return { roles, batedores: roles.filter(r => r === 'batedor').length,
+    redatores: roles.filter(r => r === 'redator').length,
+    juizes: roles.filter(r => r === 'juiz').length,
+    auditores: roles.filter(r => r === 'auditor').length };
+}
+export function rolePenalty(entry = {}, hard = false) {
+  const role = pipelineRole(entry);
+  if (hard) return { redator: 0, juiz: 1000, auditor: 3000, batedor: 0 }[role];
+  return { batedor: 0, redator: 1000, juiz: 4000, auditor: 4000 }[role];
+}
 // Payload forense pronto p/ QR: compacto, só hash/modo/línguas —
 // sem texto do livro, sem chave. A imagem do QR é roadmap (encoder
 // próprio medido); o payload já sai na auditoria p/ conferir.
@@ -1951,7 +1977,13 @@ export async function verifyFixLoop(project, options = {}) {
   for (let round = 1; round <= maxRounds; round++) {
     const failing = current.filter(item => item.issues.length);
     if (!failing.length) { options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: 0 }); break; }
-    const fixer = options; // uma chave só
+    // Pipeline: correção séria prefere auditor (Granite) ou juiz
+    // (reasoning) do pool; sem eles, a mesma IA que traduziu corrige.
+    const poolFixer = (options.keyPool || []).filter(e => e?.provider)
+      .sort((a, b) => ({ auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(a)]
+        - { auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(b)]))[0];
+    const fixer = poolFixer && ['auditor', 'juiz'].includes(pipelineRole(poolFixer))
+      ? { ...options, ...poolFixer } : options;
     if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) break;
     // Soberania: livro restrito/só local não vai pra IA online nem
     // na correção. IA local (sem chave, localhost) continua valendo.
@@ -2002,8 +2034,10 @@ export async function verifyFixLoop(project, options = {}) {
   const teacherOverride = null;
   project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, maxRounds, issues,
     estimate: estimateLoopCost(project, options),
-    routing: { fixer: 'mesma-ia',
-      reason: 'uma chave só: a IA que traduziu corrige o problema sério',
+    routing: { fixer: (options.keyPool || []).some(e => ['auditor', 'juiz'].includes(pipelineRole(e)))
+        ? 'auditor-juiz' : 'mesma-ia',
+      pipeline: pipelinePlan(options.keyPool || []),
+      reason: 'correção séria prefere auditor Granite/juiz reasoning do pool; sem eles, a IA que traduziu corrige',
       override: teacherOverride } };
   return project.verifyFix;
 }
@@ -2073,7 +2107,7 @@ export async function automateTranslation(project, options = {}) {
       const tierPenalty = hard ? (tier === 'fast' ? 2000 : 0) : (tier === 'strong' ? 2000 : 0);
       const score = (st.disabled ? 1e12 : 0) + (hard ? st.failures * 1e7 + avg : avg + st.failures * 5000)
         + st.inflight * 1e5 + (st.inflight >= Math.floor(st.aimd) ? 1e9 : 0) + cooling * 10 + tierPenalty
-        + routeCostPenalty(keyPool[i], hard, options.prices); // AIMD satura sai da frente; cooldown 429; morta sai; tier/custo desempatam
+        + routeCostPenalty(keyPool[i], hard, options.prices) + (keyPool.length > 1 ? rolePenalty(keyPool[i], hard) : 0); // AIMD satura sai da frente; cooldown 429; morta sai; tier/custo desempatam
       if (score < bestScore) { bestScore = score; best = i; }
     });
     keyStats[best].inflight++;
@@ -2176,8 +2210,8 @@ export async function automateTranslation(project, options = {}) {
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     candidateTerms: candidates, noteTerms: [...noteTerms],
-    criticalParts, narrativeParts, hedges, sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, consensus: consensusReport,
-    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
+    criticalParts, narrativeParts, hedges, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, consensus: consensusReport,
+    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };
 }
