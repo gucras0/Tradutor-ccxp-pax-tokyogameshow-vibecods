@@ -1,4 +1,4 @@
-// 1.1.60 (veredito da IA convidada): PDF/EPUB/MOBI só no clique
+// 1.1.61 (veredito da IA convidada): PDF/EPUB/MOBI só no clique
 // de baixar — um por vez, URL revogada, respiro entre formatos.
 // MOBI mantido (aparelho do Gustavo).
 import assert from 'node:assert/strict';

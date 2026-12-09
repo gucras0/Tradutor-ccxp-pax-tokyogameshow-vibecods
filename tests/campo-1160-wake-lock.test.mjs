@@ -1,4 +1,4 @@
-// 1.1.60 hipótese IA convidada: tela apagada congela timers e
+// 1.1.61 hipótese IA convidada: tela apagada congela timers e
 // derruba fetch. Wake lock na rodada, fallback dito, volta confere.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

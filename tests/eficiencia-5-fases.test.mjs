@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createProject, setTranslation, exportTmxBook, routeCostPenalty, forensicQrPayload } from '../assets/api.js?v=1.1.60';
-import { cleanForm } from '../assets/basico.js?v=1.1.60';
+import { createProject, setTranslation, exportTmxBook, routeCostPenalty, forensicQrPayload } from '../assets/api.js?v=1.1.61';
+import { cleanForm } from '../assets/basico.js?v=1.1.61';
 // Fase 1 TMX: memória da rodada sai, par página a página, und honesto.
 const project = createProject({ pages: ['Київ трудовий договір.'], pdfName: 'x.pdf' });
 setTranslation(project, 0, '<!-- página 1 --> Quieve contrato de trabalho.');

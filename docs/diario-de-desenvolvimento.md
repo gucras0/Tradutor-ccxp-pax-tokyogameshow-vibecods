@@ -1,3 +1,10 @@
+## 1.1.61 — 09/12/2026 — diretório FreeLLMs no tutorial de chave grátis
+
+**Verificação (09/12/2026):** Gustavo mandou https://freellms.org/?free=1&nocard=1 e pediu conferir. Lido ao vivo: diretório real de APIs de IA grátis com filtro free+sem cartão, provedores conhecidos (Gemini, Groq, OpenRouter, NVIDIA, Cerebras, Cloudflare, GitHub Models) com limites por modelo. Não é provedor nem entrega chave — lista e aponta.
+**Decisão/implementação:** passo novo no tutorial "chave" pt/en + link clicável (noopener) no bloco Avançado, com ressalva honesta: diretório de terceiros, conferir limite/termos no provedor, chave se pega no site do provedor, nunca no diretório. AI Studio continua o caminho principal. Bump ?v=1.1.61 uniforme.
+**Testes:** campo-1161 (passo pt/en, ressalva, link). CI local. Reteste Android pendente.
+*EN: 1.1.61 — FreeLLMs directory in the free-key tutorial: verified live 2026-12-09 as a real free/no-card API directory (known providers, per-model limits); it is not a provider and hands out no keys. PT/EN tutorial step + link with honest caveat: third party, check limits/terms at the provider, get the key on the provider site only. AI Studio stays the main path. Android retest pending.*
+
 ## 1.1.59 — 09/12/2026 — formatos sob demanda (veredito da IA convidada)
 
 **Problema:** a IA convidada respondeu ("não li" o código, fato/hipótese separados) que gerar PDF+EPUB+MOBI juntos quebra significativamente mais no Android de entrada: buffers, strings de marcação e contextos de compressão dos três ao mesmo tempo até o LMK matar a aba sem catch. Sob demanda isola o ciclo de vida de um formato por vez. MOBI mantido por decisão do Gustavo (aparelho dele), apesar de obsoleto.

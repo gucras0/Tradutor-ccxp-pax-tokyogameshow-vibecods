@@ -241,3 +241,4 @@ SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47, ticket+recorder 1.1.48.*
 - **1.1.57:** guest-AI extraction pipeline: per-sub-stage timings in log/ticket, guaranteed cleanup, extracted cache with light fingerprint; early dispatch recorded as not shipped (tokens on a non-final source). Android retest pending.
 - **1.1.56:** extraction never silent: page-by-page progress to every listener (fan-out+replay), self-reference in slices, heartbeat names stage/page. Android retest pending.
 - **1.1.52:** stuck retry fixed: dispatch logged before fetch (API/model/key/part/chars), 10s heartbeat, 120s no-first-token timeout rotates to reserve, error in log/ticket. Android retest pending.
+- 1.1.61: verified FreeLLMs directory in the PT/EN free-key tutorial, third-party caveat.

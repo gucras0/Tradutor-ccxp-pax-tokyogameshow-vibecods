@@ -1,3 +1,8 @@
+## 1.1.61 — 09/12/2026
+
+- **Diretório FreeLLMs no tutorial de chave grátis:** verificado ao vivo — lista provedores de IA grátis sem cartão com limites por modelo. Entra como passo pt/en + link, com ressalva: é terceiro, confira limite/termos no provedor e pegue a chave no site do provedor, nunca no diretório. AI Studio segue o caminho principal. Reteste Android pendente.
+- EN: 1.1.61 — FreeLLMs directory in the free-key tutorial: verified live, lists free no-card AI providers with per-model limits. PT/EN step + link with caveat: third party, check limits/terms at the provider, get the key on the provider site only. AI Studio stays the main path. Android retest pending.
+
 ## 1.1.60 — 09/12/2026
 
 - **Wake Lock + volta pra aba (hipótese da IA convidada):** durante a rodada o site pede `navigator.wakeLock` pra tela não apagar e congelar timers/derrubar fetch no Android; sem suporte ou com recusa, o log diz `unsupported`/`denied` e a tradução segue (checkpoint+retomada continuam valendo — fallback honesto, sem fingir). Ao esconder a aba grava o momento; ao voltar, readquire o wake lock se ainda rodando, loga `resume-check` (segundos escondida + chamadas em voo) e avisa que chamada abortada pela suspensão tenta de novo/gira pra reserva pelo retry de rede já existente — nunca recomeça do zero. Parar/fim libera o wake lock. Limite honesto: wake lock gasta bateria enquanto roda e não impede o Android de matar a aba por memória; reteste Android pendente.

@@ -37,8 +37,8 @@ export const TUTORIALS = [
     pt: ['Referência é opcional: glossário ou livro anterior com os termos certos.', 'Serve pra IA não inventar tradução de termo.', 'Arquivo leve .txt/.md/.csv funciona melhor que PDF scan.'],
     en: ['Reference is optional: a glossary or earlier book with the right terms.', 'It stops the AI inventing term translations.', 'A light .txt/.md/.csv beats a scanned PDF.'] },
   { id: 'chave', anchor: 'chave',
-    pt: ['Chave grátis do Google, sem cartão: abre aistudio.google.com no navegador.', 'Entra com sua conta Google (a mesma do Gmail).', 'Toca em "Get API key" (pegar chave) e depois "Create API key" (criar chave). Se pedir projeto, aceita o que ele sugerir.', 'Copia a chave que aparece: ela começa com AIza ou AQ. — as duas servem aqui.', 'Volta nesta página e cola a chave no campo "Cole a chave". O site reconhece sozinho que é do Google.', 'A chave vai direto do seu navegador pra IA do Google. Nunca cole sua chave em ticket nem mande pra ninguém.'],
-    en: ['Free Google key, no card: open aistudio.google.com in your browser.', 'Sign in with your Google account (the same as Gmail).', 'Tap "Get API key", then "Create API key". If it asks for a project, accept the one it suggests.', 'Copy the key it shows: it starts with AIza or AQ. — both work here.', 'Come back to this page and paste the key into "Paste the key". The site detects it is Google on its own.', 'The key goes straight from your browser to Google AI. Never paste your key in a ticket or send it to anyone.'] },
+    pt: ['Chave grátis do Google, sem cartão: abre aistudio.google.com no navegador.', 'Entra com sua conta Google (a mesma do Gmail).', 'Toca em "Get API key" (pegar chave) e depois "Create API key" (criar chave). Se pedir projeto, aceita o que ele sugerir.', 'Copia a chave que aparece: ela começa com AIza ou AQ. — as duas servem aqui.', 'Volta nesta página e cola a chave no campo "Cole a chave". O site reconhece sozinho que é do Google.', 'A chave vai direto do seu navegador pra IA do Google. Nunca cole sua chave em ticket nem mande pra ninguém.', 'Outras chaves grátis sem cartão: freellms.org/?free=1&nocard=1 lista provedores grátis — é diretório de terceiros, confira limite e termos no provedor antes; a chave se pega no site do provedor, nunca nesse diretório.'],
+    en: ['Free Google key, no card: open aistudio.google.com in your browser.', 'Sign in with your Google account (the same as Gmail).', 'Tap "Get API key", then "Create API key". If it asks for a project, accept the one it suggests.', 'Copy the key it shows: it starts with AIza or AQ. — both work here.', 'Come back to this page and paste the key into "Paste the key". The site detects it is Google on its own.', 'The key goes straight from your browser to Google AI. Never paste your key in a ticket or send it to anyone.', 'Other free no-card keys: freellms.org/?free=1&nocard=1 lists free providers — it is a third-party directory, check limits and terms at the provider first; get the key on the provider site, never from that directory.'] },
   { id: 'lingua', anchor: 'lingua',
     pt: ['Escolha a língua de saída.', 'Várias línguas (386) fica no Avançado — é o livro 386 vezes, confira a estimativa antes.', 'Língua fora da lista: campo ISO no Avançado, ex. ISO:ukr.'],
     en: ['Pick the output language.', 'Many languages (386) is in Advanced — that is the book 386 times, check the estimate first.', 'Language not listed: ISO field in Advanced, e.g. ISO:ukr.'] },
@@ -161,7 +161,8 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
       a.style.color = '#7ee787'; return a; };
     const aStudio = mkLink('https://aistudio.google.com/', 'link-ai-studio');
     const aGithub = mkLink('https://github.com/signup', 'link-github-signup');
-    links.append(aStudio, document.createTextNode(' · '), aGithub);
+    const aFree = mkLink('https://freellms.org/?free=1&nocard=1', 'link-freellms');
+    links.append(aStudio, document.createTextNode(' · '), aFree, document.createTextNode(' · '), aGithub);
     d.append(links); adv.append(d);
     renderers.push(lang => { const en = lang === 'en';
       const tut = id => TUTORIALS.find(t => t.id === id)[lang];
@@ -173,6 +174,8 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
         body.append(ol); }
       aStudio.textContent = en ? 'Open Google AI Studio (free key, no card)'
         : 'Abrir o Google AI Studio (chave grátis, sem cartão)';
+      aFree.textContent = en ? 'FreeLLMs directory (free keys, no card — third party, check the provider)'
+        : 'Diretório FreeLLMs (chaves grátis, sem cartão — terceiro, confira no provedor)';
       aGithub.textContent = en ? 'Create a GitHub account with Google'
         : 'Criar conta no GitHub com o Google'; });
   })();
