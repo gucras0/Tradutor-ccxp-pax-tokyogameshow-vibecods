@@ -1,3 +1,6 @@
+## Versão 1.1.47 (09/12/2026) — R-001..R-005 (JSON da IA convidada)
+- [x] **1.1.47:** termos/privacidade BYOK-LGPD pt/en offline no rodapé, suporte/SLA honesto + templates issue, roteiro 5min banca+ONU pt/en, telemetria do cluster schema fechado (sem chave/texto), Modo Missão zero remanência + destruição forense (padrão desligado). / Terms, honest SLA, board+UN script, closed-schema cluster telemetry, Mission Mode; field retest pending.
+
 ## Versão 1.1.46 (09/12/2026) — SLIW-LPT + SRI (festa do input)
 - [x] **1.1.46:** escalonador SLIW-LPT (janela interativa 0,1+foco; resto por peso zero-call com envelhecimento; pesada prefere strong) e SRI sha384 em todo código de CDN + fontes fixadas por commit (hash errado não executa; +esm dinâmico fora; OCR core/foliate/modelos locais não fixados, dito); roadmap comercial pt/en com protocolo de campo e checklist corrigido. / SLIW-LPT scheduler and CDN SRI, fail-closed; honest unpinned list; field retest pending.
 

@@ -834,5 +834,11 @@
  "basico89": "stopped",
  "basico90": "PDF page being translated",
  "basico91": "qwen:/tencent:/huawei:/oracle:/bedrock:KEY, azure:RESOURCE/DEPLOY:KEY, vertex:PROJECT/LOCATION:TOKEN, nec:ENDPOINT|KEY (cotomi) · Cisco out",
- "basico92": "Source code (AGPL)"
+ "basico92": "Source code (AGPL)",
+ "basico93": "Terms",
+ "basico94": "Support",
+ "basico95": "Mission Mode (zero disk remanence)",
+ "basico96": "Immediate forensic destruction",
+ "basico97": "cluster (telemetry)",
+ "basico98": "show telemetry"
 }

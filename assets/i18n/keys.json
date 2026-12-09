@@ -834,5 +834,11 @@
  "basico89": "parado",
  "basico90": "página do PDF sendo traduzida",
  "basico91": "qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora",
- "basico92": "Código-fonte AGPL"
+ "basico92": "Código-fonte AGPL",
+ "basico93": "Termos",
+ "basico94": "Suporte",
+ "basico95": "Modo Missão (zero remanência em disco)",
+ "basico96": "Destruição forense imediata",
+ "basico97": "cluster (telemetria)",
+ "basico98": "mostrar telemetria"
 }

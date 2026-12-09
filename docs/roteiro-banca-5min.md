@@ -4,7 +4,8 @@ Regra da apresentação: **nada fingido**. Parte guardada/cache se apresenta
 como guardada, nunca como chamada ao vivo. Métrica é a medida na rodada.
 Fé pública não se promete. QR forense sai em imagem (SVG) no juramentado
  e `validar.html` confere hash localmente. P2P é mesma rede, código
-copiar/colar. Pacote completo: `docs/pacote-banca-vizine.md`.
+copiar/colar. Pacote completo: `docs/pacote-banca-vizine.md`. Versão banca+ONU
+(modo avião, não-egress, Modo Missão): `docs/roteiro-5min-banca-onu.md`.
 
 ## 0:00–1:00 — O problema
 

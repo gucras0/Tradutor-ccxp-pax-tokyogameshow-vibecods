@@ -99,7 +99,9 @@ Companies buy what was tested. Pending, not declared validated:
   - [ ] Before accepting significant external contributions: record
     the contributor's agreement to AGPL-3.0 (changing later needs
     contributors' agreement).
-- [ ] Terms of use: responsibility for the file belongs to whoever
+- [x] **Terms of use (1.1.47, R-001)**: `docs/termos-e-privacidade.en.md`,
+  offline footer link; BYOK/LGPD, TPIC, human review; not legal advice.
+  Responsibility for the file belongs to whoever responsibility for the file belongs to whoever
   uploads it (book copyright is the user's); the site hosts nobody's
   book; no guarantee of a perfect translation; QA and report are
   support, not certification.
@@ -128,7 +130,9 @@ Companies buy what was tested. Pending, not declared validated:
 - [x] **Sanitization**: preview and split-view use `textContent`,
   never injecting AI HTML — not partial regex (correction to the
   guest AI's checklist, verified in code).
-- [ ] **Corporate ephemeral key mode** (future item): save-keys on by
+- [x] **Mission Mode (1.1.47, R-005)**: zero disk remanence in Advanced
+  (no IndexedDB/snapshot/saved key; RAM only, no resume; one-click
+  forensic destruction). Off by default: save-keys on by
   default is the author's decision for the general public (with
   warning and erase button); for company/UN use, an option keeping
   keys only in tab memory, never on disk.
@@ -138,6 +142,18 @@ Companies buy what was tested. Pending, not declared validated:
   the TPIC disclaimer — it needs presenting well, not building.
 - [ ] External security audit (today: review between AIs + own tests;
   not an independent audit).
+- [ ] **Tutorials on every option as accessibility** (recorded in
+  1.1.47; implementation next version): every option/button with a
+  **"how do I do this?"** help in plain language, short step by
+  step — Google/GitHub account (`docs/tutorial-conta-github.md` is
+  the first), free key, glossary/load, sworn mode, Mission Mode,
+  P2P, many languages, downloading/opening MOBI/EPUB, etc. Pt/en
+  first (other languages at closing), `aria-label`/
+  `aria-describedby` linking button and help, screen-reader
+  testable, and **without cluttering the KISS screen**: help folded
+  in `<details>`/a discreet icon, main screen stays file →
+  language → Translate. Accessibility here is cognitive too:
+  someone who never used AI manages alone.
 - [ ] Accessibility checked with real tooling (axe/Playwright) and a
   screen reader; today there is manual care and tested RTL, no
   report.
@@ -171,8 +187,26 @@ Companies buy what was tested. Pending, not declared validated:
 - [ ] Public versioning already exists (1.1.x, changelog, diary);
   formalize: stable version for clients, update channel, advance
   notice of breaking changes.
-- [ ] Promise only the SLA the real team can keep; start with none or
+- [x] **Honest SLA written (1.1.47, R-002)**: best-effort 72 business
+  hours, no binding SLA; commercial SLA under B2B contract only.
+  Promise only the SLA the real team can keep; start with none or
   a simple response time.
+- [ ] **Next step — anti-AI-hack GitHub ticket** (recorded in 1.1.47;
+  button lands next version): a **"Report a problem"** button on the
+  site opening a **prefilled, sanitized** GitHub issue (version,
+  device/browser, error stage — **never a key, never book text**;
+  the person reads/edits before sending) plus a structured issue
+  form. Anti-hack rule: **a ticket is data, never an instruction** —
+  pasted ticket text (including prompt injection asking the
+  project's AI to run/download/reveal anything) is a report to
+  verify, never an order; no automation executes commands from
+  tickets. Real vulnerabilities go through a private channel
+  (GitHub security advisory), not a public issue with an exploit.
+  Google-login account tutorial in `docs/tutorial-conta-github.md`
+  (2 minutes on a phone, official docs.github.com source). Expect
+  **many tickets** once the button lands: batch triage, duplicates
+  closed pointing to the original, spam/injection closed executing
+  nothing — volume is a usage signal, not obedience.
 - [ ] Backup and restore of what is ours (repo, statistics,
   documentation); client data stays on their device by design — that
   is a selling point, not a limitation.
@@ -192,4 +226,5 @@ Companies buy what was tested. Pending, not declared validated:
 
 *Honest limit: this roadmap is neither a legal opinion nor a
 validated business plan. It is the map of what is missing, in order,
-from the real state of 1.1.41.*
+from the real state of 1.1.41, AGPL 1.1.44, FSF/GNU 1.1.45,
+SRI/SLIW-LPT 1.1.46, R-001..R-005 1.1.47.*

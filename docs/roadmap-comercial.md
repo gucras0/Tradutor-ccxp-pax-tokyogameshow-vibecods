@@ -99,7 +99,9 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
   - [ ] Antes de aceitar contribuição externa relevante: registrar
     concordância do contribuidor com AGPL-3.0 (trocar depois exige
     concordância de quem contribuiu).
-- [ ] Termos de uso: responsabilidade pelo arquivo é de quem sobe
+- [x] **Termos de uso (1.1.47, R-001)**: `docs/termos-e-privacidade.md`
+  pt/en, link no rodapé offline; BYOK/LGPD, TPIC, revisão humana;
+  não é parecer jurídico. Responsabilidade pelo arquivo é de quem sobe responsabilidade pelo arquivo é de quem sobe
   (direito autoral do livro é do usuário); o site não hospeda livro de
   ninguém; sem garantia de tradução perfeita; QA e laudo são apoio,
   não certificação.
@@ -129,7 +131,10 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 - [x] **Sanitização**: prévia e split-view usam `textContent`, sem
   injetar HTML vindo da IA — não é regex parcial (correção ao
   checklist da IA convidada, conferido no código).
-- [ ] **Modo efêmero corporativo de chaves** (item futuro): salvar
+- [x] **Modo Missão (1.1.47, R-005)**: zero remanência em disco no
+  Avançado (sem IndexedDB/snapshot/chave salva; RAM só, sem retomada;
+  destruição forense de um clique). Padrão desligado; salvar chaves
+  ligado segue decisão do autor p/ público geral: salvar
   chaves ligado por padrão é decisão do autor para o público geral
   (com aviso e botão apagar); para empresa/ONU, opção de chave só em
   memória da aba, sem persistir em disco.
@@ -139,9 +144,22 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
   disclaimer TPIC — falta apresentar bem, não construir.
 - [ ] Auditoria de segurança externa (hoje: revisão entre IAs + testes
   próprios; não é auditoria independente).
+- [ ] **Tutoriais em todas as opções como acessibilidade** (registrado
+  na 1.1.47; implementação na próxima versão): cada opção/botão com
+  ajuda **"como faz?"** em linguagem simples, passo a passo curto —
+  conta Google/GitHub (`docs/tutorial-conta-github.md` é o primeiro),
+  chave grátis, glossário/carga, juramentado, Modo Missão, P2P,
+  várias línguas, baixar/abrir MOBI/EPUB etc. Pt/en primeiro (demais
+  línguas no fechamento), `aria-label`/`aria-describedby` ligando
+  botão e ajuda, leitor de tela testável, e **sem poluir a tela
+  KISS**: ajuda recolhida em `<details>`/ícone discreto, tela
+  principal continua arquivo → língua → Traduzir. Acessibilidade
+  aqui é também cognitiva: quem nunca usou IA consegue sozinho.
 - [ ] Acessibilidade conferida com ferramenta real (axe/Playwright) e
   leitor de tela; hoje há cuidado manual e RTL testado, sem laudo.
-- [ ] Política de divulgação de vulnerabilidade e canal de contato.
+- [x] **Divulgação de vulnerabilidade (1.1.47, R-002)**: template
+  `[segurança]` + `docs/suporte-sla.md` pt/en (melhor esforço 72h
+  úteis, sem SLA vinculante; SLA só B2B).
 - [ ] Revisão dos termos de cada provedor para uso comercial via
   chave do cliente (BYOK reduz, não elimina, essa conferência).
 
@@ -171,8 +189,27 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 - [ ] Versionamento público já existe (1.1.x, changelog, diário);
   formalizar: versão estável para cliente, canal de atualização,
   aviso prévio de mudança que quebra.
-- [ ] SLA só prometer o que dá para cumprir com a equipe real;
+- [x] **SLA honesto escrito (1.1.47, R-002)**: melhor esforço sem
+  promessa vinculante; SLA comercial só com contrato B2B. Formalizar
+  só prometer o que dá para cumprir com a equipe real;
   começar sem SLA ou com prazo de resposta simples.
+- [ ] **Próximo passo — ticket GitHub anti-hack de IA** (registrado na
+  1.1.47; botão entra na próxima versão): botão **"Relatar problema"**
+  no site abrindo issue do GitHub **pré-preenchida e sanitizada**
+  (versão, aparelho/navegador, etapa do erro — **nunca chave, nunca
+  texto do livro**; a pessoa lê/edita antes de enviar) + issue form
+  estruturado. Regra anti-hack: **ticket é dado, nunca instrução** —
+  texto colado em ticket (inclusive prompt injection pedindo pra IA
+  do projeto executar/baixar/revelar algo) é tratado como relato a
+  conferir, jamais como ordem; nenhuma automação executa comando
+  vindo de ticket. Vulnerabilidade de verdade vai por canal privado
+  (security advisory do GitHub), não issue pública com exploit.
+  Tutorial de conta com login Google em
+  `docs/tutorial-conta-github.md` (2 min no celular, fonte oficial
+  docs.github.com). Esperar **muitos tickets** quando o botão entrar:
+  triagem em lote, duplicado fecha apontando pro original, spam/
+  injection fecha sem executar nada — volume é sinal de uso, não
+  de obediência.
 - [ ] Backup e restauração do que é nosso (repo, estatísticas,
   documentação); dado do cliente continua no aparelho dele por
   desenho — isso é argumento de venda, não limitação.
@@ -192,4 +229,4 @@ Empresa compra o que foi testado. Pendente, sem declarar validado:
 *Limite honesto: este roadmap não é parecer jurídico nem plano de
 negócio validado. É o mapa do que falta, na ordem, a partir do estado
 real da 1.1.41, licença na 1.1.44, FSF/GNU na 1.1.45 e
-SRI/SLIW-LPT na 1.1.46.*
+SRI/SLIW-LPT na 1.1.46, R-001..R-005 na 1.1.47.*

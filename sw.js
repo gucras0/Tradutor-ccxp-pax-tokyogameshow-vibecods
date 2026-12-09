@@ -20,7 +20,9 @@ const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
   v('assets/zip.js'), v('assets/exportar.js'), v('assets/audiolivro.js'),
   v('assets/concordancia.js'), v('assets/srd.js'), v('assets/qualidade.js'),
   v('assets/interop.js'),
-  'assets/icon-192.png', 'assets/icon-512.png'];
+  'assets/icon-192.png', 'assets/icon-512.png',
+  'docs/termos-e-privacidade.md', 'docs/termos-e-privacidade.en.md',
+  'docs/suporte-sla.md', 'docs/suporte-sla.en.md'];
 const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
@@ -75,7 +77,7 @@ self.addEventListener('fetch', e => {
   }
   if (u.origin !== location.origin) return;
   if (e.request.headers.has('range') || /\.(webm|mp4)(\?|$)/.test(u.pathname)) return;
-  if (e.request.mode !== 'navigate' && !/\.(js|css|html|webmanifest|svg|png|webp|json)$/.test(u.pathname) && u.pathname !== '/' && !u.pathname.endsWith('/')) return; // navegação sem barra final (…/Tradutor-…) também é a entrada
+  if (e.request.mode !== 'navigate' && !/\.(js|css|html|webmanifest|svg|png|webp|json|md)$/.test(u.pathname) && u.pathname !== '/' && !u.pathname.endsWith('/')) return; // navegação sem barra final (…/Tradutor-…) também é a entrada
   // Rede primeiro, mas com teto: rede ruim não pode segurar a tela
   // esperando a rede morrer se já há cópia no cache. Passou de 3,5s
   // com cache na mão, serve o cache e atualiza por trás (waitUntil).

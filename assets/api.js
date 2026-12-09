@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.46';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.46';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.46';
-import { exportDocument } from './exportar.js?v=1.1.46';
-import { splitChapters } from './audiolivro.js?v=1.1.46';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.46';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.47';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.47';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.47';
+import { exportDocument } from './exportar.js?v=1.1.47';
+import { splitChapters } from './audiolivro.js?v=1.1.47';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.47';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.46';
-import { srdSearchLinks } from './srd.js?v=1.1.46';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.46';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.47';
+import { srdSearchLinks } from './srd.js?v=1.1.47';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.47';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2456,7 +2456,7 @@ export async function automateTranslation(project, options = {}) {
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     candidateTerms: candidates, noteTerms: [...noteTerms],
     criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, consensus: consensusReport,
-    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
+    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,model:keyPool[i]?.model||AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel||'',role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };
 }

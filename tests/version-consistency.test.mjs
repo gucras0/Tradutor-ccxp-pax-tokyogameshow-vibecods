@@ -5,14 +5,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 const index = readFileSync('index.html', 'utf8');
-assert.ok(index.includes('?v=1.1.46'), 'index sem ?v=1.1.46');
-assert.ok(index.includes('v1.1.46'), 'index sem declaração v1.1.46');
+assert.ok(index.includes('?v=1.1.47'), 'index sem ?v=1.1.47');
+assert.ok(index.includes('v1.1.47'), 'index sem declaração v1.1.47');
 for (const dir of ['assets', '.']) {
   for (const f of readdirSync(dir)) {
     if (!/\.(js|html)$/.test(f)) continue;
     const text = readFileSync(dir + '/' + f, 'utf8');
     for (const x of text.matchAll(/\?v=([0-9][A-Za-z0-9.]*)/g))
-      assert.equal(x[1], '1.1.46', `${dir}/${f} cita ?v=${x[1]}`);
+      assert.equal(x[1], '1.1.47', `${dir}/${f} cita ?v=${x[1]}`);
   }
 }
 for (const f of readdirSync('.').filter(f => /^README(\..+)?\.md$/.test(f))) {

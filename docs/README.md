@@ -65,6 +65,14 @@ o manual, não a história.
   UNDP (hospedar/embutir, obrigação AGPL). EN:
   [software-livre-fsf.en.md](software-livre-fsf.en.md). Inventário:
   [../THIRD-PARTY-LICENSES.md](../THIRD-PARTY-LICENSES.md).
+- **[termos-e-privacidade.md](termos-e-privacidade.md)** — termos BYOK/LGPD,
+  limite TPIC e revisão humana, sem parecer jurídico. EN:
+  [termos-e-privacidade.en.md](termos-e-privacidade.en.md).
+- **[suporte-sla.md](suporte-sla.md)** — suporte melhor esforço, sem SLA
+  vinculante; SLA comercial só B2B. EN: [suporte-sla.en.md](suporte-sla.en.md).
+- **[roteiro-5min-banca-onu.md](roteiro-5min-banca-onu.md)** — apresentação
+  5 min banca+ONU (modo avião, não-egress, custódia). EN:
+  [roteiro-5min-banca-onu.en.md](roteiro-5min-banca-onu.en.md).
 - **[COBERTURA.md](COBERTURA.md)** — cobertura honesta das 37 línguas:
   sem caso revisado por falante, a língua é experimental.
 - **[AUDITORIA.md](AUDITORIA.md)** — registro histórico da auditoria
