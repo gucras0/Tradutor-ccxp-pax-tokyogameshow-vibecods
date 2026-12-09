@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enterprisePlan, batchJsonl, parseBatchResults, consensusInspector, expertReport } from '../assets/api.js?v=1.1.25';
-import { stripProviderHint, detectProvider, watsonEndpoint, WATSON_REGIONS } from '../assets/providers.js?v=1.1.25';
-import { cleanForm } from '../assets/basico.js?v=1.1.25';
+import { enterprisePlan, batchJsonl, parseBatchResults, consensusInspector, expertReport } from '../assets/api.js?v=1.1.26';
+import { stripProviderHint, detectProvider, watsonEndpoint, WATSON_REGIONS } from '../assets/providers.js?v=1.1.26';
+import { cleanForm } from '../assets/basico.js?v=1.1.26';
 
 // Sem enterprise: teto de varejo intacto.
 assert.deepEqual(enterprisePlan({ keys: 1 }), { cap: 4, concurrency: 4, aimdCap: 4, aimdStart: 2 });
@@ -63,7 +63,7 @@ assert.ok(laudo.includes('não é certidão') && laudo.includes('validar.html'))
 assert.ok(basico.includes('laudo-pericial.md'));
 // Página pública de validação: local, sem envio, aceita #verify.
 const validar = fs.readFileSync('validar.html', 'utf8');
-assert.ok(validar.includes('crypto.subtle.digest') && validar.includes("params.get('verify')"));
+assert.ok(validar.includes('sha256Hex') && validar.includes('file.slice(') && validar.includes("params.get('verify')"), 'hash incremental em blocos (Q-001), sem ler arquivo inteiro');
 assert.ok(!validar.includes('fetch('), 'validação não envia nada');
 assert.ok(index.includes('validar.html'));
 assert.ok(fs.readFileSync('sw.js', 'utf8').includes('validar.html'), 'offline no shell completo');

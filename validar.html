@@ -5,46 +5,114 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Validar documento — Tradutor de Livros RPG</title>
-<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;line-height:1.5}label{display:block;margin:16px 0 4px;font-weight:700}input,textarea{width:100%;box-sizing:border-box;padding:10px;font-size:16px}button{padding:12px 20px;font-size:16px;margin-top:16px}#resultado{margin-top:20px;padding:16px;border:2px solid #888;border-radius:8px;white-space:pre-wrap;word-break:break-all}.ok{border-color:#1a7f37;background:#e6f4ea}.erro{border-color:#b3261e;background:#fdecea}</style>
+<style>body{font-family:system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;line-height:1.5}label{display:block;margin:16px 0 4px;font-weight:700}input,textarea{width:100%;box-sizing:border-box;padding:10px;font-size:16px}button{padding:12px 20px;font-size:16px;margin-top:16px}button:disabled{opacity:.55}#resultado{margin-top:20px;padding:16px;border:2px solid #888;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}.ok{border-color:#1a7f37;background:#e6f4ea}.erro{border-color:#b3261e;background:#fdecea}</style>
 </head>
 <body>
 <h1>Validar documento</h1>
-<p>Confira se um arquivo é exatamente o que saiu do Tradutor: o SHA-256 é calculado <strong>neste aparelho</strong> (Web Crypto) e comparado com o hash da auditoria/QR. Nada é enviado — não há servidor. Hash igual = bytes iguais; isso prova integridade, não que a tradução está certa, e não é certidão de tradutor juramentado (TPIC).</p>
+<p>Compare o SHA-256 do arquivo com uma referência obtida de uma fonte confiável, separada do arquivo (auditoria, laudo ou QR que você recebeu por outro caminho). O cálculo é feito <strong>neste aparelho</strong>, em blocos, sem carregar o arquivo inteiro na memória. Nada é enviado — não há servidor.</p>
+<p>Correspondência só diz que os bytes conferem com a referência informada: esta página não autentica a origem do arquivo nem do hash, não prova que a tradução está certa e não é certidão de tradutor juramentado (TPIC).</p>
 <label for="arquivo">Arquivo pra conferir</label>
 <input id="arquivo" type="file">
-<label for="esperado">SHA-256 esperado (da auditoria, do laudo ou do QR)</label>
+<label for="esperado">SHA-256 esperado (referência informada por você)</label>
 <textarea id="esperado" rows="3" placeholder="cole o hash de 64 caracteres, ou o JSON da auditoria/QR inteiro"></textarea>
 <button id="conferir" type="button">Conferir</button>
-<div id="resultado" hidden></div>
+<div id="resultado" role="status" hidden></div>
 <p><a href="./">Voltar ao Tradutor</a></p>
 <script>
 const $ = id => document.getElementById(id);
 function hashesEsperados(texto) {
-  return [...new Set((String(texto).match(/[0-9a-f]{64}/gi) || []).map(h => h.toLowerCase()))];
+  // Só sequência hex de exatamente 64: pedaço de sequência maior não é hash.
+  return [...new Set((String(texto).match(/(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/gi) || []).map(h => h.toLowerCase()))];
 }
-async function sha256Hex(file) {
-  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+// SHA-256 incremental (FIPS 180-4): Web Crypto só digere de uma vez, o que
+// obrigava ler o arquivo inteiro pra RAM (Q-001). Aqui lê em blocos de 1 MiB
+// via slice, memória constante pra qualquer tamanho — sem teto artificial
+// que recusaria livro grande. Conferido contra crypto.subtle em teste.
+const K256 = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function sha256Init() {
+  return { h: [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19],
+    resto: new Uint8Array(0), total: 0, w: new Uint32Array(64) };
+}
+function sha256Bloco(st, b, off) {
+  const w = st.w, rotr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let i = 0; i < 16; i++) w[i] = (b[off + i * 4] << 24) | (b[off + i * 4 + 1] << 16) | (b[off + i * 4 + 2] << 8) | b[off + i * 4 + 3];
+  for (let i = 16; i < 64; i++) {
+    const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+    const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+    w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+  }
+  let [a, bb, c, d, e, f, g, h] = st.h;
+  for (let i = 0; i < 64; i++) {
+    const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+    const ch = (e & f) ^ (~e & g);
+    const t1 = (h + S1 + ch + K256[i] + w[i]) | 0;
+    const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+    const maj = (a & bb) ^ (a & c) ^ (bb & c);
+    const t2 = (S0 + maj) | 0;
+    h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+  }
+  st.h = [(st.h[0] + a) | 0, (st.h[1] + bb) | 0, (st.h[2] + c) | 0, (st.h[3] + d) | 0,
+    (st.h[4] + e) | 0, (st.h[5] + f) | 0, (st.h[6] + g) | 0, (st.h[7] + h) | 0];
+}
+function sha256Update(st, bytes) {
+  st.total += bytes.length;
+  let dados = bytes;
+  if (st.resto.length) {
+    dados = new Uint8Array(st.resto.length + bytes.length);
+    dados.set(st.resto); dados.set(bytes, st.resto.length);
+  }
+  const cheios = dados.length - (dados.length % 64);
+  for (let off = 0; off < cheios; off += 64) sha256Bloco(st, dados, off);
+  st.resto = dados.slice(cheios);
+}
+function sha256Final(st) {
+  const bitsHi = Math.floor(st.total / 0x20000000), bitsLo = (st.total << 3) >>> 0;
+  const pad = new Uint8Array(((st.resto.length < 56 ? 56 : 120) - st.resto.length) + 8);
+  pad[0] = 0x80;
+  const dv = new DataView(pad.buffer);
+  dv.setUint32(pad.length - 8, bitsHi); dv.setUint32(pad.length - 4, bitsLo);
+  sha256Update(st, pad);
+  return st.h.map(x => (x >>> 0).toString(16).padStart(8, '0')).join('');
+}
+async function sha256Hex(file, onProgresso) {
+  const st = sha256Init(), BLOCO = 1024 * 1024;
+  for (let ini = 0; ini < file.size; ini += BLOCO) {
+    sha256Update(st, new Uint8Array(await file.slice(ini, Math.min(file.size, ini + BLOCO)).arrayBuffer()));
+    if (onProgresso) onProgresso(Math.min(file.size, ini + BLOCO), file.size);
+  }
+  return sha256Final(st);
 }
 const params = new URLSearchParams(location.hash.replace(/^#/, ''));
 if (params.get('verify')) $('esperado').value = params.get('verify');
+let calculando = false;
 $('conferir').addEventListener('click', async () => {
+  if (calculando) return; // clique repetido não inicia cálculo paralelo (Q-001)
   const box = $('resultado'); box.hidden = false; box.className = '';
   const file = $('arquivo').files[0];
   const esperado = hashesEsperados($('esperado').value);
   if (!file) { box.textContent = 'Escolha o arquivo primeiro.'; return; }
   if (!esperado.length) { box.textContent = 'Cole o SHA-256 esperado (64 caracteres) ou o JSON da auditoria.'; return; }
+  calculando = true;
+  $('conferir').disabled = $('arquivo').disabled = $('esperado').disabled = true;
   box.textContent = 'Calculando neste aparelho…';
   try {
-    const atual = await sha256Hex(file);
+    const atual = await sha256Hex(file, (feito, total) => {
+      if (total > 4 * 1024 * 1024) box.textContent = 'Calculando neste aparelho… ' + Math.floor(feito / total * 100) + '%';
+    });
     const bate = esperado.includes(atual);
     box.className = bate ? 'ok' : 'erro';
+    // Q-002: correspondência com a referência informada — a página não
+    // autentica de onde o hash veio, então não atribui à auditoria.
     box.textContent = (bate
-      ? '✅ ÍNTEGRO — o arquivo confere com o hash da auditoria. Nenhum byte mudou.'
-      : '❌ DIVERGENTE — o arquivo NÃO confere com nenhum hash colado. Foi alterado, é outro arquivo, ou o hash é de outra saída.') +
+      ? '✅ CORRESPONDE — o SHA-256 calculado coincide com uma das referências informadas. Isso só vale se a referência veio de fonte confiável, separada do arquivo.'
+      : '❌ DIVERGENTE — o SHA-256 calculado não coincide com nenhuma referência informada. É outro arquivo, foi alterado, ou a referência é de outra saída.') +
       '\n\nArquivo: ' + file.name + ' (' + file.size + ' bytes)\nSHA-256 calculado: ' + atual +
-      '\nHash(es) esperado(s): ' + esperado.join('\n');
+      '\nReferência(s) informada(s): ' + esperado.join('\n');
   } catch (e) { box.className = 'erro'; box.textContent = 'Não consegui calcular: ' + (e.message || e); }
+  finally {
+    calculando = false;
+    $('conferir').disabled = $('arquivo').disabled = $('esperado').disabled = false;
+  }
 });
 </script>
 </body>

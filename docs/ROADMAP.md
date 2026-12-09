@@ -1,3 +1,7 @@
+## Versão 1.1.26 (09/12/2026) — validar Q-001/Q-002
+- [x] **1.1.26:** SHA-256 incremental em blocos (memória constante, sem teto de tamanho), sem cálculo paralelo em clique repetido, resultado sem procedência fingida (referência informada, fonte confiável separada). / Incremental hashing, no parallel runs, honest provenance wording.
+- [ ] Campo Android: validar arquivo grande real (>32 MiB) e QR — não validado sem reteste. / Field: large file + QR validation.
+
 ## Versão 1.1.25 (09/12/2026) — falha de campo carga scan
 - [x] Auditoria juramentada: QA sworn ligada, disclaimer TPIC por página, sem-glossário confirma, auditoria/laudo com glossário+QA+notas, mangá/legenda no modo. / Sworn audit gaps closed.
 

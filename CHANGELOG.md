@@ -1,3 +1,8 @@
+## 1.1.26 — 09/12/2026
+
+- **validar.html Q-001/Q-002 (revisão externa):** SHA-256 incremental em blocos de 1 MiB (memória constante, sem teto artificial que recusaria livro grande; Web Crypto só digere de uma vez), clique repetido não inicia cálculo paralelo e controles travam até o fim, progresso em arquivo grande. Resultado fala em correspondência com a referência informada e orienta fonte confiável separada do arquivo — a página não autentica a origem do hash, então não atribui mais à auditoria nem afirma que nenhum byte mudou desde a emissão. Hash esperado só com exatamente 64 hex.
+- EN: 1.1.26 — validator fixes: incremental SHA-256 in 1 MiB blocks (constant memory, no artificial size cap), no parallel calculations on repeated clicks, controls locked until done; result states correspondence with the informed reference from a trusted separate source instead of attributing provenance the page cannot verify.
+
 ## 1.1.25 — 09/12/2026
 
 - **Falha de campo 1.1.23 (screenshot, juramentada marcada):** carga PT escaneada sem camada de texto era lida 228 páginas pra devolver 0 termos calado e seguir. Agora scan se detecta cedo (25 páginas sem texto = para de ler), diz que é escaneado, e sem termo nenhum pergunta antes de gastar a chave — com juramentada marcada, avisa que termo exato depende do glossário. OCR local ligado faz OCR da carga nas últimas 40 páginas (onde o glossário costuma ficar, dito na tela, termo marcado p/ conferir; arquivo >100 MB não entra inteiro na memória pra OCR).
