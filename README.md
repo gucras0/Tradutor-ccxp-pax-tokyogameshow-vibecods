@@ -18,7 +18,7 @@
 2. Cole sua chave de IA — fica salva neste aparelho pra você não colar de novo (dá pra desligar e apagar; quem abrir este navegador pode usar) — e escolha a língua.
 3. Aperte Traduzir e baixe o livro traduzido.
 
-[Baixar para o computador (desktop)](desktop/README.md) · [Documentação](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estatísticas públicas](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Site da banda](https://humanrights.bio.link/)
+[Baixar para o computador (desktop)](desktop/README.md) · [Documentação](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estatísticas públicas](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Roadmap comercial](docs/roadmap-comercial.md) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Site da banda](https://humanrights.bio.link/)
 
 | Plataforma | Como usar |
 |---|---|

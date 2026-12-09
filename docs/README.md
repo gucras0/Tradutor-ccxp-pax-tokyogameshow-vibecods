@@ -55,6 +55,10 @@ o manual, não a história.
 - **[ROADMAP.md](ROADMAP.md)** — onde o projeto está, teste da
   comunidade, tickets e o que vem depois. O que está fora, está fora
   dito na cara.
+- **[roadmap-comercial.md](roadmap-comercial.md)** — do open-source
+  ao uso comercial: campo, jurídico, segurança, negócio e suporte,
+  em fases, sem preço inventado. EN:
+  [roadmap-comercial.en.md](roadmap-comercial.en.md).
 - **[COBERTURA.md](COBERTURA.md)** — cobertura honesta das 37 línguas:
   sem caso revisado por falante, a língua é experimental.
 - **[AUDITORIA.md](AUDITORIA.md)** — registro histórico da auditoria
