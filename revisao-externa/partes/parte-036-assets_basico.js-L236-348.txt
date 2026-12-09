@@ -1,0 +1,114 @@
+PARTE 36 | assets/basico.js | linhas 236-348
+L236|  for await (const chunk of textChunks(file, 4 * 1048576,
+L237|      read => onStage(`Lendo a carga de treinamento… ${Math.round(read / file.size * 100)}%`))) {
+L238|    buffer += chunk; take();
+L239|  }
+L240|  take(true);
+L241|  return [...terms.values()];
+L242|}
+L243|export async function glossaryFromTraining(api, file, onStage = () => {}, opts = {}) {
+L244|  if (!file) return [];
+L245|  onStage('Lendo a carga de treinamento…');
+L246|  const collector = glossaryCollector(api, { filename: file.name });
+L247|  if (/\.pdf$/i.test(file.name)) {
+L248|    // Página a página, sem juntar o livro inteiro numa string só.
+L249|    // Campo 09/12/2026 (1.1.23): carga PT escaneada, 228 páginas lidas
+L250|    // pra devolver 0 termos calado. Scan sem camada de texto se
+L251|    // detecta cedo: 25 páginas sem texto = para de ler, diz que é
+L252|    // escaneado e só OCR (opt-in) tira termo dela.
+L253|    let pages = 0, textPages = 0, chars = 0, totalPages = 0, stoppedEarly = false;
+L254|    await api.extractPdfDocument(file, { textOnly: true, collectPages: false,
+L255|      onPage: (text, number, total) => {
+L256|        pages = number; totalPages = total || number;
+L257|        const n = String(text || '').trim().length;
+L258|        chars += n; if (n >= 20) textPages++;
+L259|        collector.push(text + '\n');
+L260|        if (number >= 25 && total > 25 && chars < 500) { stoppedEarly = true; return false; }
+L261|      },
+L262|      onProgress: p => onStage(`Lendo a carga de treinamento… página ${p.page} de ${p.total}`,
+L263|        p.total ? p.page / p.total : 0) });
+L264|    const scanned = totalPages > 0 && chars / Math.max(1, pages) < 20;
+L265|    let terms = collector.finish();
+L266|    const scan = { scanned, pages, totalPages, textPages, chars, stoppedEarly, ocrPages: 0 };
+L267|    if (scanned && !terms.length && opts.ocrLocal) {
+L268|      // OCR da carga é opt-in e caro: glossário costuma ficar no
+L269|      // apêndice, então OCR nas últimas 40 páginas, dito na tela —
+L270|      // não finge que leu o livro inteiro. Arquivo gigante não entra
+L271|      // inteiro na memória pra OCR (arrayBuffer): acima de 100 MB, não.
+L272|      if (file.size > 100 * 1048576) {
+L273|        scan.ocrSkipped = 'arquivo acima de 100 MB';
+L274|        onStage('Carga escaneada sem texto: OCR não rodou (arquivo acima de 100 MB, memória do aparelho).');
+L275|      } else {
+L276|        const from = Math.max(1, totalPages - 39);
+L277|        const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
+L278|        onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
+L279|        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.26')).ocrScannedPdfPages;
+L280|        const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
+L281|          onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
+L282|            p.total ? p.index / p.total : 0) });
+L283|        const ocrCollector = glossaryCollector(api, { filename: file.name });
+L284|        for (const r of results || []) if (r?.text) ocrCollector.push(r.text + '\n');
+L285|        terms = ocrCollector.finish();
+L286|        scan.ocrPages = pageNumbers.length;
+L287|        terms.forEach(t => { t.source = (t.source || 'carga') + ' (OCR da carga escaneada, conferir)'; });
+L288|      }
+L289|    }
+L290|    terms.trainingScan = scan;
+L291|    return terms;
+L292|  }
+L293|  if (/\.(tmx|tbx|xlf|xliff)$/i.test(file.name))
+L294|    return glossaryFromInteropChunks(file, onStage);
+L295|  for await (const chunk of textChunks(file, 4 * 1048576,
+L296|      read => onStage(`Lendo a carga de treinamento… ${Math.round(read / file.size * 100)}%`))) {
+L297|    collector.push(chunk);
+L298|    await new Promise(r => setTimeout(r, 0)); // respiro: tela não congela
+L299|  }
+L300|  return collector.finish();
+L301|}
+L302|export function estimateTokens(chars = 0, languages = 1) {
+L303|  const per = [Math.round(chars / 4 * 1.8), Math.round(chars / 3 * 2.4)];
+L304|  return { perLanguage: per, total: [per[0] * languages, per[1] * languages] };
+L305|}
+L306|export const formatTokens = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' milhões'
+L307|  : n >= 1e3 ? Math.round(n / 1e3) + ' mil' : String(n);
+L308|export function estimateTime(chars = 0, languages = 1) {
+L309|  const parts = Math.max(1, Math.ceil(chars / 16000));
+L310|  const rounds = Math.ceil(parts / 4) * Math.max(1, languages);
+L311|  return [rounds * 20, rounds * 60]; // segundos [min, max]
+L312|}
+L313|export const formatTime = seconds => seconds < 90 ? Math.round(seconds) + 's'
+L314|  : seconds < 5400 ? Math.round(seconds / 60) + ' min'
+L315|  : (seconds / 3600).toFixed(1).replace('.', ',') + ' h';
+L316|export const PRICE_AS_OF = PRICE_TABLE_AS_OF;
+L317|// Estimativa com dinheiro quando a chave é de modelo com preço na
+L318|// tabela datada: faixa de tokens total dividida meio a meio entre
+L319|// entrada e saída (dito na linha), preço de cada chave; com várias
+L320|// chaves a faixa vai da mais barata à mais cara. Chave de modelo
+L321|// fora da tabela (ou nenhuma chave) = preço desconhecido dito,
+L322|// nunca chutado. Cache/batch não entram aqui: dependem do uso.
+L323|export function estimateBreakdown(files = [], languages = 1, keys = []) {
+L324|  const langs = Math.max(1, languages);
+L325|  const perFile = files.map(f => {
+L326|    const t = estimateTokens(f.chars || 0, langs);
+L327|    return { name: f.name, chars: f.chars || 0, perLanguage: t.perLanguage,
+L328|      total: t.total, time: estimateTime(f.chars || 0, langs) };
+L329|  });
+L330|  const sum = (pick, i) => perFile.reduce((n, f) => n + pick(f)[i], 0);
+L331|  const total = [sum(f => f.total, 0), sum(f => f.total, 1)];
+L332|  const priced = keys.map(k => priceFor(k.provider, k.model)).filter(Boolean);
+L333|  const known = keys.length > 0 && priced.length === keys.length && total[1] > 0;
+L334|  const cost = known ? {
+L335|    min: Math.min(...priced.map(pr => total[0] / 2 * (pr.inputPer1M + pr.outputPer1M) / 1e6)),
+L336|    max: Math.max(...priced.map(pr => total[1] / 2 * (pr.inputPer1M + pr.outputPer1M) / 1e6 * (pr.peakMultiplier || 1))),
+L337|    currency: priced[0].currency,
+L338|    models: priced.map(pr => `${pr.provider}:${pr.model}`)
+L339|  } : null;
+L340|  return { languages: langs, perFile, total,
+L341|    time: [sum(f => f.time, 0), sum(f => f.time, 1)],
+L342|    price: { known, asOf: PRICE_AS_OF, ...(cost ? { cost } : {}) } };
+L343|}
+L344|const faixa = r => `${formatTokens(r[0])}–${formatTokens(r[1])} tokens`;
+L345|export function estimateLines(files = [], languages = 1, keys = []) {
+L346|  const b = estimateBreakdown(files, languages, keys);
+L347|  const lines = b.perFile.map(f => f.chars
+L348|    ? `📕 ${f.name}: ${faixa(f.perLanguage)} por língua` +

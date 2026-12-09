@@ -1,0 +1,135 @@
+PARTE 16 | assets/api.js | linhas 1039-1172
+L1039|        x: Math.min(...corners.map(c => c[0])),
+L1040|        y: viewport.height - Math.max(...corners.map(c => c[1])),
+L1041|        width, height
+L1042|      });
+L1043|    }
+L1044|  }
+L1045|  return { images, boxes: boxes.slice(0, 80), textColors };
+L1046|}
+L1047|// Pixels do PDF.js -> RGBA. kind 1 = GRAYSCALE_1BPP: 1 bit por pixel,
+L1048|// empacotado por linha (stride ceil(width/8), bit mais significativo
+L1049|// primeiro, bit ligado = branco). Ler 1 byte por pixel apagava tudo
+L1050|// depois do primeiro oitavo da imagem. Se o buffer vier desempa-
+L1051|// cotado (1 byte por pixel), respeita esse formato também.
+L1052|export const IMAGE_MAX_DIM = 1400;
+L1053|export function cappedImageSize(width = 0, height = 0, maxDim = IMAGE_MAX_DIM) {
+L1054|  const scale = Math.min(1, maxDim / Math.max(1, width, height));
+L1055|  return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)), scale };
+L1056|}
+L1057|export function pdfImagePixelsToRgba(image, maxDim = IMAGE_MAX_DIM) {
+L1058|  const { width, height, data, kind } = image || {};
+L1059|  if (!width || !height || !data) return null;
+L1060|  // Amostra direto pro tamanho teto: imagem de 8000px não aloca RGBA
+L1061|  // cheio + canvas cheio + ImageData (OOM no Android) pra depois reduzir.
+L1062|  const out = cappedImageSize(width, height, maxDim);
+L1063|  if (out.scale < 1) {
+L1064|    const sampled = new Uint8ClampedArray(out.width * out.height * 4);
+L1065|    const stride = Math.ceil(width / 8);
+L1066|    const px = (x, y, dst) => {
+L1067|      const i = y * width + x;
+L1068|      if (kind === 3) sampled.set(data.subarray(i * 4, i * 4 + 4), dst);
+L1069|      else if (kind === 2) { sampled.set(data.subarray(i * 3, i * 3 + 3), dst); sampled[dst + 3] = 255; }
+L1070|      else {
+L1071|        const v = data.length >= width * height ? (data[i] ?? 255)
+L1072|          : ((data[y * stride + (x >> 3)] ?? 0xff) & (0x80 >> (x & 7))) ? 255 : 0;
+L1073|        sampled.set([v, v, v, 255], dst);
+L1074|      }
+L1075|    };
+L1076|    for (let y = 0; y < out.height; y++) for (let x = 0; x < out.width; x++)
+L1077|      px(Math.min(width - 1, Math.floor(x / out.scale)),
+L1078|         Math.min(height - 1, Math.floor(y / out.scale)), (y * out.width + x) * 4);
+L1079|    return sampled;
+L1080|  }
+L1081|  const rgba = new Uint8ClampedArray(width * height * 4);
+L1082|  if (kind === 3) { // RGBA_32BPP
+L1083|    rgba.set(data.subarray(0, rgba.length));
+L1084|  } else if (kind === 2) { // RGB_24BPP
+L1085|    for (let i = 0; i < width * height; i++) {
+L1086|      rgba.set(data.subarray(i * 3, i * 3 + 3), i * 4);
+L1087|      rgba[i * 4 + 3] = 255;
+L1088|    }
+L1089|  } else if (data.length >= width * height) { // cinza desempacotado
+L1090|    for (let i = 0; i < width * height; i++) {
+L1091|      const v = data[i] ?? 255;
+L1092|      rgba.set([v, v, v, 255], i * 4);
+L1093|    }
+L1094|  } else { // GRAYSCALE_1BPP empacotado
+L1095|    const stride = Math.ceil(width / 8);
+L1096|    for (let y = 0; y < height; y++) {
+L1097|      for (let x = 0; x < width; x++) {
+L1098|        const byte = data[y * stride + (x >> 3)] ?? 0xff;
+L1099|        const v = (byte & (0x80 >> (x & 7))) ? 255 : 0;
+L1100|        const i = y * width + x;
+L1101|        rgba.set([v, v, v, 255], i * 4);
+L1102|      }
+L1103|    }
+L1104|  }
+L1105|  return rgba;
+L1106|}
+L1107|async function imageToPngBytes(image) {
+L1108|  if (typeof document === 'undefined' || (!image.data && !image.bitmap)) return null;
+L1109|  const { width, height, kind } = image;
+L1110|  if (!width || !height) return null;
+L1111|  // Canvas já nasce no teto (1400px): resolução cheia era o OOM.
+L1112|  const outSize = cappedImageSize(width, height);
+L1113|  const canvas = document.createElement('canvas');
+L1114|  canvas.width = outSize.width; canvas.height = outSize.height;
+L1115|  try {
+L1116|    const ctx = canvas.getContext('2d');
+L1117|    if (!ctx) return null;
+L1118|    if (image.bitmap) ctx.drawImage(image.bitmap, 0, 0, outSize.width, outSize.height);
+L1119|    else {
+L1120|      const pixels = pdfImagePixelsToRgba(image);
+L1121|      if (!pixels) return null; // imagem inválida não derruba a página inteira
+L1122|      const rgba = ctx.createImageData(outSize.width, outSize.height);
+L1123|      rgba.data.set(pixels.subarray(0, rgba.data.length));
+L1124|      ctx.putImageData(rgba, 0, 0);
+L1125|    }
+L1126|    const format = kind === 3 || image.bitmap ? 'png' : 'jpg';
+L1127|    const blob = await new Promise(resolve => canvas.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', 0.82));
+L1128|    return blob ? { bytes: new Uint8Array(await blob.arrayBuffer()), format } : null;
+L1129|  } finally { canvas.width = canvas.height = 0; } // solta o backing store já
+L1130|}
+L1131|
+L1132|// Página escaneada/só imagem: quase nenhum texto extraível (<20
+L1133|// caracteres, mesmo limiar do diagnosePages) e, quando a geometria é
+L1134|// conhecida, imagem embutida na página — página em branco de verdade
+L1135|// (sem texto e sem imagem) não é escaneada. Sem geometria (textOnly),
+L1136|// só o texto julga. Detectar não liga nada: OCR é opcional, desligado
+L1137|// por padrão, e quem decide é a pessoa (Mais opções no app).
+L1138|export function scannedPageNumbers(pages = [], layoutPages = null) {
+L1139|  const found = [];
+L1140|  (pages || []).forEach((text, i) => {
+L1141|    if (String(text || '').trim().length >= 20) return;
+L1142|    if (Array.isArray(layoutPages) && layoutPages.length && !layoutPages[i]?.images?.length) return;
+L1143|    found.push(i + 1);
+L1144|  });
+L1145|  return found;
+L1146|}
+L1147|export const ocrPageMarker = page =>
+L1148|  `<!-- OCR página ${page}: texto reconhecido da imagem escaneada, conferir -->`;
+L1149|// Funde o OCR nas páginas: só preenche página quase sem texto, nunca
+L1150|// sobrescreve texto extraível, e o texto reconhecido entra marcado
+L1151|// para revisão. OCR vazio/erro não inventa nada: página fica como
+L1152|// estava e entra na lista de falhas para conferir.
+L1153|export function mergeOcrPages(pages = [], results = []) {
+L1154|  const out = [...(pages || [])], ocrPages = [], failed = [];
+L1155|  for (const result of results || []) {
+L1156|    const page = Number(result?.page);
+L1157|    if (!Number.isInteger(page) || page < 1 || page > out.length) continue;
+L1158|    const text = String(result?.text || '').trim();
+L1159|    if (String(out[page - 1] || '').trim().length >= 20) continue;
+L1160|    if (!text) { failed.push(page); continue; }
+L1161|    out[page - 1] = `${ocrPageMarker(page)}\n${text}`;
+L1162|    ocrPages.push({ page, confidence: result.confidence ?? null, chars: text.length });
+L1163|  }
+L1164|  return { pages: out, ocrPages, failed };
+L1165|}
+L1166|
+L1167|export async function extractPdfPages(input) {
+L1168|  return (await extractPdfDocument(input, { textOnly: true })).pages;
+L1169|}
+L1170|
+L1171|export const SOURCE_RANKS = {
+L1172|  'livro-oficial': 100,

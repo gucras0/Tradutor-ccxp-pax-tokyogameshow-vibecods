@@ -1,0 +1,90 @@
+PARTE 37 | assets/basico.js | linhas 349-437
+L349|      (b.languages > 1 ? ` · ${faixa(f.total)} nas ${b.languages} línguas` : '') +
+L350|      ` · tempo ~${formatTime(f.time[0])}–${formatTime(f.time[1])}`
+L351|    : `📕 ${f.name}: estimativa depois de ler (mangá: depois do OCR)`);
+L352|  if (b.perFile.length > 1 || b.languages > 1)
+L353|    lines.push(`Total (${b.perFile.length} arquivo(s) × ${b.languages} língua(s)): ${faixa(b.total)} · tempo ~${formatTime(b.time[0])}–${formatTime(b.time[1])}, depende da sua IA.`);
+L354|  lines.push(b.price.known
+L355|    ? `Preço estimado: ${formatMoney(b.price.cost.min, b.price.cost.currency)}–${formatMoney(b.price.cost.max, b.price.cost.currency)} (tabela de 09/12/2026, ${b.price.cost.models.join(', ')}; metade entrada/metade saída, sem cache/batch; pode ter mudado). / Estimated price from the 2026-12-09 table; half input/half output, cache/batch excluded.`
+L356|    : 'Preço em dinheiro: desconhecido na tabela de 09/12/2026 para essa chave/modelo — estimo só os tokens. / Price: unknown in the 2026-12-09 table for this key/model; tokens only.');
+L357|  return lines;
+L358|}
+L359|export function liveEta({ startedAt = 0, now = Date.now(), pct = 0, totalTokens = [0, 0] } = {}) {
+L360|  const elapsed = Math.max(0, (now - startedAt) / 1000);
+L361|  const frac = Math.min(1, Math.max(0, pct / 100));
+L362|  return { elapsed,
+L363|    spent: totalTokens.map(n => Math.round(n * frac)),
+L364|    remaining: totalTokens.map(n => Math.round(n * (1 - frac))),
+L365|    eta: frac >= 0.05 && elapsed >= 3 && frac < 1 ? elapsed / frac * (1 - frac) : null };
+L366|}
+L367|// Prévia do streaming (throttle 800ms).
+L368|export function livePreview(onStage, totalPages = 0) {
+L369|  let last = 0;
+L370|  return ({ part, total, text }) => {
+L371|    const now = Date.now(); if (now - last < 800) return; last = now;
+L372|    const clean = String(text || '').replace(/<!--[^>]*-->/g, '').replace(/\s+/g, ' ').trim();
+L373|    if (clean) onStage('Traduzindo…', 18 + Math.round(part / total * 72),
+L374|      `parte ${part} de ${total} · chegando: “${clean.slice(-140)}”`);
+L375|  };
+L376|}
+L377|// Estação Espacial: híbrido rede→local honesto. Só com opt-in; parte
+L378|// local marcada origin='local-nllb', qualidade abaixo de IA grande.
+L379|export function guessNllbSource(t=''){const x=String(t);
+L380| if(/[іїєґІЇЄҐ]/.test(x))return 'ukr_Cyrl'; if(/[\u0400-\u04FF]/.test(x))return 'rus_Cyrl';
+L381| if(/[\u3040-\u30FF]/.test(x))return 'jpn_Jpan'; if(/[\uAC00-\uD7AF]/.test(x))return 'kor_Hang';
+L382| if(/[\u4E00-\u9FFF]/.test(x))return 'zho_Hans'; if(/[\u0600-\u06FF]/.test(x))return 'arb_Arab';
+L383| if(/[\u1200-\u137F]/.test(x))return 'amh_Ethi'; return 'eng_Latn';}
+L384|export async function opfsCheckpoint(parts=[],nav=globalThis.navigator){
+L385| try{const root=await nav?.storage?.getDirectory?.(); if(!root)return false;
+L386|  const fh=await root.getFileHandle('tradutor-checkpoint.json',{create:true});
+L387|  const w=await fh.createWritable(); await w.write(JSON.stringify({savedAt:Date.now(),parts})); await w.close(); return true;
+L388| }catch{return false}}
+L389|export async function fillMissingLocally(project,{language,onStage=()=>{},signal,localTranslate,onPartDone}={}){
+L390| const missing=project.parts.filter(x=>!String(x.translation||'').trim());
+L391| if(!missing.length)return 0;
+L392| onStage('Estação Espacial: motor local neste aparelho',20,
+L393|  `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
+L394| let fn=localTranslate;
+L395| if(!fn){const m=await import('./local-ia.js?v=1.1.26');
+L396|  if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
+L397|  const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
+L398|  fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
+L399| let done=0;
+L400| for(const part of missing){ if(signal?.aborted)throw new Error('Chamada cancelada.');
+L401|  const src=guessNllbSource(part.source); const segs=String(part.source).split(/(<!-- página \d+ -->)/g);
+L402|  const out=[];
+L403|  for(const seg of segs){ if(!seg.trim()||seg.startsWith('<!--')){out.push(seg);continue}
+L404|   out.push(await fn(seg,src)); }
+L405|  part.translation=out.join(''); part.origin='local-nllb'; done++;
+L406|  onPartDone?.(project,{part:project.parts.indexOf(part)+1,status:'conferida'});
+L407|  opfsCheckpoint(project.parts.map(x=>x.translation||''));
+L408|  onStage('Estação Espacial: traduzindo local',20+Math.round(done/missing.length*70),`parte local ${done} de ${missing.length}`);}
+L409| return done;}
+L410|export async function translateBasic(api, { book, training, key, keys, language, doc: preDoc, glossary: preGlossary, preTranslations, sworn, diplomatic, ocrLocal, focusPage, spaceStation, consensus, pivot, enterprise }, hooks = {}) {
+L411|  const { onStage = () => {}, signal } = hooks;
+L412|  const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, concurrency, model } = keyOptions(keys?.length ? keys : collectKeys([key]));
+L413|  onStage('Extraindo o texto do livro…', 0);
+L414|  const doc = preDoc || await api.extractPdfDocument(book, { signal,
+L415|    onProgress: p => onStage('Extraindo o texto do livro…', p?.page && p?.total ? Math.round(p.page / p.total * 15) : 0,
+L416|      p?.page ? `Página ${p.page} de ${p.total}` : '')
+L417|  });
+L418|  const scanned = api.scannedPageNumbers ? api.scannedPageNumbers(doc.pages, doc.layoutPages) : [];
+L419|  let ocrPages = [];
+L420|  if (scanned.length && ocrLocal) {
+L421|    onStage('OCR local das páginas escaneadas…', 16, `${scanned.length} página(s), neste aparelho, pode demorar`);
+L422|    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.26');
+L423|    const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
+L424|      { pageNumbers: scanned, signal, onProgress: p => onStage('OCR local…', 16, `escaneada ${p.index} de ${p.total} (página ${p.page})`) }));
+L425|    doc.pages = merged.pages; ocrPages = merged.ocrPages;
+L426|    if (merged.failed.length) onStage('OCR local terminou com falhas', 17, `sem texto reconhecido: p. ${merged.failed.join(', p. ')}`);
+L427|  }
+L428|  if (!doc.pages.some(p => p.trim())) throw new Error(scanned.length
+L429|    ? 'Sem texto nesse PDF — escaneado: liga “OCR local (escaneado)” e tenta de novo.'
+L430|    : 'Sem texto nesse PDF.');
+L431|  const glossary = preGlossary || await glossaryFromTraining(api, training, s => onStage(s, 16));
+L432|  const project = api.createProject({ pages: doc.pages, glossary, pdfName: book.name });
+L433|  (preTranslations || []).forEach((text, i) => {
+L434|    if (text && project.parts[i]) project.parts[i].translation = text;
+L435|  });
+L436|  hooks.onProject?.(project);
+L437|  const resumed = savedPartsInfo(preTranslations || [], project.parts);

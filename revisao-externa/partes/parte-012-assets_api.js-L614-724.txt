@@ -1,0 +1,112 @@
+PARTE 12 | assets/api.js | linhas 614-724
+L614|  return dp[x.length][y.length];
+L615|}
+L616|export function fuzzyTermVariant(translation = '', term = '') {
+L617|  const words = String(translation).match(/[\p{L}\p{N}]+/gu) || [];
+L618|  const target = String(term).toLowerCase();
+L619|  const n = target.split(/\s+/).length;
+L620|  let best = null;
+L621|  for (let i = 0; i + n <= words.length; i++) {
+L622|    const cand = words.slice(i, i + n).join(' ');
+L623|    const d = levenshtein(cand, target);
+L624|    if (d > 0 && d <= 2 && (!best || d < best.distance)) best = { variant: cand, distance: d };
+L625|  }
+L626|  return best;
+L627|}
+L628|
+L629|// Varredura de entidades: número/dado do original que some na
+L630|// tradução é erro silencioso clássico (dano, CD, data). Conta
+L631|// ocorrência: 2x "2d6" no original pede 2x na tradução.
+L632|export function entityIssues(source = '', translation = '') {
+L633|  const clean = t => String(t || '').replace(/<!--[^>]*-->/g, ' ');
+L634|  const found = clean(source).match(/\b\d+d\d+(?:[+-]\d+)?\b|\b\d+(?:[.,]\d+)?%?\b/gi) || [];
+L635|  const issues = [];
+L636|  // Separador decimal muda com locale (2,5 = 2.5): canoniza antes de
+L637|  // contar; fronteira evita "1" casar dentro de "10".
+L638|  const canon = n => n.toLowerCase().replace(',', '.');
+L639|  const dst = clean(translation).match(/\b\d+d\d+(?:[+-]\d+)?\b|\b\d+(?:[.,]\d+)?%?\b/gi) || [];
+L640|  const dstCounts = new Map();
+L641|  for (const n of dst) dstCounts.set(canon(n), (dstCounts.get(canon(n)) || 0) + 1);
+L642|  const counts = new Map();
+L643|  for (const n of found) counts.set(canon(n), (counts.get(canon(n)) || 0) + 1);
+L644|  for (const [n, count] of counts) {
+L645|    const inTranslation = dstCounts.get(n) || 0;
+L646|    if (inTranslation < count) issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, ${inTranslation}x na tradução).`);
+L647|  }
+L648|  return issues;
+L649|}
+L650|export function qaTranslation(part, glossary = [], options = {}) {
+L651|  const targetLanguage = (typeof options === 'string' ? options : options.targetLanguage) || part.targetLanguage || part.target || '';
+L652|  const terms = normalizeGlossary(glossary);
+L653|  const translation = String(part.translation || '');
+L654|  const issues = [];
+L655|  for (let page = part.start; page <= part.end; page++) {
+L656|    if (!translation.includes(`<!-- página ${page} -->`)) issues.push(`Falta marcador da página ${page}.`);
+L657|  }
+L658|  const source = String(part.source || '');
+L659|  if (/\[sic\]/i.test(source) && !/\[sic\]/i.test(translation))
+L660|    issues.push('[sic] do original sumiu: erro do original se mantém marcado, não se corrige calado.');
+L661|  for (const term of terms) {
+L662|    for (const forbidden of term.forbidden) {
+L663|      // Proibido dentro da tradução certa ("Espada" em "Espada Longa")
+L664|      // não é erro; só conta ocorrência fora dela, como palavra inteira.
+L665|      let outside = translation;
+L666|      if (containsTerm(term.translation, forbidden)) {
+L667|        outside = translation.replace(termPattern(term.translation, 'giu'), ' ');
+L668|      }
+L669|      if (containsTerm(outside, forbidden)) issues.push(`Termo proibido encontrado: ${forbidden} (use ${term.translation}).`);
+L670|    }
+L671|    // Plural simples da tradução ("Experientes") conta como termo usado.
+L672|    const used = containsTerm(translation, term.translation) ||
+L673|      containsTerm(translation, term.translation + 's') ||
+L674|      containsTerm(translation, term.translation + 'es');
+L675|    if (containsTerm(source, term.original) && !used) {
+L676|      const fuzzy = fuzzyTermVariant(translation, term.translation);
+L677|      issues.push(fuzzy
+L678|        ? `Termo quase certo (fuzzy): “${fuzzy.variant}” — use ${term.translation} (${term.original}).`
+L679|        : `Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
+L680|    }
+L681|  }
+L682|  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...concordanceIssues(translation, terms), ...entityIssues(source, translation));
+L683|  if (typeof options === 'object' && options.sworn) {
+L684|    // Juramentada: o que o QA comum não pegava — nota malformada,
+L685|    // [sic] inventado, carimbo que some, omissão/acréscimo grosseiro
+L686|    // e trecho longo idêntico ao original (não traduziu).
+L687|    const body = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
+L688|    const srcBody = body(source), dstBody = body(translation);
+L689|    if (/\[N\. do T\.(?!:)/.test(translation) || (translation.match(/\[N\. do T\.:/g) || []).length !== (translation.match(/\[N\. do T\.:[^\]]*\]/g) || []).length)
+L690|      issues.push('Nota [N. do T.: ...] malformada (sem dois-pontos ou sem fechar).');
+L691|    const sicSrc = (source.match(/\[sic\]/gi) || []).length, sicDst = (translation.match(/\[sic\]/gi) || []).length;
+L692|    if (sicDst > sicSrc) issues.push('[sic] na tradução sem [sic] no original: não invente erro do original.');
+L693|    for (const mark of ['[carimbo', '[selo', '[assinatura', '[anotação'])
+L694|      if (source.toLowerCase().includes(mark) && !translation.toLowerCase().includes(mark))
+L695|        issues.push(`Marca do documento sumiu: ${mark}...] do original não está na tradução.`);
+L696|    if (srcBody.length > 500 && dstBody.length) {
+L697|      const ratio = dstBody.length / srcBody.length;
+L698|      if (ratio < 0.35) issues.push(`Tradução curta demais p/ juramentada (${Math.round(ratio * 100)}% do original): suspeita de omissão, conferir.`);
+L699|      if (ratio > 2.8) issues.push(`Tradução longa demais p/ juramentada (${Math.round(ratio * 100)}% do original): suspeita de acréscimo, conferir.`);
+L700|    }
+L701|    if (srcBody.length > 200 && srcBody === dstBody)
+L702|      issues.push('Trecho longo idêntico ao original: não foi traduzido.');
+L703|  }
+L704|  // Página curta (capa, título): piso proporcional ao corpo, sem o
+L705|  // marcador de página — 80 fixo reprovava tradução completa curta.
+L706|  const sourceBody = String(part.source || '').replace(/<!--[^>]*-->/g, '').trim();
+L707|  const floor = sourceBody.length < 320 ? Math.max(10, Math.round(sourceBody.length * 0.25)) : Math.max(80, sourceBody.length * 0.25);
+L708|  if (translation.trim().length < floor) {
+L709|    issues.push('Tradução vazia ou curta demais para o trecho.');
+L710|  }
+L711|  return {
+L712|    ok: issues.length === 0,
+L713|    issues,
+L714|    report: issues.length ? issues.join('\n') : 'Conferência básica aprovada: marcadores e termos verificados.'
+L715|  };
+L716|}
+L717|
+L718|export function createProject({ pages = [], glossary = [], pagesPerPart, pdfName = '', restricted = false, localOnly = false } = {}) {
+L719|  const normalizedGlossary = normalizeGlossary(glossary);
+L720|  return {
+L721|    api: API_NAME,
+L722|    apiVersion: API_VERSION,
+L723|    pdfName,
+L724|    // Soberania: livro restrito/só local nunca sai do aparelho —

@@ -1,0 +1,92 @@
+PARTE 30 | assets/api.js | linhas 2461-2551
+L2461|    ? await loadUnicodeFonts(allText).catch(() => null) : null);
+L2462|  const document = options?.pages ? options : options?.document || options?.doc || buildBookDocument(project);
+L2463|  // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
+L2464|  // do layout (sem perfil: margem espelhada, crédito na pág. de créditos).
+L2465|  const opts = options?.pages ? {} : options || {};
+L2466|  const { pdfBytes, report, preflight } = await renderPdfDocument(document, pdfLib,
+L2467|    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, unicodeFonts, language: project.targetLanguage,
+L2468|      profile: opts.profile ?? opts.pdfProfile, showCreditFooter: opts.showCreditFooter,
+L2469|      creditFooterMode: opts.creditFooterMode, swornPageNumbers: !!opts.swornPageNumbers,
+L2470|      diplomatic: !!opts.diplomatic,
+L2471|      originalLabel: opts.originalLabel || 'Original',
+L2472|      translationLabel: opts.translationLabel || `Tradução${project.targetLanguage ? ' — ' + project.targetLanguage : ''}` });
+L2473|  project.layoutReport = report;
+L2474|  project.preflight = preflight;
+L2475|  return pdfBytes;
+L2476|}
+L2477|
+L2478|// Exporta nos formatos pedidos a partir do mesmo documento diagramado.
+L2479|export async function exportBookFormats(project = {}, formats = ['pdf', 'markdown'], options = {}) {
+L2480|  const doc = buildBookDocument(project);
+L2481|  const files = [];
+L2482|  for (const format of formats) {
+L2483|    if (format === 'pdf') files.push({ name: 'livro-traduzido.pdf', data: await exportPdfBook(project, { ...options, document: doc }), mime: 'application/pdf' });
+L2484|    else if (format === 'markdown') files.push({ name: 'livro-inteiro-markdown.zip', data: exportMarkdownZip(project).zipBytes, mime: 'application/zip' });
+L2485|    else files.push(exportDocument(doc, format, { language: project.targetLanguage || 'pt-BR', ...options }));
+L2486|  }
+L2487|  return files;
+L2488|}
+L2489|
+L2490|// EPUB + MOBI do mesmo documento, local, sem chamada extra de IA.
+L2491|// Kindle/Kobo novo prefere EPUB; MOBI é pro Kindle antigo.
+L2492|const LANGUAGE_CODES = { 'português brasileiro': 'pt-BR', guarani: 'gn', 'inglês': 'en', espanhol: 'es',
+L2493|  'japonês': 'ja', hebraico: 'he', 'alemão': 'de', 'francês': 'fr', italiano: 'it', russo: 'ru',
+L2494|  'chinês': 'zh', coreano: 'ko', 'árabe': 'ar', tupi: 'tup' };
+L2495|// Memória TMX da rodada (eficiência fase 1): par página original x
+L2496|// traduzida p/ reaproveitar em outra ferramenta/livro sem regastar.
+L2497|// Língua-fonte desconhecida sai 'und' honesto, não chute.
+L2498|export function exportTmxBook(project = {}, { baseName = 'livro-traduzido', targetLanguage = '' } = {}) {
+L2499|  const strip = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
+L2500|  const translated = translatedPages(project);
+L2501|  const segments = (project.pages || []).map((src, i) => ({
+L2502|    src: strip(src), tgt: strip(translated[i] || ''), origin: (project.parts?.[0]?.origin || 'mt') + '; tmx-commons: compartilhar com proveniência'
+L2503|  })).filter(sg => sg.src && sg.tgt);
+L2504|  const code = LANGUAGE_CODES[String(targetLanguage || project.targetLanguage || '').toLowerCase()] || 'pt-BR';
+L2505|  return { name: baseName + '-memoria.tmx', type: 'application/x-tmx+xml',
+L2506|    data: new TextEncoder().encode(toTMX(segments, { srcLang: 'und', tgtLang: code, tool: 'Tradutor de Livros RPG' })) };
+L2507|}
+L2508|// Pedra Roseta: mesmo texto nas duas línguas, parágrafo a parágrafo
+L2509|// em Markdown (o espelho ONU é a versão PDF disto). Sobra de um lado
+L2510|// fica visível, não some.
+L2511|export function rosettaMarkdown(project = {}, { targetLanguage = '' } = {}) {
+L2512|  const strip = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
+L2513|  const paras = t => strip(t).split(/\n{2,}/).map(x => x.trim()).filter(Boolean);
+L2514|  const translated = translatedPages(project);
+L2515|  const lines = [`# Pedra Roseta — original | ${targetLanguage || project.targetLanguage || 'tradução'}`, ''];
+L2516|  (project.pages || []).forEach((src, i) => {
+L2517|    const a = paras(src), b = paras(translated[i] || '');
+L2518|    lines.push(`## Página ${i + 1}`, '', '| Original | Tradução |', '|---|---|');
+L2519|    for (let k = 0; k < Math.max(a.length, b.length); k++)
+L2520|      lines.push(`| ${(a[k] || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')} | ${(b[k] || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')} |`);
+L2521|    lines.push('');
+L2522|  });
+L2523|  return lines.join('\n');
+L2524|}
+L2525|// Arca de línguas: manifesto portátil da rodada (línguas, glossário
+L2526|// com proveniência, contagem TMX) p/ guardar/reabrir sem servidor.
+L2527|// TMX commons: a memória sai p/ compartilhar com proveniência dita,
+L2528|// nunca como texto sem dono.
+L2529|export function languageArk(project = {}, { targetLanguage = '' } = {}) {
+L2530|  const translated = translatedPages(project);
+L2531|  return { v: 1, tipo: 'arca-de-linguas', geradoEm: new Date().toISOString(),
+L2532|    documento: project.pdfName || '', linguaDestino: targetLanguage || project.targetLanguage || '',
+L2533|    paginas: project.pages?.length || 0,
+L2534|    segmentosTmx: (project.pages || []).filter((src, i) => String(src).trim() && String(translated[i] || '').trim()).length,
+L2535|    glossario: normalizeGlossary(project.glossary || []),
+L2536|    tmxCommons: 'Memória TMX da rodada pode ser compartilhada mantendo a proveniência de cada termo/segmento.' };
+L2537|}
+L2538|// Arquivo único: HTML autocontido do livro traduzido (um arquivo só,
+L2539|// abre em qualquer navegador, sem pasta de assets).
+L2540|export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido', language = '', audit = null, qrSvgText = '' } = {}) {
+L2541|  const f = exportDocument(buildBookDocument(project), 'html',
+L2542|    { language: LANGUAGE_CODES[String(language).toLowerCase()] || 'pt-BR', baseName });
+L2543|  // Arquivo único completo: tradução + Pedra Roseta + arca/glossário
+L2544|  // + auditoria/QR quando há — um .html só, abre offline, sem assets.
+L2545|  const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+L2546|  const extra = `<hr><h2>Pedra Roseta — original | tradução</h2><pre>${esc(rosettaMarkdown(project, { targetLanguage: language }))}</pre>`
+L2547|    + `<h2>Arca de línguas / glossário com proveniência</h2><pre>${esc(JSON.stringify(languageArk(project, { targetLanguage: language }), null, 2))}</pre>`
+L2548|    + (audit ? `<h2>Auditoria</h2>${qrSvgText || ''}<pre>${esc(JSON.stringify(audit, null, 2))}</pre>` : '');
+L2549|  const html = new TextDecoder().decode(f.data).replace('</body>', extra + '</body>');
+L2550|  return { name: baseName + '-arquivo-unico.html', data: new TextEncoder().encode(html), type: 'text/html;charset=utf-8' };
+L2551|}

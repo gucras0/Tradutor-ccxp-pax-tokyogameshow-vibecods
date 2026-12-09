@@ -1,0 +1,85 @@
+PARTE 46 | assets/basico.js | linhas 1284-1367
+L1284|              onPartDone: project => { persistParts(true); paintRetomar();
+L1285|                const f = !previewShown && project?.parts?.find(x => x.translation);
+L1286|                if (f) previewShown = true;
+L1287|                say(`Guardei: ${savedInfoNow().pages} página(s) prontas. Parar ou fechar não perde.` +
+L1288|                  (f ? ' Prévia: “' + f.translation.replace(/<!--[^>]*-->/g, '').trim().replace(/\s+/g, ' ').slice(0, 160) + '…”' : '')); } });
+L1289|          return { name: base + '-traduzido.pdf', data: out.pdfBytes, type: 'application/pdf',
+L1290|            extras: [...api.exportEbooks(out.project, { baseName: base + '-traduzido', language }),
+L1291|              api.exportTmxBook(out.project, { baseName: base + '-traduzido', targetLanguage: language }),
+L1292|              { name: base + '-pedra-roseta.md', type: 'text/markdown;charset=utf-8',
+L1293|                data: new TextEncoder().encode(api.rosettaMarkdown(out.project, { targetLanguage: language })) },
+L1294|              { name: base + '-arca-linguas.json', type: 'application/json',
+L1295|                data: new TextEncoder().encode(JSON.stringify(api.languageArk(out.project, { targetLanguage: language }), null, 2)) },
+L1296|              api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language })] };
+L1297|        }
+L1298|        if (kind === 'legenda') {
+L1299|          const { makeSubtitles } = await import('./legendas.js?v=1.1.26');
+L1300|          const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
+L1301|            targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
+L1302|            onProgress: p => onStage('Traduzindo legendas…', Math.round(p.batch / p.total * 95),
+L1303|              `lote ${p.batch} de ${p.total}`) });
+L1304|          const f = out.files[0];
+L1305|          return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
+L1306|        }
+L1307|        if (kind === 'manga') {
+L1308|          const { makeManga } = await import('./manga.js?v=1.1.26');
+L1309|          const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
+L1310|            traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
+L1311|          const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model,
+L1312|            targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal, title: base,
+L1313|            onProgress: p => onStage((phases[p.phase] || p.phase) + '…',
+L1314|              Math.round(p.page / p.total * 95), `página ${p.page} de ${p.total}`) });
+L1315|          return { name: base + '-traduzido.cbz', data: out.cbzBytes, type: 'application/vnd.comicbook+zip' };
+L1316|        }
+L1317|        const text = await book.text();
+L1318|        const project = api.createProject({ pages: [text], glossary, pdfName: book.name });
+L1319|        (savedParts.get(jobKey) || []).forEach((t, i) => { if (t && project.parts[i]) project.parts[i].translation = t; });
+L1320|        currentProject = project; currentJobKey = jobKey;
+L1321|        const spaceOn=!!$('estacao-espacial')?.checked;
+L1322|        const localFill=()=>fillMissingLocally(project,{language,onStage,signal:controller.signal,
+L1323|          onPartDone:()=>{persistParts(true);paintRetomar();}});
+L1324|        if(spaceOn&&(!provider||navigator.onLine===false)) await localFill();
+L1325|        else try{ await api.automateTranslation(project, { provider, apiKey: cleanKey, endpoint, alternates, keyPool, model, translationCache: sessionCache,
+L1326|          targetLanguage: language, signal: controller.signal, concurrency: 2, maxFixRounds: 1, sworn: $('juramentado').checked,
+L1327|          onProgress: p => {
+L1328|            if (p.status === 'conferida' || p.status === 'com problema') { persistParts(true); paintRetomar(); }
+L1329|            onStage('Traduzindo texto…', Math.round(p.part / p.total * 95), `parte ${p.part} de ${p.total}`);
+L1330|          } }); }catch(e){ if(!spaceOn||controller.signal.aborted)throw e;
+L1331|          onStage('Rede/chave falhou — Estação Espacial local',20,`${e?.message||e} · só as partes que faltam vão pro local`);
+L1332|          await localFill(); }
+L1333|        if ($('diplomatico').checked) {
+L1334|          project.targetLanguage = language;
+L1335|          return { name: base + '-espelho-onu.pdf', type: 'application/pdf',
+L1336|            data: await api.exportPdfBook(project, { diplomatic: true, swornPageNumbers: $('juramentado').checked }),
+L1337|            extras: [...api.exportEbooks(project, { baseName: base + '-traduzido', language }), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
+L1338|        }
+L1339|        const ext = /\.md$/i.test(book.name) ? '.md' : '.txt';
+L1340|        return { name: base + '-traduzido' + ext,
+L1341|          data: new TextEncoder().encode(api.exportMarkdown(project)), type: 'text/plain;charset=utf-8',
+L1342|          extras: [...api.exportEbooks(project, { baseName: base + '-traduzido', language }), api.exportTmxBook(project, { baseName: base + '-traduzido', targetLanguage: language })] };
+L1343|      };
+L1344|      const allManga = files.length > 1 && files.every(f => detectKind(f.name) === 'manga');
+L1345|      const jobs = [];
+L1346|      for (const language of languages)
+L1347|        for (const file of (allManga ? [files[0]] : files))
+L1348|          jobs.push({ language, file, jobFiles: allManga ? files : [file],
+L1349|            label: `${file.name} → ${language}` });
+L1350|      const { outs, failures } = await runQueue(jobs, async job => {
+L1351|        const cacheKey = job.file.name + '|' + job.file.size + '|' + job.language;
+L1352|        if (doneCache.has(cacheKey)) return doneCache.get(cacheKey);
+L1353|        const out = await runOne(job.language, job.file, job.jobFiles, cacheKey);
+L1354|        const name = languages.length > 1
+L1355|          ? out.name.replace(/(\.[^.]+)$/, '-' + langSlug(job.language) + '$1')
+L1356|          : out.name;
+L1357|        const done = { ...out, name, lang: job.language };
+L1358|        doneCache.set(cacheKey, done);
+L1359|        savedParts.delete(cacheKey);
+L1360|        await saveProgress(languages, glossary, true);
+L1361|        return done;
+L1362|      }, { signal: controller.signal,
+L1363|        onItem: (job, i, total) => { jobIndex = i; jobTotal = total; onStage(`Arquivo ${i + 1} de ${total}: ${job.label}`,
+L1364|          Math.round(i / total * 95)); } });
+L1365|      if (!outs.length) throw new Error('Nada terminou. ' + failures.join(' · '));
+L1366|      const flat = flattenOuts(outs, languages.length > 1);
+L1367|      const swornOn = $('juramentado').checked;

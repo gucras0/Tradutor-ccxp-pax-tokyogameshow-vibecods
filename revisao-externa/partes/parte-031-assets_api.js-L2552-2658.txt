@@ -1,0 +1,108 @@
+PARTE 31 | assets/api.js | linhas 2552-2658
+L2552|export function exportEbooks(project = {}, { baseName = 'livro-traduzido', language = '' } = {}) {
+L2553|  const doc = buildBookDocument(project);
+L2554|  const code = LANGUAGE_CODES[String(language).toLowerCase()] || language || 'pt-BR';
+L2555|  return ['epub', 'mobi'].map(format => {
+L2556|    const f = exportDocument(doc, format, { language: code, baseName });
+L2557|    return { name: f.name, data: f.data, type: f.mime };
+L2558|  });
+L2559|}
+L2560|
+L2561|// Concordância final: motor em concordancia.js (janela inteira do sintagma).
+L2562|export function finalConcordanceCheck(project) {
+L2563|  const result = applyConcordance((project.parts || []).map(part => part.translation || ''), project.glossary || []);
+L2564|  (project.parts || []).forEach((part, i) => { part.translation = result.texts[i]; });
+L2565|  project.concordanceCorrections = result.corrections;
+L2566|  return result;
+L2567|}
+L2568|// Parse tolerante de JSON array devolvido pela IA (antes duplicado em
+L2569|// mangá e legendas, cada um com sua regex).
+L2570|export function parseJsonArray(raw, expected = null) {
+L2571|  const text = String(raw || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```$/, '').trim();
+L2572|  const start = text.indexOf('['), end = text.lastIndexOf(']');
+L2573|  if (start < 0 || end < start) return null;
+L2574|  try {
+L2575|    const parsed = JSON.parse(text.slice(start, end + 1));
+L2576|    if (!Array.isArray(parsed)) return null;
+L2577|    return expected == null || parsed.length === expected ? parsed : null;
+L2578|  } catch { return null; }
+L2579|}
+L2580|
+L2581|// Prévia antes de traduzir: estimativa em faixa (nunca número exato
+L2582|// fingido), teste mínimo da chave e diagramação sem tradução.
+L2583|// Nada aqui traduz: prévia/só-diagramar usam o texto original, e o
+L2584|// teste da chave é 1 chamada mínima dita na tela.
+L2585|export function estimateBookTranslation(project = {}, options = {}) {
+L2586|  const parts = project.parts || [];
+L2587|  let input = { min: 0, approx: 0, max: 0 }, output = { min: 0, approx: 0, max: 0 };
+L2588|  let costMin = 0, costApprox = 0, costMax = 0, currency = 'USD', priceKnown = parts.length > 0;
+L2589|  parts.forEach((part, i) => {
+L2590|    // Âncora estática repete em toda parte: da 2ª em diante ela é a
+L2591|    // parte que o cache de prompt da empresa pode reaproveitar.
+L2592|    const est = estimateCallCost({ prompt: buildPrompt(part, project.glossary || [], options),
+L2593|      expectedOutputChars: String(part.source || '').length,
+L2594|      provider: options.provider || '', model: options.model || '', prices: options.prices,
+L2595|      cachedInputChars: i ? PROMPT_ANCHOR.length : 0 });
+L2596|    for (const k of ['min', 'approx', 'max']) { input[k] += est.tokens.input[k]; output[k] += est.tokens.output[k]; }
+L2597|    if (est.costRange) { costMin += est.costRange.min; costApprox += est.costRange.approx; costMax += est.costRange.max; currency = est.costRange.currency; }
+L2598|    else priceKnown = false;
+L2599|  });
+L2600|  return { pages: project.pages?.length || 0, parts: parts.length,
+L2601|    chars: parts.reduce((n, part) => n + String(part.source || '').length, 0),
+L2602|    tokens: { input, output, total: { min: input.min + output.min, approx: input.approx + output.approx, max: input.max + output.max } },
+L2603|    calls: { min: parts.length, max: parts.length * 3 },
+L2604|    costRange: priceKnown ? { min: costMin, approx: costApprox, max: costMax, currency } : null,
+L2605|    price: priceFor(options.provider || '', options.model || '', options.prices) ? { known: true, asOf: PRICE_TABLE_AS_OF, currency } : { known: false, asOf: PRICE_TABLE_AS_OF },
+L2606|    note: priceKnown ? 'faixa estimada; preço datado pode ter mudado'
+L2607|      : 'preço desconhecido nesta tabela: só a faixa de tokens e chamadas é estimada' };
+L2608|}
+L2609|
+L2610|export async function testProviderKey(options = {}) {
+L2611|  const reply = await translateWithProvider(providerCallOptions({ ...options, temperature: 0, maxTokens: 8 }, null,
+L2612|    'Responda só: OK'));
+L2613|  return { ok: true, provider: options.provider || '', reply: String(reply || '').trim().slice(0, 40) };
+L2614|}
+L2615|
+L2616|// Só diagramar: mesmo motor de layout, texto ORIGINAL no lugar da
+L2617|// tradução, sem chave e sem chamada de IA. maxPages limita a prévia.
+L2618|export async function layoutOnlyBook(project = {}, options = {}) {
+L2619|  const maxPages = Math.max(1, Math.floor(Number(options.maxPages)) || Infinity);
+L2620|  const preview = { ...project,
+L2621|    pages: (project.pages || []).slice(0, maxPages),
+L2622|    pageSizes: (project.pageSizes || []).slice(0, maxPages),
+L2623|    layoutPages: (project.layoutPages || []).slice(0, maxPages),
+L2624|    parts: (project.parts || []).filter(part => (part.start || 1) <= maxPages)
+L2625|      .map(part => ({ ...part, translation: part.source || '' })) };
+L2626|  const pdfBytes = await exportPdfBook(preview, options);
+L2627|  return { pdfBytes, pages: preview.pages.length, preflight: preview.preflight || null,
+L2628|    layoutReport: preview.layoutReport || [] };
+L2629|}
+L2630|
+L2631|export async function makeBook(project, options = {}) {
+L2632|  const translation = await automateTranslation(project, options);
+L2633|  options.onProgress?.({ phase: 'concordancia', part: 1, total: 1 });
+L2634|  const concordance = finalConcordanceCheck(project);
+L2635|  const exports = await exportBookFormats(project, options.formats || ['pdf', 'markdown'], options);
+L2636|  const pdfBytes = exports.find(f => f.name.endsWith('.pdf'))?.data;
+L2637|  const markdownZip = { zipBytes: exports.find(f => f.name.endsWith('.zip'))?.data };
+L2638|  return { ...translation, concordance, pdfBytes, markdownZip, exports, layoutReport: project.layoutReport || [], preflight: project.preflight || null, chapters: splitChapters(translatedPages(project)) };
+L2639|}
+L2640|
+L2641|
+L2642|function slugify(text = '') {
+L2643|  return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+L2644|    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'capitulo';
+L2645|}
+L2646|
+L2647|export function splitMarkdownChapters(projectOrText) {
+L2648|  const text = typeof projectOrText === 'string' ? projectOrText : exportMarkdown(projectOrText);
+L2649|  const lines = text.split(/\r?\n/);
+L2650|  const headingPattern = /^(#{1,2})\s+(.+)$/;
+L2651|  const chapterWord = /\b(capítulo|capitulo|chapter|parte|livro|introdução|introducao|introduction|apêndice|apendice|appendix|índice|indice|index)\b/i;
+L2652|  let starts = [];
+L2653|  lines.forEach((line, index) => {
+L2654|    const match = line.match(headingPattern);
+L2655|    if (match && (match[1].length === 1 || chapterWord.test(match[2]))) starts.push({ index, title: match[2].trim() });
+L2656|  });
+L2657|  if (!starts.length) {
+L2658|    const parts = typeof projectOrText === 'string' ? [] : projectOrText.parts || [];

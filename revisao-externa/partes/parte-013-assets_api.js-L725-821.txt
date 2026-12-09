@@ -1,0 +1,98 @@
+PARTE 13 | assets/api.js | linhas 725-821
+L725|    // nem pra IA online, nem pra pesquisa de fontes (ver egressAllowed).
+L726|    restricted: !!restricted,
+L727|    localOnly: !!localOnly,
+L728|    pages: [...pages],
+L729|    glossary: normalizedGlossary,
+L730|    parts: makeParts(pages, pagesPerPart),
+L731|    activePart: 0
+L732|  };
+L733|}
+L734|
+L735|// Procedência por parte: 'mt' = máquina (rascunho até falante
+L736|// revisar), 'revisado' = pessoa editou na revisão, 'comunidade' =
+L737|// pack/memória verificada, 'manual' = texto humano pronto.
+L738|export const PART_ORIGINS = ['mt', 'revisado', 'comunidade', 'manual'];
+L739|export function setTranslation(project, partIndex, translation, { origin = 'mt' } = {}) {
+L740|  const part = project.parts[partIndex];
+L741|  if (!part) throw new RangeError(`Parte inexistente: ${partIndex}`);
+L742|  part.translation = String(translation || '');
+L743|  part.origin = PART_ORIGINS.includes(origin) ? origin : 'mt';
+L744|  if (part.origin !== 'mt') part.reviewedAt = new Date().toISOString();
+L745|  const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '', sworn: !!project.sworn });
+L746|  part.report = qa.report;
+L747|  part.status = qa.ok ? 'conferida' : 'com problema';
+L748|  return { part, qa };
+L749|}
+L750|
+L751|export function exportMarkdown(project) {
+L752|  return project.parts.map(part => part.translation || '').join('\n\n');
+L753|}
+L754|
+L755|export function exportReport(project) {
+L756|  const ocr = project.ocrPages?.length
+L757|    ? `\nOCR (conferir): ${project.ocrPages.length} ${project.ocrPages.length === 1 ? 'página escaneada reconhecida' : 'páginas escaneadas reconhecidas'} (${project.ocrPages.map(o => `p. ${o.page}${o.confidence != null ? `, ${Math.round(o.confidence)}%` : ''}`).join('; ')}). Texto de OCR erra: confira contra a imagem.${project.ocrFailed?.length ? ` Sem texto reconhecido: p. ${project.ocrFailed.join(', p. ')}.` : ''}\n`
+L758|    : '';
+L759|  const prov = segmentProvenance((project.parts || []).filter(p => p.translation).map(p => ({ origin: p.origin || 'mt' })));
+L760|  const m = project.metrics;
+L761|  const metricsLine = m ? `Episódio: ${m.firstPassOk}/${m.attempted} partes aprovadas de primeira (${m.firstPassRate}%), ${m.repairCalls} chamada(s) de reparo, ${m.attemptsPerPart} tentativa(s)/parte, ${Math.round(m.wallMs / 1000)}s${m.candidateTerms?.length ? `; candidatos a termo sem glossário: ${m.candidateTerms.slice(0, 20).map(c => c.term).join(', ')}` : ''}.\n` : '';
+L762|  const provLine = `Procedência: ${Object.entries(prov.counts).map(([k, v]) => `${k} ${v}`).join(' · ') || 'sem tradução'}${prov.pendingReview ? ` — ${prov.pendingReview} parte(s) de máquina aguardando revisão de falante` : ''}.\n`;
+L763|  const notes = project.sworn ? translatorNotes(project) : [];
+L764|  const notesLine = notes.length ? `Notas do tradutor (segregadas):\n${notes.map((n, i) => `${i + 1}. [N. do T.: ${n}]`).join('\n')}\n\n` : '';
+L765|  const swornLine = project.sworn ? 'Modo: tradução juramentada (fidelidade integral, termo exato, nota identificada, auditoria). Fé pública é ato pessoal do tradutor juramentado (TPIC); este relatório não a substitui. / Sworn mode: full fidelity, exact terms, identified notes, audit. Public faith is the sworn translator\'s personal act (TPIC); this report does not replace it.\n' : '';
+L766|  return `# Relatório de tradução\n\n${swornLine}${notesLine}PDF: ${project.pdfName || ''}\nPáginas: ${project.pages.length}\nTermos no glossário: ${project.glossary.length}\n${provLine}${metricsLine}${ocr}\n` +
+L767|    project.parts.map((part, i) =>
+L768|      `## Parte ${i + 1} · páginas ${part.start}–${part.end}\nStatus: ${part.status}\n\n${part.report || 'Sem conferência.'}`
+L769|    ).join('\n\n') + '\n\n' + correctionsReport(project.concordanceCorrections || []) + '\n';
+L770|}
+L771|
+L772|// Extrai texto COM geometria (posição/fonte), colunas detectadas e arte
+L773|// embutida por página — antes jogava tudo fora e sobrava texto corrido.
+L774|// Carimbo/selo na camada de anotação do PDF (getAnnotations): sem ler,
+L775|// some calado — em documento juramentado isso é perda de prova. Vira
+L776|// marca identificada no texto da página, conteúdo capado e saneado.
+L777|export function annotationMarkers(annotations = []) {
+L778|  const marks = [];
+L779|  for (const a of annotations || []) {
+L780|    const subtype = String(a?.subtype || a?.annotationType || '');
+L781|    const contents = String(a?.contentsObj?.str || a?.contents || a?.titleObj?.str || a?.title || '')
+L782|      .replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
+L783|    if (/stamp/i.test(subtype)) marks.push(`[carimbo${contents ? ': ' + contents : ''}]`);
+L784|    else if (/freetext/i.test(subtype) && contents) marks.push(`[anotação: ${contents}]`);
+L785|    else if (/text/i.test(subtype) && contents) marks.push(`[nota no documento: ${contents}]`);
+L786|  }
+L787|  return marks;
+L788|}
+L789|// Notas do tradutor segregadas: lista própria no relatório juramentado,
+L790|// sem caçar [N. do T.] no meio do livro.
+L791|export function translatorNotes(project = {}) {
+L792|  const notes = [];
+L793|  for (const part of project.parts || [])
+L794|    for (const m of String(part.translation || '').matchAll(/\[N\. do T\.:\s*([^\]]+)\]/g))
+L795|      notes.push(m[1].trim());
+L796|  return notes;
+L797|}
+L798|
+L799|export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, onPage, collectPages = true, signal } = {}) {
+L800|  const pdfjsLib = await loadPdfJs();
+L801|  // Livro de 200-250 MB: NÃO copiar o arquivo inteiro pra memória com
+L802|  // arrayBuffer. Blob/File entra por URL de objeto e o PDF.js lê em
+L803|  // fluxo/faixas (rangeChunkSize) direto do disco do navegador.
+L804|  // Se o navegador não aceitar faixa em blob:, cai pra cópia única.
+L805|  let objectUrl = null, pdf = null;
+L806|  const docParams = { fontExtraProperties: !textOnly, disableFontFace: textOnly };
+L807|  // fontExtraProperties: sem isso o PDF.js não entrega os bytes da fonte
+L808|  // (font.data vem undefined) e a reembutição nunca acontece.
+L809|  // textOnly (referência/Aprender/biblioteca): só texto — sem arte nem
+L810|  // fontes de todas as páginas, que era o que estourava a memória no
+L811|  // Android ao subir livro de referência grande só pra ler o glossário.
+L812|  if (typeof Blob !== 'undefined' && input instanceof Blob &&
+L813|      typeof URL !== 'undefined' && URL.createObjectURL) {
+L814|    objectUrl = URL.createObjectURL(input);
+L815|    try {
+L816|      pdf = await pdfjsLib.getDocument({ url: objectUrl, rangeChunkSize: 1048576, ...docParams }).promise;
+L817|    } catch { pdf = null; }
+L818|  }
+L819|  if (!pdf) {
+L820|    const data = input instanceof ArrayBuffer ? input
+L821|      : input instanceof Uint8Array ? input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength)

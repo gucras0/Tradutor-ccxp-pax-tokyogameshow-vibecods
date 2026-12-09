@@ -1,0 +1,105 @@
+PARTE 14 | assets/api.js | linhas 822-925
+L822|      : await input.arrayBuffer();
+L823|    pdf = await pdfjsLib.getDocument({ data, ...docParams }).promise;
+L824|  }
+L825|  const pages = [], pageSizes = [], layoutPages = [], warnings = [], pagesWithoutArt = [];
+L826|  const fontCache = new Map(); let fontBytes = 0, artBytes = 0, artWarned = false;
+L827|  const imageCache = new Map(); // mesma imagem (logo/cabeçalho) em N páginas: codifica uma vez
+L828|  try {
+L829|  for (let number = 1; number <= pdf.numPages; number++) {
+L830|    if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+L831|    const page = await pdf.getPage(number);
+L832|    const viewport = page.getViewport({ scale: 1 });
+L833|    pageSizes.push({ width: viewport.width, height: viewport.height });
+L834|    const textContent = await page.getTextContent();
+L835|    const items = textContent.items.filter(item => item.str?.trim()).map(item => {
+L836|      const [, , , , x, y] = item.transform;
+L837|      const fontSize = Math.hypot(item.transform[2], item.transform[3]) || item.height || 10;
+L838|      const style = textContent.styles?.[item.fontName] || {};
+L839|      return { text: item.str, x, y: viewport.height - y - fontSize, width: item.width, height: fontSize, fontSize,
+L840|        fontName: item.fontName || '', fontFamily: style.fontFamily || '' };
+L841|    });
+L842|    const { columns, text: bodyText } = itemsToText(items, viewport.width);
+L843|    const marks = annotationMarkers(await page.getAnnotations?.().catch(() => []) || []);
+L844|    const text = marks.length ? `${bodyText}\n${marks.join('\n')}` : bodyText;
+L845|    if (onPage?.(text, number, pdf.numPages) === false) break; // quem lê pode parar cedo (carga escaneada sem texto)
+L846|    pages.push(collectPages ? text : '');
+L847|    if (!textOnly) {
+L848|      const fonts = [...new Set(items.map(i => i.fontFamily || i.fontName).filter(Boolean))];
+L849|      // Fonte repetida em toda página entra uma vez só (objeto partilhado),
+L850|      // com teto total: antes cada página guardava cópia de até 4 MB.
+L851|      const fontFiles = [];
+L852|      for (const file of await extractPageFonts(page, textContent).catch(() => [])) {
+L853|        const key = `${file.name}:${file.data.length}`;
+L854|        if (!fontCache.has(key)) {
+L855|          if (fontBytes + file.data.length > 8_000_000) continue;
+L856|          fontBytes += file.data.length; fontCache.set(key, file);
+L857|        }
+L858|        fontFiles.push(fontCache.get(key));
+L859|      }
+L860|      const { images, boxes, textColors } = await extractPageArt(pdfjsLib, page, viewport, imageCache)
+L861|        .catch(() => ({ images: [], boxes: [], textColors: [] }));
+L862|      // Cor por índice só vale alinhada: itens já vêm filtrados (sem
+L863|      // vazios) e extractPageArt filtra showText vazio em sincronia.
+L864|      // Se mesmo assim as contagens divergirem (operador que não vira
+L865|      // item, ou item fundido), não atribui — cor errada é pior que
+L866|      // nenhuma cor.
+L867|      if (textColors.length === items.length)
+L868|        items.forEach((item, i) => { if (textColors[i]) item.color = textColors[i]; });
+L869|      for (const image of images) {
+L870|        if (!image.bytes) continue;
+L871|        if (images.slice(0, images.indexOf(image)).some(o => o.bytes === image.bytes)) continue; // bytes partilhados contam uma vez
+L872|        if (artBytes + image.bytes.length > maxArtBytes) {
+L873|          image.bytes = null;
+L874|          if (!artWarned) { artWarned = true; warnings.push('Arte do livro passou do orçamento de memória do aparelho: parte da arte não foi guardada para recolocar (o texto traduz inteiro).'); }
+L875|        } else artBytes += image.bytes.length;
+L876|      }
+L877|      if (!images.length) pagesWithoutArt.push(number); // resumo único no fim, não um aviso por página
+L878|      layoutPages.push({ width: viewport.width, height: viewport.height, columns, items, images, boxes, fonts, fontFiles, tableColumnWidths: detectTableWidths(items, viewport.width),
+L879|        margins: detectMargins(items, viewport.width, viewport.height),
+L880|        headingColor: detectHeadingColor(items), number });
+L881|    }
+L882|    page.cleanup();
+L883|    onProgress?.({ page: number, total: pdf.numPages });
+L884|    if (number % 10 === 0) await new Promise(r => setTimeout(r, 0)); // respiro pro GC no Android
+L885|  }
+L886|  } finally {
+L887|    await pdf.destroy().catch(() => {});
+L888|    if (objectUrl) URL.revokeObjectURL(objectUrl);
+L889|  }
+L890|  if (pagesWithoutArt.length) warnings.push(
+L891|    `${pagesWithoutArt.length} ${pagesWithoutArt.length === 1 ? 'página sem arte embutida extraída' : 'páginas sem arte embutida extraída'} (${pagesWithoutArt.slice(0, 12).join(', ')}${pagesWithoutArt.length > 12 ? ', …' : ''}) — página só de texto não tem arte para recolocar; nada a fazer.`);
+L892|  const scannedPages = collectPages ? scannedPageNumbers(pages, textOnly ? null : layoutPages) : [];
+L893|  if (scannedPages.length) warnings.push(
+L894|    `${scannedPages.length} ${scannedPages.length === 1 ? 'página escaneada/só imagem' : 'páginas escaneadas/só imagem'} sem texto extraível (${scannedPages.slice(0, 12).join(', ')}${scannedPages.length > 12 ? ', …' : ''}): OCR opcional, desligado por padrão — ligue em Mais opções para reconhecer o texto página a página.`);
+L895|  return { pages, pageSizes, layoutPages, warnings, scannedPages };
+L896|}
+L897|
+L898|// Fontes originais embutidas no PDF (bytes via PDF.js commonObjs), p/
+L899|// reembutir no livro traduzido com fontkit. Subset pode não ter glifo do
+L900|// texto traduzido — o render confere e cai no mapeamento, relatando.
+L901|async function extractPageFonts(page, textContent) {
+L902|  await page.getOperatorList().catch(() => null); // força carregar fontes
+L903|  const files = [];
+L904|  for (const name of Object.keys(textContent.styles || {})) {
+L905|    const font = await new Promise(resolve => {
+L906|      try {
+L907|        const loaded = page.commonObjs.get(name, resolve);
+L908|        if (loaded) resolve(loaded);
+L909|      } catch { resolve(null); }
+L910|      setTimeout(() => resolve(null), 800);
+L911|    });
+L912|    if (font?.data?.length && font.data.length < 4_000_000) {
+L913|      files.push({ name: font.name || name, data: font.data });
+L914|    }
+L915|  }
+L916|  return files;
+L917|}
+L918|
+L919|// Caixa de um constructPath do PDF.js 4.x. O formato dos args é
+L920|// [ops, coords, minMax]: ops é a lista de operações (moveTo, lineTo,
+L921|// curveTo, rectangle…), coords os números achatados e minMax a caixa
+L922|// [minX, minY, maxX, maxY] já calculada. Ler coords como pares (x,y)
+L923|// errava: rectangle guarda x, y, largura, altura — a caixa saía torta
+L924|// e a arte de fundo sumia ou deslocava. minMax manda quando existe;
+L925|// sem ele, consome coords operação por operação. Formato novo

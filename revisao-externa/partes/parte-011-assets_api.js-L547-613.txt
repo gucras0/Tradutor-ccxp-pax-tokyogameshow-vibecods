@@ -1,0 +1,68 @@
+PARTE 11 | assets/api.js | linhas 547-613
+L547|    ...((meta.notas || []).length ? ['', '## Notas do tradutor [N. do T.]', ...(meta.notas || []).map((n, i) => `${i + 1}. ${n}`)] : []), '',
+L548|    '## Limites honestos',
+L549|    'Este laudo comprova integridade dos arquivos listados (hash confere = bytes iguais) e registra o método. Não comprova que a tradução está certa — isso é conferência humana do texto — e não é certidão de Tradutor Público e Intérprete Comercial (TPIC): fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021), que este site não promete. Validação pública do hash: página validar.html deste site, cálculo local, sem enviar arquivo.'].join('\n') + '\n';
+L550|}
+L551|// ISO 639-3 + pivotamento: catálogo embutido tem 386; as ~7.000
+L552|// línguas do ISO 639-3 entram pelo código/nome livre (lista inteira
+L553|// no aparelho pesaria sem uso). Pivot só opt-in, custo dito.
+L554|export const ISO639_3={'português brasileiro':'por','português':'por',inglês:'eng',espanhol:'spa',guarani:'grn',ucraniano:'ukr',russo:'rus',iorubá:'yor',suaíli:'swh',amárico:'amh',haúça:'hau',zulu:'zul',tupi:'tup',hebraico:'heb',árabe:'arb',japonês:'jpn',chinês:'zho',coreano:'kor',alemão:'deu',francês:'fra',italiano:'ita',esperanto:'epo',klingon:'tlh'};
+L555|export function iso6393Code(name=''){const x=String(name).trim().toLowerCase();
+L556| return ISO639_3[x]||(/^[a-z]{3}$/.test(x)?x:null)}
+L557|export function pivotPlan(source='',target=''){
+L558| const src=iso6393Code(source),tgt=iso6393Code(target);
+L559| const high=new Set(['eng','por','spa','fra','deu','zho','rus','arb']);
+L560| const pivot=(!src||!high.has(src))&&tgt&&!high.has(tgt)?'eng':null;
+L561| return {source:src,target:tgt,pivot,costMultiplier:pivot?2:1,
+L562|  note:pivot?`Pivotamento ${src||'?'}→eng→${tgt}: 2 etapas, custo ~2×, só com opt-in.`
+L563|    :'Sem pivotamento: direto, custo 1×.'};}
+L564|export const cleanPromptField = v => String(v ?? '').replace(/<<<\/?(FONTE|TRADUCAO|CONTEXTO)>>>/g, '‹$1›').replace(/\s+/g, ' ').trim().slice(0, 200);
+L565|export function buildPrompt(part, glossary = [], options = {}) {
+L566|  // Só termo presente no trecho vai no prompt (filtro, como no
+L567|  // mangá): glossário inteiro em toda parte gastava a chave à toa.
+L568|  // Plural simples do original também conta como presente.
+L569|  const source = String(part.source || '');
+L570|  const targetLanguage = options.targetLanguage || 'português brasileiro';
+L571|  const userTerms = normalizeGlossary(glossary);
+L572|  const userOriginals = new Set(userTerms.map(t => t.original.toLowerCase()));
+L573|  const terms = [...userTerms.filter(term =>
+L574|    containsTerm(source, term.original) ||
+L575|    containsTerm(source, term.original + 's') ||
+L576|    containsTerm(source, term.original + 'es')),
+L577|    // Referência incorporada só onde o usuário/carga não falou.
+L578|    ...ukrainianLaborTerms(source, targetLanguage)
+L579|      .filter(term => !userOriginals.has(term.original.toLowerCase()))]
+L580|    // Ordem determinística: mesmo conjunto de termos = mesmo texto,
+L581|    // glossário reordenado não quebra o cache de prefixo à toa.
+L582|    .sort((a, b) => a.original < b.original ? -1 : a.original > b.original ? 1 : 0);
+L583|  const glossaryText = terms.map(term =>
+L584|    `- ${cleanPromptField(term.original)} = ${cleanPromptField(term.translation)}` +
+L585|    (term.forbidden.length ? ` (proibido: ${term.forbidden.map(cleanPromptField).join(', ')})` : '') +
+L586|    (term.source ? ` [fonte: ${cleanPromptField(term.source)}]` : '')
+L587|  ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
+L588|  const noted = (options.noteTerms || []).filter(t => containsTerm(source, t));
+L589|  const candidates = (options.candidateTerms || []).map(c => c.term || c).filter(t => containsTerm(source, t) && !noted.includes(t));
+L590|  const sworn = options.sworn ? ' MODO JURAMENTADO: fidelidade integral — nada omitir, acrescentar, resumir ou embelezar; números, datas, nomes e siglas conferidos um a um; erro ou ambiguidade do original não se corrige calado: mantém, marca [sic] logo depois do trecho errado e sinaliza com [N. do T.: ...] se precisar explicar; termo do glossário é obrigatório, sem sinônimo.' : '';
+L591|  const ukrainian = /ucran|ukrain|україн/i.test(`${options.targetLanguage || ''} ${options.sourceLanguage || ''}`)
+L592|    || /[іїєґІЇЄҐ]/.test(source)
+L593|    ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
+L594|  const sic = /\[sic\]/i.test(source)
+L595|    ? ' [sic] do original fica na tradução, logo depois do trecho errado, sem corrigir o erro calado.' : '';
+L596|  const extra = sworn + ukrainian + sic + (options.pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${iso6393Code(targetLanguage)||targetLanguage}; traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.map(cleanPromptField).join(', ')}.` : '') +
+L597|    (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.map(cleanPromptField).join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
+L598|  const ocr = /<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : '';
+L599|  const shadow = String(options.shadowContext || '').trim();
+L600|  const shadowText = shadow ? `\n\nContexto anterior (só leitura, NÃO traduza nem repita):\n<<<CONTEXTO>>>\n${maskLatex(shadow.replace(/<<<\/?(FONTE|TRADUCAO|CONTEXTO)>>>/g, '‹$1›')).text}\n<<<\/CONTEXTO>>>` : '';
+L601|  // Dinâmico só depois da âncora: língua, extras, glossário do
+L602|  // trecho, sombra e trecho — nessa ordem, sempre.
+L603|  return `${PROMPT_ANCHOR}\n\nTraduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}.${extra}${ocr}\n\nGlossário deste trecho:\n${glossaryText}${shadowText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
+L604|}
+L605|
+L606|// Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
+L607|// letras trocadas) é apontado pelo nome, pra corrigir sem caçar.
+L608|export function levenshtein(a = '', b = '') {
+L609|  const x = String(a).toLowerCase(), y = String(b).toLowerCase();
+L610|  const dp = Array.from({ length: x.length + 1 }, (_, i) => [i, ...Array(y.length).fill(0)]);
+L611|  for (let j = 0; j <= y.length; j++) dp[0][j] = j;
+L612|  for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++)
+L613|    dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1));

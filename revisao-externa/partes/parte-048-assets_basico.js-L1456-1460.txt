@@ -1,0 +1,6 @@
+PARTE 48 | assets/basico.js | linhas 1456-1460
+L1456|  // Registra já: basico entra por import() dinâmico e pode chegar
+L1457|  // depois do evento load — esperar load = SW nunca registrado.
+L1458|  if ('serviceWorker' in navigator)
+L1459|    navigator.serviceWorker.register('sw.js?v=1.1.26', { updateViaCache: 'none' }).catch(() => {});
+L1460|}

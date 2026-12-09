@@ -1,0 +1,103 @@
+PARTE 40 | assets/basico.js | linhas 666-767
+L666|// medido. Parte guardada/cache reaproveitada não é chamada ao vivo e
+L667|// não entra como se fosse — attempted conta só parte chamada agora.
+L668|export function metricsPanelText(metrics, failures = []) {
+L669|  if (!metrics) return '';
+L670|  const secs = Math.round((metrics.wallMs || 0) / 1000);
+L671|  return `Métricas medidas nesta rodada: ${metrics.attempted} parte(s) chamada(s) agora, ` +
+L672|    `${metrics.firstPassOk} aprovada(s) de primeira (${metrics.firstPassRate}%), ` +
+L673|    `${metrics.repairCalls} chamada(s) de reparo, ${secs}s de parede` +
+L674|    (metrics.criticalParts != null ? `, ${metrics.criticalParts} parte(s) crítica(s)/${metrics.narrativeParts} narrativa(s)` : '') +
+L675|    (failures.length ? `, ${failures.length} falha(s) listada(s)` : '') +
+L676|    '. Parte guardada ou de cache não conta como chamada ao vivo.';
+L677|}
+L678|export function nextStep({ hasBook = false, hasKey = false, done = false } = {}) {
+L679|  if (done) return 'Pronto! Baixa aí embaixo 👇 Quer traduzir outro? É só trocar o livro.';
+L680|  if (!hasBook) return 'Oi! Eu traduzo seu livro em 1 clique. Primeiro: coloca o livro aqui 👇';
+L681|  if (!hasKey) return 'Livro recebido! Agora cola sua chave de IA ali embaixo.';
+L682|  return 'Tudo pronto. Confere a língua e aperta Traduzir.';
+L683|}
+L684|if (typeof document !== 'undefined') {
+L685|  const $ = id => document.getElementById(id);
+L686|  import('./idioma.js?v=1.1.26').then(m => m.applyBasicI18n()).catch(() => {});
+L687|  let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
+L688|  const bookFiles = [], trainingFiles = [], charsByFile = new Map(); const outputUrls = [];
+L689|  const doneCache = new Map(); // retomada sem regastar o que terminou
+L690|  const sessionCache = new Map(); // trecho repetido entre arquivos: traduz uma vez
+L691|  const savedParts = new Map(); let savedGlossary = [], currentProject = null, currentJobKey = '';
+L692|  const extractingMap = new Map(); // evita extrair o mesmo PDF duas vezes na restauração
+L693|  const idb = () => new Promise((resolve, reject) => {
+L694|    const req = indexedDB.open('tradutor-basico', 1);
+L695|    req.onupgradeneeded = () => req.result.createObjectStore('progresso');
+L696|    req.onsuccess = () => resolve(req.result);
+L697|    req.onerror = () => reject(req.error);
+L698|  });
+L699|  const idbOp = async (mode, fn) => {
+L700|    const db = await idb();
+L701|    return new Promise((resolve, reject) => {
+L702|      const tx = db.transaction('progresso', mode);
+L703|      const req = fn(tx.objectStore('progresso'));
+L704|      tx.oncomplete = () => { db.close(); resolve(req.result); };
+L705|      tx.onerror = () => { db.close(); reject(tx.error); };
+L706|      tx.onabort = () => { db.close(); reject(tx.error || new Error('gravação abortada')); };
+L707|    });
+L708|  };
+L709|  let lastSave = 0, saveChain = Promise.resolve();
+L710|  const persistedFiles = new Set(), skippedFiles = new Set();
+L711|  const fileKey = file => `arquivo:${file.name}|${file.size}|${file.lastModified || 0}`;
+L712|  const metaOf = file => ({ name: file.name, type: file.type || '', size: file.size || 0,
+L713|    lastModified: file.lastModified || 0, key: fileKey(file) });
+L714|  // Original gravado UMA vez, como Blob, em chave própria. O snapshot
+L715|  // (regravado a cada progresso/rolagem) leva só metadados — antes
+L716|  // levava o livro inteiro de 200 MB em toda gravação.
+L717|  const saveFilesOnce = async files => {
+L718|    for (const file of files) {
+L719|      const key = fileKey(file);
+L720|      if (persistedFiles.has(key) || skippedFiles.has(key)) continue;
+L721|      if (file.size > PERSIST_MAX_BYTES) {
+L722|        skippedFiles.add(key);
+L723|        say(`“${file.name}” tem ${Math.round(file.size / 1048576)} MB: não guardo o original inteiro no aparelho (estoura memória/espaço). Leio em partes e guardo só páginas prontas e glossário; se fechar a aba, adiciona o arquivo de novo e retoma sem regastar.`);
+L724|        continue;
+L725|      }
+L726|      try {
+L727|        const est = await navigator.storage?.estimate?.().catch(() => null);
+L728|        if (est?.quota && est.usage + file.size > est.quota * 0.95) {
+L729|          skippedFiles.add(key);
+L730|          say(`Sem espaço neste aparelho pra guardar o original “${file.name}” (${Math.round(file.size / 1048576)} MB). Traduzo mesmo assim; se fechar a aba, adiciona o arquivo de novo — as páginas prontas ficam guardadas.`);
+L731|          continue;
+L732|        }
+L733|        await idbOp('readwrite', store => store.put(file, key));
+L734|        persistedFiles.add(key);
+L735|      } catch {
+L736|        skippedFiles.add(key);
+L737|        say(`Não consegui guardar o original “${file.name}” neste aparelho. Traduzo mesmo assim; se fechar a aba, adiciona o arquivo de novo — as páginas prontas ficam guardadas.`);
+L738|      }
+L739|    }
+L740|  };
+L741|  const extractBookOnce = async (book, onProgress) => {
+L742|    if (extractedFor === book && extracted) return extracted;
+L743|    if (extractingMap.has(book)) return extractingMap.get(book);
+L744|    const p = (async () => {
+L745|      const api = await import('./api.js?v=1.1.26');
+L746|      const doc = await api.extractPdfDocument(book, { onProgress });
+L747|      charsByFile.set(book, doc.pages.reduce((n, pg) => n + pg.length, 0));
+L748|      if (!extracted) { extracted = doc; extractedFor = book; }
+L749|      return doc;
+L750|    })().finally(() => extractingMap.delete(book));
+L751|    extractingMap.set(book, p);
+L752|    return p;
+L753|  };
+L754|  const formNow = () => ({ language: $('lingua').value, many: $('varias').checked,
+L755|    fast: $('rapido').checked, sworn: $('juramentado').checked, diplomatic: $('diplomatico').checked, ocrLocal: $('ocr-local').checked, spaceStation: $('estacao-espacial')?.checked, consensus: $('consenso')?.checked, pivot: $('pivo')?.checked, enterprise: $('enterprise')?.checked, chosenCodes: [...chosenCodes],
+L756|    stage: $('etapa')?.textContent || '', detail: $('detalhe')?.textContent || '',
+L757|    pct: Number($('barra')?.value) || 0, scrollY: scrollY });
+L758|  const saveProgress = (languages = chosenLanguages(), glossary = savedGlossary, force = false) => {
+L759|    if (!force && Date.now() - lastSave < 2000) return saveChain;
+L760|    lastSave = Date.now();
+L761|    saveChain = saveChain.then(async () => { try {
+L762|      await saveFilesOnce([...bookFiles, ...trainingFiles]);
+L763|      const snap = progressSnapshot({
+L764|        done: [...doneCache.entries()].map(([cacheKey, o]) => ({ cacheKey, name: o.name, type: o.type, data: o.data })),
+L765|        parts: {}, glossary, languages, // partes vivem no checkpoint por job
+L766|        books: bookFiles.filter(f => persistedFiles.has(fileKey(f))).map(metaOf),
+L767|        training: trainingFiles.filter(f => persistedFiles.has(fileKey(f))).map(metaOf),

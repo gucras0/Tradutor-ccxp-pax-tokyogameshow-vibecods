@@ -1,0 +1,118 @@
+PARTE 39 | assets/basico.js | linhas 549-665
+L549|      if (ranked[1] && ranked[0][1] <= ranked[1][1]) continue; // empate: sem certeza
+L550|      const i = ranked[0][0];
+L551|      if (claimed.has(i)) continue;
+L552|      // Mútuo: do lado EN, este PT também precisa ser o melhor único.
+L553|      const back = pt.map(p => [p, [...stems(p.definition)]
+L554|        .filter(w => stems(en[i].definition).has(w)).length])
+L555|        .sort((a, b) => b[1] - a[1]);
+L556|      if (back[0][0] !== t || (back[1] && back[0][1] <= back[1][1])) continue;
+L557|      claimed.add(i);
+L558|      const original = en[i].original, k = original.toLowerCase();
+L559|      if (!seen.has(k) || out.every(x => x.original.toLowerCase() !== k)) {
+L560|        seen.add(k);
+L561|        out.push({ original, translation: t.original,
+L562|          source: 'glossários PT×EN alinhados pela definição' });
+L563|      }
+L564|    }
+L565|  }
+L566|  return out;
+L567|}
+L568|// Arquivo grande (200 MB) não pode virar cópia de bytes na memória:
+L569|// o Blob/File vai direto pro IndexedDB (disco do navegador), sem
+L570|// arrayBuffer. Antes: cópia no fileRecord + clone no IndexedDB +
+L571|// outra cópia na extração = >1 GB de RAM e a aba morria no Android.
+L572|export const LARGE_FILE_BYTES = 50 * 1048576;
+L573|export const DONE_PERSIST_MAX = 25 * 1048576;
+L574|export const PERSIST_MAX_BYTES = 100 * 1048576;
+L575|export const largeFileWarning = file => (file?.size || 0) > LARGE_FILE_BYTES
+L576|  ? `Arquivo grande (${Math.round(file.size / 1048576)} MB): leio em partes, sem copiar ele inteiro pra memória. Pode demorar; deixa a aba aberta. Se o aparelho não tiver espaço pra guardar o original, fecho a aba = adiciona o arquivo de novo (as páginas prontas ficam guardadas).`
+L577|  : '';
+L578|export async function fileRecord(file) {
+L579|  return { name: file.name, type: file.type || '', size: file.size || 0,
+L580|    lastModified: file.lastModified || 0, data: file };
+L581|}
+L582|export function fileFromRecord(rec) {
+L583|  if (!rec?.name || !rec.data) return null;
+L584|  if (typeof Blob !== 'undefined' && rec.data instanceof Blob) {
+L585|    if (typeof File !== 'undefined')
+L586|      return new File([rec.data], rec.name, { type: rec.type || rec.data.type || '', lastModified: rec.lastModified || 0 });
+L587|    return Object.assign(rec.data, { name: rec.name, lastModified: rec.lastModified || 0 });
+L588|  }
+L589|  const data = rec.data instanceof Uint8Array ? rec.data : new Uint8Array(rec.data);
+L590|  if (typeof File !== 'undefined')
+L591|    return new File([data], rec.name, { type: rec.type || '', lastModified: rec.lastModified || 0 });
+L592|  const blob = new Blob([data], { type: rec.type || '' });
+L593|  return Object.assign(blob, { name: rec.name, lastModified: rec.lastModified || 0 });
+L594|}
+L595|export function cleanForm(form = {}) {
+L596|  return { language: String(form.language || 'português brasileiro'),
+L597|    many: !!form.many, fast: !!form.fast, sworn: !!form.sworn, diplomatic: !!form.diplomatic, ocrLocal: !!form.ocrLocal, spaceStation: !!form.spaceStation, consensus: !!form.consensus, pivot: !!form.pivot, enterprise: !!form.enterprise,
+L598|    chosenCodes: [...new Set((form.chosenCodes || []).map(String))].slice(0, 500),
+L599|    stage: String(form.stage || '').slice(0, 300),
+L600|    detail: String(form.detail || '').slice(0, 300),
+L601|    pct: Math.max(0, Math.min(100, Number(form.pct) || 0)),
+L602|    scrollY: Math.max(0, Number(form.scrollY) || 0) };
+L603|}
+L604|export function progressSnapshot({ done = [], parts = {}, glossary = [], languages = [], fileNames = [],
+L605|  books = [], training = [], form = {} } = {}) {
+L606|  const rec = f => ({ name: f.name, type: f.type || '', size: f.size || f.data?.length || f.data?.size || 0,
+L607|    lastModified: f.lastModified || 0, ...(f.key ? { key: f.key } : { data: f.data }) });
+L608|  return { v: 2, savedAt: Date.now(), languages, fileNames, glossary,
+L609|    books: books.filter(f => f?.name && (f.data || f.key)).map(rec),
+L610|    training: training.filter(f => f?.name && (f.data || f.key)).map(rec),
+L611|    form: cleanForm(form),
+L612|    done: done.map(d => ({ cacheKey: d.cacheKey, name: d.name, type: d.type,
+L613|      bytes: d.data?.length || d.data?.size || d.bytes || 0,
+L614|      data: (d.data?.length || d.data?.size || 0) <= DONE_PERSIST_MAX ? d.data : null })),
+L615|    parts };
+L616|}
+L617|export function restoreSnapshot(data) {
+L618|  if (!data || (data.v !== 1 && data.v !== 2)) return null;
+L619|  const clean = progressSnapshot(data);
+L620|  clean.savedAt = data.savedAt || 0;
+L621|  return clean;
+L622|}
+L623|export function snapshotBytes(snap) {
+L624|  if (!snap) return 0;
+L625|  let n = JSON.stringify({ ...snap, done: [], books: [], training: [] }).length;
+L626|  for (const d of [...(snap.done || []), ...(snap.books || []), ...(snap.training || [])])
+L627|    n += d.data?.length || d.data?.byteLength || d.data?.size || d.bytes || d.size || 0;
+L628|  return n;
+L629|}
+L630|export function mergeSavedParts(oldParts = [], newParts = []) {
+L631|  const n = Math.max(oldParts.length, newParts.length), out = [];
+L632|  for (let i = 0; i < n; i++) out.push(String(newParts[i] || '').trim() ? newParts[i] : (oldParts[i] || ''));
+L633|  return out;
+L634|}
+L635|export function savedPartsInfo(saved = [], projectParts = []) {
+L636|  let parts = 0, pages = 0;
+L637|  saved.forEach((text, i) => { if (!String(text || '').trim()) return; parts++;
+L638|    const part = projectParts[i];
+L639|    pages += part?.end && part?.start ? part.end - part.start + 1
+L640|      : Math.max(1, (String(text).match(/<!-- página \d+ -->/g) || []).length); });
+L641|  return { parts, pages, totalParts: projectParts.length || saved.length };
+L642|}
+L643|export function resumeLine(info = {}) {
+L644|  if (!info.parts) return '';
+L645|  return `${info.pages} página(s) já traduzidas e guardadas (${info.parts} parte(s)) — continuo de onde parou, sem regastar o pronto.`;
+L646|}
+L647|// Checkpoint por job: gravar TODOS os jobs a cada parte pronta era
+L648|// clone estruturado do livro inteiro (× línguas) no IndexedDB —
+L649|// memória/IO no Android. Agora cada job tem registro próprio e o
+L650|// snapshot leva só metadados/formulário. Legado 'partes' ainda lê.
+L651|export const checkpointKey = jobKey => `partes:${jobKey}`;
+L652|export function collectCheckpoints(entries = []) {
+L653|  const out = new Map();
+L654|  const put = (k, v) => { if (k && Array.isArray(v))
+L655|    out.set(k, mergeSavedParts(out.get(k) || [], v)); };
+L656|  for (const [key, rec] of entries) {
+L657|    if (key === 'partes' && rec?.parts) // legado: { parts: { job: [...] } }
+L658|      for (const [job, parts] of Object.entries(rec.parts)) put(job, parts);
+L659|    else if (String(key).startsWith('partes:') && rec?.parts)
+L660|      put(rec.jobKey || String(key).slice(7), rec.parts);
+L661|  }
+L662|  return out;
+L663|}
+L664|
+L665|// Painel de métricas da banca: número medido NESTA rodada, dito como

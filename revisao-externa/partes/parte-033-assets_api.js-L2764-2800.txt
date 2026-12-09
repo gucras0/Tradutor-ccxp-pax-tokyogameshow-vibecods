@@ -1,0 +1,38 @@
+PARTE 33 | assets/api.js | linhas 2764-2800
+L2764|  for (const idx of order) {
+L2765|    const attempt = attempts[idx];
+L2766|    try { return { result: await run(attempt), provider: attempt.provider, failures }; }
+L2767|    catch (e) {
+L2768|      lastError = e; failures[attempt.provider] = (failures[attempt.provider] || 0) + 1;
+L2769|      if (e?.code === 'aborted') throw e;
+L2770|      if (!/429|limite|quota|rate/i.test(String(e?.message || e))) throw e;
+L2771|    }
+L2772|  }
+L2773|  throw lastError || new Error('Sem API para rodízio.');
+L2774|}
+L2775|export function shouldCheckPatch(lastCheck = 0, now = Date.now(), intervalDays = 7) {
+L2776|  return now - lastCheck >= Math.max(1, intervalDays) * 86400000;
+L2777|}
+L2778|export function storageHygiene(items = [], { maxAgeDays = 90, maxBytes = 50 * 1024 * 1024, now = Date.now() } = {}) {
+L2779|  const old = items.filter(i => now - (i.updatedAt ?? i.createdAt ?? now) > maxAgeDays * 86400000);
+L2780|  const totalBytes = items.reduce((n, i) => n + (i.bytes || 0), 0);
+L2781|  return { total: items.length, totalBytes, overBytes: totalBytes > maxBytes, old: old.map(i => i.id), keep: items.filter(i => !old.includes(i)).map(i => i.id) };
+L2782|}
+L2783|export function calibrateEstimate(estimated, actual) {
+L2784|  if (!(estimated > 0) || !(actual > 0)) return 1;
+L2785|  return Math.min(3, Math.max(0.33, actual / estimated));
+L2786|}
+L2787|export function applyCalibration(estimate, factor = 1) {
+L2788|  const f = Math.min(3, Math.max(0.33, factor || 1));
+L2789|  // Dois formatos de tokens: faixa direta {min,approx,max} (loop) e
+L2790|  // {input,output,total} (livro/chamada). Escalar só min/max do
+L2791|  // segundo gerava NaN e apagava input/output/total.
+L2792|  const scale = r => r && Number.isFinite(r.min)
+L2793|    ? { ...r, min: Math.round(r.min * f), ...(r.approx != null ? { approx: Math.round(r.approx * f) } : {}), max: Math.round(r.max * f) }
+L2794|    : r;
+L2795|  const tokens = !estimate?.tokens ? estimate?.tokens
+L2796|    : estimate.tokens.total
+L2797|      ? { input: scale(estimate.tokens.input), output: scale(estimate.tokens.output), total: scale(estimate.tokens.total) }
+L2798|      : scale(estimate.tokens);
+L2799|  return { ...estimate, tokens, calibration: f };
+L2800|}

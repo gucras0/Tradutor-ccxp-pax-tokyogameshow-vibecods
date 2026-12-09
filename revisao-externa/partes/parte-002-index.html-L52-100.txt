@@ -1,0 +1,50 @@
+PARTE 2 | index.html | linhas 52-100
+L52|<label class="check"><input id="juramentado" type="checkbox"> Tradução juramentada (termo exato)</label>
+L53|<details><summary>O que é tradução juramentada?</summary><p class="nota">Nada omitir/acrescentar/inventar; glossário manda; sem equivalente, [N. do T.]. Fé pública é do tradutor juramentado (TPIC) — este site não promete isso.</p></details>
+L54|<details id="avancado"><summary>Avançado</summary><label class="check"><input id="diplomatico" type="checkbox"> Espelho ONU (original|tradução)</label>
+L55|<label class="check"><input id="ocr-local" type="checkbox"> OCR local</label>
+L56|<label class="check"><input id="estacao-espacial" type="checkbox"> Estação Espacial (sem rede)</label>
+L57|<label class="check"><input id="consenso" type="checkbox"> Consenso medoide (até 3× nas críticas)</label>
+L58|<label class="check"><input id="pivo" type="checkbox"> Pivotamento ISO 639-3 via inglês</label>
+L59|<label class="check"><input id="enterprise" type="checkbox"> Enterprise/PTU (até 16; a vazão é a da sua conta)</label>
+L60|<label class="nota">Página primeiro (opcional) <input id="pagina-foco" type="number" min="1" style="width:70px"></label>
+L61|<details id="p2p-bloco"><summary>P2P local (glossário sem servidor)</summary><div id="p2p-ui"></div></details>
+L62|<label class="check"><input id="varias" type="checkbox"> Várias línguas — são 386</label>
+L63|<div id="multi" hidden>
+L64|<p class="nota">386× o livro. Sai ZIP.</p>
+L65|<input id="busca-lingua" type="search" placeholder="Buscar língua…" aria-label="Buscar língua">
+L66|<div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class="mini" type="button">Todas (386)</button><button id="marcar-nenhuma" class="mini" type="button">Nenhuma</button></div>
+L67|<div id="multi-lista"></div>
+L68|</div>
+L69|</details><p id="estimativa" style="font-weight:700;margin:8px 0 0">Sai PDF+EPUB+MOBI (Kindle novo: EPUB).</p>
+L70|<details><summary>Quanto gasta cada coisa?</summary><p id="estimativa-linhas" style="white-space:pre-line"></p></details>
+L71|</section>
+L72|<button id="retomar" type="button" hidden>▶ Retomar a tradução</button>
+L73|<button id="traduzir" type="button">Traduzir</button>
+L74|<section class="bolha" id="progresso" aria-live="polite">
+L75|<p class="quem">progresso</p>
+L76|<p id="etapa"></p>
+L77|<p id="detalhe"></p>
+L78|<progress id="barra" max="100" value="0"></progress>
+L79|<button id="parar" type="button">Parar</button>
+L80|</section>
+L81|<a id="baixar" download="livro-traduzido.pdf">⬇ Baixar traduzido</a>
+L82|<div id="saidas"></div>
+L83|<details class="bolha" id="espelho-view" hidden><summary>Original | tradução</summary><div id="split-view"></div></details>
+L84|<section class="bolha" id="guardado" hidden>
+L85|<p id="guardado-texto"></p>
+L86|<button id="apagar-guardado" class="mini" type="button">Apagar o guardado</button>
+L87|</section>
+L88|<p id="erro" role="alert"></p>
+L89|<details>
+L90|<summary>Dúvida?</summary>
+L91|<p>F5/fechar não perde: fica neste aparelho. Sai só o texto, pra IA da sua chave.</p>
+L92|</details>
+L93|<footer>
+L94|<select id="idioma-ui" aria-label="Selecione seu idioma" class="mini"></select>·Versão 1.1.26·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Experimental</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala de Agentes</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar documento</a>·<button id="musica" type="button" class="mini">🎵 música</button>
+L95|</footer>
+L96|</main>
+L97|<noscript><p>Precisa de JavaScript ligado.</p></noscript>
+L98|<script type="module">import('./assets/basico.js?v=1.1.26').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+L99|</body>
+L100|</html>

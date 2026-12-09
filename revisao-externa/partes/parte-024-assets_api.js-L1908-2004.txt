@@ -1,0 +1,98 @@
+PARTE 24 | assets/api.js | linhas 1908-2004
+L1908|  const model = String(entry.model || AI_PROVIDERS[entry.provider]?.defaultModel || '').toLowerCase();
+L1909|  if (entry.provider === 'watson' || /granite/.test(model)) return 'auditor';
+L1910|  if (/(reasoner|qwq|thinking|(^|[-/])r1\b|(^|[-/])o[134]\b)/.test(model)) return 'juiz';
+L1911|  return modelTier(entry.provider, model) === 'strong' ? 'redator' : 'batedor';
+L1912|}
+L1913|export function pipelinePlan(keyPool = []) {
+L1914|  const roles = keyPool.map(e => pipelineRole(e));
+L1915|  return { roles, batedores: roles.filter(r => r === 'batedor').length,
+L1916|    redatores: roles.filter(r => r === 'redator').length,
+L1917|    juizes: roles.filter(r => r === 'juiz').length,
+L1918|    auditores: roles.filter(r => r === 'auditor').length,
+L1919|    exodia: exodiaPlan(keyPool) };
+L1920|}
+L1921|// Êxodia (arquivo ai_studio_code conferido): as 5 peças são os papéis
+L1922|// que já roteiam — batedor, juiz, redator, muralha (auditor Granite/
+L1923|// watsonx) e operário (qualquer chave, o fallback). O arquivo chamava
+L1924|// pool.obterChavePorTipo/despacharRequisicao que não existem, classificava
+L1925|// pelo texto da chave ('ibm' no token, prefixo 'r1-'), usava nomes de
+L1926|// provedor que o site não usa (watsonx/anthropic), fixava ucraniano→
+L1927|// português, mandava o trecho sem cerca anti-injeção e "auditava" com
+L1928|// console.log alegando ZDR. Nada disso entrou: sem chamada extra em
+L1929|// sequência (custo escondido), sem chancela fingida — peça que falta é
+L1930|// dita em `faltando`, e chave única continua fazendo tudo.
+L1931|export function exodiaPlan(keyPool = []) {
+L1932|  const roles = keyPool.map(e => pipelineRole(e));
+L1933|  const pecas = { batedor: roles.includes('batedor'), juiz: roles.includes('juiz'),
+L1934|    redator: roles.includes('redator'), muralha: roles.includes('auditor'),
+L1935|    operario: keyPool.length > 0 };
+L1936|  const faltando = Object.keys(pecas).filter(k => !pecas[k]);
+L1937|  return { pecas, faltando, completo: faltando.length === 0 };
+L1938|}
+L1939|// Parte crítica também por litígio/lei, detectado local sem gastar
+L1940|// chamada de batedor: artigo, KZpP, догана, звільнення, justa causa…
+L1941|const LITIGIO = /(кзпп|догана|звільнення|статт[яюі]|прогул|наказ про|justa causa|artigo\s+\d|art\.\s*\d|processo disciplinar|demiss)/i;
+L1942|export function isCriticalPart(src = '', glossary = []) {
+L1943|  const text = String(src || '');
+L1944|  return ((text.match(/\|/g) || []).length >= 4) ||
+L1945|    ((text.match(/\d/g) || []).length >= 20) ||
+L1946|    LITIGIO.test(text) ||
+L1947|    (glossary || []).filter(g => containsTerm(text, g.original)).length >= 3;
+L1948|}
+L1949|export function rolePenalty(entry = {}, hard = false) {
+L1950|  const role = pipelineRole(entry);
+L1951|  if (hard) return { redator: 0, juiz: 1000, auditor: 3000, batedor: 0 }[role];
+L1952|  return { batedor: 0, redator: 1000, juiz: 4000, auditor: 4000 }[role];
+L1953|}
+L1954|// Payload forense pronto p/ QR: compacto, só hash/modo/línguas —
+L1955|// sem texto do livro, sem chave. A imagem do QR é roadmap (encoder
+L1956|// próprio medido); o payload já sai na auditoria p/ conferir.
+L1957|export function forensicQrPayload(audit = {}) {
+L1958|  const short = list => (list || []).slice(0, 8).map(f => ({
+L1959|    nome: String(f.nome || '').slice(0, 60), ...(f.sha256 ? { sha256: f.sha256 } : {}) }));
+L1960|  return JSON.stringify({ v: 1, tipo: 'tradutor-auditoria',
+L1961|    geradoEm: audit.geradoEm || '', modo: audit.metadados?.modo || (audit.juramentado ? 'juramentado' : 'normal'),
+L1962|    diplomatico: !!audit.diplomatico, linguas: audit.linguas || [],
+L1963|    entradas: short(audit.entradas), saidas: short(audit.saidas) });
+L1964|}
+L1965|export function estimateCallCost({ prompt = '', expectedOutputChars = null, provider = '', model = '', prices = null, cachedInputChars = 0, batch = false } = {}) {
+L1966|  const input = estimateTokenRange(prompt);
+L1967|  const output = expectedOutputChars != null ? estimateTokenRange('x'.repeat(expectedOutputChars))
+L1968|    : { chars: null, min: Math.round(input.min * 0.8), approx: input.approx, max: Math.round(input.max * 1.3) };
+L1969|  const price = priceFor(provider, model, prices);
+L1970|  const known = !!price;
+L1971|  // Cache: só a parte repetida declarada (âncora estática do prompt
+L1972|  // nas partes seguintes) entra no preço de cache, e só se a empresa
+L1973|  // publica esse preço; sem preço de cache, cobra entrada cheia.
+L1974|  const cached = estimateTokenRange('x'.repeat(Math.max(0, cachedInputChars || 0)));
+L1975|  const inRate = batch && Number.isFinite(price?.batchInputPer1M) ? price.batchInputPer1M : price?.inputPer1M;
+L1976|  const outRate = batch && Number.isFinite(price?.batchOutputPer1M) ? price.batchOutputPer1M : price?.outputPer1M;
+L1977|  const cacheRate = Number.isFinite(price?.cachedInputPer1M) ? price.cachedInputPer1M : inRate;
+L1978|  const cost = (inp, out, mult = 1) => {
+L1979|    const hit = Math.min(inp, cached.approx);
+L1980|    return ((inp - hit) * inRate + hit * cacheRate + out * outRate) / 1e6 * mult;
+L1981|  };
+L1982|  return {
+L1983|    tokens: { input, output, cachedInput: cached,
+L1984|      total: { min: input.min + output.min, approx: input.approx + output.approx, max: input.max + output.max } },
+L1985|    price: known
+L1986|      ? { known: true, provider: price.provider, model: price.model, inputPer1M: price.inputPer1M, outputPer1M: price.outputPer1M,
+L1987|          ...(Number.isFinite(price.cachedInputPer1M) ? { cachedInputPer1M: price.cachedInputPer1M } : {}),
+L1988|          ...(Number.isFinite(price.cacheWritePer1M) ? { cacheWritePer1M: price.cacheWritePer1M } : {}),
+L1989|          ...(Number.isFinite(price.batchInputPer1M) ? { batchInputPer1M: price.batchInputPer1M, batchOutputPer1M: price.batchOutputPer1M } : {}),
+L1990|          ...(price.peakMultiplier ? { peakMultiplier: price.peakMultiplier } : {}),
+L1991|          asOf: price.asOf, currency: price.currency, ...(price.source ? { source: price.source } : {}), ...(price.note ? { note: price.note } : {}) }
+L1992|      : { known: false, provider, model: model || AI_PROVIDERS[provider]?.defaultModel || '', asOf: PRICE_TABLE_AS_OF },
+L1993|    costRange: known ? {
+L1994|      min: cost(input.min, output.min),
+L1995|      approx: cost(input.approx, output.approx),
+L1996|      // Máximo inclui horário de pico quando a empresa cobra pico.
+L1997|      max: cost(input.max, output.max, price.peakMultiplier || 1),
+L1998|      currency: price.currency
+L1999|    } : null,
+L2000|    note: known ? `faixa estimada em ${price.currency}; preço da tabela de ${price.asOf} pode ter mudado${price.note ? '; ' + price.note : ''}`
+L2001|      : 'preço desconhecido nesta tabela: só a faixa de tokens é estimada'
+L2002|  };
+L2003|}
+L2004|// Custo do loop verificar-corrigir antes de gastar: chamadas mínimas

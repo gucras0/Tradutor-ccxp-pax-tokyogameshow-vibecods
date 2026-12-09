@@ -1,0 +1,85 @@
+PARTE 10 | assets/api.js | linhas 463-546
+L463|    let row; try { row = JSON.parse(line); } catch { continue; }
+L464|    const m = String(row.custom_id || '').match(/parte-(\d+)/);
+L465|    const content = row.response?.body?.choices?.[0]?.message?.content ?? row.text ?? row.translation ?? '';
+L466|    if (m && String(content).trim()) out.push({ part: Number(m[1]), text: String(content) });
+L467|  }
+L468|  return out.sort((a, b) => a.part - b.part);
+L469|}
+L470|export function aimdOnRateLimit(limit) {
+L471|  return Math.max(1, (Number(limit) || 1) / 2);
+L472|}
+L473|// Shadow context: fim da parte anterior só pra coesão (frase que
+L474|// atravessa a fronteira), teto curto pra não gastar a chave à toa.
+L475|export function shadowContext(parts = [], index = 0, maxChars = 700) {
+L476|  if (index <= 0) return '';
+L477|  const prev = String(parts[index - 1]?.source || '').replace(/<!--[^>]*-->/g, '').trim();
+L478|  if (!prev) return '';
+L479|  const paras = prev.split(/\n{2,}/).filter(Boolean);
+L480|  let tail = paras.slice(-2).join('\n\n');
+L481|  if (tail.length > maxChars) tail = tail.slice(-maxChars);
+L482|  return tail;
+L483|}
+L484|// Fila de prioridade: parte em foco (a que a pessoa está vendo/
+L485|// retomando) e vizinhas primeiro, resto na ordem. Resultado final
+L486|// guarda índice, ordem do livro não muda.
+L487|export function priorityOrder(pending = [], focusPart = 0) {
+L488|  const focus = Math.floor(Number(focusPart)) - 1;
+L489|  if (!pending.includes(focus)) return [...pending];
+L490|  const rank = i => i === focus ? 0 : Math.abs(i - focus) === 1 ? 1 : 2;
+L491|  return [...pending].sort((a, b) => rank(a) - rank(b) || a - b);
+L492|}
+L493|
+L494|// Âncora estática do prompt (prompt caching): regras fixas byte a
+L495|// byte no topo, idênticas em toda parte/língua/livro — provedor com
+L496|// KV-cache de prefixo (OpenAI/DeepSeek/Gemini implícito, Anthropic
+L497|// cache_control) reaproveita em vez de recalcular. Nada dinâmico
+L498|// (língua, glossário, sombra, trecho) pode entrar aqui: um byte
+L499|// diferente no topo mata o cache de todas as chamadas seguintes.
+L500|export const PROMPT_ANCHOR = `Traduza sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé. Mantenha os marcadores <!-- página N --> exatamente onde estão. Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Carimbo/selo/assinatura vira marca identificada [carimbo], sem inventar conteúdo. Caixa/IPA/PUA exatos (Q≠q).` + FENCE_RULE + ' Responda só com a tradução em Markdown.';
+L501|
+L502|// Consenso medoide (opt-in, custo declarado): entre candidatos de
+L503|// chaves diferentes, vence o mais parecido com todos os outros
+L504|// (similaridade de n-gramas de caractere) — sem juiz extra pago.
+L505|export function medoidConsensus(candidates=[]){
+L506| const list=candidates.map(String).filter(x=>x.trim());
+L507| if(list.length<2)return {text:list[0]||'',index:0,scores:list.map(()=>1)};
+L508| const grams=t=>{const x=' '+t.toLowerCase().replace(/\s+/g,' ')+' ';const m=new Map();
+L509|  for(let i=0;i+3<=x.length;i++)m.set(x.slice(i,i+3),(m.get(x.slice(i,i+3))||0)+1);return m};
+L510| const gs=list.map(grams);
+L511| const sim=(a,b)=>{let hit=0,total=0;for(const[k,v]of a){total+=v;hit+=Math.min(v,b.get(k)||0)}
+L512|  for(const v of b.values())total+=v;return total?2*hit/total:0};
+L513| const scores=list.map((_,i)=>gs.reduce((n,g,j)=>j===i?n:n+sim(gs[i],g),0)/(list.length-1));
+L514| const index=scores.indexOf(Math.max(...scores));
+L515| return {text:list[index],index,scores};}
+L516|// Inspetor do consenso: não só elege o medoide — mostra o placar
+L517|// de cada candidato e marca outlier (similaridade média muito
+L518|// abaixo do eleito; limiar 0,15: no exemplo canônico da banca o
+L519|// alucinado fica 0,23 abaixo e o par convergente a 0,005 — 0,25
+L520|// não marcava nem esse caso). Inspeção é leitura, não juiz pago nem voto
+L521|// de verdade: consenso parecido pode estar errado junto, dito.
+L522|export function consensusInspector(candidates=[]) {
+L523|  const { text, index, scores } = medoidConsensus(candidates);
+L524|  const best = scores[index] ?? 1;
+L525|  return { chosenIndex: index, text, candidates: scores.map((score, i) => ({
+L526|    index: i, score: Math.round(score * 1000) / 1000,
+L527|    chosen: i === index, outlier: i !== index && score < best - 0.15 })) };
+L528|}
+L529|// Laudo pericial (documento de conferência, não certidão): método,
+L530|// cadeia de custódia com hashes, métricas medidas e limites, em
+L531|// Markdown legível por banca/juiz/professor. Fé pública continua
+L532|// sendo ato pessoal do TPIC — o laudo diz isso na primeira página.
+L533|export function expertReport(audit = {}) {
+L534|  const m = audit.metricas || {}, meta = audit.metadados || {};
+L535|  const line = f => `- ${f.nome} (${f.bytes ?? '?'} bytes)${f.sha256 ? ` — SHA-256 \`${f.sha256}\`` : ' — sem hash calculado (motivo na auditoria)'}`;
+L536|  return ['# Laudo de tradução documental auditável', '',
+L537|    `Gerado em: ${audit.geradoEm || ''} · Versão: ${meta.versao || ''} · Modo: ${meta.modo || 'normal'}`,
+L538|    `Provedor/modelo declarados: ${audit.provedor || '?'} / ${audit.modelo || '?'} · Línguas: ${(audit.linguas || []).join(', ')}`, '',
+L539|    '## Método', 'Extração de texto com geometria, glossário com proveniência (livro oficial vence), tradução em partes com QA determinístico (termo, número, estrutura), concordância uniformizada e diagramação página a página. Hash SHA-256 calculado neste aparelho (Web Crypto) sobre os bytes de entrada e saída.', '',
+L540|    '## Cadeia de custódia', 'Entradas:', ...(audit.entradas || []).map(line), 'Saídas:', ...(audit.saidas || []).map(line), '',
+L541|    '## Métricas medidas nesta rodada',
+L542|    `- Partes: ${m.parts ?? '?'} · chamadas agora: ${m.attempted ?? '?'} · aprovadas de primeira: ${m.firstPassRate ?? '?'}% · reparos: ${m.repairCalls ?? '?'}`,
+L543|    `- Tempo de parede: ${m.wallMs ?? '?'} ms · parte crítica/narrativa: ${m.criticalParts ?? '?'}/${m.narrativeParts ?? '?'}`,
+L544|    `- Termos de glossário: ${audit.termosGlossario ?? '?'} · notas [N. do T.]: ${(meta.notas || []).length} · falhas: ${(audit.falhas || []).length}`,
+L545|    `- Problemas de QA restantes: ${(audit.juramentadoDetalhe?.problemasQa || []).length}` +
+L546|      ((audit.juramentadoDetalhe?.problemasQa || []).length ? ` — ${(audit.juramentadoDetalhe.problemasQa).slice(0, 20).join(' · ')}` : ' (nenhum detectado pelo QA determinístico; não prova acerto)'),

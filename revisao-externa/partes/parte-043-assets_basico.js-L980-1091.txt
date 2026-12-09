@@ -1,0 +1,113 @@
+PARTE 43 | assets/basico.js | linhas 980-1091
+L980|  const renderFileList = (listEl, files, icon, onRemove) => {
+L981|    listEl.innerHTML = '';
+L982|    files.forEach((file, i) => {
+L983|      const row = document.createElement('div'); row.className = 'arquivo-linha';
+L984|      const name = document.createElement('span');
+L985|      name.textContent = `${icon} ${i + 1}. ${file.name}`;
+L986|      const remove = document.createElement('button');
+L987|      remove.type = 'button'; remove.className = 'tirar-chave'; remove.textContent = 'remover';
+L988|      remove.addEventListener('click', () => onRemove(file));
+L989|      row.append(name, remove); listEl.append(row);
+L990|    });
+L991|  };
+L992|  const paintBooks = () => {
+L993|    $('livro-nome').textContent = bookFiles.length ? '+ Adicionar outro arquivo' : 'Adicionar o arquivo';
+L994|    renderFileList($('livro-lista'), bookFiles, '📕', file => {
+L995|      bookFiles.splice(bookFiles.indexOf(file), 1);
+L996|      charsByFile.delete(file);
+L997|      if (extractedFor === file) { extracted = null; extractedFor = null; }
+L998|      persistedFiles.delete(fileKey(file)); skippedFiles.delete(fileKey(file));
+L999|      idbOp('readwrite', store => store.delete(fileKey(file))).catch(() => {});
+L1000|      const prefix = `${file.name}|${file.size}|`;
+L1001|      [...savedParts.keys()].filter(k => k.startsWith(prefix)).forEach(k => savedParts.delete(k));
+L1002|      [...doneCache.keys()].filter(k => k.startsWith(prefix)).forEach(k => doneCache.delete(k));
+L1003|      if (!bookFiles.length) { currentProject = null; currentJobKey = ''; }
+L1004|      paintBooks(); paintRetomar(); updateEstimate(); refresh(); savePartsOnly(true); saveSoon();
+L1005|    });
+L1006|  };
+L1007|  const paintTraining = () => {
+L1008|    $('carga-nome').textContent = trainingFiles.length ? '+ Adicionar outra referência' : 'Adicionar referência (opcional)';
+L1009|    renderFileList($('carga-lista'), trainingFiles, '📚', file => {
+L1010|      trainingFiles.splice(trainingFiles.indexOf(file), 1);
+L1011|      persistedFiles.delete(fileKey(file)); skippedFiles.delete(fileKey(file));
+L1012|      idbOp('readwrite', store => store.delete(fileKey(file))).catch(() => {});
+L1013|      paintTraining(); saveSoon();
+L1014|    });
+L1015|  };
+L1016|  const addBooks = async added => { if (bookFiles.length + added.length > 50) { say('Fila cheia: no máximo 50 arquivos por vez — traduz esses e adiciona o resto.'); added = added.slice(0, Math.max(0, 50 - bookFiles.length)); }
+L1017|    for (const book of added) {
+L1018|      const kind = detectKind(book.name);
+L1019|      if (!kind) { say(`“${book.name}” eu não traduzo em 1 clique. Entra: livro PDF, mangá CBZ/imagens, legenda SRT/VTT/ASS, texto/Markdown.`); continue; }
+L1020|      bookFiles.push(book); paintBooks();
+L1021|      saveSoon(); // guarda em segundo plano; ler não espera gravar 200 MB
+L1022|      say(largeFileWarning(book) || `Recebi: ${KIND_LABEL[kind]} “${book.name}”. Deixa eu ler…`);
+L1023|      try {
+L1024|        if (kind === 'livro') {
+L1025|          await extractBookOnce(book, p => say(`Lendo “${book.name}”… página ${p.page} de ${p.total}`));
+L1026|        } else if (kind === 'legenda' || kind === 'texto') {
+L1027|          charsByFile.set(book, (await book.text()).length);
+L1028|        }
+L1029|      } catch (error) {
+L1030|        $('erro').className = 'on';
+L1031|        $('erro').textContent = `Não consegui ler “${book.name}”: ` + (error?.message || error);
+L1032|      }
+L1033|      updateEstimate();
+L1034|    }
+L1035|    paintBooks(); refresh(); saveSoon();
+L1036|    if (bookFiles.length > 1) say(`${bookFiles.length} arquivos na fila, um por um. Confere a língua e aperta Traduzir.`);
+L1037|  };
+L1038|  $('livro').addEventListener('change', () => { const a = [...($('livro').files || [])]; $('livro').value=''; addBooks(a); });
+L1039|  // Dropzone KISS: soltar em qualquer lugar = livro; na referência = carga.
+L1040|  addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drop-on'); });
+L1041|  addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('drop-on'); });
+L1042|  addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drop-on');
+L1043|    const f=[...(e.dataTransfer?.files||[])]; if (!f.length) return;
+L1044|    if (e.target.closest?.('#carga-bloco')) { trainingFiles.push(...f); paintTraining(); saveSoon(); say('Carga guardada — os termos dela mandam.'); }
+L1045|    else addBooks(f); });
+L1046|  $('carga').addEventListener('change', () => {
+L1047|    const added = [...($('carga').files || [])];
+L1048|    $('carga').value = '';
+L1049|    trainingFiles.push(...added); paintTraining();
+L1050|    saveSoon(); // guarda em segundo plano, sem travar a tela
+L1051|    const big = added.map(largeFileWarning).find(Boolean);
+L1052|    if (added.length) say(big || 'Carga guardada — os termos dela mandam. Pode adicionar outra.');
+L1053|  });
+L1054|  const paintKeyCompany = (input, span) => {
+L1055|    const e = keyEntry(input.value);
+L1056|    span.textContent = input.value.trim() ? (e.provider ? '✓ ' + e.name : 'empresa? confira a chave') : '';
+L1057|  };
+L1058|  const persistKeys = () => {
+L1059|    try {
+L1060|      const saved = saveKeysTo(localStorage, allKeyRaws(), $('salvar-chaves').checked);
+L1061|      $('apagar-chaves').hidden = !saved;
+L1062|    } catch {}
+L1063|  };
+L1064|  $('chave').addEventListener('input', () => { paintKeyCompany($('chave'), $('chave-empresa')); persistKeys(); updateEstimate(); refresh(); });
+L1065|  const addKeyRow = (value = '', focus = true) => {
+L1066|    $('chaves-lista').hidden = false;
+L1067|    const row = document.createElement('div'); row.className = 'chave-extra';
+L1068|    const input = document.createElement('input');
+L1069|    input.type = 'password'; input.autocomplete = 'off';
+L1070|    input.placeholder = 'Outra chave — empresa detectada';
+L1071|    input.setAttribute('aria-label', 'Outra chave de IA');
+L1072|    const span = document.createElement('span'); span.className = 'chave-empresa';
+L1073|    const remove = document.createElement('button');
+L1074|    remove.type = 'button'; remove.className = 'tirar-chave'; remove.textContent = 'tirar';
+L1075|    const entry = { row, input };
+L1076|    remove.addEventListener('click', () => {
+L1077|      row.remove();
+L1078|      extraKeyRows.splice(extraKeyRows.indexOf(entry), 1);
+L1079|      if (!extraKeyRows.length) $('chaves-lista').hidden = true;
+L1080|      persistKeys(); refresh();
+L1081|    });
+L1082|    input.value = value;
+L1083|    input.addEventListener('input', () => { paintKeyCompany(input, span); persistKeys(); refresh(); });
+L1084|    row.append(input, span, remove);
+L1085|    $('chaves-lista').append(row);
+L1086|    extraKeyRows.push(entry);
+L1087|    paintKeyCompany(input, span);
+L1088|    if (focus) input.focus();
+L1089|  };
+L1090|  $('mais-chave').addEventListener('click', () => {
+L1091|    addKeyRow();

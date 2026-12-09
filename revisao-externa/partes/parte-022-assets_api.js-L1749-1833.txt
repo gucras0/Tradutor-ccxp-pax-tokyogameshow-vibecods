@@ -1,0 +1,86 @@
+PARTE 22 | assets/api.js | linhas 1749-1833
+L1749|    throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : 'http', retryAfterMs: retryAfterMs(response) });
+L1750|  };
+L1751|
+L1752|  if (config.api === 'gemini') {
+L1753|    assertEgressUrl(egress, 'https://generativelanguage.googleapis.com');
+L1754|    const streaming = typeof onToken === 'function';
+L1755|    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:${streaming ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
+L1756|      method: 'POST',
+L1757|      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+L1758|      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...((effTemp != null || effMax) ? { generationConfig: { ...(effTemp != null ? { temperature: effTemp } : {}), ...(effMax ? { maxOutputTokens: effMax } : {}) } } : {}) })
+L1759|    }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
+L1760|    if (streaming && response.ok && response.body?.getReader) {
+L1761|      const r = await readSseStream(response, 'gemini', onToken, signal);
+L1762|      if (r.stop === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
+L1763|      if (!r.text && r.blocked) throw providerError(`${config.name} bloqueou o trecho (${r.blocked}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+L1764|      return r.text;
+L1765|    }
+L1766|    const data = await response.json().catch(() => ({}));
+L1767|    if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`);
+L1768|    const candidate = data.candidates?.[0];
+L1769|    if (candidate?.finishReason === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
+L1770|    if (!candidate && data.promptFeedback?.blockReason) throw providerError(`${config.name} bloqueou o trecho (${data.promptFeedback.blockReason}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+L1771|    return candidate?.content?.parts?.map(part => part.text || '').join('') || '';
+L1772|  }
+L1773|  if (config.api === 'anthropic') {
+L1774|    assertEgressUrl(egress, 'https://api.anthropic.com/v1/messages');
+L1775|    const response = await fetchWithRetry('https://api.anthropic.com/v1/messages', {
+L1776|      method: 'POST',
+L1777|      headers: {
+L1778|        'Content-Type': 'application/json',
+L1779|        'x-api-key': apiKey,
+L1780|        'anthropic-version': '2023-06-01',
+L1781|        'anthropic-dangerous-direct-browser-access': 'true'
+L1782|      },
+L1783|      // Âncora estática vira system com cache_control: prefixo
+L1784|      // idêntico entre partes reaproveita o KV-cache da Anthropic.
+L1785|      body: JSON.stringify({ model: chosenModel, max_tokens: effMax || 8192, ...(effTemp != null ? { temperature: effTemp } : {}),
+L1786|        ...(typeof onToken === 'function' ? { stream: true } : {}),
+L1787|        ...(String(prompt).startsWith(PROMPT_ANCHOR)
+L1788|          ? { system: [{ type: 'text', text: PROMPT_ANCHOR, cache_control: { type: 'ephemeral' } }],
+L1789|              messages: [{ role: 'user', content: String(prompt).slice(PROMPT_ANCHOR.length).trimStart() }] }
+L1790|          : { messages: [{ role: 'user', content: prompt }] }) })
+L1791|    }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
+L1792|    if (typeof onToken === 'function' && response.ok && response.body?.getReader) {
+L1793|      const r = await readSseStream(response, 'anthropic', onToken, signal);
+L1794|      if (r.stop === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
+L1795|      return r.text;
+L1796|    }
+L1797|    const data = await response.json().catch(() => ({}));
+L1798|    if (!response.ok) await fail(response, data.error?.message || `Claude respondeu ${response.status}.`);
+L1799|    if (data.stop_reason === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
+L1800|    return data.content?.filter(block => block.type === 'text').map(block => block.text).join('') || '';
+L1801|  }
+L1802|  if (config.api === 'watsonx') {
+L1803|    assertEgressUrl(egress, 'https://iam.cloud.ibm.com/identity/token');
+L1804|    if (!projectId) throw new Error('Falta o Project ID do IBM Watson (watsonx.ai): cole junto da chave, na primeira página. Ele fica só nesta aba.');
+L1805|    const token = await watsonIamToken(apiKey, call);
+L1806|    const base = (endpoint || config.endpoint).replace(/\/$/, '');
+L1807|    const response = await fetchWithRetry(`${base}/ml/v1/text/chat?version=2024-03-14`, {
+L1808|      method: 'POST',
+L1809|      headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
+L1810|      body: JSON.stringify({ model_id: chosenModel, project_id: projectId, messages: [{ role: 'user', content: prompt }], ...(effMax ? { max_tokens: effMax } : {}), ...(effTemp != null ? { temperature: effTemp } : {}) })
+L1811|    }, { ...call, networkMessage: 'IBM Watson não respondeu do navegador (conexão ou bloqueio CORS da IBM). Seu trabalho está salvo; tente de novo ou troque de IA.' });
+L1812|    const data = await response.json().catch(() => ({}));
+L1813|    if (!response.ok) await fail(response, data.errors?.[0]?.message || data.message || data.error || `IBM Watson respondeu ${response.status}. Confira o Project ID e a região do projeto.`);
+L1814|    const choice = data.choices?.[0];
+L1815|    if (choice?.finish_reason === 'length' || choice?.stop_reason === 'max_tokens') throw truncatedError(config.name, 'length');
+L1816|    return textFromContent(choice?.message?.content);
+L1817|  }
+L1818|  let url = endpoint || config.endpoint;
+L1819|  if (url && url.includes('{accountId}')) {
+L1820|    if (!projectId) throw new Error(`Falta o ${config.projectLabel || 'Account ID'}: cole no campo que abriu abaixo da chave. Fica só nesta aba.`);
+L1821|    url = url.replace('{accountId}', encodeURIComponent(projectId));
+L1822|  }
+L1823|  if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
+L1824|  assertEgressUrl(egress, url);
+L1825|  // Família o/gpt-5 rejeita temperature e pede max_completion_tokens.
+L1826|  const reasoningModel = /^(o\d|gpt-5)/i.test(chosenModel || '');
+L1827|  const extras = {
+L1828|    ...(effTemp != null && !reasoningModel ? { temperature: effTemp } : {}),
+L1829|    ...(effMax ? { [reasoningModel ? 'max_completion_tokens' : 'max_tokens']: effMax } : {})
+L1830|  };
+L1831|  const response = await fetchWithRetry(url, {
+L1832|    method: 'POST',
+L1833|    headers: { 'Content-Type': 'application/json', ...(apiKey ? (config.authHeader === 'api-key' ? { 'api-key': apiKey } : { Authorization: `Bearer ${apiKey}` }) : {}) },

@@ -1,0 +1,114 @@
+PARTE 19 | assets/api.js | linhas 1421-1533
+L1421|  const pag = (n, adj) => `${n} ${n === 1 ? 'página' : 'páginas'} ${adj}`;
+L1422|  if (empty) warnings.push(`${pag(empty, 'quase sem texto')}: arte, capa ou PDF escaneado/OCR.`);
+L1423|  if (short) warnings.push(`${pag(short, short === 1 ? 'curta' : 'curtas')}: conferir arte, caixas e texto ao redor de imagens.`);
+L1424|  if (dense) warnings.push(`${pag(dense, dense === 1 ? 'densa' : 'densas')}: tabelas e números pedem conferência visual.`);
+L1425|  return { pages: pages.length, averageCharacters: average, empty, short, dense, warnings };
+L1426|}
+L1427|
+L1428|export function alignmentRecord(project = {}) {
+L1429|  const lines = ['# Registro de alinhamento', '', `PDF: ${project.pdfName || ''}`, ''];
+L1430|  for (const [index, part] of (project.parts || []).entries()) {
+L1431|    for (let page = part.start; page <= part.end; page++) {
+L1432|      const ocr = (project.ocrPages || []).some(o => o.page === page);
+L1433|      lines.push(`- Página ${page}: parte ${index + 1}, status ${part.status}, origem ${(project.pages?.[page - 1] || '').length} caracteres${ocr ? ', OCR da imagem escaneada (conferir)' : ''}.`);
+L1434|    }
+L1435|  }
+L1436|  return lines.join('\n');
+L1437|}
+L1438|
+L1439|export function provenanceReport(project = {}) {
+L1440|  const audit = auditGlossary(project.glossary || []);
+L1441|  const resolved = resolveGlossaryConflicts(project.glossary || []);
+L1442|  const lines = ['# Procedência e recomendações', '', '## Glossário'];
+L1443|  for (const term of audit.terms) {
+L1444|    lines.push(`- ${term.original} = ${term.translation} — fonte: ${term.source || 'SEM FONTE'} — hierarquia ${term.rank}${term.forbidden.length ? ` — proibido: ${term.forbidden.join(', ')}` : ''}`);
+L1445|  }
+L1446|  lines.push('', '## Recomendações de conflito');
+L1447|  if (!resolved.recommendations.length) lines.push('- Nenhum conflito resolvido automaticamente.');
+L1448|  for (const item of resolved.recommendations) {
+L1449|    lines.push(`- ${item.original}: usar ${item.chosen}; rejeitar ${item.rejected.join(', ')}; base: ${item.basis}.`);
+L1450|  }
+L1451|  lines.push('', '## Problemas do glossário');
+L1452|  lines.push(...(audit.issues.length ? audit.issues.map(issue => `- ${issue}`) : ['- Nenhum.']));
+L1453|  // Procedência da tradução, parte a parte: máquina é rascunho.
+L1454|  const translated = (project.parts || []).map((part, i) => ({ part, i })).filter(({ part }) => part.translation);
+L1455|  const prov = segmentProvenance(translated.map(({ part }) => ({ origin: part.origin || 'mt' })));
+L1456|  lines.push('', '## Procedência da tradução',
+L1457|    `- Contagem: ${Object.entries(prov.counts).map(([k, v]) => `${k} ${v}`).join(' · ') || 'sem tradução'}.`,
+L1458|    `- Aguardando revisão de falante (máquina): ${prov.pendingReview} de ${translated.length} partes traduzidas (${Math.round(prov.reviewedRatio * 100)}% revisado/comunidade/manual).`,
+L1459|    `- Soberania: ${project.restricted || project.localOnly ? 'livro restrito/só local — nada saiu do aparelho' : 'sem marca de restrição'}.`);
+L1460|  for (const { part, i } of translated)
+L1461|    lines.push(`- Parte ${i + 1} (páginas ${part.start}–${part.end}): ${part.origin || 'mt'}${part.reviewedAt ? ` · revisada em ${part.reviewedAt.slice(0, 10)}` : ''}.`);
+L1462|  return lines.join('\n');
+L1463|}
+L1464|
+L1465|export function fullAudit(project = {}) {
+L1466|  const glossary = auditGlossary(project.glossary || []);
+L1467|  const rejected = findRejectedVariants(project);
+L1468|  const seams = seamIssues(project);
+L1469|  const diagnosis = diagnosePages(project.pages || []);
+L1470|  const partIssues = (project.parts || []).flatMap((part, index) =>
+L1471|    qaTranslation(part, project.glossary || [], { targetLanguage: project.targetLanguage || '' }).issues.map(issue => `Parte ${index + 1}: ${issue}`)
+L1472|  );
+L1473|  const issues = [
+L1474|    ...glossary.issues,
+L1475|    ...rejected.map(item => `Variante rejeitada: ${item.forbidden} aparece ${item.count}x; usar ${item.replacement}.`),
+L1476|    ...seams,
+L1477|    ...partIssues
+L1478|  ];
+L1479|  const provenance = segmentProvenance((project.parts || []).filter(p => p.translation).map(p => ({ origin: p.origin || 'mt' })));
+L1480|  return { ok: issues.length === 0, issues, diagnosis, rejected, seams, provenance };
+L1481|}
+L1482|
+L1483|export function exportProject(project) {
+L1484|  return JSON.stringify(project, null, 2);
+L1485|}
+L1486|
+L1487|export function importProject(text) {
+L1488|  const project = JSON.parse(text);
+L1489|  if (!Array.isArray(project.pages) || !Array.isArray(project.parts)) throw new TypeError('Projeto JSON inválido.');
+L1490|  project.glossary = normalizeGlossary(project.glossary || []);
+L1491|  project.activePart = Number(project.activePart) || 0;
+L1492|  return project;
+L1493|}
+L1494|
+L1495|
+L1496|export function automateProject(project) {
+L1497|  const steps = [];
+L1498|  const auditBefore = fullAudit(project);
+L1499|  steps.push({ step: 'auditar', ok: auditBefore.ok, issues: auditBefore.issues.length });
+L1500|  const uniformized = uniformizeProject(project);
+L1501|  steps.push({ step: 'uniformizar', substitutions: uniformized.substitutions, remaining: uniformized.remaining.length });
+L1502|  const auditAfter = fullAudit(project);
+L1503|  steps.push({ step: 'auditar-novamente', ok: auditAfter.ok, issues: auditAfter.issues.length });
+L1504|  const packageText = [
+L1505|    '# Pacote automático do Tradutor de Livros RPG',
+L1506|    '',
+L1507|    '## Auditoria final',
+L1508|    auditAfter.ok ? 'Aprovada.' : auditAfter.issues.map(issue => `- ${issue}`).join('\n'),
+L1509|    '',
+L1510|    provenanceReport(project),
+L1511|    '',
+L1512|    alignmentRecord(project),
+L1513|    '',
+L1514|    exportReport(project),
+L1515|    '',
+L1516|    '# Livro traduzido',
+L1517|    '',
+L1518|    exportMarkdown(project)
+L1519|  ].join('\n');
+L1520|  steps.push({ step: 'procedencia', pendingReview: auditAfter.provenance?.pendingReview || 0, reviewedRatio: auditAfter.provenance?.reviewedRatio ?? 1 });
+L1521|  steps.push({ step: 'pacote', characters: packageText.length });
+L1522|  return { steps, auditBefore, uniformized, auditAfter, packageText };
+L1523|}
+L1524|
+L1525|
+L1526|
+L1527|// Config de chamada sem vazamento entre IAs: a professora herda só o
+L1528|// que é dela (provider/apiKey/model/endpoint/projectId). Modelo,
+L1529|// endpoint e Project ID da aluna nunca vão para a professora quando
+L1530|// ela não define os dela — provedor diferente com modelo alheio quebra.
+L1531|// O resto (timeout, retry, fetch de teste) é da chamada e continua.
+L1532|export function providerCallOptions(base = {}, override = {}, prompt) {
+L1533|  const { provider, apiKey, model, endpoint, projectId, teacher, alternate, alternates, params, temperature, maxTokens, onToken, ...call } = base || {}; // onToken do usuário não vaza: só a chamada principal injeta o dela

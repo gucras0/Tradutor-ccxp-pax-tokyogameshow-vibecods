@@ -1,0 +1,89 @@
+PARTE 47 | assets/basico.js | linhas 1368-1455
+L1368|      const hashOf = async bytes => swornOn ? await sha256Hex(bytes).catch(() => null) : undefined;
+L1369|      const audit = { geradoEm: new Date().toISOString(), provedor: provider, modelo: model || '',
+L1370|        metadados: { versao: '1.1.26', modo: swornOn ? 'juramentado' : 'normal', diplomatico: $('diplomatico').checked, estacaoEspacial: !!$('estacao-espacial')?.checked, consensoMedoide: !!$('consenso')?.checked, pivotamentoIso6393: !!$('pivo')?.checked, enterprisePtu: !!$('enterprise')?.checked, linguas: languages,
+L1371|          notas: currentProject?.metrics?.noteTerms || [], divergencias: failures },
+L1372|        linguas: languages,
+L1373|        entradas: await Promise.all(files.map(async f => ({ nome: f.name, bytes: f.size,
+L1374|          ...(swornOn ? { sha256: f.size <= HASH_MAX_BYTES ? await hashOf(await f.arrayBuffer()) : null,
+L1375|            ...(f.size > HASH_MAX_BYTES ? { sha256Motivo: 'original acima de 64 MB: hash não calculado pra não estourar a memória do aparelho' } : {}) } : {}) }))),
+L1376|        saidas: await Promise.all(flat.map(async o => ({ nome: o.name, bytes: o.data?.length || 0,
+L1377|          ...(swornOn ? { sha256: await hashOf(o.data || new Uint8Array()) } : {}) }))),
+L1378|        falhas: failures, termosGlossario: glossary.length, juramentado: $('juramentado').checked, diplomatico: $('diplomatico').checked,
+L1379|        notaJuramentada: $('juramentado').checked ? 'Fidelidade integral, termo exato, nota identificada. Fé pública é ato pessoal do tradutor juramentado (TPIC); o site não a promete. / Full fidelity, exact terms, identified notes. Public faith is the sworn translator personal act (TPIC); the site does not promise it.' : '' };
+L1380|      audit.metricas = currentProject?.metrics || null;
+L1381|      if (swornOn) audit.juramentadoDetalhe = {
+L1382|        glossarioAplicado: glossary.map(t => ({ original: t.original, traducao: t.translation, fonte: t.source || '' })),
+L1383|        notas: currentProject?.metrics?.noteTerms || [],
+L1384|        problemasQa: (currentProject?.parts || []).flatMap((part, i) =>
+L1385|          part.status === 'com problema' ? [`Parte ${i + 1}: ${part.report || 'com problema'}`] : []),
+L1386|        limite: 'QA determinístico pega forma/termo/número/marca; não prova acerto nem fé pública de TPIC.' };
+L1387|      audit.failsafe = 'Parte pronta fica guardada neste aparelho; parar/fechar/F5 retoma sem regastar. Cache/guardado não é apresentado como chamada ao vivo.';
+L1388|      if (swornOn) { audit.qrForense = api.forensicQrPayload(audit);
+L1389|        // Caixa-preta: cada saída encadeada no hash da anterior —
+L1390|        // trocar um arquivo quebra a cadeia na conferência.
+L1391|        let prev = audit.entradas[0]?.sha256 || '';
+L1392|        audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
+L1393|      }
+L1394|      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.26').then(m =>
+L1395|        [{ name: 'qr-forense.svg', type: 'image/svg+xml',
+L1396|           data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
+L1397|      const batchOut = $('enterprise')?.checked && currentProject?.parts?.some(p => !p.translation)
+L1398|        ? [{ name: 'lote-batch.jsonl', type: 'application/jsonl',
+L1399|             data: new TextEncoder().encode(api.batchJsonl(currentProject, { model, targetLanguage: languages[0] })) }] : [];
+L1400|      const laudoOut = swornOn ? [{ name: 'laudo-pericial.md', type: 'text/markdown',
+L1401|        data: new TextEncoder().encode(api.expertReport(audit)) }] : [];
+L1402|      const allOuts = [...outs, ...qrOut, ...batchOut, ...laudoOut, { name: 'auditoria.json', data: new TextEncoder().encode(JSON.stringify(audit, null, 2)), type: 'application/json' }];
+L1403|      await renderOutputs(api, allOuts, failures, { multi: languages.length > 1, autoDownload: true }); paintSplit(currentProject);
+L1404|      const panel = metricsPanelText(currentProject?.metrics, failures);
+L1405|      if (failures.length) say('Terminei os que deram. Não terminaram: ' + failures.join(' · ') + (panel ? ' ' + panel : ''));
+L1406|      else say(nextStep({ done: true }) + (panel ? ' ' + panel : ''));
+L1407|    } catch (error) {
+L1408|      const aborted = error?.name === 'AbortError' || error?.code === 'aborted' || /abort|cancelada/i.test(error?.message || '');
+L1409|      if (aborted && error.outs?.length && loadedApi) {
+L1410|        await renderOutputs(loadedApi, error.outs, error.failures || [], { multi: languages.length > 1, autoDownload: false, suffix: ' (pronto)' });
+L1411|      }
+L1412|      $('erro').className = 'on';
+L1413|      $('erro').textContent = aborted
+L1414|        ? 'Você parou. O pronto está pra baixar; Traduzir retoma sem regastar.'
+L1415|        : 'Não deu: ' + (error?.message || error);
+L1416|      await persistParts(true);
+L1417|      onStage('Parado.', Number($('barra')?.value) || 0);
+L1418|      say(aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta “Retomar a tradução”.')
+L1419|        : 'Deu um problema — olha a mensagem aqui embaixo. O pronto continua guardado.');
+L1420|    } finally {
+L1421|      clearInterval(heartbeat);
+L1422|      running = false, resumeMode = false;
+L1423|      $('traduzir').disabled = false;
+L1424|      $('traduzir').textContent = 'Traduzir';
+L1425|      paintRetomar();
+L1426|      controller = null;
+L1427|    }
+L1428|  });
+L1429|  let music = null, coverTimer = null;
+L1430|  const musicBtn = $('musica');
+L1431|  const startBackground = async () => {
+L1432|    if (music) return;
+L1433|    try {
+L1434|      const [{ CAPAS }, { createMusic }] = await Promise.all([
+L1435|        import('./capas.js?v=1.1.26'), import('./musica.js?v=1.1.26')]);
+L1436|      let i = Math.floor(Math.random() * CAPAS.length);
+L1437|      const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
+L1438|      paint();
+L1439|      coverTimer = setInterval(() => { if (!document.hidden) paint(); }, 8000);
+L1440|      music = createMusic({});
+L1441|      const on = localStorage.getItem('tradutor-musica') !== 'off';
+L1442|      music.setEnabled(on);
+L1443|      musicBtn.textContent = on ? '🎵 música: ligada' : '🎵 música: desligada';
+L1444|    } catch { musicBtn.textContent = '🎵 música: indisponível'; }
+L1445|  };
+L1446|  musicBtn.addEventListener('click', async () => {
+L1447|    await startBackground();
+L1448|    if (!music) return;
+L1449|    const on = !music.enabled;
+L1450|    music.setEnabled(on);
+L1451|    localStorage.setItem('tradutor-musica', on ? 'on' : 'off');
+L1452|    musicBtn.textContent = on ? '🎵 música: ligada' : '🎵 música: desligada';
+L1453|  });
+L1454|  if ('requestIdleCallback' in window) requestIdleCallback(startBackground, { timeout: 3000 });
+L1455|  else setTimeout(startBackground, 1500);

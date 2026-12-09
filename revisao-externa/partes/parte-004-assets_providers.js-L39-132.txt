@@ -1,0 +1,95 @@
+PARTE 4 | assets/providers.js | linhas 39-132
+L39|// roteia narrativa. Nome desconhecido cai no tier do provedor.
+L40|export function modelTier(provider='', model=''){
+L41|  const m=String(model||'').toLowerCase();
+L42|  if(/(^|[-/])(mini|nano|haiku|flash-lite|turbo|instant|small|lite|8b|7b|3b|1b)/.test(m))return 'fast';
+L43|  if(/(opus|sonnet|reasoner|-pro\b|pro-|gpt-4o(?!-)|gpt-5(?!-)|large|max|70b|120b|405b|o[134]\b)/.test(m))return 'strong';
+L44|  return AI_PROVIDERS[provider]?.tier||'fast';
+L45|}
+L46|// watsonx.ai por região: watson:eu-de:CHAVE (Frankfurt), jp-tok,
+L47|// au-syd, ca-tor, eu-gb; sem região, us-south. Várias chaves em
+L48|// regiões diferentes = sharding de verdade: o pool distribui as
+L49|// partes entre elas. Região fora da lista não se adivinha.
+L50|export const WATSON_REGIONS=['us-south','eu-de','eu-gb','jp-tok','au-syd','ca-tor'];
+L51|export function watsonEndpoint(region='us-south'){
+L52|  const r=WATSON_REGIONS.includes(String(region||'').trim().toLowerCase())?String(region).trim().toLowerCase():'us-south';
+L53|  return `https://${r}.ml.cloud.ibm.com`;
+L54|}
+L55|export const ORACLE_REGIONS=['us-chicago-1','us-ashburn-1','us-phoenix-1','eu-frankfurt-1','ap-hyderabad-1','ap-osaka-1'];
+L56|export function oracleEndpoint(region='us-chicago-1'){
+L57|  const clean=String(region||'').trim().toLowerCase();
+L58|  const r=/^[a-z]{2}-[a-z]+-\d+$/.test(clean)?clean:'us-chicago-1';
+L59|  return `https://inference.generativeai.${r}.oci.oraclecloud.com/20231130/actions/v1/chat/completions`;
+L60|}
+L61|export function stripProviderHint(raw=''){
+L62|  const k=String(raw||'').trim().replace(/^Bearer\s+/i,'');
+L63|  // Oracle: oracle:CHAVE (Chicago) ou oracle:REGIAO:CHAVE — a chave
+L64|  // Generative AI da OCI é segredo simples sk-... no Authorization,
+L65|  // diferente da chave IAM de par público/privado; precisa estar na
+L66|  // mesma região do modelo e de permissão IAM no compartimento.
+L67|  const o=k.match(/^oracle:(?:([a-z]{2}-[a-z]+-\d+):)?(.+)$/i);
+L68|  if(o)return{provider:'oracle',key:o[2].trim(),endpoint:oracleEndpoint((o[1]||'us-chicago-1').toLowerCase())};
+L69|  // Corporativos com endereço próprio da empresa da pessoa:
+L70|  // azure:RECURSO/DEPLOYMENT:CHAVE (api-key no header, deployment
+L71|  // é o modelo), bedrock:[REGIAO:]CHAVE (chave Bedrock oficial),
+L72|  // vertex:PROJETO/LOCAL:TOKEN (token OAuth curto do Google Cloud;
+L73|  // sem service-account JSON no navegador).
+L74|  const az=k.match(/^azure:([a-z0-9][a-z0-9-]*[a-z0-9])\/([\w.-]+):(.+)$/i);
+L75|  if(az)return{provider:'azure',key:az[3].trim(),model:az[2],endpoint:`https://${az[1].toLowerCase()}.openai.azure.com/openai/deployments/${encodeURIComponent(az[2])}/chat/completions?api-version=2024-10-21`};
+L76|  const bd=k.match(/^bedrock:(?:([a-z]{2}-[a-z]+-\d+):)?(.+)$/i);
+L77|  if(bd)return{provider:'bedrock',key:bd[2].trim(),endpoint:`https://bedrock-runtime.${(bd[1]||'us-east-1').toLowerCase()}.amazonaws.com/openai/v1/chat/completions`};
+L78|  const vx=k.match(/^vertex:([a-z][a-z0-9-]{4,})\/([a-z]+-[a-z]+\d+|global):(.+)$/i);
+L79|  if(vx){const loc=vx[2].toLowerCase();return{provider:'vertex',key:vx[3].trim(),endpoint:loc==='global'?`https://aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/global/endpoints/openapi/chat/completions`:`https://${loc}-aiplatform.googleapis.com/v1/projects/${vx[1]}/locations/${loc}/endpoints/openapi/chat/completions`};}
+L80|  const wx=k.match(/^watsonx?:(us-south|eu-de|eu-gb|jp-tok|au-syd|ca-tor):(.+)$/i);
+L81|  if(wx)return{provider:'watson',key:wx[2].trim(),endpoint:watsonEndpoint(wx[1])};
+L82|  const gw=k.match(/^gateway:(https:\/\/[^|\s]+)\|(.+)$/i);
+L83|  if(gw)return{provider:'custom',key:gw[2].trim(),endpoint:gw[1]};
+L84|  const m=k.match(/^(gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|cloudflare|huggingface|watson|watsonx|qwen|bailian|dashscope|alibaba|oci|ollama|custom):(.+)$/i);
+L85|  const alias={watsonx:'watson',bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle',openai:'chatgpt'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
+L86|}
+L87|
+L88|// Servidor local colado no campo (Ollama, LM Studio, LAN): a URL é
+L89|// o endpoint, não uma chave. Normaliza pra /v1/chat/completions
+L90|// quando a pessoa cola só a raiz ou /v1. '' = padrão do provedor.
+L91|export function localEndpoint(raw=''){
+L92|  const k=String(raw||'').trim();
+L93|  if(!/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(k))return '';
+L94|  const base=k.replace(/\/+$/,'');
+L95|  if(/\/chat\/completions$/i.test(base))return base;
+L96|  if(/\/v1$/i.test(base))return base+'/chat/completions';
+L97|  return base+'/v1/chat/completions';
+L98|}
+L99|
+L100|export function detectProvider(raw=''){
+L101|  const {provider:hint,key:k}=stripProviderHint(raw);
+L102|  if(hint)return hint;
+L103|  if(/^ollama$/i.test(k)||/^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(k))return 'ollama';
+L104|  if(k.length<8)return null;
+L105|  if(/^AIza[\w-]{20,}$/.test(k)||/^AQ\.[\w-]{20,}$/.test(k))return 'gemini'; // AIza = chave antiga; AQ. = chave de autorização nova do AI Studio (desde 28/05/2026), vai no x-goog-api-key
+L106|  if(/^sk-ant-/.test(k))return 'claude';
+L107|  if(/^sk-or-/.test(k))return 'openrouter';
+L108|  if(/^nvapi-/.test(k))return 'nvidia';
+L109|  if(/^gsk_/.test(k))return 'groq';
+L110|  if(/^xai-/.test(k))return 'xai';
+L111|  if(/^cskb?-/.test(k))return 'cerebras';
+L112|  if(/^hf_/.test(k))return 'huggingface';
+L113|  if(/^(ghp|gho|ghu|ghs|ghr)_/.test(k)||/^github_pat_/.test(k))return 'github';
+L114|  if(/^sk-[0-9a-f]{32}$/i.test(k))return 'deepseek';
+L115|  if(/^sk-(proj|svcacct)-/.test(k))return 'chatgpt'; // sk- longo pelado é ambíguo (Qwen/Bailian, Oracle, OpenAI antigo): sem prefixo não se adivinha — qwen:/chatgpt: na frente
+L116|  // Formatos sem prefixo próprio: UUID é o formato da SambaNova;
+L117|  // token de 40 é o da Cloudflare; 32 alfanumérico, Mistral; 44 com
+L118|  // -/_ , Watson. Ambíguo de verdade? A pessoa força com prefixo
+L119|  // "sambanova:" / "cloudflare:" / "mistral:" / "watson:" / "qwen:" / "oracle:" na frente
+L120|  // (chave DashScope/Bailian começa com sk-, igual a outras: sem
+L121|  // prefixo não dá pra saber a empresa, então não se adivinha)
+L122|  // da chave (stripProviderHint tira antes de enviar). Sem chute
+L123|  // pra empresa com prefixo conhecido.
+L124|  if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(k))return 'sambanova';
+L125|  if(/^[A-Za-z0-9_-]{40}$/.test(k))return 'cloudflare';
+L126|  if(/^[A-Za-z0-9]{32}$/.test(k))return 'mistral';
+L127|  if(/^[\w-]{44}$/.test(k)&&/[_-]/.test(k))return 'watson';
+L128|  return null;
+L129|}
+L130|
+L131|// Tabela de preços datada (USD por 1M de tokens, entrada/saída
+L132|// separados, cache quando a empresa publica). Conferida nas páginas

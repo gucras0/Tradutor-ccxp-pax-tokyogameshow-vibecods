@@ -1,0 +1,116 @@
+PARTE 44 | assets/basico.js | linhas 1092-1206
+L1092|    say('Cola a outra chave aí — estourou o limite, giro pra ela.');
+L1093|  });
+L1094|  $('salvar-chaves').addEventListener('change', () => {
+L1095|    if ($('salvar-chaves').checked) {
+L1096|      persistKeys();
+L1097|      say('Chaves salvas aqui. Quem abrir o navegador pode usar — apaga quando quiser.');
+L1098|    } else {
+L1099|      eraseSavedKeys(localStorage);
+L1100|      $('apagar-chaves').hidden = true;
+L1101|      say('Salvar desligado e chaves salvas apagadas. Nesta aba elas continuam valendo.');
+L1102|    }
+L1103|  });
+L1104|  $('apagar-chaves').addEventListener('click', () => {
+L1105|    eraseSavedKeys(localStorage);
+L1106|    $('salvar-chaves').checked = false;
+L1107|    $('apagar-chaves').hidden = true;
+L1108|    say('Chaves salvas apagadas deste aparelho.');
+L1109|  });
+L1110|  const restoredKeys = loadSavedKeys(localStorage);
+L1111|  if (restoredKeys.length) {
+L1112|    $('chave').value = restoredKeys[0];
+L1113|    paintKeyCompany($('chave'), $('chave-empresa'));
+L1114|    restoredKeys.slice(1).forEach(k => addKeyRow(k, false));
+L1115|    $('apagar-chaves').hidden = false;
+L1116|    refresh();
+L1117|  }
+L1118|  const langSlug = s => String(s || '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'lingua';
+L1119|  const flattenOuts = (list, multi) => list.flatMap(o => [o, ...(o.extras || []).map(e =>
+L1120|    ({ ...e, name: multi && o.lang ? e.name.replace(/(\.[^.]+)$/, '-' + langSlug(o.lang) + '$1') : e.name }))]);
+L1121|  const paintSplit = project => { const box=$('split-view'), wrap=$('espelho-view'); if(!box||!wrap) return;
+L1122|    box.innerHTML=''; let n=0;
+L1123|    for (const part of (project?.parts||[])) { if(!part.translation||n>=120) continue; n++;
+L1124|      const a=document.createElement('p'), b=document.createElement('p');
+L1125|      a.textContent=String(part.source||'').replace(/<!--[^>]*-->/g,'').trim().slice(0,2000);
+L1126|      b.textContent=String(part.translation).replace(/<!--[^>]*-->/g,'').trim().slice(0,2000);
+L1127|      for (const el of [a,b]) { el.addEventListener('mouseenter',()=>{a.classList.add('aceso');b.classList.add('aceso');});
+L1128|        el.addEventListener('mouseleave',()=>{a.classList.remove('aceso');b.classList.remove('aceso');}); }
+L1129|      box.append(a,b); }
+L1130|    wrap.hidden=!n; };
+L1131|  const renderOutputs = async (api, rawOuts, failures = [], { multi = false, autoDownload = false, suffix = '' } = {}) => {
+L1132|    const outs = flattenOuts(rawOuts, multi);
+L1133|    outputUrls.forEach(u => URL.revokeObjectURL(u)); outputUrls.length = 0;
+L1134|    $('saidas').innerHTML = '';
+L1135|    for (const out of outs) {
+L1136|      const url = URL.createObjectURL(new Blob([out.data], { type: out.type }));
+L1137|      outputUrls.push(url);
+L1138|      const a = document.createElement('a');
+L1139|      a.className = 'saida-linha'; a.href = url; a.download = out.name;
+L1140|      a.textContent = '⬇ ' + out.name + suffix;
+L1141|      $('saidas').append(a);
+L1142|    }
+L1143|    let blob, filename;
+L1144|    if (outs.length > 1 || failures.length) {
+L1145|      const zipFiles = outs.map(o => ({ name: o.name, data: o.data }));
+L1146|      if (failures.length) zipFiles.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
+L1147|      blob = new Blob([await api.createZipAsync(zipFiles)], { type: 'application/zip' });
+L1148|      filename = 'traduzidos.zip';
+L1149|      $('baixar').textContent = '⬇ Baixar tudo num ZIP (' + outs.length + ' arquivo(s))';
+L1150|    } else {
+L1151|      blob = new Blob([outs[0].data], { type: outs[0].type });
+L1152|      filename = outs[0].name;
+L1153|      $('baixar').textContent = '⬇ Baixar o livro traduzido';
+L1154|    }
+L1155|    if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+L1156|    downloadUrl = URL.createObjectURL(blob);
+L1157|    const link = $('baixar');
+L1158|    link.href = downloadUrl; link.download = filename; link.className = 'on';
+L1159|    if (autoDownload) link.click();
+L1160|    return outs;
+L1161|  };
+L1162|  $('parar').addEventListener('click', async () => {
+L1163|    controller?.abort();
+L1164|    await persistParts(true);
+L1165|    const info = savedInfoNow();
+L1166|    $('etapa').textContent = 'Parado.';
+L1167|    say('Parei. ' + (resumeLine(info) || 'Traduzir retoma sem regastar o pronto.'));
+L1168|  });
+L1169|  $('traduzir').addEventListener('click', async () => {
+L1170|    if (running) { // clicar de novo PARA, nunca recomeça nem apaga
+L1171|      controller?.abort();
+L1172|      await persistParts(true);
+L1173|      say('Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'O pronto está guardado.'));
+L1174|      return;
+L1175|    }
+L1176|    if (!resumeMode && savedInfoNow().parts) {
+L1177|      const ok = confirm('Traduzir do zero apaga as páginas guardadas e gasta a chave de novo. Apagar e começar do zero? (Cancelar = use “Retomar a tradução”)');
+L1178|      if (!ok) { say('Nada apagado. ' + resumeLine(savedInfoNow()) + ' Aperta “Retomar a tradução”.'); paintRetomar(); return; }
+L1179|      savedParts.clear(); doneCache.clear(); currentProject = null; currentJobKey = '';
+L1180|      await savePartsOnly(true); await saveSoon(); paintRetomar();
+L1181|      say('Guardado apagado por você. Começando do zero.');
+L1182|    }
+L1183|    if ($('varias').checked && !catalog) await loadCatalog();
+L1184|    const files = [...bookFiles], book = files[0];
+L1185|    const languages = chosenLanguages();
+L1186|    const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
+L1187|    const key = keys[0]?.raw || $('chave').value;
+L1188|    let problem = validateBasic({ bookName: book?.name || '', key }) || validateKeys(keys);
+L1189|    if (!problem && !languages.length) problem = 'Marque pelo menos uma língua.';
+L1190|    if (!problem && languages.length > 10 && !confirm(`São ${languages.length} línguas: o documento ${languages.length} vezes, gasto na sua chave. Continuar?`)) { say('Não traduzi nada. Desmarca línguas ou confirma quando quiser.'); return; }
+L1191|    $('erro').className = problem ? 'on' : '';
+L1192|    $('erro').textContent = problem;
+L1193|    if (problem) { say(problem); paintRetomar(); return; } // resumeMode fica: corrigiu a chave, Retomar continua valendo
+L1194|    resumeMode = false;
+L1195|    running = true;
+L1196|    $('traduzir').disabled = false;
+L1197|    $('traduzir').textContent = '⏸ Parar — o pronto fica guardado';
+L1198|    const guardado = savedInfoNow();
+L1199|    if (guardado.parts) say(resumeLine(guardado));
+L1200|    $('baixar').className = '';
+L1201|    $('progresso').className = 'bolha on';
+L1202|    controller = new AbortController();
+L1203|    const logLines = [];
+L1204|    const startedAt = Date.now();
+L1205|    const estTotal = estimateBreakdown(
+L1206|      files.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 })), languages.length).total;

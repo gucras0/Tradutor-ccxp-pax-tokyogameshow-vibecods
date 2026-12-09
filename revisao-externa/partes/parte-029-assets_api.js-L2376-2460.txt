@@ -1,0 +1,86 @@
+PARTE 29 | assets/api.js | linhas 2376-2460
+L2376|  for (const e of srdSearchLinks(q)) if (e.open) add(e.name, e.url, `SRD aberto oficial (${e.license}); abaixo do livro oficial e do glossário.`, 'srd-oficial');
+L2377|  const forumQuery = encodeURIComponent(`${q} glossário tradução termos`);
+L2378|  add('Buscar glossário em fóruns de RPG', `https://duckduckgo.com/?q=${forumQuery}+site%3Areddit.com+OR+site%3Arpg.net+OR+site%3Aenworld.org+OR+site%3Aforum.rpg.net`, 'Fóruns online: fonte fraca, só pista; livro oficial e glossário de referência vencem.', 'nota');
+L2379|  add('Buscar glossário na web aberta', `https://duckduckgo.com/?q=${forumQuery}`, 'Busca aberta por glossários públicos; conferir procedência antes de usar.', 'nota');
+L2380|  return sources.sort((a, b) => b.rank - a.rank);
+L2381|}
+L2382|
+L2383|export function buildGlossaryPrompt(originalText = '', officialText = '', onlineSources = [], targetLanguage = 'português brasileiro') {
+L2384|  return `Monte um glossário de tradução para ${targetLanguage} usando somente os textos abaixo. Não invente termos.\n\nFormato de saída, uma linha por termo:\ntermo original,tradução obrigatória,termos proibidos separados por ;,fonte,gênero,tipo de fonte\n\nRegras:\n- O texto oficial traduzido manda na terminologia.\n- Se não houver prova no texto oficial, não inclua o termo.\n- Marque a fonte como livro oficial traduzido e o tipo como livro-oficial.\n- Responda só com as linhas do glossário.\n\nFONTES ONLINE PESQUISADAS AUTOMATICAMENTE (só nomes, grafias e contexto; nunca vencem o texto oficial):\n${onlineSources.map(s=>`- ${s.title}: ${s.url} — ${s.snippet}`).join('\n') || '- nenhuma'}\n\nTEXTO ORIGINAL:\n${String(originalText).slice(0, 60000)}\n\nTEXTO OFICIAL TRADUZIDO:\n${String(officialText).slice(0, 60000)}`;
+L2385|}
+L2386|
+L2387|export async function generateGlossaryWithProvider(options = {}) {
+L2388|  const text = await translateWithProvider({ ...options, prompt: buildGlossaryPrompt(options.originalText, options.officialText, options.onlineSources || [], options.targetLanguage || 'português brasileiro') });
+L2389|  return parseGlossary(text);
+L2390|}
+L2391|
+L2392|export function translatedPages(project = {}) {
+L2393|  const text = exportMarkdown(project);
+L2394|  const pages = [];
+L2395|  const pattern = /<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g;
+L2396|  for (const match of text.matchAll(pattern)) pages[Number(match[1]) - 1] = match[2].trim();
+L2397|  return pages;
+L2398|}
+L2399|
+L2400|// Diagrama de volta pelo motor único: tamanho original, colunas detectadas
+L2401|// na extração, arte recolocada, fonte ajustada por página. Sem geometria
+L2402|// (projeto antigo/importado), cai para 2 colunas no tamanho salvo.
+L2403|// Documento unificado do livro traduzido: página por página no tamanho
+L2404|// original, colunas detectadas na extração, arte recolocada. É a fonte
+L2405|// única de TODOS os formatos (PDF, DOCX, EPUB, HTML, Markdown, TXT).
+L2406|// Sem geometria nenhuma (projeto antigo/importado/só texto): A4 em
+L2407|// pontos, o mesmo padrão do motor de layout — nunca undefined/NaN.
+L2408|export const DEFAULT_PAGE_SIZE = { width: 595.28, height: 841.89 };
+L2409|export function buildBookDocument(project = {}) {
+L2410|  const pagesText = translatedPages(project);
+L2411|  const total = Math.max(project.pages?.length || 0, pagesText.length);
+L2412|  // Livro real tem UM tamanho de página: capa/contracapa vêm com sangria
+L2413|  // maior que o miolo (Rifts: 486x747 contra 477x729) e a edição feita à
+L2414|  // mão normaliza tudo no tamanho maior. Tamanhos próximos (≤5%) são
+L2415|  // normalizados escalando arte/caixas/margens na mesma proporção.
+L2416|  const sizes = Array.from({ length: total }, (_, i) => project.pageSizes?.[i] || project.layoutPages?.[i] || {});
+L2417|  const target = sizes.filter(s => s.width && s.height)
+L2418|    .sort((a, b) => b.width * b.height - a.width * a.height)[0];
+L2419|  const scaleBox = (box, sx, sy) => ({ ...box, x: box.x * sx, y: box.y * sy, width: box.width * sx, height: box.height * sy });
+L2420|  return createDocument({
+L2421|    kind: 'livro', title: project.pdfName || 'Livro traduzido',
+L2422|    pages: Array.from({ length: total }, (_, index) => {
+L2423|      const geometry = project.layoutPages?.[index] || {};
+L2424|      const size = sizes[index];
+L2425|      const near = target && size.width && Math.abs(size.width / target.width - 1) <= 0.05 && Math.abs(size.height / target.height - 1) <= 0.05;
+L2426|      const sx = near ? target.width / size.width : 1, sy = near ? target.height / size.height : 1;
+L2427|      const safe = (value, fallback) => Number.isFinite(value) && value > 0 ? value : fallback;
+L2428|      return {
+L2429|        width: near ? target.width : safe(size.width, target?.width || DEFAULT_PAGE_SIZE.width),
+L2430|        height: near ? target.height : safe(size.height, target?.height || DEFAULT_PAGE_SIZE.height),
+L2431|        number: index + 1,
+L2432|        columns: geometry.columns || 2,
+L2433|        images: (geometry.images || []).map(img => scaleBox(img, sx, sy)),
+L2434|        boxes: (geometry.boxes || []).map(box => scaleBox(box, sx, sy)),
+L2435|        fonts: geometry.fonts || [], fontFiles: geometry.fontFiles || [],
+L2436|        language: project.targetLanguage || '', originalItems: geometry.items || [],
+L2437|        originalText: String(project.pages?.[index] || '').replace(/<!--[^>]*-->/g, '').trim(),
+L2438|        marginX: geometry.margins?.marginX ? geometry.margins.marginX * sx : undefined,
+L2439|        marginY: geometry.margins?.marginY ? geometry.margins.marginY * sy : undefined,
+L2440|        headingColor: geometry.headingColor || null,
+L2441|        blocks: parseMarkdownBlocks(pagesText[index] || '').map(block =>
+L2442|          block.type === 'table' && geometry.tableColumnWidths
+L2443|            ? { ...block, columnWidths: geometry.tableColumnWidths } : block)
+L2444|      };
+L2445|    })
+L2446|  });
+L2447|}
+L2448|
+L2449|export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude e Muse. / Use sua IA para traduzir RPG e não para fazer esquema de corrupção.";
+L2450|
+L2451|// options.document (ou o documento direto): reusa o já montado por
+L2452|// exportBookFormats em vez de montar o livro inteiro de novo.
+L2453|// Sem ele, comportamento de sempre: monta aqui. Retrocompatível.
+L2454|export async function exportPdfBook(project = {}, options = {}) {
+L2455|  const pdfLib = options?.pdfLib || await loadPdfLib();
+L2456|  const fontkit = await loadFontkit().catch(() => null);
+L2457|  const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
+L2458|    ? await loadHebrewFonts().catch(() => null) : null;
+L2459|  const allText = exportMarkdown(project) + '\n' + (options.diplomatic ? (project.pages || []).join('\n') : '');
+L2460|  const unicodeFonts = options.unicodeFonts || (needsUnicodeFont(allText)

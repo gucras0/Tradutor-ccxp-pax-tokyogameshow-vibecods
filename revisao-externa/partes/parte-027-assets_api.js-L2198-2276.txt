@@ -1,0 +1,80 @@
+PARTE 27 | assets/api.js | linhas 2198-2276
+L2198|        lease = checkoutKey(critical);
+L2199|        const ownKey = lease?.entry || null;
+L2200|        const leaseStart = Date.now();
+L2201|        const translateChunk = async (source, depth = 0) => {
+L2202|          const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
+L2203|          try { return await translateWithProvider({ ...providerCallOptions({ ...options,
+L2204|              onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
+L2205|              onKeyFailure: f => { const i = keyPool.findIndex((e, j) => e.provider === f.provider && !keyStats[j].disabled);
+L2206|                if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
+L2207|                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text }) } : {}) }); }
+L2208|          catch (error) {
+L2209|            if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
+L2210|              return translateWithProvider(providerCallOptions(options, options.alternate, prompt));
+L2211|            if (error?.code !== 'truncated' || depth >= 3) throw error;
+L2212|            const paras = source.split(/\n{2,}/);
+L2213|            if (paras.length < 2) throw error;
+L2214|            const mid = Math.ceil(paras.length / 2);
+L2215|            const a = await translateChunk(paras.slice(0, mid).join('\n\n'), depth + 1);
+L2216|            const b = await translateChunk(paras.slice(mid).join('\n\n'), depth + 1);
+L2217|            return a.trim() + '\n\n' + b.trim();
+L2218|          }
+L2219|        };
+L2220|        let translation;
+L2221|        try {
+L2222|        const cacheKey = (options.targetLanguage || '') + '\n' + part.source;
+L2223|        if (repeated.has(cacheKey)) translation = await repeated.get(cacheKey);
+L2224|        else { const p = translateChunk(part.source); repeated.set(cacheKey, p);
+L2225|          p.catch(() => { if (repeated.get(cacheKey) === p) repeated.delete(cacheKey); }); // falha não fica no cache: retomar chama de novo
+L2226|          // Hedging só opt-in explícito (options.hedge): duplica
+L2227|          // chamada/custo, então nunca por padrão nem escondido.
+L2228|          // Só nos últimos 10% e com chave ociosa de reserva.
+L2229|          if (options.consensus && critical && keyPool.length > 1) {
+L2230|            // Opt-in declarado: até 3 chaves na parte crítica, medoide
+L2231|            // escolhe; custo até 3× só nessas partes, dito na tela.
+L2232|            const others=keyPool.filter((_,i)=>i!==lease?.idx).slice(0,2);
+L2233|            const settled=await Promise.allSettled([p,...others.map(e=>
+L2234|              translateWithProvider(providerCallOptions(options,e,
+L2235|                buildPrompt(part,project.glossary||[],{...options,noteTerms:[...noteTerms],candidateTerms:candidates}))))]);
+L2236|            const ok=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
+L2237|            if(!ok.length)throw settled[0].reason;
+L2238|            const insp=consensusInspector(ok); translation=insp.text; consensusReport={part:index+1,chosenIndex:insp.chosenIndex,candidates:insp.candidates}; hedges+=ok.length-1;
+L2239|          } else if (options.hedge && keyPool.length > 1 && pending.length - cursor <= Math.max(1, Math.ceil(pending.length * 0.1))) {
+L2240|            const reserve = checkoutKey(critical);
+L2241|            if (reserve && reserve.idx !== lease?.idx) {
+L2242|              hedges++;
+L2243|              const delay = options.hedgeDelayMs ?? Math.max(1000, (keyStats[lease?.idx]?.emaMs || 0) * 2);
+L2244|              const second = new Promise(r => setTimeout(r, delay)).then(() =>
+L2245|                translateWithProvider(providerCallOptions(options, reserve.entry,
+L2246|                  buildPrompt(part, project.glossary || [], { ...options, noteTerms: [...noteTerms], candidateTerms: candidates }))));
+L2247|              second.catch(() => {});
+L2248|              try { translation = await Promise.race([p, second]); }
+L2249|              finally { keyStats[reserve.idx].inflight--; }
+L2250|            } else { if (reserve) keyStats[reserve.idx].inflight--; translation = await p; }
+L2251|          } else translation = await p; }
+L2252|        translation = unmaskLatex(translation, part.source);
+L2253|        if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
+L2254|        const saved = setTranslation(project, index, translation);
+L2255|        attempted++; if (saved.qa.ok) firstPassOk++;
+L2256|        for (const t of noteTermsFromTranslation(translation)) noteTerms.add(t);
+L2257|        results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
+L2258|        options.onProgress?.({ part: index + 1, total: parts.length, status: saved.qa.ok ? 'conferida' : 'com problema' });
+L2259|        } finally { if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, plan.aimdCap); } }
+L2260|      } catch (error) {
+L2261|        if (lease) { const st = keyStats[lease.idx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) st.aimd = aimdOnRateLimit(st.aimd); st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
+L2262|        if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
+L2263|        else failures.push({ part: index + 1, error });
+L2264|      }
+L2265|    }
+L2266|  };
+L2267|  await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
+L2268|  if (failure) throw failure;
+L2269|  if (failures.length) {
+L2270|    const first = failures[0];
+L2271|    const error = providerError(`Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
+L2272|      { status: first.error?.status || 0, code: first.error?.code || 'part-failed', retryable: true });
+L2273|    error.failedParts = failures.map(f => f.part);
+L2274|    throw error;
+L2275|  }
+L2276|  const loop = await verifyFixLoop(project, options);

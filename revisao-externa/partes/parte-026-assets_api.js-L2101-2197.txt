@@ -1,0 +1,98 @@
+PARTE 26 | assets/api.js | linhas 2101-2197
+L2101|    if (!improved) break;
+L2102|  }
+L2103|  const issues = current.flatMap(item => item.issues.map(issue => `Parte ${item.index + 1}: ${issue}`));
+L2104|  // Motivo do roteamento registrado: professora ligada é sobrescrita
+L2105|  // da pessoa sobre a IA que traduziu; sem escola, a mesma IA corrige.
+L2106|  const teacherOverride = null;
+L2107|  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, maxRounds, issues,
+L2108|    estimate: estimateLoopCost(project, options),
+L2109|    routing: { fixer: (options.keyPool || []).some(e => ['auditor', 'juiz'].includes(pipelineRole(e)))
+L2110|        ? 'auditor-juiz' : 'mesma-ia',
+L2111|      pipeline: pipelinePlan(options.keyPool || []),
+L2112|      reason: 'correção séria prefere auditor Granite/juiz reasoning do pool; sem eles, a IA que traduziu corrige',
+L2113|      override: teacherOverride } };
+L2114|  return project.verifyFix;
+L2115|}
+L2116|
+L2117|export async function automateTranslation(project, options = {}) {
+L2118|  if (options.targetLanguage) project.targetLanguage = options.targetLanguage;
+L2119|  if (options.restricted != null) project.restricted = !!options.restricted;
+L2120|  if (options.localOnly != null) project.localOnly = !!options.localOnly;
+L2121|  if (options.sworn != null) project.sworn = !!options.sworn;
+L2122|  const parts = project.parts || [];
+L2123|  const results = new Array(parts.length);
+L2124|  let pending = [];
+L2125|  parts.forEach((part, index) => {
+L2126|    if (part.translation && !options.retranslate) results[index] = { part: index + 1, skipped: true };
+L2127|    else pending.push(index);
+L2128|  });
+L2129|  pending = priorityOrder(pending, options.focusPart);
+L2130|  // Pool pequeno: 2 partes em paralelo por padrão (metade do tempo
+L2131|  // de espera de rede), 1 se a pessoa/chave gratuita pedir
+L2132|  // (options.concurrency), teto 3 pra não estourar limite de RPM.
+L2133|  // Ordem final das partes não muda: resultado guarda o índice.
+L2134|  // Soberania antes de qualquer rede: parte pendente + IA online +
+L2135|  // livro restrito/só local = para aqui, sem gastar chamada. Se
+L2136|  // memória/pack já traduziu tudo, não há chamada e o livro fecha
+L2137|  // 100% no aparelho. IA local (Ollama/LM Studio) é local de verdade.
+L2138|  if (pending.length) {
+L2139|    const local = !!AI_PROVIDERS[options.provider]?.noKey || /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(options.endpoint || '');
+L2140|    const egress = egressAllowed(project, local ? 'local' : 'network');
+L2141|    if (!egress.allowed) throw new Error(egress.reason + ` Faltam ${pending.length} parte(s): complete com memória/pack comunitário ou IA local deste aparelho, ou desmarque "só local" em Mais opções.`);
+L2142|    if (!options.provider) throw new Error(`Faltam ${pending.length} parte(s) sem tradução e nenhuma IA foi escolhida: cole uma chave, use IA local ou importe um pack comunitário que cubra o livro.`);
+L2143|  }
+L2144|  // Várias chaves trabalhando em paralelo controlado, cada uma em
+L2145|  // partes diferentes (options.keyPool): 1 chave = 2 partes por vez
+L2146|  // na mesma chave; N chaves = até 4 partes, uma por chave. Estourou
+L2147|  // o limite numa, as outras são a reserva da chamada.
+L2148|  const keyPool = (options.keyPool || []).filter(e => e?.provider);
+L2149|  const plan = enterprisePlan({ enterprise: !!options.enterprise, keys: keyPool.length, concurrency: options.concurrency });
+L2150|  const concurrency = plan.concurrency;
+L2151|  // Trecho idêntico repetido (caixa, tabela, cabeçalho) traduz uma
+L2152|  // vez só: reaproveita a promessa, sem gastar chamada nem tempo.
+L2153|  // options.translationCache (Map) estende a memória entre arquivos
+L2154|  // e línguas da mesma sessão, chaveado por língua+trecho.
+L2155|  const repeated = options.translationCache || new Map();
+L2156|  const startedAt = Date.now();
+L2157|  const candidates = candidateTerms(project.pages?.length ? project.pages : parts.map(p => p.source), project.glossary || []);
+L2158|  const noteTerms = new Set(parts.flatMap(p => noteTermsFromTranslation(p.translation || '')));
+L2159|  let firstPassOk = 0, attempted = 0;
+L2160|  let cursor = 0, failure = null; const failures = [];
+L2161|  // Pool heterogêneo (Tail at Scale/RouteBalance): fila única
+L2162|  // work-stealing já existia (cursor); chave não é fixa por worker.
+L2163|  // Cada parte faz checkout da chave ociosa com melhor histórico
+L2164|  // (latência média + falhas); parte difícil (tabela/número/termo)
+L2165|  // prefere chave sem falha, fácil prefere a mais rápida. Sem
+L2166|  // hedged request por padrão: duplicar chamada dobra custo.
+L2167|  const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false, aimd: plan.aimdStart }));
+L2168|  let criticalParts = 0, narrativeParts = 0, hedges = 0, consensusReport = null;
+L2169|  const hardPart = src => isCriticalPart(src, project.glossary || []);
+L2170|  const checkoutKey = hard => {
+L2171|    if (!keyPool.length) return null;
+L2172|    let best = 0, bestScore = Infinity;
+L2173|    keyStats.forEach((st, i) => {
+L2174|      const avg = st.emaMs; // EMA: latência recente pesa mais que média histórica
+L2175|      const cooling = Math.max(0, st.cooldownUntil - Date.now());
+L2176|      const tier = modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel);
+L2177|      const tierPenalty = hard ? (tier === 'fast' ? 2000 : 0) : (tier === 'strong' ? 2000 : 0);
+L2178|      const score = (st.disabled ? 1e12 : 0) + (hard ? st.failures * 1e7 + avg : avg + st.failures * 5000)
+L2179|        + st.inflight * 1e5 + (st.inflight >= Math.floor(st.aimd) ? 1e9 : 0) + cooling * 10 + tierPenalty
+L2180|        + routeCostPenalty(keyPool[i], hard, options.prices) + (keyPool.length > 1 ? rolePenalty(keyPool[i], hard) : 0); // AIMD satura sai da frente; cooldown 429; morta sai; tier/custo desempatam
+L2181|      if (score < bestScore) { bestScore = score; best = i; }
+L2182|    });
+L2183|    keyStats[best].inflight++;
+L2184|    return { idx: best, entry: { ...keyPool[best],
+L2185|      alternates: keyPool.filter((_, i) => i !== best) } };
+L2186|  };
+L2187|  const worker = async (workerId = 0) => {
+L2188|    while (!options.signal?.aborted && cursor < pending.length) { // parte que falha não trava o resto do livro
+L2189|      const index = pending[cursor++];
+L2190|      const part = parts[index];
+L2191|      let lease = null;
+L2192|      try {
+L2193|        options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo' });
+L2194|        // Truncou (MAX_TOKENS): fatia só esta parte ao meio e tenta
+L2195|        // de novo, em vez de parar o livro inteiro. 429 com chave de
+L2196|        // reserva (options.alternate) gira pra ela uma vez.
+L2197|        const critical = hardPart(part.source); critical ? criticalParts++ : narrativeParts++;

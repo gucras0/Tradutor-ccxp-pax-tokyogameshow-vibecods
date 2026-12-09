@@ -1,0 +1,110 @@
+PARTE 34 | assets/basico.js | linhas 1-109
+L1|import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF } from './providers.js?v=1.1.26';
+L2|export function detectKind(name = '') {
+L3|  if (/\.pdf$/i.test(name)) return 'livro';
+L4|  if (/\.(cbz|zip|png|jpe?g|webp|gif|bmp)$/i.test(name)) return 'manga';
+L5|  if (/\.(srt|vtt|ass|ssa)$/i.test(name)) return 'legenda';
+L6|  if (/\.(txt|md|markdown)$/i.test(name)) return 'texto';
+L7|  return null;
+L8|}
+L9|export const KIND_LABEL = { livro: 'livro PDF', manga: 'mangá/comics', legenda: 'legenda', texto: 'texto' };
+L10|export function validateBasic({ bookName = '', key = '' } = {}) {
+L11|  if (!bookName) return 'Primeiro toque em “Adicionar o arquivo”.';
+L12|  if (!detectKind(bookName)) return 'Esse arquivo não traduzo em 1 clique. Entra: PDF, mangá CBZ/imagens, legenda, texto.';
+L13|  if (!String(key).trim()) return 'Cole sua chave de IA. Sem chave, pegue uma grátis no Google AI Studio.';
+L14|  if (!detectProvider(key)) return 'Não reconheci essa chave. Colou inteira? Ou force com prefixo: deepseek:/chatgpt:/qwen:/oracle:/azure:/bedrock:/vertex: + CHAVE (sk- sozinho é ambíguo).';
+L15|  return '';
+L16|}
+L17|export const FAST_MODELS = { chatgpt: 'gpt-4.1-nano', openrouter: 'openai/gpt-4.1-nano',
+L18|  groq: 'llama-3.1-8b-instant', cerebras: 'llama3.1-8b',
+L19|  nvidia: 'meta/llama-3.1-8b-instruct', qwen: 'qwen-turbo' };
+L20|export function keyEntry(raw = '', { fast = false } = {}) {
+L21|  const provider = detectProvider(raw);
+L22|  const { key, endpoint: hintEndpoint, model: hintModel } = stripProviderHint(raw);
+L23|  return { raw: String(raw || ''), provider, name: provider ? AI_PROVIDERS[provider].name : '',
+L24|    apiKey: key, endpoint: hintEndpoint || localEndpoint(raw) || undefined,
+L25|    model: hintModel || (fast ? FAST_MODELS[provider] : undefined) };
+L26|}
+L27|// SHA-256 pra auditoria juramentada: original e saída conferíveis.
+L28|// Arquivo gigante não volta pra memória só pra hash (aba caiu com
+L29|// 250 MB): acima do teto, null + motivo honesto no JSON.
+L30|export const HASH_MAX_BYTES = 64 * 1024 * 1024;
+L31|export async function sha256Hex(data) {
+L32|  const bytes = data instanceof Uint8Array ? data : new Uint8Array(data);
+L33|  if (bytes.length > HASH_MAX_BYTES) return null;
+L34|  const subtle = globalThis.crypto?.subtle;
+L35|  if (!subtle) return null;
+L36|  const digest = await subtle.digest('SHA-256', bytes);
+L37|  return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+L38|}
+L39|export function collectKeys(rawList = [], options = {}) {
+L40|  return rawList.map(raw => keyEntry(raw, options)).filter(e => e.raw.trim());
+L41|}
+L42|export function speedPlan(entries = []) {
+L43|  const keys = Math.max(1, entries.length);
+L44|  return { keys, concurrency: 4 }; // 4 partes por vez, teto controlado
+L45|}
+L46|export function validateKeys(entries = []) {
+L47|  if (!entries.length) return 'Cole sua chave de IA. Sem chave, pegue uma grátis no Google AI Studio.';
+L48|  const bad = entries.findIndex(e => !e.provider);
+L49|  if (bad >= 0) return `Não reconheci a chave ${bad + 1}. Confira se colou inteira — ou force a empresa com prefixo, ex.: gemini:SUA_CHAVE ou qwen:SUA_CHAVE (Qwen/Bailian) oracle:/azure:/bedrock:/vertex: conforme a empresa.`;
+L50|  return '';
+L51|}
+L52|export function keyOptions(entries = []) {
+L53|  const [first, ...rest] = entries;
+L54|  const slim = e => ({ provider: e.provider, apiKey: e.apiKey, endpoint: e.endpoint, model: e.model });
+L55|  return { provider: first?.provider, apiKey: first?.apiKey, endpoint: first?.endpoint,
+L56|    model: first?.model, alternates: rest.map(slim), keyPool: entries.map(slim),
+L57|    concurrency: speedPlan(entries).concurrency };
+L58|}
+L59|export const KEYS_STORAGE = 'tradutor-chaves-salvas';
+L60|export function serializeSavedKeys(rawList = [], enabled = false) {
+L61|  if (!enabled) return null;
+L62|  const keys = rawList.map(k => String(k || '').trim()).filter(Boolean);
+L63|  return keys.length ? JSON.stringify({ v: 1, keys }) : null;
+L64|}
+L65|export function parseSavedKeys(text) {
+L66|  try {
+L67|    const data = JSON.parse(text || '');
+L68|    if (!data || data.v !== 1 || !Array.isArray(data.keys)) return [];
+L69|    return data.keys.map(k => String(k || '').trim()).filter(Boolean);
+L70|  } catch { return []; }
+L71|}
+L72|export function saveKeysTo(storage, rawList = [], enabled = false) {
+L73|  const text = serializeSavedKeys(rawList, enabled);
+L74|  if (!enabled) return false; // desligado pela pessoa: não grava nada
+L75|  if (text) storage.setItem(KEYS_STORAGE, text);
+L76|  else storage.removeItem(KEYS_STORAGE);
+L77|  return !!text;
+L78|}
+L79|export function loadSavedKeys(storage) {
+L80|  try { return parseSavedKeys(storage.getItem(KEYS_STORAGE)); } catch { return []; }
+L81|}
+L82|export function eraseSavedKeys(storage) {
+L83|  try { storage.removeItem(KEYS_STORAGE); } catch {}
+L84|}
+L85|// Carga gigante: lê em pedaços de 4 MB, só termos ficam na memória.
+L86|export const GLOSSARY_MAX_TERMS = 8000;
+L87|const plausibleTerm = t => t.original.length <= 60 && t.translation.length <= 60 &&
+L88|  t.original.trim().split(/\s+/).length <= 6 &&
+L89|  t.translation.trim().split(/\s+/).length <= 6 &&
+L90|  !/[.!?]$/.test(t.original.trim());
+L91|export function glossaryCollector(api, { filename = '', maxTerms = GLOSSARY_MAX_TERMS } = {}) {
+L92|  const isPdf = /\.pdf$/i.test(filename), tabular = /\.(csv|tsv)$/i.test(filename);
+L93|  const headerRe = /(gloss[aá]rio|glossary|termo\s+original|original\s*[,;|\t]\s*(tradu|translation)|termo\s*[,;|\t]\s*(tradu|translation))/i;
+L94|  const headingRe = /^#{0,4}\s*(ap[êe]ndice|anexo|appendix|cap[íi]tulo|chapter)?[\s:.\w-]{0,12}?(gloss[aá]rio|glossary|terminologia|terminology|l[ée]xico|lexicon)(\s+(de|of)\s+\w+)?\s*:?$/i;
+L95|  const terms = new Map(), section = new Map(), seenLines = new Set(), prose = new Map();
+L96|  // Glossário em prosa real (mapeado 08/12/2026 nos livros do Gustavo):
+L97|  // "termo: definição" (Glossário PT / Glossary EN) e "term — definition"
+L98|  // (Lexicon EN), monolíngue, sem par na linha; par só quando o parêntese
+L99|  // traz o outro idioma. Qualificador no mesmo idioma não é tradução.
+L100|  const entryRe = /^([\p{L}0-9][\p{L}0-9'’.-]*(?: [\p{L}0-9][\p{L}0-9'’.-]*){0,3}?)(?:\s*\(([^)]{1,40})\))?\s*[:—–]\s+([A-ZÀ-Þ0-9"“].{9,})$/u;
+L101|  let current = null;
+L102|  let partial = '', batch = [], sectionBatch = [], inSection = false;
+L103|  let totalLines = 0, headerFound = false, proseRun = 0;
+L104|  const words = t => t.trim().split(/\s+/).length;
+L105|  const strict = t => plausibleTerm(t) && words(t.original) <= 3 && words(t.translation) <= 3;
+L106|  const flushInto = (lines, map) => {
+L107|    for (const term of lines.length ? api.parseGlossary(lines.join('\n')) : []) {
+L108|      const key = term.original.toLowerCase();
+L109|      if (!map.has(key) && map.size < maxTerms)

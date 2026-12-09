@@ -1,0 +1,78 @@
+PARTE 45 | assets/basico.js | linhas 1207-1283
+L1207|    let jobIndex = 0, jobTotal = 1, previewShown = false, loadedApi = null, lastProgressAt = Date.now();
+L1208|    const heartbeat = setInterval(() => { const waited = Math.round((Date.now() - lastProgressAt) / 1000);
+L1209|      if (running && waited >= 20) { const msg = `Traduzindo… esperando a sua IA há ${waited}s. Não travou: parte pronta está guardada; se a aba dormir ou você parar, Retomar continua daqui.`;
+L1210|        say(msg); $('detalhe').textContent = (logLines.slice(-5).join('\n') + '\n> ' + msg).trim(); } }, 5000);
+L1211|    const onStage = (stage, pct = 0, detail = '') => { lastProgressAt = Date.now();
+L1212|      const globalPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
+L1213|      const live = liveEta({ startedAt, pct: globalPct, totalTokens: estTotal });
+L1214|      if (estTotal[1] && globalPct > 0 && globalPct < 100)
+L1215|        detail += ` · gasto até agora ≈ ${faixa(live.spent)} · falta ≈ ${faixa(live.remaining)}` +
+L1216|          (live.eta != null ? ` · ETA ~${formatTime(live.eta)} no ritmo atual` : ' · ETA estimando…') +
+L1217|          ` · já foram ${formatTime(live.elapsed)}`;
+L1218|      $('etapa').textContent = stage;
+L1219|      const line = '> ' + stage + (detail ? ' ' + detail : '');
+L1220|      if (logLines[logLines.length - 1] !== line) { logLines.push(line); if (logLines.length > 50) logLines.splice(0, logLines.length - 50); } // O(1): log não cresce com o livro
+L1221|      $('detalhe').textContent = logLines.slice(-6).join('\n');
+L1222|      $('detalhe').style.whiteSpace = 'pre-line';
+L1223|      $('barra').value = globalPct;
+L1224|      say(stage + (detail ? ' ' + detail : ''));
+L1225|      persistParts(false);
+L1226|    };
+L1227|    try {
+L1228|      onStage('Carregando o motor…', 2);
+L1229|      const api = loadedApi = await import('./api.js?v=1.1.26');
+L1230|      let glossary = savedGlossary;
+L1231|      if (trainingFiles.length) {
+L1232|        const lists = [], scannedZero = []; var scannedZeroCount = 0;
+L1233|        for (let i = 0; i < trainingFiles.length; i++) {
+L1234|          const f = trainingFiles[i];
+L1235|          onStage(`Carga ${i + 1} de ${trainingFiles.length}: “${f.name}”`, 2 + i / trainingFiles.length * 8);
+L1236|          const terms = await glossaryFromTraining(api, f,
+L1237|            (s, frac = 0) => onStage(`Carga ${i + 1} de ${trainingFiles.length} — ${s}`,
+L1238|              2 + (i + Math.min(1, frac || 0)) / trainingFiles.length * 8),
+L1239|            { ocrLocal: $('ocr-local').checked, signal: controller.signal });
+L1240|          lists.push(terms);
+L1241|          if (terms.trainingScan?.scanned && !terms.length) { scannedZero.push(f.name); scannedZeroCount++; }
+L1242|          onStage(`Carga ${i + 1} de ${trainingFiles.length} lida: ${terms.length} termo(s) de “${f.name}”`,
+L1243|            2 + (i + 1) / trainingFiles.length * 8,
+L1244|            terms.trainingScan?.scanned
+L1245|              ? `escaneada sem camada de texto (${terms.trainingScan.totalPages} páginas${terms.trainingScan.stoppedEarly ? ', parei de ler na página ' + terms.trainingScan.pages : ''}${terms.trainingScan.ocrPages ? ', OCR nas últimas ' + terms.trainingScan.ocrPages : ''})`
+L1246|              : '');
+L1247|        }
+L1248|        glossary = mergeGlossaries(lists).slice(0, GLOSSARY_MAX_TERMS);
+L1249|        if (scannedZero.length && !glossary.length) {
+L1250|          // Campo 1.1.23 + juramentada marcada: seguir calado sem
+L1251|          // termo nenhum é a falha. Juramentada promete termo exato —
+L1252|          // sem glossário da carga, quem decide é a pessoa, antes de
+L1253|          // gastar a chave.
+L1254|          const swornOn = $('juramentado').checked;
+L1255|          const msg = `A carga “${scannedZero.join('”, “')}” é escaneada, sem camada de texto: 0 termos dela.` +
+L1256|            (swornOn ? ' Com tradução juramentada marcada, termo exato depende do glossário — sem ele, não prometo termo exato da carga.' : '') +
+L1257|            ' Continuar sem os termos dessa carga? Cancelar = ligar “OCR local” no Avançado (lento, últimas páginas da carga) ou adicionar um glossário CSV/TBX e tentar de novo.';
+L1258|          if (!confirm(msg)) throw new Error('Carga escaneada sem texto (0 termos) — nada gasto. Liga “OCR local” no Avançado ou adiciona um glossário CSV/TBX e aperta Traduzir de novo.');
+L1259|          say('Continuando sem os termos da carga escaneada, por sua escolha. O resto do glossário (se houver) continua mandando.');
+L1260|        } else if (scannedZero.length) {
+L1261|          say(`Aviso: a carga “${scannedZero.join('”, “')}” é escaneada sem texto e deu 0 termos; os termos das outras cargas continuam valendo.`);
+L1262|        } else if (!glossary.length)
+L1263|          say('Carga lida em partes, sem travar — mas nenhum glossário pronto foi achado nela (livro de referência sem lista de termos). Traduzo sem termos travados; se tiver um glossário CSV/TBX, adiciona ele na carga.');
+L1264|      }
+L1265|      if ($('juramentado').checked && !glossary.length && !(typeof scannedZeroCount !== 'undefined' && scannedZeroCount)) {
+L1266|        if (!confirm('Tradução juramentada marcada, mas nenhum termo de glossário foi carregado (sem carga ou carga sem lista de termos). Termo exato vai depender só da IA, sem glossário mandando. Continuar assim? Cancelar = adicionar referência/glossário e tentar de novo.'))
+L1267|          throw new Error('Juramentada sem glossário — nada gasto. Adiciona a referência (livro anterior/glossário) e aperta Traduzir de novo.');
+L1268|      }
+L1269|      savedGlossary = glossary;
+L1270|      const { provider, apiKey: cleanKey, endpoint, alternates, keyPool, model } = keyOptions(keys);
+L1271|      const runOne = async (language, book, jobFiles, jobKey = '') => {
+L1272|        const kind = detectKind(book.name);
+L1273|        const base = book.name.replace(/\.[^.]+$/, '');
+L1274|        let doc = extractedFor === book ? extracted : null;
+L1275|        if (kind === 'livro' && !doc && extractingMap.has(book)) {
+L1276|          try { doc = await extractingMap.get(book); } catch {}
+L1277|        }
+L1278|        if (kind === 'livro') {
+L1279|          const out = await translateBasic(api,
+L1280|            { book, training: null, key, keys, language, sworn: $('juramentado').checked, diplomatic: $('diplomatico').checked, ocrLocal: $('ocr-local').checked, spaceStation: $('estacao-espacial')?.checked, consensus: $('consenso')?.checked, pivot: $('pivo')?.checked, enterprise: $('enterprise')?.checked, focusPage: Number($('pagina-foco')?.value) || undefined, doc: doc?.pages ? doc : null, glossary,
+L1281|              preTranslations: savedParts.get(jobKey) },
+L1282|            { onStage, signal: controller.signal, translationCache: sessionCache,
+L1283|              onProject: project => { currentProject = project; currentJobKey = jobKey; },

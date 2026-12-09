@@ -1,0 +1,110 @@
+PARTE 7 | assets/api.js | linhas 125-233
+L125|      if (cols.length > 6) cols = [cols[0], cols.slice(1, -4).join(delimiter === ',' ? ', ' : delimiter), ...cols.slice(-4)];
+L126|      const forbiddenSplit = delimiter === ';' ? /[|/]/ : /;/;
+L127|      return {
+L128|        original: cols[0] || '',
+L129|        translation: cols[1] || '',
+L130|        forbidden: (cols[2] || '').split(forbiddenSplit).map(term => term.trim()).filter(Boolean),
+L131|        source: cols[3] || '',
+L132|        gender: (cols[4] || '').toLowerCase(),
+L133|        sourceType: (cols[5] || '').toLowerCase()
+L134|      };
+L135|    })
+L136|    .filter(term => term.original && term.translation)
+L137|    // Linha separadora de tabela (|---|---|) nunca vira termo, mesmo
+L138|    // se escapar do filtro de linha (ex.: com espaços ou dois-pontos).
+L139|    .filter(term => !(/^[\s:|-]+$/.test(term.original) && /^[\s:|-]+$/.test(term.translation)))
+L140|    .filter(term => !(/^(termo( original)?|original)$/i.test(term.original) &&
+L141|      /^(tradu[cç][aã]o|translation)$/i.test(term.translation)));
+L142|}
+L143|
+L144|// Referência que é livro oficial (prosa) não é glossário CSV: linha
+L145|// de prosa com vírgula viraria termo falso e o glossário gerado a
+L146|// partir do livro nunca rodava. Só aceita como glossário se a
+L147|// maioria das linhas parseadas tem cara de termo (curto, poucas
+L148|// palavras dos dois lados); senão devolve [] e quem chamou trata o
+L149|// texto como fonte oficial.
+L150|export function plausibleGlossaryTerms(text = '') {
+L151|  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+L152|  const plausible = parseGlossary(text).filter(t =>
+L153|    t.original.length <= 60 && t.translation.length <= 60 &&
+L154|    t.original.trim().split(/\s+/).length <= 6 &&
+L155|    t.translation.trim().split(/\s+/).length <= 6 &&
+L156|    !/[.!?]$/.test(t.original.trim()));
+L157|  // Linha de glossário é curta e não termina frase; prosa de livro é
+L158|  // linha longa terminando em ponto. Maioria das linhas precisa ter
+L159|  // cara de glossário, senão é fonte oficial, não lista de termos.
+L160|  const glossaryLines = lines.filter(l => l.length <= 110 && !/[.!?]$/.test(l) && /[,;\t|]/.test(l)).length;
+L161|  return plausible.length >= 1 && glossaryLines >= lines.length / 2 ? plausible : [];
+L162|}
+L163|
+L164|// PDF de referência só é glossário pronto com cabeçalho explícito de
+L165|// glossário: PDF cheio de tabelas curtas com vírgula/pipe (livro de
+L166|// regras) não pode pular a geração do glossário a partir da fonte
+L167|// oficial. Arquivo tabular (.csv/.tsv/.md/.txt) segue como antes.
+L168|export function glossaryTermsFromReference(text = '', filename = '') {
+L169|  if (/\.pdf$/i.test(String(filename || '')) &&
+L170|      !/(gloss[aá]rio|glossary|termo\s+original|original\s*[,;|\t]\s*(tradu|translation)|termo\s*[,;|\t]\s*(tradu|translation))/i.test(String(text || '')))
+L171|    return [];
+L172|  return plausibleGlossaryTerms(text);
+L173|}
+L174|
+L175|export function normalizeGlossary(glossary = []) {
+L176|  // Nota dentro do valor do glossário (fumble = "fumble [N. do T.:
+L177|  // falha crítica]") repetia a nota em toda parte e o QA exigia a
+L178|  // nota sempre. Valor limpo = termo; nota é só na 1ª vez do livro
+L179|  // (prompt + noteTerms aprendidos cuidam disso).
+L180|  const clean = t => ({ ...t, translation: String(t.translation || '').replace(/\s*\[N\. do T\.:[^\]]*\]/g, '').trim() });
+L181|  if (typeof glossary === 'string') return parseGlossary(glossary).map(clean);
+L182|  if (!Array.isArray(glossary)) throw new TypeError('glossary deve ser texto CSV/Markdown ou uma lista de termos.');
+L183|  return glossary.map(term => ({
+L184|    original: String(term.original || ''),
+L185|    translation: String(term.translation || ''),
+L186|    forbidden: Array.isArray(term.forbidden) ? term.forbidden.map(String) : [],
+L187|    source: String(term.source || ''),
+L188|    gender: String(term.gender || '').toLowerCase(),
+L189|    sourceType: String(term.sourceType || '').toLowerCase()
+L190|  })).map(clean).filter(term => term.original && term.translation);
+L191|}
+L192|
+L193|// Parte pelo tamanho do texto, não por páginas fixas: página rala
+L194|// (1.200 caracteres) em parte de 5 virava chamada pequena e lenta —
+L195|// campo: "ainda na página 30 depois de muito tempo". Orçamento de
+L196|// ~20 mil caracteres (saída ~5 mil tokens, folga nos tetos usuais),
+L197|// teto de 10 páginas por parte; página densa entra em parte menor e
+L198|// não trunca. pagesPerPart explícito continua exato (testes/uso fino).
+L199|export const PART_CHAR_BUDGET = 16000;
+L200|// Peso de token por script: cirílico/etiópico e língua tonal de
+L201|// baixo recurso fragmentam em 2-6 tokens/palavra; parte só por
+L202|// caractere estoura contexto/saída. Caractere fora do latino básico
+L203|// pesa 2 no orçamento (parte menor, sem truncar).
+L204|export const weightedChars = (text = '') => {
+L205|  let n = 0;
+L206|  // Por grafema: marca combinante não paga token sozinha; script
+L207|  // denso (cirílico/etiópico/tonal/IPA-clique/PUA conlang) pesa 2.
+L208|  for (const g of graphemes(String(text || '').normalize('NFC')))
+L209|    n += /[\u0400-\u04FF\u1200-\u137F\u1E00-\u1EFF\u0180-\u02FF\uE000-\uF8FF]/.test(g) ? 2 : 1;
+L210|  return n;
+L211|};
+L212|// Transliteração oficial ucraniana (Resolução 55/2010, simplificada
+L213|// p/ nome próprio): Г=H (não G), Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya
+L214|// inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial, Щ=Shch, Ж=Zh, Ц=Ts,
+L215|// Ч=Ch, Ш=Sh, Ґ=G, Ь omitido.
+L216|export function transliterateUkrainian(text = '') {
+L217|  const map = { а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',ж:'zh',з:'z',и:'y',і:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia',є:'ie',ї:'ii',й:'i' };
+L218|  const initial = { ю:'yu', я:'ya', є:'ye', ї:'yi', й:'y' };
+L219|  return String(text || '').normalize('NFC').replace(/[\u0400-\u04FF]+/g, word =>
+L220|    [...word].map((ch, i) => {
+L221|      const lower = ch.toLowerCase();
+L222|      const out = (i === 0 && initial[lower]) || map[lower] || ch;
+L223|      return ch === lower ? out : out.charAt(0).toUpperCase() + out.slice(1);
+L224|    }).join(''));
+L225|}
+L226|
+L227|// Referência incorporada (09/12/2026, pedido do autor): ucraniano
+L228|// trabalhista + Tito/Iugoslávia, p/ documento que chega sem carga de
+L229|// treinamento. Proveniência dita em cada termo e hierarquia baixa
+L230|// (rank 45): livro oficial, glossário do usuário e carga vencem —
+L231|// isto é pista conferível, não fonte oficial nem termo inventado
+L232|// calado. Só termo presente no trecho entra no prompt, e só p/
+L233|// destino português (equivalente é PT; p/ outra língua não finge).

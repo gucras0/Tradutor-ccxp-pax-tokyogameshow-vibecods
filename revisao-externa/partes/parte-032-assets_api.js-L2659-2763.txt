@@ -1,0 +1,106 @@
+PARTE 32 | assets/api.js | linhas 2659-2763
+L2659|    if (parts.length) return parts.map((part, index) => ({
+L2660|      title: `Parte ${index + 1} · páginas ${part.start}-${part.end}`,
+L2661|      filename: `${String(index + 1).padStart(2, '0')}-parte-${part.start}-${part.end}.md`,
+L2662|      text: part.translation || ''
+L2663|    }));
+L2664|    return [{ title: 'Livro inteiro', filename: '01-livro-inteiro.md', text }];
+L2665|  }
+L2666|  const chapters = [];
+L2667|  if (starts[0].index > 0 && lines.slice(0, starts[0].index).join('\n').trim()) {
+L2668|    chapters.push({ title: 'Início', text: lines.slice(0, starts[0].index).join('\n').trim() });
+L2669|  }
+L2670|  starts.forEach((start, index) => {
+L2671|    const end = starts[index + 1]?.index ?? lines.length;
+L2672|    chapters.push({ title: start.title, text: lines.slice(start.index, end).join('\n').trim() });
+L2673|  });
+L2674|  return chapters.map((chapter, index) => ({
+L2675|    ...chapter,
+L2676|    filename: `${String(index + 1).padStart(2, '0')}-${slugify(chapter.title)}.md`
+L2677|  }));
+L2678|}
+L2679|
+L2680|export function exportMarkdownZip(project = {}) {
+L2681|  const chapters = splitMarkdownChapters(project);
+L2682|  const files = [
+L2683|    { name: 'livro-inteiro.md', data: exportMarkdown(project) },
+L2684|    ...chapters.map(chapter => ({ name: `capitulos/${chapter.filename}`, data: chapter.text })),
+L2685|    { name: 'relatorio-traducao.md', data: exportReport(project) },
+L2686|    { name: 'procedencia-e-recomendacoes.md', data: provenanceReport(project) },
+L2687|    { name: 'registro-de-alinhamento.md', data: alignmentRecord(project) },
+L2688|    { name: 'projeto-tradutor.json', data: exportProject(project) }
+L2689|  ];
+L2690|  return { chapters, files: files.map(file => file.name), zipBytes: createZip(files) };
+L2691|}
+L2692|
+L2693|
+L2694|const methods = {
+L2695|  info: () => ({ api: API_NAME, version: API_VERSION, methods: Object.keys(methods) }),
+L2696|  parseGlossary: ({ text }) => parseGlossary(text),
+L2697|  createProject: params => createProject(params),
+L2698|  buildPrompt: ({ part, glossary, options }) => buildPrompt(part, glossary, options),
+L2699|  qaTranslation: ({ part, glossary, targetLanguage, options }) => qaTranslation(part, glossary, options || { targetLanguage }),
+L2700|  exportMarkdown: ({ project }) => exportMarkdown(project),
+L2701|  exportReport: ({ project }) => exportReport(project),
+L2702|  auditGlossary: ({ glossary }) => auditGlossary(glossary),
+L2703|  resolveGlossaryConflicts: ({ glossary }) => resolveGlossaryConflicts(glossary),
+L2704|  findRejectedVariants: ({ project, glossary }) => findRejectedVariants(project, glossary),
+L2705|  uniformizeProject: ({ project }) => ({ project, ...uniformizeProject(project) }),
+L2706|  diagnosePages: ({ pages }) => diagnosePages(pages),
+L2707|  scannedPageNumbers: ({ pages, layoutPages }) => scannedPageNumbers(pages, layoutPages),
+L2708|  mergeOcrPages: ({ pages, results }) => mergeOcrPages(pages, results),
+L2709|  alignmentRecord: ({ project }) => alignmentRecord(project),
+L2710|  provenanceReport: ({ project }) => provenanceReport(project),
+L2711|  fullAudit: ({ project }) => fullAudit(project),
+L2712|  automateProject: ({ project }) => ({ project, ...automateProject(project) }),
+L2713|  buildFixPrompt: ({ part, issues, glossary, options }) => buildFixPrompt(part, issues, glossary, options),
+L2714|  aiProviders: () => AI_PROVIDERS,
+L2715|  buildGlossaryPrompt: ({ originalText, officialText, onlineSources, targetLanguage }) =>
+L2716|    buildGlossaryPrompt(originalText, officialText, onlineSources, targetLanguage),
+L2717|  translatedPages: ({ project }) => translatedPages(project),
+L2718|  splitMarkdownChapters: ({ project }) => splitMarkdownChapters(project),
+L2719|  exportMarkdownZip: ({ project }) => { const result = exportMarkdownZip(project); return { chapters: result.chapters, files: result.files, zipBase64: bytesToBase64(result.zipBytes) }; }
+L2720|};
+L2721|
+L2722|export async function handleApiMessage(message) {
+L2723|  const { id = null, method, params = {} } = message || {};
+L2724|  try {
+L2725|    if (!methods[method]) throw new Error(`Método desconhecido: ${method}`);
+L2726|    return { api: API_NAME, version: API_VERSION, id, ok: true, result: await methods[method](params) };
+L2727|  } catch (error) {
+L2728|    return { api: API_NAME, version: API_VERSION, id, ok: false, error: { message: error.message } };
+L2729|  }
+L2730|}
+L2731|
+L2732|export function installPostMessageApi({ targetOrigin = '*' } = {}) {
+L2733|  if (typeof window === 'undefined') return;
+L2734|  window.addEventListener('message', async event => {
+L2735|    if (!event.data || event.data.api !== API_NAME) return;
+L2736|    const response = await handleApiMessage(event.data);
+L2737|    event.source?.postMessage(response, { targetOrigin: targetOrigin === '*' ? event.origin : targetOrigin });
+L2738|  });
+L2739|}
+L2740|
+L2741|if (typeof window !== 'undefined') {
+L2742|  window.TradutorLivrosRPG = {
+L2743|    API_NAME, API_VERSION, parseGlossary, normalizeGlossary, makeParts,
+L2744|    buildPrompt, batchJsonl, parseBatchResults, enterprisePlan, consensusInspector, expertReport, candidateTerms, noteTermsFromTranslation, qaTranslation, createProject, setTranslation,
+L2745|    exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
+L2746|    SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
+L2747|    findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
+L2748|    englishResidueIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
+L2749|    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
+L2750|  };
+L2751|}
+L2752|
+L2753|// Fase 5 — guerrilha: rodízio, patch, higiene, calibração.
+L2754|export function providerRotation(providers = [], failures = {}) {
+L2755|  return [...providers].sort((a, b) => (failures[a] || 0) - (failures[b] || 0));
+L2756|}
+L2757|export async function translateWithRotation(attempts = [], run, failures = {}) {
+L2758|  let lastError;
+L2759|  // Rodízio por índice, não por nome: duas chaves da mesma empresa
+L2760|  // são tentativas distintas (find por provider pegava sempre a 1ª).
+L2761|  // failures entra de fora: quem já falhou antes vai pro fim da fila.
+L2762|  const order = providerRotation(attempts.map((_, i) => i),
+L2763|    Object.fromEntries(attempts.map((a, i) => [i, failures[a.provider] || 0])));

@@ -1,0 +1,100 @@
+PARTE 28 | assets/api.js | linhas 2277-2375
+L2277|  const metrics = { attempted, firstPassOk,
+L2278|    firstPassRate: attempted ? Math.round(firstPassOk / attempted * 100) : 100,
+L2279|    repairCalls: loop.aiCalls || 0,
+L2280|    attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
+L2281|    wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
+L2282|    candidateTerms: candidates, noteTerms: [...noteTerms],
+L2283|    criticalParts, narrativeParts, hedges, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, consensus: consensusReport,
+L2284|    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
+L2285|  project.metrics = metrics;
+L2286|  return { results, loop, metrics, automation: automateProject(project) };
+L2287|}
+L2288|
+L2289|
+L2290|
+L2291|// Wikipedia langlinks: título canônico do mesmo artigo na outra
+L2292|// língua (ex.: en "Savage Worlds" -> pt) é pista forte de termo
+L2293|// consagrado, mas continua ABAIXO do livro oficial/glossário/SRD
+L2294|// (rank 30): resolveGlossaryConflicts faz o oficial vencer e a
+L2295|// forma da Wikipedia virar proibida quando diverge. Sem langlink,
+L2296|// devolve null — não inventa par.
+L2297|export async function wikipediaLanglinkTerm(term, options = {}) {
+L2298|  const from = String(options.from || 'en').toLowerCase();
+L2299|  const to = String(options.to || 'pt').toLowerCase();
+L2300|  const title = String(term || '').trim();
+L2301|  if (!title || !/^[a-z][a-z-]{1,11}$/.test(from) || !/^[a-z][a-z-]{1,11}$/.test(to) || from === to) return null;
+L2302|  if (!egressAllowed(options, 'network').allowed) return null;
+L2303|  const fetchFn = options.fetch || globalThis.fetch;
+L2304|  const url = `https://${from}.wikipedia.org/w/api.php?action=query&prop=langlinks&titles=${encodeURIComponent(title)}&lllang=${to}&lllimit=1&redirects=1&format=json&origin=*`;
+L2305|  try {
+L2306|    const data = await (await fetchFn(url)).json();
+L2307|    const page = Object.values(data?.query?.pages || {})[0];
+L2308|    const link = page?.langlinks?.[0];
+L2309|    if (!link?.['*']) return null;
+L2310|    return { original: page.title || title, translation: link['*'],
+L2311|      source: `Wikipedia langlink ${from}→${to}`, sourceType: 'wikipedia', rank: SOURCE_RANKS.wikipedia,
+L2312|      url: `https://${to}.wikipedia.org/wiki/${encodeURIComponent(link['*'].replaceAll(' ', '_'))}` };
+L2313|  } catch { return null; }
+L2314|}
+L2315|
+L2316|// Wikidata Q-ID: rótulo curado na língua alvo (abaixo do oficial,
+L2317|// rank wikipedia). Via pageprops wikibase_item + wbgetentities.
+L2318|export async function wikidataLabelTerm(term, options = {}) {
+L2319|  const from = String(options.from || 'en').toLowerCase();
+L2320|  const to = String(options.to || 'pt').toLowerCase();
+L2321|  const title = String(term || '').trim();
+L2322|  if (!title || !/^[a-z][a-z-]{1,11}$/.test(from) || !/^[a-z][a-z-]{1,11}$/.test(to) || from === to) return null;
+L2323|  if (!egressAllowed(options, 'network').allowed) return null;
+L2324|  const fetchFn = options.fetch || globalThis.fetch;
+L2325|  try {
+L2326|    const pp = await (await fetchFn(`https://${from}.wikipedia.org/w/api.php?action=query&prop=pageprops&ppprop=wikibase_item&titles=${encodeURIComponent(title)}&redirects=1&format=json&origin=*`)).json();
+L2327|    const qid = Object.values(pp?.query?.pages || {})[0]?.pageprops?.wikibase_item;
+L2328|    if (!/^Q\d+$/.test(qid || '')) return null;
+L2329|    const data = await (await fetchFn(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=labels&languages=${to}&format=json&origin=*`)).json();
+L2330|    const label = data?.entities?.[qid]?.labels?.[to]?.value;
+L2331|    if (!label) return null;
+L2332|    return { original: title, translation: label, source: `Wikidata ${qid} ${from}→${to}`,
+L2333|      sourceType: 'wikipedia', rank: SOURCE_RANKS.wikipedia,
+L2334|      url: `https://www.wikidata.org/wiki/${qid}` };
+L2335|  } catch { return null; }
+L2336|}
+L2337|
+L2338|export async function researchOnlineSources(query, options = {}) {
+L2339|  const q = String(query || '').trim();
+L2340|  if (!q) return [];
+L2341|  // Livro restrito/só local: nem o título sai pra pesquisar fonte.
+L2342|  if (!egressAllowed(options, 'network').allowed) return [];
+L2343|  const fetchFn = options.fetch || globalThis.fetch;
+L2344|  const sources = [];
+L2345|  const add = (title, url, snippet, sourceType = 'catalogo') => {
+L2346|    if (title && url && !sources.some(s => s.url === url)) sources.push({ title, url, snippet: snippet || '', sourceType, rank: sourceRank({ sourceType }), researchedAt: new Date().toISOString() });
+L2347|  };
+L2348|  const jobs = [
+L2349|    (async () => {
+L2350|      // try por idioma: pt falhando não pode impedir en de rodar.
+L2351|      for (const lang of ['pt', 'en']) {
+L2352|        try {
+L2353|          const url = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=3&format=json&origin=*`;
+L2354|          const data = await (await fetchFn(url)).json();
+L2355|          for (const item of data?.query?.search || []) add(item.title, `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(item.title.replaceAll(' ', '_'))}`, String(item.snippet || '').replace(/<[^>]+>/g, ''), 'catalogo');
+L2356|        } catch { /* idioma fora do ar: o outro continua */ }
+L2357|      }
+L2358|    })(),
+L2359|    (async () => {
+L2360|      const url = `https://www.wikidata.org/w/api.php?action=wbsearchentities&search=${encodeURIComponent(q)}&language=pt&format=json&origin=*`;
+L2361|      const data = await (await fetchFn(url)).json();
+L2362|      for (const item of (data?.search || []).slice(0, 3)) add(item.label, item.concepturi || `https://www.wikidata.org/wiki/${item.id}`, item.description || '', 'catalogo');
+L2363|    })(),
+L2364|    (async () => {
+L2365|      const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=3`;
+L2366|      const data = await (await fetchFn(url)).json();
+L2367|      for (const item of data?.docs || []) add(item.title, `https://openlibrary.org${item.key}`, [item.author_name?.join(', '), item.first_publish_year].filter(Boolean).join(' — '), 'catalogo');
+L2368|    })()
+L2369|  ];
+L2370|  jobs.push((async () => {
+L2371|    const pair = await wikipediaLanglinkTerm(q, { fetch: fetchFn });
+L2372|    if (pair) add(pair.translation, pair.url,
+L2373|      `Título canônico via langlink da Wikipedia (${pair.original} → ${pair.translation}); abaixo do livro oficial e do glossário.`, 'wikipedia');
+L2374|  })());
+L2375|  await Promise.allSettled(jobs);

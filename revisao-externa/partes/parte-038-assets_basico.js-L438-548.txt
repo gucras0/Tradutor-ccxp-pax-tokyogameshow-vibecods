@@ -1,0 +1,112 @@
+PARTE 38 | assets/basico.js | linhas 438-548
+L438|  if (resumed.parts) onStage('Continuando de onde parou…', 18, resumeLine(resumed));
+L439|  project.layoutPages = doc.layoutPages; project.pageSizes = doc.pageSizes; project.ocrPages = ocrPages;
+L440|  const totalPages = doc.pages.length;
+L441|  onStage('Traduzindo…', 18, `${totalPages} páginas · ${glossary.length} termos da carga`);
+L442|  const localFill=()=>fillMissingLocally(project,{language,onStage,signal,localTranslate:hooks.localTranslate,
+L443|    onPartDone:(pr,p)=>hooks.onPartDone?.(pr,p)});
+L444|  const offline=typeof navigator!=='undefined'&&navigator.onLine===false;
+L445|  if(spaceStation&&(!provider||offline)){
+L446|    onStage('Estação Espacial: sem rede/chave, motor local',18,'nada sai deste aparelho; o pronto fica guardado parte a parte');
+L447|    await localFill();
+L448|  } else try{ await api.automateTranslation(project, {
+L449|    provider, apiKey: cleanKey, endpoint, alternates, keyPool, model, targetLanguage: language,
+L450|    signal, concurrency, maxFixRounds: 1, sworn: !!sworn, consensus: !!consensus, pivot: !!pivot, enterprise: !!enterprise, fetchImpl: hooks.fetchImpl,
+L451|    // Pipeline por viewport: página em foco traduz primeiro (+vizinhas).
+L452|    focusPart: focusPage ? (project.parts.findIndex(p => focusPage >= p.start && focusPage <= p.end) + 1 || undefined) : undefined,
+L453|    translationCache: hooks.translationCache, onToken: livePreview(onStage, totalPages),
+L454|    onProgress: p => {
+L455|      if (p.status === 'conferida' || p.status === 'com problema') hooks.onPartDone?.(project, p);
+L456|      if (p.phase === 'auditando' || p.phase === 'sem-correcao') {
+L457|        onStage('Conferindo glossário e marcadores…', 92, 'correção local primeiro, sem gastar chave'); return;
+L458|      }
+L459|      if (p.phase === 'loop' && !p.status) {
+L460|        onStage('Corrigindo só a parte com problema…', 93, `parte ${p.part} de ${p.total}`); return;
+L461|      }
+L462|      if (p.phase === 'esperando-limite') {
+L463|        onStage('Esperando o limite da sua IA…', 18,
+L464|          `a IA pediu pausa de ~${Math.ceil(p.waitMs / 1000)}s (tentativa ${p.attempt}); nada se perdeu`);
+L465|        return;
+L466|      }
+L467|      const part = project.parts[p.part - 1];
+L468|      const pct = 18 + Math.round((p.part / p.total) * 72);
+L469|      onStage('Traduzindo…', pct,
+L470|        `Página ${part?.start ?? '?'}–${part?.end ?? '?'} de ${totalPages} · parte ${p.part} de ${p.total} · ${concurrency} em paralelo · esperando a sua IA responder`);
+L471|    }
+L472|  }); }catch(error){
+L473|    if(!spaceStation||signal?.aborted||error?.code==='aborted')throw error;
+L474|    onStage('Rede/chave falhou — Estação Espacial local',20,
+L475|      `${error?.message||error} · chaveando só as partes que faltam pro motor local; o pronto não se perde`);
+L476|    await localFill();
+L477|  }
+L478|  onStage('Colocando o texto de volta no lugar…', 94, 'Diagramando página por página');
+L479|  const pdfBytes = await api.exportPdfBook(project, { swornPageNumbers: !!sworn, diplomatic: !!diplomatic });
+L480|  onStage('Pronto!', 100, `${totalPages} páginas traduzidas para ${language}`);
+L481|  return { pdfBytes, project };
+L482|}
+L483|export async function translateManyBasic(api, { book, training, key, keys, languages, doc, glossary }, hooks = {}) {
+L484|  const { onStage = () => {}, signal } = hooks;
+L485|  const files = [], failures = [];
+L486|  for (let i = 0; i < languages.length; i++) {
+L487|    const language = languages[i];
+L488|    try {
+L489|      const { pdfBytes } = await translateBasic(api,
+L490|        { book, training, key, keys, language, doc, glossary },
+L491|        { signal, onStage: (stage, pct, detail) =>
+L492|          onStage(`${language} (${i + 1} de ${languages.length}) — ${stage}`,
+L493|            Math.round((i + pct / 100) / languages.length * 100), detail) });
+L494|      const slug = language.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'lingua';
+L495|      files.push({ name: book.name.replace(/\.pdf$/i, '') + '-' + slug + '.pdf', data: pdfBytes });
+L496|    } catch (error) {
+L497|      if (signal?.aborted) throw error;
+L498|      failures.push(`${language}: ${error?.message || error}`);
+L499|    }
+L500|  }
+L501|  if (!files.length) throw new Error('Nenhuma língua terminou. ' + failures.join(' · '));
+L502|  if (failures.length) files.push({ name: 'relatorio.txt', data: 'Não terminaram:\n' + failures.join('\n') });
+L503|  return { zipBytes: await api.createZipAsync(files), files: files.map(f => f.name), failures };
+L504|}
+L505|export async function runQueue(items = [], runOne, { signal, onItem = () => {} } = {}) {
+L506|  const outs = [], failures = [];
+L507|  for (let i = 0; i < items.length; i++) {
+L508|    if (signal?.aborted) throw new Error('Chamada cancelada.');
+L509|    onItem(items[i], i, items.length);
+L510|    try { outs.push(await runOne(items[i], i)); }
+L511|    catch (error) {
+L512|      if (signal?.aborted) { error.outs = outs; error.failures = failures; throw error; }
+L513|      failures.push(`${items[i].label || i + 1}: ${error?.message || error}`);
+L514|    }
+L515|  }
+L516|  return { outs, failures };
+L517|}
+L518|export function mergeGlossaries(lists = []) {
+L519|  const seen = new Set(), out = [], mono = [];
+L520|  for (const term of lists.flat()) {
+L521|    const k = String(term.original || '').toLowerCase();
+L522|    if (!k || seen.has(k)) continue;
+L523|    seen.add(k);
+L524|    if (term.translation) out.push(term); else if (term.definition) mono.push(term);
+L525|  }
+L526|  // Glossários monolíngues PT×EN (livro traduzido + original na carga):
+L527|  // alinha pela definição — cognatos (radical de 5 letras) e números em
+L528|  // comum, casamento mútuo único e com margem. Sem certeza, não inventa
+L529|  // par: monolíngue sem alinhamento sai (não é termo travado).
+L530|  const accent = s => /[à-ÿ]/i.test(s || '');
+L531|  const stems = s => new Set(String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+L532|    .toLowerCase().match(/[a-z]{4,}|\d+/g)?.map(w => w.slice(0, 5)) || []);
+L533|  const pt = mono.filter(t => accent(t.original + t.definition));
+L534|  const en = mono.filter(t => !accent(t.original + t.definition));
+L535|  if (pt.length && en.length) {
+L536|    const index = new Map();
+L537|    en.forEach((t, i) => { for (const w of stems(t.definition)) {
+L538|      if (!index.has(w)) index.set(w, []); index.get(w).push(i); } });
+L539|    const bestFor = t => {
+L540|      const score = new Map();
+L541|      for (const w of stems(t.definition))
+L542|        for (const i of index.get(w) || []) score.set(i, (score.get(i) || 0) + 1);
+L543|      return [...score.entries()].sort((a, b) => b[1] - a[1]);
+L544|    };
+L545|    const claimed = new Set();
+L546|    for (const t of pt) {
+L547|      const ranked = bestFor(t);
+L548|      if (!ranked.length || ranked[0][1] < 3) continue;

@@ -1,0 +1,97 @@
+PARTE 25 | assets/api.js | linhas 2005-2100
+L2005|// = partes com problema numa rodada; máximas = rodadas do teto. A
+L2006|// correção local (rodada 0) é grátis e não entra.
+L2007|export function estimateLoopCost(project = {}, options = {}) {
+L2008|  const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 2));
+L2009|  const failing = (project.parts || []).map((part, index) => ({ part, index,
+L2010|    issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : [] }))
+L2011|    .filter(item => item.issues.length);
+L2012|  const fixer = options;
+L2013|  const perCall = failing.map(item => estimateCallCost({
+L2014|    prompt: buildFixPrompt(item.part, item.issues, project.glossary || [], options),
+L2015|    provider: fixer.provider || '', model: fixer.model || '', prices: options.prices || null }));
+L2016|  const sum = (list, pick) => list.reduce((acc, item) => acc + pick(item), 0);
+L2017|  const tokens = {
+L2018|    min: sum(perCall, c => c.tokens.total.min),
+L2019|    approx: sum(perCall, c => c.tokens.total.approx),
+L2020|    max: sum(perCall, c => c.tokens.total.max) * Math.max(1, maxRounds)
+L2021|  };
+L2022|  const known = perCall.length > 0 && perCall.every(c => c.price.known);
+L2023|  return {
+L2024|    calls: { min: failing.length ? failing.length : 0, max: failing.length * maxRounds },
+L2025|    failingParts: failing.length, maxRounds, tokens,
+L2026|    price: { known, asOf: perCall[0]?.price.asOf || PRICE_TABLE_AS_OF },
+L2027|    costRange: known ? { min: sum(perCall, c => c.costRange.min),
+L2028|      max: sum(perCall, c => c.costRange.max) * Math.max(1, maxRounds),
+L2029|      currency: perCall[0].costRange.currency } : null,
+L2030|    note: known ? 'faixa estimada do loop; preço datado pode ter mudado'
+L2031|      : 'preço desconhecido nesta tabela: só a faixa de tokens/chamadas é estimada'
+L2032|  };
+L2033|}
+L2034|
+L2035|export async function verifyFixLoop(project, options = {}) {
+L2036|  const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 2));
+L2037|  const rounds = [];
+L2038|  let aiCalls = 0;
+L2039|  const auditParts = () => (project.parts || []).map((part, index) => ({
+L2040|    index, issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : []
+L2041|  }));
+L2042|  const totalIssues = list => list.reduce((sum, item) => sum + item.issues.length, 0);
+L2043|  options.onProgress?.({ phase: 'auditando', round: 0, part: 0, total: (project.parts || []).length });
+L2044|  // Rodada 0: correção local e grátis antes de gastar qualquer chave.
+L2045|  uniformizeProject(project);
+L2046|  finalConcordanceCheck(project);
+L2047|  let current = auditParts();
+L2048|  rounds.push({ round: 0, phase: 'local', issues: totalIssues(current), aiCalls: 0 });
+L2049|  for (let round = 1; round <= maxRounds; round++) {
+L2050|    const failing = current.filter(item => item.issues.length);
+L2051|    if (!failing.length) { options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: 0 }); break; }
+L2052|    // Pipeline: correção séria prefere auditor (Granite) ou juiz
+L2053|    // (reasoning) do pool; sem eles, a mesma IA que traduziu corrige.
+L2054|    const poolFixer = (options.keyPool || []).filter(e => e?.provider)
+L2055|      .sort((a, b) => ({ auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(a)]
+L2056|        - { auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(b)]))[0];
+L2057|    const fixer = poolFixer && ['auditor', 'juiz'].includes(pipelineRole(poolFixer))
+L2058|      ? { ...options, ...poolFixer } : options;
+L2059|    if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) break;
+L2060|    // Soberania: livro restrito/só local não vai pra IA online nem
+L2061|    // na correção. IA local (sem chave, localhost) continua valendo.
+L2062|    const fixerLocal = !!AI_PROVIDERS[fixer.provider]?.noKey || /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(fixer.endpoint || '');
+L2063|    if (!egressAllowed(project, fixerLocal ? 'local' : 'network').allowed) {
+L2064|      rounds.push({ round, phase: 'soberania', issues: totalIssues(current), aiCalls: 0, blocked: true });
+L2065|      break;
+L2066|    }
+L2067|    // Só problema real gasta chamada: marcador faltando, termo
+L2068|    // proibido/obrigatório, tradução curta, número perdido. Fuzzy,
+L2069|    // resíduo e concordância já passaram pela correção local grátis
+L2070|    // (rodada 0) e ficam no relatório — não chamam a IA de novo.
+L2071|    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Números do original/.test(i));
+L2072|    const toFix = failing.filter(serious);
+L2073|    if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
+L2074|    let improved = 0, abortErr = null, fixCursor = 0;
+L2075|    const fixWorker = async () => {
+L2076|     while (!abortErr && fixCursor < toFix.length) {
+L2077|      const item = toFix[fixCursor++];
+L2078|      const part = project.parts[item.index];
+L2079|      options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length });
+L2080|      const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
+L2081|      let fixed = '';
+L2082|      try { fixed = await translateWithProvider(providerCallOptions(options, fixer, prompt)); aiCalls++; }
+L2083|      catch (err) { aiCalls++; if (err?.code === 'aborted') { abortErr = err; break; } continue; }
+L2084|      fixed = unmaskLatex(fixed, part.source || '');
+L2085|      if (!fixed.trim()) continue;
+L2086|      const candidate = { ...part, translation: fixed };
+L2087|      const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues;
+L2088|      if (candidateIssues.length < item.issues.length) {
+L2089|        part.translation = fixed;
+L2090|        improved++;
+L2091|        options.onProgress?.({ part: item.index + 1, total: project.parts.length, status: 'conferida', phase: 'loop' });
+L2092|      }
+L2093|     }
+L2094|    };
+L2095|    await Promise.all(Array.from({ length: Math.min(4, toFix.length) }, fixWorker));
+L2096|    if (abortErr) throw abortErr; // parar é parar: nada novo começa
+L2097|    uniformizeProject(project);
+L2098|    finalConcordanceCheck(project);
+L2099|    current = auditParts();
+L2100|    rounds.push({ round, phase: 'ia', issues: totalIssues(current), aiCalls, improved });

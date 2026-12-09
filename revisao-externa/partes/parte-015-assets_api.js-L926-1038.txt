@@ -1,0 +1,114 @@
+PARTE 15 | assets/api.js | linhas 926-1038
+L926|// (args[1][0] = Float32Array com códigos DrawOPS intercalados) também.
+L927|export function constructPathBox(args, matrix, OPS = {}) {
+L928|  const points = [];
+L929|  const add = (x, y) => { if (Number.isFinite(x) && Number.isFinite(y)) points.push([x, y]); };
+L930|  const minMax = args?.[2];
+L931|  if (minMax?.length >= 4 && [...minMax.slice(0, 4)].every(Number.isFinite)) {
+L932|    add(minMax[0], minMax[1]); add(minMax[2], minMax[3]);
+L933|  } else if (Array.isArray(args?.[0]) && args[1] && typeof args[1][0] === 'number') {
+L934|    const coords = args[1]; let k = 0;
+L935|    const take = n => { const v = coords.slice(k, k + n); k += n; return v; };
+L936|    for (const op of args[0]) {
+L937|      if (op === OPS.moveTo || op === OPS.lineTo) { const [x, y] = take(2); add(x, y); }
+L938|      else if (op === OPS.curveTo) { const v = take(6); add(v[0], v[1]); add(v[2], v[3]); add(v[4], v[5]); }
+L939|      else if (op === OPS.curveTo2 || op === OPS.curveTo3) { const v = take(4); add(v[0], v[1]); add(v[2], v[3]); }
+L940|      else if (op === OPS.rectangle) { const [x, y, w, h] = take(4); add(x, y); add(x + w, y + h); }
+L941|      else if (op === OPS.closePath) { /* sem coordenadas */ }
+L942|      else break; // operação desconhecida: não chutar o resto
+L943|    }
+L944|  } else {
+L945|    // DrawOPS intercalado (pdf.js novo): 0 move, 1 linha, 2 curva
+L946|    // cúbica (6), 3 quadrática (4), 4 fecha.
+L947|    const data = args?.[1]?.[0];
+L948|    if (data?.length) for (let k = 0; k < data.length;) {
+L949|      const c = data[k++];
+L950|      if (c === 0 || c === 1) { add(data[k], data[k + 1]); k += 2; }
+L951|      else if (c === 2) { add(data[k], data[k + 1]); add(data[k + 2], data[k + 3]); add(data[k + 4], data[k + 5]); k += 6; }
+L952|      else if (c === 3) { add(data[k], data[k + 1]); add(data[k + 2], data[k + 3]); k += 4; }
+L953|      else if (c === 4) { /* fecha */ }
+L954|      else break;
+L955|    }
+L956|  }
+L957|  if (!points.length) return null;
+L958|  const xs = [], ys = [];
+L959|  for (const [x, y] of points) {
+L960|    xs.push(matrix[0] * x + matrix[2] * y + matrix[4]);
+L961|    ys.push(matrix[1] * x + matrix[3] * y + matrix[5]);
+L962|  }
+L963|  return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
+L964|}
+L965|
+L966|// page.objs.get sem timeout travava o PDF inteiro se uma imagem nunca
+L967|// resolvesse. 3s e devolve null: quem chama já pula imagem nula.
+L968|export function pageObjectWithTimeout(page, id, timeoutMs = 3000) {
+L969|  return Promise.race([
+L970|    new Promise(resolve => { try { page.objs.get(id, resolve); } catch { resolve(null); } }),
+L971|    new Promise(resolve => setTimeout(() => resolve(null), timeoutMs))
+L972|  ]);
+L973|}
+L974|
+L975|// Arte embutida: operator list + matriz de transformação corrente.
+L976|// Converte para PNG via canvas quando há DOM; sem canvas, registra e avisa.
+L977|export async function extractPageArt(pdfjsLib, page, viewport, imageCache = new Map()) {
+L978|  const ops = await page.getOperatorList();
+L979|  const { OPS } = pdfjsLib;
+L980|  const images = [], boxes = [], textColors = [];
+L981|  let matrix = [1, 0, 0, 1, 0, 0], fillColor = null, strokeColor = null, pendingPath = null;
+L982|  const stack = [];
+L983|  const multiply = (m, n) => [
+L984|    m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3],
+L985|    m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3],
+L986|    m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]
+L987|  ];
+L988|  for (let i = 0; i < ops.fnArray.length; i++) {
+L989|    const fn = ops.fnArray[i], args = ops.argsArray[i];
+L990|    if (fn === OPS.save) stack.push(matrix);
+L991|    else if (fn === OPS.restore) matrix = stack.pop() || [1, 0, 0, 1, 0, 0];
+L992|    else if (fn === OPS.transform) matrix = multiply(args, matrix);
+L993|    else if (fn === OPS.setFillRGBColor) fillColor = [...args];
+L994|    else if (fn === OPS.setStrokeRGBColor) strokeColor = [...args];
+L995|    else if (fn === OPS.constructPath) {
+L996|      pendingPath = constructPathBox(args, matrix, OPS) || pendingPath;
+L997|    }
+L998|    else if ((fn === OPS.fill || fn === OPS.stroke || fn === OPS.fillStroke || fn === OPS.closeFillStroke) && pendingPath) {
+L999|      const w = pendingPath.x1 - pendingPath.x0, h = pendingPath.y1 - pendingPath.y0;
+L1000|      // Caixa/fundo de verdade (não glifo nem linha fina de tabela isolada):
+L1001|      // linhas finas também entram — viram grade no relatório/render.
+L1002|      if (w > 24 && h > 2 && w < viewport.width * 0.98 && h < viewport.height * 0.98) {
+L1003|        boxes.push({ x: pendingPath.x0, y: viewport.height - pendingPath.y1, width: w, height: h,
+L1004|          fill: fn === OPS.stroke ? null : fillColor, stroke: fn === OPS.fill ? null : strokeColor });
+L1005|      }
+L1006|      pendingPath = null;
+L1007|    }
+L1008|    else if (fn === OPS.showText || fn === OPS.showSpacedText) {
+L1009|      // Cor exata do texto na ordem de desenho (≈ ordem dos itens).
+L1010|      // Operador só com espaço/vazio não vira item em getTextContent
+L1011|      // filtrado: pular aqui mantém textColors alinhado com items.
+L1012|      const glyphs = Array.isArray(args?.[0]) ? args[0] : [];
+L1013|      const shown = glyphs.map(g => typeof g === 'string' ? g : g?.unicode || '').join('');
+L1014|      // Glifo sem unicode conhecido não dá para julgar: conta como texto
+L1015|      // (a guarda de contagem em extractPdfDocument protege o resto).
+L1016|      const unknownGlyph = glyphs.some(g => g && typeof g === 'object' && !('unicode' in g));
+L1017|      if (shown.trim() || unknownGlyph) textColors.push(fillColor ? [...fillColor] : null);
+L1018|    }
+L1019|    else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject) {
+L1020|      // Imagem rotacionada/inclinada: lado é o comprimento do vetor da
+L1021|      // matriz, não só matrix[0]/matrix[3] (que zeram a 90°).
+L1022|      const width = Math.hypot(matrix[0], matrix[1]);
+L1023|      const height = Math.hypot(matrix[2], matrix[3]);
+L1024|      if (width < 24 || height < 24) continue;
+L1025|      const objId = fn === OPS.paintInlineImageXObject ? null : String(args[0]);
+L1026|      let encoded = objId ? imageCache.get(objId) : null;
+L1027|      if (!encoded) {
+L1028|        const image = fn === OPS.paintInlineImageXObject ? args[0]
+L1029|          : await pageObjectWithTimeout(page, args[0]);
+L1030|        encoded = image ? await imageToPngBytes(image) : null;
+L1031|        if (objId && encoded) imageCache.set(objId, encoded);
+L1032|      }
+L1033|      // Caixa pelos 4 cantos do quadrado unitário transformado.
+L1034|      const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => [
+L1035|        matrix[0] * u + matrix[2] * v + matrix[4],
+L1036|        matrix[1] * u + matrix[3] * v + matrix[5]]);
+L1037|      images.push({
+L1038|        name: String(args[0] || 'imagem'), format: encoded?.format || 'png', bytes: encoded?.bytes || null,

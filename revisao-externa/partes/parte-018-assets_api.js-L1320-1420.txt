@@ -1,0 +1,102 @@
+PARTE 18 | assets/api.js | linhas 1320-1420
+L1320|    if (parts.length === 1) return [canon(parts[0])];
+L1321|    if (new Set(seps).size === 2) { // 1.000,50 / 1,000.50: último separador é o decimal
+L1322|      const decimalAt = Math.max(token.lastIndexOf('.'), token.lastIndexOf(','));
+L1323|      return [canon(token.slice(0, decimalAt).replace(/[.,]/g, ''), token.slice(decimalAt + 1))];
+L1324|    }
+L1325|    if (parts.length > 2) return [canon(parts.join(''))]; // 1.000.000: milhar repetido
+L1326|    const [int, frac] = parts;
+L1327|    const values = [canon(int, frac)];
+L1328|    if (frac.length === 3 && int !== '0') values.push(canon(int + frac)); // 1,000 também pode ser mil
+L1329|    return values;
+L1330|  };
+L1331|  const numberTokens = text => text.match(/\d+(?:[.,]\d+)*/g) || [];
+L1332|  const translationValues = new Set(numberTokens(translation).flatMap(numberValues));
+L1333|  const missingNumbers = [...new Set(numberTokens(source)
+L1334|    .filter(number => !numberValues(number).some(value => translationValues.has(value))))];
+L1335|  if (missingNumbers.length) issues.push(`Números do original não encontrados na tradução: ${missingNumbers.slice(0, 12).join(', ')}.`);
+L1336|  // Tabela 2D: linha continua existindo mas célula some/funde — conta
+L1337|  // células por linha (pipe), sequência tem que bater.
+L1338|  const cellCounts = t => String(t).split('\n').filter(l => /^\|.*\|$/.test(l.trim()))
+L1339|    .map(l => l.trim().replace(/^\||\|$/g, '').split('|').length);
+L1340|  const srcCells = cellCounts(source), dstCells = cellCounts(translation);
+L1341|  if (srcCells.length && srcCells.join(',') !== dstCells.join(','))
+L1342|    issues.push(`Estrutura: células da tabela mudaram (${srcCells.join('/')} → ${dstCells.join('/') || 'nenhuma'}).`);
+L1343|  // LaTeX: fórmula do original tem que voltar intacta (máscara ⟦TXn⟧).
+L1344|  for (const span of maskLatex(source).spans)
+L1345|    if (!translation.includes(span)) issues.push(`Fórmula LaTeX perdida ou alterada: ${span.slice(0, 60)}`);
+L1346|  // Carimbo/selo/assinatura: marca documental não some calada.
+L1347|  const stampCount = t => (String(t).match(/\b(carimbo|selo|stamp|seal|assinatura|signature|rubrica)\b/gi) || []).length;
+L1348|  if (stampCount(source) > stampCount(translation))
+L1349|    issues.push('Carimbo/selo/assinatura do original não aparece na tradução.');
+L1350|  return issues;
+L1351|}
+L1352|
+L1353|// Resíduo em inglês só faz sentido se o alvo não é inglês — e palavra
+L1354|// que também é da língua alvo não é resíduo: 'for' é português ("se for
+L1355|// assim") e dinamarquês/norueguês/sueco, 'are' é sueco/romeno/francês,
+L1356|// 'not' é alemão (Not). Lista segura: só sai a palavra ambígua daquela
+L1357|// língua; o resto (the, and, damage…) continua conferido.
+L1358|const RESIDUE_NATIVE_WORDS = [
+L1359|  [/portugu|galego|^pt\b|^gl\b/i, ['for']],
+L1360|  [/dansk|dinamarqu|norsk|noruegu|^da\b|^no\b|^nb\b|^nn\b/i, ['for']],
+L1361|  [/svensk|sueco|^sv\b/i, ['for', 'are']],
+L1362|  [/român|romeno|romanian|^ro\b/i, ['are']],
+L1363|  [/français|francês|frances|^fr\b/i, ['are']],
+L1364|  [/deutsch|alemão|alemao|^de\b/i, ['not']],
+L1365|  [/italiano|^it\b/i, ['are']],
+L1366|];
+L1367|export function englishResidueIssues(text = '', targetLanguage = '') {
+L1368|  const target = String(typeof targetLanguage === 'object'
+L1369|    ? targetLanguage?.targetLanguage || targetLanguage?.language || '' : targetLanguage || '');
+L1370|  if (/ingl|english|^en\b|^en[-_]/i.test(target.trim())) return [];
+L1371|  const native = new Set(RESIDUE_NATIVE_WORDS
+L1372|    .filter(([pattern]) => pattern.test(target)).flatMap(([, words]) => words));
+L1373|  const words = ['the', 'and', 'with', 'from', 'this', 'that', 'when', 'your', 'you', 'are', 'for', 'not', 'damage', 'armor', 'weapon']
+L1374|    .filter(word => !native.has(word));
+L1375|  const semNota = String(text).replace(/\[N\. do T\.:[^\]]*\]/gi, ' ');
+L1376|  const found = words.filter(word => new RegExp(`\\b${word}\\b`, 'i').test(semNota));
+L1377|  return found.length ? [`Possível resíduo em inglês: ${found.join(', ')}.`] : [];
+L1378|}
+L1379|
+L1380|export function seamIssues(project = {}) {
+L1381|  const issues = [];
+L1382|  const markers = [];
+L1383|  const paragraphs = new Map();
+L1384|  // Cabeçalho/rodapé do livro se repete em todas as páginas: parágrafo
+L1385|  // presente em mais de 3 partes é mobília da página, não duplicação
+L1386|  // de costura. Conta antes, acusa só duplicado de verdade (≤3 partes).
+L1387|  const paragraphParts = new Map();
+L1388|  for (const [index, part] of (project.parts || []).entries()) {
+L1389|    for (const paragraph of new Set(String(part.translation || '').split(/\n{2,}/).map(item => item.trim()).filter(item => item.length > 80))) {
+L1390|      if (!paragraphParts.has(paragraph)) paragraphParts.set(paragraph, new Set());
+L1391|      paragraphParts.get(paragraph).add(index);
+L1392|    }
+L1393|  }
+L1394|  for (const [index, part] of (project.parts || []).entries()) {
+L1395|    const found = [...String(part.translation || '').matchAll(/<!-- página (\d+) -->/g)].map(match => Number(match[1]));
+L1396|    markers.push(...found);
+L1397|    for (let page = part.start; page <= part.end; page++) {
+L1398|      if (!found.includes(page)) issues.push(`Costura: parte ${index + 1} sem marcador da página ${page}.`);
+L1399|    }
+L1400|    for (const paragraph of String(part.translation || '').split(/\n{2,}/).map(item => item.trim()).filter(item => item.length > 80)) {
+L1401|      if (paragraphs.has(paragraph) && paragraphParts.get(paragraph).size <= 3) issues.push(`Costura: parágrafo duplicado nas partes ${paragraphs.get(paragraph) + 1} e ${index + 1}.`);
+L1402|      else paragraphs.set(paragraph, index);
+L1403|    }
+L1404|  }
+L1405|  const sorted = [...markers].sort((a, b) => a - b);
+L1406|  if (markers.some((page, index) => page !== sorted[index])) issues.push('Costura: marcadores de página fora de ordem.');
+L1407|  // Página gigante fatiada repete o marcador em partes consecutivas:
+L1408|  // duplicado só é erro se não for consecutivo.
+L1409|  const duplicates = markers.filter((page, index) => markers.indexOf(page) !== index && markers[index - 1] !== page);
+L1410|  if (duplicates.length) issues.push(`Costura: páginas duplicadas: ${[...new Set(duplicates)].join(', ')}.`);
+L1411|  return issues;
+L1412|}
+L1413|
+L1414|export function diagnosePages(pages = []) {
+L1415|  const lengths = pages.map(page => String(page || '').trim().length);
+L1416|  const empty = lengths.filter(length => length < 20).length;
+L1417|  const short = lengths.filter(length => length >= 20 && length < 300).length;
+L1418|  const dense = pages.filter(page => (String(page).match(/\|/g) || []).length >= 12 || (String(page).match(/\b\d+\b/g) || []).length >= 80).length;
+L1419|  const average = lengths.length ? Math.round(lengths.reduce((sum, length) => sum + length, 0) / lengths.length) : 0;
+L1420|  const warnings = [];

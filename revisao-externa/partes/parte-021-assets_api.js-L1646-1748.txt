@@ -1,0 +1,104 @@
+PARTE 21 | assets/api.js | linhas 1646-1748
+L1646|  if (typeof content === 'string') return content;
+L1647|  if (Array.isArray(content)) return content.map(part => typeof part === 'string' ? part : part?.text || '').join('');
+L1648|  return content?.text || '';
+L1649|}
+L1650|function truncatedError(name, reason) {
+L1651|  return providerError(`${name} cortou a resposta no limite de tamanho (${reason}). O trecho é grande demais para uma chamada: traduza em partes menores. Nada foi aceito como pronto.`, { code: 'truncated' });
+L1652|}
+L1653|
+L1654|// Streaming SSE: primeira palavra na tela em ~100ms em vez de
+L1655|// esperar a parte inteira (percepção de velocidade da propaganda é
+L1656|// isto, não mágica). Só liga com onToken; sem ele, caminho antigo
+L1657|// intacto. Extrator por família de API; evento que não é texto
+L1658|// (ping, usage, [DONE]) é ignorado, truncamento continua erro.
+L1659|export function sseDelta(kind, data) {
+L1660|  if (!data || typeof data !== 'object') return { text: '' };
+L1661|  if (kind === 'anthropic') {
+L1662|    if (data.type === 'content_block_delta') return { text: data.delta?.text || '' };
+L1663|    if (data.type === 'message_delta') return { text: '', stop: data.delta?.stop_reason || '' };
+L1664|    if (data.type === 'error') return { text: '', error: data.error?.message || 'erro no streaming' };
+L1665|    return { text: '' };
+L1666|  }
+L1667|  if (kind === 'gemini') {
+L1668|    const c = data.candidates?.[0];
+L1669|    return { text: c?.content?.parts?.map(x => x.text || '').join('') || '',
+L1670|      stop: c?.finishReason || '', blocked: data.promptFeedback?.blockReason || '' };
+L1671|  }
+L1672|  const choice = data.choices?.[0];
+L1673|  return { text: textFromContent(choice?.delta?.content), stop: choice?.finish_reason || '' };
+L1674|}
+L1675|export async function readSseStream(response, kind, onToken, signal) {
+L1676|  const reader = response.body?.getReader?.();
+L1677|  if (!reader) throw providerError('Streaming sem corpo de resposta.', { code: 'network', retryable: true });
+L1678|  const decoder = new TextDecoder();
+L1679|  let buf = '', out = '', stop = '', blocked = '';
+L1680|  const handle = line => {
+L1681|    const t = line.trim();
+L1682|    if (!t.startsWith('data:')) return;
+L1683|    const payload = t.slice(5).trim();
+L1684|    if (!payload || payload === '[DONE]') return;
+L1685|    let data; try { data = JSON.parse(payload); } catch { return; }
+L1686|    const d = sseDelta(kind, data);
+L1687|    if (d.error) throw providerError(d.error, { code: 'http' });
+L1688|    if (d.stop) stop = d.stop;
+L1689|    if (d.blocked) blocked = d.blocked;
+L1690|    if (d.text) { out += d.text; onToken?.(d.text, out); }
+L1691|  };
+L1692|  for (;;) {
+L1693|    if (signal?.aborted) { try { await reader.cancel(); } catch {} throw providerError('Chamada cancelada.', { code: 'aborted' }); }
+L1694|    const { done, value } = await reader.read();
+L1695|    if (done) break;
+L1696|    buf += decoder.decode(value, { stream: true });
+L1697|    const lines = buf.split(/\r?\n/);
+L1698|    buf = lines.pop() || '';
+L1699|    for (const line of lines) handle(line);
+L1700|  }
+L1701|  buf += decoder.decode();
+L1702|  if (buf.trim()) handle(buf);
+L1703|  return { text: out, stop, blocked };
+L1704|}
+L1705|
+L1706|export async function translateWithProvider(options = {}) {
+L1707|  // Rodízio de chaves: quem tem várias IAs cadastra todas; se a
+L1708|  // principal estoura o limite (429 depois dos retries), a mesma
+L1709|  // chamada gira pra próxima chave da lista, isolada (modelo/
+L1710|  // endpoint/Project ID da anterior nunca vão junto). Sem escola/
+L1711|  // professora: é só reserva por limite. Erro que não é limite
+L1712|  // (chave recusada, bloqueio, corte) não gira — girar gastaria à toa.
+L1713|  const reserves = [...(options.alternates || []), ...(options.alternate ? [options.alternate] : [])]
+L1714|    .filter(a => a?.provider);
+L1715|  if (reserves.length) {
+L1716|    try { return await translateWithProvider({ ...options, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // com reserva, 429 gira já, sem dormir na mesma chave
+L1717|    catch (error) {
+L1718|      if (error?.code !== 'rate-limit' && error?.code !== 'auth') throw error; // chave morta gira pra reserva uma vez, pool desliga a morta
+L1719|      options.onKeyFailure?.({ provider: options.provider, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
+L1720|      const [next, ...remaining] = reserves;
+L1721|      return translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
+L1722|        model: next.model, endpoint: next.endpoint, projectId: next.projectId,
+L1723|        alternate: undefined, alternates: remaining });
+L1724|    }
+L1725|  }
+L1726|  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 120000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry, onToken } = options;
+L1727|  const config = AI_PROVIDERS[provider];
+L1728|  if (!config) throw new Error(`IA desconhecida: ${provider}`);
+L1729|  if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
+L1730|  if (!apiKey && !config.noKey) throw new Error('Falta a chave de API da IA escolhida.');
+L1731|  const chosenModel = model || params?.model || config.defaultModel;
+L1732|  // Override da pessoa (parâmetros do professor) vence o padrão da
+L1733|  // empresa; sem override, fica o padrão de sempre.
+L1734|  const tempOverride = temperature ?? params?.temperature;
+L1735|  const maxOverride = maxTokens ?? params?.maxTokens;
+L1736|  const effTemp = Number.isFinite(Number(tempOverride)) && tempOverride != null && tempOverride !== ''
+L1737|    ? Math.min(2, Math.max(0, Number(tempOverride))) : config.temperature;
+L1738|  // Teto por empresa: maxTokens gigante (parâmetros do professor)
+L1739|  // vira 400 na API em vez de tradução. Gemini aceita até 65536 de
+L1740|  // saída; Anthropic/Watson/NVIDIA, 8192 no padrão seguro.
+L1741|  const maxCap = config.maxTokensCap || (config.api === 'gemini' ? 65536
+L1742|    : config.maxTokens || 32768);
+L1743|  const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
+L1744|    ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
+L1745|  const egress = egressMeta || { restricted, localOnly };
+L1746|  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry };
+L1747|  const fail = async (response, message) => {
+L1748|    if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true, retryAfterMs: retryAfterMs(response) });

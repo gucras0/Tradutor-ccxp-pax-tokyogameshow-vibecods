@@ -1,0 +1,148 @@
+PARTE 17 | assets/api.js | linhas 1173-1319
+L1173|  'suplemento-oficial': 90,
+L1174|  'srd-oficial': 80,
+L1175|  'glossario-oficial': 70,
+L1176|  'glossario-usuario': 60,
+L1177|  'pagina-oficial': 50,
+L1178|  'catalogo': 40,
+L1179|  'referencia-incorporada': 45,
+L1180|  'wikipedia': 30,
+L1181|  'nota': 10,
+L1182|  'ia': 0
+L1183|};
+L1184|
+L1185|export function sourceRank(term = {}) {
+L1186|  if (term.sourceType && term.sourceType in SOURCE_RANKS) return SOURCE_RANKS[term.sourceType];
+L1187|  const source = String(term.source || '').toLowerCase();
+L1188|  if (/swade|edição aventura|edicao aventura|retropunk|livro oficial/.test(source)) return 100;
+L1189|  if (/compêndio|compendio|suplemento/.test(source)) return 90;
+L1190|  if (/srd/.test(source)) return 80;
+L1191|  if (/glossário|glossario/.test(source)) return 60;
+L1192|  if (/wikipédia|wikipedia/.test(source)) return 30;
+L1193|  if (/nota/.test(source)) return 10;
+L1194|  return source ? 20 : 0;
+L1195|}
+L1196|
+L1197|export function auditGlossary(glossary = []) {
+L1198|  const terms = normalizeGlossary(glossary);
+L1199|  const issues = [];
+L1200|  const byOriginal = new Map();
+L1201|  for (const term of terms) {
+L1202|    const key = term.original.toLowerCase();
+L1203|    if (!byOriginal.has(key)) byOriginal.set(key, []);
+L1204|    byOriginal.get(key).push(term);
+L1205|    if (!term.source) issues.push(`Sem procedência: ${term.original} = ${term.translation} deve ficar provisório até achar a fonte.`);
+L1206|    if (term.forbidden.some(item => item.toLowerCase() === term.translation.toLowerCase())) {
+L1207|      issues.push(`Conflito interno: ${term.translation} está como tradução e termo proibido de ${term.original}.`);
+L1208|    }
+L1209|  }
+L1210|  for (const [original, entries] of byOriginal) {
+L1211|    const translations = [...new Set(entries.map(entry => entry.translation))];
+L1212|    if (translations.length > 1) issues.push(`Conflito de glossário: ${original} tem ${translations.join(' / ')}.`);
+L1213|  }
+L1214|  return { ok: issues.length === 0, issues, terms: terms.map(term => ({ ...term, rank: sourceRank(term) })) };
+L1215|}
+L1216|
+L1217|export function resolveGlossaryConflicts(glossary = []) {
+L1218|  const terms = normalizeGlossary(glossary);
+L1219|  const groups = new Map();
+L1220|  for (const term of terms) {
+L1221|    const key = term.original.toLowerCase();
+L1222|    if (!groups.has(key)) groups.set(key, []);
+L1223|    groups.get(key).push(term);
+L1224|  }
+L1225|  const resolved = [];
+L1226|  const recommendations = [];
+L1227|  for (const entries of groups.values()) {
+L1228|    const sorted = [...entries].sort((a, b) => sourceRank(b) - sourceRank(a));
+L1229|    const winner = sorted[0];
+L1230|    const rejected = sorted.slice(1).filter(entry => entry.translation !== winner.translation);
+L1231|    resolved.push({
+L1232|      ...winner,
+L1233|      forbidden: [...new Set([...(winner.forbidden || []), ...rejected.map(entry => entry.translation)])]
+L1234|    });
+L1235|    if (rejected.length) {
+L1236|      recommendations.push({
+L1237|        original: winner.original,
+L1238|        chosen: winner.translation,
+L1239|        rejected: rejected.map(entry => entry.translation),
+L1240|        basis: winner.source || 'fonte de maior hierarquia',
+L1241|        rank: sourceRank(winner)
+L1242|      });
+L1243|    }
+L1244|  }
+L1245|  return { glossary: resolved, recommendations };
+L1246|}
+L1247|
+L1248|function matchCase(replacement, matched) {
+L1249|  if (matched === matched.toUpperCase()) return replacement.toUpperCase();
+L1250|  if (matched[0] === matched[0]?.toUpperCase()) return replacement[0].toUpperCase() + replacement.slice(1);
+L1251|  return replacement;
+L1252|}
+L1253|
+L1254|export function findRejectedVariants(projectOrText, glossary = []) {
+L1255|  const text = typeof projectOrText === 'string'
+L1256|    ? projectOrText
+L1257|    : (projectOrText.parts || []).map(part => part.translation || '').join('\n\n');
+L1258|  const terms = normalizeGlossary(glossary.length ? glossary : projectOrText.glossary || []);
+L1259|  const findings = [];
+L1260|  for (const term of terms) {
+L1261|    for (const forbidden of term.forbidden) {
+L1262|      let outside = text;
+L1263|      if (containsTerm(term.translation, forbidden)) {
+L1264|        outside = text.replace(termPattern(term.translation, 'giu'), ' ');
+L1265|      }
+L1266|      const count = countTerm(outside, forbidden);
+L1267|      if (count) findings.push({ original: term.original, forbidden, replacement: term.translation, count });
+L1268|    }
+L1269|  }
+L1270|  return findings;
+L1271|}
+L1272|
+L1273|export function uniformizeProject(project) {
+L1274|  const resolved = resolveGlossaryConflicts(project.glossary || []);
+L1275|  project.glossary = resolved.glossary;
+L1276|  let substitutions = 0;
+L1277|  for (const part of project.parts || []) {
+L1278|    let text = part.translation || '';
+L1279|    for (const term of project.glossary) {
+L1280|      for (const forbidden of term.forbidden) {
+L1281|        text = replaceForbidden(text, forbidden, term.translation, () => substitutions++);
+L1282|      }
+L1283|    }
+L1284|    part.translation = text;
+L1285|    const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '', sworn: !!project.sworn });
+L1286|    part.report = qa.report;
+L1287|    part.status = qa.ok ? 'conferida' : 'com problema';
+L1288|  }
+L1289|  return { substitutions, recommendations: resolved.recommendations, remaining: findRejectedVariants(project) };
+L1290|}
+L1291|
+L1292|function countMatches(text, pattern) {
+L1293|  return (String(text || '').match(pattern) || []).length;
+L1294|}
+L1295|
+L1296|export function structureIssues(part = {}) {
+L1297|  const issues = [];
+L1298|  const source = String(part.source || '');
+L1299|  const translation = String(part.translation || '');
+L1300|  const checks = [
+L1301|    ['títulos', /^#{1,6}\s/gm],
+L1302|    ['itens de lista', /^\s*[-*]\s/gm],
+L1303|    ['linhas de tabela', /^\|.*\|$/gm],
+L1304|    ['dados', /\b\d*d\d+(?:[+-]\d+)?\b/gi]
+L1305|  ];
+L1306|  for (const [label, pattern] of checks) {
+L1307|    const before = countMatches(source, pattern);
+L1308|    const after = countMatches(translation, pattern);
+L1309|    if (before && after < before) issues.push(`Estrutura: ${label} caíram de ${before} para ${after}.`);
+L1310|  }
+L1311|  // Separador muda com o locale: 2.5 = 2,5 e 1,000 = 1.000 não são
+L1312|  // número sumido. Cada token vira o conjunto de valores que ele pode
+L1313|  // valer (1,000 é mil em inglês e 1,000=1 em português: ambíguo de
+L1314|  // verdade, a conferência não acusa o que não dá para saber); número
+L1315|  // realmente diferente (2,5 contra 2,6) continua acusado.
+L1316|  const numberValues = token => {
+L1317|    const canon = (int, frac = '') => `${int.replace(/^0+(?=\d)/, '')}${frac.replace(/0+$/, '') ? '.' + frac.replace(/0+$/, '') : ''}`;
+L1318|    const parts = token.split(/[.,]/);
+L1319|    const seps = token.match(/[.,]/g) || [];

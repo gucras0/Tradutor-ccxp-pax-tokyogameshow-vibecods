@@ -1,0 +1,102 @@
+PARTE 42 | assets/basico.js | linhas 879-979
+L879|      if($('consenso'))$('consenso').checked = form.consensus;
+L880|      if($('pivo'))$('pivo').checked = form.pivot;
+L881|      if($('enterprise'))$('enterprise').checked = form.enterprise;
+L882|      form.chosenCodes.forEach(c => chosenCodes.add(c));
+L883|      if (form.many) {
+L884|        $('varias').checked = true; $('multi').hidden = false; $('lingua').disabled = true;
+L885|        loadCatalog();
+L886|      }
+L887|      paintBooks(); paintTraining(); paintGuardado(snap); updateEstimate(); refresh(); paintRetomar();
+L888|      if (form.stage) { $('progresso').className = 'bolha on';
+L889|        $('etapa').textContent = form.stage; $('detalhe').textContent = form.detail;
+L890|        $('barra').value = form.pct; }
+L891|      if (form.scrollY) requestAnimationFrame(() => scrollTo(0, form.scrollY));
+L892|      if (bookFiles.length)
+L893|        say(snap.done.length || savedParts.size || form.stage
+L894|          ? `Voltei onde você estava: “${bookFiles[0].name}”${form.stage ? ' — ' + form.stage : ''} Aperta Traduzir que continuo dali, sem regastar.`
+L895|          : `Restaurei seu documento “${bookFiles[0].name}”. Confere a língua e aperta Traduzir.`);
+L896|      for (const book of bookFiles) {
+L897|        const kind = detectKind(book.name);
+L898|        try {
+L899|          if (kind === 'livro') await extractBookOnce(book);
+L900|          else if (kind === 'legenda' || kind === 'texto') charsByFile.set(book, (await book.text()).length);
+L901|        } catch {}
+L902|        updateEstimate();
+L903|      }
+L904|    } catch (e) { say('Não consegui restaurar o guardado: ' + (e?.message || e) + '. Adiciona o arquivo de novo.'); }
+L905|  })();
+L906|  const extraKeyRows = [];
+L907|  const allKeyRaws = () => [$('chave').value, ...extraKeyRows.map(r => r.input.value)];
+L908|  const say = text => { $('assistente').textContent = text; };
+L909|  const refresh = () => { const n=allKeyRaws().filter(k=>k.trim()).length; const c=$('chave-conta'); if(c) c.textContent=n?`(${n} ativa${n>1?'s':''})`:'(nenhuma — modo local/offline se ligado no Avançado)'; say(nextStep({
+L910|    hasBook: bookFiles.length > 0, hasKey: !!(allKeyRaws().some(k => k.trim())) })); };
+L911|  let catalog = null; const chosenCodes = new Set();
+L912|  const chosenLanguages = () => $('varias').checked
+L913|    ? (catalog || []).filter(l => chosenCodes.has(l.code)).map(l => `${l.ptName} (${l.code})`)
+L914|    : [$('lingua').value];
+L915|  const renderCatalog = () => {
+L916|    if (!catalog) return;
+L917|    const q = $('busca-lingua').value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+L918|    const found = catalog.filter(l => !q || (l.ptName + ' ' + l.name + ' ' + (l.enName || '') + ' ' + l.code)
+L919|      .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().includes(q));
+L920|    const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+L921|    $('multi-lista').innerHTML = found.slice(0, 80).map(l =>
+L922|      `<label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" class="multi-lang" value="${escHtml(l.code)}" ${chosenCodes.has(l.code) ? 'checked' : ''} style="width:24px;height:24px"> ${escHtml(l.ptName)} <small>(${escHtml(l.code)})</small></label>`).join('')
+L923|      + (found.length > 80 ? `<p>…e mais ${found.length - 80}. Busca pra achar a sua.</p>` : '');
+L924|  };
+L925|  const loadCatalog = async () => {
+L926|    if (catalog) return;
+L927|    const mod = await import('./multilingue.js?v=1.1.26');
+L928|    catalog = mod.WORLD_LANGUAGES;
+L929|    renderCatalog(); updateEstimate();
+L930|  };
+L931|  $('busca-lingua').addEventListener('input', renderCatalog);
+L932|  $('marcar-todas').addEventListener('click', async () => {
+L933|    await loadCatalog();
+L934|    catalog.forEach(l => chosenCodes.add(l.code));
+L935|    renderCatalog(); updateEstimate(); saveSoon();
+L936|    say(`Marquei as ${catalog.length} línguas. É o livro ${catalog.length} vezes — confere a estimativa antes de apertar Traduzir.`);
+L937|  });
+L938|  $('marcar-nenhuma').addEventListener('click', () => {
+L939|    chosenCodes.clear(); renderCatalog(); updateEstimate(); saveSoon();
+L940|  });
+L941|  $('multi-lista').addEventListener('change', e => {
+L942|    if (!e.target.classList.contains('multi-lang')) return;
+L943|    e.target.checked ? chosenCodes.add(e.target.value) : chosenCodes.delete(e.target.value);
+L944|    updateEstimate(); saveSoon();
+L945|  });
+L946|  const updateEstimate = () => {
+L947|    const langs = chosenLanguages();
+L948|    if (!bookFiles.length) { $('estimativa').textContent = 'Adicione o arquivo para ver quanto gasta.'; $('estimativa-linhas').textContent = ''; return; }
+L949|    if (!langs.length) { $('estimativa').textContent = 'Marque pelo menos uma língua para ver a estimativa.'; return; }
+L950|    const files = bookFiles.map(f => ({ name: f.name, chars: charsByFile.get(f) || 0 }));
+L951|    const keys = collectKeys(allKeyRaws(), { fast: $('rapido').checked });
+L952|    const b = estimateBreakdown(files, langs.length, keys);
+L953|    $('estimativa').textContent = b.total[1]
+L954|      ? `Estimativa antes de gastar: ${faixa(b.total)} no total · tempo ~${formatTime(b.time[0])}–${formatTime(b.time[1])}. ` +
+L955|        (b.price.known ? `Preço estimado: ${formatMoney(b.price.cost.min, b.price.cost.currency)}–${formatMoney(b.price.cost.max, b.price.cost.currency)} (tabela de 09/12/2026).`
+L956|          : 'Preço: desconhecido para essa chave/modelo (tabela de 09/12/2026).')
+L957|      : 'Estimativa depois de ler o arquivo (mangá: depois do OCR dos balões).';
+L958|    $('estimativa-linhas').textContent = estimateLines(files, langs.length, keys).join('\n');
+L959|  };
+L960|  $('lingua').addEventListener('change', () => { updateEstimate(); saveSoon(); });
+L961|  $('rapido').addEventListener('change', () => { updateEstimate(); saveSoon(); });
+L962|  $('juramentado').addEventListener('change', saveSoon);
+L963|  document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
+L964|    if (e.target.open) import('./p2p.js?v=1.1.26').then(m =>
+L965|      m.initP2pUi(document.getElementById('p2p-ui'),
+L966|        { getShareText: () => JSON.stringify(savedGlossary || [], null, 2) })).catch(() => {});
+L967|  });
+L968|  $('diplomatico').addEventListener('change', saveSoon);
+L969|  $('ocr-local').addEventListener('change', saveSoon);
+L970|  $('estacao-espacial')?.addEventListener('change', saveSoon);
+L971|  $('consenso')?.addEventListener('change', saveSoon);
+L972|  $('pivo')?.addEventListener('change', saveSoon);
+L973|  $('enterprise')?.addEventListener('change', saveSoon);
+L974|  $('varias').addEventListener('change', () => {
+L975|    $('multi').hidden = !$('varias').checked;
+L976|    $('lingua').disabled = $('varias').checked;
+L977|    if ($('varias').checked) loadCatalog();
+L978|    updateEstimate(); saveSoon();
+L979|  });

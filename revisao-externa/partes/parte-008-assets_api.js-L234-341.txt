@@ -1,0 +1,109 @@
+PARTE 8 | assets/api.js | linhas 234-341
+L234|export const REFERENCE_GLOSSARY_SOURCE = 'referência incorporada 09/12/2026 (ucraniano trabalhista/Tito-Iugoslávia) — conferir fonte oficial; livro oficial e glossário do usuário vencem';
+L235|const refTerm = (original, translation, forbidden = []) => ({ original, translation, forbidden,
+L236|  source: REFERENCE_GLOSSARY_SOURCE, gender: '', sourceType: 'referencia-incorporada' });
+L237|export const UKRAINIAN_LABOR_GLOSSARY = [
+L238|  refTerm('трудовий договір', 'contrato de trabalho', ['contrato laboral']),
+L239|  refTerm('колективний договір', 'convenção coletiva de trabalho'),
+L240|  refTerm('Кодекс законів про працю', 'Código de Leis do Trabalho', ['Código Trabalhista']),
+L241|  refTerm('працівник', 'trabalhador'),
+L242|  refTerm('роботодавець', 'empregador', ['patrão']),
+L243|  refTerm('заробітна плата', 'salário'),
+L244|  refTerm('мінімальна заробітна плата', 'salário mínimo'),
+L245|  refTerm('прожитковий мінімум', 'mínimo de subsistência'),
+L246|  refTerm('робочий час', 'jornada de trabalho'),
+L247|  refTerm('понаднормова робота', 'trabalho extraordinário (hora extra)'),
+L248|  refTerm('відпустка', 'férias'),
+L249|  refTerm('лікарняний', 'licença médica (atestado)'),
+L250|  refTerm('декретна відпустка', 'licença-maternidade'),
+L251|  refTerm('профспілка', 'sindicato'),
+L252|  refTerm('страйк', 'greve'),
+L253|  refTerm('звільнення', 'demissão'),
+L254|  refTerm('скорочення', 'redução de quadro'),
+L255|  refTerm('вихідна допомога', 'indenização rescisória'),
+L256|  refTerm('випробувальний термін', 'período de experiência'),
+L257|  refTerm('трудова книжка', 'livro de trabalho (carteira de trabalho)'),
+L258|  refTerm('трудовий стаж', 'tempo de serviço'),
+L259|  refTerm('охорона праці', 'segurança e saúde no trabalho'),
+L260|  refTerm('трудовий спір', 'conflito trabalhista'),
+L261|  refTerm('комісія по трудових спорах', 'comissão de conflitos trabalhistas'),
+L262|  refTerm('дисциплінарне стягнення', 'sanção disciplinar'),
+L263|  refTerm('матеріальна відповідальність', 'responsabilidade material'),
+L264|  refTerm('соціальне страхування', 'seguro social'),
+L265|  refTerm('єдиний соціальний внесок', 'contribuição social única'),
+L266|  refTerm('пенсія', 'aposentadoria (pensão)'),
+L267|  refTerm('безробіття', 'desemprego'),
+L268|  refTerm('центр зайнятості', 'centro de emprego'),
+L269|  refTerm('сумісництво', 'acúmulo de vínculos (segundo emprego)'),
+L270|  refTerm('дистанційна робота', 'trabalho remoto'),
+L271|  // Tito / Iugoslávia: nome e conceito histórico não se domesticam.
+L272|  refTerm('Тіто', 'Tito'),
+L273|  refTerm('Югославія', 'Iugoslávia', ['Jugoslávia']),
+L274|  refTerm('СФРЮ', 'República Socialista Federativa da Iugoslávia (RSFI)'),
+L275|  refTerm('самоврядування', 'autogestão'),
+L276|  refTerm('робітниче самоврядування', 'autogestão operária'),
+L277|  refTerm('суспільна власність', 'propriedade social'),
+L278|  refTerm('робітнича рада', 'conselho de trabalhadores'),
+L279|  refTerm('самоврядний соціалізм', 'socialismo autogestionário'),
+L280|  refTerm('Рух неприєднання', 'Movimento dos Não-Alinhados'),
+L281|  refTerm('неприєднання', 'não-alinhamento')
+L282|];
+L283|// Relevante = presente no trecho (flexão ucraniana: radical da 1ª
+L284|// palavra casa, ex. трудового/працівника) e destino português.
+L285|export function ukrainianLaborTerms(text = '', targetLanguage = 'português brasileiro') {
+L286|  if (!/portug|pt\b|brasil/i.test(String(targetLanguage || ''))) return [];
+L287|  const src = String(text || '').normalize('NFC').toLowerCase();
+L288|  if (!/[\u0400-\u04FF]/.test(src)) return [];
+L289|  return UKRAINIAN_LABOR_GLOSSARY.filter(term => {
+L290|    if (containsTerm(text, term.original)) return true;
+L291|    // Todas as palavras pelo radical: só a 1ª casava трудова книжка/
+L292|    // трудовий спір em qualquer "трудового" — falso positivo.
+L293|    return term.original.toLowerCase().split(/\s+/)
+L294|      .every(w => src.includes(w.slice(0, Math.min(5, w.length))));
+L295|  });
+L296|}
+L297|
+L298|export const PART_MAX_PAGES = 8;
+L299|// Página única maior que o orçamento (certidão densa, texto sem
+L300|// páginas): fatia por sentença (Intl.Segmenter, entende língua sem
+L301|// espaço) sem cortar palavra; sentença gigante cai p/ grafema.
+L302|export function splitOversizeText(text = '', budget = PART_CHAR_BUDGET) {
+L303|  const clean = String(text || '').normalize('NFC');
+L304|  if (weightedChars(clean) <= budget) return [clean];
+L305|  let units;
+L306|  try { units = [...new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(clean)].map(x => x.segment); }
+L307|  catch { units = clean.split(/(?<=\n)/); }
+L308|  const chunks = []; let cur = '';
+L309|  const push = () => { if (cur) chunks.push(cur); cur = ''; };
+L310|  for (const unit of units) {
+L311|    if (weightedChars(unit) > budget) {
+L312|      push();
+L313|      let piece = '';
+L314|      for (const g of graphemes(unit)) {
+L315|        if (piece && weightedChars(piece + g) > budget) { chunks.push(piece); piece = ''; }
+L316|        piece += g;
+L317|      }
+L318|      cur = piece; continue;
+L319|    }
+L320|    if (cur && weightedChars(cur + unit) > budget) push();
+L321|    cur += unit;
+L322|  }
+L323|  push();
+L324|  return chunks.length ? chunks : [clean];
+L325|}
+L326|export function makeParts(pages = [], pagesPerPart) {
+L327|  if (!Array.isArray(pages)) throw new TypeError('pages deve ser uma lista de textos, um por página.');
+L328|  const groups = [];
+L329|  if (pagesPerPart != null) {
+L330|    const per = Math.max(1, Number(pagesPerPart) || 5);
+L331|    for (let i = 0; i < pages.length; i += per) groups.push([i, pages.slice(i, i + per)]);
+L332|  } else {
+L333|    // Unidade = página, ou fatia de página gigante (mesma página,
+L334|    // marcador repetido; costura aceita duplicado consecutivo).
+L335|    const units = pages.flatMap((page, i) =>
+L336|      splitOversizeText(page).map(text => ({ page: i, text })));
+L337|    let group = [], chars = 0;
+L338|    for (const unit of units) {
+L339|      const len = weightedChars(unit.text);
+L340|      const span = group.length ? unit.page - group[0].page + 1 : 1;
+L341|      if (group.length && (chars + len > PART_CHAR_BUDGET || span > PART_MAX_PAGES)) {

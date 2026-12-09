@@ -1,0 +1,125 @@
+PARTE 6 | assets/api.js | linhas 1-124
+L1|// Tradutor de Livros RPG — API pública v1
+L2|// Uso em qualquer software web:
+L3|// import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
+L4|
+L5|import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.26';
+L6|import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.26';
+L7|import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.26';
+L8|import { exportDocument } from './exportar.js?v=1.1.26';
+L9|import { splitChapters } from './audiolivro.js?v=1.1.26';
+L10|import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.26';
+L11|export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
+L12|import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.26';
+L13|import { srdSearchLinks } from './srd.js?v=1.1.26';
+L14|import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.26';
+L15|export { applyConcordance, concordanceIssues, correctionsReport };
+L16|export { AI_PROVIDERS };
+L17|export { splitChapters };
+L18|export { createZip, createZipAsync };
+L19|export const API_VERSION = '1.7.0';
+L20|export const API_NAME = 'tradutor-livros-rpg';
+L21|
+L22|// Termo de glossário casa como palavra/frase inteira, nunca pedaço de
+L23|// outra palavra: "arma" proibido não pode tocar "armadura", e "Espada"
+L24|// proibido não pode duplicar dentro da tradução certa "Espada Longa".
+L25|// \b do JavaScript só conhece ASCII, então a fronteira é Unicode
+L26|// (letra/número/_ dos dois lados), aplicada só na ponta que é palavra.
+L27|function escapeRegExp(text) {
+L28|  return String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+L29|}
+L30|const WORD_CHAR = /[\p{L}\p{N}_\uE000-\uF8FF]/u;
+L31|// Grafema de verdade (Intl.Segmenter): marca combinante, clique IPA
+L32|// com diacrítico e ZWJ não partem no meio. Fallback: codepoints.
+L33|export function graphemes(text = '') {
+L34|  const s = String(text || '');
+L35|  try {
+L36|    return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)]
+L37|      .map(x => x.segment);
+L38|  } catch { return [...s]; }
+L39|}
+L40|// Conlang caixa-sensível (Klingon: Q ≠ q, tlhIngan) e PUA (pIqaD):
+L41|// dobrar caixa funde fonema distinto. Termo com maiúscula interna ou
+L42|// PUA casa exato; termo comum segue insensível (início de frase).
+L43|export function isCaseSensitiveTerm(term = '') {
+L44|  const t = String(term || '');
+L45|  return /[\uE000-\uF8FF]/.test(t) || /[a-zà-ÿ][A-ZÀ-Þ]|[A-ZÀ-Þ][a-zà-ÿ]+[A-ZÀ-Þ]/.test(t)
+L46|    || /^[A-Z][a-z]+['ʼ]/.test(t);
+L47|}
+L48|export function termPattern(term, flags = 'iu') {
+L49|  const text = String(term || '').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'").trim();
+L50|  const body = escapeRegExp(text).replace(/\s+/g, '\\s+');
+L51|  const before = text && WORD_CHAR.test(text[0]) ? '(?<![\\p{L}\\p{N}_\\uE000-\\uF8FF])' : '';
+L52|  const after = text && WORD_CHAR.test(text[text.length - 1]) ? '(?![\\p{L}\\p{N}_\\uE000-\\uF8FF])' : '';
+L53|  const useFlags = isCaseSensitiveTerm(text) ? flags.replace('i', '') : flags;
+L54|  return new RegExp(`${before}${body}${after}`, useFlags.includes('u') ? useFlags : useFlags + 'u');
+L55|}
+L56|export function containsTerm(text, term) {
+L57|  return !!String(term || '').trim() && termPattern(term).test(String(text || '').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'"));
+L58|}
+L59|function countTerm(text, term) {
+L60|  if (!String(term || '').trim()) return 0;
+L61|  return (String(text || '').match(termPattern(term, 'giu')) || []).length;
+L62|}
+L63|// Substitui o proibido só fora das ocorrências da tradução certa:
+L64|// se a tradução certa contém o proibido ("Espada" em "Espada Longa"),
+L65|// aquela ocorrência fica intacta e não vira "Espada Longa Longa".
+L66|function replaceForbidden(text, forbidden, replacement, onReplace) {
+L67|  if (!forbidden || forbidden.toLowerCase() === replacement.toLowerCase()) return text;
+L68|  const replaceIn = chunk => chunk.replace(termPattern(forbidden, 'giu'), matched => {
+L69|    onReplace?.();
+L70|    return matchCase(replacement, matched);
+L71|  });
+L72|  if (!containsTerm(replacement, forbidden)) return replaceIn(text);
+L73|  let out = '', last = 0;
+L74|  for (const match of text.matchAll(termPattern(replacement, 'giu'))) {
+L75|    out += replaceIn(text.slice(last, match.index)) + match[0];
+L76|    last = match.index + match[0].length;
+L77|  }
+L78|  return out + replaceIn(text.slice(last));
+L79|}
+L80|
+L81|// Linha delimitada com aspas de verdade (CSV): vírgula dentro de
+L82|// "tradução, com vírgula" não quebra a coluna. Barra escapada \| em
+L83|// tabela Markdown e \, em CSV também valem.
+L84|function parseDelimitedLine(line, delimiter) {
+L85|  const cols = [];
+L86|  let current = '', quoted = false;
+L87|  for (let i = 0; i < line.length; i++) {
+L88|    const ch = line[i];
+L89|    if (quoted) {
+L90|      if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
+L91|      else if (ch === '"') quoted = false;
+L92|      else current += ch;
+L93|    } else if (ch === '"' && !current.trim()) { quoted = true; current = ''; }
+L94|    else if (ch === '\\' && line[i + 1] === delimiter) { current += delimiter; i++; }
+L95|    else if (ch === delimiter) { cols.push(current.trim()); current = ''; }
+L96|    else current += ch;
+L97|  }
+L98|  cols.push(current.trim());
+L99|  return cols;
+L100|}
+L101|
+L102|export function parseGlossary(text = '') {
+L103|  return String(text)
+L104|    .split(/\r?\n/)
+L105|    .map(line => line.trim())
+L106|    .filter(Boolean)
+L107|    .filter(line => !/^\|?[\s:|-]+\|?$/.test(line)) // separador de tabela Markdown
+L108|    .map(line => {
+L109|      // Delimitador pela cara da linha: tab, tabela Markdown/pipe,
+L110|      // ponto e vírgula (Excel brasileiro) ou vírgula CSV com aspas.
+L111|      // Pipe e tab preservam vírgula dentro da tradução sem aspas.
+L112|      // O primeiro delimitador fora de aspas manda: em CSV de vírgula
+L113|      // o ';' da lista de proibidos vem depois; no Excel brasileiro
+L114|      // o ';' vem antes da vírgula que mora dentro da tradução.
+L115|      let delimiter = ',', quoted = false;
+L116|      for (let i = 0; i < line.length; i++) {
+L117|        const ch = line[i];
+L118|        if (ch === '"') quoted = !quoted;
+L119|        else if (!quoted && ch === '\\') i++;
+L120|        else if (!quoted && ['\t', '|', ';', ','].includes(ch)) { delimiter = ch; break; }
+L121|      }
+L122|      let cols = parseDelimitedLine(line.replace(/^\||\|$/g, ''), delimiter);
+L123|      // Sem aspas e com colunas sobrando, o excedente é da tradução
+L124|      // (vírgula no meio dela): as 4 últimas são proibido/fonte/gênero/tipo.

@@ -1,0 +1,113 @@
+PARTE 20 | assets/api.js | linhas 1534-1645
+L1534|  // Professora sem chave (local/keyless) também é professora: basta
+L1535|  // declarar o provider. Exigir apiKey fazia ela cair calada na
+L1536|  // config da aluna (modelo/endpoint/chave alheios).
+L1537|  const own = override && override.provider ? override : base;
+L1538|  // Parâmetros do professor (upload) valem de verdade: model,
+L1539|  // temperature e maxTokens podem vir no topo ou dentro de params.
+L1540|  // Os da aluna nunca vazam pra professora (temperature/maxTokens
+L1541|  // saem de `call` acima e só voltam se forem da própria chamada).
+L1542|  const ownParams = own?.params && typeof own.params === 'object' ? own.params : {};
+L1543|  return {
+L1544|    ...call,
+L1545|    restricted: base?.restricted, localOnly: base?.localOnly, egressMeta: base?.egressMeta,
+L1546|    provider: own?.provider,
+L1547|    apiKey: own?.apiKey,
+L1548|    model: own?.model || ownParams.model,
+L1549|    endpoint: own?.endpoint,
+L1550|    projectId: own?.projectId,
+L1551|    // Lista de chaves de reserva só acompanha a chamada principal;
+L1552|    // professora/outra IA não herda as chaves da aluna.
+L1553|    alternates: own === base ? alternates : own?.alternates,
+L1554|    temperature: own?.temperature ?? ownParams.temperature,
+L1555|    maxTokens: own?.maxTokens ?? ownParams.maxTokens,
+L1556|    prompt
+L1557|  };
+L1558|}
+L1559|
+L1560|const sleepDefault = ms => new Promise(resolve => setTimeout(resolve, ms));
+L1561|// Espera de retry que para na hora quando a pessoa aperta Parar:
+L1562|// sem isso, o 429 dormia até 30s e o botão parecia não funcionar.
+L1563|function abortableSleep(ms, signal, sleepImpl = sleepDefault) {
+L1564|  if (signal?.aborted) return Promise.reject(providerError('Chamada cancelada.', { code: 'aborted' }));
+L1565|  if (!signal?.addEventListener) return sleepImpl(ms);
+L1566|  return Promise.race([sleepImpl(ms), new Promise((_, reject) =>
+L1567|    signal.addEventListener('abort', () =>
+L1568|      reject(providerError('Chamada cancelada.', { code: 'aborted' })), { once: true }))]);
+L1569|}
+L1570|function providerError(message, { status = 0, code = '', retryable = false, retryAfterMs = 0 } = {}) {
+L1571|  const error = new Error(message);
+L1572|  error.status = status;
+L1573|  error.code = code;
+L1574|  error.retryable = retryable;
+L1575|  error.retryAfterMs = retryAfterMs; // pool usa pra cooldown sem chutar
+L1576|  return error;
+L1577|}
+L1578|function retryAfterMs(response) {
+L1579|  const raw = response?.headers?.get?.('retry-after');
+L1580|  if (!raw) return 0;
+L1581|  const seconds = Number(raw);
+L1582|  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+L1583|  const at = Date.parse(raw);
+L1584|  return Number.isFinite(at) ? Math.max(0, at - Date.now()) : 0;
+L1585|}
+L1586|
+L1587|// Uma chamada com timeout e retry: 429 e 5xx tentam de novo com espera
+L1588|// crescente (respeitando Retry-After), rede/timeout também. Erro de
+L1589|// chave (401/403) e pedido inválido não repetem — repetir só gasta.
+L1590|async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry }) {
+L1591|  let lastError;
+L1592|  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+L1593|    if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+L1594|    const controller = new AbortController();
+L1595|    const onAbort = () => controller.abort();
+L1596|    signal?.addEventListener?.('abort', onAbort, { once: true });
+L1597|    const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+L1598|    try {
+L1599|      const response = await fetchImpl(url, { ...init, signal: controller.signal });
+L1600|      if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
+L1601|        const wait = Math.min(30000, Math.max(retryAfterMs(response), retryDelayMs * 2 ** attempt));
+L1602|        onRetry?.({ waitMs: wait, status: response.status, attempt: attempt + 1 });
+L1603|        await abortableSleep(wait, signal, sleepImpl);
+L1604|        continue;
+L1605|      }
+L1606|      return response;
+L1607|    } catch (error) {
+L1608|      if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+L1609|      const timedOut = controller.signal.aborted;
+L1610|      lastError = providerError(
+L1611|        timedOut ? `${networkMessage} (tempo esgotado: ${Math.round(timeoutMs / 1000)}s sem resposta).` : networkMessage,
+L1612|        { code: timedOut ? 'timeout' : 'network', retryable: true });
+L1613|      if (attempt >= maxRetries || (timedOut && attempt >= 1)) throw lastError; // timeout: 1 repetição, não 3x120s parado
+L1614|      await abortableSleep(Math.min(30000, retryDelayMs * 2 ** attempt), signal, sleepImpl);
+L1615|    } finally {
+L1616|      if (timer) clearTimeout(timer);
+L1617|      signal?.removeEventListener?.('abort', onAbort);
+L1618|    }
+L1619|  }
+L1620|  throw lastError;
+L1621|}
+L1622|
+L1623|// IBM Watson (watsonx.ai): a chave da IBM Cloud não vai direto na
+L1624|// inferência — troca por token IAM de curta duração (cache só na
+L1625|// memória da aba) e cada chamada leva o Project ID do projeto watsonx.
+L1626|let watsonToken = { key: '', token: '', exp: 0 };
+L1627|async function watsonIamToken(apiKey, call) {
+L1628|  if (watsonToken.key === apiKey && watsonToken.token && Date.now() < watsonToken.exp - 300000) return watsonToken.token;
+L1629|  const response = await fetchWithRetry('https://iam.cloud.ibm.com/identity/token', {
+L1630|    method: 'POST',
+L1631|    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
+L1632|    body: new URLSearchParams({ grant_type: 'urn:ibm:params:oauth:grant-type:apikey', apikey: apiKey }).toString()
+L1633|  }, { ...call, networkMessage: 'IBM Watson não respondeu do navegador ao trocar a chave por token (conexão ou bloqueio CORS da IBM). Confira a chave e a conexão; se persistir, use outra IA.' });
+L1634|  const data = await response.json().catch(() => ({}));
+L1635|  if (!response.ok || !data.access_token) throw providerError(data.errorMessage || data.error_message || `IBM Watson recusou a chave (${response.status}). Confira se é uma chave de API da IBM Cloud com acesso ao watsonx.ai.`, { status: response.status, code: 'auth' });
+L1636|  watsonToken = { key: apiKey, token: data.access_token, exp: (data.expiration ? data.expiration * 1000 : Date.now() + (data.expires_in || 3600) * 1000) };
+L1637|  return watsonToken.token;
+L1638|}
+L1639|
+L1640|// Resposta cortada no limite de tokens não é tradução pronta: sem
+L1641|// detectar, o pedaço faltante só aparecia indiretamente no QA.
+L1642|// Cada provedor avisa do seu jeito; todos viram erro claro aqui.
+L1643|// Adaptador: content pode vir string ou lista de partes
+L1644|// ({type:'text',text}) conforme a empresa/modelo — sempre texto.
+L1645|export function textFromContent(content) {

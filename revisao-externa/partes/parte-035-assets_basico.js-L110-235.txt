@@ -1,0 +1,127 @@
+PARTE 35 | assets/basico.js | linhas 110-235
+L110|        map.set(key, { ...term, plausible: plausibleTerm(term), strict: strict(term) });
+L111|    }
+L112|  };
+L113|  const flush = () => { flushInto(batch, terms); batch = [];
+L114|    flushInto(sectionBatch, section); sectionBatch = []; };
+L115|  const line = raw => {
+L116|    const text = raw.trim(); if (!text) return;
+L117|    if (/^\|?[\s:|-]+\|?$/.test(text)) return;
+L118|    if (text.length > 200 && !tabular) { if (inSection && ++proseRun >= 40) inSection = false; return; }
+L119|    totalLines++;
+L120|    if (headingRe.test(text)) { inSection = true; headerFound = true; proseRun = 0; return; }
+L121|    if (headerRe.test(text)) headerFound = true;
+L122|    const termLike = text.length <= 110 && !/[.!?]$/.test(text) && /[,;\t|]/.test(text);
+L123|    if (inSection) {
+L124|      const m = !termLike && text.match(entryRe);
+L125|      const stop = /^(the|an|a|or|and|also|within|from|into|that|this|with|without|when|than|then|os|as|o|um|uma|de|do|da|em|no|na|por|pelo|pela|que|com|sem|ao|aos)$/i;
+L126|      if (m && m[1].trim().split(/\s+/).length <= 4 && m[3].length >= 15 &&
+L127|          !m[1].trim().split(/\s+/).some(w => stop.test(w))) {
+L128|        proseRun = 0;
+L129|        current = { term: m[1].trim(), paren: (m[2] || '').trim(), definition: m[3].trim(), lines: 1 };
+L130|        if (!prose.has(current.term.toLowerCase()) && prose.size < maxTerms)
+L131|          prose.set(current.term.toLowerCase(), current);
+L132|        return;
+L133|      }
+L134|      if (current && !termLike && current.lines < 8 && current.definition.length < 700) {
+L135|        current.definition += ' ' + text; current.lines++; return;
+L136|      }
+L137|      current = null;
+L138|      if (termLike) proseRun = 0; else if (++proseRun >= 40) inSection = false;
+L139|    }
+L140|    if (seenLines.has(text)) return;
+L141|    if (seenLines.size < 100000) seenLines.add(text);
+L142|    if (inSection) { if (termLike) sectionBatch.push(text); }
+L143|    else batch.push(text);
+L144|    if (batch.length + sectionBatch.length >= 2000) flush();
+L145|  };
+L146|  return {
+L147|    push(text) {
+L148|      const parts = (partial + text).split(/\r?\n/);
+L149|      partial = parts.pop();
+L150|      if (partial.length > 100000) { line(partial); partial = ''; }
+L151|      parts.forEach(line);
+L152|    },
+L153|    finish() {
+L154|      if (partial) line(partial);
+L155|      flush();
+L156|      const strip = list => list.map(({ plausible: _p, strict: _s, ...term }) => term);
+L157|      const sectionTerms = strip([...section.values()].filter(t => t.plausible));
+L158|      // Prosa: parêntese no outro idioma (acento de um lado só) vira par;
+L159|      // monolíngue fica com definição p/ alinhar PT×EN no mergeGlossaries.
+L160|      const accent = s => /[à-ÿ]/i.test(s), prosePairs = [], mono = [];
+L161|      const ptDef = s => (s.toLowerCase().match(/\b(que|de|uma|um|para|com|por|é|são|ao|na|no|do|da)\b/g) || []).length >
+L162|        (s.toLowerCase().match(/\b(the|of|to|and|an|is|for|with)\b/g) || []).length;
+L163|      for (const e of prose.values()) {
+L164|        // Par: acento de um lado só, ou definição em PT com parêntese
+L165|        // (termo PT + original EN). Definição EN sem acento = qualificador.
+L166|        if (e.paren && (accent(e.term) !== accent(e.paren) || ptDef(e.definition)))
+L167|          prosePairs.push(accent(e.paren) && !accent(e.term)
+L168|            ? { original: e.term, translation: e.paren, source: 'glossário em prosa da carga' }
+L169|            : { original: e.paren, translation: e.term, source: 'glossário em prosa da carga' });
+L170|        else mono.push({ original: e.term, translation: '', definition: e.definition,
+L171|          source: 'glossário em prosa da carga' });
+L172|      }
+L173|      const seenPair = new Set(sectionTerms.map(t => t.original.toLowerCase()));
+L174|      // Seção de glossário em prosa: linha de definição com vírgula não é
+L175|      // par CSV — com entradas em prosa, os pares da seção saem.
+L176|      const pairs = [...(prose.size >= 3 ? [] : sectionTerms),
+L177|        ...prosePairs.filter(t => !seenPair.has(t.original.toLowerCase()))];
+L178|      if (pairs.length || mono.length) return [...pairs, ...mono];
+L179|      const all = [...terms.values()];
+L180|      const plausible = strip(all.filter(t => t.plausible));
+L181|      const strictCount = all.filter(t => t.strict).length;
+L182|      const majority = plausible.length >= 1 && strictCount > totalLines / 2;
+L183|      if (isPdf) return headerFound && majority ? plausible : [];
+L184|      if (tabular) return strip(all);
+L185|      // TXT/MD: prosa com vírgula não é glossário; maioria estrita prova.
+L186|      return majority ? plausible : [];
+L187|    }
+L188|  };
+L189|}
+L190|export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () => {}) {
+L191|  const decoder = new TextDecoder();
+L192|  let read = 0;
+L193|  if (!file.stream && !file.slice && file.text) { yield await file.text(); return; }
+L194|  if (file.stream) {
+L195|    const reader = file.stream().getReader();
+L196|    for (;;) {
+L197|      const { done, value } = await reader.read();
+L198|      if (done) break;
+L199|      read += value.byteLength; onBytes(read);
+L200|      const text = decoder.decode(value, { stream: true });
+L201|      if (text) yield text;
+L202|    }
+L203|  } else {
+L204|    for (let off = 0; off < file.size; off += chunkBytes) {
+L205|      const buf = await file.slice(off, off + chunkBytes).arrayBuffer();
+L206|      read += buf.byteLength; onBytes(read);
+L207|      const text = decoder.decode(buf, { stream: true });
+L208|      if (text) yield text;
+L209|    }
+L210|  }
+L211|  const tail = decoder.decode();
+L212|  if (tail) yield tail;
+L213|}
+L214|async function glossaryFromInteropChunks(file, onStage) {
+L215|  const { parseInterop } = await import('./interop.js?v=1.1.26');
+L216|  const terms = new Map(); let buffer = '';
+L217|  const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
+L218|  const take = (final = false) => {
+L219|    const blocks = [...buffer.matchAll(blockRe)].map(m => m[0]);
+L220|    if (blocks.length) {
+L221|      const last = blocks[blocks.length - 1];
+L222|      buffer = buffer.slice(buffer.lastIndexOf(last) + last.length);
+L223|      try {
+L224|        const inter = parseInterop(file.name, blocks.join('\n'));
+L225|        const list = inter.kind === 'glossario' ? inter.glossary
+L226|          : inter.segments.filter(x => x.source.length <= 120)
+L227|              .map(x => ({ original: x.source, translation: x.translation, source: 'TMX/XLIFF importado' }));
+L228|        for (const term of list) {
+L229|          const key = term.original.toLowerCase();
+L230|          if (!terms.has(key) && terms.size < GLOSSARY_MAX_TERMS) terms.set(key, term);
+L231|        }
+L232|      } catch {}
+L233|    }
+L234|    if (!final && buffer.length > 8 * 1048576) buffer = buffer.slice(-1048576);
+L235|  };

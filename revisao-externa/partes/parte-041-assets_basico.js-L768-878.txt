@@ -1,0 +1,112 @@
+PARTE 41 | assets/basico.js | linhas 768-878
+L768|        form: formNow(),
+L769|        fileNames: bookFiles.map(f => f.name) });
+L770|      await idbOp('readwrite', store => store.put(snap, 'atual'));
+L771|      paintGuardado(snap);
+L772|    } catch {
+L773|      say('Não consegui guardar neste aparelho (espaço cheio?). Se fechar a aba, perde. Baixa o pronto e apaga o guardado.');
+L774|    } });
+L775|    return saveChain;
+L776|  };
+L777|  const saveSoon = () => saveProgress(chosenLanguages(), savedGlossary, true);
+L778|  addEventListener('pagehide', () => { savePartsOnly(true); saveSoon(); });
+L779|  let scrollTimer = 0;
+L780|  addEventListener('scroll', () => { clearTimeout(scrollTimer);
+L781|    scrollTimer = setTimeout(() => saveProgress(), 800); }, { passive: true });
+L782|  document.addEventListener('visibilitychange', () => { if (document.hidden) { savePartsOnly(true); saveSoon(); } });
+L783|  const paintGuardado = snap => {
+L784|    const docs = (snap?.books?.length || 0) + (snap?.training?.length || 0);
+L785|    if (!snap || (!docs && !snap.done?.length && !savedParts.size)) {
+L786|      $('guardado').hidden = true; return;
+L787|    }
+L788|    const mb = (snapshotBytes(snap) / 1048576).toFixed(1).replace('.', ',');
+L789|    $('guardado').hidden = false;
+L790|    $('guardado-texto').textContent =
+L791|      `Guardado neste aparelho: ${snap.books?.length || 0} documento(s), ${snap.training?.length || 0} referência(s), ${snap.done.length} pronto(s), ~${mb} MB. Trocar de aplicativo, dar F5 ou fechar a aba não perde.` +
+L792|      (snapshotBytes(snap) > 50 * 1048576 ? ' Está grande: baixa o pronto e apaga o guardado pra liberar espaço.' : '');
+L793|  };
+L794|  let partsChain = Promise.resolve(), lastPartsSave = 0;
+L795|  const savePartsOnly = (force = false) => {
+L796|    if (!force && Date.now() - lastPartsSave < 2000) return partsChain;
+L797|    lastPartsSave = Date.now();
+L798|    if (!currentJobKey) return partsChain;
+L799|    const jobKey = currentJobKey;
+L800|    const record = { v: 2, jobKey, savedAt: Date.now(), parts: savedParts.get(jobKey) || [] };
+L801|    partsChain = partsChain.then(() => idbOp('readwrite', store => store.put(record, checkpointKey(jobKey))))
+L802|      .catch(() => { $('erro').className = 'on';
+L803|        $('erro').textContent = 'Não consegui guardar as páginas neste aparelho (espaço cheio?). Baixa o pronto e apaga o guardado.'; });
+L804|    return partsChain;
+L805|  };
+L806|  const persistParts = (force = false) => {
+L807|    if (!currentProject || !currentJobKey) return Promise.resolve();
+L808|    savedParts.set(currentJobKey, mergeSavedParts(savedParts.get(currentJobKey) || [],
+L809|      currentProject.parts.map(part => part.translation || '')));
+L810|    return savePartsOnly(force);
+L811|  };
+L812|  const savedInfoNow = () => currentProject
+L813|    ? savedPartsInfo(savedParts.get(currentJobKey) || [], currentProject.parts)
+L814|    : [...savedParts.values()].reduce((a, v) => { const i = savedPartsInfo(v); return { parts: a.parts + i.parts, pages: a.pages + i.pages }; }, { parts: 0, pages: 0 });
+L815|  const paintRetomar = () => {
+L816|    const info = savedInfoNow(), btn = $('retomar');
+L817|    if (!btn) return;
+L818|    btn.hidden = !info.parts || running;
+L819|    if (info.parts) btn.textContent = `▶ Retomar a tradução — ${info.pages} página(s) guardadas, continuo de onde parou`;
+L820|  };
+L821|  $('retomar')?.addEventListener('click', () => { resumeMode = true; $('traduzir').click(); });
+L822|  $('apagar-guardado').addEventListener('click', async () => {
+L823|    try {
+L824|      const db = await idb();
+L825|      await new Promise(resolve => {
+L826|        const tx = db.transaction('progresso', 'readwrite'), store = tx.objectStore('progresso');
+L827|        store.delete('atual'); store.delete('partes');
+L828|        const keysReq = store.getAllKeys();
+L829|        keysReq.onsuccess = () => keysReq.result.filter(k => String(k).startsWith('arquivo:') || String(k).startsWith('partes:'))
+L830|          .forEach(k => store.delete(k));
+L831|        tx.oncomplete = () => { db.close(); resolve(); };
+L832|        tx.onerror = tx.onabort = () => { db.close(); resolve(); };
+L833|      });
+L834|    } catch {}
+L835|    persistedFiles.clear(); skippedFiles.clear();
+L836|    doneCache.clear(); savedParts.clear(); savedGlossary = [];
+L837|    bookFiles.length = 0; trainingFiles.length = 0; charsByFile.clear();
+L838|    extracted = null; extractedFor = null; currentProject = null; currentJobKey = '';
+L839|    paintBooks(); paintTraining(); updateEstimate(); refresh(); paintRetomar();
+L840|    $('guardado').hidden = true;
+L841|    say('Guardado apagado, documento junto. Começamos do zero quando você quiser.');
+L842|  });
+L843|  (async () => {
+L844|    try {
+L845|      const snap = restoreSnapshot(await idbOp('readonly', store => store.get('atual')));
+L846|      const allKeys = await idbOp('readonly', store => store.getAllKeys()).catch(() => []);
+L847|      const ckEntries = [];
+L848|      for (const k of allKeys || [])
+L849|        if (k === 'partes' || String(k).startsWith('partes:'))
+L850|          ckEntries.push([k, await idbOp('readonly', store => store.get(k)).catch(() => null)]);
+L851|      const checkpoints = collectCheckpoints(ckEntries);
+L852|      if (!snap && !checkpoints.size) return;
+L853|      if (!snap) { checkpoints.forEach((v, k) => savedParts.set(k, v)); paintRetomar(); return; }
+L854|      snap.done.filter(d => d.data).forEach(d => doneCache.set(d.cacheKey, { name: d.name, type: d.type, data: d.data }));
+L855|      Object.entries(snap.parts || {}).forEach(([k, v]) => savedParts.set(k, v)); // snapshot legado
+L856|      checkpoints.forEach((v, k) => savedParts.set(k, mergeSavedParts(savedParts.get(k) || [], v)));
+L857|      savedGlossary = snap.glossary || [];
+L858|      const restoreFile = async rec => {
+L859|        if (rec.data) return fileFromRecord(rec); // snapshot antigo, bytes dentro
+L860|        if (!rec.key) return null;
+L861|        const blob = await idbOp('readonly', store => store.get(rec.key)).catch(() => null);
+L862|        if (!blob) return null;
+L863|        persistedFiles.add(rec.key);
+L864|        return fileFromRecord({ ...rec, data: blob });
+L865|      };
+L866|      for (const rec of snap.books || []) {
+L867|        const file = await restoreFile(rec); if (file) bookFiles.push(file);
+L868|      }
+L869|      for (const rec of snap.training || []) {
+L870|        const file = await restoreFile(rec); if (file) trainingFiles.push(file);
+L871|      }
+L872|      const form = cleanForm(snap.form);
+L873|      if ([...$('lingua').options].some(o => o.value === form.language)) $('lingua').value = form.language;
+L874|      $('rapido').checked = form.fast;
+L875|      $('juramentado').checked = form.sworn;
+L876|      $('diplomatico').checked = form.diplomatic;
+L877|      $('ocr-local').checked = form.ocrLocal;
+L878|      if($('estacao-espacial'))$('estacao-espacial').checked = form.spaceStation;

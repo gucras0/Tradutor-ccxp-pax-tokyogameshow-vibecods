@@ -1,0 +1,75 @@
+PARTE 23 | assets/api.js | linhas 1834-1907
+L1834|    // Âncora no topo da mensagem: prefixo byte a byte igual entre
+L1835|    // partes é o que o cache automático (OpenAI/DeepSeek/Qwen)
+L1836|    // reaproveita. Mensagem única mantém compatível quem não tem
+L1837|    // system de verdade.
+L1838|    body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }],
+L1839|      ...(typeof onToken === 'function' ? { stream: true } : {}), ...extras })
+L1840|  }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS).${/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url) ? ' Endereço http na rede local a partir de página https é bloqueado pelo navegador (conteúdo misto): use localhost neste aparelho ou https no servidor local.' : ''} Seu trabalho está salvo; tente de novo ou troque de IA.` });
+L1841|  if (typeof onToken === 'function' && response.ok && response.body?.getReader) {
+L1842|    const r = await readSseStream(response, 'openai', onToken, signal);
+L1843|    if (r.stop === 'length') throw truncatedError(config.name, 'finish_reason: length');
+L1844|    if (r.stop === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+L1845|    return r.text;
+L1846|  }
+L1847|  const data = await response.json().catch(() => ({}));
+L1848|  if (!response.ok) await fail(response, data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
+L1849|  const choice = data.choices?.[0];
+L1850|  if (choice?.finish_reason === 'length') throw truncatedError(config.name, 'finish_reason: length');
+L1851|  if (choice?.finish_reason === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+L1852|  return textFromContent(choice?.message?.content);
+L1853|}
+L1854|
+L1855|
+L1856|// Loop verificar-corrigir: traduzir -> auditar (glossário, concordância,
+L1857|// estrutura, marcadores) -> corrigir só o que falhou -> auditar de novo,
+L1858|// até passar ou bater o limite de rodadas. Gasto mínimo da chave da
+L1859|// pessoa: primeiro a correção local e grátis (uniformizar termos
+L1860|// proibidos + concordância); a IA só é chamada nas partes que ainda
+L1861|// tiverem problema, e a correção dela só entra se o número de
+L1862|// problemas cair — nunca piora o texto nem entra em giro infinito.
+L1863|export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
+L1864|  const terms = normalizeGlossary(glossary);
+L1865|  const haystack = `${part.source || ''}\n${part.translation || ''}\n${issues.join('\n')}`.toLowerCase();
+L1866|  const relevant = terms.filter(term =>
+L1867|    haystack.includes(term.original.toLowerCase()) ||
+L1868|    haystack.includes(term.translation.toLowerCase()) ||
+L1869|    term.forbidden.some(f => haystack.includes(f.toLowerCase())));
+L1870|  const glossaryText = relevant.map(term =>
+L1871|    `- ${term.original} = ${term.translation}` +
+L1872|    (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
+L1873|    (term.source ? ` [fonte: ${term.source}]` : '')
+L1874|  ).join('\n') || '- Nenhum termo do glossário neste trecho.';
+L1875|  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original mantido com [sic] e sinalizado em [N. do T.: ...], nunca corrigido calado; [sic] que já estava fica.' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`;
+L1876|}
+L1877|
+L1878|// Estimativa de custo em faixa, nunca número fingido de exato.
+L1879|// Token é estimativa por caracteres (min /5, aprox /4, max /3 —
+L1880|// código e língua com acento/dígrafo tokenizam mais denso). Preço:
+L1881|// tabela datada em providers.js (entrada/saída/cache/batch/moeda/
+L1882|// fonte por provedor:modelo); modelo fora dela devolve custo null e
+L1883|// "desconhecido" — preço inventado é pior que preço ausente. Quem
+L1884|// sabe o preço do próprio plano injeta options.prices no mesmo
+L1885|// formato; injetado vence a tabela.
+L1886|export function estimateTokenRange(text = '') {
+L1887|  const chars = String(text || '').length;
+L1888|  const weighted = weightedChars(text);
+L1889|  return { chars, min: Math.ceil(weighted / 5), approx: Math.ceil(weighted / 4), max: Math.ceil(weighted / 3) };
+L1890|}
+L1891|// Roteador de custo: preço conhecido (tabela datada/injetado) pesa na
+L1892|// escolha da chave p/ parte narrativa — parte difícil é qualidade
+L1893|// primeiro (tier já penaliza fraca), custo não manda nela. Preço
+L1894|// desconhecido = penalidade 0: não inventa preço p/ rotear.
+L1895|export function routeCostPenalty(entry = {}, hard = false, prices = null) {
+L1896|  if (hard) return 0;
+L1897|  const price = priceFor(entry.provider, entry.model, prices);
+L1898|  if (!price) return 0;
+L1899|  return Math.round(((price.inputPer1M + price.outputPer1M) / 2) * 200);
+L1900|}
+L1901|// Pipeline heterogêneo: cada chave ganha um papel pelo modelo real
+L1902|// dela — batedor (rápido, varre narrativa), redator (frontier forte,
+L1903|// parte crítica), juiz (reasoning, reservado p/ correção/consenso),
+L1904|// auditor (Granite/watsonx, reservado p/ correção). Papel é
+L1905|// preferência de roteamento, nunca trava: chave única faz tudo, e
+L1906|// cooldown/falha continuam mandando no checkout.
+L1907|export function pipelineRole(entry = {}) {
