@@ -1,3 +1,8 @@
+## Versão 1.1.28 (09/12/2026) — revisão Q-012..Q-022
+- [x] **1.1.28:** fatias concatenam, checkpoint apagado no IDB, JSON-stream fallback, [sic] sem inventar, fix prompt limpo, offline só livro/texto, língua livre ISO, accept TBX/TMX, gateway localhost, cache por modo/glossário, targetLanguage offline. / External review fixes Q-012..Q-022.
+- [ ] Campo Android: página gigante, remover/do-zero+F5, gateway JSON, legenda/mangá offline, língua livre, LM Studio local — não validado sem reteste. / Field pending.
+- [ ] Gemini grounding (GoogleSearch/URLContext) + thinking alto: só opt-in futuro, com fonte oficial do modelo/preço, consentimento de custo e nunca com livro restrito/local; `gemini-4-hydrogen` não confirmado em fonte oficial em 09/12/2026. / Roadmap only.
+
 ## Versão 1.1.27 (09/12/2026) — revisão Q-001..Q-011
 - [x] **1.1.27:** projectId watson/cloudflare, gateway com modelo, offline sem chave, stamp bracket-only, ISO/TMX honesto, sworn sério no loop, checkpoint apagado, lease.idx, salvar-chaves restore, auditoria consolidada/local, arte uma vez, glossário cercado. / External review fixes Q-001..Q-011.
 - [ ] Campo Android: watson/cloudflare/gateway reais, offline sem chave, fila 2+ jobs — não validado sem reteste. / Field pending.

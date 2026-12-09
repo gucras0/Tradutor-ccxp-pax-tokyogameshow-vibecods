@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.27';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.27';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.27';
-import { exportDocument } from './exportar.js?v=1.1.27';
-import { splitChapters } from './audiolivro.js?v=1.1.27';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.27';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.28';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.28';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.28';
+import { exportDocument } from './exportar.js?v=1.1.28';
+import { splitChapters } from './audiolivro.js?v=1.1.28';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.28';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.27';
-import { srdSearchLinks } from './srd.js?v=1.1.27';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.27';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.28';
+import { srdSearchLinks } from './srd.js?v=1.1.28';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.28';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -593,20 +593,20 @@ export function buildPrompt(part, glossary = [], options = {}) {
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
   const noted = (options.noteTerms || []).filter(t => containsTerm(source, t));
   const candidates = (options.candidateTerms || []).map(c => c.term || c).filter(t => containsTerm(source, t) && !noted.includes(t));
-  const sworn = options.sworn ? ' MODO JURAMENTADO: fidelidade integral — nada omitir, acrescentar, resumir ou embelezar; números, datas, nomes e siglas conferidos um a um; erro ou ambiguidade do original não se corrige calado: mantém, marca [sic] logo depois do trecho errado e sinaliza com [N. do T.: ...] se precisar explicar; termo do glossário é obrigatório, sem sinônimo.' : '';
+  const sworn = options.sworn ? ' MODO JURAMENTADO: fidelidade integral — nada omitir, acrescentar, resumir ou embelezar; números, datas, nomes e siglas conferidos um a um; erro ou ambiguidade do original não se corrige calado: [sic] só se já existir no original (nunca crie [sic] novo); sinalize com [N. do T.: no original consta \"...\"] se precisar explicar; termo do glossário é obrigatório, sem sinônimo.' : '';
   const ukrainian = /ucran|ukrain|україн/i.test(`${options.targetLanguage || ''} ${options.sourceLanguage || ''}`)
     || /[іїєґІЇЄҐ]/.test(source)
     ? ' Ucraniano: nome próprio segue a transliteração oficial (Г=H, Х=Kh, Ю=Iu/Yu inicial, Я=Ia/Ya inicial, Є=Ie/Ye inicial, Ї=Ii/Yi inicial); patronímico preservado.' : '';
   const sic = /\[sic\]/i.test(source)
     ? ' [sic] do original fica na tradução, logo depois do trecho errado, sem corrigir o erro calado.' : '';
-  const extra = sworn + ukrainian + sic + (options.pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${iso6393Code(targetLanguage)||targetLanguage}; traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.map(cleanPromptField).join(', ')}.` : '') +
+  const extra = sworn + ukrainian + sic + (options.pivot && pivotPlan(options.sourceLanguage || '', targetLanguage).pivot ? ` PIVOTAMENTO ISO 639-3 (opt-in): destino ${iso6393Code(targetLanguage)||targetLanguage}; traduza primeiro mentalmente pra inglês (eng) conferindo termo e número, depois pro destino — entregue só a tradução final, sem mostrar a etapa do meio.` : '') + (noted.length ? ` Termos já anotados neste livro (não repita a nota, não invente tradução): ${noted.map(cleanPromptField).join(', ')}.` : '') +
     (candidates.length ? ` Candidatos a termo sem glossário neste trecho: ${candidates.map(cleanPromptField).join(', ')} — se não houver equivalente consagrado, nota [N. do T.: ...] na 1ª vez.` : '');
   const ocr = /<!-- OCR página \d+/.test(part.source || '') ? ' marcador <!-- OCR página N -->: texto de OCR, pode ter erro; mantenha o marcador e não invente palavra que o OCR não leu.' : '';
   const shadow = String(options.shadowContext || '').trim();
   const shadowText = shadow ? `\n\nContexto anterior (só leitura, NÃO traduza nem repita):\n<<<CONTEXTO>>>\n${maskLatex(shadow.replace(/<<<\/?(FONTE|TRADUCAO|CONTEXTO)>>>/g, '‹$1›')).text}\n<<<\/CONTEXTO>>>` : '';
   // Dinâmico só depois da âncora: língua, extras, glossário do
   // trecho, sombra e trecho — nessa ordem, sempre.
-  return `${PROMPT_ANCHOR}\n\nTraduza de ${options.sourceLanguage || 'detectar automaticamente'} para ${targetLanguage}.${extra}${ocr}\n\nGlossário deste trecho:\n${glossaryText}${shadowText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
+  return `${PROMPT_ANCHOR}\n\nTraduza de ${cleanPromptField(options.sourceLanguage || 'detectar automaticamente')} para ${cleanPromptField(targetLanguage)}.${extra}${ocr}\n\nGlossário deste trecho:\n${glossaryText}${shadowText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
 }
 
 // Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
@@ -1679,6 +1679,7 @@ export function sseDelta(kind, data) {
   const choice = data.choices?.[0];
   return { text: textFromContent(choice?.delta?.content), stop: choice?.finish_reason || '' };
 }
+export const isSseResponse = response => !/application\/json/i.test(response?.headers?.get?.('content-type') || ''); // gateway que ignora stream e devolve JSON cai no json() (Q-014)
 export async function readSseStream(response, kind, onToken, signal) {
   const reader = response.body?.getReader?.();
   if (!reader) throw providerError('Streaming sem corpo de resposta.', { code: 'network', retryable: true });
@@ -1759,12 +1760,12 @@ export async function translateWithProvider(options = {}) {
   if (config.api === 'gemini') {
     assertEgressUrl(egress, 'https://generativelanguage.googleapis.com');
     const streaming = typeof onToken === 'function';
-    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(chosenModel)}:${streaming ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
+    const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(String(chosenModel).replace(/^models\//,''))}:${streaming ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...((effTemp != null || effMax) ? { generationConfig: { ...(effTemp != null ? { temperature: effTemp } : {}), ...(effMax ? { maxOutputTokens: effMax } : {}) } } : {}) })
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
-    if (streaming && response.ok && response.body?.getReader) {
+    if (streaming && response.ok && response.body?.getReader && isSseResponse(response)) {
       const r = await readSseStream(response, 'gemini', onToken, signal);
       if (r.stop === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
       if (!r.text && r.blocked) throw providerError(`${config.name} bloqueou o trecho (${r.blocked}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
@@ -1796,7 +1797,7 @@ export async function translateWithProvider(options = {}) {
               messages: [{ role: 'user', content: String(prompt).slice(PROMPT_ANCHOR.length).trimStart() }] }
           : { messages: [{ role: 'user', content: prompt }] }) })
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
-    if (typeof onToken === 'function' && response.ok && response.body?.getReader) {
+    if (typeof onToken === 'function' && response.ok && response.body?.getReader && isSseResponse(response)) {
       const r = await readSseStream(response, 'anthropic', onToken, signal);
       if (r.stop === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
       return r.text;
@@ -1845,7 +1846,7 @@ export async function translateWithProvider(options = {}) {
     body: JSON.stringify({ model: chosenModel, messages: [{ role: 'user', content: prompt }],
       ...(typeof onToken === 'function' ? { stream: true } : {}), ...extras })
   }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS).${/^http:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(url) ? ' Endereço http na rede local a partir de página https é bloqueado pelo navegador (conteúdo misto): use localhost neste aparelho ou https no servidor local.' : ''} Seu trabalho está salvo; tente de novo ou troque de IA.` });
-  if (typeof onToken === 'function' && response.ok && response.body?.getReader) {
+  if (typeof onToken === 'function' && response.ok && response.body?.getReader && isSseResponse(response)) {
     const r = await readSseStream(response, 'openai', onToken, signal);
     if (r.stop === 'length') throw truncatedError(config.name, 'finish_reason: length');
     if (r.stop === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
@@ -1875,11 +1876,11 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
     haystack.includes(term.translation.toLowerCase()) ||
     term.forbidden.some(f => haystack.includes(f.toLowerCase())));
   const glossaryText = relevant.map(term =>
-    `- ${term.original} = ${term.translation}` +
-    (term.forbidden.length ? ` (proibido: ${term.forbidden.join(', ')})` : '') +
-    (term.source ? ` [fonte: ${term.source}]` : '')
+    `- ${cleanPromptField(term.original)} = ${cleanPromptField(term.translation)}` +
+    (term.forbidden.length ? ` (proibido: ${term.forbidden.map(cleanPromptField).join(', ')})` : '') +
+    (term.source ? ` [fonte: ${cleanPromptField(term.source)}]` : '')
   ).join('\n') || '- Nenhum termo do glossário neste trecho.';
-  return `Corrija a tradução abaixo para ${options.targetLanguage || 'português brasileiro'}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${issue}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original mantido com [sic] e sinalizado em [N. do T.: ...], nunca corrigido calado; [sic] que já estava fica.' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`;
+  return `Corrija a tradução abaixo para ${cleanPromptField(options.targetLanguage || 'português brasileiro')}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${cleanPromptField(issue)}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`;
 }
 
 // Estimativa de custo em faixa, nunca número fingido de exato.
@@ -2403,7 +2404,8 @@ export function translatedPages(project = {}) {
   const text = exportMarkdown(project);
   const pages = [];
   const pattern = /<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g;
-  for (const match of text.matchAll(pattern)) pages[Number(match[1]) - 1] = match[2].trim();
+  for (const match of text.matchAll(pattern)) { const idx = Number(match[1]) - 1; const chunk = match[2].trim();
+    pages[idx] = pages[idx] ? `${pages[idx]}\n\n${chunk}` : chunk; } // fatia de página gigante concatena (Q-012)
   return pages;
 }
 

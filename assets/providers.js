@@ -91,11 +91,11 @@ export function stripProviderHint(raw=''){
   // Empresa desconhecida OpenAI-compatível: gateway:URL|MODELO|CHAVE
   // (modelo é obrigatório na maioria; sem ele validateKeys barra).
   // Forma antiga gateway:URL|CHAVE continua lida, mas não valida.
-  const gw=k.match(/^gateway:(https:\/\/[^|\s]+)\|([^|]+)\|(.+)$/i);
+  const gw=k.match(/^gateway:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?[^|\s]*)\|([^|]+)\|(.+)$/i); // http só localhost (LM Studio/vLLM, Q-020)
   if(gw)return{provider:'custom',key:gw[3].trim(),model:gw[2].trim(),endpoint:gw[1]};
-  const gw2=k.match(/^gateway:(https:\/\/[^|\s]+)\|(.+)$/i);
+  const gw2=k.match(/^gateway:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?[^|\s]*)\|(.+)$/i);
   if(gw2)return{provider:'custom',key:gw2[2].trim(),endpoint:gw2[1]};
-  const cu=k.match(/^custom:(https:\/\/[^|\s]+)\|([^|]+)\|(.+)$/i);
+  const cu=k.match(/^custom:(https:\/\/[^|\s]+|http:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?[^|\s]*)\|([^|]+)\|(.+)$/i);
   if(cu)return{provider:'custom',key:cu[3].trim(),model:cu[2].trim(),endpoint:cu[1]};
   const m=k.match(/^(gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|cloudflare|huggingface|watson|watsonx|qwen|bailian|dashscope|alibaba|oci|ollama|custom):(.+)$/i);
   const alias={watsonx:'watson',bailian:'qwen',dashscope:'qwen',alibaba:'qwen',oci:'oracle',openai:'chatgpt'};return m?{provider:alias[m[1].toLowerCase()]||m[1].toLowerCase(),key:m[2].trim()}:{provider:null,key:k};
