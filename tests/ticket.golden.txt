@@ -6,6 +6,7 @@ esperou
 ## O que era pra acontecer
 traduzir
 ---
+DIAG: v=1.1.66|dev=other|p=0|pts=0/0|cch=0|hyd=0|mis=0|plc=0|rnd=0|off=0|fp=0|sm=0/0|pDist=-|mem=0|cores=0|code=NO_PROOF
 Versão: 1.1.66
 Navegador/aparelho: Node/harness
 Etapa: traduzindo
