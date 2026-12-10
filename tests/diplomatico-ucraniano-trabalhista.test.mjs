@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildPrompt, qaTranslation, ukrainianLaborTerms, UKRAINIAN_LABOR_GLOSSARY, sourceRank } from '../assets/api.js?v=1.1.79';
-import { diplomaticRows, layoutDiplomaticPages, buildPhysicalPlan, createDocument, DIPLOMATIC_PAGE, renderPdfDocument } from '../assets/layout.js?v=1.1.79';
-import { cleanForm } from '../assets/basico.js?v=1.1.79';
+import { buildPrompt, qaTranslation, ukrainianLaborTerms, UKRAINIAN_LABOR_GLOSSARY, sourceRank } from '../assets/api.js?v=1.1.80';
+import { diplomaticRows, layoutDiplomaticPages, buildPhysicalPlan, createDocument, DIPLOMATIC_PAGE, renderPdfDocument } from '../assets/layout.js?v=1.1.80';
+import { cleanForm } from '../assets/basico.js?v=1.1.80';
 
 // Espelho ONU: parágrafo alinhado, sobra de um lado não some.
 assert.deepEqual(diplomaticRows('Київ.\n\nДругий.', 'Quieve.'), [
@@ -41,7 +41,7 @@ const prompt = buildPrompt({ source: src, start: 1, end: 1 },
   { targetLanguage: 'português brasileiro', sworn: true });
 assert.ok(prompt.includes('профспілка = sindicato da categoria'), 'usuário vence a referência');
 assert.ok(!prompt.includes('профспілка = sindicato ['), 'referência não duplica termo do usuário');
-assert.ok(prompt.includes('трудовий договір = contrato de trabalho') && prompt.includes('referência incorporada'), 'proveniência no prompt');
+assert.ok(prompt.includes('трудовий договір = contrato de trabalho') && !prompt.includes('[fonte:'), 'termo no prompt, proveniência local (1.1.80)');
 assert.ok(prompt.includes('transliteração oficial'), 'ucraniano detectado pelo texto');
 assert.ok(prompt.includes('[sic]'), '[sic] no prompt juramentado');
 // QA: [sic] que some reprova; mantido passa nesse ponto.

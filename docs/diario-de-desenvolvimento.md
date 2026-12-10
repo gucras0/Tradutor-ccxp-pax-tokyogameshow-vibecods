@@ -1,3 +1,7 @@
+## 1.1.80 — ticket #16 (10/12/2026)
+
+Problema: ticket gerado de página 1.1.77 com dados da 1.1.79; súmula 0 partes prontas com suspiro 44/75 e etapa Guardado. Decisão: partsDoneForTicket = máximo entre métricas, guardado atual, guardado de todos os trabalhos e idx do último suspiro; ticket anota divergência de versão como cache velho provável. Alternativa descartada: culpar só propagação do Pages sem corrigir a conta. Teste: tests/ticket16-partes-versao-1180.test.mjs. Limite: Android não testado aqui; reteste do Gustavo decide.
+
 ## 1.1.79 — 09/12/2026 — Padrão rápido, IA Labs pronto
 
 Problema: rápido existia escondido (modelo rápido desligado, IA Labs desligado no Avançado a cada abertura). Decisão: padrão rápido sem envio silencioso — modelo rápido ligado; chave Gemini posta seleciona Gemini visão; Traduzir mostra estimativa e um toque confirma; cancelar nada envia; sem chave, local. Alternativa descartada: ligar envio por padrão sem confirmação e mandar livro restrito — recusado, restrito nunca sai. Implementação: `index.html` rapido checked, `mountIaLabsDocuments(hasGeminiKey)`, basico passa presença da chave (não o valor pra UI). Ticket #15 é o mais novo, corrigido 1.1.76/1.1.78. Teste novo padrao-rapido-1179; ci-local. Limite: Android/conta real não provados.

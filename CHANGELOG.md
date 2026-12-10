@@ -1,3 +1,7 @@
+## 1.1.80 — 10/12/2026
+
+- Ticket #16: súmula contava 0 partes com último suspiro 44/75; agora conta guardado de todos os trabalhos e o idx do suspiro. Ticket declara divergência página × dados guardados (cache velho). Gasto de token: contexto anterior 700→400 caracteres, [fonte:] fora do prompt (proveniência local), consenso/hedging/auditoria extra já opt-in conferidos; overhead sintético medido em teste.
+
 ## 1.1.79 — 09/12/2026
 
 - **Padrão rápido (pedido do Gustavo: “tem que deixar isso pro padrão”, “termina por favor”)**: Modelo rápido ligado por padrão; IA Labs pronto — com chave Gemini já posta, Gemini visão vem selecionado no Avançado, sem caçar opção. Envio continua só depois de Traduzir + confirmar a estimativa de tokens num toque; cancelar não envia nada. Sem chave Gemini, desligado/local. Livro restrito/só-local e Modo Missão continuam bloqueando visível, sem exceção — restrito nunca sai. Ticket mais novo conferido: #15 (não há depois dele), já corrigido na 1.1.76/1.1.78 (leitura cache 869ms; ritmo era latência do provedor, progresso por partes prontas, paralelismo no teto provado). Teste `tests/padrao-rapido-1179.test.mjs`. Android/conta Google real seguem pendentes.

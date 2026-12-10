@@ -1,6 +1,6 @@
 // Ticket #15 (1.1.74): leitura cache 869ms, tradução 44/75 em ~3min45.
 // Barra contava índice despachado (LPT pula pra trás) e arranque
-// adaptativo em 2 cortava o paralelismo provado. 1.1.79 corrige.
+// adaptativo em 2 cortava o paralelismo provado. 1.1.80 corrige.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { enterprisePlan } from '../assets/api.js';
@@ -13,4 +13,4 @@ const basico = readFileSync('assets/basico.js', 'utf8');
 assert.ok(basico.includes('doneN / Math.max(1, p.total)'), 'barra por prontas');
 assert.ok(basico.includes('estimativa pelo ritmo'), 'ETA rotulada estimativa');
 assert.ok(!basico.includes('(p.part / p.total) * 72'), 'sem % pelo índice');
-console.log('ticket15 ritmo 1.1.79 ok');
+console.log('ticket15 ritmo 1.1.80 ok');

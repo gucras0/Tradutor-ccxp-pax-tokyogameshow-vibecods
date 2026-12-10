@@ -66,7 +66,7 @@ const basico = read('assets/basico.js'), api = read('assets/api.js'), guia = rea
 assert.ok(basico.includes("running && !missionOn && !iaRestricted ? ($('ia-labs-doc')")); // 1.1.76 seletor IA Labs + restrito visível
 assert.ok(basico.includes('|ialabs:'));
 assert.doesNotMatch(basico, /localStorage\.setItem\('tradutor-docai/);
-assert.match(read('assets/ia-labs-documentos.js'), /Desligado por padrão/);
+assert.match(read('assets/ia-labs-documentos.js'), /Pronto quando sua chave Gemini/);
 assert.match(api, /const ops = await page\.getOperatorList\(\)\.catch/);
 assert.equal((api.match(/page\.getOperatorList/g) || []).length, 3); // 1.1.76: extração completa + passada de arte adiada (ticket #14) + fallback
 assert.match(guia, /IA Labs documentos \(opcional, desligado\)/);
