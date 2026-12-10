@@ -525,17 +525,27 @@ const BLOCK_STYLE = {
 const size0 = page => page.maxFont ?? 10.5;
 export function layoutBookPage(page, measure, options = {}) {
   const print = normalizePrintOptions(options);
-  const margin = options.margin ?? page.margin ?? page.marginX ?? Math.max(30, page.width * 0.07);
-  const gutter = options.gutter ?? 20;
-  const columns = page.columns || options.columns || 2;
+  // Ticket #32: geometria guardada de scan/OCR pode vir em outra
+  // escala (margem maior que a página) — margem/top/colunas fora do
+  // são caíam com o texto fora da folha e o PDF saía em branco.
+  // Margem detectada é dica, nunca verdade acima da página.
+  const sane = (v, lo, hi, fallback) => Number.isFinite(v)
+    ? Math.min(hi, Math.max(lo, v)) : fallback;
+  const margin = sane(options.margin ?? page.margin ?? page.marginX,
+    24, Math.max(24, page.width * 0.16), Math.max(30, page.width * 0.07));
+  const gutter = sane(options.gutter ?? 20, 0, 60, 20);
+  const columns = Math.min(3, Math.max(1,
+    Math.round(page.columns || options.columns || 2) || 2));
   const language0 = options.language || page.language || 'português';
   const pageIndex = options.pageIndex ?? (options.pageNumber ? options.pageNumber - 1
     : page.number ? page.number - 1 : 0);
   const margins = mirroredPageMargins({ width: page.width, margin, pageIndex,
     spineGutter: print.spineGutter, mirrored: print.mirroredMargins, rtl: isRtlLanguage(language0) });
   const marginLeft = margins.left, marginRight = margins.right;
-  const columnWidth = (page.width - marginLeft - marginRight - gutter * (columns - 1)) / columns;
-  const top = page.marginY ?? margin;
+  const columnWidth = Math.max(60,
+    (page.width - marginLeft - marginRight - gutter * (columns - 1)) / columns);
+  const top = sane(page.marginY ?? margin, 24,
+    Math.max(24, page.height * 0.18), margin);
   const footnotes = page.blocks.filter(b => b.type === 'footnote');
   const footnoteSpace = footnotes.length ? 16 + footnotes.length * size0(page) * 1.5 : 0;
   const bottom = page.height - margin - 14 - footnoteSpace;
@@ -717,17 +727,23 @@ export function layoutBookPage(page, measure, options = {}) {
 // as que couberam + o resto (nunca descarta linha).
 export function layoutContinuationPage(page, overflowLines = [], measure, options = {}) {
   const print = normalizePrintOptions(options);
-  const margin = options.margin ?? page.margin ?? page.marginX ?? Math.max(30, page.width * 0.07);
-  const gutter = options.gutter ?? 20;
-  const columns = page.columns || options.columns || 2;
+  const sane = (v, lo, hi, fallback) => Number.isFinite(v)
+    ? Math.min(hi, Math.max(lo, v)) : fallback;
+  const margin = sane(options.margin ?? page.margin ?? page.marginX,
+    24, Math.max(24, page.width * 0.16), Math.max(30, page.width * 0.07));
+  const gutter = sane(options.gutter ?? 20, 0, 60, 20);
+  const columns = Math.min(3, Math.max(1,
+    Math.round(page.columns || options.columns || 2) || 2));
   const language = options.language || page.language || 'português';
   const rtl = isRtlLanguage(language);
   const pageIndex = options.pageIndex ?? 0;
   const margins = mirroredPageMargins({ width: page.width, margin, pageIndex,
     spineGutter: print.spineGutter, mirrored: print.mirroredMargins, rtl });
-  const columnWidth = (page.width - margins.left - margins.right - gutter * (columns - 1)) / columns;
+  const columnWidth = Math.max(60,
+    (page.width - margins.left - margins.right - gutter * (columns - 1)) / columns);
   const size = Math.max(print.minFontSize, overflowLines.find(l => l.text)?.size || print.minFontSize);
-  const top = page.marginY ?? margin;
+  const top = sane(page.marginY ?? margin, 24,
+    Math.max(24, page.height * 0.18), margin);
   const bottom = page.height - margin - 14;
   const lineH = print.minFontSize * 1.28, slots = [];
   for (let c = 0; c < columns; c++) {

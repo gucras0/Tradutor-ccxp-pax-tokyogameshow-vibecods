@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.105';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.105';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.105';
-import { exportDocument } from './exportar.js?v=1.1.105';
-import { splitChapters } from './audiolivro.js?v=1.1.105';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.105';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.106';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.106';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.106';
+import { exportDocument } from './exportar.js?v=1.1.106';
+import { splitChapters } from './audiolivro.js?v=1.1.106';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.106';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.105';
-import { mapPartsToPages } from './diagrama.js?v=1.1.105';
-import { srdSearchLinks } from './srd.js?v=1.1.105';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.105';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.106';
+import { mapPartsToPages } from './diagrama.js?v=1.1.106';
+import { srdSearchLinks } from './srd.js?v=1.1.106';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.106';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -871,7 +871,7 @@ export function entityIssues(source = '', translation = '') {
     issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, 0x na tradução).`);
   return issues;
 }
-// 1.1.105 ticket #24: parte longa idêntica ao original (ou com
+// 1.1.106 ticket #24: parte longa idêntica ao original (ou com
 // parágrafos longos copiados) NÃO é tradução — fora do juramentado
 // também. Antes só juramentado acusava: cópia em inglês era aceita,
 // guardada no checkpoint e todo Retomar voltava "Pronto!" em
@@ -897,7 +897,7 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
   return [];
 }
 
-// FIM-PROVA (1.1.105): disclaimer juramentado EXATO, fonte única —
+// FIM-PROVA (1.1.106): disclaimer juramentado EXATO, fonte única —
 // laudo, ajuda e prova de uma página usam este texto, sem variante.
 export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site não é Tradutor Público e Intérprete Comercial (TPIC) e não promete fé pública: fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021). A conferência automática local (números, negações, glossário, nomes) aponta suspeitas; não prova que a tradução está certa — a prova é a conferência humana com o original ao lado.';
 
@@ -1057,7 +1057,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
 }
 
 
-// FIM-FE (1.1.105): minuta pro TPIC + folha de conformidade.
+// FIM-FE (1.1.106): minuta pro TPIC + folha de conformidade.
 // Minuta é rascunho de trabalho pro tradutor juramentado conferir,
 // corrigir e — se ele decidir — lavrar a tradução juramentada dele.
 // SEM carimbo, selo, assinatura ou fé pública do site: os espaços do
@@ -1499,7 +1499,7 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
   const raceAbort = promise => !signal ? promise : Promise.race([promise,
     new Promise((_, reject) => { if (signal.aborted) reject(abortErr());
       else signal.addEventListener('abort', () => reject(abortErr()), { once: true }); })]);
-  // 1.1.105 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
+  // 1.1.106 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
   // o baixar depois do Pronto. A 1.1.89 pôs timeout em getPage/arte,
   // mas abrir o PDF, getTextContent e getOperatorList seguiam sem
   // teto, e o progresso só andava na ordem das páginas (página lenta
@@ -3019,7 +3019,7 @@ export async function automateTranslation(project, options = {}) {
   const parts = project.parts || [];
   const results = new Array(parts.length);
   const skippedNonAi = nonAiParts(parts);
-  // 1.1.105 ticket #24: checkpoint envenenado (cópia do original
+  // 1.1.106 ticket #24: checkpoint envenenado (cópia do original
   // guardada como pronta) não pula a IA — limpa e traduz de verdade.
   if (!options.retranslate) parts.forEach((part, index) => {
     if (part.translation && !skippedNonAi.has(index)
@@ -3260,7 +3260,7 @@ export async function automateTranslation(project, options = {}) {
     throw error;
   }
   const loop = await verifyFixLoop(project, options);
-  // 1.1.105 ticket #24: nunca declarar Pronto com parte longa ainda
+  // 1.1.106 ticket #24: nunca declarar Pronto com parte longa ainda
   // idêntica ao original — erro honesto, Retomar/trocar de IA.
   const stillRaw = parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
     !skippedNonAi.has(i) && untranslatedIssues(part.source, part.translation,
@@ -3392,7 +3392,7 @@ export async function generateGlossaryWithProvider(options = {}) {
 }
 
 export function translatedPages(project = {}) {
-  // 1.1.105: parte manda (start/end), marcador refina — tradução sem
+  // 1.1.106: parte manda (start/end), marcador refina — tradução sem
   // marcador não vira página vazia/inglês descoberto no overlay.
   if (project.parts?.some(part => String(part.translation || '').trim()))
     return mapPartsToPages(project);
@@ -3441,7 +3441,7 @@ export function buildBookDocument(project = {}) {
         // com o inglês impresso. No render diagramado (fallback do
         // overlay) ela NÃO volta: senão o PDF sai original em inglês
         // com tradução escondida atrás/embaixo do scan.
-        // 1.1.105: scan é a página inteira com inglês impresso —
+        // 1.1.106: scan é a página inteira com inglês impresso —
         // imagem grande (>35% da página) ou conjunto de imagens
         // cobrindo >55% (scan em faixas) NUNCA volta, tenha a
         // página 2 ou 200 itens de texto (sumário do D6 tinha
@@ -3482,13 +3482,57 @@ export async function exportPdfBook(project = {}, options = {}) {
   const unicodeFonts = options.unicodeFonts || (needsUnicodeFont(allText)
     ? await loadUnicodeFonts(allText).catch(() => null) : null);
   const built = options?.pages ? options : options?.document || options?.doc || buildBookDocument(project);
-  // 1.1.105 ticket #31: NENHUMA rota de PDF embute imagem original
+  // 1.1.106 ticket #31: NENHUMA rota de PDF embute imagem original
   // (traduzido, espelho, só-diagramar, ZIP): scan traz inglês
   // impresso visível. keepOriginalArt virou no-op por segurança.
-  const document = { ...built, pages: (built.pages || []).map(pg => ({ ...pg, images: [] })) };
+  // Ticket #32: idem caixa vetorial, fonte embutida e itens do
+  // original — scan/OCR guarda caixa branca de página inteira e
+  // fonte da camada invisível (glifo em branco): PDF saía em
+  // branco, só rodapé, com a tradução pronta nas partes.
+  const stripOriginal = doc => ({ ...doc, pages: (doc.pages || []).map(pg => ({
+    ...pg, images: [], boxes: [], fontFiles: [], fonts: [],
+    originalItems: [], headingColor: null })) });
+  let document = stripOriginal(built);
   // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
   // do layout (sem perfil: margem espelhada, crédito na pág. de créditos).
   const opts = options?.pages ? {} : options || {};
+  // Guarda anti-branco: tradução existe mas o plano físico coloca
+  // quase nada na folha (geometria guardada fora de escala, bloco
+  // vazio) — remonta sem geometria nenhuma e, se ainda assim sair
+  // vazio, erro honesto em vez de entregar PDF em branco.
+  const blockChars = doc => (doc.pages || []).reduce((n, pg) => n +
+    (pg.blocks || []).reduce((m, b) => m + String(b.text || '').length, 0) +
+    (opts.diplomatic ? String(pg.originalText || '').length : 0), 0);
+  const placedChars = doc => {
+    try {
+      return buildPhysicalPlan(doc, { ...opts, language: project.targetLanguage })
+        .plan.reduce((n, e) => n + (e.layout.placed || [])
+          .reduce((m, l) => m + String(l.text || '').length, 0), 0);
+    } catch { return 0; }
+  };
+  const partsChars = (project.parts || [])
+    .reduce((n, p) => n + String(p.translation || '').replace(/<!--[^>]*-->/g, '').trim().length, 0);
+  if (blockChars(document) < 200 && partsChars > 200) {
+    // Bloco vazio com tradução pronta: distribui o texto das partes
+    // direto, sem depender de marcador/faixa/geometria guardados.
+    const texts = translatedPages(project);
+    const total = Math.max(document.pages.length, texts.length, 1);
+    document = stripOriginal(createDocument({ kind: 'livro',
+      title: project.pdfName || 'Livro traduzido',
+      pages: Array.from({ length: total }, (_, i) => ({
+        ...(document.pages[i] || {}), columns: 2, marginX: null, marginY: null,
+        blocks: parseMarkdownBlocks(texts[i] ||
+          (i === 0 ? (project.parts || []).map(p => p.translation || '').join('\n\n') : ''))
+      })) }));
+  }
+  if (blockChars(document) > 200 &&
+      placedChars(document) < blockChars(document) * 0.5) {
+    document = stripOriginal({ ...document, pages: document.pages.map(pg => ({
+      ...pg, columns: 2, marginX: null, marginY: null })) });
+  }
+  if (blockChars(document) > 200 &&
+      placedChars(document) < blockChars(document) * 0.5)
+    throw new Error('PDF sairia em branco: a tradução existe mas não coube na diagramação. Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.');
   const { pdfBytes, report, preflight } = await renderPdfDocument(document, pdfLib,
     { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, unicodeFonts, language: project.targetLanguage,
       profile: opts.profile ?? opts.pdfProfile, showCreditFooter: opts.showCreditFooter,
