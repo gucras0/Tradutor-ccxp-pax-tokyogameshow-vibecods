@@ -31,7 +31,7 @@ assert.ok(!basico.includes('const proof = currentProject && api.orderProof'),
 const events = Array.from({ length: 40 }, (_, i) => ({
   t: 1700000000000 + i * 1000, type: 'stage',
   label: 'etapa numero ' + i + ' ' + 'palavra '.repeat(12) }));
-const t = buildTicket({ version: '1.1.118', stage: 'PDF pronto v1.1.120',
+const t = buildTicket({ version: '1.1.118', stage: 'PDF pronto v1.1.121',
   tried: 'tentei '.repeat(120), happened: 'aconteceu '.repeat(100),
   events, unifiedLog: line + '\n' + 'linha de log '.repeat(300) });
 assert.ok(t.body.length > 6000, 'fixture passa do teto: ' + t.body.length);
