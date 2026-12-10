@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.128';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.128';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.128';
-import { exportDocument } from './exportar.js?v=1.1.128';
-import { splitChapters } from './audiolivro.js?v=1.1.128';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.128';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.129';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.129';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.129';
+import { exportDocument } from './exportar.js?v=1.1.129';
+import { splitChapters } from './audiolivro.js?v=1.1.129';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.129';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.128';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.128';
-import { srdSearchLinks } from './srd.js?v=1.1.128';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.128';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.129';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.129';
+import { srdSearchLinks } from './srd.js?v=1.1.129';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.129';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -892,7 +892,10 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
     const clean = body(para);
     if (clean.length >= 120 && dst.includes(clean)) copied += clean.length;
   }
-  if (copied >= 300 && copied / src.length >= 0.15)
+  // Ticket #47: cópia duplicada/com sobra escapava do teto de 300
+  // (parte de ~250 chars copiada 2x passava como traduzida).
+  if (copied >= 120 && ((copied >= 300 && copied / src.length >= 0.15)
+      || copied / src.length >= 0.5))
     return [`Trecho longo sem traduzir: ${Math.round(copied / src.length * 100)}% da parte idêntico ao original.`];
   return [];
 }
@@ -2774,7 +2777,16 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
     (term.forbidden.length ? ` (proibido: ${term.forbidden.map(cleanPromptField).join(', ')})` : '') +
     '' // 1.1.82: [fonte:] em todo termo gastava token; proveniência fica local/no relatório
   ).join('\n') || '- Nenhum termo do glossário neste trecho.';
-  return `Corrija a tradução abaixo para ${cleanPromptField(options.targetLanguage || 'português brasileiro')}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${cleanPromptField(issue)}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`;
+  // Ticket #47: cópia do original não é "tradução com problema" —
+  // mandar original + cópia com "não reescreva o que já está certo"
+  // fazia o modelo devolver a cópia de novo e o livro inteiro
+  // parava. Cópia se corrige traduzindo do zero, sem a cópia no
+  // prompt servindo de âncora.
+  const copyIssue = issues.some(i => /idêntico ao original|sem traduzir/.test(i));
+  const target = cleanPromptField(options.targetLanguage || 'português brasileiro');
+  return `Corrija a tradução abaixo para ${target}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${cleanPromptField(issue)}`).join('\n')}\n\nRegras:\n${copyIssue
+    ? `- A tradução atual é CÓPIA do original, não foi traduzida: ignore-a e traduza o Original INTEIRO do zero para ${target}, frase por frase. Não devolva trecho nenhum no idioma do original (nome próprio, sigla e número ficam).\n`
+    : '- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n'}- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}${copyIssue ? '' : `\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`}`;
 }
 
 // Estimativa de custo em faixa, nunca número fingido de exato.
@@ -2987,7 +2999,12 @@ export async function verifyFixLoop(project, options = {}) {
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };
       const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues;
-      if (candidateIssues.length < item.issues.length) {
+      // Ticket #47: sair da cópia é progresso mesmo se a contagem
+      // de problemas não cair (traduziu mas perdeu um número):
+      // rejeitar mantinha a cópia e o livro parava no mesmo lugar.
+      const wasCopy = item.issues.some(i => /idêntico ao original|sem traduzir/.test(i));
+      const stillCopy = candidateIssues.some(i => /idêntico ao original|sem traduzir/.test(i));
+      if (candidateIssues.length < item.issues.length || (wasCopy && !stillCopy)) {
         part.translation = fixed;
         improved++;
         options.onProgress?.({ part: item.index + 1, total: project.parts.length, status: 'conferida', phase: 'loop' });
@@ -3338,9 +3355,46 @@ export async function automateTranslation(project, options = {}) {
   const loop = await verifyFixLoop(project, options);
   // 1.1.106 ticket #24: nunca declarar Pronto com parte longa ainda
   // idêntica ao original — erro honesto, Retomar/trocar de IA.
-  const stillRaw = parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
+  const rawParts = () => parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
     !skippedNonAi.has(i) && untranslatedIssues(part.source, part.translation,
       options.targetLanguage || project.targetLanguage || '', options.sourceLanguage || '').length);
+  // Ticket #47: parar o livro inteiro porque UMA parte voltou
+  // cópia (e Retomar repetia o mesmo prompt e a mesma cópia) é o
+  // defeito. Antes de parar: retraduz só a parte crua, fatiada ao
+  // meio (trecho menor copia menos), com ordem explícita anti-cópia.
+  // Só aceita se deixar de ser cópia; custo dito no progresso.
+  let stillRaw = rawParts();
+  if (stillRaw.length && options.provider && !options.signal?.aborted) {
+    const entry = keyPool.find((e, i) => !keyStats[i]?.disabled) || null;
+    const target = options.targetLanguage || project.targetLanguage || 'português brasileiro';
+    const translateRaw = async (part, index, source, depth) => {
+      const split = depth < 2 ? splitTruncatedSource(source) : null;
+      if (split) {
+        const a = await translateRaw(part, index, split.a, depth + 1);
+        const b = await translateRaw(part, index, split.b, depth + 1);
+        return a.trim() + split.sep + b.trim();
+      }
+      const prompt = buildPrompt({ ...part, source }, project.glossary || [],
+        { ...options, noteTerms: [...noteTerms], candidateTerms: candidates })
+        + `\n\nATENÇÃO: a tentativa anterior devolveu este trecho idêntico ao original, sem traduzir. Traduza de verdade para ${cleanPromptField(target)}, frase por frase; não devolva trecho no idioma do original.`;
+      loop.aiCalls = (loop.aiCalls || 0) + 1;
+      const out = await translateWithProvider({ ...providerCallOptions(options, entry, prompt),
+        onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }) });
+      return cleanTranslationText(unmaskLatex(out, source));
+    };
+    for (const { part, i } of stillRaw) {
+      try {
+        options.onProgress?.({ phase: 'retraduzindo-copia', part: i + 1, total: parts.length,
+          status: 'parte voltou cópia; retraduzindo fatiada' });
+        const fixed = await translateRaw(part, i, part.source || '', 0);
+        if (fixed.trim() && !untranslatedIssues(part.source, fixed, target, options.sourceLanguage || '').length) {
+          part.translation = fixed; part.status = 'conferida';
+          results[i] = { part: i + 1, ok: true, issues: [] };
+        }
+      } catch (err) { if (err?.code === 'aborted' || options.signal?.aborted) throw err; }
+    }
+    stillRaw = rawParts();
+  }
   if (stillRaw.length) {
     const error = providerError(
       `Não traduziu de verdade: parte(s) ${stillRaw.map(x => x.i + 1).join(', ')} de ${parts.length} voltaram idênticas ao original mesmo após a correção. Não vou declarar pronto nem guardar cópia como tradução — aperta Retomar ou troca de IA/modelo; o resto traduzido está guardado.`,
@@ -3796,7 +3850,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (!opts.diplomatic && partsChars > 1000 && branco(rendered)) {
     document = simpleDocument();
     pdfPath = 'pagina'; pdfWhy = 'remontado-simples';
-    // 1.1.128: quem decide é o TEXTO, não o nome da língua —
+    // 1.1.129: quem decide é o TEXTO, não o nome da língua —
     // "ucraniano"/"russo"/"eslavo" não contêm "ciríl" e o fallback
     // plain descartava a fonte Unicode já carregada, virando
     // cirílico e ₴ em ???? via safeText. Fonte carregada fica;

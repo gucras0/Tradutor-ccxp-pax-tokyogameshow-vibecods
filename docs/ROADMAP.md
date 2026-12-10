@@ -1,3 +1,7 @@
+## Versão 1.1.129 (10/12/2026) — ticket #47: cópia sem traduzir não para o livro
+- [x] **1.1.129:** correção de cópia traduz do zero (sem a cópia no prompt), sair da cópia é progresso, parte crua retraduz fatiada antes de parar, cópia duplicada detectada, DIAG `ERR_UNTRANSLATED_COPY` sem prova guardada de outro livro. Teste `ticket47-copia-retraduz-fatiada-11129`.
+- Campo Android: checklist único na v1.1.129 (mesmo livro do ticket #47, Retomar sem retraduzir o pronto) — mesmo item de campo já classificado, não é item novo. Não validado sem reteste.
+
 ## Versão 1.1.128 (10/12/2026) — roadmap decidido, reescrita por módulos
 - [x] **1.1.128:** todos os itens abertos classificados em `docs/roadmap-decisao-11128.md` (campo Android / resolve depois / estacionado com motivo / humano); retestes velhos viram checklist único de campo da versão atual, histórico preservado, nada marcado feito sem aparelho. Reescrita decidida por módulos, um por vez, PDF primeiro atrás dos testes — não reescrever tudo de uma vez. Classificador DIAG não diz `STATE_CLEAN` nem scan-sem-OCR antes do PDF montado (`NO_PROOF` honesto). Teste `roadmap-reescrever-malta-11128`.
 - [ ] Campo Android: checklist único v1.1.128 em `docs/roadmap-decisao-11128.md`. Não validado sem reteste.
