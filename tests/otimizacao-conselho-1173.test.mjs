@@ -1,4 +1,4 @@
-// 1.1.73: conselho de otimização conferido contra o código.
+// 1.1.74: conselho de otimização conferido contra o código.
 // Já existia: getTextContent sem render no texto, worker PDF.js,
 // chunks ~16k chars, 4 partes em paralelo, streaming SSE, progresso
 // real, original+tradução na prévia, Gemini visão no IA Labs.
@@ -49,4 +49,4 @@ assert.equal(doc.pages[0], 'texto 1');
 assert.equal(doc.pages[39], 'texto 40');
 assert.equal(progress.at(-1), 40);
 assert.ok(progress.every((v, i) => i === 0 || v > progress[i - 1]), 'progresso real crescente');
-console.log('otimizacao-conselho 1.1.73 ok');
+console.log('otimizacao-conselho 1.1.74 ok');

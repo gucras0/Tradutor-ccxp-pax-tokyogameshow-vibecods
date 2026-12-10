@@ -1,3 +1,7 @@
+## Versão 1.1.74 (09/12/2026) — Qwen FIM-CURTO: IA Labs com limites da pessoa
+- [x] **1.1.74:** resposta curta da Qwen (inteira, FIM-CURTO; declarou não ter lido código nem medido) conferida contra a 1.1.73. Já existia: estimativa em contagem/tokens, confirmação, cancelar sem enviar, gate restrito, cache sem reenviar, paralelo com ordem. Entrou: preço só informado pela pessoa (sem preço inventado; saiu o fixo), páginas por lote com confirmação por lote, simultâneos 1–3 da pessoa, 429 adaptativo com Retry-After, Parar honesto com signal na extração, restrito visível e bloqueado. / User-entered price only, user batch/parallel limits, adaptive 429, honest Stop, restricted visible/blocked.
+- [ ] Campo Android + conta Google real: IA Labs com estimativa/lotes/Parar no aparelho — não validado sem reteste. / Field pending.
+
 ## Versão 1.1.54 (09/12/2026) — teste de dispatch endurecido (IA convidada)
 - [x] **1.1.54:** mock trava fetch pré-headers + corpo pós-headers, AbortError realista com assert de signal/aborto limpo, determinístico sem timer fixo, caso carga de treinamento (preparo local ≠ esperando IA). Só teste, site inalterado. / Hardened dispatch test; field retest pending.
 - [ ] Campo Android: despacho visível no aparelho — não validado sem reteste. / Field pending.

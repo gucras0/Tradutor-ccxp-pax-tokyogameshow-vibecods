@@ -10,7 +10,7 @@ assert.match(basicoSrc, /tradutor-auto-ref'\) === 'on'/);
 assert.match(basicoSrc, /auto-referencia'\)\?\.checked === true/);
 assert.doesNotMatch(basicoSrc, /Lendo o original como referência/);
 // caminho leve: sem operadores/arte/fontes/anotações, paralelo limitado
-const fast = apiSrc.slice(apiSrc.indexOf('if (textOnly)'), apiSrc.indexOf('for (const number of wanted'));
+const fast = apiSrc.slice(apiSrc.indexOf('if (textOnly)'), apiSrc.indexOf('if (deferArt)'));
 assert.doesNotMatch(fast, /getOperatorList|extractPageArt|extractPageFonts|getAnnotations|itemsToText/);
 assert.match(fast, /Math\.min\(4/); assert.match(fast, /raceAbort/);
 // signal chega na carga e aborta; progresso com % real

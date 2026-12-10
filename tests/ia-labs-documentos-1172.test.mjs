@@ -1,4 +1,4 @@
-// 1.1.73 IA Labs documentos: plano/chunk/estimativa, gate antes de
+// 1.1.74 IA Labs documentos: plano/chunk/estimativa, gate antes de
 // enviar, confirmação, cache por bloco, Gemini estruturado, fallback.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ assert.deepEqual(chunkRanges(287, 15).length, 20);
 assert.deepEqual(chunkRanges(25, 10).map(r => r.pages), [10, 10, 5]);
 const plan = planIaLabsDocument({ mode: 'document-ai', pages: 287, bytes: 47514399 });
 assert.equal(plan.calls, 20); assert.match(plan.estimatePt, /287 página/);
-assert.match(plan.estimatePt, /sair deste aparelho pra Google/);
+assert.match(plan.estimatePt, /deste aparelho pra Google/);
 assert.equal(plan.tokens.low, 287 * 300); assert.equal(plan.cap.calls, 20);
 assert.match(plan.estimatePt, /Tokens estimados/); assert.match(plan.estimatePt, /Teto desta confirmação/);
 assert.equal(planIaLabsDocument({ mode: 'off', pages: 10 }).calls, 0);
@@ -88,4 +88,4 @@ assert.doesNotMatch(basico, /localStorage\.setItem\('tradutor-(docai|ia-labs)/);
 assert.match(basico, /estimativa|estimatePt/);
 const guia = readFileSync('assets/guia.js', 'utf8');
 assert.match(guia, /IA Labs documentos/);
-console.log('ia-labs-documentos 1.1.73 ok');
+console.log('ia-labs-documentos 1.1.74 ok');

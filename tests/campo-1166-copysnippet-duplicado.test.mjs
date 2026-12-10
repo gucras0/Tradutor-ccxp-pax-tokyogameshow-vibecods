@@ -1,4 +1,4 @@
-// 1.1.66 defeito copySnippet duplicado; 1.1.73 paginas reconstruidas
+// 1.1.66 defeito copySnippet duplicado; 1.1.74 paginas reconstruidas
 // removidas. O que fica: nenhum id duplicado nas paginas AGPL e
 // agpl.html == licenca.html.
 import assert from 'node:assert/strict';
