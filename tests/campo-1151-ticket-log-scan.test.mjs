@@ -148,6 +148,6 @@ for (const need of ["'avancado-explicacao'", "'link-ai-studio'",
   'Advanced in plain words'])
   assert.ok(guia.includes(need), 'guia sem ' + need);
 
-assert.ok(index.includes('v1.1.77') && index.includes('?v=1.1.77'));
+assert.ok(index.includes('v1.1.78') && index.includes('?v=1.1.78'));
 assert.ok(Buffer.byteLength(index) < 10600, 'index enxuto');
 console.log('campo-1151 ticket+log-unificado+scan+avancado-google ok');

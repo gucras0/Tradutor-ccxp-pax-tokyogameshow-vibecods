@@ -1,4 +1,4 @@
-// 1.1.77 — Claude FIM-CURTO3 conferido contra a 1.1.76.
+// 1.1.78 — Claude FIM-CURTO3 conferido contra a 1.1.76.
 // Já existia: sombra de contexto só leitura, glossário só do
 // trecho, QA pós-resposta, faixa de estimativa, AIMD por chave.
 // Lacunas: longest-first, relevantGlossary com fallback,
@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-const api = await import('../assets/api.js?v=1.1.77');
+const api = await import('../assets/api.js?v=1.1.78');
 const basico = await import('../assets/basico.js');
 const { relevantGlossary } = await import('../assets/pares.js');
 const src = f => readFileSync(f, 'utf8');
@@ -32,9 +32,9 @@ assert.ok(qa.issues.some(i => /Termo obrigatório/.test(i)), 'QA cobra termo');
 // relevantGlossary sem fallback
 assert.deepEqual(relevantGlossary([{ original: 'A' }, { original: 'Long Term' }], ['long term here']).map(t => t.original), ['Long Term']);
 assert.deepEqual(relevantGlossary([{ original: 'A' }], ['nada']), [], 'sem termo ausente de fallback');
-// adaptativo começa baixo
-assert.equal(api.enterprisePlan({}).aimdStart, 2);
-assert.equal(api.enterprisePlan({ enterprise: true }).aimdStart, 2);
+// 1.1.78 ticket #15: arranque no teto provado (era 2 na 1.1.77)
+assert.equal(api.enterprisePlan({}).aimdStart, 4);
+assert.equal(api.enterprisePlan({ enterprise: true }).aimdStart, 8);
 const apiSrc = src('assets/api.js');
 assert.match(apiSrc, /adaptiveLimit = Math\.max\(1, Math\.min\(concurrency, plan\.aimdStart/);
 assert.match(apiSrc, /gateAcquire/);
@@ -67,4 +67,4 @@ const raw = load.reduce((n, f) => n + statSync(f).size, 0);
 const gz = load.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
 assert.ok(raw < 320000, 'carga inicial bruta ' + raw);
 assert.ok(gz < 110000, 'carga inicial gzip ' + gz);
-console.log(`FIM-CURTO3 1.1.77 ok · carga inicial ${raw} B bruto / ${gz} B gzip (local, não Android)`);
+console.log(`FIM-CURTO3 1.1.78 ok · carga inicial ${raw} B bruto / ${gz} B gzip (local, não Android)`);
