@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { automateTranslation, buildPrompt, estimateBookTranslation, nonAiParts } from '../assets/api.js';
+const mk=(n,text)=>({index:n-1,start:n,end:n,source:`<!-- página ${n} -->\n${text}`,translation:'',status:'pendente'});
+const parts=[mk(1,''),mk(2,'42'),mk(3,'Savage Worlds'),mk(4,'Savage Worlds'),mk(5,'Savage Worlds'),mk(6,'Hello brave world.'),mk(7,'Hello brave world.')];
+assert.deepEqual([...nonAiParts(parts).values()],['branco','numero-pagina','cabecalho-repetido','cabecalho-repetido','cabecalho-repetido']);
+let calls=0;
+const project={parts,pages:parts.map(p=>p.source),glossary:[]};
+const out=await automateTranslation(project,{provider:'gemini',apiKey:'x',fetchImpl:async()=>{calls++;return{ok:true,status:200,headers:{get:()=>'application/json'},json:async()=>({candidates:[{content:{parts:[{text:'<!-- página 6 -->\nOlá mundo corajoso.'}]}}],usageMetadata:{totalTokenCount:10}})}}});
+assert.equal(calls,1,'só trecho novo chama IA; idêntico reusa');
+assert.match(parts[6].translation,/página 7/);
+assert.equal(out.metrics.skippedNonAi,5);
+assert.equal(estimateBookTranslation({parts:parts.map(p=>({...p,translation:''})),glossary:[]},{provider:'gemini'}).calls.min,1);
+assert.match(buildPrompt(parts[5],[],{}),/Responda só com a tradução/);
+console.log('sem-ia-repetidos-1185 ok');

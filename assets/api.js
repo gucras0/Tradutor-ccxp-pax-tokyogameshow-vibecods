@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.84';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.84';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.84';
-import { exportDocument } from './exportar.js?v=1.1.84';
-import { splitChapters } from './audiolivro.js?v=1.1.84';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.84';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.85';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.85';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.85';
+import { exportDocument } from './exportar.js?v=1.1.85';
+import { splitChapters } from './audiolivro.js?v=1.1.85';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.85';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.84';
-import { srdSearchLinks } from './srd.js?v=1.1.84';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.84';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.85';
+import { srdSearchLinks } from './srd.js?v=1.1.85';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.85';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2755,6 +2755,42 @@ export function ttftSummary(samples = []) {
     medianMs: xs.length % 2 ? xs[mid] : Math.round((xs[mid - 1] + xs[mid]) / 2),
     meanMs: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) };
 }
+
+// 1.1.85: parte sem texto traduzível não gasta IA. Branco, só
+// número/rótulo de página e cabeçalho/rodapé repetido curto viram
+// cópia local com marcadores; trecho idêntico (ignorando número da
+// página no marcador) reaproveita tradução e remapeia marcadores.
+export const stripPageMarkers = text => String(text || '')
+  .replace(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi, '\n');
+export const normalizedChunkKey = text => stripPageMarkers(text)
+  .normalize('NFC').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+export function remapPageMarkers(translation, source) {
+  const wanted = [...String(source || '').matchAll(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi)].map(m => m[0]);
+  let i = 0;
+  const out = String(translation || '').replace(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi,
+    () => wanted[i++] || '');
+  return i < wanted.length ? wanted.slice(i).join('\n') + '\n' + out : out;
+}
+export function nonAiParts(parts = []) {
+  const lineFreq = new Map();
+  const linesOf = part => stripPageMarkers(part?.source).split('\n')
+    .map(x => x.trim()).filter(Boolean);
+  for (const part of parts) for (const line of new Set(linesOf(part)))
+    lineFreq.set(line, (lineFreq.get(line) || 0) + 1);
+  const pageOnly = line => /^(?:p(?:á|a)g(?:ina)?\.?\s*)?\d{1,4}(?:\s*\/\s*\d{1,4})?$/i.test(line)
+    || /^(?:[IVXLCDM]{2,8}|[ivxlcdm]{2,8})$/.test(line);
+  const out = new Map();
+  parts.forEach((part, index) => {
+    const lines = linesOf(part);
+    if (!lines.length) out.set(index, 'branco');
+    else if (lines.every(pageOnly)) out.set(index, 'numero-pagina');
+    else if (lines.length <= 3 && lines.every(line =>
+      line.length <= 90 && (pageOnly(line) || (lineFreq.get(line) || 0) >= 3)))
+      out.set(index, 'cabecalho-repetido');
+  });
+  return out;
+}
+
 export async function automateTranslation(project, options = {}) {
   if (options.targetLanguage) project.targetLanguage = options.targetLanguage;
   if (options.restricted != null) project.restricted = !!options.restricted;
@@ -2763,6 +2799,14 @@ export async function automateTranslation(project, options = {}) {
   options = { ...options, egressMeta: project }; // soberania do projeto viaja em toda chamada
   const parts = project.parts || [];
   const results = new Array(parts.length);
+  const skippedNonAi = nonAiParts(parts);
+  if (!options.retranslate) for (const [index, reason] of skippedNonAi) {
+    if (!parts[index].translation) {
+      parts[index].translation = parts[index].source || '';
+      parts[index].status = 'sem-ia-' + reason;
+      results[index] = { part: index + 1, skipped: true, nonAi: reason };
+    }
+  }
   let pending = [];
   parts.forEach((part, index) => {
     if (part.translation && !options.retranslate) results[index] = { part: index + 1, skipped: true };
@@ -2912,8 +2956,8 @@ export async function automateTranslation(project, options = {}) {
         };
         let translation;
         try {
-        const cacheKey = cacheSig + '\n' + part.source; // Q-035
-        if (repeated.has(cacheKey)) translation = await repeated.get(cacheKey);
+        const cacheKey = cacheSig + '\n' + normalizedChunkKey(part.source); // Q-035 + 1.1.85 idêntico sem marcador
+        if (repeated.has(cacheKey)) translation = remapPageMarkers(await repeated.get(cacheKey), part.source);
         else { const p = translateChunk(part.source); repeated.set(cacheKey, p);
           p.catch(() => { if (repeated.get(cacheKey) === p) repeated.delete(cacheKey); }); // falha não fica no cache: retomar chama de novo
           // Hedging só opt-in explícito (options.hedge): duplica
@@ -2992,7 +3036,7 @@ export async function automateTranslation(project, options = {}) {
     repairCalls: loop.aiCalls || 0,
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
-    ttft: ttftSummary(ttftSamples),
+    ttft: ttftSummary(ttftSamples), skippedNonAi: skippedNonAi.size,
     candidateTerms: candidates, noteTerms: [...noteTerms],
     criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, adaptiveStart: plan.aimdStart, adaptiveFinal: Math.round(adaptiveLimit * 100) / 100, consensus: consensusReport,
     keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,model:keyPool[i]?.model||AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel||'',role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
@@ -3332,8 +3376,14 @@ export function estimateBookTranslation(project = {}, options = {}) {
   const parts = project.parts || [];
   let input = { min: 0, approx: 0, max: 0 }, output = { min: 0, approx: 0, max: 0 };
   let costMin = 0, costApprox = 0, costMax = 0, currency = 'USD', priceKnown = parts.length > 0;
+  const skipEstimate = nonAiParts(parts);
+  const seenEstimate = new Set();
   parts.forEach((part, i) => {
-    // 1.1.84: âncora tem 901 caracteres (~226 tokens), abaixo do piso
+    if (!part.translation && skipEstimate.has(i)) return;
+    const dupKey = normalizedChunkKey(part.source);
+    if (dupKey && seenEstimate.has(dupKey)) return;
+    if (dupKey) seenEstimate.add(dupKey);
+    // 1.1.85: âncora tem 901 caracteres (~226 tokens), abaixo do piso
     // de cache implícito do Gemini (2.048/4.096 tokens) — estimativa
     // NÃO conta desconto de cache. Encher prompt p/ bater piso seria
     // gastar mais pra economizar menos: proibido. Cache real, se o
@@ -3349,7 +3399,7 @@ export function estimateBookTranslation(project = {}, options = {}) {
   return { pages: project.pages?.length || 0, parts: parts.length,
     chars: parts.reduce((n, part) => n + String(part.source || '').length, 0),
     tokens: { input, output, total: { min: input.min + output.min, approx: input.approx + output.approx, max: input.max + output.max } },
-    calls: { min: parts.length, max: parts.length * 3 },
+    calls: { min: seenEstimate.size, max: seenEstimate.size * 3 }, skippedNonAi: skipEstimate.size,
     costRange: priceKnown ? { min: costMin, approx: costApprox, max: costMax, currency } : null,
     price: priceFor(options.provider || '', options.model || '', options.prices) ? { known: true, asOf: PRICE_TABLE_AS_OF, currency } : { known: false, asOf: PRICE_TABLE_AS_OF },
     note: priceKnown ? 'faixa estimada; preço datado pode ter mudado'

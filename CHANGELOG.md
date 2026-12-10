@@ -1,3 +1,8 @@
+## 1.1.85 — 10/12/2026
+
+- Seis testes relatados conferidos: localmente ícones/webm existem, ordem.html não existe, versões antigas no README/AGPL são histórico datado e golden do ticket bate; basico-assistente agora pula só o PDF e2e quando offline sem pdf-lib local. Economia: parte em branco, só número de página e cabeçalho repetido curto não chamam IA; trecho idêntico ignorando marcador de página reusa tradução com marcador remapeado; estimativa não conta essas partes nem duplicados. Prompt continua “responda só com a tradução”. Teste `tests/sem-ia-repetidos-1185.test.mjs`.
+- EN: blank/page-number/repeated-header parts skip AI; identical chunks reuse with page markers remapped; estimate excludes them; offline e2e PDF test skips only network segment.
+
 ## 1.1.84 — 10/12/2026
 
 - Análise conferida: âncora do prompt tem 901 caracteres (~226 tokens), abaixo do piso de cache implícito do Gemini — estimativa não conta mais desconto de cache que não bate; sem encher prompt pra caçar cache. IA Labs Gemini padrão vira gemini-3.5-flash-lite (antes 2.5-flash), OCR Gemini 3+ com mediaResolution LOW e thinkingLevel MINIMAL. Rodadas de correção padrão 1 (antes 2 na API direta; tela já era 1). Teste `tests/analise-cache-ialabs-1184.test.mjs`.
