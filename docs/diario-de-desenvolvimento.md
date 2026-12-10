@@ -1,5 +1,10 @@
 ## 1.1.100 — 10/12/2026
 
+## 1.1.101 — 10/12/2026
+
+Ticket #29, PDF em inglês. Problema: registro do ticket prova geração na 1.1.99 (06:08:30Z) e abertura do ticket na 1.1.100 (06:09:25Z) sem novo baixar — PDF velho de mesmo nome reaberto; e o overlay não logava cobertura, ticket cego. Decisão: não mexer no overlay (correção da 1.1.100 nem foi exercida); carimbar nome do PDF com versão+hora, etapa final nomeando arquivo novo + cobertura, relatório do overlay no log unificado (aceito/recusado/cobertas/caixas/erro). Alternativa descartada: declarar corrigido sem prova — o próximo ticket agora traz a cobertura. Teste ticket29-pdf-velho-11101 + ci-local. Limite: Android/livro real pendentes; reteste abre arquivo com v1.1.101 no nome.
+
+
 - Ticket #28 (e #27): versão 1.1.98 em campo, D6 escaneado 83 páginas, tradução Pronto! e PDF ainda original em inglês. Diagnóstico: caixa do overlay desenhada fora da página contava como página coberta (coordenada de camada OCR em outra escala/origem), e no fallback a imagem-scan de página inteira voltava como arte com o inglês impresso. Correções: `normalizeLayout` reescala itens fora do layout declarado pra dentro da página real; `boxIntersectsPage` — caixa fora não desenha nem conta cobertura, aceite de 80% reprova e cai pro diagramado; `buildBookDocument` não recoloca imagem que cobre >55% de página com >=25 itens de texto (scan), arte parcial/capa seguem. Teste `tests/ticket28-overlay-fora-pagina-11100.test.mjs`. Limite honesto: Android/livro real de 83 páginas não provados aqui — reteste na 1.1.100, conferir rodapé, gerar PDF de novo (não abrir o baixado velho).
 - EN: ticket #28 — overlay boxes drawn off-page counted as covered and the full-page scan returned as art in the fallback, so the PDF stayed in English. Layout normalization, page-intersection coverage, and scanned-page image exclusion in the rendered fallback. Field retest on 1.1.100 still required.
 
