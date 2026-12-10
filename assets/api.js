@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.90';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.90';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.90';
-import { exportDocument } from './exportar.js?v=1.1.90';
-import { splitChapters } from './audiolivro.js?v=1.1.90';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.90';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.92';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.92';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.92';
+import { exportDocument } from './exportar.js?v=1.1.92';
+import { splitChapters } from './audiolivro.js?v=1.1.92';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.92';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.90';
-import { srdSearchLinks } from './srd.js?v=1.1.90';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.90';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.92';
+import { srdSearchLinks } from './srd.js?v=1.1.92';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.92';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -870,6 +870,31 @@ export function entityIssues(source = '', translation = '') {
     issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, 0x na tradução).`);
   return issues;
 }
+// 1.1.92 ticket #24: parte longa idêntica ao original (ou com
+// parágrafos longos copiados) NÃO é tradução — fora do juramentado
+// também. Antes só juramentado acusava: cópia em inglês era aceita,
+// guardada no checkpoint e todo Retomar voltava "Pronto!" em
+// segundos sem chamar IA nenhuma ("não traduziu nada").
+export function untranslatedIssues(source = '', translation = '', targetLanguage = '', sourceLanguage = '') {
+  const body = t => String(t || '').replace(/<!--[^>]*-->/g, ' ')
+    .replace(/<<<\/?(?:FONTE|TRADUCAO)>>>/g, ' ').replace(/\s+/g, ' ').trim();
+  const src = body(source), dst = body(translation);
+  if (src.length <= 200 || !dst) return [];
+  const langKey = v => String(v || '').toLowerCase().normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '').trim().split(/[^a-z]+/).filter(Boolean)[0] || '';
+  const aliases = { ingles: 'en', english: 'en', portugues: 'pt', espanhol: 'es', espanol: 'es', spanish: 'es' };
+  const norm = v => aliases[langKey(v)] || langKey(v).slice(0, 2);
+  if (sourceLanguage && norm(sourceLanguage) && norm(sourceLanguage) === norm(targetLanguage)) return [];
+  if (src === dst) return ['Trecho longo idêntico ao original: não foi traduzido.'];
+  let copied = 0;
+  for (const para of String(source || '').split(/\n{2,}/)) {
+    const clean = body(para);
+    if (clean.length >= 120 && dst.includes(clean)) copied += clean.length;
+  }
+  if (copied >= 300 && copied / src.length >= 0.15)
+    return [`Trecho longo sem traduzir: ${Math.round(copied / src.length * 100)}% da parte idêntico ao original.`];
+  return [];
+}
 export function qaTranslation(part, glossary = [], options = {}) {
   const targetLanguage = (typeof options === 'string' ? options : options.targetLanguage) || part.targetLanguage || part.target || '';
   const terms = normalizeGlossary(glossary);
@@ -908,7 +933,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
         : `Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
-  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...concordanceIssues(translation, terms), ...entityIssues(source, translation));
+  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation));
   if (typeof options === 'object' && options.sworn) {
     // Juramentada: o que o QA comum não pegava — nota malformada,
     // [sic] inventado, carimbo que some, omissão/acréscimo grosseiro
@@ -932,8 +957,6 @@ export function qaTranslation(part, glossary = [], options = {}) {
       if (ratio < 0.35) issues.push(`Tradução curta demais p/ juramentada (${Math.round(ratio * 100)}% do original): suspeita de omissão, conferir.`);
       if (ratio > 2.8) issues.push(`Tradução longa demais p/ juramentada (${Math.round(ratio * 100)}% do original): suspeita de acréscimo, conferir.`);
     }
-    if (srcBody.length > 200 && srcBody === dstBody)
-      issues.push('Trecho longo idêntico ao original: não foi traduzido.');
   }
   // Página curta (capa, título): piso proporcional ao corpo, sem o
   // marcador de página — 80 fixo reprovava tradução completa curta.
@@ -1322,7 +1345,7 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
   const raceAbort = promise => !signal ? promise : Promise.race([promise,
     new Promise((_, reject) => { if (signal.aborted) reject(abortErr());
       else signal.addEventListener('abort', () => reject(abortErr()), { once: true }); })]);
-  // 1.1.90 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
+  // 1.1.92 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
   // o baixar depois do Pronto. A 1.1.89 pôs timeout em getPage/arte,
   // mas abrir o PDF, getTextContent e getOperatorList seguiam sem
   // teto, e o progresso só andava na ordem das páginas (página lenta
@@ -2724,7 +2747,7 @@ export async function verifyFixLoop(project, options = {}) {
     // proibido/obrigatório, tradução curta, número perdido. Fuzzy,
     // resíduo e concordância já passaram pela correção local grátis
     // (rodada 0) e ficam no relatório — não chamam a IA de novo.
-    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Estrutura:|Número\/dado do original|Números do original|\[sic\]|N\. do T\.|Marca do documento|juramentada|idêntico ao original|LaTeX|células da tabela|Carimbo\/selo/.test(i));
+    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Estrutura:|Número\/dado do original|Números do original|\[sic\]|N\. do T\.|Marca do documento|juramentada|idêntico ao original|sem traduzir|resíduo em inglês|LaTeX|células da tabela|Carimbo\/selo/.test(i));
     const toFix = failing.filter(serious);
     if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
     let improved = 0, abortErr = null, fixCursor = 0;
@@ -2842,6 +2865,14 @@ export async function automateTranslation(project, options = {}) {
   const parts = project.parts || [];
   const results = new Array(parts.length);
   const skippedNonAi = nonAiParts(parts);
+  // 1.1.92 ticket #24: checkpoint envenenado (cópia do original
+  // guardada como pronta) não pula a IA — limpa e traduz de verdade.
+  if (!options.retranslate) parts.forEach((part, index) => {
+    if (part.translation && !skippedNonAi.has(index)
+      && untranslatedIssues(part.source, part.translation, options.targetLanguage || project.targetLanguage || '', options.sourceLanguage || '').length) {
+      part.translation = ''; part.status = 'pendente'; part.report = '';
+    }
+  });
   if (!options.retranslate) for (const [index, reason] of skippedNonAi) {
     if (!parts[index].translation) {
       parts[index].translation = parts[index].source || '';
@@ -3075,6 +3106,18 @@ export async function automateTranslation(project, options = {}) {
     throw error;
   }
   const loop = await verifyFixLoop(project, options);
+  // 1.1.92 ticket #24: nunca declarar Pronto com parte longa ainda
+  // idêntica ao original — erro honesto, Retomar/trocar de IA.
+  const stillRaw = parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
+    !skippedNonAi.has(i) && untranslatedIssues(part.source, part.translation,
+      options.targetLanguage || project.targetLanguage || '', options.sourceLanguage || '').length);
+  if (stillRaw.length) {
+    const error = providerError(
+      `Não traduziu de verdade: parte(s) ${stillRaw.map(x => x.i + 1).join(', ')} de ${parts.length} voltaram idênticas ao original mesmo após a correção. Não vou declarar pronto nem guardar cópia como tradução — aperta Retomar ou troca de IA/modelo; o resto traduzido está guardado.`,
+      { code: 'untranslated', retryable: true });
+    error.failedParts = stillRaw.map(x => x.i + 1);
+    throw error;
+  }
   const metrics = { attempted, firstPassOk,
     firstPassRate: attempted ? Math.round(firstPassOk / attempted * 100) : 100,
     repairCalls: loop.aiCalls || 0,
@@ -3588,7 +3631,7 @@ if (typeof window !== 'undefined') {
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
-    englishResidueIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
+    englishResidueIssues, untranslatedIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
     provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, extractPdfArt, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }

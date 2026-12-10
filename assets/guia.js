@@ -31,8 +31,8 @@ export const DEAD_SEA = {
 // Cada tutorial: âncora na tela + passos simples pt/en.
 export const TUTORIALS = [
   { id: 'arquivo', anchor: 'livro',
-    pt: ['Toque em Adicionar o arquivo (ou solte o arquivo na tela).', 'Mais leve: .txt/.md. PDF scan é o pesado.', 'Pode adicionar vários de uma vez.'],
-    en: ['Tap Add the file (or drop the file on the screen).', 'Lightest: .txt/.md. Scanned PDF is the heavy one.', 'You can add several at once.'] },
+    pt: ['Toque em Adicionar o arquivo (ou solte o arquivo na tela).', 'Mais leve: .txt/.md. PDF scan é o pesado.', 'Pode adicionar vários de uma vez.', 'F5/fechar não perde: o guardado volta e Retomar continua sem regastar. Sai só o texto, pra IA da sua chave.'],
+    en: ['Tap Add the file (or drop the file on the screen).', 'Lightest: .txt/.md. Scanned PDF is the heavy one.', 'You can add several at once.', 'Reload/close loses nothing: saved work returns and Resume continues without re-spending. Only the text leaves, to your key AI.'] },
   { id: 'referencia', anchor: 'carga-bloco',
     pt: ['Referência é opcional: glossário ou livro anterior com os termos certos.', 'Serve pra IA não inventar tradução de termo.', 'Arquivo leve .txt/.md/.csv funciona melhor que PDF scan.'],
     en: ['Reference is optional: a glossary or earlier book with the right terms.', 'It stops the AI inventing term translations.', 'A light .txt/.md/.csv beats a scanned PDF.'] },
@@ -56,7 +56,7 @@ export const TUTORIALS = [
       'Enterprise: manda até 16 partes ao mesmo tempo. Só vale se sua conta de IA aguenta esse ritmo.',
       'Página primeiro: começa traduzindo pela página que você indicar (a que importa).',
       'Várias línguas (386): o mesmo livro em muitas línguas — gasta a chave uma vez por língua. Confere a estimativa.',
-      'Modo Missão e gravar sessão: estão aqui dentro também — cada um tem seu "Como faz?".'],
+      'Modo Missão e gravar sessão também ficam aqui dentro.'],
     en: ['Advanced is optional: Translate already works without touching it. Turn on only what you understand and want.',
       'UN Mirror: original and translation side by side, to check.',
       'Local OCR: tries to read a PDF that is page photos, here on the device. Slow, but the photo never leaves.',
@@ -67,7 +67,7 @@ export const TUTORIALS = [
       'Enterprise: sends up to 16 parts at once. Only worth it if your AI account handles that pace.',
       'Page first: starts translating from the page you pick (the one that matters).',
       'Many languages (386): the same book in many languages — spends key once per language. Check the estimate.',
-      'Mission Mode and session recording also live in here — each has its own "How does it work?".'] },
+      'Mission Mode and session recording also live in here.'] },
   { id: 'previa', anchor: 'previa-vm',
     pt: ['A prévia mostra a página e as IAs trabalhando, ao vivo.', 'Texto que forma é rascunho — o final sai no download.', 'Pode desligar a prévia se o celular estiver lento.'],
     en: ['The preview shows the page and the AIs working, live.', 'Forming text is a draft — the final is in the download.', 'Turn the preview off if the phone is slow.'] },
@@ -117,7 +117,20 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
     renderers.push(lang => { s.textContent = lang === 'en' ? titleEn : titlePt; });
     return d;
   };
-  // Guia de arquivos visível junto do upload.
+  // 1.1.92 KISS: ajuda UMA vez só, recolhida no fim. Antes eram 12
+  // "Como faz?" repetidos + explicação do Avançado duplicando os
+  // tutoriais de chave/ticket + barra GitHub no topo.
+  const help = details('ajuda', 'Ajuda (como faz)', 'Help (how it works)');
+  help.className = 'bolha';
+  const footerEl = document.querySelector('footer');
+  if (footerEl) footerEl.before(help); else document.querySelector('main')?.append(help);
+  const TITLES = { arquivo: ['Arquivo', 'File'], referencia: ['Referência (termos)', 'Reference (terms)'],
+    chave: ['Chave de IA grátis', 'Free AI key'], lingua: ['Língua', 'Language'],
+    juramentado: ['Tradução juramentada', 'Sworn translation'], avancado: ['Avançado, em palavras simples', 'Advanced, in plain words'],
+    previa: ['Prévia', 'Preview'], missao: ['Modo Missão', 'Mission Mode'],
+    ticket: ['Relatar problema (ticket)', 'Report a problem (ticket)'],
+    folgado: ['Montar com sua IA', 'Set up with your AI'], 'log-eta': ['Progresso e tempo estimado', 'Progress and time estimate'],
+    musica: ['Música', 'Music'] };
   const guide = details('guia-arquivos', 'Que arquivo eu ponho? (do mais leve ao mais pesado)',
     'Which file do I add? (lightest to heaviest)');
   const guideBody = document.createElement('div'); guide.append(guideBody);
@@ -132,13 +145,10 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
       ? 'Hard limit: 100 MB per file — bigger files are not added. Split by chapter. Reference/training load is optional.'
       : 'Limite duro: 100 MB por arquivo — maior que isso não entra. Divide por capítulo. Referência/carga é opcional.';
     guideBody.append(ul, ex, cap); });
-  $('livro-lista')?.after(guide);
-  // Tutoriais em todas as opções, recolhidos (KISS), aria no summary.
+  help.append(guide);
   for (const t of TUTORIALS) {
-    const anchor = $(t.anchor); if (!anchor) continue;
-    const d = details('como-faz-' + t.id, 'Como faz?', 'How does it work?');
-    d.querySelector('summary').setAttribute('aria-label',
-      'Como faz: ' + t.id + ' / How it works: ' + t.id);
+    const [titlePt, titleEn] = TITLES[t.id] || [t.id, t.id];
+    const d = details('como-faz-' + t.id, titlePt, titleEn);
     const ol = document.createElement('ol'); d.append(ol);
     renderers.push(lang => { ol.textContent = '';
       for (const step of t[lang]) { const li = document.createElement('li');
@@ -147,17 +157,10 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
         && !String(document.documentElement.lang || '').toLowerCase().startsWith('en')) {
         const li = document.createElement('li');
         li.textContent = '(tutorials in PT/EN for now)'; ol.append(li); } });
-    const host = anchor.closest('section,details,footer') || anchor;
-    host.append(d);
+    help.append(d);
   }
-  // 1.1.51: explicação simples do Avançado + tutoriais Google com
-  // link, dentro do próprio Avançado (recolhido, pt/en).
-  (() => { const adv = $('avancado'); if (!adv || $('avancado-explicacao')) return;
-    const d = details('avancado-explicacao',
-      'Explicação simples do Avançado + chave grátis e conta GitHub (Google)',
-      'Advanced in plain words + free key and GitHub account (Google)');
-    const body = document.createElement('div'); d.append(body);
-    const links = document.createElement('p'); links.className = 'nota';
+  // Links dos tutoriais, uma vez só, dentro da Ajuda.
+  (() => { const links = document.createElement('p'); links.className = 'nota';
     const mkLink = (href, id) => { const a = document.createElement('a');
       a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.id = id;
       a.style.color = '#7ee787'; return a; };
@@ -165,15 +168,8 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
     const aGithub = mkLink('https://github.com/signup', 'link-github-signup');
     const aFree = mkLink('https://freellms.org/?free=1&nocard=1', 'link-freellms');
     links.append(aStudio, document.createTextNode(' · '), aFree, document.createTextNode(' · '), aGithub);
-    d.append(links); adv.append(d);
+    help.append(links);
     renderers.push(lang => { const en = lang === 'en';
-      const tut = id => TUTORIALS.find(t => t.id === id)[lang];
-      body.textContent = '';
-      for (const id of ['avancado', 'chave', 'ticket']) {
-        const ol = document.createElement('ol');
-        for (const step of tut(id)) { const li = document.createElement('li');
-          li.textContent = step; ol.append(li); }
-        body.append(ol); }
       aStudio.textContent = en ? 'Open Google AI Studio (free key, no card)'
         : 'Abrir o Google AI Studio (chave grátis, sem cartão)';
       aFree.textContent = en ? 'FreeLLMs directory (free keys, no card — third party, check the provider)'
@@ -198,7 +194,8 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
   avatar.style.borderRadius = '50%'; avatar.hidden = true;
   bar.append(avatar, status, input, check, clear);
   const entrar = $('entrar-github');
-  if (entrar) entrar.after(bar); else document.querySelector('h1')?.before(bar);
+  if (entrar) help.append(entrar);
+  help.append(bar);
   let clickedLogin = false;
   try { clickedLogin = localStorage.getItem('tradutor-github-entrou') === '1'; } catch {}
   document.addEventListener('tradutor-github-entrou', () => { clickedLogin = true;
