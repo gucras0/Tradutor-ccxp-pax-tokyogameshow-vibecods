@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA (1.1.103): PDF overlay — a página ORIGINAL entra como
+// FIM-DIAGRAMA (1.1.104): PDF overlay — a página ORIGINAL entra como
 // fundo (arte, caixas, cores, tudo no lugar) e a tradução é desenhada
 // por cima, em caixas brancas sobre os blocos de texto originais.
 // Texto continua selecionável. Sem original/layout, quem chama cai
@@ -306,7 +306,7 @@ export async function renderOverlayInBackground(payload, { onProgress } = {}) {
   } catch { overlayWorker = null; return null; }
 }
 
-// Mapeamento parte -> página (1.1.103, campo: PDF overlay em inglês).
+// Mapeamento parte -> página (1.1.104, campo: PDF overlay em inglês).
 // translatedPages só enxergava marcador <!-- página N -->: tradução
 // sem marcador (IA apagou, parte retomada, memória) virava página
 // vazia e o overlay deixava o inglês original descoberto. Agora a
