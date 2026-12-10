@@ -1,4 +1,4 @@
-// 1.1.117: Gustavo pediu citar OpenAI nos créditos. Crédito vive no
+// 1.1.118: Gustavo pediu citar OpenAI nos créditos. Crédito vive no
 // site/docs — nunca nas páginas do PDF traduzido (marca d'água fora, 1.1.110).
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
