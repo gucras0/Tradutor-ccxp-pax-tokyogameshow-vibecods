@@ -1,6 +1,8 @@
 # Tradutor de Livros RPG — API REST (Cloudflare Worker)
 # Publicar: npx wrangler login && npx wrangler deploy  (ver docs/API.md, seção 3)
-# Sem segredos: a API não guarda livros nem recebe chave de IA.
+# API não guarda livros nem recebe chave de IA. Único segredo:
+# GITHUB_TICKET_TOKEN (wrangler secret put) p/ relay de ticket;
+# nunca neste arquivo, nunca no site.
 # STATS: contadores agregados/anônimos (sem IP/nome/conteúdo/chave).
 name = "tradutor-livros-rpg-api"
 main = "worker.mjs"

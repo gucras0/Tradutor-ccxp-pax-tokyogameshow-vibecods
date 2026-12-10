@@ -44,7 +44,7 @@ marca/marcador/inglês copiável, Espelho ONU juramentado conferindo,
 tabela ucraniana com ₴ sem ????, ticket com DIAG no topo.
 Se falhar: colar só `DIAG:` e `🧭 order-proof:`.
 
-## Todos os itens abertos classificados (77)
+## Todos os itens abertos classificados (79)
 
 Contagem: estacionado=16, humano=1, humano/campo=2, resolve depois=11, só campo Android=47
 
@@ -127,6 +127,8 @@ Contagem: estacionado=16, humano=1, humano/campo=2, resolve depois=11, só campo
 | 75 | CSV de QA + hash SHA-256 da carga na auditoria. / QA CSV + training-load hash. | resolve depois | código possível sem celular, um por vez com teste; não bloqueia PDF/campo |
 | 76 | Ponte modelo rápido/forte: página simples no rápido, escala só a que falhar na checagem local. / Fast/strong model bridge. | resolve depois | código possível sem celular, um por vez com teste; não bloqueia PDF/campo |
 | 77 | Campo Android: checklist único v1.1.128 | só campo Android | checklist único 1.1.128; não marcar feito sem aparelho |
+| 78 | Dono: ligar segredo GITHUB_TICKET_TOKEN no Worker e conferir health configured:true | humano | token fine-grained só Issues; sem isso relay 503 honesto (1.1.130) |
+| 79 | Campo Android: checklist único na v1.1.130, um toque no ticket vendo número da issue | só campo Android | não marcar feito sem aparelho |
 
 Nenhum item foi marcado feito sem aparelho. Item estacionado tem
 motivo; item humano não vira promessa do software.

@@ -1,3 +1,8 @@
+## Versão 1.1.130 (10/12/2026) — ticket automático sem conta (relay no Worker)
+- [x] **1.1.130:** um toque em "Não funcionou? Clique aqui" envia o ticket sanitizado pro GitHub pelo relay `POST /v1/ticket` do Worker — sem conta, sem formulário, sem copiar/colar; token só como segredo do Worker (`GITHUB_TICKET_TOKEN`), esquema fechado, saneamento no servidor, origem fechada, dedupe DIAG 24h, limite anti-spam IP hasheado; Missão/restrito/gravar desligado não envia; sem segredo = 503 honesto + reserva prévia/copiar/GitHub manual. Teste `ticket-automatico-relay-11130`.
+- [ ] Dono: ligar o segredo `GITHUB_TICKET_TOKEN` no Worker (fine-grained, só Issues read/write nos repos) e conferir `GET /v1/ticket/health` = configured:true. Sem isso o automático não cria issue.
+- [ ] Campo Android: checklist único na v1.1.130 — tocar no botão e ver número da issue, sem login. Não validado sem reteste.
+
 ## Versão 1.1.129 (10/12/2026) — ticket #47: cópia sem traduzir não para o livro
 - [x] **1.1.129:** correção de cópia traduz do zero (sem a cópia no prompt), sair da cópia é progresso, parte crua retraduz fatiada antes de parar, cópia duplicada detectada, DIAG `ERR_UNTRANSLATED_COPY` sem prova guardada de outro livro. Teste `ticket47-copia-retraduz-fatiada-11129`.
 - Campo Android: checklist único na v1.1.129 (mesmo livro do ticket #47, Retomar sem retraduzir o pronto) — mesmo item de campo já classificado, não é item novo. Não validado sem reteste.

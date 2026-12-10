@@ -1,6 +1,6 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF, providerFastProfile } from './providers.js?v=1.1.129';
-import { createLastBreath, lastBreathText, createWakeLockGuard } from './terminal.js?v=1.1.129';
-export const APP_VERSION = '1.1.129';
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF, providerFastProfile } from './providers.js?v=1.1.130';
+import { createLastBreath, lastBreathText, createWakeLockGuard } from './terminal.js?v=1.1.130';
+export const APP_VERSION = '1.1.130';
 // 1.1.60 (veredito da IA convidada): formato só nasce no clique de
 // baixar. Descritor preguiçoso {name,type,format,make} não segura
 // bytes; gerar um, baixar, revogar a URL e soltar — nunca os três
@@ -305,7 +305,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.129');
+  const { parseInterop } = await import('./interop.js?v=1.1.130');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -390,7 +390,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
         const from = Math.max(1, totalPages - 39);
         const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
         onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
-        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.129')).ocrScannedPdfPages;
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.130')).ocrScannedPdfPages;
         const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
           onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
             p.total ? p.index / p.total : 0) });
@@ -627,7 +627,7 @@ export function createPdfPreviewRenderer(file, { maxSide = 1200, loadPdfJsFn = n
   // resolver compartilham UM documento/URL (antes abriam dois e a 1ª
   // blob: vazava). Falha limpa a memo p/ próxima tentativa reler.
   const open = () => (openPromise ??= (async () => {
-    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.129')).loadPdfJs;
+    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.130')).loadPdfJs;
     const pdfjs = await loadPdfJs();
     if (typeof Blob !== 'undefined' && file instanceof Blob && URL.createObjectURL) {
       url = URL.createObjectURL(file);
@@ -689,7 +689,7 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
  onStage('Estação Espacial: motor local neste aparelho',20,
   `${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
- if(!fn){const m=await import('./local-ia.js?v=1.1.129');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.130');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
@@ -720,7 +720,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
   let ocrPages = [];
   if (ocrCandidates.length && ocrLocal) {
     onStage('OCR local da página inteira…', 16, `${ocrCandidates.length} página(s) escaneadas ou com camada parcial, neste aparelho, pode demorar`);
-    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.129');
+    const { ocrScannedPdfPages } = await import('./manga.js?v=1.1.130');
     const merged = api.mergeOcrPages(doc.pages, await ocrScannedPdfPages(book,
       { pageNumbers: ocrCandidates, signal, onProgress: p => onStage('OCR local…', 16, `página inteira ${p.index} de ${p.total} (página ${p.page})`) }));
     doc.pages = merged.pages; ocrPages = merged.ocrPages;
@@ -1530,7 +1530,7 @@ if (typeof document !== 'undefined') {
         u.searchParams.set('atualiza', Date.now().toString(36));
         location.replace(u.href); })();
     } } catch {}
-  import('./acessibilidade.js?v=1.1.129').then(m=>m.applyKissA11y()).catch(()=>{});import('./idioma.js?v=1.1.129').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./acessibilidade.js?v=1.1.130').then(m=>m.applyKissA11y()).catch(()=>{});import('./idioma.js?v=1.1.130').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false;
   let missionOn = false, forensicBypass = false; // R-005: padrão desligado
   // terminal+ETA+folgado
@@ -1575,7 +1575,7 @@ if (typeof document !== 'undefined') {
     selfOk: q.selfOk || 0, selfOf: q.selfOf || 0, lastLicense: q.lastIsLicense ? 1 : 0, firstPage: q.firstPage || 0,
     originalFirstChars: q.originalFirstChars || 0, pdfPath: q.pdfPath, ...x });
   const logError = msg => logUnified('error', { what: String(msg || '').slice(0, 200) });
-  import('./terminal.js?v=1.1.129').then(m=>{let n=0;m.createLongTaskWatch({onLong:ms=>{if(++n%20===0)logUnified('info',{what:'tarefas longas >50ms: '+n,ms:Math.round(ms)})}})}).catch(()=>{});
+  import('./terminal.js?v=1.1.130').then(m=>{let n=0;m.createLongTaskWatch({onLong:ms=>{if(++n%20===0)logUnified('info',{what:'tarefas longas >50ms: '+n,ms:Math.round(ms)})}})}).catch(()=>{});
   addEventListener('error', e => logError(e?.message || 'erro na página'));
   addEventListener('unhandledrejection', e => logError(e?.reason?.message || e?.reason || 'promessa rejeitada'));
   const uiLangNow = () => document.documentElement.lang || localStorage.getItem('tradutor-idioma') || 'pt';
@@ -1755,7 +1755,7 @@ if (typeof document !== 'undefined') {
     if (!entry) {
       entry = { listeners: new Set(), last: null, promise: null, abort: new AbortController() }; // 1.1.76: Parar alcança a extração
       entry.promise = (async () => {
-        const api = await import('./api.js?v=1.1.129');
+        const api = await import('./api.js?v=1.1.130');
         const t0 = performance.now();
         // 1.1.72 IA Labs documentos: só durante a rodada, opt-in no
         // Avançado (Document AI ou Gemini), estimativa+confirmação
@@ -1776,7 +1776,7 @@ if (typeof document !== 'undefined') {
           const onP = p => { entry.last = p; markBreath('extract', p?.page || 0, p?.total || 0);
             for (const l of [...entry.listeners]) { try { l(p); } catch {} } };
           if (iaMode !== 'off') {
-            const labs = await import('./ia-labs-documentos.js?v=1.1.129');
+            const labs = await import('./ia-labs-documentos.js?v=1.1.130');
             const en = m.termLang(uiLangNow()) === 'en';
             doc = await labs.extractPdfIaLabs(book, { mode: iaMode, config: iaCfg,
               restricted: iaRestricted, localOnly: iaRestricted, signal: entry.abort.signal,
@@ -2028,7 +2028,7 @@ if (typeof document !== 'undefined') {
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.129');
+    const mod = await import('./multilingue.js?v=1.1.130');
     catalog = mod.WORLD_LANGUAGES;
     renderCatalog(); updateEstimate();
   };
@@ -2066,7 +2066,7 @@ if (typeof document !== 'undefined') {
   $('juramentado').addEventListener('change', saveSoon);
   if(location.hash.includes('p2p='))$('p2p-bloco').open=1;
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.129').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.130').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2), canShare: () => !missionOn })).catch(() => {});
   });
@@ -2241,7 +2241,7 @@ if (typeof document !== 'undefined') {
   }
   // 1.1.50: monta log hacker/ETA + Botão do folgado (antes da guia,
   // p/ o tutorial do folgado ancorar no botão).
-  import('./terminal.js?v=1.1.129').then(m => {
+  import('./terminal.js?v=1.1.130').then(m => {
     term = m; tracker = m.createTracker();
     logBox = m.mountLogBox({ getLang: uiLangNow, buffer: m.createUnifiedLog({ seed: unifiedSeed }) }); unifiedSeed.length = 0;
     (() => { const adv = $('avancado'); if (!adv || $('auto-referencia')) return;
@@ -2257,7 +2257,7 @@ if (typeof document !== 'undefined') {
       box.addEventListener('change', () => { if (!missionOn)
         localStorage.setItem('tradutor-auto-ref', box.checked ? 'on' : 'off'); });
     })();
-    import('./ia-labs-documentos.js?v=1.1.129').then(labs =>
+    import('./ia-labs-documentos.js?v=1.1.130').then(labs =>
       labs.mountIaLabsDocuments($('avancado'), { isEn: () => m.termLang(uiLangNow()) === 'en', isMission: () => missionOn, hasGeminiKey: () => allKeyRaws().some(k => labs.parseGeminiKey(k)) })).catch(() => {});
     (() => { const adv = $('avancado'); if (!adv || $('livro-leve-md')) return;
       // Livro leve: converte o PDF adicionado pra .md/.txt e baixa,
@@ -2345,7 +2345,7 @@ if (typeof document !== 'undefined') {
         const keys = collectKeys(allKeyRaws());
         const problem = validateKeys(keys);
         if (problem) throw new Error(problem);
-        const api = await import('./api.js?v=1.1.129');
+        const api = await import('./api.js?v=1.1.130');
         const opts = keyOptions(keys);
         const prompt = m.folgadoPrompt({ lang, goal, language: $('lingua').value });
         for (let attempt = 0; attempt < cap; attempt++) {
@@ -2634,7 +2634,7 @@ if (typeof document !== 'undefined') {
   })();
   // 1.1.48: gravador de sessão + Relatar problema. Grava SÓ eventos da
   // tela (clique por id/rótulo, etapa, erro) neste aparelho; nada sai
-  // sem a pessoa ver a prévia e clicar. Modo Missão: RAM só.
+  // sem a pessoa tocar no botão. Modo Missão: RAM só, sem envio auto.
   const recordingOn = () => localStorage.getItem('tradutor-gravar-sessao') === 'on';
   const recorder = createSessionRecorder({ storage: localStorage,
     persist: () => !missionOn && recordingOn() });
@@ -2682,7 +2682,7 @@ if (typeof document !== 'undefined') {
     dlg.addEventListener('click', e => { if (e.target === dlg) closeModalSafely(dlg); });
     document.querySelector('h1')?.before(a); })();
   let guia = null;
-  import('./guia.js?v=1.1.129').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
+  import('./guia.js?v=1.1.130').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
   document.addEventListener('click', e => {
     if (!recordingOn()) return;
     const el = e.target.closest?.('button,a,summary,label,input,select');
@@ -2703,7 +2703,7 @@ if (typeof document !== 'undefined') {
       box.checked = recordingOn();
       label.append(box, document.createTextNode(' Gravar sessão neste aparelho (só eventos da tela, p/ relatar problema)'));
       const note = document.createElement('p'); note.className = 'nota';
-      note.textContent = 'Na primeira abertura o site pergunta antes de gravar; sem escolha, não grava. Grava cliques/etapas/erros aqui no aparelho, nunca texto digitado, chave, nome de arquivo ou texto do livro. Nada é enviado: só vai no ticket se você ver a prévia e clicar em enviar.';
+      note.textContent = 'Na primeira abertura o site pergunta antes de gravar; sem escolha, não grava. Grava cliques/etapas/erros aqui no aparelho, nunca texto digitado, chave, nome de arquivo ou texto do livro. Nada é enviado sozinho: só vai se você tocar em “Não funcionou? Clique aqui” (envio automático do ticket sanitizado, sem conta) ou enviar na prévia.';
       adv.append(label, note);
       box.addEventListener('change', () => {
         if (!missionOn) localStorage.setItem('tradutor-gravar-sessao', box.checked ? 'on' : 'off');
@@ -2740,7 +2740,7 @@ if (typeof document !== 'undefined') {
     const mkBtn = id => { const btn = document.createElement('button');
       btn.type = 'button'; btn.id = id; btn.className = 'mini';
       row.append(btn); return btn; };
-    const refresh = mkBtn('ticket-atualizar'), openBtn = mkBtn('ticket-abrir'),
+    const refresh = mkBtn('ticket-atualizar'), openBtn = mkBtn('ticket-abrir'), manualBtn = mkBtn('ticket-github-manual'),
       copyBtn = mkBtn('ticket-copiar'), clearBtn = mkBtn('ticket-limpar-log'),
       closeBtn = mkBtn('ticket-fechar');
     const status = document.createElement('p'); status.className = 'nota';
@@ -2760,24 +2760,24 @@ if (typeof document !== 'undefined') {
       h.textContent = en ? 'Contribute by donating tokens and submitting tickets'
         : 'Contribua doando tokens e submetendo tickets';
       intro.textContent = en
-        ? 'Tell it in your words. The ticket carries no key, no book text and no filename — it includes the unified log (progress, API fetch, stage, errors), sanitized and capped. You read everything first. Sending opens GitHub in a new tab; this box stays — close to return. No GitHub account? Copy the ticket instead.'
-        : 'Conta com suas palavras. O ticket vai sem chave, sem texto do livro e sem nome de arquivo — leva o log unificado (progresso, fetch da IA, etapa, erros), sanitizado e com teto. Você lê tudo antes. Enviar abre o GitHub em nova aba; esta caixinha fica — fecha pra voltar. Sem conta no GitHub? Copia o ticket.';
+        ? 'No account, no form: “Send now” sends this sanitized ticket to GitHub automatically (no key, no book text, no filename). Writing is optional. Preview/edit first if you want; copy or open on GitHub only as fallback.'
+        : 'Sem conta e sem formulário: “Enviar agora” manda este ticket sanitizado pro GitHub automaticamente (sem chave, sem texto do livro, sem nome de arquivo). Escrever é opcional. Lê/edita a prévia se quiser; copiar ou abrir no GitHub é só reserva.';
       const L = en ? { tried: 'What did you try to do?', happened: 'What happened?',
           expected: 'What should have happened?',
           prev: 'Ticket preview (you can edit; key/book text/filename are removed again on send)',
-          refresh: 'Refresh preview', open: 'Open on GitHub and send',
+          refresh: 'Refresh preview', open: 'Send now (no account)', manual: 'Open on GitHub (fallback)',
           copy: 'Copy ticket (no account)', clear: 'Erase session record', close: 'Close',
           tut: 'No GitHub account? Create one with Google sign-in in 2 minutes' }
         : { tried: 'O que você tentou fazer?', happened: 'O que aconteceu?',
           expected: 'O que era pra acontecer?',
           prev: 'Prévia do ticket (pode editar; chave/texto do livro/nome de arquivo são removidos de novo ao enviar)',
-          refresh: 'Atualizar prévia', open: 'Abrir no GitHub e enviar',
+          refresh: 'Atualizar prévia', open: 'Enviar agora (sem conta)', manual: 'Abrir no GitHub (reserva)',
           copy: 'Copiar ticket (sem conta)', clear: 'Apagar registro da sessão', close: 'Fechar',
           tut: 'Sem conta no GitHub? Cria com login do Google em 2 minutos' };
       for (const k of ['tried', 'happened', 'expected'])
         fieldLabels[k].firstChild.textContent = L[k];
       prevLab.firstChild.textContent = L.prev;
-      refresh.textContent = L.refresh; openBtn.textContent = L.open;
+      refresh.textContent = L.refresh; openBtn.textContent = L.open; manualBtn.textContent = L.manual;
       copyBtn.textContent = L.copy; clearBtn.textContent = L.clear;
       closeBtn.textContent = L.close; tlink.textContent = L.tut; };
     // label: texto antes do textarea (firstChild é o nó de texto criado aqui)
@@ -2807,10 +2807,49 @@ if (typeof document !== 'undefined') {
           + '\n' + sanitizeTicketText(unifiedText(), 2600); }
       previewed = true; };
     refresh.addEventListener('click', showPreview);
+    let sendingTicket = false;
+    const ticketBlocked = () => missionOn || !recordingOn() ||
+      !!document.getElementById('ia-labs-restrito')?.checked;
+    const sendAuto = async (ticket, fromFooter = false) => {
+      const en = ticketLang();
+      if (sendingTicket) return;
+      if (ticketBlocked()) { openDialog();
+        status.textContent = en
+          ? 'Automatic sending is off here (Mission/restricted/recording off): nothing left this device. Copy the ticket or open it on GitHub yourself.'
+          : 'Envio automático desligado aqui (Missão/restrito/gravar desligado): nada saiu deste aparelho. Copia o ticket ou abre no GitHub você mesmo.';
+        say(status.textContent); return; }
+      sendingTicket = true; openBtn.disabled = true;
+      const footBtn = document.getElementById('relatar-problema');
+      if (footBtn) footBtn.disabled = true;
+      if (!fromFooter) { status.textContent = en ? 'Sending…' : 'Enviando…'; }
+      say(en ? 'Sending ticket…' : 'Enviando ticket…');
+      try {
+        const m = await import('./ticket-relay.js?v=1.1.130');
+        const r = await m.sendTicketRelay(ticket, { site: 'tradutor' });
+        try { recorder.record({ type: 'ticket', label: 'enviou automático #' + r.number }); } catch {}
+        if (fromFooter) openDialog();
+        status.textContent = (en ? 'Sent. Thank you — issue #' : 'Chegou. Obrigado — issue #') +
+          r.number + (r.duplicate ? (en ? ' (same ticket already there)' : ' (mesmo ticket já estava lá)') : '') + ': ';
+        const a = document.createElement('a'); a.href = r.url; a.target = '_blank';
+        a.rel = 'noopener'; a.textContent = r.url; a.style.color = '#7ee787';
+        status.append(a); say(status.textContent);
+      } catch (e) {
+        if (fromFooter) openDialog();
+        status.textContent = (en
+          ? 'Automatic sending did not go through (' + sanitizeTicketText(e?.message || e, 160) + '). Nothing was claimed as sent — copy the ticket or open it on GitHub below.'
+          : 'O envio automático não foi (' + sanitizeTicketText(e?.message || e, 160) + '). Nada foi dado como enviado — copia o ticket ou abre no GitHub aqui embaixo.');
+        say(status.textContent);
+      } finally { sendingTicket = false; openBtn.disabled = false;
+        if (footBtn) footBtn.disabled = false; }
+    };
     openBtn.addEventListener('click', () => {
+      if (!previewed) showPreview();
+      const [title, ...rest] = preview.value.split('\n');
+      sendAuto({ title, body: rest.join('\n') }); });
+    manualBtn.addEventListener('click', () => {
       if (!previewed) { showPreview();
-        status.textContent = ticketLang() ? 'Preview ready — read it, then tap send again.'
-          : 'Prévia pronta — lê e toca em enviar de novo.'; return; }
+        status.textContent = ticketLang() ? 'Preview ready — read it, then tap again.'
+          : 'Prévia pronta — lê e toca de novo.'; return; }
       const [title, ...rest] = preview.value.split('\n');
       try { recorder.record({ type: 'ticket', label: 'abriu GitHub' }); } catch {}
       const win = window.open(ticketIssueUrl({ title, body: rest.join('\n') }, { previewed }),
@@ -2818,8 +2857,8 @@ if (typeof document !== 'undefined') {
       status.textContent = win
         ? (ticketLang() ? 'GitHub opened in a new tab — check and submit there. This box stays open.'
           : 'GitHub abriu em nova aba — confere e envia lá. Esta caixinha continua aberta.')
-        : (ticketLang() ? 'The browser blocked the new tab. Tap "Copy ticket" and paste it on GitHub, or allow pop-ups and try again.'
-          : 'O navegador bloqueou a nova aba. Toca em "Copiar ticket" e cola no GitHub, ou libera pop-up e tenta de novo.');
+        : (ticketLang() ? 'The browser blocked the new tab. Tap "Copy ticket" instead.'
+          : 'O navegador bloqueou a nova aba. Toca em "Copiar ticket".');
       say(status.textContent); });
     copyBtn.addEventListener('click', async () => {
       if (!previewed) showPreview();
@@ -2855,14 +2894,14 @@ if (typeof document !== 'undefined') {
         btn.setAttribute('aria-label', btn.textContent); };
       paintBtn();
       new MutationObserver(paintBtn).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-      btn.addEventListener('click', openDialog);
+      btn.addEventListener('click', () => sendAuto(build(), true));
       document.querySelector('footer')?.append('·', btn); }
     // Primeira abertura: pergunta antes de gravar; sem escolha, não grava.
     if (localStorage.getItem('tradutor-gravar-sessao') === null) {
       const ask = document.createElement('div'); ask.id = 'gravar-sessao-pergunta';
       ask.className = 'bolha'; ask.setAttribute('role', 'dialog');
       const q = document.createElement('p');
-      q.textContent = 'Gravar log da sessão pra ajudar a corrigir defeitos? Grava só cliques, etapas e erros neste aparelho — nunca texto digitado, chave ou livro. Nada é enviado sem você ver e clicar.';
+      q.textContent = 'Gravar log da sessão pra ajudar a corrigir defeitos? Grava só cliques, etapas e erros neste aparelho — nunca texto digitado, chave ou livro. Nada é enviado sozinho: o botão “Não funcionou?” envia o ticket sanitizado automaticamente, sem conta.';
       const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'mini';
       yes.id = 'gravar-sim'; yes.textContent = 'Gravar';
       const no = document.createElement('button'); no.type = 'button'; no.className = 'mini';
@@ -2877,17 +2916,17 @@ if (typeof document !== 'undefined') {
         ask.remove(); };
       yes.addEventListener('click', () => choose(true));
       no.addEventListener('click', () => choose(false)); }
-    // Defeito: ticket já preparado, envio em 1 clique com consentimento.
-    // Envio silencioso ao GitHub é impossível sem conta/consentimento da
-    // pessoa — 1 clique na prévia é o piso honesto, dito na tela.
+    // Defeito: 1 toque envia pelo relay do Worker (token só no
+    // servidor). Sem relay ligado, cai na prévia/copiar/GitHub manual
+    // sem fingir envio. Missão/restrito/gravar desligado: não envia.
     const banner = document.createElement('p'); banner.id = 'ticket-defeito';
     banner.hidden = true; banner.className = 'nota';
     const bannerBtn = document.createElement('button'); bannerBtn.type = 'button';
     bannerBtn.className = 'mini'; bannerBtn.id = 'ticket-enviar-1clique';
-    bannerBtn.textContent = 'Relatar problema (prévia antes, sem chave nem livro)';
+    bannerBtn.textContent = 'Relatar problema (envia sozinho, sem conta, sem chave nem livro)';
     banner.append('Deu defeito? ', bannerBtn);
     $('erro')?.after(banner);
-    bannerBtn.addEventListener('click', openDialog);
+    bannerBtn.addEventListener('click', () => sendAuto(build(), true));
     const erroEl = $('erro'); let lastErr = '';
     if (erroEl) new MutationObserver(() => { const t = erroEl.textContent.trim();
       if (t && t !== lastErr) { lastErr = t; banner.hidden = !recordingOn(); } })
@@ -2953,7 +2992,7 @@ if (typeof document !== 'undefined') {
     swornBox.addEventListener('change', paint); paint();
     const downloadMd = async (name, make) => {
       if (!currentProject) return;
-      const api = await import('./api.js?v=1.1.129');
+      const api = await import('./api.js?v=1.1.130');
       const text = await make(api);
       triggerDownload(URL.createObjectURL(new Blob([text],
         { type: 'text/markdown' })), name); };
@@ -3184,7 +3223,7 @@ if (typeof document !== 'undefined') {
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.129');
+      const api = loadedApi = await import('./api.js?v=1.1.130');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [], scannedZero = []; var scannedZeroCount = 0;
@@ -3288,7 +3327,7 @@ if (typeof document !== 'undefined') {
         if (kind === 'livro' && doc?.pages && scannedMajority(doc.pages) &&
             !missionOn && !$('ia-labs-restrito')?.checked && !$('ocr-local')?.checked) {
           // 1.1.122 #45: pré-extração vazia não bloqueia IA Labs na rodada.
-          try { const labs = await import('./ia-labs-documentos.js?v=1.1.129');
+          try { const labs = await import('./ia-labs-documentos.js?v=1.1.130');
             const sel = $('ia-labs-doc');
             if (sel?.value === 'off' && allKeyRaws().some(k => labs.parseGeminiKey(k)))
               sel.value = 'gemini';
@@ -3335,7 +3374,7 @@ if (typeof document !== 'undefined') {
                   return api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language }).data; } }] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.129');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.130');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
             onApiEvent: e => feedEvent({ type: 'api', ...e }, jobKey),
@@ -3348,7 +3387,7 @@ if (typeof document !== 'undefined') {
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.129');
+          const { makeManga } = await import('./manga.js?v=1.1.130');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
@@ -3504,7 +3543,7 @@ if (typeof document !== 'undefined') {
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.129').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.130').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       // 1.1.77: batchJsonl fora das saídas da tela (Claude
@@ -3557,7 +3596,7 @@ if (typeof document !== 'undefined') {
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.129'), import('./musica.js?v=1.1.129')]);
+        import('./capas.js?v=1.1.130'), import('./musica.js?v=1.1.130')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
@@ -3580,5 +3619,5 @@ if (typeof document !== 'undefined') {
   // Registra já: basico entra por import() dinâmico e pode chegar
   // depois do evento load — esperar load = SW nunca registrado.
   if ('serviceWorker' in navigator)
-    navigator.serviceWorker.register('sw.js?v=1.1.129', { updateViaCache: 'none' }).catch(() => {});
+    navigator.serviceWorker.register('sw.js?v=1.1.130', { updateViaCache: 'none' }).catch(() => {});
 }
