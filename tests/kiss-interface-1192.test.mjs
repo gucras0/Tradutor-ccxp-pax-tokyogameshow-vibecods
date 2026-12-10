@@ -11,7 +11,7 @@ for (const id of ['livro', 'chave', 'lingua', 'traduzir'])
 assert.ok(index.includes('<details id="avancado"><summary>Avançado</summary>'), 'avançado recolhido');
 assert.ok(!index.includes('O que é tradução juramentada?'), 'explicação duplicada fora da tela');
 assert.ok(!index.includes('<summary>Dúvida?</summary>'), 'dúvida duplicada fora');
-assert.ok(!index.includes('Mais links'), 'rodapé sempre expandido (1.1.107)');
+assert.ok(!index.includes('Mais links'), 'rodapé sempre expandido (1.1.108)');
 // ajuda única: sem 12 "Como faz?" nem explicação duplicada
 assert.ok(guia.includes("details('ajuda', 'Ajuda (como faz)'"), 'ajuda única recolhida');
 assert.ok(!guia.includes("'Como faz?', 'How does it work?'"), 'sem Como faz repetido');
