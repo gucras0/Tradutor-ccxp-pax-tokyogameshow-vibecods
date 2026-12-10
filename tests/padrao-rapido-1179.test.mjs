@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 const index=readFileSync('index.html','utf8'), labs=readFileSync('assets/ia-labs-documentos.js','utf8'), basico=readFileSync('assets/basico.js','utf8');
 assert.doesNotMatch(index,/id="rapido"/,'sem botão: rápido automático ao detectar chave'); assert.match(index,/Modelo rápido automático/);
 assert.match(labs,/hasGeminiKey\(\)\) sel\.value = 'gemini'/,'Gemini pronto com chave posta');
-assert.match(basico,/hasGeminiKey: \(\) => !!labs\.parseGeminiKey/,'prontidão vem da chave principal');
+assert.match(basico,/hasGeminiKey: \(\) => allKeyRaws\(\)\.some\(k => labs\.parseGeminiKey\(k\)\)/,'prontidão vem de chave Gemini em qualquer linha (1.1.122)');
 assert.match(labs,/blocked.*sel\.value = 'off'/s,'restrito/missão desliga e bloqueia');
 assert.match(basico,/confirm: plan => confirm/,'estimativa confirma antes de enviar');
 assert.match(basico,/iaRestricted \? .*'off'/s,'restrito nunca entra no IA Labs');
