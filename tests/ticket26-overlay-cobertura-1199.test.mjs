@@ -41,7 +41,7 @@ if (pdfLib) {
 } else console.log('SKIP pdf-lib local ausente');
 
 const basico = fs.readFileSync('assets/basico.js', 'utf8');
-assert.ok(basico.includes('diagramado-sempre'), '1.1.104: overlay aposentado');
+assert.ok(basico.includes('diagramado-sempre'), '1.1.105: overlay aposentado');
 assert.ok(basico.includes("tradutor-atualizou-"), 'versão do link != carregada recarrega uma vez');
 const sw = fs.readFileSync('sw.js', 'utf8');
 assert.ok(sw.includes("searchParams.has('v')"), 'navegação ?v= não serve cache velho');
