@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.88';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.88';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.88';
-import { exportDocument } from './exportar.js?v=1.1.88';
-import { splitChapters } from './audiolivro.js?v=1.1.88';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.88';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.89';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.89';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.89';
+import { exportDocument } from './exportar.js?v=1.1.89';
+import { splitChapters } from './audiolivro.js?v=1.1.89';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.89';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.88';
-import { srdSearchLinks } from './srd.js?v=1.1.88';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.88';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.89';
+import { srdSearchLinks } from './srd.js?v=1.1.89';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.89';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -449,7 +449,7 @@ export function aimdOnSuccess(limit, cap = 4) {
 // é a da conta da pessoa: o site não promete número nenhum.
 export function enterprisePlan({ enterprise = false, keys = 1, concurrency, aimdStart } = {}) {
   const req = Math.floor(Number(concurrency)) || 0;
-  if (!enterprise) { const cap = Math.max(4, Math.min(8, req || 4)); return { cap, concurrency: Math.max(1, Math.min(cap, req || Math.max(4, keys))), aimdCap: cap, aimdStart: Math.max(1, Math.min(cap, Math.floor(Number(aimdStart)) || 2)) }; } // 1.1.88 ticket #19: arranque por provedor, AIMD sobe
+  if (!enterprise) { const cap = Math.max(4, Math.min(8, req || 4)); return { cap, concurrency: Math.max(1, Math.min(cap, req || Math.max(4, keys))), aimdCap: cap, aimdStart: Math.max(1, Math.min(cap, Math.floor(Number(aimdStart)) || 2)) }; } // 1.1.89 ticket #19: arranque por provedor, AIMD sobe
   return { cap: 16, concurrency: Math.min(16, Math.max(req, Math.min(16, Math.max(8, keys * 4)))), aimdCap: 16, aimdStart: 8 };
 }
 // Lote assíncrono (Batch API): partes que faltam viram JSONL no
@@ -1198,7 +1198,7 @@ export async function extractPdfDocument(input, { textOnly = false, deferArt = f
       const fontFiles = [...new Set(Object.keys(textContent.styles || {})
         .map(n => fontFileByStyle.get(n)).filter(Boolean))];
       const { images, boxes, textColors } = ops
-        ? await extractPageArt(pdfjsLib, page, viewport, imageCache, ops)
+        ? await raceTimeout(extractPageArt(pdfjsLib, page, viewport, imageCache, ops), pageTimeoutMs, `arte da página ${lp.number}`)
           .catch(() => ({ images: [], boxes: [], textColors: [] }))
         : { images: [], boxes: [], textColors: [] };
       // Cor por índice só vale alinhada: itens já vêm filtrados (sem
@@ -1305,8 +1305,15 @@ export async function extractPdfDocumentAi(input, { config, onProgress, signal,
 // 1.1.76 ticket #14: segunda passada, só no baixar PDF. Recolhe
 // arte/fontes/caixas/cores e funde no layout já lido, em ordem de
 // página (orçamento de arte aplicado na ordem, não na chegada).
+export function raceTimeout(promise, ms, label = 'operação') {
+  if (!ms || ms <= 0) return promise;
+  let timer; return Promise.race([promise,
+    new Promise((_, reject) => { timer = setTimeout(() =>
+      reject(Object.assign(new Error(`${label} passou de ${Math.round(ms/1000)}s`), { code: 'timeout' })), ms); })])
+    .finally(() => clearTimeout(timer));
+}
 export async function extractPdfArt(input, { layoutPages = [], onProgress, signal,
-  maxArtBytes = 24_000_000, concurrency = 2 } = {}) {
+  maxArtBytes = 24_000_000, concurrency = 2, pageTimeoutMs = 20000 } = {}) {
   const todo = layoutPages.filter(lp => lp?.artDeferred);
   const warnings = [], t0 = performance.now();
   if (!todo.length) return { layoutPages, warnings, timings: { artMs: 0, pages: 0 } };
@@ -1344,8 +1351,9 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
     const worker = async () => { while (cursor < todo.length) {
       if (signal?.aborted) throw abortErr();
       const idx = cursor++, lp = todo[idx];
-      const page = await raceAbort(pdf.getPage(lp.number));
-      try { const viewport = page.getViewport({ scale: 1 });
+      let page = null;
+      try { page = await raceTimeout(raceAbort(pdf.getPage(lp.number)), pageTimeoutMs, `arte da página ${lp.number}`);
+        const viewport = page.getViewport({ scale: 1 });
         const tc = await raceAbort(page.getTextContent());
         const ops = await raceAbort(page.getOperatorList().catch(() => null));
         for (const file of await extractPageFonts(page, tc, fontFileByStyle).catch(() => [])) {
@@ -1357,11 +1365,16 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
         const fontFiles = [...new Set(Object.keys(tc.styles || {})
           .map(n => fontFileByStyle.get(n)).filter(Boolean))];
         const { images, boxes, textColors } = ops
-          ? await extractPageArt(pdfjsLib, page, viewport, imageCache, ops)
+          ? await raceTimeout(extractPageArt(pdfjsLib, page, viewport, imageCache, ops), pageTimeoutMs, `arte da página ${lp.number}`)
             .catch(() => ({ images: [], boxes: [], textColors: [] }))
           : { images: [], boxes: [], textColors: [] };
         results.set(idx, { lp, images, boxes, textColors, fontFiles });
-      } finally { page.cleanup(); }
+      } catch (e) { if (signal?.aborted) throw abortErr();
+        // Página travada/lenta não segura o PDF/ZIP: sai sem arte
+        // daquela página, com aviso; texto traduzido inteiro.
+        warnings.push(`Arte da página ${lp.number} pulada (${e?.message || e}); PDF sai sem essa arte.`);
+        results.set(idx, { lp, images: [], boxes: [], textColors: [], fontFiles: [] });
+      } finally { try { page?.cleanup(); } catch {} }
       flush(); } };
     const lanes = Math.max(1, Math.min(2, concurrency || 2, todo.length));
     await Promise.all(Array.from({ length: lanes }, worker));
@@ -1600,7 +1613,7 @@ async function imageToPngBytes(image) {
       ctx.putImageData(rgba, 0, 0);
     }
     const format = kind === 3 || image.bitmap ? 'png' : 'jpg';
-    const blob = await new Promise(resolve => canvas.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', 0.82));
+    const blob = await Promise.race([new Promise(resolve => canvas.toBlob(resolve, format === 'png' ? 'image/png' : 'image/jpeg', 0.82)), new Promise(resolve => setTimeout(() => resolve(null), 10000))]);
     return blob ? { bytes: new Uint8Array(await blob.arrayBuffer()), format } : null;
   } finally { canvas.width = canvas.height = 0; } // solta o backing store já
 }
