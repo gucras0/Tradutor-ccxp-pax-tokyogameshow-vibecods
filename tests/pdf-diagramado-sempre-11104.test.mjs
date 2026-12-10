@@ -1,4 +1,4 @@
-// 1.1.104 campo: PDF ainda em inglês (página 3/83, sumário
+// 1.1.105 campo: PDF ainda em inglês (página 3/83, sumário
 // inclinado). Causa: overlay sobre página original e, no fallback,
 // scan de página inteira voltando como arte quando a página tinha
 // poucos itens de texto (<25). Regra nova: PDF traduzido SEMPRE
