@@ -225,6 +225,7 @@ Jazzband die CARNAVAL-muziek en RPG LET'S PLAY-kleurboeken maakt — mangareeks 
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

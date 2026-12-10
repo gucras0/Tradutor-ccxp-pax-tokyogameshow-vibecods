@@ -7,7 +7,7 @@ Um APK Android open-source, publicado no GitHub, que pega o “treinamento” da
 
 Nome de trabalho: **Tradutor de Livros RPG**
 Repositório sugerido: `savage-worlds-traducao-pt-br`
-Crédito: feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT e OpenAI.
+Crédito: feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 
 ## Verdade importante do produto
 O APK sozinho não vira o Muse. O que ele faz é carregar o treinamento e obrigar o fluxo certo:

@@ -225,6 +225,7 @@ Mboraheí aty jazz oapóba mboraheí CARNAVAL rehegua ha kuatia anga reko RPG LE
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

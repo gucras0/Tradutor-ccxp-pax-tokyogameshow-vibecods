@@ -225,6 +225,7 @@ Iqela le-jazz elenza umculo we-CARNAVAL neencwadi zokufaka umbala ze-RPG LET'S P
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)
