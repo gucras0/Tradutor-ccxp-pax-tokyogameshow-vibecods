@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { enterprisePlan, batchJsonl, parseBatchResults, consensusInspector, expertReport } from '../assets/api.js?v=1.1.78';
-import { stripProviderHint, detectProvider, watsonEndpoint, WATSON_REGIONS } from '../assets/providers.js?v=1.1.78';
-import { cleanForm } from '../assets/basico.js?v=1.1.78';
+import { enterprisePlan, batchJsonl, parseBatchResults, consensusInspector, expertReport } from '../assets/api.js?v=1.1.79';
+import { stripProviderHint, detectProvider, watsonEndpoint, WATSON_REGIONS } from '../assets/providers.js?v=1.1.79';
+import { cleanForm } from '../assets/basico.js?v=1.1.79';
 
 // Sem enterprise: teto de varejo intacto.
 assert.deepEqual(enterprisePlan({ keys: 1 }), { cap: 4, concurrency: 4, aimdCap: 4, aimdStart: 4 });
@@ -42,7 +42,7 @@ assert.ok(index.includes('id="enterprise"') && !index.includes('id="enterprise" 
 assert.ok(index.includes('a vazão é a da sua conta'), 'sem promessa de vazão');
 assert.equal(cleanForm({ enterprise: true }).enterprise, true);
 assert.ok(basico.includes("enterprise: !!enterprise") && basico.includes('enterprisePtu'));
-assert.ok(!basico.includes('lote-batch.jsonl'), 'batchJsonl fora das saídas 1.1.78');
+assert.ok(!basico.includes('lote-batch.jsonl'), 'batchJsonl fora das saídas 1.1.79');
 // Inspetor: placar + outlier, eleito é o medoide.
 const insp = consensusInspector([
   'Rescisão por justa causa conforme Artigo 40 do Código do Trabalho.',

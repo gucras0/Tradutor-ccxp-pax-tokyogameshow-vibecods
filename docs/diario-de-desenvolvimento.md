@@ -1,3 +1,9 @@
+## 1.1.79 — 09/12/2026 — Padrão rápido, IA Labs pronto
+
+Problema: rápido existia escondido (modelo rápido desligado, IA Labs desligado no Avançado a cada abertura). Decisão: padrão rápido sem envio silencioso — modelo rápido ligado; chave Gemini posta seleciona Gemini visão; Traduzir mostra estimativa e um toque confirma; cancelar nada envia; sem chave, local. Alternativa descartada: ligar envio por padrão sem confirmação e mandar livro restrito — recusado, restrito nunca sai. Implementação: `index.html` rapido checked, `mountIaLabsDocuments(hasGeminiKey)`, basico passa presença da chave (não o valor pra UI). Ticket #15 é o mais novo, corrigido 1.1.76/1.1.78. Teste novo padrao-rapido-1179; ci-local. Limite: Android/conta real não provados.
+
+*EN: 1.1.79 fast default, IA Labs ready with key, one-tap estimate confirmation, restricted never leaves.*
+
 ## 1.1.78 — 09/12/2026 — Ticket #15: ritmo da tradução
 
 **Problema:** Gustavo: “tá lento aqui”, ticket último. **Conferência:** nenhum ticket depois do #15. Log dele: extração cache 869ms/287 págs; Traduzindo 02:31:47→02:35:32, último suspiro translate 44/75. **Diagnóstico:** ~5s/parte de vazão com 4 em paralelo ≈20s de latência por parte de 16 mil caracteres no provedor — peso lá longe, como ele pediu; aparelho não é o gargalo. Defeitos nossos: (1) % pelo índice despachado em ordem LPT, pulando pra trás; (2) arranque AIMD em 2 da 1.1.77, teoria sem medição, cortando paralelismo provado sem 429 no log. **Decisão/alternativas:** não encolher parte (overhead de prompt/glossário dobraria, gasto sobe); não prometer velocidade do provedor. **Implementação:** onProgress leva done/elapsedMs; barra/detalhe por prontas + ETA estimativa; aimdStart 4/8, 429 corta. **Testes:** `tests/ticket15-traducao-ritmo-1178.test.mjs` + ci-local. **Limites:** Android/chave real não testados; reteste com mesmo arquivo decide.

@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.78';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.78';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.78';
-import { exportDocument } from './exportar.js?v=1.1.78';
-import { splitChapters } from './audiolivro.js?v=1.1.78';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.78';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.79';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.79';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.79';
+import { exportDocument } from './exportar.js?v=1.1.79';
+import { splitChapters } from './audiolivro.js?v=1.1.79';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.79';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.78';
-import { srdSearchLinks } from './srd.js?v=1.1.78';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.78';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.79';
+import { srdSearchLinks } from './srd.js?v=1.1.79';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.79';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -449,7 +449,7 @@ export function aimdOnSuccess(limit, cap = 4) {
 // é a da conta da pessoa: o site não promete número nenhum.
 export function enterprisePlan({ enterprise = false, keys = 1, concurrency } = {}) {
   const req = Math.floor(Number(concurrency)) || 0;
-  if (!enterprise) return { cap: 4, concurrency: Math.max(1, Math.min(4, req || Math.max(4, keys))), aimdCap: 4, aimdStart: 4 }; // 1.1.78 ticket #15: arranca no teto provado, 429 corta
+  if (!enterprise) return { cap: 4, concurrency: Math.max(1, Math.min(4, req || Math.max(4, keys))), aimdCap: 4, aimdStart: 4 }; // 1.1.79 ticket #15: arranca no teto provado, 429 corta
   return { cap: 16, concurrency: Math.min(16, Math.max(req, Math.min(16, Math.max(8, keys * 4)))), aimdCap: 16, aimdStart: 8 };
 }
 // Lote assíncrono (Batch API): partes que faltam viram JSONL no

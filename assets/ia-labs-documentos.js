@@ -7,9 +7,9 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.78';
-import { bytesToBase64 } from './zip.js?v=1.1.78';
-import { assertEgressUrl } from './qualidade.js?v=1.1.78';
+import { loadPdfLib } from './cdn.js?v=1.1.79';
+import { bytesToBase64 } from './zip.js?v=1.1.79';
+import { assertEgressUrl } from './qualidade.js?v=1.1.79';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 export const IA_LABS_CHUNK = { 'document-ai': 15, gemini: 10 };
@@ -289,7 +289,7 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
 
 // UI KISS no Avançado (montada pelo basico.js): um seletor, um campo
 // de chave/token, uma nota. Desligado a cada abertura.
-export function mountIaLabsDocuments(adv, { isEn = () => false, isMission = () => false } = {}) {
+export function mountIaLabsDocuments(adv, { isEn = () => false, isMission = () => false, hasGeminiKey = () => false } = {}) {
   if (!adv || adv.querySelector('#ia-labs-doc')) return;
   const label = document.createElement('label'); label.className = 'check';
   const text = document.createElement('span');
@@ -297,6 +297,7 @@ export function mountIaLabsDocuments(adv, { isEn = () => false, isMission = () =
   sel.setAttribute('aria-label', 'IA Labs documentos: desligado, Document AI ou Gemini');
   for (const [v, t] of [['off', 'Desligado (local)'], ['document-ai', 'Document AI'], ['gemini', 'Gemini visão']]) {
     const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
+  if (hasGeminiKey()) sel.value = 'gemini'; // 1.1.79 padrão rápido pronto: chave já posta = Gemini selecionado; envio só após Traduzir + confirmar estimativa (um toque), restrito bloqueia.
   const cfg = document.createElement('input');
   cfg.type = 'password'; cfg.id = 'docai-cfg'; cfg.autocomplete = 'off';
   cfg.placeholder = 'docai:PROJETO/LOCAL/PROCESSOR:TOKEN ou gemini:SUA_CHAVE';
@@ -328,8 +329,8 @@ export function mountIaLabsDocuments(adv, { isEn = () => false, isMission = () =
     note.textContent = blocked
       ? (en ? 'IA Labs blocked: restricted/local-only book or Mission Mode. The option stays visible and disabled; reading is local and nothing leaves this device, even if you tap it.'
             : 'IA Labs bloqueado: livro restrito/só local ou Modo Missão. A opção fica visível e desativada; a leitura é local e nada sai deste aparelho, mesmo clicando.')
-      : (en ? 'Off by default. Document AI (your Google Cloud processor) or Gemini vision (your Gemini key, spends tokens). Estimate in pages/chunks/tokens before sending; money only if you enter your own price (Document AI per 1,000 pages, Gemini per 1 million tokens) — no invented price. You set pages per batch and chunks at a time (1–3); on provider limit it slows down instead of hammering. Cancel before sending = nothing leaves. Stop starts no new sends; what already left may finish and be charged; finished chunks are saved and Resume does not resend. Key/token not saved.'
-            : 'Desligado por padrão. Document AI (seu processor no Google Cloud) ou Gemini visão (sua chave Gemini, gasta tokens). Estimativa em páginas/blocos/tokens antes de enviar; dinheiro só se você informar seu preço (Document AI por 1.000 páginas, Gemini por 1 milhão de tokens) — sem preço inventado. Você limita páginas por lote e blocos ao mesmo tempo (1–3); se o provedor limitar, ele desacelera em vez de martelar. Cancelar antes de enviar = nada sai. Parar não inicia novos envios; o que já saiu pode terminar e ser cobrado; bloco pronto fica guardado e Retomar não reenvia. Chave/token não guardados.'); };
+      : (en ? 'Ready when your Gemini key is already entered (selected above); otherwise off/local. Document AI (your Google Cloud processor) or Gemini vision (your Gemini key, spends tokens). Estimate in pages/chunks/tokens before sending; money only if you enter your own price (Document AI per 1,000 pages, Gemini per 1 million tokens) — no invented price. You set pages per batch and chunks at a time (1–3); on provider limit it slows down instead of hammering. Cancel before sending = nothing leaves. Stop starts no new sends; what already left may finish and be charged; finished chunks are saved and Resume does not resend. Key/token not saved.'
+            : 'Pronto quando sua chave Gemini já está posta (selecionado acima); sem chave, desligado/local. Document AI (seu processor no Google Cloud) ou Gemini visão (sua chave Gemini, gasta tokens). Estimativa em páginas/blocos/tokens antes de enviar; dinheiro só se você informar seu preço (Document AI por 1.000 páginas, Gemini por 1 milhão de tokens) — sem preço inventado. Você limita páginas por lote e blocos ao mesmo tempo (1–3); se o provedor limitar, ele desacelera em vez de martelar. Cancelar antes de enviar = nada sai. Parar não inicia novos envios; o que já saiu pode terminar e ser cobrado; bloco pronto fica guardado e Retomar não reenvia. Chave/token não guardados.'); };
   restricted.addEventListener('change', paint);
   label.append(text, sel);
   adv.append(label, cfg, parallel, pageLimit, price, restrictedLabel, note); paint();
