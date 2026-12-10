@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.100';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.100';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.100';
-import { exportDocument } from './exportar.js?v=1.1.100';
-import { splitChapters } from './audiolivro.js?v=1.1.100';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.100';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.101';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.101';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.101';
+import { exportDocument } from './exportar.js?v=1.1.101';
+import { splitChapters } from './audiolivro.js?v=1.1.101';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.101';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.100';
-import { mapPartsToPages } from './diagrama.js?v=1.1.100';
-import { srdSearchLinks } from './srd.js?v=1.1.100';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.100';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.101';
+import { mapPartsToPages } from './diagrama.js?v=1.1.101';
+import { srdSearchLinks } from './srd.js?v=1.1.101';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.101';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -871,7 +871,7 @@ export function entityIssues(source = '', translation = '') {
     issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, 0x na tradução).`);
   return issues;
 }
-// 1.1.100 ticket #24: parte longa idêntica ao original (ou com
+// 1.1.101 ticket #24: parte longa idêntica ao original (ou com
 // parágrafos longos copiados) NÃO é tradução — fora do juramentado
 // também. Antes só juramentado acusava: cópia em inglês era aceita,
 // guardada no checkpoint e todo Retomar voltava "Pronto!" em
@@ -897,7 +897,7 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
   return [];
 }
 
-// FIM-PROVA (1.1.100): disclaimer juramentado EXATO, fonte única —
+// FIM-PROVA (1.1.101): disclaimer juramentado EXATO, fonte única —
 // laudo, ajuda e prova de uma página usam este texto, sem variante.
 export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site não é Tradutor Público e Intérprete Comercial (TPIC) e não promete fé pública: fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021). A conferência automática local (números, negações, glossário, nomes) aponta suspeitas; não prova que a tradução está certa — a prova é a conferência humana com o original ao lado.';
 
@@ -1057,7 +1057,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
 }
 
 
-// FIM-FE (1.1.100): minuta pro TPIC + folha de conformidade.
+// FIM-FE (1.1.101): minuta pro TPIC + folha de conformidade.
 // Minuta é rascunho de trabalho pro tradutor juramentado conferir,
 // corrigir e — se ele decidir — lavrar a tradução juramentada dele.
 // SEM carimbo, selo, assinatura ou fé pública do site: os espaços do
@@ -1497,7 +1497,7 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
   const raceAbort = promise => !signal ? promise : Promise.race([promise,
     new Promise((_, reject) => { if (signal.aborted) reject(abortErr());
       else signal.addEventListener('abort', () => reject(abortErr()), { once: true }); })]);
-  // 1.1.100 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
+  // 1.1.101 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
   // o baixar depois do Pronto. A 1.1.89 pôs timeout em getPage/arte,
   // mas abrir o PDF, getTextContent e getOperatorList seguiam sem
   // teto, e o progresso só andava na ordem das páginas (página lenta
@@ -3017,7 +3017,7 @@ export async function automateTranslation(project, options = {}) {
   const parts = project.parts || [];
   const results = new Array(parts.length);
   const skippedNonAi = nonAiParts(parts);
-  // 1.1.100 ticket #24: checkpoint envenenado (cópia do original
+  // 1.1.101 ticket #24: checkpoint envenenado (cópia do original
   // guardada como pronta) não pula a IA — limpa e traduz de verdade.
   if (!options.retranslate) parts.forEach((part, index) => {
     if (part.translation && !skippedNonAi.has(index)
@@ -3258,7 +3258,7 @@ export async function automateTranslation(project, options = {}) {
     throw error;
   }
   const loop = await verifyFixLoop(project, options);
-  // 1.1.100 ticket #24: nunca declarar Pronto com parte longa ainda
+  // 1.1.101 ticket #24: nunca declarar Pronto com parte longa ainda
   // idêntica ao original — erro honesto, Retomar/trocar de IA.
   const stillRaw = parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
     !skippedNonAi.has(i) && untranslatedIssues(part.source, part.translation,
@@ -3390,7 +3390,7 @@ export async function generateGlossaryWithProvider(options = {}) {
 }
 
 export function translatedPages(project = {}) {
-  // 1.1.100: parte manda (start/end), marcador refina — tradução sem
+  // 1.1.101: parte manda (start/end), marcador refina — tradução sem
   // marcador não vira página vazia/inglês descoberto no overlay.
   if (project.parts?.some(part => String(part.translation || '').trim()))
     return mapPartsToPages(project);
