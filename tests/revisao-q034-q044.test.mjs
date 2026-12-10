@@ -50,7 +50,7 @@ assert.equal(parseFreeLanguages('  '), null);
 // Q-037: txt/md repassa consenso/pivô/enterprise/concurrency
 {
   const basico = readFileSync('assets/basico.js', 'utf8');
-  assert.match(basico, /concurrency, maxFixRounds: 1, sworn: \$\('juramentado'\)\.checked,\s*\n\s*consensus: !!\$\('consenso'\)\?\.checked, pivot: !!\$\('pivo'\)\?\.checked, enterprise: !!\$\('enterprise'\)\?\.checked/);
+  assert.match(basico, /concurrency, aimdStart, maxFixRounds: 1, sworn: \$\('juramentado'\)\.checked,\s*\n\s*consensus: !!\$\('consenso'\)\?\.checked, pivot: !!\$\('pivo'\)\?\.checked, enterprise: !!\$\('enterprise'\)\?\.checked/);
   assert.doesNotMatch(basico, /concurrency: 2, maxFixRounds/);
 }
 

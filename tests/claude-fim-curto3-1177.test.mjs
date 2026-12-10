@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-const api = await import('../assets/api.js?v=1.1.86');
+const api = await import('../assets/api.js?v=1.1.87');
 const basico = await import('../assets/basico.js');
 const { relevantGlossary } = await import('../assets/pares.js');
 const src = f => readFileSync(f, 'utf8');
@@ -33,7 +33,7 @@ assert.ok(qa.issues.some(i => /Termo obrigatório/.test(i)), 'QA cobra termo');
 assert.deepEqual(relevantGlossary([{ original: 'A' }, { original: 'Long Term' }], ['long term here']).map(t => t.original), ['Long Term']);
 assert.deepEqual(relevantGlossary([{ original: 'A' }], ['nada']), [], 'sem termo ausente de fallback');
 // 1.1.82 ticket #15: arranque no teto provado (era 2 na 1.1.77)
-assert.equal(api.enterprisePlan({}).aimdStart, 4);
+assert.equal(api.enterprisePlan({}).aimdStart, 2);
 assert.equal(api.enterprisePlan({ enterprise: true }).aimdStart, 8);
 const apiSrc = src('assets/api.js');
 assert.match(apiSrc, /adaptiveLimit = Math\.max\(1, Math\.min\(concurrency, plan\.aimdStart/);

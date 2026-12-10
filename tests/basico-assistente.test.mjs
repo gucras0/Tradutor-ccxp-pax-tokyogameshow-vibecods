@@ -19,7 +19,7 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
 // Nada competindo: sem app.js gigante, música, voxel, escola, novel.
 for (const banned of ['assets/app.js', 'voxel', 'minetest', 'moema', 'ia-labs', 'Mais opções'])
   assert.ok(!index.toLowerCase().includes(banned), 'index com supérfluo: ' + banned);
-assert.ok(index.includes('assets/basico.js?v=1.1.86'));
+assert.ok(index.includes('assets/basico.js?v=1.1.87'));
 assert.ok(index.includes('id="fundo-cd"') && index.includes('id="musica"'), 'CD no fundo + ON/OFF discreto');
 assert.ok(fs.statSync('index.html').size < 10600, 'index enxuto'); // labs63: import().catch coube enxugando CSS/texto, teto intacto
 assert.ok(fs.statSync('assets/basico.js').size < 220000, 'basico enxuto (1.1.82: FIM-CURTO3 incerto/backup/render rAF, teto 213→220k; 1.1.76: ticket #14 arte adiada/Parar/% leitura, teto 210→213k; 1.1.63: checklist auditor juramentado, teto 206→210k; 1.1.62: Document AI opt-in + livro leve .md/.txt, teto 200→206k; 1.1.59: formatos sob demanda descritores+download+ZIP sequencial, teto 194→200k; 1.1.58: último suspiro+aviso+ticket+formatos serializados, teto 189→194k; 1.1.57: cache extraído+fingerprint+timing, teto 186→189k; 1.1.56: extração com progresso fan-out+auto-ref em fatias, teto 183→186k; 1.1.55: prévia nunca branco calado — estado dito pt/en + página 1 no preparo, teto 178→183k; 1.1.51: ticket consertado+log unificado+diálogo scan pt/en, teto 170→178k; 1.1.50: terminal/ETA/folgado/auto-ref/parar, módulo à parte, teto 150→170k; 1.1.50: ticket+gravador sessão, teto 132→150k ticket+heatmap; 1.1.50: telemetria fechada+Modo Missão, teto 120→132k; 1.1.45: Tencent/Huawei+NEC/Cisco fora; 1.1.40: Q-049 corrida canvas prévia, teto 118→120k; 1.1.39: prévia VM PDF+IAs, teto 104→118k; 1.1.38: cache carga vazio, teto 103→104k; 1.1.33: campo Chronicles monolíngue+aviso bilíngue, teto 99→101k; 1.1.31: revisão Q028-Q029 jobKey estável+legado, teto 98→99k; 1.1.30: revisão Q023-Q027; 1.1.29: revisão Q012-Q022 checkpoint/cache/língua livre; 1.1.27: revisão Q001-Q011 fila/local; 1.1.25: carga scan campo + i18n dinâmico; 1.1.24: KISS dropzone/split-view/conta de chaves; 1.1.23: estimativa com preço na tela; enterprise; 1.1.20: espelho ONU+OCR local+TMX/QR+painel banca; 1.1.17: checkpoint por job; 1.1.8: escape innerHTML; 1.1.4: glossário em prosa + alinhamento PT×EN)'); // 1.1.1: carga gigante em partes sem estourar memória (falha de campo: aba caiu com 250 MB)
@@ -290,12 +290,11 @@ console.log('basico-assistente OK — PDF simulado', pdfBytes.length, 'bytes');
 // Velocidade real, sem milagre: chaves em paralelo em partes
 // diferentes + trecho repetido reaproveitado entre arquivos.
 {
-  assert.deepEqual(basico.speedPlan([1]), { keys: 1, concurrency: 4 });
-  assert.equal(basico.speedPlan([1, 2, 3]).concurrency, 4);
-  assert.equal(basico.speedPlan([1, 2, 3, 4, 5, 6]).concurrency, 4, 'teto controlado');
+  assert.equal(basico.speedPlan([{provider:'gemini'}]).aimdStart, 2); assert.equal(basico.speedPlan([{provider:'gemini'}]).concurrency, 4);
+  assert.equal(basico.speedPlan([{provider:'gemini'},{provider:'nvidia'}]).concurrency, 6);
+  assert.ok(basico.speedPlan(Array(6).fill({provider:'nvidia'})).concurrency <= 8, 'teto controlado');
   assert.equal(basico.collectKeys(['sk-proj-' + 'a'.repeat(45)], { fast: true })[0].model, 'gpt-4.1-nano');
-  assert.equal(basico.collectKeys(['AIza' + 'x'.repeat(30)], { fast: true })[0].model, undefined,
-    'sem nome inventado: Gemini já é flash-lite');
+  assert.equal(basico.collectKeys(['AIza' + 'x'.repeat(30)])[0].model, 'gemini-3.5-flash-lite', 'rápido automático sem botão');
   const pages = Array.from({ length: 6 }, (_, i) => `<!-- página ${i + 1} -->\nTexto ${i + 1}.`);
   const mkProject = () => { const pr = api.createProject({ pages: pages.map(p => p.split('\n')[1]), glossary: [] });
     pr.parts = pages.map((source, i) => ({ index: i, start: i + 1, end: i + 1, source, translation: '', status: 'pendente' }));

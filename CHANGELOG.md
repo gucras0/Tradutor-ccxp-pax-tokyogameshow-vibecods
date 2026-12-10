@@ -1,3 +1,8 @@
+## 1.1.87 — 10/12/2026
+
+- Rápido automático sem botão: detectou a chave, já usa modelo rápido do provedor (Gemini Flash-Lite, NVIDIA Riva Translate, Groq/Cerebras 8B instant, nano/turbo/small onde já era conhecido), saída só tradução, pular/reusar sem IA mantido. Checkbox “Modelo rápido” removido. NVIDIA hospedada com aviso visível: trial, não produção, prompt/tradução podem ser coletados; não enviar restrito/pessoal/confidencial. Ticket #19 (espera por limite/429 arrancando em 4): arranque AIMD por provedor (Gemini 2→4; provedores distintos somam até 8), 429 continua cortando/pausando. Teste `tests/rapido-automatico-1187.test.mjs`.
+- EN: automatic fast profile on key detection, no extra button; NVIDIA Riva default with hosted-trial/privacy warning; per-provider AIMD start after ticket #19 rate-limit waits.
+
 ## 1.1.86 — 10/12/2026
 
 - Memória de tradução entre sessões agora chaveia língua-alvo + modo (normal/juramentado) + assinatura do glossário: memória normal não entra em juramentado, glossário diferente não reusa, segmento antigo sem contexto só casa normal sem glossário. Salvaguarda de cabeçalho: título curto de seção repetido ("Notas") não pula mais sem IA — só linha repetida com cara de cabeçalho/marca. Usage do Gemini aceita `cachedContentTokenCount` e `total_cached_tokens` (e variantes), no tradutor e no IA Labs, fonte única em providers.js. Teste `tests/memoria-contexto-cache-1186.test.mjs`.

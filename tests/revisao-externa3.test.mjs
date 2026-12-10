@@ -64,7 +64,7 @@ const fetchOk = async (url, opts) => { bodies.push(JSON.parse(opts.body));
 await translateWithProvider({ provider: 'custom', apiKey: 'k', model: 'modelo-x', endpoint: 'https://x.example/v1', prompt: 'oi', fetchImpl: fetchOk, maxRetries: 0 });
 assert.ok(!('temperature' in bodies.at(-1)) && !('max_tokens' in bodies.at(-1)), 'custom desconhecido não recebe temperature/max_tokens');
 await translateWithProvider({ provider: 'nvidia', apiKey: 'k', prompt: 'oi', fetchImpl: fetchOk, maxRetries: 0 });
-assert.equal(bodies.at(-1).temperature, 0.2); assert.equal(bodies.at(-1).max_tokens, 8192);
+assert.equal(bodies.at(-1).temperature, 0); assert.equal(bodies.at(-1).max_tokens, 8192);
 await translateWithProvider({ provider: 'chatgpt', apiKey: 'k', model: 'gpt-5-mini', prompt: 'oi', fetchImpl: fetchOk, maxRetries: 0 });
 assert.ok(!('temperature' in bodies.at(-1)), 'gpt-5 não recebe temperature');
 

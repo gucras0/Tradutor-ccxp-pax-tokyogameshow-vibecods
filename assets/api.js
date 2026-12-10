@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.86';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.86';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.86';
-import { exportDocument } from './exportar.js?v=1.1.86';
-import { splitChapters } from './audiolivro.js?v=1.1.86';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.86';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.87';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.87';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.87';
+import { exportDocument } from './exportar.js?v=1.1.87';
+import { splitChapters } from './audiolivro.js?v=1.1.87';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.87';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.86';
-import { srdSearchLinks } from './srd.js?v=1.1.86';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.86';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.87';
+import { srdSearchLinks } from './srd.js?v=1.1.87';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.87';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -447,9 +447,9 @@ export function aimdOnSuccess(limit, cap = 4) {
 // em paralelo, AIMD começa em 2 (baixo, FIM-CURTO3) e sobe até 16, 429 continua
 // cortando pela metade. Sem ligar, teto 4 de sempre. Vazão real
 // é a da conta da pessoa: o site não promete número nenhum.
-export function enterprisePlan({ enterprise = false, keys = 1, concurrency } = {}) {
+export function enterprisePlan({ enterprise = false, keys = 1, concurrency, aimdStart } = {}) {
   const req = Math.floor(Number(concurrency)) || 0;
-  if (!enterprise) return { cap: 4, concurrency: Math.max(1, Math.min(4, req || Math.max(4, keys))), aimdCap: 4, aimdStart: 4 }; // 1.1.82 ticket #15: arranca no teto provado, 429 corta
+  if (!enterprise) { const cap = Math.max(4, Math.min(8, req || 4)); return { cap, concurrency: Math.max(1, Math.min(cap, req || Math.max(4, keys))), aimdCap: cap, aimdStart: Math.max(1, Math.min(cap, Math.floor(Number(aimdStart)) || 2)) }; } // 1.1.87 ticket #19: arranque por provedor, AIMD sobe
   return { cap: 16, concurrency: Math.min(16, Math.max(req, Math.min(16, Math.max(8, keys * 4)))), aimdCap: 16, aimdStart: 8 };
 }
 // Lote assíncrono (Batch API): partes que faltam viram JSONL no
@@ -2840,7 +2840,7 @@ export async function automateTranslation(project, options = {}) {
   // na mesma chave; N chaves = até 4 partes, uma por chave. Estourou
   // o limite numa, as outras são a reserva da chamada.
   const keyPool = (options.keyPool || []).filter(e => e?.provider);
-  const plan = enterprisePlan({ enterprise: !!options.enterprise, keys: keyPool.length, concurrency: options.concurrency });
+  const plan = enterprisePlan({ enterprise: !!options.enterprise, keys: keyPool.length, concurrency: options.concurrency, aimdStart: options.aimdStart });
   const concurrency = plan.concurrency;
   // Trecho idêntico repetido (caixa, tabela, cabeçalho) traduz uma
   // vez só: reaproveita a promessa, sem gastar chamada nem tempo.

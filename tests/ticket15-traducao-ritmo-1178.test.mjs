@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { enterprisePlan } from '../assets/api.js';
-assert.equal(enterprisePlan({}).aimdStart, 4, 'arranca no teto provado');
+assert.equal(enterprisePlan({}).aimdStart, 2, 'ticket #19: arranque baixo, AIMD sobe sem 429');
 assert.equal(enterprisePlan({ enterprise: true }).aimdStart, 8);
 const api = readFileSync('assets/api.js', 'utf8');
 assert.ok(api.includes('done: parts.filter(x => x.translation).length'), 'onProgress leva prontas');

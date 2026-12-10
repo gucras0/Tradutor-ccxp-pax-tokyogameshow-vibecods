@@ -1,5 +1,5 @@
 // NVIDIA (build.nvidia.com): chave nvapi- da pessoa, endpoint
-// compatível com OpenAI, modelo padrão Llama 3.3 70B, max_tokens
+// compatível com OpenAI, modelo padrão Riva Translate, max_tokens
 // grande pra parte de livro não truncar, erro explicado.
 // Rodar: node tests/nvidia.test.mjs
 import assert from 'node:assert';
@@ -9,7 +9,7 @@ import { AI_PROVIDERS, translateWithProvider } from '../assets/api.js';
 assert.equal(AI_PROVIDERS.nvidia.name, 'NVIDIA');
 assert.equal(AI_PROVIDERS.nvidia.api, 'openai-compatible');
 assert.equal(AI_PROVIDERS.nvidia.endpoint, 'https://integrate.api.nvidia.com/v1/chat/completions');
-assert.equal(AI_PROVIDERS.nvidia.defaultModel, 'meta/llama-3.3-70b-instruct');
+assert.equal(AI_PROVIDERS.nvidia.defaultModel, 'nvidia/riva-translate-4b-instruct-v2');
 assert.equal(AI_PROVIDERS.nvidia.chatUrl, 'https://build.nvidia.com/');
 
 const calls = [];
@@ -18,7 +18,7 @@ const fetchImpl = async (url, init) => {
   assert.equal(url, 'https://integrate.api.nvidia.com/v1/chat/completions');
   assert.equal(init.headers.Authorization, 'Bearer nvapi-teste');
   const body = JSON.parse(init.body);
-  assert.equal(body.model, 'meta/llama-3.3-70b-instruct');
+  assert.equal(body.model, 'nvidia/riva-translate-4b-instruct-v2');
   assert.equal(body.max_tokens, 8192);
   assert.equal(body.messages[0].content, 'traduza isto');
   return { ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'traduzido' } }] }) };

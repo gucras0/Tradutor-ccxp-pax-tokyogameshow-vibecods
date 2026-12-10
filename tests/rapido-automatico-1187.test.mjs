@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { providerFastProfile, AI_PROVIDERS } from '../assets/providers.js';
+import { keyEntry, collectKeys, speedPlan, keyOptions } from '../assets/basico.js';
+import { enterprisePlan } from '../assets/api.js';
+assert.equal(keyEntry('nvapi-teste123').model,'nvidia/riva-translate-4b-instruct-v2');
+assert.match(providerFastProfile('nvidia').warning,/trial.*não produção.*coletados/s);
+assert.equal(keyEntry('AIza'+'x'.repeat(30)).model,'gemini-3.5-flash-lite');
+assert.equal(collectKeys(['gsk_teste123'])[0].model,'llama-3.1-8b-instant');
+assert.equal(speedPlan([{provider:'gemini'}]).aimdStart,2,'ticket #19 sem rajada 429');
+assert.equal(speedPlan([{provider:'gemini'},{provider:'nvidia'}]).concurrency,6);
+assert.equal(keyOptions(collectKeys(['nvapi-teste123'])).warnings.length,1);
+assert.equal(enterprisePlan({concurrency:6,aimdStart:6}).concurrency,6);
+assert.doesNotMatch(readFileSync('index.html','utf8'),/id="rapido"/);
+assert.match(readFileSync('assets/api.js','utf8'),/Responda só com a tradução/);
+console.log('rápido automático 1.1.87 ok');

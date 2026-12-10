@@ -36,7 +36,7 @@ export const AI_PROVIDERS = {
   nec: { name: 'NEC cotomi (Generative AI API SaaS)', chatUrl: 'https://docs.genai-api.nec-cloud.com/user-guide/development/api/genai-oai-api.html', api: 'openai-compatible', endpoint: '', defaultModel: 'cotomi-fast-v2.0', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
   kimi: { name: 'Kimi', chatUrl: 'https://www.kimi.com/', api: null, defaultModel: '' , tier: 'raw', supportsSystemPrompt: false },
   watson: { name: 'IBM Watson (watsonx.ai)', chatUrl: 'https://dataplatform.cloud.ibm.com/', api: 'watsonx', endpoint: 'https://us-south.ml.cloud.ibm.com', defaultModel: 'ibm/granite-3-3-8b-instruct', needsProjectId: true, projectLabel: 'Project ID do IBM Watson (watsonx.ai)', temperature: 0.2, maxTokens: 8192 , tier: 'strong', supportsSystemPrompt: true },
-  nvidia: { name: 'NVIDIA', chatUrl: 'https://build.nvidia.com/', api: 'openai-compatible', endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions', defaultModel: 'meta/llama-3.3-70b-instruct', temperature: 0.2, maxTokens: 8192 , tier: 'strong', supportsSystemPrompt: true },
+  nvidia: { name: 'NVIDIA', chatUrl: 'https://build.nvidia.com/', api: 'openai-compatible', endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions', defaultModel: 'nvidia/riva-translate-4b-instruct-v2', temperature: 0, maxTokens: 8192 , tier: 'fast', trialWarning: 'NVIDIA hospedada é trial, não produção: prompt e tradução podem ser coletados para melhorar produtos/modelos. Não envie livro restrito, pessoal ou confidencial.', supportsSystemPrompt: true },
   cerebras: { name: 'Cerebras', chatUrl: 'https://cloud.cerebras.ai/', api: 'openai-compatible', endpoint: 'https://api.cerebras.ai/v1/chat/completions', defaultModel: 'llama-3.3-70b', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
   sambanova: { name: 'SambaNova', chatUrl: 'https://cloud.sambanova.ai/', api: 'openai-compatible', endpoint: 'https://api.sambanova.ai/v1/chat/completions', defaultModel: 'Meta-Llama-3.3-70B-Instruct', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
   github: { name: 'GitHub Models', chatUrl: 'https://github.com/marketplace/models', api: 'openai-compatible', endpoint: 'https://models.github.ai/inference/chat/completions', defaultModel: 'openai/gpt-4.1-mini', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
@@ -46,6 +46,26 @@ export const AI_PROVIDERS = {
   ollama: { name: 'Ollama (local, sem chave)', chatUrl: 'https://ollama.com/', api: 'openai-compatible', endpoint: 'http://localhost:11434/v1/chat/completions', defaultModel: 'llama3.1', temperature: 0.2, noKey: true , tier: 'fast', supportsSystemPrompt: true },
   custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' , tier: 'strong', supportsSystemPrompt: true }
 };
+
+// 1.1.87: detectou a chave, já entra no rápido — sem botão novo.
+// Modelo pequeno/especializado, saída limpa pelo prompt, arranque
+// AIMD por provedor (ticket #19: Gemini grátis tomou 429 arrancando
+// em 4; começa em 2 e sobe no sucesso). Hint de modelo da pessoa vence.
+export const FAST_PROVIDER_PROFILES = {
+  gemini:{model:'gemini-3.5-flash-lite',start:2,cap:4}, claude:{model:'claude-haiku-4-5',start:2,cap:4},
+  chatgpt:{model:'gpt-4.1-nano',start:4,cap:4}, openrouter:{model:'openai/gpt-4.1-nano',start:4,cap:4},
+  deepseek:{model:'deepseek-chat',start:2,cap:4}, mistral:{model:'mistral-small-latest',start:4,cap:4},
+  groq:{model:'llama-3.1-8b-instant',start:4,cap:4}, xai:{start:2,cap:4},
+  qwen:{model:'qwen-turbo',start:2,cap:4}, tencent:{model:'hunyuan-turbos-latest',start:2,cap:4},
+  nvidia:{model:'nvidia/riva-translate-4b-instruct-v2',start:4,cap:4,warning:'NVIDIA hospedada é trial, não produção: prompt e tradução podem ser coletados para melhorar produtos/modelos. Não envie livro restrito, pessoal ou confidencial.'},
+  cerebras:{model:'llama3.1-8b',start:4,cap:4}, github:{model:'openai/gpt-4.1-nano',start:2,cap:4},
+  cloudflare:{model:'@cf/meta/llama-3.1-8b-instruct',start:4,cap:4}, watson:{model:'ibm/granite-3-3-8b-instruct',start:2,cap:4},
+  nec:{model:'cotomi-fast-v2.0',start:2,cap:4}, vertex:{model:'google/gemini-2.5-flash',start:2,cap:4},
+};
+export function providerFastProfile(provider=''){
+  const base=FAST_PROVIDER_PROFILES[provider]||{};
+  return {model:base.model||AI_PROVIDERS[provider]?.defaultModel||'',start:base.start||2,cap:base.cap||4,warning:base.warning||AI_PROVIDERS[provider]?.trialWarning||''};
+}
 
 // Ticket #17 (1.1.82): Gemini 3+ rejeita thinkingBudget (400 em
 // todas as partes); usa thinkingLevel. 2.5 usa budget. Flash/Lite

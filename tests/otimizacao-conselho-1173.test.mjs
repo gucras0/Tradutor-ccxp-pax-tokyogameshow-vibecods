@@ -15,7 +15,7 @@ assert.match(api, /PART_CHAR_BUDGET = 16000/);
 const cdn = readFileSync('assets/cdn.js', 'utf8');
 assert.match(cdn, /GlobalWorkerOptions\.workerSrc/);
 const basico = readFileSync('assets/basico.js', 'utf8');
-assert.match(basico, /concurrency: 4/);
+assert.match(basico, /speedPlan.*providerFastProfile/);
 assert.match(basico, /vm-src/); // original ao lado da tradução na prévia
 
 const fakePdfLib = { PDFDocument: {
