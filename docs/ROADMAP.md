@@ -1,4 +1,16 @@
 ## Estado atual: bleeding edge (10/12/2026)
+
+## Nível congresso Google/IBM — análise registrada (10/12/2026, bleeding edge, sem promessa)
+Já tem (relato a conferir no código): motor PDF próprio `layout.js` (colunas/margens/sangria/hifenização/capitular/tabelas/notas/sumário/preflight), mini-cluster de chaves `api.js` (work-stealing, AIMD anti-429, reserva, consenso, papéis, verifyFixLoop), qualidade (números/negações/glossário/anti-cópia/anti-inglês) + 7.322 línguas ISO 639-3 sob demanda.
+Faltam 5 peças, ordem segura:
+- [ ] **1. Olho automático por pixel (`<canvas>`):** renderizar cada folha gerada via PDF.js em canvas oculto antes de baixar; conferir folha branca, texto na borda, colisão texto×figura; só entrega se passar (ou erro honesto). Primeiro passo.
+- [ ] **2. Encaixe por caixa:** fonte/entrelinha bloco a bloco no retângulo exato do original, sem vazar página extra. Junto do olho canvas.
+- [ ] **3. Layout por visão VLM opt-in:** chave de visão da pessoa (Gemini/Claude/OpenAI/Qwen-VL), mapa título/coluna/tabela/figura/ordem; **bloqueado em restrito/Missão**, estimativa+confirmação, nunca padrão.
+- [ ] **4. Web Workers + glossário vivo:** extração/OCR/montagem/verificação fora da tela, teto de memória Android; glossário compartilhado entre partes simultâneas.
+- [ ] **5. Perfis/JSON KISS + benchmark aberto:** tela 1 clique intacta; perfis prontos (1:1 Fiel, Leitura Celular, Gráfica/Livreto, Juramentada TPIC) + JSON avançado opcional. Benchmark reproduzível 3–5 livros públicos (SRD CC BY/ORC + scan difícil): % folhas brancas, % colisões por pixel, % inglês/glossário quebrado, tempo/página, custo/provedor — números medidos, sem inflar.
+- [ ] **Cluster servidor opcional AGPL (depois):** mesmo motor em Node/Workers/Docker/Durable Objects pra quem quiser velocidade industrial no próprio servidor; página grátis no navegador intacta, sem venda. Teto honesto do navegador: memória do celular + limite das chaves.
+Nada disso implementado por esta análise; patch só conferido no código real, sem quebrar KISS/Android, Android não validado.
+
 ## Versão 1.1.134 (10/12/2026) — diagramação 1:1, bleeding edge
 - [x] **1.1.134:** título largo não derruba 2 colunas nem colide com coluna 2/arte; capitular Unicode (cirílico/ucraniano); comparePageVisual mede colunas/colisões/marcador; overlay recusa tofu sem fonte Unicode; perfil digital mantém cor do título, gráfica preto puro. Teste `diagrama-1para1-11134`.
 - [ ] Campo Android: 2D20 SRD Ch1 + ucraniano/tabela ₴ na 1.1.134, página a página. Não validado sem reteste.

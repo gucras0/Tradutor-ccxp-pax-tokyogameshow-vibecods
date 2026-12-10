@@ -21,7 +21,7 @@ const basico = read('assets/basico.js'), terminal = read('assets/terminal.js'),
 assert.ok(!basico.includes('ticket-dialog'));
 assert.match(basico, /github-login-dialog'[\s\S]{0,400}background:#111827;color:#e8f5e9/);
 assert.ok(basico.includes('ticketIssueUrl(build())'),
-  '1.1.136: toque monta a issue e vai direto pro GitHub');
+  '1.1.137: toque monta a issue e vai direto pro GitHub');
 assert.ok(!basico.includes('showPreview(); paintHeat(); dlg.showModal()'),
   'ordem antiga (build+canvas antes do showModal) removida');
 // DOM falso: abrir/fechar/submit-copy helpers
@@ -58,7 +58,7 @@ const url = ticketIssueUrl(t, { previewed: true });
 assert.ok(url.length < 9000, 'URL do GitHub com teto: ' + url.length);
 assert.ok(ticketIssueUrl(t).includes('issues/new'), 'sem prévia: URL direta');
 for (const gone of ["'ticket-copiar'", "'ticket-preview'", "'ticket-status'"])
-  assert.ok(!basico.includes(gone), '1.1.136 sem ' + gone);
+  assert.ok(!basico.includes(gone), '1.1.137 sem ' + gone);
 
 // 2) Log unificado: um buffer, allowlist, sanitizador, teto.
 const buf = createUnifiedLog({ cap: 5 });
@@ -146,6 +146,6 @@ for (const need of ["details('ajuda'", "'link-ai-studio'",
   'Advanced, in plain words'])
   assert.ok(guia.includes(need), 'guia sem ' + need);
 
-assert.ok(index.includes('v1.1.136') && index.includes('?v=1.1.136'));
+assert.ok(index.includes('v1.1.137') && index.includes('?v=1.1.137'));
 assert.ok(Buffer.byteLength(index) < 10900, 'index enxuto');
 console.log('campo-1151 ticket+log-unificado+scan+avancado-google ok');

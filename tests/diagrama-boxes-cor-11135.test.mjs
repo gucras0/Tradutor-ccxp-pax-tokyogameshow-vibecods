@@ -45,5 +45,5 @@ const apiSrc = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8'
 assert.equal(apiSrc.split('itemsToText(items, viewport.width, viewport.height)').length - 1, 2);
 assert.ok(apiSrc.includes('headingColor: isScan ? null : (pg.headingColor || null)'));
 assert.ok(apiSrc.includes('boxes: isScan ? []'), 'scan segue sem caixa');
-assert.ok(apiSrc.includes('cleanDigitalImage(im,pg,isScan)'), '1.1.136: imagem só arte limpa opt-in código, padrão fora (ticket #31)');
+assert.ok(apiSrc.includes('cleanDigitalImage(im,pg,isScan)'), '1.1.137: imagem só arte limpa opt-in código, padrão fora (ticket #31)');
 console.log('diagrama-boxes-cor-11135 ok');

@@ -1,3 +1,9 @@
+## 1.1.137 — 10/12/2026
+
+- Cache offline 7.322: `sw.js` SHELL registra `v('assets/data/iso639-3-mundo.tsv')` casando `?v=` do fetch; fora do CORE_ESSENTIAL leve.
+- Anti-inglês sem falso positivo: glossário aprovado/mantido e crase limpos antes da trava (adaptado: só tradução com palavra da trava, não qualquer tradução); removido chute Title Case 3 palavras (nome próprio). Título sem glossário segue acusado.
+- Teste `anti-ingles-glossario-sw-11137`; REQUIRE_7000=1 7.322/7.322 0 falhas tempoMs 430 nesta máquina. Android por validar.
+
 ## 1.1.136 — 10/12/2026
 
 - Trava anti-inglês na tradução (patch Gemini FIM-DIAGRAMA-7000-RESPOSTA-11135 conferido/adaptado): `englishResidueIssues(texto, alvo, source, glossário)` acusa título/rótulo curto de RPG sem traduzir (`Setting the Scene`, `Players`, `Equipment`, `Skills`…), respeitando palavra nativa (`scene` italiano, `for` português) e glossário onde original=tradução; entra no `qaTranslation`/`verifyFixLoop` pontual e `buildFixPrompt` manda traduzir rótulos, sem refazer parte boa nem regastar chave à toa.

@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.136';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.136';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.136';
-import { exportDocument } from './exportar.js?v=1.1.136';
-import { splitChapters } from './audiolivro.js?v=1.1.136';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.136';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.137';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.137';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.137';
+import { exportDocument } from './exportar.js?v=1.1.137';
+import { splitChapters } from './audiolivro.js?v=1.1.137';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.137';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.136';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.136';
-import { srdSearchLinks } from './srd.js?v=1.1.136';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.136';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.137';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.137';
+import { srdSearchLinks } from './srd.js?v=1.1.137';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.137';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2123,12 +2123,24 @@ export function englishResidueIssues(text = '', targetLanguage = '', source = ''
   const words = ['the', 'and', 'with', 'from', 'this', 'that', 'when', 'your', 'you', 'are', 'for', 'not', 'damage', 'armor', 'weapon']
     .filter(word => !native.has(word));
   const rpg = RESIDUE_RPG_EN.filter(([,skip])=>!skip||!skip.test(target)).map(([w])=>w);
-  const semNota = String(text).replace(/<!--[^>]*-->/g,' ')
-    .replace(/\[N\. do T\.:[^\]]*\]/gi, ' ');
+  // 1.1.137: termo mantido/aprovado no glossário e código em crase não
+  // é resíduo; só limpa tradução que contém palavra da trava (adaptado:
+  // não apaga qualquer tradução do glossário, que mascararia inglês).
+  const normGloss = normalizeGlossary(glossary);
+  let semNota = String(text).replace(/<!--[^>]*-->/g,' ')
+    .replace(/\[N\. do T\.:[^\]]*\]/gi, ' ').replace(/`[^`\n]+`/g,' ');
+  const residueWords = [...words,...rpg];
+  const approved = [...new Set(normGloss.map(t=>String(t.translation||'').trim())
+    .filter(t=>t.length>=4 && residueWords.some(w=>new RegExp(`\\b${w}\\b`,'i').test(t))))]
+    .sort((a,b)=>b.length-a.length);
+  for (const term of approved) {
+    const esc = term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    semNota = semNota.replace(new RegExp(`(?<!\\p{L})${esc}(?!\\p{L})`,'giu'),' ');
+  }
   const found = [...words,...rpg].filter(word => new RegExp(`\\b${word}\\b`, 'i').test(semNota));
   const issues = found.length ? [`Possível resíduo em inglês: ${[...new Set(found)].join(', ')}.`] : [];
   if (source) {
-    const kept = new Set(normalizeGlossary(glossary)
+    const kept = new Set(normGloss
       .filter(t=>t.original&&t.translation&&t.original.toLowerCase()===t.translation.toLowerCase())
       .map(t=>t.original.toLowerCase()));
     const dst = new Set(semNota.split('\n')
@@ -2142,8 +2154,8 @@ export function englishResidueIssues(text = '', targetLanguage = '', source = ''
       const lower=line.toLowerCase();
       if(kept.has(lower)||!dst.has(lower)) continue;
       const struct=/\b(?:the|of|and|in|on|for|with|to|from|your|scene|scenes|players|chapter|rules|making|action|combat|equipment|skills|attributes|character|overview|introduction|appendix|table|summary|contents)\b/i.test(line);
-      const title=ws.length>=3&&ws.every(w=>/^[A-Z0-9]/.test(w));
-      if(struct||title) leaked.push(line);
+      // 1.1.137: sem chute Title Case 3 palavras (nome próprio).
+      if(struct) leaked.push(line);
       if(leaked.length>=3) break;
     }
     if(leaked.length) issues.push(`Possível resíduo em inglês (título ou rótulo sem traduzir): ${leaked.join(' | ')}.`);

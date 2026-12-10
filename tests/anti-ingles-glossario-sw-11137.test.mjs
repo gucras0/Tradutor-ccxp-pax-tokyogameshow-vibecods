@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { englishResidueIssues } from '../assets/api.js';
+const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const core = sw.slice(sw.indexOf('const CORE_ESSENTIAL'), sw.indexOf('const CORE ='));
+const shell = sw.slice(sw.indexOf('const SHELL'), sw.indexOf('const CDN_CORE'));
+assert.ok(!core.includes('iso639-3-mundo.tsv'));
+assert.ok(shell.includes("v('assets/data/iso639-3-mundo.tsv')"));
+const gloss = [{original:'Players',translation:'Players'},{original:'Character Sheet',translation:'Character Sheet'}];
+assert.equal(englishResidueIssues('Na sua Character Sheet, os Players anotam.','português brasileiro','On your Character Sheet, Players note.',gloss).length,0);
+assert.equal(englishResidueIssues('# Lord British Castle\n\nO rei visitou Lord British Castle.','português brasileiro','# Lord British Castle\n\nThe king visited.',[]).length,0);
+assert.ok(englishResidueIssues('# Setting the Scene\n\n## Making Tests\n\nOs heróis entram.','português brasileiro','# Setting the Scene\n\n## Making Tests\n\nThe heroes enter.',[]).length>=1);
+assert.equal(englishResidueIssues('Use `players` no código.','português brasileiro','Use players in code.',[]).length,0);
+console.log('anti-ingles-glossario-sw-11137 ok');
