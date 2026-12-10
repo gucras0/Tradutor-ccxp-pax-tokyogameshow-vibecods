@@ -21,8 +21,10 @@ const translationFor = ([s, e]) => s === 81
 const parts = ranges.map(([start, end], i) => ({ index: i, start, end, source: '',
   translation: translationFor(ranges[i === 0 ? 10 : i === 10 ? 0 : i]) }));
 
-assert.equal(effectivePartRange(parts[0]).start, 81, 'licença no slot 1: início efetivo 81');
-assert.equal(effectivePartRange(parts[10]).start, 1, 'introdução no slot 11: início efetivo 1');
+// 1.1.113 reescrita limpa: faixa do slot é imutável; quem se move
+// é a tradução (casamento por marcador/conteúdo), não o slot.
+assert.equal(effectivePartRange(parts[0]).start, 1, 'slot 1 continua faixa 1-8');
+assert.equal(effectivePartRange(parts[10]).start, 81, 'slot 11 continua faixa 81-83');
 assert.equal(orderedParts({ parts })[0].translation.includes('ALFAINICIO'), true,
   'ordem do livro abre na introdução, não na licença');
 const md = exportMarkdown({ parts });
