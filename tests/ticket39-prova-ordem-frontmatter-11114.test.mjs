@@ -45,8 +45,10 @@ assert.ok(broken.suspect && broken.warnings.some(w => w.includes('p.83')),
 
 // Tela + log: front-matter e página casada visíveis; log só números
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.ok(basico.includes('front-matter do livro, não defeito de ordem') &&
-  basico.includes('casa com o original da p.') &&
+const { proofText } = await import('../assets/diagrama.js');
+assert.ok(proofText(front).includes('front-matter do livro, não defeito de ordem') &&
+  proofText(broken).includes('casa com o original da p.') &&
+  basico.includes('api.proofText(proof)') &&
   basico.includes('originalFirstLicense:') &&
   basico.includes('matchPage:'), 'prova na tela + log do ticket');
 console.log('ticket39-prova-ordem-frontmatter-11114: front-matter x ordem quebrada — ok');

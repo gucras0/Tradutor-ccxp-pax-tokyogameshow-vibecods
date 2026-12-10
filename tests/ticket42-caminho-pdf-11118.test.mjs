@@ -108,7 +108,7 @@ const logged = []; (await import('../assets/diagrama.js')).showPdfPath(
 assert.strictEqual(logged.length, 1); assert.strictEqual(logged[0][0], 'info');
 assert.ok(logged[0][1].what.includes('caminho do PDF: pagina'));
 const apiSrc = fs.readFileSync('assets/api.js', 'utf8');
-assert.ok(apiSrc.includes('export { applyPreTranslations, orderProof, pdfPathReport, showPdfPath }'), 'api reexporta');
+assert.ok(apiSrc.includes('export { applyPreTranslations, orderProof, pdfPathReport, showPdfPath, proofText }'), 'api reexporta');
 
 // 6) Adaptado ao contrato 1.1.118 local: números do PDF real entram
 // no order-proof guardado e prova nao-gerado não apaga a do PDF.

@@ -27,6 +27,7 @@ const log=createUnifiedLog();
 log.push('order-proof',{what:'PDF saiu pelo fluxo contínuo',pages:83,ready:11,parts:11,pdfPath:'fluxo'});
 assert.ok(unifiedLogText(log,'pt').includes('pdfPath=fluxo'));
 const basico=fs.readFileSync('assets/basico.js','utf8');
-assert.ok(basico.includes('Este PDF saiu pelo fluxo contínuo; a prova acima é da montagem por página'));
+assert.ok(fs.readFileSync('assets/diagrama.js','utf8').includes('Este PDF saiu pelo fluxo contínuo; a prova acima é da montagem por página'), 'frase mora em proofText (1.1.119)');
+assert.ok(basico.includes('api.proofText(proof)'));
 assert.ok(basico.includes('pdfPath:project.pdfPath'));
 console.log('prova-ordem-caminho-pdf-11118 ok');

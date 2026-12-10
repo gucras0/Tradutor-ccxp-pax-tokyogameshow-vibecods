@@ -66,7 +66,7 @@ assert.ok(!front.warnings.some(w => w.includes('licença na página 1')),
 
 // tela: prova visível antes dos formatos, com log pro ticket
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.ok(basico.includes("box.id = 'prova-ordem'") &&
-  basico.includes('Prova da ordem — confira antes de baixar') &&
+assert.ok(/box\.id\s*=\s*'prova-ordem'/.test(basico) &&
+  basico.includes('Prova da ordem — confira antes de baixar') && basico.includes('api.proofText(proof)') &&
   basico.includes("logUnified('order-proof'"), 'prova na tela + log');
 console.log('prova-ordem-11112: sem source casa pelas páginas, prova p.1/última — ok');
