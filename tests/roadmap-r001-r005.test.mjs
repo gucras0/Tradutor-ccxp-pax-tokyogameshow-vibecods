@@ -81,5 +81,5 @@ const index = read('index.html');
 assert.ok(index.includes('docs/termos-e-privacidade.md') && index.includes('docs/suporte-sla.md'));
 assert.ok(Buffer.byteLength(index) < 10900, 'index acima do teto: ' + Buffer.byteLength(index));
 const sw = read('sw.js');
-assert.ok(sw.includes('docs/termos-e-privacidade.md') && sw.includes('md)$'), 'SW sem docs offline');
+assert.ok(sw.includes('docs/termos-e-privacidade.md') && sw.includes('md|tsv)$'), 'SW sem docs offline');
 console.log('R-001..R-005 ok: termos/suporte/roteiro, telemetria fechada, Modo Missão');

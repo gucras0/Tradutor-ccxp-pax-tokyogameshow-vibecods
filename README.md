@@ -10,7 +10,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.134 (em desenvolvimento)**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.136 (em desenvolvimento)**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -29,20 +29,20 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.134, bleeding edge (desenvolvimento vivo, não é versão final). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
+Versão 1.1.136, bleeding edge (desenvolvimento vivo, não é versão final). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
 
 ## Escolha sua versão
 
-O produto está na **versão 1.1.134, bleeding edge** — desenvolvimento vivo, não é versão final (versão final só no ritual "fechamos o produto"). Duas opções, sem fingimento:
+O produto está na **versão 1.1.136, bleeding edge** — desenvolvimento vivo, não é versão final (versão final só no ritual "fechamos o produto"). Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.134** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.136** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **Experimental** (branch `experimental`) | [branch experimental no GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Quem quer testar o que está nascendo: **pode quebrar**, roda local ou pelo pacote; o Pages serve um branch só, então não troca dentro da página |
 
 Nesta rodada da 1.1, em Mais opções da primeira página:
 
-- **Menu de várias línguas:** um livro em PDF, línguas marcadas num catálogo contado de **386 línguas selecionáveis** — as 37 do projeto no topo (português, guarani, inglês, …, tupi, sumério, malaio), depois ISO 639-1 inteiro e extras ISO 639-2/3 (indígenas, regionais, históricas, línguas de sinais como Libras e construídas). Busca por nome/código, campo livre para qualquer outra língua, **Todas as línguas / Nenhuma**.
+- **Menu de várias línguas:** um livro em PDF, línguas marcadas num catálogo **ISO 639-3 inteiro: 7.322 línguas** (tabela oficial SIL, crédito no rodapé; 386 embutidas na abertura e o catálogo completo carrega preguiçoso ao marcar "Várias línguas") — as 37 do projeto no topo (português, guarani, inglês, …, tupi, sumério, malaio), depois ISO 639-1 inteiro e extras ISO 639-2/3 (indígenas, regionais, históricas, línguas de sinais como Libras e construídas). Busca por nome/código, campo livre para qualquer outra língua, **Todas as línguas / Nenhuma**.
 - **Estimativa antes de gastar a chave:** faixa de tokens por linha marcada e total ao vivo ao marcar/desmarcar; preço só com tabela datada conhecida. **Escola de agentes por língua** (checkbox em cada uma, Escola em todas / em nenhuma), fila sequencial com parar/retomar, falha numa língua não derruba as outras, e **um ZIP só** com um PDF diagramado por língua + relatório estimativa × gasto. Qualidade varia por língua e pela IA da sua chave; sem revisão de falante é experimental.
 - **IA trabalhando ao vivo:** timer decorrido, ETA por língua e total em faixa pelo progresso real em partes (sem amostra, “estimando…”), terminal local com logs reais (língua, parte/página, glossário, auditoria, correção, escola, tokens, erros, retomadas) e prévia leve da página em montagem com o trecho novo destacado. Fechar prévia/terminal não para a tradução; parar continua acessível.
 - **Expansão das línguas em ondas:** a interface continua nas 37; línguas novas de interface entram em ondas com revisão de falante como critério para sair de experimental (plano em [docs/ROADMAP.md](docs/ROADMAP.md)). Nenhuma língua de interface nova foi prometida nesta rodada.
@@ -79,7 +79,7 @@ Escola de agentes opcional, desligada por padrão: na primeira página, ligue a 
 
 ---
 
-Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.134 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
+Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.136 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
@@ -188,7 +188,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.134 em desenvolvimento: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.136 em desenvolvimento: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 

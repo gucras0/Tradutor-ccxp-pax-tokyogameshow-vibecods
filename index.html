@@ -63,9 +63,9 @@
 <label class=nota>Página 1ª <input id=pagina-foco type=number min=1 style=width:70px></label>
 <details id=p2p-bloco><summary>P2P (glossário)</summary><div id=p2p-ui></div></details>
 <input id="lingua-livre" type=search placeholder=ISO:ukr aria-label="ISO 639-3">
-<label class=check><input id="varias" type="checkbox"> Várias línguas (386)</label>
+<label class=check><input id="varias" type="checkbox"> Várias línguas (ISO 639-3)</label>
 <div id="multi" hidden>
-<p class=nota>386×.</p>
+<p class=nota>386 na abertura; ao marcar, carrega o catálogo ISO 639-3 inteiro (7.322 línguas).</p>
 <input id="busca-lingua" type="search" placeholder="Buscar…" aria-label="Buscar língua">
 <div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class=mini>Todas</button><button id="marcar-nenhuma" class=mini>Nenhuma</button></div>
 <div id="multi-lista"></div>
@@ -89,10 +89,10 @@
 </section>
 <p id="erro" role="alert"></p>
 <footer>
-<select id="idioma-ui" aria-label="Idioma" class=mini></select>·v1.1.134·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main">Fonte AGPL</a>·<a href="agpl.html">Licença</a>·<a href="validar.html">Validar</a>·<a href="docs/termos-e-privacidade.md">Termos</a>·<a href="docs/suporte-sla.md">Suporte</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Exp.</a>·<button id="musica" class=mini aria-label="Música da banda Rubik's Cube Human Rights" title="Música">🎵</button>
+<select id="idioma-ui" aria-label="Idioma" class=mini></select>·v1.1.136·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main">Fonte AGPL</a>·<a href="https://iso639-3.sil.org/">ISO 639-3 (SIL)</a>·<a href="agpl.html">Licença</a>·<a href="validar.html">Validar</a>·<a href="docs/termos-e-privacidade.md">Termos</a>·<a href="docs/suporte-sla.md">Suporte</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Exp.</a>·<button id="musica" class=mini aria-label="Música da banda Rubik's Cube Human Rights" title="Música">🎵</button>
 </footer>
 </main>
 <noscript><p>Precisa de JavaScript.</p></noscript>
-<script type="module">import('./assets/basico.js?v=1.1.134').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<script type="module">import('./assets/basico.js?v=1.1.136').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>

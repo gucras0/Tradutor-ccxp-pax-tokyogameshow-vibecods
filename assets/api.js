@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.134';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.134';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.134';
-import { exportDocument } from './exportar.js?v=1.1.134';
-import { splitChapters } from './audiolivro.js?v=1.1.134';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.134';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.136';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.136';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.136';
+import { exportDocument } from './exportar.js?v=1.1.136';
+import { splitChapters } from './audiolivro.js?v=1.1.136';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.136';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.134';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.134';
-import { srdSearchLinks } from './srd.js?v=1.1.134';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.134';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.136';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.136';
+import { srdSearchLinks } from './srd.js?v=1.1.136';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.136';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1019,7 +1019,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
         : `Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
-  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation), ...negationIssues(source, translation), ...properNameIssues(source, translation, terms));
+  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage, source, terms), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation), ...negationIssues(source, translation), ...properNameIssues(source, translation, terms));
   if (typeof options === 'object' && options.sworn) {
     // Juramentada: o que o QA comum não pegava — nota malformada,
     // [sic] inventado, carimbo que some, omissão/acréscimo grosseiro
@@ -1342,7 +1342,7 @@ export async function extractPdfDocument(input, { textOnly = false, deferArt = f
           return { text: item.str, x, y: viewport.height - y - fontSize, width: item.width,
             height: fontSize, fontSize, angle: Math.atan2(item.transform[1], item.transform[0]) * 180 / Math.PI,
             fontName: item.fontName || '', fontFamily: style.fontFamily || '' }; });
-        const { columns, text: bodyText } = itemsToText(items, viewport.width);
+        const { columns, text: bodyText } = itemsToText(items, viewport.width, viewport.height);
         const marks = annotationMarkers(await raceAbort(page.getAnnotations?.().catch(() => []) || []));
         const text = marks.length ? `${bodyText}\n${marks.join('\n')}` : bodyText;
         timings.layoutMs += performance.now() - tl;
@@ -1381,7 +1381,7 @@ export async function extractPdfDocument(input, { textOnly = false, deferArt = f
         angle: Math.atan2(item.transform[1], item.transform[0]) * 180 / Math.PI,
         fontName: item.fontName || '', fontFamily: style.fontFamily || '' };
     });
-    const { columns, text: bodyText } = itemsToText(items, viewport.width);
+    const { columns, text: bodyText } = itemsToText(items, viewport.width, viewport.height);
     const marks = annotationMarkers(await page.getAnnotations?.().catch(() => []) || []);
     const text = marks.length ? `${bodyText}\n${marks.join('\n')}` : bodyText;
     timings.layoutMs += performance.now() - tl; const ta = performance.now();
@@ -2106,7 +2106,15 @@ const RESIDUE_NATIVE_WORDS = [
   [/deutsch|alemão|alemao|^de\b/i, ['not']],
   [/italiano|^it\b/i, ['are']],
 ];
-export function englishResidueIssues(text = '', targetLanguage = '') {
+// 1.1.136: título/rótulo curto de RPG ("Setting the Scene", "Players")
+// escapava: untranslatedIssues ignora trecho curto e a lista de 15
+// palavras não tinha players/setting/scene. Agora a trava mora aqui
+// (qaTranslation -> verifyFixLoop corrige pontual, sem refazer parte).
+const RESIDUE_RPG_EN = [['players',null],['setting',null],
+  ['scene',/^it\b|italiano/i],['scenes',null],['chapter',null],
+  ['equipment',null],['skills',null],['attributes',null],
+  ['character',null],['overview',null],['gamemaster',null]];
+export function englishResidueIssues(text = '', targetLanguage = '', source = '', glossary = []) {
   const target = String(typeof targetLanguage === 'object'
     ? targetLanguage?.targetLanguage || targetLanguage?.language || '' : targetLanguage || '');
   if (/ingl|english|^en\b|^en[-_]/i.test(target.trim())) return [];
@@ -2114,9 +2122,33 @@ export function englishResidueIssues(text = '', targetLanguage = '') {
     .filter(([pattern]) => pattern.test(target)).flatMap(([, words]) => words));
   const words = ['the', 'and', 'with', 'from', 'this', 'that', 'when', 'your', 'you', 'are', 'for', 'not', 'damage', 'armor', 'weapon']
     .filter(word => !native.has(word));
-  const semNota = String(text).replace(/\[N\. do T\.:[^\]]*\]/gi, ' ');
-  const found = words.filter(word => new RegExp(`\\b${word}\\b`, 'i').test(semNota));
-  return found.length ? [`Possível resíduo em inglês: ${found.join(', ')}.`] : [];
+  const rpg = RESIDUE_RPG_EN.filter(([,skip])=>!skip||!skip.test(target)).map(([w])=>w);
+  const semNota = String(text).replace(/<!--[^>]*-->/g,' ')
+    .replace(/\[N\. do T\.:[^\]]*\]/gi, ' ');
+  const found = [...words,...rpg].filter(word => new RegExp(`\\b${word}\\b`, 'i').test(semNota));
+  const issues = found.length ? [`Possível resíduo em inglês: ${[...new Set(found)].join(', ')}.`] : [];
+  if (source) {
+    const kept = new Set(normalizeGlossary(glossary)
+      .filter(t=>t.original&&t.translation&&t.original.toLowerCase()===t.translation.toLowerCase())
+      .map(t=>t.original.toLowerCase()));
+    const dst = new Set(semNota.split('\n')
+      .map(l=>l.replace(/^#{1,6}\s+|^>\s*|[*_`]/g,'').trim().toLowerCase()).filter(Boolean));
+    const leaked=[];
+    for(const raw of String(source).replace(/<!--[^>]*-->/g,'').split('\n')){
+      const line=raw.replace(/^#{1,6}\s+|^>\s*|[*_`]/g,'').trim();
+      const ws=line.split(/\s+/).filter(Boolean);
+      if(line.length<10||line.length>80||ws.length<2) continue;
+      if(!/^[A-Za-z0-9 ,.:;'"()!?&/-]+$/.test(line)) continue;
+      const lower=line.toLowerCase();
+      if(kept.has(lower)||!dst.has(lower)) continue;
+      const struct=/\b(?:the|of|and|in|on|for|with|to|from|your|scene|scenes|players|chapter|rules|making|action|combat|equipment|skills|attributes|character|overview|introduction|appendix|table|summary|contents)\b/i.test(line);
+      const title=ws.length>=3&&ws.every(w=>/^[A-Z0-9]/.test(w));
+      if(struct||title) leaked.push(line);
+      if(leaked.length>=3) break;
+    }
+    if(leaked.length) issues.push(`Possível resíduo em inglês (título ou rótulo sem traduzir): ${leaked.join(' | ')}.`);
+  }
+  return issues;
 }
 
 export function seamIssues(project = {}) {
@@ -2783,10 +2815,11 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
   // parava. Cópia se corrige traduzindo do zero, sem a cópia no
   // prompt servindo de âncora.
   const copyIssue = issues.some(i => /idêntico ao original|sem traduzir/.test(i));
+  const residueIssue = issues.some(i => /resíduo em inglês/i.test(i));
   const target = cleanPromptField(options.targetLanguage || 'português brasileiro');
   return `Corrija a tradução abaixo para ${target}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${cleanPromptField(issue)}`).join('\n')}\n\nRegras:\n${copyIssue
     ? `- A tradução atual é CÓPIA do original, não foi traduzida: ignore-a e traduza o Original INTEIRO do zero para ${target}, frase por frase. Não devolva trecho nenhum no idioma do original (nome próprio, sigla e número ficam).\n`
-    : '- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n'}- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}${copyIssue ? '' : `\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`}`;
+    : '- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n'}${residueIssue ? `- Traduza também títulos, subtítulos e rótulos curtos que ficaram em inglês para ${target} (mantenha só nomes próprios e siglas).\n` : ''}- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}${copyIssue ? '' : `\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`}`;
 }
 
 // Estimativa de custo em faixa, nunca número fingido de exato.
@@ -3650,9 +3683,40 @@ export async function exportPdfBook(project = {}, options = {}) {
   // original — scan/OCR guarda caixa branca de página inteira e
   // fonte da camada invisível (glifo em branco): PDF saía em
   // branco, só rodapé, com a tradução pronta nas partes.
-  const stripOriginal = doc => ({ ...doc, pages: (doc.pages || []).map(pg => ({
-    ...pg, images: [], boxes: [], fontFiles: [], fonts: [],
-    originalItems: [], headingColor: null })) });
+  // 1.1.135: caixa vetorial real e cor de título de página digital
+  // (não-escaneada) voltam — eram apagadas de todas as páginas e a
+  // diagramação 1:1 nunca via caixa/cor. Imagem original continua
+  // FORA em toda rota (ticket #31, keepOriginalArt desligado/no-op:
+  // arte pode trazer inglês impresso); scan segue zerado (ticket
+  // #32: caixa branca de folha inteira/fonte invisível = PDF branco).
+  const scannedSet = new Set(project.scannedPages || options?.scannedPages || []);
+  // 1.1.136: arte limpa só com opt-in explícito de código
+  // (keepOriginalArt===true), sem checkbox e nunca por padrão;
+  // só-diagramar força false. Cinco travas: não-scan, bytes,
+  // tamanho isolado, área/lados teto, zero texto sobreposto.
+  const keepDigitalArt = options?.keepOriginalArt === true;
+  const cleanDigitalImage = (im, pg, isScan) => {
+    if (!keepDigitalArt || isScan || !im?.bytes?.length) return false;
+    const w = pg.width || 595, h = pg.height || 842;
+    if ((im.width||0)<48||(im.height||0)<48) return false;
+    if (im.width*im.height>w*h*0.45||im.width>w*0.75||im.height>h*0.75) return false;
+    const items = pg.originalItems?.length ? pg.originalItems : (pg.items||[]);
+    return !items.some(it=>it?.text?.trim()&&it.x<im.x+im.width&&it.x+(it.width||0)>im.x&&it.y<im.y+im.height&&it.y+(it.height||0)>im.y);
+  };
+  const stripOriginal = doc => ({ ...doc, pages: (doc.pages || []).map((pg, idx) => {
+    // Só a lista de escaneadas marca scan: inferir por items vazios
+    // quebraria a segunda passagem (originalItems já zerado aqui).
+    // Caixa de folha inteira cai no filtro de 85% abaixo de qualquer jeito.
+    const isScan = scannedSet.has(pg.number || idx + 1);
+    const w = pg.width || 595, h = pg.height || 842;
+    return {
+      ...pg, images: (pg.images||[]).filter(im=>cleanDigitalImage(im,pg,isScan)),
+      boxes: isScan ? [] : (pg.boxes || []).filter(b => b && b.width > 0 && b.height > 0
+        && b.width * b.height <= w * h * 0.85),
+      fontFiles: [], fonts: [], originalItems: [],
+      headingColor: isScan ? null : (pg.headingColor || null)
+    };
+  }) });
   let document = stripOriginal(built);
   // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
   // do layout (sem perfil: margem espelhada, crédito na pág. de créditos).
@@ -4076,7 +4140,7 @@ export async function layoutOnlyBook(project = {}, options = {}) {
     layoutPages: (project.layoutPages || []).slice(0, maxPages),
     parts: (project.parts || []).filter(part => (part.start || 1) <= maxPages)
       .map(part => ({ ...part, translation: part.source || '' })) };
-  const pdfBytes = await exportPdfBook(preview, { ...options, keepOriginalArt: true });
+  const pdfBytes = await exportPdfBook(preview, { ...options, keepOriginalArt: false });
   return { pdfBytes, pages: preview.pages.length, preflight: preview.preflight || null,
     layoutReport: preview.layoutReport || [] };
 }

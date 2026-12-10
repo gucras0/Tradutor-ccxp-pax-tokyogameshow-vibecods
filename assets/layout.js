@@ -343,14 +343,18 @@ export function parseMarkdownBlocks(markdown = '') {
     // título), sem ponto final, caixa de título — vira título, não
     // parágrafo colado no texto seguinte.
     const prevBlank = li === 0 || !lines[li - 1].trim() || /^#{1,6}\s/.test(lines[li - 1].trim());
-    const nextBlank = li === lines.length - 1 || !lines[li + 1].trim();
+    const nextLine = (lines[li + 1] || '').trim();
+    const nextBlank = li === lines.length - 1 || !nextLine;
+    // 1.1.135: subtítulo colado logo antes de parágrafo longo (sem
+    // linha vazia) também é título; caixa Unicode (cirílico etc.).
+    const nextIsLongPara = nextLine.length >= 60 && !/^(?:[-*]|\d+[.)]|>|#{1,6}\s|\|)/.test(nextLine);
     const titleWords = line.split(/\s+/);
     const titleCase = titleWords.length >= 1 && titleWords.length <= 7 && line.length <= 64
-      && !/[.!?;:,]$/.test(line) && /[A-Za-zÁÉÍÓÚÂÊÔÃÕÀÇ]/.test(line)
-      && titleWords.every(w => /^[A-ZÁÉÍÓÚÂÊÔÃÕÀÇ0-9]/.test(w)
-        || /^(de|da|do|das|dos|e|em|a|o|as|os|um|uma|para|com|the|of|and)$/i.test(w));
-    if (!paragraph.length && !table.length && !list.length && prevBlank && nextBlank && titleCase
-        && blocks.length && !/^(cap[íi]tulo|chapter)\b/i.test(line)) {
+      && !/[.!?;:,]$/.test(line) && /\p{L}/u.test(line)
+      && titleWords.every(w => /^[\p{Lu}0-9]/u.test(w)
+        || /^(de|da|do|das|dos|e|em|a|o|as|os|um|uma|uns|umas|para|com|por|sem|sobre|entre|no|na|nos|nas|ao|aos|à|às|the|of|and|in|on|for|та|і|й|в|у|з|із|до|для|про|або|що|и|в|на|с|к|о)$/iu.test(w));
+    if (!paragraph.length && !table.length && !list.length && prevBlank && (nextBlank || nextIsLongPara) && titleCase
+        && blocks.length && !/^(cap[íi]tulo|chapter|розділ)\b/i.test(line)) {
       blocks.push(textBlock('heading', line, { level: 2 })); continue;
     }
     // Cerca de código/markdown (```markdown da IA) não é texto do
@@ -965,8 +969,18 @@ export function comparePageVisual(page, layout, imagesPlaced = 0) {
     l.x < img.x + img.width && l.x + (l.width || layout.columnWidth || 0) > img.x
     && l.y < img.y + img.height && l.y + (l.size || 10) > img.y)).length;
   if (collisions) divergences.push(`${collisions} linhas colidindo com arte da página`);
-  const leaked = (layout.placed || []).some(l => /\[N\.?\s*do\s*T\.|<!--/.test(l.text || ''));
-  if (leaked) divergences.push('marcador interno ou nota vazou no corpo');
+  const placedText = [...layout.placed, ...(layout.overflow || [])].map(l => l.text || '').join(' ');
+  if (/\[N\.?\s*do\s*T\.|<!--/.test(placedText))
+    divergences.push('marcador interno ou nota vazou no corpo');
+  // 1.1.135: trecho original em inglês repetido na saída quando a
+  // língua-alvo não é inglês = divergência medida (anti-inglês).
+  const targetLang = String(page.language || '').toLowerCase();
+  if (targetLang && !/ingl|english|^en\b/.test(targetLang) && orig.length) {
+    const leakedEn = [...new Set(orig.map(i => String(i.text || '').trim())
+      .filter(t => t.length >= 12 && /^[A-Za-z0-9 ,.:;'"()-]+$/.test(t) && t.split(/\s+/).length >= 2)
+      .filter(t => placedText.includes(t)))].slice(0, 3);
+    if (leakedEn.length) divergences.push(`possível trecho original vazado (${leakedEn.join(' | ')})`);
+  }
   return { origChars, placedChars, origFont, imagesPlaced, imagesTotal, collisions, divergences };
 }
 
@@ -1606,10 +1620,12 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     } else {
       report.push(`Página ${index + 1} continuação ${entry.chunk} (física ${physicalIndex + 1}): ${layout.placed.filter(l => l.text).length} linhas do excedente, margem interna ${Math.round(layout.innerMargin)}pt / externa ${Math.round(layout.outerMargin)}pt (${layout.side})${layout.overflowLines ? `, restam ${layout.overflowLines} linhas p/ a próxima continuação` : ''}.`);
     }
+    // 1.1.135: cor do título original vale também capitular/filete/
+    // caixa quando não é preto puro (digital mantém, gráfica preto).
+    const headingRgb = normalizeRgb(page.headingColor, rgb) || rgb(0.45, 0.08, 0.08);
+    const pageAccent = print.pureBlack ? pureBlackColor : headingRgb;
     const drawLine = line => {
-      const headingRgb = normalizeRgb(page.headingColor, rgb) || rgb(0.45, 0.08, 0.08);
-      const color = line.type === 'heading'
-        ? (print.pureBlack ? pureBlackColor : headingRgb) : bodyColor;
+      const color = line.type === 'heading' ? pageAccent : bodyColor;
       const runs = line.runs?.length ? line.runs
         : [{ text: line.text, bold: line.bold, italic: line.type === 'box' }];
       const naturalW = runs.reduce((n, r) => n + measure(r.text, line.size, r.bold, r.italic), 0);
@@ -1665,22 +1681,49 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         for (const run of fontRuns(fonts, line.dropCap, true, false)) {
           if (!run.text) continue;
           pdfPage.drawText(run.text, { x: X(line.x), y: Y(line.y + capSize - line.size * 0.55),
-            size: capSize, font: run.font, color: accentColor });
+            size: capSize, font: run.font, color: pageAccent });
         }
       }
     };
+    // 1.1.135: caixa markdown (>) ganha borda/fundo leve quando a
+    // página não traz caixas vetoriais do original.
+    if (!(page.boxes || []).length && !layout.cover) {
+      let curBox = null;
+      const boxGroups = [];
+      for (const l of layout.placed) {
+        if (l.type === 'box' && l.text) {
+          const colX = Math.round(l.x);
+          if (curBox && curBox.colX === colX && l.y - curBox.yBottom < l.size * 2.5) {
+            curBox.yBottom = l.y + l.size;
+            curBox.w = Math.max(curBox.w, l.width || layout.columnWidth);
+          } else {
+            curBox = { colX, x: l.x, yTop: l.y, yBottom: l.y + l.size, w: l.width || layout.columnWidth };
+            boxGroups.push(curBox);
+          }
+        } else curBox = null;
+      }
+      for (const bg of boxGroups) {
+        try {
+          pdfPage.drawRectangle({
+            x: X(bg.x - 3), y: Y(bg.yBottom + 3), width: bg.w + 6, height: bg.yBottom - bg.yTop + 6,
+            borderColor: pageAccent, borderWidth: 0.6,
+            ...(print.pureBlack ? {} : { color: pageAccent, opacity: 0.06 })
+          });
+        } catch { /* caixa decorativa não derruba */ }
+      }
+    }
     for (const line of layout.placed) {
       if (line.type === 'vrule') {
         pdfPage.drawLine({ start: { x: X(line.x), y: Y(line.y) },
           end: { x: X(line.x), y: Y(line.y2 ?? page.height - line.y) },
-          color: accentColor, thickness: 0.5, opacity: 0.35 });
+          color: pageAccent, thickness: 0.5, opacity: 0.35 });
         continue;
       }
       if (line.type === 'rule') {
         const w = line.width || layout.columnWidth;
         pdfPage.drawLine({ start: { x: X(line.x ?? layout.marginLeft), y: Y(line.y) },
           end: { x: X((line.x ?? layout.marginLeft) + w), y: Y(line.y) },
-          color: accentColor, thickness: 0.8 });
+          color: pageAccent, thickness: 0.8 });
         continue;
       }
       if (!line.text) continue;

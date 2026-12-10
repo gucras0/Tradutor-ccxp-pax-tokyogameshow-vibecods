@@ -12,8 +12,10 @@ import { exportPdfBook, buildBookDocument } from '../assets/api.js';
 import { layoutBookPage, buildPhysicalPlan } from '../assets/layout.js';
 
 const api = fs.readFileSync('assets/api.js', 'utf8');
-assert.ok(api.includes('boxes: [], fontFiles: [], fonts: []'),
-  'PDF sem caixa/fonte original');
+// 1.1.135: caixa vetorial real de página digital volta (filtrada
+// <=85% da folha); scan segue zerado e fonte original nunca volta.
+assert.ok(api.includes('boxes: isScan ? []') && api.includes('fontFiles: [], fonts: []'),
+  'PDF sem caixa de scan/fonte original');
 assert.ok(api.includes('PDF sairia em branco'), 'guarda anti-branco honesta');
 const basico = fs.readFileSync('assets/basico.js', 'utf8');
 assert.ok(basico.includes('const bytes = await api.exportPdfBook'),

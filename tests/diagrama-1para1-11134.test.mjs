@@ -1,4 +1,4 @@
-// 1.1.134: 2 colunas + título largo (sem colidir com col 2 nem arte)
+// 1.1.135: 2 colunas + título largo (sem colidir com col 2 nem arte)
 // + capitular Unicode (latino e cirílico/ucraniano) + caixa + arte
 // + tabela + comparePageVisual sem colisões + overlay recusa tofu
 // + perfil digital mantém cor (pureBlack false), gráfica preto puro.
