@@ -15,5 +15,5 @@ const apiSrc = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8'
 const basicoSrc = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.match(apiSrc, /pageTimeoutMs = 20000/);
 assert.match(apiSrc, /Arte da página .* pulada/);
-assert.match(basicoSrc, /diagramado-sempre/); // 1.1.105: sem arte original no PDF traduzido
+assert.match(basicoSrc, /diagramado-sempre/); // 1.1.106: sem arte original no PDF traduzido
 console.log('pdf-zip-timeout: página travada pula, ZIP entrega o resto');

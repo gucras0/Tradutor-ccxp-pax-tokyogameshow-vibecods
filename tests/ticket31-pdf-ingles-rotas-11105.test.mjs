@@ -1,5 +1,5 @@
 // Ticket #31 (1.1.103 em campo): PDF ainda em inglês, imagem
-// original na página. Rotas fechadas na 1.1.105: SW velho não serve
+// original na página. Rotas fechadas na 1.1.106: SW velho não serve
 // módulo de outra versão pra pedido ?v=, mismatch limpa cache e
 // recarrega, e NENHUMA rota de PDF embute imagem original.
 // Prova: PDF de verdade gerado aqui, por cada rota, sem /Image e

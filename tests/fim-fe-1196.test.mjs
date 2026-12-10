@@ -1,4 +1,4 @@
-// FIM-FE 1.1.105: disclaimer na tela, minuta TPIC, conformidade
+// FIM-FE 1.1.106: disclaimer na tela, minuta TPIC, conformidade
 // com hash, nenhum carimbo falso.
 import assert from 'node:assert'; import fs from 'node:fs';
 import { tpicMinuta, conformitySheet, SWORN_DISCLAIMER } from '../assets/api.js';
