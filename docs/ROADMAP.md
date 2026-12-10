@@ -1,6 +1,6 @@
-## Versão 1.1.103 (10/12/2026) — ticket #29: PDF novo reconhecível
-- [x] **1.1.103:** nome do PDF carimbado versão+hora, cobertura do overlay na tela e no log do ticket (ticket #29 era PDF velho da 1.1.99 reaberto na 1.1.100).
-- [ ] Campo Android: reteste v1.1.103, abrir arquivo com v1.1.103 no nome — não validado sem reteste.
+## Versão 1.1.104 (10/12/2026) — PDF sempre diagramado traduzido
+- [x] **1.1.104:** overlay aposentado nas rotas de baixar; PDF traduzido sempre diagramado, sem página/imagem original, sem inglês visível nem selecionável. Nome carimbado versão+hora mantido.
+- [ ] Campo Android: reteste v1.1.104, abrir arquivo com v1.1.104 no nome — não validado sem reteste.
 
 ## Versão 1.1.100 (10/12/2026) — FIM-FE: fé pública/TPIC sem fingir
 - [x] **1.1.91–1.1.100:** ticket #24 (cópia sem traduzir envenenava checkpoint), interface KISS (ajuda única), FIM-DIAGRAMA/FIM-PDF (overlay página original de fundo, bbox exato, piso de fonte 6pt, stream página por página em worker), FIM-PROVA (números/negação/glossário/nomes locais, disclaimer exato, prova de uma página), FIM-FE (tela do disclaimer jurídico com juramentado ligado, minuta pro TPIC e folha de conformidade com SHA-256, sem carimbo do site).

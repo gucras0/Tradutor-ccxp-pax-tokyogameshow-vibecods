@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.103';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.103';
-import { createZip } from './zip.js?v=1.1.103';
+import { LANGUAGES } from './idioma.js?v=1.1.104';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.104';
+import { createZip } from './zip.js?v=1.1.104';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
