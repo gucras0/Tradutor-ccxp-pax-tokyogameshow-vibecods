@@ -1,3 +1,6 @@
+## Roadmap — livro → skill / carga de treinamento (10/12/2026, pedido do Gustavo)
+- [ ] **Book-to-skill como carga de treinamento:** exportar do livro traduzido/de referência um pacote `SKILL.md` (conceitos + índice), arquivo por capítulo, glossário com origem de cada termo e documento de técnicas/padrões/regras — e importar esse pacote de volta como carga de treinamento de outra tradução, glossário filtrado por trecho. Local no aparelho; livro restrito nunca sai; IA só com estimativa/teto/confirmação. Origem: post do @simplifyinai (só legenda lida, código de terceiro não copiado). Detalhe e ordem: `docs/book-to-skill-carga.md`. Nada implementado ainda — item aberto, prova no Android antes de marcar feito. / Book-to-skill training-load export/import on the roadmap; not implemented yet.
+
 ## Versão 1.1.111 (10/12/2026) — cerca TRADUCAO fora + ordem sem veto (campo)
 - [x] **1.1.111 (campo, sem ticket aberto):** página 1 só com `<<<TRADUCAO>>>` e licença abrindo o PDF na 1.1.110. Cerca interna do prompt fora de toda exportação (guardado incluso, sem regastar); ordem pelo conteúdo com atribuição ótima e trava de ganho forte, sem veto de parte vazia/slot pior. Prova: PDF real 83p abre na introdução, licença no fim, cerca fora de todos os formatos.
 - [ ] Campo Android: reteste v1.1.111, abrir arquivo com v1.1.111 no nome — não validado sem reteste.

@@ -22,3 +22,4 @@ bloqueio; percentual medido só com peso/critério aprovados pelo autor.
 | Primeiro cliente, prova social, SLA com receita | humano/mercado | permissão e receita reais |
 | Hedging, P2P QR/lease, streaming p/ disco, pipeline 1ª parte | código futuro | desenho próprio + prova de campo |
 | Crypto-shredding, SRI restante | código futuro | medir antes, sem quebrar offline |
+| Livro → skill / carga de treinamento (SKILL.md, capítulos, glossário c/ origem) | código futuro | roadmap 10/12/2026, `docs/book-to-skill-carga.md`; só legenda do post lida, nada implementado |

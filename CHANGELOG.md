@@ -1,3 +1,8 @@
+## Não lançado — roadmap book-to-skill (10/12/2026)
+
+- Roadmap: livro → skill como carga de treinamento (post do @simplifyinai mandado pelo Gustavo; só a legenda foi lida, nenhum código de terceiro copiado). Item aberto em `docs/ROADMAP.md`, detalhe/ordem/prova em `docs/book-to-skill-carga.md`, linha na matriz: exportar `SKILL.md` (conceitos+índice), arquivo por capítulo, glossário com origem do termo e documento de técnicas/padrões; importar de volta como carga de outra tradução. Local primeiro, livro restrito nunca sai, IA só com estimativa/teto. Nada implementado; site segue 1.1.111.
+- EN: roadmap only — book-to-skill training-load export/import; nothing implemented, site stays 1.1.111.
+
 ## 1.1.111 — 10/12/2026
 
 - Campo (sem ticket aberto; print do Gustavo): página 1 só com `<<<TRADUCAO>>>` e licença ainda abrindo o PDF na 1.1.110. Correções: cerca interna do prompt (`<<<TRADUCAO>>>`/`FONTE`/`CONTEXTO`, ecoada pela IA) removida em toda exportação — guardar, markdown/capítulos, mapeamento, blocos do PDF, TMX, Pedra Roseta, EPUB/HTML, projeto JSON — valendo pra tradução já guardada, sem regastar; ordem pelo conteúdo sem as travas que reprovavam o livro real (parte vazia/curta, slot intermediário pior, ganho percentual): atribuição ótima por DP com permutação completa (nunca duplica/perde tradução) e trava de ganho absoluto forte numa troca. Prova: `tests/campo-traducao-ordem-11111.test.mjs` — 11 partes, licença com cerca+marcador renumerado no slot 1, introdução no slot 11, parte vazia; PDF real abre na introdução, licença no fim, cerca fora de PDF/markdown/EPUB/HTML/TMX/Roseta/projeto. Limite honesto: Android/livro real por retestar na 1.1.111, arquivo com v1.1.111 no nome.
