@@ -1419,6 +1419,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   // contava texto que nunca saiu na folha (PDF branco com número).
   let renderedCount = 0, offBoxCount = 0;
   const renderedPages = new Set(), offBoxPages = new Set();
+  const renderedPageChars = new Map(); // 1.1.126: só contagens p/ pDist do ticket
   const headingTargets = []; // {title, level, pageIndex físico, y}
   const pdfPages = [];
   const built = buildPhysicalPlan(doc, options, page => {
@@ -1467,7 +1468,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       if (!text || (size || 0) < 5) return;
       const inBox = x >= vx0 - 1 && y >= vy0 - 1 &&
         x + Math.max(0, width || 0) <= vx1 + 1 && y + size <= vy1 + 1;
-      if (inBox) { renderedCount += text.length; renderedPages.add(entry.outputIndex); }
+      if (inBox) { renderedCount += text.length; renderedPages.add(entry.outputIndex);
+        renderedPageChars.set(entry.outputIndex, (renderedPageChars.get(entry.outputIndex) || 0) + text.length); }
       else { offBoxCount += text.length; offBoxPages.add(entry.outputIndex); }
     };
     // Arte/caixa encostada na borda do trim estende até a sangria.
@@ -1803,6 +1805,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     renderedChars: renderedCount, renderedPagesWithText: renderedPages.size,
     renderedFirstPage: renderedPages.size ? Math.min(...renderedPages) + 1 : 0,
     offBoxChars: offBoxCount, offBoxPages: offBoxPages.size,
+    pageChars: plan.map(e => renderedPageChars.get(e.outputIndex) || 0),
     cropBox: plan[0]?.geo ? plan[0].geo.mediaBox.map(v => Math.round(v)) : null,
     trimBox: plan[0]?.geo ? plan[0].geo.trimBox.map(v => Math.round(v)) : null,
     pageMap: plan.map(e => ({ sourcePage: e.kind === 'blank' ? null : e.index + 1,
