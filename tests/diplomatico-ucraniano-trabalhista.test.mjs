@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildPrompt, qaTranslation, ukrainianLaborTerms, UKRAINIAN_LABOR_GLOSSARY, sourceRank } from '../assets/api.js?v=1.1.103';
-import { diplomaticRows, layoutDiplomaticPages, buildPhysicalPlan, createDocument, DIPLOMATIC_PAGE, renderPdfDocument } from '../assets/layout.js?v=1.1.103';
-import { cleanForm } from '../assets/basico.js?v=1.1.103';
+import { buildPrompt, qaTranslation, ukrainianLaborTerms, UKRAINIAN_LABOR_GLOSSARY, sourceRank } from '../assets/api.js?v=1.1.104';
+import { diplomaticRows, layoutDiplomaticPages, buildPhysicalPlan, createDocument, DIPLOMATIC_PAGE, renderPdfDocument } from '../assets/layout.js?v=1.1.104';
+import { cleanForm } from '../assets/basico.js?v=1.1.104';
 
 // Espelho ONU: parágrafo alinhado, sobra de um lado não some.
 assert.deepEqual(diplomaticRows('Київ.\n\nДругий.', 'Quieve.'), [
