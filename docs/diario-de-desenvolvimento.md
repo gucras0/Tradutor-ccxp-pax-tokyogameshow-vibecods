@@ -1,3 +1,7 @@
+## 1.1.107 — 10/12/2026
+
+Campo: PDF em branco de novo (85 páginas, página 1 só rodapé juramentado, página 2 só nome do arquivo), tradução pronta nas partes. Problema: guarda anti-branco da 1.1.106 comparava placed com blockChars (blocos sobreviventes do mapeamento página a página); mapeamento que perde/esconde texto (marcador fora de faixa, tamanho fora de escala) passava na guarda e entregava folha em branco. Decisão: fonte da verdade são as partes — blockChars <70% das partes, placed-na-folha <50% das partes ou >40% páginas em branco dispara fluxo contínuo: tradução inteira das partes, sem marcador/geometria, distribuída em A4 2 colunas pelo número de páginas do livro. Linha fora da folha não conta como colocada. Tamanho de página fora de 200..1400x1800pt vira A4 em buildBookDocument. Alternativa descartada: só afrouxar limiar da guarda antiga — continuaria cega pra perda no mapeamento. Implementação: planStats/flowDocument em exportPdfBook (assets/api.js), safe/safeH em buildBookDocument. Teste: tests/pdf-branco-fluxo-11107.test.mjs — PDF real 83 páginas, três venenos (marcador só na página 83, tamanho 8.5x11, tamanho 2550x3300), texto inflado dos fluxos do PDF contém a tradução e não o inglês; ci-local. Limite: Android/livro real não provados aqui; reteste conferir rodapé v1.1.107 e abrir arquivo com v1.1.107 no nome. Fluxo contínuo perde correspondência página a página quando dispara — dito, é rede de segurança contra branco, não o caminho normal.
+
 ## 1.1.100 — 10/12/2026
 
 ## 1.1.101 — 10/12/2026

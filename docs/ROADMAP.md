@@ -1,6 +1,7 @@
-## Versão 1.1.106 (10/12/2026) — ticket #32 PDF em branco
+## Versão 1.1.107 (10/12/2026) — PDF em branco, fluxo contínuo
+- [x] **1.1.107:** guarda anti-branco compara com as partes (perda >30% ou >40% páginas em branco -> fluxo contínuo A4 com tradução inteira), linha fora da folha não conta, tamanho de página fora de escala vira A4; prova PDF real 83 páginas marcador-no-fim/polegada/pixel, texto extraído do PDF.
 - [x] **1.1.106:** PDF sem caixa/fonte/itens do scan/OCR, margem/top/colunas saneados, guarda anti-branco com remontagem sem geometria; prova com PDF real de 83 páginas e geometria envenenada no teste.
-- [ ] Campo Android: reteste v1.1.106, abrir arquivo com v1.1.106 no nome — não validado sem reteste.
+- [ ] Campo Android: reteste v1.1.107, abrir arquivo com v1.1.107 no nome — não validado sem reteste.
 
 ## Versão 1.1.105 (10/12/2026) — tickets #30/#31 PDF em inglês
 - [x] **1.1.105:** SW nunca serve módulo velho pra pedido ?v=, mismatch limpa cache/desregistra SW/recarrega, nenhuma rota de PDF embute imagem original; prova com PDF real por rota no teste.
