@@ -27,8 +27,9 @@ assert.equal(cleanForm({}).sworn, false, 'padrão desligado');
 
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(index.includes('id="juramentado"'), 'opção visível');
-assert.ok(index.includes('O que é tradução juramentada?'), 'explicação');
-assert.ok(index.includes('este site não promete isso'), 'site não promete fé pública');
+const guia = readFileSync(new URL('../assets/guia.js', import.meta.url), 'utf8');
+assert.ok(guia.includes("juramentado: ['Tradução juramentada'"), 'explicação na Ajuda única (1.1.92 KISS)');
+assert.ok(guia.includes('o site não promete isso'), 'site não promete fé pública');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.ok(basico.includes("sworn: $('juramentado').checked"), 'opção chega ao motor');
 assert.ok(basico.includes('juramentado:'), 'auditoria registra o modo');
