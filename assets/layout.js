@@ -1417,7 +1417,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   // 1.1.121: caracteres de corpo realmente desenhados (drawText),
   // não do plano — fonte sem glifo devolve run vazio e o plano
   // contava texto que nunca saiu na folha (PDF branco com número).
-  let renderedCount = 0; const renderedPages = new Set();
+  let renderedCount = 0, offBoxCount = 0;
+  const renderedPages = new Set(), offBoxPages = new Set();
   const headingTargets = []; // {title, level, pageIndex físico, y}
   const pdfPages = [];
   const built = buildPhysicalPlan(doc, options, page => {
@@ -1447,11 +1448,28 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     pdfPages[entry.outputIndex] = pdfPage;
     try {
       pdfPage.node.set(PDFName.of('MediaBox'), pdf.context.obj(geo.mediaBox));
+      // 1.1.123: CropBox explícito = área visível no visualizador
+      // (ISO 32000); sem ele, o padrão é a MediaBox, mas declarar
+      // tira a dúvida e a guarda abaixo mede contra o trim visível.
+      pdfPage.node.set(PDFName.of('CropBox'), pdf.context.obj(geo.mediaBox));
       if (print.trimBox) pdfPage.node.set(PDFName.of('TrimBox'), pdf.context.obj(geo.trimBox));
       if (print.bleedBox) pdfPage.node.set(PDFName.of('BleedBox'), pdf.context.obj(geo.bleedBox));
     } catch { /* caixa é p/ gráfica; não derruba a página */ }
     const ox = geo.offset, oy = geo.offset; // trim dentro da folha física
     const X = x => x + ox, Y = yTop => oy + page.height - yTop;
+    // 1.1.123 limites visíveis: drawText fora do trim (CropBox da
+    // página do livro) é cortado pelo visualizador — contava como
+    // desenhado e o PDF saía branco com guarda verde. Só o que cai
+    // dentro da caixa visível conta p/ renderedChars; o resto vai
+    // p/ offBoxChars e dispara a remontagem A4 pura no api.js.
+    const [vx0, vy0, vx1, vy1] = geo.trimBox;
+    const countDrawn = (text, x, y, size, width) => {
+      if (!text || (size || 0) < 5) return;
+      const inBox = x >= vx0 - 1 && y >= vy0 - 1 &&
+        x + Math.max(0, width || 0) <= vx1 + 1 && y + size <= vy1 + 1;
+      if (inBox) { renderedCount += text.length; renderedPages.add(entry.outputIndex); }
+      else { offBoxCount += text.length; offBoxPages.add(entry.outputIndex); }
+    };
     // Arte/caixa encostada na borda do trim estende até a sangria.
     const bleedExtend = box => {
       if (!geo.bleedPt) return box;
@@ -1518,7 +1536,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
           const text = ligature(line.rtl ? toVisualOrder(run.text) : run.text, run.bold, run.italic);
           for (const sub of fontRuns(fonts, text, run.bold, run.italic)) {
             if (sub.text) { pdfPage.drawText(sub.text, { x: X(cx), y, size: line.size, font: sub.font, color });
-              if ((line.size || 0) >= 5) { renderedCount += sub.text.length; renderedPages.add(entry.outputIndex); } }
+              countDrawn(sub.text, X(cx), y, line.size, runsWidth([sub], line.size)); }
             cx += runsWidth([sub], line.size);
           }
         }
@@ -1583,7 +1601,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
               for (const sub of fontRuns(fonts, text, run.bold, run.italic)) {
                 if (sub.text) { pdfPage.drawText(sub.text, { x: X(rx), y: Y(line.y + line.size),
                   size: line.size, font: sub.font, color: bodyColor });
-                  if ((line.size || 0) >= 5) { renderedCount += sub.text.length; renderedPages.add(entry.outputIndex); } }
+                  countDrawn(sub.text, X(rx), Y(line.y + line.size), line.size, runsWidth([sub], line.size)); }
                 rx += runsWidth([sub], line.size);
               }
             }
@@ -1643,9 +1661,11 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         color: print.pureBlack ? pureBlackColor : rgb(0.45, 0.35, 0.25), thickness: 0.6 });
       for (const note of layout.footnotes) {
         const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${safeText(stripInline(note.text))}`;
-        pdfPage.drawText(label.slice(0, 150), { x: X(layout.marginLeft), y: oy + noteY, size: noteSize,
+        const noteText = label.slice(0, 150);
+        pdfPage.drawText(noteText, { x: X(layout.marginLeft), y: oy + noteY, size: noteSize,
           font: oblique, color: print.pureBlack ? bodyColor : rgb(0.25, 0.2, 0.16) });
-        renderedCount += Math.min(150, label.length); renderedPages.add(entry.outputIndex);
+        countDrawn(noteText, X(layout.marginLeft), oy + noteY, noteSize,
+          (() => { try { return oblique.widthOfTextAtSize(noteText, noteSize); } catch { return 0; } })());
         noteY -= noteSize * 1.5;
       }
     }
@@ -1782,6 +1802,9 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   return { pdfBytes: await pdf.save(), report, placedChars,
     renderedChars: renderedCount, renderedPagesWithText: renderedPages.size,
     renderedFirstPage: renderedPages.size ? Math.min(...renderedPages) + 1 : 0,
+    offBoxChars: offBoxCount, offBoxPages: offBoxPages.size,
+    cropBox: plan[0]?.geo ? plan[0].geo.mediaBox.map(v => Math.round(v)) : null,
+    trimBox: plan[0]?.geo ? plan[0].geo.trimBox.map(v => Math.round(v)) : null,
     pageMap: plan.map(e => ({ sourcePage: e.kind === 'blank' ? null : e.index + 1,
       physicalPage: e.physicalIndex + 1, outputPage: e.outputIndex + 1, kind: e.kind })),
     preflight,

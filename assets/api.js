@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.121';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.121';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.121';
-import { exportDocument } from './exportar.js?v=1.1.121';
-import { splitChapters } from './audiolivro.js?v=1.1.121';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.121';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.123';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.123';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.123';
+import { exportDocument } from './exportar.js?v=1.1.123';
+import { splitChapters } from './audiolivro.js?v=1.1.123';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.123';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.121';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.121';
-import { srdSearchLinks } from './srd.js?v=1.1.121';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.121';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.123';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.123';
+import { srdSearchLinks } from './srd.js?v=1.1.123';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.123';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -3055,6 +3055,13 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.106 ticket #24: checkpoint envenenado (cópia do original
   // guardada como pronta) não pula a IA — limpa e traduz de verdade.
   if (!options.retranslate) parts.forEach((part, index) => {
+    // 1.1.122 ticket #45: tradução só-marcador com fonte cheia
+    // (checkpoint do escaneado sem OCR) limpa e traduz de verdade.
+    const cleanLen = s => String(s || '').replace(/<!--[^>]*-->/g, '').trim().length;
+    if (part.translation && cleanLen(part.translation) < 40 &&
+        cleanLen(part.source) >= 400) {
+      part.translation = ''; part.status = 'pendente'; part.report = '';
+    }
     if (part.translation && !skippedNonAi.has(index)
       && untranslatedIssues(part.source, part.translation, options.targetLanguage || project.targetLanguage || '', options.sourceLanguage || '').length) {
       part.translation = ''; part.status = 'pendente'; part.report = '';
@@ -3515,6 +3522,25 @@ export const CREDIT_FOOTER = '';
 // exportBookFormats em vez de montar o livro inteiro de novo.
 // Sem ele, comportamento de sempre: monta aqui. Retrocompatível.
 export async function exportPdfBook(project = {}, options = {}) {
+  // 1.1.123 hidratação do guardado: checkpoint pode ter a tradução
+  // pronta e o projeto em memória só a parte da sessão (Retomar/
+  // reabrir). Antes de montar qualquer documento, o guardado entra
+  // nas partes pelo applyPreTranslations (marcador/faixa manda,
+  // marcador-só envenenado não entra). Sem retraduzir.
+  const cachedTexts = options?.preTranslations || options?.savedTranslations ||
+    project.savedTranslations || project.cachedTranslations || [];
+  const cleanPart = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
+  const realParts = () => (project.parts || [])
+    .filter(p => cleanPart(p.translation)).length;
+  const beforeReal = realParts();
+  if (Array.isArray(cachedTexts) && cachedTexts.some(t => cleanPart(t)))
+    applyPreTranslations(project, cachedTexts);
+  const afterReal = realParts();
+  const cachedReal = Array.isArray(cachedTexts)
+    ? cachedTexts.filter(t => cleanPart(t)).length : 0;
+  const cachedLoaded = Math.min(cachedReal, afterReal);
+  const hydratedNow = Math.max(0, afterReal - beforeReal);
+  const missingParts = Math.max(0, (project.parts || []).length - afterReal);
   const pdfLib = options?.pdfLib || await loadPdfLib();
   const fontkit = await loadFontkit().catch(() => null);
   const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
@@ -3522,7 +3548,11 @@ export async function exportPdfBook(project = {}, options = {}) {
   const allText = exportMarkdown(project) + '\n' + (options.diplomatic ? (project.pages || []).join('\n') : '');
   const unicodeFonts = options.unicodeFonts || (needsUnicodeFont(allText)
     ? await loadUnicodeFonts(allText).catch(() => null) : null);
-  const built = options?.pages ? options : options?.document || options?.doc || buildBookDocument(project);
+  // Documento passado pronto antes da hidratação estaria vazio:
+  // se o guardado preencheu parte agora, remonta do projeto.
+  const built = options?.pages ? options
+    : hydratedNow ? buildBookDocument(project)
+    : options?.document || options?.doc || buildBookDocument(project);
   // 1.1.106 ticket #31: NENHUMA rota de PDF embute imagem original
   // (traduzido, espelho, só-diagramar, ZIP): scan traz inglês
   // impresso visível. keepOriginalArt virou no-op por segurança.
@@ -3701,12 +3731,14 @@ export async function exportPdfBook(project = {}, options = {}) {
           ? parseMarkdownBlocks(text)
           : (text ? [{ type: 'paragraph', text }] : []) })) }));
   };
-  const render = (doc, plain = false) => renderPdfDocument(doc, pdfLib,
+  const render = (doc, plain = false, a4Pure = false) => renderPdfDocument(doc, pdfLib,
     { creditFooter: '', creditsPage: -1,
       fontkit: plain ? null : fontkit,
       hebrewFonts, unicodeFonts: plain ? null : unicodeFonts,
       language: project.targetLanguage,
-      profile: opts.profile ?? opts.pdfProfile,
+      // Remontagem simples = A4 puro: perfil digital, sem herdar
+      // sangria/marcas/imposição/geometria do scan.
+      profile: a4Pure ? 'digital' : (opts.profile ?? opts.pdfProfile),
       creditFooterMode: 'none', showCreditFooter: false, swornPageNumbers: !!opts.swornPageNumbers,
       diplomatic: !!opts.diplomatic,
       originalLabel: opts.originalLabel || 'Original',
@@ -3730,7 +3762,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     pdfPath = 'pagina'; pdfWhy = 'remontado-simples';
     const needsFont = /hebra|hebrew|^he\b|árabe|arab|persa|farsi|urdu|grego|greek|ciríl|cyril|chin|japon|corean|tailand|thai|devan|bengal|tamil|etióp|ethiop/i
       .test(project.targetLanguage || '');
-    rendered = await render(document, !needsFont);
+    rendered = await render(document, !needsFont, true); // A4 puro, sem geometria do scan
     if (branco(rendered))
       throw new Error('PDF sairia em branco: a tradução existe mas não coube na diagramação. Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.');
   }
@@ -3749,6 +3781,10 @@ export async function exportPdfBook(project = {}, options = {}) {
     renderedChars: rendered.renderedChars || 0,
     renderedPagesWithText: rendered.renderedPagesWithText || 0,
     renderedFirstPage: rendered.renderedFirstPage || 0,
+    offBoxChars: rendered.offBoxChars || 0,
+    offBoxPages: rendered.offBoxPages || 0,
+    cropBox: rendered.cropBox || null, trimBox: rendered.trimBox || null,
+    cachedLoaded, hydratedNow, missingParts,
     firstPage: firstIdx >= 0 ? firstIdx + 1 : 0,
     firstLicense: firstIdx >= 0 && hasLicense(pageText(document.pages[firstIdx])),
     lastLicense: !!lastPg && hasLicense(pageText(lastPg)) };

@@ -1,6 +1,10 @@
-## Versão 1.1.121 (10/12/2026) — PDF branco: guarda mede o desenhado
-- [x] **1.1.121:** `renderedChars` contado no `drawText` (não no plano), guarda anti-branco pelo desenhado, remontagem simples/erro honesto, `pdfRendered`/`pdfRenderedPages`/`pdfRenderedFirst` no `pdfReal`/ticket/tela. Diagnóstico da IA externa com o pacote numerado completo.
-- [ ] Campo Android: reteste v1.1.121 — gerar PDF sem retraduzir, texto visível/selecionável, arquivo com v1.1.121 no nome; se branco, ticket traz pdfRendered. Não validado sem reteste.
+## Versão 1.1.123 (10/12/2026) — PDF branco: limites visíveis + guardado + A4 puro
+- [x] **1.1.123:** `CropBox` explícito; corpo só conta visível dentro do trim (`offBoxChars` separado); checkpoint hidrata as partes na geração do PDF; fallback A4 puro digital sem geometria do scan; `pdfOffBox`/`pdfCached`/`pdfHydrated`/`pdfMissing` no ticket. Teste `campo-pdf-visivel-guardado-a4-11123`.
+- [ ] Campo Android: reteste v1.1.123 — gerar PDF sem retraduzir, texto visível/selecionável, arquivo com v1.1.123 no nome; se branco, ticket traz pdfOffBox/pdfCached/pdfMissing. Não validado sem reteste.
+
+## Versão 1.1.122 (10/12/2026) — PDF branco: guarda mede o desenhado
+- [x] **1.1.122:** `renderedChars` contado no `drawText` (não no plano), guarda anti-branco pelo desenhado, remontagem simples/erro honesto, `pdfRendered`/`pdfRenderedPages`/`pdfRenderedFirst` no `pdfReal`/ticket/tela. Diagnóstico da IA externa com o pacote numerado completo.
+- [ ] Campo Android: reteste v1.1.122 — gerar PDF sem retraduzir, texto visível/selecionável, arquivo com v1.1.121 no nome; se branco, ticket traz pdfRendered. Não validado sem reteste.
 
 ## Versão 1.1.120 (10/12/2026) — PDF branco: verificação do montado + remontagem simples
 - [x] **1.1.120:** verificação pós-render contra as partes (`placedChars`), remontagem simples A4/fonte padrão se <40% colocado, erro honesto se ainda branco, topo saneado ≤72pt/12%, `pdfPlaced`/`pdfBytes` no log/ticket. Teste extrai o texto dos bytes do PDF gerado.

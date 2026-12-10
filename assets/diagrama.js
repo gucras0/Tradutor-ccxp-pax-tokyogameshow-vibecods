@@ -437,7 +437,13 @@ export function applyPreTranslations(project = {}, texts = []) {
     });
     const target = (byMark && !String(byMark.translation || '').trim())
       ? byMark : parts[i];
-    if (target && !String(target.translation || '').trim()) {
+    // 1.1.122 ticket #45: checkpoint de livro escaneado sem OCR
+    // guardou só marcadores (parte "pronta" vazia). Se a fonte agora
+    // tem texto de verdade (OCR/IA Labs leu), marcador-só não entra:
+    // senão Retomar pula a IA e o PDF sai branco nas páginas 1-80.
+    const poisoned = target && clean(text).length < 40 &&
+      clean(target.source || '').length >= 400;
+    if (target && !poisoned && !String(target.translation || '').trim()) {
       target.translation = text; if (target !== parts[i]) moved++;
     }
   });
@@ -534,7 +540,9 @@ export function pdfPathReport(got = {}) {
     `PDF montado: primeira página com texto = p.${firstPage || '—'}, ` +
     (firstLicense ? 'ela é licença/designação' : 'ela não é licença') +
     `; última página ${lastLicense ? 'é' : 'não é'} licença` +
-    (got.renderedChars != null ? `; caracteres desenhados=${Number(got.renderedChars) || 0} em ${Number(got.renderedPagesWithText) || 0} páginas.` : '.');
+    (got.renderedChars != null ? `; caracteres visíveis=${Number(got.renderedChars) || 0} em ${Number(got.renderedPagesWithText) || 0} páginas` +
+      (Number(got.offBoxChars) ? `, fora da caixa visível=${Number(got.offBoxChars)}` : '') +
+      (Number(got.cachedLoaded) ? `, partes do guardado=${Number(got.cachedLoaded)}` : '') + '.' : '.');
   return { text, log: { what: `caminho do PDF: ${path}${why ? ' (' + why + ')' : ''} · páginas=${pages} pdfFirstPage=${firstPage} pdfFirstLicense=${firstLicense} pdfLastLicense=${lastLicense}` } };
 }
 export function showPdfPath(got, logFn) {
@@ -612,7 +620,7 @@ export function orderProof(project = {}) {
   const lastOriginal = snippet(pages[total - 1] || '');
   const lastTranslation = snippet(translated[total - 1] || '');
   const parts = project.parts || [];
-  const readyParts = parts.filter(p => String(p.translation || '').trim()).length;
+  const readyParts = parts.filter(p => clean(p.translation || '')).length; // marcador-só não é parte pronta (1.1.122)
   // 1.1.117 (ticket #41): capa/página 1 sem texto extraído não é
   // defeito — a prova compara a PRIMEIRA página traduzida COM texto
   // com o original da mesma página. Antes, p.1 vazia reprovava
