@@ -18,8 +18,7 @@ assert.match(apiSrc, /export async function extractPdfArt/);
 assert.match(apiSrc, /delete lp\.artDeferred/);
 // livro principal usa deferArt; arte só no baixar PDF
 assert.match(basicoSrc, /deferArt: true, signal: entry\.abort\.signal/);
-assert.match(basicoSrc, /api\.extractPdfArt\(book, \{ layoutPages: project\.layoutPages/);
-assert.match(basicoSrc, /Recolhendo arte e fontes do original/);
+assert.match(basicoSrc, /Diagramando a tradução/); // 1.1.104: baixar PDF não recolhe arte original
 // Parar alcança a extração em andamento
 assert.match(basicoSrc, /for \(const e of extractingMap\.values\(\)\) e\.abort\?\.abort\(\)/);
 // progresso da leitura com % real visível (não só barra geral 0%)

@@ -32,9 +32,7 @@ assert.match(art, /finished\+\+; flush\(\); report\(lp\)/);
 assert.match(art, /done: finished, flushed: done/);
 // Aviso de página pulada aparece nos dois caminhos de baixar, e o
 // caminho sem defer também cai pra PDF com texto (não mata o livro).
-assert.match(basicoSrc, /art\.warnings\[0\] \+/);
-assert.match(basicoSrc, /Arte não recolheu \([\s\S]*?PDF sai com o texto, sem arte recolocada/);
-assert.equal((basicoSrc.match(/PDF sai com o texto, sem arte recolocada/g) || []).length >= 2, true);
+assert.match(basicoSrc, /diagramado-sempre/); // 1.1.104: arte original fora do PDF traduzido
 // raceTimeout continua rejeitando operação travada.
 await assert.rejects(api.raceTimeout(new Promise(() => {}), 20, 'arte'), /passou de/);
 console.log('ticket23: arte com teto de abrir/página/total, progresso fora de ordem, aviso visível');
