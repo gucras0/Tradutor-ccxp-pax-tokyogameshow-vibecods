@@ -69,9 +69,10 @@ assert.match(app, /d\.open=!!state\.moreOpen\?\.\[label\]/, 'recriar restaura o 
 assert.match(app, /d\.ontoggle=\(\)=>\{\(state\.moreOpen\?\?=\{\}\)\[label\]=d\.open\}/, 'toggle grava em state');
 assert.match(app, /const uploadsMore=moreOptions\('Mais opções: biblioteca, privacidade e acessibilidade'\)/,
   'o Mais opções de renderUploads usa o mesmo moreOptions');
-// basico.js: <details> são HTML estático, sem re-render — sem o padrão
-assert.ok(!basico.includes("createElement('details')") && !basico.includes('moreOptions'),
-  'basico.js não recria details (nada a corrigir lá)');
+// basico.js 1.1.92: details dinâmicos recolhem telemetria/formatos;
+// o de formatos preserva open ao recriar (não fecha na cara da pessoa)
+assert.ok(basico.includes('formatos.open = !!formatosAbertos'),
+  'details de formatos preserva open ao recriar');
 
 // --- 4: cancelar seletor não quebra; ondrop valida ---
 assert.ok(!app.includes('files[0]'), 'nenhum files[0] sem guarda sobrou em app.js');
@@ -89,7 +90,7 @@ assert.match(basico, /\[\.\.\.\(\$\('carga'\)\.files \|\| \[\]\)\]/, 'basico car
 assert.ok(!basico.includes('ondrop'), 'basico sem ondrop');
 
 // --- 5: basico.js falhando mostra erro, primeira tela é HTML puro ---
-assert.match(index, /import\('\.\/assets\/basico\.js\?v=1.1.90'\)\.catch\(/,
+assert.match(index, /import\('\.\/assets\/basico\.js\?v=1.1.92'\)\.catch\(/,
   'carrega via import().catch');
 assert.match(index, /getElementById\('erro'\)/, 'erro vai pra #erro');
 assert.ok(index.includes('Não carregou o tradutor'), 'mensagem legível, botão não morre calado');
