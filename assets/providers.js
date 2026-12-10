@@ -57,6 +57,18 @@ export function geminiThinkingConfig(model = '') {
   return /flash/.test(m) ? { thinkingBudget: 0 } : { thinkingBudget: 128 };
 }
 export const geminiIsV3Plus = model => Number((String(model||'').toLowerCase().match(/gemini-(\d+)/)||[])[1]||0) >= 3;
+// 1.1.86: usage do Gemini já apareceu como cachedContentTokenCount
+// (API) e total_cached_tokens (docs/relatos); aceitar os dois nomes
+// (e variantes) sem inventar: ausente continua 0.
+export function geminiUsage(u) {
+  if (!u) return null;
+  const n = (...keys) => { for (const k of keys) if (Number.isFinite(Number(u[k])) && u[k] != null) return Number(u[k]); return 0; };
+  return { promptTokens: n('promptTokenCount','prompt_token_count','inputTokens','input_tokens'),
+    outputTokens: n('candidatesTokenCount','candidates_token_count','outputTokens','output_tokens'),
+    cachedTokens: n('cachedContentTokenCount','total_cached_tokens','totalCachedTokens','cached_tokens','cachedTokenCount'),
+    thinkingTokens: n('thoughtsTokenCount','thoughts_token_count','thinking_tokens','thinkingTokenCount'),
+    totalTokens: n('totalTokenCount','total_token_count','total_tokens') };
+}
 
 // Um campo só: a empresa é detectada pelo formato/prefixo da chave.
 // Sem seletor. Chave nunca sai da aba; detecção é local, sem sondar

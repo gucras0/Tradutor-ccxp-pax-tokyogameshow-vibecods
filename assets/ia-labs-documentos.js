@@ -7,10 +7,10 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.85';
-import { bytesToBase64 } from './zip.js?v=1.1.85';
-import { assertEgressUrl } from './qualidade.js?v=1.1.85';
-import { geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.85';
+import { loadPdfLib } from './cdn.js?v=1.1.86';
+import { bytesToBase64 } from './zip.js?v=1.1.86';
+import { assertEgressUrl } from './qualidade.js?v=1.1.86';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.86';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 export const IA_LABS_CHUNK = { 'document-ai': 15, gemini: 10 };
@@ -20,7 +20,7 @@ export const IA_LABS_MAX_CHUNK_BYTES = { 'document-ai': 40 * 1048576, gemini: 15
 // e com teto na estimativa — paralelizar não aumenta gasto total,
 // só sobrepõe espera de rede. Ordem das páginas é preservada.
 export const IA_LABS_PARALLEL = 3;
-// 1.1.85: padrão rápido igual ao tradutor (antes 2.5-flash).
+// 1.1.86: padrão rápido igual ao tradutor (antes 2.5-flash).
 export const IA_LABS_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export function chunkRanges(total, size) {
@@ -155,9 +155,7 @@ export async function geminiOcrChunk({ apiKey, model = IA_LABS_GEMINI_MODEL, chu
   if (!text && data.promptFeedback?.blockReason)
     throw new Error(`IA Labs Gemini bloqueou o bloco da página ${startPage} (${data.promptFeedback.blockReason}). Nada foi lido desse bloco.`);
   const pages = parseGeminiOcrText(text, count, startPage);
-  pages.usage = data.usageMetadata ? { promptTokens: data.usageMetadata.promptTokenCount || 0,
-    outputTokens: data.usageMetadata.candidatesTokenCount || 0,
-    cachedTokens: data.usageMetadata.cachedContentTokenCount || 0, thinkingTokens: data.usageMetadata.thoughtsTokenCount || 0, totalTokens: data.usageMetadata.totalTokenCount || 0 } : null;
+  pages.usage = geminiUsage(data.usageMetadata); // 1.1.86: cachedContentTokenCount e total_cached_tokens
   return pages;
 }
 

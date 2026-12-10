@@ -6,26 +6,48 @@ const DB='tradutor-memoria',STORES=['segmentos','estado'];
 // Grafia: NFC + apóstrofo reto — tupi/guarani (î, ỹ, ') e sumério
 // (ĝ, š, à) casam na memória mesmo se o arquivo vier em NFD ou com ’.
 export const normalizeText=s=>String(s||'').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
-export function segmentId(source,target=''){let h=5381;const s=target+'\n'+normalizeText(source);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'seg-'+h.toString(36)+'-'+s.length}
+// 1.1.86: memória entre sessões não mistura modo/glossário. A chave
+// inclui língua-alvo, modo (normal/juramentado ou outro declarado) e
+// assinatura do glossário; segmento antigo sem contexto só casa com
+// normal+sem glossário, nunca com juramentado/glossário novo.
+export function glossarySignature(glossary=[]){
+ const rows=(glossary||[]).map(t=>[normalizeText(t?.original),normalizeText(t?.translation),normalizeText(t?.definition),normalizeText(t?.source),(t?.forbidden||[]).map(normalizeText).sort().join('|')].join('\u0001')).sort();
+ let h=5381;const sig=rows.join('\n');for(let i=0;i<sig.length;i++)h=((h<<5)+h+sig.charCodeAt(i))>>>0;
+ return rows.length?h.toString(36)+'-'+sig.length:'sem-glossario';
+}
+export function memoryContext(input={},overrides={}){
+ const src={...(input||{}),...(overrides||{})};
+ const mode=String(src.mode||(src.sworn?'juramentado':'normal')).trim().toLowerCase()||'normal';
+ const glossaryHash=src.glossaryHash||glossarySignature(src.glossary||[]);
+ return {mode,glossaryHash};
+}
+const contextKey=context=>{
+ if(!context)return 'normal\nsem-glossario';
+ const c=typeof context==='string'?{mode:context}:memoryContext(context);
+ return c.mode+'\n'+c.glossaryHash;
+};
+export function segmentId(source,target='',context=''){let h=5381;const s=target+'\n'+contextKey(context)+'\n'+normalizeText(source);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'seg-'+h.toString(36)+'-'+s.length}
 const paragraphs=t=>String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(x=>x&&!/^<!-- página \d+ -->$/.test(x));
-export function segmentsFromProject(project,target=''){
+export function segmentsFromProject(project,target='',context){
+ const ctx=memoryContext(project,context);
  const out=[];
  for(const part of project?.parts||[]){
-  if(part.source&&part.translation)out.push({id:segmentId(part.source,target),source:part.source,translation:part.translation,target,origin:part.origin||'mt',updatedAt:Date.now()});
+  if(part.source&&part.translation)out.push({id:segmentId(part.source,target,ctx),source:part.source,translation:part.translation,target,...ctx,origin:part.origin||'mt',updatedAt:Date.now()});
   const a=paragraphs(part.source),b=paragraphs(part.translation);
-  if(a.length===b.length)a.forEach((source,i)=>{if(source.length>20)out.push({id:segmentId(source,target),source,translation:b[i],target,origin:part.origin||'mt',updatedAt:Date.now()})});
+  if(a.length===b.length)a.forEach((source,i)=>{if(source.length>20)out.push({id:segmentId(source,target,ctx),source,translation:b[i],target,...ctx,origin:part.origin||'mt',updatedAt:Date.now()})});
  }
  return out;
 }
-export function applyMemory(project,segments,target=''){
+export function applyMemory(project,segments,target='',context){
+ const ctx=memoryContext(project,context);
  // Segmento inteiro (não só o texto): a procedência viaja junto —
  // trecho revisado/comunitário não volta a ser "máquina" ao reusar.
  // Quem vem depois na lista vence: pack comunitário entra por último.
- const byId=new Map((segments||[]).filter(s=>!target||!s.target||s.target===target).map(s=>[s.id||segmentId(s.source,s.target||target),s]));
+ const byId=new Map((segments||[]).filter(s=>!target||!s.target||s.target===target).map(s=>[segmentId(s.source,s.target||target,memoryContext(s)),s]));
  let reused=0;
  for(const part of project?.parts||[]){
   if(part.translation)continue;
-  const hit=byId.get(segmentId(part.source,target));
+  const hit=byId.get(segmentId(part.source,target,ctx));
   if(hit?.translation){part.translation=hit.translation;part.origin=hit.origin||'comunidade';part.status='memória';reused++}
  }
  return reused;
@@ -34,7 +56,7 @@ export function exportMemory(segments){return JSON.stringify({format:TM_FORMAT,e
 export function parseMemoryImport(json){
  const data=typeof json==='string'?JSON.parse(json):json;
  if(!data||data.format!==TM_FORMAT||!Array.isArray(data.segments))throw new Error('Arquivo não é uma memória de tradução do Tradutor.');
- return data.segments.filter(s=>s?.source&&s?.translation).map(s=>({id:s.id||segmentId(s.source,s.target||''),source:s.source,translation:s.translation,target:s.target||'',origin:s.origin||'comunidade',updatedAt:s.updatedAt||Date.now()}));
+ return data.segments.filter(s=>s?.source&&s?.translation).map(s=>{const ctx=memoryContext(s);return{id:segmentId(s.source,s.target||'',ctx),source:s.source,translation:s.translation,target:s.target||'',...ctx,origin:s.origin||'comunidade',updatedAt:s.updatedAt||Date.now()}});
 }
 // Glossário vivo: onde cada termo aparece no original e na tradução.
 export function glossaryOccurrences(project){

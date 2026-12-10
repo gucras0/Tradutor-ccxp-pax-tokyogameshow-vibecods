@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.85';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.85';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.85';
-import { exportDocument } from './exportar.js?v=1.1.85';
-import { splitChapters } from './audiolivro.js?v=1.1.85';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.85';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.86';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.86';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.86';
+import { exportDocument } from './exportar.js?v=1.1.86';
+import { splitChapters } from './audiolivro.js?v=1.1.86';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.86';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.85';
-import { srdSearchLinks } from './srd.js?v=1.1.85';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.85';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.86';
+import { srdSearchLinks } from './srd.js?v=1.1.86';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.86';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2148,13 +2148,7 @@ function truncatedError(name, reason) {
 // intacto. Extrator por família de API; evento que não é texto
 // (ping, usage, [DONE]) é ignorado, truncamento continua erro.
 // FIM-CURTO4: usage real do Gemini, incl. cache implícito e thinking.
-export function geminiUsage(u) {
-  if (!u) return null;
-  return { promptTokens: u.promptTokenCount || 0, outputTokens: u.candidatesTokenCount || 0,
-    cachedTokens: u.cachedContentTokenCount || 0, thinkingTokens: u.thoughtsTokenCount || 0,
-    totalTokens: u.totalTokenCount || 0 };
-}
-export { geminiThinkingConfig }; // fonte única em providers.js (ticket #17)
+export { geminiThinkingConfig, geminiUsage }; // fonte única em providers.js (ticket #17; cache 1.1.86)
 export function sseDelta(kind, data) {
   if (!data || typeof data !== 'object') return { text: '' };
   // Q-030: OpenAI-compatível/Gemini podem mandar erro inline no SSE
@@ -2756,7 +2750,7 @@ export function ttftSummary(samples = []) {
     meanMs: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) };
 }
 
-// 1.1.85: parte sem texto traduzível não gasta IA. Branco, só
+// 1.1.86: parte sem texto traduzível não gasta IA. Branco, só
 // número/rótulo de página e cabeçalho/rodapé repetido curto viram
 // cópia local com marcadores; trecho idêntico (ignorando número da
 // página no marcador) reaproveita tradução e remapeia marcadores.
@@ -2779,13 +2773,23 @@ export function nonAiParts(parts = []) {
     lineFreq.set(line, (lineFreq.get(line) || 0) + 1);
   const pageOnly = line => /^(?:p(?:á|a)g(?:ina)?\.?\s*)?\d{1,4}(?:\s*\/\s*\d{1,4})?$/i.test(line)
     || /^(?:[IVXLCDM]{2,8}|[ivxlcdm]{2,8})$/.test(line);
+  // 1.1.86 salvaguarda: título curto de seção ("Notas", "Notes")
+  // repetido NÃO é cabeçalho — vai pra IA. Só pula linha repetida
+  // com cara de cabeçalho/rodapé: ≥2 palavras em Title Case/CAIXA
+  // ALTA (marca/título do livro) ou linha longa o bastante.
+  const headerLike = line => {
+    const words = line.replace(/[^\p{L}\p{N} ]/gu, ' ').split(/\s+/).filter(Boolean);
+    if (words.length < 2 || line.length < 8) return false;
+    const titled = words.filter(w => /^\p{Lu}/u.test(w) || w === w.toUpperCase()).length;
+    return titled >= Math.ceil(words.length / 2);
+  };
   const out = new Map();
   parts.forEach((part, index) => {
     const lines = linesOf(part);
     if (!lines.length) out.set(index, 'branco');
     else if (lines.every(pageOnly)) out.set(index, 'numero-pagina');
     else if (lines.length <= 3 && lines.every(line =>
-      line.length <= 90 && (pageOnly(line) || (lineFreq.get(line) || 0) >= 3)))
+      line.length <= 90 && (pageOnly(line) || ((lineFreq.get(line) || 0) >= 3 && headerLike(line)))))
       out.set(index, 'cabecalho-repetido');
   });
   return out;
@@ -2956,7 +2960,7 @@ export async function automateTranslation(project, options = {}) {
         };
         let translation;
         try {
-        const cacheKey = cacheSig + '\n' + normalizedChunkKey(part.source); // Q-035 + 1.1.85 idêntico sem marcador
+        const cacheKey = cacheSig + '\n' + normalizedChunkKey(part.source); // Q-035 + 1.1.86 idêntico sem marcador
         if (repeated.has(cacheKey)) translation = remapPageMarkers(await repeated.get(cacheKey), part.source);
         else { const p = translateChunk(part.source); repeated.set(cacheKey, p);
           p.catch(() => { if (repeated.get(cacheKey) === p) repeated.delete(cacheKey); }); // falha não fica no cache: retomar chama de novo
@@ -3383,7 +3387,7 @@ export function estimateBookTranslation(project = {}, options = {}) {
     const dupKey = normalizedChunkKey(part.source);
     if (dupKey && seenEstimate.has(dupKey)) return;
     if (dupKey) seenEstimate.add(dupKey);
-    // 1.1.85: âncora tem 901 caracteres (~226 tokens), abaixo do piso
+    // 1.1.86: âncora tem 901 caracteres (~226 tokens), abaixo do piso
     // de cache implícito do Gemini (2.048/4.096 tokens) — estimativa
     // NÃO conta desconto de cache. Encher prompt p/ bater piso seria
     // gastar mais pra economizar menos: proibido. Cache real, se o

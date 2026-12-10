@@ -7,7 +7,7 @@ const project={pdfName:'livro.pdf',pages:['Seasoned hero rolls 2d6+2. John Smith
   translation:'<!-- página 1 -->\nHerói Experiente rola 2d6+2. John Smith ataca.\n\n<!-- página 2 -->\nExperiente de novo, 10 de dano.'}]};
 const segs=segmentsFromProject(project,'português brasileiro');
 assert.ok(segs.length>=1);
-const fresh={parts:[{start:1,end:2,source:project.parts[0].source,translation:''}]};
+const fresh={glossary:project.glossary,parts:[{start:1,end:2,source:project.parts[0].source,translation:''}]}; // 1.1.86: mesmo glossário
 assert.equal(applyMemory(fresh,segs,'português brasileiro'),1);
 assert.equal(fresh.parts[0].translation,project.parts[0].translation);
 assert.equal(parseMemoryImport(exportMemory(segs)).length,segs.length);

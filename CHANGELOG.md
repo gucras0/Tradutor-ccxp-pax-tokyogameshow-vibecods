@@ -1,3 +1,8 @@
+## 1.1.86 — 10/12/2026
+
+- Memória de tradução entre sessões agora chaveia língua-alvo + modo (normal/juramentado) + assinatura do glossário: memória normal não entra em juramentado, glossário diferente não reusa, segmento antigo sem contexto só casa normal sem glossário. Salvaguarda de cabeçalho: título curto de seção repetido ("Notas") não pula mais sem IA — só linha repetida com cara de cabeçalho/marca. Usage do Gemini aceita `cachedContentTokenCount` e `total_cached_tokens` (e variantes), no tradutor e no IA Labs, fonte única em providers.js. Teste `tests/memoria-contexto-cache-1186.test.mjs`.
+- EN: translation memory key now includes target language, mode and glossary signature; short repeated section titles no longer skip AI; Gemini usage accepts both cached-token field names.
+
 ## 1.1.85 — 10/12/2026
 
 - Seis testes relatados conferidos: localmente ícones/webm existem, ordem.html não existe, versões antigas no README/AGPL são histórico datado e golden do ticket bate; basico-assistente agora pula só o PDF e2e quando offline sem pdf-lib local. Economia: parte em branco, só número de página e cabeçalho repetido curto não chamam IA; trecho idêntico ignorando marcador de página reusa tradução com marcador remapeado; estimativa não conta essas partes nem duplicados. Prompt continua “responda só com a tradução”. Teste `tests/sem-ia-repetidos-1185.test.mjs`.
