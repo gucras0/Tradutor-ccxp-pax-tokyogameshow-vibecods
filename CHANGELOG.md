@@ -1,3 +1,8 @@
+## 1.1.98 — 10/12/2026
+
+- Rodapé sempre expandido e visível: saiu o "Mais links" recolhido da 1.1.92 — idioma, versão, Fonte AGPL, Licença, Validar, Termos, Suporte, Sala, Patreon, Exp. e o botão de ticket (um só, como sempre desde a 1.1.92) ficam todos à vista. Música discreta: só 🎵 (🎵✕ desligada/indisponível), com aria-label dizendo o estado. Teste `tests/rodape-1198.test.mjs`.
+- EN: footer always expanded and visible (no collapsed "More links"); single ticket button; discreet music toggle (🎵 / 🎵✕ with aria-label state).
+
 ## 1.1.97 — 10/12/2026
 
 - Campo: PDF overlay saía em inglês (tradução não aplicada sobre as páginas originais). Causa: o mapeamento página↔tradução só enxergava marcador `<!-- página N -->`; tradução sem marcador (IA apagou, parte retomada/memória) virava página vazia e o overlay deixava o inglês descoberto, sem caixa nenhuma. Correção: `mapPartsToPages` — a parte manda (start/end), marcador dentro da parte refina (fora da faixa prende na página da parte), sem marcador distribui proporcional ao tamanho da página original cortando em parágrafo/frase; `translatedPages` usa o mesmo mapeamento; página com texto original e sem tradução ganha caixa "[página sem tradução — confira]" em vez de inglês calado; overlay com zero caixas é recusado e cai pro render diagramado de sempre, com aviso. Inclui 1.1.96 (FIM-FE). Teste `tests/overlay-mapeamento-1197.test.mjs`.
