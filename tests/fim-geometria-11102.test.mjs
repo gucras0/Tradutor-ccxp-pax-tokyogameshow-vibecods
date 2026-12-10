@@ -1,4 +1,4 @@
-// FIM-GEOMETRIA (1.1.108): cobertura por interseção de área,
+// FIM-GEOMETRIA (1.1.109): cobertura por interseção de área,
 // página parcial/inclinada/descoberta reprova a sobreposição
 // (inglês selecionável não passa) e cai pro diagramado traduzido.
 // Carimbo do nome tem que bater com a versão do rodapé.

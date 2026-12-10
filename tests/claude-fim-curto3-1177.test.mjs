@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-const api = await import('../assets/api.js?v=1.1.108');
+const api = await import('../assets/api.js?v=1.1.109');
 const basico = await import('../assets/basico.js');
 const { relevantGlossary } = await import('../assets/pares.js');
 const src = f => readFileSync(f, 'utf8');
