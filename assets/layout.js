@@ -313,6 +313,10 @@ export function parseMarkdownBlocks(markdown = '') {
   for (const raw of lines) {
     const line = raw.trim().replace(/\[\^(\d+)\](?!:)/g,
       (_, n) => [...n].map(d => SUPERSCRIPT[d]).join(''));
+    // Cerca de código/markdown (```markdown da IA) não é texto do
+    // livro: linha só de cerca nunca imprime (ticket #33); o
+    // conteúdo entre cercas segue como parágrafo.
+    if (/^(```|~~~)[\w-]*$/.test(line)) { flush(); continue; }
     const heading = line.match(/^(#{1,6})\s+(.+)/);
     if (heading) { flush(); blocks.push(textBlock('heading', heading[2].trim(), { level: heading[1].length })); continue; }
     if (/^\|.*\|$/.test(line)) {

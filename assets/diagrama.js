@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA (1.1.107): PDF overlay — a página ORIGINAL entra como
+// FIM-DIAGRAMA (1.1.108): PDF overlay — a página ORIGINAL entra como
 // fundo (arte, caixas, cores, tudo no lugar) e a tradução é desenhada
 // por cima, em caixas brancas sobre os blocos de texto originais.
 // Texto continua selecionável. Sem original/layout, quem chama cai
@@ -325,19 +325,35 @@ export function mapPartsToPages(project = {}) {
     if (idx < 0 || idx >= total || !chunk) return;
     pages[idx] = pages[idx] ? pages[idx] + '\n\n' + chunk : chunk;
   };
-  for (const part of project.parts || []) {
-    const partMarks = [...String(part.translation || '')
+  // 1.1.108: ordem é start da parte, não ordem de chegada/restauração.
+  const ordered = [...(project.parts || [])].map((part, i) => ({ part, i }))
+    .sort((a, b) => (a.part.start || a.part.index + 1 || a.i + 1) -
+      (b.part.start || b.part.index + 1 || b.i + 1) || a.i - b.i)
+    .map(({ part }) => part);
+  for (const part of ordered) {
+    // Cerca ```markdown da IA não é texto do livro (ticket #33).
+    const rawTranslation = String(part.translation || '').trim()
+      .replace(/^```[^\n]*\n([\s\S]*?)\n?```\s*$/, '$1')
+      .replace(/^```(?:markdown|md)\s*$/gim, '');
+    const partMarks = [...rawTranslation
       .matchAll(/<!-- página (\d+) -->/g)].map(m => Number(m[1]));
     const start = Math.max(1, part.start || (partMarks.length ? Math.min(...partMarks) : 1));
     const end = Math.max(start, part.end || (partMarks.length ? Math.max(...partMarks) : start));
-    const translation = String(part.translation || '');
+    const translation = rawTranslation;
     if (!translation.trim()) continue;
     const marks = [...translation.matchAll(/<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g)];
     if (marks.length) {
       const preamble = translation.slice(0, marks[0].index).trim();
       if (preamble) add(start - 1, preamble);
+      // IA renumera marcador a partir de 1 dentro da parte: se todos
+      // os marcadores cabem no tamanho da faixa e começam antes do
+      // start, são relativos — desloca pro start em vez de empilhar
+      // tudo na primeira página da parte (licença na página 1).
+      const nos = marks.map(m => Number(m[1]));
+      const relative = start > 1 && Math.min(...nos) >= 1 &&
+        Math.max(...nos) <= end - start + 1 && Math.max(...nos) < start;
       for (const m of marks) {
-        const pageNo = Number(m[1]);
+        const pageNo = Number(m[1]) + (relative ? start - 1 : 0);
         // marcador fora da faixa da parte: prende na página mais perto
         add(Math.min(end, Math.max(start, pageNo)) - 1, m[2]);
       }

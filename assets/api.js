@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.107';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.107';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.107';
-import { exportDocument } from './exportar.js?v=1.1.107';
-import { splitChapters } from './audiolivro.js?v=1.1.107';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.107';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.108';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.108';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.108';
+import { exportDocument } from './exportar.js?v=1.1.108';
+import { splitChapters } from './audiolivro.js?v=1.1.108';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.108';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.107';
-import { mapPartsToPages } from './diagrama.js?v=1.1.107';
-import { srdSearchLinks } from './srd.js?v=1.1.107';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.107';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.108';
+import { mapPartsToPages } from './diagrama.js?v=1.1.108';
+import { srdSearchLinks } from './srd.js?v=1.1.108';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.108';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -897,7 +897,7 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
   return [];
 }
 
-// FIM-PROVA (1.1.107): disclaimer juramentado EXATO, fonte única —
+// FIM-PROVA (1.1.108): disclaimer juramentado EXATO, fonte única —
 // laudo, ajuda e prova de uma página usam este texto, sem variante.
 export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site não é Tradutor Público e Intérprete Comercial (TPIC) e não promete fé pública: fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021). A conferência automática local (números, negações, glossário, nomes) aponta suspeitas; não prova que a tradução está certa — a prova é a conferência humana com o original ao lado.';
 
@@ -1057,7 +1057,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
 }
 
 
-// FIM-FE (1.1.107): minuta pro TPIC + folha de conformidade.
+// FIM-FE (1.1.108): minuta pro TPIC + folha de conformidade.
 // Minuta é rascunho de trabalho pro tradutor juramentado conferir,
 // corrigir e — se ele decidir — lavrar a tradução juramentada dele.
 // SEM carimbo, selo, assinatura ou fé pública do site: os espaços do
@@ -1146,10 +1146,32 @@ export function createProject({ pages = [], glossary = [], pagesPerPart, pdfName
 // revisar), 'revisado' = pessoa editou na revisão, 'comunidade' =
 // pack/memória verificada, 'manual' = texto humano pronto.
 export const PART_ORIGINS = ['mt', 'revisado', 'comunidade', 'manual'];
+// 1.1.108 campo (ticket #33): IA embrulha a parte em cerca
+// ```markdown ... ``` e a cerca vazava impressa no PDF. Tira o
+// embrulho (cerca que envolve a parte inteira) e linha solta
+// ```markdown/```md; cerca de código de verdade dentro do texto
+// (outra língua, no meio) fica. Vale também pra tradução já
+// guardada: exportação limpa na saída, sem regastar IA.
+export function cleanTranslationText(text = '') {
+  let out = String(text || '').trim();
+  const wrapped = out.match(/^```[^\n]*\n([\s\S]*?)\n?```\s*$/);
+  if (wrapped) out = wrapped[1].trim();
+  return out.replace(/^```(?:markdown|md)\s*$/gim, '').trim();
+}
+// 1.1.108: ordem do livro é a página inicial da parte (start),
+// nunca a ordem em que a parte chegou/foi restaurada do
+// checkpoint. Array embaralhado (retomada, memória, importação)
+// montava o PDF começando pela licença (parte 11 na página 1).
+export function orderedParts(project = {}) {
+  return [...(project.parts || [])].map((part, i) => ({ part, i }))
+    .sort((a, b) => (a.part.start || a.part.index + 1 || a.i + 1) -
+      (b.part.start || b.part.index + 1 || b.i + 1) || a.i - b.i)
+    .map(({ part }) => part);
+}
 export function setTranslation(project, partIndex, translation, { origin = 'mt' } = {}) {
   const part = project.parts[partIndex];
   if (!part) throw new RangeError(`Parte inexistente: ${partIndex}`);
-  part.translation = String(translation || '');
+  part.translation = cleanTranslationText(translation);
   part.origin = PART_ORIGINS.includes(origin) ? origin : 'mt';
   if (part.origin !== 'mt') part.reviewedAt = new Date().toISOString();
   const qa = qaTranslation(part, project.glossary, { targetLanguage: project.targetLanguage || '', sworn: !!project.sworn });
@@ -1159,7 +1181,7 @@ export function setTranslation(project, partIndex, translation, { origin = 'mt' 
 }
 
 export function exportMarkdown(project) {
-  return project.parts.map(part => part.translation || '').join('\n\n');
+  return orderedParts(project).map(part => cleanTranslationText(part.translation || '')).join('\n\n');
 }
 
 export function exportReport(project) {
@@ -2914,7 +2936,7 @@ export async function verifyFixLoop(project, options = {}) {
       let fixed = '';
       try { fixed = await translateWithProvider({ ...providerCallOptions(options, fixer, prompt), onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; }
       catch (err) { aiCalls++; if (err?.code === 'aborted') { abortErr = err; break; } continue; }
-      fixed = unmaskLatex(fixed, part.source || '');
+      fixed = cleanTranslationText(unmaskLatex(fixed, part.source || ''));
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };
       const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues;
@@ -3431,7 +3453,7 @@ export function buildBookDocument(project = {}) {
       const size = sizes[index];
       const near = target && size.width && Math.abs(size.width / target.width - 1) <= 0.05 && Math.abs(size.height / target.height - 1) <= 0.05;
       const sx = near ? target.width / size.width : 1, sy = near ? target.height / size.height : 1;
-      // 1.1.107: tamanho fora de escala (polegada/pixel como ponto)
+      // 1.1.108: tamanho fora de escala (polegada/pixel como ponto)
       // joga o texto fora da folha — fora de 200..1400pt é A4.
       const safe = (value, fallback) => Number.isFinite(value) && value >= 200 && value <= 1400
         ? value : (Number.isFinite(fallback) && fallback >= 200 && fallback <= 1400
@@ -3510,7 +3532,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const blockChars = doc => (doc.pages || []).reduce((n, pg) => n +
     (pg.blocks || []).reduce((m, b) => m + String(b.text || '').length, 0) +
     (opts.diplomatic ? String(pg.originalText || '').length : 0), 0);
-  // 1.1.107: linha colocada FORA da folha não conta — plano com
+  // 1.1.108: linha colocada FORA da folha não conta — plano com
   // página fora de escala (polegada/pixel guardado como ponto)
   // contava tudo e o PDF saía em branco na vista.
   const planStats = doc => {
@@ -3539,7 +3561,7 @@ export async function exportPdfBook(project = {}, options = {}) {
       pages: Array.from({ length: total }, (_, i) => ({
         ...(document.pages[i] || {}), columns: 2, marginX: null, marginY: null,
         blocks: parseMarkdownBlocks(texts[i] ||
-          (i === 0 ? (project.parts || []).map(p => p.translation || '').join('\n\n') : ''))
+          (i === 0 ? orderedParts(project).map(p => cleanTranslationText(p.translation || '')).join('\n\n') : ''))
       })) }));
   }
   if (blockChars(document) > 200 &&
@@ -3547,7 +3569,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     document = stripOriginal({ ...document, pages: document.pages.map(pg => ({
       ...pg, columns: 2, marginX: null, marginY: null })) });
   }
-  // 1.1.107 campo: 85 páginas em branco com tradução pronta — o
+  // 1.1.108 campo: 85 páginas em branco com tradução pronta — o
   // mapeamento página a página pode perder/esconder o texto (bloco
   // vazio na maioria das páginas, tamanho fora de escala) mesmo com
   // placed >= 50% dos blocos que sobraram. Comparar contra as PARTES
@@ -3555,7 +3577,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // >40% das páginas em branco -> fluxo contínuo, tradução inteira
   // distribuída página a página em A4, sem geometria guardada.
   const flowDocument = () => {
-    const full = (project.parts || []).map(p => String(p.translation || '')
+    const full = orderedParts(project).map(p => cleanTranslationText(p.translation || '')
       .replace(/<!--[^>]*-->/g, '')).join('\n\n').trim() ||
       (document.pages || []).flatMap(pg => (pg.blocks || []).map(b => b.text || '')).join('\n\n');
     const paras = full.split(/\n{2,}/).map(t => t.trim()).filter(Boolean);
