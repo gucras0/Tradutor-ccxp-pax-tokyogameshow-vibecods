@@ -225,6 +225,7 @@ KARNAVAL musiqisi və RPG LET'S PLAY rəngləmə kitabları edən caz qrupu — 
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

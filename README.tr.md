@@ -225,6 +225,7 @@ CARNAVAL müziği ve RPG LET'S PLAY boyama kitapları yapan caz grubu — DriveT
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

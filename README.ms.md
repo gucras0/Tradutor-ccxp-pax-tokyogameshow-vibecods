@@ -225,6 +225,7 @@ Kumpulan muzik jazz yang membuat muzik KARNAVAL dan buku mewarna RPG LET'S PLAY 
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

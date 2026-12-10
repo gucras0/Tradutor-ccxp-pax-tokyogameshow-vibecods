@@ -225,6 +225,7 @@ Ban nhạc jazz làm nhạc CARNAVAL và sách tô màu RPG LET'S PLAY — loạ
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

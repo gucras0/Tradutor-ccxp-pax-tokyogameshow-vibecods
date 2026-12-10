@@ -225,6 +225,7 @@ Band jazz sing gawe musik CARNAVAL lan buku mewarnai RPG LET'S PLAY — seri man
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

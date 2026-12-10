@@ -225,6 +225,7 @@ Banda de jazz ojapóva música CARNAVAL rehegua ha aranduka ombohasa hag̃ua col
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

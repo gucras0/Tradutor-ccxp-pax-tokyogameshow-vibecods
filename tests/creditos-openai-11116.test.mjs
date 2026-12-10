@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 const app = readFileSync('assets/app.js','utf8');
-assert.ok(app.includes("ChatGPT e OpenAI"), 'rodapé do site sem OpenAI');
+assert.ok(app.includes("ChatGPT, OpenAI e DeepSeek"), 'rodapé do site sem OpenAI');
 for (const f of ['README.md','README.en.md','docs/especificacao.md']) {
   assert.ok(readFileSync(f,'utf8').includes('OpenAI'), f+' sem OpenAI nos créditos');
 }

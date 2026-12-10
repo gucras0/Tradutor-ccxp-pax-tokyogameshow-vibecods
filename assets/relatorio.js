@@ -60,7 +60,7 @@ ${exam?.score ? `<p><strong>Modo prova:</strong> nota ${escHtml(exam.score.nota)
 <li>Achou defeito? Ticket no GitHub com aparelho, o que apertou e o que aconteceu.</li>
 </ul>
 <p class="lead">Língua imposta fecha; a sua abre. Use sua IA para traduzir RPG e não para fazer esquema de corrupção.</p>
-<p><small>Feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT e OpenAI.</small></p></section>`);
+<p><small>Feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.</small></p></section>`);
 
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
