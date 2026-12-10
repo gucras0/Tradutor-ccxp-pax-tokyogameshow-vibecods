@@ -1,3 +1,8 @@
+## 1.1.82 — 10/12/2026
+
+- Ticket #17: todas as 75 partes HTTP 400 no gemini-3.5-flash-lite — a 1.1.81 mandava thinkingBudget, que o Gemini 3+ rejeita. Agora Gemini 3+ usa thinkingLevel MINIMAL (Pro: LOW), sem temperature; 2.5 mantém budget. IA Labs Gemini idem. Fonte única em providers.js.
+- EN: 1.1.82 — ticket #17: Gemini 3+ rejected thinkingBudget (400 on all parts); now thinkingLevel MINIMAL/LOW, no temperature; 2.5 keeps budget.
+
 ## 1.1.81 — 10/12/2026
 
 - Google FIM-CURTO4: Gemini thinking mínimo (flash budget 0), sem revisão/reflexão automática por padrão, prefixo fixo primeiro p/ cache implícito, usage com cached/thinking tokens, texto (não imagem) no caminho rápido, glossário filtrado, batch fora do caminho rápido.

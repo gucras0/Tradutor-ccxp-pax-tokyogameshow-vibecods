@@ -1,3 +1,7 @@
+## 1.1.82 — Ticket #17: Gemini 3 rejeita thinkingBudget (10/12/2026)
+
+Problema: ticket #17, 75/75 partes HTTP 400 'Request contains an invalid argument', gemini-3.5-flash-lite, 0 prontas. Diagnóstico: regressão da 1.1.81 — thinkingConfig {thinkingBudget:0} é formato do Gemini 2.5; Gemini 3+ usa thinkingLevel (doc oficial Google Cloud Thinking). Decisão: fonte única geminiThinkingConfig em providers.js; 3+ Flash/Lite MINIMAL, Pro LOW, sem temperature; 2.5 budget 0/128. IA Labs Gemini usa o mesmo. Alternativa descartada: remover thinkingConfig (voltaria thinking alto, lento/caro). Teste: tests/ticket17-gemini3-thinking-1182.test.mjs + ci-local. Limite: conta Google real/Android seguem pendentes; Retomar reenvia as 75 (nada foi cobrado em 400, nada pronto a perder).
+
 ## 1.1.81 — Google FIM-CURTO4 (10/12/2026)
 
 Problema: thinking e revisão automática gastam token/tempo em tradução. Decisão: thinkingConfig mínimo, thought parts fora do texto, usageMetadata completo (cached/thinking) no streaming, não-streaming e IA Labs; prefixo âncora fixo já era primeiro. Teste sintético google-fim-curto4-1181. Limite: conta Google real não testada aqui.

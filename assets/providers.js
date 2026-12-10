@@ -47,6 +47,17 @@ export const AI_PROVIDERS = {
   custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' , tier: 'strong', supportsSystemPrompt: true }
 };
 
+// Ticket #17 (1.1.82): Gemini 3+ rejeita thinkingBudget (400 em
+// todas as partes); usa thinkingLevel. 2.5 usa budget. Flash/Lite
+// MINIMAL, Pro LOW (MINIMAL não é aceito no Pro).
+export function geminiThinkingConfig(model = '') {
+  const m = String(model || '').toLowerCase().replace(/^models\//, '');
+  const major = Number((m.match(/gemini-(\d+)/) || [])[1] || 0);
+  if (major >= 3) return { thinkingLevel: /pro/.test(m) ? 'LOW' : 'MINIMAL' };
+  return /flash/.test(m) ? { thinkingBudget: 0 } : { thinkingBudget: 128 };
+}
+export const geminiIsV3Plus = model => Number((String(model||'').toLowerCase().match(/gemini-(\d+)/)||[])[1]||0) >= 3;
+
 // Um campo só: a empresa é detectada pelo formato/prefixo da chave.
 // Sem seletor. Chave nunca sai da aba; detecção é local, sem sondar
 // empresa nenhuma com a chave da pessoa. Desconhecida = null (dito
