@@ -1,3 +1,6 @@
+## Versão 1.1.78 (09/12/2026) — ticket #15 ritmo
+- [x] **1.1.78:** progresso por partes prontas + ETA estimativa, arranque paralelo no teto provado (429 corta). Android/chave real pendentes.
+
 ## Versão 1.1.77 (09/12/2026) — Claude FIM-CURTO3: traduzir rápido sem gastar à toa
 - [x] **1.1.77:** glossário presente longest-first, contexto só leitura em fronteira de frase, concorrência adaptativa desde 2, incerto em voo com aviso de cobrança, cópia do progresso, prévia mudado/visível/rAF, estimativa com overhead, TTFT no relatório final, persist() no início, batchJsonl fora das saídas, carga inicial medida local (303.909/97.995 B gzip), roteiro Android único não testado. / FIM-CURTO3 gaps closed; Android/real key pending.
 - [ ] Campo Android: executar `docs/medicao-android.md` no moto g15 com chave real — tabela nasce não testado. / Field pending.
