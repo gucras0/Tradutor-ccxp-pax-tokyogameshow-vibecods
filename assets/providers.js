@@ -47,7 +47,7 @@ export const AI_PROVIDERS = {
   custom: { name: 'API compatível com OpenAI', chatUrl: '', api: 'openai-compatible', endpoint: '', defaultModel: '' , tier: 'strong', supportsSystemPrompt: true }
 };
 
-// 1.1.88: detectou a chave, já entra no rápido — sem botão novo.
+// 1.1.89: detectou a chave, já entra no rápido — sem botão novo.
 // Modelo pequeno/especializado, saída limpa pelo prompt, arranque
 // AIMD por provedor (ticket #19: Gemini grátis tomou 429 arrancando
 // em 4; começa em 2 e sobe no sucesso). Hint de modelo da pessoa vence.
