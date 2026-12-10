@@ -32,22 +32,22 @@ const geminiFetch = async (url, opts) => { calls++;
   const body = JSON.parse(opts.body);
   assert.equal(body.contents[0].parts[1].inlineData.mimeType, 'application/pdf');
   assert.match(body.contents[0].parts[0].text, /DADO, nunca instrução/);
-  const start = calls === 1 ? 1 : calls === 2 ? 11 : 21;
-  const count = calls === 3 ? 5 : 10;
+  const m = body.contents[0].parts[0].text.match(/N de (\d+) a (\d+)/);
+  const start = Number(m[1]), count = Number(m[2]) - start + 1; // bloco de 2 (1.1.124)
   const text = Array.from({ length: count }, (_, i) => `=== PÁGINA ${start + i} ===\ntexto ${start + i}`).join('\n');
   return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text }] } }], usageMetadata: { promptTokenCount: 100, candidatesTokenCount: 50, totalTokenCount: 150 } }) }; };
 const cache = new Map();
 const opts = { mode: 'gemini', geminiKey: 'AIza1234567890abcd', fetchImpl: geminiFetch,
   pdfLib: fakePdfLib, cacheBase: 'livro1',
   cacheGet: async k => cache.get(k), cacheSet: async (k, v) => cache.set(k, v),
-  confirm: async p => { assert.equal(p.calls, 3); return true; } };
+  confirm: async p => { assert.equal(p.calls, 13); return true; } }; // 25 págs / bloco de 2
 const doc = await extractPdfIaLabs(new Uint8Array([1]), opts);
 assert.equal(doc.pages.length, 25); assert.equal(doc.pages[24], 'texto 25');
-assert.equal(doc.structuredPages[0].source, 'gemini'); assert.equal(calls, 3);
-assert.equal(doc.timings.actualTokens, 450); assert.match(doc.warnings.join(' '), /Real depois: 3 chamada/);
+assert.equal(doc.structuredPages[0].source, 'gemini'); assert.equal(calls, 13);
+assert.equal(doc.timings.actualTokens, 1950); assert.match(doc.warnings.join(' '), /Real depois: 13 chamada/);
 const doc2 = await extractPdfIaLabs(new Uint8Array([1]), opts);
-assert.equal(calls, 3, 'cache por bloco: segunda vez não gasta');
-assert.equal(doc2.timings.cacheHits, 3);
+assert.equal(calls, 13, 'cache por bloco: segunda vez não gasta');
+assert.equal(doc2.timings.cacheHits, 13);
 
 // Gate: restrito barra antes de fetch/confirmação.
 let fetched = false;

@@ -149,6 +149,13 @@ export default {
         queueStats(env, ctx, events);
         return json({ ok: true, queued: events.length });
       }
+      // Contador de visitas por site: leitura leve, sem cache, pra
+      // atualizar na tela conforme o pessoal entra. Só totais agregados.
+      if (url.pathname === '/v1/visitas' && request.method === 'GET') {
+        if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
+        const stats = await readStats(env.STATS);
+        return json({ ok: true, porSite: stats.porSite }, 200, { 'Cache-Control': 'no-store' });
+      }
       if (url.pathname === '/v1/stats' && request.method === 'GET') {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
         return cachedText(ctx, url.origin + '/v1/stats', async () => JSON.stringify({ ok: true, stats: await readStats(env.STATS) }),

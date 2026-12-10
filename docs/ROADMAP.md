@@ -1,6 +1,9 @@
-## Versão 1.1.123 (10/12/2026) — PDF branco: limites visíveis + guardado + A4 puro
-- [x] **1.1.123:** `CropBox` explícito; corpo só conta visível dentro do trim (`offBoxChars` separado); checkpoint hidrata as partes na geração do PDF; fallback A4 puro digital sem geometria do scan; `pdfOffBox`/`pdfCached`/`pdfHydrated`/`pdfMissing` no ticket. Teste `campo-pdf-visivel-guardado-a4-11123`.
-- [ ] Campo Android: reteste v1.1.123 — gerar PDF sem retraduzir, texto visível/selecionável, arquivo com v1.1.123 no nome; se branco, ticket traz pdfOffBox/pdfCached/pdfMissing. Não validado sem reteste.
+## Versão 1.1.124 (10/12/2026) — reconhecimento da página inteira
+- [x] **1.1.124:** camada parcial relê a folha inteira no OCR local (fusão só com bem mais texto); IA Labs Gemini blocos de 2 páginas, resolução alta, prompt exaustivo por região, estimativa honesta do custo maior. Teste `pagina-inteira-reconhecimento-11124`.
+- [ ] Campo Android: reteste v1.1.124 — confirmar estimativa IA Labs (42 chamadas/83 págs.) ou OCR local; corpo das páginas escaneadas na tradução, arquivo com v1.1.124 no nome. Não validado sem reteste.
+## Versão 1.1.124 (10/12/2026) — PDF branco: limites visíveis + guardado + A4 puro
+- [x] **1.1.124:** `CropBox` explícito; corpo só conta visível dentro do trim (`offBoxChars` separado); checkpoint hidrata as partes na geração do PDF; fallback A4 puro digital sem geometria do scan; `pdfOffBox`/`pdfCached`/`pdfHydrated`/`pdfMissing` no ticket. Teste `campo-pdf-visivel-guardado-a4-11123`.
+- [ ] Campo Android: reteste v1.1.124 — gerar PDF sem retraduzir, texto visível/selecionável, arquivo com v1.1.124 no nome; se branco, ticket traz pdfOffBox/pdfCached/pdfMissing. Não validado sem reteste.
 
 ## Versão 1.1.122 (10/12/2026) — PDF branco: guarda mede o desenhado
 - [x] **1.1.122:** `renderedChars` contado no `drawText` (não no plano), guarda anti-branco pelo desenhado, remontagem simples/erro honesto, `pdfRendered`/`pdfRenderedPages`/`pdfRenderedFirst` no `pdfReal`/ticket/tela. Diagnóstico da IA externa com o pacote numerado completo.
