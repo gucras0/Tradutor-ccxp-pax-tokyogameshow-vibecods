@@ -117,7 +117,7 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
     renderers.push(lang => { s.textContent = lang === 'en' ? titleEn : titlePt; });
     return d;
   };
-  // 1.1.98 KISS: ajuda UMA vez só, recolhida no fim. Antes eram 12
+  // 1.1.99 KISS: ajuda UMA vez só, recolhida no fim. Antes eram 12
   // "Como faz?" repetidos + explicação do Avançado duplicando os
   // tutoriais de chave/ticket + barra GitHub no topo.
   const help = details('ajuda', 'Ajuda (como faz)', 'Help (how it works)');
@@ -159,23 +159,50 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
         li.textContent = '(tutorials in PT/EN for now)'; ol.append(li); } });
     help.append(d);
   }
-  // Links dos tutoriais, uma vez só, dentro da Ajuda.
-  (() => { const links = document.createElement('p'); links.className = 'nota';
-    const mkLink = (href, id) => { const a = document.createElement('a');
+  // Links dos tutoriais de chave: VISÍVEIS na seção da chave da tela
+  // principal (pedido de campo: enterrados na Ajuda recolhida ninguém
+  // achava) e também dentro da Ajuda, com o tutorial passo a passo.
+  (() => { const mkLink = (href, id) => { const a = document.createElement('a');
       a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.id = id;
       a.style.color = '#7ee787'; return a; };
-    const aStudio = mkLink('https://aistudio.google.com/', 'link-ai-studio');
-    const aGithub = mkLink('https://github.com/signup', 'link-github-signup');
-    const aFree = mkLink('https://freellms.org/?free=1&nocard=1', 'link-freellms');
-    links.append(aStudio, document.createTextNode(' · '), aFree, document.createTextNode(' · '), aGithub);
-    help.append(links);
-    renderers.push(lang => { const en = lang === 'en';
-      aStudio.textContent = en ? 'Open Google AI Studio (free key, no card)'
-        : 'Abrir o Google AI Studio (chave grátis, sem cartão)';
-      aFree.textContent = en ? 'FreeLLMs directory (free keys, no card — third party, check the provider)'
-        : 'Diretório FreeLLMs (chaves grátis, sem cartão — terceiro, confira no provedor)';
-      aGithub.textContent = en ? 'Create a GitHub account with Google'
-        : 'Criar conta no GitHub com o Google'; });
+    const KEY_LINKS = [
+      ['https://aistudio.google.com/', 'link-ai-studio',
+        'Google AI Studio (chave grátis, sem cartão)',
+        'Google AI Studio (free key, no card)'],
+      ['https://console.groq.com/keys', 'link-groq',
+        'Groq (chave grátis)', 'Groq (free key)'],
+      ['https://cloud.sambanova.ai/', 'link-sambanova',
+        'SambaNova (chave grátis)', 'SambaNova (free key)'],
+      ['https://openrouter.ai/keys', 'link-openrouter',
+        'OpenRouter (chave)', 'OpenRouter (key)'],
+      ['https://freellms.org/?free=1&nocard=1', 'link-freellms',
+        'FreeLLMs (diretório de chaves grátis, terceiro)',
+        'FreeLLMs (free-key directory, third party)'],
+      ['https://github.com/signup', 'link-github-signup',
+        'Criar conta no GitHub com o Google',
+        'Create a GitHub account with Google']];
+    const build = (idPrefix, short) => {
+      const p = document.createElement('p'); p.className = 'nota';
+      p.id = idPrefix + 'chave-links';
+      const anchors = KEY_LINKS.map(([href, slug, pt, en]) => {
+        const a = mkLink(href, idPrefix + slug);
+        a.dataset.pt = short ? pt.split(' (')[0] : pt;
+        a.dataset.en = short ? en.split(' (')[0] : en;
+        return a; });
+      anchors.forEach((a, i) => { if (i) p.append(document.createTextNode(' · ')); p.append(a); });
+      renderers.push(lang => anchors.forEach(a => {
+        a.textContent = lang === 'en' ? a.dataset.en : a.dataset.pt; }));
+      return p; };
+    help.append(build('', false));
+    const keyBox = document.getElementById('chave-empresa');
+    if (keyBox && !document.getElementById('principal-chave-links')) {
+      const visible = build('principal-', true);
+      const label = document.createElement('span');
+      renderers.push(lang => { label.textContent = lang === 'en'
+        ? 'No key? Get a free one: ' : 'Sem chave? Pega uma grátis: '; });
+      visible.prepend(label);
+      keyBox.after(visible);
+    }
   })();
   // Estado GitHub visível e honesto: site estático NÃO lê sessão do
   // github.com (outra origem, sem backend). O que dá: marcar neste

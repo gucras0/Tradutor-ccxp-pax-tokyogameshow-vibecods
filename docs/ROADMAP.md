@@ -1,5 +1,5 @@
-## Versão 1.1.98 (10/12/2026) — FIM-FE: fé pública/TPIC sem fingir
-- [x] **1.1.91–1.1.98:** ticket #24 (cópia sem traduzir envenenava checkpoint), interface KISS (ajuda única), FIM-DIAGRAMA/FIM-PDF (overlay página original de fundo, bbox exato, piso de fonte 6pt, stream página por página em worker), FIM-PROVA (números/negação/glossário/nomes locais, disclaimer exato, prova de uma página), FIM-FE (tela do disclaimer jurídico com juramentado ligado, minuta pro TPIC e folha de conformidade com SHA-256, sem carimbo do site).
+## Versão 1.1.99 (10/12/2026) — FIM-FE: fé pública/TPIC sem fingir
+- [x] **1.1.91–1.1.99:** ticket #24 (cópia sem traduzir envenenava checkpoint), interface KISS (ajuda única), FIM-DIAGRAMA/FIM-PDF (overlay página original de fundo, bbox exato, piso de fonte 6pt, stream página por página em worker), FIM-PROVA (números/negação/glossário/nomes locais, disclaimer exato, prova de uma página), FIM-FE (tela do disclaimer jurídico com juramentado ligado, minuta pro TPIC e folha de conformidade com SHA-256, sem carimbo do site).
 - [ ] Fé pública/TPIC: ato humano do Tradutor Público e Intérprete Comercial — site entrega minuta+conformidade; caso completo com TPIC real pendente. Matriz: `docs/roadmap-matriz.md`.
 - [ ] Campo Android: reteste no moto g15 (Retomar ticket #24, overlay/worker, tela KISS) — não validado sem reteste.
 

@@ -114,6 +114,12 @@ self.addEventListener('fetch', e => {
       try { return await network; }
       catch { return e.request.mode === 'navigate' ? (await caches.match('index.html')) || Response.error() : Response.error(); }
     }
+    // Ticket #26: navegação com ?v= explícito é pedido de versão
+    // nova — nunca serve o cache velho pela corrida dos 3,5s; rede
+    // manda, cache só se a rede falhar de verdade.
+    if (e.request.mode === 'navigate' && u.searchParams.has('v')) {
+      try { return await network; } catch { return cached; }
+    }
     e.waitUntil?.(network.catch(() => {}));
     return Promise.race([network.catch(() => cached),
       new Promise(resolve => setTimeout(() => resolve(cached), 3500))]);
