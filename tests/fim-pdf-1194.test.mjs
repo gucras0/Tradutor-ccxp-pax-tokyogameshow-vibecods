@@ -1,4 +1,4 @@
-// FIM-PDF 1.1.97: bounding box exato, fonte com piso legível,
+// FIM-PDF 1.1.98: bounding box exato, fonte com piso legível,
 // stream página por página com progresso, rodapé KISS.
 import assert from 'node:assert'; import fs from 'node:fs';
 import { groupTextBlocks, planOverlayPage, renderOverlayPdf, MIN_FONT_PT }
@@ -49,7 +49,7 @@ const basico = fs.readFileSync('assets/basico.js', 'utf8');
 const index = fs.readFileSync('index.html', 'utf8');
 assert.ok(basico.includes("[['relatar-problema', 'footer']]"));
 assert.ok(!basico.includes('relatar-problema-erro'));
-assert.ok(index.includes('<summary>Mais links</summary>'));
+assert.ok(!index.includes('Mais links'), 'rodapé sempre expandido');
 const diagrama = fs.readFileSync('assets/diagrama.js', 'utf8');
 assert.ok(diagrama.includes('bounding box EXATO'), 'caixa exata, sem pad');
 assert.ok(diagrama.includes('copyPages(src, [i])'), 'stream 1 página por vez');
