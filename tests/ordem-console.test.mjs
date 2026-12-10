@@ -1,4 +1,4 @@
-// 1.1.74: console ordem REMOVIDO de vez (chegou truncado, reconstrucao
+// 1.1.75: console ordem REMOVIDO de vez (chegou truncado, reconstrucao
 // nao fica; Qwen velocidade: sai quase inteiro, KISS). Sem link morto.
 import {readFileSync,existsSync} from 'node:fs';import assert from 'node:assert';
 assert(!existsSync('ordem.html'),'ordem.html removido');

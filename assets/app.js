@@ -1,15 +1,15 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.74';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.74';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.74';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.74';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.74';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.74';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.75';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.75';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.75';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.75';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.75';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.75';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.74`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.75`);
 // Pesado e decorativo (capas 212 KB, player YouTube) fora do caminho
 // crítico: só depois da primeira interação ou de 8s parado — a tela
 // de traduzir abre antes. ON/OFF salvo continua mandando.
@@ -97,7 +97,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- import('./capas.js?v=1.1.74').then(({CAPAS})=>{
+ import('./capas.js?v=1.1.75').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -240,7 +240,7 @@ const scenes=[
  'Muse falando, já dentro da sala: fileira de ternos e fardas diante da tela de gráficos, robô e IA de pelúcia no canto, todo mundo grudado na tela como quem olha outra dimensão. O corretor jurou que a sala tinha vista; era só o portal. Toque numa IA para fazer login e volte; para automatizar tudo, coloque a sua chave de API na opção avançada. A chave é sua e continua sua — ninguém nesta sala, nem Freud interpretando, fica com ela. Quem domina a ferramenta manda; aqui a ferramenta fica na sua mão.',
  'Freud aqui, na cozinha de azulejos, Luria ao lado conferindo o cérebro da operação entre a coifa e o corredor. Todo arquivo reprimido aparece aqui. Faça upload do que vai traduzir e dos livros de referência: no inconsciente de cada termo mora um livro oficial, e é ele que manda no vocabulário — nada de inventar termo, nada de obedecer ao chute da máquina. Na barra de uploads, marque Traduzir ou Referência. Módulo de SWADE? Entram o livro básico, os compêndios e o resto da linha já traduzida. Onde o glossário conflitar com o livro oficial, vale o livro.',
  'Piaget, sussurrando na porta do quarto, drone e robô diante da tela azul para não acordar os moradores. O corretor chamou de visita noturna; eu chamo de aprendizagem: aprende-se por etapas, construindo, e até dormindo se sonha em outra língua. Em qualquer língua do planeta — inclusive língua indígena pouco conhecida, guarani vivo, que não é peça de museu, ou hebraico da direita para a esquerda. Nenhuma lista de menu decide por você: escreva livremente, de qual língua para qual língua?',
- 'Fim do tour, porta de saída, placa de tour encerrado na parede: uma pessoa de terno e máscara chromakey verde entrega o livro traduzido, capa e tudo. É o corretor mais estranho de Moema. Lenin, Stalin, Vladimir, Pablo Escobar e Kim Il-sung, líder antijaponês, estão só de figuração ficcional; na ficção da visual novel, até o FSB veio pedir para mudar o visual, e a turma do tour atendeu rindo — sem glorificar crime, violência ou império, e ninguém aqui manda na sua língua. Aperte “Estou com sorte”: sai o livro para imprimir e enfrentar o colonialismo, o mangá, o comic ou a legenda, em PDF, DOCX, EPUB, MOBI, HTML, Markdown ou TXT, com audiolivro por capítulos e Estatísticas públicas agregadas. ⚠ Ouvir usa a voz do seu aparelho; MP3 só com TTS e chave sua.'
+ 'Fim do tour, porta de saída, placa de tour encerrado na parede: uma pessoa de terno e máscara chromakey verde entrega o livro traduzido, capa e tudo. É o corretor mais estranho de Moema. Cena ficcional gerada por IA, sem encontro histórico; ninguém aqui manda na sua língua. Aperte “Estou com sorte”: sai o livro para imprimir e enfrentar o colonialismo, o mangá, o comic ou a legenda, em PDF, DOCX, EPUB, MOBI, HTML, Markdown ou TXT, com audiolivro por capítulos e Estatísticas públicas agregadas. ⚠ Ouvir usa a voz do seu aparelho; MP3 só com TTS e chave sua.'
 ];
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 // Conteúdo do livro da pessoa não é interface: notranslate + translate=no
@@ -402,7 +402,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.74')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.75')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -440,7 +440,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.74').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.75').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -451,7 +451,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.74');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.75');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -2362,7 +2362,7 @@ applyLanguage(detectLanguage({search:location.search,
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(event.origin!==location.origin)return; // API só mesma origem
  if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)afterInteractionOrIdle(()=>{navigator.serviceWorker.register('sw.js?v=1.1.74',{updateViaCache:'none'}).then(reg=>{
+if('serviceWorker' in navigator)afterInteractionOrIdle(()=>{navigator.serviceWorker.register('sw.js?v=1.1.75',{updateViaCache:'none'}).then(reg=>{
  // Offline completo (todos os módulos e línguas) só em segundo plano
  // tardio: na abertura ele competia com a tela e com a tradução.
  setTimeout(()=>{const sw=reg.active||navigator.serviceWorker.controller;

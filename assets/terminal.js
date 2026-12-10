@@ -75,7 +75,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'resume-check': return `${t} ↩ ${en ? 'back to the tab' : 'voltou pra aba'}: ${d.seconds ?? '?'}s ${en ? 'hidden' : 'escondida'} · ${d.parts ?? 0} ${en ? 'call(s) in flight' : 'chamada(s) em voo'}${d.code ? ' · ' + cleanName(d.code) : ''}`;
     case 'last-breath': return `${t} 🫀 ${en ? 'last breath' : 'último suspiro'}: ${cleanName(d.step) || '?'} ${d.part ?? '?'}/${d.total ?? '?'}${d.heapMB != null ? ` · heap ${Math.round(d.heapMB)}MB` : ''} · ${cleanName(d.vis) || '?'}${d.ageSec != null ? ` · ${Math.round(d.ageSec)}s` : ''}`;
     case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
-    case 'folgado': return `${t} 🦥 ${en ? 'lazy-AI button' : 'botão do folgado'}: ${String(d.what || '').slice(0, 80)}`;
+    case 'folgado': return `${t} ${en ? 'AI setup' : 'montar com IA'}: ${String(d.what || '').slice(0, 80)}`;
     default: return `${t} ${kind}`;
   }
 }
@@ -604,7 +604,7 @@ export function mountFolgado({ say = () => {}, getLang = () => 'pt', addKeys = (
   let plan = null, busy = false;
   const render = () => {
     const lang = termLang(getLang()), en = lang === 'en';
-    btn.textContent = en ? '🦥 Lazy-AI button — your AI sets it up' : '🦥 Botão do folgado da IA — sua IA monta pra você';
+    btn.textContent = en ? 'Set up with your AI' : 'Montar com sua IA';
     intro.textContent = en
       ? 'Paste as many keys as you want (20+, NEC, IBM, unknown companies via gateway:URL|MODEL|KEY — no invented endpoints). Your AI, with your tokens, suggests texts/order/theme/glossary inside a safe template. No executable code from the AI, ever. You preview, apply, or undo.'
       : 'Cola quantas chaves quiser (20+, NEC, IBM, empresa desconhecida via gateway:URL|MODELO|CHAVE — sem inventar endpoint). Sua IA, com seus tokens, sugere textos/ordem/tema/glossário dentro de um molde seguro. Código executável da IA, nunca. Você vê a prévia, aplica ou desfaz.';

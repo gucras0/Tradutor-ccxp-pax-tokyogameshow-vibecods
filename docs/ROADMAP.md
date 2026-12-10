@@ -1,3 +1,6 @@
+## Versão 1.1.75 (09/12/2026) — Auditoria Frankenstein
+- [x] **1.1.75:** todo o GitHub inventariado (4 repos; notícia parada, repo antigo vazio), backup SHA-256, Sala labs48 + Tradutor recompilados limpos, piadinha/ISO 7000/unicode oculto caçados com arquivo:linha, prova separada em `docs/auditoria-frankenstein.md`. / Full-GitHub Frankenstein audit, proof split, Android/real-key still pending.
+
 ## Versão 1.1.74 (09/12/2026) — Qwen FIM-CURTO: IA Labs com limites da pessoa
 - [x] **1.1.74:** resposta curta da Qwen (inteira, FIM-CURTO; declarou não ter lido código nem medido) conferida contra a 1.1.73. Já existia: estimativa em contagem/tokens, confirmação, cancelar sem enviar, gate restrito, cache sem reenviar, paralelo com ordem. Entrou: preço só informado pela pessoa (sem preço inventado; saiu o fixo), páginas por lote com confirmação por lote, simultâneos 1–3 da pessoa, 429 adaptativo com Retry-After, Parar honesto com signal na extração, restrito visível e bloqueado. / User-entered price only, user batch/parallel limits, adaptive 429, honest Stop, restricted visible/blocked.
 - [ ] Campo Android + conta Google real: IA Labs com estimativa/lotes/Parar no aparelho — não validado sem reteste. / Field pending.

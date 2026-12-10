@@ -9,8 +9,10 @@ assert.equal(new Set(images.map(i=>readFileSync(new URL(`assets/${i}.svg`,root))
 const app=read('assets/app.js'),index=read('index.html'),stats=read('assets/estatisticas.js'),css=read('assets/app.css');
 for(const src of [app,stats]){assert.doesNotMatch(src,/homem-cabra|Homem Cabra/);assert.match(src,/gerada por IA|AI-generated|AI生成|generada por IA|נוצרה בבינה/)}assert.ok(index.includes('assistente&gt;'),'assistente é a tela principal');assert.ok(!index.includes('moema'),'visual novel fora da página principal');
 assert.match(css,/\.film-img\{/);assert.match(stats,/moema-estatisticas\.svg/);assert.match(app,/moema-1-chegada/);assert.match(app,/moema-5-saida/);assert.match(app,/máscara chromakey verde entrega/);assert.match(stats,/hall do elevador/);assert.match(app,/moema-4-quarto/);
-for(const name of ['Piaget','Vygotsky','Freud','Luria','Lenin','Stalin','Vladimir','Pablo Escobar','Kim Il-sung','Muse'])assert.match(app,new RegExp(name));
-assert.match(app,/sem glorificar crime/);assert.match(app,/na ficção da visual novel, até o FSB/);assert.doesNotMatch(app,/baseado/i);
+for(const name of ['Piaget','Vygotsky','Freud','Luria','Muse'])assert.match(app,new RegExp(name));
+// 1.1.75 Frankenstein: piadinha FSB/figuras fora da cena
+for(const name of ['Lenin','Stalin','Pablo Escobar','Kim Il-sung','FSB'])assert.doesNotMatch(app,new RegExp(name));
+assert.match(app,/Cena ficcional gerada por IA, sem encontro histórico/);assert.doesNotMatch(app,/baseado/i);
 assert.ok(Buffer.byteLength(index)<10600,'abertura enxuta com CSP e formulário');
 console.log('moema.test.mjs OK — 6 imagens, ficção creditada, abertura',Buffer.byteLength(index),'bytes');
 // Filme em loop: crossfade/Ken Burns, preload progressivo, pausa total.

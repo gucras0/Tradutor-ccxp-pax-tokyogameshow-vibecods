@@ -13,8 +13,8 @@ for (const k of ['nvapi-abcdef123456','gsk_abcdef123456','hf_abcdef123456',
   assert.ok(!sanitizeTicketText('erro com ' + k).includes('abcdef'), k + ' vazou');
 // SHA-256 sobrevive à re-sanitização da URL (hash público, não segredo)
 const sha = 'a'.repeat(64);
-const t = buildTicket({ version: '1.1.74', hashes: [sha],
-  lastBreath: { step: 'extract', idx: '6/287', heapMB: 120, vis: 'visible', ts: 1000, v: '1.1.74' },
+const t = buildTicket({ version: '1.1.75', hashes: [sha],
+  lastBreath: { step: 'extract', idx: '6/287', heapMB: 120, vis: 'visible', ts: 1000, v: '1.1.75' },
   now: 61000 });
 assert.ok(t.body.includes(sha), 'hash no corpo');
 assert.ok(decodeURIComponent(ticketIssueUrl(t, { previewed: true })).includes(sha), 'hash na URL');
