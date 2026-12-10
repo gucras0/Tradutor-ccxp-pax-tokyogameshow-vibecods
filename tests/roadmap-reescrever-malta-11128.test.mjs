@@ -1,4 +1,4 @@
-// 1.1.128: roadmap todo classificado, reescrita por módulos,
+// 1.1.129: roadmap todo classificado, reescrita por módulos,
 // classificador não diz limpo/scan antes do PDF existir.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

@@ -1,10 +1,11 @@
-# Matriz do roadmap — implementável × humano (1.1.128)
+# Matriz do roadmap — implementável × humano (1.1.129)
 
 Percentual antigo (~53%) era estimativa. Esta matriz separa fato de
 bloqueio; percentual medido só com peso/critério aprovados pelo autor.
 
 | Item | Estado | Evidência / bloqueio |
 |---|---|---|
+| Cópia sem traduzir não para o livro (ticket #47) | feito 1.1.129 | teste ticket47; reteste Android pendente |
 | Roadmap classificado + reescrita por módulos | feito 1.1.128 | docs/roadmap-decisao-11128.md; campo pendente |
 | Ucraniano/cirílico/₴ no fallback + Malta/GDPR | feito 1.1.127 | teste ucrania-tabela-malta-11127; reteste Android pendente |
 | Ticket minerável DIAG/symptomCode/pDist | feito 1.1.126 | teste ticket-diag-symptom-pdist-11126; reteste Android pendente |

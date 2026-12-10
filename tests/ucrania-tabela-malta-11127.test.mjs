@@ -1,4 +1,4 @@
-// 1.1.128: fallback do PDF não pode descartar a fonte Unicode pelo
+// 1.1.129: fallback do PDF não pode descartar a fonte Unicode pelo
 // NOME da língua. "ucraniano" não contém "ciríl": a remontagem
 // simples caía plain, unicodeFonts=null, e cirílico + ₴ viravam
 // ???? via safeText. A fonte já foi carregada porque o TEXTO precisa
@@ -82,7 +82,7 @@ assert.ok(/LGPD/.test(priv), 'LGPD continua declarada');
 
 // DIAG real não duplica nem finge: sem prova NO_PROOF, scan decide
 assert.equal(symptomCode({}), 'NO_PROOF');
-assert.ok(buildTicket({ version: '1.1.128' }).body.includes('code=NO_PROOF'));
+assert.ok(buildTicket({ version: '1.1.129' }).body.includes('code=NO_PROOF'));
 const api = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
 assert.ok(!api.includes("sym="), 'sem DIAG duplicado do patch externo');
 console.log('ucrania-tabela-malta-11127 ok');
