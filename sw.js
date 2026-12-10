@@ -20,7 +20,7 @@ const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
   v('assets/zip.js'), v('assets/exportar.js'), v('assets/audiolivro.js'),
   v('assets/concordancia.js'), v('assets/srd.js'), v('assets/qualidade.js'),
   v('assets/interop.js'), v('assets/guia.js'), v('assets/terminal.js'),
-  'assets/icon-192.png', 'assets/icon-512.png',
+  'assets/icon-192.svg', 'assets/icon-512.svg',
   'docs/termos-e-privacidade.md', 'docs/termos-e-privacidade.en.md',
   'docs/suporte-sla.md', 'docs/suporte-sla.en.md'];
 const CORE = CORE_ESSENTIAL;
@@ -30,7 +30,7 @@ const CORE = CORE_ESSENTIAL;
 const SHELL = [...CORE, 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'licenca.html', 'conformidade-agpl.html', 'contrato-ticket.html', v('assets/app.css'),
   ...MODULES.map(name => v(`assets/${name}.js`)),
   ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
-  'assets/icon-maskable-512.png', v('assets/logo-rubiks-cube-human-rights.svg'),
+  'assets/icon-maskable-512.svg', v('assets/logo-rubiks-cube-human-rights.svg'),
   'assets/moema-1-chegada.svg', 'assets/moema-2-sala.svg', 'assets/moema-3-cozinha.svg',
   'assets/moema-4-quarto.svg', 'assets/moema-5-saida.svg', 'assets/moema-estatisticas.svg'];
 const CDN_CORE = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.es.js', 'https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansArabic/NotoSansArabic-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansArabic/NotoSansArabic-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansThai/NotoSansThai-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansThai/NotoSansThai-Bold.ttf'];
