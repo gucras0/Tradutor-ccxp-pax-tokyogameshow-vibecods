@@ -1,3 +1,7 @@
+## Versão 1.1.77 (09/12/2026) — Claude FIM-CURTO3: traduzir rápido sem gastar à toa
+- [x] **1.1.77:** glossário presente longest-first, contexto só leitura em fronteira de frase, concorrência adaptativa desde 2, incerto em voo com aviso de cobrança, cópia do progresso, prévia mudado/visível/rAF, estimativa com overhead, TTFT no relatório final, persist() no início, batchJsonl fora das saídas, carga inicial medida local (303.909/97.995 B gzip), roteiro Android único não testado. / FIM-CURTO3 gaps closed; Android/real key pending.
+- [ ] Campo Android: executar `docs/medicao-android.md` no moto g15 com chave real — tabela nasce não testado. / Field pending.
+
 ## Versão 1.1.76 (09/12/2026) — Ticket #15: relato honesto
 - [x] **1.1.76:** ticket #15 — extração já era cache (869ms/287 págs); súmula só da sessão atual (era 23362s), parte guardada conta como pronta (era 0 com 44/75), etapa restaurada rotulada “Guardado (não está rodando)”. / Ticket #15 honest-report fix; Android retest pending.
 

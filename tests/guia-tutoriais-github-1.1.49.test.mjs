@@ -29,5 +29,5 @@ assert.ok(!guia.includes('logado no GitHub ✓'));
 assert.ok(buildTicket({githubUser:'gucras0'}).body.includes('GitHub: @gucras0'));
 assert.ok(!buildTicket({githubUser:'x; rm -rf'}).body.includes('rm -rf'));
 const index = fs.readFileSync(new URL('../index.html', import.meta.url),'utf8');
-assert.ok(Buffer.byteLength(index) < 10600); assert.ok(index.includes('v1.1.76'));
+assert.ok(Buffer.byteLength(index) < 10600); assert.ok(index.includes('v1.1.77'));
 console.log('guia-tutoriais-github-1.1.56 ok');

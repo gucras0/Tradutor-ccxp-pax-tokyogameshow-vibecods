@@ -3,7 +3,7 @@
 // que se repetem nos dois lados viram glossário — a tradução nova nasce
 // da tradução oficial que a pessoa já tem, sem inventar termo.
 // Tudo no aparelho; nada sai daqui além dos trechos para a IA da pessoa.
-import { segmentId, normalizeText } from './memoria.js?v=1.1.76';
+import { segmentId, normalizeText } from './memoria.js?v=1.1.77';
 
 const clean = s => String(s || '').replace(/\s+/g, ' ').trim();
 
@@ -112,11 +112,18 @@ export function pairCache(segments = []) {
 // Glossário relevante pro lote: só termo que aparece no texto do lote
 // (prompt menor, chave gasta menos). Glossário pequeno vai inteiro.
 export function relevantGlossary(glossary = [], texts = []) {
-  const list = glossary || [];
-  if (list.length <= 40) return list;
+  // 1.1.77 FIM-CURTO3: só termo presente no lote, mais longo
+  // primeiro; sem fallback com termo ausente gastando a chave.
   const hay = texts.join('\n').toLowerCase();
-  const hit = list.filter(t => t.original && hay.includes(String(t.original).toLowerCase()));
-  return hit.length ? hit : list.slice(0, 40);
+  const present = term => {
+    const t = String(term).toLowerCase();
+    if (/[^\p{L}\p{N} ]/u.test(t) || /[\u3040-\u30FF\u4E00-\u9FFF]/.test(t)) return hay.includes(t);
+    const esc = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?<![\\p{L}\\p{N}])${esc}(?:e?s)?(?![\\p{L}\\p{N}])`, 'u').test(hay);
+  };
+  return (glossary || []).filter(t => t.original && present(t.original))
+    .sort((a, b) => String(b.original).length - String(a.original).length ||
+      String(a.original).localeCompare(String(b.original)));
 }
 
 // Par manda: termo do par entra primeiro e deduplica o resto.

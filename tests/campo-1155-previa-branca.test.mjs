@@ -61,7 +61,7 @@ await bad.close();
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.match(basico, /pageWrap\.append\(canvas, region\); pageWrap\.hidden = true;/);
 assert.match(basico, /pageStatus\.id = 'previa-pagina-estado'/);
-assert.match(basico, /preview\.showWaiting\(\);\n\s+\{ const firstBook = files\.find/);
+assert.match(basico, /preview\.showWaiting\(\);[\s\S]{0,600}\{ const firstBook = files\.find/);
 assert.match(basico, /if \(firstBook\) preview\.setFile\(firstBook\);/);
 assert.match(basico, /else paintPage\(1\);/);
 assert.match(basico, /setPageState\('falhou', page, String\(e\?\.message \|\| e\)\.slice\(0, 140\)/);

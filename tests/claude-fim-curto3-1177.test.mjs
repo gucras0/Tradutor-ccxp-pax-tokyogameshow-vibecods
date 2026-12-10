@@ -1,0 +1,70 @@
+// 1.1.77 — Claude FIM-CURTO3 conferido contra a 1.1.76.
+// Já existia: sombra de contexto só leitura, glossário só do
+// trecho, QA pós-resposta, faixa de estimativa, AIMD por chave.
+// Lacunas: longest-first, relevantGlossary com fallback,
+// concorrência global alta, incerto em voo, backup, render
+// total, estimativa sem overhead, TTFT fora do relatório,
+// persist(), rAF, peso de carga, batchJsonl nas saídas.
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+const api = await import('../assets/api.js?v=1.1.77');
+const basico = await import('../assets/basico.js');
+const { relevantGlossary } = await import('../assets/pares.js');
+const src = f => readFileSync(f, 'utf8');
+
+// contexto overlap só leitura, corte em frase
+const parts = [{ source: 'Primeira frase longa aqui. Segunda frase também longa demais para caber inteira no limite pequeno.' },
+  { source: 'Atual.' }];
+const shadow = api.shadowContext(parts, 1, 60);
+assert.ok(!shadow.startsWith('rase'), 'não começa no meio da frase: ' + shadow);
+const prompt = api.buildPrompt({ source: 'Wild Die e Die', start: 1, end: 1 },
+  [{ original: 'Die', translation: 'Dado' }, { original: 'Wild Die', translation: 'Dado Selvagem' },
+   { original: 'Ausente', translation: 'Nunca' }], { shadowContext: shadow });
+assert.ok(prompt.indexOf('Wild Die =') < prompt.indexOf('- Die ='), 'mais longo primeiro');
+assert.ok(!prompt.includes('Ausente'), 'só termo presente');
+assert.match(prompt, /Contexto anterior \(só leitura, NÃO traduza/);
+assert.deepEqual(api.glossaryTermsPresent('Wild Dies', [{ original: 'Wild Die', translation: 'x' }]).length, 1, 'plural conta');
+// QA pós-check com plural no original
+const qa = api.qaTranslation({ source: '<!-- página 1 --> Wild Dies', translation: '<!-- página 1 --> dados', start: 1, end: 1 },
+  [{ original: 'Wild Die', translation: 'Dado Selvagem' }]);
+assert.ok(qa.issues.some(i => /Termo obrigatório/.test(i)), 'QA cobra termo');
+// relevantGlossary sem fallback
+assert.deepEqual(relevantGlossary([{ original: 'A' }, { original: 'Long Term' }], ['long term here']).map(t => t.original), ['Long Term']);
+assert.deepEqual(relevantGlossary([{ original: 'A' }], ['nada']), [], 'sem termo ausente de fallback');
+// adaptativo começa baixo
+assert.equal(api.enterprisePlan({}).aimdStart, 2);
+assert.equal(api.enterprisePlan({ enterprise: true }).aimdStart, 2);
+const apiSrc = src('assets/api.js');
+assert.match(apiSrc, /adaptiveLimit = Math\.max\(1, Math\.min\(concurrency, plan\.aimdStart/);
+assert.match(apiSrc, /gateAcquire/);
+// TTFT resumo + relatório
+assert.deepEqual(api.ttftSummary([300, 100, 200]), { n: 3, minMs: 100, maxMs: 300, medianMs: 200, meanMs: 200 });
+assert.equal(api.ttftSummary([]).n, 0);
+assert.match(api.expertReport({ metricas: { ttft: api.ttftSummary([100, 300]) } }), /TTFT.*mediana 200 ms/);
+assert.match(basico.metricsPanelText({ attempted: 2, firstPassOk: 2, firstPassRate: 100, repairCalls: 0, wallMs: 1000, ttft: api.ttftSummary([100]) }), /TTFT mediana 100ms/);
+// incerto + backup sem chave
+const unc = basico.collectCheckpointUncertain([['partes:job', { jobKey: 'job', parts: ['pronta', ''], uncertain: [1, 2, 2] }]]);
+assert.deepEqual(unc.get('job'), [2], 'pronta sai do incerto');
+const backup = basico.progressBackup({ parts: { job: ['x'] }, uncertain: { job: [2] }, glossary: [], fileNames: ['a.pdf'] });
+assert.equal(backup.tipo, 'tradutor-progresso');
+assert.ok(!JSON.stringify(backup).match(/apiKey|chave.*sk-/i), 'backup sem chave');
+// estimativa faixa com overhead
+const est = basico.estimateTokens(16000, 1, { glossaryTerms: 10 });
+assert.ok(est.total[1] > est.total[0] && est.overhead[1] > est.overhead[0], 'faixa com overhead');
+assert.match(basico.estimateLines([{ name: 'a.pdf', chars: 16000 }], 1).join('\n'), /Faixa de planejamento/);
+// fiação UI
+const b = src('assets/basico.js'), idx = src('index.html');
+assert.match(b, /navigator\.storage\?\.persist/);
+assert.match(b, /paintTimer = requestAnimationFrame/);
+assert.match(b, /paneDom/); assert.match(b, /frameVisible/);
+assert.ok(!b.includes('batchOut'), 'batchJsonl fora das saídas');
+assert.match(idx, /baixar-guardado/);
+assert.match(b, /podem já ter sido cobradas/);
+// peso de carga inicial medido (estático: index+basico+providers+terminal)
+const load = ['index.html', 'assets/basico.js', 'assets/providers.js', 'assets/terminal.js'];
+const raw = load.reduce((n, f) => n + statSync(f).size, 0);
+const gz = load.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
+assert.ok(raw < 320000, 'carga inicial bruta ' + raw);
+assert.ok(gz < 110000, 'carga inicial gzip ' + gz);
+console.log(`FIM-CURTO3 1.1.77 ok · carga inicial ${raw} B bruto / ${gz} B gzip (local, não Android)`);

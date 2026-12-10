@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.76';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.76';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.76';
-import { exportDocument } from './exportar.js?v=1.1.76';
-import { splitChapters } from './audiolivro.js?v=1.1.76';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.76';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.77';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.77';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.77';
+import { exportDocument } from './exportar.js?v=1.1.77';
+import { splitChapters } from './audiolivro.js?v=1.1.77';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.77';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.76';
-import { srdSearchLinks } from './srd.js?v=1.1.76';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.76';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.77';
+import { srdSearchLinks } from './srd.js?v=1.1.77';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.77';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -444,13 +444,13 @@ export function aimdOnSuccess(limit, cap = 4) {
 }
 // Enterprise/PTU (opt-in declarado): quem tem vazão reservada
 // (PTU, tier corporativo) não precisa do teto de varejo — teto 16
-// em paralelo, AIMD começa em 4 e sobe até 16, 429 continua
+// em paralelo, AIMD começa em 2 (baixo, FIM-CURTO3) e sobe até 16, 429 continua
 // cortando pela metade. Sem ligar, teto 4 de sempre. Vazão real
 // é a da conta da pessoa: o site não promete número nenhum.
 export function enterprisePlan({ enterprise = false, keys = 1, concurrency } = {}) {
   const req = Math.floor(Number(concurrency)) || 0;
   if (!enterprise) return { cap: 4, concurrency: Math.max(1, Math.min(4, req || Math.max(4, keys))), aimdCap: 4, aimdStart: 2 };
-  return { cap: 16, concurrency: Math.min(16, Math.max(req, Math.min(16, Math.max(8, keys * 4)))), aimdCap: 16, aimdStart: 4 };
+  return { cap: 16, concurrency: Math.min(16, Math.max(req, Math.min(16, Math.max(8, keys * 4)))), aimdCap: 16, aimdStart: 2 };
 }
 // Lote assíncrono (Batch API): partes que faltam viram JSONL no
 // formato de lote compatível com OpenAI (custom_id parte-N), pra
@@ -486,7 +486,13 @@ export function shadowContext(parts = [], index = 0, maxChars = 700) {
   if (!prev) return '';
   const paras = prev.split(/\n{2,}/).filter(Boolean);
   let tail = paras.slice(-2).join('\n\n');
-  if (tail.length > maxChars) tail = tail.slice(-maxChars);
+  if (tail.length > maxChars) {
+    // Corte em fronteira de frase/parágrafo: contexto só de
+    // leitura não começa no meio de uma frase (FIM-CURTO3).
+    tail = tail.slice(-maxChars);
+    const cut = Math.max(tail.search(/\n{2,}/), ...[...tail.matchAll(/[.!?…]["'”)]?\s+/g)].map(m => m.index + m[0].length - 1));
+    if (cut > 0 && cut < tail.length - 40) tail = tail.slice(cut + 1).trimStart();
+  }
   return tail;
 }
 // Fila de prioridade: parte em foco (a que a pessoa está vendo/
@@ -710,6 +716,7 @@ export function expertReport(audit = {}) {
     '## Métricas medidas nesta rodada',
     `- Partes: ${m.parts ?? '?'} · chamadas agora: ${m.attempted ?? '?'} · aprovadas de primeira: ${m.firstPassRate ?? '?'}% · reparos: ${m.repairCalls ?? '?'}`,
     `- Tempo de parede: ${m.wallMs ?? '?'} ms · parte crítica/narrativa: ${m.criticalParts ?? '?'}/${m.narrativeParts ?? '?'}`,
+    `- TTFT (1º token, só streaming): ${m.ttft?.n ? `n=${m.ttft.n} · mediana ${m.ttft.medianMs} ms · mín ${m.ttft.minMs} ms · máx ${m.ttft.maxMs} ms · média ${m.ttft.meanMs} ms` : 'sem amostra (sem streaming nesta rodada)'}`, 
     `- Termos de glossário: ${audit.termosGlossario ?? '?'} · notas [N. do T.]: ${(meta.notas || []).length} · falhas: ${(audit.falhas || []).length}`,
     `- Problemas de QA restantes: ${(audit.juramentadoDetalhe?.problemasQa || []).length}` +
       ((audit.juramentadoDetalhe?.problemasQa || []).length ? ` — ${(audit.juramentadoDetalhe.problemasQa).slice(0, 20).join(' · ')}` : ' (nenhum detectado pelo QA determinístico; não prova acerto)'),
@@ -739,6 +746,17 @@ export function pivotPlan(source='',target=''){
   note:pivot?`Pivotamento ${src||'?'}→eng→${tgt}: etapa mental numa chamada só, custo 1×, só com opt-in.`
     :'Sem pivotamento: direto, custo 1×.'};}
 export const cleanPromptField = v => String(v ?? '').replace(/<<<\/?(FONTE|TRADUCAO|CONTEXTO)>>>/g, '‹$1›').replace(/\s+/g, ' ').trim().slice(0, 200);
+export function glossaryTermsPresent(source = '', glossary = []) {
+  // 1.1.77 FIM-CURTO3: só termo presente; mais longo primeiro
+  // (termo longo manda sobre o curto contido nele), desempate
+  // alfabético p/ prompt determinístico/cache de prefixo.
+  return normalizeGlossary(glossary).filter(term =>
+    containsTerm(source, term.original) ||
+    containsTerm(source, term.original + 's') ||
+    containsTerm(source, term.original + 'es'))
+    .sort((a, b) => b.original.length - a.original.length ||
+      (a.original < b.original ? -1 : a.original > b.original ? 1 : 0));
+}
 export function buildPrompt(part, glossary = [], options = {}) {
   // Só termo presente no trecho vai no prompt (filtro, como no
   // mangá): glossário inteiro em toda parte gastava a chave à toa.
@@ -747,16 +765,12 @@ export function buildPrompt(part, glossary = [], options = {}) {
   const targetLanguage = options.targetLanguage || 'português brasileiro';
   const userTerms = normalizeGlossary(glossary);
   const userOriginals = new Set(userTerms.map(t => t.original.toLowerCase()));
-  const terms = [...userTerms.filter(term =>
-    containsTerm(source, term.original) ||
-    containsTerm(source, term.original + 's') ||
-    containsTerm(source, term.original + 'es')),
+  const terms = [...glossaryTermsPresent(source, userTerms),
     // Referência incorporada só onde o usuário/carga não falou.
     ...ukrainianLaborTerms(source, targetLanguage)
       .filter(term => !userOriginals.has(term.original.toLowerCase()))]
-    // Ordem determinística: mesmo conjunto de termos = mesmo texto,
-    // glossário reordenado não quebra o cache de prefixo à toa.
-    .sort((a, b) => a.original < b.original ? -1 : a.original > b.original ? 1 : 0);
+    .sort((a, b) => b.original.length - a.original.length ||
+      (a.original < b.original ? -1 : a.original > b.original ? 1 : 0));
   const glossaryText = terms.map(term => (term.translation
     ? `- ${cleanPromptField(term.original)} = ${cleanPromptField(term.translation)}`
     : `- ${cleanPromptField(term.original)} = (sem equivalente na carga; definição da carga: “${cleanPromptField(term.definition)}”) — não invente tradução consagrada; na 1ª vez, nota [N. do T.: explicação curta a partir da definição], depois só o termo original`) +
@@ -887,7 +901,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
     const used = containsTerm(translation, term.translation) ||
       containsTerm(translation, term.translation + 's') ||
       containsTerm(translation, term.translation + 'es');
-    if (containsTerm(source, term.original) && !used) {
+    if ((containsTerm(source, term.original) || containsTerm(source, term.original + 's') || containsTerm(source, term.original + 'es')) && !used) {
       const fuzzy = fuzzyTermVariant(translation, term.translation);
       issues.push(fuzzy
         ? `Termo quase certo (fuzzy): “${fuzzy.variant}” — use ${term.translation} (${term.original}).`
@@ -2712,6 +2726,14 @@ export function entryDestination(entry = {}) {
   if (cfg.api === 'gemini' || cfg.api === 'anthropic' || cfg.api === 'watsonx') return 'network';
   return egressDestination(entry.endpoint || cfg.endpoint || '');
 }
+export function ttftSummary(samples = []) {
+  const xs = samples.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!xs.length) return { n: 0, minMs: null, medianMs: null, maxMs: null, meanMs: null };
+  const mid = Math.floor(xs.length / 2);
+  return { n: xs.length, minMs: xs[0], maxMs: xs[xs.length - 1],
+    medianMs: xs.length % 2 ? xs[mid] : Math.round((xs[mid - 1] + xs[mid]) / 2),
+    meanMs: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) };
+}
 export async function automateTranslation(project, options = {}) {
   if (options.targetLanguage) project.targetLanguage = options.targetLanguage;
   if (options.restricted != null) project.restricted = !!options.restricted;
@@ -2766,6 +2788,10 @@ export async function automateTranslation(project, options = {}) {
     options.sworn ? 'jur' : '', options.pivot ? 'pivo' : '', options.consensus ? 'cons' : '',
     options.enterprise ? 'ent' : '', glossHash.toString(36)].join('|');
   const startedAt = Date.now();
+  const ttftSamples = []; // 1.1.77: TTFT agregado p/ relatório final
+  const recordApiEvent = e => {
+    if (e?.kind === 'api-ttft' && Number.isFinite(e.ms)) ttftSamples.push(e.ms);
+    options.onApiEvent?.(e); };
   const candidates = candidateTerms(project.pages?.length ? project.pages : parts.map(p => p.source), project.glossary || []);
   const noteTerms = new Set(parts.flatMap(p => noteTermsFromTranslation(p.translation || '')));
   let firstPassOk = 0, attempted = 0;
@@ -2777,6 +2803,23 @@ export async function automateTranslation(project, options = {}) {
   // prefere chave sem falha, fácil prefere a mais rápida. Sem
   // hedged request por padrão: duplicar chamada dobra custo.
   const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false, aimd: plan.aimdStart }));
+  // 1.1.77 FIM-CURTO3: concorrência global adaptativa começa
+  // baixa (aimdStart=2), sobe devagar no sucesso e cai pela
+  // metade no 429 — workers extras esperam no portão em vez de
+  // disparar 4/16 chamadas de uma vez numa chave gratuita.
+  let adaptiveLimit = Math.max(1, Math.min(concurrency, plan.aimdStart || 2));
+  let activeParts = 0; const gateWaiters = [];
+  const gateWake = () => { while (gateWaiters.length && activeParts < Math.max(1, Math.floor(adaptiveLimit))) gateWaiters.shift()(); };
+  const gateAcquire = async () => {
+    while (activeParts >= Math.max(1, Math.floor(adaptiveLimit))) {
+      if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+      await Promise.race([new Promise(r => gateWaiters.push(r)), new Promise(r => setTimeout(r, 250))]);
+    }
+    activeParts++;
+  };
+  const gateRelease = ok => { activeParts = Math.max(0, activeParts - 1);
+    if (ok) adaptiveLimit = aimdOnSuccess(adaptiveLimit, concurrency);
+    gateWake(); };
   let criticalParts = 0, narrativeParts = 0, hedges = 0, consensusReport = null;
   const hardPart = src => isCriticalPart(src, project.glossary || []);
   const checkoutKeyIdx = idx => { keyStats[idx].inflight++;
@@ -2799,9 +2842,11 @@ export async function automateTranslation(project, options = {}) {
   };
   const worker = async (workerId = 0) => {
     while (!options.signal?.aborted && cursor < pending.length) { // parte que falha não trava o resto do livro
+      try { await gateAcquire(); } catch { break; }
+      if (options.signal?.aborted || cursor >= pending.length) { gateRelease(false); break; }
       const index = pending[cursor++];
       const part = parts[index];
-      let lease = null;
+      let lease = null, gateHeld = true;
       try {
         const critical0 = hardPart(part.source);
         lease = checkoutKey(critical0, scheduler.weights.get(index) || 0);
@@ -2820,11 +2865,11 @@ export async function automateTranslation(project, options = {}) {
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, project.glossary || [], { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await translateWithProvider({ ...providerCallOptions({ ...options,
-              onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }),
+              onApiEvent: e => recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }),
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
-                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
+                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
               start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
               targetLanguage: options.targetLanguage || '',
               provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
@@ -2855,7 +2900,7 @@ export async function automateTranslation(project, options = {}) {
             const others=keyPool.map((e,i)=>({...e,poolIndex:i})).filter((_,i)=>i!==lease?.idx).slice(0,2);
             const settled=await Promise.allSettled([p,...others.map(e=>
               translateWithProvider(providerCallOptions(options,e,
-                buildPrompt(part,project.glossary||[],{...options,noteTerms:[...noteTerms],candidateTerms:candidates}))))]);
+                buildPrompt(part,project.glossary||[],{...options,shadowContext:shadowContext(parts,index),noteTerms:[...noteTerms],candidateTerms:candidates}))))]);
             const ok=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
             if(!ok.length)throw settled[0].reason;
             const insp=consensusInspector(ok); translation=insp.text; consensusReport={part:index+1,chosenIndex:insp.chosenIndex,candidates:insp.candidates}; hedges+=ok.length-1;
@@ -2870,7 +2915,7 @@ export async function automateTranslation(project, options = {}) {
               const second = new Promise((resolve, reject) => {
                 timer = setTimeout(() => { fired = true; hedges++;
                   translateWithProvider(providerCallOptions(options, reserve.entry,
-                    buildPrompt(part, project.glossary || [], { ...options, noteTerms: [...noteTerms], candidateTerms: candidates })))
+                    buildPrompt(part, project.glossary || [], { ...options, shadowContext: shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates })))
                     .then(resolve, reject); }, delay); });
               second.catch(() => {});
               try { translation = await Promise.race([p, second]); }
@@ -2892,8 +2937,11 @@ export async function automateTranslation(project, options = {}) {
           translation: String(translation || '').slice(-2000), targetLanguage: options.targetLanguage || '',
           provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
           poolIndex: ownKey?.poolIndex ?? null }); // sem streaming, prévia mostra na chegada (honesto)
-        } finally { if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, plan.aimdCap); } }
+        } finally { gateHeld = false; gateRelease(!!results[index]); if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, plan.aimdCap); } }
       } catch (error) {
+        if (gateHeld) { gateHeld = false;
+          if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
+          gateRelease(false); }
         const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) st.aimd = aimdOnRateLimit(st.aimd); st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else failures.push({ part: index + 1, error });
@@ -2915,8 +2963,9 @@ export async function automateTranslation(project, options = {}) {
     repairCalls: loop.aiCalls || 0,
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
+    ttft: ttftSummary(ttftSamples),
     candidateTerms: candidates, noteTerms: [...noteTerms],
-    criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, consensus: consensusReport,
+    criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, adaptiveStart: plan.aimdStart, adaptiveFinal: Math.round(adaptiveLimit * 100) / 100, consensus: consensusReport,
     keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,model:keyPool[i]?.model||AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel||'',role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   project.metrics = metrics;
   return { results, loop, metrics, automation: automateProject(project) };
@@ -3409,7 +3458,7 @@ export function installPostMessageApi({ targetOrigin = '*' } = {}) {
 if (typeof window !== 'undefined') {
   window.TradutorLivrosRPG = {
     API_NAME, API_VERSION, parseGlossary, normalizeGlossary, makeParts,
-    buildPrompt, batchJsonl, parseBatchResults, enterprisePlan, consensusInspector, expertReport, mqmClassify, MQM_CATEGORIES, AUDITOR_CHECKLIST, auditorChecklistState, candidateTerms, noteTermsFromTranslation, qaTranslation, createProject, setTranslation,
+    buildPrompt, glossaryTermsPresent, shadowContext, ttftSummary, batchJsonl, parseBatchResults, enterprisePlan, consensusInspector, expertReport, mqmClassify, MQM_CATEGORIES, AUDITOR_CHECKLIST, auditorChecklistState, candidateTerms, noteTermsFromTranslation, qaTranslation, createProject, setTranslation,
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,

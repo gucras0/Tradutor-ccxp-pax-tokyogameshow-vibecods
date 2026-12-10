@@ -13,25 +13,25 @@
 <div id="fundo-cd"></div>
 <main>
 <h1>tradutor@livros-rpg:~$ ./traduzir</h1>
-<section class="bolha">
-<p class="quem">assistente&gt;</p>
+<section class=bolha>
+<p class=quem>assistente&gt;</p>
 <p id="assistente" aria-live="polite">Traduzo em 1 clique: livro, mangá, legenda, texto (até 100 MB/arquivo). Solta 👇</p>
-<label class="file" for="livro"><span id="livro-nome">Adicionar o arquivo</span><input id="livro" type="file" accept=".pdf,.cbz,.zip,.png,.jpg,.jpeg,.webp,.srt,.vtt,.ass,.txt,.md" multiple></label>
+<label class=file for="livro"><span id="livro-nome">Adicionar o arquivo</span><input id="livro" type="file" accept=".pdf,.cbz,.zip,.png,.jpg,.jpeg,.webp,.srt,.vtt,.ass,.txt,.md" multiple></label>
 <div id="livro-lista"></div>
 </section>
-<section class="bolha" id="carga-bloco"><details><summary>Referência (termos)</summary>
-<label class="file" for="carga"><span id="carga-nome">Adicionar referência</span><input id="carga" type="file" accept=".pdf,.txt,.md,.csv,.tsv,.tmx,.tbx,.xlf,.xliff" multiple></label>
+<section class=bolha id="carga-bloco"><details><summary>Referência (termos)</summary>
+<label class=file for="carga"><span id="carga-nome">Adicionar referência</span><input id="carga" type="file" accept=".pdf,.txt,.md,.csv,.tsv,.tmx,.tbx,.xlf,.xliff" multiple></label>
 <div id="carga-lista"></div></details>
 </section>
-<section class="bolha">
-<p>🔑 <b>Chave de IA</b> <span id="chave-conta" class="nota"></span> — sem chave? AI Studio grátis.</p>
+<section class=bolha>
+<p>🔑 <b>Chave de IA</b> <span id="chave-conta" class=nota></span> — sem chave? AI Studio grátis.</p>
 <div class="linha-chave"><input id="chave" type="password" autocomplete="off" placeholder="Cole a chave" aria-label="Sua chave de IA"><button id="mais-chave">+ outra chave</button></div>
 <p id="chave-empresa" class="chave-empresa nota"></p>
 <div id="chaves-lista" hidden></div>
-<details><summary>Chave: opções</summary><p class="nota">qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora</p><div style="display:flex;gap:10px;flex-wrap:wrap"><label class="check"><input id="salvar-chaves" type="checkbox" checked> Salvar as chaves neste aparelho</label><button id="apagar-chaves" class="mini" hidden>Apagar chaves salvas</button><label class="check"><input id="rapido" type="checkbox"> Modelo rápido</label></div>
-<p class="nota">Quem abrir este navegador pode usar a chave salva.</p></details>
+<details><summary>Chave: opções</summary><p class=nota>qwen:/tencent:/huawei:/oracle:/bedrock:CHAVE, azure:RECURSO/DEPLOY:CHAVE, vertex:PROJ/LOCAL:TOKEN, nec:ENDPOINT|CHAVE (cotomi) · Cisco fora</p><div style="display:flex;gap:10px;flex-wrap:wrap"><label class=check><input id="salvar-chaves" type="checkbox" checked> Salvar as chaves neste aparelho</label><button id="apagar-chaves" class=mini hidden>Apagar chaves salvas</button><label class=check><input id="rapido" type="checkbox"> Modelo rápido</label></div>
+<p class=nota>Quem abrir este navegador pode usar a chave salva.</p></details>
 </section>
-<section class="bolha">
+<section class=bolha>
 <p>Língua</p>
 <select id="lingua" aria-label="Traduzir para">
 <option value="português brasileiro" selected>Português brasileiro</option>
@@ -49,22 +49,22 @@
 <option value="árabe">العربية</option>
 <option value="tupi">Tupi</option>
 </select>
-<label class="check"><input id="juramentado" type="checkbox"> Tradução juramentada (termo exato)</label>
-<details><summary>O que é tradução juramentada?</summary><p class="nota">Nada omitir/inventar; glossário manda; sem equivalente, [N. do T.]. Fé pública é do tradutor juramentado (TPIC) — este site não promete isso.</p></details>
-<details id="avancado"><summary>Avançado</summary><label class="check"><input id="diplomatico" type="checkbox"> Espelho ONU (original|tradução)</label>
-<label class="check"><input id="ocr-local" type="checkbox"> OCR local</label>
-<label class="check"><input id="estacao-espacial" type="checkbox"> Estação Espacial (sem rede)</label>
-<label class="check"><input id="consenso" type="checkbox"> Consenso medoide (até 3× nas críticas)</label>
-<label class="check"><input id="pivo" type="checkbox"> Pivotamento ISO 639-3 via inglês</label>
-<label class="check"><input id="enterprise" type="checkbox"> Enterprise/PTU (até 16; a vazão é a da sua conta)</label>
+<label class=check><input id="juramentado" type="checkbox"> Tradução juramentada (termo exato)</label>
+<details><summary>O que é tradução juramentada?</summary><p class=nota>Nada omitir/inventar; glossário manda; sem equivalente, [N. do T.]. Fé pública é do tradutor juramentado (TPIC) — este site não promete isso.</p></details>
+<details id="avancado"><summary>Avançado</summary><label class=check><input id="diplomatico" type="checkbox"> Espelho ONU (original|tradução)</label>
+<label class=check><input id="ocr-local" type="checkbox"> OCR local</label>
+<label class=check><input id="estacao-espacial" type="checkbox"> Estação Espacial (sem rede)</label>
+<label class=check><input id="consenso" type="checkbox"> Consenso medoide (até 3× nas críticas)</label>
+<label class=check><input id="pivo" type="checkbox"> Pivotamento ISO 639-3 via inglês</label>
+<label class=check><input id="enterprise" type="checkbox"> Enterprise/PTU (até 16; a vazão é a da sua conta)</label>
 <label class=nota>Página primeiro <input id=pagina-foco type=number min=1 style=width:70px></label>
 <details id=p2p-bloco><summary>P2P (glossário)</summary><div id=p2p-ui></div></details>
 <input id="lingua-livre" type=search placeholder=ISO:ukr,tlh aria-label="ISO 639-3">
-<label class="check"><input id="varias" type="checkbox"> Várias línguas — são 386</label>
+<label class=check><input id="varias" type="checkbox"> Várias línguas — são 386</label>
 <div id="multi" hidden>
-<p class="nota">386×.</p>
+<p class=nota>386×.</p>
 <input id="busca-lingua" type="search" placeholder="Buscar língua…" aria-label="Buscar língua">
-<div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class="mini">Todas (386)</button><button id="marcar-nenhuma" class="mini">Nenhuma</button></div>
+<div class="linha-chave" style="margin-top:8px"><button id="marcar-todas" class=mini>Todas (386)</button><button id="marcar-nenhuma" class=mini>Nenhuma</button></div>
 <div id="multi-lista"></div>
 </div>
 </details><p id="estimativa" style="font-weight:700;margin:8px 0 0">Sai PDF+EPUB+MOBI (Kindle novo: EPUB).</p>
@@ -72,8 +72,8 @@
 </section>
 <button id="retomar" hidden>▶ Retomar a tradução</button>
 <button id="traduzir">Traduzir</button>
-<section class="bolha" id="progresso" aria-live="polite">
-<p class="quem">progresso</p>
+<section class=bolha id="progresso" aria-live="polite">
+<p class=quem>progresso</p>
 <p id="etapa"></p>
 <p id="detalhe"></p>
 <progress id="barra" max="100" value="0"></progress>
@@ -82,9 +82,9 @@
 <a id="baixar" download="livro-traduzido.pdf">⬇ Baixar traduzido</a>
 <div id="saidas"></div>
 <details class=bolha id=espelho-view hidden><summary>Original | tradução</summary><div id=split-view class=notranslate translate=no></div></details>
-<section class="bolha" id="guardado" hidden>
-<p id="guardado-texto"></p>
-<button id="apagar-guardado" class="mini">Apagar o guardado</button>
+<section class=bolha id=guardado hidden>
+<p id=guardado-texto></p>
+<button id=baixar-guardado class=mini>Cópia do progresso</button> <button id=apagar-guardado class=mini>Apagar guardado</button>
 </section>
 <p id="erro" role="alert"></p>
 <details>
@@ -92,10 +92,10 @@
 <p>F5/fechar não perde. Sai só o texto, pra IA da sua chave.</p>
 </details>
 <footer>
-<select id="idioma-ui" aria-label="Idioma" class="mini"></select>·v1.1.76·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Exp.</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar</a>·<a href="docs/termos-e-privacidade.md">Termos</a>·<a href="docs/suporte-sla.md">Suporte</a>·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main">Fonte AGPL</a>·<a href="agpl.html">Licença</a>·<button id="musica" class="mini">🎵música</button>
+<select id="idioma-ui" aria-label="Idioma" class=mini></select>·v1.1.77·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental">Exp.</a>·<a href="https://gucras0.github.io/sala-de-agentes/">Sala</a>·<a href="https://www.patreon.com/c/rubikscubehumanrights">Patreon</a>·<a href="validar.html">Validar</a>·<a href="docs/termos-e-privacidade.md">Termos</a>·<a href="docs/suporte-sla.md">Suporte</a>·<a href="https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main">Fonte AGPL</a>·<a href="agpl.html">Licença</a>·<button id="musica" class=mini>🎵música</button>
 </footer>
 </main>
-<noscript><p>Precisa de JavaScript ligado.</p></noscript>
-<script type="module">import('./assets/basico.js?v=1.1.76').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
+<noscript><p>Precisa de JavaScript.</p></noscript>
+<script type="module">import('./assets/basico.js?v=1.1.77').catch(e=>{const x=document.getElementById('erro');x.className='on';x.textContent='Não carregou o tradutor: '+(e?.message||e)+'. Recarregue a página.'})</script>
 </body>
 </html>
