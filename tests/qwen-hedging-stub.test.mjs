@@ -6,7 +6,7 @@ async function run(extra) {
   let calls = 0;
   const fetchImpl = async (url, init) => { calls++;
     const slow = String(url).includes('generativelanguage');
-    await new Promise(r => setTimeout(r, extra.hedge ? 40 : (slow ? 40 : 1))); // 1.1.70: reserva cancelada se primária vence antes do delay; p/ hedge sair, primária precisa estar lenta de verdade
+    await new Promise(r => setTimeout(r, extra.hedge ? 40 : (slow ? 40 : 1))); // 1.1.71: reserva cancelada se primária vence antes do delay; p/ hedge sair, primária precisa estar lenta de verdade
     const body = JSON.parse(init.body);
     const text = body.contents?.[0]?.parts?.[0]?.text || body.messages?.[0]?.content || '';
     const n = text.match(/Pagina (\d+)/)[1];

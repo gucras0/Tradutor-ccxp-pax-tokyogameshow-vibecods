@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.70';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.70';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.70';
-import { exportDocument } from './exportar.js?v=1.1.70';
-import { splitChapters } from './audiolivro.js?v=1.1.70';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.70';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.71';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.71';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.71';
+import { exportDocument } from './exportar.js?v=1.1.71';
+import { splitChapters } from './audiolivro.js?v=1.1.71';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.71';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.70';
-import { srdSearchLinks } from './srd.js?v=1.1.70';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.70';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.71';
+import { srdSearchLinks } from './srd.js?v=1.1.71';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.71';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1017,7 +1017,7 @@ export function translatorNotes(project = {}) {
   return notes;
 }
 
-export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, onPage, collectPages = true, signal, pageNumbers = null } = {}) {
+export async function extractPdfDocument(input, { textOnly = false, maxArtBytes = 24_000_000, onProgress, onPage, collectPages = true, signal, pageNumbers = null, concurrency = 0 } = {}) {
   // 1.1.57 (IA convidada): tempo por sub-etapa medido, não estimado —
   // abrir / texto / layout / arte+fontes vão pro log e pro ticket.
   const t0 = performance.now(), timings = { openMs: 0, textMs: 0, layoutMs: 0, artMs: 0, totalMs: 0, pages: 0 };
@@ -1055,6 +1055,38 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   const countedArt = new Set(); // bytes já no orçamento, documento inteiro (Q-011)
   try {
   const wanted = pageNumbers?.length ? [...new Set(pageNumbers.filter(n=>n>=1&&n<=pdf.numPages))].sort((a,b)=>a-b) : null;
+  if (textOnly) { // 1.1.71 ticket #13: referência só precisa de termos.
+    // Sem arte/fontes/operadores/anotações/layout de colunas; páginas em
+    // paralelo limitado, entrega em ordem, Parar cancela na hora.
+    const nums = wanted || Array.from({length:pdf.numPages},(_,i)=>i+1);
+    const results = new Map(), pos = new Map(nums.map((n,i)=>[n,i])); let cursor = 0, deliver = 0, stopped = false;
+    const abortErr = () => providerError('Chamada cancelada.', { code: 'aborted' });
+    const raceAbort = promise => !signal ? promise : Promise.race([promise,
+      new Promise((_, reject) => { if (signal.aborted) reject(abortErr());
+        else signal.addEventListener('abort', () => reject(abortErr()), { once: true }); })]);
+    const flush = () => { while (!stopped && results.has(deliver)) {
+      const r = results.get(deliver++); pages.push(collectPages ? r.text : '');
+      pageSizes.push(r.size); timings.pages = pages.length;
+      if (onPage?.(r.text, r.number, pdf.numPages) === false) { stopped = true; break; }
+      onProgress?.({ page: r.number, done: pages.length, total: pdf.numPages, totalWanted: nums.length,
+        timings: { ...timings, totalMs: performance.now() - t0 } }); } };
+    const worker = async () => { while (!stopped && cursor < nums.length) {
+      if (signal?.aborted) throw abortErr();
+      const number = nums[cursor++], tp = performance.now();
+      const page = await raceAbort(pdf.getPage(number));
+      try { const viewport = page.getViewport({ scale: 1 });
+        const tc = await raceAbort(page.getTextContent());
+        timings.textMs += performance.now() - tp;
+        const text = (tc.items || []).map(it => String(it.str || '') + (it.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+\n/g, '\n').trim();
+        results.set(pos.get(number), { number, text, size: { width: viewport.width, height: viewport.height } });
+      } finally { page.cleanup(); }
+      flush(); } };
+    const lanes = Math.max(1, Math.min(4, concurrency || 4, nums.length || 1));
+    await Promise.all(Array.from({ length: lanes }, worker));
+    timings.totalMs = performance.now() - t0; timings.pages = pages.length;
+    const scannedPages = collectPages ? scannedPageNumbers(pages, null) : [];
+    return { pages, pageSizes, layoutPages, warnings, scannedPages, timings };
+  }
   for (const number of wanted || Array.from({length:pdf.numPages},(_,i)=>i+1)) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
     const tp = performance.now();
