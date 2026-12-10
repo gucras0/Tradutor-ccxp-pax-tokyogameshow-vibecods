@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA (1.1.99): PDF overlay — a página ORIGINAL entra como
+// FIM-DIAGRAMA (1.1.100): PDF overlay — a página ORIGINAL entra como
 // fundo (arte, caixas, cores, tudo no lugar) e a tradução é desenhada
 // por cima, em caixas brancas sobre os blocos de texto originais.
 // Texto continua selecionável. Sem original/layout, quem chama cai
@@ -138,6 +138,37 @@ export function planOverlayPage(layout = {}, translatedText = '') {
 // inglês original descoberto. Só aceita se a tradução cobre a
 // maioria das páginas que têm texto original; senão quem chama cai
 // pro render diagramado (traduzido), nunca pro original disfarçado.
+// Ticket #28 (1.1.98 em campo, D6 escaneado 83 págs): caixa desenhada
+// FORA da página contava como página coberta — PDF saía original em
+// inglês com aceite aprovado. Coordenada de camada OCR pode vir em
+// outra escala/origem que o layout guardado; normaliza pelos limites
+// reais dos itens pra dentro da página e só conta cobertura se a
+// caixa intersecta a página de verdade.
+export function normalizeLayout(layout = {}, pageWidth = 595, pageHeight = 842) {
+  const items = (layout.items || []).filter(i => i && clean(i.text) &&
+    Number.isFinite(i.x) && Number.isFinite(i.y) && i.width > 0);
+  if (!items.length) return { ...layout, width: pageWidth, height: pageHeight, items: [] };
+  const minX = Math.min(...items.map(i => i.x)), minY = Math.min(...items.map(i => i.y));
+  const maxX = Math.max(...items.map(i => i.x + i.width));
+  const maxY = Math.max(...items.map(i => i.y + (i.height || i.fontSize || 10)));
+  const lw = layout.width || pageWidth, lh = layout.height || pageHeight;
+  // Já dentro do layout declarado: mantém (escala layout->página depois).
+  if (minX >= -2 && minY >= -2 && maxX <= lw * 1.02 && maxY <= lh * 1.02)
+    return { ...layout, width: lw, height: lh, items };
+  // Fora: reescala o bounding box dos itens pra página real.
+  const sx = pageWidth / Math.max(1, maxX - Math.min(0, minX));
+  const sy = pageHeight / Math.max(1, maxY - Math.min(0, minY));
+  const k = Math.min(sx, sy);
+  const ox = Math.min(0, minX), oy = Math.min(0, minY);
+  return { width: pageWidth, height: pageHeight,
+    items: items.map(i => ({ ...i, x: (i.x - ox) * k, y: (i.y - oy) * k,
+      width: i.width * k, height: (i.height || i.fontSize || 10) * k,
+      fontSize: Math.max(MIN_FONT_PT, (i.fontSize || i.height || 10) * k) })) };
+}
+export const boxIntersectsPage = (bx, by, bw, bh, width, height) =>
+  bw > 4 && bh > 2 && bx < width - 2 && by < height - 2 &&
+  bx + bw > 2 && by + bh > 2;
+
 export function overlayAcceptable(report) {
   if (!report?.boxes || !report?.textPages) return false;
   return report.coveredPages / report.textPages >= 0.8;
@@ -167,10 +198,8 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
     const [page] = await out.copyPages(src, [i]); // stream: 1 página por vez
     out.addPage(page);
     const { width, height } = page.getSize();
-    const layout = layoutPages[i] || { width, height, items: [] };
-    const plan = planOverlayPage(
-      { ...layout, width: layout.width || width, height: layout.height || height },
-      pagesText[i] || '');
+    const layout = normalizeLayout(layoutPages[i] || { width, height, items: [] }, width, height);
+    const plan = planOverlayPage(layout, pagesText[i] || '');
     if (plan.overflow) overflowPages.push(i + 1);
     // Cobertura honesta: página com texto original só conta coberta
     // se alguma caixa com tradução de verdade foi desenhada nela.
@@ -183,6 +212,8 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
     const sx = width / (layout.width || width), sy = height / (layout.height || height);
     let drawnLines = 0;
     for (const box of plan.boxes) {
+      if (!boxIntersectsPage(box.x * sx, box.y * sy, box.width * sx, box.height * sy, width, height))
+        continue; // fora da página não desenha nem conta cobertura
       boxCount++;
       const bx = box.x * sx, by = box.y * sy;
       const bw = box.width * sx, bh = box.height * sy;
@@ -238,7 +269,7 @@ export async function renderOverlayInBackground(payload, { onProgress } = {}) {
   } catch { overlayWorker = null; return null; }
 }
 
-// Mapeamento parte -> página (1.1.99, campo: PDF overlay em inglês).
+// Mapeamento parte -> página (1.1.100, campo: PDF overlay em inglês).
 // translatedPages só enxergava marcador <!-- página N -->: tradução
 // sem marcador (IA apagou, parte retomada, memória) virava página
 // vazia e o overlay deixava o inglês original descoberto. Agora a
