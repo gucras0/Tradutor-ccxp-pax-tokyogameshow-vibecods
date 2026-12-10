@@ -121,7 +121,7 @@ export function initP2pUi(root, { getShareText = () => '', canShare = () => true
   const showQr = async () => {
     if (!code()) throw new Error('Gere ou cole um código primeiro.');
     try {
-      const m = await import('./qrcode.js?v=1.1.126');
+      const m = await import('./qrcode.js?v=1.1.127');
       $('p2p-qrbox').innerHTML = m.qrSvg(link(), { scale: 4 });
       $('p2p-qrbox').firstElementChild?.setAttribute('style', 'width:100%;height:auto');
     } catch { $('p2p-qrbox').textContent = t.qrBig; }

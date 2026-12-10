@@ -1562,10 +1562,13 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       }
       if (line.dropCap) {
         const capSize = line.size * 3.1;
-        const capEntry = fonts.bold;
-        const capFont = capEntry.coverage?.has(line.dropCap.codePointAt(0)) ? capEntry.font : serifBold;
-        pdfPage.drawText(safeText(line.dropCap), { x: X(line.x), y: Y(line.y + capSize - line.size * 0.55),
-          size: capSize, font: capFont, color: accentColor });
+        // Capitular fora do WinAnsi (cirílico/grego) sai na fonte
+        // Unicode via fontRuns, não vira '?' pelo safeText (1.1.127).
+        for (const run of fontRuns(fonts, line.dropCap, true, false)) {
+          if (!run.text) continue;
+          pdfPage.drawText(run.text, { x: X(line.x), y: Y(line.y + capSize - line.size * 0.55),
+            size: capSize, font: run.font, color: accentColor });
+        }
       }
     };
     for (const line of layout.placed) {
@@ -1662,12 +1665,19 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         end: { x: X(layout.marginLeft + layout.columnWidth * 0.45), y: oy + noteY + noteSize * 1.6 },
         color: print.pureBlack ? pureBlackColor : rgb(0.45, 0.35, 0.25), thickness: 0.6 });
       for (const note of layout.footnotes) {
-        const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${safeText(stripInline(note.text))}`;
+        // Nota fora do WinAnsi (cirílico/₴) sai na fonte Unicode via
+        // fontRuns, como o cabeçalho — safeText virava ???? (1.1.127).
+        const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${stripInline(note.text)}`;
         const noteText = label.slice(0, 150);
-        pdfPage.drawText(noteText, { x: X(layout.marginLeft), y: oy + noteY, size: noteSize,
-          font: oblique, color: print.pureBlack ? bodyColor : rgb(0.25, 0.2, 0.16) });
-        countDrawn(noteText, X(layout.marginLeft), oy + noteY, noteSize,
-          (() => { try { return oblique.widthOfTextAtSize(noteText, noteSize); } catch { return 0; } })());
+        let noteX = layout.marginLeft, noteW = 0;
+        for (const run of fontRuns(fonts, noteText, false, true)) {
+          if (!run.text) continue;
+          pdfPage.drawText(run.text, { x: X(noteX), y: oy + noteY, size: noteSize,
+            font: run.font, color: print.pureBlack ? bodyColor : rgb(0.25, 0.2, 0.16) });
+          try { const w = run.font.widthOfTextAtSize(run.text, noteSize);
+            noteX += w; noteW += w; } catch { /* segue */ }
+        }
+        countDrawn(noteText, X(layout.marginLeft), oy + noteY, noteSize, noteW);
         noteY -= noteSize * 1.5;
       }
     }

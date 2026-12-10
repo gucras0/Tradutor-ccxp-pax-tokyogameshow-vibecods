@@ -10,12 +10,39 @@ o site roda no navegador da pessoa. Quem impõe vigilância fecha a
 porta; aqui a gente abre a porta e não fica olhando pelo buraco da
 fechadura.
 
+## Malta / União Europeia (GDPR) e Brasil (LGPD), lado a lado
+
+O autor é de Malta, então vale dizer as duas regras sem inventar lei:
+na União Europeia e em Malta, o Regulamento (UE) 2016/679 (GDPR) e o
+*Data Protection Act*, Capítulo 586 das Leis de Malta; no Brasil, a
+LGPD (Lei nº 13.709/2018). Isto continua não sendo parecer jurídico.
+
+- **O livro e a chave ficam no seu aparelho.** O site roda no seu
+  navegador, sem servidor nosso recebendo livro ou chave. Guardado
+  local (biblioteca, memória, retomada, chaves salvas se você deixar)
+  é controle seu: dá para desligar, exportar e apagar tudo.
+- **Trecho só sai quando você manda.** Apertar Traduzir (ou confirmar
+  a estimativa do IA Labs) envia trechos direto do seu navegador para
+  a IA que você escolheu, com a sua chave — execução do seu pedido e,
+  no que é escolha sua, consentimento. Essa IA pode processar fora de
+  Malta/UE e fora do Brasil: é transferência internacional decidida
+  por você, para a empresa da sua conta, não para servidor nosso.
+  Livro marcado restrito ou Modo Missão não sai do aparelho.
+- **Ticket e contador não identificam ninguém.** O ticket leva só
+  números agregados de diagnóstico (versão, páginas, partes, códigos
+  de sintoma) — sem livro, sem chave, sem nome de arquivo. Estatística
+  é contador agregado sem IP guardado nem fingerprint, com interruptor
+  para desligar e respeito a Do Not Track / Global Privacy Control.
+- **Onde as duas regras diferirem, fica o caminho mais protetivo** que
+  não quebra o produto: nada sai sem você apertar, o que sai é o
+  mínimo para traduzir, e apagar no aparelho apaga de verdade aqui.
+
 ## O que acontece com cada coisa
 
 | O quê | Onde fica | Para onde vai | Por quanto tempo |
 |---|---|---|---|
 | Livro, mangá, legenda e referências que você sobe | Na memória da aba, no seu aparelho | Em trechos, só para a IA que **você** escolheu e com a **sua** chave, quando você aperta para traduzir ou aprender | Enquanto a aba estiver aberta; biblioteca/memória/retomada só se guardar (dá para desligar) |
-| Sua chave de API | Só na memória da aba, campo de senha | Direto do seu navegador para a IA da sua chave (a empresa é detectada pelo formato da chave, sem seletor) | Some ao fechar a aba. Nunca é guardada, nunca passa pelo nosso servidor |
+| Sua chave de API | Campo de senha; com "Salvar chaves aqui" ligado (padrão, dá para desligar e apagar as salvas), fica no armazenamento local do seu aparelho | Direto do seu navegador para a IA da sua chave (a empresa é detectada pelo formato da chave, sem seletor) | Até você apagar as salvas ou limpar os dados do site. Nunca passa pelo nosso servidor, nunca entra em ticket, estatística ou arquivo de projeto |
 | Biblioteca local | IndexedDB do seu navegador | Para lugar nenhum | Até você apagar, exportar ou limpar os dados do site |
 | Memória de tradução e retomada | IndexedDB do seu navegador | Para lugar nenhum | Idem. Dá para desligar o guardar sozinho |
 | Grafo do Aprender com o livro | IndexedDB do seu navegador | Para lugar nenhum; suas respostas vão para a sua IA, como a conversa | Idem |
@@ -66,8 +93,10 @@ fechadura.
 ## Relatório de impacto resumido (RIPD de bolso)
 
 - **Risco maior:** o arquivo ir para a IA errada ou com chave vazada.
-  Mitigação: chave só na aba, campo de senha, sem guardar, sem passar
-  pelo nosso servidor; a IA é escolha da pessoa, e a tela diz isso.
+  Mitigação: campo de senha, sem passar pelo nosso servidor; guardar
+  a chave no aparelho é escolha visível (ligado por padrão para a
+  pessoa não redigitar, com botão de apagar as salvas); a IA é
+  escolha da pessoa, e a tela diz isso.
 - **Risco:** guardar livro no aparelho sem a pessoa perceber.
   Mitigação: aviso visível, interruptor “Não guardar sozinho”,
   exportar tudo e apagar tudo num clique, na barra de uploads.

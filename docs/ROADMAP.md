@@ -1,3 +1,7 @@
+## Versão 1.1.127 (10/12/2026) — Malta/GDPR + ucraniano/cirílico/₴ no fallback
+- [x] **1.1.127:** fallback do PDF mantém a fonte Unicode carregada pelo texto (nome da língua não decide; classe eslava/cirílica na reserva); nota de rodapé e capitular via `fontRuns`, sem ????; privacidade Malta (GDPR 2016/679 + Cap. 586) × LGPD lado a lado e chaves salvas ditas como são. Patch externo de DIAG recusado cru (duplicava o real da 1.1.126). Teste `ucrania-tabela-malta-11127`.
+- [ ] Campo Android: reteste v1.1.127 — documento/tabela ucraniano com ₴ legível e selecionável, arquivo com v1.1.127 no nome. Não validado sem reteste.
+
 ## Versão 1.1.126 (10/12/2026) — ticket minerável: DIAG + symptomCode + pDist
 - [x] **1.1.126:** `DIAG:` canônico no topo do ticket (sobrevive ao corte da URL), `symptomCode` fechado no aparelho (scan sem OCR, CropBox, hidratação, sessão parcial, cache velho, limpo, sem prova) e `pDist` densidade por página em faixas run-length contada no desenho; só números, sem livro/chave/telemetria nova. Teste `ticket-diag-symptom-pdist-11126`.
 - [ ] Campo Android: reteste v1.1.126 — ticket novo traz DIAG no topo com code/pDist; PDF do livro escaneado visível/selecionável. Não validado sem reteste.
