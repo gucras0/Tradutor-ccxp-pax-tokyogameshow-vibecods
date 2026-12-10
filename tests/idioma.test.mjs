@@ -54,7 +54,7 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 // Página funcional: entra no idioma do sistema, dicionário próprio
-assert.match(app, /from '\.\/idioma\.js\?v=1.1.130'/);
+assert.match(app, /from '\.\/idioma\.js\?v=1.1.134'/);
 assert.match(app, /applyLanguage\(detectLanguage\(\{search:location\.search/);
 assert.match(app, /languages:navigator\.languages/);
 assert.ok(app.includes('await loadDictionary(code)')); assert.ok(app.includes('languageSeq'), 'token anti-corrida de idioma');
@@ -69,7 +69,7 @@ assert.match(idioma, /if\(isOwnLanguage\(code\)\)\{removeGoogleFallback\(\{doc,l
 // Página sem história: seletor, data-i18n, mesmo idioma, volta levando
 assert.match(page, /<select id="language"/);
 assert.match(page, /data-i18n="f1"/);
-assert.match(page, /from '\.\/assets\/idioma\.js\?v=1.1.130'/);
+assert.match(page, /from '\.\/assets\/idioma\.js\?v=1.1.134'/);
 assert.match(page, /const dict=await loadDictionary\(code\)/);
 assert.match(page, /applyGoogleFallback\(code\)/);
 assert.match(page, /uniao-link'\)\.href=`index\.html\?lang=\$\{code\}`/);
@@ -78,7 +78,7 @@ const pageKeys = [...page.matchAll(/data-i18n="(f\d+)"/g)].map(m => m[1]);
 for (const k of pageKeys) assert.ok(k in keys, `chave ${k} sem fonte`);
 
 // Abertura leve e offline com dicionários
-assert.ok(Buffer.byteLength(index) < 10600, 'abertura enxuta com formulário estático');
+assert.ok(Buffer.byteLength(index) < 10900, 'abertura enxuta com formulário estático');
 assert.ok(sw.includes("'idioma'"),'SW pré-cacheia idioma.js');
 assert.ok(sw.includes("'en'"),'SW guarda dicionário en');
 assert.ok(sw.includes("'he'"),'SW guarda dicionário he');

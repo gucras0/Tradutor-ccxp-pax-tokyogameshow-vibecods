@@ -190,7 +190,8 @@ export function overlayAcceptable(report) {
   // Inglês selecionável descoberto reprova: parcial, inclinada,
   // descoberta ou texto que não coube = sobreposição recusada.
   if (report.uncoveredPages?.length || report.partialPages?.length ||
-      report.tiltedPages?.length || report.overflowPages?.length) return false;
+      report.tiltedPages?.length || report.overflowPages?.length ||
+      report.tofuPages?.length) return false;
   return report.coveredPages >= report.textPages;
 }
 
@@ -206,13 +207,13 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
     { ignoreEncryption: true });
   const out = await pdfLib.PDFDocument.create();
   const totalPages = src.getPageCount();
-  let font = null;
+  let font = null, hasCustomFont = false;
   if (fontBytes?.length && out.embedFont) {
-    try { font = await out.embedFont(fontBytes, { subset: true }); } catch {}
+    try { font = await out.embedFont(fontBytes, { subset: true }); hasCustomFont = true; } catch {}
   }
   if (!font) font = await out.embedFont(pdfLib.StandardFonts.Helvetica);
   const white = pdfLib.rgb(1, 1, 1), black = pdfLib.rgb(0.05, 0.05, 0.05);
-  const overflowPages = [], uncoveredPages = [], partialPages = [], tiltedPages = [];
+  const overflowPages = [], uncoveredPages = [], partialPages = [], tiltedPages = [], tofuPages = [];
   let boxCount = 0, textPages = 0, coveredPages = 0;
   for (let i = 0; i < totalPages; i++) {
     const [page] = await out.copyPages(src, [i]); // stream: 1 página por vez
@@ -234,7 +235,7 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
     // tamanho real da página (CropBox/rotação) — sem escalar, a
     // caixa caía fora da página e o inglês ficava descoberto.
     const sx = width / (layout.width || width), sy = height / (layout.height || height);
-    let drawnLines = 0; const drawnRects = [];
+    let drawnLines = 0, pageTofu = false; const drawnRects = [];
     for (const box of tilted ? [] : plan.boxes) {
       if (!boxIntersectsPage(box.x * sx, box.y * sy, box.width * sx, box.height * sy, width, height))
         continue; // fora da página não desenha nem conta cobertura
@@ -249,13 +250,18 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
       box.lines.forEach((line, li) => {
         const draw = text => page.drawText(text, { x: bx,
           y: height - by - fs - li * fs * 1.18, size: fs, font, color: black });
+        // 1.1.134: sem fonte Unicode, cirílico/₴ viraria apagado —
+        // marca tofu e o overlay é recusado (cai pro diagramado).
+        if (!hasCustomFont && /[^\x20-\x7E\xA0-\xFF]/.test(line)) pageTofu = true;
         try { draw(line); drawnLines++; }
         catch { // caractere fora da Helvetica: tenta sem ele, não pula a linha
+          pageTofu = true;
           try { draw(line.replace(/[^\x20-\x7E\xA0-\xFF]/g, '')); drawnLines++; }
           catch { /* linha perdida: cobertura abaixo denuncia */ } }
       });
     }
     // Cobertura por área intersectada dos blocos originais.
+    if (pageTofu) tofuPages.push(i + 1);
     const blocks = groupTextBlocks(layout.items || [], layout.width || width);
     const blockRects = blocks.map(b => clipRectToPage(
       { x: b.x * sx, y: b.y * sy, width: b.width * sx, height: b.height * sy }, width, height));
@@ -264,7 +270,7 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
       drawnRects.reduce((x, d) => x + rectIntersectionArea(r, d), 0)), 0);
     const areaRatio = blockArea ? coveredArea / blockArea : 0;
     if ((hasText || hasTranslation) && hasTranslation && drawnLines > 0 &&
-        !tilted && areaRatio >= 0.9 && !plan.overflow) coveredPages++;
+        !tilted && !pageTofu && areaRatio >= 0.9 && !plan.overflow) coveredPages++;
     else if (hasText || hasTranslation) {
       uncoveredPages.push(i + 1);
       if (drawnLines > 0 || (areaRatio > 0 && areaRatio < 0.9)) partialPages.push(i + 1);
@@ -274,7 +280,7 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
   }
   const data = await out.save();
   return { data, report: { pages: totalPages, boxes: boxCount, overflowPages,
-    textPages, coveredPages, uncoveredPages, partialPages, tiltedPages } };
+    textPages, coveredPages, uncoveredPages, partialPages, tiltedPages, tofuPages } };
 }
 
 // Worker/background quando der; sem Worker ou worker quebrado, cai

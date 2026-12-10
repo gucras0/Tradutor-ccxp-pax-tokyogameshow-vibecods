@@ -16,13 +16,12 @@ const basico = read('assets/basico.js'), terminal = read('assets/terminal.js'),
 // (a) diálogo com fundo/cor explícitos (texto claro no branco padrão
 // do <dialog> = modal invisível); (b) abre ANTES de build/canvas;
 // (c) showModal repetido não lança; (d) copiar honesto.
-assert.ok(basico.includes("dlg.id = 'ticket-dialog'"));
-assert.match(basico, /ticket-dialog'[\s\S]{0,600}background:#111827;color:#e8f5e9/);
+// 1.1.134: diálogo de ticket removido (direto pro GitHub); o de
+// login GitHub mantém fundo/cor explícitos.
+assert.ok(!basico.includes('ticket-dialog'));
 assert.match(basico, /github-login-dialog'[\s\S]{0,400}background:#111827;color:#e8f5e9/);
-const openAt = basico.indexOf('const openDialog');
-const openBody = basico.slice(openAt, openAt + 500);
-assert.ok(openBody.indexOf('openModalSafely(dlg)') < openBody.indexOf('showPreview()'),
-  'abre o modal antes do trabalho que pode falhar');
+assert.ok(basico.includes('ticketIssueUrl(build())'),
+  '1.1.134: toque monta a issue e vai direto pro GitHub');
 assert.ok(!basico.includes('showPreview(); paintHeat(); dlg.showModal()'),
   'ordem antiga (build+canvas antes do showModal) removida');
 // DOM falso: abrir/fechar/submit-copy helpers
@@ -48,7 +47,7 @@ const fakeDoc = { body: { append() {} }, createElement: () => ({
     style: {}, value: '', select() {}, remove() {} }),
   execCommand: () => true };
 assert.equal(await copyTextHonest('x', { clipboard: null, doc: fakeDoc }), true);
-// submit: URL com teto, sem segredo, prévia obrigatória
+// submit: URL com teto, sem segredo (1.1.134: sem prévia, direto)
 const bigLog = Array.from({ length: 300 }, (_, i) =>
   `[12:00:00] progresso parte ${i} AIzaSEGREDO123456 meu-livro.pdf`).join('\n');
 const t = buildTicket({ version: '1.1.57', unifiedLog: bigLog,
@@ -57,11 +56,9 @@ assert.ok(t.body.includes('Log unificado'));
 for (const s of ['SEGREDO', 'meu-livro']) assert.ok(!t.body.includes(s), 'ticket vazou ' + s);
 const url = ticketIssueUrl(t, { previewed: true });
 assert.ok(url.length < 9000, 'URL do GitHub com teto: ' + url.length);
-assert.throws(() => ticketIssueUrl(t), /prévia/);
-for (const need of ["'ticket-abrir'", "'ticket-copiar'", "'ticket-fechar'",
-  "'ticket-fechar-x'", "'ticket-status'", 'window.open(ticketIssueUrl',
-  'bloqueou a nova aba', 'blocked the new tab'])
-  assert.ok(basico.includes(need), 'basico sem ' + need);
+assert.ok(ticketIssueUrl(t).includes('issues/new'), 'sem prévia: URL direta');
+for (const gone of ["'ticket-copiar'", "'ticket-preview'", "'ticket-status'"])
+  assert.ok(!basico.includes(gone), '1.1.134 sem ' + gone);
 
 // 2) Log unificado: um buffer, allowlist, sanitizador, teto.
 const buf = createUnifiedLog({ cap: 5 });
@@ -93,7 +90,7 @@ assert.ok(!sanitizeTicketText('gateway:https://h|m|CHAVESECRETA').includes('CHAV
 assert.match(logEvent('pt', 'error', { what: 'boom' }, 0), /erro: boom/);
 // fiação: todas as fontes no mesmo buffer, sem limpar a cada rodada
 for (const need of ['createUnifiedLog({ seed: unifiedSeed })', 'logUnified(e.kind, e)',
-  "logUnified('stage'", "logUnified('progress'", 'logError(', 'unifiedLog: unifiedText()',
+  "logUnified('stage'", "logUnified('progress'", 'logError(', 'const log = unifiedText()',
   "addEventListener('unhandledrejection'"])
   assert.ok(basico.includes(need), 'fiação sem ' + need);
 assert.ok(!basico.includes('logBox?.clear(); preview.showWaiting'),
@@ -139,7 +136,7 @@ assert.match(chave.pt.join(' '), /sem cartão/);
 assert.match(chave.pt.join(' '), /AIza ou AQ\./);
 assert.match(chave.en.join(' '), /no card/); assert.match(chave.en.join(' '), /AIza or AQ\./);
 const ticket = TUTORIALS.find(x => x.id === 'ticket');
-assert.match(ticket.pt.join(' '), /um toque/); // 1.1.130: sem conta
+assert.match(ticket.pt.join(' '), /um toque/); // 1.1.132: sem conta
 assert.match(ticket.pt.join(' '), /sem conta/);
 assert.match(ticket.en.join(' '), /one tap/);
 assert.match(ticket.en.join(' '), /no account/);
@@ -149,6 +146,6 @@ for (const need of ["details('ajuda'", "'link-ai-studio'",
   'Advanced, in plain words'])
   assert.ok(guia.includes(need), 'guia sem ' + need);
 
-assert.ok(index.includes('v1.1.130') && index.includes('?v=1.1.130'));
-assert.ok(Buffer.byteLength(index) < 10600, 'index enxuto');
+assert.ok(index.includes('v1.1.134') && index.includes('?v=1.1.134'));
+assert.ok(Buffer.byteLength(index) < 10900, 'index enxuto');
 console.log('campo-1151 ticket+log-unificado+scan+avancado-google ok');

@@ -77,3 +77,12 @@ assumir. Prova real = sessão no celular com chave da pessoa.
 EN: per-provider plugin prep from official docs only; fast model,
 minimal-reasoning field, cache/usage, limits/CORS, proof state.
 No model ID changes without a real-key measurement session.
+
+
+## 1.1.134 — todas as IAs de cada API, Meta primeiro
+
+`MODEL_OPTIONS` com 193 opções agrupadas por empresa: grupos que servem Meta Llama primeiro (Together/Groq/SambaNova/Cerebras/OpenRouter/GitHub/HF/NVIDIA/Oracle/Cloudflare/Ollama), Llama abrindo cada um, famílias de cada API depois; Kimi/Moonshot API OpenAI-compatível (`kimi:CHAVE`). Padrão intacto, escolha opcional só mesma empresa, catálogo gira — ID fora do ar troca de opção ou usa gateway.
+
+## 1.1.132 — opções de modelo
+
+Catálogo em `assets/providers.js` (`MODEL_OPTIONS`, `FREE_KEY_LINKS`): seletor opcional em Opções da chave, agrupado por empresa; Meta Llama pelas empresas que servem o modelo; Together AI novo (`together:CHAVE`). Padrão rápido automático não muda; escolha só vale pra chave da mesma empresa.

@@ -1,5 +1,23 @@
+## Estado atual: bleeding edge (10/12/2026)
+## Versão 1.1.134 (10/12/2026) — diagramação 1:1, bleeding edge
+- [x] **1.1.134:** título largo não derruba 2 colunas nem colide com coluna 2/arte; capitular Unicode (cirílico/ucraniano); comparePageVisual mede colunas/colisões/marcador; overlay recusa tofu sem fonte Unicode; perfil digital mantém cor do título, gráfica preto puro. Teste `diagrama-1para1-11134`.
+- [ ] Campo Android: 2D20 SRD Ch1 + ucraniano/tabela ₴ na 1.1.134, página a página. Não validado sem reteste.
+- [ ] Diagramação resto: `layout.js` L1-518/L1451-fim (caixa/cor/arte de fundo/título colado), `api.js` anti-inglês, `basico.js` fonte Unicode no overlay.
+- **Bleeding edge:** é assim que o estado atual se chama (decisão do Gustavo, 19:44) — desenvolvimento vivo, não é versão final. Versão final só no ritual "fechamos o produto", com tradução total.
+- [ ] **Versão final — línguas da Iugoslávia e da Europa:** suporte completo (catálogo/seletor/tradução/PDF com fonte e script latino/cirílico, RTL quando houver, sem ????) a sérvio (latino e cirílico), croata, bósnio, esloveno, macedônio, montenegrino e albanês, e a todas as línguas da Europa (UE + fora: ucraniano, russo, bielorrusso, bokmål/nynorsk, islandês, irlandês, galês, basco, catalão, galego, maltês, luxemburguês, romani, sámi, frísio, occitano, corso, sardo, faroês etc.). Auditoria 10/12/2026: o catálogo de 386 já traz a maioria (sr/hr/bs/sl/mk/sq e Europa ISO 639-1); faltam ao menos montenegrino (cnr), romani (rom) e variantes sérvio latino/cirílico (sr-Latn/sr-Cyrl) — completar e provar no fechamento, não agora no bleeding edge. Português primeiro, guarani segundo, inglês terceiro.
+
+## Versão 1.1.134 (10/12/2026) — todas as IAs de cada API, Meta primeiro
+- [x] **1.1.134:** 193 opções de modelo agrupadas por API em Opções da chave, grupos Meta Llama primeiro e Llama abrindo cada um; Kimi/Moonshot API de verdade; padrão rápido automático intacto, escolha opcional só mesma empresa. / All AIs per API, Meta first; Android retest pending.
+- [ ] Campo Android: escolher uma IA (ex.: no livro do Freud) na 1.1.134 e comparar. Não validado sem reteste.
+
+## Versão 1.1.133 (10/12/2026) — ticket direto pro GitHub, só inalterado vale
+- [x] **1.1.133:** "Não funcionou? Clique aqui" (rodapé/banner) é link-botão direto pra issue pré-preenchida saneada — sem diálogo/prévia/copiar/heatmap na tela, DIAG/heatmap por trás no corpo, nada sai sem o toque, Missão/restrito/não-gravar só com DIAG seguro; linha final `Integridade: sha256:<16 hex>` e conferência `tools/verificar-ticket.mjs` — alterado = inválido, não é prova. Relay do Worker fica no servidor sem uso pela tela. Teste `ticket-direto-github-11133`. / Direct-to-GitHub ticket + integrity hash; Android retest pending.
+- [ ] Campo Android: tocar "Não funcionou? Clique aqui" na 1.1.133 e ver a issue pronta no GitHub. Não validado sem reteste.
+
 ## Versão 1.1.130 (10/12/2026) — ticket automático sem conta (relay no Worker)
 - [x] **1.1.130:** um toque em "Não funcionou? Clique aqui" envia o ticket sanitizado pro GitHub pelo relay `POST /v1/ticket` do Worker — sem conta, sem formulário, sem copiar/colar; token só como segredo do Worker (`GITHUB_TICKET_TOKEN`), esquema fechado, saneamento no servidor, origem fechada, dedupe DIAG 24h, limite anti-spam IP hasheado; Missão/restrito/gravar desligado não envia; sem segredo = 503 honesto + reserva prévia/copiar/GitHub manual. Teste `ticket-automatico-relay-11130`.
+- [x] **1.1.132:** diagramação do PDF pelo print 2D20 — mobília fora do corpo, [N. do T.] vira rodapé, título sem # vira título, capitular só após título, entrelinha/justificação limpas, rodapé "Página X de Y" sempre. / PDF typesetting fix; Android retest pending.
+- [x] **1.1.131:** todas as opções de modelo opcionais (Meta Llama via Groq/SambaNova/Cerebras/Together/OpenRouter/GitHub/HF/NVIDIA/Oracle/Cloudflare/Ollama), Together novo, links de chave grátis visíveis; padrão rápido automático intacto. / All model options optional, default unchanged; Android retest pending.
 - [ ] Dono: ligar o segredo `GITHUB_TICKET_TOKEN` no Worker (fine-grained, só Issues read/write nos repos) e conferir `GET /v1/ticket/health` = configured:true. Sem isso o automático não cria issue.
 - [ ] Campo Android: checklist único na v1.1.130 — tocar no botão e ver número da issue, sem login. Não validado sem reteste.
 

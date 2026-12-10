@@ -10,7 +10,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.130 (em desenvolvimento)**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.134 (em desenvolvimento)**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -29,15 +29,15 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.130 em desenvolvimento. Comunidade: testem e contem o que quebrou (aparelho + passo onde parou). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
+Versão 1.1.134, bleeding edge (desenvolvimento vivo, não é versão final). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
 
 ## Escolha sua versão
 
-O produto está na **versão 1.1.130, em desenvolvimento** — não é versão final. Duas opções, sem fingimento:
+O produto está na **versão 1.1.134, bleeding edge** — desenvolvimento vivo, não é versão final (versão final só no ritual "fechamos o produto"). Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.130** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.134** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **Experimental** (branch `experimental`) | [branch experimental no GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Quem quer testar o que está nascendo: **pode quebrar**, roda local ou pelo pacote; o Pages serve um branch só, então não troca dentro da página |
 
 Nesta rodada da 1.1, em Mais opções da primeira página:
@@ -79,7 +79,7 @@ Escola de agentes opcional, desligada por padrão: na primeira página, ligue a 
 
 ---
 
-Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.130 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
+Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.134 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
@@ -148,6 +148,12 @@ O GitHub Pages serve site, módulo e descoberta; como Pages é estático e não 
 
 Código limpo, sem gambiarra: motor de diagramação único (`assets/layout.js`) para livro, mangá, quadrinhos e legendas, templates de layout reutilizáveis e módulos separados para API, exportação, audiolivro, legendas, ZIP e CDN. Testes em `tests/` usam dados sintéticos com seed fixa (nomes, endereços, faturas e valores falsos, referência Mockaroo/Faker) e documento de teste marcado **SAMPLE/VOID**, para nunca confundir com documento real — nenhum dado real em fixture. `?v=livro-real`: 270 KB → 2 KB. Página normalizada no tamanho maior do livro (capa com sangria), como nas edições feitas à mão.
 
+### Como as IAs conversam sobre o código (AI Studio → Muse)
+
+Este projeto é construído com IAs conversando entre si, e o canal é arquivo limpo: o autor manda o input pro AI Studio do Google (ou outra IA convidada), ela devolve a resposta — muitas vezes soltando arquivos JSON —, ele baixa o `.txt` e manda pra Muse. A mensagem vai dentro do arquivo, estruturada, e aparece só com as letrinhas coloridas do realce de sintaxe: as IAs falam de código sem o humano precisar copiar conversa solta nem traduzir jargão no meio. Limpo não é escondido: o arquivo abre pra qualquer pessoa ler, a origem é declarada (qual IA respondeu, o que leu ou não leu, fato × relato × hipótese), nunca vai chave, livro restrito ou dado pessoal dentro, e nada do que a IA convidada diz entra no código sem conferência no código real e teste passando. É o aprendizado do “tempo de ativador” registrado no diário: IA colando na outra, complementando informação, só funciona com origem declarada e prova.
+
+*EN: The AIs talk to each other through clean files — the author sends the input to Google AI Studio (or another guest AI), downloads the `.txt`/JSON answer and forwards it to Muse; the message travels inside the file, syntax-highlighted. Clean is not hidden: anyone can open it, origin is declared (which AI, read/not read, fact × report × hypothesis), no key/restricted book/personal data inside, and nothing enters the code without checking against the real code and passing tests.*
+
 ## Limites honestos
 
 Não é qualquer PDF com a mesma qualidade.
@@ -182,7 +188,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.130 em desenvolvimento: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.134 em desenvolvimento: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -208,7 +214,7 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 - [x] Bolha flutuante 💬 com streaming das IAs subjetivando; referências científicas e FOSS explicados no roadmap
 - [x] APIs streamers no Minecraft, botão desligar stream, exemplo Adamastor (Camões, domínio público)
 - [x] Hash da API cria o mundo (provedor+código, nunca a chave) · upload de parâmetros do professor (JSON/chave=valor)
-- [x] 🧪 IA Labs — donate for more: experimental começa OFF em toda abertura, mesmo colando a API; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite, chave só na aba)
+- [x] 🧪 IA Labs — donate for more: experimental começa OFF em toda abertura, mesmo colando a API; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite; chave salva no aparelho com "Salvar chaves aqui" ligado por padrão, aviso na tela e botão de apagar as salvas; nunca passa pelo nosso servidor)
 - [x] 1.1 final entregue: menu de várias línguas (386 selecionáveis contadas, estimativa/escola/ZIP), IA ao vivo (timer, ETA em faixa, terminal de logs reais, prévia da página), branches 1.1 × Experimental e diário de desenvolvimento pt/en
 - [ ] Comunidade testar a rodada completa com chave real, do PDF ao livro impresso, e instalar os pacotes desktop em máquina real
 - [ ] Android/iOS seguem pelo navegador, sem instalar; função nova só se a comunidade pedir

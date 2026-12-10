@@ -63,7 +63,7 @@ export const PRINT_OPTION_DEFAULTS = Object.freeze({
 });
 export const PDF_PROFILES = Object.freeze({
   digital: { label: 'Digital (tela)', mirroredMargins: false, spineGutter: 0,
-    bleedMm: 0, cropMarks: false, pureBlack: true, imposition: null },
+    bleedMm: 0, cropMarks: false, pureBlack: false, imposition: null },
   caseira: { label: 'Caseira (frente e verso)', mirroredMargins: true, spineGutter: 18,
     bleedMm: 0, cropMarks: false, pureBlack: true, imposition: null },
   grafica: { label: 'Gráfica (sangria e marcas)', mirroredMargins: true, spineGutter: 18,
@@ -305,16 +305,54 @@ export function parseMarkdownBlocks(markdown = '') {
   const lines = String(markdown).replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
     .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '').split('\n');
-  let paragraph = [], table = [], list = [];
+  let paragraph = [], table = [], list = [], noteCount = 0;
+  // 1.1.132 campo (print 2D20 SRD): mobília da página original vinha
+  // traduzida dentro do corpo ("1 22 Page of" no fim) e nota
+  // [N. do T.: ...] ficava no meio do parágrafo. Mobília sai (o
+  // rodapé do PDF é "Página X de Y"); nota vira nota de rodapé da
+  // página com marcador sobrescrito no lugar — nada some, nada
+  // inventado fica no corpo.
+  const FURNITURE = /^(?:page|p[áa]gina)\s+\d+\s+(?:of|de)\s+\d+$|^\d+\s+\d+\s+page\s+of$|^\d+\s*\/\s*\d+$/i;
+  const stripFurniture = text => String(text)
+    .replace(/\s+\d+\s+\d+\s+page\s+of\s*$/i, '')
+    .replace(/\s+(?:page|p[áa]gina)\s+\d+\s+(?:of|de)\s+\d+\s*$/i, '')
+    .trim();
+  const extractNotes = text => {
+    const notes = [];
+    const clean = String(text).replace(/\[N\.\s*do\s*T\.:\s*([^\]]+)\]/gi,
+      (_, note) => { notes.push(note.trim());
+        return [...String(noteCount + notes.length)].map(d => SUPERSCRIPT[d]).join(''); });
+    return { clean: clean.replace(/\s+([,.;:!?])/g, '$1').replace(/ {2,}/g, ' '), notes };
+  };
   const flush = () => {
-    if (paragraph.length) blocks.push(textBlock('paragraph', paragraph.join(' ')));
+    if (paragraph.length) {
+      const { clean, notes } = extractNotes(stripFurniture(paragraph.join(' ')));
+      if (clean) blocks.push(textBlock('paragraph', clean));
+      for (const note of notes) blocks.push(textBlock('footnote', `[N. do T.: ${note}]`, { note: String(++noteCount) }));
+    }
     if (table.length) blocks.push(textBlock('table', table.join('\n'), { rows: table.map(line => line.split(/\s{2,}/)) }));
     if (list.length) blocks.push(textBlock('list', list.join('\n')));
     paragraph = []; table = []; list = [];
   };
-  for (const raw of lines) {
+  for (let li = 0; li < lines.length; li++) {
+    const raw = lines[li];
     const line = raw.trim().replace(/\[\^(\d+)\](?!:)/g,
       (_, n) => [...n].map(d => SUPERSCRIPT[d]).join(''));
+    if (FURNITURE.test(line)) { flush(); continue; }
+    // Título sem #: linha curta sozinha (antes/depois em branco ou
+    // título), sem ponto final, caixa de título — vira título, não
+    // parágrafo colado no texto seguinte.
+    const prevBlank = li === 0 || !lines[li - 1].trim() || /^#{1,6}\s/.test(lines[li - 1].trim());
+    const nextBlank = li === lines.length - 1 || !lines[li + 1].trim();
+    const titleWords = line.split(/\s+/);
+    const titleCase = titleWords.length >= 1 && titleWords.length <= 7 && line.length <= 64
+      && !/[.!?;:,]$/.test(line) && /[A-Za-zÁÉÍÓÚÂÊÔÃÕÀÇ]/.test(line)
+      && titleWords.every(w => /^[A-ZÁÉÍÓÚÂÊÔÃÕÀÇ0-9]/.test(w)
+        || /^(de|da|do|das|dos|e|em|a|o|as|os|um|uma|para|com|the|of|and)$/i.test(w));
+    if (!paragraph.length && !table.length && !list.length && prevBlank && nextBlank && titleCase
+        && blocks.length && !/^(cap[íi]tulo|chapter)\b/i.test(line)) {
+      blocks.push(textBlock('heading', line, { level: 2 })); continue;
+    }
     // Cerca de código/markdown (```markdown da IA) não é texto do
     // livro: linha só de cerca nunca imprime (ticket #33); o
     // conteúdo entre cercas segue como parágrafo.
@@ -478,37 +516,48 @@ export function wrapInlineRuns(runs, widthForLine, measureRun, options = {}) {
 // ---------- colunas a partir da geometria original ----------
 // items: [{x, y, width, height, text}] em pontos, origem canto superior.
 // Detecta 1/2/3 colunas pelo vão vertical mais vazio no meio da página.
-export function detectColumns(items = [], pageWidth = 595) {
+export function detectColumns(items = [], pageWidth = 595, pageHeight = 842) {
   const usable = items.filter(i => i.text?.trim() && i.width > 0);
   if (usable.length < 8) return 1;
+  // 1.1.134: cabeçalho/rodapé extremos fora da conta — título largo ou
+  // número da folha cruzando o meio não derruba página de 2 colunas.
+  const body = usable.filter(i => !Number.isFinite(i.y)
+    || (i.y > pageHeight * 0.06 && i.y < pageHeight * 0.93));
+  const pool = body.length >= 8 ? body : usable;
   const mid = pageWidth / 2;
-  const crossing = usable.filter(i => i.x < mid - 12 && i.x + i.width > mid + 12).length;
-  const left = usable.filter(i => i.x + i.width <= mid + 12).length;
-  const right = usable.filter(i => i.x >= mid - 12).length;
-  if (left >= 4 && right >= 4 && crossing / usable.length < 0.25) {
+  const crossing = pool.filter(i =>
+    i.x < mid - 12 && i.x + i.width > mid + 12 && i.width < pageWidth * 0.65).length;
+  const left = pool.filter(i => i.x + i.width <= mid + 12).length;
+  const right = pool.filter(i => i.x >= mid - 12).length;
+  if (left >= 4 && right >= 4 && crossing / pool.length < 0.25) {
     const thirds = [pageWidth / 3, (2 * pageWidth) / 3];
-    const crossThird = thirds.map(t => usable.filter(i => i.x < t - 10 && i.x + i.width > t + 10).length);
-    const bands = [0, 1, 2].map(b => usable.filter(i => {
+    const crossThird = thirds.map(t =>
+      pool.filter(i => i.x < t - 10 && i.x + i.width > t + 10 && i.width < pageWidth * 0.65).length);
+    const bands = [0, 1, 2].map(b => pool.filter(i => {
       const cx = i.x + i.width / 2;
       return cx >= (b * pageWidth) / 3 && cx < ((b + 1) * pageWidth) / 3;
     }).length);
-    if (bands.every(n => n >= 4) && crossThird.every(n => n / usable.length < 0.2)) return 3;
+    if (bands.every(n => n >= 4) && crossThird.every(n => n / pool.length < 0.2)) return 3;
     return 2;
   }
   return 1;
 }
 // Agrupa itens de texto do PDF em linhas na ordem de leitura por coluna.
-export function itemsToText(items = [], pageWidth = 595) {
-  const columns = detectColumns(items, pageWidth);
-  const colOf = item => Math.min(columns - 1, Math.max(0, Math.floor(((item.x + item.width / 2) / pageWidth) * columns)));
+// Item largo (título de capítulo) vem primeiro, antes das colunas.
+export function itemsToText(items = [], pageWidth = 595, pageHeight = 842) {
+  const columns = detectColumns(items, pageWidth, pageHeight);
+  const isWide = item => columns > 1 && item.width > pageWidth * 0.58;
+  const colOf = item => isWide(item) ? -1
+    : Math.min(columns - 1, Math.max(0, Math.floor(((item.x + item.width / 2) / pageWidth) * columns)));
   const sorted = [...items].filter(i => i.text?.trim())
     .sort((a, b) => colOf(a) - colOf(b) || a.y - b.y || a.x - b.x);
   const lines = [];
   for (const item of sorted) {
+    const col = colOf(item);
     const last = lines[lines.length - 1];
-    if (last && last.column === colOf(item) && Math.abs(last.y - item.y) < Math.max(3, item.height * 0.6)) {
+    if (last && last.column === col && Math.abs(last.y - item.y) < Math.max(3, item.height * 0.6)) {
       last.text += ` ${item.text.trim()}`;
-    } else lines.push({ column: colOf(item), y: item.y, text: item.text.trim() });
+    } else lines.push({ column: col, y: item.y, text: item.text.trim() });
   }
   // NFC na extração: PDF tonal (iorubá) vem decomposto (e + ponto
   // subscrito + acento) e sem compor o glossário não casa.
@@ -569,17 +618,52 @@ export function layoutBookPage(page, measure, options = {}) {
     && (page.cover || (page.originalItems || []).length < 25);
   const blocked = (x, y, w, h) => exclusions.some(img =>
     x < img.x + img.width && x + w > img.x && y < img.y + img.height && y + h > img.y);
-  const slotsPerColumn = size => {
-    const lineH = size * 1.28, slots = [];
-    for (let c = 0; c < columns; c++) {
-      // RTL: primeira coluna é a da direita.
-      const col = rtl ? columns - 1 - c : c;
-      const x = marginLeft + col * (columnWidth + gutter);
-      for (let y = top; y + lineH <= bottom; y += lineH) {
-        if (!blocked(x, y, columnWidth, lineH)) slots.push({ x, y, column: c });
+  // 1.1.134: colocação por coluna com altura real da linha (título
+  // 1.45x não usa o passo do corpo) e título largo sincronizado:
+  // ocupa a largura toda e as colunas recomeçam abaixo dele, sem
+  // colidir com a coluna 2 nem com arte dela. Título largo no meio
+  // da página (coluna 2 já começada) reflui p/ continuação.
+  const placeInColumns = (lines, baseSize) => {
+    const colY = Array(columns).fill(top);
+    const out = [];
+    let colIdx = 0;
+    const stepOf = line => !line.text
+      ? Math.max(2, line.size)
+      : Math.max(baseSize * 1.38, line.size * 1.28);
+    const skipBlocked = (x, y, w, h) => {
+      let cur = y;
+      while (cur + h <= bottom && blocked(x, cur, w, h)) cur += Math.max(6, baseSize * 0.7);
+      return cur;
+    };
+    for (let idx = 0; idx < lines.length; idx++) {
+      const line = lines[idx];
+      const step = stepOf(line);
+      if (!line.text && line.type !== 'rule' && colY[colIdx] <= top + 0.5 && colIdx === 0) continue;
+      if (line.wide && columns > 1) {
+        if (colIdx > 0) return { fits: false, placed: out, cutIndex: idx };
+        const y = skipBlocked(marginLeft, Math.max(...colY), line.width, step);
+        if (y + step > bottom) return { fits: false, placed: out, cutIndex: idx };
+        out.push({ ...line, x: marginLeft, y });
+        colY.fill(y + step);
+        colIdx = 0;
+        continue;
       }
+      let ok = false;
+      while (colIdx < columns) {
+        const col = rtl ? columns - 1 - colIdx : colIdx;
+        const x = marginLeft + col * (columnWidth + gutter);
+        const y = skipBlocked(x, colY[colIdx], columnWidth, step);
+        if (y + step <= bottom) {
+          out.push({ ...line, x, y });
+          colY[colIdx] = y + step;
+          ok = true;
+          break;
+        }
+        colIdx++;
+      }
+      if (!ok) return { fits: false, placed: out, cutIndex: idx };
     }
-    return slots;
+    return { fits: true, placed: out, cutIndex: lines.length };
   };
   // Larguras de coluna da tabela: as do original quando detectadas
   // (block.columnWidths, frações), senão proporcionais ao conteúdo.
@@ -624,8 +708,8 @@ export function layoutBookPage(page, measure, options = {}) {
         // letra grande de 3 linhas, como livro impresso.
         const runs = parseInlineRuns(block.text);
         const visible = runs.map(r => r.text).join('');
-        const dropCap = !rtl && block.type === 'paragraph' && (afterHeading || !out.some(l => l.text))
-          && /^[A-Za-zÁÉÍÓÚÂÊÔÃÕÀÇ]/.test(visible) && visible.length > 120;
+        const dropCap = !rtl && block.type === 'paragraph' && afterHeading
+          && /^\p{L}/u.test(visible) && visible.length > 120;
         const capWidth = dropCap ? blockSize * 2.1 : 0;
         // Capitular sai dos trechos (1ª letra), o resto mantém o estilo.
         const bodyRuns = dropCap
@@ -647,7 +731,7 @@ export function layoutBookPage(page, measure, options = {}) {
         }));
         if (block.type === 'heading' && block.level === 1) {
           // Filete sob o título de capítulo, no estilo de livro.
-          out.push({ text: '', size: blockSize * 0.35, bold: false, type: 'rule', width });
+          out.push({ text: '', size: blockSize * 0.35, bold: false, type: 'rule', width, wide: width > columnWidth });
         }
       }
       afterHeading = block.type === 'heading';
@@ -699,14 +783,13 @@ export function layoutBookPage(page, measure, options = {}) {
         continue;
       }
     }
-    const slots = slotsPerColumn(size);
-    if (lines.length <= slots.length) {
-      placed = lines.map((line, i) => ({ ...line, x: line.wide ? marginLeft : slots[i].x, y: slots[i].y }));
-      overflow = []; fits = true;
+    const res = placeInColumns(lines, size);
+    if (res.fits) {
+      placed = res.placed; overflow = []; fits = true;
       break;
     }
     if (last) {
-      let cut = slots.length;
+      let cut = res.cutIndex;
       // Título órfão: título no pé da página com o texto na
       // continuação vai junto p/ a continuação (com filete/espaço).
       while (cut > 0 && lines.slice(cut).some(l => l.text)) {
@@ -717,8 +800,7 @@ export function layoutBookPage(page, measure, options = {}) {
         while (cut > 0 && !lines[cut - 1].text) cut--;
         break;
       }
-      placed = lines.slice(0, cut)
-        .map((line, i) => ({ ...line, x: line.wide ? marginLeft : slots[i].x, y: slots[i].y }));
+      placed = cut < res.cutIndex ? placeInColumns(lines.slice(0, cut), size).placed : res.placed;
       overflow = lines.slice(cut);
     }
   }
@@ -755,7 +837,7 @@ export function layoutContinuationPage(page, overflowLines = [], measure, option
   const top = sane(page.marginY ?? margin, 24,
     Math.min(72, Math.max(24, page.height * 0.12)), margin);
   const bottom = page.height - margin - 14;
-  const lineH = print.minFontSize * 1.28, slots = [];
+  const lineH = print.minFontSize * 1.38, slots = [];
   for (let c = 0; c < columns; c++) {
     const col = rtl ? columns - 1 - c : c;
     const x = margins.left + col * (columnWidth + gutter);
@@ -873,7 +955,19 @@ export function comparePageVisual(page, layout, imagesPlaced = 0) {
   if (origChars > 200 && placedChars < origChars * 0.55)
     divergences.push(`texto colocado ${placedChars}/${origChars} caracteres do original (tradução curta ou perda)`);
   if (layout.cover && !orig.length) divergences.push('capa sem posições originais: texto sobre arte em posição aproximada');
-  return { origChars, placedChars, origFont, imagesPlaced, imagesTotal, divergences };
+  // 1.1.134: colunas perdidas, colisão texto×arte e marcador vazado
+  // também são divergência medida, não só olho humano.
+  if ((page.columns || 1) >= 2 && layout.columns < page.columns)
+    divergences.push(`colunas reduzidas: ${layout.columns} vs ${page.columns} do original`);
+  const exclusions = (page.images || []).filter(img =>
+    img.width > 40 && img.height > 40 && img.width * img.height <= page.width * page.height * 0.55);
+  const collisions = (layout.placed || []).filter(l => l.text && exclusions.some(img =>
+    l.x < img.x + img.width && l.x + (l.width || layout.columnWidth || 0) > img.x
+    && l.y < img.y + img.height && l.y + (l.size || 10) > img.y)).length;
+  if (collisions) divergences.push(`${collisions} linhas colidindo com arte da página`);
+  const leaked = (layout.placed || []).some(l => /\[N\.?\s*do\s*T\.|<!--/.test(l.text || ''));
+  if (leaked) divergences.push('marcador interno ou nota vazou no corpo');
+  return { origChars, placedChars, origFont, imagesPlaced, imagesTotal, collisions, divergences };
 }
 
 // ---------- balão (mangá/quadrinhos) e legenda ----------
@@ -1544,12 +1638,16 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         }
         return cx;
       };
-      if (line.justify && line.width && line.text.includes(' ') && !line.rtl) {
-        // Justificação: espaço extra entre palavras, estilo de cada
-        // trecho preservado dentro da palavra.
+      const justifyExtra = line.width && line.text.includes(' ')
+        ? Math.max(0, line.width - (line.indent || 0) - naturalW)
+          / Math.max(1, (line.text.match(/ /g) || []).length) : 0;
+      // 1.1.132: justificar abrindo buraco entre palavras é pior que
+      // alinhar à esquerda — teto de ~0,45× fonte por espaço.
+      if (line.justify && line.width && line.text.includes(' ') && !line.rtl
+          && justifyExtra <= line.size * 0.45) {
         const target = line.width - (line.indent || 0);
         const spaces = (line.text.match(/ /g) || []).length;
-        const extra = Math.max(0, target - naturalW) / Math.max(1, spaces);
+        const extra = justifyExtra;
         let cx = x;
         runs.forEach(run => {
           run.text.split(/( )/).filter(Boolean).forEach(part => {
@@ -1702,13 +1800,15 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     // sem reflow, preserva o número original da página.
     // Juramentada: toda página numerada "Página X de Y" (físicas),
     // inclusive capa — conferência folha a folha.
-    const number = options.swornPageNumbers ? `Página ${physicalIndex + 1} de ${plan.length}`
-      : kind === 'blank' || (layout.cover && physicalIndex === 0) ? ''
-      : continuations ? String(physicalIndex + 1) : String(page.number ?? index + 1);
+    // 1.1.132: rodapé sempre "Página X de Y" (físicas), juramentada
+    // ou não — só capa/branca sem número. Antes saía só o número e
+    // a mobília traduzida do original ("1 22 Page of") confundia.
+    const number = kind === 'blank' || (layout.cover && physicalIndex === 0) ? ''
+      : print.imposition === 'booklet' ? String(physicalIndex + 1)
+      : `Página ${physicalIndex + 1} de ${plan.length}`;
     const nSize = Math.min(11, Math.max(8, furniture.numberSize || 9));
-    const nx = continuations || options.swornPageNumbers ? page.width / 2 : (furniture.numberX ?? page.width / 2);
-    const ny = !continuations && furniture.numberY != null
-      ? oy + page.height - furniture.numberY - nSize : oy + 24;
+    const nx = page.width / 2;
+    const ny = oy + 24;
     if (number) pdfPage.drawText(number, { x: X(nx - bold.widthOfTextAtSize(number, nSize) / 2), y: ny,
       size: nSize, font: bold, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18) });
     // 1.1.110: sem disclaimer de rodapé em toda página — só o número.
