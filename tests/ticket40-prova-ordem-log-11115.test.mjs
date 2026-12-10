@@ -1,4 +1,4 @@
-// Ticket #40 (1.1.117): PDF gerado na 1.1.114, mas ticket sem
+// Ticket #40 (1.1.118): PDF gerado na 1.1.114, mas ticket sem
 // prova da ordem. Três buracos: (1) job pronto zera currentProject
 // (Q-007) antes de renderOutputs — prova lia null e sumia da tela
 // e do log; (2) allowlist do log unificado apagava os números da
@@ -31,14 +31,14 @@ assert.ok(!basico.includes('const proof = currentProject && api.orderProof'),
 const events = Array.from({ length: 40 }, (_, i) => ({
   t: 1700000000000 + i * 1000, type: 'stage',
   label: 'etapa numero ' + i + ' ' + 'palavra '.repeat(12) }));
-const t = buildTicket({ version: '1.1.117', stage: 'PDF pronto v1.1.117',
+const t = buildTicket({ version: '1.1.118', stage: 'PDF pronto v1.1.118',
   tried: 'tentei '.repeat(120), happened: 'aconteceu '.repeat(100),
   events, unifiedLog: line + '\n' + 'linha de log '.repeat(300) });
 assert.ok(t.body.length > 6000, 'fixture passa do teto: ' + t.body.length);
 const url = ticketIssueUrl(t, { previewed: true });
 const body = decodeURIComponent(url.split('&body=')[1]);
 assert.ok(body.length <= 6000, 'corpo cabe no teto: ' + body.length);
-assert.ok(body.includes('Versão: 1.1.117'), 'cabeça preservada');
+assert.ok(body.includes('Versão: 1.1.118'), 'cabeça preservada');
 assert.ok(body.includes('ticket cortado no meio'), 'corte marcado, não calado');
 assert.ok(body.includes('etapa numero 39'), 'cauda (evento recente) preservada');
 assert.ok(body.trimEnd().endsWith('Sem chave e sem texto do livro neste ticket.'),
