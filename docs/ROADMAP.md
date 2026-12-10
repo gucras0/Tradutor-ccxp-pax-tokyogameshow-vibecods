@@ -1,3 +1,7 @@
+## Versão 1.1.128 (10/12/2026) — roadmap decidido, reescrita por módulos
+- [x] **1.1.128:** todos os itens abertos classificados em `docs/roadmap-decisao-11128.md` (campo Android / resolve depois / estacionado com motivo / humano); retestes velhos viram checklist único de campo da versão atual, histórico preservado, nada marcado feito sem aparelho. Reescrita decidida por módulos, um por vez, PDF primeiro atrás dos testes — não reescrever tudo de uma vez. Classificador DIAG não diz `STATE_CLEAN` nem scan-sem-OCR antes do PDF montado (`NO_PROOF` honesto). Teste `roadmap-reescrever-malta-11128`.
+- [ ] Campo Android: checklist único v1.1.128 em `docs/roadmap-decisao-11128.md`. Não validado sem reteste.
+
 ## Versão 1.1.127 (10/12/2026) — Malta/GDPR + ucraniano/cirílico/₴ no fallback
 - [x] **1.1.127:** fallback do PDF mantém a fonte Unicode carregada pelo texto (nome da língua não decide; classe eslava/cirílica na reserva); nota de rodapé e capitular via `fontRuns`, sem ????; privacidade Malta (GDPR 2016/679 + Cap. 586) × LGPD lado a lado e chaves salvas ditas como são. Patch externo de DIAG recusado cru (duplicava o real da 1.1.126). Teste `ucrania-tabela-malta-11127`.
 - [ ] Campo Android: reteste v1.1.127 — documento/tabela ucraniano com ₴ legível e selecionável, arquivo com v1.1.127 no nome. Não validado sem reteste.

@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.127';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.127';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.127';
-import { exportDocument } from './exportar.js?v=1.1.127';
-import { splitChapters } from './audiolivro.js?v=1.1.127';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.127';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.128';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.128';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.128';
+import { exportDocument } from './exportar.js?v=1.1.128';
+import { splitChapters } from './audiolivro.js?v=1.1.128';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.128';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.127';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.127';
-import { srdSearchLinks } from './srd.js?v=1.1.127';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.127';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.128';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.128';
+import { srdSearchLinks } from './srd.js?v=1.1.128';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.128';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -3796,7 +3796,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (!opts.diplomatic && partsChars > 1000 && branco(rendered)) {
     document = simpleDocument();
     pdfPath = 'pagina'; pdfWhy = 'remontado-simples';
-    // 1.1.127: quem decide é o TEXTO, não o nome da língua —
+    // 1.1.128: quem decide é o TEXTO, não o nome da língua —
     // "ucraniano"/"russo"/"eslavo" não contêm "ciríl" e o fallback
     // plain descartava a fonte Unicode já carregada, virando
     // cirílico e ₴ em ???? via safeText. Fonte carregada fica;

@@ -7,10 +7,10 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.127';
-import { bytesToBase64 } from './zip.js?v=1.1.127';
-import { assertEgressUrl } from './qualidade.js?v=1.1.127';
-import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.127';
+import { loadPdfLib } from './cdn.js?v=1.1.128';
+import { bytesToBase64 } from './zip.js?v=1.1.128';
+import { assertEgressUrl } from './qualidade.js?v=1.1.128';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.128';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 // 1.1.124 página inteira: Gemini em blocos de 2 páginas (antes 10) —

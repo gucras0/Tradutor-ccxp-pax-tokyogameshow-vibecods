@@ -1563,7 +1563,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       if (line.dropCap) {
         const capSize = line.size * 3.1;
         // Capitular fora do WinAnsi (cirílico/grego) sai na fonte
-        // Unicode via fontRuns, não vira '?' pelo safeText (1.1.127).
+        // Unicode via fontRuns, não vira '?' pelo safeText (1.1.128).
         for (const run of fontRuns(fonts, line.dropCap, true, false)) {
           if (!run.text) continue;
           pdfPage.drawText(run.text, { x: X(line.x), y: Y(line.y + capSize - line.size * 0.55),
@@ -1666,7 +1666,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         color: print.pureBlack ? pureBlackColor : rgb(0.45, 0.35, 0.25), thickness: 0.6 });
       for (const note of layout.footnotes) {
         // Nota fora do WinAnsi (cirílico/₴) sai na fonte Unicode via
-        // fontRuns, como o cabeçalho — safeText virava ???? (1.1.127).
+        // fontRuns, como o cabeçalho — safeText virava ???? (1.1.128).
         const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${stripInline(note.text)}`;
         const noteText = label.slice(0, 150);
         let noteX = layout.marginLeft, noteW = 0;
