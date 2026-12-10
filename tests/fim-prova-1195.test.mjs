@@ -1,4 +1,4 @@
-// FIM-PROVA 1.1.95: números, negação, glossário, nomes — local;
+// FIM-PROVA 1.1.97: números, negação, glossário, nomes — local;
 // disclaimer exato; critério da prova de uma página.
 import assert from 'node:assert'; import fs from 'node:fs';
 import { negationIssues, properNameIssues, proofCheckOnePage,
