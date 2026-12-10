@@ -1,9 +1,16 @@
+## Versão 1.1.113 (10/12/2026) — ordem do livro reescrita limpa (ticket #38)
+- [x] **1.1.113 (campo):** log do ticket #38 prova que o print era PDF da 1.1.111 (1.1.112 nem gerou PDF). Ordem reescrita limpa: faixa imutável do slot, um casamento único (marcador absoluto ou conteúdo), marcador preso na faixa, prova da ordem antes de baixar.
+- [ ] Campo Android: reteste v1.1.113 — gerar PDF nela, conferir prova da ordem, abrir arquivo com v1.1.113 no nome. Não validado sem reteste.
+
 ## Versão 1.1.112 (10/12/2026) — prova da ordem antes de baixar (campo)
 - [x] **1.1.112 (campo):** licença ainda na página 1 na 1.1.111. Parte guardada sem `source` casa pelas páginas originais da faixa; prova da ordem visível antes de baixar (p.1/última original × tradução, aviso se licença abre sem ser front-matter), resultado no log do ticket. Resposta de IA externa ignorada a pedido do Gustavo.
 - [ ] Campo Android: reteste v1.1.112, conferir prova da ordem e abrir arquivo com v1.1.112 no nome — não validado sem reteste.
 
 ## Roadmap — livro → skill / carga de treinamento (10/12/2026, pedido do Gustavo)
 - [ ] **Book-to-skill como carga de treinamento:** exportar do livro traduzido/de referência um pacote `SKILL.md` (conceitos + índice), arquivo por capítulo, glossário com origem de cada termo e documento de técnicas/padrões/regras — e importar esse pacote de volta como carga de treinamento de outra tradução, glossário filtrado por trecho. Local no aparelho; livro restrito nunca sai; IA só com estimativa/teto/confirmação. Origem: post do @simplifyinai (só legenda lida, código de terceiro não copiado). Detalhe e ordem: `docs/book-to-skill-carga.md`. Nada implementado ainda — item aberto, prova no Android antes de marcar feito. / Book-to-skill training-load export/import on the roadmap; not implemented yet.
+
+## Roadmap — Universal Brain Model da Meta, pesquisa opcional (10/12/2026, pedido do Gustavo)
+- [ ] **Universal Brain Model da Meta — só pesquisa opcional, fora do Tradutor:** codificador de gravações cerebrais EEG/MEG/iEEG/fMRI/fNIRS da Meta (113 mil horas, Python/PyTorch, pesos no Hugging Face) — **não é API de tradução/chat, não traduz livro e não roda no navegador/Android**. Licença partida: código MIT, **pesos CC BY-NC 4.0 (não comercial/pesquisa)** — peso nunca entra neste repo AGPL, no site nem no produto. Se um dia servir, é estudo local fora do Pages, com dado cerebral da própria pessoa e consentimento, nunca pra servidor/ticket/log, sem diagnóstico nem “ler pensamento”, e sem atrasar o botão de traduzir livro em 1 clique nem o reteste de campo. Nada implementado; item aberto, detalhe na Sala: `docs/universal-brain-roadmap.md` do repo `gucras0/sala-de-agentes`. / Meta Universal Brain Model as optional off-product research only; split MIT/CC BY-NC license, nothing implemented.
 
 ## Versão 1.1.111 (10/12/2026) — cerca TRADUCAO fora + ordem sem veto (campo)
 - [x] **1.1.111 (campo, sem ticket aberto):** página 1 só com `<<<TRADUCAO>>>` e licença abrindo o PDF na 1.1.110. Cerca interna do prompt fora de toda exportação (guardado incluso, sem regastar); ordem pelo conteúdo com atribuição ótima e trava de ganho forte, sem veto de parte vazia/slot pior. Prova: PDF real 83p abre na introdução, licença no fim, cerca fora de todos os formatos.
