@@ -52,8 +52,8 @@ assert.equal(priceFor('huawei'), null);
 assert.equal(AI_PROVIDERS.cisco, undefined);
 assert.equal(detectProvider('cisco:abc123456'), null);
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.match(index, /tencent:\/huawei:/);
-assert.match(index, /nec:ENDPOINT\|CHAVE \(cotomi\)/);
+assert.ok(index.includes('qwen/together/oracle/bedrock'));
+assert.match(index, /nec:ENDPOINT\|CHAVE/);
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.match(basico, /NEC cotomi \(SaaS\) pede o endpoint do seu contrato/);
 

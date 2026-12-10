@@ -36,6 +36,6 @@ assert.equal(priceFor('nec'), null);
 assert.equal(AI_PROVIDERS.cisco, undefined);
 assert.equal(detectProvider('cisco:abc123456'), null);
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.match(index, /nec:ENDPOINT\|CHAVE \(cotomi\)/);
+assert.match(index, /nec:ENDPOINT\|CHAVE/);
 assert.doesNotMatch(index, /NEC\/Cisco fora/);
 console.log('provedor-nec ok');

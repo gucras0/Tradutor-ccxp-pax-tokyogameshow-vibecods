@@ -139,9 +139,15 @@ npx wrangler secret put GITHUB_TICKET_TOKEN   # cola o token só aqui
 curl https://tradutor-livros-rpg-api.guca0.workers.dev/v1/ticket/health
 ```
 
-Sem esse segredo o relay responde `503 relay_not_configured` e o
-site cai na reserva (prévia/copiar/abrir no GitHub), sem fingir
-envio. Quem faz fork usa o próprio Worker e o próprio token.
+Sem esse segredo o relay responde `503 relay_not_configured`.
+Desde a 1.1.133 a tela do Tradutor não usa mais o relay: o botão
+"Não funcionou? Clique aqui" vai direto pra issue pré-preenchida
+saneada no GitHub (sem diálogo/prévia/copiar), e o corpo leva a
+linha final `Integridade: sha256:<16 hex>` — só ticket inalterado
+vale como prova; confira com
+`node tools/verificar-ticket.mjs "<título>" corpo.txt` (exit 0 =
+inalterado, 1 = alterado/inválido). O relay segue no Worker para
+quem faz fork e quer envio sem conta, com o próprio token.
 
 ## Método Savage Worlds na API v1.1
 

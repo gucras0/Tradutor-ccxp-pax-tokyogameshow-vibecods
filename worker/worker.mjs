@@ -99,7 +99,7 @@ async function cachedText(ctx, cacheUrl, produce, headers) {
   return new Response(text, { headers: { ...headers, 'X-Stats-Cache': 'miss' } });
 }
 
-// --- Ticket automático (1.1.130): relay sem conta pro GitHub ---
+// --- Ticket automático (1.1.131): relay sem conta pro GitHub ---
 // Token SÓ como segredo do Worker (GITHUB_TICKET_TOKEN, fine-grained,
 // Issues read/write nos repos do dono). Nunca no site/navegador.
 // Esquema fechado site/título/corpo, saneamento repetido aqui,

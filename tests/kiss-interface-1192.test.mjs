@@ -19,7 +19,7 @@ assert.ok(!guia.includes('avancado-explicacao'), 'sem explicação duplicada do 
 assert.ok(guia.includes('help.append(bar)'), 'barra GitHub dentro da Ajuda, não no topo');
 assert.ok(guia.includes('help.append(entrar)'), 'entrar GitHub dentro da Ajuda');
 // ticket: um botão só + banner contextual no erro
-assert.ok(basico.includes("[['relatar-problema', 'footer']]"), 'um botão de ticket só');
+assert.ok(basico.includes("foot.id = 'relatar-problema'"), 'um botão de ticket só');
 assert.ok(!basico.includes('relatar-problema-erro'), 'sem segundo botão igual');
 // telemetria e formatos recolhidos
 assert.ok(basico.includes("createElement('details'); box.id = 'cluster-telemetria'"), 'telemetria recolhida');

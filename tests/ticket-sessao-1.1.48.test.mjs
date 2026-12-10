@@ -34,15 +34,14 @@ const t = buildTicket({ version: '1.1.57', browser: 'Chrome Android',
 for (const s of ['SEGREDO', 'livro.pdf', 'nao-e-hash']) assert.ok(!t.body.includes(s), 'ticket vazou ' + s);
 assert.ok(t.body.includes('#1 gemini')); assert.ok(t.body.includes('a'.repeat(64)));
 assert.ok(t.body.includes('Registro da sessão')); assert.ok(t.body.includes('Sem chave'));
-// Prévia obrigatória + URL codificada e capada.
-assert.throws(() => ticketIssueUrl(t), /prévia/);
+// 1.1.133: sem prévia, URL direta codificada e capada.
 const url = ticketIssueUrl({ title: t.title, body: t.body + ' sk-SEGREDO123456' + 'x'.repeat(9000) }, { previewed: true });
 assert.ok(url.startsWith('https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues/new?template=bug.yml'));
 assert.ok(!decodeURIComponent(url).includes('SEGREDO')); assert.ok(url.length < 9000);
 // UI/docs/templates.
 const basico = read('assets/basico.js');
-for (const need of ["'relatar-problema'", "'ticket-dialog'", "'gravar-sessao'",
-  'tutorial-conta-github.md', 'createSessionRecorder', 'persist: () => !missionOn'])
+for (const need of ["'relatar-problema'", "'gravar-sessao'",
+  'createSessionRecorder', 'persist: () => !missionOn'])
   assert.ok(basico.includes(need), 'basico sem ' + need);
 for (const f of ['.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/config.yml',
   'SECURITY.md', 'docs/triagem-ia.md', 'docs/tutorial-conta-github.md'])
@@ -67,12 +66,13 @@ assert.ok(sum.text.includes('Súmula da sessão')); assert.ok(!sum.text.includes
 const t2 = buildTicket({ version: '1.1.57', events: [{ t: 0, type: 'click' }], heatmap: hm.grid(), partsDone: 2 });
 assert.ok(t2.body.includes('Súmula da sessão')); assert.ok(t2.body.includes('Mapa de calor'));
 const basico2 = read('assets/basico.js');
-for (const need of ["'entrar-github'", "'ticket-heatmap'", "'ticket-enviar-1clique'", 'createHeatmap'])
+// 1.1.133: heatmap por trás no corpo, sem canvas na tela
+for (const need of ["'entrar-github'", "'ticket-direto-github'", 'createHeatmap'])
   assert.ok(basico2.includes(need), 'basico sem ' + need);
 console.log('heatmap+sumula OK');
 
 for (const need of ["'gravar-sessao-pergunta'", "'gravar-sim'", "'gravar-nao'",
   "recordingOn = () => localStorage.getItem('tradutor-gravar-sessao') === 'on'",
-  'banner.hidden = !recordingOn()'])
+  'banner.hidden = false'])
   assert.ok(basico2.includes(need), 'basico sem ' + need);
 console.log('primeira-abertura opt-in OK');

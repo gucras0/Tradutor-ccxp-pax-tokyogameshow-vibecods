@@ -47,7 +47,7 @@ if (pdfLib) {
 // rodapé KISS: um botão de ticket só, links secundários recolhidos
 const basico = fs.readFileSync('assets/basico.js', 'utf8');
 const index = fs.readFileSync('index.html', 'utf8');
-assert.ok(basico.includes("[['relatar-problema', 'footer']]"));
+assert.ok(basico.includes("foot.id = 'relatar-problema'"));
 assert.ok(!basico.includes('relatar-problema-erro'));
 assert.ok(!index.includes('Mais links'), 'rodapé sempre expandido');
 const diagrama = fs.readFileSync('assets/diagrama.js', 'utf8');

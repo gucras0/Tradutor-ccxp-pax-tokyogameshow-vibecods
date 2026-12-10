@@ -98,8 +98,9 @@ const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart
   const drawn = state.pages.flatMap(pg => pg.texts.map(t => t.text)).join(' ');
   assert.equal((drawn.replace('ok0000', 'tok0000').match(/tok\d{4}/g) || []).length, 1600, 'nenhum token perdido no PDF');
   // Fólios físicos sequenciais (sem repetir número do original).
-  const folios = state.pages.map(pg => pg.texts.filter(t => /^\d+$/.test(t.text) && t.y < 40).map(t => t.text));
-  assert.deepEqual(folios.map(f => f[0]), state.pages.map((_, i) => String(i + 1)));
+  // 1.1.132: rodapé sempre "Página X de Y" físicas sequenciais.
+  const folios = state.pages.map(pg => pg.texts.filter(t => /^Página \d+ de \d+$/.test(t.text) && t.y < 40).map(t => t.text));
+  assert.deepEqual(folios.map(f => f[0]), state.pages.map((_, i) => `Página ${i + 1} de ${state.pages.length}`));
   // Marcador do Capítulo Dois aponta p/ a última página física.
   const dois = state.outline.find(d => d.Title === 'Capítulo Dois');
   assert.equal(dois.Dest[0].page, state.pages.length - 1);

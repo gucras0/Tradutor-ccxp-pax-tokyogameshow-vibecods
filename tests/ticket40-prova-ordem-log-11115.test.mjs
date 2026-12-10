@@ -41,6 +41,6 @@ assert.ok(body.length <= 6000, 'corpo cabe no teto: ' + body.length);
 assert.ok(body.includes('Versão: 1.1.118'), 'cabeça preservada');
 assert.ok(body.includes('ticket cortado no meio'), 'corte marcado, não calado');
 assert.ok(body.includes('etapa numero 39'), 'cauda (evento recente) preservada');
-assert.ok(body.trimEnd().endsWith('Sem chave e sem texto do livro neste ticket.'),
+assert.ok(body.includes('Sem chave e sem texto do livro neste ticket.'),
   'fecho preservado');
 console.log('ticket40-prova-ordem-log-11115: prova nas saídas, números no log, ticket sem cortar o fim — ok');

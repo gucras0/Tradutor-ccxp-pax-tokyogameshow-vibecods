@@ -40,10 +40,9 @@ ok('sem nome de arquivo', !/[\w-]+\.(pdf|epub|mobi|cbz|zip|txt|md|docx|srt|vtt|a
 ok('sem URL no corpo', !/https?:\/\//i.test(a.body));
 ok('teto do corpo <= 8000', a.body.length <= 8000);
 ok('teto do titulo <= 120', a.title.length <= 120);
-let gate = false;
-try { ticketIssueUrl(a, { previewed: false }); } catch { gate = true; }
-ok('gate anti-spam: previewed=false lanca', gate);
-ok('com previa a URL monta', ticketIssueUrl(a, { previewed: true }).startsWith('https://github.com/'));
+// 1.1.133: sem prévia/gate — toque vai direto; integridade no corpo
+ok('URL direta monta', ticketIssueUrl(a).startsWith('https://github.com/'));
+ok('linha de integridade no corpo', /Integridade: sha256:[a-f0-9]{16}/.test(decodeURIComponent(ticketIssueUrl(a))));
 const limpo = render(seedLimpa);
 ok('seed limpa nao traz linha de erro', !/api-error|✗/.test(limpo.body));
 ok('seed com defeito traz o defeito', /429|rate-limit|erro/i.test(a.body));

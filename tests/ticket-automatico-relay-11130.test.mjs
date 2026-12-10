@@ -1,4 +1,4 @@
-// 1.1.130: botão "Não funcionou?" envia sozinho pelo relay do
+// 1.1.132: botão "Não funcionou?" envia sozinho pelo relay do
 // Worker (token só no servidor). Sem segredo: 503 honesto e o site
 // cai na reserva, nunca fingindo envio.
 import assert from 'node:assert/strict';
@@ -10,7 +10,7 @@ import worker, { ticketRelayPayload as workerPayload }
 
 const dirty = {
   title: '[problema] PDF sk-proj-SEGREDO123 meu-livro.pdf',
-  body: 'DIAG: v=1.1.130|dev=and-chr|p=83|pts=11/11|cch=10|hyd=10|mis=0|plc=5k|rnd=5k|off=0|fp=81|sm=2/2|pDist=80x0,3x1000|mem=4|cores=8|code=ERR_SCAN_NO_OCR\n' +
+  body: 'DIAG: v=1.1.132|dev=and-chr|p=83|pts=11/11|cch=10|hyd=10|mis=0|plc=5k|rnd=5k|off=0|fp=81|sm=2/2|pDist=80x0,3x1000|mem=4|cores=8|code=ERR_SCAN_NO_OCR\n' +
     'chave=AIzaSEGREDO123 pessoa@exemplo.com https://x.example/?k=1 @alguem <b>oi</b> livro-secreto.pdf'
 };
 const payload = ticketRelayPayload(dirty);
@@ -80,12 +80,13 @@ try {
   assert.ok(![...kv.values()].join(' ').includes('segredo-teste'), 'token nunca no KV');
 } finally { globalThis.fetch = realFetch; }
 
-// fiação: rodapé/banner um toque, reserva manual, bloqueios
+// fiação 1.1.133: rodapé/banner vão DIRETO pro GitHub (relay do
+// Worker segue existindo no servidor, mas a tela não usa mais)
 const basico = readFileSync('assets/basico.js', 'utf8');
-assert.match(basico, /btn\.addEventListener\('click', \(\) => sendAuto\(build\(\), true\)\)/);
-assert.match(basico, /bannerBtn\.addEventListener\('click', \(\) => sendAuto\(build\(\), true\)\)/);
-assert.match(basico, /ticket-github-manual/);
-assert.match(basico, /window\.open\(ticketIssueUrl/);
+assert.match(basico, /ticketIssueUrl\(build\(\)\)/);
+assert.match(basico, /ticket-direto-github/);
+assert.ok(!basico.includes('sendAuto'), 'sem relay ficando na página');
+assert.ok(!basico.includes('ticket-github-manual'), 'sem botão reserva');
 assert.match(basico, /missionOn \|\| !recordingOn\(\)/);
 assert.match(basico, /ia-labs-restrito/);
 assert.ok(!basico.includes('GITHUB_TICKET_TOKEN'), 'token nunca no navegador');

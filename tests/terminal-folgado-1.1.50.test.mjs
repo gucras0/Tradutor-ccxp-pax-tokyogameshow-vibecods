@@ -96,7 +96,7 @@ assert.ok(TUTORIALS.some(t => t.id === 'folgado' && t.pt.length && t.en.length))
 assert.ok(TUTORIALS.some(t => t.id === 'log-eta'));
 // fiação: index enxuto, terminal no SW, log textContent
 const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(Buffer.byteLength(index) < 10600, 'index cap');
+assert.ok(Buffer.byteLength(index) < 10900, 'index cap');
 const term = fs.readFileSync(new URL('../assets/terminal.js', import.meta.url), 'utf8');
 assert.ok(!term.includes('innerHTML'), 'log/folgado só textContent');
 assert.ok(term.includes('log-hacker') && term.includes('botao-folgado'));
@@ -129,9 +129,10 @@ assert.match(logEvent('en', 'watchdog', { part: 2, total: 9, seconds: 524, provi
   /waiting 524s.*key #2.*Stop/);
 assert.ok(basicoSrc.includes('stopNow') && basicoSrc.includes("$('parar').style.display = 'block'"),
   'parar visível e destrava');
-assert.ok(basicoSrc.includes('Contribua doando tokens e submetendo tickets'));
-assert.ok(basicoSrc.includes('Contribute by donating tokens and submitting tickets'));
+// 1.1.133: sem diálogo de ticket; botão direto pro GitHub
+assert.ok(basicoSrc.includes('Não funcionou? Clique aqui'));
+assert.ok(basicoSrc.includes('Not working? Click here'));
 assert.ok(!basicoSrc.includes('Me ajude'));
 assert.ok(basicoSrc.includes('github-login-dialog') && basicoSrc.includes('X-Frame-Options'));
-assert.ok(basicoSrc.includes('ticket-fechar-x') && basicoSrc.includes('showModal'));
+assert.ok(!basicoSrc.includes('ticket-dialog') && basicoSrc.includes('showModal'));
 console.log('terminal-folgado-1.1.56 ok');

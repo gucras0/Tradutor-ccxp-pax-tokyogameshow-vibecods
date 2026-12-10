@@ -44,7 +44,7 @@ const worker = fs.readFileSync('assets/cpu-worker.js', 'utf8');
 const index = fs.readFileSync('index.html', 'utf8');
 assert.ok(worker.includes("type === 'diagrama'") && worker.includes('renderOverlayPdf'), 'overlay no worker');
 assert.ok(basico.includes('diagramado-sempre'), '1.1.106: PDF sempre diagramado, sem overlay');
-assert.ok(basico.includes("[['relatar-problema', 'footer']]"), 'rodapé: um botão de ticket só');
+assert.ok(basico.includes("foot.id = 'relatar-problema'"), 'rodapé: um botão de ticket só');
 assert.ok(!basico.includes('relatar-problema-erro'), 'sem segundo botão de ticket');
 for (const step of ['1) Adicione o arquivo', '2) Cole a chave', '3) Toque Traduzir'])
   assert.ok(index.includes(step), 'tutorial 3 passos: ' + step);

@@ -46,6 +46,6 @@ assert.ok(basico.includes("ORDER_PROOF_KEY = 'tradutor-prova-ordem'"), 'prova gu
 assert.ok(basico.includes('if (missionOn) return;'), 'Modo Missão não grava prova');
 assert.ok(basico.includes('savedOrderProofLine'), 'ticket leva prova guardada');
 assert.ok(basico.includes('guardada da sessão anterior'), 'linha dita como guardada');
-assert.ok(basico.includes('localStorage.removeItem(ORDER_PROOF_KEY)'),
-  'apagar registro apaga a prova guardada');
+assert.ok(basico.includes("k.startsWith('tradutor-')"),
+  'apagar registro apaga a prova guardada (prefixo tradutor-)');
 console.log('ticket42-prova-guardada-pagina-11118 ok');
