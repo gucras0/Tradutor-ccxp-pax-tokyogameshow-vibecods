@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA (1.1.98): PDF overlay — a página ORIGINAL entra como
+// FIM-DIAGRAMA (1.1.99): PDF overlay — a página ORIGINAL entra como
 // fundo (arte, caixas, cores, tudo no lugar) e a tradução é desenhada
 // por cima, em caixas brancas sobre os blocos de texto originais.
 // Texto continua selecionável. Sem original/layout, quem chama cai
@@ -133,9 +133,20 @@ export function planOverlayPage(layout = {}, translatedText = '') {
   return { boxes, overflow, blocks: blocks.length };
 }
 
+// Aceite do overlay (ticket #26, campo: PDF em inglês): boxes>0 era
+// fraco demais — 1 caixa em 83 páginas passava e o resto saía com o
+// inglês original descoberto. Só aceita se a tradução cobre a
+// maioria das páginas que têm texto original; senão quem chama cai
+// pro render diagramado (traduzido), nunca pro original disfarçado.
+export function overlayAcceptable(report) {
+  if (!report?.boxes || !report?.textPages) return false;
+  return report.coveredPages / report.textPages >= 0.8;
+}
+
 // Renderiza o PDF overlay. originalBytes: PDF original (fundo).
 // pagesText[i]: tradução da página i+1. layoutPages[i]: geometria.
-// Devolve {data, report:{pages,boxes,overflowPages}}.
+// Devolve {data, report:{pages,boxes,overflowPages,textPages,
+// coveredPages,uncoveredPages}}.
 export async function renderOverlayPdf({ pdfLib, originalBytes,
   pagesText = [], layoutPages = [], fontBytes = null, onProgress } = {}) {
   if (!pdfLib?.PDFDocument) throw new Error('pdf-lib indisponível pro overlay');
@@ -150,7 +161,8 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
   }
   if (!font) font = await out.embedFont(pdfLib.StandardFonts.Helvetica);
   const white = pdfLib.rgb(1, 1, 1), black = pdfLib.rgb(0.05, 0.05, 0.05);
-  const overflowPages = []; let boxCount = 0;
+  const overflowPages = [], uncoveredPages = [];
+  let boxCount = 0, textPages = 0, coveredPages = 0;
   for (let i = 0; i < totalPages; i++) {
     const [page] = await out.copyPages(src, [i]); // stream: 1 página por vez
     out.addPage(page);
@@ -160,24 +172,41 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
       { ...layout, width: layout.width || width, height: layout.height || height },
       pagesText[i] || '');
     if (plan.overflow) overflowPages.push(i + 1);
+    // Cobertura honesta: página com texto original só conta coberta
+    // se alguma caixa com tradução de verdade foi desenhada nela.
+    const hasText = (layout.items || []).some(it => clean(it?.text));
+    const hasTranslation = Boolean(clean(pagesText[i]));
+    if (hasText) textPages++;
+    // Escala layout->página: viewport da extração pode diferir do
+    // tamanho real da página (CropBox/rotação) — sem escalar, a
+    // caixa caía fora da página e o inglês ficava descoberto.
+    const sx = width / (layout.width || width), sy = height / (layout.height || height);
+    let drawnLines = 0;
     for (const box of plan.boxes) {
       boxCount++;
+      const bx = box.x * sx, by = box.y * sy;
+      const bw = box.width * sx, bh = box.height * sy;
+      const fs = Math.max(MIN_FONT_PT, box.fontSize * sy);
       // bounding box EXATO do bloco original, sem folga inventada
-      page.drawRectangle({ x: box.x, y: height - box.y - box.height,
-        width: box.width, height: box.height, color: white });
+      page.drawRectangle({ x: bx, y: height - by - bh,
+        width: bw, height: bh, color: white });
       box.lines.forEach((line, li) => {
-        try {
-          page.drawText(line, { x: box.x,
-            y: height - box.y - box.fontSize - li * box.fontSize * 1.18,
-            size: box.fontSize, font, color: black });
-        } catch { /* caractere fora da fonte padrão: linha pulada, resto fica */ }
+        const draw = text => page.drawText(text, { x: bx,
+          y: height - by - fs - li * fs * 1.18, size: fs, font, color: black });
+        try { draw(line); drawnLines++; }
+        catch { // caractere fora da Helvetica: tenta sem ele, não pula a linha
+          try { draw(line.replace(/[^\x20-\x7E\xA0-\xFF]/g, '')); drawnLines++; }
+          catch { /* linha perdida: cobertura abaixo denuncia */ } }
       });
     }
+    if (hasText && hasTranslation && drawnLines > 0) coveredPages++;
+    else if (hasText) uncoveredPages.push(i + 1);
     onProgress?.({ done: i + 1, total: totalPages });
     await new Promise(r => setTimeout(r, 0)); // respiro por página
   }
   const data = await out.save();
-  return { data, report: { pages: totalPages, boxes: boxCount, overflowPages } };
+  return { data, report: { pages: totalPages, boxes: boxCount, overflowPages,
+    textPages, coveredPages, uncoveredPages } };
 }
 
 // Worker/background quando der; sem Worker ou worker quebrado, cai
@@ -209,7 +238,7 @@ export async function renderOverlayInBackground(payload, { onProgress } = {}) {
   } catch { overlayWorker = null; return null; }
 }
 
-// Mapeamento parte -> página (1.1.98, campo: PDF overlay em inglês).
+// Mapeamento parte -> página (1.1.99, campo: PDF overlay em inglês).
 // translatedPages só enxergava marcador <!-- página N -->: tradução
 // sem marcador (IA apagou, parte retomada, memória) virava página
 // vazia e o overlay deixava o inglês original descoberto. Agora a
