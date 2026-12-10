@@ -1,4 +1,4 @@
-# Matriz do roadmap — implementável × humano (1.1.99)
+# Matriz do roadmap — implementável × humano (1.1.100)
 
 Percentual antigo (~53%) era estimativa. Esta matriz separa fato de
 bloqueio; percentual medido só com peso/critério aprovados pelo autor.
@@ -13,7 +13,7 @@ bloqueio; percentual medido só com peso/critério aprovados pelo autor.
 | Página comercial sem preço inventado | feito 1.1.63 | docs/comercial.md/.en.md |
 | Versionamento/suporte formal | feito (doc) | docs/suporte-sla.md + CHANGELOG/diário |
 | QA números/negação/glossário/nomes (FIM-PROVA) | feito 1.1.95 | teste fim-prova-1195; prova de uma página em docs/prova-uma-pagina.md |
-| Tela disclaimer jurídico + minuta TPIC + conformidade com hash (FIM-FE) | feito 1.1.99 | teste fim-fe-1196; sem carimbo do site |
+| Tela disclaimer jurídico + minuta TPIC + conformidade com hash (FIM-FE) | feito 1.1.100 | teste fim-fe-1196; sem carimbo do site |
 | Fé pública / TPIC (lavrar tradução juramentada) | humano/TPIC | ato pessoal do Tradutor Público e Intérprete Comercial (Lei nº 14.195/2021); site entrega minuta + conformidade, nunca fé pública |
 | Caso juramentado completo conferido por TPIC real | humano/TPIC | banca/caso real com TPIC; não fingir |
 | Reteste Android/MOBI/chaves reais/falantes | humano | aparelho, chaves e pessoas reais |
