@@ -1,10 +1,11 @@
-# Matriz do roadmap — implementável × humano (1.1.125)
+# Matriz do roadmap — implementável × humano (1.1.126)
 
 Percentual antigo (~53%) era estimativa. Esta matriz separa fato de
 bloqueio; percentual medido só com peso/critério aprovados pelo autor.
 
 | Item | Estado | Evidência / bloqueio |
 |---|---|---|
+| Ticket minerável DIAG/symptomCode/pDist | feito 1.1.126 | teste ticket-diag-symptom-pdist-11126; reteste Android pendente |
 | Espelho ONU junto da juramentada (tela principal) | feito 1.1.125 | teste espelho-onu-juramentada-11125; reteste Android pendente |
 | Reconhecimento da página inteira (parcial + Gemini alto) | feito 1.1.124 | teste pagina-inteira-reconhecimento-11124; reteste Android pendente |
 | Prova da ordem visível + números no ticket | feito 1.1.115 | teste ticket40; reteste Android pendente |

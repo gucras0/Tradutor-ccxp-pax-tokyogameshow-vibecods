@@ -1,10 +1,10 @@
-// 1.1.125 (Gustavo: "nesse negócio de tradução juramentada, coloque
+// 1.1.126 (Gustavo: "nesse negócio de tradução juramentada, coloque
 // também a opção espelho da ONU"): o checkbox saiu do Avançado
 // recolhido e foi pra tela principal, logo abaixo da Juramentada.
 // Motor já combinava diplomatic + swornPageNumbers; padrão desligado.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cleanForm } from '../assets/basico.js?v=1.1.125';
+import { cleanForm } from '../assets/basico.js?v=1.1.126';
 const index = readFileSync('index.html', 'utf8');
 const basico = readFileSync('assets/basico.js', 'utf8');
 const jur = index.indexOf('id="juramentado"');

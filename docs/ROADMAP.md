@@ -1,3 +1,8 @@
+## Versão 1.1.126 (10/12/2026) — ticket minerável: DIAG + symptomCode + pDist
+- [x] **1.1.126:** `DIAG:` canônico no topo do ticket (sobrevive ao corte da URL), `symptomCode` fechado no aparelho (scan sem OCR, CropBox, hidratação, sessão parcial, cache velho, limpo, sem prova) e `pDist` densidade por página em faixas run-length contada no desenho; só números, sem livro/chave/telemetria nova. Teste `ticket-diag-symptom-pdist-11126`.
+- [ ] Campo Android: reteste v1.1.126 — ticket novo traz DIAG no topo com code/pDist; PDF do livro escaneado visível/selecionável. Não validado sem reteste.
+- [ ] Triagem automática no GitHub (labels por `code=`): workflow não sobe pela integração; subir pela interface ou adiar — busca `is:issue "ERR_SCAN_NO_OCR"` já minera sem Action.
+
 ## Versão 1.1.125 (10/12/2026) — Espelho ONU junto da juramentada
 - [x] **1.1.125:** opção Espelho ONU (original|tradução) na tela principal, logo abaixo da Juramentada (antes escondida no Avançado); combinação juramentada+espelho já existia no motor (PDF espelhado A4 + numeração juramentada), padrão desligado, guardado/auditoria intactos. Teste `espelho-onu-juramentada-11125`.
 - [ ] Campo Android: reteste v1.1.125 — Juramentada + Espelho ONU marcados, PDF `-espelho-onu.pdf` original|tradução com numeração, arquivo com v1.1.125 no nome. Não validado sem reteste.
