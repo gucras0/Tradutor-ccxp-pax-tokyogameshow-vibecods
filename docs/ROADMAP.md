@@ -1,3 +1,7 @@
+## Versão 1.1.116 (10/12/2026) — créditos citam OpenAI (site/docs, fora do PDF)
+- [x] **1.1.116:** linha principal de crédito inclui ChatGPT e OpenAI (rodapé do site, relatório visual, README pt/en, especificação, madeBy 37 línguas); agradecimentos já tinham ChatGPT (OpenAI). PDF continua sem crédito/marca em página nenhuma.
+- [ ] Campo Android: reteste v1.1.116 — rodapé com OpenAI, PDF sem crédito nas páginas. Não validado sem reteste.
+
 ## Versão 1.1.115 (10/12/2026) — prova da ordem aparece de verdade (ticket #40)
 - [x] **1.1.115 (campo):** ticket #40 prova PDF gerado na 1.1.114, mas sem prova da ordem no log. Causa: job pronto zera `currentProject` antes de `renderOutputs` (prova lia null), allowlist do log apagava os números da prova sem formatador `order-proof`, e corpo do ticket >6000 cortava o fim. Correções: projeto da prova vem das saídas, números entram no log formatado, ticket preserva cabeça+cauda com marca do corte.
 - [ ] Campo Android: reteste v1.1.115 — gerar PDF nela, ler a prova da ordem na tela (front-matter ou página casada), abrir arquivo com v1.1.115 no nome. Não validado sem reteste.

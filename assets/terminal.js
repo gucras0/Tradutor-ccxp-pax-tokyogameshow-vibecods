@@ -101,7 +101,7 @@ export function sanitizeLogText(text = '') {
 export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
-  // 1.1.115 ticket #40: números da prova da ordem (só 0/1/página/escore)
+  // 1.1.116 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','lastLicense'];
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
