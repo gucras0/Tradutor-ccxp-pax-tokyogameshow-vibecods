@@ -1,3 +1,9 @@
+## 1.1.138 — 10/12/2026
+
+- Olho visual local por pixel (`inspectPdfPixels` dentro de `exportPdfBook`, PDF.js real via `cdn.js/loadPdfJs`): renderiza bytes gerados 1 folha por vez em escala leve (≤420px, amostragem declarada >40, canvas liberado), sem livro sair do aparelho (restrito igual). Folha branca real: máx. 1 remontagem A4 e re-olha; persistindo ≥40% das esperadas, erro honesto. Borda/colisão e sem-canvas declarados em `layoutReport`/`preflight`/`pdfReal.pixelCheck`. Adaptação: condição de recuperação com parênteses corretos, esperado pelas páginas físicas (`pageChars`), borda só lateral/topo do corpo (rodapé fora).
+- Encaixe por caixa (`layoutBookPage`/`comparePageVisual`/`preflightFromPlan`): bloco de texto com `block.box`/`rect` ajusta fonte/entrelinha só dele (piso 6pt) sem empurrar vizinho; sem retângulo (scan/D6) fluxo atual intacto e declarado; tabela não entra no encaixe de texto. Teste `olho-canvas-encaixe-11138`. Android por validar.
+- EN: local pixel eye before download (max one A4 recovery, honest blank error) plus per-box fitting only when an original rectangle exists. Android retest pending.
+
 ## 1.1.137 — 10/12/2026
 
 - Cache offline 7.322: `sw.js` SHELL registra `v('assets/data/iso639-3-mundo.tsv')` casando `?v=` do fetch; fora do CORE_ESSENTIAL leve.

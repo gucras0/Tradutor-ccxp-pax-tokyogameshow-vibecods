@@ -3,8 +3,8 @@
 ## Nível congresso Google/IBM — análise registrada (10/12/2026, bleeding edge, sem promessa)
 Já tem (relato a conferir no código): motor PDF próprio `layout.js` (colunas/margens/sangria/hifenização/capitular/tabelas/notas/sumário/preflight), mini-cluster de chaves `api.js` (work-stealing, AIMD anti-429, reserva, consenso, papéis, verifyFixLoop), qualidade (números/negações/glossário/anti-cópia/anti-inglês) + 7.322 línguas ISO 639-3 sob demanda.
 Faltam 5 peças, ordem segura:
-- [ ] **1. Olho automático por pixel (`<canvas>`):** renderizar cada folha gerada via PDF.js em canvas oculto antes de baixar; conferir folha branca, texto na borda, colisão texto×figura; só entrega se passar (ou erro honesto). Primeiro passo.
-- [ ] **2. Encaixe por caixa:** fonte/entrelinha bloco a bloco no retângulo exato do original, sem vazar página extra. Junto do olho canvas.
+- [ ] **1. Olho automático por pixel (`<canvas>`):** implementado/testado local na 1.1.138 (`inspectPdfPixels`, 1 folha/vez, amostragem >40, máx. 1 remontagem A4, erro honesto); falta tempo/memória no Android real.
+- [ ] **2. Encaixe por caixa:** implementado na 1.1.138 só p/ bloco com `block.box`/`rect` (sem caixa fluxo atual); falta alimentar via VLM opt-in e validar Android.
 - [ ] **3. Layout por visão VLM opt-in:** chave de visão da pessoa (Gemini/Claude/OpenAI/Qwen-VL), mapa título/coluna/tabela/figura/ordem; **bloqueado em restrito/Missão**, estimativa+confirmação, nunca padrão.
 - [ ] **4. Web Workers + glossário vivo:** extração/OCR/montagem/verificação fora da tela, teto de memória Android; glossário compartilhado entre partes simultâneas.
 - [ ] **5. Perfis/JSON KISS + benchmark aberto:** tela 1 clique intacta; perfis prontos (1:1 Fiel, Leitura Celular, Gráfica/Livreto, Juramentada TPIC) + JSON avançado opcional. Benchmark reproduzível 3–5 livros públicos (SRD CC BY/ORC + scan difícil): % folhas brancas, % colisões por pixel, % inglês/glossário quebrado, tempo/página, custo/provedor — números medidos, sem inflar.

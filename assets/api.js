@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.137';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.137';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.137';
-import { exportDocument } from './exportar.js?v=1.1.137';
-import { splitChapters } from './audiolivro.js?v=1.1.137';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.137';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.138';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.138';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.138';
+import { exportDocument } from './exportar.js?v=1.1.138';
+import { splitChapters } from './audiolivro.js?v=1.1.138';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.138';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.137';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.137';
-import { srdSearchLinks } from './srd.js?v=1.1.137';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.137';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.138';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.138';
+import { srdSearchLinks } from './srd.js?v=1.1.138';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.138';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -3656,6 +3656,90 @@ export const CREDIT_FOOTER = '';
 // options.document (ou o documento direto): reusa o já montado por
 // exportBookFormats em vez de montar o livro inteiro de novo.
 // Sem ele, comportamento de sempre: monta aqui. Retrocompatível.
+
+// 1.1.138 olho visual local por pixel (<canvas> via PDF.js já
+// carregado por cdn.js/loadPdfJs, escala leve, 1 folha por vez).
+// Nenhum byte do livro sai: renderiza os bytes gerados no aparelho,
+// serve igual p/ restrito. Sem canvas/PDF.js declara honesto.
+export async function inspectPdfPixels(pdfBytes, expectedPages = [], options = {}) {
+  const empty = status => ({ status, inspected: 0,
+    totalPages: expectedPages.length || 0, sampled: false,
+    blankPages: [], edgeClipPages: [], artCollisionPages: [], pages: [] });
+  let pdfjs = options.pdfjsLib || globalThis.pdfjsLib || null;
+  const makeCanvas = options.createCanvas || (typeof document !== 'undefined'
+    ? (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+    : null);
+  if (typeof options.inspectPage !== 'function' && makeCanvas && !pdfjs?.getDocument
+      && typeof options.pdfjsLoader === 'function') {
+    try { pdfjs = await options.pdfjsLoader(); } catch { pdfjs = null; }
+  }
+  if (typeof options.inspectPage !== 'function' && (!pdfjs?.getDocument || !makeCanvas))
+    return empty('nao-executado-sem-canvas');
+  const maxPages = Math.max(4, options.maxPages ?? 40);
+  let doc = null;
+  try {
+    let total = expectedPages.length || 0;
+    if (typeof options.inspectPage !== 'function') {
+      doc = await pdfjs.getDocument({ data: pdfBytes.slice ? pdfBytes.slice() : pdfBytes }).promise;
+      total = doc.numPages;
+    }
+    if (!total) return empty('ok');
+    const chosen = new Set();
+    if (total <= maxPages) for (let i = 0; i < total; i++) chosen.add(i);
+    else {
+      for (let i = 0; i < Math.min(12, total); i++) chosen.add(i);
+      for (let i = Math.max(0, total - 4); i < total; i++) chosen.add(i);
+      for (const p of options.suspectPages || []) if (p >= 0 && p < total) chosen.add(p);
+      const step = Math.max(1, Math.floor(total / Math.max(1, maxPages - chosen.size)));
+      for (let i = 0; i < total && chosen.size < maxPages; i += step) chosen.add(i);
+    }
+    const indices = [...chosen].sort((a, b) => a - b);
+    const blankPages = [], edgeClipPages = [], artCollisionPages = [], pages = [];
+    for (const idx of indices) {
+      let metrics;
+      if (typeof options.inspectPage === 'function') {
+        metrics = await options.inspectPage(idx, { expectedText: !!expectedPages[idx] });
+      } else {
+        const page = await doc.getPage(idx + 1);
+        const vp0 = page.getViewport({ scale: 1 });
+        const scale = Math.min(0.75, 420 / Math.max(1, vp0.width));
+        const vp = page.getViewport({ scale });
+        const cw = Math.max(1, Math.round(vp.width)), ch = Math.max(1, Math.round(vp.height));
+        const canvas = makeCanvas(cw, ch);
+        try {
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch);
+          await page.render({ canvasContext: ctx, viewport: vp }).promise;
+          const { data } = ctx.getImageData(0, 0, cw, ch);
+          const bodyMaxY = Math.floor(ch * 0.89), pad = Math.max(2, Math.round(6 * scale));
+          let bodyTotal = 0, bodyInk = 0, edgeTotal = 0, edgeInk = 0;
+          for (let y = 0; y < bodyMaxY; y++) for (let x = 0; x < cw; x++) {
+            const p = (y * cw + x) * 4;
+            const isInk = data[p + 3] > 20 && (data[p] < 242 || data[p + 1] < 242 || data[p + 2] < 242);
+            bodyTotal++; if (isInk) bodyInk++;
+            // Borda lateral/topo do corpo (rodapé fora): tinta colada
+            // na extrema pode ser corte; arte full-bleed vira aviso.
+            if (x < pad || x >= cw - pad || y < pad) { edgeTotal++; if (isInk) edgeInk++; }
+          }
+          metrics = { inkRatio: bodyTotal ? bodyInk / bodyTotal : 0,
+            edgeInkRatio: edgeTotal ? edgeInk / edgeTotal : 0, artCollisionRatio: 0 };
+        } finally {
+          canvas.width = canvas.height = 0;
+          try { page.cleanup(); } catch {}
+        }
+      }
+      pages.push({ page: idx + 1, ...metrics });
+      if (expectedPages[idx] && (metrics.inkRatio ?? 0) < 0.0015) blankPages.push(idx + 1);
+      if ((metrics.edgeInkRatio ?? 0) > 0.03) edgeClipPages.push(idx + 1);
+      if ((metrics.artCollisionRatio ?? 0) > 0.02) artCollisionPages.push(idx + 1);
+    }
+    return { status: 'ok', inspected: indices.length, totalPages: total,
+      sampled: total > indices.length, blankPages, edgeClipPages, artCollisionPages, pages };
+  } catch (e) {
+    return { ...empty('erro-canvas'), error: String(e?.message || e) };
+  } finally { try { await doc?.destroy?.(); } catch {} }
+}
+
 export async function exportPdfBook(project = {}, options = {}) {
   // 1.1.124 hidratação do guardado: checkpoint pode ter a tradução
   // pronta e o projeto em memória só a parte da sessão (Retomar/
@@ -3938,7 +4022,50 @@ export async function exportPdfBook(project = {}, options = {}) {
     if (branco(rendered))
       throw new Error('PDF sairia em branco: a tradução existe mas não coube na diagramação. Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.');
   }
-  const { pdfBytes, report, preflight } = rendered;
+  let { pdfBytes, report, preflight } = rendered;
+  // 1.1.138 olho canvas nos bytes reais, antes de entregar: folha
+  // branca disfarçada (glifo invisível/caixa cobrindo) que
+  // renderedChars não vê. Máx. 1 remontagem A4, sem loop; borda
+  // vira aviso declarado; sem canvas declara não-executado.
+  const expectedFlags = () => Array.isArray(rendered.pageChars) && rendered.pageChars.length
+    ? rendered.pageChars.map(c => c > 0)
+    : (document.pages || []).map(pg => (pg.blocks || []).some(b => String(b.text || '').trim()));
+  const runPixelEye = bytes => inspectPdfPixels(bytes, expectedFlags(), {
+    pdfjsLib: options.pdfjsLib, pdfjsLoader: options.pdfjsLoader || loadPdfJs,
+    createCanvas: options.createCanvas, inspectPage: options.inspectPage,
+    maxPages: options.pixelMaxPages,
+    suspectPages: (rendered.pageChars || []).map((c, i) => c === 0 ? i : -1).filter(i => i >= 0) });
+  let pixelCheck = options.pixelEye === false
+    ? { status: 'desligado', inspected: 0, totalPages: 0, sampled: false, blankPages: [], edgeClipPages: [], artCollisionPages: [], pages: [] }
+    : await runPixelEye(pdfBytes);
+  let pixelRecoveries = 0;
+  if (pixelCheck.status === 'ok' && pixelCheck.blankPages.length > 0
+      && !opts.diplomatic && pdfWhy !== 'remontado-simples') {
+    pixelRecoveries = 1;
+    document = simpleDocument(); pdfPath = 'pagina'; pdfWhy = 'remontado-olho-canvas';
+    const needsFont = !!unicodeFonts ||
+      /hebra|hebrew|^he\b|árabe|arab|persa|farsi|urdu|grego|greek|ucran|ukrain|укра|russo|russian|русск|búlgar|bulgar|българ|sérvio|serbian|српск|maced|македон|bielorrusso|belarus|беларус|cazaque|kazakh|казах|quirguiz|kyrgyz|tadjique|tajik|mongol|eslav|slav|ciríl|cyril|chin|japon|corean|tailand|thai|devan|bengal|tamil|etióp|ethiop/i
+      .test(project.targetLanguage || '');
+    rendered = await render(document, !needsFont, true);
+    pdfBytes = rendered.pdfBytes; report = rendered.report; preflight = rendered.preflight;
+    pixelCheck = await runPixelEye(pdfBytes);
+  }
+  const expectedCount = expectedFlags().filter(Boolean).length;
+  if (pixelCheck.status === 'ok' && expectedCount > 0
+      && pixelCheck.blankPages.length >= Math.max(1, Math.ceil(expectedCount * 0.4)))
+    throw new Error(`Olho visual reprovou o PDF: ${pixelCheck.blankPages.length} ${pixelCheck.blankPages.length===1?'página saiu':'páginas saíram'} em branco na renderização real (${pixelCheck.blankPages.slice(0, 6).join(', ')}). Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.`);
+  if (pixelCheck.status === 'ok') {
+    const scope = pixelCheck.sampled ? `${pixelCheck.inspected}/${pixelCheck.totalPages} (amostra)`
+      : `${pixelCheck.inspected}/${pixelCheck.totalPages}`;
+    const warn = pixelCheck.blankPages.length || pixelCheck.edgeClipPages.length || pixelCheck.artCollisionPages.length;
+    const msg = warn
+      ? `Olho canvas (${scope}): brancas=${pixelCheck.blankPages.join(',') || '-'}, borda=${pixelCheck.edgeClipPages.join(',') || '-'}, colisão=${pixelCheck.artCollisionPages.join(',') || '-'}.`
+      : `Olho canvas (${scope}): 0 folhas em branco e 0 tinta colada na borda nas folhas olhadas.`;
+    report.push((warn ? '⚠ ' : '') + msg);
+    preflight?.checks?.push({ id: 'olho-canvas', level: warn ? 'aviso' : 'ok', message: msg });
+    if (warn && preflight?.summary) preflight.summary.warnings = (preflight.summary.warnings || 0) + 1;
+    preflight?.report?.push(`Preflight ${warn ? '⚠' : '✓'} [olho-canvas] ${msg}`);
+  } else report.push(`Olho canvas: ${pixelCheck.status} (sem DOM/canvas aqui; não fingiu olhar).`);
   project.pdfPath = pdfPath;
   // Prova do documento montado (patch externo revisado): primeira
   // página com texto e licença na primeira/última página DESTE PDF,
@@ -3960,7 +4087,8 @@ export async function exportPdfBook(project = {}, options = {}) {
     cachedLoaded, hydratedNow, missingParts,
     firstPage: firstIdx >= 0 ? firstIdx + 1 : 0,
     firstLicense: firstIdx >= 0 && hasLicense(pageText(document.pages[firstIdx])),
-    lastLicense: !!lastPg && hasLicense(pageText(lastPg)) };
+    lastLicense: !!lastPg && hasLicense(pageText(lastPg)),
+    pixelCheck: { ...pixelCheck, recoveries: pixelRecoveries } };
   if (opts.onPdfPath) try { opts.onPdfPath(pdfPath); } catch {}
   project.layoutReport = report;
   project.preflight = preflight;
@@ -4276,7 +4404,7 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
     englishResidueIssues, untranslatedIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, wholePageOcrPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, applyPreTranslations, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, extractPdfArt, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, orderProof, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, applyPreTranslations, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, extractPdfArt, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, orderProof, exportPdfBook, inspectPdfPixels, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }
 

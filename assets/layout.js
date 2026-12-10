@@ -614,8 +614,62 @@ export function layoutBookPage(page, measure, options = {}) {
   const rtl = isRtlLanguage(language);
   // Arte de fundo (capa/contracapa/ilustração de página inteira) NÃO exclui
   // texto: livro real escreve sobre ela. Só arte parcial desvia a coluna.
+  // 1.1.138 encaixe por caixa: só bloco de texto com retângulo
+  // original explícito (block.box/rect, futuro VLM); sem caixa
+  // mantém fluxo atual, nunca inventa retângulo (scan/D6).
+  const boxOf = b => {
+    const r = b?.box || b?.rect;
+    return r && r.width > 20 && r.height > 12 && Number.isFinite(r.x) && Number.isFinite(r.y)
+      && b.type !== 'table' && String(b.text || '').trim() ? r : null;
+  };
+  const boxedBlocks = page.blocks.filter(b => b.type !== 'footnote' && boxOf(b));
+  const flowBlocks = page.blocks.filter(b => b.type !== 'footnote' && !boxOf(b));
+  const fitBoxBlock = (block, box) => {
+    const style = BLOCK_STYLE[block.type] || BLOCK_STYLE.paragraph;
+    const startFont = Math.min(options.maxFont ?? page.maxFont ?? 10.5,
+      block.fontSize || (page.maxFont ?? 10.5)) * style.scale;
+    const minBoxFont = Math.max(6, print.minFontSize - 1.5);
+    const runs = parseInlineRuns(block.text || '');
+    const innerW = Math.max(24, box.width - 6);
+    let chosen = null;
+    for (let s = Math.max(minBoxFont, startFont); s >= minBoxFont - 0.01; s = Math.round((s - 0.5) * 10) / 10) {
+      const sz = Math.max(minBoxFont, s);
+      const lines = wrapInlineRuns(runs, innerW,
+        (t, run) => measure(t, sz, style.bold || run.bold, style.italic || run.italic || block.type === 'box'), { language });
+      for (const lead of [1.28, 1.18, 1.12]) {
+        if (lines.length * sz * lead <= box.height - 2) { chosen = { size: sz, lead, lines, fits: true }; break; }
+      }
+      if (chosen) break;
+      if (sz <= minBoxFont) {
+        const lead = 1.12, cap = Math.max(1, Math.floor((box.height - 2) / (sz * lead)));
+        chosen = { size: sz, lead, lines: lines.slice(0, cap), fits: false,
+          overflowCount: Math.max(0, lines.length - cap) };
+        break;
+      }
+    }
+    const placedBox = (chosen?.lines || []).map((line, i) => ({
+      text: line.text,
+      runs: line.runs.map(r => ({ ...r, bold: r.bold || style.bold, italic: r.italic || block.type === 'box' })),
+      size: chosen.size, bold: style.bold, wide: false, type: block.type, level: block.level,
+      width: innerW, x: box.x + 3, y: box.y + 2 + i * chosen.size * chosen.lead,
+      justify: false, indent: 0, dropCap: null, rtl, boxFitted: true
+    }));
+    return { placedBox, fits: !!chosen?.fits, size: chosen?.size || minBoxFont,
+      overflowCount: chosen?.overflowCount || 0 };
+  };
+  const boxedPlaced = [];
+  const boxStats = { boxed: boxedBlocks.length, fitted: 0, overflowed: 0, overflowLines: 0, minFontUsed: null };
+  const boxExclusions = [];
+  for (const bb of boxedBlocks) {
+    const r = boxOf(bb), res = fitBoxBlock(bb, r);
+    boxedPlaced.push(...res.placedBox);
+    if (res.fits) boxStats.fitted++;
+    else { boxStats.overflowed++; boxStats.overflowLines += res.overflowCount; }
+    boxStats.minFontUsed = boxStats.minFontUsed == null ? res.size : Math.min(boxStats.minFontUsed, res.size);
+    boxExclusions.push({ x: r.x, y: r.y, width: r.width, height: r.height });
+  }
   const isBackground = img => img.width * img.height > page.width * page.height * 0.55;
-  const exclusions = (page.images || []).filter(img => img.width > 40 && img.height > 40 && !isBackground(img));
+  const exclusions = [...(page.images || []).filter(img => img.width > 40 && img.height > 40 && !isBackground(img)), ...boxExclusions];
   // Fundo de página inteira em miolo (textura) não é capa: capa é arte
   // grande com pouco texto original (ou declarada).
   const cover = (page.images || []).some(isBackground)
@@ -686,7 +740,7 @@ export function layoutBookPage(page, measure, options = {}) {
   const expand = size => {
     const out = [];
     let afterHeading = false;
-    for (const block of page.blocks.filter(b => b.type !== 'footnote')) {
+    for (const block of flowBlocks) {
       const style = BLOCK_STYLE[block.type] || BLOCK_STYLE.paragraph;
       // Escala de bloco (tabela/caixa) também respeita o mínimo legível.
       const blockSize = Math.max(print.minFontSize,
@@ -778,9 +832,9 @@ export function layoutBookPage(page, measure, options = {}) {
           return { ...line, x: band.x, y, width: Math.max(band.width, columnWidth), overlay: true };
         });
         fits = all.every(l => !l.text || l.y < page.height - margin);
-        if (fits) { placed = all; overflow = []; break; }
+        if (fits) { placed = [...boxedPlaced, ...all]; overflow = []; break; }
         if (last) {
-          placed = all.filter(l => !l.text || l.y < page.height - margin);
+          placed = [...boxedPlaced, ...all.filter(l => !l.text || l.y < page.height - margin)];
           overflow = all.filter(l => l.text && l.y >= page.height - margin)
             .map(({ x, y, overlay, ...line }) => line);
         }
@@ -789,7 +843,7 @@ export function layoutBookPage(page, measure, options = {}) {
     }
     const res = placeInColumns(lines, size);
     if (res.fits) {
-      placed = res.placed; overflow = []; fits = true;
+      placed = [...boxedPlaced, ...res.placed]; overflow = []; fits = true;
       break;
     }
     if (last) {
@@ -804,7 +858,7 @@ export function layoutBookPage(page, measure, options = {}) {
         while (cut > 0 && !lines[cut - 1].text) cut--;
         break;
       }
-      placed = cut < res.cutIndex ? placeInColumns(lines.slice(0, cut), size).placed : res.placed;
+      placed = [...boxedPlaced, ...(cut < res.cutIndex ? placeInColumns(lines.slice(0, cut), size).placed : res.placed)];
       overflow = lines.slice(cut);
     }
   }
@@ -812,7 +866,7 @@ export function layoutBookPage(page, measure, options = {}) {
   return { placed, overflow, overflowLines, reflowLines: overflowLines,
     fontSize: size, minFontSize: print.minFontSize, columns, columnWidth,
     margin, marginLeft, marginRight, innerMargin: margins.inner, outerMargin: margins.outer,
-    side: margins.side, innerSide: margins.innerSide, pageIndex, fits, cover, footnotes, rtl };
+    side: margins.side, innerSide: margins.innerSide, pageIndex, fits, cover, footnotes, rtl, boxStats };
 }
 
 // Página de continuação do reflow: mesmo tamanho/colunas/margens
@@ -961,6 +1015,8 @@ export function comparePageVisual(page, layout, imagesPlaced = 0) {
   if (layout.cover && !orig.length) divergences.push('capa sem posições originais: texto sobre arte em posição aproximada');
   // 1.1.134: colunas perdidas, colisão texto×arte e marcador vazado
   // também são divergência medida, não só olho humano.
+  if (layout.boxStats?.overflowed)
+    divergences.push(`${layout.boxStats.overflowed} caixa(s) originais com excedente (${layout.boxStats.overflowLines} linhas na fonte mínima ${layout.boxStats.minFontUsed}pt)`);
   if ((page.columns || 1) >= 2 && layout.columns < page.columns)
     divergences.push(`colunas reduzidas: ${layout.columns} vs ${page.columns} do original`);
   const exclusions = (page.images || []).filter(img =>
@@ -1236,7 +1292,9 @@ export function preflightFromPlan(doc, built, options = {}) {
   const checks = [];
   const add = (id, level, message, page) => checks.push({ id, level, message, ...(page ? { page } : {}) });
   const textLines = plan.flatMap(e => e.layout.placed.filter(l => l.text));
-  const minFontUsed = textLines.length ? Math.min(...textLines.map(l => l.size)) : null;
+  const bodyLines = textLines.filter(l => !l.boxFitted);
+  const minFontUsed = (bodyLines.length ? bodyLines : textLines).length
+    ? Math.min(...(bodyLines.length ? bodyLines : textLines).map(l => l.size)) : null;
   const overflowLines = plan.filter(e => e.kind === 'original')
     .reduce((n, e) => n + (e.layout.overflowLines || 0), 0);
   // Fonte mínima
@@ -1331,6 +1389,11 @@ export function preflightFromPlan(doc, built, options = {}) {
   const sizes = new Set(doc.pages.map(pg => `${Math.round(pg.width)}x${Math.round(pg.height)}`));
   if (sizes.size > 1)
     add('tamanho-pagina', 'aviso', `Tamanhos de página variados no original: ${[...sizes].join(', ')}pt.`);
+  const boxedTotal = plan.reduce((n, e) => n + (e.layout.boxStats?.boxed || 0), 0);
+  const boxedOver = plan.reduce((n, e) => n + (e.layout.boxStats?.overflowed || 0), 0);
+  if (!boxedTotal) add('encaixe-caixa', 'ok', 'Sem caixas originais por bloco: mantido fluxo padrão por página.');
+  else if (boxedOver) add('encaixe-caixa', 'aviso', `${boxedOver}/${boxedTotal} caixa(s) não couberam mesmo na fonte mínima declarada.`);
+  else add('encaixe-caixa', 'ok', `${boxedTotal} caixa(s) encaixadas bloco a bloco no retângulo original.`);
   const summary = { profile: print.profile, sourcePages: doc.pages.length, physicalPages: plan.length,
     continuations, blankPages, overflowLines, minFontUsed, minFontSize: print.minFontSize,
     bleedMm: print.bleedMm, cropMarks: print.cropMarks, trimBox: print.trimBox, bleedBox: print.bleedBox,
