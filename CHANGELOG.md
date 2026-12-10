@@ -1,3 +1,8 @@
+## 1.1.104 — 10/12/2026
+
+- Campo: PDF ainda em inglês na página 3/83. Decisão final: PDF traduzido é **sempre diagramado** — sem página original de fundo (overlay aposentado nas rotas de baixar), sem imagem original no PDF traduzido e scan de página inteira/faixas nunca recolocado (sumário com poucos itens passava pelo filtro antigo). Só a tradução desenhada, selecionável; inglês nem visível nem copiável. Arte original segue nos outros formatos e no "só diagramar". Teste `tests/pdf-diagramado-sempre-11104.test.mjs`. Limite honesto: Android/livro real por retestar na 1.1.104, arquivo com v1.1.104 no nome.
+- EN: translated PDF is now always the rendered layout — no original-page overlay, no original images in the translated PDF, scanned pages never reinserted. Selectable translation only; no visible or copyable English. Field retest still required.
+
 ## 1.1.103 — 10/12/2026
 
 - Layout guardado antes da 1.1.102 não tem ângulo do texto: página inclinada passaria como reta. Sem ângulo em nenhum item, a sobreposição é recusada (log `sem-angulo`) e o PDF sai diagramado traduzido. Reextrair o livro guarda o ângulo e libera a sobreposição quando a geometria prova. Teste `tests/fim-geometria-11102.test.mjs`.
