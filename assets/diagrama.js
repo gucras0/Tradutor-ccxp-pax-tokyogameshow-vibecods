@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA (1.1.106): PDF overlay — a página ORIGINAL entra como
+// FIM-DIAGRAMA (1.1.107): PDF overlay — a página ORIGINAL entra como
 // fundo (arte, caixas, cores, tudo no lugar) e a tradução é desenhada
 // por cima, em caixas brancas sobre os blocos de texto originais.
 // Texto continua selecionável. Sem original/layout, quem chama cai

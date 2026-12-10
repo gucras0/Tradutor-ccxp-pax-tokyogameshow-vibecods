@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.106';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.106';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.106';
-import { exportDocument } from './exportar.js?v=1.1.106';
-import { splitChapters } from './audiolivro.js?v=1.1.106';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.106';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.107';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.107';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.107';
+import { exportDocument } from './exportar.js?v=1.1.107';
+import { splitChapters } from './audiolivro.js?v=1.1.107';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.107';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.106';
-import { mapPartsToPages } from './diagrama.js?v=1.1.106';
-import { srdSearchLinks } from './srd.js?v=1.1.106';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.106';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.107';
+import { mapPartsToPages } from './diagrama.js?v=1.1.107';
+import { srdSearchLinks } from './srd.js?v=1.1.107';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.107';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -897,7 +897,7 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
   return [];
 }
 
-// FIM-PROVA (1.1.106): disclaimer juramentado EXATO, fonte única —
+// FIM-PROVA (1.1.107): disclaimer juramentado EXATO, fonte única —
 // laudo, ajuda e prova de uma página usam este texto, sem variante.
 export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site não é Tradutor Público e Intérprete Comercial (TPIC) e não promete fé pública: fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021). A conferência automática local (números, negações, glossário, nomes) aponta suspeitas; não prova que a tradução está certa — a prova é a conferência humana com o original ao lado.';
 
@@ -1057,7 +1057,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
 }
 
 
-// FIM-FE (1.1.106): minuta pro TPIC + folha de conformidade.
+// FIM-FE (1.1.107): minuta pro TPIC + folha de conformidade.
 // Minuta é rascunho de trabalho pro tradutor juramentado conferir,
 // corrigir e — se ele decidir — lavrar a tradução juramentada dele.
 // SEM carimbo, selo, assinatura ou fé pública do site: os espaços do
@@ -3431,10 +3431,17 @@ export function buildBookDocument(project = {}) {
       const size = sizes[index];
       const near = target && size.width && Math.abs(size.width / target.width - 1) <= 0.05 && Math.abs(size.height / target.height - 1) <= 0.05;
       const sx = near ? target.width / size.width : 1, sy = near ? target.height / size.height : 1;
-      const safe = (value, fallback) => Number.isFinite(value) && value > 0 ? value : fallback;
+      // 1.1.107: tamanho fora de escala (polegada/pixel como ponto)
+      // joga o texto fora da folha — fora de 200..1400pt é A4.
+      const safe = (value, fallback) => Number.isFinite(value) && value >= 200 && value <= 1400
+        ? value : (Number.isFinite(fallback) && fallback >= 200 && fallback <= 1400
+          ? fallback : DEFAULT_PAGE_SIZE.width);
+      const safeH = (value, fallback) => Number.isFinite(value) && value >= 200 && value <= 1800
+        ? value : (Number.isFinite(fallback) && fallback >= 200 && fallback <= 1800
+          ? fallback : DEFAULT_PAGE_SIZE.height);
       return {
-        width: near ? target.width : safe(size.width, target?.width || DEFAULT_PAGE_SIZE.width),
-        height: near ? target.height : safe(size.height, target?.height || DEFAULT_PAGE_SIZE.height),
+        width: near ? safe(target.width, DEFAULT_PAGE_SIZE.width) : safe(size.width, target?.width),
+        height: near ? safeH(target.height, DEFAULT_PAGE_SIZE.height) : safeH(size.height, target?.height),
         number: index + 1,
         columns: geometry.columns || 2,
         // Ticket #28: página escaneada — a "arte" é a página inteira
@@ -3503,13 +3510,23 @@ export async function exportPdfBook(project = {}, options = {}) {
   const blockChars = doc => (doc.pages || []).reduce((n, pg) => n +
     (pg.blocks || []).reduce((m, b) => m + String(b.text || '').length, 0) +
     (opts.diplomatic ? String(pg.originalText || '').length : 0), 0);
-  const placedChars = doc => {
+  // 1.1.107: linha colocada FORA da folha não conta — plano com
+  // página fora de escala (polegada/pixel guardado como ponto)
+  // contava tudo e o PDF saía em branco na vista.
+  const planStats = doc => {
     try {
-      return buildPhysicalPlan(doc, { ...opts, language: project.targetLanguage })
-        .plan.reduce((n, e) => n + (e.layout.placed || [])
-          .reduce((m, l) => m + String(l.text || '').length, 0), 0);
-    } catch { return 0; }
+      const plan = buildPhysicalPlan(doc, { ...opts, language: project.targetLanguage }).plan;
+      let placed = 0, blank = 0;
+      for (const e of plan) {
+        const onPage = (e.layout.placed || []).filter(l => l.text &&
+          l.x >= -1 && l.y >= -1 && l.x < e.page.width && l.y < e.page.height);
+        placed += onPage.reduce((m, l) => m + String(l.text).length, 0);
+        if (!onPage.length) blank++;
+      }
+      return { placed, blank, total: plan.length };
+    } catch { return { placed: 0, blank: 0, total: 0 }; }
   };
+  const placedChars = doc => planStats(doc).placed;
   const partsChars = (project.parts || [])
     .reduce((n, p) => n + String(p.translation || '').replace(/<!--[^>]*-->/g, '').trim().length, 0);
   if (blockChars(document) < 200 && partsChars > 200) {
@@ -3529,6 +3546,49 @@ export async function exportPdfBook(project = {}, options = {}) {
       placedChars(document) < blockChars(document) * 0.5) {
     document = stripOriginal({ ...document, pages: document.pages.map(pg => ({
       ...pg, columns: 2, marginX: null, marginY: null })) });
+  }
+  // 1.1.107 campo: 85 páginas em branco com tradução pronta — o
+  // mapeamento página a página pode perder/esconder o texto (bloco
+  // vazio na maioria das páginas, tamanho fora de escala) mesmo com
+  // placed >= 50% dos blocos que sobraram. Comparar contra as PARTES
+  // (fonte da tradução), não só contra os blocos: perdeu >30% ou
+  // >40% das páginas em branco -> fluxo contínuo, tradução inteira
+  // distribuída página a página em A4, sem geometria guardada.
+  const flowDocument = () => {
+    const full = (project.parts || []).map(p => String(p.translation || '')
+      .replace(/<!--[^>]*-->/g, '')).join('\n\n').trim() ||
+      (document.pages || []).flatMap(pg => (pg.blocks || []).map(b => b.text || '')).join('\n\n');
+    const paras = full.split(/\n{2,}/).map(t => t.trim()).filter(Boolean);
+    const total = Math.max(1, project.pages?.length || document.pages.length || 1);
+    const perPage = Math.max(1200, Math.ceil(full.length / total));
+    const chunks = []; let cur = '';
+    for (const para of paras) {
+      if (cur && cur.length + para.length > perPage && chunks.length < total - 1) {
+        chunks.push(cur); cur = para;
+      } else cur = cur ? cur + '\n\n' + para : para;
+      // Parágrafo gigante sozinho não pode deixar página em branco.
+      while (cur.length > perPage * 1.6 && chunks.length < total - 1) {
+        let cut = cur.lastIndexOf('. ', perPage);
+        if (cut < perPage * 0.4) cut = perPage;
+        chunks.push(cur.slice(0, cut + 1)); cur = cur.slice(cut + 1).trim();
+      }
+    }
+    if (cur) chunks.push(cur);
+    while (chunks.length < total) chunks.push('');
+    return stripOriginal(createDocument({ kind: 'livro',
+      title: project.pdfName || 'Livro traduzido',
+      pages: chunks.slice(0, Math.max(total, chunks.length)).map((text, i) => ({
+        width: DEFAULT_PAGE_SIZE.width, height: DEFAULT_PAGE_SIZE.height,
+        number: i + 1, columns: 2, marginX: null, marginY: null,
+        language: project.targetLanguage || '',
+        blocks: parseMarkdownBlocks(text) })) }));
+  };
+  if (!opts.diplomatic && partsChars > 1000) {
+    const stats = planStats(document);
+    const lost = blockChars(document) < partsChars * 0.7 ||
+      stats.placed < partsChars * 0.5 ||
+      (stats.total > 4 && stats.blank > stats.total * 0.4);
+    if (lost) document = flowDocument();
   }
   if (blockChars(document) > 200 &&
       placedChars(document) < blockChars(document) * 0.5)
