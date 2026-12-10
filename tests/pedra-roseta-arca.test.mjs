@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createProject, setTranslation, rosettaMarkdown, languageArk, exportSingleFileHtml, exportTmxBook } from '../assets/api.js?v=1.1.110';
+import { createProject, setTranslation, rosettaMarkdown, languageArk, exportSingleFileHtml, exportTmxBook } from '../assets/api.js?v=1.1.111';
 const project = createProject({ pages: ['Київ.\n\nДругий абзац.'], pdfName: 'certidao.pdf',
   glossary: [{ original: 'профспілка', translation: 'sindicato', source: 'carga', sourceType: 'glossario-usuario' }] });
 setTranslation(project, 0, '<!-- página 1 --> Quieve.');
