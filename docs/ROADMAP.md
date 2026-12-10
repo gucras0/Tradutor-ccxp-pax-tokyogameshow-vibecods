@@ -1,6 +1,9 @@
+## Versão 1.1.114 (10/12/2026) — prova da ordem: front-matter × ordem quebrada (ticket #39)
+- [x] **1.1.114 (campo):** log do ticket #39 prova que o print da licença na p.1 era PDF gerado na 1.1.112 (10:09:10Z; 1.1.113 abriu 10:09:51Z e o ticket saiu sem gerar PDF nela). Prova da ordem agora lê licença na página inteira (não no recorte de 180 caracteres), declara front-matter quando o original da p.1 já é licença/designação e nomeia com qual página original a tradução da p.1 casa — na tela e no log do ticket (só números).
+- [ ] Campo Android: reteste v1.1.114 — gerar PDF nela, ler a prova da ordem (front-matter ou página casada), abrir arquivo com v1.1.114 no nome. Não validado sem reteste.
+
 ## Versão 1.1.113 (10/12/2026) — ordem do livro reescrita limpa (ticket #38)
 - [x] **1.1.113 (campo):** log do ticket #38 prova que o print era PDF da 1.1.111 (1.1.112 nem gerou PDF). Ordem reescrita limpa: faixa imutável do slot, um casamento único (marcador absoluto ou conteúdo), marcador preso na faixa, prova da ordem antes de baixar.
-- [ ] Campo Android: reteste v1.1.113 — gerar PDF nela, conferir prova da ordem, abrir arquivo com v1.1.113 no nome. Não validado sem reteste.
 
 ## Versão 1.1.112 (10/12/2026) — prova da ordem antes de baixar (campo)
 - [x] **1.1.112 (campo):** licença ainda na página 1 na 1.1.111. Parte guardada sem `source` casa pelas páginas originais da faixa; prova da ordem visível antes de baixar (p.1/última original × tradução, aviso se licença abre sem ser front-matter), resultado no log do ticket. Resposta de IA externa ignorada a pedido do Gustavo.

@@ -515,6 +515,12 @@ export function mapPartsToPages(project = {}) {
 
 const LICENSE_RE = /open game license|licen[çc]a de jogo aberto|designation of (product identity|open game content)|designa[çc][ãa]o de (identidade|conte[úu]do)/i;
 const snippet = (text, max = 180) => clean(text).slice(0, max);
+// 1.1.114 (ticket #39): a prova responde a pergunta que o print
+// levanta — página 1 original É licença/designação (front-matter do
+// livro) ou a tradução da p.1 casa com outra página do original
+// (ordem quebrada)? Licença é lida na página inteira, não no
+// recorte de 180 caracteres, e o casamento p.1 tradução × cada
+// página original usa o conteúdo que atravessa a língua.
 export function orderProof(project = {}) {
   const pages = project.pages || [];
   const translated = mapPartsToPages(project);
@@ -525,18 +531,35 @@ export function orderProof(project = {}) {
   const lastTranslation = snippet(translated[total - 1] || '');
   const parts = project.parts || [];
   const readyParts = parts.filter(p => String(p.translation || '').trim()).length;
-  const firstIsLicense = LICENSE_RE.test(firstTranslation);
-  const originalFirstIsLicense = LICENSE_RE.test(firstOriginal);
+  const firstIsLicense = LICENSE_RE.test(translated[0] || '');
+  const originalFirstIsLicense = LICENSE_RE.test(pages[0] || '');
+  const firstTokens = tokens(translated[0] || '');
+  let firstMatchesOriginalPage = 0, firstMatchScore = 0;
+  pages.forEach((page, i) => {
+    const pageTokens = tokens(page || '');
+    if (!pageTokens.size || !firstTokens.size) return;
+    let shared = 0;
+    for (const w of firstTokens) if (pageTokens.has(w)) shared++;
+    if (shared > firstMatchScore) {
+      firstMatchScore = shared; firstMatchesOriginalPage = i + 1;
+    }
+  });
+  // Front-matter de verdade: original da p.1 já é licença/designação.
+  const frontMatter = firstIsLicense && originalFirstIsLicense;
   const warnings = [];
   if (firstIsLicense && !originalFirstIsLicense)
-    warnings.push('licença na página 1, mas o original da página 1 não é a licença — ordem suspeita');
+    warnings.push('licença na página 1, mas o original da página 1 não é a licença' +
+      (firstMatchScore >= 8 && firstMatchesOriginalPage > 1
+        ? ` — tradução da p.1 casa com o original da p.${firstMatchesOriginalPage}, ordem suspeita`
+        : ' — ordem suspeita'));
   if (!firstTranslation && readyParts)
     warnings.push('página 1 da tradução vazia com tradução pronta nas partes');
   if (parts.length && readyParts < parts.length)
     warnings.push(`só ${readyParts} de ${parts.length} partes prontas`);
   return { pages: total, parts: parts.length, readyParts,
     firstOriginal, firstTranslation, lastOriginal, lastTranslation,
-    firstIsLicense, originalFirstIsLicense,
-    lastIsLicense: LICENSE_RE.test(lastTranslation),
+    firstIsLicense, originalFirstIsLicense, frontMatter,
+    firstMatchesOriginalPage, firstMatchScore,
+    lastIsLicense: LICENSE_RE.test(translated[total - 1] || ''),
     suspect: warnings.length > 0, warnings, ok: warnings.length === 0 };
 }
