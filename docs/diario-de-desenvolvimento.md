@@ -1859,3 +1859,7 @@ Problema: Gustavo baixou o PDF e a página 3/83 estava em inglês puro, sem caix
 ## 1.1.102 — FIM-GEOMETRIA
 
 Problema: página contava coberta com uma linha desenhada; texto inclinado recebia caixa reta deixando inglês na borda. Decisão: cobertura por interseção de área >=90% dos blocos, ângulo guardado na extração, parcial/inclinada/descoberta/overflow reprova a sobreposição e cai pro diagramado traduzido. Alternativa descartada: aceitar 80% deixando inglês selecionável em 20% das páginas. Teste fim-geometria-11102. Limite: Android/livro real por retestar.
+
+## 10/12/2026 — 1.1.104 PDF sempre diagramado traduzido
+
+Problema: campo de novo, página 3/83 em inglês puro com rodapé de crédito por cima — ou seja, fallback diagramado com scan recolocado como arte (sumário tem poucos itens, filtro antigo exigia >=25 itens) e/ou overlay deixando inglês descoberto. Decisão: encerrar a aposta no overlay. PDF traduzido sempre diagramado (exportPdfBook), nenhuma imagem original no PDF traduzido (arte escaneada pode trazer inglês impresso), scan grande/em faixas fora também nos outros formatos, arte só no "só diagramar" explícito. Alternativas descartadas: mais um limiar de cobertura (três rodadas provaram que inglês vaza), apagar texto do content stream (frágil). Teste pdf-diagramado-sempre-11104 + ci-local. Limite: perde arte de fundo no PDF traduzido; Android/livro real por retestar.
