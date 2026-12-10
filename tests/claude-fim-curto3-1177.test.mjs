@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-const api = await import('../assets/api.js?v=1.1.129');
+const api = await import('../assets/api.js?v=1.1.130');
 const basico = await import('../assets/basico.js');
 const { relevantGlossary } = await import('../assets/pares.js');
 const src = f => readFileSync(f, 'utf8');
@@ -65,6 +65,6 @@ assert.match(b, /podem já ter sido cobradas/);
 const load = ['index.html', 'assets/basico.js', 'assets/providers.js', 'assets/terminal.js'];
 const raw = load.reduce((n, f) => n + statSync(f).size, 0);
 const gz = load.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
-assert.ok(raw < 330000, 'carga inicial bruta ' + raw); // 1.1.126 DIAG/symptomCode/pDist, teto 325→330k; 1.1.122 ticket #45: escaneado/IA Labs na rodada, teto 322→325k (gzip segue <110k)
+assert.ok(raw < 333000, 'carga inicial bruta ' + raw); // 1.1.130 ticket automático (relay preguiçoso fora da carga), teto 330→333k; 1.1.126 DIAG/symptomCode/pDist, teto 325→330k; 1.1.122 ticket #45: escaneado/IA Labs na rodada, teto 322→325k (gzip segue <110k)
 assert.ok(gz < 110000, 'carga inicial gzip ' + gz);
 console.log(`FIM-CURTO3 1.1.82 ok · carga inicial ${raw} B bruto / ${gz} B gzip (local, não Android)`);

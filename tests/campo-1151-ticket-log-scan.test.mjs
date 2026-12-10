@@ -139,15 +139,16 @@ assert.match(chave.pt.join(' '), /sem cartão/);
 assert.match(chave.pt.join(' '), /AIza ou AQ\./);
 assert.match(chave.en.join(' '), /no card/); assert.match(chave.en.join(' '), /AIza or AQ\./);
 const ticket = TUTORIALS.find(x => x.id === 'ticket');
-assert.match(ticket.pt.join(' '), /github\.com\/signup/);
-assert.match(ticket.pt.join(' '), /Continue with Google/);
-assert.match(ticket.en.join(' '), /Continue with Google/);
+assert.match(ticket.pt.join(' '), /um toque/); // 1.1.130: sem conta
+assert.match(ticket.pt.join(' '), /sem conta/);
+assert.match(ticket.en.join(' '), /one tap/);
+assert.match(ticket.en.join(' '), /no account/);
 for (const need of ["details('ajuda'", "'link-ai-studio'",
   "'link-github-signup'", 'https://aistudio.google.com/',
   'https://github.com/signup', 'Avançado, em palavras simples',
   'Advanced, in plain words'])
   assert.ok(guia.includes(need), 'guia sem ' + need);
 
-assert.ok(index.includes('v1.1.129') && index.includes('?v=1.1.129'));
+assert.ok(index.includes('v1.1.130') && index.includes('?v=1.1.130'));
 assert.ok(Buffer.byteLength(index) < 10600, 'index enxuto');
 console.log('campo-1151 ticket+log-unificado+scan+avancado-google ok');
