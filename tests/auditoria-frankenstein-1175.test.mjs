@@ -1,4 +1,4 @@
-// Auditoria Frankenstein 1.1.82: sem piadinha, número conferido,
+// Auditoria Frankenstein 1.1.83: sem piadinha, número conferido,
 // versão uma verdade só. Trava a recaída.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,10 +27,10 @@ test('sem piadinha escondida nem unicode oculto no produto', () => {
   assert.match(read('assets/terminal.js'), /Montar com sua IA/);
 });
 
-test('versão uma verdade só: 1.1.82 em desenvolvimento', () => {
-  assert.match(read('index.html'), /v1\.1\.82/);
+test('versão uma verdade só: 1.1.83 em desenvolvimento', () => {
+  assert.match(read('index.html'), /v1\.1\.83/);
   for (const f of ['README.md', 'README.en.md']) {
-    assert.match(read(f), /1\.1\.82/, f);
+    assert.match(read(f), /1\.1\.83/, f);
     assert.doesNotMatch(read(f), /versão 1\.1\.7\*\*|version 1\.1\.7[^0-9]|versão 1\.1 final —|Version 1\.1 final —/, f);
   }
   assert.equal(existsSync('ordem.html'), false, 'reconstrução cortada fora do produto');

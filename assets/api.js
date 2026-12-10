@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.82';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.82';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.82';
-import { exportDocument } from './exportar.js?v=1.1.82';
-import { splitChapters } from './audiolivro.js?v=1.1.82';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.82';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.83';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.83';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.83';
+import { exportDocument } from './exportar.js?v=1.1.83';
+import { splitChapters } from './audiolivro.js?v=1.1.83';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.83';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.82';
-import { srdSearchLinks } from './srd.js?v=1.1.82';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.82';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.83';
+import { srdSearchLinks } from './srd.js?v=1.1.83';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.83';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2038,6 +2038,16 @@ function providerError(message, { status = 0, code = '', retryable = false, retr
   error.retryAfterMs = retryAfterMs; // pool usa pra cooldown sem chutar
   return error;
 }
+// Ticket #18: erro determinístico (400 pedido inválido, 401/403
+// chave, 404 modelo) vai dar o mesmo erro em toda parte. Repetir
+// nas 75 só martela o provedor e gera 429 em cima. Disjuntor:
+// primeira ocorrência para o despacho; o pronto fica guardado.
+export function isFatalProviderError(error) {
+  if ([401, 403, 404].includes(error?.status) || error?.code === 'auth') return true;
+  // 400 de conteúdo recusado é daquela parte (labs64: resto continua);
+  // 400 de pedido/modelo inválido repete em todas (#17/#18).
+  return error?.status === 400 && /invalid argument|invalid_argument|thinking|model|api key|permission/i.test(error?.message || '');
+}
 function retryAfterMs(response) {
   const raw = response?.headers?.get?.('retry-after');
   if (!raw) return 0;
@@ -2806,7 +2816,7 @@ export async function automateTranslation(project, options = {}) {
   const candidates = candidateTerms(project.pages?.length ? project.pages : parts.map(p => p.source), project.glossary || []);
   const noteTerms = new Set(parts.flatMap(p => noteTermsFromTranslation(p.translation || '')));
   let firstPassOk = 0, attempted = 0;
-  let cursor = 0, failure = null; const failures = [];
+  let cursor = 0, failure = null, fatalFailure = null; const failures = []; // #18 disjuntor
   // Pool heterogêneo (Tail at Scale/RouteBalance): fila única
   // work-stealing já existia (cursor); chave não é fixa por worker.
   // Cada parte faz checkout da chave ociosa com melhor histórico
@@ -2819,9 +2829,13 @@ export async function automateTranslation(project, options = {}) {
   // metade no 429 — workers extras esperam no portão em vez de
   // disparar 4/16 chamadas de uma vez numa chave gratuita.
   let adaptiveLimit = Math.max(1, Math.min(concurrency, plan.aimdStart || 2));
-  let activeParts = 0; const gateWaiters = [];
+  let activeParts = 0, rateLimitUntil = 0; const gateWaiters = []; // #18 pausa global pós-429
   const gateWake = () => { while (gateWaiters.length && activeParts < Math.max(1, Math.floor(adaptiveLimit))) gateWaiters.shift()(); };
   const gateAcquire = async () => {
+    while (Date.now() < rateLimitUntil && !fatalFailure) { // #18: 429 numa chave única pausa despacho novo, não martela
+      if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+      await new Promise(r => setTimeout(r, Math.min(1000, Math.max(50, rateLimitUntil - Date.now()))));
+    }
     while (activeParts >= Math.max(1, Math.floor(adaptiveLimit))) {
       if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
       await Promise.race([new Promise(r => gateWaiters.push(r)), new Promise(r => setTimeout(r, 250))]);
@@ -2852,9 +2866,9 @@ export async function automateTranslation(project, options = {}) {
     return checkoutKeyIdx(best);
   };
   const worker = async (workerId = 0) => {
-    while (!options.signal?.aborted && cursor < pending.length) { // parte que falha não trava o resto do livro
+    while (!options.signal?.aborted && !fatalFailure && cursor < pending.length) { // #18: erro fatal para o despacho; parte comum que falha não trava o resto
       try { await gateAcquire(); } catch { break; }
-      if (options.signal?.aborted || cursor >= pending.length) { gateRelease(false); break; }
+      if (options.signal?.aborted || fatalFailure || cursor >= pending.length) { gateRelease(false); break; }
       const index = pending[cursor++];
       const part = parts[index];
       let lease = null, gateHeld = true;
@@ -2953,9 +2967,10 @@ export async function automateTranslation(project, options = {}) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
           gateRelease(false); }
-        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) st.aimd = aimdOnRateLimit(st.aimd); st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) { st.aimd = aimdOnRateLimit(st.aimd); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
-        else failures.push({ part: index + 1, error });
+        else { failures.push({ part: index + 1, error });
+          if (isFatalProviderError(error) && !fatalFailure) fatalFailure = error; } // #18
       }
     }
   };
@@ -2963,7 +2978,10 @@ export async function automateTranslation(project, options = {}) {
   if (failure) throw failure;
   if (failures.length) {
     const first = failures[0];
-    const error = providerError(`Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
+    const naoDespachadas = Math.max(0, pending.length - cursor);
+    const error = providerError(fatalFailure
+      ? `Parei o despacho: erro ${fatalFailure.status || ''} (${fatalFailure.message || fatalFailure}) ia repetir em toda parte, então não mandei as ${naoDespachadas} restantes. Recarrega a página pra pegar a versão nova, confere modelo/chave, e aperta Retomar — o pronto está guardado e só o que falta chama a IA.`
+      : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
       { status: first.error?.status || 0, code: first.error?.code || 'part-failed', retryable: true });
     error.failedParts = failures.map(f => f.part);
     throw error;

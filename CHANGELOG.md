@@ -1,3 +1,8 @@
+## 1.1.83 — 10/12/2026
+
+- Ticket #18: página ainda na 1.1.81 (cache) despachou as 75 partes de novo — 400 determinístico em todas + 429 martelado. Disjuntor: erro 400/401/403/404 para o despacho na primeira ocorrência (não manda o resto), mensagem manda recarregar pra versão nova e Retomar; 429 com chave única pausa despacho novo (mín. 15s, respeita Retry-After) em vez de martelar. Teste `tests/ticket18-disjuntor-1183.test.mjs`: 20 partes com 400 = 4 chamadas, não 20.
+- EN: 1.1.83 — ticket #18 circuit breaker: deterministic 400/401/403/404 stops dispatch at first hit instead of firing all 75 parts; single-key 429 pauses new dispatch. Reload for the new version, then Resume.
+
 ## 1.1.82 — 10/12/2026
 
 - Ticket #17: todas as 75 partes HTTP 400 no gemini-3.5-flash-lite — a 1.1.81 mandava thinkingBudget, que o Gemini 3+ rejeita. Agora Gemini 3+ usa thinkingLevel MINIMAL (Pro: LOW), sem temperature; 2.5 mantém budget. IA Labs Gemini idem. Fonte única em providers.js.
