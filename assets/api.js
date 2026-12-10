@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.120';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.120';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.120';
-import { exportDocument } from './exportar.js?v=1.1.120';
-import { splitChapters } from './audiolivro.js?v=1.1.120';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.120';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.121';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.121';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.121';
+import { exportDocument } from './exportar.js?v=1.1.121';
+import { splitChapters } from './audiolivro.js?v=1.1.121';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.121';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.120';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.120';
-import { srdSearchLinks } from './srd.js?v=1.1.120';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.120';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.121';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.121';
+import { srdSearchLinks } from './srd.js?v=1.1.121';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.121';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -3717,14 +3717,21 @@ export async function exportPdfBook(project = {}, options = {}) {
   // com fonte padrão (sem fonte baixada/original) e confere de
   // novo; se ainda assim não colocar, erro honesto, sem entregar
   // PDF em branco fingindo pronto.
-  if (!opts.diplomatic && partsChars > 1000 &&
-      (rendered.placedChars ?? 0) < partsChars * 0.4) {
+  // 1.1.121: a guarda mede o DESENHADO (renderedChars, contado no
+  // drawText), não o plano: fonte sem glifo devolvia run vazio, o
+  // plano contava e o PDF saía branco só com o número da página.
+  const branco = r => { const esperadas = (document.pages || [])
+      .filter(pg => (pg.blocks || []).some(b => (b.text || '').trim())).length;
+    return (r.renderedChars ?? r.placedChars ?? 0) < partsChars * 0.4 ||
+      (r.renderedPagesWithText != null && esperadas > 0 &&
+       r.renderedPagesWithText < esperadas * 0.4); };
+  if (!opts.diplomatic && partsChars > 1000 && branco(rendered)) {
     document = simpleDocument();
     pdfPath = 'pagina'; pdfWhy = 'remontado-simples';
     const needsFont = /hebra|hebrew|^he\b|árabe|arab|persa|farsi|urdu|grego|greek|ciríl|cyril|chin|japon|corean|tailand|thai|devan|bengal|tamil|etióp|ethiop/i
       .test(project.targetLanguage || '');
     rendered = await render(document, !needsFont);
-    if ((rendered.placedChars ?? 0) < partsChars * 0.4)
+    if (branco(rendered))
       throw new Error('PDF sairia em branco: a tradução existe mas não coube na diagramação. Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.');
   }
   const { pdfBytes, report, preflight } = rendered;
@@ -3739,6 +3746,9 @@ export async function exportPdfBook(project = {}, options = {}) {
   project.pdfReal = { path: pdfPath, why: pdfWhy,
     pages: (document.pages || []).length,
     placedChars: rendered.placedChars || 0, bytes: pdfBytes?.length || 0,
+    renderedChars: rendered.renderedChars || 0,
+    renderedPagesWithText: rendered.renderedPagesWithText || 0,
+    renderedFirstPage: rendered.renderedFirstPage || 0,
     firstPage: firstIdx >= 0 ? firstIdx + 1 : 0,
     firstLicense: firstIdx >= 0 && hasLicense(pageText(document.pages[firstIdx])),
     lastLicense: !!lastPg && hasLicense(pageText(lastPg)) };

@@ -1414,6 +1414,10 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     try { return sum + r.font.widthOfTextAtSize(r.text, size); } catch { return sum; }
   }, 0);
   const report = [];
+  // 1.1.121: caracteres de corpo realmente desenhados (drawText),
+  // não do plano — fonte sem glifo devolve run vazio e o plano
+  // contava texto que nunca saiu na folha (PDF branco com número).
+  let renderedCount = 0; const renderedPages = new Set();
   const headingTargets = []; // {title, level, pageIndex físico, y}
   const pdfPages = [];
   const built = buildPhysicalPlan(doc, options, page => {
@@ -1513,7 +1517,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         for (const run of styledRuns) {
           const text = ligature(line.rtl ? toVisualOrder(run.text) : run.text, run.bold, run.italic);
           for (const sub of fontRuns(fonts, text, run.bold, run.italic)) {
-            if (sub.text) pdfPage.drawText(sub.text, { x: X(cx), y, size: line.size, font: sub.font, color });
+            if (sub.text) { pdfPage.drawText(sub.text, { x: X(cx), y, size: line.size, font: sub.font, color });
+              if ((line.size || 0) >= 5) { renderedCount += sub.text.length; renderedPages.add(entry.outputIndex); } }
             cx += runsWidth([sub], line.size);
           }
         }
@@ -1576,8 +1581,9 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
             for (const run of (line.rtl ? [...styled].reverse() : styled)) {
               const text = line.rtl ? toVisualOrder(run.text) : run.text;
               for (const sub of fontRuns(fonts, text, run.bold, run.italic)) {
-                if (sub.text) pdfPage.drawText(sub.text, { x: X(rx), y: Y(line.y + line.size),
+                if (sub.text) { pdfPage.drawText(sub.text, { x: X(rx), y: Y(line.y + line.size),
                   size: line.size, font: sub.font, color: bodyColor });
+                  if ((line.size || 0) >= 5) { renderedCount += sub.text.length; renderedPages.add(entry.outputIndex); } }
                 rx += runsWidth([sub], line.size);
               }
             }
@@ -1639,6 +1645,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${safeText(stripInline(note.text))}`;
         pdfPage.drawText(label.slice(0, 150), { x: X(layout.marginLeft), y: oy + noteY, size: noteSize,
           font: oblique, color: print.pureBlack ? bodyColor : rgb(0.25, 0.2, 0.16) });
+        renderedCount += Math.min(150, label.length); renderedPages.add(entry.outputIndex);
         noteY -= noteSize * 1.5;
       }
     }
@@ -1773,6 +1780,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       l.x < e.page.width && l.y < e.page.height && (l.size || 0) >= 5)
     .reduce((m, l) => m + String(l.text).length, 0), 0);
   return { pdfBytes: await pdf.save(), report, placedChars,
+    renderedChars: renderedCount, renderedPagesWithText: renderedPages.size,
+    renderedFirstPage: renderedPages.size ? Math.min(...renderedPages) + 1 : 0,
     pageMap: plan.map(e => ({ sourcePage: e.kind === 'blank' ? null : e.index + 1,
       physicalPage: e.physicalIndex + 1, outputPage: e.outputIndex + 1, kind: e.kind })),
     preflight,

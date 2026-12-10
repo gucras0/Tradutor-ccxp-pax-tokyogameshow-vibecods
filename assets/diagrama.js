@@ -533,7 +533,8 @@ export function pdfPathReport(got = {}) {
     : 'Este PDF saiu página por página, como a prova acima. ') +
     `PDF montado: primeira página com texto = p.${firstPage || '—'}, ` +
     (firstLicense ? 'ela é licença/designação' : 'ela não é licença') +
-    `; última página ${lastLicense ? 'é' : 'não é'} licença.`;
+    `; última página ${lastLicense ? 'é' : 'não é'} licença` +
+    (got.renderedChars != null ? `; caracteres desenhados=${Number(got.renderedChars) || 0} em ${Number(got.renderedPagesWithText) || 0} páginas.` : '.');
   return { text, log: { what: `caminho do PDF: ${path}${why ? ' (' + why + ')' : ''} · páginas=${pages} pdfFirstPage=${firstPage} pdfFirstLicense=${firstLicense} pdfLastLicense=${lastLicense}` } };
 }
 export function showPdfPath(got, logFn) {

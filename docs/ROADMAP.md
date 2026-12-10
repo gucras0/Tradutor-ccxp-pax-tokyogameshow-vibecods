@@ -1,3 +1,7 @@
+## Versão 1.1.121 (10/12/2026) — PDF branco: guarda mede o desenhado
+- [x] **1.1.121:** `renderedChars` contado no `drawText` (não no plano), guarda anti-branco pelo desenhado, remontagem simples/erro honesto, `pdfRendered`/`pdfRenderedPages`/`pdfRenderedFirst` no `pdfReal`/ticket/tela. Diagnóstico da IA externa com o pacote numerado completo.
+- [ ] Campo Android: reteste v1.1.121 — gerar PDF sem retraduzir, texto visível/selecionável, arquivo com v1.1.121 no nome; se branco, ticket traz pdfRendered. Não validado sem reteste.
+
 ## Versão 1.1.120 (10/12/2026) — PDF branco: verificação do montado + remontagem simples
 - [x] **1.1.120:** verificação pós-render contra as partes (`placedChars`), remontagem simples A4/fonte padrão se <40% colocado, erro honesto se ainda branco, topo saneado ≤72pt/12%, `pdfPlaced`/`pdfBytes` no log/ticket. Teste extrai o texto dos bytes do PDF gerado.
 - [x] **1.1.120 (créditos + pacote):** DeepSeek na linha principal de crédito (site/docs/madeBy 37 línguas/agradecimentos), PDF sem crédito; pacote de código numerado em 16 partes coláveis p/ IA sem acesso ao GitHub corrigir/conferir PDF branco/ordem sem inventar arquivo/linha.
