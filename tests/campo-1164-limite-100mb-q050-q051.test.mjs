@@ -3,7 +3,7 @@
 // telemetria barra AQ. e cia, fonte AGPL fixada no commit 8ec2b34.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAX_FILE_BYTES, splitOversizeFiles, oversizeMessage, clusterTelemetry } from '../assets/basico.js?v=1.1.106';
+import { MAX_FILE_BYTES, splitOversizeFiles, oversizeMessage, clusterTelemetry } from '../assets/basico.js?v=1.1.107';
 const MB = 1048576;
 assert.equal(MAX_FILE_BYTES, 100 * MB);
 // exatamente 100 MB entra; 1 byte acima recusa; lote misto separa
