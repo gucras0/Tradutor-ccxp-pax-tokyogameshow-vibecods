@@ -1,4 +1,4 @@
-// 1.1.121: a guarda anti-branco media o PLANO (placedChars), não o
+// 1.1.122: a guarda anti-branco media o PLANO (placedChars), não o
 // desenhado. Fonte sem glifo devolve run vazio no drawText, o plano
 // contava o texto e o PDF saía branco só com o número da página
 // (diagnóstico da IA externa lendo o pacote numerado, 16 partes).
@@ -77,7 +77,7 @@ const normal = p => p === 1 ? ''
   const api = fs.readFileSync('assets/api.js', 'utf8');
   assert.ok(api.includes('r.renderedChars ?? r.placedChars'), 'guarda mede desenhado');
   const layout = fs.readFileSync('assets/layout.js', 'utf8');
-  assert.ok(layout.includes('renderedCount += sub.text.length'), 'contador no drawText');
+  assert.ok(layout.includes('countDrawn(sub.text') && layout.includes('renderedCount += text.length'), 'contador visível no drawText'); // 1.1.123: só dentro da caixa
   const basico = fs.readFileSync('assets/basico.js', 'utf8');
   assert.ok(basico.includes('pdfRendered:r.renderedChars'), 'basico loga pdfRendered');
 }
