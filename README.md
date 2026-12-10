@@ -81,7 +81,7 @@ Escola de agentes opcional, desligada por padrão: na primeira página, ligue a 
 
 Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.120 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
 
-> feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT e OpenAI.
+> feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
 > Patreon: https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês.
 > “A Companhia das Letras ainda vai usar isso.”
@@ -248,6 +248,7 @@ Banda de jazz que faz música de CARNAVAL e livros de colorir de RPG LET'S PLAY 
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

@@ -225,6 +225,7 @@ Zespół jazzowy, który robi muzykę CARNAVAL i kolorowanki RPG LET'S PLAY — 
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

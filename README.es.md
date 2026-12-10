@@ -225,6 +225,7 @@ Banda de jazz que hace música de CARNAVAL y libros para colorear de RPG LET'S P
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

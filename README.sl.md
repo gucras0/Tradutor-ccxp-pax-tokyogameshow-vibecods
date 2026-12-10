@@ -225,6 +225,7 @@ Jazz skupina, ki dela glasbo KARNEVALA in pobarvanke RPG LET'S PLAY — serijo m
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

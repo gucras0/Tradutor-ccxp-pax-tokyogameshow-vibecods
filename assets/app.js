@@ -60,7 +60,7 @@ if(!$('language')){const box=el0('div');box.id='language-box';const lab=el0('lab
  const small=el0('small');
  const creditLink=(href,text,id,cls)=>{const a=el0('a');a.href=href;a.textContent=text;if(id)a.id=id;if(cls)a.className=cls;return a};
  const storyToggle=el0('button');storyToggle.type='button';storyToggle.id='story-toggle';storyToggle.className='story-btn';storyToggle.textContent='skin visual novel (opcional)';
- small.append("Feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT e OpenAI. ",
+ small.append("Feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek. ",
   creditLink('https://www.patreon.com/c/rubikscubehumanrights','Patreon'),' · ');
  const footerMore=el0('details');footerMore.id='footer-more';
  const footerSummary=el0('summary');footerSummary.textContent='Mais';footerMore.append(footerSummary);

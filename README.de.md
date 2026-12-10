@@ -225,6 +225,7 @@ Eine Jazzband, die KARNEVALSMUSIK und RPG-Ausmalbücher LET'S PLAY macht — ein
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)

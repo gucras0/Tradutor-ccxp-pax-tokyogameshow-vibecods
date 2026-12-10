@@ -225,6 +225,7 @@ AGPL-3.0। [LICENSE](LICENSE) देखें।
 - Gemini · Google AI (Google)
 - Claude (Anthropic)
 - ChatGPT (OpenAI)
+- DeepSeek
 - NVIDIA AI (NVIDIA)
 - Grok (xAI)
 - Qwen (Alibaba)
