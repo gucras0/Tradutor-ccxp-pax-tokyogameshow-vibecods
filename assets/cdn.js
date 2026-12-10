@@ -74,7 +74,7 @@ const b64 = buf => { let bin = ''; const bytes = new Uint8Array(buf);
   return btoa(bin); };
 // Confere sha384 de bytes contra o SRI esperado. Exportado p/ teste.
 export async function verifySri(bytes, integrity, subtle = globalThis.crypto?.subtle) {
-  if (!integrity) return true;
+  if (!integrity) return false; // fail-closed: sem hash, não executa
   const expected = String(integrity).replace(/^sha384-/, '');
   if (!subtle) throw new Error('Sem Web Crypto neste navegador: não dá pra conferir a integridade da biblioteca do CDN.');
   const digest = await subtle.digest('SHA-384', bytes);
@@ -98,11 +98,11 @@ const umdToEsm = bytes => new TextEncoder().encode(
   'const module={exports:{}};const exports=module.exports;\n' +
   new TextDecoder().decode(bytes) + '\nexport default module.exports;');
 function load(key, pick = mod => mod, transform = null) {
-  if (!cache.has(key)) cache.set(key, (async () => {
+  if (!cache.has(key)) { const job = (async () => {
     let bytes = await fetchVerified(key);
     if (transform) bytes = await transform(bytes);
     return pick(await import(blobUrl(bytes)));
-  })());
+  })(); job.catch(() => cache.delete(key)); cache.set(key, job); }
   return cache.get(key);
 }
 export async function loadPdfJs() {

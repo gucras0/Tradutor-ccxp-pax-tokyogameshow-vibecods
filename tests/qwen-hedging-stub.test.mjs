@@ -6,7 +6,7 @@ async function run(extra) {
   let calls = 0;
   const fetchImpl = async (url, init) => { calls++;
     const slow = String(url).includes('generativelanguage');
-    await new Promise(r => setTimeout(r, slow ? 40 : 1));
+    await new Promise(r => setTimeout(r, extra.hedge ? 40 : (slow ? 40 : 1))); // 1.1.70: reserva cancelada se primária vence antes do delay; p/ hedge sair, primária precisa estar lenta de verdade
     const body = JSON.parse(init.body);
     const text = body.contents?.[0]?.parts?.[0]?.text || body.messages?.[0]?.content || '';
     const n = text.match(/Pagina (\d+)/)[1];
@@ -19,7 +19,7 @@ async function run(extra) {
   const r = await automateTranslation(project, { provider:'gemini', apiKey:'x',
     targetLanguage:'português brasileiro', concurrency:1, fetchImpl, maxFixRounds:0,
     keyPool:[{provider:'gemini',apiKey:'lenta'},{provider:'groq',apiKey:'rapida'}], ...extra });
-  await new Promise(r2 => setTimeout(r2, 80)); // perdedora do race termina (custo assumido)
+  await new Promise(r2 => setTimeout(r2, 120)); // perdedora do race termina (custo assumido)
   return { calls, hedges: r.metrics.hedges };
 }
 const off = await run({});

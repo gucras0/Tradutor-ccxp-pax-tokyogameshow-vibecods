@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.69';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.69';
-import { createZip } from './zip.js?v=1.1.69';
+import { LANGUAGES } from './idioma.js?v=1.1.70';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.70';
+import { createZip } from './zip.js?v=1.1.70';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -622,8 +622,9 @@ export function buildMultiZip({ bookName = 'livro', done = [], report = '' } = {
 // saíram (prompts montados + traduções recebidas): mesma faixa do
 // estimador, sem fingir que é a fatura da empresa da IA.
 export function actualFromChars({ inputChars = 0, outputChars = 0, calls = 0 } = {}) {
-  const input = estimateTokenRange('x'.repeat(Math.max(0, Math.floor(inputChars))));
-  const output = estimateTokenRange('x'.repeat(Math.max(0, Math.floor(outputChars))));
+  const faixa = n => { const c = Math.max(0, Math.floor(Number(n) || 0));
+    return { chars: c, min: Math.ceil(c / 5), approx: Math.ceil(c / 4), max: Math.ceil(c / 3) }; };
+  const input = faixa(inputChars), output = faixa(outputChars);
   return {
     calls,
     tokens: {

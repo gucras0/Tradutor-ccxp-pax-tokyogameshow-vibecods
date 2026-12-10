@@ -82,8 +82,9 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
 // Cópia do log: cerca contra chave/token colado por acidente.
 export function sanitizeLogText(text = '') {
   return String(text || '')
-    .replace(/\b(?:gateway|nec|azure|vertex|watson|cloudflare|qwen|tencent|huawei|oracle|bedrock):[^\s]+/gi, '[chave]')
-    .replace(/\b(?:sk(?:-proj)?|AIza|AQ\.)[\w.-]{6,}/g, '[chave]')
+    .replace(/\b(?:gateway|nec|azure|vertex|watson|watsonx|cloudflare|qwen|bailian|tencent|huawei|oracle|bedrock|docai|gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|huggingface|custom):[^\s]+/gi, '[chave]')
+    .replace(/\b(?:sk(?:-proj)?|AIza|AQ\.|nvapi-|gsk_|hf_|xai-|cskb-|csk-|github_pat_)[\w.-]{4,}/g, '[chave]')
+    .replace(/\b(?:api[_-]?key|chave|token|senha|password)\s*[:=]\s*[^\s,;]+/gi, '[chave]')
     .replace(/bearer\s+[\w.-]+/gi, 'bearer [chave]')
     .replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, '[e-mail]')
     .replace(/https?:\/\/\S+/g, '[link]')
@@ -729,4 +730,24 @@ export function askScannedTerms({ lang = 'pt', count = 1, sworn = false,
     try { if (!dlg.open) dlg.showModal(); } catch { dlg.setAttribute?.('open', ''); }
     main.focus?.();
   });
+}
+
+// Velocidade medida, não inventada: conta tarefas longas (>50ms) da
+// thread principal via PerformanceObserver quando existe; sem suporte,
+// devolve contador zerado e supported=false. Só números, sem texto.
+export function createLongTaskWatch({ Observer = globalThis.PerformanceObserver,
+  onLong = null } = {}) {
+  let count = 0, totalMs = 0, maxMs = 0, observer = null;
+  try {
+    observer = new Observer(list => {
+      for (const e of list.getEntries()) {
+        if (e.duration > 50) { count++; totalMs += e.duration;
+          maxMs = Math.max(maxMs, e.duration); onLong?.(e.duration); }
+      }
+    });
+    observer.observe({ entryTypes: ['longtask'] });
+  } catch { observer = null; }
+  return { get supported() { return !!observer; },
+    stats: () => ({ count, totalMs: Math.round(totalMs), maxMs: Math.round(maxMs) }),
+    stop: () => { try { observer?.disconnect(); } catch {} observer = null; } };
 }

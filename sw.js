@@ -27,21 +27,32 @@ const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
 // ficam de fora — pesados e de rede, dito na tela.
-const SHELL = [...CORE, 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'licenca.html', 'conformidade-agpl.html', 'contrato-ticket.html', 'ordem.html', v('assets/app.css'),
+const SHELL = [...CORE, 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'licenca.html', 'conformidade-agpl.html', 'contrato-ticket.html', v('assets/app.css'),
   ...MODULES.map(name => v(`assets/${name}.js`)),
   ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
   'assets/icon-maskable-512.png', v('assets/logo-rubiks-cube-human-rights.svg'),
   'assets/moema-1-chegada.svg', 'assets/moema-2-sala.svg', 'assets/moema-3-cozinha.svg',
   'assets/moema-4-quarto.svg', 'assets/moema-5-saida.svg', 'assets/moema-estatisticas.svg'];
 const CDN_CORE = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.es.js', 'https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansArabic/NotoSansArabic-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansArabic/NotoSansArabic-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansThai/NotoSansThai-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansThai/NotoSansThai-Bold.ttf'];
-async function precache(full = false) {
-  const cache = await caches.open(CACHE);
-  let cached = 0;
-  await Promise.allSettled([...(full ? SHELL : CORE), ...(full ? CDN_CORE : [])].map(async url => {
-    const res = await fetch(url, { cache: 'reload' });
-    if (res.ok || res.type === 'opaque') { await cache.put(url, res); cached++; }
-  }));
-  return cached;
+let precacheFlight = null;
+function precache(full = false) {
+  if (precacheFlight) return precacheFlight; // single-flight: abas/mensagens não multiplicam
+  precacheFlight = (async () => {
+    const cache = await caches.open(CACHE);
+    let cached = 0;
+    const urls = [...(full ? SHELL : CORE), ...(full ? CDN_CORE : [])];
+    // Só baixa o que falta: pré-cache completo a cada abertura gastava
+    // rede/bateria competindo com a tradução.
+    const missing = [];
+    for (const url of urls) { if (await cache.match(url)) cached++; else missing.push(url); }
+    for (let i = 0; i < missing.length; i += 6)
+      await Promise.allSettled(missing.slice(i, i + 6).map(async url => {
+        const res = await fetch(url);
+        if (res.ok) { await cache.put(url, res); cached++; }
+      }));
+    return cached;
+  })().finally(() => { precacheFlight = null; });
+  return precacheFlight;
 }
 self.addEventListener('install', e => e.waitUntil(precache(false).catch(() => {}).then(() => self.skipWaiting())));
 // Activate só apaga cache com o prefixo deste app: Tradutor e Sala
@@ -65,7 +76,7 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (u.hostname === 'cdn.jsdelivr.net' || u.hostname === 'tessdata.projectnaptha.com') {
     e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
-      if (res.ok || res.type === 'opaque') {
+      if (res.ok) { // opaco/erro não entra no runtime
         const c = res.clone();
         // waitUntil: sem ele o SW pode ser suspenso após responder e
         // o put nunca acontecer.

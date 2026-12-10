@@ -83,13 +83,12 @@ step('qualidade.js idêntico nos dois repos (sha256)', () => {
 step('workflow presente (sobe pela interface do GitHub)', () => {
   if (!existsSync('.github/workflows/ci.yml')) console.log('  aviso: .github/workflows/ci.yml ausente localmente');
 });
-console.log(failed ? `\nCI local: ${failed} etapa(s) falharam.` : '\nCI local: tudo verde.');
-process.exit(failed ? 1 : 0);
-
-// Trava: módulo importado pelo index tem que estar no CORE_ESSENTIAL do SW.
-{
+// Trava: módulo importado pelo index tem que estar no CORE do SW.
+step('sw CORE cobre módulos do index', () => {
   const idx = readFileSync('index.html', 'utf8');
   const sw = readFileSync('sw.js', 'utf8');
   for (const m of idx.matchAll(/assets\/([\w-]+)\.js/g))
-    if (!sw.includes(`assets/${m[1]}.js`)) { console.error('FALHOU: sw CORE sem ' + m[1]); process.exitCode = 1; }
-}
+    if (!sw.includes(`assets/${m[1]}.js`)) throw new Error('sw CORE sem ' + m[1]);
+});
+console.log(failed ? `\nCI local: ${failed} etapa(s) falharam.` : '\nCI local: tudo verde.');
+process.exit(failed ? 1 : 0);

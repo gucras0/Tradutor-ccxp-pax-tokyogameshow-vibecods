@@ -63,7 +63,7 @@ await assert.rejects(extractPdfDocumentAi(new Uint8Array([1]), { config: '' }),
 
 // fiação: opt-in desligado, só na rodada, cache separado, token fora do storage
 const basico = read('assets/basico.js'), api = read('assets/api.js'), guia = read('assets/guia.js');
-assert.match(basico, /running && \$\('docai'\)\?\.checked/);
+assert.match(basico, /running && !missionOn && \$\('docai'\)\?\.checked/);
 assert.match(basico, /\|docai/);
 assert.doesNotMatch(basico, /localStorage\.setItem\('tradutor-docai/);
 assert.match(basico, /desligado por padrão: as páginas do PDF saem/);

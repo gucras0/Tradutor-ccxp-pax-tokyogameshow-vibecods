@@ -148,7 +148,7 @@ export function printPageGeometry(page = {}, options = {}) {
 // Hifenização por padrões silábicos pt/en/es (vogais/ditongos/grupos
 // consonantais): quebra só com >=2 letras antes e >=3 depois do hífen.
 export function isRtlLanguage(language = '') {
-  return /hebra|עברית|hebrew|^he\b|árabe|arab|persa|farsi|urdu/i.test(String(language));
+  return /^(ar|fa|he|iw|ur|ps|sd|ug|yi|dv|ckb)([-_]|$)/i.test(String(language).trim())||/hebra|עברית|hebrew|árabe|arab|persa|farsi|urdu|pashto|curdo/i.test(String(language));
 }
 // Ordem visual p/ desenhar RTL no PDF (pdf-lib desenha na ordem dada):
 // segmentos por direção invertidos, caracteres RTL invertidos.

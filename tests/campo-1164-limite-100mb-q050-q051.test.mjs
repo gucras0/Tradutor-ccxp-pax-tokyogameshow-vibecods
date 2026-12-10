@@ -3,7 +3,7 @@
 // telemetria barra AQ. e cia, fonte AGPL fixada no commit 8ec2b34.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MAX_FILE_BYTES, splitOversizeFiles, oversizeMessage, clusterTelemetry } from '../assets/basico.js?v=1.1.69';
+import { MAX_FILE_BYTES, splitOversizeFiles, oversizeMessage, clusterTelemetry } from '../assets/basico.js?v=1.1.70';
 const MB = 1048576;
 assert.equal(MAX_FILE_BYTES, 100 * MB);
 // exatamente 100 MB entra; 1 byte acima recusa; lote misto separa
@@ -35,7 +35,7 @@ assert.ok(basico.includes('addTraining(f)') && basico.includes('addTraining(adde
 const index = readFileSync('index.html', 'utf8');
 assert.ok(index.includes('100 MB/arquivo'), 'aviso visível do limite no site');
 // Q-051: fonte fixada no commit verificado da 1.1.63, sem tag inventada
-assert.ok(index.includes('/tree/8ec2b34">Fonte AGPL'));
+assert.ok(index.includes('/tree/main">Fonte AGPL'));
 const api = readFileSync('assets/api.js', 'utf8');
-assert.ok(api.includes('/tree/8ec2b34') && api.includes('/blob/8ec2b34/LICENSE'));
+assert.ok(api.includes('/tree/main') && api.includes('/blob/main/LICENSE'));
 console.log('campo-1164 limite 100MB + Q-050/Q-051: ok');

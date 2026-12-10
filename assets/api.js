@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.69';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.69';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.69';
-import { exportDocument } from './exportar.js?v=1.1.69';
-import { splitChapters } from './audiolivro.js?v=1.1.69';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.69';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.70';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.70';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.70';
+import { exportDocument } from './exportar.js?v=1.1.70';
+import { splitChapters } from './audiolivro.js?v=1.1.70';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.70';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.69';
-import { srdSearchLinks } from './srd.js?v=1.1.69';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, toTMX } from './qualidade.js?v=1.1.69';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.70';
+import { srdSearchLinks } from './srd.js?v=1.1.70';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.70';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -45,20 +45,27 @@ export function isCaseSensitiveTerm(term = '') {
   return /[\uE000-\uF8FF]/.test(t) || /[a-zà-ÿ][A-ZÀ-Þ]|[A-ZÀ-Þ][a-zà-ÿ]+[A-ZÀ-Þ]/.test(t)
     || /^[A-Z][a-z]+['ʼ]/.test(t);
 }
+const termPatternCache = new Map(); // hot path: buildPrompt/QA chamam por termo×parte
 export function termPattern(term, flags = 'iu') {
+  const cacheKey = flags + '\n' + String(term || '');
+  const hit = termPatternCache.get(cacheKey);
+  if (hit) { hit.lastIndex = 0; return hit; }
   const text = String(term || '').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'").trim();
   const body = escapeRegExp(text).replace(/\s+/g, '\\s+');
   const before = text && WORD_CHAR.test(text[0]) ? '(?<![\\p{L}\\p{N}_\\uE000-\\uF8FF])' : '';
   const after = text && WORD_CHAR.test(text[text.length - 1]) ? '(?![\\p{L}\\p{N}_\\uE000-\\uF8FF])' : '';
   const useFlags = isCaseSensitiveTerm(text) ? flags.replace('i', '') : flags;
-  return new RegExp(`${before}${body}${after}`, useFlags.includes('u') ? useFlags : useFlags + 'u');
+  const re = new RegExp(`${before}${body}${after}`, useFlags.includes('u') ? useFlags : useFlags + 'u');
+  if (termPatternCache.size >= 512) termPatternCache.clear();
+  termPatternCache.set(cacheKey, re);
+  return re;
 }
 export function containsTerm(text, term) {
   return !!String(term || '').trim() && termPattern(term).test(String(text || '').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'"));
 }
 function countTerm(text, term) {
   if (!String(term || '').trim()) return 0;
-  return (String(text || '').match(termPattern(term, 'giu')) || []).length;
+  return (String(text || '').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'").match(termPattern(term, 'giu')) || []).length;
 }
 // Substitui o proibido só fora das ocorrências da tradução certa:
 // se a tradução certa contém o proibido ("Espada" em "Espada Longa"),
@@ -1163,8 +1170,11 @@ export function documentAiPages(doc = {}) {
   return pages.length ? pages : (text ? [text] : []);
 }
 export async function extractPdfDocumentAi(input, { config, onProgress, signal,
-  fetchImpl = fetch, pdfLib = null, chunkPages = 15 } = {}) {
+  fetchImpl = fetch, pdfLib = null, chunkPages = 15, restricted = false, localOnly = false, egressMeta = null } = {}) {
+  if (!Number.isInteger(chunkPages) || chunkPages < 1 || chunkPages > 15)
+    throw new Error('Document AI: chunkPages tem que ser inteiro de 1 a 15.');
   const cfg = typeof config === 'string' ? parseDocumentAiConfig(config) : config;
+  if (cfg) assertEgressUrl(egressMeta || { restricted, localOnly }, documentAiEndpoint(cfg));
   if (!cfg?.token) throw new Error('Document AI ligado sem configuração: cola docai:PROJETO/LOCAL/PROCESSOR:TOKEN no Avançado (token OAuth do seu Google Cloud) ou desliga o Document AI. Nada foi enviado.');
   const t0 = performance.now();
   const { PDFDocument } = pdfLib || await loadPdfLib();
@@ -2150,7 +2160,12 @@ async function translateWithProviderInner(options = {}) {
     ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
   const egress = egressMeta || { restricted, localOnly };
   const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt };
-  const fail = async (response, message) => {
+  const fail = async (response, rawMessage) => {
+    // Provedor ecoa a chave no erro ("Incorrect API key: sk-..."):
+    // redige o valor exato e padrões antes de virar log/tela/ticket.
+    let message = String(rawMessage || '');
+    if (apiKey) message = message.split(apiKey).join('[chave]');
+    message = message.replace(/\b(?:sk(?:-proj)?|AIza|AQ\.|nvapi-|gsk_|hf_|xai-|github_pat_)[\w.-]{4,}/g, '[chave]');
     if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true, retryAfterMs: retryAfterMs(response) });
     throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : response.status >= 500 ? 'server' : 'http', retryable: response.status >= 500, retryAfterMs: retryAfterMs(response) }); // 5xx gira pra reserva
   };
@@ -2210,6 +2225,8 @@ async function translateWithProviderInner(options = {}) {
     if (!projectId) throw new Error('Falta o Project ID do IBM Watson (watsonx.ai): cole junto da chave, na primeira página. Ele fica só nesta aba.');
     const token = await watsonIamToken(apiKey, call);
     const base = (endpoint || config.endpoint).replace(/\/$/, '');
+    if (!/^https:\/\/[a-z-]+\.ml\.cloud\.ibm\.com$/.test(base))
+      throw new Error('Endpoint Watson fora de *.ml.cloud.ibm.com: o token não sai para host estranho.');
     const response = await fetchWithRetry(`${base}/ml/v1/text/chat?version=2024-03-14`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json', Authorization: `Bearer ${token}` },
@@ -2227,6 +2244,18 @@ async function translateWithProviderInner(options = {}) {
     url = url.replace('{accountId}', encodeURIComponent(projectId));
   }
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
+  // Chave de provedor nomeado não vai para host arbitrário: endpoint
+  // livre só custom/nec/ollama e corporativos com host da empresa.
+  try { const u = new URL(url);
+    const livre = ['custom', 'nec', 'ollama'].includes(provider);
+    const corporativo = ['azure', 'bedrock', 'vertex', 'oracle', 'huawei'].includes(provider);
+    const hostPadrao = config.endpoint ? new URL(config.endpoint.replace('{accountId}', 'x')).hostname : '';
+    if (u.username || u.password) throw new Error('Endpoint com credencial na URL não é aceito.');
+    if (!livre && u.protocol !== 'https:' && egressDestination(url) !== 'local')
+      throw new Error('Endpoint http público não é aceito: chave e livro iriam em claro. Use https (ou localhost).');
+    if (!livre && !corporativo && hostPadrao && u.hostname !== hostPadrao)
+      throw new Error(`Endpoint ${u.hostname} não é o host do ${config.name} (${hostPadrao}): a chave não sai para host estranho. Para gateway próprio, use custom:.`);
+  } catch (e) { if (/Endpoint|host/.test(e.message)) throw e; throw new Error('Endpoint inválido: ' + url); }
   assertEgressUrl(egress, url);
   // Família o/gpt-5 rejeita temperature e pede max_completion_tokens.
   const reasoningModel = /^(?:openai\/)?(o\d|gpt-5)/i.test(chosenModel || ''); // Q-031: OpenRouter/GitHub prefixam openai/
@@ -2465,7 +2494,7 @@ export async function verifyFixLoop(project, options = {}) {
     if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) break;
     // Soberania: livro restrito/só local não vai pra IA online nem
     // na correção. IA local (sem chave, localhost) continua valendo.
-    const fixerLocal = !!AI_PROVIDERS[fixer.provider]?.noKey || /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(fixer.endpoint || '');
+    const fixerLocal = entryDestination(fixer) === 'local';
     if (!egressAllowed(project, fixerLocal ? 'local' : 'network').allowed) {
       rounds.push({ round, phase: 'soberania', issues: totalIssues(current), aiCalls: 0, blocked: true });
       break;
@@ -2520,11 +2549,21 @@ export async function verifyFixLoop(project, options = {}) {
   return project.verifyFix;
 }
 
+// Destino real de uma entrada (pool/reserva/corretora): provedor
+// "local" com endpoint remoto é rede; nuvem no pool é rede mesmo se
+// o provider principal for Ollama. Classifica pelo endereço final.
+export function entryDestination(entry = {}) {
+  const cfg = AI_PROVIDERS[entry.provider];
+  if (!cfg) return 'network';
+  if (cfg.api === 'gemini' || cfg.api === 'anthropic' || cfg.api === 'watsonx') return 'network';
+  return egressDestination(entry.endpoint || cfg.endpoint || '');
+}
 export async function automateTranslation(project, options = {}) {
   if (options.targetLanguage) project.targetLanguage = options.targetLanguage;
   if (options.restricted != null) project.restricted = !!options.restricted;
   if (options.localOnly != null) project.localOnly = !!options.localOnly;
   if (options.sworn != null) project.sworn = !!options.sworn;
+  options = { ...options, egressMeta: project }; // soberania do projeto viaja em toda chamada
   const parts = project.parts || [];
   const results = new Array(parts.length);
   let pending = [];
@@ -2543,7 +2582,10 @@ export async function automateTranslation(project, options = {}) {
   // memória/pack já traduziu tudo, não há chamada e o livro fecha
   // 100% no aparelho. IA local (Ollama/LM Studio) é local de verdade.
   if (pending.length) {
-    const local = !!AI_PROVIDERS[options.provider]?.noKey || /^https?:\/\/(localhost|127\.0\.0\.1)([:/]|$)/.test(options.endpoint || '');
+    const entries = [options, ...(options.keyPool || []),
+      ...(options.alternate ? [options.alternate] : []), ...(options.alternates || [])]
+      .filter(e => e?.provider);
+    const local = entries.length > 0 && entries.every(e => entryDestination(e) === 'local');
     const egress = egressAllowed(project, local ? 'local' : 'network');
     if (!egress.allowed) throw new Error(egress.reason + ` Faltam ${pending.length} parte(s): complete com memória/pack comunitário ou IA local deste aparelho, ou desmarque "só local" em Mais opções.`);
     if (!options.provider) throw new Error(`Faltam ${pending.length} parte(s) sem tradução e nenhuma IA foi escolhida: cole uma chave, use IA local ou importe um pack comunitário que cubra o livro.`);
@@ -2583,12 +2625,23 @@ export async function automateTranslation(project, options = {}) {
   const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false, aimd: plan.aimdStart }));
   let criticalParts = 0, narrativeParts = 0, hedges = 0, consensusReport = null;
   const hardPart = src => isCriticalPart(src, project.glossary || []);
+  const checkoutKeyIdx = idx => { keyStats[idx].inflight++;
+    return { idx, entry: { ...keyPool[idx], poolIndex: idx,
+      alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i })).filter((_, i) => i !== idx) } }; };
   const checkoutKey = (hard, weight = 0) => {
     if (!keyPool.length) return null;
-    const best = pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices });
-    keyStats[best].inflight++;
-    return { idx: best, entry: { ...keyPool[best], poolIndex: best,
-      alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i })).filter((_, i) => i !== best) } };
+    return checkoutKeyIdx(pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices }));
+  };
+  // Reserva de hedging tem que estar OCIOSA de verdade (inflight=0, viva,
+  // fora de cooldown) — pickKeyIndex sozinho podia devolver chave ocupada.
+  const checkoutIdleReserve = (excludeIdx, hard, weight = 0) => {
+    const now = Date.now();
+    const idle = keyStats.map((st, i) => i).filter(i => i !== excludeIdx &&
+      keyStats[i].inflight === 0 && !keyStats[i].disabled && keyStats[i].cooldownUntil <= now);
+    if (!idle.length) return null;
+    const best = idle.reduce((a, b) =>
+      pickKeyIndex([keyPool[a], keyPool[b]], [keyStats[a], keyStats[b]], { hard, weight, prices: options.prices }) === 0 ? a : b);
+    return checkoutKeyIdx(best);
   };
   const worker = async (workerId = 0) => {
     while (!options.signal?.aborted && cursor < pending.length) { // parte que falha não trava o resto do livro
@@ -2653,17 +2706,26 @@ export async function automateTranslation(project, options = {}) {
             if(!ok.length)throw settled[0].reason;
             const insp=consensusInspector(ok); translation=insp.text; consensusReport={part:index+1,chosenIndex:insp.chosenIndex,candidates:insp.candidates}; hedges+=ok.length-1;
           } else if (options.hedge && keyPool.length > 1 && pending.length - cursor + 1 <= Math.max(1, Math.ceil(pending.length * 0.1))) {
-            const reserve = checkoutKey(critical, scheduler.weights.get(index) || 0);
-            if (reserve && reserve.idx !== lease?.idx) {
-              hedges++;
+            const reserve = checkoutIdleReserve(lease?.idx, critical, scheduler.weights.get(index) || 0);
+            if (reserve) {
               const delay = options.hedgeDelayMs ?? Math.max(1000, (keyStats[lease?.idx]?.emaMs || 0) * 2);
-              const second = new Promise(r => setTimeout(r, delay)).then(() =>
-                translateWithProvider(providerCallOptions(options, reserve.entry,
-                  buildPrompt(part, project.glossary || [], { ...options, noteTerms: [...noteTerms], candidateTerms: candidates }))));
+              // Primária venceu antes do delay: timer cancelado, reserva
+              // NUNCA dispara (antes disparava mesmo perdendo: custo dobrado
+              // sem uso). hedges só conta chamada que de fato saiu.
+              let timer = null, fired = false;
+              const second = new Promise((resolve, reject) => {
+                timer = setTimeout(() => { fired = true; hedges++;
+                  translateWithProvider(providerCallOptions(options, reserve.entry,
+                    buildPrompt(part, project.glossary || [], { ...options, noteTerms: [...noteTerms], candidateTerms: candidates })))
+                    .then(resolve, reject); }, delay); });
               second.catch(() => {});
               try { translation = await Promise.race([p, second]); }
-              finally { keyStats[reserve.idx].inflight--; }
-            } else { if (reserve) keyStats[reserve.idx].inflight--; translation = await p; }
+              finally { clearTimeout(timer);
+                // inflight da reserva só baixa quando a chamada dela termina
+                // (perdedora do race continua custando até acabar).
+                if (fired) second.finally(() => { keyStats[reserve.idx].inflight--; });
+                else keyStats[reserve.idx].inflight--; }
+            } else translation = await p;
           } else translation = await p; }
         translation = unmaskLatex(translation, part.source);
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
@@ -2967,7 +3029,7 @@ export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido
   // Arquivo único completo: tradução + Pedra Roseta + arca/glossário
   // + auditoria/QR quando há — um .html só, abre offline, sem assets.
   const esc = t => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const extra = `<hr><p>Gerado pelo Tradutor de Livros RPG (software livre, GNU AGPL-3.0). Código-fonte correspondente: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/8ec2b34 — licença: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/8ec2b34/LICENSE</p><h2>Pedra Roseta — original | tradução</h2><pre>${esc(rosettaMarkdown(project, { targetLanguage: language }))}</pre>`
+  const extra = `<hr><p>Gerado pelo Tradutor de Livros RPG (software livre, GNU AGPL-3.0). Código-fonte correspondente: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main — licença: https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/blob/main/LICENSE</p><h2>Pedra Roseta — original | tradução</h2><pre>${esc(rosettaMarkdown(project, { targetLanguage: language }))}</pre>`
     + `<h2>Arca de línguas / glossário com proveniência</h2><pre>${esc(JSON.stringify(languageArk(project, { targetLanguage: language }), null, 2))}</pre>`
     + (audit ? `<h2>Auditoria</h2>${qrSvgText || ''}<pre>${esc(JSON.stringify(audit, null, 2))}</pre>` : '');
   const html = new TextDecoder().decode(f.data).replace('</body>', () => extra + '</body>'); // Q-043: $&/$$ do texto não corrompem
