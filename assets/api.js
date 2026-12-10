@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.111';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.111';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.111';
-import { exportDocument } from './exportar.js?v=1.1.111';
-import { splitChapters } from './audiolivro.js?v=1.1.111';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.111';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.112';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.112';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.112';
+import { exportDocument } from './exportar.js?v=1.1.112';
+import { splitChapters } from './audiolivro.js?v=1.1.112';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.112';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.111';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts } from './diagrama.js?v=1.1.111';
-import { srdSearchLinks } from './srd.js?v=1.1.111';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.111';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.112';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof } from './diagrama.js?v=1.1.112';
+import { srdSearchLinks } from './srd.js?v=1.1.112';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.112';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1171,12 +1171,12 @@ export function orderedParts(project = {}) {
   // 1.1.109 ticket #34: início efetivo — marcador absoluto da
   // tradução guardada manda sobre o slot (licença p.81 no slot 1
   // ordena no fim, não abre o livro).
-  return reassignedParts(project.parts || []).map((part, i) => ({ part, i }))
+  return reassignedParts(project.parts || [], project.pages || []).map((part, i) => ({ part, i }))
     .sort((a, b) => effectivePartRange(a.part).start -
       effectivePartRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
 }
-export { applyPreTranslations };
+export { applyPreTranslations, orderProof };
 export function setTranslation(project, partIndex, translation, { origin = 'mt' } = {}) {
   const part = project.parts[partIndex];
   if (!part) throw new RangeError(`Parte inexistente: ${partIndex}`);
@@ -3947,7 +3947,7 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
     englishResidueIssues, untranslatedIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, applyPreTranslations, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, extractPdfArt, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, applyPreTranslations, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, extractPdfArt, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, orderProof, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }
 

@@ -346,7 +346,7 @@ export function applyPreTranslations(project = {}, texts = []) {
       target.translation = text; if (target !== slot) moved++;
     } else if (slot && !String(slot.translation || '').trim()) slot.translation = text;
   });
-  const fixed = reassignedParts(parts);
+  const fixed = reassignedParts(parts, project.pages || []);
   fixed.forEach((part, i) => { if (part.translation !== parts[i].translation) { parts[i].translation = part.translation; moved++; } });
   return moved;
 }
@@ -362,9 +362,17 @@ const normTokens = text => new Set(String(text || '')
   .replace(/<!--[^>]*-->/g, ' ').replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|CONTEXTO)\s*>>>/gi, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().match(/[a-z0-9]+(?:[.-][a-z0-9]+)*/g)?.filter(w =>
     w.length >= 4 || /\d/.test(w)) || []);
-export function reassignedParts(parts = []) {
+export function reassignedParts(parts = [], pages = []) {
   const list = [...(parts || [])];
-  const src = list.map(part => normTokens(part.source || ''));
+  // 1.1.112 campo: parte guardada pode vir sem source (checkpoint
+  // antigo/importado) — fonte volta das páginas originais da faixa.
+  // Sem fonte não há casamento e a licença ficava na página 1.
+  const src = list.map(part => {
+    const own = normTokens(part.source || '');
+    if (own.size >= 8 || !pages?.length) return own;
+    const start = Math.max(1, part.start || 1), end = Math.max(start, part.end || start);
+    return normTokens(pages.slice(start - 1, end).join('\n'));
+  });
   const tgt = list.map(part => normTokens(part.translation || ''));
   // 1.1.111 campo: 1.1.110 ainda abriu na licença. As travas
   // antigas (toda fonte >=8, toda tradução cheia, nenhum slot
@@ -380,7 +388,7 @@ export function reassignedParts(parts = []) {
   const slots = list.map((_, i) => i), trans = slots;
   const df = new Map();
   for (const s of src) for (const w of s) df.set(w, (df.get(w) || 0) + 1);
-  const weight = w => /\d/.test(w) ? 4 : 1 + Math.log(list.length / (df.get(w) || 1));
+  const weight = w => /\d/.test(w) ? 6 : (1 + Math.log(list.length / (df.get(w) || 1))) ** 2;
   const score = (slot, tr) => {
     let n = 0; for (const w of tgt[tr]) if (src[slot].has(w)) n += weight(w);
     return n;
@@ -423,8 +431,8 @@ export function reassignedParts(parts = []) {
   const permuted = [...assign].reduce((sum, [s, tr]) => sum + score(s, tr), 0);
   const gain = permuted - identity;
   const strongPair = moved.some(([s, tr]) =>
-    score(s, tr) >= 20 && score(s, tr) - score(s, s) >= 10);
-  if (!strongPair || gain < 12) return list;
+    score(s, tr) >= 12 && score(s, tr) - score(s, s) >= 6);
+  if (!strongPair || gain < 8) return list;
   const out = list.map(part => ({ ...part }));
   for (const [s, tr] of assign) out[s].translation = list[tr].translation;
   return out;
@@ -450,7 +458,7 @@ export function mapPartsToPages(project = {}) {
     pages[idx] = pages[idx] ? pages[idx] + '\n\n' + chunk : chunk;
   };
   // 1.1.108: ordem é start da parte, não ordem de chegada/restauração.
-  const ordered = reassignedParts(project.parts || []).map((part, i) => ({ part, i }))
+  const ordered = reassignedParts(project.parts || [], project.pages || []).map((part, i) => ({ part, i }))
     .sort((a, b) => effectivePartRange(a.part).start -
       effectivePartRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
@@ -505,4 +513,37 @@ export function mapPartsToPages(project = {}) {
     void paragraphs;
   }
   return pages;
+}
+
+// 1.1.112: prova da ordem ANTES de baixar. Mostra página 1 e última
+// (original x tradução) pra pessoa conferir com os olhos — licença
+// na página 1 só é defeito se o original da página 1 não for a
+// licença/designação (front-matter de verdade existe). Sem prova,
+// aviso na tela e no log; nunca "pronto" calado.
+const LICENSE_RE = /open game license|licen[çc]a de jogo aberto|designation of (product identity|open game content)|designa[çc][ãa]o de (identidade|conte[úu]do)/i;
+const snippet = (text, max = 180) => clean(text).slice(0, max);
+export function orderProof(project = {}) {
+  const pages = project.pages || [];
+  const translated = mapPartsToPages(project);
+  const total = Math.max(pages.length, translated.length);
+  const firstOriginal = snippet(pages[0] || '');
+  const firstTranslation = snippet(translated[0] || '');
+  const lastOriginal = snippet(pages[total - 1] || '');
+  const lastTranslation = snippet(translated[total - 1] || '');
+  const parts = project.parts || [];
+  const readyParts = parts.filter(part => String(part.translation || '').trim()).length;
+  const firstIsLicense = LICENSE_RE.test(firstTranslation);
+  const originalFirstIsLicense = LICENSE_RE.test(firstOriginal);
+  const lastIsLicense = LICENSE_RE.test(lastTranslation);
+  const warnings = [];
+  if (firstIsLicense && !originalFirstIsLicense)
+    warnings.push('licença na página 1, mas o original da página 1 não é a licença — ordem suspeita');
+  if (!firstTranslation && readyParts)
+    warnings.push('página 1 da tradução vazia com tradução pronta nas partes');
+  if (parts.length && readyParts < parts.length)
+    warnings.push(`só ${readyParts} de ${parts.length} partes prontas`);
+  return { pages: total, parts: parts.length, readyParts,
+    firstOriginal, firstTranslation, lastOriginal, lastTranslation,
+    firstIsLicense, originalFirstIsLicense, lastIsLicense,
+    suspect: warnings.length > 0, warnings, ok: warnings.length === 0 };
 }
