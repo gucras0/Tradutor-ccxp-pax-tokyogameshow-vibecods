@@ -1,3 +1,7 @@
+## Versão 1.1.112 (10/12/2026) — prova da ordem antes de baixar (campo)
+- [x] **1.1.112 (campo):** licença ainda na página 1 na 1.1.111. Parte guardada sem `source` casa pelas páginas originais da faixa; prova da ordem visível antes de baixar (p.1/última original × tradução, aviso se licença abre sem ser front-matter), resultado no log do ticket. Resposta de IA externa ignorada a pedido do Gustavo.
+- [ ] Campo Android: reteste v1.1.112, conferir prova da ordem e abrir arquivo com v1.1.112 no nome — não validado sem reteste.
+
 ## Roadmap — livro → skill / carga de treinamento (10/12/2026, pedido do Gustavo)
 - [ ] **Book-to-skill como carga de treinamento:** exportar do livro traduzido/de referência um pacote `SKILL.md` (conceitos + índice), arquivo por capítulo, glossário com origem de cada termo e documento de técnicas/padrões/regras — e importar esse pacote de volta como carga de treinamento de outra tradução, glossário filtrado por trecho. Local no aparelho; livro restrito nunca sai; IA só com estimativa/teto/confirmação. Origem: post do @simplifyinai (só legenda lida, código de terceiro não copiado). Detalhe e ordem: `docs/book-to-skill-carga.md`. Nada implementado ainda — item aberto, prova no Android antes de marcar feito. / Book-to-skill training-load export/import on the roadmap; not implemented yet.
 
