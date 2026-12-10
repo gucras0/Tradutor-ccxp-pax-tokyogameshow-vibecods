@@ -1,4 +1,4 @@
-// 1.1.100 campo: PDF overlay em inglês — mapeamento parte->página.
+// 1.1.101 campo: PDF overlay em inglês — mapeamento parte->página.
 import assert from 'node:assert'; import fs from 'node:fs';
 import { mapPartsToPages, planOverlayPage, renderOverlayPdf } from '../assets/diagrama.js';
 import { translatedPages } from '../assets/api.js';
