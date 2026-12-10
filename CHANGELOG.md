@@ -1,3 +1,8 @@
+## 1.1.103 — 10/12/2026
+
+- Layout guardado antes da 1.1.102 não tem ângulo do texto: página inclinada passaria como reta. Sem ângulo em nenhum item, a sobreposição é recusada (log `sem-angulo`) e o PDF sai diagramado traduzido. Reextrair o livro guarda o ângulo e libera a sobreposição quando a geometria prova. Teste `tests/fim-geometria-11102.test.mjs`.
+- EN: saved layouts without text angle cannot prove geometry, so the overlay is refused and the translated rendered layout is used.
+
 ## 1.1.102 — 10/12/2026
 
 - FIM-GEOMETRIA/FIM-INGLES: cobertura da sobreposição por interseção de área dos blocos originais (caixa desenhada cortada na página), não por presença de linha. Página parcial, inclinada (ângulo do texto guardado na extração; sumário/caixa/título torto), descoberta, sem layout ou com texto que não coube reprova a sobreposição inteira — inglês selecionável descoberto não passa — e o PDF cai pro diagramado traduzido, com parciais/inclinadas/descobertas no log do ticket. Nome do PDF carimbado confere com a versão do rodapé em teste. Teste `tests/fim-geometria-11102.test.mjs`. Limite honesto: Android/livro real não provados aqui; livro com página inclinada sai diagramado, sem arte de fundo naquela página.
