@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 import { stampedPdfName, tryOverlayPdf } from '../assets/basico.js';
 
 const d = new Date(2026, 11, 10, 3, 15, 7);
-assert.equal(stampedPdfName('D6 System - Corebook-traduzido.pdf', '1.1.102', d),
-  'D6 System - Corebook-traduzido-v1.1.102-20261210-031507.pdf');
-assert.notEqual(stampedPdfName('a.pdf', '1.1.102', d),
+assert.equal(stampedPdfName('D6 System - Corebook-traduzido.pdf', '1.1.103', d),
+  'D6 System - Corebook-traduzido-v1.1.103-20261210-031507.pdf');
+assert.notEqual(stampedPdfName('a.pdf', '1.1.103', d),
   stampedPdfName('a.pdf', '1.1.100', d), 'versão muda o nome');
 
 // Relatório sai mesmo no fallback (antes: catch calado, ticket cego)

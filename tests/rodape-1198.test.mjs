@@ -1,4 +1,4 @@
-// 1.1.102: rodapé sempre expandido/visível, um botão de ticket,
+// 1.1.103: rodapé sempre expandido/visível, um botão de ticket,
 // música discreta.
 import assert from 'node:assert'; import fs from 'node:fs';
 const index = fs.readFileSync('index.html', 'utf8');
