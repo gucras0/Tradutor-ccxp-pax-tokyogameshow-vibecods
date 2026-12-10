@@ -520,7 +520,7 @@ const snippet = (text, max = 180) => clean(text).slice(0, max);
 // não só da simulação página por página. Caminho/motivo são códigos
 // fechados; log leva só página e 0/1, sem texto do livro.
 const PDF_WHY = ['texto-perdido', 'nao-coube', 'paginas-vazias',
-  'blocos-vazios', 'concentrado', 'remontado-pagina'];
+  'blocos-vazios', 'concentrado', 'remontado-pagina', 'remontado-simples'];
 export function pdfPathReport(got = {}) {
   const path = got.path === 'fluxo' ? 'fluxo' : 'pagina';
   const why = PDF_WHY.includes(got.why) ? got.why : '';

@@ -550,8 +550,10 @@ export function layoutBookPage(page, measure, options = {}) {
   const marginLeft = margins.left, marginRight = margins.right;
   const columnWidth = Math.max(60,
     (page.width - marginLeft - marginRight - gutter * (columns - 1)) / columns);
+  // Topo detectado do scan pode vir gigante (18% da folha) e a
+  // primeira página parece branca na tela: teto de 72pt/12%.
   const top = sane(page.marginY ?? margin, 24,
-    Math.max(24, page.height * 0.18), margin);
+    Math.min(72, Math.max(24, page.height * 0.12)), margin);
   const footnotes = page.blocks.filter(b => b.type === 'footnote');
   const footnoteSpace = footnotes.length ? 16 + footnotes.length * size0(page) * 1.5 : 0;
   const bottom = page.height - margin - 14 - footnoteSpace;
@@ -748,8 +750,10 @@ export function layoutContinuationPage(page, overflowLines = [], measure, option
   const columnWidth = Math.max(60,
     (page.width - margins.left - margins.right - gutter * (columns - 1)) / columns);
   const size = Math.max(print.minFontSize, overflowLines.find(l => l.text)?.size || print.minFontSize);
+  // Topo detectado do scan pode vir gigante (18% da folha) e a
+  // primeira página parece branca na tela: teto de 72pt/12%.
   const top = sane(page.marginY ?? margin, 24,
-    Math.max(24, page.height * 0.18), margin);
+    Math.min(72, Math.max(24, page.height * 0.12)), margin);
   const bottom = page.height - margin - 14;
   const lineH = print.minFontSize * 1.28, slots = [];
   for (let c = 0; c < columns; c++) {
@@ -1764,7 +1768,11 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       report.push(`Marcadores do PDF: ${headingTargets.length} ${headingTargets.length===1?'título':'títulos'}; links de sumário/índice clicáveis: ${tocLinks}.`);
     } catch { report.push('Marcadores do PDF não gerados (estrutura recusada).'); }
   }
-  return { pdfBytes: await pdf.save(), report,
+  const placedChars = plan.reduce((n, e) => n + (e.layout.placed || [])
+    .filter(l => l.text && l.x >= -1 && l.y >= -1 &&
+      l.x < e.page.width && l.y < e.page.height && (l.size || 0) >= 5)
+    .reduce((m, l) => m + String(l.text).length, 0), 0);
+  return { pdfBytes: await pdf.save(), report, placedChars,
     pageMap: plan.map(e => ({ sourcePage: e.kind === 'blank' ? null : e.index + 1,
       physicalPage: e.physicalIndex + 1, outputPage: e.outputIndex + 1, kind: e.kind })),
     preflight,

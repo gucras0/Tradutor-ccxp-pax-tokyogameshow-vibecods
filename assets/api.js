@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.119';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.119';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.119';
-import { exportDocument } from './exportar.js?v=1.1.119';
-import { splitChapters } from './audiolivro.js?v=1.1.119';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.119';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.120';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.120';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.120';
+import { exportDocument } from './exportar.js?v=1.1.120';
+import { splitChapters } from './audiolivro.js?v=1.1.120';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.120';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.119';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.119';
-import { srdSearchLinks } from './srd.js?v=1.1.119';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.119';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.120';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.120';
+import { srdSearchLinks } from './srd.js?v=1.1.120';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.120';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -3658,16 +3658,76 @@ export async function exportPdfBook(project = {}, options = {}) {
       }
     }
   }
-  if (blockChars(document) > 200 &&
-      placedChars(document) < blockChars(document) * 0.5)
-    throw new Error('PDF sairia em branco: a tradução existe mas não coube na diagramação. Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.');
-  const { pdfBytes, report, preflight } = await renderPdfDocument(document, pdfLib,
-    { creditFooter: '', creditsPage: -1, fontkit, hebrewFonts, unicodeFonts, language: project.targetLanguage,
+  // 1.1.120 campo: PDF de 83 páginas saiu branco (só o número da
+  // página) com a tradução pronta — a guarda antiga só comparava
+  // plano x blocos que sobraram e nunca conferia o PDF montado
+  // contra as PARTES. Remontagem simples garantida: A4, 2 colunas,
+  // sem geometria/fonte do original, texto direto das partes
+  // (página por página quando o mapeamento tem o texto; senão
+  // fluxo). Nota de rodapé vira parágrafo: nada some do corpo.
+  const simpleDocument = () => {
+    let texts = [];
+    try { texts = translatedPages(project); } catch { texts = []; }
+    const clean = t => String(t || '').replace(/<!--[^>]*-->/g, '')
+      .replace(/^\[\^\d+\]:\s*/gm, '').trim();
+    const mapped = texts.reduce((n, t) => n + clean(t).length, 0);
+    const total = Math.max(1, project.pages?.length || 0, texts.length);
+    let pageTexts;
+    if (mapped >= partsChars * 0.5) {
+      pageTexts = Array.from({ length: total }, (_, i) => clean(texts[i] || ''));
+    } else {
+      const full = orderedParts(project)
+        .map(p => clean(cleanTranslationText(p.translation || '')))
+        .filter(Boolean).join('\n\n');
+      const perPage = Math.max(1200, Math.ceil(full.length / total));
+      pageTexts = []; let rest = full;
+      while (rest && pageTexts.length < total - 1) {
+        let cut = rest.lastIndexOf('\n\n', perPage);
+        if (cut < perPage * 0.4) cut = rest.lastIndexOf('. ', perPage);
+        if (cut < perPage * 0.4) cut = perPage;
+        pageTexts.push(rest.slice(0, cut + 1).trim());
+        rest = rest.slice(cut + 1).trim();
+      }
+      if (rest) pageTexts.push(rest);
+      while (pageTexts.length < total) pageTexts.push('');
+    }
+    return stripOriginal(createDocument({ kind: 'livro',
+      title: project.pdfName || 'Livro traduzido',
+      pages: pageTexts.map((text, i) => ({
+        width: DEFAULT_PAGE_SIZE.width, height: DEFAULT_PAGE_SIZE.height,
+        number: i + 1, columns: 2, marginX: null, marginY: null,
+        language: project.targetLanguage || '',
+        blocks: parseMarkdownBlocks(text).length
+          ? parseMarkdownBlocks(text)
+          : (text ? [{ type: 'paragraph', text }] : []) })) }));
+  };
+  const render = (doc, plain = false) => renderPdfDocument(doc, pdfLib,
+    { creditFooter: '', creditsPage: -1,
+      fontkit: plain ? null : fontkit,
+      hebrewFonts, unicodeFonts: plain ? null : unicodeFonts,
+      language: project.targetLanguage,
       profile: opts.profile ?? opts.pdfProfile,
       creditFooterMode: 'none', showCreditFooter: false, swornPageNumbers: !!opts.swornPageNumbers,
       diplomatic: !!opts.diplomatic,
       originalLabel: opts.originalLabel || 'Original',
       translationLabel: opts.translationLabel || `Tradução${project.targetLanguage ? ' — ' + project.targetLanguage : ''}` });
+  let rendered = await render(document);
+  // Verificação do PDF montado contra as partes: colocou menos de
+  // 40% da tradução na folha = branco disfarçado. Remonta simples
+  // com fonte padrão (sem fonte baixada/original) e confere de
+  // novo; se ainda assim não colocar, erro honesto, sem entregar
+  // PDF em branco fingindo pronto.
+  if (!opts.diplomatic && partsChars > 1000 &&
+      (rendered.placedChars ?? 0) < partsChars * 0.4) {
+    document = simpleDocument();
+    pdfPath = 'pagina'; pdfWhy = 'remontado-simples';
+    const needsFont = /hebra|hebrew|^he\b|árabe|arab|persa|farsi|urdu|grego|greek|ciríl|cyril|chin|japon|corean|tailand|thai|devan|bengal|tamil|etióp|ethiop/i
+      .test(project.targetLanguage || '');
+    rendered = await render(document, !needsFont);
+    if ((rendered.placedChars ?? 0) < partsChars * 0.4)
+      throw new Error('PDF sairia em branco: a tradução existe mas não coube na diagramação. Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.');
+  }
+  const { pdfBytes, report, preflight } = rendered;
   project.pdfPath = pdfPath;
   // Prova do documento montado (patch externo revisado): primeira
   // página com texto e licença na primeira/última página DESTE PDF,
@@ -3678,6 +3738,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const lastPg = (document.pages || [])[(document.pages || []).length - 1];
   project.pdfReal = { path: pdfPath, why: pdfWhy,
     pages: (document.pages || []).length,
+    placedChars: rendered.placedChars || 0, bytes: pdfBytes?.length || 0,
     firstPage: firstIdx >= 0 ? firstIdx + 1 : 0,
     firstLicense: firstIdx >= 0 && hasLicense(pageText(document.pages[firstIdx])),
     lastLicense: !!lastPg && hasLicense(pageText(lastPg)) };
