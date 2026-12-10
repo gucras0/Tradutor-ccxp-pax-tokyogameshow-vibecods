@@ -302,7 +302,9 @@ export function fitFontSize(text, { maxWidth, maxLines, measure, max = 11, min =
 // parseInlineRuns. stripInline só p/ texto puro (TXT, cabeçalho).
 export function parseMarkdownBlocks(markdown = '') {
   const blocks = [];
-  const lines = String(markdown).replace(/<!--[\s\S]*?-->/g, '').split('\n');
+  const lines = String(markdown).replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
+    .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '').split('\n');
   let paragraph = [], table = [], list = [];
   const flush = () => {
     if (paragraph.length) blocks.push(textBlock('paragraph', paragraph.join(' ')));
