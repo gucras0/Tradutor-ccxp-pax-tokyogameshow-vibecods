@@ -142,12 +142,12 @@ const ticket = TUTORIALS.find(x => x.id === 'ticket');
 assert.match(ticket.pt.join(' '), /github\.com\/signup/);
 assert.match(ticket.pt.join(' '), /Continue with Google/);
 assert.match(ticket.en.join(' '), /Continue with Google/);
-for (const need of ["'avancado-explicacao'", "'link-ai-studio'",
+for (const need of ["details('ajuda'", "'link-ai-studio'",
   "'link-github-signup'", 'https://aistudio.google.com/',
-  'https://github.com/signup', 'Explicação simples do Avançado',
-  'Advanced in plain words'])
+  'https://github.com/signup', 'Avançado, em palavras simples',
+  'Advanced, in plain words'])
   assert.ok(guia.includes(need), 'guia sem ' + need);
 
-assert.ok(index.includes('v1.1.90') && index.includes('?v=1.1.90'));
+assert.ok(index.includes('v1.1.92') && index.includes('?v=1.1.92'));
 assert.ok(Buffer.byteLength(index) < 10600, 'index enxuto');
 console.log('campo-1151 ticket+log-unificado+scan+avancado-google ok');
