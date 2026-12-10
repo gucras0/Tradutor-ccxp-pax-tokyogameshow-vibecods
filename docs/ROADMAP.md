@@ -1,3 +1,7 @@
+## Versão 1.1.115 (10/12/2026) — prova da ordem aparece de verdade (ticket #40)
+- [x] **1.1.115 (campo):** ticket #40 prova PDF gerado na 1.1.114, mas sem prova da ordem no log. Causa: job pronto zera `currentProject` antes de `renderOutputs` (prova lia null), allowlist do log apagava os números da prova sem formatador `order-proof`, e corpo do ticket >6000 cortava o fim. Correções: projeto da prova vem das saídas, números entram no log formatado, ticket preserva cabeça+cauda com marca do corte.
+- [ ] Campo Android: reteste v1.1.115 — gerar PDF nela, ler a prova da ordem na tela (front-matter ou página casada), abrir arquivo com v1.1.115 no nome. Não validado sem reteste.
+
 ## Versão 1.1.114 (10/12/2026) — prova da ordem: front-matter × ordem quebrada (ticket #39)
 - [x] **1.1.114 (campo):** log do ticket #39 prova que o print da licença na p.1 era PDF gerado na 1.1.112 (10:09:10Z; 1.1.113 abriu 10:09:51Z e o ticket saiu sem gerar PDF nela). Prova da ordem agora lê licença na página inteira (não no recorte de 180 caracteres), declara front-matter quando o original da p.1 já é licença/designação e nomeia com qual página original a tradução da p.1 casa — na tela e no log do ticket (só números).
 - [ ] Campo Android: reteste v1.1.114 — gerar PDF nela, ler a prova da ordem (front-matter ou página casada), abrir arquivo com v1.1.114 no nome. Não validado sem reteste.
