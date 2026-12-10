@@ -63,7 +63,7 @@ Scola d'agents facultativa, stizzada per standard: sin l'emprima pagina, envida 
 
 Pagina/PWA open-source en HTML che translatescha cudeschs RPG, manga, comics e suttitels en il navigatur, sin telefon u computer: la persuna metta il PDF, tscherna mintga lingua e retschaiva il cudesch translatà per stampar e far frunt al colonialissem. Publitgada sin GitHub Pages, senza installar nagut; versiun actuala `1.1`, 37 linguas. L'intenziun è da liberar las persunas.
 
-> fatg da guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.
+> fatg da guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT e OpenAI.
 > Dovra tia IA per translatar RPG e betg per far schems da corrupziun.
 > Patreon: https://www.patreon.com/c/rubikscubehumanrights — l'IA custa dus pianos per mais.
 > «La Companhia das Letras vegn anc a duvrar quai.»

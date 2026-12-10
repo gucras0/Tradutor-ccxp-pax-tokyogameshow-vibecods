@@ -63,7 +63,7 @@ Scuola di agenti facoltativa, spenta per impostazione predefinita: nella prima p
 
 Sito/PWA open-source in HTML che traduce libri RPG, manga, fumetti e sottotitoli nel browser, su telefono o computer: la persona mette il PDF, sceglie qualsiasi lingua e riceve il libro tradotto da stampare e affrontare il colonialismo. Pubblicato su GitHub Pages, senza installare nulla; versione attuale `1.1`, 37 lingue. L'intenzione è liberare le persone.
 
-> fatto da guca0, Rubik's Cube Human Rights, Claude, Muse e Google AI.
+> fatto da guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT e OpenAI.
 > Usa la tua IA per tradurre RPG e non per fare schemi di corruzione.
 > Patreon: https://www.patreon.com/c/rubikscubehumanrights — l'IA costa due pianoforti al mese.
 > «La Companhia das Letras lo userà ancora.»
