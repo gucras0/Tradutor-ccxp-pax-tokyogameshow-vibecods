@@ -359,44 +359,75 @@ export function applyPreTranslations(project = {}, texts = []) {
 // Só permuta com prova forte (cada troca vence o slot original dos
 // dois lados); sem prova, ordem de sempre. Sem regastar IA.
 const normTokens = text => new Set(String(text || '')
-  .replace(/<!--[^>]*-->/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .replace(/<!--[^>]*-->/g, ' ').replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|CONTEXTO)\s*>>>/gi, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().match(/[a-z0-9]+(?:[.-][a-z0-9]+)*/g)?.filter(w =>
     w.length >= 4 || /\d/.test(w)) || []);
 export function reassignedParts(parts = []) {
   const list = [...(parts || [])];
   const src = list.map(part => normTokens(part.source || ''));
   const tgt = list.map(part => normTokens(part.translation || ''));
-  if (list.length < 2 || src.some(s => s.size < 8) || tgt.some(s => !s.size))
-    return list;
+  // 1.1.111 campo: 1.1.110 ainda abriu na licença. As travas
+  // antigas (toda fonte >=8, toda tradução cheia, nenhum slot
+  // pior, ganho >=15% do total) reprovavam o livro real: parte
+  // vazia/curta ou um slot intermediário pior vetava a troca
+  // inteira. Agora só entram slots/traduções com prova, a
+  // atribuição é ótima (DP, não gulosa) e a trava é ganho
+  // absoluto forte numa troca — sem prova, ordem de sempre.
+  const eligible = list.filter((_, i) => src[i].size >= 8 && tgt[i].size >= 8);
+  if (list.length < 2 || eligible.length < 2) return list;
+  // Permutação completa (parte vazia/curta entra com escore 0 e
+  // bônus de identidade): nunca duplica nem perde tradução.
+  const slots = list.map((_, i) => i), trans = slots;
   const df = new Map();
   for (const s of src) for (const w of s) df.set(w, (df.get(w) || 0) + 1);
   const weight = w => /\d/.test(w) ? 4 : 1 + Math.log(list.length / (df.get(w) || 1));
-  const score = (slot, trans) => {
-    let n = 0; for (const w of tgt[trans]) if (src[slot].has(w)) n += weight(w);
+  const score = (slot, tr) => {
+    let n = 0; for (const w of tgt[tr]) if (src[slot].has(w)) n += weight(w);
     return n;
   };
-  const pairs = [];
-  for (let s = 0; s < list.length; s++)
-    for (let tr = 0; tr < list.length; tr++) pairs.push([score(s, tr), s, tr]);
-  pairs.sort((a, b) => b[0] - a[0]);
-  const assign = Array(list.length).fill(-1), used = new Set();
-  for (const [, s, tr] of pairs) {
-    if (assign[s] >= 0 || used.has(tr)) continue;
-    assign[s] = tr; used.add(tr);
+  // Atribuição ótima slot->tradução entre os elegíveis (DP por
+  // máscara até 16; acima, gulosa global como antes).
+  const n = Math.min(slots.length, trans.length);
+  const S = slots.slice(0, Math.max(n, slots.length)), T = trans;
+  let assign = new Map();
+  if (S.length <= 16 && T.length <= 16) {
+    const dp = new Map([[0, { v: 0, pick: [] }]]);
+    for (let i = 0; i < S.length; i++) {
+      const next = new Map();
+      for (const [mask, cur] of dp) {
+        for (let j = 0; j < T.length; j++) {
+          if (mask & (1 << j)) continue;
+          const nm = mask | (1 << j), v = cur.v + score(S[i], T[j]) + (S[i] === T[j] ? 0.001 : 0);
+          const old = next.get(nm);
+          if (!old || v > old.v) next.set(nm, { v, pick: [...cur.pick, [S[i], T[j]]] });
+        }
+      }
+      dp.clear(); for (const [k, v] of next) dp.set(k, v);
+    }
+    let best = { v: -1, pick: [] };
+    for (const cur of dp.values()) if (cur.v > best.v) best = cur;
+    assign = new Map(best.pick);
+  } else {
+    const pairs = [];
+    for (const s of S) for (const tr of T) pairs.push([score(s, tr), s, tr]);
+    pairs.sort((a, b) => b[0] - a[0]);
+    const used = new Set();
+    for (const [, s, tr] of pairs) {
+      if (assign.has(s) || used.has(tr)) continue;
+      assign.set(s, tr); used.add(tr);
+    }
   }
-  const identity = list.reduce((n, _, i) => n + score(i, i), 0);
-  const permuted = assign.reduce((n, tr, s) => n + score(s, tr), 0);
-  const moved = assign.map((tr, s) => [s, tr]).filter(([s, tr]) => s !== tr);
-  // Uma parte claramente fora do lugar (licença) arrasta a troca:
-  // a introdução pode compartilhar poucos nomes com a fonte, mas
-  // sobra pra ela o slot certo por eliminação. Ganho absoluto alto
-  // + nenhum slot pior que o original = prova; ganho pequeno, não.
+  const moved = [...assign].filter(([s, tr]) => s !== tr);
+  if (!moved.length) return list;
+  const identity = [...assign].reduce((sum, [s]) => sum + score(s, s), 0);
+  const permuted = [...assign].reduce((sum, [s, tr]) => sum + score(s, tr), 0);
   const gain = permuted - identity;
-  const strong = moved.length &&
-    moved.some(([s, tr]) => score(s, tr) >= 20) &&
-    moved.every(([s, tr]) => score(s, tr) >= score(s, s));
-  if (!strong || gain < Math.min(20, Math.max(12, identity * 0.15))) return list;
-  return list.map((part, s) => ({ ...part, translation: list[assign[s]].translation }));
+  const strongPair = moved.some(([s, tr]) =>
+    score(s, tr) >= 20 && score(s, tr) - score(s, s) >= 10);
+  if (!strongPair || gain < 12) return list;
+  const out = list.map(part => ({ ...part }));
+  for (const [s, tr] of assign) out[s].translation = list[tr].translation;
+  return out;
 }
 
 // Mapeamento parte -> página (1.1.106, campo: PDF overlay em inglês).
@@ -427,6 +458,8 @@ export function mapPartsToPages(project = {}) {
     // Cerca ```markdown da IA não é texto do livro (ticket #33).
     const rawTranslation = String(part.translation || '').trim()
       .replace(/^```[^\n]*\n([\s\S]*?)\n?```\s*$/, '$1')
+      .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
+      .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '')
       .replace(/^```(?:markdown|md)\s*$/gim, '');
     const partMarks = [...rawTranslation
       .matchAll(/<!-- página (\d+) -->/g)].map(m => Number(m[1]));

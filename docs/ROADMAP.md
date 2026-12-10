@@ -1,3 +1,7 @@
+## Versão 1.1.111 (10/12/2026) — cerca TRADUCAO fora + ordem sem veto (campo)
+- [x] **1.1.111 (campo, sem ticket aberto):** página 1 só com `<<<TRADUCAO>>>` e licença abrindo o PDF na 1.1.110. Cerca interna do prompt fora de toda exportação (guardado incluso, sem regastar); ordem pelo conteúdo com atribuição ótima e trava de ganho forte, sem veto de parte vazia/slot pior. Prova: PDF real 83p abre na introdução, licença no fim, cerca fora de todos os formatos.
+- [ ] Campo Android: reteste v1.1.111, abrir arquivo com v1.1.111 no nome — não validado sem reteste.
+
 ## Versão 1.1.110 (10/12/2026) — sem marca no PDF + ordem pelo conteúdo (ticket #36)
 - [x] **1.1.110 (ticket #36):** crédito e disclaimer de rodapé fora de todas as páginas do PDF (só tradução + número); tradução guardada sem marcador no slot errado casa com a fonte pelo conteúdo (`reassignedParts`, permuta só com ganho forte), sem regastar. Prova: PDF real sem marca, licença no fim.
 - [ ] Campo Android: reteste v1.1.110, abrir arquivo com v1.1.110 no nome — não validado sem reteste.

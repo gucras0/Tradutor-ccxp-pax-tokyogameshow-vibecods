@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.110';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.110';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.110';
-import { exportDocument } from './exportar.js?v=1.1.110';
-import { splitChapters } from './audiolivro.js?v=1.1.110';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.110';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.111';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.111';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.111';
+import { exportDocument } from './exportar.js?v=1.1.111';
+import { splitChapters } from './audiolivro.js?v=1.1.111';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.111';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.110';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts } from './diagrama.js?v=1.1.110';
-import { srdSearchLinks } from './srd.js?v=1.1.110';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.110';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.111';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts } from './diagrama.js?v=1.1.111';
+import { srdSearchLinks } from './srd.js?v=1.1.111';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.111';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1156,7 +1156,12 @@ export function cleanTranslationText(text = '') {
   let out = String(text || '').trim();
   const wrapped = out.match(/^```[^\n]*\n([\s\S]*?)\n?```\s*$/);
   if (wrapped) out = wrapped[1].trim();
-  return out.replace(/^```(?:markdown|md)\s*$/gim, '').trim();
+  // 1.1.111 campo: IA ecoou a cerca do prompt (<<<TRADUCAO>>>)
+  // e ela imprimiu sozinha na página 1. Cerca interna nunca é
+  // texto do livro: fora em toda exportação, guardado incluso.
+  return out.replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
+    .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '')
+    .replace(/^```(?:markdown|md)\s*$/gim, '').trim();
 }
 // 1.1.108: ordem do livro é a página inicial da parte (start),
 // nunca a ordem em que a parte chegou/foi restaurada do
@@ -2179,7 +2184,9 @@ export function fullAudit(project = {}) {
 }
 
 export function exportProject(project) {
-  return JSON.stringify(project, null, 2);
+  const clean = { ...project, parts: (project.parts || []).map(part =>
+    ({ ...part, translation: cleanTranslationText(part.translation || '') })) };
+  return JSON.stringify(clean, null, 2);
 }
 
 export function importProject(text) {
@@ -3849,11 +3856,11 @@ export function splitMarkdownChapters(projectOrText) {
     if (match && (match[1].length === 1 || chapterWord.test(match[2]))) starts.push({ index, title: match[2].trim() });
   });
   if (!starts.length) {
-    const parts = typeof projectOrText === 'string' ? [] : projectOrText.parts || [];
+    const parts = typeof projectOrText === 'string' ? [] : orderedParts(projectOrText);
     if (parts.length) return parts.map((part, index) => ({
       title: `Parte ${index + 1} · páginas ${part.start}-${part.end}`,
       filename: `${String(index + 1).padStart(2, '0')}-parte-${part.start}-${part.end}.md`,
-      text: part.translation || ''
+      text: cleanTranslationText(part.translation || '')
     }));
     return [{ title: 'Livro inteiro', filename: '01-livro-inteiro.md', text }];
   }
