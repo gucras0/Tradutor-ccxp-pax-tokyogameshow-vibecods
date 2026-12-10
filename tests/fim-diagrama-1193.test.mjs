@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA 1.1.104: overlay (original de fundo + caixas),
+// FIM-DIAGRAMA 1.1.105: overlay (original de fundo + caixas),
 // worker/background com fallback, rodapé 1 botão de ticket,
 // tutorial 3 passos.
 import assert from 'node:assert'; import fs from 'node:fs';
@@ -43,7 +43,7 @@ const basico = fs.readFileSync('assets/basico.js', 'utf8');
 const worker = fs.readFileSync('assets/cpu-worker.js', 'utf8');
 const index = fs.readFileSync('index.html', 'utf8');
 assert.ok(worker.includes("type === 'diagrama'") && worker.includes('renderOverlayPdf'), 'overlay no worker');
-assert.ok(basico.includes('diagramado-sempre'), '1.1.104: PDF sempre diagramado, sem overlay');
+assert.ok(basico.includes('diagramado-sempre'), '1.1.105: PDF sempre diagramado, sem overlay');
 assert.ok(basico.includes("[['relatar-problema', 'footer']]"), 'rodapé: um botão de ticket só');
 assert.ok(!basico.includes('relatar-problema-erro'), 'sem segundo botão de ticket');
 for (const step of ['1) Adicione o arquivo', '2) Cole a chave', '3) Toque Traduzir'])
