@@ -1445,11 +1445,12 @@ if (typeof document !== 'undefined') {
   // sessão — ticket após reabrir vinha sem números. Guardar só
   // números/caminho (sem livro); Missão não grava.
   const ORDER_PROOF_KEY = 'tradutor-prova-ordem';
-  const PROOF_FIELDS = ['pages','ready','parts','firstLicense',
-    'originalFirstLicense','frontMatter','matchPage','matchScore',
-    'lastLicense','firstPage','originalFirstChars'];
+  const PROOF_FIELDS = ['pages','ready','parts','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','lastLicense','firstPage','originalFirstChars','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense'];
   const persistOrderProof = data => { try {
     if (missionOn) return;
+    // nao-gerado não apaga prova de PDF já gerado.
+    if (!['fluxo','pagina'].includes(data.pdfPath) &&
+      ['fluxo','pagina'].includes(JSON.parse(localStorage.getItem(ORDER_PROOF_KEY)||'null')?.pdfPath)) return;
     const q = { version: APP_VERSION, ts: Date.now(),
       pdfPath: ['fluxo','pagina'].includes(data.pdfPath) ? data.pdfPath : 'nao-gerado' };
     for (const f of PROOF_FIELDS) q[f] = Number(data[f]) || 0;
@@ -2801,9 +2802,8 @@ if (typeof document !== 'undefined') {
       $('detalhe').textContent = 'PDF traduzido página por página, sem página original de fundo.';
       $('etapa').textContent = 'Gerando PDF…'; await yieldToUi();
       const bytes = await api.exportPdfBook(project, opts);
-      try{const q=api.orderProof?.(project)||{};logUnified('order-proof',{what:project.pdfPath==='fluxo'?'PDF saiu pelo fluxo contínuo; prova é da montagem por página':'PDF saiu página por página',pages:q.pages||project.pages?.length||0,ready:q.readyParts||0,parts:q.parts||project.parts?.length||0,firstLicense:q.firstIsLicense?1:0,originalFirstLicense:q.originalFirstIsLicense?1:0,frontMatter:q.frontMatter?1:0,matchPage:q.firstMatchesOriginalPage||0,matchScore:q.firstMatchScore||0,lastLicense:q.lastIsLicense?1:0,firstPage:q.firstPage||0,originalFirstChars:q.originalFirstChars||0,pdfPath:project.pdfPath||'nao-gerado'});
-        const box=document.getElementById('prova-ordem');
-        if(box&&project.pdfPath==='fluxo'&&!box.textContent.includes('fluxo contínuo')){const w=document.createElement('p');w.className='nota';w.textContent='⚠️ Este PDF saiu pelo fluxo contínuo; a prova acima é da montagem por página e pode não ser a página 1 do PDF.';box.append(w);}
+      try { api.showPdfPath?.(project.pdfReal, logUnified); } catch {}
+      try{const q=api.orderProof?.(project)||{};const r=project.pdfReal||{};logUnified('order-proof',{what:project.pdfPath==='fluxo'?'PDF saiu pelo fluxo contínuo; prova é da montagem por página':'PDF saiu página por página',pages:q.pages||project.pages?.length||0,ready:q.readyParts||0,parts:q.parts||project.parts?.length||0,firstLicense:q.firstIsLicense?1:0,originalFirstLicense:q.originalFirstIsLicense?1:0,frontMatter:q.frontMatter?1:0,matchPage:q.firstMatchesOriginalPage||0,matchScore:q.firstMatchScore||0,lastLicense:q.lastIsLicense?1:0,firstPage:q.firstPage||0,originalFirstChars:q.originalFirstChars||0,pdfPath:project.pdfPath||'nao-gerado',pdfPages:r.pages||0,pdfFirstPage:r.firstPage||0,pdfFirstLicense:r.firstLicense?1:0,pdfLastLicense:r.lastLicense?1:0});
       } catch {}
       $('etapa').textContent = 'PDF pronto — abre o arquivo novo (nome com v' + APP_VERSION + ' e a hora)';
       return bytes; } });

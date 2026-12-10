@@ -514,7 +514,42 @@ export function mapPartsToPages(project = {}) {
 }
 
 const LICENSE_RE = /open game license|licen[çc]a de jogo aberto|designation of (product identity|open game content)|designa[çc][ãa]o de (identidade|conte[úu]do)/i;
+export const hasLicense = text => LICENSE_RE.test(String(text || ''));
 const snippet = (text, max = 180) => clean(text).slice(0, max);
+// 1.1.118 (patch externo revisado): prova do PDF que foi montado,
+// não só da simulação página por página. Caminho/motivo são códigos
+// fechados; log leva só página e 0/1, sem texto do livro.
+const PDF_WHY = ['texto-perdido', 'nao-coube', 'paginas-vazias',
+  'blocos-vazios', 'concentrado', 'remontado-pagina'];
+export function pdfPathReport(got = {}) {
+  const path = got.path === 'fluxo' ? 'fluxo' : 'pagina';
+  const why = PDF_WHY.includes(got.why) ? got.why : '';
+  const pages = Number(got.pages) || 0;
+  const firstPage = Number(got.firstPage) || 0;
+  const firstLicense = got.firstLicense ? 1 : 0;
+  const lastLicense = got.lastLicense ? 1 : 0;
+  const text = (path === 'fluxo'
+    ? `⚠️ Este PDF saiu pelo fluxo contínuo${why ? ' (' + why + ')' : ''}: o texto foi repartido por tamanho, não pela página do original. A prova da ordem acima NÃO vale para este PDF. `
+    : 'Este PDF saiu página por página, como a prova acima. ') +
+    `PDF montado: primeira página com texto = p.${firstPage || '—'}, ` +
+    (firstLicense ? 'ela é licença/designação' : 'ela não é licença') +
+    `; última página ${lastLicense ? 'é' : 'não é'} licença.`;
+  return { text, log: { what: `caminho do PDF: ${path}${why ? ' (' + why + ')' : ''} · páginas=${pages} pdfFirstPage=${firstPage} pdfFirstLicense=${firstLicense} pdfLastLicense=${lastLicense}` } };
+}
+export function showPdfPath(got, logFn) {
+  if (!got) return;
+  const r = pdfPathReport(got);
+  if (typeof document !== 'undefined') {
+    let line = document.getElementById('prova-pdf');
+    if (!line) {
+      line = document.createElement('p'); line.id = 'prova-pdf'; line.className = 'nota';
+      (document.getElementById('prova-ordem') ||
+        document.getElementById('saidas'))?.append(line);
+    }
+    if (line) line.textContent = r.text;
+  }
+  logFn?.('info', r.log);
+}
 // 1.1.114 (ticket #39): a prova responde a pergunta que o print
 // levanta — página 1 original É licença/designação (front-matter do
 // livro) ou a tradução da p.1 casa com outra página do original
@@ -583,5 +618,6 @@ export function orderProof(project = {}) {
     firstIsLicense, originalFirstIsLicense, frontMatter,
     firstMatchesOriginalPage, firstMatchScore, ownScore,
     lastIsLicense: LICENSE_RE.test(translated[total - 1] || ''),
+    pdfPath: ['fluxo','pagina'].includes(project.pdfPath) ? project.pdfPath : 'nao-gerado',
     suspect: warnings.length > 0, warnings, ok: warnings.length === 0 };
 }

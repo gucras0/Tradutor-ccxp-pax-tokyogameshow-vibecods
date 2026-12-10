@@ -1,6 +1,7 @@
 ## Versão 1.1.118 (10/12/2026) — caminho do PDF na prova + ticket #42 (prova guardada, fluxo não colapsa capa)
 - [x] **1.1.117 (campo):** ticket #41 trouxe a prova (83p, 11/11) mas com p.1 vazia e números 0. Prova agora compara a primeira página traduzida com texto com o original da mesma página; capa vazia nos dois lados não reprova; vazio inicial só reprova se o original tinha texto; log leva firstPage/originalFirstChars.
 - [x] **1.1.118:** pdfPath (pagina|fluxo) na caixa/log da prova; ticket #42 (PDF v1.1.117 licença p.1, ticket sem prova após reabrir) — prova guardada no aparelho vai no ticket, fluxo não colapsa capa vazia (remontagem página por página antes do fluxo).
+- [x] **1.1.118 (patch externo revisado/adaptado):** prova do PDF montado (`pdfReal`: caminho, motivo, primeira página com texto, licença primeira/última) na tela/log/ticket guardado; patch cru era base 1.1.117 e quebrava o contrato string de `pdfPath`, por isso adaptado, não aplicado cru.
 - [ ] Campo Android: reteste v1.1.118 — gerar PDF nela sem retraduzir, ler a prova da ordem (firstPage/frontMatter/pdfPath), abrir arquivo com v1.1.118 no nome. Não validado sem reteste.
 
 ## Versão 1.1.116 (10/12/2026) — créditos citam OpenAI (site/docs, fora do PDF)

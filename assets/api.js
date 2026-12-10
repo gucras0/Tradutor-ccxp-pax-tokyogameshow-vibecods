@@ -10,7 +10,7 @@ import { splitChapters } from './audiolivro.js?v=1.1.118';
 import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.118';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
 import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.118';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof } from './diagrama.js?v=1.1.118';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath } from './diagrama.js?v=1.1.118';
 import { srdSearchLinks } from './srd.js?v=1.1.118';
 import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.118';
 export { applyConcordance, concordanceIssues, correctionsReport };
@@ -1176,7 +1176,7 @@ export function orderedParts(project = {}) {
       effectivePartRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
 }
-export { applyPreTranslations, orderProof };
+export { applyPreTranslations, orderProof, pdfPathReport, showPdfPath };
 export function setTranslation(project, partIndex, translation, { origin = 'mt' } = {}) {
   const part = project.parts[partIndex];
   if (!part) throw new RangeError(`Parte inexistente: ${partIndex}`);
@@ -3563,7 +3563,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const placedChars = doc => planStats(doc).placed;
   // 1.1.118: caminho do PDF gravado — prova da ordem simula página
   // por página; se sair fluxo contínuo, tela/log têm que dizer.
-  let pdfPath = 'pagina';
+  let pdfPath = 'pagina', pdfWhy = '';
   const partsChars = (project.parts || [])
     .reduce((n, p) => n + String(p.translation || '').replace(/<!--[^>]*-->/g, '').trim().length, 0);
   if (blockChars(document) < 200 && partsChars > 200) {
@@ -3571,7 +3571,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     // direto, sem depender de marcador/faixa/geometria guardados.
     const texts = translatedPages(project);
     const total = Math.max(document.pages.length, texts.length, 1);
-    pdfPath = 'fluxo';
+    pdfPath = 'fluxo'; pdfWhy = 'blocos-vazios';
     document = stripOriginal(createDocument({ kind: 'livro',
       title: project.pdfName || 'Livro traduzido',
       pages: Array.from({ length: total }, (_, i) => ({
@@ -3623,10 +3623,11 @@ export async function exportPdfBook(project = {}, options = {}) {
   };
   if (!opts.diplomatic && partsChars > 1000) {
     const stats = planStats(document);
-    const lost = blockChars(document) < partsChars * 0.7 ||
-      stats.placed < partsChars * 0.5 ||
-      (stats.total > 4 && stats.blank > stats.total * 0.4);
-    if (lost) {
+    const lostWhy = blockChars(document) < partsChars * 0.7 ? 'texto-perdido'
+      : stats.placed < partsChars * 0.5 ? 'nao-coube'
+      : (stats.total > 4 && stats.blank > stats.total * 0.4)
+        ? 'paginas-vazias' : '';
+    if (lostWhy) {
       // 1.1.118 ticket #42: fluxo contínuo colapsa capa/página
       // vazia e desloca o livro inteiro (designação da p.2 vira
       // p.1 do PDF). Antes do fluxo, remontar página por página
@@ -3650,8 +3651,11 @@ export async function exportPdfBook(project = {}, options = {}) {
         mappedTextPages < origTextPages * 0.6;
       if (!concentrated && blockChars(pageDoc) >= partsChars * 0.7 &&
           planStats(pageDoc).placed >= partsChars * 0.5) {
-        document = pageDoc; pdfPath = 'pagina';
-      } else { document = flowDocument(); pdfPath = 'fluxo'; }
+        document = pageDoc; pdfPath = 'pagina'; pdfWhy = 'remontado-pagina';
+      } else {
+        document = flowDocument(); pdfPath = 'fluxo';
+        pdfWhy = concentrated ? 'concentrado' : lostWhy;
+      }
     }
   }
   if (blockChars(document) > 200 &&
@@ -3665,6 +3669,18 @@ export async function exportPdfBook(project = {}, options = {}) {
       originalLabel: opts.originalLabel || 'Original',
       translationLabel: opts.translationLabel || `Tradução${project.targetLanguage ? ' — ' + project.targetLanguage : ''}` });
   project.pdfPath = pdfPath;
+  // Prova do documento montado (patch externo revisado): primeira
+  // página com texto e licença na primeira/última página DESTE PDF,
+  // não da simulação. pdfPath segue string (contrato 1.1.118);
+  // os números vão em pdfReal, sem texto do livro.
+  const pageText = pg => (pg.blocks || []).map(b => b.text || '').join(' ');
+  const firstIdx = (document.pages || []).findIndex(pg => pageText(pg).trim());
+  const lastPg = (document.pages || [])[(document.pages || []).length - 1];
+  project.pdfReal = { path: pdfPath, why: pdfWhy,
+    pages: (document.pages || []).length,
+    firstPage: firstIdx >= 0 ? firstIdx + 1 : 0,
+    firstLicense: firstIdx >= 0 && hasLicense(pageText(document.pages[firstIdx])),
+    lastLicense: !!lastPg && hasLicense(pageText(lastPg)) };
   if (opts.onPdfPath) try { opts.onPdfPath(pdfPath); } catch {}
   project.layoutReport = report;
   project.preflight = preflight;
