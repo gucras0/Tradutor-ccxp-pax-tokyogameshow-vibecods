@@ -8,7 +8,7 @@ const RUNTIME = `tradutor-runtime-${VERSION}`;
 const v = path => `${path}?v=${VERSION}`;
 // Todos os módulos do site: offline de verdade não pode depender de a
 // pessoa já ter visitado cada oficina. São ~640 KB no total.
-const MODULES = ['acessibilidade', 'avaliacao', 'api', 'app', 'basico', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'cpu-worker', 'diagramas', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'guia', 'ia-labs-documentos', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'manga', 'memoria', 'multilingue', 'musica', 'p2p', 'qrcode', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'terminal', 'tipos', 'zip'];
+const MODULES = ['acessibilidade', 'avaliacao', 'api', 'app', 'basico', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'cpu-worker', 'diagrama', 'diagramas', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'guia', 'ia-labs-documentos', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'manga', 'memoria', 'multilingue', 'musica', 'p2p', 'qrcode', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'terminal', 'tipos', 'zip'];
 const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'ja', 'ru', 'sl', 'uk', 'az', 'it', 'rm', 'fa', 'af', 'zu', 'xh', 'id', 'eo', 'sv', 'ga', 'jv', 'zh-TW', 'hi', 'ko', 'tr', 'vi', 'th', 'pl', 'nl', 'he', 'tup', 'sux', 'ms'];
 // Instalação LEVE (campo: abertura demorava): só a tela principal e
 // seus imports estáticos. O completo (todos os módulos, 37 línguas,
@@ -19,7 +19,7 @@ const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
   v('assets/api.js'), v('assets/layout.js'), v('assets/cdn.js'),
   v('assets/zip.js'), v('assets/exportar.js'), v('assets/audiolivro.js'),
   v('assets/concordancia.js'), v('assets/srd.js'), v('assets/qualidade.js'),
-  v('assets/interop.js'), v('assets/guia.js'), v('assets/terminal.js'),
+  v('assets/interop.js'), v('assets/guia.js'), v('assets/diagrama.js'), v('assets/terminal.js'),
   'assets/icon-192.svg', 'assets/icon-512.svg',
   'docs/termos-e-privacidade.md', 'docs/termos-e-privacidade.en.md',
   'docs/suporte-sla.md', 'docs/suporte-sla.en.md'];
