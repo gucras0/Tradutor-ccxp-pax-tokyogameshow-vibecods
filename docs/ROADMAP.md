@@ -1,7 +1,8 @@
-## Versão 1.1.107 (10/12/2026) — PDF em branco, fluxo contínuo
+## Versão 1.1.108 (10/12/2026) — ordem das partes + cerca markdown fora do PDF
+- [x] **1.1.108 (ticket #33):** PDF abria na licença (parte 11) com ```markdown impresso. Ordem do livro = start da parte em toda exportação/fluxo/mapeamento (array restaurado embaralhado não manda); marcador renumerado a partir de 1 dentro da parte é relativo ao start; cerca ```markdown da IA removida na entrada e na saída (vale pra tradução já guardada, sem regastar). Prova: PDF real com partes reversas + cerca, introdução antes da licença, sem cerca impressa.
 - [x] **1.1.107:** guarda anti-branco compara com as partes (perda >30% ou >40% páginas em branco -> fluxo contínuo A4 com tradução inteira), linha fora da folha não conta, tamanho de página fora de escala vira A4; prova PDF real 83 páginas marcador-no-fim/polegada/pixel, texto extraído do PDF.
 - [x] **1.1.106:** PDF sem caixa/fonte/itens do scan/OCR, margem/top/colunas saneados, guarda anti-branco com remontagem sem geometria; prova com PDF real de 83 páginas e geometria envenenada no teste.
-- [ ] Campo Android: reteste v1.1.107, abrir arquivo com v1.1.107 no nome — não validado sem reteste.
+- [ ] Campo Android: reteste v1.1.108, abrir arquivo com v1.1.108 no nome — não validado sem reteste.
 
 ## Versão 1.1.105 (10/12/2026) — tickets #30/#31 PDF em inglês
 - [x] **1.1.105:** SW nunca serve módulo velho pra pedido ?v=, mismatch limpa cache/desregistra SW/recarrega, nenhuma rota de PDF embute imagem original; prova com PDF real por rota no teste.
