@@ -7,4 +7,4 @@ assert.match(basico,/hasGeminiKey: \(\) => !!labs\.parseGeminiKey/,'prontidão v
 assert.match(labs,/blocked.*sel\.value = 'off'/s,'restrito/missão desliga e bloqueia');
 assert.match(basico,/confirm: plan => confirm/,'estimativa confirma antes de enviar');
 assert.match(basico,/iaRestricted \? .*'off'/s,'restrito nunca entra no IA Labs');
-console.log('padrão rápido 1.1.80: rápido ligado, IA Labs pronto com chave, confirmação e restrito bloqueado');
+console.log('padrão rápido 1.1.81: rápido ligado, IA Labs pronto com chave, confirmação e restrito bloqueado');

@@ -54,6 +54,6 @@ const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(index.includes('assets/basico.js'), 'módulo básico na abertura');
 assert.ok(!index.includes('assets/app.js'), 'app gigante fora da abertura básica');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.ok(basico.includes("import('./api.js?v=1.1.80')"), 'motor carrega no clique');
+assert.ok(basico.includes("import('./api.js?v=1.1.81')"), 'motor carrega no clique');
 assert.ok(basico.includes('Não deu: '), 'falha mostra mensagem, não tela morta');
 console.log('abertura-css-catch-keydown OK');

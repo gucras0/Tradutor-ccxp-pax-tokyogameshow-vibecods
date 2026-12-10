@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.80';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.80';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.80';
-import { exportDocument } from './exportar.js?v=1.1.80';
-import { splitChapters } from './audiolivro.js?v=1.1.80';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.80';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.81';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.81';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.81';
+import { exportDocument } from './exportar.js?v=1.1.81';
+import { splitChapters } from './audiolivro.js?v=1.1.81';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.81';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.80';
-import { srdSearchLinks } from './srd.js?v=1.1.80';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.80';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.81';
+import { srdSearchLinks } from './srd.js?v=1.1.81';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.81';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -449,7 +449,7 @@ export function aimdOnSuccess(limit, cap = 4) {
 // é a da conta da pessoa: o site não promete número nenhum.
 export function enterprisePlan({ enterprise = false, keys = 1, concurrency } = {}) {
   const req = Math.floor(Number(concurrency)) || 0;
-  if (!enterprise) return { cap: 4, concurrency: Math.max(1, Math.min(4, req || Math.max(4, keys))), aimdCap: 4, aimdStart: 4 }; // 1.1.80 ticket #15: arranca no teto provado, 429 corta
+  if (!enterprise) return { cap: 4, concurrency: Math.max(1, Math.min(4, req || Math.max(4, keys))), aimdCap: 4, aimdStart: 4 }; // 1.1.81 ticket #15: arranca no teto provado, 429 corta
   return { cap: 16, concurrency: Math.min(16, Math.max(req, Math.min(16, Math.max(8, keys * 4)))), aimdCap: 16, aimdStart: 8 };
 }
 // Lote assíncrono (Batch API): partes que faltam viram JSONL no
@@ -480,7 +480,7 @@ export function aimdOnRateLimit(limit) {
 }
 // Shadow context: fim da parte anterior só pra coesão (frase que
 // atravessa a fronteira), teto curto pra não gastar a chave à toa.
-export function shadowContext(parts = [], index = 0, maxChars = 400) { // 1.1.80: 700→400, coesão sem retraduzir
+export function shadowContext(parts = [], index = 0, maxChars = 400) { // 1.1.81: 700→400, coesão sem retraduzir
   if (index <= 0) return '';
   const prev = String(parts[index - 1]?.source || '').replace(/<!--[^>]*-->/g, '').trim();
   if (!prev) return '';
@@ -775,7 +775,7 @@ export function buildPrompt(part, glossary = [], options = {}) {
     ? `- ${cleanPromptField(term.original)} = ${cleanPromptField(term.translation)}`
     : `- ${cleanPromptField(term.original)} = (sem equivalente na carga; definição da carga: “${cleanPromptField(term.definition)}”) — não invente tradução consagrada; na 1ª vez, nota [N. do T.: explicação curta a partir da definição], depois só o termo original`) +
     (term.forbidden.length ? ` (proibido: ${term.forbidden.map(cleanPromptField).join(', ')})` : '') +
-    '' // 1.1.80: [fonte:] em todo termo gastava token; proveniência fica local/no relatório
+    '' // 1.1.81: [fonte:] em todo termo gastava token; proveniência fica local/no relatório
   ).join('\n') || '- Nenhum termo do glossário aparece neste trecho.';
   const noted = (options.noteTerms || []).filter(t => containsTerm(source, t));
   const candidates = (options.candidateTerms || []).map(c => c.term || c).filter(t => containsTerm(source, t) && !noted.includes(t));
@@ -2137,6 +2137,17 @@ function truncatedError(name, reason) {
 // isto, não mágica). Só liga com onToken; sem ele, caminho antigo
 // intacto. Extrator por família de API; evento que não é texto
 // (ping, usage, [DONE]) é ignorado, truncamento continua erro.
+// FIM-CURTO4: usage real do Gemini, incl. cache implícito e thinking.
+export function geminiUsage(u) {
+  if (!u) return null;
+  return { promptTokens: u.promptTokenCount || 0, outputTokens: u.candidatesTokenCount || 0,
+    cachedTokens: u.cachedContentTokenCount || 0, thinkingTokens: u.thoughtsTokenCount || 0,
+    totalTokens: u.totalTokenCount || 0 };
+}
+// Tradução não precisa pensar: flash aceita budget 0; pro, mínimo.
+export function geminiThinkingConfig(model = '') {
+  return /flash/i.test(model) ? { thinkingBudget: 0 } : { thinkingBudget: 128 };
+}
 export function sseDelta(kind, data) {
   if (!data || typeof data !== 'object') return { text: '' };
   // Q-030: OpenAI-compatível/Gemini podem mandar erro inline no SSE
@@ -2152,8 +2163,9 @@ export function sseDelta(kind, data) {
   }
   if (kind === 'gemini') {
     const c = data.candidates?.[0];
-    return { text: c?.content?.parts?.map(x => x.text || '').join('') || '',
-      stop: c?.finishReason || '', blocked: data.promptFeedback?.blockReason || '' };
+    return { text: c?.content?.parts?.filter(x => !x.thought).map(x => x.text || '').join('') || '',
+      stop: c?.finishReason || '', blocked: data.promptFeedback?.blockReason || '',
+      usage: geminiUsage(data.usageMetadata) };
   }
   const choice = data.choices?.[0];
   return { text: textFromContent(choice?.delta?.content), stop: choice?.finish_reason || '' };
@@ -2163,7 +2175,7 @@ export async function readSseStream(response, kind, onToken, signal) {
   const reader = response.body?.getReader?.();
   if (!reader) throw providerError('Streaming sem corpo de resposta.', { code: 'network', retryable: true });
   const decoder = new TextDecoder();
-  let buf = '', out = '', stop = '', blocked = '';
+  let buf = '', out = '', stop = '', blocked = '', usage = null;
   const handle = line => {
     const t = line.trim();
     if (!t.startsWith('data:')) return;
@@ -2174,6 +2186,7 @@ export async function readSseStream(response, kind, onToken, signal) {
     if (d.error) throw providerError(d.error, { code: d.errorStatus === 429 ? 'rate-limit' : d.errorStatus === 401 || d.errorStatus === 403 ? 'auth' : d.errorStatus >= 500 ? 'server' : 'http', status: d.errorStatus || 0, retryable: d.errorStatus === 429 || d.errorStatus >= 500 }); // Q-030
     if (d.stop) stop = d.stop;
     if (d.blocked) blocked = d.blocked;
+    if (d.usage) usage = d.usage;
     if (d.text) { out += d.text; onToken?.(d.text, out); }
   };
   // Q-042: Parar durante stream ocioso cancela o reader na hora —
@@ -2193,7 +2206,7 @@ export async function readSseStream(response, kind, onToken, signal) {
   }
   buf += decoder.decode();
   if (buf.trim()) handle(buf);
-  return { text: out, stop, blocked };
+  return { text: out, stop, blocked, usage };
   } finally { signal?.removeEventListener?.('abort', onAbort); }
 }
 
@@ -2344,20 +2357,21 @@ async function translateWithProviderInner(options = {}) {
     const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(String(chosenModel).replace(/^models\//,''))}:${streaming ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...((effTemp != null || effMax) ? { generationConfig: { ...(effTemp != null ? { temperature: effTemp } : {}), ...(effMax ? { maxOutputTokens: effMax } : {}) } } : {}) })
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { ...(effTemp != null ? { temperature: effTemp } : {}), ...(effMax ? { maxOutputTokens: effMax } : {}), thinkingConfig: geminiThinkingConfig(chosenModel) } })
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
     if (streaming && response.ok && response.body?.getReader && isSseResponse(response)) {
       const r = await readSseStream(response, 'gemini', onToken, signal);
       if (r.stop === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
       if (!r.text && r.blocked) throw providerError(`${config.name} bloqueou o trecho (${r.blocked}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
-      return r.text;
+      call.onUsage?.(r.usage); return r.text;
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`);
     const candidate = data.candidates?.[0];
     if (candidate?.finishReason === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
     if (!candidate && data.promptFeedback?.blockReason) throw providerError(`${config.name} bloqueou o trecho (${data.promptFeedback.blockReason}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
-    return candidate?.content?.parts?.map(part => part.text || '').join('') || '';
+    call.onUsage?.(geminiUsage(data.usageMetadata));
+    return candidate?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('') || '';
   }
   if (config.api === 'anthropic') {
     assertEgressUrl(egress, 'https://api.anthropic.com/v1/messages');
@@ -2473,7 +2487,7 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
   const glossaryText = relevant.map(term =>
     `- ${cleanPromptField(term.original)} = ${cleanPromptField(term.translation)}` +
     (term.forbidden.length ? ` (proibido: ${term.forbidden.map(cleanPromptField).join(', ')})` : '') +
-    '' // 1.1.80: [fonte:] em todo termo gastava token; proveniência fica local/no relatório
+    '' // 1.1.81: [fonte:] em todo termo gastava token; proveniência fica local/no relatório
   ).join('\n') || '- Nenhum termo do glossário neste trecho.';
   return `Corrija a tradução abaixo para ${cleanPromptField(options.targetLanguage || 'português brasileiro')}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${cleanPromptField(issue)}`).join('\n')}\n\nRegras:\n- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`;
 }

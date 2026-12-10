@@ -7,9 +7,9 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.80';
-import { bytesToBase64 } from './zip.js?v=1.1.80';
-import { assertEgressUrl } from './qualidade.js?v=1.1.80';
+import { loadPdfLib } from './cdn.js?v=1.1.81';
+import { bytesToBase64 } from './zip.js?v=1.1.81';
+import { assertEgressUrl } from './qualidade.js?v=1.1.81';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 export const IA_LABS_CHUNK = { 'document-ai': 15, gemini: 10 };
@@ -152,7 +152,7 @@ export async function geminiOcrChunk({ apiKey, model = 'gemini-2.5-flash', chunk
   const pages = parseGeminiOcrText(text, count, startPage);
   pages.usage = data.usageMetadata ? { promptTokens: data.usageMetadata.promptTokenCount || 0,
     outputTokens: data.usageMetadata.candidatesTokenCount || 0,
-    totalTokens: data.usageMetadata.totalTokenCount || 0 } : null;
+    cachedTokens: data.usageMetadata.cachedContentTokenCount || 0, thinkingTokens: data.usageMetadata.thoughtsTokenCount || 0, totalTokens: data.usageMetadata.totalTokenCount || 0 } : null;
   return pages;
 }
 
@@ -297,7 +297,7 @@ export function mountIaLabsDocuments(adv, { isEn = () => false, isMission = () =
   sel.setAttribute('aria-label', 'IA Labs documentos: desligado, Document AI ou Gemini');
   for (const [v, t] of [['off', 'Desligado (local)'], ['document-ai', 'Document AI'], ['gemini', 'Gemini visão']]) {
     const o = document.createElement('option'); o.value = v; o.textContent = t; sel.append(o); }
-  if (hasGeminiKey()) sel.value = 'gemini'; // 1.1.80 padrão rápido pronto: chave já posta = Gemini selecionado; envio só após Traduzir + confirmar estimativa (um toque), restrito bloqueia.
+  if (hasGeminiKey()) sel.value = 'gemini'; // 1.1.81 padrão rápido pronto: chave já posta = Gemini selecionado; envio só após Traduzir + confirmar estimativa (um toque), restrito bloqueia.
   const cfg = document.createElement('input');
   cfg.type = 'password'; cfg.id = 'docai-cfg'; cfg.autocomplete = 'off';
   cfg.placeholder = 'docai:PROJETO/LOCAL/PROCESSOR:TOKEN ou gemini:SUA_CHAVE';

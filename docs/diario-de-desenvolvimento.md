@@ -1,3 +1,7 @@
+## 1.1.81 — Google FIM-CURTO4 (10/12/2026)
+
+Problema: thinking e revisão automática gastam token/tempo em tradução. Decisão: thinkingConfig mínimo, thought parts fora do texto, usageMetadata completo (cached/thinking) no streaming, não-streaming e IA Labs; prefixo âncora fixo já era primeiro. Teste sintético google-fim-curto4-1181. Limite: conta Google real não testada aqui.
+
 ## 1.1.80 — ticket #16 (10/12/2026)
 
 Problema: ticket gerado de página 1.1.77 com dados da 1.1.79; súmula 0 partes prontas com suspiro 44/75 e etapa Guardado. Decisão: partsDoneForTicket = máximo entre métricas, guardado atual, guardado de todos os trabalhos e idx do último suspiro; ticket anota divergência de versão como cache velho provável. Alternativa descartada: culpar só propagação do Pages sem corrigir a conta. Teste: tests/ticket16-partes-versao-1180.test.mjs. Limite: Android não testado aqui; reteste do Gustavo decide.

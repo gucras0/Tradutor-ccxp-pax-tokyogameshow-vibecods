@@ -10,7 +10,7 @@ let body;await translateWithProvider({provider:'groq',apiKey:'x',prompt:'oi',par
 assert.deepEqual([body.model,body.temperature,body.max_tokens],['m-prof',0.3,222]);
 let gbody;await translateWithProvider({provider:'gemini',apiKey:'x',prompt:'oi',temperature:0.4,maxTokens:333,
  fetchImpl:async(u,o)=>{gbody=JSON.parse(o.body);return{ok:true,status:200,json:async()=>({candidates:[{content:{parts:[{text:'ok'}]}}]})}}});
-assert.deepEqual(gbody.generationConfig,{temperature:0.4,maxOutputTokens:333});
+assert.deepEqual(gbody.generationConfig,{temperature:0.4,maxOutputTokens:333,thinkingConfig:{thinkingBudget:0}});
 // 2 prefixo guardado pra exibição
 assert.match(app,/apiKeyField\(state\.apiKeyRaw\|\|state\.apiKey/);
 assert.match(app,/apply\(clean,id,key\.value\.trim\(\)\)/);

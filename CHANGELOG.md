@@ -1,3 +1,7 @@
+## 1.1.81 — 10/12/2026
+
+- Google FIM-CURTO4: Gemini thinking mínimo (flash budget 0), sem revisão/reflexão automática por padrão, prefixo fixo primeiro p/ cache implícito, usage com cached/thinking tokens, texto (não imagem) no caminho rápido, glossário filtrado, batch fora do caminho rápido.
+
 ## 1.1.80 — 10/12/2026
 
 - Ticket #16: súmula contava 0 partes com último suspiro 44/75; agora conta guardado de todos os trabalhos e o idx do suspiro. Ticket declara divergência página × dados guardados (cache velho). Gasto de token: contexto anterior 700→400 caracteres, [fonte:] fora do prompt (proveniência local), consenso/hedging/auditoria extra já opt-in conferidos; overhead sintético medido em teste.
