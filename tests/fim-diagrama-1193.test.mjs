@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA 1.1.94: overlay (original de fundo + caixas),
+// FIM-DIAGRAMA 1.1.95: overlay (original de fundo + caixas),
 // worker/background com fallback, rodapé 1 botão de ticket,
 // tutorial 3 passos.
 import assert from 'node:assert'; import fs from 'node:fs';

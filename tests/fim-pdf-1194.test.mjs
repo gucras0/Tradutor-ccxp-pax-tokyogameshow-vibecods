@@ -1,4 +1,4 @@
-// FIM-PDF 1.1.94: bounding box exato, fonte com piso legível,
+// FIM-PDF 1.1.95: bounding box exato, fonte com piso legível,
 // stream página por página com progresso, rodapé KISS.
 import assert from 'node:assert'; import fs from 'node:fs';
 import { groupTextBlocks, planOverlayPage, renderOverlayPdf, MIN_FONT_PT }
