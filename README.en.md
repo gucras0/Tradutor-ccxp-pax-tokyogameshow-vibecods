@@ -10,7 +10,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**AGPL-3.0 · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · version 1.1.124 (in development)**
+**AGPL-3.0 · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · version 1.1.125 (in development)**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -29,15 +29,15 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | left out: it has no network |
 
-Version 1.1.124 in development — not a final version. Community: please test it and tell us what broke (device + the step where it stopped). Donate on https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month. 🎵 Rubik's Cube Human Rights
+Version 1.1.125 in development — not a final version. Community: please test it and tell us what broke (device + the step where it stopped). Donate on https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month. 🎵 Rubik's Cube Human Rights
 
 ## Choose your version
 
-The product is at **version 1.1.124, in development** — not a final version. Two options, no pretending:
+The product is at **version 1.1.125, in development** — not a final version. Two options, no pretending:
 
 | Option | Where | Who it is for |
 |---|---|---|
-| **1.1.124** (`main` branch, this page) | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
+| **1.1.125** (`main` branch, this page) | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
 | **Experimental** (`experimental` branch) | [experimental branch on GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Anyone who wants to test what is being born: **it may break**, run it locally or from a package; Pages serves a single branch, so it does not switch inside the page |
 
 In this 1.1 round, under More options on the first page:
@@ -79,7 +79,7 @@ Optional agent school, off by default: on the first page, turn the school on and
 
 ---
 
-Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.1.124 in development, 37 interface languages. The intention is to free people.
+Open-source HTML website/PWA that translates RPG books, manga, comics and subtitles in the browser, on phone or computer: you put the PDF in, choose any language, and get the translated book out to print and face colonialism. Published on GitHub Pages, nothing to install; version 1.1.125 in development, 37 interface languages. The intention is to free people.
 
 > Made by guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI and DeepSeek.
 > Use your AI to translate RPGs, not to run corruption schemes.
@@ -120,7 +120,7 @@ It is simple: you upload the file, your AI translates it, and the book comes bac
 3. **Choose the language.** Any language, written freely, including a little-known Indigenous language.
 4. **Press one single button: “Translate — the book comes out in the other language”.** The site reads the file page by page, translates it in parts and shows the progress. You do not need to do anything else.
 
-**UN mirror (option on screen):** diplomatic PDF with the original on the left and the translation on the right, paragraph-aligned, for term-by-term checking. **Ukrainian labor:** built-in reference glossary (labor contract, union, strike; Tito/Yugoslavia/self-management) with stated provenance — below the official book and your glossary, which win. Errors in the original stay marked [sic], never silently corrected.
+**UN mirror (option on screen, next to Sworn):** diplomatic PDF with the original on the left and the translation on the right, paragraph-aligned, for term-by-term checking. **Ukrainian labor:** built-in reference glossary (labor contract, union, strike; Tito/Yugoslavia/self-management) with stated provenance — below the official book and your glossary, which win. Errors in the original stay marked [sic], never silently corrected.
 
 **Sworn translation (option on screen):** full fidelity — nothing omitted, added or invented; the glossary rules the term and, with no established equivalent, an identified translator's note [N. do T.] goes in. Public faith is the sworn translator's (TPIC) personal act: the site does not promise it, it prepares faithful text plus audit for review.
 
@@ -182,7 +182,7 @@ If the page goes down, the project is republished from a repository backup: unzi
 
 ## Versions and changes
 
-The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.1.124 in development: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API, Savage Worlds method, Goat Man visual novel, clean upload-only rewrite, uploads bar on Android, Google Translate in the interface, READMEs in 37 languages, colonial manifesto, agreement check, manga, comics, subtitles, single layout with no hacks, export in any format and audiobook. Full history, from the real commits, in [CHANGELOG.md](CHANGELOG.md). Today the product is at version 1.1.125 in development: interface in the 37 languages, this round's new texts in Portuguese and English only, full translation of the new material at product closing; diary in [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 

@@ -1,3 +1,6 @@
+## Versão 1.1.125 (10/12/2026) — Espelho ONU junto da juramentada
+- [x] **1.1.125:** opção Espelho ONU (original|tradução) na tela principal, logo abaixo da Juramentada (antes escondida no Avançado); combinação juramentada+espelho já existia no motor (PDF espelhado A4 + numeração juramentada), padrão desligado, guardado/auditoria intactos. Teste `espelho-onu-juramentada-11125`.
+- [ ] Campo Android: reteste v1.1.125 — Juramentada + Espelho ONU marcados, PDF `-espelho-onu.pdf` original|tradução com numeração, arquivo com v1.1.125 no nome. Não validado sem reteste.
 ## Versão 1.1.124 (10/12/2026) — reconhecimento da página inteira
 - [x] **1.1.124:** camada parcial relê a folha inteira no OCR local (fusão só com bem mais texto); IA Labs Gemini blocos de 2 páginas, resolução alta, prompt exaustivo por região, estimativa honesta do custo maior. Teste `pagina-inteira-reconhecimento-11124`.
 - [ ] Campo Android: reteste v1.1.124 — confirmar estimativa IA Labs (42 chamadas/83 págs.) ou OCR local; corpo das páginas escaneadas na tradução, arquivo com v1.1.124 no nome. Não validado sem reteste.
