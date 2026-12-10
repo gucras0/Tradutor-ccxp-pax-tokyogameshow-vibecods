@@ -1,3 +1,8 @@
+## 1.1.90 — 10/12/2026
+
+- Ticket #23 (1.1.88): depois do Pronto (37 páginas), "Recolhendo arte e fontes do original…" prendia o baixar PDF. A 1.1.89 pôs timeout em getPage/arte, mas abrir o motor/PDF, getTextContent e getOperatorList seguiam sem teto, o progresso só andava na ordem das páginas (página lenta no começo = contador parado) e o aviso de página pulada era descartado no baixar. Agora: abrir com teto de 30s, orçamento único de 20s por página pra todas as leituras dela, teto total de 180s da passada (resto sai sem arte, com aviso), progresso por página terminada fora de ordem, aviso visível nos dois caminhos de baixar e o caminho sem defer também cai pra PDF com texto sem arte. Teste `tests/ticket23-arte-timeout-1190.test.mjs`.
+- EN: ticket #23 — art collection after Done could still hang the PDF download: opening the PDF and per-page text/operator reads had no timeout, progress only advanced in page order, and skipped-page warnings were discarded. Now bounded open/page/total budgets, out-of-order progress, visible warnings, text-only PDF fallback on both download paths.
+
 ## 1.1.89 — 10/12/2026
 
 - Ticket #22 + PDF/ZIP preso: mesmo arquivo duas vezes (mesmo SHA) entrava como Arquivo 1 e 2 de 2 — agora duplicado entra uma vez só (fila e jobs). Job pronto apagava checkpoint e a súmula dizia 0 partes com 9/9 prontas; Retomar dizia 0 páginas com tradução em memória — contagem agora inclui job concluído/cache e memória. Arte do PDF sem timeout por página segurava o baixar/ZIP: página travada pula a arte com aviso (20s/página), falha da arte gera PDF com texto sem arte recolocada, e formato travado no ZIP não segura o resto (vai no relatorio.txt). Testes `tests/ticket22-duplicado-partes-1189.test.mjs`, `tests/pdf-zip-timeout-1189.test.mjs`.
