@@ -40,9 +40,9 @@ const fetchImpl = async (url, opts) => {
 const progress = [];
 const doc = await extractPdfIaLabs(new Uint8Array([1]), { mode: 'gemini',
   geminiKey: 'AIzaTESTE1234567890', fetchImpl, pdfLib: fakePdfLib,
-  confirm: async p => p.calls === 4,
+  confirm: async p => p.calls === 20, // bloco de 2 páginas (campo 1.1.122)
   onProgress: p => progress.push(p.page) });
-assert.equal(calls, 4);
+assert.equal(calls, 20);
 assert.ok(maxInflight > 1 && maxInflight <= 3, `paralelo limitado: ${maxInflight}`);
 assert.equal(doc.pages.length, 40);
 assert.equal(doc.pages[0], 'texto 1');

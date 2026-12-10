@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { medoidConsensus, iso6393Code, pivotPlan, buildPrompt } from '../assets/api.js?v=1.1.123';
-import { guessNllbSource, fillMissingLocally, opfsCheckpoint, cleanForm } from '../assets/basico.js?v=1.1.123';
+import { medoidConsensus, iso6393Code, pivotPlan, buildPrompt } from '../assets/api.js?v=1.1.124';
+import { guessNllbSource, fillMissingLocally, opfsCheckpoint, cleanForm } from '../assets/basico.js?v=1.1.124';
 import fs from 'node:fs';
 
 // medoide: candidato central vence o divergente

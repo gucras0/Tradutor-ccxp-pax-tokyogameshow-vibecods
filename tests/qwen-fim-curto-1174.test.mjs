@@ -22,7 +22,7 @@ const comPreco = planIaLabsDocument({ mode: 'document-ai', pages: 2000, userPric
 assert.equal(comPreco.money.low, 4);
 assert.match(comPreco.estimatePt, /preço que você informou por 1\.000 páginas/);
 const gemPreco = planIaLabsDocument({ mode: 'gemini', pages: 1000, userPrice: 10 });
-assert.equal(gemPreco.money.low, 3); assert.equal(gemPreco.money.high, 25);
+assert.equal(gemPreco.money.low, 12); assert.equal(gemPreco.money.high, 32); // resolução alta 1.200–3.200 tok/pág (campo 1.1.122)
 // Limites da pessoa: paralelo 1–3, páginas por lote.
 assert.equal(clampIaLabsParallel(99), 3); assert.equal(clampIaLabsParallel(0), 3);
 assert.equal(clampIaLabsParallel(1), 1);
@@ -55,13 +55,13 @@ await assert.rejects(extractPdfIaLabs(new Uint8Array([1]), { ...base,
   fetchImpl: okFetch(c1), confirm: async p => { confirms++;
     assert.ok(p.batch >= 1 && p.batches === 3); return confirms === 1; } }),
   /cancelado entre lotes/);
-assert.equal(c1.n, 1, 'só o 1º lote saiu');
+assert.equal(c1.n, 5, 'só o 1º lote saiu (5 blocos de 2 páginas)');
 const c2 = { n: 0 };
 const resumed = await extractPdfIaLabs(new Uint8Array([1]), { ...base,
   fetchImpl: okFetch(c2), confirm: async () => true });
 assert.equal(resumed.pages.length, 25);
-assert.equal(c2.n, 2, 'retomar não reenvia bloco pronto');
-assert.equal(resumed.timings.cacheHits, 1);
+assert.equal(c2.n, 8, 'retomar não reenvia bloco pronto');
+assert.equal(resumed.timings.cacheHits, 5);
 
 // 429 adaptativo: espera Retry-After, reduz simultâneos, tenta de novo.
 let tries = 0; const sleeps = [];

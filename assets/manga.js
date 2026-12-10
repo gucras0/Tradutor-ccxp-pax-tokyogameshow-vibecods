@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.123';
-import { createZip } from './zip.js?v=1.1.123';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.123';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.123';
-import { relevantGlossary } from './pares.js?v=1.1.123';
-import { normalizeText } from './memoria.js?v=1.1.123';
-import { queueId, queuePlan } from './fila.js?v=1.1.123';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.124';
+import { createZip } from './zip.js?v=1.1.124';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.124';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.124';
+import { relevantGlossary } from './pares.js?v=1.1.124';
+import { normalizeText } from './memoria.js?v=1.1.124';
+import { queueId, queuePlan } from './fila.js?v=1.1.124';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.123';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.123';
+import { IMAGE_RE } from './tipos.js?v=1.1.124';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.124';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -360,13 +360,14 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
         const page = await pdf.getPage(number);
         try {
           const base = page.getViewport({ scale: 1 });
-          // ~1800px de largura (≈200 dpi numa A4): OCR lê bem e o
-          // canvas de uma página só cabe na memória do celular.
-          const viewport = page.getViewport({ scale: Math.min(3, 1800 / base.width) });
+          // 1.1.124 página inteira: ~2400px de largura (≈280 dpi
+          // numa A4) p/ letra pequena de duas colunas; uma página
+          // por vez, canvas solto em seguida (memória do Android).
+          const viewport = page.getViewport({ scale: Math.min(4, 2400 / base.width) });
           const canvas = document.createElement('canvas');
           canvas.width = viewport.width; canvas.height = viewport.height;
           await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-          const pre = preprocessCanvas(canvas, 1800); // contraste+nitidez do mangá
+          const pre = preprocessCanvas(canvas, 2400); // contraste+nitidez do mangá
           canvas.width = canvas.height = 0;
           return pre.canvas;
         } finally { page.cleanup(); }
