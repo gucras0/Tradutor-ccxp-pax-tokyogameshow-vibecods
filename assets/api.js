@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.89';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.89';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.89';
-import { exportDocument } from './exportar.js?v=1.1.89';
-import { splitChapters } from './audiolivro.js?v=1.1.89';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.89';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.90';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.90';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.90';
+import { exportDocument } from './exportar.js?v=1.1.90';
+import { splitChapters } from './audiolivro.js?v=1.1.90';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.90';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.89';
-import { srdSearchLinks } from './srd.js?v=1.1.89';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.89';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.90';
+import { srdSearchLinks } from './srd.js?v=1.1.90';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.90';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1313,29 +1313,41 @@ export function raceTimeout(promise, ms, label = 'operação') {
     .finally(() => clearTimeout(timer));
 }
 export async function extractPdfArt(input, { layoutPages = [], onProgress, signal,
-  maxArtBytes = 24_000_000, concurrency = 2, pageTimeoutMs = 20000 } = {}) {
+  maxArtBytes = 24_000_000, concurrency = 2, pageTimeoutMs = 20000,
+  totalTimeoutMs = 180000, openTimeoutMs = 30000 } = {}) {
   const todo = layoutPages.filter(lp => lp?.artDeferred);
   const warnings = [], t0 = performance.now();
   if (!todo.length) return { layoutPages, warnings, timings: { artMs: 0, pages: 0 } };
-  const pdfjsLib = await loadPdfJs();
-  let objectUrl = null, pdf = null;
-  if (typeof Blob !== 'undefined' && input instanceof Blob &&
-      typeof URL !== 'undefined' && URL.createObjectURL) {
-    objectUrl = URL.createObjectURL(input);
-    try { pdf = await pdfjsLib.getDocument({ url: objectUrl, rangeChunkSize: 1048576,
-      fontExtraProperties: true }).promise; } catch { pdf = null; }
-  }
-  if (!pdf) { const data = input instanceof ArrayBuffer ? input
-      : input instanceof Uint8Array ? input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength)
-      : await input.arrayBuffer();
-    pdf = await pdfjsLib.getDocument({ data, fontExtraProperties: true }).promise; }
-  const fontCache = new Map(), fontFileByStyle = new Map(), imageCache = new Map();
-  const countedArt = new Set(); let fontBytes = 0, artBytes = 0, artWarned = false;
-  const results = new Map(); let cursor = 0, deliver = 0, done = 0;
   const abortErr = () => providerError('Chamada cancelada.', { code: 'aborted' });
   const raceAbort = promise => !signal ? promise : Promise.race([promise,
     new Promise((_, reject) => { if (signal.aborted) reject(abortErr());
       else signal.addEventListener('abort', () => reject(abortErr()), { once: true }); })]);
+  // 1.1.90 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
+  // o baixar depois do Pronto. A 1.1.89 pôs timeout em getPage/arte,
+  // mas abrir o PDF, getTextContent e getOperatorList seguiam sem
+  // teto, e o progresso só andava na ordem das páginas (página lenta
+  // no começo = contador parado). Agora: abrir com teto, orçamento
+  // ÚNICO por página pra todas as leituras dela, teto total da
+  // passada (resto sai sem arte, com aviso) e progresso por página
+  // terminada, fora de ordem mesmo. Quem chama cai pra PDF com texto.
+  const pdfjsLib = await raceTimeout(raceAbort(loadPdfJs()), openTimeoutMs, 'abrir o motor de PDF');
+  let objectUrl = null, pdf = null;
+  if (typeof Blob !== 'undefined' && input instanceof Blob &&
+      typeof URL !== 'undefined' && URL.createObjectURL) {
+    objectUrl = URL.createObjectURL(input);
+    try { pdf = await raceTimeout(raceAbort(pdfjsLib.getDocument({ url: objectUrl, rangeChunkSize: 1048576,
+      fontExtraProperties: true }).promise), openTimeoutMs, 'abrir o PDF pra recolher arte'); }
+    catch (e) { if (signal?.aborted) { URL.revokeObjectURL(objectUrl); throw abortErr(); } pdf = null; }
+  }
+  if (!pdf) { const data = input instanceof ArrayBuffer ? input
+      : input instanceof Uint8Array ? input.buffer.slice(input.byteOffset, input.byteOffset + input.byteLength)
+      : await raceTimeout(raceAbort(input.arrayBuffer()), openTimeoutMs, 'ler o PDF pra recolher arte');
+    try { pdf = await raceTimeout(raceAbort(pdfjsLib.getDocument({ data, fontExtraProperties: true }).promise),
+      openTimeoutMs, 'abrir o PDF pra recolher arte'); }
+    catch (e) { if (objectUrl) URL.revokeObjectURL(objectUrl); throw e; } }
+  const fontCache = new Map(), fontFileByStyle = new Map(), imageCache = new Map();
+  const countedArt = new Set(); let fontBytes = 0, artBytes = 0, artWarned = false;
+  const results = new Map(); let cursor = 0, deliver = 0, done = 0, finished = 0, budgetWarned = false;
   const flush = () => { while (results.has(deliver)) {
     const r = results.get(deliver++), lp = r.lp;
     for (const image of r.images) { if (!image.bytes || countedArt.has(image.bytes)) continue;
@@ -1345,18 +1357,26 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
     if (r.textColors.length === (lp.items || []).length)
       lp.items.forEach((item, i) => { if (r.textColors[i]) item.color = r.textColors[i]; });
     lp.images = r.images; lp.boxes = r.boxes; lp.fontFiles = r.fontFiles;
-    delete lp.artDeferred; done++;
-    onProgress?.({ page: lp.number, done, total: todo.length }); } };
+    delete lp.artDeferred; done++; } };
+  const report = lp => onProgress?.({ page: lp?.number, done: finished, flushed: done, total: todo.length });
   try {
     const worker = async () => { while (cursor < todo.length) {
       if (signal?.aborted) throw abortErr();
       const idx = cursor++, lp = todo[idx];
+      if (totalTimeoutMs > 0 && performance.now() - t0 > totalTimeoutMs) {
+        if (!budgetWarned) { budgetWarned = true;
+          warnings.push(`Recolher arte passou de ${Math.round(totalTimeoutMs/1000)}s: páginas restantes saem sem arte recolocada (o texto traduz inteiro).`); }
+        results.set(idx, { lp, images: [], boxes: [], textColors: [], fontFiles: [] });
+        finished++; flush(); report(lp); continue; }
       let page = null;
-      try { page = await raceTimeout(raceAbort(pdf.getPage(lp.number)), pageTimeoutMs, `arte da página ${lp.number}`);
+      const deadline = performance.now() + pageTimeoutMs;
+      const left = () => Math.max(1, deadline - performance.now());
+      const within = (promise, label) => raceTimeout(raceAbort(promise), left(), label);
+      try { page = await within(pdf.getPage(lp.number), `arte da página ${lp.number}`);
         const viewport = page.getViewport({ scale: 1 });
-        const tc = await raceAbort(page.getTextContent());
-        const ops = await raceAbort(page.getOperatorList().catch(() => null));
-        for (const file of await extractPageFonts(page, tc, fontFileByStyle).catch(() => [])) {
+        const tc = await within(page.getTextContent(), `texto da página ${lp.number}`);
+        const ops = await within(page.getOperatorList(), `arte da página ${lp.number}`).catch(() => null);
+        for (const file of await within(extractPageFonts(page, tc, fontFileByStyle), `fontes da página ${lp.number}`).catch(() => [])) {
           const key = `${file.name}:${file.data.length}`;
           if (!fontCache.has(key)) {
             if (fontBytes + file.data.length > 8_000_000) { fontFileByStyle.set(file.styleName, null); continue; }
@@ -1365,7 +1385,7 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
         const fontFiles = [...new Set(Object.keys(tc.styles || {})
           .map(n => fontFileByStyle.get(n)).filter(Boolean))];
         const { images, boxes, textColors } = ops
-          ? await raceTimeout(extractPageArt(pdfjsLib, page, viewport, imageCache, ops), pageTimeoutMs, `arte da página ${lp.number}`)
+          ? await within(extractPageArt(pdfjsLib, page, viewport, imageCache, ops), `arte da página ${lp.number}`)
             .catch(() => ({ images: [], boxes: [], textColors: [] }))
           : { images: [], boxes: [], textColors: [] };
         results.set(idx, { lp, images, boxes, textColors, fontFiles });
@@ -1375,7 +1395,7 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
         warnings.push(`Arte da página ${lp.number} pulada (${e?.message || e}); PDF sai sem essa arte.`);
         results.set(idx, { lp, images: [], boxes: [], textColors: [], fontFiles: [] });
       } finally { try { page?.cleanup(); } catch {} }
-      flush(); } };
+      finished++; flush(); report(lp); } };
     const lanes = Math.max(1, Math.min(2, concurrency || 2, todo.length));
     await Promise.all(Array.from({ length: lanes }, worker));
   } finally { await pdf.destroy().catch(() => {});
