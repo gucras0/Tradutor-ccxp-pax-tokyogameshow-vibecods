@@ -1,3 +1,7 @@
+## Versão 1.1.110 (10/12/2026) — sem marca no PDF + ordem pelo conteúdo (ticket #36)
+- [x] **1.1.110 (ticket #36):** crédito e disclaimer de rodapé fora de todas as páginas do PDF (só tradução + número); tradução guardada sem marcador no slot errado casa com a fonte pelo conteúdo (`reassignedParts`, permuta só com ganho forte), sem regastar. Prova: PDF real sem marca, licença no fim.
+- [ ] Campo Android: reteste v1.1.110, abrir arquivo com v1.1.110 no nome — não validado sem reteste.
+
 ## Versão 1.1.109 (10/12/2026) — marcador absoluto manda na ordem (ticket #34)
 - [x] **1.1.109 (ticket #34):** PDF ainda abria na licença na 1.1.108 (p.1 = conteúdo da p.81). Marcador absoluto manda na página dele (sem clamp na faixa do slot), faixa efetiva/ordem pelos marcadores, checkpoint recoloca na parte da faixa do marcador, sem regastar. Prova: PDF real 83p com slots trocados, introdução antes da licença.
 - [x] **1.1.108 (ticket #33):** ordem por start + marcador renumerado relativo + cerca ```markdown fora do PDF (vale pra tradução já guardada).

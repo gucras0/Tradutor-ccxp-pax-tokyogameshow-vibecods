@@ -1,15 +1,15 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.109';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.109';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.109';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.109';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.109';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.109';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.110';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.110';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.110';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.110';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.110';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,detectLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.110';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.109`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.110`);
 // Pesado e decorativo (capas 212 KB, player YouTube) fora do caminho
 // crítico: só depois da primeira interação ou de 8s parado — a tela
 // de traduzir abre antes. ON/OFF salvo continua mandando.
@@ -97,7 +97,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- import('./capas.js?v=1.1.109').then(({CAPAS})=>{
+ import('./capas.js?v=1.1.110').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -214,7 +214,7 @@ function stats(event,extra={}){try{if(state?.localOnly)return; // livro restrito
   /^[\p{L}0-9][\p{L}0-9 ._-]{0,39}$/u.test(String(v))));const aparelho=event==='visita'?(innerWidth<700?'celular':innerWidth<1100?'tablet':'computador'):undefined;statsQueue.push({event,dia:new Date().toISOString().slice(0,10),...(aparelho?{aparelho}:{}),...extra});if(statsQueue.length>500)statsQueue.splice(0,statsQueue.length-500);saveStatsQueue();flushStats()}catch{}}
 setInterval(()=>flushStats(),60000); // sessão longa: um lote a cada 5 min, não a cada clique
 addEventListener('pagehide',()=>{if(Date.now()-statsLastSent>=60000||statsQueue.length>=25)flushStats(true)});
-const state={scene:window.__scene||0,provider:'',apiKey:'',apiKeyRaw:'',endpoint:'',watsonProjectId:'',reserveProvider:'',reserveKey:'',reserveKeyRaw:'',reserveEndpoint:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:true,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,moreOpen:{},library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',localOnly:false};
+const state={scene:window.__scene||0,provider:'',apiKey:'',apiKeyRaw:'',endpoint:'',watsonProjectId:'',reserveProvider:'',reserveKey:'',reserveKeyRaw:'',reserveEndpoint:'',files:[],source:'detectar automaticamente',target:'português brasileiro',status:'',progress:0,noLimits:false,type:null,reviewOcr:true,ocrScanned:false,review:null,formats:['pdf','markdown'],pdfProfile:'caseira',showCreditFooter:false,chapters:[],audioText:'',audioChapter:0,uploadsOpen:innerWidth>560,moreOpen:{},library:[],libraryQuery:'',libraryStatus:'',learnTopic:'',learnGoal:'',project:null,resume:null,memoryCount:0,learn:{phase:'inicio',perguntas:[],respostas:'',nivel:'',passos:[],passo:0,previsao:'',resposta:'',retorno:'',graph:{nodes:[],edges:[]},busy:false,exam:null,session:null,excerpt:null,sources:[],reviewTitle:'',hint:'',hintLevel:0,askQuestion:'',askAnswer:'',errorLessons:[]},learnLanguage:'',tapResult:null,tapWord:'',dictQuery:'',gutterMm:25,offlineStatus:'',annotations:(()=>{try{return JSON.parse(localStorage.getItem('tradutor-anotacoes-v1')||'[]')}catch{return[]}})(),noteExcerpt:'',noteComment:'',noteKind:'erro',legalQuery:'',legalLaw:'',legalUrl:'',legalText:'',srdQuery:'',srdId:'dnd',srdText:'',localOnly:false};
 // Salvar automático: cena, tipo, línguas e tema voltam ao reabrir —
 // conexão ruim ou fechar a aba não perde o lugar. Sem cadastro, sem
 // chave para ver: chave só entra na hora de automatizar a tradução.
@@ -222,7 +222,7 @@ try{const saved=JSON.parse(localStorage.getItem('tradutor-estado-v1')||'null');
  if(saved)for(const k of ['scene','type','source','target','learnTopic','learnGoal','formats','pdfProfile','showCreditFooter'])
   if(saved[k]!==undefined)state[k]=saved[k];
  if(!['digital','caseira','grafica','booklet'].includes(state.pdfProfile))state.pdfProfile='caseira';
- state.showCreditFooter=state.showCreditFooter!==false}catch{}
+ state.showCreditFooter=false}catch{}
 // Atalhos do PWA (manifest.webmanifest): ?atalho=traduzir abre a tela
 // KISS de traduzir (cena 0, cartão do livro); ?atalho=aprender abre a
 // tela Aprender de verdade (tipo aprender, cena final com o cartão
@@ -402,7 +402,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.109')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.110')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -440,7 +440,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.109').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.110').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -451,7 +451,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.109');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.110');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -1946,15 +1946,10 @@ function render(){
   profileSelect.value=state.pdfProfile;
   profileSelect.onchange=()=>{state.pdfProfile=profileSelect.value;render()};
   profileLabel.append(el('span','Perfil do PDF'),profileSelect);
-  const creditLabel=el('label',null,'pdf-credit-label');
-  const creditBox=el('input');creditBox.type='checkbox';creditBox.checked=state.showCreditFooter;
-  creditBox.setAttribute('aria-label','Mostrar rodapé de crédito na página de créditos');
-  creditBox.onchange=()=>state.showCreditFooter=creditBox.checked;
-  creditLabel.append(creditBox,document.createTextNode(' Mostrar rodapé de crédito na página de créditos'));
   formatsCard.append(profileLabel,
    el('small','Vale só para o PDF diagramado. Caseira é o padrão de sempre: margem espelhada para frente e verso, sem sangria.'),
    ...(state.pdfProfile==='booklet'?[el('small','Booklet: imprima em modo livreto (booklet), 2 páginas por folha (2-up), frente e verso na borda curta, e grampeie no meio.')]:[]),
-   creditLabel);
+   );
   const preflightSummary=renderPreflightSummary();
   if(preflightSummary)formatsCard.append(preflightSummary);
   if(state.review)c.append(renderReviewCard());
@@ -2362,7 +2357,7 @@ applyLanguage(detectLanguage({search:location.search,
 // música de fundo: um player só, rolando automática (musica.js).
 addEventListener('message',async event=>{if(event.origin!==location.origin)return; // API só mesma origem
  if(!event.data||event.data.api!=='tradutor-livros-rpg')return;const {handleApiMessage}=await load('api');event.source?.postMessage(await handleApiMessage(event.data),{targetOrigin:event.origin})});
-if('serviceWorker' in navigator)afterInteractionOrIdle(()=>{navigator.serviceWorker.register('sw.js?v=1.1.109',{updateViaCache:'none'}).then(reg=>{
+if('serviceWorker' in navigator)afterInteractionOrIdle(()=>{navigator.serviceWorker.register('sw.js?v=1.1.110',{updateViaCache:'none'}).then(reg=>{
  // Offline completo (todos os módulos e línguas) só em segundo plano
  // tardio: na abertura ele competia com a tela e com a tradução.
  setTimeout(()=>{const sw=reg.active||navigator.serviceWorker.controller;

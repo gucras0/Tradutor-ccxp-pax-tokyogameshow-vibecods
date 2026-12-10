@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.109';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.109';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.109';
-import { exportDocument } from './exportar.js?v=1.1.109';
-import { splitChapters } from './audiolivro.js?v=1.1.109';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.109';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.110';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.110';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.110';
+import { exportDocument } from './exportar.js?v=1.1.110';
+import { splitChapters } from './audiolivro.js?v=1.1.110';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.110';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.109';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations } from './diagrama.js?v=1.1.109';
-import { srdSearchLinks } from './srd.js?v=1.1.109';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.109';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.110';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts } from './diagrama.js?v=1.1.110';
+import { srdSearchLinks } from './srd.js?v=1.1.110';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.110';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1166,7 +1166,7 @@ export function orderedParts(project = {}) {
   // 1.1.109 ticket #34: início efetivo — marcador absoluto da
   // tradução guardada manda sobre o slot (licença p.81 no slot 1
   // ordena no fim, não abre o livro).
-  return [...(project.parts || [])].map((part, i) => ({ part, i }))
+  return reassignedParts(project.parts || []).map((part, i) => ({ part, i }))
     .sort((a, b) => effectivePartRange(a.part).start -
       effectivePartRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
@@ -3501,7 +3501,8 @@ export function buildBookDocument(project = {}) {
   });
 }
 
-export const CREDIT_FOOTER = "feito por guca0, Rubik's Cube Human Rights, Claude e Muse. / Use sua IA para traduzir RPG e não para fazer esquema de corrupção.";
+// 1.1.110: sem marca d'água/crédito no PDF do livro da pessoa.
+export const CREDIT_FOOTER = '';
 
 // options.document (ou o documento direto): reusa o já montado por
 // exportBookFormats em vez de montar o livro inteiro de novo.
@@ -3620,9 +3621,9 @@ export async function exportPdfBook(project = {}, options = {}) {
       placedChars(document) < blockChars(document) * 0.5)
     throw new Error('PDF sairia em branco: a tradução existe mas não coube na diagramação. Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.');
   const { pdfBytes, report, preflight } = await renderPdfDocument(document, pdfLib,
-    { creditFooter: CREDIT_FOOTER, creditsPage: 1, fontkit, hebrewFonts, unicodeFonts, language: project.targetLanguage,
-      profile: opts.profile ?? opts.pdfProfile, showCreditFooter: opts.showCreditFooter,
-      creditFooterMode: opts.creditFooterMode, swornPageNumbers: !!opts.swornPageNumbers,
+    { creditFooter: '', creditsPage: -1, fontkit, hebrewFonts, unicodeFonts, language: project.targetLanguage,
+      profile: opts.profile ?? opts.pdfProfile,
+      creditFooterMode: 'none', showCreditFooter: false, swornPageNumbers: !!opts.swornPageNumbers,
       diplomatic: !!opts.diplomatic,
       originalLabel: opts.originalLabel || 'Original',
       translationLabel: opts.translationLabel || `Tradução${project.targetLanguage ? ' — ' + project.targetLanguage : ''}` });

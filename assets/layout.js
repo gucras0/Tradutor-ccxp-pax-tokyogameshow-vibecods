@@ -59,7 +59,7 @@ export const MM_PT = 72 / 25.4;
 export const PRINT_OPTION_DEFAULTS = Object.freeze({
   minFontSize: 8.5, reflow: true, mirroredMargins: true, spineGutter: 18,
   bleedMm: 0, cropMarks: false, trimBox: false, bleedBox: false,
-  pureBlack: true, creditFooterMode: 'credits-page', creditsPage: 1
+  pureBlack: true, creditFooterMode: 'none', creditsPage: -1
 });
 export const PDF_PROFILES = Object.freeze({
   digital: { label: 'Digital (tela)', mirroredMargins: false, spineGutter: 0,
@@ -103,7 +103,7 @@ export function normalizePrintOptions(options = {}) {
     bleedBox: options.bleedBox ?? preset.bleedBox ?? hasPrintArea,
     pureBlack: (options.pureBlack ?? preset.pureBlack ?? true) !== false,
     creditFooterMode: (options.showCreditFooter === false || options.creditFooter === false)
-      ? 'none' : (options.creditFooterMode || 'credits-page'),
+      ? 'none' : 'none', // 1.1.110: crédito fora, opção antiga ignorada
     creditsPage: options.creditsPage ?? options.creditFooterPageIndex ?? 1
   };
 }
@@ -1621,19 +1621,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         color: rgb(0.85, 0.25, 0.2), opacity: 0.28, rotate: pdfLib.degrees(35)
       });
     }
-    // Crédito só na página de créditos (padrão atual), salvo opção:
-    // creditFooterMode 'none'|'all', showCreditFooter:false, ou
-    // creditsPage (índice 0-based da página-fonte) diferente.
-    const showCredit = options.creditFooter && print.creditFooterMode !== 'none'
-      && (print.creditFooterMode === 'all'
-        || (kind === 'original' && index === print.creditsPage));
-    if (showCredit) {
-      const credit = safeText(stripInline(options.creditFooter));
-      pdfPage.drawText(credit, {
-        x: X(page.width / 2 - font.widthOfTextAtSize(credit, 8) / 2), y: oy + 38,
-        size: 8, font, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18)
-      });
-    }
+    // 1.1.110: nenhum crédito/marca d'água em página nenhuma do PDF.
     // Notas de rodapé: filete curto + notas miúdas acima do número.
     if (layout.footnotes?.length) {
       const noteSize = Math.max(8, layout.fontSize * 0.78);
@@ -1678,11 +1666,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       ? oy + page.height - furniture.numberY - nSize : oy + 24;
     if (number) pdfPage.drawText(number, { x: X(nx - bold.widthOfTextAtSize(number, nSize) / 2), y: ny,
       size: nSize, font: bold, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18) });
-    if (options.swornPageNumbers) {
-      const disc = 'Traducao documental auditavel - sem fe publica de TPIC (Lei 14.195/2021)';
-      pdfPage.drawText(disc, { x: X(page.width / 2 - bold.widthOfTextAtSize(disc, 6.5) / 2), y: ny + nSize + 3,
-        size: 6.5, font: bold, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18) });
-    }
+    // 1.1.110: sem disclaimer de rodapé em toda página — só o número.
     // Marcas de corte nos 4 cantos do trim, fora da sangria, preto puro.
     if (geo.cropMarks) {
       const [tx0, ty0, tx1, ty1] = geo.trimBox;

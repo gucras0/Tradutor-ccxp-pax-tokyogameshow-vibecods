@@ -346,7 +346,57 @@ export function applyPreTranslations(project = {}, texts = []) {
       target.translation = text; if (target !== slot) moved++;
     } else if (slot && !String(slot.translation || '').trim()) slot.translation = text;
   });
+  const fixed = reassignedParts(parts);
+  fixed.forEach((part, i) => { if (part.translation !== parts[i].translation) { parts[i].translation = part.translation; moved++; } });
   return moved;
+}
+
+
+// 1.1.110 ticket #36: tradução guardada SEM marcador de página no
+// slot errado (checkpoint de outra divisão de partes) — marcador
+// não salva, índice não salva. Casa tradução x fonte pelo conteúdo
+// que atravessa a língua: nome próprio, sigla, número, termo igual.
+// Só permuta com prova forte (cada troca vence o slot original dos
+// dois lados); sem prova, ordem de sempre. Sem regastar IA.
+const normTokens = text => new Set(String(text || '')
+  .replace(/<!--[^>]*-->/g, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().match(/[a-z0-9]+(?:[.-][a-z0-9]+)*/g)?.filter(w =>
+    w.length >= 4 || /\d/.test(w)) || []);
+export function reassignedParts(parts = []) {
+  const list = [...(parts || [])];
+  const src = list.map(part => normTokens(part.source || ''));
+  const tgt = list.map(part => normTokens(part.translation || ''));
+  if (list.length < 2 || src.some(s => s.size < 8) || tgt.some(s => !s.size))
+    return list;
+  const df = new Map();
+  for (const s of src) for (const w of s) df.set(w, (df.get(w) || 0) + 1);
+  const weight = w => /\d/.test(w) ? 4 : 1 + Math.log(list.length / (df.get(w) || 1));
+  const score = (slot, trans) => {
+    let n = 0; for (const w of tgt[trans]) if (src[slot].has(w)) n += weight(w);
+    return n;
+  };
+  const pairs = [];
+  for (let s = 0; s < list.length; s++)
+    for (let tr = 0; tr < list.length; tr++) pairs.push([score(s, tr), s, tr]);
+  pairs.sort((a, b) => b[0] - a[0]);
+  const assign = Array(list.length).fill(-1), used = new Set();
+  for (const [, s, tr] of pairs) {
+    if (assign[s] >= 0 || used.has(tr)) continue;
+    assign[s] = tr; used.add(tr);
+  }
+  const identity = list.reduce((n, _, i) => n + score(i, i), 0);
+  const permuted = assign.reduce((n, tr, s) => n + score(s, tr), 0);
+  const moved = assign.map((tr, s) => [s, tr]).filter(([s, tr]) => s !== tr);
+  // Uma parte claramente fora do lugar (licença) arrasta a troca:
+  // a introdução pode compartilhar poucos nomes com a fonte, mas
+  // sobra pra ela o slot certo por eliminação. Ganho absoluto alto
+  // + nenhum slot pior que o original = prova; ganho pequeno, não.
+  const gain = permuted - identity;
+  const strong = moved.length &&
+    moved.some(([s, tr]) => score(s, tr) >= 20) &&
+    moved.every(([s, tr]) => score(s, tr) >= score(s, s));
+  if (!strong || gain < Math.min(20, Math.max(12, identity * 0.15))) return list;
+  return list.map((part, s) => ({ ...part, translation: list[assign[s]].translation }));
 }
 
 // Mapeamento parte -> página (1.1.106, campo: PDF overlay em inglês).
@@ -369,7 +419,7 @@ export function mapPartsToPages(project = {}) {
     pages[idx] = pages[idx] ? pages[idx] + '\n\n' + chunk : chunk;
   };
   // 1.1.108: ordem é start da parte, não ordem de chegada/restauração.
-  const ordered = [...(project.parts || [])].map((part, i) => ({ part, i }))
+  const ordered = reassignedParts(project.parts || []).map((part, i) => ({ part, i }))
     .sort((a, b) => effectivePartRange(a.part).start -
       effectivePartRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
