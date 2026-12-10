@@ -1,4 +1,4 @@
-// 1.1.112 campo: licença ainda na página 1 na 1.1.111. Parte
+// 1.1.113 campo: licença ainda na página 1 na 1.1.111. Parte
 // guardada sem source não casava com nada; fonte volta das páginas
 // originais. Prova da ordem antes de baixar: página 1/última
 // original x tradução; licença na p.1 só reprova se o original da
