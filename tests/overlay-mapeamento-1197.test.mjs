@@ -1,4 +1,4 @@
-// 1.1.103 campo: PDF overlay em inglês — mapeamento parte->página.
+// 1.1.104 campo: PDF overlay em inglês — mapeamento parte->página.
 import assert from 'node:assert'; import fs from 'node:fs';
 import { mapPartsToPages, planOverlayPage, renderOverlayPdf } from '../assets/diagrama.js';
 import { translatedPages } from '../assets/api.js';
@@ -45,6 +45,5 @@ if (pdfLib) {
   assert.deepEqual(report.overflowPages, []);
 } else console.log('SKIP pdf-lib local ausente');
 const basico = fs.readFileSync('assets/basico.js', 'utf8');
-assert.ok(basico.includes('mapPartsToPages(project)'), 'overlay usa mapeamento por partes');
-assert.ok(basico.includes('overlayAcceptable(result.report)'), 'overlay sem cobertura cai pro render de sempre (ticket #26)');
+assert.ok(basico.includes('diagramado-sempre'), '1.1.104: overlay aposentado, PDF sempre diagramado');
 console.log('overlay-mapeamento-1197 ok');

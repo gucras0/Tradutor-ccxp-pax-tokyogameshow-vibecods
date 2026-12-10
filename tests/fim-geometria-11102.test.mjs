@@ -1,4 +1,4 @@
-// FIM-GEOMETRIA (1.1.103): cobertura por interseção de área,
+// FIM-GEOMETRIA (1.1.104): cobertura por interseção de área,
 // página parcial/inclinada/descoberta reprova a sobreposição
 // (inglês selecionável não passa) e cai pro diagramado traduzido.
 // Carimbo do nome tem que bater com a versão do rodapé.
@@ -64,6 +64,6 @@ const api = fs.readFileSync('assets/api.js', 'utf8');
 assert.ok((api.match(/angle: Math\.atan2/g) || []).length >= 2,
   'extração guarda o ângulo nos dois caminhos');
 const basico = fs.readFileSync('assets/basico.js', 'utf8');
-assert.ok(basico.includes("kind: 'sem-angulo'"),
-  'layout velho sem ângulo não prova geometria: sem sobreposição');
+assert.ok(basico.includes("kind: 'diagramado-sempre'"),
+  '1.1.104: sem sobreposição nunca, PDF sempre diagramado');
 console.log('fim-geometria-11102 ok');
