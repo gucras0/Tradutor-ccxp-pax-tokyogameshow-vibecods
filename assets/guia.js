@@ -117,7 +117,7 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
     renderers.push(lang => { s.textContent = lang === 'en' ? titleEn : titlePt; });
     return d;
   };
-  // 1.1.94 KISS: ajuda UMA vez só, recolhida no fim. Antes eram 12
+  // 1.1.95 KISS: ajuda UMA vez só, recolhida no fim. Antes eram 12
   // "Como faz?" repetidos + explicação do Avançado duplicando os
   // tutoriais de chave/ticket + barra GitHub no topo.
   const help = details('ajuda', 'Ajuda (como faz)', 'Help (how it works)');

@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.94';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.94';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.94';
-import { exportDocument } from './exportar.js?v=1.1.94';
-import { splitChapters } from './audiolivro.js?v=1.1.94';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.94';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.95';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.95';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.95';
+import { exportDocument } from './exportar.js?v=1.1.95';
+import { splitChapters } from './audiolivro.js?v=1.1.95';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.95';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.94';
-import { srdSearchLinks } from './srd.js?v=1.1.94';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.94';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.95';
+import { srdSearchLinks } from './srd.js?v=1.1.95';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.95';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -724,7 +724,7 @@ export function expertReport(audit = {}) {
     ...mqmReportLines(audit), '',
     ...auditorChecklistLines(audit), '',
     '## Limites honestos',
-    'Este laudo comprova integridade dos arquivos listados (hash confere = bytes iguais) e registra o método. Não comprova que a tradução está certa — isso é conferência humana do texto — e não é certidão de Tradutor Público e Intérprete Comercial (TPIC): fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021), que este site não promete. Validação pública do hash: página validar.html deste site, cálculo local, sem enviar arquivo.'].join('\n') + '\n';
+    'Este laudo comprova integridade dos arquivos listados (hash confere = bytes iguais) e registra o método. ' + SWORN_DISCLAIMER + ' Validação pública do hash: página validar.html deste site, cálculo local, sem enviar arquivo.'].join('\n') + '\n';
 }
 // ISO 639-3 + pivotamento: catálogo embutido tem 386; as ~7.000
 // línguas do ISO 639-3 entram pelo código/nome livre (lista inteira
@@ -870,7 +870,7 @@ export function entityIssues(source = '', translation = '') {
     issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, 0x na tradução).`);
   return issues;
 }
-// 1.1.94 ticket #24: parte longa idêntica ao original (ou com
+// 1.1.95 ticket #24: parte longa idêntica ao original (ou com
 // parágrafos longos copiados) NÃO é tradução — fora do juramentado
 // também. Antes só juramentado acusava: cópia em inglês era aceita,
 // guardada no checkpoint e todo Retomar voltava "Pronto!" em
@@ -895,6 +895,88 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
     return [`Trecho longo sem traduzir: ${Math.round(copied / src.length * 100)}% da parte idêntico ao original.`];
   return [];
 }
+
+// FIM-PROVA (1.1.95): disclaimer juramentado EXATO, fonte única —
+// laudo, ajuda e prova de uma página usam este texto, sem variante.
+export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site não é Tradutor Público e Intérprete Comercial (TPIC) e não promete fé pública: fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021). A conferência automática local (números, negações, glossário, nomes) aponta suspeitas; não prova que a tradução está certa — a prova é a conferência humana com o original ao lado.';
+
+// Negação: contagem local determinística. Original nega e tradução
+// não nega nenhuma vez = suspeita forte de inversão de sentido.
+// Conjuntos por língua conhecida; língua fora da lista não acusa.
+const NEGATION_RE = /\b(not|never|none|nothing|nobody|nowhere|without|cannot|can't|won't|don't|doesn't|didn't|isn't|aren't|wasn't|weren't|não|nunca|jamais|jamás|nenhum|nenhuma|ninguém|ningún|ninguna|nadie|tampouco|tampoco|sem|sin|no|nem|nada)\b/gi;
+export function negationIssues(source = '', translation = '') {
+  const clean = s => String(s || '').replace(/<!--[^>]*-->/g, ' ');
+  const count = s => (clean(s).match(NEGATION_RE) || []).length;
+  // "sem" em português e "no" em inglês/espanhol inflam a contagem;
+  // por isso só acusa o caso gritante: original nega, tradução zero.
+  const src = count(source), dst = count(translation);
+  if (src >= 1 && dst === 0)
+    return [`Negação do original pode ter sumido: ${src} marca(s) de negação no original, 0 na tradução — conferir sentido.`];
+  return [];
+}
+
+// Nomes próprios e siglas: sequência capitalizada (2+ palavras),
+// CamelCase ou sigla em caixa alta no original tem que aparecer na
+// tradução (acento ignorado). Termo de glossário fica fora: ele tem
+// tradução obrigatória própria, conferida à parte.
+export function properNameIssues(source = '', translation = '', glossary = []) {
+  const clean = s => String(s || '').replace(/<!--[^>]*-->/g, ' ');
+  const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const dst = fold(clean(translation));
+  const terms = new Set(normalizeGlossary(glossary).map(x => fold(x.original)));
+  const found = new Map();
+  const src = clean(source);
+  for (const m of src.matchAll(/\b(?:[A-ZÀ-ÖØ-Þ][\wÀ-ÿ'’-]+)(?:\s+(?:de|da|do|das|dos|of|the|von|van)\s+|\s+)(?:[A-ZÀ-ÖØ-Þ][\wÀ-ÿ'’-]+)(?:\s+[A-ZÀ-ÖØ-Þ][\wÀ-ÿ'’-]+)*/g))
+    found.set(m[0], (found.get(m[0]) || 0) + 1);
+  for (const m of src.matchAll(/\b[A-Z]{2,}(?:[-/][A-Z0-9]+)?\b/g))
+    if (!/^(II|III|IV|VI|VII|VIII|IX|XI|XII)$/.test(m[0])) found.set(m[0], (found.get(m[0]) || 0) + 1);
+  for (const m of src.matchAll(/\b[a-z]+[A-Z][A-Za-z]*\b/g))
+    found.set(m[0], (found.get(m[0]) || 0) + 1);
+  const issues = [];
+  for (const rawName of found.keys()) {
+    const name = rawName.replace(/^(The|A|An|O|A|Os|As|Um|Uma)\s+/, '');
+    if (terms.has(fold(name)) || [...terms].some(term => fold(name).endsWith(' ' + term))) continue;
+    if (!dst.includes(fold(name)))
+      issues.push(`Nome próprio/sigla do original sumiu: ${name} — conferir.`);
+  }
+  return issues;
+}
+
+// Prova de UMA página: critério fechado e conferível localmente.
+// Passar aqui não aprova juramentada (ver SWORN_DISCLAIMER); reprovar
+// aqui reprova a página até corrigir/conferir.
+export const ONE_PAGE_PROOF_CRITERIA = [
+  { id: 'marcador', pt: 'Marcador da página presente' },
+  { id: 'numeros', pt: 'Números, dados e datas do original presentes (contagem por ocorrência)' },
+  { id: 'negacoes', pt: 'Negação do original não sumiu' },
+  { id: 'glossario', pt: 'Termos do glossário usados, sem variante proibida' },
+  { id: 'nomes', pt: 'Nomes próprios e siglas preservados' },
+  { id: 'traduzido', pt: 'Texto traduzido de verdade (sem cópia longa nem resíduo)' },
+  { id: 'estrutura', pt: 'Estrutura preservada (títulos/listas/tabelas)' },
+  { id: 'disclaimer', pt: 'Disclaimer juramentado exato presente no laudo' },
+  { id: 'humano', pt: 'Checklist do auditor humano completo (conferência com original ao lado)' },
+];
+export function proofCheckOnePage({ source = '', translation = '',
+  glossary = [], targetLanguage = '', page = 1, disclaimer = '',
+  auditorComplete = false } = {}) {
+  const qa = qaTranslation({ start: page, end: page, source, translation },
+    glossary, { sworn: true, targetLanguage });
+  const has = re => qa.issues.some(i => re.test(i));
+  const checks = [
+    { id: 'marcador', ok: !has(/Falta marcador/) },
+    { id: 'numeros', ok: !has(/Número\/dado/) },
+    { id: 'negacoes', ok: !has(/Negação/) },
+    { id: 'glossario', ok: !has(/Termo|variante rejeitada/) },
+    { id: 'nomes', ok: !has(/Nome próprio/) },
+    { id: 'traduzido', ok: !has(/idêntico ao original|sem traduzir|resíduo|curta demais/) },
+    { id: 'estrutura', ok: !has(/Estrutura:|células da tabela/) },
+    { id: 'disclaimer', ok: String(disclaimer).includes(SWORN_DISCLAIMER) },
+    { id: 'humano', ok: !!auditorComplete },
+  ].map(c => ({ ...c, pt: ONE_PAGE_PROOF_CRITERIA.find(x => x.id === c.id).pt }));
+  return { ok: checks.every(c => c.ok), checks, issues: qa.issues,
+    disclaimer: SWORN_DISCLAIMER };
+}
+
 export function qaTranslation(part, glossary = [], options = {}) {
   const targetLanguage = (typeof options === 'string' ? options : options.targetLanguage) || part.targetLanguage || part.target || '';
   const terms = normalizeGlossary(glossary);
@@ -933,7 +1015,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
         : `Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
-  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation));
+  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation), ...negationIssues(source, translation), ...properNameIssues(source, translation, terms));
   if (typeof options === 'object' && options.sworn) {
     // Juramentada: o que o QA comum não pegava — nota malformada,
     // [sic] inventado, carimbo que some, omissão/acréscimo grosseiro
@@ -1345,7 +1427,7 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
   const raceAbort = promise => !signal ? promise : Promise.race([promise,
     new Promise((_, reject) => { if (signal.aborted) reject(abortErr());
       else signal.addEventListener('abort', () => reject(abortErr()), { once: true }); })]);
-  // 1.1.94 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
+  // 1.1.95 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
   // o baixar depois do Pronto. A 1.1.89 pôs timeout em getPage/arte,
   // mas abrir o PDF, getTextContent e getOperatorList seguiam sem
   // teto, e o progresso só andava na ordem das páginas (página lenta
@@ -2747,7 +2829,7 @@ export async function verifyFixLoop(project, options = {}) {
     // proibido/obrigatório, tradução curta, número perdido. Fuzzy,
     // resíduo e concordância já passaram pela correção local grátis
     // (rodada 0) e ficam no relatório — não chamam a IA de novo.
-    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Estrutura:|Número\/dado do original|Números do original|\[sic\]|N\. do T\.|Marca do documento|juramentada|idêntico ao original|sem traduzir|resíduo em inglês|LaTeX|células da tabela|Carimbo\/selo/.test(i));
+    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Estrutura:|Número\/dado do original|Números do original|\[sic\]|N\. do T\.|Marca do documento|juramentada|idêntico ao original|sem traduzir|resíduo em inglês|Negação do original|Nome próprio\/sigla|LaTeX|células da tabela|Carimbo\/selo/.test(i));
     const toFix = failing.filter(serious);
     if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
     let improved = 0, abortErr = null, fixCursor = 0;
@@ -2865,7 +2947,7 @@ export async function automateTranslation(project, options = {}) {
   const parts = project.parts || [];
   const results = new Array(parts.length);
   const skippedNonAi = nonAiParts(parts);
-  // 1.1.94 ticket #24: checkpoint envenenado (cópia do original
+  // 1.1.95 ticket #24: checkpoint envenenado (cópia do original
   // guardada como pronta) não pula a IA — limpa e traduz de verdade.
   if (!options.retranslate) parts.forEach((part, index) => {
     if (part.translation && !skippedNonAi.has(index)
@@ -3106,7 +3188,7 @@ export async function automateTranslation(project, options = {}) {
     throw error;
   }
   const loop = await verifyFixLoop(project, options);
-  // 1.1.94 ticket #24: nunca declarar Pronto com parte longa ainda
+  // 1.1.95 ticket #24: nunca declarar Pronto com parte longa ainda
   // idêntica ao original — erro honesto, Retomar/trocar de IA.
   const stillRaw = parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
     !skippedNonAi.has(i) && untranslatedIssues(part.source, part.translation,
