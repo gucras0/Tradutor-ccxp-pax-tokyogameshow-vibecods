@@ -1,3 +1,8 @@
+## Versão 1.1.120 (10/12/2026) — PDF branco: verificação do montado + remontagem simples
+- [x] **1.1.120:** verificação pós-render contra as partes (`placedChars`), remontagem simples A4/fonte padrão se <40% colocado, erro honesto se ainda branco, topo saneado ≤72pt/12%, `pdfPlaced`/`pdfBytes` no log/ticket. Teste extrai o texto dos bytes do PDF gerado.
+- [x] **1.1.120 (créditos + pacote):** DeepSeek na linha principal de crédito (site/docs/madeBy 37 línguas/agradecimentos), PDF sem crédito; pacote de código numerado em 16 partes coláveis p/ IA sem acesso ao GitHub corrigir/conferir PDF branco/ordem sem inventar arquivo/linha.
+- [ ] Campo Android: reteste v1.1.120 — gerar PDF sem retraduzir, página 1 igual ao original (capa vazia se for do livro), texto visível/selecionável, arquivo com v1.1.120 no nome. Não validado sem reteste.
+
 ## Versão 1.1.119 (10/12/2026) — ticket #43: prova do livro todo + ticket sem corte da prova
 - [x] **1.1.119 (patch externo revisado/adaptado):** `pageSelfMatch` compara cada página traduzida com o original da mesma página (licença repetida empata, vale a própria); `ownScore/selfMatch` no log/ticket guardado; tela não diz "ordem confere" sem comparar; linhas da prova sobrevivem aos cortes do ticket. Front-matter p.1 + casa com o fim não é, sozinho, ordem quebrada.
 - [ ] Campo Android: reteste v1.1.119 — gerar PDF sem retraduzir, ler prova (selfMatch/ownScore/frontMatter/pdfPath), arquivo com v1.1.119 no nome. Não validado sem reteste.
