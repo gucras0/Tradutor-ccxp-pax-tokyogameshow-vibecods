@@ -7,14 +7,14 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.75';
-import { bytesToBase64 } from './zip.js?v=1.1.75';
-import { assertEgressUrl } from './qualidade.js?v=1.1.75';
+import { loadPdfLib } from './cdn.js?v=1.1.76';
+import { bytesToBase64 } from './zip.js?v=1.1.76';
+import { assertEgressUrl } from './qualidade.js?v=1.1.76';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 export const IA_LABS_CHUNK = { 'document-ai': 15, gemini: 10 };
 export const IA_LABS_MAX_CHUNK_BYTES = { 'document-ai': 40 * 1048576, gemini: 15 * 1048576 };
-// 1.1.75: blocos em paralelo limitado (conselho conferido: 3-5;
+// 1.1.76: blocos em paralelo limitado (conselho conferido: 3-5;
 // teto 3 protege RPM/memória no Android). Chamadas já confirmadas
 // e com teto na estimativa — paralelizar não aumenta gasto total,
 // só sobrepõe espera de rede. Ordem das páginas é preservada.
@@ -55,7 +55,7 @@ export function planIaLabsDocument({ mode = 'off', pages = 0, bytes = 0,
   const tokens = { low: total * 300, high: total * 2500,
     basisPt: 'faixa larga de planejamento (300–2.500 tokens/página, entrada+saída); token é um pedaço de palavra e o provedor cobra pelo que entra e pelo que sai; o real depende da página e só o provedor confirma depois',
     basisEn: 'wide planning range (300–2,500 tokens/page, input+output); a token is a piece of a word and the provider charges for input and output; actual depends on the page and only the provider confirms it after' };
-  // 1.1.75 (Qwen FIM-CURTO): dinheiro só com preço informado pela
+  // 1.1.76 (Qwen FIM-CURTO): dinheiro só com preço informado pela
   // pessoa. Sem preço dela: contagem, sem número inventado.
   const price = Number(userPrice);
   const hasPrice = userPrice !== null && userPrice !== '' && Number.isFinite(price) && price >= 0;
@@ -301,7 +301,7 @@ export function mountIaLabsDocuments(adv, { isEn = () => false, isMission = () =
   cfg.type = 'password'; cfg.id = 'docai-cfg'; cfg.autocomplete = 'off';
   cfg.placeholder = 'docai:PROJETO/LOCAL/PROCESSOR:TOKEN ou gemini:SUA_CHAVE';
   cfg.setAttribute('aria-label', 'IA Labs: docai:PROJETO/LOCAL/PROCESSOR:TOKEN ou gemini:SUA_CHAVE');
-  // 1.1.75: limites da pessoa + preço dela (opcional) + restrito
+  // 1.1.76: limites da pessoa + preço dela (opcional) + restrito
   // visível e bloqueado, nunca escondido (Qwen FIM-CURTO).
   const mkNum = (id, min, max, val, ph) => { const i = document.createElement('input');
     i.type = 'number'; i.id = id; i.min = String(min); if (max) i.max = String(max);

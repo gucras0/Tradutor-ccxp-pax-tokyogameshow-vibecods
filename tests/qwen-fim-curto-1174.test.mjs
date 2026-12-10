@@ -1,4 +1,4 @@
-// 1.1.75: Qwen FIM-CURTO conferida contra 1.1.73. Já existia:
+// 1.1.76: Qwen FIM-CURTO conferida contra 1.1.73. Já existia:
 // estimativa/contagem, confirmação, cancelar sem enviar, gate
 // restrito, cache por bloco, paralelo 3, ordem, fallback local.
 // Lacunas: preço só da pessoa, limites da pessoa, Parar honesto
@@ -95,4 +95,4 @@ const labs = readFileSync('assets/ia-labs-documentos.js', 'utf8');
 assert.match(labs, /sel\.disabled = blocked/);
 assert.match(labs, /fica visível e desativada/);
 assert.doesNotMatch(labs, /US\$ 1,50|1\.50\/1,000/);
-console.log('qwen-fim-curto 1.1.75 ok');
+console.log('qwen-fim-curto 1.1.76 ok');

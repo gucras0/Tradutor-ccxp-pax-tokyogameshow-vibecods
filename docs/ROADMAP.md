@@ -1,3 +1,6 @@
+## Versão 1.1.76 (09/12/2026) — Ticket #15: relato honesto
+- [x] **1.1.76:** ticket #15 — extração já era cache (869ms/287 págs); súmula só da sessão atual (era 23362s), parte guardada conta como pronta (era 0 com 44/75), etapa restaurada rotulada “Guardado (não está rodando)”. / Ticket #15 honest-report fix; Android retest pending.
+
 ## Versão 1.1.75 (09/12/2026) — Auditoria Frankenstein
 - [x] **1.1.75:** todo o GitHub inventariado (4 repos; notícia parada, repo antigo vazio), backup SHA-256, Sala labs48 + Tradutor recompilados limpos, piadinha/ISO 7000/unicode oculto caçados com arquivo:linha, prova separada em `docs/auditoria-frankenstein.md`. / Full-GitHub Frankenstein audit, proof split, Android/real-key still pending.
 

@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.75';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.75';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.75';
-import { exportDocument } from './exportar.js?v=1.1.75';
-import { splitChapters } from './audiolivro.js?v=1.1.75';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.75';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.76';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.76';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.76';
+import { exportDocument } from './exportar.js?v=1.1.76';
+import { splitChapters } from './audiolivro.js?v=1.1.76';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.76';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.75';
-import { srdSearchLinks } from './srd.js?v=1.1.75';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.75';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.76';
+import { srdSearchLinks } from './srd.js?v=1.1.76';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.76';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1087,7 +1087,7 @@ export async function extractPdfDocument(input, { textOnly = false, deferArt = f
     const scannedPages = collectPages ? scannedPageNumbers(pages, null) : [];
     return { pages, pageSizes, layoutPages, warnings, scannedPages, timings };
   }
-  if (deferArt) { // 1.1.75 ticket #14: livro principal a ~9s/pág. e 0%.
+  if (deferArt) { // 1.1.76 ticket #14: livro principal a ~9s/pág. e 0%.
     // Traduzir precisa de texto+layout, não de arte/fonte/operadores:
     // isso só entra no baixar PDF (extractPdfArt), como o PDF já era
     // preguiçoso desde 1.1.60. 4 páginas em paralelo, ordem preservada.
@@ -1288,7 +1288,7 @@ export async function extractPdfDocumentAi(input, { config, onProgress, signal,
 }
 
 
-// 1.1.75 ticket #14: segunda passada, só no baixar PDF. Recolhe
+// 1.1.76 ticket #14: segunda passada, só no baixar PDF. Recolhe
 // arte/fontes/caixas/cores e funde no layout já lido, em ordem de
 // página (orçamento de arte aplicado na ordem, não na chegada).
 export async function extractPdfArt(input, { layoutPages = [], onProgress, signal,

@@ -267,6 +267,7 @@ export function createWakeLockGuard({ wakeLock = null, log = () => {},
 // Etapa/detalhe vindos do motor (pt) traduzidos na exibição: varredura
 // das linhas conhecidas p/ UI em inglês nunca mostrar português.
 const STAGE_EN = [
+  [/^Guardado \(não está rodando\): /, 'Saved (not running): '], // 1.1.76 ticket #15
   [/^Traduzindo…$/, 'Translating…'], [/^Traduzindo texto…$/, 'Translating text…'],
   [/^Traduzindo legendas…$/, 'Translating subtitles…'], [/^Traduzindo balões…$/, 'Translating speech balloons…'],
   [/^Extraindo o texto do livro…$/, 'Extracting the book text…'],
@@ -288,6 +289,8 @@ const STAGE_EN = [
 ];
 export function stageLabel(lang, stage = '') {
   if (termLang(lang) === 'pt') return stage;
+  const saved = stage.match(/^Guardado \(não está rodando\): (.*)$/s);
+  if (saved) return 'Saved (not running): ' + stageLabel(lang, saved[1]);
   for (const [re, en] of STAGE_EN) if (re.test(stage)) return stage.replace(re, en);
   return stage;
 }
