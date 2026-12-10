@@ -96,8 +96,13 @@ self.addEventListener('fetch', e => {
     // URL exata primeiro (?v= atual); ignoreSearch só como reserva
     // offline — senão, com duas versões no cache, a busca devolve a
     // primeira que achar, que pode ser a velha.
-    const cached = (await caches.match(e.request)) || (await caches.match(e.request, { ignoreSearch: true }));
-    const network = fetch(e.request).then(res => {
+    const versioned = u.searchParams.has('v');
+    // Pedido versionado (?v=N) NUNCA casa cache de outra versão
+    // via ignoreSearch — era a rota do ticket #31: SW velho servia
+    // api/basico antigos na corrida e o PDF saía em inglês.
+    const cached = (await caches.match(e.request)) ||
+      (versioned ? null : await caches.match(e.request, { ignoreSearch: true }));
+    const network = fetch(e.request, versioned ? { cache: 'no-store' } : undefined).then(res => {
       if (res.ok && res.status === 200) {
         const c = res.clone();
         e.waitUntil?.(caches.open(CACHE).then(x => x.put(e.request, c)).catch(() => {}));
@@ -117,8 +122,8 @@ self.addEventListener('fetch', e => {
     // Ticket #26: navegação com ?v= explícito é pedido de versão
     // nova — nunca serve o cache velho pela corrida dos 3,5s; rede
     // manda, cache só se a rede falhar de verdade.
-    if (e.request.mode === 'navigate' && u.searchParams.has('v')) {
-      try { return await network; } catch { return cached; }
+    if (versioned) { // navegação OU módulo versionado: rede manda
+      try { return await network; } catch { return cached || Response.error(); }
     }
     e.waitUntil?.(network.catch(() => {}));
     return Promise.race([network.catch(() => cached),
