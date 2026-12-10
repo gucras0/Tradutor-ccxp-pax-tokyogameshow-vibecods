@@ -1448,7 +1448,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     pdfPages[entry.outputIndex] = pdfPage;
     try {
       pdfPage.node.set(PDFName.of('MediaBox'), pdf.context.obj(geo.mediaBox));
-      // 1.1.123: CropBox explícito = área visível no visualizador
+      // 1.1.124: CropBox explícito = área visível no visualizador
       // (ISO 32000); sem ele, o padrão é a MediaBox, mas declarar
       // tira a dúvida e a guarda abaixo mede contra o trim visível.
       pdfPage.node.set(PDFName.of('CropBox'), pdf.context.obj(geo.mediaBox));
@@ -1457,7 +1457,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     } catch { /* caixa é p/ gráfica; não derruba a página */ }
     const ox = geo.offset, oy = geo.offset; // trim dentro da folha física
     const X = x => x + ox, Y = yTop => oy + page.height - yTop;
-    // 1.1.123 limites visíveis: drawText fora do trim (CropBox da
+    // 1.1.124 limites visíveis: drawText fora do trim (CropBox da
     // página do livro) é cortado pelo visualizador — contava como
     // desenhado e o PDF saía branco com guarda verde. Só o que cai
     // dentro da caixa visível conta p/ renderedChars; o resto vai

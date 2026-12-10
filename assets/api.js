@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.123';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.123';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.123';
-import { exportDocument } from './exportar.js?v=1.1.123';
-import { splitChapters } from './audiolivro.js?v=1.1.123';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.123';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.124';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.124';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.124';
+import { exportDocument } from './exportar.js?v=1.1.124';
+import { splitChapters } from './audiolivro.js?v=1.1.124';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.124';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.123';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.123';
-import { srdSearchLinks } from './srd.js?v=1.1.123';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.123';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.124';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.124';
+import { srdSearchLinks } from './srd.js?v=1.1.124';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.124';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1861,22 +1861,58 @@ export function scannedPageNumbers(pages = [], layoutPages = null) {
   });
   return found;
 }
+// 1.1.124 (pedido do Gustavo: "selecionar todo o texto com
+// reconhecimento", página inteira): página escaneada não é só a
+// vazia (<20). Camada de texto PARCIAL — cabeçalho/licença extraível
+// e o corpo só na imagem — escapava do OCR e só parte traduzia.
+// Candidata a reler a página inteira: vazia, ou curta (<900) com
+// itens ocupando fração pequena da folha num livro escaneado/esparso.
+// Quem funde é mergeOcrPages: só troca a camada parcial se o OCR da
+// página inteira trouxer bem mais texto; título curto legítimo fica.
+export function wholePageOcrPageNumbers(pages = [], layoutPages = null) {
+  const chars = (pages || []).map(t => String(t || '').trim().length);
+  const scanned = scannedPageNumbers(pages, layoutPages);
+  const found = new Set(scanned);
+  const scannedShare = chars.length ? scanned.length / chars.length : 0;
+  const sorted = [...chars].sort((a, b) => a - b);
+  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+  const sparseBook = chars.length >= 10 && median < 900;
+  chars.forEach((n, i) => {
+    if (n < 20 || n >= 900) return;
+    const lp = layoutPages?.[i], items = lp?.items || [];
+    let partial = false;
+    if (items.length && lp.width && lp.height) {
+      const minX = Math.min(...items.map(x => x.x || 0));
+      const maxX = Math.max(...items.map(x => (x.x || 0) + (x.width || 0)));
+      const minY = Math.min(...items.map(x => x.y || 0));
+      const maxY = Math.max(...items.map(x => (x.y || 0) + (x.height || x.fontSize || 0)));
+      partial = (maxY - minY) < lp.height * 0.5 || (maxX - minX) < lp.width * 0.45;
+    }
+    if ((partial && (scannedShare >= 0.1 || sparseBook)) ||
+        (scannedShare >= 0.3 && n < 400)) found.add(i + 1);
+  });
+  return [...found].sort((a, b) => a - b);
+}
 export const ocrPageMarker = page =>
   `<!-- OCR página ${page}: texto reconhecido da imagem escaneada, conferir -->`;
-// Funde o OCR nas páginas: só preenche página quase sem texto, nunca
-// sobrescreve texto extraível, e o texto reconhecido entra marcado
-// para revisão. OCR vazio/erro não inventa nada: página fica como
-// estava e entra na lista de falhas para conferir.
+// Funde o OCR nas páginas: preenche página quase sem texto e, desde
+// 1.1.124, troca camada PARCIAL só quando o OCR da página inteira
+// traz bem mais texto (>1,5x + 200 caracteres) — camada boa nunca é
+// sobrescrita por OCR menor. Texto reconhecido entra marcado para
+// revisão. OCR vazio/erro não inventa nada: página fica como estava
+// e entra na lista de falhas para conferir.
 export function mergeOcrPages(pages = [], results = []) {
   const out = [...(pages || [])], ocrPages = [], failed = [];
   for (const result of results || []) {
     const page = Number(result?.page);
     if (!Number.isInteger(page) || page < 1 || page > out.length) continue;
     const text = String(result?.text || '').trim();
-    if (String(out[page - 1] || '').trim().length >= 20) continue;
-    if (!text) { failed.push(page); continue; }
+    const existing = String(out[page - 1] || '').trim().length;
+    if (!text) { if (existing < 20) failed.push(page); continue; }
+    if (existing >= 20 && text.length <= existing * 1.5 + 200) continue;
     out[page - 1] = `${ocrPageMarker(page)}\n${text}`;
-    ocrPages.push({ page, confidence: result.confidence ?? null, chars: text.length });
+    ocrPages.push({ page, confidence: result.confidence ?? null, chars: text.length,
+      ...(existing >= 20 ? { replacedPartial: existing } : {}) });
   }
   return { pages: out, ocrPages, failed };
 }
@@ -3522,7 +3558,7 @@ export const CREDIT_FOOTER = '';
 // exportBookFormats em vez de montar o livro inteiro de novo.
 // Sem ele, comportamento de sempre: monta aqui. Retrocompatível.
 export async function exportPdfBook(project = {}, options = {}) {
-  // 1.1.123 hidratação do guardado: checkpoint pode ter a tradução
+  // 1.1.124 hidratação do guardado: checkpoint pode ter a tradução
   // pronta e o projeto em memória só a parte da sessão (Retomar/
   // reabrir). Antes de montar qualquer documento, o guardado entra
   // nas partes pelo applyPreTranslations (marcador/faixa manda,
@@ -4061,6 +4097,7 @@ const methods = {
   uniformizeProject: ({ project }) => ({ project, ...uniformizeProject(project) }),
   diagnosePages: ({ pages }) => diagnosePages(pages),
   scannedPageNumbers: ({ pages, layoutPages }) => scannedPageNumbers(pages, layoutPages),
+  wholePageOcrPageNumbers: ({ pages, layoutPages }) => wholePageOcrPageNumbers(pages, layoutPages),
   mergeOcrPages: ({ pages, results }) => mergeOcrPages(pages, results),
   alignmentRecord: ({ project }) => alignmentRecord(project),
   provenanceReport: ({ project }) => provenanceReport(project),
@@ -4101,7 +4138,7 @@ if (typeof window !== 'undefined') {
     exportMarkdown, exportReport, extractPdfPages, handleApiMessage,
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
-    englishResidueIssues, untranslatedIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
+    englishResidueIssues, untranslatedIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, wholePageOcrPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
     provenanceReport, fullAudit, exportProject, importProject, automateProject, applyPreTranslations, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, extractPdfArt, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, orderProof, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }

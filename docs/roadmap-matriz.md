@@ -1,12 +1,13 @@
-# Matriz do roadmap — implementável × humano (1.1.123)
+# Matriz do roadmap — implementável × humano (1.1.124)
 
 Percentual antigo (~53%) era estimativa. Esta matriz separa fato de
 bloqueio; percentual medido só com peso/critério aprovados pelo autor.
 
 | Item | Estado | Evidência / bloqueio |
 |---|---|---|
+| Reconhecimento da página inteira (parcial + Gemini alto) | feito 1.1.124 | teste pagina-inteira-reconhecimento-11124; reteste Android pendente |
 | Prova da ordem visível + números no ticket | feito 1.1.115 | teste ticket40; reteste Android pendente |
-| PDF visível (CropBox/trim) + guardado na geração + A4 puro | feito 1.1.123 | teste campo-pdf-visivel-guardado-a4-11123; reteste Android pendente |
+| PDF visível (CropBox/trim) + guardado na geração + A4 puro | feito 1.1.124 | teste campo-pdf-visivel-guardado-a4-11123; reteste Android pendente |
 | QA correção parcial de termo | feito 1.1.63 | teste campo-1163 |
 | Laudo MQM categoria/severidade, sem score | feito 1.1.63 | teste campo-1163 |
 | Checklist auditor registrado + portão de download | feito 1.1.63 | teste campo-1163; reteste Android pendente |

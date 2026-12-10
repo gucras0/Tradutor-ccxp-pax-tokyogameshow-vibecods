@@ -1,12 +1,14 @@
 // Estatísticas agregadas e anônimas. Só contadores: nenhum IP, nome,
 // fingerprint, conteúdo, chave ou localização precisa é aceito ou guardado.
-import { pruneCounters } from './privacidade.js?v=1.1.123';
+import { pruneCounters } from './privacidade.js?v=1.1.124';
 export const STAT_EVENTS = ['visita', 'tipo', 'comecou', 'terminou', 'exportou', 'erro', 'audiolivro', 'mp3', 'api'];
 const TIPOS = ['livro', 'manga', 'comic', 'legenda', 'aprender'];
 const FORMATOS = ['pdf', 'docx', 'epub', 'mobi', 'html', 'markdown', 'txt', 'cbz', 'srt', 'vtt', 'ass', 'mp3'];
 const ETAPAS = ['inicio', 'leitura', 'glossario', 'traducao', 'ocr', 'diagramacao', 'exportacao', 'audiolivro', 'outra'];
 const ROTAS = ['info','glossary-parse','projects','prompts','qa','export-markdown','export-report','glossary-audit','glossary-resolve','uniformize','diagnose','audit','provenance','alignment','automate'];
 const APARELHOS = ['celular', 'tablet', 'computador'];
+// Contador de visitas por site (mesmo Worker, contadores separados).
+export const STAT_SITES = ['tradutor', 'sala', 'carrodogolpe', 'fix-my-code'];
 const clean = (v, list) => list.includes(v) ? v : null;
 // Língua livre vira slug curto e limitado; nunca texto arbitrário longo.
 // Língua é nome de língua, não texto livre: sem dígito, sem @, curto.
@@ -29,6 +31,7 @@ export function sanitizeStatEvent(body = {}, country = null, now = new Date()) {
   const etapa = clean(body.etapa, ETAPAS); if (etapa) out.etapa = etapa;
   const aparelho = event === 'visita' ? clean(body.aparelho, APARELHOS) : null; if (aparelho) out.aparelho = aparelho; // aparelho só conta na visita; nos outros eventos nem viaja
   const rota = clean(body.rota, ROTAS); if (rota) out.rota = rota;
+  const site = clean(body.site, STAT_SITES); if (site) out.site = site;
   const origem = lang(body.origem); if (origem) out.origem = origem;
   const destino = lang(body.destino); if (destino) out.destino = destino;
   if (/^[A-Z]{2}$/.test(country || '') && country !== 'XX' && country !== 'T1') out.pais = country;
@@ -38,7 +41,11 @@ export function sanitizeStatEvent(body = {}, country = null, now = new Date()) {
 // Chaves de contador derivadas do evento já saneado.
 export function statCounterKeys(ev, date = new Date()) {
   const dia = ev.dia || date.toISOString().slice(0, 10); // dia do evento, não do envio em lote
+  // Visita de outro site conta só no contador dele: não polui o funil do Tradutor.
+  if (ev.site && ev.site !== 'tradutor')
+    return ev.event === 'visita' ? [`site:${ev.site}:visita`, `site:${ev.site}:dia:${dia}`] : [];
   const keys = [`ev:${ev.event}`, `dia:${dia}:${ev.event}`];
+  if (ev.site === 'tradutor' && ev.event === 'visita') keys.push('site:tradutor:visita', `site:tradutor:dia:${dia}`);
   if (ev.tipo) keys.push(`tipo:${ev.tipo}:${ev.event}`);
   if (ev.event === 'comecou' && ev.origem && ev.destino) keys.push(`par:${ev.origem}>${ev.destino}`);
   if (ev.formato) keys.push(`formato:${ev.formato}`);
@@ -53,7 +60,7 @@ export function statCounterKeys(ev, date = new Date()) {
 // contadores vivem num documento JSON único. Um lote de eventos =
 // 1 get + 1 put, em vez de get+put por chave de contador.
 export const COUNTERS_KEY = 'stats:counters:v1';
-const LEGACY_PREFIXES = ['ev:', 'dia:', 'tipo:', 'par:', 'formato:', 'erro:', 'aparelho:', 'pais:', 'api:'];
+const LEGACY_PREFIXES = ['ev:', 'dia:', 'tipo:', 'par:', 'formato:', 'erro:', 'aparelho:', 'pais:', 'api:', 'site:'];
 
 export function statDeltas(events, date = new Date()) {
   const deltas = {};
@@ -111,6 +118,16 @@ export function summarizeStats(counters = {}) {
     const m = k.match(/^tipo:([^:]+):(.+)$/);
     if (m) (tipos[m[1]] ??= {})[m[2]] = v;
   }
+  const porSite = {};
+  for (const site of STAT_SITES) {
+    const total = counters[`site:${site}:visita`] || 0;
+    const porDiaSite = {};
+    for (const [k, v] of Object.entries(counters)) {
+      const m = k.match(new RegExp(`^site:${site}:dia:(\\d{4}-\\d{2}-\\d{2})$`));
+      if (m) porDiaSite[m[1]] = v;
+    }
+    porSite[site] = { visitas: site === 'tradutor' ? Math.max(total, eventos.visita || 0) : total, porDia: porDiaSite };
+  }
   const comecou = eventos.comecou || 0, terminou = eventos.terminou || 0;
   const semanas = {};
   for (const [dia, evs] of Object.entries(dias)) {
@@ -137,7 +154,8 @@ export function summarizeStats(counters = {}) {
     formatos: { ...Object.fromEntries(FORMATOS.map(f => [f, 0])), ...pick(counters, 'formato:') },
     errosPorEtapa: { ...Object.fromEntries(ETAPAS.map(f => [f, 0])), ...pick(counters, 'erro:') },
     aparelhos: { ...Object.fromEntries(APARELHOS.map(f => [f, 0])), ...pick(counters, 'aparelho:') },
-    paises: pick(counters, 'pais:')
+    paises: pick(counters, 'pais:'),
+    porSite
   };
 }
 
@@ -175,7 +193,7 @@ export function statsPanelHtml(stats, lang = 'pt') {
 function paused(){return manual||document.hidden||failed}
 var blocked=false;function tryPlay(){if(paused())return;var pr=v.play();if(pr&&pr.catch)pr.catch(function(){blocked=true;paint()})}
 function paint(){var show=!failed;v.style.opacity=show?'1':'0';img.style.opacity=show?'0':'1';v.setAttribute('aria-pressed',String(manual));if(blocked&&!manual){btn.textContent='▶';btn.style.opacity='1'}if(paused())v.pause()}
-function load(){failed=false;blocked=false;v.poster=base+imgs[i]+'.svg';img.src=base+imgs[i]+'.svg';var vb='https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';v.replaceChildren(...[['webm','video/webm; codecs=vp9'],['mp4','video/mp4']].map(([ext,type])=>{const so=document.createElement('source');so.src=vb+imgs[i]+'.'+ext+'?v=1.1.123';so.type=type;return so}));v.load();tryPlay();paint()}
+function load(){failed=false;blocked=false;v.poster=base+imgs[i]+'.svg';img.src=base+imgs[i]+'.svg';var vb='https://tradutor-livros-rpg-api.guca0.workers.dev/videos/';v.replaceChildren(...[['webm','video/webm; codecs=vp9'],['mp4','video/mp4']].map(([ext,type])=>{const so=document.createElement('source');so.src=vb+imgs[i]+'.'+ext+'?v=1.1.124';so.type=type;return so}));v.load();tryPlay();paint()}
 function schedule(){clearTimeout(timer);paint();tryPlay();if(paused())return;started=Date.now();timer=setTimeout(function(){i=(i+1)%imgs.length;remaining=30000;load();schedule()},remaining)}
 function freeze(){if(timer&&started)remaining=Math.max(500,remaining-(Date.now()-started));clearTimeout(timer);timer=null;paint()}
 v.addEventListener('error',function(e){if(e.target===v||e.target===v.lastElementChild){failed=true;paint()}},true);v.addEventListener('playing',function(){blocked=false;failed=false;paint()});v.addEventListener('canplay',tryPlay);document.addEventListener('pointerdown',function(e){if(e.target===btn||e.target===v)return;if(blocked&&!manual){blocked=false;tryPlay()}});v.style.cursor='pointer';v.title='Toque para pausar ou retomar o filme';var iconTimer=null;function flash(s){btn.textContent=s;btn.style.opacity='1';clearTimeout(iconTimer);iconTimer=setTimeout(function(){if(!blocked)btn.style.opacity='0'},750)}v.setAttribute('role','button');v.setAttribute('tabindex','0');v.setAttribute('aria-label','Filme das cenas de Moema: toque para pausar ou retomar');v.addEventListener('click',function(){if(blocked&&!manual){blocked=false;flash('▶');schedule();return}manual=!manual;flash(manual?'⏸':'▶');manual?freeze():schedule()});
@@ -205,6 +223,7 @@ ${table('Erros por etapa', stats.errosPorEtapa)}
 ${table('Aparelhos', stats.aparelhos)}
 ${worldMapHtml(stats.paises)}
 ${table('Países (agregado)', stats.paises)}
+${table('Visitas por site', Object.fromEntries(Object.entries(stats.porSite || {}).map(([k, v]) => [k, v.visitas])))}
 ${table('API por rota', stats.api)}
 <p><a href="https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/">Tradutor de Livros RPG</a> · dados em JSON: <a href="/v1/stats">/v1/stats</a></p>
 </body></html>`;
@@ -225,7 +244,7 @@ export function statsSummaryText(stats, markdown = true) {
   sec('Por dia', stats.porDia); sec('Por semana', stats.porSemana); sec('Por tipo', stats.porTipo);
   sec('Pares de línguas', stats.paresDeLinguas); sec('Formatos', stats.formatos);
   sec('Erros por etapa', stats.errosPorEtapa); sec('Aparelhos', stats.aparelhos);
-  sec('Países (agregado)', stats.paises); sec('API por rota', stats.api);
+  sec('Países (agregado)', stats.paises); sec('Visitas por site', Object.fromEntries(Object.entries(stats.porSite || {}).map(([k, v]) => [k, v.visitas]))); sec('API por rota', stats.api);
   return lines.join('\n');
 }
 

@@ -53,6 +53,7 @@ step('CSP mínima do navegador', () => {
 const EGRESS_ALLOW=[
   ['app.js',/fetch\('funcionalidades\.html'\)/,'página local do próprio site'],
   ['app.js',/fetch\(STATS_URL/,'estatística agregada, sem texto do livro'],
+  ['app.js',/workers\.dev\/v1\/visitas/,'contador de visitas agregado, só leitura do total'],
   ['cdn.js',/fetch\(url\)/,'fonte Unicode pública, sem texto do livro'],
   ['idioma.js',/fetchFn=fetch/,'dicionário local do próprio site'],
   ['api.js',/fetchImpl = fetch/,'ponto único de saída, com assertEgressUrl'],
