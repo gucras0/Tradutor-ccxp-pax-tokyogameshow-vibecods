@@ -1,3 +1,8 @@
+## 1.1.84 — 10/12/2026
+
+- Análise conferida: âncora do prompt tem 901 caracteres (~226 tokens), abaixo do piso de cache implícito do Gemini — estimativa não conta mais desconto de cache que não bate; sem encher prompt pra caçar cache. IA Labs Gemini padrão vira gemini-3.5-flash-lite (antes 2.5-flash), OCR Gemini 3+ com mediaResolution LOW e thinkingLevel MINIMAL. Rodadas de correção padrão 1 (antes 2 na API direta; tela já era 1). Teste `tests/analise-cache-ialabs-1184.test.mjs`.
+- EN: 1.1.84 — prompt anchor below Gemini cache floor, estimate no longer assumes cache discount, no padding; IA Labs defaults to flash-lite with low media resolution; fix rounds default 1.
+
 ## 1.1.83 — 10/12/2026
 
 - Ticket #18: página ainda na 1.1.81 (cache) despachou as 75 partes de novo — 400 determinístico em todas + 429 martelado. Disjuntor: erro 400/401/403/404 para o despacho na primeira ocorrência (não manda o resto), mensagem manda recarregar pra versão nova e Retomar; 429 com chave única pausa despacho novo (mín. 15s, respeita Retry-After) em vez de martelar. Teste `tests/ticket18-disjuntor-1183.test.mjs`: 20 partes com 400 = 4 chamadas, não 20.

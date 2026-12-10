@@ -7,10 +7,10 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.83';
-import { bytesToBase64 } from './zip.js?v=1.1.83';
-import { assertEgressUrl } from './qualidade.js?v=1.1.83';
-import { geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.83';
+import { loadPdfLib } from './cdn.js?v=1.1.84';
+import { bytesToBase64 } from './zip.js?v=1.1.84';
+import { assertEgressUrl } from './qualidade.js?v=1.1.84';
+import { geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.84';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 export const IA_LABS_CHUNK = { 'document-ai': 15, gemini: 10 };
@@ -20,6 +20,8 @@ export const IA_LABS_MAX_CHUNK_BYTES = { 'document-ai': 40 * 1048576, gemini: 15
 // e com teto na estimativa — paralelizar não aumenta gasto total,
 // só sobrepõe espera de rede. Ordem das páginas é preservada.
 export const IA_LABS_PARALLEL = 3;
+// 1.1.84: padrão rápido igual ao tradutor (antes 2.5-flash).
+export const IA_LABS_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
 export function chunkRanges(total, size) {
   const n = Math.max(0, Math.floor(Number(total) || 0));
@@ -133,7 +135,9 @@ const GEMINI_OCR_PROMPT = (startPage, count) =>
   `e depois o texto da página na ordem de leitura. Trecho que não der para ler: escreva [ilegível]. ` +
   `Página sem texto: só o marcador e [ilegível]. Não acrescente comentário fora das páginas.`;
 
-export async function geminiOcrChunk({ apiKey, model = 'gemini-2.5-flash', chunkBytes,
+// Gemini 3+: mediaResolution LOW no OCR (menos token visual/página;
+// ilegível continua marcado, nunca inventado). 2.5 não recebe o campo.
+export async function geminiOcrChunk({ apiKey, model = IA_LABS_GEMINI_MODEL, chunkBytes,
   startPage = 1, count = 1, fetchImpl, signal, egressMeta = null } = {}) {
   if (!apiKey) throw new Error('IA Labs Gemini sem chave: cola gemini:SUA_CHAVE no Avançado ou usa a chave Gemini principal. Nada foi enviado.');
   if (typeof fetchImpl !== 'function') throw new Error('IA Labs Gemini sem fetch disponível. Nada foi enviado.');
@@ -144,7 +148,7 @@ export async function geminiOcrChunk({ apiKey, model = 'gemini-2.5-flash', chunk
     body: JSON.stringify({ contents: [{ parts: [
       { text: GEMINI_OCR_PROMPT(startPage, count) },
       { inlineData: { mimeType: 'application/pdf', data: bytesToBase64(chunkBytes) } }] }],
-      generationConfig: { ...(geminiIsV3Plus(model) ? {} : { temperature: 0 }), thinkingConfig: geminiThinkingConfig(model) } }) });
+      generationConfig: { ...(geminiIsV3Plus(model) ? { mediaResolution: 'MEDIA_RESOLUTION_LOW' } : { temperature: 0 }), thinkingConfig: geminiThinkingConfig(model) } }) });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw httpError(`IA Labs Gemini respondeu ${res.status} no bloco da página ${startPage} (chave, cota ou modelo?). Nada inventado; confere sua chave ou desliga e usa o local.`, res);
   const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';

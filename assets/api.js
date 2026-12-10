@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.83';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.83';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.83';
-import { exportDocument } from './exportar.js?v=1.1.83';
-import { splitChapters } from './audiolivro.js?v=1.1.83';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.83';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.84';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.84';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.84';
+import { exportDocument } from './exportar.js?v=1.1.84';
+import { splitChapters } from './audiolivro.js?v=1.1.84';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus } from './providers.js?v=1.1.84';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.83';
-import { srdSearchLinks } from './srd.js?v=1.1.83';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.83';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.84';
+import { srdSearchLinks } from './srd.js?v=1.1.84';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.84';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -2629,7 +2629,7 @@ export function estimateCallCost({ prompt = '', expectedOutputChars = null, prov
 // = partes com problema numa rodada; máximas = rodadas do teto. A
 // correção local (rodada 0) é grátis e não entra.
 export function estimateLoopCost(project = {}, options = {}) {
-  const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 2));
+  const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const failing = (project.parts || []).map((part, index) => ({ part, index,
     issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : [] }))
     .filter(item => item.issues.length);
@@ -2657,7 +2657,7 @@ export function estimateLoopCost(project = {}, options = {}) {
 }
 
 export async function verifyFixLoop(project, options = {}) {
-  const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 2));
+  const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const rounds = [];
   let aiCalls = 0;
   const auditParts = () => (project.parts || []).map((part, index) => ({
@@ -3333,12 +3333,15 @@ export function estimateBookTranslation(project = {}, options = {}) {
   let input = { min: 0, approx: 0, max: 0 }, output = { min: 0, approx: 0, max: 0 };
   let costMin = 0, costApprox = 0, costMax = 0, currency = 'USD', priceKnown = parts.length > 0;
   parts.forEach((part, i) => {
-    // Âncora estática repete em toda parte: da 2ª em diante ela é a
-    // parte que o cache de prompt da empresa pode reaproveitar.
+    // 1.1.84: âncora tem 901 caracteres (~226 tokens), abaixo do piso
+    // de cache implícito do Gemini (2.048/4.096 tokens) — estimativa
+    // NÃO conta desconto de cache. Encher prompt p/ bater piso seria
+    // gastar mais pra economizar menos: proibido. Cache real, se o
+    // provedor der, aparece no usage depois.
     const est = estimateCallCost({ prompt: buildPrompt(part, project.glossary || [], options),
       expectedOutputChars: String(part.source || '').length,
       provider: options.provider || '', model: options.model || '', prices: options.prices,
-      cachedInputChars: i ? PROMPT_ANCHOR.length : 0 });
+      cachedInputChars: 0 });
     for (const k of ['min', 'approx', 'max']) { input[k] += est.tokens.input[k]; output[k] += est.tokens.output[k]; }
     if (est.costRange) { costMin += est.costRange.min; costApprox += est.costRange.approx; costMax += est.costRange.max; currency = est.costRange.currency; }
     else priceKnown = false;
