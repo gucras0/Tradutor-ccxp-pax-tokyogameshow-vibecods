@@ -1,3 +1,7 @@
+## Versão 1.1.119 (10/12/2026) — ticket #43: prova do livro todo + ticket sem corte da prova
+- [x] **1.1.119 (patch externo revisado/adaptado):** `pageSelfMatch` compara cada página traduzida com o original da mesma página (licença repetida empata, vale a própria); `ownScore/selfMatch` no log/ticket guardado; tela não diz "ordem confere" sem comparar; linhas da prova sobrevivem aos cortes do ticket. Front-matter p.1 + casa com o fim não é, sozinho, ordem quebrada.
+- [ ] Campo Android: reteste v1.1.119 — gerar PDF sem retraduzir, ler prova (selfMatch/ownScore/frontMatter/pdfPath), arquivo com v1.1.119 no nome. Não validado sem reteste.
+
 ## Versão 1.1.118 (10/12/2026) — caminho do PDF na prova + ticket #42 (prova guardada, fluxo não colapsa capa)
 - [x] **1.1.117 (campo):** ticket #41 trouxe a prova (83p, 11/11) mas com p.1 vazia e números 0. Prova agora compara a primeira página traduzida com texto com o original da mesma página; capa vazia nos dois lados não reprova; vazio inicial só reprova se o original tinha texto; log leva firstPage/originalFirstChars.
 - [x] **1.1.118:** pdfPath (pagina|fluxo) na caixa/log da prova; ticket #42 (PDF v1.1.117 licença p.1, ticket sem prova após reabrir) — prova guardada no aparelho vai no ticket, fluxo não colapsa capa vazia (remontagem página por página antes do fluxo).

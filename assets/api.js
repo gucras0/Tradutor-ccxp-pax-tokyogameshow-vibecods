@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.118';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.118';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.118';
-import { exportDocument } from './exportar.js?v=1.1.118';
-import { splitChapters } from './audiolivro.js?v=1.1.118';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.118';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.119';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.119';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.119';
+import { exportDocument } from './exportar.js?v=1.1.119';
+import { splitChapters } from './audiolivro.js?v=1.1.119';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.119';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.118';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath } from './diagrama.js?v=1.1.118';
-import { srdSearchLinks } from './srd.js?v=1.1.118';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.118';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.119';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.119';
+import { srdSearchLinks } from './srd.js?v=1.1.119';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.119';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1176,7 +1176,7 @@ export function orderedParts(project = {}) {
       effectivePartRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
 }
-export { applyPreTranslations, orderProof, pdfPathReport, showPdfPath };
+export { applyPreTranslations, orderProof, pdfPathReport, showPdfPath, proofText };
 export function setTranslation(project, partIndex, translation, { origin = 'mt' } = {}) {
   const part = project.parts[partIndex];
   if (!part) throw new RangeError(`Parte inexistente: ${partIndex}`);

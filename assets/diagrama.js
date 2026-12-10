@@ -556,6 +556,52 @@ export function showPdfPath(got, logFn) {
 // (ordem quebrada)? Licença é lida na página inteira, não no
 // recorte de 180 caracteres, e o casamento p.1 tradução × cada
 // página original usa o conteúdo que atravessa a língua.
+// 1.1.119: o livro todo, não só a página 1. Para cada página traduzida
+// com texto, a página do original que mais se parece com ela é a
+// própria? Páginas de licença repetida empatam: vale a própria página
+// a 70% do melhor casamento. Só números; sem texto do livro.
+export function pageSelfMatch(pages = [], translated = [], max = 250) {
+  const n = Math.min(pages.length, translated.length);
+  if (n < 2 || n > max) return { ok: 0, of: 0 };
+  const src = pages.slice(0, n).map(tokens), dst = translated.slice(0, n).map(tokens);
+  // Índice invertido palavra -> páginas do original: mesmo resultado
+  // do cruzamento página x página, sem travar o Android em livro grande.
+  const byWord = new Map();
+  src.forEach((set, j) => { for (const w of set) {
+    const a = byWord.get(w); if (a) a.push(j); else byWord.set(w, [j]); } });
+  let ok = 0, of = 0;
+  for (let i = 0; i < n; i++) {
+    if (!dst[i].size || !src[i].size) continue;
+    const score = new Map();
+    for (const w of dst[i]) for (const j of byWord.get(w) || [])
+      score.set(j, (score.get(j) || 0) + 1);
+    let best = 0; for (const v of score.values()) if (v > best) best = v;
+    if (best < 4) continue;
+    of++; if ((score.get(i) || 0) >= best * 0.7) ok++;
+  }
+  return { ok, of };
+}
+// Frase da tela da prova. Mora aqui (carrega depois) e não no basico.
+export function proofText(p = {}) {
+  const q = s => `“${s || '(vazia)'}”`, fp = p.firstPage || 1;
+  const hit = p.firstMatchScore >= 8 && p.firstMatchesOriginalPage &&
+    p.firstMatchesOriginalPage !== fp;
+  return `Partes ${p.readyParts}/${p.parts} · Páginas ${p.pages}. Página 1 original: ${q(p.firstOriginal)} · Página 1 tradução: ${q(p.firstTranslation)} · ` +
+    (p.firstPage > 1 ? `Primeira página traduzida com texto: p.${p.firstPage} original: ${q(p.firstTextOriginal)} · p.${p.firstPage} tradução: ${q(p.firstTextTranslation)} · ` : '') +
+    `Última página original: ${q(p.lastOriginal)} · Última página tradução: ${q(p.lastTranslation)}` +
+    (p.frontMatter ? ' Página 1 original já é licença/designação — front-matter do livro, não defeito de ordem.' : '') +
+    (hit ? (p.frontMatter
+      ? ` A p.${p.firstMatchesOriginalPage} do original repete a licença; isso sozinho não prova ordem quebrada (compare as páginas seguintes e as últimas).`
+      : ` Tradução da p.${fp} casa com o original da p.${p.firstMatchesOriginalPage}.`) : '') +
+    (p.selfOf >= 10 ? ` Páginas que casam com o original da mesma página: ${p.selfOk} de ${p.selfOf}.` : '') +
+    (p.pdfPath === 'fluxo' ? ' ⚠️ Este PDF saiu pelo fluxo contínuo; a prova acima é da montagem por página e pode não ser a página 1 do PDF.'
+      : p.pdfPath === 'pagina' ? ' Caminho do PDF: página por página.'
+      : ' Caminho do PDF: ainda não gerado; a prova é da montagem por página.') +
+    (p.warnings?.length ? ' ⚠️ ' + p.warnings.join('; ') + '.'
+      : p.pdfPath === 'fluxo' ? ''
+      : p.selfOf >= 10 ? ' Ordem confere com o original (páginas comparadas).'
+      : ' Só a página 1 foi comparada; a ordem das demais não foi provada.');
+}
 export function orderProof(project = {}) {
   const pages = project.pages || [];
   const translated = mapPartsToPages(project);
@@ -610,9 +656,12 @@ export function orderProof(project = {}) {
     warnings.push('nenhuma página traduzida com texto, com tradução pronta nas partes');
   else if (blankBefore)
     warnings.push(`página 1 da tradução vazia, mas o original inicial tinha texto (${blankBefore} página(s) inicial(is) com texto sem tradução na mesma página)`);
+  const { ok: selfOk, of: selfOf } = pageSelfMatch(pages, translated);
+  if (selfOf >= 10 && selfOk < selfOf * 0.5)
+    warnings.push(`só ${selfOk} de ${selfOf} páginas casam com o original da mesma página, ordem suspeita`);
   if (parts.length && readyParts < parts.length)
     warnings.push(`só ${readyParts} de ${parts.length} partes prontas`);
-  return { pages: total, parts: parts.length, readyParts,
+  return { pages: total, selfOk, selfOf, parts: parts.length, readyParts,
     firstOriginal, firstTranslation, lastOriginal, lastTranslation,
     firstPage, firstTextOriginal, firstTextTranslation, originalFirstChars,
     firstIsLicense, originalFirstIsLicense, frontMatter,

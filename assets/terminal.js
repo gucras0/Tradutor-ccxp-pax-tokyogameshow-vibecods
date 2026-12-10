@@ -74,7 +74,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'wake-lock': return `${t} 🔆 ${en ? 'screen wake lock' : 'tela acesa (wake lock)'}: ${cleanName(d.code) || '?'}${d.seconds != null ? ` · ${Math.round(d.seconds)}s` : ''}`;
     case 'resume-check': return `${t} ↩ ${en ? 'back to the tab' : 'voltou pra aba'}: ${d.seconds ?? '?'}s ${en ? 'hidden' : 'escondida'} · ${d.parts ?? 0} ${en ? 'call(s) in flight' : 'chamada(s) em voo'}${d.code ? ' · ' + cleanName(d.code) : ''}`;
     case 'last-breath': return `${t} 🫀 ${en ? 'last breath' : 'último suspiro'}: ${cleanName(d.step) || '?'} ${d.part ?? '?'}/${d.total ?? '?'}${d.heapMB != null ? ` · heap ${Math.round(d.heapMB)}MB` : ''} · ${cleanName(d.vis) || '?'}${d.ageSec != null ? ` · ${Math.round(d.ageSec)}s` : ''}`;
-    case 'order-proof': return `${t} 🧭 ${en ? 'order proof' : 'prova da ordem'}: ${sanitizeLogText(String(d.what || '')).slice(0, 120)} · ${en ? 'pages' : 'páginas'}=${d.pages ?? '?'} ${en ? 'parts' : 'partes'}=${d.ready ?? '?'}/${d.parts ?? '?'} firstLicense=${d.firstLicense ?? '?'} originalFirstLicense=${d.originalFirstLicense ?? '?'} frontMatter=${d.frontMatter ?? '?'} matchPage=${d.matchPage ?? '?'} matchScore=${d.matchScore ?? '?'} lastLicense=${d.lastLicense ?? '?'} firstPage=${d.firstPage ?? '?'} originalFirstChars=${d.originalFirstChars ?? '?'} pdfPath=${cleanName(d.pdfPath) || '?'} pdfPages=${d.pdfPages ?? '?'} pdfFirstPage=${d.pdfFirstPage ?? '?'} pdfFirstLicense=${d.pdfFirstLicense ?? '?'} pdfLastLicense=${d.pdfLastLicense ?? '?'}`;
+    case 'order-proof': return `${t} 🧭 ${en ? 'order proof' : 'prova da ordem'}: ${sanitizeLogText(String(d.what || '')).slice(0, 120)} · ${en ? 'pages' : 'páginas'}=${d.pages ?? '?'} ${en ? 'parts' : 'partes'}=${d.ready ?? '?'}/${d.parts ?? '?'} firstLicense=${d.firstLicense ?? '?'} originalFirstLicense=${d.originalFirstLicense ?? '?'} frontMatter=${d.frontMatter ?? '?'} matchPage=${d.matchPage ?? '?'} matchScore=${d.matchScore ?? '?'} ownScore=${d.ownScore ?? '?'} selfMatch=${d.selfOk ?? '?'}/${d.selfOf ?? '?'} lastLicense=${d.lastLicense ?? '?'} firstPage=${d.firstPage ?? '?'} originalFirstChars=${d.originalFirstChars ?? '?'} pdfPath=${cleanName(d.pdfPath) || '?'} pdfPages=${d.pdfPages ?? '?'} pdfFirstPage=${d.pdfFirstPage ?? '?'} pdfFirstLicense=${d.pdfFirstLicense ?? '?'} pdfLastLicense=${d.pdfLastLicense ?? '?'}`;
     case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'folgado': return `${t} ${en ? 'AI setup' : 'montar com IA'}: ${String(d.what || '').slice(0, 80)}`;
     default: return `${t} ${kind}`;
@@ -102,7 +102,7 @@ export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
-  'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','lastLicense','firstPage','originalFirstChars',
+  'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
   'pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense']; // PDF montado
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
