@@ -2755,8 +2755,8 @@ if (typeof document !== 'undefined') {
       const btn = document.createElement('button'); btn.type = 'button';
       btn.id = id; btn.className = 'mini';
       const paintBtn = () => { btn.textContent = ticketLang()
-        ? 'Contribute by donating tokens and submitting tickets'
-        : 'Contribua doando tokens e submetendo tickets';
+        ? 'Not working? Click here'
+        : 'Não funcionou? Clique aqui';
         btn.setAttribute('aria-label', btn.textContent); };
       paintBtn();
       new MutationObserver(paintBtn).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
