@@ -51,7 +51,7 @@ assert.match(scene4, /renderPreflightSummary\(\)/);
 
 // 3) api: opções repassadas até o renderPdfDocument e preflight guardado.
 assert.match(apiSrc, /creditFooterMode: 'none', showCreditFooter: false/);
-assert.match(apiSrc, /const \{ pdfBytes, report, preflight \} = await renderPdfDocument/);
+assert.match(apiSrc, /const \{ pdfBytes, report, preflight \} = rendered;/); // 1.1.120: render com verificação anti-branco
 assert.match(apiSrc, /project\.preflight = preflight;/);
 assert.match(apiSrc, /exportPdfBook\(project, \{ \.\.\.options, document: doc \}\)/);
 assert.match(apiSrc, /exportBookFormats\(project, options\.formats \|\| \['pdf', 'markdown'\], options\)/);
