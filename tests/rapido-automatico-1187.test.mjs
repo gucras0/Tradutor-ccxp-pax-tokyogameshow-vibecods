@@ -13,4 +13,4 @@ assert.equal(keyOptions(collectKeys(['nvapi-teste123'])).warnings.length,1);
 assert.equal(enterprisePlan({concurrency:6,aimdStart:6}).concurrency,6);
 assert.doesNotMatch(readFileSync('index.html','utf8'),/id="rapido"/);
 assert.match(readFileSync('assets/api.js','utf8'),/Responda só com a tradução/);
-console.log('rápido automático 1.1.89 ok');
+console.log('rápido automático 1.1.90 ok');
