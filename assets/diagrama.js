@@ -307,118 +307,104 @@ export async function renderOverlayInBackground(payload, { onProgress } = {}) {
 }
 
 
-// 1.1.109 ticket #34: na 1.1.109 o PDF ainda abria na licença
-// (página 1 = conteúdo da p.81, página 2 = p.82). Ordem por
-// start não bastava: tradução guardada pode cair no slot errado
-// do checkpoint (índice deslocado na retomada) e o marcador
-// absoluto dela (<!-- página 81 -->) era clampado pra faixa do
-// slot — licença impressa na página 1. Marcador absoluto manda:
-// se os marcadores não cabem como renumerados relativos à faixa
-// (max > tamanho da faixa), a faixa efetiva é a dos marcadores.
+// ── ORDEM DO LIVRO — reescrita limpa (1.1.113) ──────────────────
+// Acabou remendo: uma regra só, sem pilha de exceções.
+//
+// 1. A faixa da parte (start–end, páginas do original) é a identidade
+//    do slot. Nunca muda. Ordem do livro = start crescente.
+// 2. Tradução guardada pode estar no slot errado (checkpoint). Ela
+//    volta pro slot certo por UM casamento: marcadores absolutos de
+//    página, quando existem, apontam o slot; senão, conteúdo que
+//    atravessa a língua (nome próprio, sigla, número) casa tradução
+//    × fonte do slot (source da parte ou páginas originais da faixa).
+// 3. Atribuição ótima (DP) entre slots e traduções. Permuta só com
+//    ganho real sobre a identidade; sem ganho, nada se move. Nunca
+//    duplica, nunca perde, nunca regasta IA.
+// 4. Dentro do slot, marcador de página só refina a página DENTRO
+//    da faixa — marcador nenhum joga texto pra fora da faixa.
+// 5. orderProof mostra página 1 e última (original × tradução)
+//    antes de baixar; licença na p.1 com original diferente avisa.
 export function partPageMarkers(text = '') {
   return [...String(text || '').matchAll(/<!-- página (\d+) -->/g)]
     .map(m => Number(m[1])).filter(n => n > 0);
 }
+const slotRange = (part = {}) => {
+  // Sem faixa guardada, o marcador absoluto é a identidade da parte.
+  const start = Math.max(1, part.start ||
+    partPageMarkers(part.translation || '')[0] ||
+    (part.index != null ? part.index + 1 : 1));
+  return { start, end: Math.max(start, part.end || start) };
+};
 export function effectivePartRange(part = {}) {
-  const start = Math.max(1, part.start || (part.index != null ? part.index + 1 : 1));
-  const end = Math.max(start, part.end || start);
+  const { start, end } = slotRange(part);
   const marks = partPageMarkers(part.translation || '');
-  if (!marks.length) return { start, end, relative: false, absolute: false };
-  const min = Math.min(...marks), max = Math.max(...marks), span = end - start + 1;
-  const relative = start > 1 && min >= 1 && max <= span && max < start;
-  if (relative) return { start, end, relative: true, absolute: false };
-  if (max > span && (min < start || max > end))
-    return { start: min, end: max, relative: false, absolute: true };
-  return { start, end, relative: false, absolute: true };
-}
-// Checkpoint por índice: se a tradução guardada traz marcador
-// absoluto de outra faixa, ela entra na parte daquela faixa —
-// nunca no slot errado pra depois imprimir licença na página 1.
-export function applyPreTranslations(project = {}, texts = []) {
-  const parts = project.parts || []; let moved = 0;
-  (texts || []).forEach((text, i) => {
-    if (!text || !String(text).trim()) return;
-    const slot = parts[i];
-    const eff = effectivePartRange({ ...(slot || {}), translation: text });
-    const target = parts.find(part => eff.start >= (part.start || 1) &&
-      eff.start <= (part.end || part.start || 1)) || slot;
-    if (target && !String(target.translation || '').trim()) {
-      target.translation = text; if (target !== slot) moved++;
-    } else if (slot && !String(slot.translation || '').trim()) slot.translation = text;
-  });
-  const fixed = reassignedParts(parts, project.pages || []);
-  fixed.forEach((part, i) => { if (part.translation !== parts[i].translation) { parts[i].translation = part.translation; moved++; } });
-  return moved;
+  const span = end - start + 1;
+  const relative = marks.length > 0 && start > 1 &&
+    Math.max(...marks) <= span && Math.max(...marks) < start;
+  return { start, end, relative, absolute: marks.length > 0 && !relative };
 }
 
+const tokens = text => new Set(String(text || '')
+  .replace(/<!--[^>]*-->/g, ' ')
+  .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, ' ')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().match(/[a-z0-9]+(?:[.-][a-z0-9]+)*/g)
+  ?.filter(w => w.length >= 4 || /\d/.test(w)) || []);
 
-// 1.1.110 ticket #36: tradução guardada SEM marcador de página no
-// slot errado (checkpoint de outra divisão de partes) — marcador
-// não salva, índice não salva. Casa tradução x fonte pelo conteúdo
-// que atravessa a língua: nome próprio, sigla, número, termo igual.
-// Só permuta com prova forte (cada troca vence o slot original dos
-// dois lados); sem prova, ordem de sempre. Sem regastar IA.
-const normTokens = text => new Set(String(text || '')
-  .replace(/<!--[^>]*-->/g, ' ').replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|CONTEXTO)\s*>>>/gi, ' ').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .toLowerCase().match(/[a-z0-9]+(?:[.-][a-z0-9]+)*/g)?.filter(w =>
-    w.length >= 4 || /\d/.test(w)) || []);
 export function reassignedParts(parts = [], pages = []) {
   const list = [...(parts || [])];
-  // 1.1.112 campo: parte guardada pode vir sem source (checkpoint
-  // antigo/importado) — fonte volta das páginas originais da faixa.
-  // Sem fonte não há casamento e a licença ficava na página 1.
-  const src = list.map(part => {
-    const own = normTokens(part.source || '');
+  if (list.length < 2) return list;
+  const ranges = list.map(slotRange);
+  const src = list.map((part, i) => {
+    const own = tokens(part.source || '');
     if (own.size >= 8 || !pages?.length) return own;
-    const start = Math.max(1, part.start || 1), end = Math.max(start, part.end || start);
-    return normTokens(pages.slice(start - 1, end).join('\n'));
+    return tokens(pages.slice(ranges[i].start - 1, ranges[i].end).join('\n'));
   });
-  const tgt = list.map(part => normTokens(part.translation || ''));
-  // 1.1.111 campo: 1.1.110 ainda abriu na licença. As travas
-  // antigas (toda fonte >=8, toda tradução cheia, nenhum slot
-  // pior, ganho >=15% do total) reprovavam o livro real: parte
-  // vazia/curta ou um slot intermediário pior vetava a troca
-  // inteira. Agora só entram slots/traduções com prova, a
-  // atribuição é ótima (DP, não gulosa) e a trava é ganho
-  // absoluto forte numa troca — sem prova, ordem de sempre.
-  const eligible = list.filter((_, i) => src[i].size >= 8 && tgt[i].size >= 8);
-  if (list.length < 2 || eligible.length < 2) return list;
-  // Permutação completa (parte vazia/curta entra com escore 0 e
-  // bônus de identidade): nunca duplica nem perde tradução.
-  const slots = list.map((_, i) => i), trans = slots;
+  const tgt = list.map(part => tokens(part.translation || ''));
+  const hasMarks = list.some(part =>
+    partPageMarkers(part.translation || '').length &&
+    !effectivePartRange(part).relative);
+  if (!hasMarks && (src.filter(s => s.size >= 8).length < 2 ||
+      tgt.filter(t => t.size >= 8).length < 2)) return list;
+  // Peso por raridade: termo que aparece em todo slot não prova nada.
   const df = new Map();
   for (const s of src) for (const w of s) df.set(w, (df.get(w) || 0) + 1);
-  const weight = w => /\d/.test(w) ? 6 : (1 + Math.log(list.length / (df.get(w) || 1))) ** 2;
+  const weight = w => /\d/.test(w) ? 6
+    : (1 + Math.log(list.length / (df.get(w) || 1))) ** 2;
   const score = (slot, tr) => {
-    let n = 0; for (const w of tgt[tr]) if (src[slot].has(w)) n += weight(w);
+    // Marcador absoluto dentro da faixa do slot: sinal mais forte.
+    const marks = partPageMarkers(list[tr].translation || '');
+    let n = 0;
+    // Marcador único "página 1" é ambíguo (renumerado pela IA):
+    // não veta o conteúdo. Sinal forte é marcador no início da
+    // faixa com faixa começando depois da página 1, ou vários.
+    if (marks.length && !effectivePartRange(list[tr]).relative &&
+        marks[0] >= ranges[slot].start && marks[0] <= ranges[slot].end &&
+        (ranges[slot].start > 1 || marks.length > 1)) n += 1000;
+    for (const w of tgt[tr]) if (src[slot].has(w)) n += weight(w);
     return n;
   };
-  // Atribuição ótima slot->tradução entre os elegíveis (DP por
-  // máscara até 16; acima, gulosa global como antes).
-  const n = Math.min(slots.length, trans.length);
-  const S = slots.slice(0, Math.max(n, slots.length)), T = trans;
+  const S = list.map((_, i) => i);
   let assign = new Map();
-  if (S.length <= 16 && T.length <= 16) {
-    const dp = new Map([[0, { v: 0, pick: [] }]]);
+  if (S.length <= 16) { // atribuição ótima por DP de máscara
+    let dp = new Map([[0, { v: 0, pick: [] }]]);
     for (let i = 0; i < S.length; i++) {
       const next = new Map();
-      for (const [mask, cur] of dp) {
-        for (let j = 0; j < T.length; j++) {
-          if (mask & (1 << j)) continue;
-          const nm = mask | (1 << j), v = cur.v + score(S[i], T[j]) + (S[i] === T[j] ? 0.001 : 0);
-          const old = next.get(nm);
-          if (!old || v > old.v) next.set(nm, { v, pick: [...cur.pick, [S[i], T[j]]] });
-        }
+      for (const [mask, cur] of dp) for (let j = 0; j < S.length; j++) {
+        if (mask & (1 << j)) continue;
+        const nm = mask | (1 << j);
+        const v = cur.v + score(i, j) + (i === j ? 0.001 : 0);
+        if (!next.has(nm) || v > next.get(nm).v)
+          next.set(nm, { v, pick: [...cur.pick, [i, j]] });
       }
-      dp.clear(); for (const [k, v] of next) dp.set(k, v);
+      dp = next;
     }
     let best = { v: -1, pick: [] };
     for (const cur of dp.values()) if (cur.v > best.v) best = cur;
     assign = new Map(best.pick);
-  } else {
-    const pairs = [];
-    for (const s of S) for (const tr of T) pairs.push([score(s, tr), s, tr]);
-    pairs.sort((a, b) => b[0] - a[0]);
+  } else { // livro grande: gulosa global pelo maior escore
+    const pairs = S.flatMap(s => S.map(tr => [score(s, tr), s, tr]))
+      .sort((a, b) => b[0] - a[0]);
     const used = new Set();
     for (const [, s, tr] of pairs) {
       if (assign.has(s) || used.has(tr)) continue;
@@ -427,99 +413,106 @@ export function reassignedParts(parts = [], pages = []) {
   }
   const moved = [...assign].filter(([s, tr]) => s !== tr);
   if (!moved.length) return list;
-  const identity = [...assign].reduce((sum, [s]) => sum + score(s, s), 0);
+  const identity = S.reduce((sum, s) => sum + score(s, s), 0);
   const permuted = [...assign].reduce((sum, [s, tr]) => sum + score(s, tr), 0);
-  const gain = permuted - identity;
-  const strongPair = moved.some(([s, tr]) =>
-    score(s, tr) >= 12 && score(s, tr) - score(s, s) >= 6);
-  if (!strongPair || gain < 8) return list;
+  // Ganho real e pelo menos uma troca que vence o próprio slot.
+  const strong = moved.some(([s, tr]) => score(s, tr) - score(s, s) >= 3);
+  if (!strong || permuted - identity < Math.max(4, identity * 0.02)) return list;
   const out = list.map(part => ({ ...part }));
   for (const [s, tr] of assign) out[s].translation = list[tr].translation;
   return out;
 }
 
-// Mapeamento parte -> página (1.1.106, campo: PDF overlay em inglês).
-// translatedPages só enxergava marcador <!-- página N -->: tradução
-// sem marcador (IA apagou, parte retomada, memória) virava página
-// vazia e o overlay deixava o inglês original descoberto. Agora a
-// parte manda: start/end dizem as páginas; marcador dentro da parte
-// refina; sem marcador, distribui proporcional ao tamanho da página
-// original (ou igual), cortando em parágrafo/frase quando der.
+// Checkpoint: tradução guardada entra no slot do marcador absoluto
+// dela; sem marcador, no índice guardado. Depois o casamento limpo
+// acima confere tudo de uma vez.
+export function applyPreTranslations(project = {}, texts = []) {
+  const parts = project.parts || []; let moved = 0;
+  (texts || []).forEach((text, i) => {
+    if (!text || !String(text).trim()) return;
+    const marks = partPageMarkers(text);
+    const byMark = marks.length && parts.find(part => {
+      const r = slotRange(part);
+      return marks[0] >= r.start && marks[0] <= r.end;
+    });
+    const target = (byMark && !String(byMark.translation || '').trim())
+      ? byMark : parts[i];
+    if (target && !String(target.translation || '').trim()) {
+      target.translation = text; if (target !== parts[i]) moved++;
+    }
+  });
+  reassignedParts(parts, project.pages || []).forEach((part, i) => {
+    if (part.translation !== parts[i].translation) {
+      parts[i].translation = part.translation; moved++;
+    }
+  });
+  return moved;
+}
+
+const stripFences = text => String(text || '').trim()
+  .replace(/^```[^\n]*\n([\s\S]*?)\n?```\s*$/, '$1')
+  .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
+  .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '')
+  .replace(/^```(?:markdown|md)\s*$/gim, '');
+
+// Parte → páginas: slot manda na faixa; marcador refina dentro dela;
+// sem marcador, distribui proporcional ao tamanho da página original.
 export function mapPartsToPages(project = {}) {
-  const markerMax = Math.max(0, ...(project.parts || []).flatMap(part =>
-    [...String(part.translation || '').matchAll(/<!-- página (\d+) -->/g)]
-      .map(m => Number(m[1]))));
-  const total = Math.max(project.pages?.length || 0, markerMax,
-    ...(project.parts || []).map(p => p.end || 0), 0);
-  const pages = Array.from({ length: total }, () => '');
-  const add = (idx, text) => {
-    const chunk = String(text || '').trim();
-    if (idx < 0 || idx >= total || !chunk) return;
-    pages[idx] = pages[idx] ? pages[idx] + '\n\n' + chunk : chunk;
-  };
-  // 1.1.108: ordem é start da parte, não ordem de chegada/restauração.
-  const ordered = reassignedParts(project.parts || [], project.pages || []).map((part, i) => ({ part, i }))
-    .sort((a, b) => effectivePartRange(a.part).start -
-      effectivePartRange(b.part).start || a.i - b.i)
+  const parts = reassignedParts(project.parts || [], project.pages || [])
+    .map((part, i) => ({ part, i }))
+    .sort((a, b) => slotRange(a.part).start - slotRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
-  for (const part of ordered) {
-    // Cerca ```markdown da IA não é texto do livro (ticket #33).
-    const rawTranslation = String(part.translation || '').trim()
-      .replace(/^```[^\n]*\n([\s\S]*?)\n?```\s*$/, '$1')
-      .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
-      .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '')
-      .replace(/^```(?:markdown|md)\s*$/gim, '');
-    const partMarks = [...rawTranslation
-      .matchAll(/<!-- página (\d+) -->/g)].map(m => Number(m[1]));
-    const eff = effectivePartRange({ ...part, translation: rawTranslation });
-    const start = eff.start, end = eff.end;
-    const translation = rawTranslation;
+  const total = Math.max(project.pages?.length || 0,
+    ...parts.map(p => slotRange(p).end), 0);
+  const pages = Array.from({ length: total }, () => '');
+  const add = (pageNo, text) => {
+    const chunk = String(text || '').trim();
+    if (!chunk || pageNo < 1 || pageNo > total) return;
+    pages[pageNo - 1] = pages[pageNo - 1]
+      ? pages[pageNo - 1] + '\n\n' + chunk : chunk;
+  };
+  for (const part of parts) {
+    const { start, end } = slotRange(part);
+    const span = end - start + 1;
+    const translation = stripFences(part.translation);
     if (!translation.trim()) continue;
-    const marks = [...translation.matchAll(/<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g)];
+    const marks = [...translation.matchAll(
+      /<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g)];
     if (marks.length) {
-      const preamble = translation.slice(0, marks[0].index).trim();
-      if (preamble) add(start - 1, preamble);
-      // IA renumera marcador a partir de 1 dentro da parte: se todos
-      // os marcadores cabem no tamanho da faixa e começam antes do
-      // start, são relativos — desloca pro start em vez de empilhar
-      // tudo na primeira página da parte (licença na página 1).
+      add(start, translation.slice(0, marks[0].index));
+      const first = Number(marks[0][1]);
       for (const m of marks) {
-        const pageNo = Number(m[1]) + (eff.relative ? start - 1 : 0);
-        // 1.1.109: marcador absoluto manda na página dele (clamp só
-        // no tamanho do livro) — clamp na faixa do slot jogava a
-        // licença (p.81) pra página 1 quando o slot estava errado.
-        const bookTotal = project.pages?.length || total;
-        add(Math.min(bookTotal, Math.max(1, pageNo)) - 1, m[2]);
+        const n = Number(m[1]);
+        // Absoluto dentro da faixa: página dele. Renumerado ou fora
+        // da faixa: posição relativa ao primeiro marcador, presa
+        // na faixa — nunca escapa pra página 1.
+        const pageNo = (n >= start && n <= end) ? n
+          : start + Math.min(span - 1, Math.max(0, n - first));
+        add(pageNo, m[2]);
       }
       continue;
     }
-    if (start === end) { add(start - 1, translation); continue; }
+    if (start === end) { add(start, translation); continue; }
     const weights = [];
     for (let p = start; p <= end; p++)
       weights.push(Math.max(1, String(project.pages?.[p - 1] || '').length));
     const totalWeight = weights.reduce((a, w) => a + w, 0);
-    const paragraphs = translation.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
     let cursor = 0;
     for (let p = start; p <= end; p++) {
-      if (p === end) { add(p - 1, translation.slice(cursor)); break; }
-      const target = cursor + Math.round(translation.length * weights[p - start] / totalWeight);
+      if (p === end) { add(p, translation.slice(cursor)); break; }
+      const target = cursor +
+        Math.round(translation.length * weights[p - start] / totalWeight);
       let cut = translation.lastIndexOf('\n\n', target);
       if (cut <= cursor) cut = translation.lastIndexOf('. ', target);
       if (cut <= cursor) cut = target;
-      add(p - 1, translation.slice(cursor, cut + 1));
+      add(p, translation.slice(cursor, cut + 1));
       cursor = cut + 1;
       while (cursor < translation.length && /\s/.test(translation[cursor])) cursor++;
     }
-    void paragraphs;
   }
   return pages;
 }
 
-// 1.1.112: prova da ordem ANTES de baixar. Mostra página 1 e última
-// (original x tradução) pra pessoa conferir com os olhos — licença
-// na página 1 só é defeito se o original da página 1 não for a
-// licença/designação (front-matter de verdade existe). Sem prova,
-// aviso na tela e no log; nunca "pronto" calado.
 const LICENSE_RE = /open game license|licen[çc]a de jogo aberto|designation of (product identity|open game content)|designa[çc][ãa]o de (identidade|conte[úu]do)/i;
 const snippet = (text, max = 180) => clean(text).slice(0, max);
 export function orderProof(project = {}) {
@@ -531,10 +524,9 @@ export function orderProof(project = {}) {
   const lastOriginal = snippet(pages[total - 1] || '');
   const lastTranslation = snippet(translated[total - 1] || '');
   const parts = project.parts || [];
-  const readyParts = parts.filter(part => String(part.translation || '').trim()).length;
+  const readyParts = parts.filter(p => String(p.translation || '').trim()).length;
   const firstIsLicense = LICENSE_RE.test(firstTranslation);
   const originalFirstIsLicense = LICENSE_RE.test(firstOriginal);
-  const lastIsLicense = LICENSE_RE.test(lastTranslation);
   const warnings = [];
   if (firstIsLicense && !originalFirstIsLicense)
     warnings.push('licença na página 1, mas o original da página 1 não é a licença — ordem suspeita');
@@ -544,6 +536,7 @@ export function orderProof(project = {}) {
     warnings.push(`só ${readyParts} de ${parts.length} partes prontas`);
   return { pages: total, parts: parts.length, readyParts,
     firstOriginal, firstTranslation, lastOriginal, lastTranslation,
-    firstIsLicense, originalFirstIsLicense, lastIsLicense,
+    firstIsLicense, originalFirstIsLicense,
+    lastIsLicense: LICENSE_RE.test(lastTranslation),
     suspect: warnings.length > 0, warnings, ok: warnings.length === 0 };
 }
