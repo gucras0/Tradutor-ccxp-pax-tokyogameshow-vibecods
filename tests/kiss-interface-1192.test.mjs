@@ -1,4 +1,4 @@
-// 1.1.92 KISS: ajuda uma vez só, sem botão/texto duplicado,
+// 1.1.94 KISS: ajuda uma vez só, sem botão/texto duplicado,
 // avançado recolhido, acessibilidade mantida.
 import assert from 'node:assert'; import fs from 'node:fs';
 const index = fs.readFileSync('index.html', 'utf8');
