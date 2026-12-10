@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.117';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.117';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.117';
-import { exportDocument } from './exportar.js?v=1.1.117';
-import { splitChapters } from './audiolivro.js?v=1.1.117';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.117';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.118';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.118';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.118';
+import { exportDocument } from './exportar.js?v=1.1.118';
+import { splitChapters } from './audiolivro.js?v=1.1.118';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.118';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.117';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof } from './diagrama.js?v=1.1.117';
-import { srdSearchLinks } from './srd.js?v=1.1.117';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.117';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.118';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof } from './diagrama.js?v=1.1.118';
+import { srdSearchLinks } from './srd.js?v=1.1.118';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.118';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -3561,6 +3561,9 @@ export async function exportPdfBook(project = {}, options = {}) {
     } catch { return { placed: 0, blank: 0, total: 0 }; }
   };
   const placedChars = doc => planStats(doc).placed;
+  // 1.1.118: caminho do PDF gravado — prova da ordem simula página
+  // por página; se sair fluxo contínuo, tela/log têm que dizer.
+  let pdfPath = 'pagina';
   const partsChars = (project.parts || [])
     .reduce((n, p) => n + String(p.translation || '').replace(/<!--[^>]*-->/g, '').trim().length, 0);
   if (blockChars(document) < 200 && partsChars > 200) {
@@ -3568,6 +3571,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     // direto, sem depender de marcador/faixa/geometria guardados.
     const texts = translatedPages(project);
     const total = Math.max(document.pages.length, texts.length, 1);
+    pdfPath = 'fluxo';
     document = stripOriginal(createDocument({ kind: 'livro',
       title: project.pdfName || 'Livro traduzido',
       pages: Array.from({ length: total }, (_, i) => ({
@@ -3622,7 +3626,33 @@ export async function exportPdfBook(project = {}, options = {}) {
     const lost = blockChars(document) < partsChars * 0.7 ||
       stats.placed < partsChars * 0.5 ||
       (stats.total > 4 && stats.blank > stats.total * 0.4);
-    if (lost) document = flowDocument();
+    if (lost) {
+      // 1.1.118 ticket #42: fluxo contínuo colapsa capa/página
+      // vazia e desloca o livro inteiro (designação da p.2 vira
+      // p.1 do PDF). Antes do fluxo, remontar página por página
+      // sem geometria: se o mapeamento tem o texto e as páginas
+      // com texto acompanham o original, correspondência manda.
+      // Fluxo só quando o mapeamento concentra/perde de verdade
+      // (marcador só no fim: 11 páginas com texto de 83).
+      const pageTexts = translatedPages(project);
+      const pageDoc = stripOriginal(createDocument({ kind: 'livro',
+        title: project.pdfName || 'Livro traduzido',
+        pages: pageTexts.map((text, i) => ({
+          width: DEFAULT_PAGE_SIZE.width, height: DEFAULT_PAGE_SIZE.height,
+          number: i + 1, columns: 2, marginX: null, marginY: null,
+          language: project.targetLanguage || '',
+          blocks: parseMarkdownBlocks(text) })) }));
+      const origTextPages = (project.pages || [])
+        .filter(pg => String(pg || '').replace(/<!--[^>]*-->/g, '').trim().length >= 40).length;
+      const mappedTextPages = pageTexts
+        .filter(t => String(t || '').trim().length >= 40).length;
+      const concentrated = origTextPages > 4 &&
+        mappedTextPages < origTextPages * 0.6;
+      if (!concentrated && blockChars(pageDoc) >= partsChars * 0.7 &&
+          planStats(pageDoc).placed >= partsChars * 0.5) {
+        document = pageDoc; pdfPath = 'pagina';
+      } else { document = flowDocument(); pdfPath = 'fluxo'; }
+    }
   }
   if (blockChars(document) > 200 &&
       placedChars(document) < blockChars(document) * 0.5)
@@ -3634,6 +3664,8 @@ export async function exportPdfBook(project = {}, options = {}) {
       diplomatic: !!opts.diplomatic,
       originalLabel: opts.originalLabel || 'Original',
       translationLabel: opts.translationLabel || `Tradução${project.targetLanguage ? ' — ' + project.targetLanguage : ''}` });
+  project.pdfPath = pdfPath;
+  if (opts.onPdfPath) try { opts.onPdfPath(pdfPath); } catch {}
   project.layoutReport = report;
   project.preflight = preflight;
   return pdfBytes;
