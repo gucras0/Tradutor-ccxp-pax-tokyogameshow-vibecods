@@ -1,4 +1,4 @@
-// 1.1.120: Gustavo pediu adicionar a DeepSeek nos créditos também.
+// 1.1.121: Gustavo pediu adicionar a DeepSeek nos créditos também.
 // Crédito vive no site/docs — nunca nas páginas do PDF traduzido
 // (marca d'água fora, 1.1.110; mesmo desenho dos créditos OpenAI 1.1.116).
 import assert from 'node:assert/strict';
