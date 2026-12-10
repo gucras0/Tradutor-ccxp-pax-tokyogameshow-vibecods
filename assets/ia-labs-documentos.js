@@ -7,13 +7,18 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.72';
-import { bytesToBase64 } from './zip.js?v=1.1.72';
-import { assertEgressUrl } from './qualidade.js?v=1.1.72';
+import { loadPdfLib } from './cdn.js?v=1.1.73';
+import { bytesToBase64 } from './zip.js?v=1.1.73';
+import { assertEgressUrl } from './qualidade.js?v=1.1.73';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 export const IA_LABS_CHUNK = { 'document-ai': 15, gemini: 10 };
 export const IA_LABS_MAX_CHUNK_BYTES = { 'document-ai': 40 * 1048576, gemini: 15 * 1048576 };
+// 1.1.73: blocos em paralelo limitado (conselho conferido: 3-5;
+// teto 3 protege RPM/memória no Android). Chamadas já confirmadas
+// e com teto na estimativa — paralelizar não aumenta gasto total,
+// só sobrepõe espera de rede. Ordem das páginas é preservada.
+export const IA_LABS_PARALLEL = 3;
 
 export function chunkRanges(total, size) {
   const n = Math.max(0, Math.floor(Number(total) || 0));
@@ -167,7 +172,9 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
   const pages = [], structured = [];
   let cacheHits = 0, actualCalls = 0, actualTokens = 0, usageKnown = false;
   try {
-    for (const range of plan.ranges) {
+    const byRange = new Array(plan.ranges.length);
+    let cursor = 0, donePages = 0;
+    const runRange = async (range, slot) => {
       if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
       const cacheKey = cacheBase ? `${cacheBase}|ialabs:${mode}:${range.start}-${range.end}` : '';
       let got = cacheKey && cacheGet ? await cacheGet(cacheKey).catch(() => null) : null;
@@ -189,9 +196,22 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
         got = got.slice(0, range.pages);
         if (cacheKey && cacheSet) await cacheSet(cacheKey, got).catch(() => {});
       }
+      byRange[slot] = got;
+      donePages += range.pages;
+      onProgress?.({ page: donePages, total, done: donePages });
+    };
+    const lanes = Math.max(1, Math.min(IA_LABS_PARALLEL, plan.ranges.length || 1));
+    await Promise.all(Array.from({ length: lanes }, async () => {
+      while (cursor < plan.ranges.length) {
+        if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
+        const slot = cursor++;
+        await runRange(plan.ranges[slot], slot);
+      }
+    }));
+    for (const [slot, range] of plan.ranges.entries()) {
+      const got = byRange[slot] || [];
       pages.push(...got);
       structured.push(...structuredIaPages(got, { mode, startPage: range.start + 1 }));
-      onProgress?.({ page: range.end, total });
     }
   } catch (e) {
     if (e?.code === 'aborted' || signal?.aborted || !localExtract) throw e;

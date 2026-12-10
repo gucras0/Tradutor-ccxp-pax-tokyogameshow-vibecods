@@ -19,4 +19,4 @@ const ratio=(a,b)=>{const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p);return (x+.05)/
 assert.ok(ratio('#e8f5e9','#0b1020')>=4.5);
 assert.ok(ratio('#7ee787','#111827')>=4.5);
 assert.ok(ratio('#17243d','#f4c542')>=4.5);
-console.log('a11y kiss 1.1.72: labels/foco/toque/contraste/teclado ok');
+console.log('a11y kiss 1.1.73: labels/foco/toque/contraste/teclado ok');

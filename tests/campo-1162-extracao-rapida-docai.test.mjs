@@ -63,7 +63,7 @@ await assert.rejects(extractPdfDocumentAi(new Uint8Array([1]), { config: '' }),
 
 // fiação: opt-in desligado, só na rodada, cache separado, token fora do storage
 const basico = read('assets/basico.js'), api = read('assets/api.js'), guia = read('assets/guia.js');
-assert.ok(basico.includes("running && !missionOn ? ($('ia-labs-doc')")); // 1.1.72 seletor IA Labs
+assert.ok(basico.includes("running && !missionOn ? ($('ia-labs-doc')")); // 1.1.73 seletor IA Labs
 assert.ok(basico.includes('|ialabs:'));
 assert.doesNotMatch(basico, /localStorage\.setItem\('tradutor-docai/);
 assert.match(read('assets/ia-labs-documentos.js'), /Desligado por padrão/);

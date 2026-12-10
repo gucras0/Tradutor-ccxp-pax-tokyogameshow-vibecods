@@ -1,4 +1,4 @@
-// 1.1.72: pagina AGPL reconstruida de HTML truncado foi REMOVIDA e
+// 1.1.73: pagina AGPL reconstruida de HTML truncado foi REMOVIDA e
 // substituida por pagina minima verificada (decisao do Gustavo:
 // reconstrucao nao fica no produto). Painel de conformidade, que
 // chegou inteiro, fica.
