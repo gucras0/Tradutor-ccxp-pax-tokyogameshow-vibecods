@@ -1,3 +1,7 @@
+## Versão 1.1.105 (10/12/2026) — tickets #30/#31 PDF em inglês
+- [x] **1.1.105:** SW nunca serve módulo velho pra pedido ?v=, mismatch limpa cache/desregistra SW/recarrega, nenhuma rota de PDF embute imagem original; prova com PDF real por rota no teste.
+- [ ] Campo Android: reteste v1.1.105, abrir arquivo com v1.1.105 no nome — não validado sem reteste.
+
 ## Versão 1.1.104 (10/12/2026) — PDF sempre diagramado traduzido
 - [x] **1.1.104:** overlay aposentado nas rotas de baixar; PDF traduzido sempre diagramado, sem página/imagem original, sem inglês visível nem selecionável. Nome carimbado versão+hora mantido.
 - [ ] Campo Android: reteste v1.1.104, abrir arquivo com v1.1.104 no nome — não validado sem reteste.
