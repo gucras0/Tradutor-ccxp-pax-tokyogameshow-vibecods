@@ -1,4 +1,4 @@
-// 1.1.108 ticket #33: PDF traduzido abria na licença (parte 11)
+// 1.1.109 ticket #33: PDF traduzido abria na licença (parte 11)
 // com ```markdown impresso na página 1. Correções: ordem do livro
 // é start da parte (array embaralhado/restaurado não manda),
 // marcador renumerado a partir de 1 dentro da parte é relativo ao

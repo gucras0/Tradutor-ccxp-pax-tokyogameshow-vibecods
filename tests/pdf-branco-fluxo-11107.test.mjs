@@ -1,4 +1,4 @@
-// 1.1.108 campo: 85 páginas em branco com tradução pronta nas
+// 1.1.109 campo: 85 páginas em branco com tradução pronta nas
 // partes. O mapeamento página a página pode esconder/perder o
 // texto (marcador só no fim, tamanho fora de escala) e a guarda
 // antiga comparava só com os blocos que sobraram. Correção:
