@@ -1,3 +1,8 @@
+## 1.1.88 — 10/12/2026
+
+- Tickets #20/#21: 6 chaves SambaNova mortas por CORS eram tentadas uma a uma em cada parte antes de girar pro Gemini, e a parte 2/9 parou o livro (8/9 prontas). Rede/CORS é do provedor, não da chave: primeira falha `network` desliga todas as chaves daquele provedor nesta sessão, a cadeia pula reservas do mesmo provedor e gira direto pra outro; reserva desligada/em cooldown não entra em cadeia nova. Retomar retesta (stats novos). Teste `tests/ticket20-21-cors-provedor-1188.test.mjs`.
+- EN: network/CORS failure now circuit-breaks the whole provider for the session and fails over directly to another provider instead of trying every dead key per part.
+
 ## 1.1.87 — 10/12/2026
 
 - Rápido automático sem botão: detectou a chave, já usa modelo rápido do provedor (Gemini Flash-Lite, NVIDIA Riva Translate, Groq/Cerebras 8B instant, nano/turbo/small onde já era conhecido), saída só tradução, pular/reusar sem IA mantido. Checkbox “Modelo rápido” removido. NVIDIA hospedada com aviso visível: trial, não produção, prompt/tradução podem ser coletados; não enviar restrito/pessoal/confidencial. Ticket #19 (espera por limite/429 arrancando em 4): arranque AIMD por provedor (Gemini 2→4; provedores distintos somam até 8), 429 continua cortando/pausando. Teste `tests/rapido-automatico-1187.test.mjs`.

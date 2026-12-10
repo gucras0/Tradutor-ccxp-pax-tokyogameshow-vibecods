@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.87';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.87';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.87';
-import { exportDocument } from './exportar.js?v=1.1.87';
-import { splitChapters } from './audiolivro.js?v=1.1.87';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.87';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.88';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.88';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.88';
+import { exportDocument } from './exportar.js?v=1.1.88';
+import { splitChapters } from './audiolivro.js?v=1.1.88';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.88';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.87';
-import { srdSearchLinks } from './srd.js?v=1.1.87';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.87';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.88';
+import { srdSearchLinks } from './srd.js?v=1.1.88';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.88';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -449,7 +449,7 @@ export function aimdOnSuccess(limit, cap = 4) {
 // é a da conta da pessoa: o site não promete número nenhum.
 export function enterprisePlan({ enterprise = false, keys = 1, concurrency, aimdStart } = {}) {
   const req = Math.floor(Number(concurrency)) || 0;
-  if (!enterprise) { const cap = Math.max(4, Math.min(8, req || 4)); return { cap, concurrency: Math.max(1, Math.min(cap, req || Math.max(4, keys))), aimdCap: cap, aimdStart: Math.max(1, Math.min(cap, Math.floor(Number(aimdStart)) || 2)) }; } // 1.1.87 ticket #19: arranque por provedor, AIMD sobe
+  if (!enterprise) { const cap = Math.max(4, Math.min(8, req || 4)); return { cap, concurrency: Math.max(1, Math.min(cap, req || Math.max(4, keys))), aimdCap: cap, aimdStart: Math.max(1, Math.min(cap, Math.floor(Number(aimdStart)) || 2)) }; } // 1.1.88 ticket #19: arranque por provedor, AIMD sobe
   return { cap: 16, concurrency: Math.min(16, Math.max(req, Math.min(16, Math.max(8, keys * 4)))), aimdCap: 16, aimdStart: 8 };
 }
 // Lote assíncrono (Batch API): partes que faltam viram JSONL no
@@ -2313,8 +2313,13 @@ async function translateWithProviderInner(options = {}) {
     catch (error) {
       if (error && typeof error === 'object' && error.failedPoolIndex == null && options.poolIndex != null) error.failedPoolIndex = options.poolIndex; // Q-046
       if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500) && !error?.retryable) throw error; // Q-029: rede/timeout (retryable) também gira pra reserva; com reserva maxRetries=0, sem girar era pior que 1 chave só
-      options.onKeyFailure?.({ provider: options.provider, poolIndex: options.poolIndex, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
-      const [next, ...remaining] = reserves;
+      options.onKeyFailure?.({ provider: options.provider, endpoint: options.endpoint || '', poolIndex: options.poolIndex, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
+      // Ticket #20/#21: rede/CORS é do provedor, não da chave — 6 chaves
+      // SambaNova mortas eram tentadas uma a uma em cada parte antes de
+      // girar pro Gemini. Erro network pula as reservas do mesmo provedor.
+      const usable = error?.code === 'network' ? reserves.filter(a => a.provider !== options.provider || (a.endpoint || '') !== (options.endpoint || '')) : reserves; // custom em outro host pode viver (Q-029)
+      if (!usable.length) throw error;
+      const [next, ...remaining] = usable;
       try { return await translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
         model: next.model, endpoint: next.endpoint, projectId: next.projectId, poolIndex: next.poolIndex,
         _apiLogged: false, alternate: undefined, alternates: remaining }); }
@@ -2897,7 +2902,8 @@ export async function automateTranslation(project, options = {}) {
   const hardPart = src => isCriticalPart(src, project.glossary || []);
   const checkoutKeyIdx = idx => { keyStats[idx].inflight++;
     return { idx, entry: { ...keyPool[idx], poolIndex: idx,
-      alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i })).filter((_, i) => i !== idx) } }; };
+      alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i }))
+        .filter((_, i) => i !== idx && !keyStats[i].disabled && keyStats[i].cooldownUntil <= Date.now()) } }; }; // #20/#21: reserva morta/em cooldown não entra na cadeia
   const checkoutKey = (hard, weight = 0) => {
     if (!keyPool.length) return null;
     return checkoutKeyIdx(pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices }));
@@ -2942,6 +2948,7 @@ export async function automateTranslation(project, options = {}) {
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
+                  if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; }); // #20/#21 CORS: provedor fora nesta sessão, Retomar retesta
                   keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
               start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
               targetLanguage: options.targetLanguage || '',
@@ -3015,7 +3022,7 @@ export async function automateTranslation(project, options = {}) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
           gateRelease(false); }
-        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'rate-limit' || error?.status === 429) { st.aimd = aimdOnRateLimit(st.aimd); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); if (error?.code === 'rate-limit' || error?.status === 429) { st.aimd = aimdOnRateLimit(st.aimd); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else { failures.push({ part: index + 1, error });
           if (isFatalProviderError(error) && !fatalFailure) fatalFailure = error; } // #18
