@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.108';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.108';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.108';
-import { exportDocument } from './exportar.js?v=1.1.108';
-import { splitChapters } from './audiolivro.js?v=1.1.108';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.108';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.109';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.109';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.109';
+import { exportDocument } from './exportar.js?v=1.1.109';
+import { splitChapters } from './audiolivro.js?v=1.1.109';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.109';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.108';
-import { mapPartsToPages } from './diagrama.js?v=1.1.108';
-import { srdSearchLinks } from './srd.js?v=1.1.108';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.108';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.109';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations } from './diagrama.js?v=1.1.109';
+import { srdSearchLinks } from './srd.js?v=1.1.109';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.109';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -897,7 +897,7 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
   return [];
 }
 
-// FIM-PROVA (1.1.108): disclaimer juramentado EXATO, fonte única —
+// FIM-PROVA (1.1.109): disclaimer juramentado EXATO, fonte única —
 // laudo, ajuda e prova de uma página usam este texto, sem variante.
 export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site não é Tradutor Público e Intérprete Comercial (TPIC) e não promete fé pública: fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021). A conferência automática local (números, negações, glossário, nomes) aponta suspeitas; não prova que a tradução está certa — a prova é a conferência humana com o original ao lado.';
 
@@ -1057,7 +1057,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
 }
 
 
-// FIM-FE (1.1.108): minuta pro TPIC + folha de conformidade.
+// FIM-FE (1.1.109): minuta pro TPIC + folha de conformidade.
 // Minuta é rascunho de trabalho pro tradutor juramentado conferir,
 // corrigir e — se ele decidir — lavrar a tradução juramentada dele.
 // SEM carimbo, selo, assinatura ou fé pública do site: os espaços do
@@ -1163,11 +1163,15 @@ export function cleanTranslationText(text = '') {
 // checkpoint. Array embaralhado (retomada, memória, importação)
 // montava o PDF começando pela licença (parte 11 na página 1).
 export function orderedParts(project = {}) {
+  // 1.1.109 ticket #34: início efetivo — marcador absoluto da
+  // tradução guardada manda sobre o slot (licença p.81 no slot 1
+  // ordena no fim, não abre o livro).
   return [...(project.parts || [])].map((part, i) => ({ part, i }))
-    .sort((a, b) => (a.part.start || a.part.index + 1 || a.i + 1) -
-      (b.part.start || b.part.index + 1 || b.i + 1) || a.i - b.i)
+    .sort((a, b) => effectivePartRange(a.part).start -
+      effectivePartRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
 }
+export { applyPreTranslations };
 export function setTranslation(project, partIndex, translation, { origin = 'mt' } = {}) {
   const part = project.parts[partIndex];
   if (!part) throw new RangeError(`Parte inexistente: ${partIndex}`);
@@ -3453,7 +3457,7 @@ export function buildBookDocument(project = {}) {
       const size = sizes[index];
       const near = target && size.width && Math.abs(size.width / target.width - 1) <= 0.05 && Math.abs(size.height / target.height - 1) <= 0.05;
       const sx = near ? target.width / size.width : 1, sy = near ? target.height / size.height : 1;
-      // 1.1.108: tamanho fora de escala (polegada/pixel como ponto)
+      // 1.1.109: tamanho fora de escala (polegada/pixel como ponto)
       // joga o texto fora da folha — fora de 200..1400pt é A4.
       const safe = (value, fallback) => Number.isFinite(value) && value >= 200 && value <= 1400
         ? value : (Number.isFinite(fallback) && fallback >= 200 && fallback <= 1400
@@ -3532,7 +3536,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const blockChars = doc => (doc.pages || []).reduce((n, pg) => n +
     (pg.blocks || []).reduce((m, b) => m + String(b.text || '').length, 0) +
     (opts.diplomatic ? String(pg.originalText || '').length : 0), 0);
-  // 1.1.108: linha colocada FORA da folha não conta — plano com
+  // 1.1.109: linha colocada FORA da folha não conta — plano com
   // página fora de escala (polegada/pixel guardado como ponto)
   // contava tudo e o PDF saía em branco na vista.
   const planStats = doc => {
@@ -3569,7 +3573,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     document = stripOriginal({ ...document, pages: document.pages.map(pg => ({
       ...pg, columns: 2, marginX: null, marginY: null })) });
   }
-  // 1.1.108 campo: 85 páginas em branco com tradução pronta — o
+  // 1.1.109 campo: 85 páginas em branco com tradução pronta — o
   // mapeamento página a página pode perder/esconder o texto (bloco
   // vazio na maioria das páginas, tamanho fora de escala) mesmo com
   // placed >= 50% dos blocos que sobraram. Comparar contra as PARTES
@@ -3935,7 +3939,7 @@ if (typeof window !== 'undefined') {
     SOURCE_RANKS, sourceRank, auditGlossary, resolveGlossaryConflicts,
     findRejectedVariants, uniformizeProject, containsTerm, termPattern, providerCallOptions, concordanceIssues, structureIssues,
     englishResidueIssues, untranslatedIssues, seamIssues, constructPathBox, pageObjectWithTimeout, estimateTokenRange, estimateCallCost, estimateLoopCost, diagnosePages, scannedPageNumbers, mergeOcrPages, ocrPageMarker, alignmentRecord, buildFixPrompt, verifyFixLoop,
-    provenanceReport, fullAudit, exportProject, importProject, automateProject, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, extractPdfArt, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
+    provenanceReport, fullAudit, exportProject, importProject, automateProject, applyPreTranslations, AI_PROVIDERS, translateWithProvider, automateTranslation, extractPdfDocument, extractPdfArt, buildGlossaryPrompt, generateGlossaryWithProvider, glossaryTermsFromReference, levenshtein, fuzzyTermVariant, translatedPages, exportPdfBook, makeBook, estimateBookTranslation, testProviderKey, layoutOnlyBook, applyConcordance, parseJsonArray, splitMarkdownChapters, createZip, exportMarkdownZip
   };
 }
 

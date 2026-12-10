@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA (1.1.108): PDF overlay — a página ORIGINAL entra como
+// FIM-DIAGRAMA (1.1.93): PDF overlay — a página ORIGINAL entra como
 // fundo (arte, caixas, cores, tudo no lugar) e a tradução é desenhada
 // por cima, em caixas brancas sobre os blocos de texto originais.
 // Texto continua selecionável. Sem original/layout, quem chama cai
@@ -306,6 +306,49 @@ export async function renderOverlayInBackground(payload, { onProgress } = {}) {
   } catch { overlayWorker = null; return null; }
 }
 
+
+// 1.1.109 ticket #34: na 1.1.109 o PDF ainda abria na licença
+// (página 1 = conteúdo da p.81, página 2 = p.82). Ordem por
+// start não bastava: tradução guardada pode cair no slot errado
+// do checkpoint (índice deslocado na retomada) e o marcador
+// absoluto dela (<!-- página 81 -->) era clampado pra faixa do
+// slot — licença impressa na página 1. Marcador absoluto manda:
+// se os marcadores não cabem como renumerados relativos à faixa
+// (max > tamanho da faixa), a faixa efetiva é a dos marcadores.
+export function partPageMarkers(text = '') {
+  return [...String(text || '').matchAll(/<!-- página (\d+) -->/g)]
+    .map(m => Number(m[1])).filter(n => n > 0);
+}
+export function effectivePartRange(part = {}) {
+  const start = Math.max(1, part.start || (part.index != null ? part.index + 1 : 1));
+  const end = Math.max(start, part.end || start);
+  const marks = partPageMarkers(part.translation || '');
+  if (!marks.length) return { start, end, relative: false, absolute: false };
+  const min = Math.min(...marks), max = Math.max(...marks), span = end - start + 1;
+  const relative = start > 1 && min >= 1 && max <= span && max < start;
+  if (relative) return { start, end, relative: true, absolute: false };
+  if (max > span && (min < start || max > end))
+    return { start: min, end: max, relative: false, absolute: true };
+  return { start, end, relative: false, absolute: true };
+}
+// Checkpoint por índice: se a tradução guardada traz marcador
+// absoluto de outra faixa, ela entra na parte daquela faixa —
+// nunca no slot errado pra depois imprimir licença na página 1.
+export function applyPreTranslations(project = {}, texts = []) {
+  const parts = project.parts || []; let moved = 0;
+  (texts || []).forEach((text, i) => {
+    if (!text || !String(text).trim()) return;
+    const slot = parts[i];
+    const eff = effectivePartRange({ ...(slot || {}), translation: text });
+    const target = parts.find(part => eff.start >= (part.start || 1) &&
+      eff.start <= (part.end || part.start || 1)) || slot;
+    if (target && !String(target.translation || '').trim()) {
+      target.translation = text; if (target !== slot) moved++;
+    } else if (slot && !String(slot.translation || '').trim()) slot.translation = text;
+  });
+  return moved;
+}
+
 // Mapeamento parte -> página (1.1.106, campo: PDF overlay em inglês).
 // translatedPages só enxergava marcador <!-- página N -->: tradução
 // sem marcador (IA apagou, parte retomada, memória) virava página
@@ -327,8 +370,8 @@ export function mapPartsToPages(project = {}) {
   };
   // 1.1.108: ordem é start da parte, não ordem de chegada/restauração.
   const ordered = [...(project.parts || [])].map((part, i) => ({ part, i }))
-    .sort((a, b) => (a.part.start || a.part.index + 1 || a.i + 1) -
-      (b.part.start || b.part.index + 1 || b.i + 1) || a.i - b.i)
+    .sort((a, b) => effectivePartRange(a.part).start -
+      effectivePartRange(b.part).start || a.i - b.i)
     .map(({ part }) => part);
   for (const part of ordered) {
     // Cerca ```markdown da IA não é texto do livro (ticket #33).
@@ -337,8 +380,8 @@ export function mapPartsToPages(project = {}) {
       .replace(/^```(?:markdown|md)\s*$/gim, '');
     const partMarks = [...rawTranslation
       .matchAll(/<!-- página (\d+) -->/g)].map(m => Number(m[1]));
-    const start = Math.max(1, part.start || (partMarks.length ? Math.min(...partMarks) : 1));
-    const end = Math.max(start, part.end || (partMarks.length ? Math.max(...partMarks) : start));
+    const eff = effectivePartRange({ ...part, translation: rawTranslation });
+    const start = eff.start, end = eff.end;
     const translation = rawTranslation;
     if (!translation.trim()) continue;
     const marks = [...translation.matchAll(/<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g)];
@@ -349,13 +392,13 @@ export function mapPartsToPages(project = {}) {
       // os marcadores cabem no tamanho da faixa e começam antes do
       // start, são relativos — desloca pro start em vez de empilhar
       // tudo na primeira página da parte (licença na página 1).
-      const nos = marks.map(m => Number(m[1]));
-      const relative = start > 1 && Math.min(...nos) >= 1 &&
-        Math.max(...nos) <= end - start + 1 && Math.max(...nos) < start;
       for (const m of marks) {
-        const pageNo = Number(m[1]) + (relative ? start - 1 : 0);
-        // marcador fora da faixa da parte: prende na página mais perto
-        add(Math.min(end, Math.max(start, pageNo)) - 1, m[2]);
+        const pageNo = Number(m[1]) + (eff.relative ? start - 1 : 0);
+        // 1.1.109: marcador absoluto manda na página dele (clamp só
+        // no tamanho do livro) — clamp na faixa do slot jogava a
+        // licença (p.81) pra página 1 quando o slot estava errado.
+        const bookTotal = project.pages?.length || total;
+        add(Math.min(bookTotal, Math.max(1, pageNo)) - 1, m[2]);
       }
       continue;
     }
