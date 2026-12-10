@@ -1,3 +1,8 @@
+## 1.1.89 — 10/12/2026
+
+- Ticket #22 + PDF/ZIP preso: mesmo arquivo duas vezes (mesmo SHA) entrava como Arquivo 1 e 2 de 2 — agora duplicado entra uma vez só (fila e jobs). Job pronto apagava checkpoint e a súmula dizia 0 partes com 9/9 prontas; Retomar dizia 0 páginas com tradução em memória — contagem agora inclui job concluído/cache e memória. Arte do PDF sem timeout por página segurava o baixar/ZIP: página travada pula a arte com aviso (20s/página), falha da arte gera PDF com texto sem arte recolocada, e formato travado no ZIP não segura o resto (vai no relatorio.txt). Testes `tests/ticket22-duplicado-partes-1189.test.mjs`, `tests/pdf-zip-timeout-1189.test.mjs`.
+- EN: duplicate file enters once; finished parts count after checkpoint deletion; per-page art timeout with text-only PDF fallback; a stuck format no longer holds the whole ZIP.
+
 ## 1.1.88 — 10/12/2026
 
 - Tickets #20/#21: 6 chaves SambaNova mortas por CORS eram tentadas uma a uma em cada parte antes de girar pro Gemini, e a parte 2/9 parou o livro (8/9 prontas). Rede/CORS é do provedor, não da chave: primeira falha `network` desliga todas as chaves daquele provedor nesta sessão, a cadeia pula reservas do mesmo provedor e gira direto pra outro; reserva desligada/em cooldown não entra em cadeia nova. Retomar retesta (stats novos). Teste `tests/ticket20-21-cors-provedor-1188.test.mjs`.
