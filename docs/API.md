@@ -109,7 +109,7 @@ Todas as respostas são JSON e incluem CORS para uso por outros softwares. A API
 
 ### Worker publicado
 
-Publicado em 06/12/2026 na conta Cloudflare do dono do projeto: **https://tradutor-livros-rpg-api.guca0.workers.dev**. Conferido ao vivo: `GET /v1/info` respondeu `{"ok":true,"api":"tradutor-livros-rpg","version":"1.7.0"}` e `POST /v1/glossary/parse` respondeu o glossário parseado. Não precisa de segredo nem chave: a API não guarda nada.
+Publicado em 06/12/2026 na conta Cloudflare do dono do projeto: **https://tradutor-livros-rpg-api.guca0.workers.dev**. Conferido ao vivo: `GET /v1/info` respondeu `{"ok":true,"api":"tradutor-livros-rpg","version":"1.7.0"}` e `POST /v1/glossary/parse` respondeu o glossário parseado. A API de tradução não precisa de segredo nem chave e não guarda livro. A única exceção é o relay de ticket abaixo, que usa um segredo do dono só no Worker.
 
 Para republicar/atualizar (bundle do `worker/worker.mjs` + upload pela API da Cloudflare ou Wrangler):
 
@@ -120,6 +120,28 @@ npx wrangler login    # entra na SUA conta Cloudflare (grátis)
 npx wrangler deploy   # publica usando o wrangler.toml desta pasta
 curl https://tradutor-livros-rpg-api.guca0.workers.dev/v1/info
 ```
+
+### Relay de ticket automático (1.1.130)
+
+`POST /v1/ticket` cria a issue no GitHub sem a pessoa ter conta: o
+site manda só `{site, title, body}` já sanitizado (sem livro, chave
+ou nome de arquivo) e o Worker re-sanitiza, limita tamanho/origem/
+spam, deduplica pelo DIAG e cria a issue com o token do dono.
+`GET /v1/ticket/health` diz só `configured: true/false`.
+
+Para ligar (passo do dono, uma vez): criar token fine-grained no
+GitHub só com **Issues: read/write** nos repositórios do projeto e
+guardar como segredo do Worker — nunca no site, nunca em chat:
+
+```bash
+cd worker
+npx wrangler secret put GITHUB_TICKET_TOKEN   # cola o token só aqui
+curl https://tradutor-livros-rpg-api.guca0.workers.dev/v1/ticket/health
+```
+
+Sem esse segredo o relay responde `503 relay_not_configured` e o
+site cai na reserva (prévia/copiar/abrir no GitHub), sem fingir
+envio. Quem faz fork usa o próprio Worker e o próprio token.
 
 ## Método Savage Worlds na API v1.1
 

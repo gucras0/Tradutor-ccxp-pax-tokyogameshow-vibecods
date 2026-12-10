@@ -28,9 +28,14 @@ LGPD (Lei nº 13.709/2018). Isto continua não sendo parecer jurídico.
   Malta/UE e fora do Brasil: é transferência internacional decidida
   por você, para a empresa da sua conta, não para servidor nosso.
   Livro marcado restrito ou Modo Missão não sai do aparelho.
-- **Ticket e contador não identificam ninguém.** O ticket leva só
-  números agregados de diagnóstico (versão, páginas, partes, códigos
-  de sintoma) — sem livro, sem chave, sem nome de arquivo. Estatística
+- **Ticket e contador não identificam ninguém.** Tocar em "Não
+  funcionou? Clique aqui" é o consentimento: o ticket sanitizado
+  (números de diagnóstico, etapa/erro e log com teto — sem livro,
+  sem chave, sem nome de arquivo) vai pelo relay do nosso Worker
+  direto para uma issue pública no GitHub, sem conta sua. Nada é
+  enviado sem esse toque; Modo Missão, livro restrito ou gravar
+  desligado não enviam sozinhos. O relay guarda só hash de dedupe
+  (24h) e contadores anti-spam por IP hasheado — IP nunca guardado. Estatística
   é contador agregado sem IP guardado nem fingerprint, com interruptor
   para desligar e respeito a Do Not Track / Global Privacy Control.
 - **Onde as duas regras diferirem, fica o caminho mais protetivo** que
@@ -46,6 +51,7 @@ LGPD (Lei nº 13.709/2018). Isto continua não sendo parecer jurídico.
 | Biblioteca local | IndexedDB do seu navegador | Para lugar nenhum | Até você apagar, exportar ou limpar os dados do site |
 | Memória de tradução e retomada | IndexedDB do seu navegador | Para lugar nenhum | Idem. Dá para desligar o guardar sozinho |
 | Grafo do Aprender com o livro | IndexedDB do seu navegador | Para lugar nenhum; suas respostas vão para a sua IA, como a conversa | Idem |
+| Ticket automático | Issue pública no GitHub (relay no Cloudflare Worker) | Só quando você toca no botão: ticket sanitizado sem livro/chave/arquivo; dedupe/limite anti-spam no KV com hash, sem IP guardado | Issue pública fica no GitHub; hash de dedupe 24h, contadores 2 dias |
 | Estatísticas | Contadores agregados no Cloudflare KV | Eventos sem nome em lote (fila no aparelho, um POST a cada poucos minutos): visita, tipo, línguas, formato, etapa do erro, aparelho na visita, país agregado, dia do evento | Totais agregados sem prazo; contadores por dia, 400 dias |
 | Título do livro pesquisado | — | Nome do arquivo sem `.pdf` vira busca em Wikipédia, Wikidata, Open Library e links de fórum, para achar glossário aberto | Não guardamos; quem recebe a busca são esses sites |
 | Capas dos CDs de pano de fundo | WebP embutido no próprio repositório (`assets/capas.js`), pré-cache offline | Para lugar nenhum: sem hotlink, nenhum IP entregue a CDN de terceiro (antes vinham da Deezer) | Enquanto o cache do site existir |

@@ -99,6 +99,102 @@ async function cachedText(ctx, cacheUrl, produce, headers) {
   return new Response(text, { headers: { ...headers, 'X-Stats-Cache': 'miss' } });
 }
 
+// --- Ticket automático (1.1.130): relay sem conta pro GitHub ---
+// Token SÓ como segredo do Worker (GITHUB_TICKET_TOKEN, fine-grained,
+// Issues read/write nos repos do dono). Nunca no site/navegador.
+// Esquema fechado site/título/corpo, saneamento repetido aqui,
+// dedupe + limite por IP hasheado (IP nunca guardado) no KV.
+export const TICKET_REPOS = {
+  tradutor: 'Tradutor-ccxp-pax-tokyogameshow-vibecods',
+  sala: 'sala-de-agentes',
+  carrodogolpe: 'carrodogolpe.com',
+  'fix-my-code': 'fix-my-code'
+};
+export function sanitizeTicketRelayText(text = '', cap = 12000) {
+  const hashes = [];
+  return String(text || '')
+    .replace(/\b[a-f0-9]{64}\b/gi, m => { hashes.push(m.toLowerCase()); return '\u0001' + (hashes.length - 1) + '\u0002'; })
+    .replace(/\b(?:gateway|nec|azure|vertex|watson|watsonx|cloudflare|qwen|bailian|tencent|huawei|oracle|bedrock|docai|gemini|claude|chatgpt|openai|openrouter|deepseek|mistral|groq|xai|nvidia|cerebras|sambanova|github|huggingface|custom):[^\s]+/gi, '[chave removida]')
+    .replace(/\b(?:sk(?:-proj)?|AIza|AQ\.|nvapi-|gsk_|hf_|xai-|cskb-|csk-|github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)[\w.-]{4,}/g, '[chave removida]')
+    .replace(/\bBearer\s+[\w.-]+/gi, '[chave removida]')
+    .replace(/\b(?:api[_-]?key|chave|token|senha|password)\s*[:=]\s*[^\s,;]+/gi, '[chave removida]')
+    .replace(/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, '[e-mail removido]')
+    .replace(/["“”']?[\wÀ-ÿ][\wÀ-ÿ .()-]*\.(?:pdf|epub|mobi|cbz|zip|txt|md|docx|srt|vtt|ass|png|jpe?g|webp|csv|tsv|tmx|tbx|xlf|xliff)["“”']?/gi, '[arquivo]')
+    .replace(/https?:\/\/\S+/g, '[link removido]')
+    .replace(/<[^>]+>/g, '')
+    .replace(/@(?=[A-Za-z0-9-])/g, '@\u200b')
+    .replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[token removido]')
+    .replace(/\u0001(\d+)\u0002/g, (_, i) => hashes[+i] || '')
+    .slice(0, cap);
+}
+export function ticketRelayPayload(body = {}) {
+  const keys = Object.keys(body || {});
+  if (keys.some(k => !['site', 'title', 'body'].includes(k))) return null;
+  const site = String(body.site || '');
+  if (!TICKET_REPOS[site]) return null;
+  const title = sanitizeTicketRelayText(body.title || '', 120).trim();
+  const text = sanitizeTicketRelayText(body.body || '', 12000).trim();
+  if (!title || text.length < 20) return null;
+  return { site, repo: TICKET_REPOS[site], title, body: text };
+}
+const ticketOriginOk = origin =>
+  origin === 'https://gucras0.github.io' ||
+  /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin || '');
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function handleTicketRelay(request, env) {
+  const origin = request.headers.get('Origin') || '';
+  const corsT = { 'Access-Control-Allow-Origin': ticketOriginOk(origin) ? origin : 'https://gucras0.github.io', Vary: 'Origin' };
+  const fail = (status, code, message) =>
+    json({ ok: false, error: { code, message } }, status, corsT);
+  if (!ticketOriginOk(origin)) return fail(403, 'origin_not_allowed', 'Origem não permitida para ticket automático.');
+  if (!env?.GITHUB_TICKET_TOKEN)
+    return fail(503, 'relay_not_configured', 'Envio automático ainda não ligado no servidor (falta o segredo do GitHub no Worker). Use copiar ou abrir no GitHub.');
+  const raw = await request.text();
+  if (raw.length > 24000) return fail(413, 'ticket_too_large', 'Ticket grande demais.');
+  let parsed; try { parsed = JSON.parse(raw); } catch { return fail(400, 'bad_json', 'Ticket inválido.'); }
+  const t = ticketRelayPayload(parsed);
+  if (!t) return fail(400, 'bad_ticket', 'Ticket fora do esquema fechado (site/título/corpo).');
+  const diag = (t.body.match(/^DIAG:[^\n]+/m) || [''])[0];
+  const dedupeKey = 'ticket:dedupe:' + await sha256Hex(t.site + '|' + t.title + '|' + (diag || t.body));
+  if (env?.STATS) {
+    const seen = await env.STATS.get(dedupeKey, 'json').catch(() => null);
+    if (seen?.url) return json({ ok: true, duplicate: true, number: seen.number, url: seen.url }, 200, corsT);
+    const day = new Date().toISOString().slice(0, 10);
+    const ip = request.headers.get('CF-Connecting-IP') || 'sem-ip';
+    const rateKey = 'ticket:rate:' + day + ':' + await sha256Hex(ip);
+    const allKey = 'ticket:rate:' + day + ':all';
+    const [mine, all] = await Promise.all([
+      env.STATS.get(rateKey).catch(() => null), env.STATS.get(allKey).catch(() => null)]);
+    if ((Number(mine) || 0) >= 10 || (Number(all) || 0) >= 100)
+      return fail(429, 'rate_limited', 'Muitos tickets hoje deste aparelho/rede. Copie o ticket ou tente amanhã.');
+    await Promise.all([
+      env.STATS.put(rateKey, String((Number(mine) || 0) + 1), { expirationTtl: 172800 }),
+      env.STATS.put(allKey, String((Number(all) || 0) + 1), { expirationTtl: 172800 })]).catch(() => {});
+  }
+  const code = (diag.match(/\|code=([A-Z_]+)/) || [])[1] || '';
+  const labels = ['ticket-automatico', ...(code ? ['sintoma:' + code.toLowerCase()] : [])];
+  const body = t.body + '\n\n---\nEnviado automaticamente pelo botão “Não funcionou? Clique aqui” (site: ' +
+    t.site + ', sem conta, sem chave, sem livro, sem nome de arquivo).';
+  const gh = labelsToSend => fetch('https://api.github.com/repos/gucras0/' + t.repo + '/issues', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.GITHUB_TICKET_TOKEN,
+      Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28',
+      'Content-Type': 'application/json', 'User-Agent': 'tradutor-ticket-relay' },
+    body: JSON.stringify({ title: t.title, body, ...(labelsToSend ? { labels } : {}) })
+  });
+  let res = await gh(true).catch(() => null);
+  if (res?.status === 422) res = await gh(false).catch(() => null); // label inexistente não barra
+  if (!res?.ok) return fail(502, 'github_failed', 'O GitHub não aceitou o ticket agora. Copie ou abra no GitHub.');
+  const issue = await res.json().catch(() => ({}));
+  if (!issue.html_url || !issue.number) return fail(502, 'github_failed', 'O GitHub respondeu sem número de issue.');
+  if (env?.STATS) await env.STATS.put(dedupeKey,
+    JSON.stringify({ number: issue.number, url: issue.html_url }), { expirationTtl: 86400 }).catch(() => {});
+  return json({ ok: true, duplicate: false, number: issue.number, url: issue.html_url }, 201, corsT);
+}
+
 export default {
   async fetch(request, env, ctx) {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
@@ -151,6 +247,12 @@ export default {
       }
       // Contador de visitas por site: leitura leve, sem cache, pra
       // atualizar na tela conforme o pessoal entra. Só totais agregados.
+      if (url.pathname === '/v1/ticket/health' && request.method === 'GET') {
+        return json({ ok: true, configured: !!env?.GITHUB_TICKET_TOKEN }, 200, { 'Cache-Control': 'no-store' });
+      }
+      if (url.pathname === '/v1/ticket' && request.method === 'POST') {
+        return handleTicketRelay(request, env);
+      }
       if (url.pathname === '/v1/visitas' && request.method === 'GET') {
         if (!env?.STATS) return json({ ok: false, error: { message: 'Estatísticas indisponíveis.' } }, 503);
         const stats = await readStats(env.STATS);

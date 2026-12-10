@@ -75,16 +75,14 @@ export const TUTORIALS = [
     pt: ['Modo Missão (no Avançado): nada gravado no aparelho, só memória da aba.', 'Fechar/matar a aba perde o não baixado — baixe o parcial sempre que der.', 'Destruição forense apaga guardado/chaves/caches deste app e recarrega limpo.'],
     en: ['Mission Mode (in Advanced): nothing stored on the device, tab memory only.', 'Closing/killing the tab loses anything not downloaded — download partials often.', 'Forensic destruction clears this app\u2019s saved data/keys/caches and reloads clean.'] },
   { id: 'ticket', anchor: 'relatar-problema',
-    pt: ['Deu defeito? Toca em "Contribua doando tokens e submetendo tickets" (rodapé): monta o ticket sem chave, sem livro e sem nome de arquivo, com o log unificado sanitizado.',
-      'Você lê a prévia, edita se quiser e toca "Abrir no GitHub e enviar".',
-      'Sem conta no GitHub? Cria grátis com Google: abre github.com/signup, toca "Continue with Google", escolhe sua conta Google.',
-      'Escolhe um nome de usuário (seu nome público lá) e confirma. Se pedir, confirma o e-mail pelo código/link que chega.',
-      'Volta nesta aba e envia o ticket. Sem conta mesmo: toca "Copiar ticket" e cola onde quiser.'],
-    en: ['Something broke? Tap "Contribute by donating tokens and submitting tickets" (footer): it builds the ticket with no key, no book and no filename, plus the sanitized unified log.',
-      'Read the preview, edit if you want, then tap "Open on GitHub and send".',
-      'No GitHub account? Create one free with Google: open github.com/signup, tap "Continue with Google", pick your Google account.',
-      'Choose a username (your public name there) and confirm. If asked, confirm your email with the code/link that arrives.',
-      'Come back to this tab and send the ticket. No account at all: tap "Copy ticket" and paste it anywhere.'] },
+    pt: ['Deu defeito? Toca em "Não funcionou? Clique aqui" (rodapé): um toque e o ticket sanitizado (sem chave, sem livro, sem nome de arquivo) vai pro GitHub sozinho, sem conta e sem escrever nada.',
+      'Chegou: a tela mostra o número da issue. Escrever na prévia é opcional, pra quem quiser.',
+      'Se o envio automático falhar, a prévia abre com copiar/abrir no GitHub de reserva — nada é dado como enviado sem prova.',
+      'Modo Missão, livro restrito ou gravar desligado: não envia sozinho; só copiar/manual.'],
+    en: ['Something broke? Tap "Not working? Click here" (footer): one tap sends the sanitized ticket (no key, no book, no filename) to GitHub automatically, no account and nothing to write.',
+      'Sent: the screen shows the issue number. Writing in the preview is optional.',
+      'If automatic sending fails, the preview opens with copy/open-on-GitHub fallback — nothing is claimed as sent without proof.',
+      'Mission Mode, restricted book or recording off: no automatic send; copy/manual only.'] },
   { id: 'folgado', anchor: 'botao-folgado',
     pt: ['Botão do folgado da IA: cola quantas chaves quiser (20+, NEC, IBM, desconhecida via gateway:URL|MODELO|CHAVE).', 'Sua IA monta textos/ordem/tema/glossário num molde seguro — código executável nunca; custo dito antes, teto de chamadas, prévia e desfazer.', 'Mar Morto: transcrição leve + juramentado + [lacuna]. Boleto: confira número/código antes de mandar texto pra IA.'],
     en: ['Lazy-AI button: paste as many keys as you want (20+, NEC, IBM, unknown via gateway:URL|MODEL|KEY).', 'Your AI sets up texts/order/theme/glossary in a safe template — never executable code; cost stated first, call cap, preview and undo.', 'Dead Sea: light transcription + sworn + [lacuna]. Bill: check numbers/barcode before sending text to an AI.'] },
@@ -256,7 +254,7 @@ export function mountGuia({ say = () => {}, missionOn = () => false } = {}) {
       if (!githubUser) throw new Error('mismatch');
       if (!missionOn()) try { localStorage.setItem('tradutor-github-user',
         JSON.stringify({ login: githubUser.login, avatar_url: githubUser.avatar })); } catch {}
-      say(`Conta @${githubUser.login} conferida neste aparelho. O site não lê sua sessão do GitHub — quem envia o ticket é você, logado lá.`);
+      say(`Conta @${githubUser.login} conferida neste aparelho. O site não lê sua sessão do GitHub — o ticket automático não precisa de conta.`);
     } catch { say('Não consegui conferir essa conta agora (rede ou usuário inexistente). O ticket funciona igual.'); }
     rerender();
   });
