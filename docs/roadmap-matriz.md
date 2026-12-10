@@ -1,4 +1,4 @@
-# Matriz do roadmap — implementável × humano (1.1.116)
+# Matriz do roadmap — implementável × humano (1.1.117)
 
 Percentual antigo (~53%) era estimativa. Esta matriz separa fato de
 bloqueio; percentual medido só com peso/critério aprovados pelo autor.

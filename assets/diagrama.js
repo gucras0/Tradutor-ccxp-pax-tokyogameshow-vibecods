@@ -531,35 +531,57 @@ export function orderProof(project = {}) {
   const lastTranslation = snippet(translated[total - 1] || '');
   const parts = project.parts || [];
   const readyParts = parts.filter(p => String(p.translation || '').trim()).length;
-  const firstIsLicense = LICENSE_RE.test(translated[0] || '');
-  const originalFirstIsLicense = LICENSE_RE.test(pages[0] || '');
-  const firstTokens = tokens(translated[0] || '');
-  let firstMatchesOriginalPage = 0, firstMatchScore = 0;
+  // 1.1.117 (ticket #41): capa/página 1 sem texto extraído não é
+  // defeito — a prova compara a PRIMEIRA página traduzida COM texto
+  // com o original da mesma página. Antes, p.1 vazia reprovava
+  // calada (matchPage=0) mesmo com o original da p.1 também vazio,
+  // e a prova não decidia front-matter x ordem quebrada.
+  const firstIdx = translated.findIndex(t => clean(t));
+  const firstPage = firstIdx >= 0 ? firstIdx + 1 : 0;
+  const firstTextTranslation = firstIdx >= 0 ? snippet(translated[firstIdx]) : '';
+  const firstTextOriginal = firstIdx >= 0 ? snippet(pages[firstIdx] || '') : '';
+  const originalFirstChars = clean(pages[0] || '').length;
+  const firstIsLicense = LICENSE_RE.test(firstIdx >= 0 ? translated[firstIdx] : '');
+  const originalFirstIsLicense =
+    LICENSE_RE.test(firstIdx >= 0 ? (pages[firstIdx] || '') : (pages[0] || ''));
+  const firstTokens = tokens(firstIdx >= 0 ? translated[firstIdx] : '');
+  let firstMatchesOriginalPage = 0, firstMatchScore = 0, ownScore = 0;
   pages.forEach((page, i) => {
     const pageTokens = tokens(page || '');
     if (!pageTokens.size || !firstTokens.size) return;
     let shared = 0;
     for (const w of firstTokens) if (pageTokens.has(w)) shared++;
+    if (i === firstIdx) ownScore = shared;
     if (shared > firstMatchScore) {
       firstMatchScore = shared; firstMatchesOriginalPage = i + 1;
     }
   });
-  // Front-matter de verdade: original da p.1 já é licença/designação.
+  // Front-matter de verdade: original da mesma página já é licença.
   const frontMatter = firstIsLicense && originalFirstIsLicense;
   const warnings = [];
   if (firstIsLicense && !originalFirstIsLicense)
-    warnings.push('licença na página 1, mas o original da página 1 não é a licença' +
-      (firstMatchScore >= 8 && firstMatchesOriginalPage > 1
-        ? ` — tradução da p.1 casa com o original da p.${firstMatchesOriginalPage}, ordem suspeita`
+    warnings.push(`licença na página ${firstPage || 1} da tradução, mas o original dessa página não é a licença` +
+      (firstMatchScore >= 8 && firstMatchesOriginalPage !== firstPage
+        ? ` — tradução casa com o original da p.${firstMatchesOriginalPage}, ordem suspeita`
         : ' — ordem suspeita'));
-  if (!firstTranslation && readyParts)
-    warnings.push('página 1 da tradução vazia com tradução pronta nas partes');
+  else if (firstMatchScore >= 8 && firstMatchesOriginalPage !== firstPage &&
+      firstMatchScore >= ownScore + 8)
+    warnings.push(`primeira página traduzida (p.${firstPage}) casa com o original da p.${firstMatchesOriginalPage}, ordem suspeita`);
+  // Página inicial vazia só reprova se o original dela tinha texto:
+  // capa/arte sem camada de texto vazia nos dois lados é do livro.
+  const blankBefore = firstIdx > 0
+    ? pages.slice(0, firstIdx).filter(pg => clean(pg).length >= 40).length : 0;
+  if (readyParts && firstIdx < 0)
+    warnings.push('nenhuma página traduzida com texto, com tradução pronta nas partes');
+  else if (blankBefore)
+    warnings.push(`página 1 da tradução vazia, mas o original inicial tinha texto (${blankBefore} página(s) inicial(is) com texto sem tradução na mesma página)`);
   if (parts.length && readyParts < parts.length)
     warnings.push(`só ${readyParts} de ${parts.length} partes prontas`);
   return { pages: total, parts: parts.length, readyParts,
     firstOriginal, firstTranslation, lastOriginal, lastTranslation,
+    firstPage, firstTextOriginal, firstTextTranslation, originalFirstChars,
     firstIsLicense, originalFirstIsLicense, frontMatter,
-    firstMatchesOriginalPage, firstMatchScore,
+    firstMatchesOriginalPage, firstMatchScore, ownScore,
     lastIsLicense: LICENSE_RE.test(translated[total - 1] || ''),
     suspect: warnings.length > 0, warnings, ok: warnings.length === 0 };
 }
