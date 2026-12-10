@@ -48,6 +48,6 @@ test('cache envenenado 0 termos não vale: relê (OCR retry funciona)', async ()
   assert.equal(usableCachedTraining(null), null);
   assert.equal(usableCachedTraining({terms:[{original:'a'}],scan:null}).length, 1);
   const src = readFileSync('assets/basico.js','utf8');
-  assert.match(src, /if \(terms\.length\) idbOp\('readwrite'.*trainingCacheKey/);
+  assert.match(src, /if \(terms\.length \|\| !terms\.trainingScan\?\.scanned\) idbOp\('readwrite'.*trainingCacheKey/);
   assert.match(trainingScanWarning(['a.pdf','b.pdf'],{lang:'en'}), /files .* are scanned/);
 });

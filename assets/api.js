@@ -2,16 +2,16 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.71';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.71';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.71';
-import { exportDocument } from './exportar.js?v=1.1.71';
-import { splitChapters } from './audiolivro.js?v=1.1.71';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.71';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.72';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.72';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.72';
+import { exportDocument } from './exportar.js?v=1.1.72';
+import { splitChapters } from './audiolivro.js?v=1.1.72';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor } from './providers.js?v=1.1.72';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.71';
-import { srdSearchLinks } from './srd.js?v=1.1.71';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.71';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.72';
+import { srdSearchLinks } from './srd.js?v=1.1.72';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.72';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1055,7 +1055,7 @@ export async function extractPdfDocument(input, { textOnly = false, maxArtBytes 
   const countedArt = new Set(); // bytes já no orçamento, documento inteiro (Q-011)
   try {
   const wanted = pageNumbers?.length ? [...new Set(pageNumbers.filter(n=>n>=1&&n<=pdf.numPages))].sort((a,b)=>a-b) : null;
-  if (textOnly) { // 1.1.71 ticket #13: referência só precisa de termos.
+  if (textOnly) { // 1.1.72 ticket #13: referência só precisa de termos.
     // Sem arte/fontes/operadores/anotações/layout de colunas; páginas em
     // paralelo limitado, entrega em ordem, Parar cancela na hora.
     const nums = wanted || Array.from({length:pdf.numPages},(_,i)=>i+1);

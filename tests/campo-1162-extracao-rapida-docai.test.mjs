@@ -63,14 +63,14 @@ await assert.rejects(extractPdfDocumentAi(new Uint8Array([1]), { config: '' }),
 
 // fiação: opt-in desligado, só na rodada, cache separado, token fora do storage
 const basico = read('assets/basico.js'), api = read('assets/api.js'), guia = read('assets/guia.js');
-assert.match(basico, /running && !missionOn && \$\('docai'\)\?\.checked/);
-assert.match(basico, /\|docai/);
+assert.ok(basico.includes("running && !missionOn ? ($('ia-labs-doc')")); // 1.1.72 seletor IA Labs
+assert.ok(basico.includes('|ialabs:'));
 assert.doesNotMatch(basico, /localStorage\.setItem\('tradutor-docai/);
-assert.match(basico, /desligado por padrão: as páginas do PDF saem/);
+assert.match(read('assets/ia-labs-documentos.js'), /Desligado por padrão/);
 assert.match(api, /const ops = await page\.getOperatorList\(\)\.catch/);
 assert.equal((api.match(/page\.getOperatorList/g) || []).length, 2); // 1 na extração + fallback da arte
-assert.match(guia, /Document AI \(Google, opcional, desligado\)/);
-assert.match(guia, /Document AI \(Google, optional, off\)/);
+assert.match(guia, /IA Labs documentos \(opcional, desligado\)/);
+assert.match(guia, /IA Labs documents \(optional, off\)/);
 const { lightBookText } = await import('../assets/basico.js');
 assert.equal(lightBookText(['um', ''], 'md'), '<!-- página 1 -->\n\num\n\n<!-- página 2 -->\n\n\n');
 assert.match(lightBookText(['um'], 'txt'), /--- página 1 ---/);

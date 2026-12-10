@@ -57,7 +57,7 @@ const bytes = new TextEncoder().encode('biblioteca de verdade');
 const good = 'sha384-' + createHash('sha384').update(bytes).digest('base64');
 assert.equal(await verifySri(bytes, good), true);
 assert.equal(await verifySri(bytes, 'sha384-' + 'A'.repeat(64)), false);
-assert.equal(await verifySri(bytes, null), false); // 1.1.71 fail-closed: sem hash não executa
+assert.equal(await verifySri(bytes, null), false); // 1.1.72 fail-closed: sem hash não executa
 const okFetch = async () => ({ ok: true, status: 200, arrayBuffer: async () => bytes.buffer });
 await assert.rejects(fetchVerified('pdfjs', { fetchFn: okFetch }), /SRI não conferiu para pdfjs/);
 const badFetch = async () => ({ ok: false, status: 503, arrayBuffer: async () => new ArrayBuffer(0) });
