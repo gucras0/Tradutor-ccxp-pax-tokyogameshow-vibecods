@@ -22,8 +22,8 @@ assert.ok(page.indexOf('applyGoogleFallback(code)') > page.indexOf('}else{'),
 assert.ok(page.indexOf('localStorage.setItem(LANGUAGE_STORAGE_KEY,code)')
   < page.indexOf('removeGoogleFallback()'), 'língua guardada antes do reload');
 
-// 2) UI: padrão caseira (= padrão espelhado do layout) e crédito ligado.
-assert.match(app, /pdfProfile:'caseira',showCreditFooter:true/);
+// 2) UI: padrão caseira e crédito desligado (1.1.110: sem marca).
+assert.match(app, /pdfProfile:'caseira',showCreditFooter:false/);
 const scene4 = app.slice(app.indexOf('if(state.scene===4){'), app.indexOf("document.querySelectorAll('input[placeholder]"));
 for (const [value, label] of [['digital', 'Digital (tela)'],
   ['caseira', 'Impressão caseira (frente e verso)'],
@@ -31,7 +31,7 @@ for (const [value, label] of [['digital', 'Digital (tela)'],
   ['booklet', 'Booklet (livreto grampeado)']])
   assert.ok(scene4.includes(`['${value}','${label}']`), `opção ${value} na tela final`);
 assert.match(scene4, /formatsCard\.append\(profileLabel/);
-assert.match(scene4, /creditBox\.checked=state\.showCreditFooter/);
+assert.ok(!scene4.includes('creditBox'), 'sem checkbox de crédito na tela final');
 assert.match(scene4, /state\.pdfProfile==='booklet'.*2 páginas por folha \(2-up\)/s,
   'aviso booklet 2-up na impressora');
 assert.ok(!app.slice(app.indexOf('if(state.scene===0){'), app.indexOf('if(state.scene===1){'))
@@ -50,7 +50,7 @@ for (const s of ['state.project?.preflight', "'ok'", "'avisos'", "'erros'",
 assert.match(scene4, /renderPreflightSummary\(\)/);
 
 // 3) api: opções repassadas até o renderPdfDocument e preflight guardado.
-assert.match(apiSrc, /profile: opts\.profile \?\? opts\.pdfProfile, showCreditFooter: opts\.showCreditFooter/);
+assert.match(apiSrc, /creditFooterMode: 'none', showCreditFooter: false/);
 assert.match(apiSrc, /const \{ pdfBytes, report, preflight \} = await renderPdfDocument/);
 assert.match(apiSrc, /project\.preflight = preflight;/);
 assert.match(apiSrc, /exportPdfBook\(project, \{ \.\.\.options, document: doc \}\)/);
@@ -78,7 +78,8 @@ const gn = JSON.parse(read('assets/i18n/gn.json'));
 for (let i = 93; i <= 106; i++) {
   assert.ok(keys[`y${i}`]?.trim(), `keys.y${i}`);
   assert.ok(gn[`y${i}`]?.trim(), `gn.y${i}`);
-  assert.ok(app.includes(keys[`y${i}`]) || ['ok'].includes(keys[`y${i}`]),
+  // y98 (crédito) aposentado na 1.1.110: texto fora da UI.
+  assert.ok(app.includes(keys[`y${i}`]) || ['ok'].includes(keys[`y${i}`]) || i === 98,
     `texto y${i} usado na UI`);
 }
 console.log('integracao-perfis-pdf ok — Google desligado nas 37, perfis UI->api->layout, preflight, y93-y106');

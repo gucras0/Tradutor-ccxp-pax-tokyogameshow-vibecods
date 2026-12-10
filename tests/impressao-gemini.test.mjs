@@ -211,7 +211,7 @@ const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart
   assert.equal(og.rects.find(r => r.borderColor).borderColor.type, 'rgb');
 }
 
-// ---------- 6) rodapé de crédito configurável ----------
+// ---------- 6) sem rodapé de crédito (1.1.110: marca fora) ----------
 {
   const doc = createDocument({ pages: [pageOf('Capa sintética.'), pageOf('Créditos sintéticos.'),
     pageOf('Miolo sintético.')] });
@@ -220,11 +220,11 @@ const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart
     await renderPdfDocument(doc, lib, { creditFooter: 'CRÉDITO TESTE', ...options });
     return state.pages.map(pg => pg.texts.some(t => t.text.includes('CREDITO') || t.text.includes('CRÉDITO')));
   };
-  assert.deepEqual(await creditOn({}), [false, true, false], 'padrão: só página 2');
+  assert.deepEqual(await creditOn({}), [false, false, false], 'padrão: página nenhuma');
   assert.deepEqual(await creditOn({ showCreditFooter: false }), [false, false, false]);
   assert.deepEqual(await creditOn({ creditFooterMode: 'none' }), [false, false, false]);
-  assert.deepEqual(await creditOn({ creditFooterMode: 'all' }), [true, true, true]);
-  assert.deepEqual(await creditOn({ creditsPage: 2 }), [false, false, true]);
+  assert.deepEqual(await creditOn({ creditFooterMode: 'all' }), [false, false, false], 'all antigo ignorado');
+  assert.deepEqual(await creditOn({ creditsPage: 2 }), [false, false, false]);
 }
 
 // ---------- perfis digital/caseira/gráfica/booklet ----------

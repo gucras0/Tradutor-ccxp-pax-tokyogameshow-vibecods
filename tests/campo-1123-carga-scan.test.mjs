@@ -84,9 +84,9 @@ for (const [bad, re] of [
   assert.ok(!plain.issues.some(i => re.test(i)), 'QA comum não devia aplicar regra juramentada');
 }
 const layoutSrc = readFileSync('assets/layout.js', 'utf8');
-assert.match(layoutSrc, /sem fe publica de TPIC/, 'disclaimer TPIC em toda página juramentada');
+assert.ok(!layoutSrc.includes('sem fe publica de TPIC'), 'sem disclaimer de rodapé no PDF (1.1.110)');
 assert.match(basicoSrc, /Juramentada sem glossário/, 'juramentada sem glossário confirma antes de gastar');
 assert.match(basicoSrc, /juramentadoDetalhe/, 'auditoria leva glossário/QA/notas');
 assert.match(readFileSync('assets/legendas.js', 'utf8'), /options\.sworn/, 'legenda recebe juramentada');
 assert.match(readFileSync('assets/manga.js', 'utf8'), /options\.sworn/, 'mangá recebe juramentada');
-console.log('juramentada auditada: QA sworn, disclaimer por página, sem-glossário confirma, legenda/mangá OK');
+console.log('juramentada auditada: QA sworn, sem disclaimer no PDF, sem-glossário confirma, legenda/mangá OK');
