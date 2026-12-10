@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA (1.1.101): PDF overlay — a página ORIGINAL entra como
+// FIM-DIAGRAMA (1.1.102): PDF overlay — a página ORIGINAL entra como
 // fundo (arte, caixas, cores, tudo no lugar) e a tradução é desenhada
 // por cima, em caixas brancas sobre os blocos de texto originais.
 // Texto continua selecionável. Sem original/layout, quem chama cai
@@ -169,9 +169,29 @@ export const boxIntersectsPage = (bx, by, bw, bh, width, height) =>
   bw > 4 && bh > 2 && bx < width - 2 && by < height - 2 &&
   bx + bw > 2 && by + bh > 2;
 
+// FIM-GEOMETRIA: interseção de verdade, não presença. Área da caixa
+// desenhada (cortada na página) sobre a área dos blocos originais.
+export const rectIntersectionArea = (a, b) => {
+  const w = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+  return w > 0 && h > 0 ? w * h : 0;
+};
+export const clipRectToPage = (r, width, height) => {
+  const x = Math.max(0, r.x), y = Math.max(0, r.y);
+  return { x, y, width: Math.max(0, Math.min(width, r.x + r.width) - x),
+    height: Math.max(0, Math.min(height, r.y + r.height) - y) };
+};
+// Texto inclinado (sumário/caixa/título torto): retângulo reto deixa
+// inglês na borda ou apaga arte. Página inclinada não é coberta —
+// reprova a sobreposição e quem chama cai pro diagramado traduzido.
+export const isTiltedItem = i => Math.abs(((Number(i?.angle) || 0) + 540) % 360 - 180) > 3;
 export function overlayAcceptable(report) {
   if (!report?.boxes || !report?.textPages) return false;
-  return report.coveredPages / report.textPages >= 0.8;
+  // Inglês selecionável descoberto reprova: parcial, inclinada,
+  // descoberta ou texto que não coube = sobreposição recusada.
+  if (report.uncoveredPages?.length || report.partialPages?.length ||
+      report.tiltedPages?.length || report.overflowPages?.length) return false;
+  return report.coveredPages >= report.textPages;
 }
 
 // Renderiza o PDF overlay. originalBytes: PDF original (fundo).
@@ -192,7 +212,7 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
   }
   if (!font) font = await out.embedFont(pdfLib.StandardFonts.Helvetica);
   const white = pdfLib.rgb(1, 1, 1), black = pdfLib.rgb(0.05, 0.05, 0.05);
-  const overflowPages = [], uncoveredPages = [];
+  const overflowPages = [], uncoveredPages = [], partialPages = [], tiltedPages = [];
   let boxCount = 0, textPages = 0, coveredPages = 0;
   for (let i = 0; i < totalPages; i++) {
     const [page] = await out.copyPages(src, [i]); // stream: 1 página por vez
@@ -205,17 +225,22 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
     // se alguma caixa com tradução de verdade foi desenhada nela.
     const hasText = (layout.items || []).some(it => clean(it?.text));
     const hasTranslation = Boolean(clean(pagesText[i]));
-    if (hasText) textPages++;
+    const tilted = (layout.items || []).some(it => clean(it?.text) && isTiltedItem(it));
+    if (tilted) tiltedPages.push(i + 1);
+    // Tradução sem layout (scan sem camada) também é descoberta:
+    // inglês da imagem ficaria sem caixa por cima.
+    if (hasText || hasTranslation) textPages++;
     // Escala layout->página: viewport da extração pode diferir do
     // tamanho real da página (CropBox/rotação) — sem escalar, a
     // caixa caía fora da página e o inglês ficava descoberto.
     const sx = width / (layout.width || width), sy = height / (layout.height || height);
-    let drawnLines = 0;
-    for (const box of plan.boxes) {
+    let drawnLines = 0; const drawnRects = [];
+    for (const box of tilted ? [] : plan.boxes) {
       if (!boxIntersectsPage(box.x * sx, box.y * sy, box.width * sx, box.height * sy, width, height))
         continue; // fora da página não desenha nem conta cobertura
       boxCount++;
       const bx = box.x * sx, by = box.y * sy;
+      drawnRects.push(clipRectToPage({ x: bx, y: by, width: box.width * sx, height: box.height * sy }, width, height));
       const bw = box.width * sx, bh = box.height * sy;
       const fs = Math.max(MIN_FONT_PT, box.fontSize * sy);
       // bounding box EXATO do bloco original, sem folga inventada
@@ -230,14 +255,26 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
           catch { /* linha perdida: cobertura abaixo denuncia */ } }
       });
     }
-    if (hasText && hasTranslation && drawnLines > 0) coveredPages++;
-    else if (hasText) uncoveredPages.push(i + 1);
+    // Cobertura por área intersectada dos blocos originais.
+    const blocks = groupTextBlocks(layout.items || [], layout.width || width);
+    const blockRects = blocks.map(b => clipRectToPage(
+      { x: b.x * sx, y: b.y * sy, width: b.width * sx, height: b.height * sy }, width, height));
+    const blockArea = blockRects.reduce((a, r) => a + r.width * r.height, 0);
+    const coveredArea = blockRects.reduce((a, r) => a + Math.min(r.width * r.height,
+      drawnRects.reduce((x, d) => x + rectIntersectionArea(r, d), 0)), 0);
+    const areaRatio = blockArea ? coveredArea / blockArea : 0;
+    if ((hasText || hasTranslation) && hasTranslation && drawnLines > 0 &&
+        !tilted && areaRatio >= 0.9 && !plan.overflow) coveredPages++;
+    else if (hasText || hasTranslation) {
+      uncoveredPages.push(i + 1);
+      if (drawnLines > 0 || (areaRatio > 0 && areaRatio < 0.9)) partialPages.push(i + 1);
+    }
     onProgress?.({ done: i + 1, total: totalPages });
     await new Promise(r => setTimeout(r, 0)); // respiro por página
   }
   const data = await out.save();
   return { data, report: { pages: totalPages, boxes: boxCount, overflowPages,
-    textPages, coveredPages, uncoveredPages } };
+    textPages, coveredPages, uncoveredPages, partialPages, tiltedPages } };
 }
 
 // Worker/background quando der; sem Worker ou worker quebrado, cai
@@ -269,7 +306,7 @@ export async function renderOverlayInBackground(payload, { onProgress } = {}) {
   } catch { overlayWorker = null; return null; }
 }
 
-// Mapeamento parte -> página (1.1.101, campo: PDF overlay em inglês).
+// Mapeamento parte -> página (1.1.102, campo: PDF overlay em inglês).
 // translatedPages só enxergava marcador <!-- página N -->: tradução
 // sem marcador (IA apagou, parte retomada, memória) virava página
 // vazia e o overlay deixava o inglês original descoberto. Agora a
