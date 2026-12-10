@@ -2,16 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.95';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.95';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.95';
-import { exportDocument } from './exportar.js?v=1.1.95';
-import { splitChapters } from './audiolivro.js?v=1.1.95';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.95';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.97';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.97';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.97';
+import { exportDocument } from './exportar.js?v=1.1.97';
+import { splitChapters } from './audiolivro.js?v=1.1.97';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.97';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.95';
-import { srdSearchLinks } from './srd.js?v=1.1.95';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.95';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.97';
+import { mapPartsToPages } from './diagrama.js?v=1.1.97';
+import { srdSearchLinks } from './srd.js?v=1.1.97';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.97';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -870,7 +871,7 @@ export function entityIssues(source = '', translation = '') {
     issues.push(`Número/dado do original sumiu ou mudou: ${n} (${count}x no original, 0x na tradução).`);
   return issues;
 }
-// 1.1.95 ticket #24: parte longa idêntica ao original (ou com
+// 1.1.97 ticket #24: parte longa idêntica ao original (ou com
 // parágrafos longos copiados) NÃO é tradução — fora do juramentado
 // também. Antes só juramentado acusava: cópia em inglês era aceita,
 // guardada no checkpoint e todo Retomar voltava "Pronto!" em
@@ -896,7 +897,7 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
   return [];
 }
 
-// FIM-PROVA (1.1.95): disclaimer juramentado EXATO, fonte única —
+// FIM-PROVA (1.1.97): disclaimer juramentado EXATO, fonte única —
 // laudo, ajuda e prova de uma página usam este texto, sem variante.
 export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site não é Tradutor Público e Intérprete Comercial (TPIC) e não promete fé pública: fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021). A conferência automática local (números, negações, glossário, nomes) aponta suspeitas; não prova que a tradução está certa — a prova é a conferência humana com o original ao lado.';
 
@@ -1053,6 +1054,75 @@ export function qaTranslation(part, glossary = [], options = {}) {
     findings: issues.map(issue => ({ issue, ...mqmClassify(issue) })),
     report: issues.length ? issues.join('\n') : 'Conferência básica aprovada: marcadores e termos verificados.'
   };
+}
+
+
+// FIM-FE (1.1.97): minuta pro TPIC + folha de conformidade.
+// Minuta é rascunho de trabalho pro tradutor juramentado conferir,
+// corrigir e — se ele decidir — lavrar a tradução juramentada dele.
+// SEM carimbo, selo, assinatura ou fé pública do site: os espaços do
+// TPIC vão em branco, pra ele preencher. Nada aqui finge ato oficial.
+export function tpicMinuta({ project = {}, sourceLanguage = '',
+  targetLanguage = '', generatedAt = '' } = {}) {
+  const glossary = normalizeGlossary(project.glossary || []);
+  const issues = (project.parts || []).flatMap(part =>
+    qaTranslation(part, glossary, { sworn: true, targetLanguage }).issues);
+  return [
+    '# MINUTA — NÃO É TRADUÇÃO JURAMENTADA', '',
+    SWORN_DISCLAIMER, '',
+    '## Identificação (preencher pelo TPIC)',
+    '- Tradutor Público e Intérprete Comercial: ______________________',
+    '- Matrícula na Junta Comercial: ______________________',
+    '- Idiomas: ' + (sourceLanguage || '__________') + ' → ' + (targetLanguage || project.targetLanguage || '__________'),
+    '- Documento: ' + (project.pdfName || '__________'),
+    '- Páginas: ' + (project.pages?.length || '?') + ' · Minuta gerada em: ' + (generatedAt || '__________'), '',
+    '## Glossário usado (' + glossary.length + ' termos)',
+    ...(glossary.length ? glossary.map(g => `- ${g.original} = ${g.translation || '(sem equivalente)'}${g.source ? ' [' + g.source + ']' : ''}`) : ['- (nenhum)']), '',
+    '## Conferência automática local (suspeitas, não prova)',
+    ...(issues.length ? issues.slice(0, 100).map(i => '- ' + i) : ['- Nenhuma suspeita detectada (números, negações, glossário, nomes). Não prova acerto.']), '',
+    '## Texto traduzido (minuta)', '',
+    exportMarkdown(project), '',
+    '## Lavra do TPIC (em branco — o site não carimba nem assina)',
+    'Certifico e dou fé de que a tradução acima, por mim conferida e corrigida, é fiel ao original.',
+    '', 'Local e data: ______________________', '',
+    'Assinatura e carimbo do TPIC: ______________________', '',
+  ].join('\n');
+}
+
+// Folha de conformidade: hashes SHA-256 do original (texto extraído),
+// da tradução e do disclaimer exato, + critérios da prova. Hash
+// confere integridade dos bytes; não confere sentido nem dá fé.
+export async function conformitySheet({ project = {}, targetLanguage = '',
+  generatedAt = '', subtle = globalThis.crypto?.subtle } = {}) {
+  const enc = new TextEncoder();
+  const hash = async text => {
+    if (!subtle) return null;
+    const digest = await subtle.digest('SHA-256', enc.encode(String(text || '')));
+    return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+  };
+  const sourceText = (project.pages || []).join('\n\n');
+  const translationText = exportMarkdown(project);
+  const [sourceHash, translationHash, disclaimerHash] = await Promise.all([
+    hash(sourceText), hash(translationText), hash(SWORN_DISCLAIMER)]);
+  const glossary = normalizeGlossary(project.glossary || []);
+  const issues = (project.parts || []).flatMap(part =>
+    qaTranslation(part, glossary, { sworn: true, targetLanguage }).issues);
+  return [
+    '# Folha de conformidade — minuta TPIC', '',
+    SWORN_DISCLAIMER, '',
+    '- Gerada em: ' + (generatedAt || '__________'),
+    '- Documento: ' + (project.pdfName || '__________'),
+    '- Páginas: ' + (project.pages?.length || '?'),
+    '- SHA-256 do texto original extraído: ' + (sourceHash || 'não calculado (sem Web Crypto neste aparelho)'),
+    '- SHA-256 da tradução (minuta): ' + (translationHash || 'não calculado'),
+    '- SHA-256 do disclaimer exato: ' + (disclaimerHash || 'não calculado'), '',
+    '## Critérios conferidos localmente',
+    ...ONE_PAGE_PROOF_CRITERIA.map(c => '- ' + c.pt),
+    '', '## Suspeitas restantes (' + issues.length + ')',
+    ...(issues.length ? issues.slice(0, 100).map(i => '- ' + i) : ['- Nenhuma detectada. Não prova acerto.']),
+    '', 'Sem carimbo, selo ou assinatura do site. Fé pública, se houver, é do TPIC que conferir e lavrar.',
+    '',
+  ].join('\n');
 }
 
 export function createProject({ pages = [], glossary = [], pagesPerPart, pdfName = '', restricted = false, localOnly = false } = {}) {
@@ -1427,7 +1497,7 @@ export async function extractPdfArt(input, { layoutPages = [], onProgress, signa
   const raceAbort = promise => !signal ? promise : Promise.race([promise,
     new Promise((_, reject) => { if (signal.aborted) reject(abortErr());
       else signal.addEventListener('abort', () => reject(abortErr()), { once: true }); })]);
-  // 1.1.95 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
+  // 1.1.97 ticket #23: na 1.1.88 a etapa "Recolhendo arte…" prendia
   // o baixar depois do Pronto. A 1.1.89 pôs timeout em getPage/arte,
   // mas abrir o PDF, getTextContent e getOperatorList seguiam sem
   // teto, e o progresso só andava na ordem das páginas (página lenta
@@ -2947,7 +3017,7 @@ export async function automateTranslation(project, options = {}) {
   const parts = project.parts || [];
   const results = new Array(parts.length);
   const skippedNonAi = nonAiParts(parts);
-  // 1.1.95 ticket #24: checkpoint envenenado (cópia do original
+  // 1.1.97 ticket #24: checkpoint envenenado (cópia do original
   // guardada como pronta) não pula a IA — limpa e traduz de verdade.
   if (!options.retranslate) parts.forEach((part, index) => {
     if (part.translation && !skippedNonAi.has(index)
@@ -3188,7 +3258,7 @@ export async function automateTranslation(project, options = {}) {
     throw error;
   }
   const loop = await verifyFixLoop(project, options);
-  // 1.1.95 ticket #24: nunca declarar Pronto com parte longa ainda
+  // 1.1.97 ticket #24: nunca declarar Pronto com parte longa ainda
   // idêntica ao original — erro honesto, Retomar/trocar de IA.
   const stillRaw = parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
     !skippedNonAi.has(i) && untranslatedIssues(part.source, part.translation,
@@ -3320,11 +3390,15 @@ export async function generateGlossaryWithProvider(options = {}) {
 }
 
 export function translatedPages(project = {}) {
+  // 1.1.97: parte manda (start/end), marcador refina — tradução sem
+  // marcador não vira página vazia/inglês descoberto no overlay.
+  if (project.parts?.some(part => String(part.translation || '').trim()))
+    return mapPartsToPages(project);
   const text = exportMarkdown(project);
   const pages = [];
   const pattern = /<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g;
   for (const match of text.matchAll(pattern)) { const idx = Number(match[1]) - 1; const chunk = match[2].trim();
-    pages[idx] = pages[idx] && chunk ? `${pages[idx]}\n\n${chunk}` : (pages[idx] || chunk); } // fatia de página gigante concatena (Q-012)
+    pages[idx] = pages[idx] && chunk ? `${pages[idx]}\n\n${chunk}` : (pages[idx] || chunk); }
   return pages;
 }
 

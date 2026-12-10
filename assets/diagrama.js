@@ -1,4 +1,4 @@
-// FIM-DIAGRAMA (1.1.95): PDF overlay — a página ORIGINAL entra como
+// FIM-DIAGRAMA (1.1.97): PDF overlay — a página ORIGINAL entra como
 // fundo (arte, caixas, cores, tudo no lugar) e a tradução é desenhada
 // por cima, em caixas brancas sobre os blocos de texto originais.
 // Texto continua selecionável. Sem original/layout, quem chama cai
@@ -82,6 +82,15 @@ export function planOverlayPage(layout = {}, translatedText = '') {
     .map(clean).filter(Boolean);
   const full = paragraphs.join(' ');
   if (!blocks.length) return { boxes: [], overflow: full, blocks: 0 };
+  if (!full) { // página com texto original e sem tradução: cobre e avisa
+    const b = blocks[0];
+    return { boxes: blocks.map(block => ({ x: block.x, y: block.y,
+      width: block.width, height: block.height,
+      fontSize: Math.max(MIN_FONT_PT, Math.min(12, block.fontSize || 10)),
+      lines: block === b ? ['[página sem tradução — confira]'] : [],
+      text: '', overflow: '' })), overflow: '[página sem tradução]',
+      blocks: blocks.length };
+  }
   const capacity = blocks.map(b => {
     const charsPerLine = Math.max(8, Math.floor(b.width / ((b.fontSize || 10) * 0.52)));
     const linesFit = Math.max(1, Math.floor(b.height / ((b.fontSize || 10) * 1.18)));
@@ -198,4 +207,63 @@ export async function renderOverlayInBackground(payload, { onProgress } = {}) {
         layoutPages: payload.layoutPages }, [original.buffer]);
     });
   } catch { overlayWorker = null; return null; }
+}
+
+// Mapeamento parte -> página (1.1.97, campo: PDF overlay em inglês).
+// translatedPages só enxergava marcador <!-- página N -->: tradução
+// sem marcador (IA apagou, parte retomada, memória) virava página
+// vazia e o overlay deixava o inglês original descoberto. Agora a
+// parte manda: start/end dizem as páginas; marcador dentro da parte
+// refina; sem marcador, distribui proporcional ao tamanho da página
+// original (ou igual), cortando em parágrafo/frase quando der.
+export function mapPartsToPages(project = {}) {
+  const markerMax = Math.max(0, ...(project.parts || []).flatMap(part =>
+    [...String(part.translation || '').matchAll(/<!-- página (\d+) -->/g)]
+      .map(m => Number(m[1]))));
+  const total = Math.max(project.pages?.length || 0, markerMax,
+    ...(project.parts || []).map(p => p.end || 0), 0);
+  const pages = Array.from({ length: total }, () => '');
+  const add = (idx, text) => {
+    const chunk = String(text || '').trim();
+    if (idx < 0 || idx >= total || !chunk) return;
+    pages[idx] = pages[idx] ? pages[idx] + '\n\n' + chunk : chunk;
+  };
+  for (const part of project.parts || []) {
+    const partMarks = [...String(part.translation || '')
+      .matchAll(/<!-- página (\d+) -->/g)].map(m => Number(m[1]));
+    const start = Math.max(1, part.start || (partMarks.length ? Math.min(...partMarks) : 1));
+    const end = Math.max(start, part.end || (partMarks.length ? Math.max(...partMarks) : start));
+    const translation = String(part.translation || '');
+    if (!translation.trim()) continue;
+    const marks = [...translation.matchAll(/<!-- página (\d+) -->([\s\S]*?)(?=<!-- página \d+ -->|$)/g)];
+    if (marks.length) {
+      const preamble = translation.slice(0, marks[0].index).trim();
+      if (preamble) add(start - 1, preamble);
+      for (const m of marks) {
+        const pageNo = Number(m[1]);
+        // marcador fora da faixa da parte: prende na página mais perto
+        add(Math.min(end, Math.max(start, pageNo)) - 1, m[2]);
+      }
+      continue;
+    }
+    if (start === end) { add(start - 1, translation); continue; }
+    const weights = [];
+    for (let p = start; p <= end; p++)
+      weights.push(Math.max(1, String(project.pages?.[p - 1] || '').length));
+    const totalWeight = weights.reduce((a, w) => a + w, 0);
+    const paragraphs = translation.split(/\n{2,}/).map(s => s.trim()).filter(Boolean);
+    let cursor = 0;
+    for (let p = start; p <= end; p++) {
+      if (p === end) { add(p - 1, translation.slice(cursor)); break; }
+      const target = cursor + Math.round(translation.length * weights[p - start] / totalWeight);
+      let cut = translation.lastIndexOf('\n\n', target);
+      if (cut <= cursor) cut = translation.lastIndexOf('. ', target);
+      if (cut <= cursor) cut = target;
+      add(p - 1, translation.slice(cursor, cut + 1));
+      cursor = cut + 1;
+      while (cursor < translation.length && /\s/.test(translation[cursor])) cursor++;
+    }
+    void paragraphs;
+  }
+  return pages;
 }
