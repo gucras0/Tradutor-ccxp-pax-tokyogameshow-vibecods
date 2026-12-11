@@ -2963,3 +2963,11 @@ Problema: print do Gustavo 05:42, Tradutor 1.1.164, página 3 de 81 do scan, 85s
 - **Implementação:** `ocrFailed` capturado e guardado no projeto; `exportReport` mostra OCR mesmo com 0 reconhecidas; "Pronto!" lista as páginas sem texto. Teste `tests/ocr-falha-honesta-11167.test.mjs`. Tickets #50–#62 antes, todos do Gustavo.
 - **Limites:** Android não validado sem campo; causa das 4 páginas não provada; próximo passo é o Gustavo conferir p.7/8/10/186 no original e ver o aviso final/relatório.
 - **Propostas labs87 (placeholder/inversão/densidade):** placeholder impresso recusado pela regra do PDF limpo; inversão de segunda passada existe só em balão de mangá e dobraria custo do livro sem prova; densidade amostrada existe na prévia/exportação, não no OCR do livro — barata, mas só entra se campo mostrar página com tinta e OCR vazio (branco real × inconclusivo).
+
+## 11/12/2026 — High demand não para o livro (1.1.168)
+
+- **Problema:** campo moto g15 07:08, 66%, 14/20 partes, 6 chaves, 503 high demand parou 6 partes; Gustavo: cliente vai ficar guinchando olhando a trava.
+- **Auditoria:** retry/cooldown/AIMD/reserva existiam; defeito era esgotar reservas da mesma empresa e encerrar a rodada sem espera/retomada. OpenRouter detectada mas padrão pago.
+- **Decisão:** outra empresa primeiro na reserva; `openrouter/free` padrão; 2 ondas de espera visível (20s/45s) retomando só partes falhas; teto honesto, sem loop infinito.
+- **Testes:** `tests/high-demand-11168.test.mjs` + CI. Tickets abertos conferidos antes (#62 no topo, Gustavo).
+- **Limites:** Android não validado sem campo; high demand longo além das ondas ainda para com mensagem clara e Retomar.

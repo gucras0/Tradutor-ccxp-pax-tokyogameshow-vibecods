@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.167';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.167';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.167';
-import { exportDocument } from './exportar.js?v=1.1.167';
-import { splitChapters } from './audiolivro.js?v=1.1.167';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.167';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.168';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.168';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.168';
+import { exportDocument } from './exportar.js?v=1.1.168';
+import { splitChapters } from './audiolivro.js?v=1.1.168';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.168';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.167';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.167';
-import { srdSearchLinks } from './srd.js?v=1.1.167';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.167';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.168';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.168';
+import { srdSearchLinks } from './srd.js?v=1.1.168';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.168';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1202,7 +1202,7 @@ export function exportMarkdown(project) {
 }
 
 export function exportReport(project) {
-  // 1.1.167: falha de OCR entra no relatório mesmo sem nenhuma página
+  // 1.1.168: falha de OCR entra no relatório mesmo sem nenhuma página
   // reconhecida — antes a linha só existia se ocrPages tivesse item.
   const ocr = (project.ocrPages?.length || project.ocrFailed?.length)
     ? `\nOCR (conferir): ${project.ocrPages?.length || 0} ${project.ocrPages?.length === 1 ? 'página escaneada reconhecida' : 'páginas escaneadas reconhecidas'}${project.ocrPages?.length ? ` (${project.ocrPages.map(o => `p. ${o.page}${o.confidence != null ? `, ${Math.round(o.confidence)}%` : ''}`).join('; ')})` : ''}. Texto de OCR erra: confira contra a imagem.${project.ocrFailed?.length ? ` Sem texto reconhecido: p. ${project.ocrFailed.join(', p. ')} — confira no original (pode ser página em branco ou falha de leitura); nada foi inventado nessas páginas.` : ''}\n`
@@ -3234,7 +3234,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.167');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.168');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3242,7 +3242,7 @@ export async function automateTranslation(project, options = {}) {
     liveGlossary.observePart(p.source || '', p.translation, p.start || 1, candidates);
   const activeGlossary = () => liveGlossary.mergedGlossary(project.glossary || []);
   let firstPassOk = 0, attempted = 0;
-  let cursor = 0, failure = null, fatalFailure = null; const failures = []; // #18 disjuntor
+  let cursor = 0, failure = null, fatalFailure = null; let failures = []; // #18 disjuntor
   // Pool heterogêneo (Tail at Scale/RouteBalance): fila única
   // work-stealing já existia (cursor); chave não é fixa por worker.
   // Cada parte faz checkout da chave ociosa com melhor histórico
@@ -3276,7 +3276,8 @@ export async function automateTranslation(project, options = {}) {
   const checkoutKeyIdx = idx => { keyStats[idx].inflight++;
     return { idx, entry: { ...keyPool[idx], poolIndex: idx,
       alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i }))
-        .filter((_, i) => i !== idx && !keyStats[i].disabled && keyStats[i].cooldownUntil <= Date.now()) } }; }; // #20/#21: reserva morta/em cooldown não entra na cadeia
+        .filter((_, i) => i !== idx && !keyStats[i].disabled && keyStats[i].cooldownUntil <= Date.now())
+        .sort((a,b)=>(a.provider===keyPool[idx].provider)-(b.provider===keyPool[idx].provider)) } }; }; // 1.1.168 high demand: outra empresa assume antes de outra chave da mesma
   const checkoutKey = (hard, weight = 0) => {
     if (!keyPool.length) return null;
     return checkoutKeyIdx(pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices }));
@@ -3406,14 +3407,35 @@ export async function automateTranslation(project, options = {}) {
       }
     }
   };
-  await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
+  // 1.1.168 campo moto g15: high demand (503) em todas as chaves
+  // Gemini parava o livro e o cliente ficava olhando a trava.
+  // Agora: parte que falhou por limite/servidor espera com
+  // contagem visível e retoma sozinha, até 2 ondas extras
+  // (20s, 45s). Pronto não regasta; Parar cancela a espera.
+  const transient = e => e?.code === 'rate-limit' || e?.code === 'server' || e?.status === 429 || e?.status >= 500 || /high demand/i.test(e?.message || '');
+  for (let wave = 0; ; wave++) {
+    await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
+    if (failure || fatalFailure || !failures.length || wave >= 2 || options.signal?.aborted) break;
+    if (!failures.every(f => transient(f.error))) break;
+    const waitMs = options.highDemandWaitMs ?? (wave === 0 ? 20000 : 45000);
+    const retryParts = failures.map(f => f.part);
+    for (let left = waitMs; left > 0; left -= 1000) {
+      if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+      options.onProgress?.({ phase: 'esperando-limite', waitMs: left, attempt: wave + 1,
+        status: `a IA está lotada (high demand); retomando sozinho em ${Math.ceil(left/1000)}s as parte(s) ${retryParts.join(', ')} — o pronto está guardado, não precisa tocar em nada` });
+      await abortableSleep(Math.min(1000, left), options.signal, options.sleepImpl || sleepDefault);
+    }
+    pending = failures.map(f => f.part - 1); failures = []; cursor = 0;
+    keyStats.forEach(st => { st.cooldownUntil = 0; }); rateLimitUntil = 0;
+    adaptiveLimit = Math.max(1, Math.min(concurrency, 2));
+  }
   if (failure) throw failure;
   if (failures.length) {
     const first = failures[0];
     const naoDespachadas = Math.max(0, pending.length - cursor);
     const error = providerError(fatalFailure
       ? `Parei o despacho: erro ${fatalFailure.status || ''} (${fatalFailure.message || fatalFailure}) ia repetir em toda parte, então não mandei as ${naoDespachadas} restantes. Recarrega a página pra pegar a versão nova, confere modelo/chave, e aperta Retomar — o pronto está guardado e só o que falta chama a IA.`
-      : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
+      : transient(first.error) ? `A IA continua lotada (high demand) mesmo depois de esperar e retomar sozinho: parte(s) ${failures.map(f => f.part).join(', ')} de ${parts.length} ficaram pra depois. O resto traduziu e está guardado — espera um pouco e aperta Retomar, ou cola uma chave de outra empresa (ex.: openrouter:CHAVE) que ela assume. Nada do pronto se perdeu.` : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
       { status: first.error?.status || 0, code: first.error?.code || 'part-failed', retryable: true });
     error.failedParts = failures.map(f => f.part);
     throw error;
@@ -3843,7 +3865,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.167');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.168');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4034,7 +4056,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.167');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.168');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
