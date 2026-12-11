@@ -1,4 +1,4 @@
-// 1.1.166 (campo Sala labs86): preprocesso OCR mais rápido com
+// 1.1.167 (campo Sala labs86): preprocesso OCR mais rápido com
 // resultado idêntico — Float32Array no lugar de array JS ordenado com
 // comparador, e sharpen de 1 canal quando a imagem já é cinza.
 // Também: preprocessoMs separado de renderMs no log.

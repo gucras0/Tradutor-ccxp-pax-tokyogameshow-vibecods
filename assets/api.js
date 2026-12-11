@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.166';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.166';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.166';
-import { exportDocument } from './exportar.js?v=1.1.166';
-import { splitChapters } from './audiolivro.js?v=1.1.166';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.166';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.167';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.167';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.167';
+import { exportDocument } from './exportar.js?v=1.1.167';
+import { splitChapters } from './audiolivro.js?v=1.1.167';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.167';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.166';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.166';
-import { srdSearchLinks } from './srd.js?v=1.1.166';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.166';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.167';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.167';
+import { srdSearchLinks } from './srd.js?v=1.1.167';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.167';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -1202,8 +1202,10 @@ export function exportMarkdown(project) {
 }
 
 export function exportReport(project) {
-  const ocr = project.ocrPages?.length
-    ? `\nOCR (conferir): ${project.ocrPages.length} ${project.ocrPages.length === 1 ? 'página escaneada reconhecida' : 'páginas escaneadas reconhecidas'} (${project.ocrPages.map(o => `p. ${o.page}${o.confidence != null ? `, ${Math.round(o.confidence)}%` : ''}`).join('; ')}). Texto de OCR erra: confira contra a imagem.${project.ocrFailed?.length ? ` Sem texto reconhecido: p. ${project.ocrFailed.join(', p. ')}.` : ''}\n`
+  // 1.1.167: falha de OCR entra no relatório mesmo sem nenhuma página
+  // reconhecida — antes a linha só existia se ocrPages tivesse item.
+  const ocr = (project.ocrPages?.length || project.ocrFailed?.length)
+    ? `\nOCR (conferir): ${project.ocrPages?.length || 0} ${project.ocrPages?.length === 1 ? 'página escaneada reconhecida' : 'páginas escaneadas reconhecidas'}${project.ocrPages?.length ? ` (${project.ocrPages.map(o => `p. ${o.page}${o.confidence != null ? `, ${Math.round(o.confidence)}%` : ''}`).join('; ')})` : ''}. Texto de OCR erra: confira contra a imagem.${project.ocrFailed?.length ? ` Sem texto reconhecido: p. ${project.ocrFailed.join(', p. ')} — confira no original (pode ser página em branco ou falha de leitura); nada foi inventado nessas páginas.` : ''}\n`
     : '';
   const prov = segmentProvenance((project.parts || []).filter(p => p.translation).map(p => ({ origin: p.origin || 'mt' })));
   const m = project.metrics;
@@ -3232,7 +3234,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.166');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.167');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3841,7 +3843,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.166');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.167');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4032,7 +4034,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.166');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.167');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
