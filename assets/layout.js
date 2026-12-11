@@ -300,20 +300,79 @@ export function fitFontSize(text, { maxWidth, maxLines, measure, max = 11, min =
 // Negrito/itálico inline (**forte**, *leve*, ***ambos***) FICAM no
 // texto do bloco: layout/PDF e exportadores interpretam via
 // parseInlineRuns. stripInline só p/ texto puro (TXT, cabeçalho).
+// Marcador de caixa lateral da IA/original -> linhas '>' (bloco box).
+// 1.1.151: [Início/Fim da Caixa de Texto] imprimia. 1.1.172:
+// [Begin/End Sidebar] imprimia. 1.1.173 (Anthropic): marcador
+// traduzido [Início/Fim da Barra Lateral] e [Caixa de Texto
+// Lateral] imprimia, **[Begin Sidebar]** deixava '**' lixo,
+// [Begin Sidebar: Tip] e [Sidebar Begin] não casavam, e início
+// sem fim na fronteira de página/parte deixava as linhas soltas
+// (o regex antigo só convertia par fechado e apagava o órfão).
+// Regra de fronteira: trecho antes de um fim órfão é continuação
+// da caixa da página/parte anterior; trecho depois de um início
+// órfão é caixa até o fim deste trecho. Título após ':'/'-'
+// vira 1ª linha da caixa, nunca some nem imprime como marcador.
+export function normalizeSidebarMarkers(markdown = '') {
+  const NOUN = String.raw`(?:barra\s+lateral|caixa(?:\s+de\s+texto(?:\s+lateral)?|\s+lateral(?:\s+de\s+texto)?)?|side[\s-]*bar|text[\s-]*box)`;
+  const START = String.raw`(?:in[íi]cio|inicia|come[çc]o|come[çc]a|abertura|starts|start|beginning|begins|begin)`;
+  const END = String.raw`(?:fim|final|fechamento|termina|encerra|ending|ends|end|close)`;
+  const PREP = String.raw`(?:\s+(?:da|de|do|das|dos|of(?:\s+the)?))?`;
+  const marker = new RegExp(
+    String.raw`(?:^[ \t]{0,3}(?:#{1,6}[ \t]+|>[ \t]*))?` +
+    String.raw`(?:\*\*|__|\*|_)?[ \t]*\[[ \t]*(?:\*\*|__)?[ \t]*(?:` +
+    String.raw`(?<startVerb>${START})(?:${PREP}\s+)?${NOUN}|` +
+    String.raw`(?<endVerb>${END})(?:${PREP}\s+)?${NOUN}|` +
+    String.raw`${NOUN}(?:[ \t]*[:\-–—][ \t]*(?<nounVerb>${START}|${END})|\s+(?<nounVerb2>${START}|${END}))?` +
+    String.raw`)(?:[ \t]*[:\-–—][ \t]*(?<title>[^\]\n]+?))?[ \t]*(?:\*\*|__)?[ \t]*\][ \t]*(?:\*\*|__|\*|_)?`,
+    'gim');
+  const src = String(markdown ?? '');
+  const matches = [...src.matchAll(marker)];
+  if (!matches.length) return src;
+  const kindOf = m => {
+    const g = m.groups || {};
+    if (g.startVerb) return 'start';
+    if (g.endVerb) return 'end';
+    const verb = g.nounVerb || g.nounVerb2 || '';
+    return new RegExp('^' + END + '$', 'i').test(verb) ? 'end' : 'start';
+  };
+  const parts = [];
+  let closedSinceEmit = false;
+  const emit = (segment, boxed) => {
+    const text = String(segment || '').trim();
+    if (!text) return;
+    // Caixa fechada e outra aberta sem texto entre = duas caixas;
+    // início repetido sem fim entre = continuação, uma caixa só.
+    parts.push({ boxed, separate: closedSinceEmit, text: boxed
+      ? text.split('\n').map(l => {
+          const t = l.trim();
+          return t ? (/^>/.test(t) ? t : '> ' + t) : '>';
+        }).join('\n')
+      : text });
+    closedSinceEmit = false;
+  };
+  // 1º marcador é fim => este trecho já abre dentro da caixa.
+  let inBox = kindOf(matches[0]) === 'end';
+  let last = 0, pendingTitle = '';
+  for (const m of matches) {
+    const segment = src.slice(last, m.index);
+    emit(pendingTitle ? '**' + pendingTitle + '**' + (segment.trim() ? '\n' + segment.trim() : '') : segment, inBox);
+    pendingTitle = '';
+    if (kindOf(m) === 'start') {
+      inBox = true;
+      pendingTitle = String(m.groups?.title || '')
+        .replace(/\*\*|__/g, '').trim();
+    } else { inBox = false; closedSinceEmit = true; }
+    last = m.index + m[0].length;
+  }
+  const tail = src.slice(last);
+  emit(pendingTitle ? '**' + pendingTitle + '**' + (tail.trim() ? '\n' + tail.trim() : '') : tail, inBox);
+  return parts.reduce((out, part, i) =>
+    i === 0 ? part.text
+      : out + (part.boxed && parts[i - 1].boxed && !part.separate ? '\n' : '\n\n') + part.text, '');
+}
 export function parseMarkdownBlocks(markdown = '') {
   const blocks = [];
-  // 1.1.151 campo 2D20: IA marca caixa lateral com
-  // [Início/Fim da Caixa de Texto] e o marcador imprimia no corpo.
-  // Vira bloco box de verdade; marcador solto sai, texto fica.
-  // 1.1.172 campo 2D20 p.5: marcador literal do original
-  // [Begin Sidebar]/[End Sidebar] imprimia e cada linha virava
-  // caixa separada. Formas com/sem preposição viram box único.
-  const BOX_START = String.raw`\[\s*(?:(?:in[íi]cio|come[çc]o|start|beginning|begin)\s+(?:(?:da|de|do|of(?:\s+the)?)\s+)?)?(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]`;
-  const BOX_END = String.raw`\[\s*(?:fim|final|end)\s+(?:(?:da|de|do|of(?:\s+the)?)\s+)?(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]`;
-  const boxed = String(markdown)
-    .replace(new RegExp(BOX_START + String.raw`([\s\S]*?)` + BOX_END, 'gi'),
-      (_, body) => '\n\n' + body.trim().split('\n').map(l => '> ' + l.trim()).join('\n') + '\n\n')
-    .replace(new RegExp(BOX_START + '|' + BOX_END, 'gi'), '\n\n');
+  const boxed = normalizeSidebarMarkers(markdown);
   const lines = boxed.replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
     .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '').split('\n');
