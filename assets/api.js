@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.145';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.145';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.145';
-import { exportDocument } from './exportar.js?v=1.1.145';
-import { splitChapters } from './audiolivro.js?v=1.1.145';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.145';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.147';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.147';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.147';
+import { exportDocument } from './exportar.js?v=1.1.147';
+import { splitChapters } from './audiolivro.js?v=1.1.147';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.147';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.145';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.145';
-import { srdSearchLinks } from './srd.js?v=1.1.145';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.145';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.147';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.147';
+import { srdSearchLinks } from './srd.js?v=1.1.147';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.147';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -3227,7 +3227,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.145');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.147');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3836,7 +3836,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.145');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.147');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4020,7 +4020,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.145');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.147');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4035,6 +4035,10 @@ export async function exportPdfBook(project = {}, options = {}) {
       diplomatic: !!opts.diplomatic,
       originalLabel: opts.originalLabel || 'Original',
       translationLabel: opts.translationLabel || `Tradução${project.targetLanguage ? ' — ' + project.targetLanguage : ''}` };
+    // 1.1.147 perfis/JSON: só whitelist visual chega ao render;
+    // keepOriginalArt/restricted/creditFooter nunca por esta via.
+    for (const k of ['minFontSize','reflow','mirroredMargins','spineGutter','bleedMm','cropMarks','pureBlack','columns','headerText'])
+      if (opts[k] != null) rOpts[k] = opts[k];
     if (renderPool) {
       try {
         const wRes = await renderPool.run('render-pdf',

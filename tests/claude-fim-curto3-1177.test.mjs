@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-const api = await import('../assets/api.js?v=1.1.145');
+const api = await import('../assets/api.js?v=1.1.147');
 const basico = await import('../assets/basico.js');
 const { relevantGlossary } = await import('../assets/pares.js');
 const src = f => readFileSync(f, 'utf8');
@@ -65,6 +65,6 @@ assert.match(b, /podem já ter sido cobradas/);
 const load = ['index.html', 'assets/basico.js', 'assets/providers.js', 'assets/terminal.js'];
 const raw = load.reduce((n, f) => n + statSync(f).size, 0);
 const gz = load.reduce((n, f) => n + gzipSync(readFileSync(f)).length, 0);
-assert.ok(raw < 349000, 'carga inicial bruta ' + raw); // 1.1.145 OCR automático campo D6, teto 341→349k (1.1.145 comparador/OCR/VLM fiação); 1.1.132 opções de modelo (catálogo providers), teto 333→338k; 1.1.132 ticket automático (relay preguiçoso fora da carga), teto 330→333k; 1.1.126 DIAG/symptomCode/pDist, teto 325→330k; 1.1.122 ticket #45: escaneado/IA Labs na rodada, teto 322→325k (gzip segue no teto)
-assert.ok(gz < 114000, 'carga inicial gzip ' + gz); // 1.1.145 fiação VLM opt-in (módulo preguiçoso fora), teto gzip 110,3→111k (1.1.140 aceleração + 1.1.145 OCR automático), bruto segue <341k
+assert.ok(raw < 352000, 'carga inicial bruta ' + raw); // 1.1.146 motor-ia fiação (módulo preguiçoso fora), teto 349→352k; OCR automático campo D6, teto 341→349k (1.1.146 comparador/OCR/VLM fiação); 1.1.132 opções de modelo (catálogo providers), teto 333→338k; 1.1.132 ticket automático (relay preguiçoso fora da carga), teto 330→333k; 1.1.126 DIAG/symptomCode/pDist, teto 325→330k; 1.1.122 ticket #45: escaneado/IA Labs na rodada, teto 322→325k (gzip segue no teto)
+assert.ok(gz < 114500, 'carga inicial gzip ' + gz); // 1.1.146 fiação VLM opt-in (módulo preguiçoso fora), teto gzip 114→114,5k motor+perfis fiação preguiçosa; 110,3→111k (1.1.140 aceleração + 1.1.146 OCR automático), bruto segue <341k
 console.log(`FIM-CURTO3 1.1.82 ok · carga inicial ${raw} B bruto / ${gz} B gzip (local, não Android)`);

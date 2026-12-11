@@ -6,8 +6,8 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.145';
-import { AI_PROVIDERS } from './providers.js?v=1.1.145';
+import { assertEgressUrl } from './qualidade.js?v=1.1.147';
+import { AI_PROVIDERS } from './providers.js?v=1.1.147';
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -228,9 +228,11 @@ export async function detectPageBoxesWithVlm(pageInput = {}, keyEntry = {}, opti
 
 // Fluxo da tela (basico.js só chama): estima, confirma, renderiza
 // página difícil reduzida, cache JSON. Devolve mapa ou {reason}.
-export async function collectVlmRegions({ project, book, keyEntries = [], rendererFactory, canvasFactory, cacheGet, cacheSet, idbOp, fingerprint = '', confirmFn, restricted = false, mission = false, onStage = () => {} }) {
+export async function collectVlmRegions({ project, book, keyEntries = [], preferredKey = null, rendererFactory, canvasFactory, cacheGet, cacheSet, idbOp, fingerprint = '', confirmFn, restricted = false, mission = false, onStage = () => {} }) {
   cacheGet ??= k => idbOp('readonly', s => s.get(k)); cacheSet ??= (k, v) => idbOp('readwrite', s => s.put(v, k));
-  const key = keyEntries.find(e => e.provider && vlmProviderSupport(e).ok) || null;
+  const validKeys = keyEntries.filter(e => e.provider && vlmProviderSupport(e).ok);
+  const preferred = preferredKey && validKeys.find(e => e.provider === preferredKey.provider);
+  const key = preferred ? { ...preferred, model: preferredKey.model || preferred.model } : (validKeys[0] || null);
   const hard = selectHardVlmPages(project, { mode: 'hard', maxPages: 30 });
   const plan = planVlmLayout({ pages: hard, keyEntry: key, mode: 'hard', restricted: restricted || !!project.restricted, mission, localOnly: !!project.localOnly });
   if (!plan.allowed) return { regionsByPage: null, reason: plan.reason };

@@ -1,3 +1,18 @@
+## Perfis/JSON whitelist + Benchmark local — 10/12/2026 (v1.1.147, bleeding edge)
+
+**Problema.** `PDF_PROFILES` existia só no código; expor perfis/JSON sem brecha nem quebrar 1 clique, e benchmark reproduzível sem rede/chave. Assistente discordou do cluster enquanto livro real quebra no Android — discordância aceita.
+**Decisão.** Patch adaptado, nunca cru: `grafica`/`booklet` separados, sem "1:1 Fiel" (arte fora, ticket #31), JSON whitelist fechada, benchmark 4 fixtures abertas/sintéticas com limite honesto. Adaptações conferidas no código: árvore já 1.1.146 (versão vira 1.1.147); `exportPdfBook` só repassava profile/sworn/diplomatic — whitelist visual agora repassada ao render e `swornPageNumbers` preservado; `auto` sem JSON devolve `{}` (normalize forçaria pureBlack/margens sobre o padrão); fixture 1 ajustada porque QA real acusava nome próprio sumido/marcador OCR (glossário/marcador de página, sem afrouxar QA).
+**Alternativas descartadas.** JSON direto em options (reabriria ticket #31); benchmark como prova de qualidade/Android; cluster servidor agora.
+**Testes/números.** `tools/benchmark-aberto.mjs`: pdfLib real, 4/4 qaOk, englishResidue 0, collisions 0, preflightErrors 0, renderedChars 96/56/28/33, wallMs locais variáveis (máquina CI ≠ Android). `perfis-benchmark-11147` verde; `REQUIRE_7000=1` verde.
+**Limites/próximo.** Android/livro real não validado. **Novidade congelada depois desta rodada**: só básico subir→traduzir→baixar nos livros reais (They Came 287p, D6 83p scan) até passar no aparelho.
+
+## Motor de IA por etapa + amostra de 4 páginas — 10/12/2026 (v1.1.146, bleeding edge)
+
+**Problema.** Comparador 1.1.145 comparava tradução numa página, mas leitura/redesenho seguiam interruptores separados e a pessoa não escolhia IA por etapa nem via placar de diagramação/leitura antes de imprimir.
+**Decisão.** Aplicar patch da assistente adaptado, sem duplicar: `motor-ia.js` preguiçoso orquestra leitura→tradução→rediagramação (auto/uma/por etapa), amostra teto 4 páginas difíceis mantido, estimativa+confirmação, cache/pronto reusado, tokens só quando API informa, escolha salva sem chave e nunca em Missão; `collectVlmRegions` ganha `preferredKey`. Adaptações: projeto real `currentProject`/extraído (patch citava `lastTicketData.project` inexistente), chamada via `providerCallOptions` (patch montava opções cruas), cache também desligado em restrito/local, versão 1.1.146 sobre árvore 1.1.145.
+**Alternativas descartadas.** Substituir comparador 1.1.145 (duplicaria tela/fluxo); comparar livro inteiro por IA (regasta); nota automática de "melhor IA".
+**Testes.** `motor-ia-comparar-11146` + REQUIRE_7000 + ci-local na rodada. Limites: Android com 2+ chaves reais, leitura VLM por etapa e placar em livro real não validados em campo.
+
 ## Tutorial simples: como usar o Muse assim — 10/12/2026 (só documentação)
 
 **Problema.** A visão live CD/master-slave estava registrada, mas pessoa comum no Android não tinha passo a passo do que tocar/copiar.

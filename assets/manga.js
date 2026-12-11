@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.145';
-import { createZip } from './zip.js?v=1.1.145';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.145';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.145';
-import { relevantGlossary } from './pares.js?v=1.1.145';
-import { normalizeText } from './memoria.js?v=1.1.145';
-import { queueId, queuePlan } from './fila.js?v=1.1.145';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.147';
+import { createZip } from './zip.js?v=1.1.147';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.147';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.147';
+import { relevantGlossary } from './pares.js?v=1.1.147';
+import { normalizeText } from './memoria.js?v=1.1.147';
+import { queueId, queuePlan } from './fila.js?v=1.1.147';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.145';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.145';
+import { IMAGE_RE } from './tipos.js?v=1.1.147';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.147';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -316,66 +316,90 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
   return batches;
 }
 
-// OCR de livro PDF escaneado (opcional, desligado por padrão no app):
-// só as páginas detectadas sem texto extraível, uma de cada vez —
-// renderiza, reconhece, solta o canvas, próxima (memória do Android).
-// Um worker Tesseract só, o mesmo do mangá. Erro numa página não
-// derruba o resto: volta vazia e marcada para conferir, sem inventar.
-export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize, onProgress } = {}) {
-  const results = [];
-  for (const [index, page] of (pageNumbers || []).entries()) {
-    onProgress?.({ page, index: index + 1, total: pageNumbers.length });
-    let image = null;
-    try {
-      image = await renderPage(page);
-      const data = await recognize(image, page);
-      results.push({ page, text: data?.text || '', confidence: data?.confidence ?? null });
-    } catch (error) {
-      results.push({ page, text: '', confidence: null, error: error.message });
-    } finally {
-      if (image && 'width' in image) image.width = image.height = 0; // solta o canvas já
+// OCR de livro PDF escaneado: só páginas sem texto extraível.
+// 1.1.148 campo D6 21:13 (página 3/81, ~25s/página em série = ~34 min
+// sem ETA nem checkpoint): até 2 vias no Android (teto de memória),
+// página pronta guardada na hora (ocrCache) e retomada sem reler,
+// ETA pelo ritmo medido, Parar respeitado entre páginas. Erro numa
+// página não derruba o resto: volta vazia e marcada, sem inventar.
+export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
+  onProgress, signal, ocrCache = null, lanes = 1, now = () => Date.now() } = {}) {
+  const total = (pageNumbers || []).length;
+  const results = new Array(total);
+  const t0 = now(); let done = 0, cursor = 0;
+  const lane = async laneId => {
+    while (cursor < total) {
+      if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
+      const index = cursor++, page = pageNumbers[index];
+      onProgress?.({ page, index: index + 1, done, total,
+        etaMs: done ? (now() - t0) / done * (total - done) : 0 });
+      const cached = ocrCache ? await ocrCache.get(page).catch(() => null) : null;
+      if (typeof cached === 'string' && cached.trim()) {
+        results[index] = { page, text: cached, confidence: null, cached: true };
+      } else {
+        let image = null;
+        try {
+          image = await renderPage(page);
+          const data = await recognize(image, page, laneId);
+          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null };
+          if (ocrCache && results[index].text.trim())
+            await ocrCache.set(page, results[index].text).catch(() => {});
+        } catch (error) {
+          if (signal?.aborted || error?.code === 'aborted') throw error;
+          results[index] = { page, text: '', confidence: null, error: error.message };
+        } finally {
+          if (image && 'width' in image) image.width = image.height = 0;
+        }
+      }
+      done++;
+      onProgress?.({ page, index: index + 1, done, total,
+        etaMs: done < total ? (now() - t0) / done * (total - done) : 0 });
+      await new Promise(r => setTimeout(r, 0));
     }
-    await new Promise(r => setTimeout(r, 0)); // respiro pro GC entre páginas
-  }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(2, lanes, total || 1)) },
+    (_, i) => lane(i)));
   return results;
 }
-export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLanguage = '', onProgress } = {}) {
+export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLanguage = '',
+  onProgress, signal, ocrCache = null } = {}) {
   if (!pageNumbers?.length) return [];
   const pdfjsLib = await loadPdfJs();
   const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
   const pdf = await pdfjsLib.getDocument({ data, disableFontFace: true }).promise;
   const Tesseract = await loadTesseract();
-  // Língua automática no livro: português+inglês (o jpn+eng da sondagem
-  // de mangá não serve para página de livro); língua nomeada usa o mapa
-  // de OCR que já existe, com inglês de reserva.
   const lang = /detectar|auto/i.test(sourceLanguage || '') || !sourceLanguage
     ? 'por+eng' : ocrLanguageFor(sourceLanguage);
-  const worker = await Tesseract.createWorker(lang, 1, await tesseractPathsVerified());
+  const paths = await tesseractPathsVerified();
+  const workers = [await Tesseract.createWorker(lang, 1, paths)];
+  // 2ª via só em livro escaneado de verdade; se o aparelho recusar,
+  // segue com 1 via sem quebrar (memória do Android manda).
+  if (pageNumbers.length > 4) {
+    try { workers.push(await Tesseract.createWorker(lang, 1, paths)); } catch {}
+  }
   try {
-    // Página de livro: segmentação automática (não a esparsa de balão).
-    await worker.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(() => {});
+    await Promise.all(workers.map(w => w.setParameters(
+      { tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(() => {})));
     return await ocrPagesWith(pageNumbers, {
-      onProgress,
+      onProgress, signal, ocrCache, lanes: workers.length,
       renderPage: async number => {
         const page = await pdf.getPage(number);
         try {
           const base = page.getViewport({ scale: 1 });
-          // 1.1.124 página inteira: ~2400px de largura (≈280 dpi
-          // numa A4) p/ letra pequena de duas colunas; uma página
-          // por vez, canvas solto em seguida (memória do Android).
           const viewport = page.getViewport({ scale: Math.min(4, 2400 / base.width) });
           const canvas = document.createElement('canvas');
           canvas.width = viewport.width; canvas.height = viewport.height;
           await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-          const pre = preprocessCanvas(canvas, 2400); // contraste+nitidez do mangá
+          const pre = preprocessCanvas(canvas, 2400);
           canvas.width = canvas.height = 0;
           return pre.canvas;
         } finally { page.cleanup(); }
       },
-      recognize: async canvas => (await worker.recognize(canvas)).data,
+      recognize: async (canvas, page, laneId = 0) =>
+        (await workers[laneId % workers.length].recognize(canvas)).data,
     });
   } finally {
-    await worker.terminate().catch(() => {});
+    await Promise.all(workers.map(w => w.terminate().catch(() => {})));
     await pdf.destroy().catch(() => {});
   }
 }

@@ -7,10 +7,10 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.145';
-import { bytesToBase64 } from './zip.js?v=1.1.145';
-import { assertEgressUrl } from './qualidade.js?v=1.1.145';
-import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.145';
+import { loadPdfLib } from './cdn.js?v=1.1.147';
+import { bytesToBase64 } from './zip.js?v=1.1.147';
+import { assertEgressUrl } from './qualidade.js?v=1.1.147';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.147';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 // 1.1.124 página inteira: Gemini em blocos de 2 páginas (antes 10) —
@@ -22,6 +22,8 @@ export const IA_LABS_MAX_CHUNK_BYTES = { 'document-ai': 40 * 1048576, gemini: 15
 // e com teto na estimativa — paralelizar não aumenta gasto total,
 // só sobrepõe espera de rede. Ordem das páginas é preservada.
 export const IA_LABS_PARALLEL = 3;
+// 1.1.148: teto 6 quando há várias chaves Gemini (rotação por bloco
+// espalha RPM; gasto total é o da estimativa confirmada).
 // 1.1.86: padrão rápido igual ao tradutor (antes 2.5-flash).
 export const IA_LABS_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 
@@ -39,7 +41,7 @@ export function chunkRanges(total, size) {
 // mesmo assim como faixa — cota grátis da conta da pessoa é dela, não
 // sabemos quanto resta. Gemini: gasto em tokens da chave dela, sem
 // número inventado.
-export const clampIaLabsParallel = v => Math.max(1, Math.min(IA_LABS_PARALLEL,
+export const clampIaLabsParallel = v => Math.max(1, Math.min(6,
   Math.floor(Number(v) || IA_LABS_PARALLEL)));
 export function planIaLabsDocument({ mode = 'off', pages = 0, bytes = 0,
   parallel = IA_LABS_PARALLEL, pageLimit = 0, userPrice = null } = {}) {
@@ -188,7 +190,7 @@ export async function documentAiChunk({ config, chunkBytes, startPage = 1,
 // blocos com cache por bloco -> texto estruturado. Falha da nuvem
 // (não cancelamento, não gate) cai pro local se houver fallback,
 // com aviso — nunca finge que leu na nuvem.
-export async function extractPdfIaLabs(input, { mode = 'off', config = '', geminiKey = '',
+export async function extractPdfIaLabs(input, { mode = 'off', config = '', geminiKey = '', geminiKeys = [],
   geminiModel, confirm = null, cacheGet = null, cacheSet = null, cacheBase = '',
   localExtract = null, onProgress, signal, fetchImpl, pdfLib = null,
   restricted = false, localOnly = false, egressMeta = null,
@@ -229,19 +231,25 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
       const chunkBytes = await chunk.save();
       if (chunkBytes.length > IA_LABS_MAX_CHUNK_BYTES[mode])
         throw new Error(`IA Labs: bloco das páginas ${range.start + 1}–${range.end} passou do limite de envio. Nada desse bloco foi enviado; usa a leitura local ou OCR local.`);
+      const keys = [...new Set([...(geminiKeys || []), geminiKey].filter(Boolean))];
       for (let attempt = 0; ; attempt++) {
         if (signal?.aborted) throw aborted();
         try {
           sentAny = true; actualCalls++;
           got = mode === 'document-ai'
             ? await documentAiChunk({ config, chunkBytes, startPage: range.start + 1, fetchImpl, signal, egressMeta: meta })
-            : await geminiOcrChunk({ apiKey: geminiKey, model: geminiModel, chunkBytes,
+            : await geminiOcrChunk({ apiKey: keys[(slotOf.get(range) + attempt) % Math.max(1, keys.length)] || '',
+                model: geminiModel, chunkBytes,
                 startPage: range.start + 1, count: range.pages, fetchImpl, signal, egressMeta: meta });
           break;
         } catch (e) {
           if (signal?.aborted || e?.code === 'aborted') throw aborted();
-          if (e?.status !== 429 || attempt >= maxRetries) throw e;
-          retries++; lanesNow = Math.max(1, lanesNow - 1);
+          if (e?.status !== 429 || attempt >= maxRetries + Math.max(0, keys.length - 1)) throw e;
+          retries++;
+          // 1.1.148: 429 numa chave gira pra próxima chave da pessoa
+          // antes de dormir; só dorme quando todas pediram pausa.
+          if (attempt + 1 < keys.length) continue;
+          lanesNow = Math.max(1, lanesNow - 1);
           await sleepImpl(Math.min(60000, Math.max(e.retryAfterMs || 0, 1000 * 2 ** attempt)));
         }
       }
