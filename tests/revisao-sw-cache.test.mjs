@@ -102,13 +102,15 @@ test('rede boa continua vencendo o cache', async () => {
   assert.equal(await r.text(), 'da-rede');
 });
 
-test('activate só apaga cache do próprio prefixo (não derruba a Sala)', async () => {
+test('activate guarda versão anterior, apaga mais antigas, não derruba a Sala', async () => {
+  // Campo 22:08: apagar tudo deixava página velha aberta sem módulo.
   const dispatch = loadSw({
     fetchImpl: offline,
-    cacheNames: ['tradutor-livros-rpg-labs43', 'tradutor-runtime-labs43',
+    cacheNames: ['tradutor-livros-rpg-labs30', 'tradutor-runtime-labs30',
       'tradutor-livros-rpg-labs36', 'tradutor-runtime-labs36',
+      'tradutor-livros-rpg-labs43', 'tradutor-runtime-labs43',
       'sala-agentes-labs33', 'outro-app-qualquer'],
   });
   assert.deepEqual((await dispatch.activate()).sort(),
-    ['tradutor-livros-rpg-labs36', 'tradutor-runtime-labs36']);
+    ['tradutor-livros-rpg-labs30', 'tradutor-runtime-labs30']);
 });

@@ -66,7 +66,7 @@ const { lib, state } = fakePdfLib();
 await exportPdfBook(project, { pdfLib: lib, fontkit, unicodeFonts,
   swornPageNumbers: true });
 assert.ok(['remontado-simples','nao-coube'].includes(project.pdfReal.why),
-  'fallback ou coube com reserva de nota: ' + project.pdfReal.why); // 1.1.153 reserva nota
+  'fallback ou coube com reserva de nota: ' + project.pdfReal.why); // 1.1.154 reserva nota
 const drawn = state.pages.flatMap(p => p.texts.map(t => t.text)).join(' ');
 assert.ok(drawn.includes('Харків'), 'cirílico desenhado no fallback');
 assert.ok(drawn.includes('₴'), 'hryvnia ₴ desenhada no fallback');

@@ -60,7 +60,18 @@ self.addEventListener('install', e => e.waitUntil(precache(false).catch(() => {}
 // — sem o filtro, um derrubava o offline do outro a cada versão.
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys()
-    .then(ks => Promise.all(ks.filter(k => (k.startsWith('tradutor-livros-rpg-') || k.startsWith('tradutor-runtime-')) && k !== CACHE && k !== RUNTIME).map(k => caches.delete(k))))
+    .then(ks => {
+      // Campo 22:08: apagar o cache velho no activate deixava a
+      // página velha aberta sem o módulo dela. Guarda a versão
+      // anterior (última criada de cada prefixo) como reserva;
+      // apaga só as mais antigas.
+      const old = ks.filter(k => (k.startsWith('tradutor-livros-rpg-') || k.startsWith('tradutor-runtime-')) && k !== CACHE && k !== RUNTIME);
+      const keep = new Set([
+        old.filter(k => k.startsWith('tradutor-livros-rpg-')).at(-1),
+        old.filter(k => k.startsWith('tradutor-runtime-')).at(-1),
+      ]);
+      return Promise.all(old.filter(k => !keep.has(k)).map(k => caches.delete(k)));
+    })
     .then(() => self.clients.claim())));
 self.addEventListener('message', e => {
   if (e.data?.type !== 'precache') return;
@@ -97,16 +108,13 @@ self.addEventListener('fetch', e => {
     // offline — senão, com duas versões no cache, a busca devolve a
     // primeira que achar, que pode ser a velha.
     const versioned = u.searchParams.has('v');
-    // Pedido versionado (?v=N) não casa cache de outra versão na
-    // corrida — era a rota do ticket #31: SW velho servia api/basico
-    // antigos e o PDF saía em inglês. MAS campo 10/12 22:08 (print,
-    // rodapé 1.1.152): página velha em memória + SW novo que já
-    // apagou o cache velho no activate + rede 4G falhando = "Failed
-    // to fetch basico.js?v=1.1.152", tela morta. Outra versão em
-    // cache só entra como ÚLTIMO recurso, quando a rede falhou de
-    // verdade — abrir velho é melhor que não abrir.
-    const cached = await caches.match(e.request);
-    const anyCached = cached || await caches.match(e.request, { ignoreSearch: true });
+    // Pedido versionado (?v=N) NUNCA casa cache de outra versão
+    // via ignoreSearch — ticket #31: misturar versões já fez PDF
+    // sair em inglês. Campo 22:08 (tela morta) se resolve guardando
+    // o cache da versão anterior no activate (match exato da página
+    // velha continua existindo) + retry/reload no loader do index.
+    const cached = (await caches.match(e.request)) ||
+      (versioned ? null : await caches.match(e.request, { ignoreSearch: true }));
     const network = fetch(e.request, versioned ? { cache: 'no-store' } : undefined).then(res => {
       if (res.ok && res.status === 200) {
         const c = res.clone();
@@ -117,12 +125,12 @@ self.addEventListener('fetch', e => {
       // de erro ganhava do cache no Promise.race. Com cópia na mão,
       // erro HTTP vira falha e quem responde é o cache; sem cópia,
       // a resposta de erro segue pra tela (não fingir sucesso).
-      if (anyCached) throw new Error('http-' + res.status);
+      if (cached) throw new Error('http-' + res.status);
       return res;
     });
-    if (!cached && !versioned) {
+    if (!cached) {
       try { return await network; }
-      catch { return e.request.mode === 'navigate' ? (await caches.match('index.html')) || Response.error() : (anyCached || Response.error()); }
+      catch { return e.request.mode === 'navigate' ? (await caches.match('index.html')) || Response.error() : Response.error(); }
     }
     // Ticket #26: navegação com ?v= explícito é pedido de versão
     // nova — nunca serve o cache velho pela corrida dos 3,5s; rede

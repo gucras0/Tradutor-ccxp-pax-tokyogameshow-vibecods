@@ -4,7 +4,7 @@
 // Motor já combinava diplomatic + swornPageNumbers; padrão desligado.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cleanForm } from '../assets/basico.js?v=1.1.153';
+import { cleanForm } from '../assets/basico.js?v=1.1.154';
 const index = readFileSync('index.html', 'utf8');
 const basico = readFileSync('assets/basico.js', 'utf8');
 const jur = index.indexOf('id="juramentado"');

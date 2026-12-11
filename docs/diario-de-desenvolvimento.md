@@ -1,3 +1,7 @@
+## Skew SW/cache campo — 10/12/2026 (v1.1.154)
+
+**Problema.** Print 22:08: index 1.1.152 em memória pede `basico.js?v=1.1.152`, fetch falha, tela morta. **Causa no código.** `activate` apagava todos os caches de outras versões; fetch versionado só aceitava match exato e, sem rede, devolvia `Response.error()` — página velha + SW novo + 4G falhando = sem módulo. **Decisão.** Guardar cache da versão anterior; rede-primeiro e sem ignoreSearch no versionado (#31 intacto); loader com retry `?r=` + reload único. **Alternativas.** Servir cache velho na corrida (descartado: ticket #31, PDF em inglês); apagar SW (descartado: offline). **Testes.** `sw-skew-campo-11154` + ci-local. **Limites.** Sem reteste Android; se rede e cache faltarem juntos, erro simples continua honesto.
+
 ## Auditoria D1–D6 — 10/12/2026 (v1.1.153)
 
 **Problema.** Auditoria externa achou 6 defeitos fora dos 5 da 1.1.152 (capitular grapheme, nota vazando fora de parágrafo, tabela célula vazia/traços, nota cortada 150/cabeçalho estourando, fonte Unicode por nome de língua, `\b` cirílico). **Decisão.** Conferir cada um no código real e corrigir cirurgicamente em `layout.js`/`api.js`, sem reescrever módulo; olho com teto proporcional. **Alternativas.** Reescrever layout (descartado: risco sem prova de campo). **Testes.** `auditoria-d1d6-11153` + focados + ci-local. **Limites.** Campo Android 2D20→D6→They Came pendente; hipóteses H1–H14 e pedidos P1–P11 da auditoria seguem abertos até prova.
@@ -2176,3 +2180,158 @@ Problema: print de campo na 1.1.111 — marcador e marca fora, mas a licença co
 - Alternativas descartadas: aplicar o patch externo cru (DIAG duplicado com formato inventado `sym=`/`dist=`, `metrics` que não alimenta o DIAG real, teste tautológico `includes` na própria string, workflow que não sobe pela integração); só acrescentar "ucran" ao regex (remendo: qualquer língua nomeada fora da lista repetia o defeito — a fonte carregada pelo texto é a prova).
 - Testes: novo `ucrania-tabela-malta-11127` falha antes (cirílico ausente no fallback forçado) e passa depois (Харків/Олексій/₴ desenhados, sem ????; Malta no doc; NO_PROOF sem prova; sem `sym=` duplicado) + ci-local inteiro.
 - Limites: Android/documento ucraniano real não provados; glifo ₴ na Noto Sans baixada só o aparelho confirma; jurídico de Malta/UE descrito em linguagem clara, não é parecer de advogado/DPO. Próximo passo: reteste v1.1.127.
+
+
+## Retroativo 06–10/12/2026 — lacunas preenchidas do CHANGELOG (registro 10/12/2026, 22:09)
+
+**Problema.** Gustavo mandou: cada coisa que foi acontecendo entra no diário, durante todo o projeto, retroativamente até. Conferência provou: diário começava em 08/12; 06–07/12 e vários `labs*` só estavam no CHANGELOG; 1.1.29/1.1.72/1.1.103 não tinham título próprio no diário. **Decisão.** Preencher só com o que CHANGELOG/docs provam, sem inventar teste/campo/alternativa da época; onde só há título, fica título+fonte. **Limites.** Isto é índice retroativo fiel, não memória nova; detalhe de cada item segue no CHANGELOG. Android/campo da época não vira validado por este registro.
+
+### Nascimento e primeiros dias (06–07/12/2026, ordem cronológica do CHANGELOG)
+
+- 06/12/2026 — Nascimento: MVP, API e método (fonte: CHANGELOG).
+- 06/12/2026 — “Estou com sorte”, fontes e automação (fonte: CHANGELOG).
+- 06/12/2026 — Visual novel do Homem Cabra (fonte: CHANGELOG).
+- 06/12/2026 — Reescrita limpa: só upload (fonte: CHANGELOG).
+- 06/12/2026 — Google Tradutor na interface (fonte: CHANGELOG).
+- 06/12/2026 — NFO e QR do Patreon (só no GitHub) (fonte: CHANGELOG).
+- 06/12/2026 — GitHub em 33 línguas (fonte: CHANGELOG).
+- 06/12/2026 — Live demo e manifesto colonial (fonte: CHANGELOG).
+- 06/12/2026 — READMEs organizados e traduzidos por completo (atual) (fonte: CHANGELOG).
+- 06/12/2026 — Verificação final de concordância (fonte: CHANGELOG).
+- 06/12/2026 — Modo mangá (fonte: CHANGELOG).
+- 06/12/2026 — Modo quadrinhos (ocidental) + mangá (fonte: CHANGELOG).
+- 06/12/2026 — Modo legendas (fonte: CHANGELOG).
+- 06/12/2026 — Diagramação única e refatoração sem gambiarras (fonte: CHANGELOG).
+- 06/12/2026 — Correção de inicialização + exportar em qualquer formato (fonte: CHANGELOG).
+- 06/12/2026 — Audiolivro visível na tela final (fonte: CHANGELOG).
+- 06/12/2026 — READMEs com todas as informações do site (fonte: CHANGELOG).
+- 06/12/2026 — Worker REST publicado na Cloudflare (fonte: CHANGELOG).
+- 06/12/2026 — Exportação MOBI (fonte: CHANGELOG).
+- 06/12/2026 — Abertura leve (reescrita enxuta, sem perder função) (fonte: CHANGELOG).
+- 06/12/2026 — Limitações atacadas + abertura de ~2 KB (fonte: CHANGELOG).
+- 06/12/2026 — Livro real (fidelidade visual) (fonte: CHANGELOG).
+- 06/12/2026 — Fonte reembutida testada com PDF real (Handbook Rifts) (fonte: CHANGELOG).
+- 06/12/2026 — Concordância completa + primeira escolha pelo tipo (fonte: CHANGELOG).
+- 06/12/2026 — Suporte ao hebraico (עברית) (fonte: CHANGELOG).
+- 06/12/2026 — Estatísticas agregadas e anônimas (fonte: CHANGELOG).
+- 06/12/2026 — Sala de Moema (ticket visual) (fonte: CHANGELOG).
+- 06/12/2026 — Tour de Moema, imagem por momento (correção do ticket visual) (fonte: CHANGELOG).
+- 06/12/2026 — Filme em loop do tour de Moema (fonte: CHANGELOG).
+- 06/12/2026 — Filme corrigido: 30s por cena, ~3min de loop (fonte: CHANGELOG).
+- 06/12/2026 — Vídeo real animado, loop perfeito (fonte: CHANGELOG).
+- 06/12/2026 — WebM no Android + música oficial (fonte: CHANGELOG).
+- 06/12/2026 — WebM tocando de verdade no Android (fonte: CHANGELOG).
+- 07/12/2026 — Pausar tocando na tela, sem botão Filme (fonte: CHANGELOG).
+- 07/12/2026 — Música no Deezer, álbum sorteado (fonte: CHANGELOG).
+- 07/12/2026 — YouTube de volta como player principal (fonte: CHANGELOG).
+- 07/12/2026 — Música corrigida no Android (fonte: CHANGELOG).
+- 07/12/2026 — Música: toque só desmuta + PWA instalável (fonte: CHANGELOG).
+- 07/12/2026 — Música no Spotify (playlist do Gustavo) (fonte: CHANGELOG).
+- 07/12/2026 — Player Spotify no final, junto aos créditos (fonte: CHANGELOG).
+- 07/12/2026 — Performance Android + música de fundo automática (fonte: CHANGELOG).
+- 07/12/2026 — Um player só (dois quebravam a música) (fonte: CHANGELOG).
+- 07/12/2026 — Bolha da música não recebe toque (não pausa) (fonte: CHANGELOG).
+- 07/12/2026 — Scroll Android corrigido (fonte: CHANGELOG).
+- 07/12/2026 — Player de fundo nos créditos, sem bolha (fonte: CHANGELOG).
+- 07/12/2026 — Player persistente: cena não move o player (fonte: CHANGELOG).
+- 07/12/2026 — Música de fundo com som (desmutar confirmado) (fonte: CHANGELOG).
+- 07/12/2026 — Player pausava logo que abria (autoplay mudo) (fonte: CHANGELOG).
+- 07/12/2026 — Economia de KV (alerta 50% do limite diário gratuito) (fonte: CHANGELOG).
+- 07/12/2026 — Biblioteca local no navegador (ideia do Paperless que roda no GitHub Pages) (fonte: CHANGELOG).
+- 07/12/2026 — Concordância do texto do site, na voz do manifesto (fonte: CHANGELOG).
+- 07/12/2026 — Aprender com o livro (LearnHarness no GitHub Pages) (fonte: CHANGELOG).
+- 07/12/2026 — Memória, retomar, revisão, glossário vivo, conferência e OCR melhor (fonte: CHANGELOG).
+- 07/12/2026 — Auditoria LGPD e cartões que cabem no Android (fonte: CHANGELOG).
+- 07/12/2026 — Aba Aprender completa e rodapé que não cobre a tela (fonte: CHANGELOG).
+- 07/12/2026 — XLIFF/TMX/TBX, FSRS, busca por significado e IA local opcional (fonte: CHANGELOG).
+- 07/12/2026 — Oficina de mangá/comic/legenda (fonte: CHANGELOG).
+- 07/12/2026 — Leitor foliate-js, busca Pagefind local, Lanczos e manga-ocr opcional (fonte: CHANGELOG).
+- 07/12/2026 — Ler tocando, anotações, dicionário, A4, projeto único, jurídico, acessibilidade e offline (fonte: CHANGELOG).
+- 07/12/2026 — Versão sem história e botão da união soviética (fonte: CHANGELOG).
+- 07/12/2026 — Diagramas no Aprender (SVG e PNG) (fonte: CHANGELOG).
+- 07/12/2026 — Idioma do sistema e tradução própria nas 34 línguas (fonte: CHANGELOG).
+- 07/12/2026 — Android retrato: nada cobrindo o texto (fonte: CHANGELOG).
+- 07/12/2026 — Botões de volta aos seus menus (fonte: CHANGELOG).
+- 07/12/2026 — Roadmap (fonte: CHANGELOG).
+- 07/12/2026 — Exportação Obsidian (fonte: CHANGELOG).
+- 07/12/2026 — Grafo interativo (fonte: CHANGELOG).
+- 07/12/2026 — Relatório visual em slides (fonte: CHANGELOG).
+- 07/12/2026 — Padrão utilitário, historinha opcional (fonte: CHANGELOG).
+- 07/12/2026 — Revisão CAT e coerência (fonte: CHANGELOG).
+- 07/12/2026 — SRDs abertos oficiais (fonte: CHANGELOG).
+- 07/12/2026 — SRDs antigos e todos os abertos verificáveis (fonte: CHANGELOG).
+- 07/12/2026 — Otimização sem função nova (fonte: CHANGELOG).
+- 07/12/2026 — Todo texto com fundo (fonte: CHANGELOG).
+- 07/12/2026 — Loop verificar-corrigir e quadro de progresso (fonte: CHANGELOG).
+- 07/12/2026 — Tela dos agentes em tempo real (fonte: CHANGELOG).
+- 07/12/2026 — Quadro de partes estilo gestão de projeto (fonte: CHANGELOG).
+- 07/12/2026 — Botão “Estou com sorte” conferido e corrigido (fonte: CHANGELOG).
+- 07/12/2026 — KV apertado de novo (612 escritas no dia) (fonte: CHANGELOG).
+- 07/12/2026 — Botão “Começar a aprender” corrigido (fonte: CHANGELOG).
+- 07/12/2026 — Um caminho principal por tela (fonte: CHANGELOG).
+- 07/12/2026 — Memória no upload (Android) (fonte: CHANGELOG).
+- 07/12/2026 — Um botão só (fonte: CHANGELOG).
+- 07/12/2026 — IBM Watson (watsonx.ai) (fonte: CHANGELOG).
+- 07/12/2026 — Documentação organizada (fonte: CHANGELOG).
+- 07/12/2026 — Traduções da interface terminadas (fonte: CHANGELOG).
+- 07/12/2026 — Mangá em lote (bulk) + biblioteca em par de idiomas (fonte: CHANGELOG).
+- 07/12/2026 — NVIDIA como provedor (fonte: CHANGELOG).
+- 07/12/2026 — Escola de agentes opcional no Tradutor (conector guiado) (fonte: CHANGELOG).
+- 07/12/2026 — Revisão: idioma, notranslate, README e storage (fonte: CHANGELOG).
+- 07/12/2026 — Revisão Gemini + impressão de verdade (perfis, preflight, OCR escaneado) (fonte: CHANGELOG).
+- 07/12/2026 — 37 línguas: tupi, sumério e malaio (fonte: CHANGELOG).
+- 07/12/2026 — Robustez do api.js: palavra inteira, professora sem vazamento, timeout/retry, truncamento, offline (fonte: CHANGELOG).
+- 07/12/2026 — Revisão externa 2: imagem 1bpp, aviso resumido, professora keyless, SW waitUntil (fonte: CHANGELOG).
+- 07/12/2026 — Revisão externa 3 + custo em faixa e roteamento registrado (fonte: CHANGELOG).
+- 07/12/2026 — SVG sem XSS e capas dos CDs no próprio repositório (fonte: CHANGELOG).
+- 07/12/2026 — README direto pro anon (live demo no topo) (fonte: CHANGELOG).
+- 07/12/2026 — Partida ao vivo durante a tradução (fonte: CHANGELOG).
+
+### Versões labs sem título próprio no diário (08/12/2026)
+
+- **labs1** — 2026-12-08 — labs19: fonte Unicode no PDF + testes de impressão (fonte: CHANGELOG).
+- **labs9** — 2026-12-08 — labs9: um campo só de API, empresa detectada (fonte: CHANGELOG).
+- **labs10** — 2026-12-08 — labs10: revisão Google (FREE_AIS, gratuitas, Minetester, KISS) (fonte: CHANGELOG).
+- **labs11** — 2026-12-08 — labs11: ordem de execução do fluxo (fonte: CHANGELOG).
+- **labs12** — 2026-12-08 — labs12: últimos 4 pontos da revisão Google (fonte: CHANGELOG).
+- **labs13** — 2026-12-08 — labs13: prévia, estimativa, testar chave, só diagramar (fonte: CHANGELOG).
+- **labs14** — 2026-12-08 — labs14: interface enxuta no Android (fonte: CHANGELOG).
+- **labs19** — 2026-12-08 — labs19: fonte Unicode no PDF + testes de impressão (fonte: CHANGELOG).
+- **labs21** — ?v=labs21 — noKey, URL local, progresso, revisor (08/12/2026) (fonte: CHANGELOG).
+- **labs22** — ?v=labs22 — Qualidade: CSP, testes, performance (08/12/2026) (fonte: CHANGELOG).
+- **labs23** — ?v=labs23 — Bilíngue, grafia tupi/sumério, memória (08/12/2026) (fonte: CHANGELOG).
+- **labs24** — ?v=labs24 — Fases 7–8: packs e testes de fogo (08/12/2026) (fonte: CHANGELOG).
+- **labs25** — labs25 — qualidade avançada (fonte: CHANGELOG).
+- **labs26** — ?v=labs26 — Qualidade revisada + língua indígena (08/12/2026) (fonte: CHANGELOG).
+- **labs27** — ?v=labs27 — qualidade.js novo + língua indígena (08/12/2026) (fonte: CHANGELOG).
+- **labs28** — ?v=labs28 — Procedência, revisão, soberania e CI (08/12/2026) (fonte: CHANGELOG).
+- **labs29** — ?v=labs29 — CI, adaptador de API e navegador (fonte: CHANGELOG).
+- **labs30** — ?v=labs30 — Formulário do falante + soberania no ponto único (08/12/2026) (fonte: CHANGELOG).
+- **labs31** — ?v=labs31 — Avaliação da tradução corrigida (08/12/2026) (fonte: CHANGELOG).
+- **labs32** — ?v=labs32 — Privacidade, CSP, Spotify, aria e idioma (08/12/2026) (fonte: CHANGELOG).
+- **labs33** — ?v=labs33 — CSP frame + retry do CSS da abertura (08/12/2026) (fonte: CHANGELOG).
+- **labs34** — ?v=labs34 — Crash da cena 4, pack, IA Labs, agentEvent e blob (08/12/2026) (fonte: CHANGELOG).
+- **labs35** — ?v=labs35 — Revisão do api.js: Parar, reserva, calibração, rodízio (08/12/2026) (fonte: CHANGELOG).
+- **labs36** — ?v=labs36 — Gemini: chave AQ. e modelo novo (08/12/2026) (fonte: CHANGELOG).
+- **labs37** — ?v=labs37 — Service worker: cache exato e erro de rede (08/12/2026) (fonte: CHANGELOG).
+- **labs38** — ?v=labs38 — Service worker: activate só apaga o próprio cache (08/12/2026) (fonte: CHANGELOG).
+- **labs39** — ?v=labs39 — qualidade.js: glossário, Dice, axe-lite e RTL sem falso positivo (08/12/2026) (fonte: CHANGELOG).
+- **labs40** — ?v=labs40 — qualidade.js: missingGlyphs, egress, TMX e cleanup (08/12/2026) (fonte: CHANGELOG).
+- **labs41** — ?v=labs41 — Observer, blob, Parar no lote e estatísticas (08/12/2026) (fonte: CHANGELOG).
+- **labs42** — Varredura do resto dos arquivos — docs, desktop e API alinhados ao labs42 (08/12/2026) (fonte: CHANGELOG).
+- **labs43** — ?v=labs43 — uniformização: tudo na mesma versão (08/12/2026) (fonte: CHANGELOG).
+- **labs50** — labs50 — 08/12/2026 (fonte: CHANGELOG).
+- **labs60** — labs60 — 08/12/2026 (fonte: CHANGELOG).
+
+### Versões 1.1.x sem título próprio no diário
+
+- **1.1.29 — 09/12/2026** — patches do revisor Q-012..Q-022 conferidos contra a 1.1.28, só diferença real entrou (fonte: CHANGELOG; entrada vizinha no diário cobre a rodada).
+- **1.1.72 — 09/12/2026** — IA Labs documentos de verdade, seletor KISS no Avançado desligado a cada abertura (fonte: CHANGELOG; diário 1.1.73 cobre a continuação).
+- **1.1.103 — 10/12/2026** — layout guardado antes da 1.1.102 sem ângulo: sobreposição recusada (`sem-angulo`), PDF diagramado traduzido (fonte: CHANGELOG).
+
+### Acontecimentos de 10/12/2026 à noite (depois da 1.1.153)
+
+- Auditoria externa D1–D6 chegou com `00-RESPOSTA.md` + ZIP (21:55); aplicada como 1.1.153, tickets #50–#53 vistos antes, Android por retestar.
+- Gustavo mandou regra nova: antes de acabar o processamento, a outra IA envia os dois arquivos (`00-RESPOSTA.md` solto e `Resposta.zip`); sem os dois o trabalho não avança — entrou no Fix My Code 1.1.17 (diário de lá).
+- Campo 22:08 (print): site abriu na v1.1.152 e falhou carregar `assets/basico.js?v=1.1.152` (“Failed to fetch dynamically imported module”), pedindo recarregar. Fato de campo registrado; causa/conserto ficam na rodada própria, sem declarar resolvido aqui.
+- Gustavo mandou diário retroativo de tudo (22:09) — este registro.

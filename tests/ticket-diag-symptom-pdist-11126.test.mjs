@@ -3,8 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildTicket, ticketIssueUrl, pageDist, symptomCode, diagLine }
-  from '../assets/basico.js?v=1.1.153';
-import { sanitizeLogEntry, logEvent } from '../assets/terminal.js?v=1.1.153';
+  from '../assets/basico.js?v=1.1.154';
+import { sanitizeLogEntry, logEvent } from '../assets/terminal.js?v=1.1.154';
 
 // pDist: scan 80 páginas vazias + 3 com texto
 assert.equal(pageDist([...Array(80).fill(0), 1500, 1600, 1400]), '80x0,3x1000');
