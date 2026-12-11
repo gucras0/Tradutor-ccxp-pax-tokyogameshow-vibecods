@@ -21,7 +21,7 @@ opt-in e nunca exigidos** — estão marcados como tal.
 | foliate-js 1.0.1 | leitor EPUB/MOBI/CBZ opcional | MIT | https://github.com/johnfactotum/foliate-js |
 | Transformers.js (`@huggingface/transformers` 3.5.2) | motor de modelo local opt-in | Apache-2.0 | https://github.com/huggingface/transformers.js |
 | kokoro-js 1.2.1 + modelo Kokoro | voz local do audiolivro opt-in | Apache-2.0 | https://github.com/hexgrad/kokoro |
-| WebLLM (`@mlc-ai/web-llm` 0.2.79) | motor local pesado opt-in | Apache-2.0 | https://github.com/mlc-ai/web-llm |
+| WebLLM (`@mlc-ai/web-llm` 0.2.89) | motor local pesado opt-in | Apache-2.0 | https://github.com/mlc-ai/web-llm |
 | Whisper (modelo, via Transformers.js) | transcrição local opt-in | MIT | https://github.com/openai/whisper |
 
 ## Fontes livres (CDN, lazy, só o bloco presente)
