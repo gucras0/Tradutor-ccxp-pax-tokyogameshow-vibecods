@@ -1,3 +1,8 @@
+## 1.1.160 — 10/12/2026
+
+- Ticket #55 (23:46, íntegro, tickets #50–#55 vistos antes da versão; print 23:45 com OCR local “página inteira 9 de 14, página 188”, aba reabriu e o ticket veio `prepare 0/0`, `version=?`, DIAG `NO_PROOF`, prova guardada duplicada). Defeitos provados no código: heartbeat `flush()` apagava a versão do último suspiro; a etapa do scan não era classificada como `extract` nem lia “página inteira X de Y”; `partsDone`/`symptomCode` liam `{version, idx:num}` mas o registro real é `{v, idx:'9/14', index}`; o corpo do ticket duplicava linhas de prova/OCR já na cauda, comendo o teto do log. Correção só de diagnóstico (básico intacto): flush preserva versão, `breathStageInfo` em `terminal.js` reconhece scan/OCR e X de Y, formato real normalizado, morte súbita sem prova vira `code=ERR_SUDDEN_DEATH`, prova não duplica. Teste `ticket55-suspiro-ocr-11160`. A causa da aba fechar/morrer no OCR **não** está provada pelo ticket — reteste no moto g15 pendente, Android não validado.
+- EN: last-breath heartbeat no longer erases its version; local-OCR stage/page is recorded; sudden-death tickets classify as `ERR_SUDDEN_DEATH`; saved order proof no longer duplicates in the ticket body. Why the tab died is not proven; Android retest pending.
+
 ## 1.1.159 — 10/12/2026
 
 - Tutorial contribuir no topo dos 37 README (Issues/New issue, Fork/Pull request, nunca chave/senha/livro), texto simples em cada língua; só docs, sem bump.

@@ -149,14 +149,10 @@ export function unifiedLogLines(entries = [], lang = 'pt',
 }
 export const unifiedLogText = (entries, lang, opts) =>
   unifiedLogLines(entries, lang, opts).join('\n');
-// 1.1.58 (IA convidada): checkpoint de último suspiro. OOM/LMK mata
-// o renderer sem catch/pagehide útil; sobra só o que já estava gravado.
-// Um registro fechado ~300B no localStorage (sem texto/chave/arquivo),
-// active durante trabalho pesado, clean em fim/parada intencional.
-// Reabrir em active (mesma aba recarregada ou registro velho) = sessão
-// anterior terminou sem fechamento limpo — dito, sem afirmar OOM.
-// Registro active fresco de outra aba não é roubado nem vira falso
-// alarme. Modo Missão: enabled()=false, nada grava (zero remanência).
+// 1.1.58: último suspiro ~300B no localStorage (sem texto/chave/
+// arquivo): active no trabalho pesado, clean no fim/parada; reabrir
+// active = sessão sem fechamento limpo (não prova OOM). Missão não
+// grava; active fresco de outra aba não é roubado.
 export const LAST_BREATH_KEY = 'tradutor-ultimo-suspiro';
 export const LAST_BREATH_STEPS = ['prepare','reference','extract','pre-study','translate','qa','build-pdf','build-epub','build-mobi','build-zip','download','idle'];
 const breathStep = v => LAST_BREATH_STEPS.includes(v) ? v : 'prepare';
@@ -215,7 +211,8 @@ export function createLastBreath({ storage = null, version = '', runId = '',
         write(current); lastWrite = ts; lastStep = cleanStep; }
       return current; },
     flush() { if (current && enabled() && unblockIfStale()) {
-      current = lastBreathRecord({ ...current, index: current.idx.split('/')[0],
+      current = lastBreathRecord({ ...current, version: current.v,
+        index: current.idx.split('/')[0],
         total: current.idx.split('/')[1], ts: now(),
         startedAt: current.ts - current.ms, heapBytes: heapBytes(),
         visibility: visibility() });
@@ -228,6 +225,20 @@ export function createLastBreath({ storage = null, version = '', runId = '',
       return current; },
     clear() { current = null; try { storage?.removeItem(LAST_BREATH_KEY); } catch {} },
     current: () => current ? { ...current } : null };
+}
+// #55: scan ("página inteira 9 de 14") caía em prepare 0/0.
+export function breathStageInfo(stage = '', detail = '') {
+  const text = `${stage} ${detail}`.toLowerCase();
+  const m = text.match(/(?:página inteira|pagina inteira|página|pagina|parte|lote|escaneada|carga)\s+(\d+)\s+de\s+(\d+)/);
+  const step = /epub/.test(text) ? 'build-epub' : /mobi/.test(text) ? 'build-mobi'
+    : /zip|empacotando/.test(text) ? 'build-zip' : /baixar|download/.test(text) ? 'download'
+    : /diagramando|montando o pdf|gerando o pdf/.test(text) ? 'build-pdf'
+    : /conferindo|corrigindo|glossário e marcadores/.test(text) ? 'qa'
+    : /traduzindo|tradução/.test(text) ? 'translate'
+    : /termos do próprio|auto-referência|pré-estudo/.test(text) ? 'pre-study'
+    : /extraindo|lendo o original|ocr|escaneada|lendo as páginas|lendo página/.test(text) ? 'extract'
+    : /carga|referência/.test(text) ? 'reference' : 'prepare';
+  return { step, index: m ? +m[1] : 0, total: m ? +m[2] : 0 };
 }
 export function lastBreathText(rec, lang = 'pt', now = Date.now()) {
   if (!rec) return '';

@@ -90,7 +90,7 @@ assert.match(basico, /\[\.\.\.\(\$\('carga'\)\.files \|\| \[\]\)\]/, 'basico car
 assert.ok(!basico.includes('ondrop'), 'basico sem ondrop');
 
 // --- 5: basico.js falhando mostra erro, primeira tela é HTML puro ---
-assert.match(index, /import\('\.\/assets\/basico\.js\?v=1.1.159'\)\.catch\(/,
+assert.match(index, /import\('\.\/assets\/basico\.js\?v=1.1.160'\)\.catch\(/,
   'carrega via import().catch');
 assert.match(index, /getElementById\('erro'\)/, 'erro vai pra #erro');
 assert.ok(index.includes('Não carregou o tradutor'), 'mensagem legível, botão não morre calado');
