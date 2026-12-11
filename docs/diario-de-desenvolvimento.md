@@ -3304,3 +3304,9 @@ Teste/campo: vermelho→verde sem rede com mock de cota que volta — mock lê o
 - **Decisão:** Sala labs137, Tradutor 1.1.192 e carrodogolpe 1.11.7 publicados como canal estável; Fix My Code 1.1.23 estável local, ainda sem repositório. Catálogo local de 66 modelos por peso entra na Sala e no Tradutor. Rodapés dizem estável e mandam submeter o ticket em “Não funcionou? Clique aqui”.
 - **Tickets antes da versão:** Sala #1–#7, Tradutor #50–#66, carrodogolpe 0; nenhum de estranho. #66 segue crash de Retomar sem causa provada.
 - **Limite honesto:** estável é decisão/canal do Gustavo, não validação Android completa, não prova de livro ~300 páginas, não prova de modelo local novo no moto g15. Campo continua decidindo; defeito novo vira ticket e conserto.
+
+## 11/12/2026 — Documentações atualizadas e post do Instagram (estável)
+
+- **Pedido do Gustavo:** liberar pras outras versões também, atualizar as documentações e fazer outro post do Instagram.
+- **Feito:** `docs/divulgacao-estavel.md` nos dois repositórios com a narrativa coesa, links do Tradutor 1.1.192 estável e da Sala labs137 estável, Patreon, regra do ticket (“Não funcionou? Clique aqui”), agradecimento às IAs mulas de código e de token e ao South Park, e o texto do post do Instagram (PT + EN curto). README da Sala corrigido (labs114 → labs137 estável; Tradutor 1.1 em desenvolvimento → 1.1.192 estável), README.en da Sala atualizado pra labs137 estável e README do Tradutor ganhou link pra Sala das IAs e pra divulgação.
+- **Limite honesto:** post do Instagram é texto pronto pra colar, não publicado por aqui; flyer é imagem binária e o push por snapshot do conector só aceita texto UTF-8, então o PNG não entrou no GitHub por essa via. Estável segue decisão/canal do Gustavo, sem validação Android completa.
