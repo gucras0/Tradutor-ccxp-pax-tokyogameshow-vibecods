@@ -1,3 +1,13 @@
+## 1.1.185 — 11/12/2026
+
+- DeepSeek: erro do trailing saver de checkpoint não some mais no catch — sobe pra UI via `onError` ("não salvou", espaço cheio?) e a promessa do pedido trailing só resolve depois da gravação. Fila segue viva após erro. Teste vermelho antes/verde depois (`deepseek-trailing-erro-11185`). Tickets conferidos antes (topo #65). Android/moto g15 não validado sem campo.
+- EN: checkpoint trailing-saver errors now surface in the UI instead of vanishing; the trailing request resolves only after saving. Android unproven.
+
+## 1.1.184 — 11/12/2026
+
+- Lote atômico da memória de tradução (auditoria GPL): `memoryStore.saveAll` fazia uma transação IndexedDB por segmento — aba morta no meio deixava lote parcial gravado. Agora uma transação só (`txLote`): item inválido aborta e nada do lote fica, sem apagar o que já estava. Teste vermelho antes/verde depois (`memoria-lote-atomico-11184`, fake IndexedDB determinístico, sem dependência nova). Tickets conferidos antes (topo #65). Android/moto g15 não validado sem campo.
+- EN: translation-memory saveAll is now a single atomic IndexedDB transaction; an invalid item aborts the whole batch, nothing partial remains. Android unproven.
+
 ## 1.1.183 — 11/12/2026
 
 - Atomicidade do checkpoint (auditoria banco/IA): gravação de partes com trailing edge — parte pronta dentro da janela de 2s não some mais se o Android matar a aba sem pagehide (Retomar não regasta parte cobrada); snapshot e checkpoint gravados na mesma transação IndexedDB; segunda aba traduzindo é recusada com aviso via Web Lock (sem gasto dobrado). Teste vermelho antes/verde depois (`atomicidade-checkpoint-11183`). Android/moto g15 não validado sem campo.

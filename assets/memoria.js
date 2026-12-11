@@ -106,9 +106,23 @@ async function tx(store,mode,fn){
  try{return await new Promise((resolve,reject)=>{const t=db.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>resolve(r?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
  finally{db.close()}
 }
+// 1.1.185: lote atômico — saveAll era uma transação por segmento,
+// aba morta no meio deixava lote parcial. Uma transação só: item
+// inválido (put sem id) aborta e nada do lote fica gravado.
+async function txLote(store,mode,fn){
+ const db=await openDb();
+ try{return await new Promise((resolve,reject)=>{
+  let t;try{t=db.transaction(store,mode)}catch(e){return reject(e)}
+  t.oncomplete=()=>resolve();
+  t.onerror=()=>reject(t.error);
+  t.onabort=()=>reject(t.error||new Error('lote abortado: nada foi gravado'));
+  try{fn(t.objectStore(store))}catch(e){try{t.abort()}catch{}reject(e)}
+ })}
+ finally{db.close()}
+}
 export const memoryStore={
  list:async()=>(await tx('segmentos','readonly',s=>s.getAll()))||[],
- saveAll:async segments=>{for(const s of segments)await tx('segmentos','readwrite',store=>store.put(s))},
+ saveAll:segments=>txLote('segmentos','readwrite',store=>{for(const s of segments)store.put(s)}),
  clear:()=>tx('segmentos','readwrite',s=>s.clear()),
 };
 export const resumeStore={
