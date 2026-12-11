@@ -3048,3 +3048,11 @@ Problema: print do Gustavo 05:42, Tradutor 1.1.164, página 3 de 81 do scan, 85s
 - **Limites:** Android/campo não validado; parágrafo traduzido pode não corresponder 1:1 ao bloco original — fronteira semântica preservada, qualidade visual decide no aparelho.
 
 - Arquivo `ai_studio_code__5__0_qjyp.js` (layout-geometry Google) auditado inteiro: `detectColumns` mesma lógica já no Tradutor; `isBarcodeNoise` dele ainda apaga tabela pipe sem borda externa; `deslugTitleLine` dele falha no próprio teste `TRILOGIA-DO-ANO-DO-ESCARAVELHO` (regex exige 3+ letras por segmento, DO tem 2). Nada integrado além do já provado/corrigido na 1.1.176.
+
+## 11/12/2026 — Contraexemplos da auditoria: pipe assimétrico, slug curto/número, parágrafo, raw/ocrClean (1.1.177)
+
+- **Problema:** auditoria externa trouxe contraexemplos sobre a 1.1.176: tabela `I |1 | I |1 | I`, slug `BAR-DO-FIM-DO-MUNDO`, título com número, overlay colapsando `\n\n`, métricas sem estágio raw/ocrClean.
+- **Auditoria fato×hipótese:** o exemplo de pipe da auditoria já preservava no código real (tem ` | `); variantes assimétricas `I |1| I |1| I` apagavam — defeito real, mais estreito. Slug curto/número ficava slug (provado). `wrapText` colapsava parágrafo via `clean()` (provado). Métricas começavam em `translated`, remoção OCR invisível (provado). Teste novo reprovou antes do conserto (EXIT:1) e passou depois.
+- **Decisão/alternativas:** pipe separador (2+, sem `~`) preserva; deslug por segmento com conectivo/número curto/palavra com vogal e guarda anti-sigla (sem conectivo, 2+ palavras de 5+ — `PCI-SIG-PCIE` tem vogal e escaparia sem isso, pego pela suíte); `\n\n` vira linha em branco no wrap; métricas raw/afterOcrClean + `ocrRemovedChars` + status `OCR_CLEAN_REMOVED`, contagem sem texto no overlay e na fusão OCR. Descartado: copiar módulo da auditoria sem rodar (o dela falhava no próprio exemplo).
+- **Testes:** `tests/contraexemplos-auditoria-11177.test.mjs` + auditoria-google-11176/contracapa/overlay/fim + CI inteiro. Tickets abertos conferidos antes (#50–#65, topo #65).
+- **Limites:** Android/campo não validado sem reteste; raw do overlay vem dos itens extraídos (não é o texto de página inteiro), remoção intencional de barras agora aparece como `OCR_CLEAN_REMOVED` pra conferir, não como erro.

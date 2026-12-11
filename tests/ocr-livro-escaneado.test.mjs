@@ -22,7 +22,8 @@ const merged = mergeOcrPages(pages, [
 assert.equal(merged.pages[0], pages[0]);
 assert.equal(merged.pages[1], `${ocrPageMarker(2)}\nTexto reconhecido da imagem.`);
 assert.equal(merged.pages[2], '12', 'OCR vazio mantém a página como estava');
-assert.deepEqual(merged.ocrPages, [{ page: 2, confidence: 87.4, chars: 28 }]);
+assert.deepEqual(merged.ocrPages, [{ page: 2, confidence: 87.4, chars: 28,
+  rawChars: 28, afterOcrCleanChars: 28, ocrRemovedChars: 0 }]);
 assert.deepEqual(merged.failed, [3]);
 
 // Prompt: regra do marcador OCR só entra quando há página de OCR —

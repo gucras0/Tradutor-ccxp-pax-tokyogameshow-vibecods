@@ -7,6 +7,8 @@
 // worker usam o do CDN com SRI). Coordenadas dos itens: origem no
 // topo-esquerda (como a extração guarda); PDF: origem embaixo.
 
+import { cleanOcrNoiseText } from './layout.js';
+
 export const MIN_FONT_PT = 6; // piso legível do overlay
 const clean = s => String(s || '').replace(/<!--[^>]*-->/g, '')
   .replace(/[#>*_`]/g, '').replace(/\s+/g, ' ').trim();
@@ -58,17 +60,24 @@ export function groupTextBlocks(items = [], pageWidth = 595) {
 }
 
 export function wrapText(text, maxChars) {
-  const words = clean(text).split(' ').filter(Boolean);
-  const lines = []; let cur = '';
-  for (const word of words) {
-    if (!cur) cur = word;
-    else if ((cur + ' ' + word).length <= maxChars) cur += ' ' + word;
-    else { lines.push(cur); cur = word; }
-    while (cur.length > maxChars && maxChars > 4) {
-      lines.push(cur.slice(0, maxChars)); cur = cur.slice(maxChars);
+  // 1.1.177: quebra de parágrafo (\n\n) vira linha em branco, não
+  // espaço — título e seção no mesmo bloco não fundem num parágrafo.
+  const lines = [];
+  const paragraphs = String(text || '').split(/\n{2,}/)
+    .map(clean).filter(Boolean);
+  paragraphs.forEach((para, pi) => {
+    if (pi) lines.push('');
+    let cur = '';
+    for (const word of para.split(' ').filter(Boolean)) {
+      if (!cur) cur = word;
+      else if ((cur + ' ' + word).length <= maxChars) cur += ' ' + word;
+      else { lines.push(cur); cur = word; }
+      while (cur.length > maxChars && maxChars > 4) {
+        lines.push(cur.slice(0, maxChars)); cur = cur.slice(maxChars);
+      }
     }
-  }
-  if (cur) lines.push(cur);
+    if (cur) lines.push(cur);
+  });
   return lines;
 }
 
@@ -79,12 +88,29 @@ export function wrapText(text, maxChars) {
 // ocupar blocos consecutivos, fatiado por capacidade DENTRO dele.
 // Fonte encolhe até caber (piso legível); excedente volta overflow
 // dito, com métricas por estágio sem texto (nada some calado).
-export function overlayStageMetrics({ translated = 0, blocksParsed = 0,
-  rendered = 0, overflowChars = 0 } = {}) {
-  return { stageCharCounts: { translated, blocksParsed, rendered },
-    overflowChars,
+export function overlayStageMetrics({ rawExtracted = 0, afterOcrClean = 0,
+  translated = 0, blocksParsed = 0, rendered = 0, overflowChars = 0 } = {}) {
+  // 1.1.177: estágio antes da tradução também conta — linha apagada
+  // na limpeza OCR não pode sair como status OK calado.
+  const ocrRemovedChars = Math.max(0, rawExtracted - afterOcrClean);
+  return { stageCharCounts: { rawExtracted, afterOcrClean,
+      translated, blocksParsed, rendered },
+    ocrRemovedChars, overflowChars,
     overflowRatio: translated ? +(overflowChars / translated).toFixed(4) : 0,
-    status: overflowChars ? 'OVERFLOW_DETECTED' : 'OK' };
+    status: overflowChars ? 'OVERFLOW_DETECTED'
+      : ocrRemovedChars ? 'OCR_CLEAN_REMOVED' : 'OK' };
+}
+// Contagens da página original sem guardar texto: bruto dos itens
+// extraídos × depois da limpeza de ruído OCR (fonte única layout.js).
+function sourceStageCounts(layout = {}) {
+  if (Number.isFinite(layout.rawExtractedChars) ||
+      Number.isFinite(layout.afterOcrCleanChars))
+    return { rawExtracted: layout.rawExtractedChars || 0,
+      afterOcrClean: layout.afterOcrCleanChars || 0 };
+  const raw = (layout.items || []).map(i => String(i?.text || ''))
+    .filter(Boolean).join('\n');
+  return { rawExtracted: raw.length,
+    afterOcrClean: cleanOcrNoiseText(raw).length };
 }
 export function planOverlayPage(layout = {}, translatedText = '') {
   const blocks = groupTextBlocks(layout.items || [], layout.width || 595);
@@ -92,8 +118,9 @@ export function planOverlayPage(layout = {}, translatedText = '') {
     .map(clean).filter(Boolean);
   const full = paragraphs.join(' ');
   if (!blocks.length) return { boxes: [], overflow: full, blocks: 0,
-    metrics: overlayStageMetrics({ translated: full.length,
-      blocksParsed: full.length, rendered: 0, overflowChars: full.length }) };
+    metrics: overlayStageMetrics({ ...sourceStageCounts(layout),
+      translated: full.length, blocksParsed: full.length, rendered: 0,
+      overflowChars: full.length }) };
   if (!full) { // página com texto original e sem tradução: cobre e avisa
     const b = blocks[0];
     return { boxes: blocks.map(block => ({ x: block.x, y: block.y,
@@ -102,8 +129,8 @@ export function planOverlayPage(layout = {}, translatedText = '') {
       lines: block === b ? ['[página sem tradução — confira]'] : [],
       text: '', overflow: '' })), overflow: '[página sem tradução]',
       blocks: blocks.length,
-      metrics: overlayStageMetrics({ translated: 0, blocksParsed: 0,
-        rendered: 0, overflowChars: 0 }) };
+      metrics: overlayStageMetrics({ ...sourceStageCounts(layout),
+        translated: 0, blocksParsed: 0, rendered: 0, overflowChars: 0 }) };
   }
   const capacity = blocks.map(b => {
     const charsPerLine = Math.max(8, Math.floor(b.width / ((b.fontSize || 10) * 0.52)));
@@ -173,9 +200,9 @@ export function planOverlayPage(layout = {}, translatedText = '') {
   const overflow = boxes.map(b => b.overflow).filter(Boolean).join(' ');
   const rendered = boxes.reduce((a, b) => a + b.lines.join(' ').length, 0);
   return { boxes, overflow, blocks: blocks.length,
-    metrics: overlayStageMetrics({ translated: full.length,
-      blocksParsed: paragraphs.join(' ').length, rendered,
-      overflowChars: overflow.length }) };
+    metrics: overlayStageMetrics({ ...sourceStageCounts(layout),
+      translated: full.length, blocksParsed: paragraphs.join(' ').length,
+      rendered, overflowChars: overflow.length }) };
 }
 
 // Aceite do overlay (ticket #26, campo: PDF em inglês): boxes>0 era

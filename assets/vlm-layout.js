@@ -6,8 +6,8 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.176';
-import { AI_PROVIDERS } from './providers.js?v=1.1.176';
+import { assertEgressUrl } from './qualidade.js?v=1.1.177';
+import { AI_PROVIDERS } from './providers.js?v=1.1.177';
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'

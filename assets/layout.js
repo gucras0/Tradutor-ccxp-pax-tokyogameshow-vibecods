@@ -38,11 +38,12 @@ const BARCODE_CHARS = /^[~|Il1!¡\s]+$/;
 export function isBarcodeNoise(text = '') {
   const t = String(text || '').trim();
   if (t.length < 9 || t.startsWith('|') || !BARCODE_CHARS.test(t)) return false;
-  // 1.1.176 auditoria Google: tabela pipe sem borda externa
-  // ("I | 1 | I | 1 | I") é dado estruturado, não barras. Pipe
-  // espaçado como separador de célula preserva; ruído de barras
-  // de campo traz ~ ou traços colados sem separador regular.
-  if (!t.includes('~') && (t.match(/\s\|\s/g) || []).length >= 2) return false;
+  // 1.1.176/1.1.177 auditoria: tabela pipe sem borda externa é
+  // dado estruturado, não barras — inclusive pipe assimétrico de
+  // OCR compacto ("I |1| I |1| I", que a régua \s\|\s apagava).
+  // Dois ou mais pipes separadores preservam; ruído de barras de
+  // campo traz ~.
+  if (!t.includes('~') && (t.match(/\|/g) || []).length >= 2) return false;
   const tokens = t.split(/\s+/).filter(Boolean);
   return tokens.length >= 5 && /[~|]/.test(t)
     && tokens.every(tok => /^[~|Il1!¡]+$/.test(tok));
@@ -62,21 +63,29 @@ export function cleanOcrNoiseText(text = '') {
 // frase/caixa mista fica intacto.
 export function deslugTitleLine(line = '') {
   const t = String(line || '').trim();
-  if (!/^[\p{Lu}]+(?:-[\p{Lu}]+){2,}$/u.test(t)) return line;
-  // 1.1.176 auditoria Google: identificador técnico/sigla
-  // (ISO-IEC-IEEE-29119, PCI-SIG-PCIE-REV) não é slug de título.
-  // Número final de norma já barra acima (regex sem dígito).
-  // Slug de título: 2+ palavras longas com vogal; segmento curto
-  // só conectivo (DO/DA/DE/E...) ou palavra de 3 letras (ANO).
-  // Sigla curta/sem vogal fica intacta.
+  if (!/^[\p{Lu}0-9]+(?:-[\p{Lu}0-9]+){2,}$/u.test(t)) return line;
+  // 1.1.176/1.1.177 auditoria: identificador técnico/sigla
+  // (ISO-IEC-IEEE-29119, PCI-SIG-PCIE-6/REV) não é slug de título,
+  // mas palavra curta (BAR/FIM) e número curto de volume
+  // (VOLUME-1-..., HOMEM-ARANHA-ANO-1) são. Régua por segmento:
+  // conectivo, número de até 2 dígitos ou palavra de 3+ letras com
+  // vogal; 2+ palavras naturais; número longo no fim = norma.
   const segments = t.split('-');
+  if (/^\d{3,}$/.test(segments[segments.length - 1])) return line;
   const connectives = new Set(['DO', 'DA', 'DE', 'E', 'A', 'O', 'OS',
-    'AS', 'UM', 'UMA', 'EM', 'NO', 'NA', 'AO', 'À', 'DOS', 'DAS']);
-  const longWords = segments.filter(s =>
-    s.length >= 4 && /[AEIOUÁÉÍÓÚÂÊÔÃÕÀ]/u.test(s));
-  if (longWords.length < 2) return line;
-  if (segments.some(s => s.length < 3 && !connectives.has(s))) return line;
-  return t.replace(/-/g, ' ');
+    'AS', 'UM', 'UMA', 'EM', 'NO', 'NA', 'AO', 'À', 'DOS', 'DAS',
+    'COM', 'POR', 'SEM', 'OF', 'THE', 'AND', 'TO', 'IN', 'ON']);
+  const vowel = /[AEIOUÁÉÍÓÚÂÊÎÔÛÃÕÀ]/u;
+  const natural = s => s.length >= 3 && !/\d/.test(s) && vowel.test(s);
+  if (segments.filter(natural).length < 2) return line;
+  // Sigla curta com vogal (PCI-SIG-PCIE) não é título: sem
+  // conectivo, exige 2+ palavras de 5+ letras (HOMEM-ARANHA).
+  if (!segments.some(s => connectives.has(s)) &&
+      segments.filter(s => natural(s) && s.length >= 5).length < 2)
+    return line;
+  const ok = segments.every(s => connectives.has(s) ||
+    /^\d{1,2}$/.test(s) || natural(s));
+  return ok ? t.replace(/-/g, ' ') : line;
 }
 
 // ---------- opções de impressão (PDF) ----------
