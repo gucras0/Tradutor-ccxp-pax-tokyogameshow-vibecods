@@ -8,8 +8,8 @@ const api = readFileSync('assets/api.js', 'utf8');
 assert.match(basico, /trainingFiles\.splice\(trainingFiles\.indexOf\(file\), 1\); savedGlossary = \[\]/);
 // Q-024 validar antes de apagar guardado
 const handler = basico.slice(basico.indexOf("$('traduzir').addEventListener"));
-assert.ok(handler.indexOf('validateKeys(keys') < handler.indexOf('savedParts.clear()'), 'validação antes do apagar');
-assert.ok(handler.indexOf("languages.length > 10") < handler.indexOf('savedParts.clear()'));
+assert.ok(!handler.includes('savedParts.clear()'), 'botão único nunca apaga guardado');
+assert.ok(handler.indexOf('validateKeys(keys') < handler.indexOf('resumeMode = true'), 'validação antes de retomar');
 // Q-025 mensagem F5 manda Retomar quando há partes
 assert.match(basico, /savedParts\.size \? 'Aperta “Retomar a tradução”' : 'Aperta Traduzir'/);
 // Q-026 hash sequencial + motivo na saída >64MB
@@ -72,7 +72,7 @@ assert.equal(joined.a + joined.sep + joined.b, 'a\nb\nc\nd');
 // imports versão única
 for (const f of ['index.html', 'assets/api.js', 'assets/basico.js'])
   for (const m of readFileSync(f, 'utf8').matchAll(/\?v=([0-9][0-9.]*)/g))
-    assert.equal(m[1], '1.1.165', f + ' ?v=' + m[1]);
+    assert.equal(m[1], '1.1.166', f + ' ?v=' + m[1]);
 console.log('travas CSP/5xx/MAX_TOKENS ok');
 // Integração: MAX_TOKENS em parágrafo único com \n simples fatia e conclui
 import { createProject, automateTranslation } from '../assets/api.js';

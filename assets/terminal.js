@@ -108,7 +108,7 @@ const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.165 marcador de estágio
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.166 marcador de estágio
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
@@ -260,28 +260,40 @@ export function lastBreathText(rec, lang = 'pt', now = Date.now()) {
 }
 
 // 1.1.60 (hipótese da IA convidada): tela apagada/aba em segundo
-// plano congela timers e derruba fetch no Android. Wake Lock segura
-// a tela acesa SÓ durante a rodada; sem suporte/recusa, diz no log e
-// segue (fallback honesto: checkpoint+retomada continuam valendo).
-// Ao voltar pra aba: readquire se ainda rodando e confere a retomada.
+// plano congela timers/fetch no Android. Wake Lock: tela acesa SÓ na
+// rodada; sem suporte/recusa, log diz e segue. Volta: readquire.
 export function createWakeLockGuard({ wakeLock = null, log = () => {},
-  now = () => Date.now() } = {}) {
+  now = () => Date.now(), visibleNow = () => true } = {}) {
   let sentinel = null, wanted = false, state = wakeLock?.request ? 'idle' : 'unsupported';
-  let hiddenAt = 0;
-  const acquire = async () => {
-    if (!wanted || sentinel) return state;
+  let hiddenAt = 0, generation = 0, pending = null, pendingGen = -1, activeSince = 0;
+  const acquire = () => {
+    if (!wanted || sentinel) return Promise.resolve(state);
+    if (pending && pendingGen === generation) return pending;
     if (!wakeLock?.request) { if (state !== 'unsupported') state = 'unsupported';
-      log('wake-lock', { code: 'unsupported' }); return state; }
-    try { sentinel = await wakeLock.request('screen'); state = 'active';
-      sentinel.addEventListener?.('release', () => { sentinel = null;
-        if (state === 'active') state = 'released'; });
-      log('wake-lock', { code: 'active' });
-    } catch { sentinel = null; state = 'denied';
-      log('wake-lock', { code: 'denied' }); }
-    return state; };
+      log('wake-lock', { code: 'unsupported' }); return Promise.resolve(state); }
+    const gen = generation; pendingGen = gen;
+    pending = (async () => {
+      try { const s = await wakeLock.request('screen');
+        if (!wanted || gen !== generation) {
+          try { await s.release?.(); } catch {}
+          return state; }
+        sentinel = s; state = 'active'; activeSince = now();
+        s.addEventListener?.('release', () => {
+          if (sentinel !== s) return;
+          sentinel = null;
+          if (state === 'active') state = 'released';
+          log('wake-lock', { code: 'released', seconds: Math.round((now() - activeSince) / 1000) });
+          if (wanted && visibleNow() && now() - activeSince > 5000)
+            acquire().catch(() => {}); });
+        log('wake-lock', { code: 'active' });
+      } catch { if (gen === generation) { sentinel = null; state = 'denied';
+        log('wake-lock', { code: 'denied' }); } }
+      return state; })().finally(() => { if (pendingGen === gen) pending = null; });
+    return pending; };
   return { get state() { return state; }, get wanted() { return wanted; },
     async start() { wanted = true; return acquire(); },
-    async stop() { wanted = false; const s = sentinel; sentinel = null;
+    async stop() { wanted = false; generation++;
+      const s = sentinel; sentinel = null;
       if (state === 'active') state = 'released';
       try { await s?.release?.(); } catch {}
       if (s) log('wake-lock', { code: 'released' }); return state; },

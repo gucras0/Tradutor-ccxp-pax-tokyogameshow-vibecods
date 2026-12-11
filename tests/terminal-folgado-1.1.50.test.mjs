@@ -127,7 +127,7 @@ for (const mode of ['sse', 'json']) {
 }
 assert.match(logEvent('en', 'watchdog', { part: 2, total: 9, seconds: 524, provider: 'gemini', poolIndex: 1 }, 0),
   /waiting 524s.*key #2.*Stop/);
-assert.ok(basicoSrc.includes('stopNow') && basicoSrc.includes("$('parar').style.display = 'block'"),
+assert.ok(basicoSrc.includes('stopNow') && basicoSrc.includes('⏸ Parar — o pronto fica guardado'),
   'parar visível e destrava');
 // 1.1.133: sem diálogo de ticket; botão direto pro GitHub
 assert.ok(basicoSrc.includes('Não funcionou? Clique aqui'));

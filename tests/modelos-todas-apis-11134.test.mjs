@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { AI_PROVIDERS, MODEL_OPTIONS, FREE_KEY_LINKS, detectProvider, stripProviderHint } from '../assets/providers.js?v=1.1.165';
-import { keyEntry, setModelChoice } from '../assets/basico.js?v=1.1.165';
+import { AI_PROVIDERS, MODEL_OPTIONS, FREE_KEY_LINKS, detectProvider, stripProviderHint } from '../assets/providers.js?v=1.1.166';
+import { keyEntry, setModelChoice } from '../assets/basico.js?v=1.1.166';
 // Meta/Muse primeiro: grupos que servem Llama abrem o seletor,
 // Llama é a primeira opção dentro de cada uma dessas APIs.
 const order = Object.keys(MODEL_OPTIONS);

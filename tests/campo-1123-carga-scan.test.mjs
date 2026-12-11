@@ -54,7 +54,7 @@ assert.match(basicoSrc, /askScannedTerms/);
 assert.match(readFileSync('assets/terminal.js','utf8'), /Continuar sem esses termos/);
 assert.match(readFileSync('assets/terminal.js','utf8'), /esperando .* há/); // 1.1.50 heartbeat bilíngue no terminal
 assert.ok(index.includes('accent-color:#2ea043'), 'barra de progresso visível');
-assert.ok(index.includes('#parar{display:none}'), 'um botão de parar só');
+assert.ok(!index.includes('id="parar"') && index.includes('id="traduzir"'), 'um botão só Começar/Parar/Retomar');
 assert.ok(!index.includes('<summary>Dúvida?</summary>'), '1.1.106 KISS: dúvida duplicada fora; ajuda única no guia');
 
 // i18n dinâmico do screenshot tem chave pt+en (padrões com {0}).

@@ -16,7 +16,7 @@ assert.deepEqual(translatedPages(proj), ['primeira fatia\n\nsegunda fatia', 'out
 
 // Q-013 apagar checkpoint apaga no IndexedDB (remover livro / do zero)
 assert.match(basico, /deleteCheckpoints\(doomedJobs\)/);
-assert.match(basico, /await deleteCheckpoints\(null\)/);
+assert.ok(!/deleteCheckpoints\(null\)/.test(basico), 'botão único nunca apaga checkpoint');
 assert.match(basico, /store\.delete\(k\)/);
 
 // Q-014 gateway que ignora stream e devolve JSON não vira vazio
