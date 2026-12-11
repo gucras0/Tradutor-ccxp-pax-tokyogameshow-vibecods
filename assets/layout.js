@@ -287,8 +287,17 @@ function guaraniHyphenationPoints(word) {
   }
   return points;
 }
+const hyphenCache = new Map();
 export function hyphenationPoints(word, language = 'pt') {
   const code = langCode(language);
+  const cacheKey = code + '\0' + word;
+  if (hyphenCache.has(cacheKey)) return hyphenCache.get(cacheKey);
+  const points = hyphenationPointsUncached(word, code);
+  if (hyphenCache.size > 4000) hyphenCache.clear();
+  hyphenCache.set(cacheKey, points);
+  return points;
+}
+function hyphenationPointsUncached(word, code) {
   if (!code || code === 'he') return []; // desconhecido/hebraico: não hifeniza
   if (code === 'gn') return guaraniHyphenationPoints(word);
   const w = String(word).toLowerCase().replace(/[^a-záéíóúâêôãõàèìòùäëïöüçñ]/gi, '');
@@ -649,8 +658,17 @@ export function wrapInlineRuns(runs, widthForLine, measureRun, options = {}) {
   }
   flushWord();
   const wordPlain = w => w.fragments.map(f => f.text).join('');
-  const wordWidth = w => w.fragments.reduce((n, f) => n + measureRun(f.text, f), 0);
-  const spaceWidth = style => measureRun(' ', style || { bold: false, italic: false });
+  // Largura da palavra/espaço não muda dentro da quebra: sem cache,
+  // palavra que não coube era medida 2-3x (extra, hifenização, nova
+  // linha) e o espaço era medido por palavra do livro inteiro.
+  const wordWidth = w => w._width ??= w.fragments.reduce((n, f) => n + measureRun(f.text, f), 0);
+  const spaceCache = new Map();
+  const spaceWidth = style => {
+    const key = `${style?.bold ? 1 : 0}${style?.italic ? 1 : 0}${style?.code ? 1 : 0}`;
+    if (!spaceCache.has(key)) spaceCache.set(key, measureRun(' ', style || { bold: false, italic: false }));
+    return spaceCache.get(key);
+  };
+  const hyphenCode = langCode(options.language);
   const lineRuns = words => {
     const out = [];
     words.forEach((w, i) => {
@@ -693,7 +711,7 @@ export function wrapInlineRuns(runs, widthForLine, measureRun, options = {}) {
       }
       // Não coube: hifeniza a palavra no fim da linha, como wrapLines.
       let placed = false;
-      const code = langCode(options.language);
+      const code = hyphenCode;
       if (options.hyphenate !== false && code) {
         const points = hyphenationPoints(wordPlain(w), code);
         for (const point of [...points].reverse()) {
@@ -1836,8 +1854,21 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     }
     return runs.length ? runs : [{ text: '', font: entry.font }];
   };
+  // Medição repetida (palavra/espaço/linha nos dois sentidos do
+  // desenho) é o custo difuso do render: cache por fonte+tamanho+
+  // texto, teto p/ não segurar o livro inteiro na memória.
+  const widthCache = new WeakMap();
   const runsWidth = (runs, size) => runs.reduce((sum, r) => {
-    try { return sum + r.font.widthOfTextAtSize(r.text, size); } catch { return sum; }
+    let byKey = widthCache.get(r.font);
+    if (!byKey) { byKey = new Map(); widthCache.set(r.font, byKey); }
+    const key = size + '\0' + r.text;
+    let w = byKey.get(key);
+    if (w === undefined) {
+      try { w = r.font.widthOfTextAtSize(r.text, size); } catch { w = 0; }
+      if (byKey.size > 6000) byKey.clear();
+      byKey.set(key, w);
+    }
+    return sum + w;
   }, 0);
   const report = [];
   // 1.1.121: caracteres de corpo realmente desenhados (drawText),
@@ -1867,6 +1898,9 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   const preflight = preflightFromPlan(doc, built, options);
   report.push(...preflight.report);
   let lastHeading = doc.title || '';
+  const continuationsByIndex = new Map();
+  for (const e of plan) if (e.kind === 'continuation')
+    continuationsByIndex.set(e.index, (continuationsByIndex.get(e.index) || 0) + 1);
   for (const entry of [...plan].sort((a, b) => a.outputIndex - b.outputIndex)) {
     const { page, index, physicalIndex, kind, layout, fonts, measure } = entry;
     const geo = printPageGeometry(page, options);
@@ -1930,7 +1964,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     }
     const imagesPlaced = kind === 'original' ? (page.images || []).filter(img => img.bytes).length : 0;
     const imagesTotal = (page.images || []).length;
-    const contCount = plan.filter(e => e.index === index && e.kind === 'continuation').length;
+    const contCount = continuationsByIndex.get(index) || 0;
     if (kind === 'blank') {
       report.push(`Página branca de fechamento do booklet (lógica ${physicalIndex + 1}, saída ${entry.outputIndex + 1}).`);
     } else if (kind === 'original') {
@@ -1965,9 +1999,10 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         for (const run of styledRuns) {
           const text = ligature(line.rtl ? toVisualOrder(run.text) : run.text, run.bold, run.italic);
           for (const sub of fontRuns(fonts, text, run.bold, run.italic)) {
+            const subW = runsWidth([sub], line.size);
             if (sub.text) { pdfPage.drawText(sub.text, { x: X(cx), y, size: line.size, font: sub.font, color });
-              countDrawn(sub.text, X(cx), y, line.size, runsWidth([sub], line.size)); }
-            cx += runsWidth([sub], line.size);
+              countDrawn(sub.text, X(cx), y, line.size, subW); }
+            cx += subW;
           }
         }
         return cx;
@@ -2063,10 +2098,11 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
             for (const run of (line.rtl ? [...styled].reverse() : styled)) {
               const text = line.rtl ? toVisualOrder(run.text) : run.text;
               for (const sub of fontRuns(fonts, text, run.bold, run.italic)) {
+                const subW = runsWidth([sub], line.size);
                 if (sub.text) { pdfPage.drawText(sub.text, { x: X(rx), y: Y(line.y + line.size),
                   size: line.size, font: sub.font, color: bodyColor });
-                  countDrawn(sub.text, X(rx), Y(line.y + line.size), line.size, runsWidth([sub], line.size)); }
-                rx += runsWidth([sub], line.size);
+                  countDrawn(sub.text, X(rx), Y(line.y + line.size), line.size, subW); }
+                rx += subW;
               }
             }
           }
@@ -2322,7 +2358,12 @@ export function tofuChars(text = '') {
 }
 // Helvetica padrão é WinAnsi: troca o que ela não desenha em vez de quebrar.
 export function safeText(text = '') {
-  return String(text).normalize('NFC')
+  const raw = String(text);
+  // Caminho rápido (medição 408 págs): texto já WinAnsi não paga
+  // NFC + 11 replaces por palavra/linha no render. Acento decomposto
+  // (marca combinante fora da faixa) cai no caminho completo.
+  if (/^[\n\x20-\x7E\xA0-\xFF]*$/.test(raw)) return raw;
+  return raw.normalize('NFC')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '-').replace(/–/g, '-')
     .replace(/[•●◆■]/g, '·').replace(/[○□]/g, 'o').replace(/[▲]/g, '^').replace(/[▼]/g, 'v').replace(/→/g, '->').replace(/…/g, '...').replace(/[^\n\x20-\x7E\xA0-\xFF]/g, '?');
 }

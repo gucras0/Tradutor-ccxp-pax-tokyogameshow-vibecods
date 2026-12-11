@@ -61,6 +61,13 @@ sofisticada (não guardar chave, conteúdo nem identificador pessoal).
 - PDF aleatório: página perdida, duplicada ou fora de ordem reprova na hora;
   número/nome/data/moeda trocado reprova; rejeições contadas com motivo.
 
+## Denominador explícito (parte 7, 11/12/2026)
+
+Toda rodada registra iniciou/completou/abandonou/recusou no ledger
+local opt-in (enum fechado, sem conteúdo, DNT/GPC zero escrita).
+Abandono, recusa e fechamento sem evento são categorias — missing
+não é sucesso. Taxa sem denominador é frase proibida.
+
 ## Frases proibidas sem prova datada, n declarado e gabarito
 
 "O projeto é acessível." "O Tradutor preserva qualquer PDF."

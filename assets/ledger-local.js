@@ -74,3 +74,21 @@ export function registrarLedger(store,ev,{nav}={}){
   return lerLedger(store).contadores[chave]===led.contadores[chave];
 }
 export function apagarLedger(store){try{store?.removeItem(LEDGER_KEY);return true;}catch{return false;}}
+// Denominador explícito (parte 7): missing = iniciou sem desfecho
+// (completou/abandonou/recusou). Missing NUNCA é sucesso: fica no
+// denominador da taxa e aparece separado. Sem iniciou, taxa é null
+// (não 0% nem 100%). Desfecho > iniciou marca inconsistente, sem
+// missing negativo. Intent sem outcome é missingOutcome, separado.
+export function resumoDenominador(contadores={}){
+  const n=k=>{const v=+contadores?.[k];return Number.isFinite(v)&&v>0?Math.floor(v):0;};
+  const iniciou=n('tarefa:iniciou'),completou=n('tarefa:completou'),
+    abandonou=n('tarefa:abandonou'),recusou=n('tarefa:recusou');
+  const desfechos=completou+abandonou+recusou;
+  const intent=n('intent');
+  let outcome=0; for(const k of Object.keys(contadores||{})) if(k.startsWith('outcome:')) outcome+=n(k);
+  return {iniciou,completou,abandonou,recusou,
+    missing:Math.max(0,iniciou-desfechos),
+    inconsistente:desfechos>iniciou,
+    taxaSucesso:iniciou?completou/iniciou:null,
+    intent,outcome,missingOutcome:Math.max(0,intent-outcome)};
+}
