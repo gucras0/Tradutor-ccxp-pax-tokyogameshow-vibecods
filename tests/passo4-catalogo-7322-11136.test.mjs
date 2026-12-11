@@ -8,7 +8,7 @@ const __dirname=dirname(fileURLToPath(import.meta.url));
 const basico=readFileSync(resolve(__dirname,'../assets/basico.js'),'utf8');
 const cat=readFileSync(resolve(__dirname,'../assets/catalogo-7000.js'),'utf8');
 const sw=readFileSync(resolve(__dirname,'../sw.js'),'utf8');
-assert.ok(cat.includes("fetchImpl('assets/data/iso639-3-mundo.tsv?v=1.1.163')"));
+assert.ok(cat.includes("fetchImpl('assets/data/iso639-3-mundo.tsv?v=1.1.164')"));
 assert.ok(basico.includes('loadIsoCatalog')&&basico.includes('indexCatalog'));
 assert.ok(basico.includes('iso639-3.sil.org')&&basico.includes('offline/reserva'));
 assert.ok(!sw.split('CORE_ESSENTIAL')[1].split('const CORE')[0].includes('iso639-3-mundo.tsv'),'TSV fora precache obrigatório');

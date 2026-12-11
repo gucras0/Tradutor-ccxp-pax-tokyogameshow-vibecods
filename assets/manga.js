@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.163';
-import { createZip } from './zip.js?v=1.1.163';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.163';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.163';
-import { relevantGlossary } from './pares.js?v=1.1.163';
-import { normalizeText } from './memoria.js?v=1.1.163';
-import { queueId, queuePlan } from './fila.js?v=1.1.163';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.164';
+import { createZip } from './zip.js?v=1.1.164';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.164';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.164';
+import { relevantGlossary } from './pares.js?v=1.1.164';
+import { normalizeText } from './memoria.js?v=1.1.164';
+import { queueId, queuePlan } from './fila.js?v=1.1.164';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.163';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.163';
+import { IMAGE_RE } from './tipos.js?v=1.1.164';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.164';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -206,7 +206,29 @@ async function retryWeakBubble(worker, source, bubble) {
   return false;
 }
 
-async function loadPages(files) {
+// 1.1.164 (campo Sala labs84, hipótese das madames conferida no código):
+// o Parar terminava o worker Tesseract, mas o render do PDF.js seguia
+// até o fim da página — renderTask nunca era cancelado aqui. Agora o
+// abort cancela a task na hora; RenderingCancelledException vira erro
+// 'aborted' (não falha de página) e o canvas é limpo no finally.
+export async function renderPdfPage(page, canvas, viewport, signal) {
+  const aborted = () => Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
+  if (signal?.aborted) throw aborted();
+  const task = page.render({ canvasContext: canvas.getContext('2d'), viewport });
+  const onAbort = () => { try { task.cancel(); } catch {} };
+  signal?.addEventListener?.('abort', onAbort, { once: true });
+  try {
+    await task.promise;
+  } catch (error) {
+    if (signal?.aborted || error?.name === 'RenderingCancelledException') throw aborted();
+    throw error;
+  } finally {
+    signal?.removeEventListener?.('abort', onAbort);
+  }
+  if (signal?.aborted) throw aborted();
+}
+
+async function loadPages(files, signal) {
   const pages = [];
   for (const file of files) {
     if (IMAGE_RE.test(file.name) || file.type?.startsWith('image/')) {
@@ -225,7 +247,7 @@ async function loadPages(files) {
         const viewport = page.getViewport({ scale: Math.min(2, 1600 / base.width) });
         const canvas = document.createElement('canvas');
         canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
-        await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+        await renderPdfPage(page, canvas, viewport, signal);
         // Blob JPEG em vez de canvas vivo por página: canvas de todas as
         // páginas ao mesmo tempo estourava a memória no Android.
         const blob = await new Promise(r => canvas.toBlob(r, 'image/jpeg', 0.88));
@@ -325,7 +347,7 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 // Tesseract por+eng a 2400px + PDF inteiro em RAM arriscam a aba fechar
 // (OOM) em Android <=4 GB — 1 worker, 1600px e objectURL com range.
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
-  onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now() } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.163 tempos por estágio
+  onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now() } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.164 tempos por estágio
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0;
@@ -421,16 +443,21 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
       onProgress, signal, ocrCache, lanes: workers.length, width: maxWidth,
       renderPage: async number => {
         const page = await pdf.getPage(number);
+        let canvas = null;
         try {
           const base = page.getViewport({ scale: 1 });
           const viewport = page.getViewport({ scale: Math.min(3, maxWidth / Math.max(1, base.width)) });
-          const canvas = document.createElement('canvas');
+          canvas = document.createElement('canvas');
           canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+          await renderPdfPage(page, canvas, viewport, signal);
           onProgress?.({ page: number, index: pageNumbers.indexOf(number) + 1, done: pageNumbers.indexOf(number), total: pageNumbers.length, phase: 'preprocessando', width: maxWidth });
           const pre = preprocessCanvas(canvas, maxWidth);
           canvas.width = canvas.height = 0;
           return pre.canvas;
+        } catch (error) {
+          // Render cancelado/erro: canvas não fica vivo segurando memória.
+          if (canvas) canvas.width = canvas.height = 0;
+          throw error;
         } finally { page.cleanup(); }
       },
       recognize: async (canvas, page, laneId = 0) =>
@@ -439,7 +466,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   } finally {
     signal?.removeEventListener?.('abort', onAbort);
     await Promise.all(workers.map(w => w.terminate().catch(() => {})));
-    onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.163 confirmação visível no log
+    onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.164 confirmação visível no log
     await pdf.destroy().catch(() => {});
     if (objUrl) URL.revokeObjectURL(objUrl);
   }
@@ -447,7 +474,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
 
 export async function makeManga(files, options = {}) {
   const progress = (phase, page, total) => options.onProgress?.({ phase, page, total });
-  const pages = options.pages || await loadPages(files);
+  const pages = options.pages || await loadPages(files, options.signal);
   if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/ZIP ou PDF).');
   let direction = resolveDirection(options.direction, options.sourceLanguage);
   const probe = (!options.direction || options.direction === 'auto') && (/detectar|auto/i.test(options.sourceLanguage || '') || !options.sourceLanguage);
