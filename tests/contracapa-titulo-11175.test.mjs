@@ -1,4 +1,4 @@
-// Campo Tradutor PDF p.2/408 (1.1.175): contracapa com frases
+// Campo Tradutor PDF p.2/408 (1.1.176): contracapa com frases
 // embaralhadas, código de barras OCR virando "~I I II 1...", página
 // de título com autor duplicado e título-slug com hífens.
 // Fixture 100% sintética, sem livro protegido.
@@ -67,4 +67,4 @@ const merged = mergeOcrPages([''], [{ page: 1, text: 'Texto da contracapa.\n~I I
 assert.ok(!merged.pages[0].includes('~I'), merged.pages[0]);
 assert.ok(merged.pages[0].includes('Texto da contracapa.'));
 
-console.log('contracapa/titulo 1.1.175: barras fora, autor uma vez, slug titulo, ordem preservada');
+console.log('contracapa/titulo 1.1.176: barras fora, autor uma vez, slug titulo, ordem preservada');

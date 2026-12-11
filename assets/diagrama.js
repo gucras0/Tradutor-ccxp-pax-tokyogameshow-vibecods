@@ -73,15 +73,27 @@ export function wrapText(text, maxChars) {
 }
 
 // Planeja uma página: distribui o texto traduzido pelos blocos
-// originais, na ordem, proporcional à capacidade de cada bloco.
-// Fonte encolhe até caber (piso 5pt); o que não couber volta como
-// overflow (quem chama avisa; nunca some calado).
+// originais NA ORDEM SEMÂNTICA (1.1.176 auditoria Google): parágrafo
+// não atravessa pra caixa do título só porque a capacidade volumétrica
+// mandou. Parágrafo curto fica na caixa dele; parágrafo longo pode
+// ocupar blocos consecutivos, fatiado por capacidade DENTRO dele.
+// Fonte encolhe até caber (piso legível); excedente volta overflow
+// dito, com métricas por estágio sem texto (nada some calado).
+export function overlayStageMetrics({ translated = 0, blocksParsed = 0,
+  rendered = 0, overflowChars = 0 } = {}) {
+  return { stageCharCounts: { translated, blocksParsed, rendered },
+    overflowChars,
+    overflowRatio: translated ? +(overflowChars / translated).toFixed(4) : 0,
+    status: overflowChars ? 'OVERFLOW_DETECTED' : 'OK' };
+}
 export function planOverlayPage(layout = {}, translatedText = '') {
   const blocks = groupTextBlocks(layout.items || [], layout.width || 595);
   const paragraphs = String(translatedText || '').split(/\n{2,}/)
     .map(clean).filter(Boolean);
   const full = paragraphs.join(' ');
-  if (!blocks.length) return { boxes: [], overflow: full, blocks: 0 };
+  if (!blocks.length) return { boxes: [], overflow: full, blocks: 0,
+    metrics: overlayStageMetrics({ translated: full.length,
+      blocksParsed: full.length, rendered: 0, overflowChars: full.length }) };
   if (!full) { // página com texto original e sem tradução: cobre e avisa
     const b = blocks[0];
     return { boxes: blocks.map(block => ({ x: block.x, y: block.y,
@@ -89,26 +101,57 @@ export function planOverlayPage(layout = {}, translatedText = '') {
       fontSize: Math.max(MIN_FONT_PT, Math.min(12, block.fontSize || 10)),
       lines: block === b ? ['[página sem tradução — confira]'] : [],
       text: '', overflow: '' })), overflow: '[página sem tradução]',
-      blocks: blocks.length };
+      blocks: blocks.length,
+      metrics: overlayStageMetrics({ translated: 0, blocksParsed: 0,
+        rendered: 0, overflowChars: 0 }) };
   }
   const capacity = blocks.map(b => {
     const charsPerLine = Math.max(8, Math.floor(b.width / ((b.fontSize || 10) * 0.52)));
     const linesFit = Math.max(1, Math.floor(b.height / ((b.fontSize || 10) * 1.18)));
     return charsPerLine * linesFit;
   });
-  const totalCap = capacity.reduce((a, c) => a + c, 0) || 1;
-  const boxes = []; let cursor = 0;
+  // Fatias semânticas por bloco.
+  const slices = new Array(blocks.length).fill('');
+  if (paragraphs.length >= blocks.length) {
+    blocks.forEach((_, i) => {
+      slices[i] = i < blocks.length - 1 ? paragraphs[i]
+        : paragraphs.slice(i).join('\n\n');
+    });
+  } else {
+    // Cada parágrafo ganha >=1 bloco; blocos extras vão pros
+    // parágrafos mais longos (maior resto), ordem preservada.
+    const extra = blocks.length - paragraphs.length;
+    const totalLen = paragraphs.reduce((a, p) => a + p.length, 0) || 1;
+    const quotas = paragraphs.map(p => extra * p.length / totalLen);
+    const counts = quotas.map(q => 1 + Math.floor(q));
+    let left = blocks.length - counts.reduce((a, c) => a + c, 0);
+    quotas.map((q, i) => [q - Math.floor(q), i])
+      .sort((a, b) => b[0] - a[0])
+      .forEach(([, i]) => { if (left > 0) { counts[i]++; left--; } });
+    let bi = 0;
+    paragraphs.forEach((para, pi) => {
+      const group = capacity.slice(bi, bi + counts[pi]);
+      const groupCap = group.reduce((a, c) => a + c, 0) || 1;
+      let cursor = 0;
+      group.forEach((cap, gi) => {
+        const share = gi === group.length - 1 ? para.length - cursor
+          : Math.round(para.length * cap / groupCap);
+        let slice = para.slice(cursor, cursor + Math.max(0, share)).trim();
+        cursor += Math.max(0, share);
+        if (slice && cursor < para.length && para[cursor] !== ' ') {
+          const cut = slice.lastIndexOf(' ');
+          if (cut > slice.length * 0.6) {
+            cursor -= slice.length - cut - 1; slice = slice.slice(0, cut);
+          }
+        }
+        slices[bi + gi] = slice;
+      });
+      bi += counts[pi];
+    });
+  }
+  const boxes = [];
   blocks.forEach((block, i) => {
-    const share = i === blocks.length - 1
-      ? full.length - cursor
-      : Math.round(full.length * capacity[i] / totalCap);
-    let slice = full.slice(cursor, cursor + Math.max(0, share)).trim();
-    cursor += Math.max(0, share);
-    // não corta palavra no meio se der pra recuar até o espaço
-    if (slice && cursor < full.length && full[cursor] !== ' ') {
-      const cut = slice.lastIndexOf(' ');
-      if (cut > slice.length * 0.6) { cursor -= slice.length - cut - 1; slice = slice.slice(0, cut); }
-    }
+    const slice = slices[i];
     if (!slice) return;
     let fontSize = Math.min(28, Math.max(MIN_FONT_PT, block.fontSize || 10));
     let lines = [], boxOverflow = '';
@@ -117,7 +160,6 @@ export function planOverlayPage(layout = {}, translatedText = '') {
       lines = wrapText(slice, charsPerLine);
       if (lines.length * fontSize * 1.18 <= block.height + fontSize * 0.4) break;
       if (fontSize <= MIN_FONT_PT) {
-        // piso legível: não encolhe mais; excedente vira overflow dito
         const fit = Math.max(1, Math.floor((block.height + fontSize * 0.4) / (fontSize * 1.18)));
         boxOverflow = lines.slice(fit).join(' ');
         lines = lines.slice(0, fit);
@@ -128,9 +170,12 @@ export function planOverlayPage(layout = {}, translatedText = '') {
     boxes.push({ x: block.x, y: block.y, width: block.width,
       height: block.height, fontSize, lines, text: slice, overflow: boxOverflow });
   });
-  const overflow = [full.slice(cursor).trim(),
-    ...boxes.map(b => b.overflow).filter(Boolean)].filter(Boolean).join(' ');
-  return { boxes, overflow, blocks: blocks.length };
+  const overflow = boxes.map(b => b.overflow).filter(Boolean).join(' ');
+  const rendered = boxes.reduce((a, b) => a + b.lines.join(' ').length, 0);
+  return { boxes, overflow, blocks: blocks.length,
+    metrics: overlayStageMetrics({ translated: full.length,
+      blocksParsed: paragraphs.join(' ').length, rendered,
+      overflowChars: overflow.length }) };
 }
 
 // Aceite do overlay (ticket #26, campo: PDF em inglês): boxes>0 era
@@ -213,7 +258,7 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
   }
   if (!font) font = await out.embedFont(pdfLib.StandardFonts.Helvetica);
   const white = pdfLib.rgb(1, 1, 1), black = pdfLib.rgb(0.05, 0.05, 0.05);
-  const overflowPages = [], uncoveredPages = [], partialPages = [], tiltedPages = [], tofuPages = [];
+  const overflowPages = [], uncoveredPages = [], partialPages = [], tiltedPages = [], tofuPages = [], pageMetrics = [];
   let boxCount = 0, textPages = 0, coveredPages = 0;
   for (let i = 0; i < totalPages; i++) {
     const [page] = await out.copyPages(src, [i]); // stream: 1 página por vez
@@ -222,6 +267,7 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
     const layout = normalizeLayout(layoutPages[i] || { width, height, items: [] }, width, height);
     const plan = planOverlayPage(layout, pagesText[i] || '');
     if (plan.overflow) overflowPages.push(i + 1);
+    pageMetrics.push({ page: i + 1, ...plan.metrics }); // estágios sem texto
     // Cobertura honesta: página com texto original só conta coberta
     // se alguma caixa com tradução de verdade foi desenhada nela.
     const hasText = (layout.items || []).some(it => clean(it?.text));
@@ -280,7 +326,7 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
   }
   const data = await out.save();
   return { data, report: { pages: totalPages, boxes: boxCount, overflowPages,
-    textPages, coveredPages, uncoveredPages, partialPages, tiltedPages, tofuPages } };
+    textPages, coveredPages, uncoveredPages, partialPages, tiltedPages, tofuPages, pageMetrics } };
 }
 
 // Worker/background quando der; sem Worker ou worker quebrado, cai

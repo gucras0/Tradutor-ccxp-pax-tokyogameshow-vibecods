@@ -3038,3 +3038,13 @@ Problema: print do Gustavo 05:42, Tradutor 1.1.164, página 3 de 81 do scan, 85s
 - Falta pra Sala: abrir labs108/labs109 no moto; pessoa fora sem ajuda; medição 3 e 3; aviso/apagar chave em campo.
 
 - Nome dado por Gustavo (11/12/2026 10:34 -03): **negotiation gym** — nome dele para o laboratório/roda de negociação das madames. Registro como nome interno/visão dele; não afirma produto externo nem reutilização de código de terceiros.
+
+## 11/12/2026 — Auditoria Google: tabela pipe, ISO, overlay semântico, overflow por estágio (1.1.176)
+
+- **Problema:** auditoria externa apontou barcode apagando tabela pipe, slug apagando `ISO-IEC-IEEE-29119`, overlay volumétrico misturando título/corpo e overflow sem log de estágios.
+- **Auditoria fato×hipótese:** provado em fixture — tabela com borda externa já preservava (achado mais estreito), sem borda apagava; slug com dígito quebrava; título curto recebia corpo na caixa dele; métricas de estágio não existiam. Módulo sugerido pela auditoria não foi copiado sem conferir.
+- **Decisão:** pipe espaçado separador preserva dado; slug exige palavra de verdade sem dígito; overlay parágrafo→blocos consecutivos, capacidade só dentro do parágrafo; métricas contagem sem texto.
+- **Testes:** `tests/auditoria-google-11176.test.mjs` + CI inteiro. Tickets abertos conferidos antes (#50–#65).
+- **Limites:** Android/campo não validado; parágrafo traduzido pode não corresponder 1:1 ao bloco original — fronteira semântica preservada, qualidade visual decide no aparelho.
+
+- Arquivo `ai_studio_code__5__0_qjyp.js` (layout-geometry Google) auditado inteiro: `detectColumns` mesma lógica já no Tradutor; `isBarcodeNoise` dele ainda apaga tabela pipe sem borda externa; `deslugTitleLine` dele falha no próprio teste `TRILOGIA-DO-ANO-DO-ESCARAVELHO` (regex exige 3+ letras por segmento, DO tem 2). Nada integrado além do já provado/corrigido na 1.1.176.
