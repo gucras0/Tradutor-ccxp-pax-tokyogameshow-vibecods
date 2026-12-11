@@ -1,3 +1,13 @@
+## IA linguagem simples 00:35 — 7 melhorias (só docs, proposta a conferir)
+- [ ] **Já existe (conferido 1.1.161):** Parar aborta+termina workers (`basico.js:3287`, `manga.js:410`) sem confirmação no log; limite por memória 1.1.159 (`manga.js:370-380`); checkpoint IndexedDB+Retomar (`basico.js:2031`, `v:3` formato, não versão do app); fila/429/cooldown por chave (`api.js:3250`); log/DIAG 1.1.160; fonte subset (`layout.js:1495`), ToUnicode/tagged não provados (#53 aberto).
+- [ ] **Falta de verdade:** pré-processo/render do OCR de scan fora da thread principal (hoje `manga.js:420-432`, canvas do documento; OffscreenCanvas só no olho de pixel, moto g15 não provado) e confirmação visível de Worker encerrado ao Parar. Ordem dela: Parar+pré-processo no Worker, depois checkpoint. Não reescrever framework/trocar Tesseract antes de medir. Próximo input manda os dois trechos colados. Android não validado.
+
+## IA convidada universal 00:32 — matriz/checklist/risco/spike (só docs, 1.1.161)
+- [ ] **Fonte de verdade da versão:** árvore/site **1.1.161** (`basico.js:7`, rodapé, CHANGELOG:1, README pt/en já 1.1.161, commit `8b75a6e`); a IA leu README defasado 1.1.155 (cache/índice), não leu código interno/site ao vivo. README público conferido 1.1.161 — sem correção necessária.
+- [ ] **#54 manda no próximo passo** (checklist dela, sustentado): reteste moto g15 do teto por memória + Parar termina workers decide a linha de base de #50–#52; #53 segundo (PDF bom selecionável); #55 observação, causa não provada. Nenhum ticket fecha sem prova de campo; Android não validado.
+- [ ] **Spike PP-OCRv6 tiny só protocolo:** flag OFF, mesma página, frio/quente, reprova se erro crítico novo >0, glossarioMatches cair, aba viva >6s (alvo ≤5s) ou tempo quente >atual+20% sem chars +30%. Limiares = proposta dela, **decisão do Gustavo** pendente. Detecção como causa = hipótese; Tesseract.js real é 5.1.1 (`cdn.js:8`), não 7.0.0; Muse `api:null` (`providers.js:46`), sem rota real; Malta×LGPD não provado sem fonte nome/ano.
+- [ ] **Faltou na resposta dela:** plano de ação até 12 ações (dono/prova/número que reprova) e contrato de camada ML — cobrados no próximo input universal, uma resposta só, avançando o roadmap sem repetir síntese.
+
 ## IA editando em tempo real (1.1.161)
 - [x] **Produto visível de volta:** quadro “IA editando em tempo real” desde a abertura, sempre ligado ao abrir/rodar (off antigo não esconde), streaming palavra por palavra com destaque, sem streaming parte na chegada. Reteste Android pendente.
 
