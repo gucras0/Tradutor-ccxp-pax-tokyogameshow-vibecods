@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { renderPdfPage } from '../assets/manga.js';
 
-// 1.1.168: Parar cancela o renderTask do PDF.js (antes só terminava o
+// 1.1.169: Parar cancela o renderTask do PDF.js (antes só terminava o
 // worker Tesseract; o render seguia até o fim da página).
 const canvas = { width: 100, height: 100, getContext: () => ({}) };
 

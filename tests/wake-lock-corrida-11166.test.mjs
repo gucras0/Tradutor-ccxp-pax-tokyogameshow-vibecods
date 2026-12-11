@@ -1,4 +1,4 @@
-// 1.1.168: Wake Lock — Parar durante pedido pendente não vaza tela
+// 1.1.169: Wake Lock — Parar durante pedido pendente não vaza tela
 // acesa; pedido não duplica; sistema derrubando loga e readquire 1x
 // (sem loop); stop não loga released duas vezes.
 import assert from 'node:assert/strict';
@@ -54,4 +54,4 @@ const tick = () => new Promise(r => setTimeout(r, 0));
   await g.start(); await g.stop(); await tick();
   assert.deepEqual(logs, ['active', 'released']);
 }
-console.log('wake-lock corrida 1.1.168 ok');
+console.log('wake-lock corrida 1.1.169 ok');

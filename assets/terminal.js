@@ -108,7 +108,7 @@ const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.168 marcador de estágio
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.169 marcador de estágio
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')

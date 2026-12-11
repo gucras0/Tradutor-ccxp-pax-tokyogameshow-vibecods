@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.168';
-import { createZip } from './zip.js?v=1.1.168';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.168';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.168';
-import { relevantGlossary } from './pares.js?v=1.1.168';
-import { normalizeText } from './memoria.js?v=1.1.168';
-import { queueId, queuePlan } from './fila.js?v=1.1.168';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.169';
+import { createZip } from './zip.js?v=1.1.169';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.169';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.169';
+import { relevantGlossary } from './pares.js?v=1.1.169';
+import { normalizeText } from './memoria.js?v=1.1.169';
+import { queueId, queuePlan } from './fila.js?v=1.1.169';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.168';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.168';
+import { IMAGE_RE } from './tipos.js?v=1.1.169';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.169';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -127,7 +127,7 @@ export function parseBubbleTranslation(raw, count) {
 // Pré-processamento OCR: cinza + esticar contraste (percentis 2/98) +
 // binarização suave. Puro sobre pixels, testável sem canvas.
 export function enhancePixels(data) {
-  // 1.1.168 (campo Sala labs86): mesma conta, sem ordenar milhões de
+  // 1.1.169 (campo Sala labs86): mesma conta, sem ordenar milhões de
   // pixels num array JS comum (cópia + sort com comparador travava a
   // thread principal). Float32Array ordena nativo; lo/hi idênticos.
   const n = data.length / 4;
@@ -152,7 +152,7 @@ export const isWeakBubble = b => (b.confidence != null && b.confidence < 75) || 
 // ganha borda sem virar serrilha. Puro sobre pixels, testável.
 export function sharpenPixels(data,width,height){
  const src=new Uint8ClampedArray(data);
- // 1.1.168: depois do enhancePixels a imagem é cinza (r=g=b); afiar
+ // 1.1.169: depois do enhancePixels a imagem é cinza (r=g=b); afiar
  // 1 canal e copiar pros outros dá resultado idêntico com 1/3 do
  // trabalho. Imagem colorida segue o caminho de 3 canais.
  let gray=true;
@@ -224,7 +224,7 @@ async function retryWeakBubble(worker, source, bubble) {
   return false;
 }
 
-// 1.1.168 (campo Sala labs84, hipótese das madames conferida no código):
+// 1.1.169 (campo Sala labs84, hipótese das madames conferida no código):
 // o Parar terminava o worker Tesseract, mas o render do PDF.js seguia
 // até o fim da página — renderTask nunca era cancelado aqui. Agora o
 // abort cancela a task na hora; RenderingCancelledException vira erro
@@ -364,8 +364,32 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 // sem inventar. 1.1.149 (ticket #52, moto g15 mem=4): 2 workers
 // Tesseract por+eng a 2400px + PDF inteiro em RAM arriscam a aba fechar
 // (OOM) em Android <=4 GB — 1 worker, 1600px e objectURL com range.
+
+// 1.1.169 scanner travando (campo moto g15 + madames labs88): fetch de
+// tradução já tinha timeout (120s em api.js) e Parar já cancelava render
+// e terminava worker, mas reconhecer/renderizar página não tinham limite:
+// worker travado prendia o livro pra sempre e o Parar podia não soltar a
+// espera (terminate nem sempre rejeita o recognize pendente). Limite
+// honesto por página (campo: reconhecer máximo medido 14,4s) + corrida
+// com o abort: estourou, página falha honesta e o livro segue; Parar
+// solta na hora.
+export const OCR_PAGE_TIMEOUT_MS = 60000;
+export function withOcrTimeout(promise, ms, signal, label = 'OCR') {
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const finish = (fn, v) => { if (done) return; done = true; clearTimeout(timer); signal?.removeEventListener?.('abort', onAbort); fn(v); };
+    const onAbort = () => finish(reject, Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' }));
+    const timer = ms > 0 ? setTimeout(() => finish(reject,
+      Object.assign(new Error(`${label} passou de ${Math.round(ms / 1000)}s nesta página — página marcada sem texto, o livro segue.`), { code: 'ocr-timeout' })), ms) : null;
+    if (signal?.aborted) return onAbort();
+    signal?.addEventListener?.('abort', onAbort, { once: true });
+    Promise.resolve(promise).then(v => finish(resolve, v), e => finish(reject, e));
+  });
+}
+
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
-  onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now() } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.168 tempos por estágio
+  onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now(),
+  renderTimeoutMs = OCR_PAGE_TIMEOUT_MS, recognizeTimeoutMs = OCR_PAGE_TIMEOUT_MS } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.169 tempos por estágio
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0;
@@ -384,19 +408,20 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
         try {
           onProgress?.({ page, index: index + 1, done, total, phase: 'renderizando', lane: laneId, width });
           const renderT0 = now();
-          image = await renderPage(page);
+          image = await withOcrTimeout(renderPage(page), renderTimeoutMs, signal, 'Renderizar a página escaneada');
           renderMs = Math.round(now() - renderT0);
           preprocessMs = Number.isFinite(image?.ocrPreprocessMs) ? Math.round(image.ocrPreprocessMs) : null;
           onProgress?.({ page, index: index + 1, done, total, phase: 'reconhecendo', lane: laneId, width });
           const recogT0 = now();
-          const data = await recognize(image, page, laneId);
+          const data = await withOcrTimeout(recognize(image, page, laneId), recognizeTimeoutMs, signal, 'Reconhecer a página escaneada');
           recognizeMs = Math.round(now() - recogT0);
           results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
           if (ocrCache && results[index].text.trim())
             await ocrCache.set(page, results[index].text).catch(() => {});
         } catch (error) {
           if (signal?.aborted || error?.code === 'aborted') throw error;
-          results[index] = { page, text: '', confidence: null, error: error.message, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
+          if (!recognizeMs && renderMs) recognizeMs = Math.max(0, Math.round(now() - pageT0) - renderMs);
+          results[index] = { page, text: '', confidence: null, error: error.message, code: error.code || null, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
         } finally {
           if (image && 'width' in image) image.width = image.height = 0;
         }
@@ -446,20 +471,21 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   const lang = /detectar|auto/i.test(sourceLanguage || '') || !sourceLanguage
     ? 'por+eng' : ocrLanguageFor(sourceLanguage);
   const paths = await tesseractPathsVerified();
-  const workers = [await Tesseract.createWorker(lang, 1, paths)];
+  const makeWorker = async () => { const w = await withOcrTimeout(Tesseract.createWorker(lang, 1, paths), 90000, signal, 'Carregar o motor OCR'); await w.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(() => {}); return w; };
+  const workers = [await makeWorker()];
   // 2ª via só onde a memória aguenta (nunca Android <=4 GB); se o
   // aparelho recusar, segue com 1 via sem quebrar.
   if (workerLimit > 1 && pageNumbers.length > 4) {
-    try { workers.push(await Tesseract.createWorker(lang, 1, paths)); } catch {}
+    try { workers.push(await makeWorker()); } catch {}
   }
   const onAbort = () => { workers.forEach(w => w.terminate().catch(() => {})); };
   if (signal?.aborted) onAbort();
   else signal?.addEventListener?.('abort', onAbort, { once: true });
   try {
-    await Promise.all(workers.map(w => w.setParameters(
-      { tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(() => {})));
     return await ocrPagesWith(pageNumbers, {
       onProgress, signal, ocrCache, lanes: workers.length, width: maxWidth,
+      // recognize interno estoura em 60s e repõe o worker; a corrida de fora espera a reposição
+      recognizeTimeoutMs: OCR_PAGE_TIMEOUT_MS + 90000,
       renderPage: async number => {
         const page = await pdf.getPage(number);
         let canvas = null;
@@ -472,7 +498,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
           onProgress?.({ page: number, index: pageNumbers.indexOf(number) + 1, done: pageNumbers.indexOf(number), total: pageNumbers.length, phase: 'preprocessando', width: maxWidth });
           const preT0 = performance.now();
           const pre = preprocessCanvas(canvas, maxWidth);
-          // 1.1.168: renderMs incluía render+preprocesso juntos; agora
+          // 1.1.169: renderMs incluía render+preprocesso juntos; agora
           // o preprocesso tem relógio próprio no log (preprocessoMs).
           pre.canvas.ocrPreprocessMs = performance.now() - preT0;
           canvas.width = canvas.height = 0;
@@ -483,13 +509,26 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
           throw error;
         } finally { page.cleanup(); }
       },
-      recognize: async (canvas, page, laneId = 0) =>
-        (await workers[laneId % workers.length].recognize(canvas)).data,
+      recognize: async (canvas, page, laneId = 0) => {
+        const slot = laneId % workers.length;
+        try {
+          return (await withOcrTimeout(workers[slot].recognize(canvas), OCR_PAGE_TIMEOUT_MS, signal, 'Reconhecer a página escaneada')).data;
+        } catch (error) {
+          // Worker travado não volta pra fila: encerra e repõe um novo
+          // pra próxima página (abort não repõe: a corrida acabou).
+          if (error?.code === 'ocr-timeout') {
+            const old = workers[slot];
+            old.terminate().catch(() => {});
+            try { workers[slot] = await makeWorker(); } catch { /* próxima página falha honesta */ }
+          }
+          throw error;
+        }
+      },
     });
   } finally {
     signal?.removeEventListener?.('abort', onAbort);
     await Promise.all(workers.map(w => w.terminate().catch(() => {})));
-    onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.168 confirmação visível no log
+    onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.169 confirmação visível no log
     await pdf.destroy().catch(() => {});
     if (objUrl) URL.revokeObjectURL(objUrl);
   }

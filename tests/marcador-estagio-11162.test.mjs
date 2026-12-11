@@ -1,4 +1,4 @@
-// 1.1.168 OpenAI aplicável hoje: marcador persistente de subetapa do
+// 1.1.169 OpenAI aplicável hoje: marcador persistente de subetapa do
 // OCR (antes de cada estágio), tempos render/reconhecimento separados
 // e confirmação "Worker encerrado" no log. Sem mudar o básico.
 import assert from 'node:assert/strict';
@@ -23,7 +23,7 @@ assert.ok(Number.isFinite(pronta.renderMs) && Number.isFinite(pronta.recognizeMs
 const store = new Map();
 const storage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
 let t = 1000;
-const breath = createLastBreath({ storage, version: '1.1.168', runId: 'r1', now: () => t, heapBytes: () => 11 * 1048576 });
+const breath = createLastBreath({ storage, version: '1.1.169', runId: 'r1', now: () => t, heapBytes: () => 11 * 1048576 });
 breath.mark('extract', 1, 1, { force: true, sub: 'renderizando', page: 7, width: 1600, worker: 0 });
 t = 4000;
 breath.mark('extract', 1, 1, { force: true, sub: 'reconhecendo', page: 7, width: 1600, worker: 0 });

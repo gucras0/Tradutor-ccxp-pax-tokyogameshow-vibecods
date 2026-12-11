@@ -13,4 +13,4 @@ const pr=mk();
 await automateTranslation(pr,{provider:'gemini',apiKey:'x',keyPool:[{provider:'gemini',apiKey:'x'}],fetchImpl,maxFixRounds:0,highDemandWaitMs:10,sleepImpl:async()=>{},onProgress:p=>{if(p.phase==='esperando-limite')waits.push(p.status)}});
 assert.ok(pr.parts[0].translation.includes('herói'),'retomou sozinho depois do 503');
 assert.ok(waits.some(w=>/lotada.*retomando sozinho/.test(w)),'contagem visível');
-console.log('high-demand 1.1.168 OK',calls);
+console.log('high-demand 1.1.169 OK',calls);

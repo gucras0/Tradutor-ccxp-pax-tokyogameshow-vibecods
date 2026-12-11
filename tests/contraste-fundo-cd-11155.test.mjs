@@ -7,5 +7,5 @@ assert.match(html, /h1,footer\{background:#0b1020f0/, 'título/rodapé opacos');
 assert.match(html, /a\{color:#8ecbff\}/, 'link contraste (sublinhado padrão)');
 assert.match(html, /\.bolha\{background:#111827;/, 'painel sólido');
 assert.ok(html.includes('id="fundo-cd"') && html.includes('id="musica"'), 'CD/música mantidos');
-assert.ok(html.includes('v1.1.168'));
-console.log('contraste fundo CD 1.1.168 ok');
+assert.ok(html.includes('v1.1.169'));
+console.log('contraste fundo CD 1.1.169 ok');

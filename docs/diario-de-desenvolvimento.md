@@ -2971,3 +2971,11 @@ Problema: print do Gustavo 05:42, Tradutor 1.1.164, página 3 de 81 do scan, 85s
 - **Decisão:** outra empresa primeiro na reserva; `openrouter/free` padrão; 2 ondas de espera visível (20s/45s) retomando só partes falhas; teto honesto, sem loop infinito.
 - **Testes:** `tests/high-demand-11168.test.mjs` + CI. Tickets abertos conferidos antes (#62 no topo, Gustavo).
 - **Limites:** Android não validado sem campo; high demand longo além das ondas ainda para com mensagem clara e Retomar.
+
+## 11/12/2026 — Scanner travando: limite por página no OCR (1.1.169)
+
+- **Problema:** Gustavo relatou scanner travando no moto g15; Sala labs88 (mula de contexto entrou, 1068 caracteres) apontou timeout de fetch/OCR pesado e testar se Parar cancela worker.
+- **Auditoria fato×hipótese×invenção:** fetch de tradução já tinha timeout 120s e retry (`assets/api.js` fetchWithRetry); Parar já cancelava renderTask (1.1.164) e terminava workers (1.1.159); preprocesso já acelerado pixel-idêntico (1.1.165). Defeito real: `ocrPagesWith` (`assets/manga.js`) esperava renderizar/reconhecer sem limite — worker travado prendia o livro e terminate nem sempre rejeita recognize pendente, então Parar podia parecer morto. Causa do travamento em campo segue hipótese (worker, memória, rede do motor), não provada.
+- **Decisão/alternativas:** limite honesto 60s/página (máximo medido em campo: reconhecer 14,4s) + corrida com abort; página estourada entra como falha honesta (aviso final 1.1.167) e o livro segue; worker travado encerrado e reposto; carregar motor 90s. Descartado: baixar resolução/qualidade sem medição, trocar motor OCR, polling.
+- **Testes:** `tests/scanner-timeout-11169.test.mjs` (reconhecer travado falha e segue, render travado idem, Parar solta recognize pendente) + CI inteiro. Tickets abertos conferidos antes (#62 no topo, Gustavo).
+- **Limites:** Android não validado sem campo; página legítima acima de 60s vira falha honesta em vez de espera infinita — campo decide se o limite está certo.
