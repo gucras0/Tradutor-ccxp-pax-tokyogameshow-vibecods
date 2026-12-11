@@ -42,6 +42,6 @@ assert.ok(src.includes('⏸ Parar — o pronto fica guardado'));
 assert.ok(src.includes('▶ Retomar a tradução'));
 assert.ok(!fs.readFileSync('index.html','utf8').includes('id="retomar"'), 'botão único');
 assert.ok(!src.includes('Traduzir do zero apaga'), 'clicar nunca apaga; zero só via Apagar guardado');
-assert.ok(src.includes('onPartDone: project => { persistParts(false)'), 'grava parte pronta com freio de checkpoint (1.1.140)');
+assert.ok(src.includes('onPartDone:project=>') && src.includes('persistParts(false).then('), 'grava parte pronta com freio de checkpoint (1.1.140)');
 assert.ok(!src.includes("$('traduzir').disabled = true"), 'botão não morre durante');
 console.log('retomada por página OK — pronta guardada, sem regastar, clicar de novo para');

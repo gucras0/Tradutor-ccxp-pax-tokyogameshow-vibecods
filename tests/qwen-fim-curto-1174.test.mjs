@@ -90,7 +90,7 @@ const basico = readFileSync('assets/basico.js', 'utf8');
 assert.match(basico, /ia-labs-restrito/);
 assert.match(basico, /signal: entry\.abort\.signal/);
 assert.match(basico, /ia-labs-paralelo/); assert.match(basico, /ia-labs-preco/);
-assert.match(basico, /o que já saiu pode terminar e ser cobrado/);
+assert.match(basico, /o que saiu pode terminar e ser cobrado/);
 const labs = readFileSync('assets/ia-labs-documentos.js', 'utf8');
 assert.match(labs, /sel\.disabled = blocked/);
 assert.match(labs, /fica visível e desativada/);
