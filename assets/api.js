@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.152';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.152';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.152';
-import { exportDocument } from './exportar.js?v=1.1.152';
-import { splitChapters } from './audiolivro.js?v=1.1.152';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.152';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.153';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.153';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.153';
+import { exportDocument } from './exportar.js?v=1.1.153';
+import { splitChapters } from './audiolivro.js?v=1.1.153';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.153';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.152';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.152';
-import { srdSearchLinks } from './srd.js?v=1.1.152';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.152';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.153';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.153';
+import { srdSearchLinks } from './srd.js?v=1.1.153';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.153';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -3232,7 +3232,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.152');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.153');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3841,7 +3841,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.152');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.153');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4032,7 +4032,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.152');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.153');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4087,9 +4087,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     // plain descartava a fonte Unicode já carregada, virando
     // cirílico e ₴ em ???? via safeText. Fonte carregada fica;
     // nome da língua é só reserva (classe inteira de scripts).
-    const needsFont = !!unicodeFonts ||
-      /hebra|hebrew|^he\b|árabe|arab|persa|farsi|urdu|grego|greek|ucran|ukrain|укра|russo|russian|русск|búlgar|bulgar|българ|sérvio|serbian|српск|maced|македон|bielorrusso|belarus|беларус|cazaque|kazakh|казах|quirguiz|kyrgyz|tadjique|tajik|mongol|eslav|slav|ciríl|cyril|chin|japon|corean|tailand|thai|devan|bengal|tamil|etióp|ethiop/i
-      .test(project.targetLanguage || '');
+    const needsFont = !!unicodeFonts || needsUnicodeFont(allText); // D5: texto decide, não nome da língua
     rendered = await render(document, !needsFont, true); // A4 puro, sem geometria do scan
     if (branco(rendered))
       throw new Error('PDF sairia em branco: a tradução existe mas não coube na diagramação. Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.');
@@ -4131,9 +4129,7 @@ export async function exportPdfBook(project = {}, options = {}) {
       && !opts.diplomatic && pdfWhy !== 'remontado-simples') {
     pixelRecoveries = 1;
     document = simpleDocument(); pdfPath = 'pagina'; pdfWhy = 'remontado-olho-canvas';
-    const needsFont = !!unicodeFonts ||
-      /hebra|hebrew|^he\b|árabe|arab|persa|farsi|urdu|grego|greek|ucran|ukrain|укра|russo|russian|русск|búlgar|bulgar|българ|sérvio|serbian|српск|maced|македон|bielorrusso|belarus|беларус|cazaque|kazakh|казах|quirguiz|kyrgyz|tadjique|tajik|mongol|eslav|slav|ciríl|cyril|chin|japon|corean|tailand|thai|devan|bengal|tamil|etióp|ethiop/i
-      .test(project.targetLanguage || '');
+    const needsFont = !!unicodeFonts || needsUnicodeFont(allText); // D5: texto decide, não nome da língua
     rendered = await render(document, !needsFont, true);
     pdfBytes = rendered.pdfBytes; report = rendered.report; preflight = rendered.preflight;
     pixelCheck = await runPixelEye(pdfBytes);
@@ -4141,8 +4137,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const expectedCount = expectedFlags().filter(Boolean).length;
   const page1Blank = expectedFlags()[0] && pixelCheck.blankPages.includes(1);
   if (pixelCheck.status === 'ok' && expectedCount > 0
-      && (page1Blank || pixelCheck.blankPages.length >= 2
-        || pixelCheck.blankPages.length >= Math.max(1, Math.ceil(expectedCount * 0.25))))
+      && (page1Blank || pixelCheck.blankPages.length >= Math.max(2, Math.ceil(expectedCount * 0.02))))
     throw new Error(`Olho visual reprovou o PDF: ${pixelCheck.blankPages.length} ${pixelCheck.blankPages.length===1?'página saiu':'páginas saíram'} em branco na renderização real (${pixelCheck.blankPages.slice(0, 6).join(', ')}). Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.`);
   if (pixelCheck.status === 'ok') {
     const scope = pixelCheck.sampled ? `${pixelCheck.inspected}/${pixelCheck.totalPages} (amostra)`

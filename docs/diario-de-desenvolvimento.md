@@ -1,3 +1,7 @@
+## Auditoria D1–D6 — 10/12/2026 (v1.1.153)
+
+**Problema.** Auditoria externa achou 6 defeitos fora dos 5 da 1.1.152 (capitular grapheme, nota vazando fora de parágrafo, tabela célula vazia/traços, nota cortada 150/cabeçalho estourando, fonte Unicode por nome de língua, `\b` cirílico). **Decisão.** Conferir cada um no código real e corrigir cirurgicamente em `layout.js`/`api.js`, sem reescrever módulo; olho com teto proporcional. **Alternativas.** Reescrever layout (descartado: risco sem prova de campo). **Testes.** `auditoria-d1d6-11153` + focados + ci-local. **Limites.** Campo Android 2D20→D6→They Came pendente; hipóteses H1–H14 e pedidos P1–P11 da auditoria seguem abertos até prova.
+
 ## Diagramação 2D20 defeitos provados — 10/12/2026 (v1.1.152)
 
 **Problema.** Prints do Gustavo (PDF 22p): p.1/p.11 brancas, 1 coluna, caixa vazando, cabeçalho sobre título, capitular Q/A/M/O invadindo linhas, `[N. do T.]` no rodapé, bullets `?`, título colado. Ticket #53 inalterado; #50–#52 scan seguem abertos. Tickets vistos antes da versão (regra dele).

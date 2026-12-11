@@ -1,3 +1,8 @@
+## 1.1.153 — 10/12/2026
+
+- Auditoria externa D1–D6 conferida no código real (tickets #50–#53 abertos vistos antes da versão, nenhum estranho; novidade congelada): D1 capitular por grapheme (`g̃` guarani/astral não quebra); D2 `[N. do T.]` extraída de título/lista/tabela/caixa, colchete aninhado ok, espaço francês antes de `! ? : ;` preservado; D3 célula vazia não desloca coluna e `| - | - |` sozinho é dado; D4 nota de rodapé quebrada na largura útil até 3 linhas com reticências e espaço reservado (sem corte 150 calado) e cabeçalho cortado por largura/grapheme; D5 fonte Unicode na remontagem decidida pelo texto (`needsUnicodeFont(allText)`), não pelo nome da língua; D6 `Розділ` com fronteira Unicode (sem `\b` cirílico). Olho: reprova p.1 branca ou ≥max(2, 2% das esperadas) — 2 brancas em 287 não derrubam sozinhas. Teste `auditoria-d1d6-11153`. AGPL-3.0 FSF intacta. Android por retestar — não validado.
+- EN: external audit D1–D6 verified in real code and fixed; Android retest pending.
+
 ## 1.1.152 — 10/12/2026
 
 - Básico diagramação 2D20 (prints 21:32–21:33, ticket #53; tickets #50–#53 vistos antes da versão, nenhum estranho): capitular com largura medida do glifo (Q/M/O não invadem), cabeçalho só com folga real (sem atropelar título), bullet de lista vira `·` Latin-1 (nunca `?`), `[N. do T.]` fora do PDF normal (juramentada mantém; nota original fica), subtítulo colado após ponto vira título, olho canvas reprova p.1 esperada branca ou ≥2 brancas após remontagem. Patch da assistente aplicado adaptado (JSON truncado na parte 5/6; pontos provados conferidos no código). Teste `pdf-2d20-defeitos-11152`. AGPL-3.0 FSF intacta. Android por retestar — não validado.
