@@ -1,4 +1,4 @@
-// Modelo local do Tradutor (1.1.180, pedido do Gustavo): LLM gratuito rodado no
+// Modelo local do Tradutor (1.1.183, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
 // checkbox "De graça, sem fichinha", escolher o modelo e confirmar o
@@ -141,8 +141,12 @@ export function textoConfirmacaoDownload(modelo = MODELO_LOCAL_PADRAO) {
 // ao localStorage (chaves guardadas ficam fora do alcance dele);
 // recebe só o prompt e devolve texto. Um worker, um modelo por vez.
 export const WATCHDOG_ABORT_MS = 15000;
+// Aula JS 11/12/2026 (D2): ociosidade no gerar — heartbeat de
+// prefill chega a cada 2s; 30s sem NENHUM sinal = worker travado
+// antes do primeiro pedaço (watchdog antigo só armava no Parar).
+export const OCIOSO_GERAR_MS = 30000;
 export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, workerUrl = null,
-  watchdogAbortMs = WATCHDOG_ABORT_MS,
+  watchdogAbortMs = WATCHDOG_ABORT_MS, ociosoMs = OCIOSO_GERAR_MS,
   agendar = (fn, ms) => setTimeout(fn, ms),
   cancelarTimer = (t) => clearTimeout(t) } = {}) {
   let worker = null, seq = 0, modeloCarregado = null, geracao = 0;
@@ -186,7 +190,7 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
     if (worker) return worker;
     if (typeof WorkerImpl !== 'function')
       throw new Error('este navegador não tem Web Worker — a modelo local não roda aqui; nenhuma API externa foi chamada');
-    const w = new WorkerImpl(workerUrl || new URL('./modelo-local-worker.js?v=1.1.180', import.meta.url),
+    const w = new WorkerImpl(workerUrl || new URL('./modelo-local-worker.js?v=1.1.183', import.meta.url),
       { type: 'module' });
     worker = w;
     w.onmessage = (e) => {
@@ -194,7 +198,7 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
       const { id, tipo, texto, progresso, erro, uso, ...resto } = e.data || {};
       const p = pendentes.get(id);
       if (!p) return;
-      if (tipo === 'progresso') { p.onProgress?.({ texto, progresso, ...resto }); return; }
+      if (tipo === 'progresso') { p.sinalDeVida?.(); p.onProgress?.({ texto, progresso, ...resto }); return; }
       pendentes.delete(id);
       if (tipo === 'erro') p.reject(new Error(erro || 'modelo local falhou sem dizer o motivo'));
       else p.resolve({ texto, uso: uso || null });
@@ -216,7 +220,7 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
     const id = ++seq;
     return new Promise((resolve, reject) => {
       const estado = { iniciou: false, encerrada: false, assentada: false,
-        wAtual: null, timerWatchdog: null, reject };
+        wAtual: null, timerWatchdog: null, timerOcioso: null, reject };
       const armarWatchdog = () => {
         if (estado.assentada || estado.timerWatchdog != null || !(watchdogAbortMs > 0)) return;
         estado.timerWatchdog = agendar(() => {
@@ -261,6 +265,10 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
             try { cancelarTimer(estado.timerWatchdog); } catch {}
             estado.timerWatchdog = null;
           }
+          if (estado.timerOcioso != null) {
+            try { cancelarTimer(estado.timerOcioso); } catch {}
+            estado.timerOcioso = null;
+          }
           signal?.removeEventListener?.('abort', aoAbortar);
           if (!estado.encerrada) { estado.encerrada = true; fn(valor); }
           liberarFila();
@@ -276,11 +284,31 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
         let w;
         try { w = garantirWorker(); } catch (e) { assentar(reject, e); return; }
         estado.wAtual = w;
+        const armarOcioso = () => {
+          // Q4: gerar 30s sem sinal; carregar (download/compilação
+          // de shader) teto longo 10x — mudo total não pendura a
+          // fila pra sempre, mas download lento legítimo não morre
+          // no teto do gerar. Progresso rearma nos dois.
+          const msEfetivo = tipo === 'gerar' ? ociosoMs
+            : tipo === 'carregar' ? ociosoMs * 10 : 0;
+          if (!(msEfetivo > 0) || estado.assentada) return;
+          if (estado.timerOcioso != null) { try { cancelarTimer(estado.timerOcioso); } catch {} }
+          estado.timerOcioso = agendar(() => {
+            estado.timerOcioso = null;
+            if (estado.assentada || !estado.wAtual) return;
+            encerrarGeracao(estado.wAtual, Object.assign(
+              new Error('sem sinal do modelo local por ' + Math.round(msEfetivo / 1000) +
+                's (' + tipo + ') — worker travado; desliguei o worker pra fila não travar. Nenhuma API externa foi chamada'),
+              { name: 'IdleTimeoutError' }));
+          }, msEfetivo);
+        };
         pendentes.set(id, {
+          sinalDeVida: armarOcioso,
           onProgress: estado.encerrada ? null : onProgress, geracao,
           resolve: (v) => assentar(resolve, v),
           reject: (e) => assentar(reject, e),
         });
+        armarOcioso();
         try { w.postMessage({ id, tipo, ...dados }); }
         catch (e) {
           pendentes.delete(id);
@@ -448,6 +476,13 @@ export async function prepararTradutorLocal({ localModelId, localRestricted=fals
     throw new Error('Modelo local desligado até confirmar o download de ~' + modelo.downloadMB + ' MB — nada baixado.');
   const gpu = await detectarWebGPU();
   if (!gpu.ok) throw new Error(gpu.motivo);
+  // Q6: cache despejado não mente "pronto" — avisa baixando de novo.
+  if (cliente.modeloCarregado?.id !== modelo.id && typeof cliente.temCache === 'function') {
+    const temCache = await cliente.temCache(modelo).catch(() => false);
+    if (!temCache) onStage('Modelo local: baixando de novo', 10,
+      '~' + modelo.downloadMB + ' MB — não achei cache neste aparelho; se o navegador despejou, baixa de novo');
+    else onStage('Modelo local: usando cache', 10, 'modelo já baixado neste aparelho');
+  }
   await cliente.carregar(modelo, { signal, onProgress: p => onStage('Modelo local: baixando/carregando', 20, p.texto || 'carregando neste aparelho…') });
   return text => traduzirComModeloLocal(cliente, text, { language, glossary, signal,
     onProgress: p => onStage('Modelo local: traduzindo neste aparelho', 20,

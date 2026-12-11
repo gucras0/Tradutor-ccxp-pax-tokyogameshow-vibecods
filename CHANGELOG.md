@@ -1,3 +1,18 @@
+## 1.1.183 — 11/12/2026
+
+- Atomicidade do checkpoint (auditoria banco/IA): gravação de partes com trailing edge — parte pronta dentro da janela de 2s não some mais se o Android matar a aba sem pagehide (Retomar não regasta parte cobrada); snapshot e checkpoint gravados na mesma transação IndexedDB; segunda aba traduzindo é recusada com aviso via Web Lock (sem gasto dobrado). Teste vermelho antes/verde depois (`atomicidade-checkpoint-11183`). Android/moto g15 não validado sem campo.
+- EN: trailing-edge checkpoint saves, snapshot+checkpoint in one IndexedDB transaction, second translating tab refused via Web Lock. Android unproven.
+
+## 1.1.182 — 11/12/2026
+
+- Q4/Q6 da auditoria: idle timeout longo no carregar do modelo local (10× o teto do gerar; download/compilação travado sem nenhum sinal não pendura a fila pra sempre, progresso rearma) e aviso "baixando de novo" quando não há cache neste aparelho (cache despejado não mente "pronto"; com cache, diz "usando cache"). Teste vermelho antes/verde depois (`modelo-local-q1q6-11182`, worker/relógio/cliente falsos). Tickets conferidos antes (#50–#65, topo #65). Android/moto g15 não validado sem campo.
+- EN: long idle timeout while loading the local model and a "downloading again" notice when the cache was evicted. Android unproven.
+
+## 1.1.181 — 11/12/2026
+
+- Aula de JavaScript incorporada (D2): timeout de ociosidade de 30s no gerar do modelo local — heartbeat/progresso reseta, worker mudo antes do primeiro pedaço é desligado e a fila não trava, sem API externa no lugar. Teste determinístico relógio/worker falsos (`modelo-local-ocioso-11181`). Android/moto g15 não validado sem campo.
+- EN: 30s idle timeout on local generation; silent worker shut down, queue never deadlocks. Android unproven.
+
 ## 1.1.180 — 11/12/2026
 
 - Envelope do modelo local igual ao da Sala (auditoria DeepSeek/Google 11/12/2026): prompt teto 4500 caracteres com corte marcado, resposta teto 400 tokens, glossário só o que couber no envelope (até 40 termos), `onProgress` repassado em gerar/traduzir com parte/total, fatiar nunca passa do teto (nem sem separador), apagar cache usa o mesmo cliente compartilhado (não cria worker novo nem baixa o motor só pra apagar), worker em streaming com heartbeat de prefill. Teste vermelho antes/verde depois (`modelo-local-envelope-11180`). Tickets conferidos antes (#50–#65, topo #65). Android/moto g15 não validado sem campo.

@@ -1,4 +1,4 @@
-// Worker isolado da modelo local do Tradutor (1.1.180). Roda fora da página:
+// Worker isolado da modelo local do Tradutor (1.1.183). Roda fora da página:
 // sem DOM, sem localStorage, sem acesso às chaves guardadas. Só
 // importa o motor WebLLM (versão fixada, Apache-2.0) depois que a
 // pessoa confirmou o download na tela, e só aceita os modelos do
@@ -8,7 +8,7 @@
 // o cache do navegador não têm assinatura da Sala (limite dito no
 // tutorial). Erro sobe honesto —
 // este worker nunca chama API de empresa.
-import { MODELOS_LOCAIS, carregarMotorVerificado } from './modelo-local.js?v=1.1.180';
+import { MODELOS_LOCAIS, carregarMotorVerificado } from './modelo-local.js?v=1.1.183';
 
 let webllm = null, engine = null, modeloAtual = '';
 const permitido = (modelId) => MODELOS_LOCAIS.some(m => m.modelId === modelId);

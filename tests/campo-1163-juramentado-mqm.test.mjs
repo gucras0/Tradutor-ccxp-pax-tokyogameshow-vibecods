@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { qaTranslation, expertReport, mqmClassify, auditorChecklistState } from '../assets/api.js?v=1.1.180';
-import { auditorChecklistSnapshot, AUDITOR_CHECKLIST_UI } from '../assets/basico.js?v=1.1.180';
+import { qaTranslation, expertReport, mqmClassify, auditorChecklistState } from '../assets/api.js?v=1.1.183';
+import { auditorChecklistSnapshot, AUDITOR_CHECKLIST_UI } from '../assets/basico.js?v=1.1.183';
 const glossary=[{original:'Seasoned',translation:'Experiente',forbidden:['Calejado']}];
 const mk=t=>({start:1,end:1,source:'<!-- página 1 --> Seasoned hero walks far away.',translation:'<!-- página 1 --> '+t});
 assert.ok(qaTranslation(mk('Herói Experiente e Calejado caminha bastante.'),glossary).issues.some(i=>i.includes('Correção parcial')));
