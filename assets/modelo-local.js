@@ -1,4 +1,4 @@
-// Modelo local do Tradutor (1.1.179, pedido do Gustavo): LLM gratuito rodado no
+// Modelo local do Tradutor (1.1.180, pedido do Gustavo): LLM gratuito rodado no
 // próprio computador/celular, via WebLLM + WebGPU, num Web Worker
 // isolado. Desligada por padrão: nada baixa sem a pessoa apertar o
 // checkbox "De graça, sem fichinha", escolher o modelo e confirmar o
@@ -114,12 +114,16 @@ export async function detectarWebGPU(nav = globalThis.navigator) {
 // log) é cortado com marca honesta, guardando começo e fim. A
 // instrução de português vai sempre, porque modelo pequeno erra a
 // língua fácil. Qualidade fraca é dita, nunca disfarçada.
-export const PROMPT_LOCAL_MAX_CHARS = 9000;
+// Envelope igual ao da Sala (auditoria 11/12/2026): prompt 4500,
+// resposta 400. Antes o Tradutor aceitava 9000/1200 e a geração
+// local ficava muda fora do critério escrito.
+export const PROMPT_LOCAL_MAX_CHARS = 4500;
+export const MAX_TOKENS_LOCAL = 400;
 export function promptLocal(prompt = '') {
   let texto = String(prompt || '');
   if (texto.length > PROMPT_LOCAL_MAX_CHARS) {
-    const cabeca = texto.slice(0, 3500);
-    const cauda = texto.slice(-(PROMPT_LOCAL_MAX_CHARS - 3500 - 120));
+    const cabeca = texto.slice(0, 1600);
+    const cauda = texto.slice(-(PROMPT_LOCAL_MAX_CHARS - 1600 - 120));
     texto = cabeca + '\n\n[…corte honesto da modelo local: o meio não coube no modelo pequeno…]\n\n' + cauda;
   }
   return 'Responda em português simples e curto. Você é um modelo pequeno rodando no aparelho da pessoa: se não souber, diga que não sabe; não invente fato, número nem fonte.\n\n' + texto;
@@ -182,15 +186,15 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
     if (worker) return worker;
     if (typeof WorkerImpl !== 'function')
       throw new Error('este navegador não tem Web Worker — a modelo local não roda aqui; nenhuma API externa foi chamada');
-    const w = new WorkerImpl(workerUrl || new URL('./modelo-local-worker.js?v=1.1.179', import.meta.url),
+    const w = new WorkerImpl(workerUrl || new URL('./modelo-local-worker.js?v=1.1.180', import.meta.url),
       { type: 'module' });
     worker = w;
     w.onmessage = (e) => {
       if (worker !== w) return; // mensagem tardia de worker morto
-      const { id, tipo, texto, progresso, erro, uso } = e.data || {};
+      const { id, tipo, texto, progresso, erro, uso, ...resto } = e.data || {};
       const p = pendentes.get(id);
       if (!p) return;
-      if (tipo === 'progresso') { p.onProgress?.({ texto, progresso }); return; }
+      if (tipo === 'progresso') { p.onProgress?.({ texto, progresso, ...resto }); return; }
       pendentes.delete(id);
       if (tipo === 'erro') p.reject(new Error(erro || 'modelo local falhou sem dizer o motivo'));
       else p.resolve({ texto, uso: uso || null });
@@ -296,12 +300,12 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
       modeloCarregado = m;
       return m;
     },
-    async gerar({ prompt = '', maxTokens = 700, signal = null, onUsage = null, promptPronto = false } = {}) {
+    async gerar({ prompt = '', maxTokens = MAX_TOKENS_LOCAL, signal = null, onUsage = null, onProgress = null, promptPronto = false } = {}) {
       if (!modeloCarregado)
         throw new Error('modelo local não está carregada — aperte “De graça, sem fichinha”, escolha o modelo e confirme o download; nenhuma API externa foi chamada no lugar dela');
       const r = await chamar('gerar',
-        { prompt: promptPronto ? String(prompt || '') : promptLocal(prompt), maxTokens: Math.max(16, Math.min(1200, +maxTokens || 700)) },
-        { signal });
+        { prompt: promptPronto ? String(prompt || '') : promptLocal(prompt), maxTokens: Math.max(16, Math.min(MAX_TOKENS_LOCAL, +maxTokens || MAX_TOKENS_LOCAL)) },
+        { signal, onProgress });
       try { onUsage?.(r.uso); } catch {}
       return String(r.texto || '');
     },
@@ -356,32 +360,45 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
 // pequeno erra termo/número; saída vazia é erro, nunca inventa.
 export function fatiarParaModeloLocal(texto = '', maxChars = 2200) {
   const t = String(texto || '');
-  if (t.length <= maxChars) return t ? [t] : [];
+  const limite = Math.max(1, Math.floor(+maxChars || 2200));
+  if (t.length <= limite) return t ? [t] : [];
   const out = []; let resto = t;
-  while (resto.length > maxChars) {
-    let corte = resto.lastIndexOf('\n\n', maxChars);
-    if (corte < maxChars * 0.4) corte = resto.lastIndexOf('. ', maxChars);
-    if (corte < maxChars * 0.4) corte = resto.lastIndexOf(' ', maxChars);
-    if (corte < 1) corte = maxChars;
-    out.push(resto.slice(0, corte + 1)); resto = resto.slice(corte + 1);
+  while (resto.length > limite) {
+    let corte = resto.lastIndexOf('\n\n', limite);
+    if (corte < limite * 0.4) corte = resto.lastIndexOf('. ', limite);
+    if (corte < limite * 0.4) corte = resto.lastIndexOf(' ', limite);
+    if (corte < 1) corte = limite;
+    // Sem separador, corte == limite: pedaço é limite, nunca limite+1.
+    const fim = corte >= limite ? limite : corte + 1;
+    out.push(resto.slice(0, fim)); resto = resto.slice(fim);
   }
   if (resto) out.push(resto);
   return out;
 }
 export function promptTraducaoLocal(texto, { language = 'português brasileiro', glossary = [] } = {}) {
-  const termos = (glossary || []).filter(g => g?.original && g?.translation)
-    .slice(0, 40).map(g => `${g.original} = ${g.translation}`).join('; ');
-  return `Traduza o texto abaixo para ${language}. Devolva só a tradução, sem explicação, sem resumir, sem inventar. Preserve markdown, números, nomes e quebras de parágrafo.` +
-    (termos ? `\nGlossário obrigatório: ${termos}` : '') +
-    `\n\n---\n${texto}\n---`;
+  const cabecalho = `Traduza o texto abaixo para ${language}. Devolva só a tradução, sem explicação, sem resumir, sem inventar. Preserve markdown, números, nomes e quebras de parágrafo.`;
+  const rodape = `\n\n---\n${String(texto || '')}\n---`;
+  // Glossário só entra o que couber no envelope 4500 (até 40 termos):
+  // prompt gigante era prefill mudo no aparelho fraco.
+  const espaco = Math.max(0, PROMPT_LOCAL_MAX_CHARS - cabecalho.length - rodape.length - 40);
+  let termos = '';
+  for (const g of (glossary || []).filter(g => g?.original && g?.translation).slice(0, 40)) {
+    const par = `${g.original} = ${g.translation}`;
+    const novo = termos ? termos + '; ' + par : par;
+    if (novo.length > espaco) break;
+    termos = novo;
+  }
+  return cabecalho + (termos ? `\nGlossário obrigatório: ${termos}` : '') + rodape;
 }
-export async function traduzirComModeloLocal(cliente, texto, { language, glossary, signal } = {}) {
+export async function traduzirComModeloLocal(cliente, texto, { language, glossary, signal, onProgress } = {}) {
   const partes = [];
-  for (const pedaco of fatiarParaModeloLocal(texto)) {
+  const pedacos = fatiarParaModeloLocal(texto);
+  for (let i = 0; i < pedacos.length; i++) {
     if (signal?.aborted) throw Object.assign(new Error('parado pela pessoa — tradução local cancelada'), { name: 'AbortError' });
     const out = String(await cliente.gerar({
-      prompt: promptTraducaoLocal(pedaco, { language, glossary }),
-      promptPronto: true, maxTokens: 1200, signal })).trim();
+      prompt: promptTraducaoLocal(pedacos[i], { language, glossary }),
+      promptPronto: true, maxTokens: MAX_TOKENS_LOCAL, signal,
+      onProgress: onProgress ? (p) => onProgress({ ...p, parte: i + 1, totalPartes: pedacos.length }) : null })).trim();
     if (!out) throw new Error('modelo local devolveu tradução vazia — nada inventado; o pronto fica guardado');
     partes.push(out);
   }
@@ -414,9 +431,17 @@ export function montarUiModeloLocal(ui) {
   paint();
 }
 
+// Um cliente só na página: traduzir e apagar cache falam com o
+// MESMO worker/modelo carregado (auditoria: apagar criava cliente
+// novo e baixava o motor de 6,8 MB só pra apagar).
+let clienteCompartilhado = null;
+export function clienteModeloLocalCompartilhado() {
+  if (!clienteCompartilhado) clienteCompartilhado = criarClienteModeloLocal();
+  return clienteCompartilhado;
+}
 export async function prepararTradutorLocal({ localModelId, localRestricted=false, localConfirmed=false, localClient=null, language, glossary, signal, onStage=()=>{} }={}) {
   const modelo = modeloLocalPorId(localModelId);
-  const cliente = localClient || criarClienteModeloLocal();
+  const cliente = localClient || clienteModeloLocalCompartilhado();
   if (localRestricted && cliente.modeloCarregado?.id !== modelo.id)
     throw new Error('Modo restrito/Missão: modelo local só já carregado nesta sessão; download bloqueado e nada saiu do aparelho.');
   if (!localRestricted && !localConfirmed && cliente.modeloCarregado?.id !== modelo.id)
@@ -424,13 +449,18 @@ export async function prepararTradutorLocal({ localModelId, localRestricted=fals
   const gpu = await detectarWebGPU();
   if (!gpu.ok) throw new Error(gpu.motivo);
   await cliente.carregar(modelo, { signal, onProgress: p => onStage('Modelo local: baixando/carregando', 20, p.texto || 'carregando neste aparelho…') });
-  return text => traduzirComModeloLocal(cliente, text, { language, glossary, signal });
+  return text => traduzirComModeloLocal(cliente, text, { language, glossary, signal,
+    onProgress: p => onStage('Modelo local: traduzindo neste aparelho', 20,
+      'parte ' + (p.parte || 1) + ' de ' + (p.totalPartes || 1) + ' · ' +
+      (p.fase === 'prefill' || p.fase === 'preparando' ? 'preparando (prefill)' : 'gerando') +
+      (Number.isFinite(p.decorridoMs) ? ' · ' + Math.round(p.decorridoMs / 1000) + 's' : '')) });
 }
-export function ligarApagarCacheLocal({ $, say, confirmFn = confirm } = {}) {
+export function ligarApagarCacheLocal({ $, say, confirmFn = confirm, cliente = null } = {}) {
+  const c = cliente || clienteModeloLocalCompartilhado();
   $('modelo-local-apagar')?.addEventListener('click', async () => {
     const id = $('modelo-local-escolhido')?.value || 'smollm2-360m';
     if (!confirmFn('Apagar o cache deste modelo local neste aparelho? Pra usar de novo, baixa outra vez.')) return;
-    try { await criarClienteModeloLocal().apagarCache(id); say('Cache do modelo local apagado neste aparelho.'); }
+    try { await c.apagarCache(id); say('Cache do modelo local apagado neste aparelho.'); }
     catch (e) { say('Não apaguei o cache: ' + (e?.message || e)); }
   });
 }

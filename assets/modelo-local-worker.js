@@ -1,4 +1,4 @@
-// Worker isolado da modelo local do Tradutor (1.1.179). Roda fora da página:
+// Worker isolado da modelo local do Tradutor (1.1.180). Roda fora da página:
 // sem DOM, sem localStorage, sem acesso às chaves guardadas. Só
 // importa o motor WebLLM (versão fixada, Apache-2.0) depois que a
 // pessoa confirmou o download na tela, e só aceita os modelos do
@@ -8,7 +8,7 @@
 // o cache do navegador não têm assinatura da Sala (limite dito no
 // tutorial). Erro sobe honesto —
 // este worker nunca chama API de empresa.
-import { MODELOS_LOCAIS, carregarMotorVerificado } from './modelo-local.js?v=1.1.179';
+import { MODELOS_LOCAIS, carregarMotorVerificado } from './modelo-local.js?v=1.1.180';
 
 let webllm = null, engine = null, modeloAtual = '';
 const permitido = (modelId) => MODELOS_LOCAIS.some(m => m.modelId === modelId);
@@ -65,13 +65,36 @@ async function tratarPedido(dados) {
       if (!engine || !modeloAtual)
         throw new Error('modelo local não está carregada neste aparelho');
       await engine.resetChat?.().catch(() => {});
-      const r = await engine.chat.completions.create({
-        messages: [{ role: 'user', content: String(prompt || '') }],
-        temperature: 0.4,
-        max_tokens: Math.max(16, Math.min(1200, +maxTokens || 700)),
-      });
-      const texto = r?.choices?.[0]?.message?.content || '';
-      const u = r?.usage || null;
+      // Streaming + heartbeat de prefill (mesmo envelope da Sala):
+      // sinal antes do primeiro token, progresso a cada ~2s.
+      const t0 = Date.now();
+      let texto = '', pedacos = 0, primeiroTokenMs = null, ultimoAviso = 0, u = null;
+      const emitir = (extra = {}) => responder(id, 'progresso', {
+        fase: 'gerando', texto: '', progresso: null, chars: texto.length,
+        pedacos, decorridoMs: Date.now() - t0, primeiroTokenMs, ...extra });
+      emitir({ fase: 'preparando' });
+      const heartbeat = setInterval(() => {
+        if (primeiroTokenMs != null) { clearInterval(heartbeat); return; }
+        emitir({ fase: 'prefill' });
+      }, 2000);
+      try {
+        const fluxo = await engine.chat.completions.create({
+          messages: [{ role: 'user', content: String(prompt || '') }],
+          temperature: 0.4,
+          max_tokens: Math.max(16, Math.min(400, +maxTokens || 400)),
+          stream: true,
+          stream_options: { include_usage: true },
+        });
+        for await (const pedaco of fluxo) {
+          const delta = pedaco?.choices?.[0]?.delta?.content || '';
+          if (pedaco?.usage) u = pedaco.usage;
+          if (!delta) continue;
+          if (primeiroTokenMs == null) { primeiroTokenMs = Date.now() - t0; clearInterval(heartbeat); }
+          texto += delta; pedacos++;
+          const agora = Date.now();
+          if (pedacos === 1 || agora - ultimoAviso >= 2000) { ultimoAviso = agora; emitir({ fase: 'gerando' }); }
+        }
+      } finally { clearInterval(heartbeat); }
       responder(id, 'ok', { texto, uso: u ? {
         promptTokens: u.prompt_tokens ?? null,
         respostaTokens: u.completion_tokens ?? null,

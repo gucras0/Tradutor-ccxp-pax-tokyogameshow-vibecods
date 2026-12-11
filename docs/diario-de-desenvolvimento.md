@@ -3071,3 +3071,22 @@ Problema: print do Gustavo 05:42, Tradutor 1.1.164, página 3 de 81 do scan, 85s
 - **Decisão/alternativas:** reaproveitar catálogo/cliente/worker auditados da Sala (Apache-2.0, hash do motor, fila serial), desligado por padrão, confirmação com tamanho/qualidade, apagar cache, Parar cancela, restrito/Missão sem download. Descartado ligar sozinho (download/memória/bateria) e prometer moto g15 sem campo.
 - **Testes:** `tests/modelo-local-11179.test.mjs` (catálogo, confirmação, fatiamento, prompt/glossário, vazio, hash divergente não importa, restrito/sem confirmação não baixa) + CI inteiro. Tickets abertos conferidos antes (#50–#65).
 - **Limites:** qualidade fraca/média, pesos sem hash fixado, Android/moto g15 não validado; spike de campo decide.
+
+## Revisão bibliográfica + análise institucional (11/12/2026)
+- Pedido de Gustavo: revisão com referências e análise institucional profunda complementando o diário de campo, texto completo em `revisao-bibliografica-analise-institucional-sala-tradutor.md` (your_files), fato × hipótese, fontes verificadas nome/ano (layout Smith 2009 ICDAR, segmentação Antonacopoulos et al. 2009, WebLLM Ruan et al. 2024, SmolLM2 Ben Allal et al. 2025, FrugalGPT Chen et al. 2023, TDD Beck 2002, AGPL FSF 2007, LGPD Lei 13.709/2018, GDPR Regulamento UE 2016/679).
+- Tese registrada: instituição é a régua, não o modelo — pipeline auditável de diagramação, nenhum texto some calado entre estágios, modelo local cobre cota sem fingir força, prova em PDF aleatório no moto g15 antes de beta/estável. Limites honestos mantidos: campo Android, qualidade local e PDF tagged completo seguem hipótese até prova. Sem mudança de produto nesta entrada.
+
+
+## 2026-12-11 — auditoria da revisão institucional: lacunas incorporadas
+
+Problema: revisão sem COOP/COEP×Pages, despejo de cache, pré-teste WebGPU completo, licenças de dependências, WCAG 2.2/RTL, manifesto de hashes, ambiguidades ('token positivo', 'sem chave pública') e critérios n=1/3x3 escritos. Decisão: revisão atualizada (seção 9, nunca-afirmar, pass/fail antes); código Sala: detecção WebGPU devolve limites do adaptador e download pede `storage.persist()` dizendo que mitiga sem garantir. Testes: madame-local estendido verde; CI a conferir na publicação. Limite: pesos/WASM/tokenizer ainda sem hash fixado; Android sem campo novo; publicação/bump pendentes de aprovação.
+
+## 2026-12-11 — análise ChatGPT institucional incorporada (método, não prova)
+Problema: pergunta de alto nível sem código à Madame ChatGPT; ela declarou não ler repo/código/commits/PDF/medição. Decisão: incorporar na revisão (seção 10) só método auditável — hierarquia lei→regra→pessoa informada→evidência de campo→parecer técnico→opinião de IA; sinal/evidência/validação/prova; custo total além de requisição; três fidelidades semântica/estrutural/visual com prioridade declarada por saída; acessibilidade é tarefa completa/ordem de leitura, não menu traduzido; AGPL não resolve manutenção; universal só dentro de envelope medido (PDF patológico, RTL+números, armazenamento cheio, rede lenta); régua escrita antes com custo de estar errado e consequência por resultado. Sem mudança de produto; PDF aleatório/moto g15/tagged seguem não provados sem campo.
+
+## 2026-12-11 — análise institucional de tudo parado
+Problema: Gustavo pediu anotar tudo não conseguido/parado, origem, causa fato×hipótese, fonte bibliográfica e próximo passo/dono. Decisão: análise completa em `~/workspace/your_files/analise-institucional-tudo-parado-sala-tradutor.md` + TXT outra IA; tese: parado é principalmente prova de campo, pessoa de fora, permissão terceiro, decisão dono ou limite físico/administrativo, não falta genérica de código. Sem mudança de produto/bump; campo Android, pessoa fora, qualidade local, hash pesos, PDF tagged, Fix repo, UNIFESP acesso, IRC/Minetest seguem não provados/pendentes até evidência/decisão.
+
+## 11/12/2026 — 1.1.180 envelope do modelo local (auditoria DeepSeek/Google)
+
+Problema: Tradutor local fora do envelope da Sala (prompt 9000, resposta 1200, sem onProgress, fatiar podia passar do teto, apagar cache criava cliente novo). Decisão: 4500/400, glossário dentro do envelope, progresso parte/total, cliente compartilhado único, worker streaming com heartbeat de prefill. Teste `modelo-local-envelope-11180` vermelho antes/verde depois. Limite: Android/moto g15 sem campo; qualidade local segue hipótese até leitura humana.
