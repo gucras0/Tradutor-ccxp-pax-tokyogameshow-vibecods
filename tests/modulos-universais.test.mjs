@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { splitOversizeText, makeParts, entityIssues, wikidataLabelTerm, PART_CHAR_BUDGET } from '../assets/api.js?v=1.1.189';
-import { toVisualOrder, wrapLines } from '../assets/layout.js?v=1.1.189';
+import { splitOversizeText, makeParts, entityIssues, wikidataLabelTerm, PART_CHAR_BUDGET } from '../assets/api.js?v=1.1.191';
+import { toVisualOrder, wrapLines } from '../assets/layout.js?v=1.1.191';
 // segmentador: página gigante fatia por sentença, sem perder texto
 const big = Array.from({length:700},(_,i)=>`Frase número ${i} do documento oficial.`).join(' ');
 const chunks = splitOversizeText(big, 2000);
