@@ -1,3 +1,8 @@
+## 1.1.192 — 11/12/2026 — estável
+
+- 1.1.192 estável (decisão do Gustavo 15:58 -03: publicar o catálogo local, avisar que se der alguma coisa tem que submeter o ticket, e todos os sites vão pra estável). Catálogo local completo: 66 modelos de chat do WebLLM 0.2.89 ordenados por peso/memória estimada, licença escrita em cada item, padrão SmolLM2 360M, download só com confirmação, um por vez, gigante com aviso NASA. Rodapé diz “v1.1.192 estável · deu alguma coisa? submeta o ticket”. Tickets vistos antes da versão: Tradutor #50–#66, nenhum de estranho; #66 é o crash de Retomar livro escaneado, causa não provada. Limite honesto: estável é o canal decidido pelo Gustavo, não validação Android completa nem prova de livro de ~300 páginas; nenhum modelo novo foi baixado/provado no moto g15.
+- EN: 1.1.192 stable channel with the full 66-model local catalog ordered by weight; if anything happens, submit the ticket. Android/large-book field validation remains incomplete.
+
 ## 1.1.191 — 11/12/2026
 
 - Partes 5-8 (Hayaku): checagem de ordem e contagem de páginas (`conferirOrdemPaginas`) antes de baixar — página perdida, duplicada ou fora de ordem reprova na hora na caixa "Prova da ordem"; sem marcadores é inconclusivo, nunca "ok" fingido. Denominador explícito no ledger opt-in (tarefa iniciou/completou/abandonou/recusou, enum fechado). NOTICE.md com licenças e limite honesto (pesos/CDN sem hash fixado, exceto motor WebLLM); WebLLM corrigido 0.2.79→0.2.89 no THIRD-PARTY. Teste `partes5-8-11191` vermelho antes/verde depois. Android/moto g15 não validado sem campo.
