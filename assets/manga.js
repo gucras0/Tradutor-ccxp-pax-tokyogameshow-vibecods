@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.155';
-import { createZip } from './zip.js?v=1.1.155';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.155';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.155';
-import { relevantGlossary } from './pares.js?v=1.1.155';
-import { normalizeText } from './memoria.js?v=1.1.155';
-import { queueId, queuePlan } from './fila.js?v=1.1.155';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.156';
+import { createZip } from './zip.js?v=1.1.156';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.156';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.156';
+import { relevantGlossary } from './pares.js?v=1.1.156';
+import { normalizeText } from './memoria.js?v=1.1.156';
+import { queueId, queuePlan } from './fila.js?v=1.1.156';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.155';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.155';
+import { IMAGE_RE } from './tipos.js?v=1.1.156';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.156';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -325,7 +325,7 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 // Tesseract por+eng a 2400px + PDF inteiro em RAM arriscam a aba fechar
 // (OOM) em Android <=4 GB — 1 worker, 1600px e objectURL com range.
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
-  onProgress, signal, ocrCache = null, lanes = 1, now = () => Date.now() } = {}) {
+  onProgress, signal, ocrCache = null, lanes = 1, now = () => performance.now() } = {}) { // 1.1.156 medição passiva DeepSeek
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0;
@@ -335,26 +335,28 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
       const index = cursor++, page = pageNumbers[index];
       onProgress?.({ page, index: index + 1, done, total,
         etaMs: done ? (now() - t0) / done * (total - done) : 0 });
+      const pageT0 = now();
       const cached = ocrCache ? await ocrCache.get(page).catch(() => null) : null;
       if (typeof cached === 'string' && cached.trim()) {
-        results[index] = { page, text: cached, confidence: null, cached: true };
+        results[index] = { page, text: cached, confidence: null, cached: true, ocrMs: Math.round(now() - pageT0) };
       } else {
         let image = null;
         try {
           image = await renderPage(page);
           const data = await recognize(image, page, laneId);
-          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null };
+          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, ocrMs: Math.round(now() - pageT0) };
           if (ocrCache && results[index].text.trim())
             await ocrCache.set(page, results[index].text).catch(() => {});
         } catch (error) {
           if (signal?.aborted || error?.code === 'aborted') throw error;
-          results[index] = { page, text: '', confidence: null, error: error.message };
+          results[index] = { page, text: '', confidence: null, error: error.message, ocrMs: Math.round(now() - pageT0) };
         } finally {
           if (image && 'width' in image) image.width = image.height = 0;
         }
       }
       done++;
-      onProgress?.({ page, index: index + 1, done, total,
+      onProgress?.({ page, index: index + 1, done, total, ocrMs: results[index]?.ocrMs ?? null,
+        cached: results[index]?.cached ? 1 : 0, chars: results[index]?.text?.length || 0,
         etaMs: done < total ? (now() - t0) / done * (total - done) : 0 });
       await new Promise(r => setTimeout(r, 0));
     }

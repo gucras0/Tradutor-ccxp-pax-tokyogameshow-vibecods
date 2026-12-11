@@ -7,10 +7,10 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.155';
-import { bytesToBase64 } from './zip.js?v=1.1.155';
-import { assertEgressUrl } from './qualidade.js?v=1.1.155';
-import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.155';
+import { loadPdfLib } from './cdn.js?v=1.1.156';
+import { bytesToBase64 } from './zip.js?v=1.1.156';
+import { assertEgressUrl } from './qualidade.js?v=1.1.156';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.156';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 // 1.1.124 página inteira: Gemini em blocos de 2 páginas (antes 10) —
@@ -209,7 +209,7 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
   const total = src.getPageCount();
   const plan = planIaLabsDocument({ mode, pages: total, bytes: bytes.length, parallel, pageLimit, userPrice });
   const pages = [], structured = [];
-  let cacheHits = 0, actualCalls = 0, actualTokens = 0, usageKnown = false, retries = 0;
+  let cacheHits = 0, actualCalls = 0, actualTokens = 0, usageKnown = false, retries = 0; const ocrRangeMs = [];
   // Adaptativo (Qwen): 429 reduz simultâneos e espera o provedor;
   // nunca martela. Começa no limite da pessoa (1–3).
   let lanesNow = plan.parallel, active = 0;
@@ -220,6 +220,7 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
     'Parado: nenhum envio novo começou. O que já tinha saído pode terminar e ser cobrado; bloco pronto ficou guardado e Retomar não reenvia.'),
     { code: 'aborted' });
   const runRange = async range => {
+    const rangeT0 = performance.now(); // 1.1.156 medição passiva por bloco
     if (signal?.aborted) throw aborted();
     const cacheKey = cacheBase ? `${cacheBase}|ialabs:${mode}:${range.start}-${range.end}` : '';
     let got = cacheKey && cacheGet ? await cacheGet(cacheKey).catch(() => null) : null;
@@ -260,7 +261,8 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
     }
     byRange[slotOf.get(range)] = got;
     donePages += range.pages;
-    onProgress?.({ page: donePages, total, done: donePages });
+    ocrRangeMs.push(Math.round(performance.now() - rangeT0));
+    onProgress?.({ page: donePages, total, done: donePages, ocrMs: Math.round(performance.now() - rangeT0), rangeStart: range.start + 1, rangeEnd: range.end, rangePages: range.pages, cached: cacheKey && cacheHits ? 1 : 0 });
   };
   try {
     for (const [bi, batch] of plan.batches.entries()) {
@@ -307,7 +309,7 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
     scannedPages: structured.filter(pg => pg.empty).map(pg => pg.page),
     timings: { openMs: 0, textMs: performance.now() - t0, layoutMs: 0, artMs: 0,
       totalMs: performance.now() - t0, pages: pages.length, iaLabs: 1, cacheHits, actualCalls, retries,
-      parallelFinal: lanesNow, actualTokens: usageKnown ? actualTokens : null, estimatedTokens: plan.tokens } };
+      ocrPages: pages.length, ocrMsAvg: ocrRangeMs.length ? Math.round(ocrRangeMs.reduce((a,b)=>a+b,0)/ocrRangeMs.length) : 0, ocrMsMax: ocrRangeMs.length ? Math.max(...ocrRangeMs) : 0, ocrCached: cacheHits, ocrFailures: empty, parallelFinal: lanesNow, actualTokens: usageKnown ? actualTokens : null, estimatedTokens: plan.tokens } };
 }
 
 // UI KISS no Avançado (montada pelo basico.js): um seletor, um campo
