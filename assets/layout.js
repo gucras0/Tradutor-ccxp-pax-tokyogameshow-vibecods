@@ -64,11 +64,18 @@ export function deslugTitleLine(line = '') {
   const t = String(line || '').trim();
   if (!/^[\p{Lu}]+(?:-[\p{Lu}]+){2,}$/u.test(t)) return line;
   // 1.1.176 auditoria Google: identificador técnico/sigla
-  // (ISO-IEC-IEEE-29119, PCI-SIG-PCIE-6) não é slug de título.
-  // Dígito já barra acima; slug de título tem palavras de verdade:
-  // pelo menos dois segmentos com 4+ letras. Sigla curta fica.
+  // (ISO-IEC-IEEE-29119, PCI-SIG-PCIE-REV) não é slug de título.
+  // Número final de norma já barra acima (regex sem dígito).
+  // Slug de título: 2+ palavras longas com vogal; segmento curto
+  // só conectivo (DO/DA/DE/E...) ou palavra de 3 letras (ANO).
+  // Sigla curta/sem vogal fica intacta.
   const segments = t.split('-');
-  if (segments.filter(s => s.length >= 4).length < 2) return line;
+  const connectives = new Set(['DO', 'DA', 'DE', 'E', 'A', 'O', 'OS',
+    'AS', 'UM', 'UMA', 'EM', 'NO', 'NA', 'AO', 'À', 'DOS', 'DAS']);
+  const longWords = segments.filter(s =>
+    s.length >= 4 && /[AEIOUÁÉÍÓÚÂÊÔÃÕÀ]/u.test(s));
+  if (longWords.length < 2) return line;
+  if (segments.some(s => s.length < 3 && !connectives.has(s))) return line;
   return t.replace(/-/g, ' ');
 }
 

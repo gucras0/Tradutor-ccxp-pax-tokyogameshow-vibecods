@@ -19,6 +19,10 @@ assert.equal(deslugTitleLine('ISO-IEC-IEEE-29119'), 'ISO-IEC-IEEE-29119');
 assert.equal(deslugTitleLine('PCI-SIG-PCIE-6'), 'PCI-SIG-PCIE-6');
 assert.equal(deslugTitleLine('TRILOGIA-DO-ANO-DO-ESCARAVELHO'),
   'TRILOGIA DO ANO DO ESCARAVELHO');
+assert.equal(deslugTitleLine('CRIME-E-CASTIGO'), 'CRIME E CASTIGO');
+assert.equal(deslugTitleLine('PCI-SIG-PCIE-REV'), 'PCI-SIG-PCIE-REV');
+assert.equal(deslugTitleLine('GUARDA-CHUVA'), 'GUARDA-CHUVA');
+assert.equal(deslugTitleLine('BCDFG-HJKLM-NPQRST'), 'BCDFG-HJKLM-NPQRST');
 
 // Overlay semântico: título curto fica na caixa do título, corpo não
 // invade; parágrafo longo ocupa blocos consecutivos sem cruzar o próximo.
