@@ -10,8 +10,17 @@
 import { cleanOcrNoiseText } from './layout.js';
 
 export const MIN_FONT_PT = 6; // piso legível do overlay
+// 1.1.178: livro grande (408p) em lotes — src/chunk de 20 páginas
+// por vez, merge sequencial. PDF final inteiro segue existindo
+// (é o entregável); o que não coexiste é src+saída de 408p em
+// objetos pdf-lib ao mesmo tempo. Campo moto decide o ganho.
+export const OVERLAY_BATCH_PAGES = 20;
 const clean = s => String(s || '').replace(/<!--[^>]*-->/g, '')
   .replace(/[#>*_`]/g, '').replace(/\s+/g, ' ').trim();
+// 1.1.178: verso/lista — quebra simples (\n) é estrutura, não
+// espaço. Limpa linha a linha e mantém as quebras.
+const cleanLines = s => String(s || '').split('\n').map(clean).join('\n')
+  .replace(/\n{3,}/g, '\n\n').trim();
 
 // Agrupa itens de texto em blocos (coluna + proximidade vertical).
 // Item: {text,x,y,width,height,fontSize} com y do topo.
@@ -60,23 +69,26 @@ export function groupTextBlocks(items = [], pageWidth = 595) {
 }
 
 export function wrapText(text, maxChars) {
-  // 1.1.177: quebra de parágrafo (\n\n) vira linha em branco, não
-  // espaço — título e seção no mesmo bloco não fundem num parágrafo.
+  // 1.1.177: quebra de parágrafo (\n\n) vira linha em branco.
+  // 1.1.178: quebra simples (\n) também é linha — verso, estrofe,
+  // lista e ficha não colapsam em espaço.
   const lines = [];
   const paragraphs = String(text || '').split(/\n{2,}/)
-    .map(clean).filter(Boolean);
+    .map(cleanLines).filter(Boolean);
   paragraphs.forEach((para, pi) => {
     if (pi) lines.push('');
-    let cur = '';
-    for (const word of para.split(' ').filter(Boolean)) {
-      if (!cur) cur = word;
-      else if ((cur + ' ' + word).length <= maxChars) cur += ' ' + word;
-      else { lines.push(cur); cur = word; }
-      while (cur.length > maxChars && maxChars > 4) {
-        lines.push(cur.slice(0, maxChars)); cur = cur.slice(maxChars);
+    for (const hardLine of para.split('\n')) {
+      let cur = '';
+      for (const word of hardLine.split(' ').filter(Boolean)) {
+        if (!cur) cur = word;
+        else if ((cur + ' ' + word).length <= maxChars) cur += ' ' + word;
+        else { lines.push(cur); cur = word; }
+        while (cur.length > maxChars && maxChars > 4) {
+          lines.push(cur.slice(0, maxChars)); cur = cur.slice(maxChars);
+        }
       }
+      if (cur) lines.push(cur);
     }
-    if (cur) lines.push(cur);
   });
   return lines;
 }
@@ -115,8 +127,8 @@ function sourceStageCounts(layout = {}) {
 export function planOverlayPage(layout = {}, translatedText = '') {
   const blocks = groupTextBlocks(layout.items || [], layout.width || 595);
   const paragraphs = String(translatedText || '').split(/\n{2,}/)
-    .map(clean).filter(Boolean);
-  const full = paragraphs.join(' ');
+    .map(cleanLines).filter(Boolean);
+  const full = paragraphs.join('\n\n');
   if (!blocks.length) return { boxes: [], overflow: full, blocks: 0,
     metrics: overlayStageMetrics({ ...sourceStageCounts(layout),
       translated: full.length, blocksParsed: full.length, rendered: 0,
@@ -275,19 +287,25 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
   pagesText = [], layoutPages = [], fontBytes = null, onProgress } = {}) {
   if (!pdfLib?.PDFDocument) throw new Error('pdf-lib indisponível pro overlay');
   if (!originalBytes?.length) throw new Error('sem PDF original pro fundo');
-  const src = await pdfLib.PDFDocument.load(originalBytes,
+  const probe = await pdfLib.PDFDocument.load(originalBytes,
     { ignoreEncryption: true });
-  const out = await pdfLib.PDFDocument.create();
-  const totalPages = src.getPageCount();
-  let font = null, hasCustomFont = false;
-  if (fontBytes?.length && out.embedFont) {
-    try { font = await out.embedFont(fontBytes, { subset: true }); hasCustomFont = true; } catch {}
-  }
-  if (!font) font = await out.embedFont(pdfLib.StandardFonts.Helvetica);
+  const totalPages = probe.getPageCount();
+  const batches = Math.max(1, Math.ceil(totalPages / OVERLAY_BATCH_PAGES));
+  const chunkBytes = [];
   const white = pdfLib.rgb(1, 1, 1), black = pdfLib.rgb(0.05, 0.05, 0.05);
   const overflowPages = [], uncoveredPages = [], partialPages = [], tiltedPages = [], tofuPages = [], pageMetrics = [];
   let boxCount = 0, textPages = 0, coveredPages = 0;
-  for (let i = 0; i < totalPages; i++) {
+  for (let batch = 0; batch < batches; batch++) {
+   const src = batch === 0 ? probe : await pdfLib.PDFDocument.load(originalBytes,
+     { ignoreEncryption: true });
+   const out = await pdfLib.PDFDocument.create();
+   let font = null, hasCustomFont = false;
+   if (fontBytes?.length && out.embedFont) {
+     try { font = await out.embedFont(fontBytes, { subset: true }); hasCustomFont = true; } catch {}
+   }
+   if (!font) font = await out.embedFont(pdfLib.StandardFonts.Helvetica);
+   const batchEnd = Math.min(totalPages, (batch + 1) * OVERLAY_BATCH_PAGES);
+   for (let i = batch * OVERLAY_BATCH_PAGES; i < batchEnd; i++) {
     const [page] = await out.copyPages(src, [i]); // stream: 1 página por vez
     out.addPage(page);
     const { width, height } = page.getSize();
@@ -350,10 +368,31 @@ export async function renderOverlayPdf({ pdfLib, originalBytes,
     }
     onProgress?.({ done: i + 1, total: totalPages });
     await new Promise(r => setTimeout(r, 0)); // respiro por página
+   }
+   chunkBytes.push(await out.save());
+   await new Promise(r => setTimeout(r, 0)); // respiro por lote
   }
-  const data = await out.save();
+  // Merge sequencial: um chunk por vez entra no final e sai.
+  let data;
+  if (chunkBytes.length === 1) data = chunkBytes[0];
+  else {
+    const finalDoc = await pdfLib.PDFDocument.create();
+    for (let b = 0; b < chunkBytes.length; b++) {
+      const chunk = await pdfLib.PDFDocument.load(chunkBytes[b]);
+      const idx = Array.from({ length: chunk.getPageCount() }, (_, k) => k);
+      // copyPages em sub-lotes do mesmo tamanho do lote
+      for (let k = 0; k < idx.length; k += OVERLAY_BATCH_PAGES) {
+        const copied = await finalDoc.copyPages(chunk, idx.slice(k, k + OVERLAY_BATCH_PAGES));
+        copied.forEach(pg => finalDoc.addPage(pg));
+      }
+      chunkBytes[b] = null;
+      await new Promise(r => setTimeout(r, 0));
+    }
+    data = await finalDoc.save();
+  }
   return { data, report: { pages: totalPages, boxes: boxCount, overflowPages,
-    textPages, coveredPages, uncoveredPages, partialPages, tiltedPages, tofuPages, pageMetrics } };
+    textPages, coveredPages, uncoveredPages, partialPages, tiltedPages, tofuPages, pageMetrics,
+    batchPages: OVERLAY_BATCH_PAGES, batches } };
 }
 
 // Worker/background quando der; sem Worker ou worker quebrado, cai

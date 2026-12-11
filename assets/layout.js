@@ -41,9 +41,10 @@ export function isBarcodeNoise(text = '') {
   // 1.1.176/1.1.177 auditoria: tabela pipe sem borda externa é
   // dado estruturado, não barras — inclusive pipe assimétrico de
   // OCR compacto ("I |1| I |1| I", que a régua \s\|\s apagava).
-  // Dois ou mais pipes separadores preservam; ruído de barras de
-  // campo traz ~.
-  if (!t.includes('~') && (t.match(/\|/g) || []).length >= 2) return false;
+  // 1.1.178: tabela de 2 colunas tem UM pipe central
+  // ("IIII 1111 | IIII 1111") e também é dado. Sem ~, pipe é
+  // separador de célula; ruído de barras de campo traz ~.
+  if (!t.includes('~') && t.includes('|')) return false;
   const tokens = t.split(/\s+/).filter(Boolean);
   return tokens.length >= 5 && /[~|]/.test(t)
     && tokens.every(tok => /^[~|Il1!¡]+$/.test(tok));
@@ -71,7 +72,12 @@ export function deslugTitleLine(line = '') {
   // conectivo, número de até 2 dígitos ou palavra de 3+ letras com
   // vogal; 2+ palavras naturais; número longo no fim = norma.
   const segments = t.split('-');
-  if (/^\d{3,}$/.test(segments[segments.length - 1])) return line;
+  // 1.1.178: ano no fim é título (HISTORIA-DO-BRASIL-1500,
+  // GEORGE-ORWELL-1984); norma é número longo fora de ano
+  // (ISO-IEC-IEEE-29119). Ano só entra com palavra natural antes.
+  const last = segments[segments.length - 1];
+  const isYear = /^(1\d{3}|20\d{2})$/.test(last);
+  if (/^\d{3,}$/.test(last) && !isYear) return line;
   const connectives = new Set(['DO', 'DA', 'DE', 'E', 'A', 'O', 'OS',
     'AS', 'UM', 'UMA', 'EM', 'NO', 'NA', 'AO', 'À', 'DOS', 'DAS',
     'COM', 'POR', 'SEM', 'OF', 'THE', 'AND', 'TO', 'IN', 'ON']);
@@ -83,8 +89,9 @@ export function deslugTitleLine(line = '') {
   if (!segments.some(s => connectives.has(s)) &&
       segments.filter(s => natural(s) && s.length >= 5).length < 2)
     return line;
-  const ok = segments.every(s => connectives.has(s) ||
-    /^\d{1,2}$/.test(s) || natural(s));
+  const ok = segments.every((s, i) => connectives.has(s) ||
+    /^\d{1,2}$/.test(s) || natural(s) ||
+    (i === segments.length - 1 && isYear));
   return ok ? t.replace(/-/g, ' ') : line;
 }
 
