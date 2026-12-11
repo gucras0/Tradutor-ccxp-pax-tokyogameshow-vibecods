@@ -305,16 +305,19 @@ export function parseMarkdownBlocks(markdown = '') {
   // 1.1.151 campo 2D20: IA marca caixa lateral com
   // [Início/Fim da Caixa de Texto] e o marcador imprimia no corpo.
   // Vira bloco box de verdade; marcador solto sai, texto fica.
-  const BOX_START = String.raw`\[\s*(?:in[íi]cio|come[çc]o|start|beginning)\s+(?:da|de|do|of(?:\s+the)?)\s+(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]`;
-  const BOX_END = String.raw`\[\s*(?:fim|final|end)\s+(?:da|de|do|of(?:\s+the)?)\s+(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]`;
+  // 1.1.172 campo 2D20 p.5: marcador literal do original
+  // [Begin Sidebar]/[End Sidebar] imprimia e cada linha virava
+  // caixa separada. Formas com/sem preposição viram box único.
+  const BOX_START = String.raw`\[\s*(?:(?:in[íi]cio|come[çc]o|start|beginning|begin)\s+(?:(?:da|de|do|of(?:\s+the)?)\s+)?)?(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]`;
+  const BOX_END = String.raw`\[\s*(?:fim|final|end)\s+(?:(?:da|de|do|of(?:\s+the)?)\s+)?(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]`;
   const boxed = String(markdown)
     .replace(new RegExp(BOX_START + String.raw`([\s\S]*?)` + BOX_END, 'gi'),
-      (_, body) => '\n\n> ' + body.trim().replace(/\n+/g, '\n> ') + '\n\n')
+      (_, body) => '\n\n' + body.trim().split('\n').map(l => '> ' + l.trim()).join('\n') + '\n\n')
     .replace(new RegExp(BOX_START + '|' + BOX_END, 'gi'), '\n\n');
   const lines = boxed.replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
     .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '').split('\n');
-  let paragraph = [], table = [], list = [], noteCount = 0;
+  let paragraph = [], table = [], list = [], boxLines = [], noteCount = 0;
   // 1.1.132 campo (print 2D20 SRD): mobília da página original vinha
   // traduzida dentro do corpo ("1 22 Page of" no fim) e nota
   // [N. do T.: ...] ficava no meio do parágrafo. Mobília sai (o
@@ -322,7 +325,13 @@ export function parseMarkdownBlocks(markdown = '') {
   // página com marcador sobrescrito no lugar — nada some, nada
   // inventado fica no corpo.
   const FURNITURE = /^(?:page|p[áa]gina)\s+\d+\s+(?:of|de)\s+\d+$|^\d+\s+\d+\s+page\s+of$|^\d+\s*\/\s*\d+$/i;
-  const stripFurniture = text => String(text)
+  const stripRunningHeader = text => {
+    // Cabeçalho corrido colado no 1º parágrafo (autor título data):
+    // só no começo, prefixo curto sem frase, terminando em data.
+    const m = String(text).match(/^([^.!?]{0,90}?\b(?:\d{1,2}\s+de\s+\p{L}+\s+de\s+\d{4}|\d{1,2}\s+\p{L}+\s+\d{4}|\p{L}+\s+\d{1,2},?\s+\d{4}))\s+(?=\p{Lu})/u);
+    return m && !blocks.length ? String(text).slice(m[0].length).trim() : text;
+  };
+  const stripFurniture = text => stripRunningHeader(String(text))
     .replace(/\s+\d+\s+\d+\s+page\s+of\s*$/i, '')
     .replace(/\s+(?:page|p[áa]gina)\s+\d+\s+(?:of|de)\s+\d+\s*$/i, '')
     .trim();
@@ -361,7 +370,8 @@ export function parseMarkdownBlocks(markdown = '') {
       for (const note of notes) blocks.push(textBlock('footnote', `[N. do T.: ${note}]`, { note: String(++noteCount) }));
     }
     if (list.length) pushWithNotes('list', list.join('\n'));
-    paragraph = []; table = []; list = [];
+    if (boxLines.length) pushWithNotes('box', boxLines.join('\n'));
+    paragraph = []; table = []; list = []; boxLines = [];
   };
   for (let li = 0; li < lines.length; li++) {
     const raw = lines[li];
@@ -403,8 +413,14 @@ export function parseMarkdownBlocks(markdown = '') {
     }
     const footnote = line.match(/^\[\^(\d+)\]:\s*(.+)/);
     if (footnote) { flush(); blocks.push(textBlock('footnote', footnote[2].trim(), { note: footnote[1] })); continue; }
-    const quote = line.match(/^>\s*(.+)/);
-    if (quote) { flush(); pushWithNotes('box', quote[1].trim()); continue; }
+    const quote = line.match(/^>\s?(.*)$/);
+    if (quote) {
+      if (paragraph.length || table.length || list.length) flush();
+      // Linhas > seguidas = UMA caixa (parágrafo interno em branco);
+      // antes cada linha era bloco box com respiro e borda própria.
+      boxLines.push(quote[1].trim());
+      continue;
+    }
     const item = line.match(/^[-*]\s+(.+)/) || line.match(/^\d+[.)]\s+(.+)/);
     if (item) {
       if (paragraph.length || table.length) flush();
@@ -412,7 +428,7 @@ export function parseMarkdownBlocks(markdown = '') {
       continue;
     }
     if (!line) { flush(); continue; }
-    if (table.length || list.length) flush();
+    if (table.length || list.length || boxLines.length) flush();
     paragraph.push(line);
   }
   flush();
@@ -587,6 +603,29 @@ export function detectColumns(items = [], pageWidth = 595, pageHeight = 842) {
 // Agrupa itens de texto do PDF em linhas na ordem de leitura por coluna.
 // Item largo (título de capítulo) vem primeiro, antes das colunas.
 export function itemsToText(items = [], pageWidth = 595, pageHeight = 842) {
+  // Mobília (cabeçalho corrido/rodapé) fora do corpo: faixa extrema
+  // só sai se há corpo fora dela — título de capítulo no topo fica
+  // quando é o conteúdo da página. Antes o cabeçalho traduzia
+  // colado no 1º parágrafo (campo 2D20 p.5-6).
+  const withText = items.filter(i => i.text?.trim());
+  const heights = withText.map(i => i.height || i.fontSize || 0).filter(Boolean).sort((a, b) => a - b);
+  const medianH = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
+  const isBody = i => !Number.isFinite(i.y)
+    || (i.y >= pageHeight * 0.055 && i.y <= pageHeight * 0.93)
+    // Título de capítulo no topo (fonte maior que o corpo) fica.
+    || (medianH && (i.height || i.fontSize || 0) > medianH * 1.25);
+  const bodyItems = withText.filter(isBody);
+  const bandItems = withText.filter(i => !isBody(i));
+  // Só é mobília se separada do corpo por vão: texto corrido que
+  // começa no topo da folha não perde as primeiras linhas.
+  const topBand = bandItems.filter(i => i.y < pageHeight * 0.055);
+  const bottomBand = bandItems.filter(i => i.y > pageHeight * 0.93);
+  const bodyTop = bodyItems.length ? Math.min(...bodyItems.map(i => i.y || 0)) : 0;
+  const bodyBottom = bodyItems.length ? Math.max(...bodyItems.map(i => (i.y || 0) + (i.height || 0))) : pageHeight;
+  const dropTop = topBand.length && Math.max(...topBand.map(i => i.y + (i.height || 0))) < bodyTop - 14;
+  const dropBottom = bottomBand.length && Math.min(...bottomBand.map(i => i.y)) > bodyBottom + 14;
+  if (bodyItems.length >= 4 && (dropTop || dropBottom))
+    items = withText.filter(i => !(dropTop && topBand.includes(i)) && !(dropBottom && bottomBand.includes(i)));
   const columns = detectColumns(items, pageWidth, pageHeight);
   const isWide = item => columns > 1 && item.width > pageWidth * 0.58;
   const colOf = item => isWide(item) ? -1
@@ -905,6 +944,15 @@ export function layoutBookPage(page, measure, options = {}) {
     }
   }
   const overflowLines = overflow.filter(l => l.text).length;
+  // Guarda anti-sobreposição: linha idêntica na mesma posição
+  // (caixa encaixada + fluxo) desenha uma vez só.
+  const seenPlaced = new Set();
+  placed = placed.filter(l => {
+    if (!l.text) return true;
+    const key = `${Math.round(l.x)}:${Math.round(l.y)}:${l.text}`;
+    if (seenPlaced.has(key)) return false;
+    seenPlaced.add(key); return true;
+  });
   return { placed, overflow, overflowLines, reflowLines: overflowLines,
     fontSize: size, minFontSize: print.minFontSize, columns, columnWidth,
     margin, marginLeft, marginRight, innerMargin: margins.inner, outerMargin: margins.outer,
@@ -1805,7 +1853,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
             curBox = { colX, x: l.x, yTop: l.y, yBottom: l.y + l.size, w: l.width || layout.columnWidth };
             boxGroups.push(curBox);
           }
-        } else curBox = null;
+        } else if (l.text) curBox = null; // respiro em branco não parte a caixa
       }
       for (const bg of boxGroups) {
         try {
@@ -2096,18 +2144,20 @@ export function normalizeRgb(c, rgbFn) {
   return rgbFn(ch(c[0]), ch(c[1]), ch(c[2]));
 }
 export function needsUnicodeRun(text = '') {
-  return /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]/.test(String(text || ''));
+  // ●○◆■□▲▼ têm equivalente tipográfico WinAnsi (safeText): não
+  // dependem da fonte Unicode baixar p/ não virar '?' (campo 2D20).
+  return /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u25CF\u25CB\u25C6\u25A0\u25A1\u25B2\u25BC\u2192\u00D7]/.test(String(text || ''));
 }
 // Tofu: caractere que a fonte padrão não desenha viraria '?' no papel.
 // Lista os distintos p/ o preflight avisar (a fonte Unicode Noto cobre
 // guarani/tupi/sumério; sem ela carregada, é aqui que aparece).
 export function tofuChars(text = '') {
   return [...new Set([...String(text).normalize('NFC')]
-    .filter(ch => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]/.test(ch)))];
+    .filter(ch => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u25CF\u25CB\u25C6\u25A0\u25A1\u25B2\u25BC\u2192]/.test(ch)))];
 }
 // Helvetica padrão é WinAnsi: troca o que ela não desenha em vez de quebrar.
 export function safeText(text = '') {
   return String(text).normalize('NFC')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '-').replace(/–/g, '-')
-    .replace(/•/g, '·').replace(/…/g, '...').replace(/[^\n\x20-\x7E\xA0-\xFF]/g, '?');
+    .replace(/[•●◆■]/g, '·').replace(/[○□]/g, 'o').replace(/[▲]/g, '^').replace(/[▼]/g, 'v').replace(/→/g, '->').replace(/…/g, '...').replace(/[^\n\x20-\x7E\xA0-\xFF]/g, '?');
 }

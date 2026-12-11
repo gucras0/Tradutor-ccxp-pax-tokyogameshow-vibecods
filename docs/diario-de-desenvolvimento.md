@@ -1,3 +1,12 @@
+## 11/12/2026 — Sidebar 2D20 p.5-6: caixa única, sem marcador/cabeçalho colado (1.1.172)
+
+- Problema (campo, foto p.5-6/22): sidebar cada linha caixa separada, `[Begin Sidebar]` impresso, texto largura cheia, sobreposição p.6, `?` no lugar de símbolo, cabeçalho colado.
+- Auditoria fato×hipótese: original conferido é 1 coluna — largura cheia é o original, não defeito. Defeitos reais: regex de caixa não cobria `[Begin/End Sidebar]`; cada linha `>` era bloco box próprio (respiro+borda por linha) e agrupamento de borda resetava no respiro; extração incluía cabeçalho/rodapé no corpo; ● sem equivalente WinAnsi virava `?` sem fonte Unicode. Sobreposição: causa não provada na foto (pode ser UI do visualizador); guarda anti-duplicata idêntica entrou, campo decide.
+- Alternativas descartadas: forçar 2 colunas (original é 1), apagar sidebar, marcador impresso no PDF limpo.
+- Implementação: `assets/layout.js` — marcadores sidebar com/sem preposição, fusão de linhas `>`, mobília fora em `itemsToText`, cabeçalho colado com data fora do 1º parágrafo, glifos ●○◆■▲▼→ com equivalente, dedupe de linha na mesma posição.
+- Testes: `tests/sidebar-2d20-11172.test.mjs`; CI local inteiro. Tickets antes: #63 no topo, todos do Gustavo.
+- Limites: Android não validado sem campo. Passo simples: abrir, ver v1.1.172, baixar de novo e conferir p.5-6.
+
 ## Extra NASA Software Engineering Standards colado pelo Gustavo — mapping prático no input Grok (11/12/2026 01:09, só docs, sem bump)
 
 Gustavo colou extra sobre NASA Software Engineering Standards (NPR 7150.2D, NASA-STD-8739.8B, HDBK-2203/SWEHB, NPD/NPR relacionados, classificação/traceability/IV&V/records/measurement/reuse OSS não isento, acesso público NODIS/swehb/standards/code.nasa.gov, não obrigatório p/ projeto externo), com pergunta no fim: deeper dive por capítulo/comparação ISO 12207/DO-178C ou mapping telemetry/degraded/checkpoint. **Resposta registrada: sim ao mapping prático** dessas práticas públicas p/ o Tradutor, sem burocracia de missão — o que adotar leve, o que não adotar, fonte nome/ano, inferência marcada. Incluído no input p/ Grok (`input-grok-pdf-limpo-recusa-11162.md` + ZIP, atualizado).
