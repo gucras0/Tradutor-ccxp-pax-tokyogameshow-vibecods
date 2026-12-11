@@ -446,6 +446,28 @@ export function partPageMarkers(text = '') {
   return [...String(text || '').matchAll(/<!-- página (\d+) -->/g)]
     .map(m => Number(m[1])).filter(n => n > 0);
 }
+// Parte 6 (Hayaku): checagem de ordem e contagem antes de liberar
+// tradução/download. Página perdida, duplicada ou fora de ordem
+// reprova na hora (binário). Sem marcadores não inventa prova:
+// inconclusivo, nunca "ok" fingido.
+export function conferirOrdemPaginas({ total = 0, marcadores = [] } = {}) {
+  const t = Math.max(0, Math.round(+total || 0));
+  const ms = (marcadores || []).map(Number).filter(n => Number.isFinite(n) && n > 0);
+  if (!t || !ms.length)
+    return { ok: false, inconclusivo: true, total: t, faltando: [], duplicadas: [], foraDeOrdem: false };
+  const cont = new Map();
+  for (const m of ms) cont.set(m, (cont.get(m) || 0) + 1);
+  const faltando = [], duplicadas = [];
+  for (let i = 1; i <= t; i++) {
+    if (!cont.has(i)) faltando.push(i);
+    else if (cont.get(i) > 1) duplicadas.push(i);
+  }
+  const foraDoTotal = ms.filter(m => m > t);
+  let foraDeOrdem = false;
+  for (let i = 1; i < ms.length; i++) if (ms[i] < ms[i - 1]) foraDeOrdem = true;
+  const ok = !faltando.length && !duplicadas.length && !foraDoTotal.length && !foraDeOrdem;
+  return { ok, inconclusivo: false, total: t, faltando, duplicadas, foraDoTotal, foraDeOrdem };
+}
 const slotRange = (part = {}) => {
   // Sem faixa guardada, o marcador absoluto é a identidade da parte.
   const start = Math.max(1, part.start ||

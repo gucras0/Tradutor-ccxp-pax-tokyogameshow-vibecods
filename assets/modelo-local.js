@@ -190,7 +190,7 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
     if (worker) return worker;
     if (typeof WorkerImpl !== 'function')
       throw new Error('este navegador não tem Web Worker — a modelo local não roda aqui; nenhuma API externa foi chamada');
-    const w = new WorkerImpl(workerUrl || new URL('./modelo-local-worker.js?v=1.1.189', import.meta.url),
+    const w = new WorkerImpl(workerUrl || new URL('./modelo-local-worker.js?v=1.1.191', import.meta.url),
       { type: 'module' });
     worker = w;
     w.onmessage = (e) => {

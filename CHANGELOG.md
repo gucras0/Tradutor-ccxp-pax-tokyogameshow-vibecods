@@ -1,3 +1,13 @@
+## 1.1.191 — 11/12/2026
+
+- Partes 5-8 (Hayaku): checagem de ordem e contagem de páginas (`conferirOrdemPaginas`) antes de baixar — página perdida, duplicada ou fora de ordem reprova na hora na caixa "Prova da ordem"; sem marcadores é inconclusivo, nunca "ok" fingido. Denominador explícito no ledger opt-in (tarefa iniciou/completou/abandonou/recusou, enum fechado). NOTICE.md com licenças e limite honesto (pesos/CDN sem hash fixado, exceto motor WebLLM); WebLLM corrigido 0.2.79→0.2.89 no THIRD-PARTY. Teste `partes5-8-11191` vermelho antes/verde depois. Android/moto g15 não validado sem campo.
+- EN: page order/count check before download (missing/duplicated/out-of-order fails), explicit task denominator, NOTICE.md with honest hash limits. Android unproven.
+
+## 1.1.190 — 11/12/2026
+
+- Saver: `request()` rejeita quando a gravação falha (antes resolvia e quem aguardava marcava parte confirmada sem gravar). "Guardei" só sai depois da gravação provada; falha nomeia `checkpoint-falhou`, parte fica incerta, Parar avisa sem prometer "nada se perde". Teste `saver-request-falha-11190` vermelho→verde. Android/moto g15 não validado sem campo.
+- EN: saver `request()` now rejects on write failure; a part is only confirmed after a proven write. Android unproven.
+
 ## 1.1.189 — 11/12/2026
 
 - Envelope protocol_id/schema_version/consent_version (campo-v1/1/1) no ledger local e na saneação do Worker: agregado sem as três versões é recusado, legado migra preservando contadores, exportar sem versões recusa. Teste `protocolo-versoes-11189`. Android/moto g15 não validado sem campo.

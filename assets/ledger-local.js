@@ -1,4 +1,4 @@
-// Ledger local opt-in (1.1.189): contadores fechados no aparelho,
+// Ledger local opt-in (1.1.190): contadores fechados no aparelho,
 // para decidir com dado mínimo sem vigiar ninguém. Allowlist dura:
 // tipo e resultado são enums; qualquer outro campo (conteúdo, chave,
 // nome, conversa, livro, IP, fingerprint, id) é descartado na porta.
@@ -14,8 +14,8 @@ export const LEDGER_KEY='tradutor-ledger-local';
 export const LEDGER_PROTOCOL_ID='campo-v1';
 export const LEDGER_SCHEMA_VERSION=1;
 export const LEDGER_CONSENT_VERSION=1;
-export const LEDGER_TIPOS=['intent','outcome','pending','checkpoint'];
-export const LEDGER_RESULTADOS=['ok','erro','429','abortada','pendente','confirmado'];
+export const LEDGER_TIPOS=['intent','outcome','pending','checkpoint','tarefa'];
+export const LEDGER_RESULTADOS=['ok','erro','429','abortada','pendente','confirmado','iniciou','completou','abandonou','recusou'];
 export function ledgerPrivacidadeBloqueia(nav=globalThis.navigator){
   return nav?.doNotTrack==='1'||nav?.doNotTrack==='yes'||nav?.globalPrivacyControl===true;
 }
@@ -31,6 +31,8 @@ export function ledgerEvento(ev={}){
   if(!LEDGER_TIPOS.includes(ev.tipo))return null;
   if(!semVersoes(ev)&&!versoesOk(ev))return null;
   const out={tipo:ev.tipo,protocol_id:LEDGER_PROTOCOL_ID,schema_version:LEDGER_SCHEMA_VERSION,consent_version:LEDGER_CONSENT_VERSION};
+  // Denominador (parte 7): tarefa sem resultado válido polui a conta — recusa.
+  if(ev.tipo==='tarefa'&&!['iniciou','completou','abandonou','recusou'].includes(ev.resultado))return null;
   if(LEDGER_RESULTADOS.includes(ev.resultado))out.resultado=ev.resultado;
   return out;
 }

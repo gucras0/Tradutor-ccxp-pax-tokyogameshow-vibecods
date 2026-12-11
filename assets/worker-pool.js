@@ -8,7 +8,7 @@ export function androidWorkerCap(userAgent = globalThis.navigator?.userAgent || 
 }
 
 export function createWorkerPool({ maxWorkers = androidWorkerCap(),
-  workerUrl = new URL('./cpu-worker.js?v=1.1.189', import.meta.url),
+  workerUrl = new URL('./cpu-worker.js?v=1.1.191', import.meta.url),
   makeWorker = null } = {}) {
   const cap = Math.max(1, Math.floor(Number(maxWorkers) || 1));
   const WorkerCtor = typeof Worker !== 'undefined' ? Worker : null;
