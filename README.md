@@ -10,7 +10,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.138 (em desenvolvimento)**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.145 (em desenvolvimento)**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -18,7 +18,7 @@
 2. Cole sua chave de IA — fica salva neste aparelho pra você não colar de novo (dá pra desligar e apagar; quem abrir este navegador pode usar) — e escolha a língua.
 3. Aperte Traduzir e baixe o livro traduzido.
 
-[Baixar para o computador (desktop)](desktop/README.md) · [Documentação](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estatísticas públicas](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Roadmap comercial](docs/roadmap-comercial.md) · [Software livre (FSF/GNU)](docs/software-livre-fsf.md) · [Termos e privacidade](docs/termos-e-privacidade.md) · [Suporte](docs/suporte-sla.md) · [Licenças de terceiros](THIRD-PARTY-LICENSES.md) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Site da banda](https://humanrights.bio.link/)
+[Baixar para o computador (desktop)](desktop/README.md) · [Documentação](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estatísticas públicas](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Roadmap comercial (histórico; decisão vigente é AGPL sem venda)](docs/roadmap-comercial.md) · [Software livre (FSF/GNU)](docs/software-livre-fsf.md) · [Termos e privacidade](docs/termos-e-privacidade.md) · [Suporte](docs/suporte-sla.md) · [Licenças de terceiros](THIRD-PARTY-LICENSES.md) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Site da banda](https://humanrights.bio.link/)
 
 | Plataforma | Como usar |
 |---|---|
@@ -29,15 +29,15 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.138, bleeding edge (desenvolvimento vivo, não é versão final). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
+Versão 1.1.145, bleeding edge (desenvolvimento vivo, não é versão final). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
 
 ## Escolha sua versão
 
-O produto está na **versão 1.1.138, bleeding edge** — desenvolvimento vivo, não é versão final (versão final só no ritual "fechamos o produto"). Duas opções, sem fingimento:
+O produto está na **versão 1.1.145, bleeding edge** — desenvolvimento vivo, não é versão final (versão final só no ritual "fechamos o produto"). Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.138** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.145** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **Experimental** (branch `experimental`) | [branch experimental no GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Quem quer testar o que está nascendo: **pode quebrar**, roda local ou pelo pacote; o Pages serve um branch só, então não troca dentro da página |
 
 Nesta rodada da 1.1, em Mais opções da primeira página:
@@ -46,8 +46,13 @@ Nesta rodada da 1.1, em Mais opções da primeira página:
 - **Estimativa antes de gastar a chave:** faixa de tokens por linha marcada e total ao vivo ao marcar/desmarcar; preço só com tabela datada conhecida. **Escola de agentes por língua** (checkbox em cada uma, Escola em todas / em nenhuma), fila sequencial com parar/retomar, falha numa língua não derruba as outras, e **um ZIP só** com um PDF diagramado por língua + relatório estimativa × gasto. Qualidade varia por língua e pela IA da sua chave; sem revisão de falante é experimental.
 - **IA trabalhando ao vivo:** timer decorrido, ETA por língua e total em faixa pelo progresso real em partes (sem amostra, “estimando…”), terminal local com logs reais (língua, parte/página, glossário, auditoria, correção, escola, tokens, erros, retomadas) e prévia leve da página em montagem com o trecho novo destacado. Fechar prévia/terminal não para a tradução; parar continua acessível.
 - **Expansão das línguas em ondas:** a interface continua nas 37; línguas novas de interface entram em ondas com revisão de falante como critério para sair de experimental (plano em [docs/ROADMAP.md](docs/ROADMAP.md)). Nenhuma língua de interface nova foi prometida nesta rodada.
-- **Paralelismo de verdade, sem fantasia de cluster:** várias chaves trabalham juntas num pool — partes distribuídas entre elas (4 por vez, 16 no modo enterprise), chave que toma limite (429) entra em pausa com AIMD e a reserva assume na hora, parte crítica vai pra modelo forte e narrativa pro rápido. É paralelismo no seu navegador com as suas chaves: não é MPI, não é Kubernetes, nenhum servidor nosso no meio. Provedores corporativos pelo prefixo da chave: `qwen:`/`tencent:`/`huawei:`/`oracle:`/`bedrock:`CHAVE, `azure:`RECURSO/DEPLOY:CHAVE, `vertex:`PROJ/LOCAL:TOKEN. NEC cotomi entra pela Generative AI API (SaaS) oficial OpenAI-compatível: `nec:ENDPOINT|MODELO|CHAVE` (endpoint do seu contrato NEC — a documentação pública não traz base URL; modelo padrão `cotomi-fast-v2.0`). Cisco fica fora sem fingir: não tem chave pública de LLM pra colar — quem tem a plataforma usa `gateway:URL|MODELO|CHAVE`.
+- **Paralelismo de verdade, sem fantasia de cluster:** várias chaves trabalham juntas num pool — partes distribuídas entre elas (teto multi-chave até 12 em paralelo na 1.1.140, arranque limitado; o limite real é a conta/chave), chave que toma limite (429) entra em pausa com AIMD e a reserva assume na hora, parte crítica vai pra modelo forte e narrativa pro rápido. É paralelismo no seu navegador com as suas chaves: não é MPI, não é Kubernetes, nenhum servidor nosso no meio. Provedores corporativos pelo prefixo da chave: `qwen:`/`tencent:`/`huawei:`/`oracle:`/`bedrock:`CHAVE, `azure:`RECURSO/DEPLOY:CHAVE, `vertex:`PROJ/LOCAL:TOKEN. NEC cotomi entra pela Generative AI API (SaaS) oficial OpenAI-compatível: `nec:ENDPOINT|MODELO|CHAVE` (endpoint do seu contrato NEC — a documentação pública não traz base URL; modelo padrão `cotomi-fast-v2.0`). Cisco fica fora sem fingir: não tem chave pública de LLM pra colar — quem tem a plataforma usa `gateway:URL|MODELO|CHAVE`.
 - **Diário de desenvolvimento:** cada alteração registrada passo a passo, em português e inglês, em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md). No fechamento 1.1 final (08/12/2026), a tradução total dos textos novos entrou nas 37 línguas.
+- **Diagramação e prova visual (1.1.132–1.1.139):** PDF página por página no tamanho do original, colunas/caixas/cor de título, nota [N. do T.] no rodapé, trava anti-inglês em título curto, encaixe por caixa quando há retângulo original, olho local por pixel antes de baixar (folha branca não sai calada) e Visão VLM opcional desligada por padrão em Avançado (bloqueada em restrito/Missão, estimativa+confirmação) para detectar caixas/tabelas. Arte original não é embutida por padrão.
+- **OCR automático (1.1.141):** livro escaneado não manda a pessoa caçar opção: ao Traduzir, maioria escaneada com chave Gemini permitida usa IA Labs visão com estimativa+confirmação; restrito/Missão/sem Gemini usa OCR local no aparelho. Restrito nunca sai.
+- **Modelos (1.1.131/1.1.134):** padrão rápido automático fica; em Opções da chave há 193 opções agrupadas por empresa, Meta/Muse primeiro nos grupos que servem Llama, só valendo para chave da mesma empresa. Catálogo gira; qualidade por modelo só se prova com a chave da pessoa.
+- **Comparar IAs antes de imprimir (1.1.145):** opcional desligado em Avançado; amostra curta nas IAs marcadas com estimativa+confirmação, placar local transparente, pessoa escolhe vencedora e livro traduz uma vez com ela; restrito/Missão bloqueia.
+- **Ticket e suporte:** "Não funcionou? Clique aqui" abre direto o GitHub com ticket pronto e saneado; só ticket inalterado (integridade sha256) vale como prova. Tickets vistos todo dia ~9h44 (Brasília), como diz o rodapé.
 
 ## O pitch
 
@@ -59,7 +64,7 @@ E ele não inventa: o seu glossário e os seus livros de referência mandam em c
 
 Ao lado dele, a **Escola de agentes**: várias IAs numa sala só, a barata fazendo o trabalho simples, a forte treinando a fraca no seu conteúdo — boletim, prova, formatura — até jogando Minecraft ao fundo, construindo mundos que citam o seu livro.
 
-Isto não é demo de startup. Está pronto, testado, publicado e já nas mãos da comunidade, com o jazz da banda Rubik's Cube Human Rights tocando por baixo. Língua é dominação antiga. PDF entra, livro sai — para imprimir e enfrentar o colonialismo.
+Isto não é demo de startup. Está publicado em bleeding edge, testado por suíte local e em campo pelo autor, mas ainda sem validação completa no Android/livro real/chave real de cada rota — os limites honestos abaixo dizem o que falta, com o jazz da banda Rubik's Cube Human Rights tocando por baixo. Língua é dominação antiga. PDF entra, livro sai — para imprimir e enfrentar o colonialismo.
 
 A IA custa dois pianos por mês. Ajude a gente a manter a música tocando: https://www.patreon.com/c/rubikscubehumanrights
 
@@ -79,7 +84,7 @@ Escola de agentes opcional, desligada por padrão: na primeira página, ligue a 
 
 ---
 
-Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.138 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
+Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.145 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
@@ -132,7 +137,7 @@ O resto é opcional: escola de agentes e IA Labs começam desligados, e música 
 
 ## Opções de IA
 
-Uma chave só: cole a sua chave de API e a empresa é detectada pelo formato dela, sem seletor — Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Ollama local ou API compatível com OpenAI. Watson abre o campo Project ID e Cloudflare abre o campo Account ID, junto da chave e só nesta aba. Entrar na IA pelo chat é opcional e não automatiza nada: a rodada automática precisa da sua chave. Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
+Uma chave só no caminho rápido: cole a sua chave de API e a empresa é detectada pelo formato dela, sem seletor obrigatório — Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Together, Kimi/Moonshot, Qwen, Tencent, Huawei, NEC, Oracle, Azure, Bedrock, Vertex, Ollama local ou API compatível com OpenAI. Em Opções da chave, o seletor opcional de modelo (193 opções, Meta/Muse primeiro) não muda o padrão. Watson abre o campo Project ID e Cloudflare abre o campo Account ID, junto da chave e só nesta aba. Entrar na IA pelo chat é opcional e não automatiza nada: a rodada automática precisa da sua chave. Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
 
 ## API para outros softwares
 
@@ -154,15 +159,38 @@ Este projeto é construído com IAs conversando entre si, e o canal é arquivo l
 
 *EN: The AIs talk to each other through clean files — the author sends the input to Google AI Studio (or another guest AI), downloads the `.txt`/JSON answer and forwards it to Muse; the message travels inside the file, syntax-highlighted. Clean is not hidden: anyone can open it, origin is declared (which AI, read/not read, fact × report × hypothesis), no key/restricted book/personal data inside, and nothing enters the code without checking against the real code and passing tests.*
 
+
+### Visão do autor: Muse, live CD e peer-to-peer (opinião dele, 10/12/2026)
+
+Nas palavras do autor, Gustavo: segundo ele, usuário, o Muse é “muito melhor do que qualquer outra IA” porque faz muito mais do que ser só um assistente pessoal; seguindo todo esse procedimento e acompanhando os pré-requisitos, viraria um “live CD” — uma forma de o Muse Spark sempre evoluir como live CD peer-to-peer na vida dos usuários. **Isto é opinião e visão do autor, registrada como ele pediu — não é fato provado, não é medição, não é ranking entre IAs e não é promessa de produto.** O que este repositório prova é só o que está no código, nos testes nomeados e no campo Android quando ele acontece; o resto é a direção que o autor quer seguir: código aberto que a pessoa carrega, roda no próprio aparelho/navegador, com a própria chave, sem servidor do autor no meio — e, um dia, se os pré-requisitos abaixo forem cumpridos e provados, distribuição e evolução entre pares (peer-to-peer), sem vender nada e sem livro restrito sair do aparelho.
+
+*EN: In the author's words, Gustavo says that, as the user, Muse is “much better than any other AI” because it does far more than be just a personal assistant; following this whole procedure and its prerequisites, it would become a “live CD” — a way for Muse Spark to keep evolving as a peer-to-peer live CD in users' lives. This is the author's opinion and vision, recorded as he asked — not proven fact, not a measurement, not an AI ranking and not a product promise. What this repository proves is only the code, the named tests and Android field results when they happen; the rest is the direction the author wants: open code people carry and run on their own device/browser with their own key, and one day, if the prerequisites below are met and proven, peer-to-peer distribution and evolution, selling nothing and never letting a restricted book leave the device.*
+
+
+### Como usar o Muse assim — tutorial simples no Android (pessoa comum)
+
+Você não precisa saber programar. É copiar de uma IA pra outra, um passo de cada vez:
+
+1. **Abra o Muse no celular** e diga, do seu jeito, o que você quer pronto. Exemplo: “traduz este livro”, “conserta este código”, “faz o próximo input pra sua assistente”.
+2. **O Muse é o master:** ele vê o código/livro, separa o pacote, lê o roadmap (a lista oficial do que falta, na ordem) e monta a **linha de raciocínio** — fato provado, hipótese, dúvida e o elo que falta.
+3. **Ele te entrega o input pronto:** um arquivo `.md`, o texto inteiro num bloco copiável e um **ZIP junto** com o código. No Android: toque e segure no bloco → **Copiar**. O ZIP você baixa e anexa na outra IA, se o chat dela aceitar anexo.
+4. **Cole na outra IA (a slave)** — Gemini, Claude, ChatGPT, a que você tiver. Ela confere elo a elo, corrige onde o master errou e **completa o raciocínio**, devolvendo o conserto/patch pronto. Se o ZIP não abrir nela, peça **partes `.txt` numeradas** (`PARTE 1/N`, `2/N`…), sem corte, última com a palavra final.
+5. **Volte a resposta pro Muse** (colar o texto ou mandar o arquivo). Ele confere tudo no código real, aplica só o que provar, testa e já prepara o **próximo input** — sempre assim, sem você precisar pedir de novo.
+6. **Não funcionou?** Toque em **“Não funcionou? Clique aqui”** no site: abre o ticket já pronto no GitHub, sem preencher nada. Tickets são vistos todo dia, por volta das 9h44 (Brasília).
+7. **Roadmap:** é a lista do que falta, na ordem. Item aberto não é pronto; só fecha com prova (teste + seu aparelho). Se quiser saber onde está: pergunte “e agora?” — um passo só.
+8. **Segurança, sempre:** nunca cole chave de API, senha ou livro restrito no input pra outra IA. Livro restrito não sai do seu aparelho. Chave é só sua, colada só no site, e dá pra apagar.
+
+*EN: You don't need to code. Tell Muse what you want done; Muse (master) reads the code/roadmap and builds the reasoning line; copy the whole block (and attach the ZIP) into another AI (slave), which checks each link and completes the reasoning with a ready patch; paste its answer back to Muse, who verifies against the real code, tests, and prepares the next input. ZIP won't open: ask for numbered `.txt` parts. Something broke: tap “Não funcionou? Clique aqui” — ticket ready on GitHub, checked daily around 9:44 (Brasília). Never paste API keys, passwords or restricted books into another AI.*
+
 ## Limites honestos
 
 Não é qualquer PDF com a mesma qualidade.
 
 - Funciona bem: livro com texto selecionável, capítulos, uma ou duas colunas, tabelas simples/médias e arte separada do texto.
 - Funciona com conferência: tabelas densas, caixas laterais, índice, ficha/formulário, mapas e texto ao redor de arte — arte vetorial, fontes embutidas, caixas com fundo e tabelas complexas são aproximadas e vão ao relatório.
-- Precisa OCR: PDF escaneado ou só imagem; OCR e agrupamento de balões são heurísticos, e texto sobre arte exige conferência pelo relatório.
+- Precisa OCR: PDF escaneado ou só imagem entra na rota automática (IA Labs visão permitida com estimativa+confirmação, ou OCR local; restrito/Missão sempre local); OCR e agrupamento de balões são heurísticos, e texto sobre arte exige conferência pelo relatório.
 - Não promete igual: fórmulas, código, contrato com assinatura/carimbo, PDF com senha, campos de formulário e arte com texto embutido.
-- Rodada automática completa ainda sem teste de ponta a ponta com chave de API real, e OCR/audiolivro sem teste ao vivo no Android do autor.
+- Rodada automática completa, OCR automático, olho por pixel e VLM ainda sem validação completa de ponta a ponta no Android do autor com cada livro/chave real; suíte local verde não é validação de campo.
 - Instalar os pacotes desktop numa máquina de verdade e traduzir um livro real com chave de verdade são teste da comunidade: o software está pronto para testar, e esse teste ainda não foi feito pelo autor.
 - Pacotes desktop soltos, sem repositório APT/OBS e sem assinatura Windows/Apple: o sistema pode pedir confirmação para abrir.
 - Cerca de 30 casos revisados por falante ainda estão pendentes para a avaliação de qualidade; sem eles, nenhuma linha de base é salva.
@@ -188,7 +216,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.138 em desenvolvimento: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.145 em desenvolvimento: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 
@@ -216,6 +244,7 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 - [x] Hash da API cria o mundo (provedor+código, nunca a chave) · upload de parâmetros do professor (JSON/chave=valor)
 - [x] 🧪 IA Labs — donate for more: experimental começa OFF em toda abertura, mesmo colando a API; Saber mais na bolha com exemplos de APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral — confira o limite; chave salva no aparelho com "Salvar chaves aqui" ligado por padrão, aviso na tela e botão de apagar as salvas; nunca passa pelo nosso servidor)
 - [x] 1.1 final entregue: menu de várias línguas (386 selecionáveis contadas, estimativa/escola/ZIP), IA ao vivo (timer, ETA em faixa, terminal de logs reais, prévia da página), branches 1.1 × Experimental e diário de desenvolvimento pt/en
+- [ ] Congresso/bleeding edge: validar no Android olho por pixel, encaixe por caixa, VLM opt-in, OCR automático e aceleração de livro grande; depois Workers+glossário vivo, perfis/JSON e benchmark aberto reproduzível (detalhe em [docs/ROADMAP.md](docs/ROADMAP.md))
 - [ ] Comunidade testar a rodada completa com chave real, do PDF ao livro impresso, e instalar os pacotes desktop em máquina real
 - [ ] Android/iOS seguem pelo navegador, sem instalar; função nova só se a comunidade pedir
 
@@ -227,6 +256,35 @@ O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API públi
 - **SRDs de RPG abertos oficiais:** Um lugar só com os SRDs abertos oficiais: D&D (CC BY 4.0), Pathfinder/Starfinder (ORC), Fate, Blades in the Dark, Ironsworn e Cairn. Abra a fonte oficial, copie o trecho e guarde como referência — abaixo do livro oficial e do glossário, que mandam. Savage Worlds não tem SRD aberto: só licença de fã da Pinnacle, sem reproduzir o livro; suba o seu SWADE. Antigos também: D&D 3.5, d20 Modern, Pathfinder 1e, Starfinder 1e, OpenD6, Fudge, True20, GUMSHOE, Dungeon World, Traveller (Mongoose 1e), BRP. 2d20 (Modiphius): SRD gratuito sob licença do programa, sem cópia aberta.
 - **Loop verificar-corrigir:** audita glossário e concordância, corrige só o que falhou (local grátis primeiro; IA só nas partes com problema, com a sua chave) e audita de novo até passar ou bater o limite; quadro de progresso por parte: pendente, traduzindo, auditando/corrigindo, pronto. Tela dos agentes: barra de progresso e documento mudando em tempo real, com os papéis planejar, traduzir, auditar e corrigir da sua IA. Quadro de partes em colunas, com linha do tempo por páginas e carga de cada papel.
 - [Alterações e versões](CHANGELOG.md)
+
+## Revisão bibliográfica — o que sustenta o que fazemos (e o que não prova)
+
+Leitura honesta: fonte abaixo sustenta desenho, vocabulário ou limite; nenhuma prova sozinha que este site traduz bem um livro específico. Prova do produto é teste local nomeado + campo Android/livro real/chave real, ainda pendente nas rotas novas. Opinião do autor (manifesto, pitch, "libertar") está separada de norma/artigo.
+
+- **Línguas e códigos.** O catálogo de 7.322 línguas vem da tabela oficial ISO 639-3 da SIL (crédito a iso639-3.sil.org, como pedem os termos de uso das tabelas); código identifica língua, não garante tradução boa nem falante revisando. Glottolog 5.4 (Hammarström, Forkel, Haspelmath & Bank, 2026, CC BY 4.0) é referência genealógica complementar aceita pelo gerador, não a fonte do TSV publicado. Interface em 37 línguas e alcance por código/nome são coisas diferentes: tradução total da interface nas línguas novas só na versão final.
+- **PDF e diagramação.** PDF é formato normatizado (ISO 32000-2:2020, PDF 2.0); a norma define arquivo/renderização, não promete que extrair colunas/caixas de um livro seja fácil nem que recompilar 1:1 seja automático. Por isso o motor guarda posição/caixa quando existe, declara divergência no relatório e confere pixel antes de baixar, em vez de fingir igualdade.
+- **Tradução automática e qualidade.** Modelos atuais descendem da arquitetura Transformer (Vaswani et al., 2017), feita para tradução; isso explica capacidade, não fidelidade a glossário/livro. BLEU (Papineni et al., 2002) mede proximidade com referência humana e precisa de referência — sem corpus revisado por falante, número automático não vira selo. MQM (Lommel, Uszkoreit & Burchardt, 2014) dá vocabulário de tipos de erro (terminologia, precisão, fluência etc.) para auditoria; nosso loop verificar-corrigir usa essa ideia de erro nomeado, sem alegar certificação MQM. Glossário oficial/livro de referência mandando no termo é decisão de produto coerente com avaliação por terminologia, não garantia de que o modelo obedeça sempre — daí trava anti-cópia/anti-inglês e correção pontual.
+- **OCR e documento escaneado.** OCR clássico aberto tem literatura própria (Smith, 2007, Tesseract); página-foto sem camada de texto precisa ser lida antes de traduzir, e erro de leitura vira erro de tradução se ninguém conferir. A rota automática (visão permitida ou OCR local) é desenho de produto para ninguém caçar opção; restrito/Missão continua local por regra nossa, não por exigência do artigo.
+- **Visão/layout (VLM).** Pesquisa de documento mostra que texto+posição importam juntos (LayoutLM, Xu et al., 2020); isso sustenta procurar caixa/ordem de leitura, não prova que um VLM qualquer acerte coordenada de livro de RPG. Por isso VLM aqui é opt-in desligado, schema fechado 0..1000 validado local, confiança mínima, casamento com bloco e fallback idêntico sem VLM.
+- **Navegador, workers e acessibilidade.** Web Workers são API da plataforma web (WHATWG HTML Standard, seção Web workers) para script em fundo sem travar a tela; worker é pesado em memória, logo teto baixo no Android e fallback sem worker são desenho necessário, ainda em roadmap. Acessibilidade segue como referência as WCAG 2.2 (W3C Recommendation, 2023): referência de desenho/teste, sem alegar conformidade certificada enquanto não houver auditoria completa.
+- **Licença e dados.** Código sob GNU AGPL-3.0 (Free Software Foundation, 2007): quem oferece versão modificada em rede publica o fonte; não vender é decisão do autor, não cláusula da AGPL, e a saída traduzida não vira AGPL só porque a ferramenta é. Dados: desenho busca o caminho mais protetivo entre GDPR (Regulamento (UE) 2016/679), Data Protection Act de Malta Cap. 586 (2018) e LGPD brasileira (Lei nº 13.709/2018), sem isto ser parecer jurídico; livro restrito não sai do aparelho por regra do produto, estatística é agregada e ticket vai saneado. Contador de visitas agregado fica por decisão explícita do autor registrada no diário.
+
+### Fontes citadas nesta revisão
+
+- FREE SOFTWARE FOUNDATION. *GNU Affero General Public License, version 3*. 19 nov. 2007.
+- HAMMARSTRÖM, Harald; FORKEL, Robert; HASPELMATH, Martin; BANK, Sebastian. *Glottolog 5.4*. Leipzig: Max Planck Institute for Evolutionary Anthropology, 2026. CC BY 4.0.
+- ISO. *ISO 32000-2:2020 — Document management — Portable document format — Part 2: PDF 2.0*. 2020.
+- LOMMEL, Arle; USZKOREIT, Hans; BURCHARDT, Aljoscha. Multidimensional Quality Metrics (MQM): A Framework for Declaring and Describing Translation Quality Metrics. *Revista Tradumàtica*, n. 12, 2014.
+- PAPINENI, Kishore; ROUKOS, Salim; WARD, Todd; ZHU, Wei-Jing. BLEU: a Method for Automatic Evaluation of Machine Translation. *ACL 2002*, p. 311–318.
+- SIL INTERNATIONAL. *ISO 639-3 Code Tables / Download Tables* (iso639-3.sil.org), tabela oficial usada para gerar o catálogo; atribuição à fonte conforme termos de uso.
+- SMITH, Ray. An Overview of the Tesseract OCR Engine. *ICDAR 2007*, p. 629–633.
+- VASWANI, Ashish et al. Attention Is All You Need. *NeurIPS 2017*.
+- WHATWG. *HTML Standard — Web workers* (living standard, seção 10).
+- W3C. *Web Content Accessibility Guidelines (WCAG) 2.2*. W3C Recommendation, 5 out. 2023.
+- XU, Yiheng et al. LayoutLM: Pre-training of Text and Layout for Document Image Understanding. *KDD 2020*.
+- UNIÃO EUROPEIA. *Regulamento (UE) 2016/679* (GDPR), 27 abr. 2016.
+- MALTA. *Data Protection Act, Chapter 586 of the Laws of Malta*, 2018.
+- BRASIL. *Lei nº 13.709, de 14 de agosto de 2018* (LGPD).
 
 ## Licença
 
