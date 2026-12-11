@@ -7,10 +7,10 @@
 // Sem o TSV, vale o catálogo embutido de 386 (amostra honesta).
 import {
   WORLD_LANGUAGES, searchLanguages, freeLanguage, promptLanguageName, normalizeSearch
-} from './multilingue.js?v=1.1.191';
+} from './multilingue.js?v=1.1.192';
 import {
   isRtlLanguage, needsUnicodeRun, tofuChars, toVisualOrder
-} from './layout.js?v=1.1.191';
+} from './layout.js?v=1.1.192';
 
 export const MAX_ANDROID_CATALOG_BYTES = 512 * 1024; // 512 KB bruto (preguiçoso)
 
@@ -102,7 +102,7 @@ export function auditScriptSample(sample) {
 // Passo preguiçoso: só busca o TSV quando a pessoa marca
 // "Várias línguas" — abertura segue leve com as 386 embutidas.
 export async function loadIsoCatalog(fetchImpl = globalThis.fetch) {
-  const res = await fetchImpl('assets/data/iso639-3-mundo.tsv?v=1.1.191');
+  const res = await fetchImpl('assets/data/iso639-3-mundo.tsv?v=1.1.192');
   if (!res?.ok) throw new Error('catálogo ISO 639-3 não carregou');
   return parseIsoTsv(await res.text());
 }

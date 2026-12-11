@@ -6,11 +6,17 @@
 // chamada de API de empresa, zero fichinha. Erro é honesto e nunca
 // cai em silêncio pra API externa.
 //
-// Catálogo conferido em 11/12/2026 (WebLLM 0.2.89, model cards
-// oficiais): só Apache-2.0. Llama ficou fora (licença própria da
-// Meta, não Apache/MIT). Download = estimativa dos arquivos MLC
-// (pesos + tokenizer + biblioteca WebGPU); memória = VRAM estimada
-// do catálogo WebLLM. Padrão é o menor. Um modelo por vez.
+// Catálogo (pedido do Gustavo 11/12/2026: todas do mercado, por
+// ordem de peso): todas as famílias de chat do catálogo pré-pronto
+// do WebLLM 0.2.89, um build q4f16_1 por modelo (SmolLM2 135M só
+// tem q0f16; Llama 70B só q3f16), ordenadas pela memória estimada
+// ao rodar (vram_required_MB do catálogo oficial, arredondada).
+// Fora: embedding, visão (VLM) e modelo base sem chat. Licença é
+// a do modelo, não a do site: onde não é Apache/MIT, vai escrito
+// "ver cartão" e a pessoa confirma sabendo. Download dos 3
+// originais é o estimado de antes; o resto é estimativa grosseira
+// (~55% da memória, build q4), nunca medição. Padrão continua o
+// SmolLM2 360M (menor prático já testado no campo). Um por vez.
 export const WEBLLM_VERSAO = '0.2.89';
 // Supply chain (auditoria Google 11/12/2026): import() dinâmico não
 // tem SRI. O bundle /+esm do jsDelivr é gerado na hora e o próprio
@@ -65,20 +71,83 @@ export async function carregarMotorVerificado({
   }
 }
 export const MODELOS_LOCAIS = [
-  { id: 'smollm2-360m', porte: 'pequeno', nome: 'SmolLM2 360M',
-    modelId: 'SmolLM2-360M-Instruct-q4f16_1-MLC',
-    downloadMB: 210, memoriaMB: 376, licenca: 'Apache-2.0', contexto: 4096,
-    aparelho: 'o mais leve: celular talvez aguente (moto g15 ainda sem prova); qualidade fraca, confira tudo', qualidade: 'fraca' },
-  { id: 'qwen2.5-0.5b', porte: 'médio', nome: 'Qwen2.5 0.5B',
-    modelId: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC',
-    downloadMB: 270, memoriaMB: 945, licenca: 'Apache-2.0', contexto: 4096,
-    aparelho: 'médio: celular forte ou computador comum; no celular fraco pode fechar a aba', qualidade: 'fraca a média' },
-  { id: 'qwen2.5-1.5b', porte: 'grande', nome: 'Qwen2.5 1.5B',
-    modelId: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',
-    downloadMB: 880, memoriaMB: 1638, licenca: 'Apache-2.0', contexto: 4096,
-    aparelho: 'o mais pesado da lista: computador bom, daqueles de NASA da tia que fugiu da Iugoslávia (brincadeira); celular comum, melhor não', qualidade: 'média, ainda abaixo de IA grande' },
+  { id: 'smollm2-135m-instruct', porte: 'pequeno', nome: 'SmolLM2 135M', modelId: 'SmolLM2-135M-Instruct-q0f16-MLC', downloadMB: 198, memoriaMB: 360, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'smollm2-360m', porte: 'pequeno', nome: 'SmolLM2 360M', modelId: 'SmolLM2-360M-Instruct-q4f16_1-MLC', downloadMB: 210, memoriaMB: 376, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'lfm2.5-350m', porte: 'pequeno', nome: 'LFM2.5 350M', modelId: 'LFM2.5-350M-q4f16_1-MLC', downloadMB: 293, memoriaMB: 532, licenca: 'LFM Open License — ver cartão', contexto: 4096 },
+  { id: 'tinyllama-1.1b-chat-v0.4', porte: 'pequeno', nome: 'TinyLlama 1.1B Chat v0.4', modelId: 'TinyLlama-1.1B-Chat-v0.4-q4f16_1-MLC', downloadMB: 383, memoriaMB: 697, licenca: 'Apache-2.0', contexto: 2048 },
+  { id: 'tinyllama-1.1b-chat-v1.0', porte: 'pequeno', nome: 'TinyLlama 1.1B Chat v1.0', modelId: 'TinyLlama-1.1B-Chat-v1.0-q4f16_1-MLC', downloadMB: 383, memoriaMB: 697, licenca: 'Apache-2.0', contexto: 2048 },
+  { id: 'gemma3-1b-it', porte: 'pequeno', nome: 'Gemma 3 1B', modelId: 'gemma3-1b-it-q4f16_1-MLC', downloadMB: 391, memoriaMB: 711, licenca: 'Termos Gemma — ver cartão', contexto: 4096 },
+  { id: 'llama-3.2-1b-instruct', porte: 'pequeno', nome: 'Llama 3.2 1B', modelId: 'Llama-3.2-1B-Instruct-q4f16_1-MLC', downloadMB: 483, memoriaMB: 879, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
+  { id: 'qwen2-0.5b-instruct', porte: 'pequeno', nome: 'Qwen2 0.5B', modelId: 'Qwen2-0.5B-Instruct-q4f16_1-MLC', downloadMB: 520, memoriaMB: 945, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen2.5-0.5b', porte: 'pequeno', nome: 'Qwen2.5 0.5B', modelId: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', downloadMB: 270, memoriaMB: 945, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen2.5-coder-0.5b-instruct', porte: 'pequeno', nome: 'Qwen2.5-Coder 0.5B', modelId: 'Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC', downloadMB: 520, memoriaMB: 945, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'lfm2.5-1.2b-instruct', porte: 'médio', nome: 'LFM2.5 1.2B', modelId: 'LFM2.5-1.2B-Instruct-q4f16_1-MLC', downloadMB: 551, memoriaMB: 1001, licenca: 'LFM Open License — ver cartão', contexto: 4096 },
+  { id: 'qwen3-0.6b', porte: 'médio', nome: 'Qwen3 0.6B', modelId: 'Qwen3-0.6B-q4f16_1-MLC', downloadMB: 772, memoriaMB: 1403, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'gemma-2b-it', porte: 'médio', nome: 'Gemma 2B (antigo)', modelId: 'gemma-2b-it-q4f16_1-MLC', downloadMB: 812, memoriaMB: 1477, licenca: 'Termos Gemma — ver cartão', contexto: 4096 },
+  { id: 'minicpm5-2b', porte: 'médio', nome: 'MiniCPM5 2B', modelId: 'MiniCPM5-2B-q4f16_1-MLC', downloadMB: 872, memoriaMB: 1586, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'qwen3.5-0.8b', porte: 'médio', nome: 'Qwen3.5 0.8B', modelId: 'Qwen3.5-0.8B-q4f16_1-MLC', downloadMB: 896, memoriaMB: 1629, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'qwen2-1.5b-instruct', porte: 'médio', nome: 'Qwen2 1.5B', modelId: 'Qwen2-1.5B-Instruct-q4f16_1-MLC', downloadMB: 897, memoriaMB: 1630, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen2-math-1.5b-instruct', porte: 'médio', nome: 'Qwen2-Math 1.5B', modelId: 'Qwen2-Math-1.5B-Instruct-q4f16_1-MLC', downloadMB: 897, memoriaMB: 1630, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen2.5-1.5b', porte: 'médio', nome: 'Qwen2.5 1.5B', modelId: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', downloadMB: 880, memoriaMB: 1630, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen2.5-coder-1.5b-instruct', porte: 'médio', nome: 'Qwen2.5-Coder 1.5B', modelId: 'Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC', downloadMB: 897, memoriaMB: 1630, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen2.5-math-1.5b-instruct', porte: 'médio', nome: 'Qwen2.5-Math 1.5B', modelId: 'Qwen2.5-Math-1.5B-Instruct-q4f16_1-MLC', downloadMB: 897, memoriaMB: 1630, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'smollm2-1.7b-instruct', porte: 'médio', nome: 'SmolLM2 1.7B', modelId: 'SmolLM2-1.7B-Instruct-q4f16_1-MLC', downloadMB: 976, memoriaMB: 1774, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'olmo-2-0425-1b-instruct', porte: 'médio', nome: 'OLMo 2 1B', modelId: 'OLMo-2-0425-1B-Instruct-q4f16_1-MLC', downloadMB: 977, memoriaMB: 1777, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'gemma-2-2b-it', porte: 'médio', nome: 'Gemma 2 2B', modelId: 'gemma-2-2b-it-q4f16_1-MLC', downloadMB: 1042, memoriaMB: 1895, licenca: 'Termos Gemma — ver cartão', contexto: 4096 },
+  { id: 'gemma-2-2b-jpn-it', porte: 'médio', nome: 'Gemma 2 2B japonês', modelId: 'gemma-2-2b-jpn-it-q4f16_1-MLC', downloadMB: 1042, memoriaMB: 1895, licenca: 'Termos Gemma — ver cartão', contexto: 4096 },
+  { id: 'qwen3-1.7b', porte: 'médio', nome: 'Qwen3 1.7B', modelId: 'Qwen3-1.7B-q4f16_1-MLC', downloadMB: 1120, memoriaMB: 2037, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'smollm3-3b', porte: 'médio', nome: 'SmolLM3 3B', modelId: 'SmolLM3-3B-q4f16_1-MLC', downloadMB: 1129, memoriaMB: 2053, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'stablelm-2-zephyr-1-6b', porte: 'médio', nome: 'StableLM 2 Zephyr 1.6B', modelId: 'stablelm-2-zephyr-1_6b-q4f16_1-MLC', downloadMB: 1148, memoriaMB: 2088, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'qwen3.5-2b', porte: 'médio', nome: 'Qwen3.5 2B', modelId: 'Qwen3.5-2B-q4f16_1-MLC', downloadMB: 1235, memoriaMB: 2245, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'hermes-3-llama-3.2-3b', porte: 'médio', nome: 'Hermes 3 Llama 3.2 3B', modelId: 'Hermes-3-Llama-3.2-3B-q4f16_1-MLC', downloadMB: 1245, memoriaMB: 2264, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'llama-3.2-3b-instruct', porte: 'médio', nome: 'Llama 3.2 3B', modelId: 'Llama-3.2-3B-Instruct-q4f16_1-MLC', downloadMB: 1245, memoriaMB: 2264, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
+  { id: 'qwen2.5-3b-instruct', porte: 'grande', nome: 'Qwen2.5 3B', modelId: 'Qwen2.5-3B-Instruct-q4f16_1-MLC', downloadMB: 1378, memoriaMB: 2505, licenca: 'Qwen Research (não comercial) — ver cartão', contexto: 4096 },
+  { id: 'qwen2.5-coder-3b-instruct', porte: 'grande', nome: 'Qwen2.5-Coder 3B', modelId: 'Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC', downloadMB: 1378, memoriaMB: 2505, licenca: 'Qwen Research (não comercial) — ver cartão', contexto: 4096 },
+  { id: 'ministral-3-3b-instruct-2512-bf16', porte: 'grande', nome: 'Ministral 3 3B Instruct', modelId: 'Ministral-3-3B-Instruct-2512-BF16-q4f16_1-MLC', downloadMB: 1575, memoriaMB: 2864, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'ministral-3-3b-reasoning-2512', porte: 'grande', nome: 'Ministral 3 3B Reasoning', modelId: 'Ministral-3-3B-Reasoning-2512-q4f16_1-MLC', downloadMB: 1575, memoriaMB: 2864, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'redpajama-incite-chat-3b-v1', porte: 'grande', nome: 'RedPajama INCITE Chat 3B', modelId: 'RedPajama-INCITE-Chat-3B-v1-q4f16_1-MLC', downloadMB: 1635, memoriaMB: 2972, licenca: 'Apache-2.0', contexto: 2048 },
+  { id: 'gemma-4-e2b-it', porte: 'grande', nome: 'Gemma 4 E2B', modelId: 'gemma-4-E2B-it-q4f16_1-MLC', downloadMB: 1863, memoriaMB: 3387, licenca: 'Termos Gemma — ver cartão', contexto: 4096 },
+  { id: 'qwen3-4b', porte: 'grande', nome: 'Qwen3 4B', modelId: 'Qwen3-4B-q4f16_1-MLC', downloadMB: 1888, memoriaMB: 3432, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'phi-4-mini-instruct', porte: 'grande', nome: 'Phi-4 mini', modelId: 'Phi-4-mini-instruct-q4f16_1-MLC', downloadMB: 1891, memoriaMB: 3438, licenca: 'MIT', contexto: 4096 },
+  { id: 'phi-3-mini-4k-instruct', porte: 'grande', nome: 'Phi-3 mini 4k (antigo)', modelId: 'Phi-3-mini-4k-instruct-q4f16_1-MLC', downloadMB: 2020, memoriaMB: 3672, licenca: 'MIT', contexto: 4096 },
+  { id: 'phi-3.5-mini-instruct', porte: 'grande', nome: 'Phi-3.5 mini', modelId: 'Phi-3.5-mini-instruct-q4f16_1-MLC', downloadMB: 2020, memoriaMB: 3672, licenca: 'MIT', contexto: 4096 },
+  { id: 'qwen3.5-4b', porte: 'grande', nome: 'Qwen3.5 4B', modelId: 'Qwen3.5-4B-q4f16_1-MLC', downloadMB: 2127, memoriaMB: 3868, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'hermes-2-pro-mistral-7b', porte: 'grande', nome: 'Hermes 2 Pro Mistral 7B', modelId: 'Hermes-2-Pro-Mistral-7B-q4f16_1-MLC', downloadMB: 2218, memoriaMB: 4033, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'mistral-7b-instruct-v0.2', porte: 'grande', nome: 'Mistral 7B v0.2', modelId: 'Mistral-7B-Instruct-v0.2-q4f16_1-MLC', downloadMB: 2515, memoriaMB: 4573, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'mistral-7b-instruct-v0.3', porte: 'grande', nome: 'Mistral 7B v0.3', modelId: 'Mistral-7B-Instruct-v0.3-q4f16_1-MLC', downloadMB: 2515, memoriaMB: 4573, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'neuralhermes-2.5-mistral-7b', porte: 'grande', nome: 'NeuralHermes 2.5 Mistral 7B', modelId: 'NeuralHermes-2.5-Mistral-7B-q4f16_1-MLC', downloadMB: 2515, memoriaMB: 4573, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'openhermes-2.5-mistral-7b', porte: 'grande', nome: 'OpenHermes 2.5 Mistral 7B', modelId: 'OpenHermes-2.5-Mistral-7B-q4f16_1-MLC', downloadMB: 2515, memoriaMB: 4573, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'wizardmath-7b-v1.1', porte: 'grande', nome: 'WizardMath 7B', modelId: 'WizardMath-7B-V1.1-q4f16_1-MLC', downloadMB: 2515, memoriaMB: 4573, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'hermes-3-llama-3.1-8b', porte: 'grande', nome: 'Hermes 3 Llama 3.1 8B', modelId: 'Hermes-3-Llama-3.1-8B-q4f16_1-MLC', downloadMB: 2682, memoriaMB: 4876, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'hermes-2-pro-llama-3-8b', porte: 'grande', nome: 'Hermes 2 Pro Llama 3 8B', modelId: 'Hermes-2-Pro-Llama-3-8B-q4f16_1-MLC', downloadMB: 2737, memoriaMB: 4976, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'hermes-2-theta-llama-3-8b', porte: 'grande', nome: 'Hermes 2 Theta Llama 3 8B', modelId: 'Hermes-2-Theta-Llama-3-8B-q4f16_1-MLC', downloadMB: 2737, memoriaMB: 4976, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'deepseek-r1-distill-llama-8b', porte: 'gigante', nome: 'DeepSeek R1 Distill Llama 8B', modelId: 'DeepSeek-R1-Distill-Llama-8B-q4f16_1-MLC', downloadMB: 2751, memoriaMB: 5001, licenca: 'MIT', contexto: 4096, raciocina: true },
+  { id: 'llama-3-8b-instruct', porte: 'gigante', nome: 'Llama 3 8B', modelId: 'Llama-3-8B-Instruct-q4f16_1-MLC', downloadMB: 2751, memoriaMB: 5001, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
+  { id: 'llama-3.1-8b-instruct', porte: 'gigante', nome: 'Llama 3.1 8B', modelId: 'Llama-3.1-8B-Instruct-q4f16_1-MLC', downloadMB: 2751, memoriaMB: 5001, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
+  { id: 'deepseek-r1-distill-qwen-7b', porte: 'gigante', nome: 'DeepSeek R1 Distill Qwen 7B', modelId: 'DeepSeek-R1-Distill-Qwen-7B-q4f16_1-MLC', downloadMB: 2809, memoriaMB: 5107, licenca: 'MIT', contexto: 4096, raciocina: true },
+  { id: 'qwen2-7b-instruct', porte: 'gigante', nome: 'Qwen2 7B', modelId: 'Qwen2-7B-Instruct-q4f16_1-MLC', downloadMB: 2809, memoriaMB: 5107, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'qwen2-math-7b-instruct', porte: 'gigante', nome: 'Qwen2-Math 7B', modelId: 'Qwen2-Math-7B-Instruct-q4f16_1-MLC', downloadMB: 2809, memoriaMB: 5107, licenca: 'ver licença no cartão do modelo', contexto: 4096 },
+  { id: 'qwen2.5-7b-instruct', porte: 'gigante', nome: 'Qwen2.5 7B', modelId: 'Qwen2.5-7B-Instruct-q4f16_1-MLC', downloadMB: 2809, memoriaMB: 5107, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen2.5-coder-7b-instruct', porte: 'gigante', nome: 'Qwen2.5-Coder 7B', modelId: 'Qwen2.5-Coder-7B-Instruct-q4f16_1-MLC', downloadMB: 2809, memoriaMB: 5107, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'qwen3-8b', porte: 'gigante', nome: 'Qwen3 8B', modelId: 'Qwen3-8B-q4f16_1-MLC', downloadMB: 3133, memoriaMB: 5696, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'gemma-2-9b-it', porte: 'gigante', nome: 'Gemma 2 9B', modelId: 'gemma-2-9b-it-q4f16_1-MLC', downloadMB: 3532, memoriaMB: 6422, licenca: 'Termos Gemma — ver cartão', contexto: 4096 },
+  { id: 'qwen3.5-9b', porte: 'gigante', nome: 'Qwen3.5 9B', modelId: 'Qwen3.5-9B-q4f16_1-MLC', downloadMB: 3538, memoriaMB: 6433, licenca: 'Apache-2.0', contexto: 4096, raciocina: true },
+  { id: 'olmo-2-1124-7b-instruct', porte: 'gigante', nome: 'OLMo 2 7B', modelId: 'OLMo-2-1124-7B-Instruct-q4f16_1-MLC', downloadMB: 3563, memoriaMB: 6479, licenca: 'Apache-2.0', contexto: 4096 },
+  { id: 'llama-2-7b-chat-hf', porte: 'gigante', nome: 'Llama 2 7B Chat', modelId: 'Llama-2-7b-chat-hf-q4f16_1-MLC', downloadMB: 3712, memoriaMB: 6749, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
+  { id: 'llama-2-13b-chat-hf', porte: 'gigante', nome: 'Llama 2 13B Chat', modelId: 'Llama-2-13b-chat-hf-q4f16_1-MLC', downloadMB: 6498, memoriaMB: 11814, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
+  { id: 'llama-3-70b-instruct', porte: 'gigante', nome: 'Llama 3 70B', modelId: 'Llama-3-70B-Instruct-q3f16_1-MLC', downloadMB: 17134, memoriaMB: 31153, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
+  { id: 'llama-3.1-70b-instruct', porte: 'gigante', nome: 'Llama 3.1 70B', modelId: 'Llama-3.1-70B-Instruct-q3f16_1-MLC', downloadMB: 17134, memoriaMB: 31153, licenca: 'licença Llama (Meta) — ver cartão', contexto: 4096 },
 ];
-export const MODELO_LOCAL_PADRAO = MODELOS_LOCAIS[0];
+// Aparelho/qualidade derivados do porte (catálogo grande demais
+// pra escrever um por um sem inventar): honesto por faixa.
+for (const m of MODELOS_LOCAIS) {
+  m.aparelho = m.porte === 'pequeno' ? 'leve: celular talvez aguente (moto g15 ainda sem prova); qualidade fraca, confira tudo'
+    : m.porte === 'médio' ? 'médio: celular forte ou computador comum; no celular fraco pode fechar a aba'
+    : m.porte === 'grande' ? 'pesado: computador bom; celular comum, melhor não'
+    : 'gigante: computador de NASA da tia que fugiu da Iugoslávia (brincadeira); celular, não';
+  m.qualidade = m.porte === 'pequeno' ? 'fraca' : m.porte === 'médio' ? 'fraca a média' : 'média, ainda abaixo de IA grande';
+}
+export const MODELO_LOCAL_PADRAO = MODELOS_LOCAIS.find(m => m.id === 'smollm2-360m');
 export function modeloLocalPorId(id) {
   return MODELOS_LOCAIS.find(m => m.id === id || m.modelId === id) || MODELO_LOCAL_PADRAO;
 }
@@ -190,7 +259,7 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
     if (worker) return worker;
     if (typeof WorkerImpl !== 'function')
       throw new Error('este navegador não tem Web Worker — a modelo local não roda aqui; nenhuma API externa foi chamada');
-    const w = new WorkerImpl(workerUrl || new URL('./modelo-local-worker.js?v=1.1.191', import.meta.url),
+    const w = new WorkerImpl(workerUrl || new URL('./modelo-local-worker.js?v=1.1.192', import.meta.url),
       { type: 'module' });
     worker = w;
     w.onmessage = (e) => {
@@ -332,7 +401,7 @@ export function criarClienteModeloLocal({ WorkerImpl = globalThis.Worker, worker
       if (!modeloCarregado)
         throw new Error('modelo local não está carregada — aperte “De graça, sem fichinha”, escolha o modelo e confirme o download; nenhuma API externa foi chamada no lugar dela');
       const r = await chamar('gerar',
-        { prompt: promptPronto ? String(prompt || '') : promptLocal(prompt), maxTokens: Math.max(16, Math.min(MAX_TOKENS_LOCAL, +maxTokens || MAX_TOKENS_LOCAL)) },
+        { prompt: (promptPronto ? String(prompt || '') : promptLocal(prompt)) + (modeloCarregado.raciocina ? '\n/no_think' : ''), maxTokens: Math.max(16, Math.min(MAX_TOKENS_LOCAL, +maxTokens || MAX_TOKENS_LOCAL)) },
         { signal, onProgress });
       try { onUsage?.(r.uso); } catch {}
       return String(r.texto || '');
