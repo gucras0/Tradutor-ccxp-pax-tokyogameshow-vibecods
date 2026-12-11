@@ -3,7 +3,7 @@
 // com revisadoPor + revisadoEm — sem isso é rascunho e fica fora
 // da nota (ver avaliacao.js). Nada sai do aparelho: o formulário
 // só gera o arquivo para a pessoa baixar e compartilhar se quiser.
-import { nfc, unicodeAudit } from './qualidade.js?v=1.1.155';
+import { nfc, unicodeAudit } from './qualidade.js?v=1.1.156';
 
 const clean = v => nfc(String(v ?? '')).trim();
 

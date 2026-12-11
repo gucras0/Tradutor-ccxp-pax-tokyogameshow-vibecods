@@ -1,3 +1,8 @@
+## 1.1.156 — 10/12/2026
+
+- Medição passiva OCR (grupo DeepSeek, tickets #50–#53 vistos antes, nenhum novo; novidade congelada): `performance.now()` por página no OCR local (render+reconhecimento, cache marcado) e por bloco no IA Labs; log `ocr-page`/`ocr-resumo` (páginas, média, máximo, cache, falhas) e DIAG do ticket ganha `ocr=/ocrMs=média/máx/ocrCache=/ocrFalhas=` só quando houve OCR. Sem RAM fingida (`performance.memory` não vê WASM), sem modelo novo, sem tocar checkpoint/Retomar/estimativa. PP-OCRv5+cirílico eslav só spike flag OFF se rota atual falhar no campo D6; reprovação antes de baixar: licença/card/hash/tamanho/cobertura ucraniano. Teste `ocr-medicao-diag-11156`. AGPL-3.0 FSF intacta. Android por retestar — não validado.
+- EN: passive per-page/block OCR timing in log and ticket DIAG; no fake RAM, no new model. Android retest pending.
+
 ## 1.1.155 — 10/12/2026
 
 - Campo Android 22:24 (print: capa do CD lavando o texto e links azuis ilegíveis; tickets #50–#53 abertos vistos antes, nenhum novo/estranho; novidade congelada): causa — `#fundo-cd` fixo sem `z-index` pintava **por cima** do conteúdo não posicionado (opacidade .35 sobre tudo). Correção: capa atrás (`z-index:0`, `pointer-events:none`, opacidade .16, música/CD mantidos), `main` posicionado acima, título/rodapé com fundo escuro opaco, painéis sólidos com sombra e links em azul-claro sublinhado com contraste no fundo escuro. Teste `contraste-fundo-cd-11155`. AGPL-3.0 FSF intacta. Android por retestar — não validado.
