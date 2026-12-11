@@ -1,4 +1,4 @@
-// Campo 2D20 p.5-6/22 (1.1.173): sidebar cada linha caixa separada,
+// Campo 2D20 p.5-6/22 (1.1.174): sidebar cada linha caixa separada,
 // [Begin Sidebar] impresso, cabeçalho corrido colado, ● virando '?'.
 // Original é 1 coluna: largura cheia está certa, não é defeito.
 import assert from 'node:assert/strict';
@@ -66,4 +66,4 @@ for (let i = 1; i < boxPlaced.length; i++)
   if (boxPlaced[i].x === boxPlaced[i - 1].x)
     assert.ok(boxPlaced[i].y >= boxPlaced[i - 1].y + boxPlaced[i - 1].size,
       'linhas da caixa sobrepostas');
-console.log('sidebar 2d20 1.1.173: caixa unica, sem marcador/cabecalho colado, glifo ok');
+console.log('sidebar 2d20 1.1.174: caixa unica, sem marcador/cabecalho colado, glifo ok');

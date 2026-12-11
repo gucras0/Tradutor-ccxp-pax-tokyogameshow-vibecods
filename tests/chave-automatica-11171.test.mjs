@@ -1,4 +1,4 @@
-// 1.1.173 campo moto g15 07:47: 4 chaves, 1 "empresa? confira a
+// 1.1.174 campo moto g15 07:47: 4 chaves, 1 "empresa? confira a
 // chave". Gustavo: "Não precisa escolher nada, tem que ser
 // automático." Formatos novos detectados; sk- ambíguo sonda GET
 // /models das plausíveis sem gerar texto. Chaves falsas de formato.
@@ -34,7 +34,7 @@ assert.equal(await probeUnknownKey(ambigua, { fetchImpl: async () => ({ ok: fals
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.match(basico, /reconhecendo a empresa sozinho/);
 assert.match(basico, /probeKeyCompany/);
-console.log('chave-automatica 1.1.173 OK', { calls: calls.length });
+console.log('chave-automatica 1.1.174 OK', { calls: calls.length });
 
 // Ticket #63: SambaNova CORS derrubava partes e a rodada parava
 // mesmo com Gemini viva (onda exigia todas transient). Agora a

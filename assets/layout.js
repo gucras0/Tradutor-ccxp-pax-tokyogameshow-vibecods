@@ -302,7 +302,7 @@ export function fitFontSize(text, { maxWidth, maxLines, measure, max = 11, min =
 // parseInlineRuns. stripInline só p/ texto puro (TXT, cabeçalho).
 // Marcador de caixa lateral da IA/original -> linhas '>' (bloco box).
 // 1.1.151: [Início/Fim da Caixa de Texto] imprimia. 1.1.172:
-// [Begin/End Sidebar] imprimia. 1.1.173 (Anthropic): marcador
+// [Begin/End Sidebar] imprimia. 1.1.174 (Anthropic): marcador
 // traduzido [Início/Fim da Barra Lateral] e [Caixa de Texto
 // Lateral] imprimia, **[Begin Sidebar]** deixava '**' lixo,
 // [Begin Sidebar: Tip] e [Sidebar Begin] não casavam, e início

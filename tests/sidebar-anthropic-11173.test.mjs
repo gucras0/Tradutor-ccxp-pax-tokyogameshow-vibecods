@@ -1,4 +1,4 @@
-// 1.1.173 Anthropic: marcador traduzido/negrito/título imprimia ou
+// 1.1.174 Anthropic: marcador traduzido/negrito/título imprimia ou
 // deixava linha solta na fronteira de página/parte.
 // [Início da Barra Lateral], [Caixa de Texto Lateral],
 // **[Begin Sidebar]**, [Begin Sidebar: Tip], [Sidebar Begin],
@@ -127,4 +127,4 @@ assert.equal(boxesOf('[Begin Sidebar]\nUm.\n[Begin Sidebar]\nDois.\n' +
   assert.ok(placedBox.some(l => l.text.includes('Linha caixa dois')));
   assert.ok(!layout.placed.some(l => /Barra Lateral|\*\*/.test(l.text || '')));
 }
-console.log('sidebar anthropic 1.1.173: variantes, negrito, título e fronteira ok');
+console.log('sidebar anthropic 1.1.174: variantes, negrito, título e fronteira ok');

@@ -1,3 +1,11 @@
+## 11/12/2026 — Promo code Muse discreto no rodapé (1.1.174)
+
+- Problema/pedido: Gustavo autorizou explicitamente promo code Muse discreto no rodapé, texto "promo code muse inscreva assim até quarenta e oito horas", código LIEYSY, editar local, CI, diário/CHANGELOG/backup e publicar push main. Sem nome/chave.
+- Decisão/implementação: uma linha discreta no rodapé existente do `index.html`, após o aviso de tickets, separada por `·`, em `<span class=notranslate translate=no>` pra tradução da interface não alterar o código; nenhum link inventado (nenhum endereço foi dado), nenhuma rede nova, nenhuma coleta. Alternativas descartadas: banner/modal (não é discreto), link presumido (inventaria destino), repetir o código (polui).
+- Bump 1.1.173→1.1.174 em `?v=`/`v`/`APP_VERSION`, README PT/EN e testes que travam a versão; histórico do CHANGELOG/diário preservado. Backup pré-mudança em `~/workspace/backups/tradutor-pre-promo-muse-11173.tgz`.
+- Testes: novo `tests/promo-muse-11174.test.mjs` (texto exato no rodapé, código uma vez só, index <11000 bytes); CI local inteiro. Tickets abertos conferidos antes: #50–#64.
+- Limites: Android/campo não validado sem reteste dele; validade/condições do promo são as do texto autorizado, nada além foi prometido na tela. Passo simples: abrir, ver v1.1.174 e o promo no rodapé.
+
 ## 11/12/2026 — Sidebar Anthropic: variante traduzida/negrito/título e fronteira (1.1.173)
 
 - Problema: com Anthropic, marcador traduzido Barra Lateral/Caixa de Texto Lateral imprimia; `**[Begin Sidebar]**` deixava `**` lixo; início sem fim na fronteira de página/parte deixava linhas soltas; variantes `[Begin Sidebar: Tip]` e `[Sidebar Begin]` não viravam caixa.
