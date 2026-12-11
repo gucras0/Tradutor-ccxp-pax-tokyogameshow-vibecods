@@ -327,11 +327,26 @@ export function parseMarkdownBlocks(markdown = '') {
     .replace(/\s+(?:page|p[áa]gina)\s+\d+\s+(?:of|de)\s+\d+\s*$/i, '')
     .trim();
   const extractNotes = text => {
-    const notes = [];
-    const clean = String(text).replace(/\[N\.\s*do\s*T\.:\s*([^\]]+)\]/gi,
-      (_, note) => { notes.push(note.trim());
-        return [...String(noteCount + notes.length)].map(d => SUPERSCRIPT[d]).join(''); });
-    return { clean: clean.replace(/\s+([,.;:!?])/g, '$1').replace(/ {2,}/g, ' '), notes };
+    // D2 auditoria: colchete aninhado não quebra; espaço antes de
+    // ! ? : ; fica (francês) — só colapsa espaço duplo.
+    const src = String(text), notes = []; let clean = '', i = 0;
+    const open = /\[N\.\s*do\s*T\.:\s*/gi; let m;
+    while ((m = open.exec(src))) {
+      let depth = 1, j = open.lastIndex;
+      for (; j < src.length && depth; j++) { if (src[j] === '[') depth++; else if (src[j] === ']') depth--; }
+      if (depth) break;
+      clean += src.slice(i, m.index);
+      notes.push(src.slice(open.lastIndex, j - 1).trim());
+      clean += [...String(noteCount + notes.length)].map(d => SUPERSCRIPT[d]).join('');
+      i = j; open.lastIndex = j;
+    }
+    clean += src.slice(i);
+    return { clean: clean.replace(/ {2,}/g, ' ').trim(), notes };
+  };
+  const pushWithNotes = (type, text, extra = {}) => {
+    const { clean, notes } = extractNotes(text);
+    if (clean) blocks.push(textBlock(type, clean, extra));
+    for (const note of notes) blocks.push(textBlock('footnote', `[N. do T.: ${note}]`, { note: String(++noteCount) }));
   };
   const flush = () => {
     if (paragraph.length) {
@@ -339,8 +354,13 @@ export function parseMarkdownBlocks(markdown = '') {
       if (clean) blocks.push(textBlock('paragraph', clean));
       for (const note of notes) blocks.push(textBlock('footnote', `[N. do T.: ${note}]`, { note: String(++noteCount) }));
     }
-    if (table.length) blocks.push(textBlock('table', table.join('\n'), { rows: table.map(line => line.split(/\s{2,}/)) }));
-    if (list.length) blocks.push(textBlock('list', list.join('\n')));
+    if (table.length) {
+      const notes = [];
+      const rows = table.map(cells => cells.map(c => { const r = extractNotes(c); notes.push(...r.notes); return r.clean; }));
+      blocks.push(textBlock('table', rows.map(r => r.join('   ')).join('\n'), { rows }));
+      for (const note of notes) blocks.push(textBlock('footnote', `[N. do T.: ${note}]`, { note: String(++noteCount) }));
+    }
+    if (list.length) pushWithNotes('list', list.join('\n'));
     paragraph = []; table = []; list = [];
   };
   for (let li = 0; li < lines.length; li++) {
@@ -364,25 +384,27 @@ export function parseMarkdownBlocks(markdown = '') {
       && titleWords.every(w => /^[\p{Lu}0-9]/u.test(w)
         || /^(de|da|do|das|dos|e|em|a|o|as|os|um|uma|uns|umas|para|com|por|sem|sobre|entre|no|na|nos|nas|ao|aos|à|às|the|of|and|in|on|for|та|і|й|в|у|з|із|до|для|про|або|що|и|в|на|с|к|о)$/iu.test(w));
     if (!table.length && !list.length && prevBlank && (nextIsLongPara || (nextBlank && !prevTrim)) && titleCase
-        && (blocks.length || paragraph.length) && !/^(cap[íi]tulo|chapter|розділ)\b/i.test(line)) {
-      flush(); blocks.push(textBlock('heading', line, { level: 2 })); continue;
+        && (blocks.length || paragraph.length) && !/^(cap[íi]tulo|chapter|розділ)(?![\p{L}])/iu.test(line)) {
+      flush(); pushWithNotes('heading', line, { level: 2 }); continue;
     }
     // Cerca de código/markdown (```markdown da IA) não é texto do
     // livro: linha só de cerca nunca imprime (ticket #33); o
     // conteúdo entre cercas segue como parágrafo.
     if (/^(```|~~~)[\w-]*$/.test(line)) { flush(); continue; }
     const heading = line.match(/^(#{1,6})\s+(.+)/);
-    if (heading) { flush(); blocks.push(textBlock('heading', heading[2].trim(), { level: heading[1].length })); continue; }
+    if (heading) { flush(); pushWithNotes('heading', heading[2].trim(), { level: heading[1].length }); continue; }
     if (/^\|.*\|$/.test(line)) {
-      if (/^\|?[\s:|-]+\|?$/.test(line)) continue; // separador
+      const cells = line.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      // D3: separador só depois do cabeçalho; | - | - | sozinho é dado.
+      if (table.length && cells.every(c => /^:?-{1,}:?$/.test(c))) continue;
       if (paragraph.length || list.length) flush();
-      table.push(line.replace(/^\||\|$/g, '').split('|').map(c => c.trim()).join('   '));
+      table.push(cells); // célula vazia preservada (coluna não desloca)
       continue;
     }
     const footnote = line.match(/^\[\^(\d+)\]:\s*(.+)/);
     if (footnote) { flush(); blocks.push(textBlock('footnote', footnote[2].trim(), { note: footnote[1] })); continue; }
     const quote = line.match(/^>\s*(.+)/);
-    if (quote) { flush(); blocks.push(textBlock('box', quote[1].trim())); continue; }
+    if (quote) { flush(); pushWithNotes('box', quote[1].trim()); continue; }
     const item = line.match(/^[-*]\s+(.+)/) || line.match(/^\d+[.)]\s+(.+)/);
     if (item) {
       if (paragraph.length || table.length) flush();
@@ -626,7 +648,7 @@ export function layoutBookPage(page, measure, options = {}) {
   const keepTranslatorNotes = !!(options.swornPageNumbers || options.includeTranslatorNotes);
   const footnotes = page.blocks.filter(b => b.type === 'footnote'
     && (keepTranslatorNotes || !/^\[N\. do T\.:/.test(String(b.text || ''))));
-  const footnoteSpace = footnotes.length ? 16 + footnotes.length * size0(page) * 1.5 : 0;
+  const footnoteSpace = footnotes.length ? 16 + footnotes.reduce((n,f)=>n+Math.min(3,Math.max(1,Math.ceil(String(f.text||'').length/95)))*size0(page)*1.5,0) : 0;
   const bottom = page.height - margin - 14 - footnoteSpace;
   const language = options.language || page.language || 'português';
   const rtl = isRtlLanguage(language);
@@ -784,13 +806,14 @@ export function layoutBookPage(page, measure, options = {}) {
         // letra grande de 3 linhas, como livro impresso.
         const runs = parseInlineRuns(block.text);
         const visible = runs.map(r => r.text).join('');
+        const capCluster = visible.match(/^\p{L}\p{M}*/u)?.[0] || '';
         const dropCap = !rtl && block.type === 'paragraph' && afterHeading
-          && /^\p{L}/u.test(visible) && visible.length > 120;
-        const capGlyphW = dropCap ? measure(visible[0], blockSize * 3.1, true, false) : 0;
+          && !!capCluster && visible.length > 120;
+        const capGlyphW = dropCap ? measure(capCluster, blockSize * 3.1, true, false) : 0;
         const capWidth = dropCap ? Math.max(blockSize * 2.3, capGlyphW + blockSize * 0.45) : 0;
         // Capitular sai dos trechos (1ª letra), o resto mantém o estilo.
         const bodyRuns = dropCap
-          ? runs.map((r, i) => i === 0 ? { ...r, text: r.text.slice(1) } : r).filter(r => r.text)
+          ? runs.map((r, i) => i === 0 ? { ...r, text: r.text.slice(capCluster.length) } : r).filter(r => r.text)
           : runs;
         const lines = wrapInlineRuns(bodyRuns,
           i => (dropCap && i < 3 ? width - capWidth : width),
@@ -804,7 +827,7 @@ export function layoutBookPage(page, measure, options = {}) {
           justify: block.type === 'paragraph' && i < lines.length - 1,
           indent: (dropCap && i < 3 ? capWidth : 0)
             + (block.type === 'paragraph' && i === 0 && !dropCap && !afterHeading && out.some(l => l.text) ? blockSize * 1.2 : 0),
-          dropCap: dropCap && i === 0 ? visible[0] : null, rtl
+          dropCap: dropCap && i === 0 ? capCluster : null, rtl
         }));
         if (block.type === 'heading' && block.level === 1) {
           // Filete sob o título de capítulo, no estilo de livro.
@@ -1891,17 +1914,24 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         // Nota fora do WinAnsi (cirílico/₴) sai na fonte Unicode via
         // fontRuns, como o cabeçalho — safeText virava ???? (1.1.129).
         const label = `${[...String(note.note || '')].map(d => SUPERSCRIPT[d] || d).join('')} ${stripInline(note.text)}`;
-        const noteText = label.slice(0, 150);
-        let noteX = layout.marginLeft, noteW = 0;
-        for (const run of fontRuns(fonts, noteText, false, true)) {
-          if (!run.text) continue;
-          pdfPage.drawText(run.text, { x: X(noteX), y: oy + noteY, size: noteSize,
-            font: run.font, color: print.pureBlack ? bodyColor : rgb(0.25, 0.2, 0.16) });
-          try { const w = run.font.widthOfTextAtSize(run.text, noteSize);
-            noteX += w; noteW += w; } catch { /* segue */ }
+        // D4: nota inteira, quebrada na largura útil (sem corte 150).
+        const noteLines = wrapLines(label, page.width - layout.marginLeft - layout.marginRight,
+          t => fontRuns(fonts, t, false, true).reduce((n, r) => {
+            try { return n + r.font.widthOfTextAtSize(r.text, noteSize); } catch { return n; } }, 0));
+        const shownLines = noteLines.slice(0, 3);
+        if (noteLines.length > 3) shownLines[2] = shownLines[2].replace(/\s*$/, '') + '…';
+        for (const noteText of shownLines) {
+          let noteX = layout.marginLeft, noteW = 0;
+          for (const run of fontRuns(fonts, noteText, false, true)) {
+            if (!run.text) continue;
+            pdfPage.drawText(run.text, { x: X(noteX), y: oy + noteY, size: noteSize,
+              font: run.font, color: print.pureBlack ? bodyColor : rgb(0.25, 0.2, 0.16) });
+            try { const w = run.font.widthOfTextAtSize(run.text, noteSize);
+              noteX += w; noteW += w; } catch { /* segue */ }
+          }
+          countDrawn(noteText, X(layout.marginLeft), oy + noteY, noteSize, noteW);
+          noteY -= noteSize * 1.5;
         }
-        countDrawn(noteText, X(layout.marginLeft), oy + noteY, noteSize, noteW);
-        noteY -= noteSize * 1.5;
       }
     }
     // Cabeçalho e número no estilo/posição detectados do original.
@@ -1914,7 +1944,10 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       Math.max(14, firstBodyY - hSize - 6));
     if (kind !== 'blank' && !layout.cover && physicalIndex > 0 && (furniture.headerText || entry.headerHeading || lastHeading)
         && headerTop + hSize + 4 <= firstBodyY) {
-      const header = stripInline(options.headerText || entry.headerHeading || lastHeading).slice(0, 70);
+      let header = [...stripInline(options.headerText || entry.headerHeading || lastHeading)].slice(0, 70).join('');
+      while (header && fontRuns(fonts, header, false, true).reduce((n, r) => {
+        try { return n + r.font.widthOfTextAtSize(r.text, hSize); } catch { return n; } }, 0)
+        > page.width - layout.marginLeft - layout.marginRight) header = [...header].slice(0, -1).join('');
       // Cabeçalho com Unicode (guarani/grego) sai na fonte Unicode,
       // não vira '?' pelo safeText. Sem folga real, omite: nunca
       // atropela o título da página (campo 2D20, 1.1.152).

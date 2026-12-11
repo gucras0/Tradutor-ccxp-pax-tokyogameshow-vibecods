@@ -47,10 +47,13 @@ const limpo = render(seedLimpa);
 ok('seed limpa nao traz linha de erro', !/api-error|✗/.test(limpo.body));
 ok('seed com defeito traz o defeito', /429|rate-limit|erro/i.test(a.body));
 const golden = new URL('./ticket.golden.txt', import.meta.url);
-const text = a.title + '\n' + a.body;
+// 1.1.153: relógio do log é hora local da pessoa; golden não pode depender
+// do fuso da máquina que roda o CI (falhava em America/Sao_Paulo).
+const normClock = s => s.replace(/\b\d{2}:\d{2}:\d{2}\b/g, 'HH:MM:SS');
+const text = normClock(a.title + '\n' + a.body);
 const sha = createHash('sha256').update(text).digest('hex');
 if (!existsSync(golden)) { writeFileSync(golden, text); console.log('golden CRIADO ' + sha + ' — leia e versione a mao'); }
-else ok('golden bate byte a byte', readFileSync(golden, 'utf8') === text);
+else ok('golden bate byte a byte', normClock(readFileSync(golden, 'utf8')) === text);
 console.log('sha256(title+body)=' + sha);
 console.log(fails ? 'FALHOU: ' + fails + ' invariante(s)' : 'contrato ok');
 process.exit(fails ? 1 : 0);
