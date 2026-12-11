@@ -57,7 +57,8 @@ const results = await ocrPagesWith([2, 3, 4], {
 });
 assert.equal(maxActive, 1, 'OCR uma página de cada vez');
 assert.ok(canvases.every(c => c.width === 0 && c.height === 0), 'canvas solto por página');
-assert.deepEqual(progress.map(p => [p.page, p.index, p.total]), [[2, 1, 3], [3, 2, 3], [4, 3, 3]]);
+assert.deepEqual([...new Set(progress.map(p => p.page))], [2, 3, 4], 'páginas em ordem');
+assert.equal(progress[progress.length - 1].done, 3, 'progresso conta prontas + ETA');
 assert.deepEqual(results.map(r => [r.page, r.text, r.error || null]),
   [[2, 'texto da página 2', null], [3, '', 'falha simulada'], [4, 'texto da página 4', null]]);
 

@@ -63,10 +63,11 @@ assert.equal(res[0].cached, true);
 // runOne passa ocrCache IDB por jobKey+página (Missão: null) e o
 // scan lê Blob por objectURL/range, sem duplicar o PDF em RAM.
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /ocrCache: missionOn \? null : \{/);
+assert.match(basico, /ocrCache: missionOn \? null : wrapOcrCacheWithStats\(\{/);
 assert.match(basico, /'ocr-local:' \+ jobKey \+ ':' \+ page/);
 assert.match(basico, /ocrLocal: autoOcr/);
-assert.match(basico, /IA Labs indisponível — lendo no aparelho/);
+const ocrRota = readFileSync(new URL('../assets/ocr-rota.js', import.meta.url), 'utf8'); // 1.1.150 extraído
+assert.match(ocrRota, /IA Labs indisponível — lendo no aparelho/);
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 assert.match(manga, /URL\.createObjectURL\(input\)/);
 assert.match(manga, /rangeChunkSize: 1048576/);

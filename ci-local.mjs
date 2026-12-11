@@ -61,6 +61,7 @@ const EGRESS_ALLOW=[
   ['audiolivro.js',/fetchImpl = fetch/,'TTS, com assertEgressUrl'],
   ['guia.js',/api\.github\.com\/users\//,'conta pública GitHub digitada pela pessoa, sem texto do livro/chave'],
   ['ticket-relay.js',/fetchImpl\(endpoint/,'ticket sanitizado no toque do botão, esquema fechado, sem livro/chave/arquivo'],
+  ['vlm-layout.js',/callFetch\(url/,'VLM opt-in na chave da pessoa, bloqueado em restrito/Missão, com assertEgressUrl(meta,url) antes'],
   ['catalogo-7000.js',/fetchImpl\('assets\/data\/iso639-3-mundo\.tsv/,'catálogo ISO 639-3 do próprio site, preguiçoso ao marcar várias línguas, sem texto do livro'],
 ];
 step('soberania: fetch só no ponto único', () => {

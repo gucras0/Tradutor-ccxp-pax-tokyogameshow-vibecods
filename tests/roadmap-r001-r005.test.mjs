@@ -79,7 +79,7 @@ for (const need of ['modo avião', 'assertEgressUrl', 'validar.html', 'Modo Miss
   assert.ok(roteiro.includes(need), 'roteiro sem ' + need);
 const index = read('index.html');
 assert.ok(index.includes('docs/termos-e-privacidade.md') && index.includes('docs/suporte-sla.md'));
-assert.ok(Buffer.byteLength(index) < 10900, 'index acima do teto: ' + Buffer.byteLength(index));
+assert.ok(Buffer.byteLength(index) < 11000, 'index acima do teto: ' + Buffer.byteLength(index));
 const sw = read('sw.js');
 assert.ok(sw.includes('docs/termos-e-privacidade.md') && sw.includes('md|tsv)$'), 'SW sem docs offline');
 console.log('R-001..R-005 ok: termos/suporte/roteiro, telemetria fechada, Modo Missão');

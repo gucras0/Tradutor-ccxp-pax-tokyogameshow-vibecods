@@ -43,7 +43,7 @@ assert.ok(project.parts[1].translation.includes('Licença traduzida'),
   'tradução real do checkpoint continua entrando');
 assert.equal(orderProof(project).readyParts, 1, 'prova não conta marcador-só');
 
-// 1.1.145: translateBasic tenta OCR automático sozinho; se não
+// 1.1.146: translateBasic tenta OCR automático sozinho; se não
 // reconhecer, para honesto sem mandar ninguém a Mais opções.
 const api = {
   extractPdfDocument: async () => ({ pages, layoutPages: [], pageSizes: [] }),
@@ -60,7 +60,7 @@ await assert.rejects(
 // Fiação na tela: pré-extração escaneada reextrai na rodada com IA
 // Labs; chave Gemini vale em qualquer linha, não só a principal.
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /scannedMajority\(doc\.pages\)[\s\S]{0,1600}extractingMap\.delete\(book\)/,
+assert.match(basico, /scannedMajority\(doc\.pages\)[\s\S]{0,1600}extractingMap\.delete\(b\)/,
   'rodada reextrai escaneado com IA Labs em vez de reusar doc vazio');
 assert.match(basico, /allKeyRaws\(\)\.some\(k => labs\.parseGeminiKey\(k\)\)/,
   'chave Gemini em qualquer linha liga a IA Labs');

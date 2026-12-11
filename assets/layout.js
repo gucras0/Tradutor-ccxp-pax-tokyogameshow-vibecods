@@ -302,7 +302,16 @@ export function fitFontSize(text, { maxWidth, maxLines, measure, max = 11, min =
 // parseInlineRuns. stripInline só p/ texto puro (TXT, cabeçalho).
 export function parseMarkdownBlocks(markdown = '') {
   const blocks = [];
-  const lines = String(markdown).replace(/<!--[\s\S]*?-->/g, '')
+  // 1.1.151 campo 2D20: IA marca caixa lateral com
+  // [Início/Fim da Caixa de Texto] e o marcador imprimia no corpo.
+  // Vira bloco box de verdade; marcador solto sai, texto fica.
+  const BOX_START = String.raw`\[\s*(?:in[íi]cio|come[çc]o|start|beginning)\s+(?:da|de|do|of(?:\s+the)?)\s+(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]`;
+  const BOX_END = String.raw`\[\s*(?:fim|final|end)\s+(?:da|de|do|of(?:\s+the)?)\s+(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]`;
+  const boxed = String(markdown)
+    .replace(new RegExp(BOX_START + String.raw`([\s\S]*?)` + BOX_END, 'gi'),
+      (_, body) => '\n\n> ' + body.trim().replace(/\n+/g, '\n> ') + '\n\n')
+    .replace(new RegExp(BOX_START + '|' + BOX_END, 'gi'), '\n\n');
+  const lines = boxed.replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
     .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '').split('\n');
   let paragraph = [], table = [], list = [], noteCount = 0;
@@ -342,7 +351,8 @@ export function parseMarkdownBlocks(markdown = '') {
     // Título sem #: linha curta sozinha (antes/depois em branco ou
     // título), sem ponto final, caixa de título — vira título, não
     // parágrafo colado no texto seguinte.
-    const prevBlank = li === 0 || !lines[li - 1].trim() || /^#{1,6}\s/.test(lines[li - 1].trim());
+    const prevTrim = li > 0 ? lines[li - 1].trim() : '';
+    const prevBlank = li === 0 || !prevTrim || /^#{1,6}\s/.test(prevTrim) || /[.!?"”]$/.test(prevTrim);
     const nextLine = (lines[li + 1] || '').trim();
     const nextBlank = li === lines.length - 1 || !nextLine;
     // 1.1.135: subtítulo colado logo antes de parágrafo longo (sem
@@ -353,9 +363,9 @@ export function parseMarkdownBlocks(markdown = '') {
       && !/[.!?;:,]$/.test(line) && /\p{L}/u.test(line)
       && titleWords.every(w => /^[\p{Lu}0-9]/u.test(w)
         || /^(de|da|do|das|dos|e|em|a|o|as|os|um|uma|uns|umas|para|com|por|sem|sobre|entre|no|na|nos|nas|ao|aos|à|às|the|of|and|in|on|for|та|і|й|в|у|з|із|до|для|про|або|що|и|в|на|с|к|о)$/iu.test(w));
-    if (!paragraph.length && !table.length && !list.length && prevBlank && (nextBlank || nextIsLongPara) && titleCase
-        && blocks.length && !/^(cap[íi]tulo|chapter|розділ)\b/i.test(line)) {
-      blocks.push(textBlock('heading', line, { level: 2 })); continue;
+    if (!table.length && !list.length && prevBlank && (nextIsLongPara || (nextBlank && !prevTrim)) && titleCase
+        && (blocks.length || paragraph.length) && !/^(cap[íi]tulo|chapter|розділ)\b/i.test(line)) {
+      flush(); blocks.push(textBlock('heading', line, { level: 2 })); continue;
     }
     // Cerca de código/markdown (```markdown da IA) não é texto do
     // livro: linha só de cerca nunca imprime (ticket #33); o
@@ -533,7 +543,13 @@ export function detectColumns(items = [], pageWidth = 595, pageHeight = 842) {
     i.x < mid - 12 && i.x + i.width > mid + 12 && i.width < pageWidth * 0.65).length;
   const left = pool.filter(i => i.x + i.width <= mid + 12).length;
   const right = pool.filter(i => i.x >= mid - 12).length;
-  if (left >= 4 && right >= 4 && crossing / pool.length < 0.25) {
+  // 1.1.151 campo 2D20: item largo cruzando o meio derrubava a
+  // detecção p/ 1 coluna; início de linha agrupado à esquerda e
+  // logo após o meio prova 2 colunas mesmo com width exagerado.
+  const leftStarts = pool.filter(i => i.x < mid - 40).length;
+  const rightStarts = pool.filter(i => i.x >= mid - 20 && i.x < mid + pageWidth * 0.14).length;
+  const twoColStarts = leftStarts >= pool.length * 0.25 && rightStarts >= pool.length * 0.2;
+  if ((left >= 4 && right >= 4 && crossing / pool.length < 0.25) || twoColStarts) {
     const thirds = [pageWidth / 3, (2 * pageWidth) / 3];
     const crossThird = thirds.map(t =>
       pool.filter(i => i.x < t - 10 && i.x + i.width > t + 10 && i.width < pageWidth * 0.65).length);
@@ -607,7 +623,9 @@ export function layoutBookPage(page, measure, options = {}) {
   // primeira página parece branca na tela: teto de 72pt/12%.
   const top = sane(page.marginY ?? margin, 24,
     Math.min(72, Math.max(24, page.height * 0.12)), margin);
-  const footnotes = page.blocks.filter(b => b.type === 'footnote');
+  const keepTranslatorNotes = !!(options.swornPageNumbers || options.includeTranslatorNotes);
+  const footnotes = page.blocks.filter(b => b.type === 'footnote'
+    && (keepTranslatorNotes || !/^\[N\. do T\.:/.test(String(b.text || ''))));
   const footnoteSpace = footnotes.length ? 16 + footnotes.length * size0(page) * 1.5 : 0;
   const bottom = page.height - margin - 14 - footnoteSpace;
   const language = options.language || page.language || 'português';
@@ -768,7 +786,8 @@ export function layoutBookPage(page, measure, options = {}) {
         const visible = runs.map(r => r.text).join('');
         const dropCap = !rtl && block.type === 'paragraph' && afterHeading
           && /^\p{L}/u.test(visible) && visible.length > 120;
-        const capWidth = dropCap ? blockSize * 2.1 : 0;
+        const capGlyphW = dropCap ? measure(visible[0], blockSize * 3.1, true, false) : 0;
+        const capWidth = dropCap ? Math.max(blockSize * 2.3, capGlyphW + blockSize * 0.45) : 0;
         // Capitular sai dos trechos (1ª letra), o resto mantém o estilo.
         const bodyRuns = dropCap
           ? runs.map((r, i) => i === 0 ? { ...r, text: r.text.slice(1) } : r).filter(r => r.text)
@@ -1186,7 +1205,7 @@ export function buildPhysicalPlan(doc, options = {}, measureForPage) {
   const print = normalizePrintOptions(options);
   const fallbackMeasure = (text, size, bold) => String(text).length * size * (bold ? 0.55 : 0.5);
   const plan = [], sourceFirstPhysical = new Map(), warnings = [];
-  let continuations = 0, lastHeading = doc.title || '';
+  let continuations = 0, lastHeading = ''; // 1.1.151: título do doc é nome do arquivo, nunca cabeçalho corrido
   doc.pages.forEach((page, index) => {
     const extra = measureForPage ? measureForPage(page, index) : {};
     const measure = extra.measure || options.measure || fallbackMeasure;
@@ -1888,16 +1907,22 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     // Cabeçalho e número no estilo/posição detectados do original.
     // Capa (primeira página sobre arte) não leva número nem cabeçalho.
     const furniture = kind === 'original' ? detectFurniture(page) : {};
-    if (kind !== 'blank' && !layout.cover && physicalIndex > 0 && (furniture.headerText || entry.headerHeading || lastHeading)) {
+    const bodyYs = layout.placed.filter(l => l.text).map(l => l.y);
+    const firstBodyY = bodyYs.length ? Math.min(...bodyYs) : layout.margin;
+    const hSize = Math.min(9, Math.max(8, furniture.headerSize || 8));
+    const headerTop = Math.min(furniture.headerY ?? layout.margin * 0.55,
+      Math.max(14, firstBodyY - hSize - 6));
+    if (kind !== 'blank' && !layout.cover && physicalIndex > 0 && (furniture.headerText || entry.headerHeading || lastHeading)
+        && headerTop + hSize + 4 <= firstBodyY) {
       const header = stripInline(options.headerText || entry.headerHeading || lastHeading).slice(0, 70);
-      const hSize = Math.min(9, Math.max(8, furniture.headerSize || 8));
       // Cabeçalho com Unicode (guarani/grego) sai na fonte Unicode,
-      // não vira '?' pelo safeText.
+      // não vira '?' pelo safeText. Sem folga real, omite: nunca
+      // atropela o título da página (campo 2D20, 1.1.152).
       let hx = layout.marginLeft;
       for (const run of fontRuns(fonts, header, false, true)) {
         if (!run.text) continue;
         pdfPage.drawText(run.text, { x: X(hx),
-          y: Y((furniture.headerY ?? layout.margin * 0.55) + hSize),
+          y: Y(headerTop + hSize),
           size: hSize, font: run.font, color: print.pureBlack ? bodyColor : rgb(0.4, 0.3, 0.22) });
         try { hx += run.font.widthOfTextAtSize(run.text, hSize); } catch { /* segue */ }
       }
@@ -2038,18 +2063,18 @@ export function normalizeRgb(c, rgbFn) {
   return rgbFn(ch(c[0]), ch(c[1]), ch(c[2]));
 }
 export function needsUnicodeRun(text = '') {
-  return /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));
+  return /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]/.test(String(text || ''));
 }
 // Tofu: caractere que a fonte padrão não desenha viraria '?' no papel.
 // Lista os distintos p/ o preflight avisar (a fonte Unicode Noto cobre
 // guarani/tupi/sumério; sem ela carregada, é aqui que aparece).
 export function tofuChars(text = '') {
   return [...new Set([...String(text).normalize('NFC')]
-    .filter(ch => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(ch)))];
+    .filter(ch => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026]/.test(ch)))];
 }
 // Helvetica padrão é WinAnsi: troca o que ela não desenha em vez de quebrar.
 export function safeText(text = '') {
   return String(text).normalize('NFC')
     .replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/—/g, '-').replace(/–/g, '-')
-    .replace(/…/g, '...').replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
+    .replace(/•/g, '·').replace(/…/g, '...').replace(/[^\n\x20-\x7E\xA0-\xFF]/g, '?');
 }

@@ -1,4 +1,4 @@
-// 1.1.145: comparar IAs escolhidas numa amostra curta ANTES de
+// 1.1.146: comparar IAs escolhidas numa amostra curta ANTES de
 // traduzir/imprimir o livro todo. Desligado por padrão; estimativa
 // + confirmação antes de qualquer chamada; restrito/Missão/Estação
 // bloqueia (fallback local/padrão, nada sai). A pessoa escolhe a

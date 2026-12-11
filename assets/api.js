@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.149';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.149';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.149';
-import { exportDocument } from './exportar.js?v=1.1.149';
-import { splitChapters } from './audiolivro.js?v=1.1.149';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.149';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.152';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.152';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.152';
+import { exportDocument } from './exportar.js?v=1.1.152';
+import { splitChapters } from './audiolivro.js?v=1.1.152';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.152';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.149';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.149';
-import { srdSearchLinks } from './srd.js?v=1.1.149';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.149';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.152';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.152';
+import { srdSearchLinks } from './srd.js?v=1.1.152';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.152';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -614,7 +614,7 @@ export function pickKeyIndex(keyPool = [], keyStats = [], { hard = false, weight
 // cache_control) reaproveita em vez de recalcular. Nada dinâmico
 // (língua, glossário, sombra, trecho) pode entrar aqui: um byte
 // diferente no topo mata o cache de todas as chamadas seguintes.
-export const PROMPT_ANCHOR = `Traduza sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé. Mantenha os marcadores <!-- página N --> exatamente onde estão. Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Carimbo/selo/assinatura vira marca identificada [carimbo], sem inventar conteúdo. Caixa/IPA/PUA exatos (Q≠q).` + FENCE_RULE + ' Responda só com a tradução em Markdown.';
+export const PROMPT_ANCHOR = `Traduza sem resumir nem inventar termos. Original manda no sentido; livro oficial traduzido manda na terminologia (no Savage Worlds, o SWADE PT-BR vence glossário colado); glossário do usuário depois; notas por último. Termo sem equivalente (ex.: fumble): 1ª vez original + [N. do T.: sem equivalente consagrado; explicação curta], depois só o original; nunca invente nem deixe calado, nota inline sem rodapé. Mantenha os marcadores <!-- página N --> exatamente onde estão. Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2; confira gênero e número ao redor dos termos. Carimbo/selo/assinatura vira marca identificada [carimbo], sem inventar conteúdo. Caixa lateral: > texto, sem marcador. Caixa/IPA/PUA exatos (Q≠q).` + FENCE_RULE + ' Responda só com a tradução em Markdown.';
 
 // Consenso medoide (opt-in, custo declarado): entre candidatos de
 // chaves diferentes, vence o mais parecido com todos os outros
@@ -1162,6 +1162,11 @@ export function cleanTranslationText(text = '') {
   // 1.1.111 campo: IA ecoou a cerca do prompt (<<<TRADUCAO>>>)
   // e ela imprimiu sozinha na página 1. Cerca interna nunca é
   // texto do livro: fora em toda exportação, guardado incluso.
+  // 1.1.151 campo 2D20: marcador de caixa da IA vira citação/box
+  // em toda exportação (guardado incluso), nunca imprime cru.
+  out = out.replace(/\[\s*(?:in[íi]cio|come[çc]o|start|beginning)\s+(?:da|de|do|of(?:\s+the)?)\s+(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]([\s\S]*?)\[\s*(?:fim|final|end)\s+(?:da|de|do|of(?:\s+the)?)\s+(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]/gi,
+      (_, body) => '\n\n> ' + body.trim().replace(/\n+/g, '\n> ') + '\n\n')
+    .replace(/\[\s*(?:in[íi]cio|come[çc]o|fim|final|start|beginning|end)\s+(?:da|de|do|of(?:\s+the)?)\s+(?:caixa(?:\s+de\s+texto|\s+lateral)?|text\s*box|sidebar)\s*\]/gi, '\n\n');
   return out.replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
     .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '')
     .replace(/^```(?:markdown|md)\s*$/gim, '').trim();
@@ -3227,7 +3232,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.149');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.152');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3836,7 +3841,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.149');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.152');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -3868,8 +3873,8 @@ export async function exportPdfBook(project = {}, options = {}) {
         placed += onPage.reduce((m, l) => m + String(l.text).length, 0);
         if (!onPage.length) blank++;
       }
-      return { placed, blank, total: plan.length };
-    } catch { return { placed: 0, blank: 0, total: 0 }; }
+      return { placed, blank, total: plan.length, firstBlank: plan.length > 1 && !(plan[0].layout.placed || []).some(l => l.text && l.x >= -1 && l.y >= -1 && l.x < plan[0].page.width && l.y < plan[0].page.height) };
+    } catch { return { placed: 0, blank: 0, total: 0, firstBlank: false }; }
   };
   const placedChars = doc => planStats(doc).placed;
   // 1.1.118: caminho do PDF gravado — prova da ordem simula página
@@ -3934,7 +3939,13 @@ export async function exportPdfBook(project = {}, options = {}) {
   };
   if (!opts.diplomatic && partsChars > 1000) {
     const stats = planStats(document);
-    const lostWhy = blockChars(document) < partsChars * 0.7 ? 'texto-perdido'
+    // 1.1.151 campo 2D20: p.1 só rodapé com original cheio de
+    // texto (mapeamento deslocado) também remonta; fluxo se a
+    // remontagem por página repetir o branco inicial.
+    const firstBlankBad = stats.firstBlank &&
+      String(project.pages?.[0] || '').replace(/<!--[^>]*-->/g, '').trim().length >= 40;
+    const lostWhy = firstBlankBad ? 'paginas-vazias'
+      : blockChars(document) < partsChars * 0.7 ? 'texto-perdido'
       : stats.placed < partsChars * 0.5 ? 'nao-coube'
       : (stats.total > 4 && stats.blank > stats.total * 0.4)
         ? 'paginas-vazias' : '';
@@ -3961,7 +3972,8 @@ export async function exportPdfBook(project = {}, options = {}) {
       const concentrated = origTextPages > 4 &&
         mappedTextPages < origTextPages * 0.6;
       if (!concentrated && blockChars(pageDoc) >= partsChars * 0.7 &&
-          planStats(pageDoc).placed >= partsChars * 0.5) {
+          planStats(pageDoc).placed >= partsChars * 0.5 &&
+          !(firstBlankBad && planStats(pageDoc).firstBlank)) {
         document = pageDoc; pdfPath = 'pagina'; pdfWhy = 'remontado-pagina';
       } else {
         document = flowDocument(); pdfPath = 'fluxo';
@@ -4020,7 +4032,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.149');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.152');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4127,8 +4139,10 @@ export async function exportPdfBook(project = {}, options = {}) {
     pixelCheck = await runPixelEye(pdfBytes);
   }
   const expectedCount = expectedFlags().filter(Boolean).length;
+  const page1Blank = expectedFlags()[0] && pixelCheck.blankPages.includes(1);
   if (pixelCheck.status === 'ok' && expectedCount > 0
-      && pixelCheck.blankPages.length >= Math.max(1, Math.ceil(expectedCount * 0.4)))
+      && (page1Blank || pixelCheck.blankPages.length >= 2
+        || pixelCheck.blankPages.length >= Math.max(1, Math.ceil(expectedCount * 0.25))))
     throw new Error(`Olho visual reprovou o PDF: ${pixelCheck.blankPages.length} ${pixelCheck.blankPages.length===1?'página saiu':'páginas saíram'} em branco na renderização real (${pixelCheck.blankPages.slice(0, 6).join(', ')}). Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.`);
   if (pixelCheck.status === 'ok') {
     const scope = pixelCheck.sampled ? `${pixelCheck.inspected}/${pixelCheck.totalPages} (amostra)`

@@ -1,5 +1,5 @@
 // Campo D6 1.1.137: erro mandava ligar OCR/IA Labs em Mais opções.
-// 1.1.145: rota automática — ninguém escolhe.
+// 1.1.146: rota automática — ninguém escolhe.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { automaticOcrRoute, translateBasic } from '../assets/basico.js';
@@ -39,5 +39,5 @@ assert.ok(out.project.parts[0].translation.includes('Tradução pronta'));
 
 const src = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.ok(!src.includes('Liga “OCR local” em Mais opções'), 'erro antigo sumiu');
-assert.match(src, /automaticOcrRoute\(\{ scannedMajority: true/);
+assert.match(src, /runAutoOcrRoute\(\{/); // 1.1.150 rota extraída, sem DOM
 console.log('ocr-automatico-11141 ok');

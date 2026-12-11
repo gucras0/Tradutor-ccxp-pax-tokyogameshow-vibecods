@@ -1,3 +1,27 @@
+## Diagramação 2D20 defeitos provados — 10/12/2026 (v1.1.152)
+
+**Problema.** Prints do Gustavo (PDF 22p): p.1/p.11 brancas, 1 coluna, caixa vazando, cabeçalho sobre título, capitular Q/A/M/O invadindo linhas, `[N. do T.]` no rodapé, bullets `?`, título colado. Ticket #53 inalterado; #50–#52 scan seguem abertos. Tickets vistos antes da versão (regra dele).
+**Decisão.** Patch da assistente (JSON truncado parte 5/6) aplicado adaptado, só pontos provados no código: `capWidth` medido em 3.1×+folga; cabeçalho omitido sem folga (`headerTop+hSize+4<=firstBodyY`); bullet `•`→`·` em `safeText`/`needsUnicodeRun`/`tofuChars` (+`\n` preservado); `[N. do T.]` omitido no PDF normal, mantido juramentada/`includeTranslatorNotes`, nota original do livro fica (adaptação: patch cru omitia toda footnote); subtítulo após ponto com parágrafo longo seguinte vira título (flush do anterior); olho canvas reprova p.1 branca ou ≥2 brancas após 1 remontagem (adaptação sobre ≥25%). Sem reescrever `layout.js` inteiro.
+**Alternativas descartadas.** Big-bang; omitir nota original; entregar PDF com p.1 branca só com aviso.
+**Testes.** `pdf-2d20-defeitos-11152` + 11151/11132/layout + ci-local da rodada.
+**Limites.** Android mesmo 2D20 por retestar (p.1 com texto, 2 colunas, caixa, capitular, sem branca); D6/They Came seguem campo pendente. Novidade congelada.
+
+## Diagramação campo 2D20 — 10/12/2026 (v1.1.151)
+
+**Problema.** Print do Gustavo: PDF 22p com p.1 só rodapé, texto em 1 coluna, marcadores `[Início/Fim da Caixa de Texto]` no corpo e nome do arquivo sobreposto ao título da p.2.
+**Decisão.** Sem função nova: caixa marcada vira box real na limpeza/layout; colunas detectadas também por inícios agrupados; `lastHeading` não nasce do título do documento (nome do arquivo) e cabeçalho é preso acima da primeira linha; guarda anti-branco passa a olhar a p.1 quando o original dela tem texto. Tickets #50/#51/#52 conferidos antes de subir versão, nenhum novo.
+**Alternativas descartadas.** Forçar 2 colunas sempre (livro de 1 coluna quebraria); apagar texto da caixa junto com o marcador.
+**Testes.** `diagrama-campo-2d20-11151` + ci-local. **Limites.** Sem reteste Android no mesmo 2D20, não declarar validado; títulos colados no parágrafo dependem da tradução guardar títulos em Markdown.
+
+
+## Auditoria do básico + rota OCR limpa `ocr-rota.js` — 10/12/2026 (v1.1.150, bleeding edge)
+
+**Problema.** Auditoria da assistente (complete o raciocínio, sem concordar calada) achou 2 defeitos vivos na 1.1.149: `basico.js` mutava `$('ia-labs-doc')` no DOM — se a pessoa tocasse Traduzir antes da montagem assíncrona do Avançado, a rota lia `'off'` e caía no OCR local lento sem IA Labs — e o `catch` engolia qualquer erro da IA Labs (429/401/rede/CORS) sem dizer nada, derrubando pro local calado.
+**Decisão.** Reescrita cirúrgica, sem big-bang: extrair rota/execução p/ `assets/ocr-rota.js` puro e testável (`automaticOcrRoute`, `ocrRouteReason`, `runAutoOcrRoute`, `wrapOcrCacheWithStats`), `extractBookOnce(book,onProgress,{iaModeOverride:'gemini'})`, erro visível em faixa/fala/log antes do fallback, `aborted` propaga, Retomar avisa página guardada pulada (Missão `null`). Veredito módulo a módulo aceito: `layout.js`/`manga.js` manter; `api.js` fatiar só depois do campo verde; `basico.js` fatiar UI×runner depois. Licença AGPL-3.0 (FSF) intacta.
+**Alternativas descartadas.** Reescrever tudo agora (destruiria guardas dos tickets #12–#52); só trocar o `catch` sem tirar a dependência do DOM; pipeline ler→traduzir paralelo no moto g15 4 GB.
+**Testes.** `ocr-rota-sem-dom-11150` (sem DOM dispara IA Labs, 429 dito em say/faixa/log, aborted propaga, cache hits/saves, sem mutação DOM, SW CORE) + `scan-moto-g15-11149` + `ocr-automatico-11141` + ci-local da rodada.
+**Limites/próximo.** O que falta funcionar de verdade, em ordem: (a) estes defeitos — corrigidos aqui; (b) reescrita maior — só depois do campo; (c) prova Android moto g15 na 1.1.150: D6 pede estimativa IA Labs ou mostra erro claro, local barra 16→45% sem fechar aba, Parar/Retomar pula guardadas, PDF selecionável; They Came tempo/partes/429/PDF amostra; (d) limite de conta grátis (RPM/TPM) e RAM 4 GB que código não resolve. Novidade congelada.
+
 ## Licença AGPL-3.0 (FSF) conferida em tudo — 10/12/2026
 
 Gustavo 21:22: pôr a licença da Free Software Foundation em tudo. Conferência nos 4 sites/repos (Tradutor, Sala, carrodogolpe, Fix My Code): arquivo `LICENSE` com o texto completo da GNU Affero General Public License v3 (FSF, 2007; 661 linhas, idêntico nos 4), AGPL citada no README e no rodapé/link de licença de cada site. Nada faltando, nenhuma correção necessária. Limites: conferência local dos arquivos; Fix My Code segue sem repo publicado.

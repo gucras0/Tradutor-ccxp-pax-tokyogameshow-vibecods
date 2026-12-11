@@ -10,7 +10,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.149 (em desenvolvimento)**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.152 (em desenvolvimento)**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -29,15 +29,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.149, bleeding edge (desenvolvimento vivo, não é versão final). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
+Versão 1.1.152, bleeding edge (desenvolvimento vivo, não é versão final). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. 🎵 Rubik's Cube Human Rights
+
+Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados.
 
 ## Escolha sua versão
 
-O produto está na **versão 1.1.149, bleeding edge** — desenvolvimento vivo, não é versão final (versão final só no ritual "fechamos o produto"). Duas opções, sem fingimento:
+O produto está na **versão 1.1.152, bleeding edge** — desenvolvimento vivo, não é versão final (versão final só no ritual "fechamos o produto"). Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.149** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.152** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **Experimental** (branch `experimental`) | [branch experimental no GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Quem quer testar o que está nascendo: **pode quebrar**, roda local ou pelo pacote; o Pages serve um branch só, então não troca dentro da página |
 
 Nesta rodada da 1.1, em Mais opções da primeira página:
@@ -48,10 +50,10 @@ Nesta rodada da 1.1, em Mais opções da primeira página:
 - **Expansão das línguas em ondas:** a interface continua nas 37; línguas novas de interface entram em ondas com revisão de falante como critério para sair de experimental (plano em [docs/ROADMAP.md](docs/ROADMAP.md)). Nenhuma língua de interface nova foi prometida nesta rodada.
 - **Paralelismo de verdade, sem fantasia de cluster:** várias chaves trabalham juntas num pool — partes distribuídas entre elas (teto multi-chave até 12 em paralelo na 1.1.140, arranque limitado; o limite real é a conta/chave), chave que toma limite (429) entra em pausa com AIMD e a reserva assume na hora, parte crítica vai pra modelo forte e narrativa pro rápido. É paralelismo no seu navegador com as suas chaves: não é MPI, não é Kubernetes, nenhum servidor nosso no meio. Provedores corporativos pelo prefixo da chave: `qwen:`/`tencent:`/`huawei:`/`oracle:`/`bedrock:`CHAVE, `azure:`RECURSO/DEPLOY:CHAVE, `vertex:`PROJ/LOCAL:TOKEN. NEC cotomi entra pela Generative AI API (SaaS) oficial OpenAI-compatível: `nec:ENDPOINT|MODELO|CHAVE` (endpoint do seu contrato NEC — a documentação pública não traz base URL; modelo padrão `cotomi-fast-v2.0`). Cisco fica fora sem fingir: não tem chave pública de LLM pra colar — quem tem a plataforma usa `gateway:URL|MODELO|CHAVE`.
 - **Diário de desenvolvimento:** cada alteração registrada passo a passo, em português e inglês, em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md). No fechamento 1.1 final (08/12/2026), a tradução total dos textos novos entrou nas 37 línguas.
-- **Diagramação e prova visual (1.1.132–1.1.139):** PDF página por página no tamanho do original, colunas/caixas/cor de título, nota [N. do T.] no rodapé, trava anti-inglês em título curto, encaixe por caixa quando há retângulo original, olho local por pixel antes de baixar (folha branca não sai calada) e Visão VLM opcional desligada por padrão em Avançado (bloqueada em restrito/Missão, estimativa+confirmação) para detectar caixas/tabelas. Arte original não é embutida por padrão.
-- **OCR automático (1.1.141):** livro escaneado não manda a pessoa caçar opção: ao Traduzir, maioria escaneada com chave Gemini permitida usa IA Labs visão com estimativa+confirmação; restrito/Missão/sem Gemini usa OCR local no aparelho. Restrito nunca sai.
+- **Diagramação e prova visual (1.1.132–1.1.139):** PDF página por página no tamanho do original, colunas/caixas/cor de título, nota [N. do T.] fora do PDF normal (só juramentada mantém), trava anti-inglês em título curto, encaixe por caixa quando há retângulo original, olho local por pixel antes de baixar (folha branca não sai calada) e Visão VLM opcional desligada por padrão em Avançado (bloqueada em restrito/Missão, estimativa+confirmação) para detectar caixas/tabelas. Arte original não é embutida por padrão.
+- **OCR automático (1.1.141, rota auditada 1.1.150):** livro escaneado não manda a pessoa caçar opção: ao Traduzir, maioria escaneada com chave Gemini permitida usa IA Labs visão com estimativa+confirmação, sem depender de opção montada na tela; erro da IA Labs aparece na tela/log antes de cair pro aparelho; restrito/Missão/sem Gemini usa OCR local no aparelho. Restrito nunca sai.
 - **Modelos (1.1.131/1.1.134):** padrão rápido automático fica; em Opções da chave há 193 opções agrupadas por empresa, Meta/Muse primeiro nos grupos que servem Llama, só valendo para chave da mesma empresa. Catálogo gira; qualidade por modelo só se prova com a chave da pessoa.
-- **Comparar IAs antes de imprimir (1.1.149):** opcional desligado em Avançado; amostra curta nas IAs marcadas com estimativa+confirmação, placar local transparente, pessoa escolhe vencedora e livro traduz uma vez com ela; restrito/Missão bloqueia.
+- **Comparar IAs antes de imprimir (1.1.145):** opcional desligado em Avançado; amostra curta nas IAs marcadas com estimativa+confirmação, placar local transparente, pessoa escolhe vencedora e livro traduz uma vez com ela; restrito/Missão bloqueia.
 - **Ticket e suporte:** "Não funcionou? Clique aqui" abre direto o GitHub com ticket pronto e saneado; só ticket inalterado (integridade sha256) vale como prova. Tickets vistos todo dia ~9h44 (Brasília), como diz o rodapé.
 
 ## O pitch
@@ -84,7 +86,7 @@ Escola de agentes opcional, desligada por padrão: na primeira página, ligue a 
 
 ---
 
-Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.149 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
+Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e legendas no navegador, no celular ou no computador: a pessoa coloca o PDF, escolhe qualquer língua e recebe o livro traduzido para imprimir e enfrentar o colonialismo. Publicado no GitHub Pages, sem instalar nada; versão 1.1.152 em desenvolvimento, 37 línguas de interface. A intenção é libertar as pessoas.
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
@@ -216,7 +218,7 @@ Se a página cair, o projeto se republica a partir de um backup do repositório:
 
 ## Versões e alterações
 
-O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.149 em desenvolvimento: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
+O site nasceu e foi refeito várias vezes em 06/12/2026: MVP em HTML, API pública, método Savage Worlds, visual novel do Homem Cabra, reescrita limpa só com upload, barra de uploads no Android, Google Tradutor na interface, READMEs em 37 línguas, manifesto colonial, verificação de concordância, mangá, quadrinhos, legendas, diagramação única sem gambiarras, exportação em qualquer formato e audiolivro. Histórico completo, a partir dos commits reais, em [CHANGELOG.md](CHANGELOG.md). Hoje o produto está na versão 1.1.152 em desenvolvimento: interface nas 37 línguas, textos novos traduzidos nas 37 línguas no fechamento do produto; diário em [docs/diario-de-desenvolvimento.md](docs/diario-de-desenvolvimento.md).
 
 ## Roadmap
 

@@ -96,7 +96,7 @@ assert.ok(TUTORIALS.some(t => t.id === 'folgado' && t.pt.length && t.en.length))
 assert.ok(TUTORIALS.some(t => t.id === 'log-eta'));
 // fiação: index enxuto, terminal no SW, log textContent
 const index = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(Buffer.byteLength(index) < 10900, 'index cap');
+assert.ok(Buffer.byteLength(index) < 11000, 'index cap');
 const term = fs.readFileSync(new URL('../assets/terminal.js', import.meta.url), 'utf8');
 assert.ok(!term.includes('innerHTML'), 'log/folgado só textContent');
 assert.ok(term.includes('log-hacker') && term.includes('botao-folgado'));

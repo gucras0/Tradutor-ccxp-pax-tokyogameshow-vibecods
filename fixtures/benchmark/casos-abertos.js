@@ -1,4 +1,4 @@
-// 1.1.147: fixtures públicas/sintéticas para benchmark local sem rede/chave.
+// 1.1.148: fixtures públicas/sintéticas para benchmark local sem rede/chave.
 // NÃO substitui livro real nem valida qualidade linguística de IA no Android.
 export const BENCHMARK_FIXTURES = [
   {

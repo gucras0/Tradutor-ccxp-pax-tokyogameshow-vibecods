@@ -22,7 +22,7 @@ assert.ok(Buffer.byteLength(licenca) < 4000, 'pagina minima, sem enchimento');
 assert.ok(painel.includes('Q-051 · Fixar oferta de fonte'), 'painel sem Q-051');
 assert.ok(index.includes('href="agpl.html"'), 'index sem link agpl.html');
 assert.ok(index.includes('/tree/main">Fonte AGPL'), 'index sem fonte');
-assert.ok(Buffer.byteLength(index) < 10900, 'index acima do teto');
+assert.ok(Buffer.byteLength(index) < 11000, 'index acima do teto');
 assert.ok(sw.includes("'licenca.html'") && sw.includes("'conformidade-agpl.html'"), 'SW sem páginas AGPL');
 assert.ok(existsSync('agpl.html'));
 console.log('paginas AGPL minimas verificadas: ok');

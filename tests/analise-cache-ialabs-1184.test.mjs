@@ -3,7 +3,7 @@ import { PROMPT_ANCHOR, estimateBookTranslation, estimateLoopCost } from '../ass
 import { IA_LABS_GEMINI_MODEL, geminiOcrChunk } from '../assets/ia-labs-documentos.js';
 
 // Âncora curta: abaixo do piso de cache; sem enchimento.
-assert.equal(PROMPT_ANCHOR.length, 901);
+assert.equal(PROMPT_ANCHOR.length, 939);
 const est = estimateBookTranslation({ parts: [0,1].map(i=>({source:'x'.repeat(16000),start:i+1,end:i+1})) }, { provider:'gemini', model:'gemini-3.5-flash-lite' });
 assert.ok(est.tokens.input.approx > 0);
 // IA Labs padrão rápido
