@@ -57,7 +57,11 @@ assert.equal(previewRegion({ width: 600, height: 800, items: [] }, 'x'), null);
 // texto do livro), notranslate, aria-live off, teto de canvas.
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.match(basico, /\$\('progresso'\)\.after\(frame\)/);
-assert.match(basico, /prévia ao vivo — IA traduzindo/);
+assert.match(basico, /IA editando em tempo real/);
+assert.match(basico, /frame\.hidden=false; \/\/ visível desde a abertura/);
+assert.match(basico, /toggle\.checked=true; \/\/ sempre ligada/);
+assert.ok(!basico.includes("localStorage.getItem('tradutor-previa')"), 'off antigo não esconde o produto');
+assert.match(basico, /showWaiting\(\) \{ frame\.hidden = false; toggle\.checked = true;/);
 assert.match(basico, /aria-live', 'off'/);
 assert.match(basico, /maxSide = 1200/);
 const ui = basico.slice(basico.indexOf("Quadro \"máquina virtual\""));

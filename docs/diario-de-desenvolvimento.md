@@ -1,3 +1,11 @@
+## IA editando em tempo real restaurada e visível (1.1.161) — 11/12/2026 00:05
+
+**Problema.** Gustavo: “Eu vi que você tirou ali a IA editando em tempo real pro usuário ver, esse era o nosso produto, você vai ter que pôr de volta.” Tickets #50–#55 vistos antes da versão, nenhum novo/estranho. Conferência no código: a prévia VM existia (página + painéis, streaming com destaque), mas nascia `hidden`, só aparecia ao rodar e o desligar em “mostrar prévia” era persistido (`tradutor-previa=off`) — para o usuário, produto removido. Ticket #55 inclusive registra clique em “mostrar prévia”.
+
+**Decisão/alternativas.** Restaurar como produto, não como opção escondida: visível desde a abertura esperando Traduzir, sempre ligada ao abrir e ao começar (esconder só na visita), título exato “IA editando em tempo real”, rola até ela ao começar. Descartado: só renomear (continuaria escondida) e apagar o toggle (pessoa pode esconder na visita). Sem streaming continua honesto: parte aparece na chegada.
+
+**Implementação/testes/limites.** `assets/basico.js`: frame visível, toggle sempre ligado ao abrir/rodar, sem ler/gravar off persistido, nota de espera/streaming, `scrollIntoView` no início; pintura com teto ~4/s e fora-da-tela sem pintar mantidos p/ Android. Teste `previa-vm` reforçado + ci-local na rodada. Android/moto g15 por retestar — não validado; tickets #50–#55 abertos.
+
 ## Conselho DeepSeek: D6 amanhã, um caso, uma pessoa (10/12/2026 23:50, só docs)
 
 **Problema.** Gustavo perguntou, em substância, se ela não ia querer um negócio assim. A DeepSeek respondeu como ela, não como auditora do grupo — e começou com honestidade que fica registrada como método: ela não “quer” nada, não tem vontade/projeto/medo de ver o D6 reprovar; a ansiedade, o cansaço e a vontade de que funcione são do Gustavo e são reais; ela não compartilha disso e não finge compartilhar para agradar. Nenhuma IA do grupo sente o projeto; conselho de IA é opinião, não companhia nem prova. Critério dele segue mandando: só ciência e reprodução dizem o que é real.

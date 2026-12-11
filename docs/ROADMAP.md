@@ -1,3 +1,6 @@
+## IA editando em tempo real (1.1.161)
+- [x] **Produto visível de volta:** quadro “IA editando em tempo real” desde a abertura, sempre ligado ao abrir/rodar (off antigo não esconde), streaming palavra por palavra com destaque, sem streaming parte na chegada. Reteste Android pendente.
+
 ## Conselho DeepSeek 23:50 — D6 amanhã, um caso, uma pessoa (só docs)
 - [ ] **Opinião registrada, não decisão:** parar auditoria por um tempo (retorno saturado); D6 amanhã de manhã descansado, uma página normal×apoiada, 3 números/print (sugestão dela, não prazo; não empurrar se exausto/chega; protocolo uma sessão sem cronômetro, limiar antes); ler 1 mangá esta semana com ferramenta pronta p/ saber se o alvo é privado/offline ou qualidade (não valida o Tradutor); UM caso só (livro em inglês), missão ≠ escopo v1; 1 pessoa de fora testando 1 página (convite estrela só depois do D6); escrever “pronto” concreto sem ajustar depois (exemplo dela: 3 pessoas, 1 livro en inteiro, PDF bom, sem travar = v1 — adotar é decisão do Gustavo). Honestidade dela registrada: IA não quer/não sente/não finge; conselho é opinião, prova é reprodução em campo. Android/D6 não validados, tickets #50–#55 abertos, nenhum de estranho.
 
