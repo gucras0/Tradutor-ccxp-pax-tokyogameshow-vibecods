@@ -56,3 +56,7 @@ assert.equal(overlayStageMetrics({ rawExtracted: 100, afterOcrClean: 100,
   translated: 90, blocksParsed: 90, rendered: 90, overflowChars: 0 }).status, 'OK');
 
 console.log('contraexemplos 1.1.177: pipe assimetrico fica, slug curto/numero vira titulo, paragrafo nao colapsa, raw/ocrClean no log');
+// D7: deslug/slug idempotente, ano preservado
+for (const c of ['HISTORIA-DO-BRASIL-1500','GEORGE-ORWELL-1984','TRILOGIA-DO-ANO-DO-ESCARAVELHO','ISO-IEC-IEEE-29119','Dom Casmurro — 2024'])
+  assert.equal(deslugTitleLine(deslugTitleLine(c)), deslugTitleLine(c), c);
+assert.equal(deslugTitleLine('HISTORIA-DO-BRASIL-1500'), 'HISTORIA DO BRASIL 1500');
