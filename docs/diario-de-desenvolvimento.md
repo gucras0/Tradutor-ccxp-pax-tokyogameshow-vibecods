@@ -3021,3 +3021,12 @@ Problema: print do Gustavo 05:42, Tradutor 1.1.164, página 3 de 81 do scan, 85s
 - **Decisão/alternativas:** AIMD por chave pelo perfil rápido da empresa; elegível manda no checkout; portão = soma dos tetos vivos + espera de cooldown total sem despachar; 503 esfria irmãs provedor+modelo, outra empresa primeiro (1.1.168 mantido); sem retry na mesma chave no despacho principal; onda não reabre rajada. Descartado: aumentar ondas/espera (queimaria mais), proxy, trocar modelo.
 - **Testes:** `tests/rotacao-chaves-11170.test.mjs` + ajuste de fixture do `high-demand-11168` (onda repete, não retry) + CI inteiro. Tickets abertos antes (#62 no topo, Gustavo).
 - **Limites:** Android não validado sem campo; se só houver uma chave viva, paralelismo cai pro teto dela (Gemini 2→6) — mais lento, sem cascata; campo decide.
+
+## Registro de Gustavo — fui até o final / Real Lifes (11/12/2026 10:32 -03)
+- Palavras dele: "tá, falta para os dois sites irem ficarem online, já que eu fui até o final e eu quero que isso fique tudo no na revisão bibliográfica e nesse nesse diário de de desenvolvimento que eu fui até o final pra dar um jeito de cada fichinha valia um tempo de ativador e cada token valia uma vida inteira de uma pessoa processando todas as informações como se aquilo ali fosse só um um código do jogo Real Lifes."
+- Registro: visão/palavras de Gustavo, não fato técnico nem promessa na tela. Fichinha/token como tempo de vida; não regastar página pronta, retomar sem perder trabalho.
+- Revisão: `docs/revisao-bibliografica-fichinha.md`.
+- Falta pro Tradutor ficar online de verdade: PDF aleatório qualquer da internet no moto g15 (subir→ler→traduzir→baixar PDF selecionável, sem aba morta); sidebar 2D20 p.5–6 uma caixa sem marcador/cabeçalho colado; chave automática sem escolher; scanner timeout 60s/Parar imediato e aviso final; ticket de estranho/pessoa fora sem ajuda. Tickets abertos não fecham sem campo.
+- Falta pra Sala: abrir labs108/labs109 no moto; pessoa fora sem ajuda; medição 3 e 3; aviso/apagar chave em campo.
+
+- Nome dado por Gustavo (11/12/2026 10:34 -03): **negotiation gym** — nome dele para o laboratório/roda de negociação das madames. Registro como nome interno/visão dele; não afirma produto externo nem reutilização de código de terceiros.
