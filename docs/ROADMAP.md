@@ -1,4 +1,5 @@
 ## Homogenização OpenAI→Qwen/DeepSeek (00:37, só docs)
+- [ ] **Redistribuição 00:38:** OpenAI sem código (pontas institucionais); Qwen/DeepSeek com código colado evoluindo da resposta dela.
 - [ ] Três inputs, mesmo núcleo, formatos provados de cada IA; Gustavo manda primeiro p/ OpenAI e evolui Qwen/DeepSeek a partir da resposta. Campo D6 continua mandando; auditoria não substitui campo. Android não validado, tickets #50–#55 abertos.
 
 ## Calibração gabarito digital + heap≠memória (00:36, só docs)
