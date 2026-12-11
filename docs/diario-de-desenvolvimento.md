@@ -3056,3 +3056,18 @@ Problema: print do Gustavo 05:42, Tradutor 1.1.164, página 3 de 81 do scan, 85s
 - **Decisão/alternativas:** pipe separador (2+, sem `~`) preserva; deslug por segmento com conectivo/número curto/palavra com vogal e guarda anti-sigla (sem conectivo, 2+ palavras de 5+ — `PCI-SIG-PCIE` tem vogal e escaparia sem isso, pego pela suíte); `\n\n` vira linha em branco no wrap; métricas raw/afterOcrClean + `ocrRemovedChars` + status `OCR_CLEAN_REMOVED`, contagem sem texto no overlay e na fusão OCR. Descartado: copiar módulo da auditoria sem rodar (o dela falhava no próprio exemplo).
 - **Testes:** `tests/contraexemplos-auditoria-11177.test.mjs` + auditoria-google-11176/contracapa/overlay/fim + CI inteiro. Tickets abertos conferidos antes (#50–#65, topo #65).
 - **Limites:** Android/campo não validado sem reteste; raw do overlay vem dos itens extraídos (não é o texto de página inteiro), remoção intencional de barras agora aparece como `OCR_CLEAN_REMOVED` pra conferir, não como erro.
+
+## 11/12/2026 — Contraexemplos 2: tabela 1 pipe, título-ano, verso, overlay em lotes (1.1.178)
+
+- **Problema:** auditoria trouxe tabela de 2 colunas com um pipe, título com ano, verso com `\n` simples e memória pdf-lib em livro de 408 páginas.
+- **Auditoria fato×hipótese:** vermelho provado no código 1.1.177 — `IIII 1111 | IIII 1111` apagava, `HISTORIA-DO-BRASIL-1500`/`GEORGE-ORWELL-1984` ficavam slug, `wrapText` colapsava verso, overlay mantinha src+saída de todas as páginas em objetos pdf-lib. Hipótese: lote reduz pico no moto g15 — não medido no aparelho.
+- **Decisão/alternativas:** sem `~`, qualquer pipe preserva (dado > ruído; barcode de campo traz `~`); ano 1000–2099 só com palavra natural antes, norma longa preserva; quebra simples é linha no wrap/plano; overlay em lotes de 20 com src recarregado por lote, chunk salvo e merge sequencial liberando chunk. Descartado prometer economia de memória sem campo e reescrever render diagramado inteiro sem medição.
+- **Testes:** `tests/contraexemplos2-11178.test.mjs` reprovou antes (EXIT:1) e passou depois; mock conta loads/saves/copyPages ≤20, conferência manual com pdf-lib real 45 páginas/3 lotes reabriu com 45 páginas. CI inteiro. Tickets abertos conferidos antes (#50–#65, topo #65).
+- **Limites:** PDF final inteiro e bytes dos chunks coexistem no merge; Android/moto g15 não validado, 408p real decide se lote ajuda ou só custa recarregar src.
+
+## 11/12/2026 — Modelo LLM local sem fichinha (1.1.179)
+
+- **Problema:** Gustavo pediu o modelo local da Sala também no Tradutor, todos os modelos, explicando leve/pesado/celular/computador NASA da tia que fugiu da Iugoslávia.
+- **Decisão/alternativas:** reaproveitar catálogo/cliente/worker auditados da Sala (Apache-2.0, hash do motor, fila serial), desligado por padrão, confirmação com tamanho/qualidade, apagar cache, Parar cancela, restrito/Missão sem download. Descartado ligar sozinho (download/memória/bateria) e prometer moto g15 sem campo.
+- **Testes:** `tests/modelo-local-11179.test.mjs` (catálogo, confirmação, fatiamento, prompt/glossário, vazio, hash divergente não importa, restrito/sem confirmação não baixa) + CI inteiro. Tickets abertos conferidos antes (#50–#65).
+- **Limites:** qualidade fraca/média, pesos sem hash fixado, Android/moto g15 não validado; spike de campo decide.

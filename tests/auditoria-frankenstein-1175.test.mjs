@@ -27,10 +27,10 @@ test('sem piadinha escondida nem unicode oculto no produto', () => {
   assert.match(read('assets/terminal.js'), /Montar com sua IA/);
 });
 
-test('versão uma verdade só: 1.1.177 em desenvolvimento', () => {
-  assert.match(read('index.html'), /v1.1.177/);
+test('versão uma verdade só: 1.1.179 em desenvolvimento', () => {
+  assert.match(read('index.html'), /v1.1.179/);
   for (const f of ['README.md', 'README.en.md']) {
-    assert.match(read(f), /1.1.177/, f);
+    assert.match(read(f), /1.1.179/, f);
     assert.doesNotMatch(read(f), /versão 1\.1\.7\*\*|version 1\.1\.7[^0-9]|versão 1\.1 final —|Version 1\.1 final —/, f);
   }
   assert.equal(existsSync('ordem.html'), false, 'reconstrução cortada fora do produto');
