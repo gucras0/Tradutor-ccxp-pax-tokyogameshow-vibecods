@@ -260,7 +260,10 @@ export function detectProvider(raw=''){
   if(/^hf_/.test(k))return 'huggingface';
   if(/^(ghp|gho|ghu|ghs|ghr)_/.test(k)||/^github_pat_/.test(k))return 'github';
   if(/^sk-[0-9a-f]{32}$/i.test(k))return 'deepseek';
-  if(/^sk-(proj|svcacct)-/.test(k))return 'chatgpt'; // sk- longo pelado é ambíguo (Qwen/Bailian, Oracle, OpenAI antigo): sem prefixo não se adivinha — qwen:/chatgpt: na frente
+  if(/^sk-(proj|svcacct)-/.test(k))return 'chatgpt';
+  if(/^ABSK[\w+/=-]{20,}$/.test(k))return 'bedrock'; // chave Bedrock de longa duração
+  if(/^ya29\.[\w.-]{20,}$/.test(k))return 'vertex'; // token OAuth Google Cloud (curto)
+  if(/^[0-9a-f]{64}$/i.test(k))return 'together'; // Together: 64 hex // sk- longo pelado é ambíguo (Qwen/Bailian, Oracle, OpenAI antigo): sem prefixo não se adivinha — qwen:/chatgpt: na frente
   // Formatos sem prefixo próprio: UUID é o formato da SambaNova;
   // token de 40 é o da Cloudflare; 32 alfanumérico, Mistral; 44 com
   // -/_ , Watson. Ambíguo de verdade? A pessoa força com prefixo
@@ -315,4 +318,35 @@ export function formatMoney(value, currency = 'USD') {
   if (!Number.isFinite(value)) return '?';
   const symbol = currency === 'USD' ? 'US$' : currency + ' ';
   return symbol + (value < 0.01 && value > 0 ? value.toFixed(4) : value.toFixed(2)).replace('.', ',');
+}
+
+// 1.1.171 (Gustavo: "tem que ser automático"): formato ambíguo
+// (sk- pelado: OpenAI/DeepSeek/Qwen/Kimi/Tencent) não pede escolha
+// à pessoa. Sondagem automática segura: GET na lista de modelos
+// das empresas plausíveis pelo formato, uma por vez, para na
+// primeira que aceita a chave. Não gera texto, não gasta tradução,
+// não leva livro — só a chave, pra empresa candidata. Formato com
+// prefixo próprio nunca sonda. Sem candidata plausível = [].
+export function keyProbeCandidates(raw=''){
+  const {provider:hint,key:k}=stripProviderHint(raw);
+  if(hint||detectProvider(raw)||k.length<20)return [];
+  if(/^sk-/.test(k))return [
+    ['chatgpt','https://api.openai.com/v1/models'],
+    ['deepseek','https://api.deepseek.com/models'],
+    ['qwen','https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models'],
+    ['kimi','https://api.moonshot.ai/v1/models'],
+    ['tencent','https://api.hunyuan.cloud.tencent.com/v1/models'],
+  ].map(([provider,url])=>({provider,url}));
+  return [];
+}
+export async function probeUnknownKey(raw='', {fetchImpl, timeoutMs=6000}={}){
+  const {key}=stripProviderHint(raw);
+  for(const c of keyProbeCandidates(raw)){
+    try{
+      const ctl=new AbortController(); const t=setTimeout(()=>ctl.abort(),timeoutMs);
+      const r=await fetchImpl(c.url,{method:'GET',headers:{Authorization:'Bearer '+key},signal:ctl.signal}).finally(()=>clearTimeout(t));
+      if(r?.ok)return c.provider;
+    }catch{} // CORS/rede/401: próxima candidata, sem chute
+  }
+  return null;
 }

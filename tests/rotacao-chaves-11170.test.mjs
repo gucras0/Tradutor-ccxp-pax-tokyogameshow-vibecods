@@ -1,4 +1,4 @@
-// 1.1.170 campo moto g15 07:34: tela "59 chave(s) trabalhando"
+// 1.1.171 campo moto g15 07:34: tela "59 chave(s) trabalhando"
 // (rótulo errado: partes em voo), log só chave #1 gemini, 9 em
 // paralelo na mesma chave, 429/503 em cascata, parou 24% 16/75.
 // Causas: AIMD por chave nascia com arranque global somado; falha/
@@ -60,4 +60,4 @@ assert.ok(geminiCalls <= 6, `sem retry queimando na lotada: ${geminiCalls} chama
 const terminal = readFileSync(new URL('../assets/terminal.js', import.meta.url), 'utf8');
 assert.match(terminal, /parte\(s\) em voo/);
 assert.doesNotMatch(terminal, /chave\(s\) trabalhando/);
-console.log('rotacao-chaves 1.1.170 OK', { geminiCalls, orCalls, maxGeminiInflight });
+console.log('rotacao-chaves 1.1.171 OK', { geminiCalls, orCalls, maxGeminiInflight });

@@ -2,19 +2,21 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.170';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.170';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.170';
-import { exportDocument } from './exportar.js?v=1.1.170';
-import { splitChapters } from './audiolivro.js?v=1.1.170';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile } from './providers.js?v=1.1.170';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.171';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.171';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.171';
+import { exportDocument } from './exportar.js?v=1.1.171';
+import { splitChapters } from './audiolivro.js?v=1.1.171';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.171';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.170';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.170';
-import { srdSearchLinks } from './srd.js?v=1.1.170';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.170';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.171';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.171';
+import { srdSearchLinks } from './srd.js?v=1.1.171';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.171';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
+// 1.1.171: sondagem automática de chave ambígua pelo ponto único de saída (GET /models, sem gerar texto).
+export const probeKeyCompany = (raw, opts={}) => probeUnknownKey(raw, { fetchImpl: fetch, ...opts });
 export { splitChapters };
 export { createZip, createZipAsync };
 export const API_VERSION = '1.7.0';
@@ -3247,7 +3249,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.170');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.171');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3458,13 +3460,19 @@ export async function automateTranslation(project, options = {}) {
   for (let wave = 0; ; wave++) {
     await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
     if (failure || fatalFailure || !failures.length || wave >= 2 || options.signal?.aborted) break;
-    if (!failures.every(f => transient(f.error))) break;
-    const waitMs = options.highDemandWaitMs ?? (wave === 0 ? 20000 : 45000);
+    // Ticket #63: CORS/auth de UMA empresa não para o livro se outra
+    // segue viva — a empresa morta já foi desabilitada, a parte volta
+    // pra onda e a viva assume. Antes a onda exigia TODAS transient
+    // (429/503) e CORS matava a retomada com Gemini viva.
+    const liveKey = !keyPool.length || keyStats.some(st => !st.disabled);
+    const retryable = f => transient(f.error) || f.error?.code === 'network' || f.error?.code === 'auth' || f.error?.code === 'timeout';
+    if (!liveKey || !failures.every(retryable)) break;
+    const waitMs = failures.some(f => transient(f.error)) ? (options.highDemandWaitMs ?? (wave === 0 ? 20000 : 45000)) : 0;
     const retryParts = failures.map(f => f.part);
     for (let left = waitMs; left > 0; left -= 1000) {
       if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
       options.onProgress?.({ phase: 'esperando-limite', waitMs: left, attempt: wave + 1,
-        status: `a IA está lotada (high demand); retomando sozinho em ${Math.ceil(left/1000)}s as parte(s) ${retryParts.join(', ')} — o pronto está guardado, não precisa tocar em nada` });
+        status: `uma empresa falhou/lotou; outra assume — retomando sozinho em ${Math.ceil(left/1000)}s as parte(s) ${retryParts.join(', ')} — o pronto está guardado, não precisa tocar em nada` });
       await abortableSleep(Math.min(1000, left), options.signal, options.sleepImpl || sleepDefault);
     }
     pending = failures.map(f => f.part - 1); failures = []; cursor = 0;
@@ -3907,7 +3915,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.170');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.171');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4098,7 +4106,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.170');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.171');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

@@ -6,6 +6,15 @@ Gustavo colou extra sobre NASA Software Engineering Standards (NPR 7150.2D, NASA
 - **Não conferido aqui, fica relato do extra:** lista completa de NPD/NPR relacionados e o detalhe de cada tema (classificação, traceability, records, measurement, reuse OSS) — só entra como fato com fonte nome/ano na resposta dela.
 - Nada implementado; experimento de 1 página segue o próximo fato. Android não validado, #50–#55 abertos, causa #55 não provada.
 
+## 11/12/2026 — Chave não reconhecida: automático, sem escolher (1.1.171)
+
+- Problema (campo moto g15 07:47): 4 chaves, uma "empresa? confira a chave". Gustavo: "Não precisa escolher nada, tem que ser automático."
+- Decisão: nada de seletor manual. Formato conhecido detecta; formato ambíguo `sk-` sonda sozinho.
+- Alternativas descartadas: seletor de empresa (Gustavo recusou), adivinhar empresa pelo comprimento (chute), gerar texto de teste (gasta token/tradução).
+- Implementação: `detectProvider` ganha Bedrock `ABSK…`, Vertex `ya29.…`, Together 64 hex; `keyProbeCandidates`/`probeUnknownKey` em `assets/providers.js` (GET /models em OpenAI/DeepSeek/Qwen/Kimi/Tencent, uma por vez, timeout 6s, para na primeira que aceita); tela (`assets/basico.js`) dispara sozinha após colar, mostra "reconhecendo a empresa sozinho…", prefixa e entra no rápido; Missão não sonda. Sondagem sai pelo ponto único (`api.js` probeKeyCompany).
+- Testes: `tests/chave-automatica-11171.test.mjs` com chaves falsas; CI local inteiro.
+- Limites: empresa fora do catálogo suportado ou endpoint de modelos bloqueado por CORS segue não reconhecida, dito na tela sem chute; Android não validado sem campo. Passo simples: abrir, ver v1.1.171, a chave desconhecida se reconhece sozinha ou segue o aviso honesto.
+
 ## Resposta da Madame Grok: protocolo limiar 75 + arquitetura/NASA conferidos — recusa só na prévia/log/relatório, PDF limpo (11/12/2026 01:09, só docs, sem bump)
 
 Gustavo colou a resposta da Madame Grok (`FIM-GROK-LIMIAR-75-CALIBRACAO-11162`): protocolo de calibração com limiar inicial 75, falso positivo >15% como proposta de reprovação, ajuste de 5 em 5 na direção corrigida, erro crítico, alternativas de onde a recusa aparece, arquitetura vanilla+HTML5 adequada até prova em contrário, NASA só fonte pública. Árvore 1.1.162, sem bump; backups em `~/workspace/backups/*-pre-grok-limiar75-resposta-11162-20261211-0109.md`. Experimento de 1 página segue o próximo fato; nada entra antes dele.
