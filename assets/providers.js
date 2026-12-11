@@ -53,7 +53,7 @@ export const AI_PROVIDERS = {
 // AIMD por provedor (ticket #19: Gemini grátis tomou 429 arrancando
 // em 4; começa em 2 e sobe no sucesso). Hint de modelo da pessoa vence.
 export const FAST_PROVIDER_PROFILES = {
-  gemini:{model:'gemini-3.5-flash-lite',start:2,cap:4}, claude:{model:'claude-haiku-4-5',start:2,cap:4},
+  gemini:{model:'gemini-3.5-flash-lite',start:2,cap:6}, claude:{model:'claude-haiku-4-5',start:2,cap:4},
   chatgpt:{model:'gpt-4.1-nano',start:4,cap:4}, openrouter:{model:'openai/gpt-4.1-nano',start:4,cap:4},
   deepseek:{model:'deepseek-chat',start:2,cap:4}, mistral:{model:'mistral-small-latest',start:4,cap:4},
   groq:{model:'llama-3.1-8b-instant',start:4,cap:4}, xai:{start:2,cap:4},

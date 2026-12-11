@@ -43,21 +43,24 @@ assert.ok(project.parts[1].translation.includes('Licença traduzida'),
   'tradução real do checkpoint continua entrando');
 assert.equal(orderProof(project).readyParts, 1, 'prova não conta marcador-só');
 
-// translateBasic para honesto no escaneado sem OCR/IA, sem "Pronto!".
+// 1.1.145: translateBasic tenta OCR automático sozinho; se não
+// reconhecer, para honesto sem mandar ninguém a Mais opções.
 const api = {
   extractPdfDocument: async () => ({ pages, layoutPages: [], pageSizes: [] }),
   scannedPageNumbers: p => p.map((t, i) => t.trim().length < 20 ? i + 1 : 0).filter(Boolean),
+  mergeOcrPages: (pagesIn, ocr) => ({ pages: pagesIn, ocrPages: [], failed: ocr.failed }),
   createProject: () => { throw new Error('não devia criar projeto'); },
 };
 await assert.rejects(
-  translateBasic(api, { book: { name: 'D6.pdf' }, key: '', language: 'português brasileiro' }),
-  /Livro escaneado: 80 de 83 páginas sem texto legível/,
-  'escaneado sem leitura para honesto com o caminho (OCR local/IA Labs)');
+  translateBasic(api, { book: { name: 'D6.pdf' }, key: '', language: 'português brasileiro' },
+    { ocrPagesFn: async () => ({ failed: [1, 2, 3] }) }),
+  /leitura automática não reconheceu/,
+  'escaneado tenta automático e para honesto sem Pronto');
 
 // Fiação na tela: pré-extração escaneada reextrai na rodada com IA
 // Labs; chave Gemini vale em qualquer linha, não só a principal.
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /scannedMajority\(doc\.pages\)[\s\S]{0,900}extractingMap\.delete\(book\)/,
+assert.match(basico, /scannedMajority\(doc\.pages\)[\s\S]{0,1600}extractingMap\.delete\(book\)/,
   'rodada reextrai escaneado com IA Labs em vez de reusar doc vazio');
 assert.match(basico, /allKeyRaws\(\)\.some\(k => labs\.parseGeminiKey\(k\)\)/,
   'chave Gemini em qualquer linha liga a IA Labs');
