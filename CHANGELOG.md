@@ -1,3 +1,8 @@
+## 1.1.155 — 10/12/2026
+
+- Campo Android 22:24 (print: capa do CD lavando o texto e links azuis ilegíveis; tickets #50–#53 abertos vistos antes, nenhum novo/estranho; novidade congelada): causa — `#fundo-cd` fixo sem `z-index` pintava **por cima** do conteúdo não posicionado (opacidade .35 sobre tudo). Correção: capa atrás (`z-index:0`, `pointer-events:none`, opacidade .16, música/CD mantidos), `main` posicionado acima, título/rodapé com fundo escuro opaco, painéis sólidos com sombra e links em azul-claro sublinhado com contraste no fundo escuro. Teste `contraste-fundo-cd-11155`. AGPL-3.0 FSF intacta. Android por retestar — não validado.
+- EN: CD cover no longer washes over the text — cover behind content, opaque panels, high-contrast links; music kept. Android retest pending.
+
 ## 1.1.154 — 10/12/2026
 
 - Campo Android 22:08 (print: rodapé v1.1.152, "Failed to fetch dynamically imported module basico.js?v=1.1.152"; tickets #50–#53 abertos vistos antes, nenhum novo/estranho; novidade congelada): skew de versão — página velha em memória + SW novo apagando o cache velho no `activate` + rede falhando deixava módulo versionado sem fallback (tela morta). Correção: SW guarda o cache da versão anterior no activate (apaga só mais antigos); pedido versionado continua rede-primeiro `no-store` e sem `ignoreSearch` (ticket #31 intacto: nunca mistura versões); loader do `index.html` tenta de novo sem versão (`?r=`) e recarrega uma vez só (sem loop) antes de mostrar erro simples. Teste `sw-skew-campo-11154`. AGPL-3.0 FSF intacta. Android por retestar — não validado.
