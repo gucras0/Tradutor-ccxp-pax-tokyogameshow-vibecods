@@ -5,11 +5,20 @@ Já tem (relato a conferir no código): motor PDF próprio `layout.js` (colunas/
 Faltam 5 peças, ordem segura:
 - [ ] **1. Olho automático por pixel (`<canvas>`):** implementado/testado local na 1.1.138 (`inspectPdfPixels`, 1 folha/vez, amostragem >40, máx. 1 remontagem A4, erro honesto); falta tempo/memória no Android real.
 - [ ] **2. Encaixe por caixa:** implementado na 1.1.138 só p/ bloco com `block.box`/`rect` (sem caixa fluxo atual); falta alimentar via VLM opt-in e validar Android.
-- [ ] **3. Layout por visão VLM opt-in:** chave de visão da pessoa (Gemini/Claude/OpenAI/Qwen-VL), mapa título/coluna/tabela/figura/ordem; **bloqueado em restrito/Missão**, estimativa+confirmação, nunca padrão.
-- [ ] **4. Web Workers + glossário vivo:** extração/OCR/montagem/verificação fora da tela, teto de memória Android; glossário compartilhado entre partes simultâneas.
+- [ ] **3. Layout por visão VLM opt-in:** implementado/testado mock na 1.1.139 (`vlm-layout.js`, 0..1000, schema fechado, bloqueio restrito/Missão, estimativa+confirmação, desligado padrão, cache JSON sem imagem); falta chave real + 2D20/D6 Android.
+- [ ] **4. Web Workers + glossário vivo:** implementado/testado mock na 1.1.144 (`worker-pool.js` teto 2 Android, `cpu-worker` render-pdf/pixel-eye com fallback, `live-glossary.js` oficial vence/menor página/Missão só RAM); falta memória/tempo Android real.
 - [ ] **5. Perfis/JSON KISS + benchmark aberto:** tela 1 clique intacta; perfis prontos (1:1 Fiel, Leitura Celular, Gráfica/Livreto, Juramentada TPIC) + JSON avançado opcional. Benchmark reproduzível 3–5 livros públicos (SRD CC BY/ORC + scan difícil): % folhas brancas, % colisões por pixel, % inglês/glossário quebrado, tempo/página, custo/provedor — números medidos, sem inflar.
 - [ ] **Cluster servidor opcional AGPL (depois):** mesmo motor em Node/Workers/Docker/Durable Objects pra quem quiser velocidade industrial no próprio servidor; página grátis no navegador intacta, sem venda. Teto honesto do navegador: memória do celular + limite das chaves.
 Nada disso implementado por esta análise; patch só conferido no código real, sem quebrar KISS/Android, Android não validado.
+
+## Visão live CD peer-to-peer — opinião do autor, pré-requisitos (10/12/2026, sem promessa)
+Registrado a pedido do Gustavo: segundo ele, Muse faz mais que assistente pessoal e, seguindo o procedimento, viraria live CD evoluindo peer-to-peer na vida dos usuários. Opinião/visão dele, não fato provado nem ranking de IA. Nada disto está implementado como live CD/P2P; item só fecha com prova de campo, na ordem:
+- [ ] **Pré-requisito 1 — roda sozinho no aparelho:** site/PWA completo offline no Android (abrir, traduzir com chave da pessoa, baixar PDF/EPUB/MOBI sem servidor do autor), provado em aparelho real sem rede do autor.
+- [ ] **Pré-requisito 2 — pacote carregável:** um arquivo/pacote único versionado e assinado/hash conferível (o “CD”), que a pessoa guarda, copia e reabre anos depois; atualização nunca apaga guardado nem regasta tradução pronta.
+- [ ] **Pré-requisito 3 — evolução sem centro:** método/inputs/testes/diário dentro do pacote, pra outra IA/pessoa continuar do ponto exato (master/slave, complete o meu raciocínio) sem depender de conversa antiga.
+- [ ] **Pré-requisito 4 — peer-to-peer só com consentimento:** troca entre pares opt-in, desligada por padrão, sem livro restrito/chave/dado pessoal, sem esquema na tela principal (KISS), Malta/GDPR×LGPD caminho mais protetivo; nada sai sem toque da pessoa.
+- [ ] **Pré-requisito 5 — prova antes de anunciar:** benchmark aberto reproduzível + campo Android com pessoa desconhecida usando sozinha; sem isso, live CD P2P continua visão, não recurso.
+- [ ] **Limite honesto:** navegador/celular tem teto de memória e chave tem limite de conta; live CD não promete IA local pesada nem qualidade sem falante revisando.
 
 ## Versão 1.1.134 (10/12/2026) — diagramação 1:1, bleeding edge
 - [x] **1.1.134:** título largo não derruba 2 colunas nem colide com coluna 2/arte; capitular Unicode (cirílico/ucraniano); comparePageVisual mede colunas/colisões/marcador; overlay recusa tofu sem fonte Unicode; perfil digital mantém cor do título, gráfica preto puro. Teste `diagrama-1para1-11134`.

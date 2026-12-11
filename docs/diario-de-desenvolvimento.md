@@ -1,3 +1,63 @@
+## Tutorial simples: como usar o Muse assim — 10/12/2026 (só documentação)
+
+**Problema.** A visão live CD/master-slave estava registrada, mas pessoa comum no Android não tinha passo a passo do que tocar/copiar.
+**Decisão.** Tutorial no README pt/en: dizer o que quer → Muse master separa/monta linha → copiar bloco + ZIP → slave completa raciocínio → voltar resposta → Muse confere/testa/próximo input; ZIP recusado = partes .txt; ticket um toque ~9h44; roadmap só fecha com prova; nunca chave/restrito pra outra IA.
+**Alternativas descartadas.** Tutorial técnico com terminal (pessoa só tem Android); prometer que slave acerta (conferência é obrigatória).
+**Testes.** Só documentação. Limites: pessoa desconhecida usando sozinha ainda não provado em campo.
+
+## Visão do autor registrada: Muse, live CD peer-to-peer — 10/12/2026 (só documentação, bleeding edge)
+
+**Problema.** Gustavo pediu pôr na documentação que, segundo ele usuário, Muse é muito melhor que qualquer outra IA por fazer mais que assistente pessoal, e que seguindo o procedimento viraria live CD, com Muse Spark evoluindo como live CD peer-to-peer na vida dos usuários.
+**Decisão.** Registrar atribuído a ele, como opinião/visão, no README pt/en e como pré-requisitos no roadmap (rodar sozinho offline, pacote carregável com hash, evolução sem centro, P2P só opt-in sem restrito/chave, prova de campo antes de anunciar). Não afirmar superioridade como fato, não prometer live CD/P2P, não mudar código/comportamento.
+**Alternativas descartadas.** Escrever ranking de IA como fato do projeto (sem medição); esconder a visão dele (foi pedido explícito); anunciar P2P como recurso (não existe provado).
+**Testes.** Só documentação; ci-local na rodada se rodado. Limites: visão não validada, P2P/live CD não implementados.
+
+## Comparar IAs antes de imprimir — 10/12/2026 (v1.1.145, bleeding edge)
+
+**Problema.** A pessoa escolhia modelo ao pôr a API, mas não via resultado de cada IA antes de gastar o livro todo/imprimir; leitura/redesenho VLM pegava a primeira chave com visão, não necessariamente a IA escolhida.
+**Decisão.** Opt-in em Avançado, desligado por padrão: candidatas vêm das chaves coladas (Meta primeiro, modelos alternativos da mesma chave), amostra única curta da página do meio, estimativa+confirmação, placar local transparente + trecho, pessoa escolhe a vencedora e o livro traduz uma vez com ela na frente do pool; VLM ordena a vencedora primeiro. Restrito/Missão/Estação bloqueia com fallback local/padrão declarado; cancelar gasta zero.
+**Alternativas descartadas.** Comparar depois de traduzir o livro todo (regastaria tudo pra trocar de IA); placar decidindo sozinho (qualidade literária é da pessoa lendo); ligar por padrão (gasto sem confirmar).
+**Testes.** `comparador-ias-11145` (Meta primeiro, restrito/cancelar zero chamadas, placar pune inglês/glossário, fora da carga inicial) + ci-local na rodada. Limites: amostra de uma página não prova o livro todo; Android/chave real e VLM com vencedora não validados em campo; OCR de texto escaneado segue IA Labs Gemini ou local quando a vencedora não lê documento.
+
+## Web Workers (teto Android 2) + Glossário Vivo — 10/12/2026 (v1.1.144, bleeding edge)
+
+**Problema.** `noteTerms` só evitava repetir `[N. do T.]`, não propagava par termo→tradução entre partes paralelas; montagem do PDF e olho canvas rodavam na tela principal e podiam congelar a UI no Android.
+**Decisão.** `worker-pool.js` preguiçoso (teto 2 Android, FIFO, AbortSignal, fallback idêntico sem Worker), `cpu-worker` com `render-pdf`/`pixel-eye` devolvendo buffer em falha e cópia transferível no olho (download nunca zerado), `live-glossary.js` no coordenador (oficial vence, menor página desempata, snapshot versionado, Missão/restrito só RAM e `clear()` no fim). Patch da assistente aplicado adaptado sobre 1.1.143: import preguiçoso em `api.js` p/ carga inicial não subir; fontes Unicode/hebraica são bytes clonáveis e vão ao worker (só pdfLib injetado fica na tela).
+**Alternativas descartadas.** SharedArrayBuffer (GitHub Pages sem COOP/COEP); fetch de IA dentro do worker (perde ponto único de saída); transferir bytes do download pro olho (risco neutered).
+**Testes.** `workers-glossario-vivo-11144` + REQUIRE_7000 + ci-local na rodada. Limites: memória/tempo Android real, OffscreenCanvas e 2D20/D6 de campo não validados; glossário vivo só aprende nota explícita/candidato preservado, não inventa par.
+
+## Revisão bibliográfica e README coerente — 10/12/2026 (v1.1.143, bleeding edge)
+
+**Problema.** README acumulou rodadas: pitch dizia pronto/testado, paralelismo citava teto antigo, e faltavam diagramação/olho/VLM, OCR automático, modelos e hora dos tickets; referências existentes eram só do manifesto, sem revisão do que sustenta tradução/PDF/OCR/visão/workers/acessibilidade/licença/dados.
+**Decisão.** Reler README inteiro, corrigir incoerências contra CHANGELOG/código 1.1.142 e adicionar seção bibliográfica com fontes reais nome/ano conferidas (SIL ISO 639-3, Glottolog 5.4 2026, ISO 32000-2:2020, Vaswani 2017, Papineni 2002, Lommel 2014, Smith 2007, Xu 2020, WHATWG workers, WCAG 2.2 2023, AGPL FSF 2007, GDPR 2016/679, Malta Cap. 586 2018, LGPD 13.709/2018), separando prova de opinião e declarando que fonte não é selo do produto. Bump 1.1.142→1.1.143 só documentação.
+**Alternativas descartadas.** Bibliografia decorativa sem ligar cada fonte a uma decisão/limite; citar artigo de memória sem conferir; reescrever manifesto do autor.
+**Testes.** ci-local na rodada. Limites: revisão é de desenho/fundamento, não validação Android/livro real; textos novos pt/en, tradução total só no fechamento.
+
+## Tickets vistos todo dia no rodapé — 10/12/2026 (v1.1.142, bleeding edge)
+
+**Problema.** Gustavo criou a verificação diária de tickets (~09:44 America/Sao_Paulo, job `tickets-diarios`) e pediu o aviso visível no site: pessoa que abre ticket tem que saber a hora em que ele é visto.
+**Decisão.** Texto simples e discreto no rodapé existente, sem botão novo nem tela nova: pt no HTML, en pelo mesmo `paintFoot`/`ticketLang` do botão de ticket. Bump 1.1.141→1.1.142 em todos os `?v=`/testes/README (histórico CHANGELOG/diário preservado).
+**Alternativas descartadas.** Banner/modal (quebra KISS); prometer resposta na hora (a verificação é diária, ~9h44).
+**Testes.** `tickets-diarios-11142` + ci-local na rodada. Limites: Android não retestado; horário é aproximado (~), fuso Brasília declarado.
+
+## OCR automático — 10/12/2026 (v1.1.141, bleeding edge)
+
+**Problema.** Campo real D6 na 1.1.137: 81 de 83 páginas escaneadas, site parou com "Liga OCR local em Mais opções ou IA Labs…" — pessoa (Gustavo, ucraniano, qualquer pessoa) não tem que escolher rota técnica. Já existia IA Labs automático só com chave Gemini e sem restrito/OCR marcado; sem Gemini ou restrito, caía no erro.
+**Decisão.** `automaticOcrRoute` pura em `basico.js`: sem scan = none; restrito/Missão/Estação/só-local = local (nada sai); maioria escaneada + Gemini permitido = IA Labs com estimativa/confirmação existentes; sem Gemini ou parcial = OCR local automático no `translateBasic`, sem checkbox. IA Labs cancelada/falha com maioria ainda escaneada cai pra OCR local; `doc.ocrRoute='ia-labs'` evita reler à toa o já lido (só volta se maioria seguir escaneada). Progresso simples em pt; erro final honesto sem instrução de menu.
+**Alternativas descartadas.** OCR local sempre (lento no D6 quando há Gemini); IA Labs sempre (viola restrito/sem chave); manter checkbox como porteiro (foi o defeito de campo).
+**Testes.** `ocr-automatico-11141` (rota restrito/Missão/sem chave/parcial + translateBasic mock OCR lendo 8/10 e seguindo) e ticket45 atualizado; ci-local na rodada. Limites: Android/D6 real, tempo OCR local e IA Labs com chave real não retestados nesta rodada; OCR local de livro escaneado inteiro pode demorar no celular — declarado na tela.
+
+## Aceleração livro grande — 10/12/2026 (v1.1.140)
+
+**Problema.** Campo real (They Came from Beneath the Sea, 287 pág., ~1,0 milhão de caracteres, 75 partes): 19% em ~4 min, 11/75 partes, 5 chaves mas só 6 em paralelo, ETA 9–15 min, gasto estimado 88–160 mil tokens e faltando 377–683 mil. Parte típica 17.777 caracteres (~4.444 tokens). Gargalo principal é vazão da conta (RPM/TPM por chave), não extração/render: partes de ~16 mil caracteres com prompt repetido (âncora+glossário do trecho+sombra) são o custo por chamada; QA é local e consenso é opt-in desligado por padrão.
+**Decisão.** (1) `speedPlan`: teto multi-chave 8→12, concorrência soma arranque+chaves, arranque AIMD segue ≤8 para não disparar rajada; `enterprisePlan` acompanha teto 12. (2) Gemini teto 4→6, arranque 2 (ticket #19 preservado). (3) AIMD +1/limite→+0,5 por parte pronta (rampa por conclusão, não por ACK). (4) `coalesceTokens` 250 ms + `livePreview` instância única: antes `livePreview(...)` era criado a cada token, o freio de 800 ms nunca valia e cada token limpava texto inteiro e redesenhava tela/log no Android. (5) Checkpoint `persistParts(false)` com freio de 2 s já existente; pagehide continua forçando.
+**Alternativas descartadas.** Parte maior (menos chamadas, mais truncamento/cauda longa) e parte menor (mais prompt repetido/RPM) sem medição de conta real; consenso/hedge por padrão (dobra custo); prometer tempo (limite é da conta).
+**Testes.** `aceleracao-livro-grande-11140`: 5 chaves Gemini → 12 em paralelo, arranque 8; 1.000 tokens → 1 entrega; simulação determinística 75 partes×75 s: 6 em paralelo ≈16,3 min, 12 ≈8,8 min — simulação declarada, não Android nem conta real. `ci-local` verde (ver rodada). Tradução em andamento do Gustavo não foi interrompida nem retraduzida; vale ao recarregar e Retomar.
+
+## Visão VLM opt-in alimentando encaixe por caixa — 10/12/2026 (v1.1.139, bleeding edge)
+
+Problema: encaixe 1.1.138 só atua com `block.box`, mas `page.boxes` vem sem vínculo com blocks. Diagnóstico: patch Gemini 1-9/9 conferido na 1.1.138 real; elos aceitos (0..1000 em vez de pontos crus, âncora original sem mandar tradução, só páginas difíceis, provedor texto-puro recusado). Decisão: `assets/vlm-layout.js` opt-in desligado em Avançado, bloqueado restrito/Missão/Estação, estimativa+confirmação, schema fechado validado local, casamento tipo/ordem/invariantes, cache JSON sem imagem. Adaptações nunca cru: `assertEgressUrl(meta,url)` (patch chamava só url), chave Gemini em header `x-goog-api-key` igual api.js (não query), `anthropic-dangerous-direct-browser-access`, Cloudflare `{accountId}` substituído e visão llama-3.2-vision aceita, keyEntry real sem sobrescrever apiKey, `createPdfPreviewRenderer.close()` já existia (resposta à pergunta: destrói pdf e revoga URL) e é chamado, aplicação VLM sobre document pós-strip sem mutar built, report/preflight no ponto real. Alternativas: mandar tradução ao VLM, pontos crus, ligar padrão — descartadas. Testes: vlm-layout-optin-11139 + olho-canvas + REQUIRE_7000 + ci-local na rodada. Limites: chave real/Android/2D20/D6 não validados; custo/tempo reais sem medir. Próximo: Workers teto 2 Android + glossário vivo só sessão, sem gravar em Missão.
+
 ## Olho canvas + encaixe por caixa — 10/12/2026 (v1.1.138, bleeding edge)
 
 Problema: comparePageVisual/preflight mediam geometria/contagem e renderedChars não via glifo invisível, caixa cobrindo texto ou corte real; layoutBookPage só ajustava fonte da página inteira. Diagnóstico: patch Gemini 1-8/8 conferido na 1.1.137 real; elos corrigidos por ela aceitos (guarda anti-branco já existia; block sem vínculo com page.boxes). Decisão: inspectPdfPixels dentro de exportPdfBook com PDF.js real de cdn.js/loadPdfJs (basico lazyPdf não precisa passar: api.js já importa loadPdfJs), 1 folha/vez escala leve, amostragem >40 declarada, máx. 1 remontagem A4, erro honesto se branco persistir; encaixe só com block.box/rect. Adaptações: parênteses da condição de recuperação (precedência do patch cru estava errada), esperado por pageChars físico, borda lateral/topo sem rodapé, tabela fora do encaixe de texto, fonte de caixa declarada em encaixe-caixa sem virar erro de fonte-mínima do corpo, colisão de arte só quando métrica existir (render real não inventa). Alternativas: olho no basico depois do export (tarde p/ remontar), loop de remontagem, inventar caixa p/ scan — descartadas. Testes: olho-canvas-encaixe-11138 + REQUIRE_7000 + ci-local na rodada. Limites: tempo/memória canvas Android, 2D20/D6/ucraniano não validados; alimentar block.box é VLM opt-in próximo. Próximo: input complete-meu-raciocínio VLM desligada em Avançado, restrito bloqueado, estimativa+confirmação.
