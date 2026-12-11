@@ -1,3 +1,6 @@
+## Calibração gabarito digital + heap≠memória (00:36, só docs)
+- [ ] **Ordem:** medir (init/render/pré-processo/reconhecimento separados + página digital calibrada esperados×obtidos, só PDF público/de teste) → A/B pré-processo/PSM na mesma página → OffscreenCanvas estrutural. Worker já nasce 1× por chamada e reusa páginas (`manga.js:404-416`); init não logado; `ocrMs` é total por página. Teto segue 1600px ≤4GB — 2000–2500px só com prova no 4GB. Heap 11MB (#55) não inocenta memória: canvas/WASM fora do heap JS. Sem patch nesta rodada (bump/frentes paralelas); proposta no próximo input. Android não validado.
+
 ## Quântica/transdução fora de escopo (00:36, só docs)
 - [ ] **Sem rota quântica executável hoje** no navegador do moto g15 (fato registrado da IA convidada); transdução no sentido do Gustavo = imagem→texto rápido/instantâneo via APIs em paralelo, caminho clássico, sem promessa quântica. Fora de escopo até o básico passar; pergunta dele preservada no diário. Formato dela p/ auditar: arquivo+versão, função inteira colada, 3 linhas de log sanitizadas, deveria×acontece em uma frase.
 
