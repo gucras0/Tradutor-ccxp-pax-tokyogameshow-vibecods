@@ -1,3 +1,24 @@
+## Licença AGPL-3.0 (FSF) conferida em tudo — 10/12/2026
+
+Gustavo 21:22: pôr a licença da Free Software Foundation em tudo. Conferência nos 4 sites/repos (Tradutor, Sala, carrodogolpe, Fix My Code): arquivo `LICENSE` com o texto completo da GNU Affero General Public License v3 (FSF, 2007; 661 linhas, idêntico nos 4), AGPL citada no README e no rodapé/link de licença de cada site. Nada faltando, nenhuma correção necessária. Limites: conferência local dos arquivos; Fix My Code segue sem repo publicado.
+
+## Estabilização do scan no moto g15 4 GB — 10/12/2026 (v1.1.149, bleeding edge)
+
+**Problema.** Ticket #52 (inalterado) confirmou a causa do #51 na 1.1.145: checkbox `#ocr-local` persistido vetava a IA Labs, leitura local a ~25–44s/página × 81 sem IA despachada. A 1.1.148 tirou o veto, mas ligou 2 workers Tesseract `por+eng` a 2400px + `arrayBuffer()` do PDF inteiro num aparelho de 4 GB RAM (`mem=4` no ticket) e manteve a barra do scan presa entre 16% e 18%.
+**Decisão.** Patch da assistente aplicado adaptado, só básico: 1 worker em Android `<=4 GB` (`ocrWorkerLimitForDevice`), 1600px no Android (`ocrRenderWidthForDevice`, desktop 2000px), `createObjectURL`+`rangeChunkSize` com revogação e fallback, barra 16%→45% com ETA medido e tradução seguindo de 45% (sem a barra voltar pra 18% — adaptação sobre o patch, que não mexia na base da tradução), `glossaryFromTraining` sem checkbox velho, fallback IA Labs com motivo na faixa e `ocrRoute` só quando leu. Sem pipeline ler→traduzir paralelo agora (competiria por CPU/RAM com o WASM no moto g15 — discordância da assistente aceita).
+**Conferência pedida.** `runOne` passa `hooks.ocrCache` ao `translateBasic`: IDB `ocr-local:<jobKey>:<página>`, `null` em Missão; `ocrPagesWith` pula página em cache e grava cada pronta na hora — Retomar não relê (teste cobre).
+**Alternativas descartadas.** 2 vias locais em 4 GB (risco OOM/fechar aba); manter 2400px (canvas ~31 MB RGBA ×2); barra cosmética sem ETA.
+**Testes.** `scan-moto-g15-11149` (teto worker/largura, rota, barra 45% sem voltar, cache pula/grava, objectURL/runOne no código) + `scan-rapido-11148` + `ocr-automatico-11141` + ci-local da rodada. Mock do teste da assistente ajustado ao `mergeOcrPages` real (array) e `deferPdf`.
+**Limites/próximo.** Android/D6 real não retestado: falta campo na 1.1.149 (IA Labs com estimativa? barra anda? Parar/Retomar pula? PDF selecionável sem branco?). Novidade segue congelada; depois do D6, básico do They Came 287p ou 2D20 — decisão do Gustavo.
+
+## Scan D6 rápido — 10/12/2026 (v1.1.148, bleeding edge)
+
+**Problema.** Print de campo 21:13: D6 página 3/81 no OCR local em série (~25s/página ≈ 34 min), log "nenhuma chamada de IA despachada", barra 4%. A visão IA Labs não disparou.
+**Causa (código).** `automaticOcrRoute` vetava IA Labs se `ocrLocal` — checkbox que o erro antigo mandava ligar e que o formulário persiste; IA Labs usava só a 1ª chave Gemini, teto 3; falha/cancelamento da IA Labs caía pro local sem dizer motivo; `ocrPagesWith` era serial, sem checkpoint (parar perdia tudo) e sem ETA.
+**Decisão.** Básico só, novidade congelada: checkbox velho não veta (restrito/Missão/Estação manda); motivo da rota dito; IA Labs com todas as chaves, rotação por bloco, 429 gira chave, até 6 em paralelo, estimativa+confirmação iguais; OCR local 2 vias com fallback 1, checkpoint IDB por página (fora de Missão), ETA medido, abort entre páginas.
+**Alternativas descartadas.** Baixar resolução do OCR local (letra pequena de 2 colunas); mais de 2 vias locais (memória Android); mandar restrito pra nuvem (nunca).
+**Testes.** `scan-rapido-11148` (rota, 2 vias+cache+ETA, rotação 429 com mock) + suíte/ci-local. **Limites:** Android/D6 real não retestado; ganho real depende de cota/chave e do aparelho.
+
 ## Perfis/JSON whitelist + Benchmark local — 10/12/2026 (v1.1.147, bleeding edge)
 
 **Problema.** `PDF_PROFILES` existia só no código; expor perfis/JSON sem brecha nem quebrar 1 clique, e benchmark reproduzível sem rede/chave. Assistente discordou do cluster enquanto livro real quebra no Android — discordância aceita.

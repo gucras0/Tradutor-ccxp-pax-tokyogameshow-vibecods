@@ -23,8 +23,8 @@ assert.equal(comPreco.money.low, 4);
 assert.match(comPreco.estimatePt, /preço que você informou por 1\.000 páginas/);
 const gemPreco = planIaLabsDocument({ mode: 'gemini', pages: 1000, userPrice: 10 });
 assert.equal(gemPreco.money.low, 12); assert.equal(gemPreco.money.high, 32); // resolução alta 1.200–3.200 tok/pág (campo 1.1.122)
-// Limites da pessoa: paralelo 1–3, páginas por lote.
-assert.equal(clampIaLabsParallel(99), 3); assert.equal(clampIaLabsParallel(0), 3);
+// Limites da pessoa: paralelo 1–6 (1.1.148: todas as chaves Gemini), páginas por lote.
+assert.equal(clampIaLabsParallel(99), 6); assert.equal(clampIaLabsParallel(0), 3);
 assert.equal(clampIaLabsParallel(1), 1);
 const limitado = planIaLabsDocument({ mode: 'gemini', pages: 25, parallel: 1, pageLimit: 10 });
 assert.equal(limitado.parallel, 1); assert.equal(limitado.batches.length, 3);

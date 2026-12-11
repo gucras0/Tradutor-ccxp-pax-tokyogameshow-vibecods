@@ -5,7 +5,7 @@ import * as api from '../assets/api.js';
 // Q-032: translateBasic não repassava ocrLocal/signal à carga.
 test('translateBasic repassa ocrLocal/signal/ocrFn', () => {
   const src = readFileSync('assets/basico.js','utf8');
-  assert.match(src, /glossaryFromTraining\(api, training, s => onStage\(s, 16\), \{ ocrLocal: !!ocrLocal, signal, ocrFn: hooks\.ocrFn \}\)/);
+  assert.match(src, /glossaryFromTraining\(api, training, s => onStage\(s, progressBase\), \{ ocrLocal: autoOcr, signal, ocrFn: hooks\.ocrFn \}\)/);
 });
 test('carga escaneada com ocrLocal chama ocrFn; sem, não chama', async () => {
   const mock = { ...api, extractPdfDocument: async (file, opts) => {

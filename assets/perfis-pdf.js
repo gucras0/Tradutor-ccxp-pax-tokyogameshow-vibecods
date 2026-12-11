@@ -1,9 +1,9 @@
-// 1.1.147: Passo 5 Congresso — Perfis nomeados + JSON avançado opcional
+// 1.1.148: Passo 5 Congresso — Perfis nomeados + JSON avançado opcional
 // com whitelist fechada. Módulo preguiçoso: não entra na abertura KISS.
 // Sem chave de API salva; Modo Missão nunca grava em disco.
 // Adaptado do patch da assistente: grafica/booklet separados, sem
 // chamar de "1:1 Fiel" o que não embute arte (ticket #31).
-import { PDF_PROFILES, normalizePrintOptions } from './layout.js?v=1.1.147';
+import { PDF_PROFILES, normalizePrintOptions } from './layout.js?v=1.1.149';
 
 export const PDF_PROFILE_STORAGE_KEY = 'tradutor-pdf-perfil';
 

@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.147';
-import { createZip } from './zip.js?v=1.1.147';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.147';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.147';
-import { relevantGlossary } from './pares.js?v=1.1.147';
-import { normalizeText } from './memoria.js?v=1.1.147';
-import { queueId, queuePlan } from './fila.js?v=1.1.147';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.149';
+import { createZip } from './zip.js?v=1.1.149';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.149';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.149';
+import { relevantGlossary } from './pares.js?v=1.1.149';
+import { normalizeText } from './memoria.js?v=1.1.149';
+import { queueId, queuePlan } from './fila.js?v=1.1.149';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.147';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.147';
+import { IMAGE_RE } from './tipos.js?v=1.1.149';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.149';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -224,7 +224,7 @@ async function loadPages(files) {
         const base = page.getViewport({ scale: 1 });
         const viewport = page.getViewport({ scale: Math.min(2, 1600 / base.width) });
         const canvas = document.createElement('canvas');
-        canvas.width = viewport.width; canvas.height = viewport.height;
+        canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
         await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
         // Blob JPEG em vez de canvas vivo por página: canvas de todas as
         // páginas ao mesmo tempo estourava a memória no Android.
@@ -318,10 +318,12 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 
 // OCR de livro PDF escaneado: só páginas sem texto extraível.
 // 1.1.148 campo D6 21:13 (página 3/81, ~25s/página em série = ~34 min
-// sem ETA nem checkpoint): até 2 vias no Android (teto de memória),
-// página pronta guardada na hora (ocrCache) e retomada sem reler,
-// ETA pelo ritmo medido, Parar respeitado entre páginas. Erro numa
-// página não derruba o resto: volta vazia e marcada, sem inventar.
+// sem ETA nem checkpoint): página pronta guardada na hora (ocrCache) e
+// retomada sem reler, ETA pelo ritmo medido, Parar respeitado entre
+// páginas. Erro numa página não derruba o resto: volta vazia e marcada,
+// sem inventar. 1.1.149 (ticket #52, moto g15 mem=4): 2 workers
+// Tesseract por+eng a 2400px + PDF inteiro em RAM arriscam a aba fechar
+// (OOM) em Android <=4 GB — 1 worker, 1600px e objectURL com range.
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
   onProgress, signal, ocrCache = null, lanes = 1, now = () => Date.now() } = {}) {
   const total = (pageNumbers || []).length;
@@ -361,20 +363,41 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
     (_, i) => lane(i)));
   return results;
 }
+export function ocrWorkerLimitForDevice(ua = globalThis.navigator?.userAgent || '',
+  deviceMem = globalThis.navigator?.deviceMemory || 4, pageCount = 0) {
+  if ((pageCount || 0) <= 4) return 1;
+  if (/android/i.test(String(ua)) && Number(deviceMem || 4) <= 4) return 1;
+  return 2;
+}
+export function ocrRenderWidthForDevice(ua = globalThis.navigator?.userAgent || '') {
+  return /android/i.test(String(ua)) ? 1600 : 2000;
+}
 export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLanguage = '',
-  onProgress, signal, ocrCache = null } = {}) {
+  onProgress, signal, ocrCache = null, maxWidth = ocrRenderWidthForDevice(),
+  workerLimit = ocrWorkerLimitForDevice(undefined, undefined, pageNumbers?.length || 0) } = {}) {
   if (!pageNumbers?.length) return [];
   const pdfjsLib = await loadPdfJs();
-  const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
-  const pdf = await pdfjsLib.getDocument({ data, disableFontFace: true }).promise;
+  let pdf = null, objUrl = null;
+  if (typeof Blob !== 'undefined' && input instanceof Blob
+      && typeof URL !== 'undefined' && URL.createObjectURL) {
+    objUrl = URL.createObjectURL(input);
+    try {
+      pdf = await pdfjsLib.getDocument({ url: objUrl, rangeChunkSize: 1048576,
+        disableFontFace: true }).promise;
+    } catch { pdf = null; URL.revokeObjectURL(objUrl); objUrl = null; }
+  }
+  if (!pdf) {
+    const data = input instanceof ArrayBuffer ? input : await input.arrayBuffer();
+    pdf = await pdfjsLib.getDocument({ data, disableFontFace: true }).promise;
+  }
   const Tesseract = await loadTesseract();
   const lang = /detectar|auto/i.test(sourceLanguage || '') || !sourceLanguage
     ? 'por+eng' : ocrLanguageFor(sourceLanguage);
   const paths = await tesseractPathsVerified();
   const workers = [await Tesseract.createWorker(lang, 1, paths)];
-  // 2ª via só em livro escaneado de verdade; se o aparelho recusar,
-  // segue com 1 via sem quebrar (memória do Android manda).
-  if (pageNumbers.length > 4) {
+  // 2ª via só onde a memória aguenta (nunca Android <=4 GB); se o
+  // aparelho recusar, segue com 1 via sem quebrar.
+  if (workerLimit > 1 && pageNumbers.length > 4) {
     try { workers.push(await Tesseract.createWorker(lang, 1, paths)); } catch {}
   }
   try {
@@ -386,11 +409,11 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
         const page = await pdf.getPage(number);
         try {
           const base = page.getViewport({ scale: 1 });
-          const viewport = page.getViewport({ scale: Math.min(4, 2400 / base.width) });
+          const viewport = page.getViewport({ scale: Math.min(3, maxWidth / Math.max(1, base.width)) });
           const canvas = document.createElement('canvas');
-          canvas.width = viewport.width; canvas.height = viewport.height;
+          canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
           await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
-          const pre = preprocessCanvas(canvas, 2400);
+          const pre = preprocessCanvas(canvas, maxWidth);
           canvas.width = canvas.height = 0;
           return pre.canvas;
         } finally { page.cleanup(); }
@@ -401,6 +424,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   } finally {
     await Promise.all(workers.map(w => w.terminate().catch(() => {})));
     await pdf.destroy().catch(() => {});
+    if (objUrl) URL.revokeObjectURL(objUrl);
   }
 }
 

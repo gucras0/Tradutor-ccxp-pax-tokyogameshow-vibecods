@@ -9,7 +9,7 @@ Faltam 5 peças, ordem segura:
 - [ ] **4. Web Workers + glossário vivo:** implementado/testado mock na 1.1.144 (`worker-pool.js` teto 2 Android, `cpu-worker` render-pdf/pixel-eye com fallback, `live-glossary.js` oficial vence/menor página/Missão só RAM); falta memória/tempo Android real.
 - [ ] **Motor de IA unificado + comparador antes de imprimir:** implementado/testado mock na 1.1.146 (`motor-ia.js` por etapa, amostra teto 4, restrito 0 rede, sem regastar pronto); falta campo Android com 2+ chaves reais.
 - [ ] **5. Perfis/JSON KISS + benchmark aberto:** implementado/testado local na 1.1.147 (`perfis-pdf.js` whitelist fechada, grafica/booklet separados, sem "1:1 Fiel"; benchmark 4 fixtures abertas/sintéticas QA 4/4, 0 colisão/inglês/erro preflight nesta máquina); falta Android + bateria com chave real declarada à parte.
-- [ ] **CONGELADO — básico livro real primeiro:** depois da 1.1.147, nenhuma novidade/cluster até subir→traduzir→baixar PDF bom passar no Android real (They Came 287p lento 19% 11/75 Gemini; D6 83p scan ticket #50). Só defeito provado do básico.
+- [ ] **CONGELADO — básico livro real primeiro:** depois da 1.1.149, nenhuma novidade/cluster até subir→traduzir→baixar PDF bom passar no Android real (They Came 287p lento 19% 11/75 Gemini; D6 83p scan tickets #50–#52, scan moto g15 1.1.149 por retestar). Só defeito provado do básico.
 - [ ] **Cluster servidor opcional AGPL (depois):** mesmo motor em Node/Workers/Docker/Durable Objects pra quem quiser velocidade industrial no próprio servidor; página grátis no navegador intacta, sem venda. Teto honesto do navegador: memória do celular + limite das chaves.
 Nada disso implementado por esta análise; patch só conferido no código real, sem quebrar KISS/Android, Android não validado.
 

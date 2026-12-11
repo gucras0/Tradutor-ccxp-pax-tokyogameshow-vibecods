@@ -74,8 +74,8 @@ const basico = readFileSync('assets/basico.js', 'utf8');
 const app = readFileSync('assets/app.js', 'utf8');
 const manga = readFileSync('assets/manga.js', 'utf8');
 assert.match(basico, /wholePageOcrPageNumbers\(doc\.pages, doc\.layoutPages\)/);
-assert.match(basico, /OCR local da página inteira/);
+assert.match(basico, /Livro escaneado detectado — lendo as páginas automaticamente/); // 1.1.141 OCR automático
 assert.equal((app.match(/wholePageOcrPageNumbers\(/g) || []).length, 2,
   'app: multilíngue e lote também leem página inteira');
-assert.match(manga, /2400 \/ base\.width/);
+assert.match(manga, /maxWidth \/ Math\.max\(1, base\.width\)/);
 console.log('pagina-inteira-reconhecimento 1.1.124 ok');
