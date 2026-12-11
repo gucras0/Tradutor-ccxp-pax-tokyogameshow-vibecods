@@ -1,3 +1,6 @@
+## Homogenização OpenAI→Qwen/DeepSeek (00:37, só docs)
+- [ ] Três inputs, mesmo núcleo, formatos provados de cada IA; Gustavo manda primeiro p/ OpenAI e evolui Qwen/DeepSeek a partir da resposta. Campo D6 continua mandando; auditoria não substitui campo. Android não validado, tickets #50–#55 abertos.
+
 ## Calibração gabarito digital + heap≠memória (00:36, só docs)
 - [ ] **Ordem:** medir (init/render/pré-processo/reconhecimento separados + página digital calibrada esperados×obtidos, só PDF público/de teste) → A/B pré-processo/PSM na mesma página → OffscreenCanvas estrutural. Worker já nasce 1× por chamada e reusa páginas (`manga.js:404-416`); init não logado; `ocrMs` é total por página. Teto segue 1600px ≤4GB — 2000–2500px só com prova no 4GB. Heap 11MB (#55) não inocenta memória: canvas/WASM fora do heap JS. Sem patch nesta rodada (bump/frentes paralelas); proposta no próximo input. Android não validado.
 
