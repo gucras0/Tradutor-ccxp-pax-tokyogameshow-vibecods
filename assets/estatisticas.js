@@ -1,7 +1,11 @@
 // Estatísticas agregadas e anônimas. Só contadores: nenhum IP, nome,
 // fingerprint, conteúdo, chave ou localização precisa é aceito ou guardado.
 import { pruneCounters } from './privacidade.js?v=1.1.162';
-export const STAT_EVENTS = ['visita', 'tipo', 'comecou', 'terminou', 'exportou', 'erro', 'audiolivro', 'mp3', 'api'];
+export const STAT_EVENTS = ['visita', 'tipo', 'comecou', 'terminou', 'exportou', 'erro', 'audiolivro', 'mp3', 'api', 'benchmark-pagina'];
+// Benchmark agregado da Sala (opt-in no cliente): só ação fechada,
+// faixa de tempo e versão. Sem nome/chave/conversa/IP/fingerprint.
+export const BENCH_ACOES = ['abriu-pagina','clicou-abrir-sala','clicou-copiar-log','clicou-ticket','clicou-demo','clicou-benchmark','clicou-tutorial','travou-erro','travou-longo','tempo-sessao'];
+export const BENCH_TEMPOS = ['ate-10s','10s-1min','1-5min','5min-mais'];
 const TIPOS = ['livro', 'manga', 'comic', 'legenda', 'aprender'];
 const FORMATOS = ['pdf', 'docx', 'epub', 'mobi', 'html', 'markdown', 'txt', 'cbz', 'srt', 'vtt', 'ass', 'mp3'];
 const ETAPAS = ['inicio', 'leitura', 'glossario', 'traducao', 'ocr', 'diagramacao', 'exportacao', 'audiolivro', 'outra'];
@@ -32,6 +36,12 @@ export function sanitizeStatEvent(body = {}, country = null, now = new Date()) {
   const aparelho = event === 'visita' ? clean(body.aparelho, APARELHOS) : null; if (aparelho) out.aparelho = aparelho; // aparelho só conta na visita; nos outros eventos nem viaja
   const rota = clean(body.rota, ROTAS); if (rota) out.rota = rota;
   const site = clean(body.site, STAT_SITES); if (site) out.site = site;
+  if (event === 'benchmark-pagina') {
+    if (site !== 'sala') return null; // benchmark da página é só da Sala
+    const acao = clean(body.acao, BENCH_ACOES); if (!acao) return null; out.acao = acao;
+    const faixaTempo = clean(body.faixaTempo, BENCH_TEMPOS); if (faixaTempo) out.faixaTempo = faixaTempo;
+    if (/^labs\d+$/.test(body.versao || '')) out.versao = body.versao;
+  }
   const origem = lang(body.origem); if (origem) out.origem = origem;
   const destino = lang(body.destino); if (destino) out.destino = destino;
   if (/^[A-Z]{2}$/.test(country || '') && country !== 'XX' && country !== 'T1') out.pais = country;
@@ -42,8 +52,16 @@ export function sanitizeStatEvent(body = {}, country = null, now = new Date()) {
 export function statCounterKeys(ev, date = new Date()) {
   const dia = ev.dia || date.toISOString().slice(0, 10); // dia do evento, não do envio em lote
   // Visita de outro site conta só no contador dele: não polui o funil do Tradutor.
-  if (ev.site && ev.site !== 'tradutor')
-    return ev.event === 'visita' ? [`site:${ev.site}:visita`, `site:${ev.site}:dia:${dia}`] : [];
+  if (ev.site && ev.site !== 'tradutor') {
+    if (ev.event === 'visita') return [`site:${ev.site}:visita`, `site:${ev.site}:dia:${dia}`];
+    if (ev.site === 'sala' && ev.event === 'benchmark-pagina' && ev.acao) {
+      const keys = [`site:sala:bench:acao:${ev.acao}`, `site:sala:bench:dia:${dia}:${ev.acao}`];
+      if (ev.faixaTempo) keys.push(`site:sala:bench:tempo:${ev.faixaTempo}`);
+      if (ev.versao) keys.push(`site:sala:bench:versao:${ev.versao}`);
+      return keys;
+    }
+    return [];
+  }
   const keys = [`ev:${ev.event}`, `dia:${dia}:${ev.event}`];
   if (ev.site === 'tradutor' && ev.event === 'visita') keys.push('site:tradutor:visita', `site:tradutor:dia:${dia}`);
   if (ev.tipo) keys.push(`tipo:${ev.tipo}:${ev.event}`);
@@ -127,6 +145,19 @@ export function summarizeStats(counters = {}) {
       if (m) porDiaSite[m[1]] = v;
     }
     porSite[site] = { visitas: site === 'tradutor' ? Math.max(total, eventos.visita || 0) : total, porDia: porDiaSite };
+    if (site === 'sala') {
+      const benchDia = {};
+      for (const [k, v] of Object.entries(counters)) {
+        const m = k.match(/^site:sala:bench:dia:(\d{4}-\d{2}-\d{2}):(.+)$/);
+        if (m) (benchDia[m[1]] ??= {})[m[2]] = v;
+      }
+      porSite[site].benchmark = {
+        acoes: pick(counters, 'site:sala:bench:acao:'),
+        tempos: pick(counters, 'site:sala:bench:tempo:'),
+        versoes: pick(counters, 'site:sala:bench:versao:'),
+        porDia: Object.fromEntries(Object.entries(benchDia).sort())
+      };
+    }
   }
   const comecou = eventos.comecou || 0, terminou = eventos.terminou || 0;
   const semanas = {};
@@ -224,6 +255,9 @@ ${table('Aparelhos', stats.aparelhos)}
 ${worldMapHtml(stats.paises)}
 ${table('Países (agregado)', stats.paises)}
 ${table('Visitas por site', Object.fromEntries(Object.entries(stats.porSite || {}).map(([k, v]) => [k, v.visitas])))}
+${table('Benchmark da página da Sala — ações (opt-in, agregado)', stats.porSite?.sala?.benchmark?.acoes)}
+${table('Benchmark da página da Sala — tempo na página', stats.porSite?.sala?.benchmark?.tempos)}
+${table('Benchmark da página da Sala — versões', stats.porSite?.sala?.benchmark?.versoes)}
 ${table('API por rota', stats.api)}
 <p><a href="https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/">Tradutor de Livros RPG</a> · dados em JSON: <a href="/v1/stats">/v1/stats</a></p>
 </body></html>`;
@@ -244,7 +278,7 @@ export function statsSummaryText(stats, markdown = true) {
   sec('Por dia', stats.porDia); sec('Por semana', stats.porSemana); sec('Por tipo', stats.porTipo);
   sec('Pares de línguas', stats.paresDeLinguas); sec('Formatos', stats.formatos);
   sec('Erros por etapa', stats.errosPorEtapa); sec('Aparelhos', stats.aparelhos);
-  sec('Países (agregado)', stats.paises); sec('Visitas por site', Object.fromEntries(Object.entries(stats.porSite || {}).map(([k, v]) => [k, v.visitas]))); sec('API por rota', stats.api);
+  sec('Países (agregado)', stats.paises); sec('Visitas por site', Object.fromEntries(Object.entries(stats.porSite || {}).map(([k, v]) => [k, v.visitas]))); sec('Benchmark da página da Sala — ações (opt-in, agregado)', stats.porSite?.sala?.benchmark?.acoes); sec('Benchmark da página da Sala — tempo na página', stats.porSite?.sala?.benchmark?.tempos); sec('Benchmark da página da Sala — versões', stats.porSite?.sala?.benchmark?.versoes); sec('API por rota', stats.api);
   return lines.join('\n');
 }
 
