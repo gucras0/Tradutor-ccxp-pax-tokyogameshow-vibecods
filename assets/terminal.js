@@ -71,7 +71,9 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
     case 'ocr-page': return `${t} ⏱ OCR ${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} p.${d.page ?? '?'} ocrMs=${Math.round(d.ms || 0)} chars=${d.chars ?? '?'} cached=${d.cached ? 1 : 0}`;
-    case 'ocr-summary': return `${t} ⏱ ocr-resumo rota=${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} paginas=${d.pages ?? 0} ocrMsAvg=${Math.round(d.ms || 0)} ocrMsMax=${Math.round(d.maxMs || 0)} cached=${d.cached ?? 0} falhas=${d.failures ?? 0}`;
+    case 'ocr-stage': return `${t} 🫀 ocr-etapa rota=${d.what||'local'} p.${d.page??'?'} etapa=${d.phase||'?'}`;
+    case 'ocr-glossary': return `${t} ⏱ ocr-glossario paginas=${d.pages||0} termos=${d.terms||0} glossarioMatches=${d.matches||0}`;
+    case 'ocr-summary': return `${t} ⏱ ocr-resumo rota=${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} paginas=${d.pages ?? 0} ocrMsAvg=${Math.round(d.ms || 0)} ocrMsMax=${Math.round(d.maxMs || 0)} ocrMsColdAvg=${Math.round(d.coldMs || 0)} ocrMsColdMax=${Math.round(d.coldMaxMs || 0)} ocrMsColdMed=${Math.round(d.coldMedMs || 0)} cold=${d.coldPages ?? 0} cached=${d.cached ?? 0} falhas=${d.failures ?? 0} parcial=${d.partial ? 1 : 0} charsHist=${d.charsLt30 ?? 0}/${d.chars30 ?? 0}/${d.chars100 ?? 0}/${d.chars500 ?? 0} suspeitas=${d.suspect ?? 0}`;
     case 'extract-timing': return `${t} ⏱ ${en ? 'extract timing' : 'tempo de extração'} ${sanitizeLogText(String(d.what || '')).slice(0, 40)}: ${en ? 'open' : 'abrir'} ${Math.round(d.openMs||0)}ms · ${en ? 'text' : 'texto'} ${Math.round(d.textMs||0)}ms · layout ${Math.round(d.layoutMs||0)}ms · ${en ? 'art/fonts' : 'arte/fontes'} ${Math.round(d.artMs||0)}ms · total ${Math.round(d.ms||0)}ms · ${d.pages ?? '?'} ${en ? 'pages' : 'páginas'}${d.cacheHit ? (en ? ' · cache hit (no re-extract)' : ' · cache (sem reextrair)') : ''}`;
     case 'wake-lock': return `${t} 🔆 ${en ? 'screen wake lock' : 'tela acesa (wake lock)'}: ${cleanName(d.code) || '?'}${d.seconds != null ? ` · ${Math.round(d.seconds)}s` : ''}`;
     case 'resume-check': return `${t} ↩ ${en ? 'back to the tab' : 'voltou pra aba'}: ${d.seconds ?? '?'}s ${en ? 'hidden' : 'escondida'} · ${d.parts ?? 0} ${en ? 'call(s) in flight' : 'chamada(s) em voo'}${d.code ? ' · ' + cleanName(d.code) : ''}`;
@@ -105,7 +107,7 @@ const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','maxMs','failures','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes']; // PDF montado
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes']; // PDF montado
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
@@ -114,7 +116,7 @@ export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
     if (data[f]) d[f] = cleanName(data[f]);
   // 1.1.126: distribuição de densidade por página, só números/faixas.
   if (/^[0-9x,+]{1,80}$/.test(data.pdfPDist || '')) d.pdfPDist = data.pdfPDist;
-  for (const f of ['what','label'])
+  for (const f of ['what','label','phase'])
     if (data[f]) d[f] = sanitizeLogText(String(data[f]).replace(/\s+/g, ' ')).slice(0, 200);
   return { kind: String(kind || 'info').replace(/[^\w-]/g, '').slice(0, 24) || 'info',
     data: d, ts: Number.isFinite(Number(ts)) ? Number(ts) : Date.now() };

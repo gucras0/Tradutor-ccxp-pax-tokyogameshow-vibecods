@@ -91,3 +91,35 @@ export function wrapOcrCacheWithStats(cache, { onHit = () => {}, onSave = () => 
     }
   };
 }
+
+// 1.1.158 P1-P4 DeepSeek: resumo OCR limpo, só apresentação/log.
+// Linha = {ms|ocrMs, cached, chars|text|charsList[]}; bloco IA Labs
+// entra com charsList por página e ms do bloco (média por página,
+// soma de paralelos declarada na rota — não é wall-clock da página).
+export function ocrSummaryStats(rows = [], what = 'local', partial = 0) {
+  const list = (rows || []).filter(Boolean);
+  const per = list.map(r => {
+    const charsList = Array.isArray(r.charsList) ? r.charsList.map(c => Math.max(0, Number(c) || 0))
+      : [Math.max(0, Number(r.chars ?? String(r.text || '').length) || 0)];
+    const pages = Math.max(1, charsList.length);
+    return { msPage: (Number(r.ms ?? r.ocrMs) || 0) / pages, pages,
+      cached: r.cached ? pages : 0, cold: !r.cached, charsList };
+  });
+  const pages = per.reduce((n, r) => n + r.pages, 0);
+  const cold = per.filter(r => r.cold);
+  const coldPages = cold.reduce((n, r) => n + r.pages, 0);
+  const avg = rs => { const p = rs.reduce((n, r) => n + r.pages, 0);
+    return p ? Math.round(rs.reduce((n, r) => n + r.msPage * r.pages, 0) / p) : 0; };
+  const coldTimes = cold.flatMap(r => Array(r.pages).fill(r.msPage)).sort((a, b) => a - b);
+  const chars = per.flatMap(r => r.charsList);
+  const hist = [0, 0, 0, 0];
+  for (const c of chars) hist[c < 30 ? 0 : c < 100 ? 1 : c < 500 ? 2 : 3]++;
+  return { what, pages, ms: avg(per),
+    maxMs: per.length ? Math.round(Math.max(...per.map(r => r.msPage))) : 0,
+    coldMs: avg(cold), coldMaxMs: cold.length ? Math.round(Math.max(...cold.map(r => r.msPage))) : 0,
+    coldMedMs: coldTimes.length ? Math.round(coldTimes[Math.floor((coldTimes.length - 1) / 2)]) : 0,
+    coldPages, cached: per.reduce((n, r) => n + r.cached, 0),
+    failures: chars.filter(c => c === 0).length,
+    charsLt30: hist[0], chars30: hist[1], chars100: hist[2], chars500: hist[3],
+    suspect: chars.filter(c => c < 50).length, partial: partial ? 1 : 0 };
+}

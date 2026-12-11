@@ -7,10 +7,10 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.156';
-import { bytesToBase64 } from './zip.js?v=1.1.156';
-import { assertEgressUrl } from './qualidade.js?v=1.1.156';
-import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.156';
+import { loadPdfLib } from './cdn.js?v=1.1.158';
+import { bytesToBase64 } from './zip.js?v=1.1.158';
+import { assertEgressUrl } from './qualidade.js?v=1.1.158';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.158';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 // 1.1.124 página inteira: Gemini em blocos de 2 páginas (antes 10) —
@@ -220,11 +220,12 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
     'Parado: nenhum envio novo começou. O que já tinha saído pode terminar e ser cobrado; bloco pronto ficou guardado e Retomar não reenvia.'),
     { code: 'aborted' });
   const runRange = async range => {
-    const rangeT0 = performance.now(); // 1.1.156 medição passiva por bloco
+    const rangeT0 = performance.now(); // 1.1.158 medição passiva por bloco
     if (signal?.aborted) throw aborted();
     const cacheKey = cacheBase ? `${cacheBase}|ialabs:${mode}:${range.start}-${range.end}` : '';
     let got = cacheKey && cacheGet ? await cacheGet(cacheKey).catch(() => null) : null;
-    if (Array.isArray(got) && got.length === range.pages) cacheHits++;
+    const wasCached = Array.isArray(got) && got.length === range.pages;
+    if (wasCached) cacheHits++;
     else {
       const chunk = await PDFDocument.create();
       const idx = Array.from({ length: range.pages }, (_, i) => range.start + i);
@@ -262,7 +263,7 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
     byRange[slotOf.get(range)] = got;
     donePages += range.pages;
     ocrRangeMs.push(Math.round(performance.now() - rangeT0));
-    onProgress?.({ page: donePages, total, done: donePages, ocrMs: Math.round(performance.now() - rangeT0), rangeStart: range.start + 1, rangeEnd: range.end, rangePages: range.pages, cached: cacheKey && cacheHits ? 1 : 0 });
+    onProgress?.({ page: donePages, total, done: donePages, ocrMs: Math.round(performance.now() - rangeT0), rangeStart: range.start + 1, rangeEnd: range.end, rangePages: range.pages, cached: wasCached ? 1 : 0, charsList: (got || []).map(pg => String(pg || '').length) });
   };
   try {
     for (const [bi, batch] of plan.batches.entries()) {
