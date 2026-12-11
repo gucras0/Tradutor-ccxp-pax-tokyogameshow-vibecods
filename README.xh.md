@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## Sincede — qala apha
+
+1. Kophukile okanye unombono? Cofa [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), emva koko **New issue**. Bhala okwenzekileyo, ifowuni/ikhompyutha, inguqulelo ngezantsi nephepha. Bhala ngolwimi lwakho.
+2. Ikhowudi okanye inguqulelo? Cofa **Fork**, tshintsha ikopi yakho uvule **Pull request**. Funda [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Ungaze uthumele isitshixo se-AI, igama lokugqitha okanye incwadi ekhuselweyo.**
+
+---
+
 <div align="center">
 
 # Umguquleli Weencwadi Ze-RPG

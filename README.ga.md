@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## Cabhraigh linn — tosaigh anseo
+
+1. Briste nó smaoineamh? Cliceáil [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), ansin **New issue**. Scríobh cad a tharla, fón/ríomhaire, leagan thíos agus leathanach. Scríobh i do theanga.
+2. Cód nó aistriúchán? Cliceáil **Fork**, athraigh do chóip agus oscail **Pull request**. Léigh [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Ná seol eochair AI, pasfhocal ná leabhar cosanta riamh.**
+
+---
+
 <div align="center">
 
 # Aistritheoir Leabhar RPG / RPG Book Translator

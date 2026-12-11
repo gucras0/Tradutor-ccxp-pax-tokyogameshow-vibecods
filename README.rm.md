@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## Gidai nus — cumenzai qua
+
+1. Rut u in’idea? Cliccai [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), lura **New issue**. Scrivai tge ch’è capità, telefon/computer, versiun sutvart e pagina. Scrivai en vossa lingua.
+2. Code u translaziun? Cliccai **Fork**, midai vossa copia ed avrai **Pull request**. Legiai [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Na tramettai mai clav IA, pled-clav u cudesch protegì.**
+
+---
+
 <div align="center">
 
 # Traductur da cudeschs RPG

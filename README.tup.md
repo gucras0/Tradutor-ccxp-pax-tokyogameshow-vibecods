@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## Eipytyvõ oré — eñepyrũ ko’ápe
+
+1. Oñembyaipa térã ereko mba’e? Eikutu [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), upéi **New issue**. Ehai mba’épa oiko, teléfono/computador, versión iguýpe ha kuatia. Ehai nde ñe’ẽme.
+2. Código térã ñembohasa? Eikutu **Fork**, emoambue nde copia ha eipe’a **Pull request**. Emoñe’ẽ [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Ani remondo IA llave, senha térã aranduka oñeñangarekóva.**
+
+---
+
 <div align="center">
 
 # Kuatia RPG Mbohasahaba

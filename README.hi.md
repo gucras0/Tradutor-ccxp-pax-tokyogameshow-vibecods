@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## हमारी मदद करें — यहाँ से शुरू करें
+
+1. कुछ टूटा या विचार है? [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues) दबाएँ, फिर **New issue**। लिखें क्या हुआ, फोन/कंप्यूटर, नीचे का संस्करण और पेज। अपनी भाषा में लिखें।
+2. कोड या अनुवाद? **Fork** दबाएँ, अपनी कॉपी बदलें और **Pull request** खोलें। [CONTRIBUTING.md](CONTRIBUTING.md) पढ़ें।
+3. **AI कुंजी, पासवर्ड या संरक्षित किताब कभी न भेजें।**
+
+---
+
 <div align="center">
 
 # RPG पुस्तक अनुवादक / RPG Book Translator

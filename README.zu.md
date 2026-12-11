@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## Sisize — qala lapha
+
+1. Kuphukile noma unombono? Chofoza [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), bese **New issue**. Bhala okwenzekile, ifoni/ikhompuyutha, inguqulo ngezansi nekhasi. Bhala ngolimi lwakho.
+2. Ikhodi noma ukuhumusha? Chofoza **Fork**, shintsha ikhophi yakho uvule **Pull request**. Funda [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Ungalokothi uthumele ukhiye we-AI, iphasiwedi noma incwadi evikelwe.**
+
+---
+
 <div align="center">
 
 # Umhumushi Wezincwadi Ze-RPG

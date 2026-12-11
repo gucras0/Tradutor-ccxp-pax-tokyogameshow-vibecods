@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## Giúp chúng tôi — bắt đầu tại đây
+
+1. Hỏng hoặc có ý tưởng? Bấm [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), rồi **New issue**. Viết chuyện gì xảy ra, điện thoại/máy tính, phiên bản ở dưới và trang. Viết bằng tiếng của bạn.
+2. Mã hoặc bản dịch? Bấm **Fork**, sửa bản của bạn và mở **Pull request**. Đọc [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Đừng bao giờ gửi khóa AI, mật khẩu hay sách được bảo vệ.**
+
+---
+
 <div align="center">
 
 # Trình dịch sách RPG

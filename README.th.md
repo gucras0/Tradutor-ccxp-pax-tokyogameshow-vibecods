@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## ช่วยเรา — เริ่มที่นี่
+
+1. พังหรือมีไอเดีย? กด [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues) แล้ว **New issue** เขียนว่าเกิดอะไร โทรศัพท์/คอมพิวเตอร์ เวอร์ชันด้านล่าง และหน้า เขียนภาษาของคุณได้
+2. โค้ดหรือคำแปล? กด **Fork** แก้สำเนาของคุณ แล้วเปิด **Pull request** อ่าน [CONTRIBUTING.md](CONTRIBUTING.md)
+3. **อย่าส่งคีย์ AI รหัสผ่าน หรือหนังสือที่ได้รับการคุ้มครอง**
+
+---
+
 <div align="center">
 
 # เครื่องมือแปลหนังสือ RPG

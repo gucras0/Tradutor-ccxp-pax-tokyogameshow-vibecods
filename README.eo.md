@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## Helpu nin — komencu ĉi tie
+
+1. Rompita aŭ ideo? Klaku [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), poste **New issue**. Skribu kio okazis, telefonon/komputilon, version sube kaj paĝon. Skribu en via lingvo.
+2. Kodo aŭ traduko? Klaku **Fork**, ŝanĝu vian kopion kaj malfermu **Pull request**. Legu [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Neniam sendu AI-ŝlosilon, pasvorton aŭ protektitan libron.**
+
+---
+
 <div align="center">
 
 # Tradukilo de RPG-Libroj

@@ -1,3 +1,12 @@
+<!-- contribuir-inicio -->
+## Pytyvõ oréve — eñepyrũ ko’ápe
+
+1. Oñembyaipa térã rereko peteĩ mba’e? Eikutu [Issues](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/issues), upéi **New issue**. Ehai mba’épa oiko, nde teléfono/computadora, versión iguýpe ha kuatia. Ehai nde ñe’ẽme.
+2. Código térã ñembohasa? Eikutu **Fork**, emoambue nde copia ha eipe’a **Pull request**. Emoñe’ẽ [CONTRIBUTING.md](CONTRIBUTING.md).
+3. **Ani remondo araka’eve IA llave, contraseña térã aranduka oñeñangarekóva.**
+
+---
+
 <div align="center">
 
 # Mbohasa Aranduka RPG / RPG Book Translator
