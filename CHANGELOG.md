@@ -1,3 +1,23 @@
+## 1.1.189 — 11/12/2026
+
+- Envelope protocol_id/schema_version/consent_version (campo-v1/1/1) no ledger local e na saneação do Worker: agregado sem as três versões é recusado, legado migra preservando contadores, exportar sem versões recusa. Teste `protocolo-versoes-11189`. Android/moto g15 não validado sem campo.
+- EN: protocol_id/schema_version/consent_version envelope in local ledger and Worker sanitizer; missing/wrong versions refused. Android unproven.
+
+## 1.1.188 — 11/12/2026
+
+- Ledger local opt-in (data mining honesto): contadores fechados intent/outcome/pending/checkpoint só neste aparelho, allowlist dura de enums (conteúdo do livro/chave/nome/id descartados na porta), checkbox em Avançado desligado por padrão, DNT/GPC mandam, sem fetch/cookie, apagável. Teste `ledger-local-11188`. Tickets conferidos antes (topo #65). Android/moto g15 não validado sem campo.
+- EN: local opt-in ledger: closed intent/outcome/pending/checkpoint counters on-device only, hard enum allowlist, off by default, DNT/GPC win, no fetch/cookie. Android unproven.
+
+## 1.1.187 — 11/12/2026
+
+- Perplexity #3 auditada: aviso "guardado" só depois do oncomplete da transação IndexedDB (idbOp resolve no oncomplete, rejeita no onerror; paintGuardado depois do await; partsSaver avisa "não salvou" via onError) e inventário estático de catch vazio em persistência com status por linha (cache/preferência/limpeza/diagnóstico classificados; legado app.js e flag de privacidade marcados como defeito conhecido fora do caminho básico — linha nova fora do inventário reprova o CI). Teste `perplexity3-saver-catch-11187`. Tickets conferidos antes (topo #65). Android/moto g15 não validado sem campo.
+- EN: "saved" notice only after IndexedDB transaction oncomplete; static inventory of empty persistence catches with per-line status, new unclassified lines fail CI. Android unproven.
+
+## 1.1.186 — 11/12/2026
+
+- D2: `acquireRunLock` sem corrida com setTimeout(0) — concessão do Web Lock não é síncrona; timer vencendo primeiro recusava a primeira rodada e vazava o lock (todas recusadas até recarregar). Sinal explícito do callback decide concessão/recusa/degradação. Teste vermelho antes/verde depois (`lock-sem-timer-11186`). Android/moto g15 não validado sem campo.
+- EN: run lock no longer races a zero timer; late lock grants no longer falsely refuse and leak. Android unproven.
+
 ## 1.1.185 — 11/12/2026
 
 - DeepSeek: erro do trailing saver de checkpoint não some mais no catch — sobe pra UI via `onError` ("não salvou", espaço cheio?) e a promessa do pedido trailing só resolve depois da gravação. Fila segue viva após erro. Teste vermelho antes/verde depois (`deepseek-trailing-erro-11185`). Tickets conferidos antes (topo #65). Android/moto g15 não validado sem campo.
