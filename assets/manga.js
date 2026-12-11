@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.158';
-import { createZip } from './zip.js?v=1.1.158';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.158';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.158';
-import { relevantGlossary } from './pares.js?v=1.1.158';
-import { normalizeText } from './memoria.js?v=1.1.158';
-import { queueId, queuePlan } from './fila.js?v=1.1.158';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.159';
+import { createZip } from './zip.js?v=1.1.159';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.159';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.159';
+import { relevantGlossary } from './pares.js?v=1.1.159';
+import { normalizeText } from './memoria.js?v=1.1.159';
+import { queueId, queuePlan } from './fila.js?v=1.1.159';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.158';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.158';
+import { IMAGE_RE } from './tipos.js?v=1.1.159';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.159';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -325,7 +325,7 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 // Tesseract por+eng a 2400px + PDF inteiro em RAM arriscam a aba fechar
 // (OOM) em Android <=4 GB — 1 worker, 1600px e objectURL com range.
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
-  onProgress, signal, ocrCache = null, lanes = 1, now = () => performance.now() } = {}) { // 1.1.158 medição passiva DeepSeek
+  onProgress, signal, ocrCache = null, lanes = 1, now = () => performance.now() } = {}) { // 1.1.159 medição passiva DeepSeek
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0;
@@ -357,7 +357,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
         }
       }
       done++;
-      onProgress?.({ page, index: index + 1, done, total, phase: 'pronta', ocrMs: results[index]?.ocrMs ?? null,
+      if (!signal?.aborted) onProgress?.({ page, index: index + 1, done, total, phase: 'pronta', ocrMs: results[index]?.ocrMs ?? null,
         cached: results[index]?.cached ? 1 : 0, chars: results[index]?.text?.length || 0,
         etaMs: done < total ? (now() - t0) / done * (total - done) : 0 });
       await new Promise(r => setTimeout(r, 0));
@@ -370,11 +370,14 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
 export function ocrWorkerLimitForDevice(ua = globalThis.navigator?.userAgent || '',
   deviceMem = globalThis.navigator?.deviceMemory || 4, pageCount = 0) {
   if ((pageCount || 0) <= 4) return 1;
-  if (/android/i.test(String(ua)) && Number(deviceMem || 4) <= 4) return 1;
+  // Ticket #54: celular em modo desktop manda UA Linux; quem manda é a
+  // memória (mem=4), não o UA. 2 workers a 2000px = 47s/página.
+  if (Number(deviceMem || 4) <= 4) return 1;
   return 2;
 }
-export function ocrRenderWidthForDevice(ua = globalThis.navigator?.userAgent || '') {
-  return /android/i.test(String(ua)) ? 1600 : 2000;
+export function ocrRenderWidthForDevice(ua = globalThis.navigator?.userAgent || '',
+  deviceMem = globalThis.navigator?.deviceMemory || 4) {
+  return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1600 : 2000;
 }
 export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLanguage = '',
   onProgress, signal, ocrCache = null, maxWidth = ocrRenderWidthForDevice(),
@@ -404,6 +407,9 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   if (workerLimit > 1 && pageNumbers.length > 4) {
     try { workers.push(await Tesseract.createWorker(lang, 1, paths)); } catch {}
   }
+  const onAbort = () => { workers.forEach(w => w.terminate().catch(() => {})); };
+  if (signal?.aborted) onAbort();
+  else signal?.addEventListener?.('abort', onAbort, { once: true });
   try {
     await Promise.all(workers.map(w => w.setParameters(
       { tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(() => {})));
@@ -426,6 +432,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
         (await workers[laneId % workers.length].recognize(canvas)).data,
     });
   } finally {
+    signal?.removeEventListener?.('abort', onAbort);
     await Promise.all(workers.map(w => w.terminate().catch(() => {})));
     await pdf.destroy().catch(() => {});
     if (objUrl) URL.revokeObjectURL(objUrl);

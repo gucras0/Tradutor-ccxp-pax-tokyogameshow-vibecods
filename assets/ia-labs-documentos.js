@@ -7,10 +7,10 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.158';
-import { bytesToBase64 } from './zip.js?v=1.1.158';
-import { assertEgressUrl } from './qualidade.js?v=1.1.158';
-import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.158';
+import { loadPdfLib } from './cdn.js?v=1.1.159';
+import { bytesToBase64 } from './zip.js?v=1.1.159';
+import { assertEgressUrl } from './qualidade.js?v=1.1.159';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.159';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 // 1.1.124 página inteira: Gemini em blocos de 2 páginas (antes 10) —
@@ -220,7 +220,7 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
     'Parado: nenhum envio novo começou. O que já tinha saído pode terminar e ser cobrado; bloco pronto ficou guardado e Retomar não reenvia.'),
     { code: 'aborted' });
   const runRange = async range => {
-    const rangeT0 = performance.now(); // 1.1.158 medição passiva por bloco
+    const rangeT0 = performance.now(); // 1.1.159 medição passiva por bloco
     if (signal?.aborted) throw aborted();
     const cacheKey = cacheBase ? `${cacheBase}|ialabs:${mode}:${range.start}-${range.end}` : '';
     let got = cacheKey && cacheGet ? await cacheGet(cacheKey).catch(() => null) : null;

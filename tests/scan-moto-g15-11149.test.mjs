@@ -9,10 +9,11 @@ import {
 
 assert.equal(ocrWorkerLimitForDevice('Mozilla/5.0 (Linux; Android 15; moto g15)', 4, 81), 1);
 assert.equal(ocrWorkerLimitForDevice('Mozilla/5.0 (Linux; Android 15)', 8, 81), 2);
-assert.equal(ocrWorkerLimitForDevice('Mozilla/5.0 (X11; Linux x86_64)', 4, 81), 2);
+assert.equal(ocrWorkerLimitForDevice('Mozilla/5.0 (X11; Linux x86_64)', 4, 81), 1); // #54 modo desktop
 assert.equal(ocrWorkerLimitForDevice('Mozilla/5.0 (Linux; Android 15)', 8, 3), 1);
 assert.equal(ocrRenderWidthForDevice('Mozilla/5.0 (Linux; Android 15; moto g15)'), 1600);
-assert.equal(ocrRenderWidthForDevice('Mozilla/5.0 (X11; Linux x86_64)'), 2000);
+assert.equal(ocrRenderWidthForDevice('Mozilla/5.0 (X11; Linux x86_64)', 8), 2000);
+assert.equal(ocrRenderWidthForDevice('Mozilla/5.0 (X11; Linux x86_64)', 4), 1600); // #54
 
 assert.equal(automaticOcrRoute({ scannedMajority: true, candidates: 81, hasGeminiKey: true, ocrLocal: true }), 'ia-labs');
 assert.equal(automaticOcrRoute({ scannedMajority: true, candidates: 81, hasGeminiKey: true, restricted: true }), 'local');

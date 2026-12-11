@@ -13,7 +13,7 @@ assert.equal(p2pShareAllowed({ missionOn: true }), false);
 assert.equal(p2pShareAllowed({}), true);
 const src = readFileSync('assets/p2p.js', 'utf8');
 for (const id of ['p2p-copiar','p2p-link','p2p-compartilhar','p2p-qr','p2p-qrbox']) assert.ok(src.includes(id), id);
-assert.ok(src.includes('navigator.share') && src.includes('qrcode.js?v=1.1.158'));
+assert.ok(src.includes('navigator.share') && src.includes('qrcode.js?v=1.1.159'));
 assert.ok(src.includes('Device A') && src.includes('Aparelho A'));
 assert.ok(readFileSync('assets/basico.js','utf8').includes("location.hash.includes('p2p=')"));
 console.log('p2p ux 1.1.76: link/hash/QR/tutorial/gate ok');

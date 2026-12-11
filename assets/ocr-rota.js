@@ -92,7 +92,7 @@ export function wrapOcrCacheWithStats(cache, { onHit = () => {}, onSave = () => 
   };
 }
 
-// 1.1.158 P1-P4 DeepSeek: resumo OCR limpo, só apresentação/log.
+// 1.1.159 P1-P4 DeepSeek: resumo OCR limpo, só apresentação/log.
 // Linha = {ms|ocrMs, cached, chars|text|charsList[]}; bloco IA Labs
 // entra com charsList por página e ms do bloco (média por página,
 // soma de paralelos declarada na rota — não é wall-clock da página).

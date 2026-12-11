@@ -1,3 +1,8 @@
+## 1.1.159 — 10/12/2026
+
+- Ticket #54 (23:17, campo na frente do cliente, íntegro): scan de 14 páginas no OCR local a **47s/página** (chars 54/23), Parar clicado e o progresso seguiu. Causa provada no ticket: aparelho `mem=4` mas UA `X11; Linux` (modo desktop) — o limite de 1 worker/1600px da 1.1.149 só valia com UA Android, então rodaram **2 workers a 2000px** brigando. Correção: quem manda é a memória (`deviceMemory<=4` ⇒ 1 worker + 1600px, qualquer UA); Parar termina os workers Tesseract na hora e nenhum progresso sai depois do abort. Tickets #50–#54 vistos antes da versão. Android por retestar — não validado.
+- EN: desktop-mode UA no longer escapes the 4 GB OCR limits (1 worker, 1600px); Stop terminates OCR workers immediately. Android retest pending.
+
 ## 1.1.158 — 10/12/2026
 
 - Segredos PDF/OCR (DeepSeek 23:01–23:03, tickets #50–#53 vistos antes, nenhum novo; novidade congelada): registrado que PDF aparência≠significado (fonte embutida/ToUnicode/tagged são camadas separadas; nosso pt selecionável conferido, Tagged:no, Unicode/ToUnicode e leitor de tela não provados — sem promessa WCAG) e OCR detecção≠reconhecimento≠ordem≠sentido (imagem decide, hang≠lentidão, glossário impõe sentido). Defeito provado no código: OCR local não dizia etapa durante render/reconhecimento e DIAG não contava termos do glossário no texto OCR. Correção passiva: log `ocr-etapa` cache/renderizando/reconhecendo/pronta por página, `ocr-glossario` com `glossarioMatches/termos` nas páginas OCR (local e IA Labs) e DIAG `ocrGloss=matches/termos`; sem mudar checkpoint/Retomar/estimativa, sem RAM fingida, sem modelo novo. Android/D6 por retestar.
