@@ -70,8 +70,9 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'stage': return `${t} ▸ ${en ? 'stage' : 'etapa'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
-    case 'ocr-page': return `${t} ⏱ OCR ${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} p.${d.page ?? '?'} ocrMs=${Math.round(d.ms || 0)} chars=${d.chars ?? '?'} cached=${d.cached ? 1 : 0}`;
-    case 'ocr-stage': return `${t} 🫀 ocr-etapa rota=${d.what||'local'} p.${d.page??'?'} etapa=${d.phase||'?'}`;
+    case 'ocr-page': return `${t} ⏱ OCR ${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} p.${d.page ?? '?'} ocrMs=${Math.round(d.ms || 0)} renderMs=${Math.round(d.renderMs || 0)} reconhecerMs=${Math.round(d.recognizeMs || 0)} chars=${d.chars ?? '?'} cached=${d.cached ? 1 : 0}`;
+    case 'ocr-stage': return `${t} 🫀 ocr-etapa rota=${d.what||'local'} p.${d.page??'?'} etapa=${d.phase||'?'}${d.width?` largura=${Math.round(d.width)}px`:''}${d.lane!=null?` worker=${Math.round(d.lane)}`:''}`;
+    case 'ocr-worker': return `${t} 🫀 Worker encerrado (OCR) x${Math.round(d.workers || 0)}`;
     case 'ocr-glossary': return `${t} ⏱ ocr-glossario paginas=${d.pages||0} termos=${d.terms||0} glossarioMatches=${d.matches||0}`;
     case 'ocr-summary': return `${t} ⏱ ocr-resumo rota=${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} paginas=${d.pages ?? 0} ocrMsAvg=${Math.round(d.ms || 0)} ocrMsMax=${Math.round(d.maxMs || 0)} ocrMsColdAvg=${Math.round(d.coldMs || 0)} ocrMsColdMax=${Math.round(d.coldMaxMs || 0)} ocrMsColdMed=${Math.round(d.coldMedMs || 0)} cold=${d.coldPages ?? 0} cached=${d.cached ?? 0} falhas=${d.failures ?? 0} parcial=${d.partial ? 1 : 0} charsHist=${d.charsLt30 ?? 0}/${d.chars30 ?? 0}/${d.chars100 ?? 0}/${d.chars500 ?? 0} suspeitas=${d.suspect ?? 0}`;
     case 'extract-timing': return `${t} ⏱ ${en ? 'extract timing' : 'tempo de extração'} ${sanitizeLogText(String(d.what || '')).slice(0, 40)}: ${en ? 'open' : 'abrir'} ${Math.round(d.openMs||0)}ms · ${en ? 'text' : 'texto'} ${Math.round(d.textMs||0)}ms · layout ${Math.round(d.layoutMs||0)}ms · ${en ? 'art/fonts' : 'arte/fontes'} ${Math.round(d.artMs||0)}ms · total ${Math.round(d.ms||0)}ms · ${d.pages ?? '?'} ${en ? 'pages' : 'páginas'}${d.cacheHit ? (en ? ' · cache hit (no re-extract)' : ' · cache (sem reextrair)') : ''}`;
@@ -107,7 +108,7 @@ const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes']; // PDF montado
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.162 marcador de estágio
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
@@ -156,11 +157,14 @@ export const unifiedLogText = (entries, lang, opts) =>
 export const LAST_BREATH_KEY = 'tradutor-ultimo-suspiro';
 export const LAST_BREATH_STEPS = ['prepare','reference','extract','pre-study','translate','qa','build-pdf','build-epub','build-mobi','build-zip','download','idle'];
 const breathStep = v => LAST_BREATH_STEPS.includes(v) ? v : 'prepare';
+export const LAST_BREATH_SUBS = ['cache','renderizando','preprocessando','reconhecendo','pronta'];
+const breathSub = v => LAST_BREATH_SUBS.includes(v) ? v : '';
 const breathNum = (v, max = 1000000) => Number.isFinite(Number(v))
   ? Math.min(max, Math.max(0, Math.round(Number(v)))) : 0;
 export function lastBreathRecord({ version = '', run = '', status = 'active',
   step = 'prepare', index = 0, total = 0, ts = Date.now(), startedAt = ts,
-  heapBytes = null, visibility = 'visible' } = {}) {
+  heapBytes = null, visibility = 'visible', sub = '', page = 0,
+  width = 0, worker = null } = {}) {
   return { v: String(version).replace(/[^0-9.]/g, '').slice(0, 12),
     run: String(run).replace(/[^\w-]/g, '').slice(0, 24),
     st: status === 'clean' ? 'clean' : 'active', step: breathStep(step),
@@ -168,7 +172,10 @@ export function lastBreathRecord({ version = '', run = '', status = 'active',
     ms: breathNum(ts - startedAt, 86400000),
     heapMB: heapBytes == null || !Number.isFinite(Number(heapBytes)) ? null
       : breathNum(Number(heapBytes) / 1048576, 100000),
-    vis: visibility === 'hidden' ? 'hidden' : 'visible' };
+    vis: visibility === 'hidden' ? 'hidden' : 'visible',
+    sub: breathSub(sub), page: breathNum(page), width: breathNum(width, 10000),
+    worker: worker == null || !Number.isFinite(Number(worker)) ? null
+      : breathNum(worker, 16) };
 }
 export function parseLastBreath(raw) {
   try { const o = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -177,7 +184,8 @@ export function parseLastBreath(raw) {
     return { ...lastBreathRecord({ version: o.v, run: o.run, status: o.st,
       step: o.step, index, total, ts: o.ts, startedAt: o.ts - (o.ms || 0),
       heapBytes: o.heapMB == null ? null : o.heapMB * 1048576,
-      visibility: o.vis }), index: breathNum(index), total: breathNum(total) };
+      visibility: o.vis, sub: o.sub, page: o.page, width: o.width,
+      worker: o.worker }), index: breathNum(index), total: breathNum(total) };
   } catch { return null; }
 }
 export function createLastBreath({ storage = null, version = '', runId = '',
@@ -200,15 +208,17 @@ export function createLastBreath({ storage = null, version = '', runId = '',
         now() - stored.ts > staleMs) { blocked = false; return true; }
     return false; };
   return { previous, sudden, get blocked() { return blocked; },
-    mark(step, index = 0, total = 0, { force = false } = {}) {
+    mark(step, index = 0, total = 0, { force = false, sub = '', page = 0,
+        width = 0, worker = null } = {}) {
       if (!enabled() || !unblockIfStale()) return null;
-      const ts = now(), cleanStep = breathStep(step);
+      const ts = now(), cleanStep = breathStep(step), cleanSub = breathSub(sub);
+      const sameStage = current?.step === cleanStep && (current?.sub || '') === cleanSub;
       current = lastBreathRecord({ version, run: runId, status: 'active',
-        step: cleanStep, index, total, ts,
-        startedAt: current?.step === cleanStep ? current.ts - current.ms : ts,
+        step: cleanStep, index, total, ts, sub: cleanSub, page, width, worker,
+        startedAt: sameStage ? current.ts - current.ms : ts,
         heapBytes: heapBytes(), visibility: visibility() });
-      if (force || cleanStep !== lastStep || ts - lastWrite >= throttleMs) {
-        write(current); lastWrite = ts; lastStep = cleanStep; }
+      if (force || cleanStep + '/' + cleanSub !== lastStep || ts - lastWrite >= throttleMs) {
+        write(current); lastWrite = ts; lastStep = cleanStep + '/' + cleanSub; }
       return current; },
     flush() { if (current && enabled() && unblockIfStale()) {
       current = lastBreathRecord({ ...current, version: current.v,
@@ -246,7 +256,7 @@ export function lastBreathText(rec, lang = 'pt', now = Date.now()) {
   const ageSec = Math.max(0, Math.round((now - rec.ts) / 1000));
   return (en ? 'Last breath (previous session ended without a clean finish — tab closed/killed, not proof of OOM): '
     : 'Último suspiro (sessão anterior terminou sem fechamento limpo — aba fechada/morta, não é prova de OOM): ')
-    + `step=${rec.step} idx=${rec.idx} heapMB=${rec.heapMB ?? '?'} vis=${rec.vis} ageSec=${ageSec} version=${rec.v || '?'}`;
+    + `step=${rec.step}${rec.sub ? '/' + rec.sub : ''} idx=${rec.idx}${rec.page ? ' page=' + rec.page : ''}${rec.width ? ' width=' + rec.width + 'px' : ''}${rec.worker != null ? ' worker=' + rec.worker : ''} stageMs=${rec.ms ?? '?'} heapMB=${rec.heapMB ?? '?'} vis=${rec.vis} ageSec=${ageSec} version=${rec.v || '?'}`;
 }
 
 // 1.1.60 (hipótese da IA convidada): tela apagada/aba em segundo

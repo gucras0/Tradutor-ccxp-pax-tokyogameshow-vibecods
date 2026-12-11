@@ -19,7 +19,7 @@ const rec = lastBreathRecord({ version: '1.1.58', run: 'abc-123',
   ts: 100000, startedAt: 90000, heapBytes: 123 * 1048576,
   visibility: 'hidden' });
 assert.deepEqual(Object.keys(rec),
-  ['v','run','st','step','idx','ts','ms','heapMB','vis']);
+  ['v','run','st','step','idx','ts','ms','heapMB','vis','sub','page','width','worker']); // 1.1.162 subetapa fina, ainda sem texto/chave/arquivo
 assert.equal(rec.idx, '142/380'); assert.equal(rec.heapMB, 123);
 assert.ok(JSON.stringify(rec).length < 300, JSON.stringify(rec));
 assert.equal(lastBreathRecord({ step: 'sk-segredo livro.pdf' }).step, 'prepare');

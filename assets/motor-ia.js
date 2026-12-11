@@ -3,9 +3,9 @@
 // Adaptado do patch da assistente sobre o comparador 1.1.145 já
 // existente: módulo preguiçoso (fora da abertura KISS), zero fetch
 // próprio, nunca inventa modelo/nota/token; restrito/Missão = 0 rede.
-import { AI_PROVIDERS } from './providers.js?v=1.1.161';
-import { vlmProviderSupport, selectHardVlmPages, matchVlmRegionsToBlocks } from './vlm-layout.js?v=1.1.161';
-import { layoutBookPage, comparePageVisual, preflightFromPlan, createDocument, parseMarkdownBlocks } from './layout.js?v=1.1.161';
+import { AI_PROVIDERS } from './providers.js?v=1.1.162';
+import { vlmProviderSupport, selectHardVlmPages, matchVlmRegionsToBlocks } from './vlm-layout.js?v=1.1.162';
+import { layoutBookPage, comparePageVisual, preflightFromPlan, createDocument, parseMarkdownBlocks } from './layout.js?v=1.1.162';
 
 export const MOTOR_STORAGE_KEY = 'tradutor-motor-ia';
 export const MAX_SAMPLE_PAGES = 4; // teto mantido (decisão 10/12)
