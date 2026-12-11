@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.169';
-import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.169';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.169';
-import { exportDocument } from './exportar.js?v=1.1.169';
-import { splitChapters } from './audiolivro.js?v=1.1.169';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.169';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.170';
+import { createDocument, parseMarkdownBlocks, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.170';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.170';
+import { exportDocument } from './exportar.js?v=1.1.170';
+import { splitChapters } from './audiolivro.js?v=1.1.170';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile } from './providers.js?v=1.1.170';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.169';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.169';
-import { srdSearchLinks } from './srd.js?v=1.1.169';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.169';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.170';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.170';
+import { srdSearchLinks } from './srd.js?v=1.1.170';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.170';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 export { splitChapters };
@@ -594,17 +594,30 @@ export function createPartScheduler(pending = [], parts = [], { focusPart = 0, g
 // cooldown e chave morta continuam saindo da frente (comportamento 1.1.45).
 export function pickKeyIndex(keyPool = [], keyStats = [], { hard = false, weight = 0, now = Date.now(), prices = null } = {}) {
   const heavy = hard || weight >= HEAVY_PART_WEIGHT;
-  let best = 0, bestScore = Infinity;
-  keyStats.forEach((st, i) => {
-    const cooling = Math.max(0, st.cooldownUntil - now);
+  // 1.1.170 campo moto g15: 9 em paralelo caíram na chave #1 lotada
+  // (429/503 em cascata) com outras chaves na tela. Causas: AIMD por
+  // chave nascia com o arranque GLOBAL somado e falha/cooldown tiravam
+  // as outras da frente pra sempre (failures*1e7, cooling*10 sem teto).
+  // Agora elegível manda: viva, fora de cooldown e abaixo do teto AIMD
+  // da própria chave; saturada/lotada só entra se nenhuma elegível.
+  const capOf = st => Math.max(1, Math.floor(st.aimd || 1));
+  const eligible = keyStats.map((st, i) => i).filter(i => {
+    const st = keyStats[i];
+    return !st.disabled && st.cooldownUntil <= now && st.inflight < capOf(st);
+  });
+  const candidates = eligible.length ? eligible : keyStats.map((_, i) => i);
+  let best = candidates[0] ?? 0, bestScore = Infinity;
+  for (const i of candidates) {
+    const st = keyStats[i];
+    const cooling = Math.min(60000, Math.max(0, st.cooldownUntil - now));
     const tier = modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel);
     const tierPenalty = heavy ? (tier === 'fast' ? 20000 : 0) : (tier === 'strong' ? 2000 : 0);
-    const score = (st.disabled ? 1e12 : 0) + (heavy ? st.failures * 1e7 : st.failures * 5000)
+    const score = (st.disabled ? 1e12 : 0) + Math.min(st.failures || 0, 3) * (heavy ? 20000 : 5000)
       + (st.emaMs || 0) * (st.inflight + 1) + st.inflight * 1e5
-      + (st.inflight >= Math.floor(st.aimd) ? 1e9 : 0) + cooling * 10 + tierPenalty
+      + (st.inflight >= capOf(st) ? 1e9 : 0) + cooling * 10 + tierPenalty
       + routeCostPenalty(keyPool[i], heavy, prices) + (keyPool.length > 1 ? rolePenalty(keyPool[i], heavy) : 0);
     if (score < bestScore) { bestScore = score; best = i; }
-  });
+  }
   return best;
 }
 
@@ -1202,7 +1215,7 @@ export function exportMarkdown(project) {
 }
 
 export function exportReport(project) {
-  // 1.1.169: falha de OCR entra no relatório mesmo sem nenhuma página
+  // 1.1.170: falha de OCR entra no relatório mesmo sem nenhuma página
   // reconhecida — antes a linha só existia se ocrPages tivesse item.
   const ocr = (project.ocrPages?.length || project.ocrFailed?.length)
     ? `\nOCR (conferir): ${project.ocrPages?.length || 0} ${project.ocrPages?.length === 1 ? 'página escaneada reconhecida' : 'páginas escaneadas reconhecidas'}${project.ocrPages?.length ? ` (${project.ocrPages.map(o => `p. ${o.page}${o.confidence != null ? `, ${Math.round(o.confidence)}%` : ''}`).join('; ')})` : ''}. Texto de OCR erra: confira contra a imagem.${project.ocrFailed?.length ? ` Sem texto reconhecido: p. ${project.ocrFailed.join(', p. ')} — confira no original (pode ser página em branco ou falha de leitura); nada foi inventado nessas páginas.` : ''}\n`
@@ -3234,7 +3247,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.169');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.170');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3249,20 +3262,44 @@ export async function automateTranslation(project, options = {}) {
   // (latência média + falhas); parte difícil (tabela/número/termo)
   // prefere chave sem falha, fácil prefere a mais rápida. Sem
   // hedged request por padrão: duplicar chamada dobra custo.
-  const keyStats = keyPool.map(() => ({ calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0, disabled: false, aimd: plan.aimdStart }));
+  // 1.1.170: AIMD é POR CHAVE/empresa (perfil rápido: Gemini nasce 2,
+  // teto 6), nunca o arranque global somado — era ele que deixava uma
+  // chave só segurar 8-9 partes em paralelo e lotar em 429/503.
+  const keyStats = keyPool.map(e => { const prof = providerFastProfile(e.provider);
+    return { calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0,
+      disabled: false, aimd: options.enterprise ? Math.min(16, Math.max(prof.start, 8)) : prof.start,
+      aimdCap: options.enterprise ? 16 : prof.cap }; });
   // 1.1.77 FIM-CURTO3: concorrência global adaptativa começa
   // baixa (aimdStart=2), sobe devagar no sucesso e cai pela
   // metade no 429 — workers extras esperam no portão em vez de
   // disparar 4/16 chamadas de uma vez numa chave gratuita.
   let adaptiveLimit = Math.max(1, Math.min(concurrency, plan.aimdStart || 2));
   let activeParts = 0, rateLimitUntil = 0; const gateWaiters = []; // #18 pausa global pós-429
-  const gateWake = () => { while (gateWaiters.length && activeParts < Math.max(1, Math.floor(adaptiveLimit))) gateWaiters.shift()(); };
+  // Teto real do despacho = soma dos tetos AIMD das chaves vivas:
+  // chave morta/lotada não empresta paralelismo pra chave que sobrou.
+  const keyCapacity = () => keyPool.length
+    ? keyStats.reduce((n, st) => n + (st.disabled ? 0 : Math.max(1, Math.floor(st.aimd))), 0)
+    : concurrency;
+  const effectiveLimit = () => Math.max(1, Math.min(Math.floor(adaptiveLimit), keyCapacity() || 1));
+  const gateWake = () => { while (gateWaiters.length && activeParts < effectiveLimit()) gateWaiters.shift()(); };
   const gateAcquire = async () => {
     while (Date.now() < rateLimitUntil && !fatalFailure) { // #18: 429 numa chave única pausa despacho novo, não martela
       if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
       await new Promise(r => setTimeout(r, Math.min(1000, Math.max(50, rateLimitUntil - Date.now()))));
     }
-    while (activeParts >= Math.max(1, Math.floor(adaptiveLimit))) {
+    // Todas as chaves vivas em cooldown (429/503): espera o cooldown
+    // em vez de despachar na lotada e queimar tentativa em cascata.
+    for (let guard = 0; !fatalFailure && keyPool.length && keyStats.some(st => !st.disabled)
+        && keyStats.every(st => st.disabled || st.cooldownUntil > Date.now()); guard++) {
+      if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+      const until = Math.min(...keyStats.filter(st => !st.disabled).map(st => st.cooldownUntil));
+      const left = Math.max(0, until - Date.now() - guard * 1000); // relógio fake de teste não prende o portão
+      if (left <= 0) break;
+      options.onProgress?.({ phase: 'esperando-limite', waitMs: left, attempt: 0,
+        status: `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado` });
+      await abortableSleep(Math.min(1000, Math.max(50, left)), options.signal, options.sleepImpl || sleepDefault);
+    }
+    while (activeParts >= effectiveLimit()) {
       if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
       await Promise.race([new Promise(r => gateWaiters.push(r)), new Promise(r => setTimeout(r, 250))]);
     }
@@ -3277,7 +3314,7 @@ export async function automateTranslation(project, options = {}) {
     return { idx, entry: { ...keyPool[idx], poolIndex: idx,
       alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i }))
         .filter((_, i) => i !== idx && !keyStats[i].disabled && keyStats[i].cooldownUntil <= Date.now())
-        .sort((a,b)=>(a.provider===keyPool[idx].provider)-(b.provider===keyPool[idx].provider)) } }; }; // 1.1.169 high demand: outra empresa assume antes de outra chave da mesma
+        .sort((a,b)=>(a.provider===keyPool[idx].provider)-(b.provider===keyPool[idx].provider)) } }; }; // 1.1.170 high demand: outra empresa assume antes de outra chave da mesma
   const checkoutKey = (hard, weight = 0) => {
     if (!keyPool.length) return null;
     return checkoutKeyIdx(pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices }));
@@ -3319,11 +3356,13 @@ export async function automateTranslation(project, options = {}) {
           const prompt = buildPrompt({ ...part, source }, activeGlossary(), { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await translateWithProvider({ ...providerCallOptions({ ...options,
               onApiEvent: e => recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }),
+              maxRetries: 0, // 1.1.170: 429/503 gira pra reserva/outra empresa ou espera a onda; retry 2-3s na mesma chave lotada só queimava tentativa
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
                   if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; }); // #20/#21 CORS: provedor fora nesta sessão, Retomar retesta
-                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
+                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500);
+                  if (f.code === 'server' || f.status >= 500) keyPool.forEach((e, j) => { if (j !== i && e.provider === keyPool[i]?.provider && (e.model || '') === (keyPool[i]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, f.retryAfterMs || 0))); }); gateWake(); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
               start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
               targetLanguage: options.targetLanguage || '',
               provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
@@ -3395,19 +3434,22 @@ export async function automateTranslation(project, options = {}) {
           translation: String(translation || '').slice(-2000), targetLanguage: options.targetLanguage || '',
           provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
           poolIndex: ownKey?.poolIndex ?? null }); // sem streaming, prévia mostra na chegada (honesto)
-        } finally { gateHeld = false; gateRelease(!!results[index]); if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, plan.aimdCap); } }
+        } finally { gateHeld = false; gateRelease(!!results[index]); if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, st.aimdCap || plan.aimdCap); } }
       } catch (error) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
           gateRelease(false); }
-        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); if (error?.code === 'rate-limit' || error?.status === 429) { st.aimd = aimdOnRateLimit(st.aimd); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } st.cooldownUntil = Date.now() + Math.min(300000, Math.max(error?.code === 'rate-limit' || error?.status === 429 ? 30000 : 5000, error?.retryAfterMs || 0)); }
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } st.cooldownUntil = Date.now() + Math.min(300000, Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0));
+          // 503 high demand é do modelo/empresa, não só da chave: irmãs
+          // do mesmo provedor+modelo esfriam junto (curto), outra empresa assume.
+          if (error?.code === 'server' || error?.status >= 500) keyPool.forEach((e, j) => { if (j !== failIdx && e.provider === keyPool[failIdx]?.provider && (e.model || '') === (keyPool[failIdx]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, error?.retryAfterMs || 0))); }); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else { failures.push({ part: index + 1, error });
           if (isFatalProviderError(error) && !fatalFailure) fatalFailure = error; } // #18
       }
     }
   };
-  // 1.1.169 campo moto g15: high demand (503) em todas as chaves
+  // 1.1.170 campo moto g15: high demand (503) em todas as chaves
   // Gemini parava o livro e o cliente ficava olhando a trava.
   // Agora: parte que falhou por limite/servidor espera com
   // contagem visível e retoma sozinha, até 2 ondas extras
@@ -3427,7 +3469,7 @@ export async function automateTranslation(project, options = {}) {
     }
     pending = failures.map(f => f.part - 1); failures = []; cursor = 0;
     keyStats.forEach(st => { st.cooldownUntil = 0; }); rateLimitUntil = 0;
-    adaptiveLimit = Math.max(1, Math.min(concurrency, 2));
+    adaptiveLimit = Math.max(1, Math.min(concurrency, adaptiveLimit, keyCapacity() || 1)); // onda não reabre rajada: mantém o limite já cortado pelo 429/503
   }
   if (failure) throw failure;
   if (failures.length) {
@@ -3865,7 +3907,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.169');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.170');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4056,7 +4098,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.169');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.170');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

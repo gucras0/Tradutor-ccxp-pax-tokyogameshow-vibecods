@@ -14,7 +14,7 @@ export const STR = {
     missionWait: 'Modo Missão: nada em disco — baixa o parcial quando der.',
     estimating: 'ETA: estimando — sai depois da 1ª parte pronta',
     eta: (a, b) => `ETA ~${a}–${b} no ritmo real das partes prontas`,
-    parts: (d, t) => `partes ${d}/${t}`, keysFlying: n => `${n} chave(s) trabalhando`,
+    parts: (d, t) => `partes ${d}/${t}`, keysFlying: n => `${n} parte(s) em voo`,
     logTitle: 'log — o que a IA está fazendo', autoscroll: 'rolar sozinho',
     copyLog: 'copiar log', copied: 'log copiado (sem chave, sem texto do livro)',
     progress: (pct, d, t) => `${pct}% · partes ${d}/${t}`,
@@ -25,7 +25,7 @@ export const STR = {
     missionWait: 'Mission Mode: nothing on disk — download partials when you can.',
     estimating: 'ETA: estimating — appears after the first part finishes',
     eta: (a, b) => `ETA ~${a}–${b} at the real pace of finished parts`,
-    parts: (d, t) => `parts ${d}/${t}`, keysFlying: n => `${n} key(s) working`,
+    parts: (d, t) => `parts ${d}/${t}`, keysFlying: n => `${n} part(s) in flight`,
     logTitle: 'log — what the AI is doing', autoscroll: 'autoscroll',
     copyLog: 'copy log', copied: 'log copied (no key, no book text)',
     progress: (pct, d, t) => `${pct}% · parts ${d}/${t}`,
@@ -108,7 +108,7 @@ const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.169 marcador de estágio
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.170 marcador de estágio
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')

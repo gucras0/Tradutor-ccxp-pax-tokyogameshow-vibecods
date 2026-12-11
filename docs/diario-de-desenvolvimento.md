@@ -2972,10 +2972,18 @@ Problema: print do Gustavo 05:42, Tradutor 1.1.164, página 3 de 81 do scan, 85s
 - **Testes:** `tests/high-demand-11168.test.mjs` + CI. Tickets abertos conferidos antes (#62 no topo, Gustavo).
 - **Limites:** Android não validado sem campo; high demand longo além das ondas ainda para com mensagem clara e Retomar.
 
-## 11/12/2026 — Scanner travando: limite por página no OCR (1.1.169)
+## 11/12/2026 — Scanner travando: limite por página no OCR (1.1.170)
 
 - **Problema:** Gustavo relatou scanner travando no moto g15; Sala labs88 (mula de contexto entrou, 1068 caracteres) apontou timeout de fetch/OCR pesado e testar se Parar cancela worker.
 - **Auditoria fato×hipótese×invenção:** fetch de tradução já tinha timeout 120s e retry (`assets/api.js` fetchWithRetry); Parar já cancelava renderTask (1.1.164) e terminava workers (1.1.159); preprocesso já acelerado pixel-idêntico (1.1.165). Defeito real: `ocrPagesWith` (`assets/manga.js`) esperava renderizar/reconhecer sem limite — worker travado prendia o livro e terminate nem sempre rejeita recognize pendente, então Parar podia parecer morto. Causa do travamento em campo segue hipótese (worker, memória, rede do motor), não provada.
 - **Decisão/alternativas:** limite honesto 60s/página (máximo medido em campo: reconhecer 14,4s) + corrida com abort; página estourada entra como falha honesta (aviso final 1.1.167) e o livro segue; worker travado encerrado e reposto; carregar motor 90s. Descartado: baixar resolução/qualidade sem medição, trocar motor OCR, polling.
 - **Testes:** `tests/scanner-timeout-11169.test.mjs` (reconhecer travado falha e segue, render travado idem, Parar solta recognize pendente) + CI inteiro. Tickets abertos conferidos antes (#62 no topo, Gustavo).
 - **Limites:** Android não validado sem campo; página legítima acima de 60s vira falha honesta em vez de espera infinita — campo decide se o limite está certo.
+
+## 11/12/2026 — Rotação de chaves: 9 em paralelo na chave #1 lotada (1.1.170)
+
+- **Problema:** campo moto g15 07:34, tela "59 chave(s) trabalhando", log só chave #1 gemini, 9 em paralelo, 429/503 em cascata, parou 24% (16/75) após ondas de espera.
+- **Auditoria fato×hipótese:** fato no código — rótulo era partes em voo (`snap.inflight`, não chaves); `keyStats.aimd = plan.aimdStart` (arranque global somado das chaves, até 8) e sucesso subia até `plan.aimdCap` global, então uma chave segurava 8-9; `pickKeyIndex` com `failures*1e7` (parte pesada) e `cooling*10` sem teto aposentava chave que falhou/esfriou uma vez; alternates do checkout filtravam cooldown, e sem reserva o fetch repetia 2-3s na mesma chave lotada (tentativa 2/3 no log) antes da onda; 503 no caminho final não cortava AIMD. Hipótese não provada: quantas chaves vivas havia de fato na rodada (SambaNova pode ter morrido por CORS antes do trecho) — conserto vale nos dois casos: teto por chave e portão pela capacidade viva.
+- **Decisão/alternativas:** AIMD por chave pelo perfil rápido da empresa; elegível manda no checkout; portão = soma dos tetos vivos + espera de cooldown total sem despachar; 503 esfria irmãs provedor+modelo, outra empresa primeiro (1.1.168 mantido); sem retry na mesma chave no despacho principal; onda não reabre rajada. Descartado: aumentar ondas/espera (queimaria mais), proxy, trocar modelo.
+- **Testes:** `tests/rotacao-chaves-11170.test.mjs` + ajuste de fixture do `high-demand-11168` (onda repete, não retry) + CI inteiro. Tickets abertos antes (#62 no topo, Gustavo).
+- **Limites:** Android não validado sem campo; se só houver uma chave viva, paralelismo cai pro teto dela (Gemini 2→6) — mais lento, sem cascata; campo decide.

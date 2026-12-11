@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { AI_PROVIDERS, MODEL_OPTIONS, FREE_KEY_LINKS, detectProvider, stripProviderHint } from '../assets/providers.js?v=1.1.169';
-import { keyEntry, setModelChoice } from '../assets/basico.js?v=1.1.169';
+import { AI_PROVIDERS, MODEL_OPTIONS, FREE_KEY_LINKS, detectProvider, stripProviderHint } from '../assets/providers.js?v=1.1.170';
+import { keyEntry, setModelChoice } from '../assets/basico.js?v=1.1.170';
 // Together novo, prefixo força empresa
 assert.equal(detectProvider('together:abc123'), 'together');
 assert.equal(stripProviderHint('together:abc123').key, 'abc123');

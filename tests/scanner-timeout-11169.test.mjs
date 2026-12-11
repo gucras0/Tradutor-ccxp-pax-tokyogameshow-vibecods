@@ -2,7 +2,7 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import { ocrPagesWith, withOcrTimeout, OCR_PAGE_TIMEOUT_MS } from '../assets/manga.js';
 
-// 1.1.169 scanner travando: reconhecer/renderizar sem limite prendia o
+// 1.1.170 scanner travando: reconhecer/renderizar sem limite prendia o
 // livro; Parar podia não soltar recognize pendente.
 assert.equal(OCR_PAGE_TIMEOUT_MS, 60000);
 const never = () => new Promise(() => {});
