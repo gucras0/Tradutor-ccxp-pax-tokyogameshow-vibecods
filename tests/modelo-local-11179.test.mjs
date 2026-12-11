@@ -3,11 +3,13 @@ import { readFileSync } from 'node:fs';
 import { MODELOS_LOCAIS, textoConfirmacaoDownload, fatiarParaModeloLocal, promptTraducaoLocal, traduzirComModeloLocal, carregarMotorVerificado, WEBLLM_RUNTIME_SHA256 } from '../assets/modelo-local.js';
 import { fillMissingLocally } from '../assets/basico.js';
 
-assert.equal(MODELOS_LOCAIS.length, 3);
-assert.ok(MODELOS_LOCAIS[0].downloadMB < MODELOS_LOCAIS[1].downloadMB);
-assert.ok(MODELOS_LOCAIS[1].downloadMB < MODELOS_LOCAIS[2].downloadMB);
-assert.match(MODELOS_LOCAIS[0].aparelho, /celular talvez/);
-assert.match(MODELOS_LOCAIS[2].aparelho, /NASA da tia que fugiu da Iugoslávia/);
+// Catálogo completo por ordem de peso (Gustavo 11/12/2026)
+assert.equal(MODELOS_LOCAIS.length, 66);
+assert.ok(MODELOS_LOCAIS.every((m, i) => i === 0 || MODELOS_LOCAIS[i - 1].memoriaMB <= m.memoriaMB), 'ordenado por peso');
+assert.equal(new Set(MODELOS_LOCAIS.map(m => m.modelId)).size, 66);
+assert.ok(MODELOS_LOCAIS.every(m => m.aparelho && m.qualidade && m.licenca));
+assert.match(MODELOS_LOCAIS.find(m => m.id === 'smollm2-360m').aparelho, /celular talvez/);
+assert.match(MODELOS_LOCAIS[MODELOS_LOCAIS.length - 1].aparelho, /NASA da tia que fugiu da Iugoslávia/);
 assert.match(textoConfirmacaoDownload('qwen2.5-1.5b'), /880 MB/);
 assert.match(textoConfirmacaoDownload('smollm2-360m'), /qualidade fraca/);
 assert.ok(fatiarParaModeloLocal('a '.repeat(3000)).every(x => x.length <= 2201));

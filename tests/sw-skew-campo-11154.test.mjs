@@ -18,7 +18,7 @@ assert.ok(sw.includes('try { return await network; } catch { return cached'), 'r
 assert.ok(sw.includes(".at(-1)"), 'guarda cache anterior');
 assert.ok(sw.includes('old.filter(k => !keep.has(k))'), 'apaga só fora do keep');
 // 3) loader do index: retry sem versão + recarrega uma vez só
-assert.ok(index.includes("import('./assets/basico.js?v=1.1.191')"), 'import versionado atual');
+assert.ok(index.includes("import('./assets/basico.js?v=1.1.192')"), 'import versionado atual');
 assert.ok(index.includes("import('./assets/basico.js?r='+Date.now())"), 'retry cache-bust');
 assert.ok(index.includes("sessionStorage.tr"), 'reload uma vez, sem loop');
 assert.ok(index.includes('Confira a internet e recarregue'), 'erro simples');
