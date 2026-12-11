@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.162';
-import { createZip } from './zip.js?v=1.1.162';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.162';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.162';
-import { relevantGlossary } from './pares.js?v=1.1.162';
-import { normalizeText } from './memoria.js?v=1.1.162';
-import { queueId, queuePlan } from './fila.js?v=1.1.162';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.163';
+import { createZip } from './zip.js?v=1.1.163';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.163';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.163';
+import { relevantGlossary } from './pares.js?v=1.1.163';
+import { normalizeText } from './memoria.js?v=1.1.163';
+import { queueId, queuePlan } from './fila.js?v=1.1.163';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.162';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.162';
+import { IMAGE_RE } from './tipos.js?v=1.1.163';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.163';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -325,7 +325,7 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 // Tesseract por+eng a 2400px + PDF inteiro em RAM arriscam a aba fechar
 // (OOM) em Android <=4 GB — 1 worker, 1600px e objectURL com range.
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
-  onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now() } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.162 tempos por estágio
+  onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now() } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.163 tempos por estágio
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0;
@@ -439,7 +439,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   } finally {
     signal?.removeEventListener?.('abort', onAbort);
     await Promise.all(workers.map(w => w.terminate().catch(() => {})));
-    onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.162 confirmação visível no log
+    onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.163 confirmação visível no log
     await pdf.destroy().catch(() => {});
     if (objUrl) URL.revokeObjectURL(objUrl);
   }
