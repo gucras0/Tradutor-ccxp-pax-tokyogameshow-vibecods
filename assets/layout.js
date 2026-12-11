@@ -26,6 +26,41 @@ export function normalizePage(page = {}) {
 }
 export const textBlock = (type, text, extra = {}) => ({ type, text: String(text || ''), ...extra });
 
+// 1.1.175 campo contracapa/título (PDF 408p): código de barras da
+// contracapa virava texto OCR ("~I I II 1 1 1 111...") colado no fim
+// do parágrafo, título-slug em caixa alta com hífens imprimia como
+// slug e autor repetia na página de título. Ruído de barras é
+// sequência longa só de traços/1/I/| sem palavra — número de página,
+// ISBN e tabela com algarismos de verdade não casam (têm dígitos
+// variados/palavra). Limpeza é conservadora: linha inteira de ruído
+// sai; ruído colado no fim de frase sai só o rabo.
+const BARCODE_CHARS = /^[~|Il1!¡\s]+$/;
+export function isBarcodeNoise(text = '') {
+  const t = String(text || '').trim();
+  if (t.length < 9 || t.startsWith('|') || !BARCODE_CHARS.test(t)) return false;
+  const tokens = t.split(/\s+/).filter(Boolean);
+  return tokens.length >= 5 && /[~|]/.test(t)
+    && tokens.every(tok => /^[~|Il1!¡]+$/.test(tok));
+}
+export function cleanOcrNoiseText(text = '') {
+  return String(text || '').split('\n').map(line => {
+    const t = line.trim();
+    if (isBarcodeNoise(t)) return '';
+    // Rabo de barras colado depois de frase: "...múmias. ~I I II 1..."
+    return line.replace(/\s+~[\s~|Il1!¡]{8,}$/, '').trimEnd();
+  }).filter((line, i, arr) => line.trim() || (i && arr[i - 1].trim()))
+    .join('\n').trim();
+}
+// Título-slug de capa/filename: "TRILOGIA-DO-ANO-DO-ESCARAVELHO" é
+// título com hífen de slug, não palavra composta — só linha inteira
+// em caixa alta com 3+ segmentos vira espaços. Hífen legítimo em
+// frase/caixa mista fica intacto.
+export function deslugTitleLine(line = '') {
+  const t = String(line || '').trim();
+  if (!/^[\p{Lu}0-9]+(?:-[\p{Lu}0-9]+){2,}$/u.test(t)) return line;
+  return t.replace(/-/g, ' ');
+}
+
 // ---------- opções de impressão (PDF) ----------
 // API p/ integração (app.js/api.js só repassam; padrão = saída atual,
 // exceto fonte mínima legível + reflow e margem espelhada, que são a
@@ -373,9 +408,10 @@ export function normalizeSidebarMarkers(markdown = '') {
 export function parseMarkdownBlocks(markdown = '') {
   const blocks = [];
   const boxed = normalizeSidebarMarkers(markdown);
-  const lines = boxed.replace(/<!--[\s\S]*?-->/g, '')
+  const lines = cleanOcrNoiseText(boxed.replace(/<!--[\s\S]*?-->/g, '')
     .replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
-    .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '').split('\n');
+    .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, ''))
+    .split('\n').map(deslugTitleLine);
   let paragraph = [], table = [], list = [], boxLines = [], noteCount = 0;
   // 1.1.132 campo (print 2D20 SRD): mobília da página original vinha
   // traduzida dentro do corpo ("1 22 Page of" no fim) e nota
@@ -491,7 +527,27 @@ export function parseMarkdownBlocks(markdown = '') {
     paragraph.push(line);
   }
   flush();
-  return blocks;
+  // 1.1.175 página de título: autor/título curto repetido nos
+  // primeiros blocos (topo pequeno + título + autor grande) é
+  // duplicata de extração/tradução, não refrão do livro. Só bloco
+  // curto sem frase, perto do início e perto do gêmeo; fica o
+  // título (heading) quando um dos dois é heading, senão o 1º.
+  const normShort = b => String(b.text || '').replace(/\*\*|\*/g, '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const drop = new Set();
+  for (let i = 0; i < Math.min(blocks.length, 4); i++) {
+    if (drop.has(i)) continue;
+    const a = blocks[i], ka = normShort(a);
+    if (!ka || ka.length > 48 || ka.split(' ').length > 6
+      || /[.!?;:]/.test(a.text) || a.type === 'table' || a.type === 'box') continue;
+    for (let j = i + 1; j < Math.min(blocks.length, 4); j++) {
+      if (normShort(blocks[j]) !== ka) continue;
+      drop.add(blocks[j].type === 'heading' && a.type !== 'heading' ? i : j);
+      break;
+    }
+  }
+  return blocks.filter((_, i) => !drop.has(i));
 }
 const SUPERSCRIPT = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
 // **forte**, *leve*, ***ambos*** (aninhado incluso), `código`, link e
@@ -628,8 +684,12 @@ export function wrapInlineRuns(runs, widthForLine, measureRun, options = {}) {
 // items: [{x, y, width, height, text}] em pontos, origem canto superior.
 // Detecta 1/2/3 colunas pelo vão vertical mais vazio no meio da página.
 export function detectColumns(items = [], pageWidth = 595, pageHeight = 842) {
-  const usable = items.filter(i => i.text?.trim() && i.width > 0);
+  const usable = items.filter(i => i.text?.trim() && i.width > 0 && !isBarcodeNoise(i.text));
   if (usable.length < 8) return 1;
+  // 1.1.175 contracapa: texto largo de orelha/contracapa + código de
+  // barras/preço à direita fingia 2 colunas e a leitura por coluna
+  // embaralhava as frases. Maioria de linhas largas = 1 coluna.
+  if (usable.filter(i => i.width > pageWidth * 0.58).length > usable.length * 0.55) return 1;
   // 1.1.134: cabeçalho/rodapé extremos fora da conta — título largo ou
   // número da folha cruzando o meio não derruba página de 2 colunas.
   const body = usable.filter(i => !Number.isFinite(i.y)
@@ -666,7 +726,7 @@ export function itemsToText(items = [], pageWidth = 595, pageHeight = 842) {
   // só sai se há corpo fora dela — título de capítulo no topo fica
   // quando é o conteúdo da página. Antes o cabeçalho traduzia
   // colado no 1º parágrafo (campo 2D20 p.5-6).
-  const withText = items.filter(i => i.text?.trim());
+  const withText = items.filter(i => i.text?.trim() && !isBarcodeNoise(i.text));
   const heights = withText.map(i => i.height || i.fontSize || 0).filter(Boolean).sort((a, b) => a - b);
   const medianH = heights.length ? heights[Math.floor(heights.length / 2)] : 0;
   const isBody = i => !Number.isFinite(i.y)
@@ -689,15 +749,27 @@ export function itemsToText(items = [], pageWidth = 595, pageHeight = 842) {
   const isWide = item => columns > 1 && item.width > pageWidth * 0.58;
   const colOf = item => isWide(item) ? -1
     : Math.min(columns - 1, Math.max(0, Math.floor(((item.x + item.width / 2) / pageWidth) * columns)));
-  const sorted = [...items].filter(i => i.text?.trim())
-    .sort((a, b) => colOf(a) - colOf(b) || a.y - b.y || a.x - b.x);
+  // 1.1.175: item largo entra na posição vertical dele (segmento
+  // entre colunas), não sempre primeiro — autor/título largo no pé
+  // da página não pula pra frente do corpo nem embaralha blocos.
+  const pool = [...items].filter(i => i.text?.trim() && !isBarcodeNoise(i.text));
+  const wideYs = pool.filter(isWide).map(i => i.y).sort((a, b) => a - b);
+  const segmentOf = item => isWide(item)
+    ? wideYs.indexOf(item.y) + 0.5
+    : wideYs.filter(y => y < item.y - Math.max(3, (item.height || 10) * 0.6)).length;
+  const sorted = pool.sort((a, b) =>
+    segmentOf(a) - segmentOf(b) || colOf(a) - colOf(b) || a.y - b.y || a.x - b.x);
   const lines = [];
   for (const item of sorted) {
     const col = colOf(item);
     const last = lines[lines.length - 1];
-    if (last && last.column === col && Math.abs(last.y - item.y) < Math.max(3, item.height * 0.6)) {
+    // Mesmo y mas longe em x = outro bloco (preço/autor ao lado),
+    // não continua a linha do corpo.
+    if (last && last.column === col && Math.abs(last.y - item.y) < Math.max(3, item.height * 0.6)
+      && item.x <= last.xEnd + 48) {
       last.text += ` ${item.text.trim()}`;
-    } else lines.push({ column: col, y: item.y, text: item.text.trim() });
+      last.xEnd = Math.max(last.xEnd, item.x + (item.width || 0));
+    } else lines.push({ column: col, y: item.y, xEnd: item.x + (item.width || 0), text: item.text.trim() });
   }
   // NFC na extração: PDF tonal (iorubá) vem decomposto (e + ponto
   // subscrito + acento) e sem compor o glossário não casa.

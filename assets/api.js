@@ -2,17 +2,17 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.174';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor } from './layout.js?v=1.1.174';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.174';
-import { exportDocument } from './exportar.js?v=1.1.174';
-import { splitChapters } from './audiolivro.js?v=1.1.174';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.174';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.175';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.175';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.175';
+import { exportDocument } from './exportar.js?v=1.1.175';
+import { splitChapters } from './audiolivro.js?v=1.1.175';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.175';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.174';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.174';
-import { srdSearchLinks } from './srd.js?v=1.1.174';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.174';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.175';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.175';
+import { srdSearchLinks } from './srd.js?v=1.1.175';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.175';
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 // 1.1.171: sondagem automática de chave ambígua pelo ponto único de saída (GET /models, sem gerar texto).
@@ -1932,7 +1932,8 @@ export function mergeOcrPages(pages = [], results = []) {
   for (const result of results || []) {
     const page = Number(result?.page);
     if (!Number.isInteger(page) || page < 1 || page > out.length) continue;
-    const text = String(result?.text || '').trim();
+    // 1.1.175: código de barras OCR não entra no livro nem gasta tradução.
+    const text = cleanOcrNoiseText(result?.text || '');
     const existing = String(out[page - 1] || '').trim().length;
     if (!text) { if (existing < 20) failed.push(page); continue; }
     if (existing >= 20 && text.length <= existing * 1.5 + 200) continue;
@@ -3250,7 +3251,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.174');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.175');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3916,7 +3917,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.174');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.175');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4107,7 +4108,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.174');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.175');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

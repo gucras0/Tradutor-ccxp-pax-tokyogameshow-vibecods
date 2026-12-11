@@ -37,7 +37,7 @@ assert.equal(breathStageInfo('Traduzindo…', '288 páginas').step, 'translate')
 assert.equal(partsDoneForTicket({ lastBreath: rec }), 9);
 assert.equal(symptomCode({}, { version: '1.1.160', lastBreath: rec }),
   'ERR_SUDDEN_DEATH');
-assert.equal(symptomCode({}, { version: '1.1.174', lastBreath: rec }),
+assert.equal(symptomCode({}, { version: '1.1.175', lastBreath: rec }),
   'ERR_STALE_CACHE');
 assert.equal(symptomCode({}), 'NO_PROOF');
 
