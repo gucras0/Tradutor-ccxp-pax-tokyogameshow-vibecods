@@ -9,10 +9,10 @@ const saver=createTrailingSaver(async()=>{throw new Error('quota cheia');},{
  schedule:(fn,ms)=>{timers.push(fn);return timers.length;},cancel:()=>{},
  onError:e=>erros.push(e.message),
 });
-await saver.request(true);
+await assert.rejects(saver.request(true),/quota cheia/,'1.1.190: request rejeita na falha');
 assert.deepEqual(erros,['quota cheia'],'erro imediato surface');
 // Trailing também surface, e a fila continua viva depois do erro.
-agora=100;const p=saver.request();agora=2100;timers.splice(0).forEach(fn=>fn());await p;
+agora=100;const p=saver.request();agora=2100;timers.splice(0).forEach(fn=>fn());await assert.rejects(p,/quota cheia/);
 assert.deepEqual(erros,['quota cheia','quota cheia'],'erro trailing surface');
 const src=await readFile(new URL('../assets/basico.js',import.meta.url),'utf8');
 assert.match(src,/onError:.*não salvou|onError:.*Não consegui guardar/s,'UI recebe onError do saver');

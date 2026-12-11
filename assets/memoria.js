@@ -106,7 +106,7 @@ async function tx(store,mode,fn){
  try{return await new Promise((resolve,reject)=>{const t=db.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>resolve(r?.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
  finally{db.close()}
 }
-// 1.1.185: lote atômico — saveAll era uma transação por segmento,
+// 1.1.186: lote atômico — saveAll era uma transação por segmento,
 // aba morta no meio deixava lote parcial. Uma transação só: item
 // inválido (put sem id) aborta e nada do lote fica gravado.
 async function txLote(store,mode,fn){

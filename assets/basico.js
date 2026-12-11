@@ -28,17 +28,23 @@ export function createTrailingSaver(save, { intervalMs = 2000,
   now = () => Date.now(), schedule = (fn, ms) => setTimeout(fn, ms),
   cancel = id => clearTimeout(id), onError = null } = {}) {
   let last = -Infinity, timer = null, chain = Promise.resolve(), trailing = null;
-  // DeepSeek: erro de gravação não some no catch — sobe pra UI via
-  // onError (não salvou = pessoa precisa saber), fila segue viva.
-  const run = () => { last = now(); chain = chain.then(() => save())
-    .catch(e => { try { onError?.(e); } catch {} }); return chain; };
+  // 1.1.190 (parte 3 banco): request() REJEITA quando a gravação falha —
+  // quem aguarda só marca parte confirmada depois de gravar de verdade.
+  // onError segue avisando a UI e a fila segue viva; o catch interno
+  // evita unhandled rejection de quem chama sem aguardar.
+  const run = () => { last = now();
+    const result = chain.then(() => save());
+    chain = result.catch(() => {});
+    result.catch(e => { try { onError?.(e); } catch {} });
+    return result; };
   return {
     request(force = false) {
       if (force) { if (timer != null) { cancel(timer); timer = null; } return run(); }
       const wait = intervalMs - (now() - last);
       if (wait <= 0) return run();
-      if (timer == null) trailing = new Promise(res => {
-        timer = schedule(() => { timer = null; run().then(res, res); }, wait); });
+      if (timer == null) trailing = new Promise((res, rej) => {
+        timer = schedule(() => { timer = null; run().then(res, rej); }, wait); });
+      trailing.catch(() => {}); // idem: aguardar ainda vê a rejeição
       return trailing;
     },
   };
@@ -3367,9 +3373,13 @@ if (typeof document !== 'undefined') {
     running = false;
     $('traduzir').disabled = false;
     $('etapa').textContent = term?.termLang(uiLangNow()) === 'en' ? 'Stopped.' : 'Parado.';
-    await Promise.race([persistParts(true), new Promise(r => setTimeout(r, 2000))]);
+    let guardou = true;
+    await Promise.race([persistParts(true).catch(() => { guardou = false; }),
+      new Promise(r => setTimeout(r, 2000))]);
     paintRetomar();
-    say((term?.termLang(uiLangNow()) === 'en' ? 'Stopped: no new sends start; what already left may finish and be charged. Nothing finished is lost. ' : 'Parei: nenhum envio novo começa; o que já saiu pode terminar e ser cobrado. Nada pronto se perde. ') +
+    say((term?.termLang(uiLangNow()) === 'en'
+      ? 'Stopped: no new sends start; what already left may finish and be charged. ' + (guardou ? 'Nothing finished is lost. ' : 'WARNING: I could not save the finished parts on this device — they are uncertain, do not close the tab. ')
+      : 'Parei: nenhum envio novo começa; o que já saiu pode terminar e ser cobrado. ' + (guardou ? 'Nada pronto se perde. ' : 'ATENÇÃO: não consegui guardar o pronto neste aparelho — está incerto, não fecha a aba. ')) +
       (resumeLine(savedInfoNow()) || ''));
   };
   $('traduzir').addEventListener('click', async () => {
@@ -3683,13 +3693,15 @@ if (typeof document !== 'undefined') {
                 tracker?.setJob(jobKey, { label: language, total: project.parts.length,
                   weights: project.parts.map(x => String(x.source || '').length) });
                 tracker?.markDone(jobKey, project.parts.map((x, i) => x.translation ? i + 1 : 0).filter(Boolean)); },
-              onPartDone: project => { persistParts(false).then(() =>
-                  logUnified('checkpoint', { parts: savedInfoNow().parts, mission: missionOn }));
-                paintRetomar();
-                const f = !previewShown && project?.parts?.find(x => x.translation);
+              onPartDone: project => { const f = !previewShown && project?.parts?.find(x => x.translation);
                 if (f) previewShown = true;
-                say(`Guardei: ${savedInfoNow().pages} página(s) prontas. Parar ou fechar não perde.` +
-                  (f ? ' Prévia: “' + f.translation.replace(/<!--[^>]*-->/g, '').trim().replace(/\s+/g, ' ').slice(0, 160) + '…”' : '')); } });
+                // 1.1.190: parte só é "guardada" depois da gravação provada
+                persistParts(false).then(() => { logUnified('checkpoint', { parts: savedInfoNow().parts, mission: missionOn });
+                  say(`Guardei: ${savedInfoNow().pages} página(s) prontas. Parar ou fechar não perde.` +
+                    (f ? ' Prévia: “' + f.translation.replace(/<!--[^>]*-->/g, '').trim().replace(/\s+/g, ' ').slice(0, 160) + '…”' : '')); })
+                .catch(() => { logUnified('checkpoint-falhou', { parts: savedInfoNow().parts });
+                  say('Parte pronta na tela, mas NÃO consegui guardar neste aparelho — ela está incerta, não confirmada. Libera espaço e não fecha a aba.'); });
+                paintRetomar(); } });
           return { ...lazyPdf(api, out.project, base + '-traduzido.pdf',
               { swornPageNumbers: $('juramentado').checked, diplomatic: $('diplomatico').checked, jobKey }, book),
             project: out.project, language,
@@ -3761,7 +3773,10 @@ if (typeof document !== 'undefined') {
             if (p.status === 'conferida' || p.status === 'com problema') {
               preview.event({ type: 'done', ...p, language, project });
               persistParts(true).then(() => logUnified('checkpoint',
-                { parts: savedInfoNow().parts, mission: missionOn }));
+                { parts: savedInfoNow().parts, mission: missionOn }))
+              .catch(() => { logUnified('checkpoint-falhou', { part: p.part });
+                const u = new Set(savedUncertain.get(jobKey) || []); u.add(p.part);
+                savedUncertain.set(jobKey, [...u]); paintRetomar(); });
               paintRetomar(); }
             onStage('Traduzindo texto…', Math.round(p.part / p.total * 95), `parte ${p.part} de ${p.total}`);
           } }); }catch(e){ if((!spaceOn&&!localOn)||controller.signal.aborted)throw e;
@@ -3903,7 +3918,7 @@ if (typeof document !== 'undefined') {
         ? 'Você parou. O pronto está pra baixar; Traduzir retoma sem regastar.'
         : 'Não deu: ' + (error?.message || error);
       if (!aborted) logError(error?.message || error);
-      await persistParts(true);
+      await persistParts(true).catch(() => logUnified('checkpoint-falhou', {}));
       onStage('Parado.', Number($('barra')?.value) || 0);
       say(aborted ? 'Parei sem perder nada. ' + (resumeLine(savedInfoNow()) || 'Aperta “Retomar a tradução”.')
         : 'Deu um problema — olha a mensagem aqui embaixo. O pronto continua guardado.');
