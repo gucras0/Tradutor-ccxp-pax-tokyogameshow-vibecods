@@ -70,7 +70,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'stage': return `${t} ▸ ${en ? 'stage' : 'etapa'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
-    case 'ocr-page': return `${t} ⏱ OCR ${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} p.${d.page ?? '?'} ocrMs=${Math.round(d.ms || 0)} renderMs=${Math.round(d.renderMs || 0)} reconhecerMs=${Math.round(d.recognizeMs || 0)} chars=${d.chars ?? '?'} cached=${d.cached ? 1 : 0}`;
+    case 'ocr-page': return `${t} ⏱ OCR ${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} p.${d.page ?? '?'} ocrMs=${Math.round(d.ms || 0)} renderMs=${Math.round(d.renderMs || 0)} preprocessoMs=${Math.round(d.preprocessMs || 0)} reconhecerMs=${Math.round(d.recognizeMs || 0)} chars=${d.chars ?? '?'} cached=${d.cached ? 1 : 0}`;
     case 'ocr-stage': return `${t} 🫀 ocr-etapa rota=${d.what||'local'} p.${d.page??'?'} etapa=${d.phase||'?'}${d.width?` largura=${Math.round(d.width)}px`:''}${d.lane!=null?` worker=${Math.round(d.lane)}`:''}`;
     case 'ocr-worker': return `${t} 🫀 Worker encerrado (OCR) x${Math.round(d.workers || 0)}`;
     case 'ocr-glossary': return `${t} ⏱ ocr-glossario paginas=${d.pages||0} termos=${d.terms||0} glossarioMatches=${d.matches||0}`;
@@ -108,7 +108,7 @@ const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.164 marcador de estágio
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.165 marcador de estágio
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')

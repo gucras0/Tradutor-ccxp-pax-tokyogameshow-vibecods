@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.164';
-import { createZip } from './zip.js?v=1.1.164';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.164';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.164';
-import { relevantGlossary } from './pares.js?v=1.1.164';
-import { normalizeText } from './memoria.js?v=1.1.164';
-import { queueId, queuePlan } from './fila.js?v=1.1.164';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.165';
+import { createZip } from './zip.js?v=1.1.165';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.165';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.165';
+import { relevantGlossary } from './pares.js?v=1.1.165';
+import { normalizeText } from './memoria.js?v=1.1.165';
+import { queueId, queuePlan } from './fila.js?v=1.1.165';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.164';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.164';
+import { IMAGE_RE } from './tipos.js?v=1.1.165';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.165';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -127,11 +127,15 @@ export function parseBubbleTranslation(raw, count) {
 // Pré-processamento OCR: cinza + esticar contraste (percentis 2/98) +
 // binarização suave. Puro sobre pixels, testável sem canvas.
 export function enhancePixels(data) {
-  const gray = [];
-  for (let i = 0; i < data.length; i += 4) gray.push(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
-  const sorted = [...gray].sort((a, b) => a - b);
-  const lo = sorted[Math.floor(sorted.length * 0.02)] ?? 0;
-  const hi = sorted[Math.floor(sorted.length * 0.98)] ?? 255;
+  // 1.1.165 (campo Sala labs86): mesma conta, sem ordenar milhões de
+  // pixels num array JS comum (cópia + sort com comparador travava a
+  // thread principal). Float32Array ordena nativo; lo/hi idênticos.
+  const n = data.length / 4;
+  const gray = new Float32Array(n);
+  for (let i = 0, j = 0; i < data.length; i += 4, j++) gray[j] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+  const sorted = Float32Array.from(gray).sort();
+  const lo = sorted[Math.floor(n * 0.02)] ?? 0;
+  const hi = sorted[Math.floor(n * 0.98)] ?? 255;
   const range = Math.max(1, hi - lo);
   for (let i = 0, j = 0; i < data.length; i += 4, j++) {
     let v = Math.max(0, Math.min(255, ((gray[j] - lo) / range) * 255));
@@ -148,11 +152,25 @@ export const isWeakBubble = b => (b.confidence != null && b.confidence < 75) || 
 // ganha borda sem virar serrilha. Puro sobre pixels, testável.
 export function sharpenPixels(data,width,height){
  const src=new Uint8ClampedArray(data);
- for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){
-  const i=(y*width+x)*4;
-  for(let c=0;c<3;c++){
-   const v=src[i+c]*1.6-(src[i-4+c]+src[i+4+c]+src[i-width*4+c]+src[i+width*4+c])*0.15;
-   data[i+c]=Math.max(0,Math.min(255,v));
+ // 1.1.165: depois do enhancePixels a imagem é cinza (r=g=b); afiar
+ // 1 canal e copiar pros outros dá resultado idêntico com 1/3 do
+ // trabalho. Imagem colorida segue o caminho de 3 canais.
+ let gray=true;
+ for(let i=0;i<data.length;i+=4){ if(data[i]!==data[i+1]||data[i]!==data[i+2]){ gray=false; break; } }
+ const stride=width*4;
+ for(let y=1;y<height-1;y++){
+  let i=(y*width+1)*4;
+  for(let x=1;x<width-1;x++,i+=4){
+   if(gray){
+    const v=src[i]*1.6-(src[i-4]+src[i+4]+src[i-stride]+src[i+stride])*0.15;
+    const c=v<0?0:v>255?255:v;
+    data[i]=data[i+1]=data[i+2]=c;
+   } else {
+    for(let c=0;c<3;c++){
+     const v=src[i+c]*1.6-(src[i-4+c]+src[i+4+c]+src[i-stride+c]+src[i+stride+c])*0.15;
+     data[i+c]=Math.max(0,Math.min(255,v));
+    }
+   }
   }
  }
  return data;
@@ -206,7 +224,7 @@ async function retryWeakBubble(worker, source, bubble) {
   return false;
 }
 
-// 1.1.164 (campo Sala labs84, hipótese das madames conferida no código):
+// 1.1.165 (campo Sala labs84, hipótese das madames conferida no código):
 // o Parar terminava o worker Tesseract, mas o render do PDF.js seguia
 // até o fim da página — renderTask nunca era cancelado aqui. Agora o
 // abort cancela a task na hora; RenderingCancelledException vira erro
@@ -347,7 +365,7 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 // Tesseract por+eng a 2400px + PDF inteiro em RAM arriscam a aba fechar
 // (OOM) em Android <=4 GB — 1 worker, 1600px e objectURL com range.
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
-  onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now() } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.164 tempos por estágio
+  onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now() } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.165 tempos por estágio
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0;
@@ -362,28 +380,29 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
       if (typeof cached === 'string' && cached.trim()) {
         results[index] = { page, text: cached, confidence: null, cached: true, ocrMs: Math.round(now() - pageT0) };
       } else {
-        let image = null, renderMs = 0, recognizeMs = 0;
+        let image = null, renderMs = 0, recognizeMs = 0, preprocessMs = null;
         try {
           onProgress?.({ page, index: index + 1, done, total, phase: 'renderizando', lane: laneId, width });
           const renderT0 = now();
           image = await renderPage(page);
           renderMs = Math.round(now() - renderT0);
+          preprocessMs = Number.isFinite(image?.ocrPreprocessMs) ? Math.round(image.ocrPreprocessMs) : null;
           onProgress?.({ page, index: index + 1, done, total, phase: 'reconhecendo', lane: laneId, width });
           const recogT0 = now();
           const data = await recognize(image, page, laneId);
           recognizeMs = Math.round(now() - recogT0);
-          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, ocrMs: Math.round(now() - pageT0), renderMs, recognizeMs };
+          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
           if (ocrCache && results[index].text.trim())
             await ocrCache.set(page, results[index].text).catch(() => {});
         } catch (error) {
           if (signal?.aborted || error?.code === 'aborted') throw error;
-          results[index] = { page, text: '', confidence: null, error: error.message, ocrMs: Math.round(now() - pageT0), renderMs, recognizeMs };
+          results[index] = { page, text: '', confidence: null, error: error.message, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
         } finally {
           if (image && 'width' in image) image.width = image.height = 0;
         }
       }
       done++;
-      if (!signal?.aborted) onProgress?.({ page, index: index + 1, done, total, phase: 'pronta', lane: laneId, width, ocrMs: results[index]?.ocrMs ?? null, renderMs: results[index]?.renderMs ?? null, recognizeMs: results[index]?.recognizeMs ?? null,
+      if (!signal?.aborted) onProgress?.({ page, index: index + 1, done, total, phase: 'pronta', lane: laneId, width, ocrMs: results[index]?.ocrMs ?? null, renderMs: results[index]?.renderMs ?? null, preprocessMs: results[index]?.preprocessMs ?? null, recognizeMs: results[index]?.recognizeMs ?? null,
         cached: results[index]?.cached ? 1 : 0, chars: results[index]?.text?.length || 0,
         etaMs: done < total ? (now() - t0) / done * (total - done) : 0 });
       await new Promise(r => setTimeout(r, 0));
@@ -451,7 +470,11 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
           canvas.width = Math.round(viewport.width); canvas.height = Math.round(viewport.height);
           await renderPdfPage(page, canvas, viewport, signal);
           onProgress?.({ page: number, index: pageNumbers.indexOf(number) + 1, done: pageNumbers.indexOf(number), total: pageNumbers.length, phase: 'preprocessando', width: maxWidth });
+          const preT0 = performance.now();
           const pre = preprocessCanvas(canvas, maxWidth);
+          // 1.1.165: renderMs incluía render+preprocesso juntos; agora
+          // o preprocesso tem relógio próprio no log (preprocessoMs).
+          pre.canvas.ocrPreprocessMs = performance.now() - preT0;
           canvas.width = canvas.height = 0;
           return pre.canvas;
         } catch (error) {
@@ -466,7 +489,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   } finally {
     signal?.removeEventListener?.('abort', onAbort);
     await Promise.all(workers.map(w => w.terminate().catch(() => {})));
-    onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.164 confirmação visível no log
+    onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.165 confirmação visível no log
     await pdf.destroy().catch(() => {});
     if (objUrl) URL.revokeObjectURL(objUrl);
   }
