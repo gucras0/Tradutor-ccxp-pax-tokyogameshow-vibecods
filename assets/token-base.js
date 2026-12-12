@@ -42,11 +42,15 @@ export function normalizeUsage(raw) {
   const thinking = num(raw.thinkingTokens, raw.thoughtsTokenCount,
     raw.thoughts_token_count, raw.thinking_tokens, raw.thinkingTokenCount,
     raw.completion_tokens_details?.reasoning_tokens) || 0;
+  // OpenAI: reasoning já dentro de completion_tokens — não soma de
+  // novo. Gemini: thoughtsTokenCount é separado, soma conforme usage.
+  const thinkingInOutput = raw.completion_tokens_details?.reasoning_tokens != null
+    || raw.thinkingInOutput === true;
   if (input == null && output == null && cacheRead == null) return null;
   const total = num(raw.totalTokens, raw.totalTokenCount, raw.total_token_count,
-    raw.total_tokens) ?? ((input || 0) + (output || 0) + thinking);
-  return { inputTokens: input || 0, outputTokens: output || 0,
-    cachedTokens: cacheRead || 0, thinkingTokens: thinking, totalTokens: total };
+    raw.total_tokens) ?? ((input || 0) + (output || 0) + (thinkingInOutput ? 0 : thinking));
+  return { inputTokens: input || 0, outputTokens: output || 0, usageIncomplete: input == null || output == null,
+    cachedTokens: cacheRead || 0, thinkingTokens: thinking, thinkingInOutput, totalTokens: total };
 }
 
 export function createTokenBaseline() {
@@ -70,6 +74,9 @@ export function createTokenBaseline() {
         failedAttempts: attempts.filter(a => !a.ok).length,
         usageKnown: attempts.filter(a => a.usage).length,
         usageUnknown: attempts.filter(a => !a.usage).length,
+        usageIncomplete: attempts.filter(a => a.usage?.usageIncomplete).length,
+        usefulTokens: attempts.filter(a => a.ok).reduce((n, a) => n + (a.usage?.totalTokens || 0), 0),
+        retryTokens: attempts.filter(a => !a.ok).reduce((n, a) => n + (a.usage?.totalTokens || 0), 0),
         inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens'),
         cachedTokens: sum('cachedTokens'), thinkingTokens: sum('thinkingTokens'),
         totalTokens: sum('totalTokens'),
@@ -89,15 +96,19 @@ export function createTokenBaseline() {
 export function tokenBaselineVerdict(before = {}, after = {}) {
   if (!before.totalTokens || !after.totalTokens)
     return { economy: false, reason: 'sem baseline medido' };
-  if (before.usageUnknown || after.usageUnknown)
-    return { economy: false, reason: 'usage desconhecido em tentativa' };
+  if (before.usageUnknown || after.usageUnknown || before.usageIncomplete || after.usageIncomplete)
+    return { economy: false, reason: 'usage desconhecido/incompleto em tentativa' };
+  if ((before.okAttempts ?? null) !== (after.okAttempts ?? null))
+    return { economy: false, reason: 'okAttempts sem paridade (parcial não compara)' };
   if ((after.qualityBad || 0) > (before.qualityBad || 0) ||
       (after.qualityOk || 0) < (before.qualityOk || 0))
     return { economy: false, reason: 'qualidade caiu junto' };
   if (after.totalTokens >= before.totalTokens)
     return { economy: false, reason: 'gasto não caiu' };
   return { economy: true, reason: 'gasto caiu com qualidade mantida',
-    savedTokens: before.totalTokens - after.totalTokens };
+    savedTokens: before.totalTokens - after.totalTokens,
+    usefulTokens: after.usefulTokens ?? null, retryTokens: after.retryTokens ?? null,
+    totalTokens: after.totalTokens };
 }
 
 export function formatTokenBaseline(s = {}) {
@@ -106,7 +117,7 @@ export function formatTokenBaseline(s = {}) {
   return `token-base tentativas=${s.attempts || 0} falhas=${s.failedAttempts || 0} ` +
     `entrada=${s.inputTokens || 0} saida=${s.outputTokens || 0} ` +
     `cache=${s.cachedTokens || 0} pensamento=${s.thinkingTokens || 0} ` +
-    `total=${s.totalTokens || 0} usageDesconhecido=${s.usageUnknown || 0} ` +
+    `total=${s.totalTokens || 0} util=${s.usefulTokens || 0} retry=${s.retryTokens || 0} usageDesconhecido=${s.usageUnknown || 0} usageIncompleto=${s.usageIncomplete || 0} ` +
     `puladas=${s.skipped || 0}${skips ? ' (' + skips + ')' : ''} ` +
     `qualidadeOk=${s.qualityOk || 0} qualidadeRuim=${s.qualityBad || 0}`;
 }

@@ -16,13 +16,13 @@ assert.equal(tokenBaseEnabled('', '1'), true);
 // Usage de cada família, sem inventar ausente.
 assert.deepEqual(normalizeUsage({ promptTokenCount: 100, candidatesTokenCount: 40,
   cachedContentTokenCount: 30, thoughtsTokenCount: 5, totalTokenCount: 145 }),
-  { inputTokens: 100, outputTokens: 40, cachedTokens: 30, thinkingTokens: 5, totalTokens: 145 });
+  { inputTokens: 100, outputTokens: 40, usageIncomplete: false, cachedTokens: 30, thinkingTokens: 5, thinkingInOutput: false, totalTokens: 145 });
 assert.deepEqual(normalizeUsage({ prompt_tokens: 100, completion_tokens: 40,
   total_tokens: 140, prompt_tokens_details: { cached_tokens: 25 } }),
-  { inputTokens: 100, outputTokens: 40, cachedTokens: 25, thinkingTokens: 0, totalTokens: 140 });
+  { inputTokens: 100, outputTokens: 40, usageIncomplete: false, cachedTokens: 25, thinkingTokens: 0, thinkingInOutput: false, totalTokens: 140 });
 assert.deepEqual(normalizeUsage({ input_tokens: 70, output_tokens: 40,
   cache_read_input_tokens: 30, cache_creation_input_tokens: 10 }),
-  { inputTokens: 110, outputTokens: 40, cachedTokens: 30, thinkingTokens: 0, totalTokens: 150 });
+  { inputTokens: 110, outputTokens: 40, usageIncomplete: false, cachedTokens: 30, thinkingTokens: 0, thinkingInOutput: false, totalTokens: 150 });
 assert.equal(normalizeUsage(null), null);
 assert.equal(normalizeUsage({}), null);
 

@@ -44,7 +44,11 @@ export function sendTicketRelay(ticket, opts = {}) {
   if (relayInFlight.has(key)) return relayInFlight.get(key); // duplo clique: 1 envio
   const p = sendTicketRelayOnce(ticket, opts);
   relayInFlight.set(key, p);
-  p.finally(() => { if (relayInFlight.get(key) === p) relayInFlight.delete(key); }).catch(() => {});
+  // Sucesso retém 30s contra duplicado (mesmo resultado, sem falso
+  // erro); falha libera na hora pra tentar de novo.
+  p.then(() => setTimeout(() => {
+      if (relayInFlight.get(key) === p) relayInFlight.delete(key); }, 30000),
+    () => { if (relayInFlight.get(key) === p) relayInFlight.delete(key); });
   return p;
 }
 async function sendTicketRelayOnce(ticket, {

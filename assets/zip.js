@@ -83,7 +83,7 @@ function makeZipPool() {
       { id: job.id, type: 'zip', files }, files.map(f => f.data));
   };
   for (let i = 0; i < total; i++) {
-    const worker = new Worker(new URL('./cpu-worker.js', import.meta.url),
+    const worker = new Worker(new URL('./cpu-worker.js?v='+(new URL(import.meta.url).searchParams.get('v')||'dev'), import.meta.url),
       { type: 'module' });
     const slot = { worker, busy: false, job: null };
     worker.onmessage = e => {

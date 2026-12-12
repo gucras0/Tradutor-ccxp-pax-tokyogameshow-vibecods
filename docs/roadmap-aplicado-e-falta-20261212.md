@@ -22,19 +22,19 @@ sem teste com aparelho quente: aparelho quente, para.
 
 ## Fotografia de hoje
 
-Atualização 12/12/2026 (fechamento da Frente OCR, histórico
-abaixo preservado): Tradutor **1.1.209 estável** publicada (auto-pausa do aparelho; 1.1.203 foi o fechamento OCR),
-código SHA `74d4e884b2c3ca5e2244f57309957e99c28c68ad`, cabeça
-docs `a2b710dde4380dba5b47cd736cae7824054a2192`; campo frio
-pendente (rodapé antes de testar, nunca limpar dados do site).
-Tickets Tradutor **20 abertos (#50–#69)**, Sala 7 (#1–#7),
-carrodogolpe 0, nenhum de pessoa de fora; nenhum fechado sem
-prova/ok do Gustavo. Frente OCR 1.1.201–1.1.203: sem re-OCR de
-página sem texto, branco sem recognize, preprocesso fundido em
-faixas, Parar sem postMessage (#69), slot null, teto de 3
-timeouts seguidos. Próximas frentes na ordem do Gustavo:
-2 reparo/failover (Patch2 pickKeyIndex guardado, antes bate),
-4 ticket duplicado, 5 Sala, teste frio, fechar tickets com prova.
+Atualização 12/12/2026 (fechamento frentes A–F, histórico abaixo
+preservado): Tradutor **1.1.210 estável** publicada — A auto-pausa
+1.1.205, Frente2 pickKeyIndex -1 1.1.206, B SW/raiz português
+1.1.207, D ticket antiduplicado 1.1.208, E estado/storage/Cópia
+restaura 1.1.209, F PDF/EPUB/MOBI/modelo local/Retry-After 1.1.210.
+Sala **labs138** no chat.html (local+GitHub provado, labs108 fora;
+não republicar sem defeito). Código congelado para campo salvo
+falha específica. Campo frio pendente: distinguir raiz/cache vs
+?nucleo=1 português, auto-pausa e Frente2 com ?logdiag=1/DIAG
+sanitizado, Cópia progresso salva antes, nunca limpar dados.
+Tickets Tradutor abertos (#50–#69) e Sala (#1–#7): nenhum fecha
+sem prova de campo + ok do Gustavo. 37 línguas paridade só no
+ritual final, não implementar agora.
 
 | Frente | Versão/canal | Link | Campo |
 |---|---|---|---|

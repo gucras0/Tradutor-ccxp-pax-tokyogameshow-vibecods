@@ -41,6 +41,6 @@ assert.equal(await withOcrTimeout(Promise.resolve(3), 1000, null), 3);
 await assert.rejects(withOcrTimeout(Promise.reject(new Error('boom')), 1000, null), /boom/);
 // Worker travado é encerrado e reposto no caminho real.
 const src = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
-assert.match(src, /error\?\.code === 'ocr-timeout'[\s\S]*workers\[slot\] = null[\s\S]*old\?\.terminate[\s\S]*workers\[slot\] = await makeWorker\(\)/, '1.1.209 errata: slot zera antes de recriar');
+assert.match(src, /error\?\.code === 'ocr-timeout'[\s\S]*workers\[slot\] = null[\s\S]*old\?\.terminate[\s\S]*workers\[slot\] = await makeWorker\(\)/, '1.1.210 errata: slot zera antes de recriar');
 assert.match(src, /Carregar o motor OCR/);
 console.log('scanner-timeout-11169 ok');

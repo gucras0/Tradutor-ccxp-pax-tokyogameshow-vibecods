@@ -84,6 +84,13 @@ step('qualidade.js idêntico nos dois repos (sha256)', () => {
   if (sha !== '1899b077930ab65b78be8402ab87f23b8b1c91ad1dc7c94242005b8c0f120a3a') throw new Error('qualidade.js divergiu: ' + sha);
 });
 
+step('worker versão fonte única', () => {
+  for (const f of readdirSync('assets').filter(f => f.endsWith('.js'))) {
+    const text = readFileSync('assets/' + f, 'utf8');
+    if (/worker\.js\?v=1\.1\./.test(text)) throw new Error(f + ' worker com versão hardcoded');
+    if (text.includes("worker.js', import.meta")) throw new Error(f + ' worker sem ?v= derivado');
+  }
+});
 step('workflow presente (sobe pela interface do GitHub)', () => {
   if (!existsSync('.github/workflows/ci.yml')) console.log('  aviso: .github/workflows/ci.yml ausente localmente');
 });

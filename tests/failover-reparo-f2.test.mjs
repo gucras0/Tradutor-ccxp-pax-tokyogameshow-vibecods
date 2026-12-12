@@ -1,4 +1,4 @@
-// Frente2 (1.1.209): pickKeyIndex -1, chamadores param sem gastar,
+// Frente2 (1.1.210): pickKeyIndex -1, chamadores param sem gastar,
 // CORS/auth fora 1ª e reparo, 429/503 Retry-After teto, HTTP200/SSE
 // erro, SambaNova failover sem regastar pronto, QA teto, cópia
 // idêntica suspeita fecha livro (erro honesto), barra reparo 91-94.

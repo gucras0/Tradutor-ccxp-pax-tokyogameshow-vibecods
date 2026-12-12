@@ -4068,3 +4068,7 @@ Problema Frente D. ticketClickAllowed 5s + confirm sucesso PDF pronto em basico.
 ## 12/12/2026 — Frente E estado storage e Cópia restaura (1.1.209)
 
 Problema Frente E. persistParts merge sempre; parseProgressBackup+Restaurar cópia (merge sem apagar); invariantes pending/pronto/missing/confirma/erro/pausa em mock frente-e-estado-storage vermelho→verde + SSE fragmentado + -1 sem clamp. Limite: campo frio/sessão morta real decide; nenhum ticket fechado.
+
+## 12/12/2026 — Frente F PDF EPUB MOBI modelo local e Retry-After (1.1.210)
+
+Problema Frente F + itens Google 7-10 + Retry-After. Mock pdf-epub-local vermelho→verde (Retry-After 60s repetia na mesma chave 3x; agora failover). PDF acento/EPUB cover/MOBI/restrito zero fetch/modelo local sem fallback/baseline total com retries. NASA só conceito/invariante público, não provedor, sem selo. ALPN só diagnóstico, sem fingir controle. Congelar código para campo salvo falha específica; 37 línguas paridade só ritual final, não agora; nome completo em lugar nenhum; AGPL sem venda. Nenhum ticket fechado.

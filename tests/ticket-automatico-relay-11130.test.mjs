@@ -33,7 +33,7 @@ const ok = await sendTicketRelay(dirty, { fetchImpl: async (url, init) => {
 assert.equal(ok.number, 48);
 assert.match(sent.url, /workers\.dev\/v1\/ticket$/);
 assert.deepEqual(Object.keys(JSON.parse(sent.init.body)).sort(), ['body', 'site', 'title']);
-await assert.rejects(() => sendTicketRelay(dirty, { fetchImpl: async () =>
+await assert.rejects(() => sendTicketRelay({...dirty,title:'[problema] outro'}, { fetchImpl: async () =>
   ({ ok: false, status: 503, json: async () =>
     ({ ok: false, error: { code: 'relay_not_configured', message: 'não ligado' } }) }) }),
   e => e.code === 'relay_not_configured');

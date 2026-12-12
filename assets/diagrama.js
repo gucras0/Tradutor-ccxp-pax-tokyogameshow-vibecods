@@ -402,7 +402,7 @@ export async function renderOverlayInBackground(payload, { onProgress } = {}) {
   if (typeof Worker === 'undefined') return null;
   try {
     overlayWorker = overlayWorker || new Worker(
-      new URL('./cpu-worker.js', import.meta.url), { type: 'module' });
+      new URL('./cpu-worker.js?v='+(new URL(import.meta.url).searchParams.get('v')||'dev'), import.meta.url), { type: 'module' });
     const id = ++overlaySeq;
     const original = payload.originalBytes.slice();
     return await new Promise((resolve, reject) => {
