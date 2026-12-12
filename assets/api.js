@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.218';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.218';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.218';
-import { exportDocument } from './exportar.js?v=1.1.218';
-import { splitChapters } from './audiolivro.js?v=1.1.218';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.218';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.219';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.219';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.219';
+import { exportDocument } from './exportar.js?v=1.1.219';
+import { splitChapters } from './audiolivro.js?v=1.1.219';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.219';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.218';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.218';
-import { srdSearchLinks } from './srd.js?v=1.1.218';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.218';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.218';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.219';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.219';
+import { srdSearchLinks } from './srd.js?v=1.1.219';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.219';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.219';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3045,8 +3045,9 @@ export function estimateCallCost({ prompt = '', expectedOutputChars = null, prov
   // nas partes seguintes) entra no preço de cache, e só se a empresa
   // publica esse preço; sem preço de cache, cobra entrada cheia.
   const cached = estimateTokenRange('x'.repeat(Math.max(0, cachedInputChars || 0)));
-  const inRate = batch && Number.isFinite(price?.batchInputPer1M) ? price.batchInputPer1M : price?.inputPer1M;
-  const outRate = batch && Number.isFinite(price?.batchOutputPer1M) ? price.batchOutputPer1M : price?.outputPer1M;
+  const useBatch = batch && Number.isFinite(price?.batchInputPer1M) && Number.isFinite(price?.batchOutputPer1M);
+  const inRate = useBatch ? price.batchInputPer1M : price?.inputPer1M;
+  const outRate = useBatch ? price.batchOutputPer1M : price?.outputPer1M;
   const cacheRate = Number.isFinite(price?.cachedInputPer1M) ? price.cachedInputPer1M : inRate;
   const cost = (inp, out, mult = 1) => {
     const hit = Math.min(inp, cached.approx);
@@ -3450,7 +3451,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.218');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.219');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4184,7 +4185,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.218');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.219');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4375,7 +4376,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.218');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.219');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

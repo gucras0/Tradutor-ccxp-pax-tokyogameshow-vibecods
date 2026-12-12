@@ -53,5 +53,5 @@ assert.equal(out70.metrics.suspectParts.length, 1);
 
 // Checkpoint não guarda cópia (fiação no basico.js).
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /idêntico ao original\|sem traduzir/, 'persistParts filtra cópia');
+assert.match(basico, /idêntic\[ao\] ao original\|sem traduzir/, 'persistParts filtra cópia');
 console.log('ticket24-nao-traduziu-1191 ok');
