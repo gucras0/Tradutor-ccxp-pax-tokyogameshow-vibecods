@@ -1,4 +1,4 @@
-// 1.1.221 auditoria Google (#78): RetryInfo/QuotaFailure, stage flap,
+// 1.1.222 auditoria Google (#78): RetryInfo/QuotaFailure, stage flap,
 // aviso Free Tier Gemini, chaves Gemini mesmo projeto GCP.
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';

@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.221';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.221';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.221';
-import { exportDocument } from './exportar.js?v=1.1.221';
-import { splitChapters } from './audiolivro.js?v=1.1.221';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.221';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.222';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.222';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.222';
+import { exportDocument } from './exportar.js?v=1.1.222';
+import { splitChapters } from './audiolivro.js?v=1.1.222';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.222';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.221';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.221';
-import { srdSearchLinks } from './srd.js?v=1.1.221';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.221';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.221';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.222';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.222';
+import { srdSearchLinks } from './srd.js?v=1.1.222';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.222';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.222';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -614,7 +614,8 @@ export function pickKeyIndex(keyPool = [], keyStats = [], { hard = false, weight
     const st = keyStats[i];
     return st.cooldownUntil <= now && st.inflight < capOf(st);
   });
-  const candidates = eligible.length ? eligible : alive;
+  if (!eligible.length) return -1; // 1.1.222 Nemotron: sem elegível (cooldown/saturada) não martela; worker espera visível
+  const candidates = eligible;
   let best = candidates[0], bestScore = Infinity;
   for (const i of candidates) {
     const st = keyStats[i];
@@ -2520,7 +2521,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
         // cadeia gira pra outra chave; chave única para sem loop.
         const info = await responseErrorInfo(response);
         if (info.quotaDaily || info.retryAfterMs > 30000) return response;
-        const wait = Math.min(30000, Math.max(info.retryAfterMs, retryDelayMs * 2 ** attempt));
+        const wait = Math.min(30000, Math.max(info.retryAfterMs, retryDelayMs * 2 ** attempt, 1000)); // piso: 429 sem Retry-After nunca retry em 0ms
         onRetry?.({ waitMs: wait, status: response.status, attempt: attempt + 1 });
         await abortableSleep(wait, signal, sleepImpl);
         continue;
@@ -2533,7 +2534,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
         timedOut ? `${networkMessage} (tempo esgotado: ${Math.round(timeoutMs / 1000)}s sem resposta).` : networkMessage,
         { code: timedOut ? 'timeout' : 'network', retryable: true });
       if (attempt >= maxRetries || (timedOut && attempt >= 1)) throw lastError; // timeout: 1 repetição, não 3x120s parado
-      const waitMs = Math.min(30000, retryDelayMs * 2 ** attempt);
+      const waitMs = Math.min(30000, Math.max(retryDelayMs * 2 ** attempt, 1000));
       onRetry?.({ waitMs, status: 0, attempt: attempt + 1, code: lastError.code }); // retry de rede/timeout também loga (campo: dormia calado)
       await abortableSleep(waitMs, signal, sleepImpl);
     } finally {
@@ -3496,7 +3497,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.221');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.222');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3583,7 +3584,7 @@ export async function automateTranslation(project, options = {}) {
         .sort((a,b)=>(a.provider===keyPool[idx].provider)-(b.provider===keyPool[idx].provider)) } }; }; // 1.1.170 high demand: outra empresa assume antes de outra chave da mesma
   const checkoutKey = (hard, weight = 0) => {
     if (!keyPool.length) return null;
-    const idx = pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices });
+    const idx = pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices, now: nowMs() }); // relógio virtual da espera manda
     return idx < 0 ? null : checkoutKeyIdx(idx); // -1: nenhuma viva
   };
   // Reserva de hedging tem que estar OCIOSA de verdade (inflight=0, viva,
@@ -3594,7 +3595,7 @@ export async function automateTranslation(project, options = {}) {
       keyStats[i].inflight === 0 && !keyStats[i].disabled && keyStats[i].cooldownUntil <= now);
     if (!idle.length) return null;
     const best = idle.reduce((a, b) =>
-      pickKeyIndex([keyPool[a], keyPool[b]], [keyStats[a], keyStats[b]], { hard, weight, prices: options.prices }) !== 1 ? a : b);
+      pickKeyIndex([keyPool[a], keyPool[b]], [keyStats[a], keyStats[b]], { hard, weight, prices: options.prices, now: nowMs() }) !== 1 ? a : b);
     return checkoutKeyIdx(best);
   };
   const worker = async (workerId = 0) => {
@@ -3607,17 +3608,15 @@ export async function automateTranslation(project, options = {}) {
       try {
         const critical0 = hardPart(part.source);
         lease = checkoutKey(critical0, scheduler.weights.get(index) || 0);
-        if (keyPool.length && !lease) throw providerError('Todas as chaves falharam (chave recusada ou empresa fora do navegador). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.', { code: 'auth', status: 401 });
-        // #74: pickKeyIndex pode cair em chave em cooldown quando as
-        // elegíveis saturam; espera visível em vez de martelar lotada.
-        while (lease && keyStats[lease.idx].cooldownUntil > nowMs() && !fatalFailure) {
-          keyStats[lease.idx].inflight--;
-          const future = keyStats.filter(st => !st.disabled && st.cooldownUntil > nowMs())
-            .map(st => st.cooldownUntil);
+        // 1.1.222: pickKeyIndex -1 sem elegível; viva em cooldown/
+        // saturada espera visível, só morta de verdade é fatal.
+        while (keyPool.length && !lease && !fatalFailure) {
+          const live = keyStats.filter(st => !st.disabled);
+          if (!live.length) throw providerError('Todas as chaves falharam (chave recusada ou empresa fora do navegador). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.', { code: 'auth', status: 401 });
+          const future = live.filter(st => st.cooldownUntil > nowMs()).map(st => st.cooldownUntil);
           await waitVisible(future.length ? Math.min(...future) : nowMs() + 250, 0, left =>
             `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
           lease = checkoutKey(critical0, scheduler.weights.get(index) || 0);
-          if (keyPool.length && !lease) throw providerError('Todas as chaves falharam (chave recusada ou empresa fora do navegador). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.', { code: 'auth', status: 401 });
         }
         options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo',
           start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
@@ -4236,7 +4235,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.221');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.222');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4427,7 +4426,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.221');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.222');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
