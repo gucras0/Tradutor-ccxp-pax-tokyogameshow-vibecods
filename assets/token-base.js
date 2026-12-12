@@ -1,4 +1,4 @@
-// 1.1.196 Google IA (tokens/netcode): baseline por unidade atrás
+// 1.1.197 Google IA (tokens/netcode): baseline por unidade atrás
 // da flag tradutor-token-base-v1, desligada por padrão (?tokenbase=1
 // liga, =0 desliga). Um token não carrega um livro; economia só é
 // real medindo entrada+saída+retries na mesma unidade com

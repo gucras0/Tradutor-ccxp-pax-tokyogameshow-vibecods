@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.196';
-import { createZip } from './zip.js?v=1.1.196';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.196';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.196';
-import { relevantGlossary } from './pares.js?v=1.1.196';
-import { normalizeText } from './memoria.js?v=1.1.196';
-import { queueId, queuePlan } from './fila.js?v=1.1.196';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.197';
+import { createZip } from './zip.js?v=1.1.197';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.197';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.197';
+import { relevantGlossary } from './pares.js?v=1.1.197';
+import { normalizeText } from './memoria.js?v=1.1.197';
+import { queueId, queuePlan } from './fila.js?v=1.1.197';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.196';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.196';
+import { IMAGE_RE } from './tipos.js?v=1.1.197';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.197';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -374,7 +374,7 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 // com o abort: estourou, página falha honesta e o livro segue; Parar
 // solta na hora.
 export const OCR_PAGE_TIMEOUT_MS = 60000;
-// 1.1.196: densidade de pixels escuros amostrada (sem guardar
+// 1.1.197: densidade de pixels escuros amostrada (sem guardar
 // imagem) p/ classificar chars=0: branco provável × ilustração.
 export function densityOfPixels(data, stride = 0) {
   if (!data?.length) return null;
