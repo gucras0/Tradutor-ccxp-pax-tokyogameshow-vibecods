@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.219';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.219';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.219';
-import { exportDocument } from './exportar.js?v=1.1.219';
-import { splitChapters } from './audiolivro.js?v=1.1.219';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.219';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.220';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.220';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.220';
+import { exportDocument } from './exportar.js?v=1.1.220';
+import { splitChapters } from './audiolivro.js?v=1.1.220';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.220';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.219';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.219';
-import { srdSearchLinks } from './srd.js?v=1.1.219';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.219';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.219';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.220';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.220';
+import { srdSearchLinks } from './srd.js?v=1.1.220';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.220';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.220';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2435,12 +2435,13 @@ function abortableSleep(ms, signal, sleepImpl = sleepDefault) {
     signal.addEventListener('abort', () =>
       reject(providerError('Chamada cancelada.', { code: 'aborted' })), { once: true }))]);
 }
-function providerError(message, { status = 0, code = '', retryable = false, retryAfterMs = 0 } = {}) {
+function providerError(message, { status = 0, code = '', retryable = false, retryAfterMs = 0, quotaDaily = false } = {}) {
   const error = new Error(message);
   error.status = status;
   error.code = code;
   error.retryable = retryable;
   error.retryAfterMs = retryAfterMs; // pool usa pra cooldown sem chutar
+  error.quotaDaily = !!quotaDaily; // 1.1.220: quota diária pausa a chave na sessão
   return error;
 }
 // Ticket #18: erro determinístico (400 pedido inválido, 401/403
@@ -2461,6 +2462,43 @@ function retryAfterMs(response) {
   const at = Date.parse(raw);
   return Number.isFinite(at) ? Math.min(300000, Math.max(0, at - Date.now())) : 0;
 }
+// 1.1.220 auditoria Google #78: Gemini manda RetryInfo/QuotaFailure
+// no corpo (error.details), muitas vezes SEM header Retry-After.
+// retryDelay manda no cooldown; quota PerDay pausa a chave na sessão
+// (reset é meia-noite PT; insistir a cada 2s só queima o projeto).
+export function parseGeminiErrorDetails(data = {}) {
+  const details = data?.error?.details || data?.details || [];
+  let retryDelayMs = 0, quotaDaily = false;
+  for (const d of Array.isArray(details) ? details : []) {
+    const type = String(d?.['@type'] || '');
+    if (/RetryInfo/i.test(type) || d?.retryDelay != null) {
+      const m = String(d?.retryDelay || '').match(/^([0-9]+(?:\.[0-9]+)?)s$/);
+      if (m) retryDelayMs = Math.max(retryDelayMs, Math.round(Number(m[1]) * 1000));
+    }
+    if (/QuotaFailure/i.test(type) || Array.isArray(d?.violations)) {
+      for (const v of d?.violations || []) {
+        const id = `${v?.quotaId || ''} ${v?.quotaMetric || ''}`;
+        if (/PerDay|per_day|daily/i.test(id)) quotaDaily = true;
+      }
+    }
+  }
+  return { retryDelayMs, quotaDaily };
+}
+export function sameGcpProjectWarning(failures = []) {
+  const gem = (failures || []).filter(f => (f?.provider === 'gemini' || f?.error?.provider === 'gemini')
+    && [429, 503].includes(f?.status || f?.error?.status));
+  if (gem.length < 2) return '';
+  return 'Suas chaves Gemini falharam juntas: elas podem estar no mesmo projeto Google Cloud — a cota do Gemini é por projeto, não por chave, então várias chaves do mesmo projeto não multiplicam a cota. Confira no Google AI Studio se cada chave está num projeto diferente, ou cola uma chave de outra empresa.';
+}
+async function responseErrorInfo(response) {
+  const headerMs = retryAfterMs(response);
+  let body = { retryDelayMs: 0, quotaDaily: false };
+  try {
+    const clone = response?.clone?.();
+    if (clone?.json) body = parseGeminiErrorDetails(await clone.json().catch(() => ({})));
+  } catch {}
+  return { retryAfterMs: Math.max(headerMs, body.retryDelayMs), quotaDaily: body.quotaDaily };
+}
 
 // Uma chamada com timeout e retry: 429 e 5xx tentam de novo com espera
 // crescente (respeitando Retry-After), rede/timeout também. Erro de
@@ -2480,8 +2518,9 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
         // Retry-After longo (>30s): não espera na mesma chave —
         // devolve a resposta, fail() vira erro com cooldown e a
         // cadeia gira pra outra chave; chave única para sem loop.
-        if (retryAfterMs(response) > 30000) return response;
-        const wait = Math.min(30000, Math.max(retryAfterMs(response), retryDelayMs * 2 ** attempt));
+        const info = await responseErrorInfo(response);
+        if (info.quotaDaily || info.retryAfterMs > 30000) return response;
+        const wait = Math.min(30000, Math.max(info.retryAfterMs, retryDelayMs * 2 ** attempt));
         onRetry?.({ waitMs: wait, status: response.status, attempt: attempt + 1 });
         await abortableSleep(wait, signal, sleepImpl);
         continue;
@@ -2745,7 +2784,7 @@ async function translateWithProviderInner(options = {}) {
     catch (error) {
       if (error && typeof error === 'object' && error.failedPoolIndex == null && options.poolIndex != null) error.failedPoolIndex = options.poolIndex; // Q-046
       if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500) && !error?.retryable) throw error; // Q-029: rede/timeout (retryable) também gira pra reserva; com reserva maxRetries=0, sem girar era pior que 1 chave só
-      options.onKeyFailure?.({ provider: options.provider, endpoint: options.endpoint || '', poolIndex: options.poolIndex, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0 });
+      options.onKeyFailure?.({ provider: options.provider, endpoint: options.endpoint || '', poolIndex: options.poolIndex, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0, quotaDaily: !!error.quotaDaily });
       // Ticket #20/#21: rede/CORS é do provedor, não da chave — 6 chaves
       // SambaNova mortas eram tentadas uma a uma em cada parte antes de
       // girar pro Gemini. Erro network pula as reservas do mesmo provedor.
@@ -2780,14 +2819,19 @@ async function translateWithProviderInner(options = {}) {
     ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
   const egress = egressMeta || { restricted, localOnly };
   const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt };
-  const fail = async (response, rawMessage) => {
+  const fail = async (response, rawMessage, data = null) => {
     // Provedor ecoa a chave no erro ("Incorrect API key: sk-..."):
     // redige o valor exato e padrões antes de virar log/tela/ticket.
     let message = String(rawMessage || '');
     if (apiKey) message = message.split(apiKey).join('[chave]');
     message = message.replace(/\b(?:sk(?:-proj)?|AIza|AQ\.|nvapi-|gsk_|hf_|xai-|github_pat_)[\w.-]{4,}/g, '[chave]');
-    if (response.status === 429) throw providerError(`${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`, { status: 429, code: 'rate-limit', retryable: true, retryAfterMs: retryAfterMs(response) });
-    throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : response.status >= 500 ? 'server' : 'http', retryable: response.status >= 500, retryAfterMs: retryAfterMs(response) }); // 5xx gira pra reserva
+    const det = parseGeminiErrorDetails(data || {});
+    const retryMs = Math.max(retryAfterMs(response), det.retryDelayMs);
+    if (response.status === 429) throw providerError(det.quotaDaily
+      ? `${config.name} bateu na quota diária (429, QuotaFailure PerDay): esta chave fica pausada nesta sessão — a cota diária reseta à meia-noite no horário do Pacífico. Outra chave/projeto ou outra empresa assume; seu trabalho está salvo.`
+      : `${config.name} limitou as chamadas (429) mesmo após tentar de novo. Espere um pouco e continue de onde parou; seu trabalho está salvo.`,
+      { status: 429, code: 'rate-limit', retryable: true, retryAfterMs: retryMs, quotaDaily: det.quotaDaily });
+    throw providerError(message, { status: response.status, code: response.status === 401 || response.status === 403 ? 'auth' : response.status >= 500 ? 'server' : 'http', retryable: response.status >= 500, retryAfterMs: retryMs, quotaDaily: det.quotaDaily }); // 5xx gira pra reserva
   };
 
   if (config.api === 'gemini') {
@@ -2805,7 +2849,7 @@ async function translateWithProviderInner(options = {}) {
       options.onUsage?.(r.usage); return r.text;
     }
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`);
+    if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`, data);
     const candidate = data.candidates?.[0];
     if (candidate?.finishReason === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
     if (!candidate && data.promptFeedback?.blockReason) throw providerError(`${config.name} bloqueou o trecho (${data.promptFeedback.blockReason}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
@@ -2837,7 +2881,7 @@ async function translateWithProviderInner(options = {}) {
       options.onUsage?.(r.usage); return r.text;
     }
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) await fail(response, data.error?.message || `Claude respondeu ${response.status}.`);
+    if (!response.ok) await fail(response, data.error?.message || `Claude respondeu ${response.status}.`, data);
     if (data.stop_reason === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
     options.onUsage?.(normalizeUsage(data.usage));
     return data.content?.filter(block => block.type === 'text').map(block => block.text).join('') || '';
@@ -2903,7 +2947,7 @@ async function translateWithProviderInner(options = {}) {
     options.onUsage?.(r.usage); return r.text;
   }
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) await fail(response, data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
+  if (!response.ok) await fail(response, data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`, data);
   const choice = data.choices?.[0];
   if (choice?.finish_reason === 'length') throw truncatedError(config.name, 'finish_reason: length');
   if (choice?.finish_reason === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
@@ -3451,7 +3495,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.219');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.220');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3479,6 +3523,7 @@ export async function automateTranslation(project, options = {}) {
   // disparar 4/16 chamadas de uma vez numa chave gratuita.
   let adaptiveLimit = Math.max(1, Math.min(concurrency, plan.aimdStart || 2));
   let activeParts = 0, rateLimitUntil = 0, lastLotadaStatus = 0, virtualOffset = 0;
+  const geminiFailKeys = new Set(); let sameProjectWarned = false;
   const nowMs = () => Date.now() + virtualOffset; // sleep injetado avança relógio virtual, espera real não encurta
   const gateWaiters = []; // #18 pausa global pós-429
   const emitWaitLimit = (waitMs, attempt, status, statusCode = lastLotadaStatus) =>
@@ -3592,9 +3637,14 @@ export async function automateTranslation(project, options = {}) {
               maxRetries: 0, // 1.1.170: 429/503 gira pra reserva/outra empresa ou espera a onda; retry 2-3s na mesma chave lotada só queimava tentativa
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
+                if ((f.provider || keyPool[i]?.provider) === 'gemini' && [429, 503].includes(f.status)) {
+                  geminiFailKeys.add(i);
+                  if (geminiFailKeys.size >= 2 && !sameProjectWarned) { sameProjectWarned = true;
+                    options.onProgress?.({ phase: 'esperando-limite', waitMs: 0, attempt: 0, statusCode: f.status,
+                      status: sameGcpProjectWarning([...geminiFailKeys].map(() => ({ provider: 'gemini', status: f.status }))) }); } }
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
                   if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; }); // #20/#21 CORS: provedor fora nesta sessão, Retomar retesta
-                  if (f.status) lastLotadaStatus = f.status; keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500);
+                  if (f.status) lastLotadaStatus = f.status; keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (f.quotaDaily) keyStats[i].disabled = true; keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.max(30000, f.retryAfterMs || 0) + Math.random() * 1500);
                   if (f.code === 'server' || f.status >= 500) keyPool.forEach((e, j) => { if (j !== i && e.provider === keyPool[i]?.provider && (e.model || '') === (keyPool[i]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, f.retryAfterMs || 0))); }); gateWake(); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
               start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
               targetLanguage: options.targetLanguage || '',
@@ -3675,7 +3725,7 @@ export async function automateTranslation(project, options = {}) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
           gateRelease(false); }
-        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada && error?.status) lastLotadaStatus = error.status; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } st.cooldownUntil = Date.now() + Math.min(300000, Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0));
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada && error?.status) lastLotadaStatus = error.status; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } if (error?.quotaDaily) st.disabled = true; st.cooldownUntil = Date.now() + Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0);
           // 503 high demand é do modelo/empresa, não só da chave: irmãs
           // do mesmo provedor+modelo esfriam junto (curto), outra empresa assume.
           if (error?.code === 'server' || error?.status >= 500) keyPool.forEach((e, j) => { if (j !== failIdx && e.provider === keyPool[failIdx]?.provider && (e.model || '') === (keyPool[failIdx]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, error?.retryAfterMs || 0))); }); }
@@ -3703,11 +3753,11 @@ export async function automateTranslation(project, options = {}) {
     failures = retry;
     if (!liveKey || !failures.length) break;
     const backoff = options.highDemandWaitMs ?? [20000, 45000, 90000, 180000, 300000][Math.min(wave, 4)];
-    const retryAfter = Math.max(0, ...failures.map(f => Math.min(300000, f.error?.retryAfterMs || 0)));
+    const retryAfter = Math.max(0, ...failures.map(f => f.error?.retryAfterMs || 0));
     const live = keyStats.filter(st => !st.disabled);
     const cooldownLeft = live.length ? Math.max(0, Math.min(...live.map(st => st.cooldownUntil)) - nowMs()) : 0;
     const waitMs = failures.some(f => transient(f.error))
-      ? Math.min(300000, Math.max(backoff, retryAfter, cooldownLeft, rateLimitUntil - nowMs())) : 0;
+      ? Math.max(backoff, retryAfter, cooldownLeft, rateLimitUntil - nowMs()) : 0;
     if (!waitMs && wave >= 2) break; // rede/auth sem lotada: teto 3 tentativas, sem loop
     if (waitedWaveMs + waitMs > waveBudgetMs) break; // teto de espera, erro honesto abaixo
     waitedWaveMs += waitMs;
@@ -3734,7 +3784,7 @@ export async function automateTranslation(project, options = {}) {
     const naoDespachadas = Math.max(0, pending.length - cursor);
     const error = providerError(fatalFailure
       ? `Parei o despacho: erro ${fatalFailure.status || ''} (${fatalFailure.message || fatalFailure}) ia repetir em toda parte, então não mandei as ${naoDespachadas} restantes. Recarrega a página pra pegar a versão nova, confere modelo/chave, e aperta Retomar — o pronto está guardado e só o que falta chama a IA.`
-      : transient(first.error) ? `A IA continua lotada (high demand) mesmo depois de esperar e retomar sozinho: parte(s) ${failures.map(f => f.part).join(', ')} de ${parts.length} ficaram pra depois. O resto traduziu e está guardado — espera um pouco e aperta Retomar, ou cola uma chave de outra empresa (ex.: openrouter:CHAVE) que ela assume. Nada do pronto se perdeu.` : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
+      : transient(first.error) ? `A IA continua lotada (high demand) mesmo depois de esperar e retomar sozinho: ${sameGcpProjectWarning(failures.map(f=>({provider:keyPool[f.error?.failedPoolIndex]?.provider||options.provider,status:f.error?.status})))} parte(s) ${failures.map(f => f.part).join(', ')} de ${parts.length} ficaram pra depois. O resto traduziu e está guardado — espera um pouco e aperta Retomar, ou cola uma chave de outra empresa (ex.: openrouter:CHAVE) que ela assume. Nada do pronto se perdeu.` : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
       { status: first.error?.status || 0, code: first.error?.code || 'part-failed', retryable: true });
     error.failedParts = failures.map(f => f.part);
     throw error;
@@ -3743,7 +3793,7 @@ export async function automateTranslation(project, options = {}) {
     onKeyFailure: f => { const i = f.poolIndex ?? -1; if (i < 0 || !keyStats[i]) return;
       if (f.code === 'auth') keyStats[i].disabled = true;
       if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; });
-      keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0))); } });
+      if (f.quotaDaily) keyStats[i].disabled = true; keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.max(30000, f.retryAfterMs || 0)); } });
   // 1.1.106 ticket #24: nunca declarar Pronto com parte longa ainda
   // idêntica ao original — erro honesto, Retomar/trocar de IA.
   const rawParts = () => parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
@@ -4185,7 +4235,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.219');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.220');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4376,7 +4426,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.219');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.220');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
