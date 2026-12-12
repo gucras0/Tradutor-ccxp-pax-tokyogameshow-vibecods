@@ -19,9 +19,13 @@ test('providers: região OCI fora da lista fixa e dígitos na região', () => {
   assert.equal(stripProviderHint('gateway:https://exemplo.com/v1|chave').provider, 'custom');
 });
 
-test('sw: imports estáticos do api.js no núcleo essencial', () => {
-  for (const m of ['zip', 'exportar', 'audiolivro', 'concordancia', 'srd', 'qualidade', 'interop'])
-    assert.match(sw, new RegExp(`v\\('assets/${m}\\.js'\\)`), m);
+test('sw: extras do api.js fora do install, no pré-cache completo (v1 enxuta)', () => {
+  const core = sw.slice(sw.indexOf('const CORE_ESSENTIAL'), sw.indexOf('const CORE ='));
+  const modules = sw.slice(sw.indexOf('const MODULES'), sw.indexOf('const LANGUAGES'));
+  for (const m of ['zip', 'exportar', 'audiolivro', 'concordancia', 'srd', 'qualidade', 'interop']) {
+    assert.ok(!core.includes(`assets/${m}.js`), m + ' fora do install');
+    assert.ok(modules.includes(`'${m}'`), m + ' no completo');
+  }
   assert.doesNotMatch(sw, /dicionario-/); // caminho inexistente da versão da IA
 });
 

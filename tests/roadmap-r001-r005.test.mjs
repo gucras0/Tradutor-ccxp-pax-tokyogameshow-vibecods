@@ -81,5 +81,5 @@ const index = read('index.html');
 assert.ok(index.includes('docs/termos-e-privacidade.md') && index.includes('docs/suporte-sla.md'));
 assert.ok(Buffer.byteLength(index) < 11000, 'index acima do teto: ' + Buffer.byteLength(index));
 const sw = read('sw.js');
-assert.ok(sw.includes('docs/termos-e-privacidade.md') && sw.includes('md|tsv)$'), 'SW sem docs offline');
+assert.ok(sw.slice(sw.indexOf('const SHELL')).includes('docs/termos-e-privacidade.md') && sw.includes('md|tsv)$'), 'SW sem docs no completo offline'); // v1 enxuta: docs fora do install, no SHELL
 console.log('R-001..R-005 ok: termos/suporte/roteiro, telemetria fechada, Modo Missão');
