@@ -116,7 +116,12 @@ self.addEventListener('fetch', e => {
     // sair em inglês. Campo 22:08 (tela morta) se resolve guardando
     // o cache da versão anterior no activate (match exato da página
     // velha continua existindo) + retry/reload no loader do index.
-    const cached = (await caches.match(e.request)) ||
+    // 1.1.200 #68: cache da versão atual primeiro; global pode achar
+    // o anterior (ordem de criação) e servir versão velha.
+    const currentCache = await caches.open(CACHE);
+    const cached = (await currentCache.match(e.request)) ||
+      (versioned ? null : await currentCache.match(e.request, { ignoreSearch: true })) ||
+      (await caches.match(e.request)) ||
       (versioned ? null : await caches.match(e.request, { ignoreSearch: true }));
     const network = fetch(e.request, versioned ? { cache: 'no-store' } : undefined).then(res => {
       if (res.ok && res.status === 200) {
@@ -133,7 +138,7 @@ self.addEventListener('fetch', e => {
     });
     if (!cached) {
       try { return await network; }
-      catch { return e.request.mode === 'navigate' ? (await caches.match('index.html')) || Response.error() : Response.error(); }
+      catch { return e.request.mode === 'navigate' ? (await currentCache.match('index.html').then(x=>x||caches.match('index.html'))) || Response.error() : Response.error(); }
     }
     // Ticket #26: navegação com ?v= explícito é pedido de versão
     // nova — nunca serve o cache velho pela corrida dos 3,5s; rede
