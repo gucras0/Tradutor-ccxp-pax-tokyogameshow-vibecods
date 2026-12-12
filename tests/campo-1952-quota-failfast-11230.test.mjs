@@ -36,4 +36,10 @@ assert.ok((error.failedParts || []).length <= 12,
   'fail-fast: poucas partes falham, resto nem despacha: ' + (error.failedParts || []).length);
 assert.ok(geminiCalls <= 12, 'gemini não martela: ' + geminiCalls);
 assert.ok(nvidiaCalls <= 2, 'nvidia CORS uma vez e fora: ' + nvidiaCalls);
+// Nemotron cursor/bulkhead: naoDespachadas = partes - despachadas
+// (falhadas). cursor só anda depois do gate, em pending[cursor++];
+// cursor-- desfaria despacho real. Conta tem que fechar exata.
+const naoDesp = Number(String(error.message).match(/não mandei as (\d+) restantes/)?.[1]);
+assert.equal(naoDesp, project.parts.length - error.failedParts.length,
+  `cursor fecha: naoDespachadas=${naoDesp} partes=${project.parts.length} falhadas=${error.failedParts.length}`);
 console.log('ok campo-1952-quota-failfast-11230', { geminiCalls, nvidiaCalls, failed: error.failedParts?.length });
