@@ -1,3 +1,6 @@
+## 1.1.227 — 12/12/2026 — estável (Nemotron parte 2)
+- Arte que falha ao embutir não conta mais como recolocada no relatório do PDF (imagesPlaced conta sucesso real). Formato de imagem só png/jpg do produtor (canvas reencoda), Y é base no pdf-lib, catch de arte já relata. Campo frio pendente, tickets abertos.
+
 ## 1.1.226 — 12/12/2026 — estável (campo 18:43 quota/incerta)
 - Print 18:43: fetch 46/88 429 PerDay chave #11 e fatal 401. Conferência: parar sem chave viva estava certo, mas nosso código classificava quota diária como auth 401 e mantinha 8 partes incertas após falha definitiva conhecida. Agora disabledReason=quotaDaily, fatal honesto 429 PerDay, worker avisa status falhou e incerta sai. Campo frio pendente, tickets abertos.
 

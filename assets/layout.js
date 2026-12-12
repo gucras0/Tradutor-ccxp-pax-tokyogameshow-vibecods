@@ -1942,6 +1942,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       if (b.y + b.height >= page.height - eps) b.height = page.height + geo.bleedPt - b.y;
       return b;
     };
+    let imagesPlacedCount = 0; // 1.1.227: só conta arte embutida de verdade
     for (const image of kind === 'original' ? (page.images || []) : []) {
       if (!image.bytes) { report.push(`Página ${index + 1}: arte sem bytes extraídos (${image.name || 'imagem'}), não recolocada.`); continue; }
       try {
@@ -1951,6 +1952,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
           x: X(img.x), y: Y(img.y + img.height),
           width: img.width, height: img.height
         });
+        imagesPlacedCount++;
       } catch { report.push(`Página ${index + 1}: arte não embutível (${image.name || 'imagem'}).`); }
     }
     for (const rawBox of kind === 'original' ? (page.boxes || []) : []) {
@@ -1962,7 +1964,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
           borderWidth: box.stroke ? 0.7 : 0, opacity: box.fill ? 0.55 : 1 });
       } catch { /* caixa inválida não derruba a página */ }
     }
-    const imagesPlaced = kind === 'original' ? (page.images || []).filter(img => img.bytes).length : 0;
+    const imagesPlaced = imagesPlacedCount;
     const imagesTotal = (page.images || []).length;
     const contCount = continuationsByIndex.get(index) || 0;
     if (kind === 'blank') {
@@ -2031,10 +2033,12 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         const capSize = line.size * 3.1;
         // Capitular fora do WinAnsi (cirílico/grego) sai na fonte
         // Unicode via fontRuns, não vira '?' pelo safeText (1.1.129).
+        let capX = line.x; // 1.1.227: runs de fontes distintas avançam, não sobrepõem
         for (const run of fontRuns(fonts, line.dropCap, true, false)) {
           if (!run.text) continue;
-          pdfPage.drawText(run.text, { x: X(line.x), y: Y(line.y + capSize - line.size * 0.55),
+          pdfPage.drawText(run.text, { x: X(capX), y: Y(line.y + capSize - line.size * 0.55),
             size: capSize, font: run.font, color: pageAccent });
+          capX += run.font.widthOfTextAtSize ? run.font.widthOfTextAtSize(run.text, capSize) : 0;
         }
       }
     };
@@ -2247,7 +2251,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   // página real do título (número recalculado no relatório), e os
   // títulos viram marcadores (outline) do PDF.
   const normalizeTitle = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\p{L}\p{N} ]/gu, '') // 1.1.226: cirílico/CJK não viram vazio.replace(/\s+/g, ' ').trim();
+    .replace(/[^\p{L}\p{N} ]/gu, '') // 1.1.226: cirílico/CJK não viram vazio
+    .replace(/\s+/g, ' ').trim();
   let tocLinks = 0;
   const addLink = (fromPhysical, rect, destPhysical, destY) => {
     const annot = pdf.context.obj({ // 1.1.226: anotação é dicionário, não stream
