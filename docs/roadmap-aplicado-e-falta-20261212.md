@@ -22,6 +22,20 @@ sem teste com aparelho quente: aparelho quente, para.
 
 ## Fotografia de hoje
 
+Atualização 12/12/2026 (fechamento da Frente OCR, histórico
+abaixo preservado): Tradutor **1.1.203 estável** publicada,
+código SHA `74d4e884b2c3ca5e2244f57309957e99c28c68ad`, cabeça
+docs `a2b710dde4380dba5b47cd736cae7824054a2192`; campo frio
+pendente (rodapé antes de testar, nunca limpar dados do site).
+Tickets Tradutor **20 abertos (#50–#69)**, Sala 7 (#1–#7),
+carrodogolpe 0, nenhum de pessoa de fora; nenhum fechado sem
+prova/ok do Gustavo. Frente OCR 1.1.201–1.1.203: sem re-OCR de
+página sem texto, branco sem recognize, preprocesso fundido em
+faixas, Parar sem postMessage (#69), slot null, teto de 3
+timeouts seguidos. Próximas frentes na ordem do Gustavo:
+2 reparo/failover (Patch2 pickKeyIndex guardado, antes bate),
+4 ticket duplicado, 5 Sala, teste frio, fechar tickets com prova.
+
 | Frente | Versão/canal | Link | Campo |
 |---|---|---|---|
 | Tradutor | 1.1.193 estável | https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/ | pendente nesta versão, aparelho frio |

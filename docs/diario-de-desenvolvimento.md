@@ -4039,3 +4039,7 @@ Google corrigiu a errata e leu manga.js v1.1.202. Ponto real conferido: timeout 
 ## 12/12/2026 — Google estado A1–H7 + 5 patches auditados
 
 Estado A1–H7 e 5 patches recebidos. Auditoria local: Patch 1 (manga) antes não bate — workerPaths/localTessdata não existem no código real; órfão de createWorker já tratado em makeOcrWorker e workers[slot]=null já entrou na 1.1.203. Patch 2 (pickKeyIndex) antes com assinatura inventada, diferente da real — Frente 2 decide com código real. Patch 3 (ci-local Sala) antes não encontrado. Patch 5 (roadmap) antes reconstruído. Regra aplicada: patch cujo antes não bate não entra. Lista de estados fica como mapa útil, não prova. Nenhum ticket fechado sem prova/ok do Gustavo.
+
+## 12/12/2026 — Google patches refeitos auditados; roadmap atualizado
+
+Patch2 pickKeyIndex: antes agora bate no código real — guardado p/ Frente 2 com chamadores, não aplicado no OCR. Patch5 roadmap: antes Fotografia de hoje bate — roadmap atualizado no fechamento OCR (1.1.203, SHAs, tickets 20 #50–#69) preservando histórico. Patch4 Sala README: trecho labs87 não encontrado local; trechos 1.1.192 e ?v=labs114 existem — só Frente Sala. Nenhum ticket fechado sem prova/ok.
