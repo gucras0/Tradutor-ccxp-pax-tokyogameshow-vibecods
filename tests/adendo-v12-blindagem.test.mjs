@@ -17,7 +17,7 @@ assert.deepEqual(ck.get('a'), ['um', 'dois']);
 assert.deepEqual(ck.get('b'), ['x']);
 assert.equal(ck.size, 2);
 const basico = readFileSync('assets/basico.js', 'utf8');
-assert.ok(basico.includes('store.put(checkpointRecord(), checkpointKey(jobKey))'), 'grava só o job atual');
+assert.ok(basico.includes('writeCheckpointRecords([jobKey])'), 'grava só o job atual fundindo com IDB');
 assert.ok(!basico.includes('parts: Object.fromEntries(savedParts)'), 'snapshot sem duplicar partes');
 
 // OOM canvas: teto antes de alocar; amostragem direta sem RGBA cheio

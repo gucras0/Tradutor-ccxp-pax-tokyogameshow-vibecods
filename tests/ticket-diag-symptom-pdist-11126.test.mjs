@@ -38,7 +38,7 @@ const t = buildTicket({ version: '1.1.126', browser: 'Mozilla Android Chrome',
   stage: 'PDF branco', unifiedLog: log, env: { mem: 4, cores: 8 } });
 const diag = t.body.split('\n').find(l => l.startsWith('DIAG:'));
 assert.ok(diag, 'DIAG presente');
-assert.match(diag, /^DIAG: v=1\.1\.126\|dev=and-chr\|p=83\|pts=11\/11\|cch=10\|hyd=10\|mis=0\|plc=5k\|rnd=5k\|off=0\|fp=81\|sm=2\/2\|pDist=80x0,3x1000\|mem=4\|cores=8\|code=ERR_SCAN_NO_OCR$/);
+assert.match(diag, /^DIAG: v=1\.1\.126\|dev=and-chr\|p=83\|pts=11\/11\|cch=10\|hyd=10\|mis=0\|plc=5k\|rnd=5k\|off=0\|fp=81\|sm=2\/2\|pDist=80x0,3x1000\|mem=4\|cores=8\|origem=prova-sessao\|code=ERR_SCAN_NO_OCR$/);
 assert.ok(t.body.indexOf('DIAG:') < t.body.indexOf('Log unificado'),
   'DIAG antes do log longo (imune ao corte)');
 // DIAG sobrevive ao corte do meio da URL

@@ -22,36 +22,40 @@ sem teste com aparelho quente: aparelho quente, para.
 
 ## Fotografia de hoje
 
-Atualização 12/12/2026 (fechamento 1.1.212, histórico abaixo
-preservado): Tradutor **1.1.212 estável** local fechada com CI local
+Atualização 12/12/2026 (fechamento 1.1.213, histórico abaixo
+preservado): Tradutor **1.1.213 estável** local fechada com CI local
 completo verde, incorporando a 1.1.211 (LICENSE autor seguro no
 NOTICE, sem rastreador de analytics com trava no CI, apoio sem
 vantagem/tier) e o ticket completo por sensores (categoria,
 gravar/não gravar, prévia, sensores em faixas/enums/contagens, sem
 fingerprint/IP/user-agent/temperatura fingida), mais campo
-12:20–12:31 (estimativa na mesma escala, parte idêntica, reparo
-503/429 retomando sem pular contagem). Base remota conferida antes
-de publicar: `main` em 1.1.210 (`df45d0de487cd31f0997b507795ded67ea9a22b7`);
+12:20–12:49 (estimativa na mesma escala, parte idêntica, reparo
+503/429; ticket72: clique em Apagar guardado sem confirmação
+apagou 88 prontas e recomeçou — apagar agora confirma com
+contagens/Cópia, checkpoint guarda reparo pendente/suspeita e
+Retomar 88/88 vai só ao reparo sem OCR; estado incompleto para
+antes de gastar; ticket mostra guardado × sessão/apagado). Base remota conferida antes
+de publicar: `main` em 1.1.212 (`a0f14c339f53f33e3073ad21183245e93a9f0919`);
 publicação da árvore inteira em texto UTF-8 via push-files, SHA do
 commit conferido no GitHub depois do push (não embutido aqui:
 auto-referência). Campo frio moto g15 segue pendente; tickets
-#50–#70 abertos, nenhum fechado sem prova + ok do Gustavo.
+#50–#72 abertos, nenhum fechado sem prova + ok do Gustavo.
 Histórico frentes A–F: A auto-pausa
 1.1.205, Frente2 pickKeyIndex -1 1.1.206, B SW/raiz português
 1.1.207, D ticket antiduplicado 1.1.208, E estado/storage/Cópia
-restaura 1.1.209, F PDF/EPUB/MOBI/modelo local/Retry-After 1.1.210, LICENSE autor seguro/sem rastreador/apoio sem vantagem 1.1.211, ticket por sensores 1.1.212.
+restaura 1.1.209, F PDF/EPUB/MOBI/modelo local/Retry-After 1.1.210, LICENSE autor seguro/sem rastreador/apoio sem vantagem 1.1.211, ticket por sensores 1.1.212, ticket72 Retomar/apagar/checkpoint reparo 1.1.213.
 Sala **labs138** no chat.html (local+GitHub provado, labs108 fora;
 não republicar sem defeito). Código congelado para campo salvo
 falha específica. Campo frio pendente: distinguir raiz/cache vs
 ?nucleo=1 português, auto-pausa e Frente2 com ?logdiag=1/DIAG
 sanitizado, Cópia progresso salva antes, nunca limpar dados.
-Tickets Tradutor abertos (#50–#70) e Sala (#1–#7): nenhum fecha
+Tickets Tradutor abertos (#50–#72) e Sala (#1–#7): nenhum fecha
 sem prova de campo + ok do Gustavo. 37 línguas paridade só no
 ritual final, não implementar agora.
 
 | Frente | Versão/canal | Link | Campo |
 |---|---|---|---|
-| Tradutor | 1.1.212 estável (histórico de campo: 1.1.193 estável) | https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/ | pendente nesta versão, aparelho frio |
+| Tradutor | 1.1.213 estável (histórico de campo: 1.1.193 estável) | https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/ | pendente nesta versão, aparelho frio |
 | Tradutor, boot enxuto | 1.1.193, flag `tr_nucleo_v2` desligada por padrão | https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?nucleo=1 | pendente |
 | Sala de Agentes | labs137 estável | https://gucras0.github.io/sala-de-agentes/chat.html | parcial; labs137 pendente |
 | carrodogolpe | 1.11.7 estável | https://gucras0.github.io/carrodogolpe.com/ | não reabrir sem pedido/ticket |
@@ -331,4 +335,4 @@ lista, não a IA externa e não o CI.
 
 Autoria: Rubik's Cube Human Rights. Método do Gustavo: Google IA para a estrutura do projeto, Muse para a programação e IAs auxiliares — todas, uma de cada vez, até acabar as fichinhas — para dúvidas e implementação, até o projeto ficar pronto. Guia completo: [guia-usar-ias-google-muse-auxiliares.md](guia-usar-ias-google-muse-auxiliares.md). English version: [vibe-code-2026-guide-using-ais.md](vibe-code-2026-guide-using-ais.md).
 
-- Ticket por sensores aplicado 1.1.212/labs143 (categoria, gravar/não gravar, prévia, sensores em faixas); campo frio e tickets abertos seguem.
+- Ticket por sensores aplicado 1.1.213/labs143 (categoria, gravar/não gravar, prévia, sensores em faixas); campo frio e tickets abertos seguem.

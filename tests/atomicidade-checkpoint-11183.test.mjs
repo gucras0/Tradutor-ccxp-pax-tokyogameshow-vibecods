@@ -70,8 +70,8 @@ function fakeClock() {
 {
   const src = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
   assert.match(src, /createTrailingSaver\(/, 'saver com trailing ligado');
-  assert.match(src, /store\.put\(snap, 'atual'\);[^}]*store\.put\(checkpointRecord\(\), checkpointKey\(currentJobKey\)\)/s,
-    'snapshot e checkpoint na mesma tx');
+  assert.match(src, /writeCheckpointRecords\(currentJobKey\?\[currentJobKey\]:\[\],snap\)/, 'snapshot e checkpoint fundido na mesma tx');
+  assert.match(src, /store\.put\(snap,'atual'\)[\s\S]{0,900}mergeCheckpointRecords/, 'tx funde checkpoint com IDB');
   assert.match(src, /acquireRunLock\(navigator\.locks\)/, 'rodada pede Web Lock');
   assert.match(src, /releaseRunLock\?\.\(\)/, 'finally libera o lock');
 }

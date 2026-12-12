@@ -56,7 +56,10 @@ function progressoSensor(p = {}) {
   for (const k of ['paginas', 'partesProntas', 'partesTotal', 'paginasGuardadas',
     'ocrPaginas', 'ocrFalhas', 'reparoChamadas', 'pendentes', 'chamadas', 'teto',
     'partesVoo', 'reparoAtual', 'reparoTotal', 'partesSuspeitas',
-    'estimativaMin', 'estimativaMax', 'qaProblemas', 'reparoPendentes']) {
+    'estimativaMin', 'estimativaMax', 'qaProblemas', 'reparoPendentes',
+    'partesGuardadas', 'paginasGuardadas', 'partesSessao', 'paginasSessao',
+    'guardadoAntesPartes', 'guardadoAntesPaginas', 'apagadoPartes', 'partesMax',
+    'apagadoPaginas', 'reparoPendentesGuardado', 'suspeitasGuardadas']) {
     if (p && p[k] !== undefined) out[k] = conta(p[k]);
   }
   return out;
@@ -137,6 +140,9 @@ export async function coletarSensores({
         && !/^(aiza|nvapi|sk-|gsk_|xai-|hf_)/.test(String(contexto.modelo).toLowerCase())
         ? String(contexto.modelo).toLowerCase() : 'desconhecido',
       estimativaUnidade: 'tokens',
+      estadoGuardado: umDe(contexto?.estadoGuardado,
+        ['completo','reparo-pendente','incompleto','apagado-nesta-sessao','sem-guardado','desconhecido'],
+        'desconhecido'),
     },
     sinais: sinaisSensor(sinais),
     // Só a data (dia), sem hora fina: ajuda a datar sem rastrear.
@@ -185,6 +191,8 @@ export function sensoresHumano(s, { links = [] } = {}) {
     ...(Object.keys(s.progresso || {}).length
       ? ['- Progresso só em contagens: '
         + Object.entries(s.progresso).map(([k, v]) => k + ' ' + v).join(' · ')] : []),
+    '- Estado guardado ' + (s.contexto.estadoGuardado || 'desconhecido')
+      + ' (guardado × sessão nas contagens acima; apagado nesta sessão não é Retomar que falhou)',
     '- Contexto: etapa ' + s.contexto.etapa + ' · provedor ' + s.contexto.provedor
       + ' · modelo ' + s.contexto.modelo + ' · estimativa unidade ' + s.contexto.estimativaUnidade,
     ...(Object.keys(s.sinais || {}).length
@@ -271,4 +279,20 @@ export function montarPainelTicket({ doc, categorias = TICKET_CATEGORIAS,
     } finally { setTimeout(() => { botao.disabled = false; }, 60000); }
   });
   return box;
+}
+// Guardado × sessão em contagens fechadas (ticket #72): apagar
+// nesta sessão aparece como apagado, não como Retomar falhando.
+export function progressoTicketGuardado({guardadas={},info={},sessaoParts=0,sessaoPages=0,
+  antes={},apagado={},voo=0,suspeitas=0,suspeitasGuardadas=0,qa=0,reparo=0,reparoGuardado=0,total=0,totalPages=0}={}){
+  return {paginas:totalPages||0,paginasGuardadas:guardadas.pages||0,partesGuardadas:guardadas.parts||0,
+    partesProntas:info.parts||0,partesTotal:total,partesSessao:sessaoParts,paginasSessao:sessaoPages,
+    partesMax:Math.max(info.parts||0,sessaoParts||0,guardadas.parts||0,antes.parts||0),
+    guardadoAntesPartes:antes.parts||0,guardadoAntesPaginas:antes.pages||0,
+    apagadoPartes:apagado.parts||0,apagadoPaginas:apagado.pages||0,partesVoo:voo,
+    partesSuspeitas:suspeitas,suspeitasGuardadas,qaProblemas:qa,
+    reparoPendentes:reparo,reparoPendentesGuardado:reparoGuardado};
+}
+export function estadoTicketGuardado({apagadoParts=0,incompleto=false,reparoGuardado=0,temGuardado=false}={}){
+  return apagadoParts?'apagado-nesta-sessao':incompleto?'incompleto'
+    :reparoGuardado?'reparo-pendente':temGuardado?'completo':'sem-guardado';
 }

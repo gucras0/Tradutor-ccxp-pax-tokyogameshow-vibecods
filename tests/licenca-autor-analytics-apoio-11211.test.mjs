@@ -1,4 +1,4 @@
-// 1.1.212 ponto cego (docs Google): LICENSE AGPL com autor seguro
+// 1.1.213 ponto cego (docs Google): LICENSE AGPL com autor seguro
 // (pseudônimo/banda, nunca nome completo), CI sem rastreador de
 // analytics, texto de apoio sem vantagem/desbloqueio. Mock sem rede.
 import assert from 'node:assert/strict';

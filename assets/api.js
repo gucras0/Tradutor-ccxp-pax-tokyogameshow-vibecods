@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.212';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.212';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.212';
-import { exportDocument } from './exportar.js?v=1.1.212';
-import { splitChapters } from './audiolivro.js?v=1.1.212';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.212';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.213';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.213';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.213';
+import { exportDocument } from './exportar.js?v=1.1.213';
+import { splitChapters } from './audiolivro.js?v=1.1.213';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.213';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.212';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.212';
-import { srdSearchLinks } from './srd.js?v=1.1.212';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.212';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.212';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.213';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.213';
+import { srdSearchLinks } from './srd.js?v=1.1.213';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.213';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.213';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3110,6 +3110,7 @@ export async function verifyFixLoop(project, options = {}) {
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const rounds = [];
   let aiCalls = 0, skippedRepair = 0;
+  project.pendingRepair = []; // 1.1.213: pendente é desta conferência; resolvido não ressuscita
   const auditParts = () => (project.parts || []).map((part, index) => ({
     index, issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : []
   }));
@@ -3135,17 +3136,20 @@ export async function verifyFixLoop(project, options = {}) {
       .sort((a, b) => ({ auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(a)]
         - { auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(b)]))[0];
     if (options.keyPool?.length && !livePool.length) { // Frente2: reparo sem viva = zero chamada
+      project.pendingRepair = failing.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1);
       rounds.push({ round, phase: 'sem-chave-viva', issues: totalIssues(current), aiCalls: 0 }); break; }
     const fixerBase = poolFixer && ['auditor', 'juiz'].includes(pipelineRole(poolFixer))
       ? { ...options, ...poolFixer } : (livePool.length && options.keyPool?.length
         ? { ...options, ...livePool[0] } : options);
     const fixer = { ...fixerBase,
       alternates: livePool.filter(e => e.poolIndex !== fixerBase.poolIndex).slice(0, 2) };
-    if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) break;
+    if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) {
+      project.pendingRepair = failing.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1); break; }
     // Soberania: livro restrito/só local não vai pra IA online nem
     // na correção. IA local (sem chave, localhost) continua valendo.
     const fixerLocal = entryDestination(fixer) === 'local';
     if (!egressAllowed(project, fixerLocal ? 'local' : 'network').allowed) {
+      project.pendingRepair = failing.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1);
       rounds.push({ round, phase: 'soberania', issues: totalIssues(current), aiCalls: 0, blocked: true });
       break;
     }
@@ -3235,7 +3239,8 @@ export async function verifyFixLoop(project, options = {}) {
   // Motivo do roteamento registrado: professora ligada é sobrescrita
   // da pessoa sobre a IA que traduziu; sem escola, a mesma IA corrige.
   const teacherOverride = null;
-  project.pendingRepair = [...new Set(project.pendingRepair || [])];
+  project.pendingRepair = [...new Set([...(project.pendingRepair || []),
+    ...current.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1)])].sort((a,b)=>a-b);
   project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, skippedRepair, maxRounds, issues, pendingRepair: project.pendingRepair,
     estimate: estimateLoopCost(project, options),
     routing: { fixer: (options.keyPool || []).some(e => ['auditor', 'juiz'].includes(pipelineRole(e)))
@@ -3403,7 +3408,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.212');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.213');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4091,7 +4096,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.212');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.213');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4282,7 +4287,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.212');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.213');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
