@@ -24,7 +24,7 @@ assert.doesNotMatch(basico, /checkpointKey\(doneKey\)/);
 assert.doesNotMatch(basico, /currentJobKey === doneKey/);
 // resgate legado ≤1.1.30: checkpoint com modo adotado na chave estável
 assert.match(basico, /startsWith\(jobKey \+ '\|'\)/);
-assert.match(basico, /mergeSavedParts\(savedParts\.get\(jobKey\) \|\| \[\], savedParts\.get\(k\)\)/);
+assert.match(basico, /mergeSavedParts\(savedParts\.get\(k\) \|\| \[\], savedParts\.get\(jobKey\) \|\| \[\]\)/); // estável manda no conflito
 assert.match(basico, /deleteCheckpoints\(legacy\)/);
 
 // Q-029: com reserva, rede/timeout (retryable) gira pra reserva

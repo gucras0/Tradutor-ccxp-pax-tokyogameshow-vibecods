@@ -11,7 +11,7 @@ const nav = { language: 'pt-BR', deviceMemory: 4, hardwareConcurrency: 8,
     persisted: async () => true } };
 const win = { innerWidth: 390, innerHeight: 800,
   matchMedia: q => ({ matches: q.includes('standalone') }) };
-const sensores = await coletarSensores({ versao: '1.1.212', categoria: 'calor',
+const sensores = await coletarSensores({ versao: '1.1.213', categoria: 'calor',
   gravarLog: false, progresso: { paginas: 301, partesProntas: 88, partesTotal: 88 },
   sinais: sinaisDoLog('auto-pausa ocr-timeout 429 cors QuotaExceededError'),
   nav, win, doc: { documentElement: { lang: 'pt-BR' } } });
@@ -26,10 +26,10 @@ assert.match(humano, /Respostas dos sensores/);
 assert.match(humano, /Só humano decide/);
 assert.doesNotMatch(humano, /Mozilla|user-agent|192\.168/);
 
-const t = buildTicket({ version: '1.1.212', stage: 'Parado', sensores,
+const t = buildTicket({ version: '1.1.213', stage: 'Parado', sensores,
   categoria: 'calor', gravarLog: false,
   unifiedLog: 'segredo livro.pdf sk-teste123456789', events: [{ t: 0, type: 'click' }] });
-assert.match(t.body, /SENSORES: v=1\.1\.212/);
+assert.match(t.body, /SENSORES: v=1\.1\.213/);
 assert.match(t.body, /Categoria escolhida: Aparelho quente/);
 assert.match(t.body, /gravar log da sessão: não/);
 assert.doesNotMatch(t.body, /segredo|livro\.pdf|sk-teste/); // não gravar = sem log
