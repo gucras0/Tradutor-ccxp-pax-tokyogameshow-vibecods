@@ -29,4 +29,4 @@ const notice=readFileSync(new URL('../NOTICE.md',import.meta.url),'utf8');
 assert.ok(/AGPL-3\.0/.test(notice)&&/Apache-2\.0/.test(notice)&&/MIT/.test(notice));
 assert.ok(/NLLB|Llama/.test(notice),'modelo não-livre nomeado no NOTICE');
 assert.ok(/sem hash fixado|não fixado/.test(notice),'limite honesto dito');
-console.log('ok partes5-8 1.1.193');
+console.log('ok partes5-8 1.1.195');
