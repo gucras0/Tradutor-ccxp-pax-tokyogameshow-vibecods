@@ -2247,10 +2247,10 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   // página real do título (número recalculado no relatório), e os
   // títulos viram marcadores (outline) do PDF.
   const normalizeTitle = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\p{L}\p{N} ]/gu, '') // 1.1.225: cirílico/CJK não viram vazio.replace(/\s+/g, ' ').trim();
+    .replace(/[^\p{L}\p{N} ]/gu, '') // 1.1.226: cirílico/CJK não viram vazio.replace(/\s+/g, ' ').trim();
   let tocLinks = 0;
   const addLink = (fromPhysical, rect, destPhysical, destY) => {
-    const annot = pdf.context.obj({ // 1.1.225: anotação é dicionário, não stream
+    const annot = pdf.context.obj({ // 1.1.226: anotação é dicionário, não stream
       Type: 'Annot', Subtype: 'Link', Rect: rect, Border: [0, 0, 0],
       Dest: [pdfPages[destPhysical].ref, 'XYZ', null, destY, null]
     });
@@ -2303,7 +2303,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       const itemRefs = headingTargets.map(() => pdf.context.nextRef());
       headingTargets.forEach((h, i) => {
         const dict = pdf.context.obj({
-          Title: PDFHexString?.fromText ? PDFHexString.fromText([...String(h.title||'')].slice(0, 80).join('')) : PDFString.of(safeText(h.title).slice(0, 80)), // 1.1.225
+          Title: PDFHexString?.fromText ? PDFHexString.fromText([...String(h.title||'')].slice(0, 80).join('')) : PDFString.of(safeText(h.title).slice(0, 80)), // 1.1.226
           Parent: outlineRef,
           Dest: [pdfPages[h.pageIndex].ref, 'XYZ', null,
             plan[h.logicalIndex].geo.offset + plan[h.logicalIndex].page.height - h.y, null],

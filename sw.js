@@ -4,7 +4,7 @@
 // lembrar de trocar V aqui e o ?v= em cada import à mão.
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'dev';
 const CACHE = `tradutor-livros-rpg-${VERSION}`;
-const RUNTIME = 'tradutor-runtime-estavel'; // 1.1.225: tessdata/CDN versionado no caminho, cache vale entre versões
+const RUNTIME = 'tradutor-runtime-estavel'; // 1.1.226: tessdata/CDN versionado no caminho, cache vale entre versões
 const v = path => `${path}?v=${VERSION}`;
 // Todos os módulos do site: offline de verdade não pode depender de a
 // pessoa já ter visitado cada oficina. São ~640 KB no total.

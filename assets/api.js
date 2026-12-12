@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.225';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.225';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.225';
-import { exportDocument } from './exportar.js?v=1.1.225';
-import { splitChapters } from './audiolivro.js?v=1.1.225';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.225';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.226';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.226';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.226';
+import { exportDocument } from './exportar.js?v=1.1.226';
+import { splitChapters } from './audiolivro.js?v=1.1.226';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.226';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.225';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.225';
-import { srdSearchLinks } from './srd.js?v=1.1.225';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.225';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.225';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.226';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.226';
+import { srdSearchLinks } from './srd.js?v=1.1.226';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.226';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.226';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3497,7 +3497,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.225');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.226');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3612,7 +3612,9 @@ export async function automateTranslation(project, options = {}) {
         // saturada espera visível, só morta de verdade é fatal.
         while (keyPool.length && !lease && !fatalFailure) {
           const live = keyStats.filter(st => !st.disabled);
-          if (!live.length) throw providerError('Todas as chaves falharam (chave recusada ou empresa fora do navegador). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.', { code: 'auth', status: 401 });
+          if (!live.length) { const quota = keyStats.some(st => st.disabledReason === 'quotaDaily');
+            throw quota ? providerError('Quota diária em todas as chaves vivas (429 PerDay): parei sem gastar mais nada — o pronto e o que falta estão guardados; espera o reset à meia-noite do Pacífico ou cola chave de outra empresa/projeto e aperta Retomar.', { code: 'rate-limit', status: 429, quotaDaily: true })
+              : providerError('Todas as chaves falharam (chave recusada ou empresa fora do navegador). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.', { code: 'auth', status: 401 }); }
           const future = live.filter(st => st.cooldownUntil > nowMs()).map(st => st.cooldownUntil);
           await waitVisible(future.length ? Math.min(...future) : nowMs() + 250, 0, left =>
             `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
@@ -3644,7 +3646,7 @@ export async function automateTranslation(project, options = {}) {
                       status: sameGcpProjectWarning([...geminiFailKeys].map(() => ({ provider: 'gemini', status: f.status }))) }); } }
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
                   if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; }); // #20/#21 CORS: provedor fora nesta sessão, Retomar retesta
-                  if (f.status) lastLotadaStatus = f.status; keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (f.quotaDaily) keyStats[i].disabled = true; keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.max(30000, f.retryAfterMs || 0) + Math.random() * 1500);
+                  if (f.status) lastLotadaStatus = f.status; keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (f.quotaDaily) { keyStats[i].disabled = true; keyStats[i].disabledReason = 'quotaDaily'; } keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.max(30000, f.retryAfterMs || 0) + Math.random() * 1500);
                   if (f.code === 'server' || f.status >= 500) keyPool.forEach((e, j) => { if (j !== i && e.provider === keyPool[i]?.provider && (e.model || '') === (keyPool[i]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, f.retryAfterMs || 0))); }); gateWake(); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
               start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
               targetLanguage: options.targetLanguage || '',
@@ -3725,10 +3727,11 @@ export async function automateTranslation(project, options = {}) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
           gateRelease(false); }
-        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada && error?.status) lastLotadaStatus = error.status; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } if (error?.quotaDaily) st.disabled = true; st.cooldownUntil = Date.now() + Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0);
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada && error?.status) lastLotadaStatus = error.status; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } if (error?.quotaDaily) { st.disabled = true; st.disabledReason = 'quotaDaily'; } st.cooldownUntil = Date.now() + Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0);
           // 503 high demand é do modelo/empresa, não só da chave: irmãs
           // do mesmo provedor+modelo esfriam junto (curto), outra empresa assume.
           if (error?.code === 'server' || error?.status >= 500) keyPool.forEach((e, j) => { if (j !== failIdx && e.provider === keyPool[failIdx]?.provider && (e.model || '') === (keyPool[failIdx]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, error?.retryAfterMs || 0))); }); }
+        options.onProgress?.({ part: index + 1, total: parts.length, status: 'falhou', errorCode: error?.code || '', errorStatus: error?.status || 0 });
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else { failures.push({ part: index + 1, error });
           if (isFatalProviderError(error) && !fatalFailure && !keyStats.some(st => !st.disabled)) fatalFailure = error; } // #18/#74: fatal de uma chave não para se outra vive
@@ -3793,7 +3796,7 @@ export async function automateTranslation(project, options = {}) {
     onKeyFailure: f => { const i = f.poolIndex ?? -1; if (i < 0 || !keyStats[i]) return;
       if (f.code === 'auth') keyStats[i].disabled = true;
       if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; });
-      if (f.quotaDaily) keyStats[i].disabled = true; keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.max(30000, f.retryAfterMs || 0)); } });
+      if (f.quotaDaily) { keyStats[i].disabled = true; keyStats[i].disabledReason = 'quotaDaily'; } keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.max(30000, f.retryAfterMs || 0)); } });
   // 1.1.106 ticket #24: nunca declarar Pronto com parte longa ainda
   // idêntica ao original — erro honesto, Retomar/trocar de IA.
   const rawParts = () => parts.map((part, i) => ({ part, i })).filter(({ part, i }) =>
@@ -4235,7 +4238,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.225');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.226');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4426,7 +4429,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.225');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.226');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
