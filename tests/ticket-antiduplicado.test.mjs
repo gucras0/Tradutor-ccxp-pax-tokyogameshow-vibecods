@@ -6,11 +6,11 @@ import { buildTicket, ticketClickAllowed } from '../assets/basico.js';
 import { sendTicketRelay } from '../assets/ticket-relay.js';
 assert.equal(ticketClickAllowed(0,1000),true);
 assert.equal(ticketClickAllowed(1000,1500),false,'duplo clique travado');
-assert.equal(ticketClickAllowed(1000,1000+10000),true,'depois da janela pode de novo');
-const ok=buildTicket({version:'1.1.208',stage:'Pronto — baixar PDF',error:'',unifiedLog:'prova da ordem pages=10 ready=10 parts=10 pdfPages=10'});
+assert.equal(ticketClickAllowed(1000,1000+30000),false,'dedup 60s');assert.equal(ticketClickAllowed(1000,1000+61000),true,'depois de 60s pode');
+const ok=buildTicket({version:'1.1.209',stage:'Pronto — baixar PDF',error:'',unifiedLog:'prova da ordem pages=10 ready=10 parts=10 pdfPages=10'});
 assert.ok(!/^\[problema\]/.test(ok.title),'sucesso não vira problema: '+ok.title);
 assert.match(ok.body,/DIAG:/);assert.ok(!/AIza|Bearer|livro\.pdf/.test(ok.body));
-const bad=buildTicket({version:'1.1.208',stage:'Traduzindo',error:'falhou gemini:AIzaSyFAKE123456789 livro.pdf'});
+const bad=buildTicket({version:'1.1.209',stage:'Traduzindo',error:'falhou gemini:AIzaSyFAKE123456789 livro.pdf'});
 assert.match(bad.title,/^\[problema\]/);assert.ok(!/AIzaSyFAKE|livro\.pdf/.test(bad.body));
 // relay: mesmo envio concorrente = 1 fetch; sem token no frontend
 let fetches=0;const fetchImpl=async()=>{fetches++;await new Promise(r=>setTimeout(r,10));

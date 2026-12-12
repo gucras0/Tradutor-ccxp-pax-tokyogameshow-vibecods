@@ -4064,3 +4064,7 @@ Problema Frente B + raiz Google. sw.js install skipWaiting removido; basico só 
 ## 12/12/2026 — Frente D ticket antiduplicado e sucesso (1.1.208)
 
 Problema Frente D. ticketClickAllowed 5s + confirm sucesso PDF pronto em basico.js; buildTicket sucesso [relato]; sendTicketRelay dedupe em voo; DIAG sanitizado; relay sem token frontend. Mock ticket-antiduplicado vermelho→verde. Nenhum ticket fechado.
+
+## 12/12/2026 — Frente E estado storage e Cópia restaura (1.1.209)
+
+Problema Frente E. persistParts merge sempre; parseProgressBackup+Restaurar cópia (merge sem apagar); invariantes pending/pronto/missing/confirma/erro/pausa em mock frente-e-estado-storage vermelho→verde + SSE fragmentado + -1 sem clamp. Limite: campo frio/sessão morta real decide; nenhum ticket fechado.

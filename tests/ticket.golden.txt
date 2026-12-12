@@ -8,7 +8,7 @@ traduzir
 ---
 DIAG: v=1.1.66|dev=other|p=0|pts=0/0|cch=0|hyd=0|mis=0|plc=0|rnd=0|off=0|fp=0|sm=0/0|pDist=-|mem=0|cores=0|code=NO_PROOF
 Versão: 1.1.66
-Navegador/aparelho: Node/harness
+Navegador/aparelho: outro
 Etapa: traduzindo
 Súmula da sessão: 0 cliques, 0 etapas, 0 erro(s), 0s, 0 parte(s) prontas. Últimas etapas: -
 Log unificado (progresso + fetch da IA + etapa + erros, sanitizado, com teto; sem chave/texto do livro/nome de arquivo):

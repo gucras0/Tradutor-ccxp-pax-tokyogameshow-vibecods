@@ -126,6 +126,6 @@ assert.match(sw, /manifest\.webmanifest/);
 assert.match(sw, /searchParams\.get\('v'\)/, 'versão vem do registro');
 assert.match(sw, /ignoreSearch: true/, 'offline tolera ?v= diferente');
 const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
-assert.match(app, /register\('sw\.js\?v=[^']+'/, 'registro leva a versão');
+assert.match(app, /register\('sw\.js\?v='\+/, 'registro leva a versão da própria URL');
 
 console.log('api-robustez ok');

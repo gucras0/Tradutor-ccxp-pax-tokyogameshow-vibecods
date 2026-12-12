@@ -23,10 +23,10 @@ assert.equal(basicUiLanguage({search:'?lang=ja',stored:null,languages:['en-US']}
 {
  const handlers={};let skipped=0,claimed=0;
  const cache={match:async()=>null,put:async()=>{throw new Error('QuotaExceededError')}};
- const self={location:{href:'https://x/sw.js?v=1.1.208',origin:'https://x'},
+ const self={location:{href:'https://x/sw.js?v=1.1.209',origin:'https://x'},
   addEventListener:(t,f)=>handlers[t]=f,skipWaiting:async()=>skipped++,
   clients:{claim:async()=>claimed++}};
- const ctx=vm.createContext({self,caches:{open:async()=>cache,keys:async()=>['tradutor-livros-rpg-1.1.208','tradutor-livros-rpg-1.1.205','outro-app'],delete:async()=>true,match:async()=>null},
+ const ctx=vm.createContext({self,caches:{open:async()=>cache,keys:async()=>['tradutor-livros-rpg-1.1.209','tradutor-livros-rpg-1.1.205','outro-app'],delete:async()=>true,match:async()=>null},
   fetch:async()=>({ok:true,status:200,clone(){return this}}),URL,Response,console,setTimeout,Promise});
  vm.runInContext(swSrc,ctx);
  let p;handlers.install({waitUntil:x=>p=x});await p;
@@ -37,3 +37,7 @@ assert.equal(basicUiLanguage({search:'?lang=ja',stored:null,languages:['en-US']}
  assert.equal(skipped,1,'página parada pode ativar');
 }
 console.log('sw-cache-quota ok');
+assert.match(app,/basicUiLanguage/,'app sem preferência abre pt-BR');
+assert.match(basico,/sw\.js\?v='\+APP_VERSION/,'basico SW fonte única');
+assert.match(app,/import\.meta\.url/,'app SW versão da própria URL, sem divergir');
+console.log('item2 app-pt-fonte-unica ok');

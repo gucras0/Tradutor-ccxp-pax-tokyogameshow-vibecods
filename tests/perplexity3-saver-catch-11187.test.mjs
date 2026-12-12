@@ -43,6 +43,8 @@ const INVENTARIO = [
   ['privacidade.js', 'storage?.setItem(key', 'flag privacidade: DEFEITO potencial — falha pode reverter escolha; inventariado'],
   ['basico.js', 'setItem(LEDGER_OPTIN_KEY', 'flag opt-in ledger: falha perde só a escolha'],
   ['terminal.js', 'setItem(LAST_BREATH_KEY', 'diagnóstico suspiro: falha perde só diagnóstico'],
+  ['basico.js', "localStorage.setItem('tradutor-rodada-ativa'", 'flag multiaba: falha perde só o aviso de 2ª aba, lock segue valendo'],
+  ['basico.js', "localStorage.removeItem('tradutor-rodada-ativa')", 'limpeza flag multiaba: expira em 15s'], 
 ];
 const PERSIST = /localStorage|setItem|idbOp|store\.(put|delete|clear)|saveAll|resumeStore\.save|library\.save|queueStore|graphStore|sessionStore/;
 const VAZIO = /catch\s*\{\s*\}|\.catch\(\(\)\s*=>\s*\{\}\)/;
