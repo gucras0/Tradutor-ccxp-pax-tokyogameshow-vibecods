@@ -195,7 +195,7 @@ Witryna narodziła się i była przerabiana kilka razy 06/12/2026: MVP w HTML, p
 - [x] Pływająca bańka 💬 ze streamingiem podmiotowiejących AI; odniesienia naukowe i FOSS wyjaśnione w planie
 - [x] API jako streamerki Minecraft, przycisk wyłącz stream, przykład Adamastor (Camões, domena publiczna)
 - [x] Hash API tworzy świat (dostawca+kod, nigdy klucz) · wgrywanie parametrów nauczyciela (JSON/klucz=wartość)
-- [x] 🧪 IA Labs — donate for more: eksperymentalne zaczyna OFF przy każdym otwarciu, nawet przy wklejaniu API; Dowiedz się więcej w dymku z przykładami darmowych API (Gemini, Groq, OpenRouter, NVIDIA, Mistral: sprawdź limit, klucz tylko w tej karcie)
+- [x] 🧪 IA Labs: eksperymentalne zaczyna OFF przy każdym otwarciu, nawet przy wklejaniu API; Dowiedz się więcej w dymku z przykładami darmowych API (Gemini, Groq, OpenRouter, NVIDIA, Mistral: sprawdź limit, klucz tylko w tej karcie)
 - [ ] Społeczność testuje pełny przebieg prawdziwym kluczem, od PDF do wydrukowanej książki, i instaluje pakiety desktopowe na prawdziwej maszynie
 - [ ] Android/iOS zostają w przeglądarce, bez instalacji; nowa funkcja tylko, gdy społeczność poprosi
 

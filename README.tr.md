@@ -195,7 +195,7 @@ Site 06/12/2026 tarihinde doğdu ve birkaç kez yeniden yapıldı: HTML'de MVP, 
 - [x] Yüzen baloncuk 💬 özneleşen yapay zekâların yayını; bilimsel referanslar ve FOSS yol haritasında açıklanır
 - [x] Minecraft yayıncıları olarak API'ler, yayını kapat düğmesi, Adamastor örneği (Camões, kamu malı)
 - [x] API karması dünyayı yaratır (sağlayıcı+kod, asla anahtar) · öğretmen parametreleri yükleme (JSON/anahtar=değer)
-- [x] 🧪 IA Labs — donate for more: deneysel her açılışta OFF başlar, API yapıştırılsa bile; Ücretsiz API örnekleriyle baloncukta daha fazlasını öğren (Gemini, Groq, OpenRouter, NVIDIA, Mistral: sınırı denetle, anahtar yalnızca bu sekmede)
+- [x] 🧪 IA Labs: deneysel her açılışta OFF başlar, API yapıştırılsa bile; Ücretsiz API örnekleriyle baloncukta daha fazlasını öğren (Gemini, Groq, OpenRouter, NVIDIA, Mistral: sınırı denetle, anahtar yalnızca bu sekmede)
 - [ ] Topluluk tam turu gerçek anahtarla, PDF'den basılı kitaba kadar test eder ve masaüstü paketleri gerçek makineye kurar
 - [ ] Android/iOS tarayıcıda kalır, kurulum yok; yeni işlev yalnızca topluluk isterse
 

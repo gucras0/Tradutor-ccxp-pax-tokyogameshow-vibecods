@@ -195,7 +195,7 @@ GitHub Pagesはサイト、モジュール、発見文書を提供する；Pages
 - [x] 浮遊バブル💬で主体化するAIを配信；科学的参考文献とFOSSはロードマップで説明
 - [x] Minecraft配信者としてのAPI、配信オフボタン、Adamastorの例（カモンイス、パブリックドメイン）
 - [x] APIハッシュが世界を作る（プロバイダ+コード、キーは決して使わない）・教師パラメータのアップロード（JSON/キー=値）
-- [x] 🧪 IA Labs — donate for more：実験機能はAPIを貼っても開くたびOFFで始まる。吹き出しの「詳しく」に無料APIの例（Gemini、Groq、OpenRouter、NVIDIA、Mistral：上限を確認、キーはこのタブだけ）
+- [x] 🧪 IA Labs:実験機能はAPIを貼っても開くたびOFFで始まる。吹き出しの「詳しく」に無料APIの例（Gemini、Groq、OpenRouter、NVIDIA、Mistral：上限を確認、キーはこのタブだけ）
 - [ ] コミュニティが本物のキーでPDFから印刷本まで全工程をテストし、デスクトップパッケージを実機にインストールする
 - [ ] Android/iOSはブラウザのまま、インストール不要。新機能はコミュニティが求めたときだけ
 

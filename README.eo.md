@@ -195,7 +195,7 @@ La retejo naskiĝis kaj estis refarita plurfoje en 06/12/2026: MVP en HTML, publ
 - [x] Flosanta veziko 💬 kun fluado de la subjektiviĝantaj AI; sciencaj referencoj kaj FOSS klarigitaj en la vojmapo
 - [x] API kiel Minecraft-fluigantoj, butono malŝalti fluon, ekzemplo Adamastor (Camões, publika havaĵo)
 - [x] API-haŝo kreas la mondon (provizanto+kodo, neniam la ŝlosilo) · alŝuto de instruistaj parametroj (JSON/ŝlosilo=valoro)
-- [x] 🧪 IA Labs — donate for more: la eksperimenta komenciĝas OFF ĉe ĉiu malfermo, eĉ algluante la API; Lernu pli en la veziko kun ekzemploj de senpagaj API (Gemini, Groq, OpenRouter, NVIDIA, Mistral: kontrolu la limon, ŝlosilo nur en ĉi tiu langeto)
+- [x] 🧪 IA Labs: la eksperimenta komenciĝas OFF ĉe ĉiu malfermo, eĉ algluante la API; Lernu pli en la veziko kun ekzemploj de senpagaj API (Gemini, Groq, OpenRouter, NVIDIA, Mistral: kontrolu la limon, ŝlosilo nur en ĉi tiu langeto)
 - [ ] Komunumo testas la plenan rondon per vera ŝlosilo, de PDF ĝis presita libro, kaj instalas la labortablajn pakaĵojn sur vera maŝino
 - [ ] Android/iOS restas en la retumilo, sen instali; nova funkcio nur se la komunumo petas
 

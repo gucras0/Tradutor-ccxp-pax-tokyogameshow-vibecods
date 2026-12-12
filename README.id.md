@@ -195,7 +195,7 @@ Situs lahir dan dibuat ulang berkali-kali pada 06/12/2026: MVP HTML, API publik,
 - [x] Gelembung melayang 💬 streaming AI yang mensubjektivasi; referensi ilmiah dan FOSS dijelaskan di roadmap
 - [x] API sebagai streamer Minecraft, tombol matikan stream, contoh Adamastor (Camões, domain publik)
 - [x] Hash API menciptakan dunia (penyedia+kode, tak pernah kunci) · unggah parameter guru (JSON/kunci=nilai)
-- [x] 🧪 IA Labs — donate for more: yang eksperimental mulai OFF setiap dibuka, bahkan saat menempel API; Pelajari lebih lanjut di gelembung dengan contoh API gratis (Gemini, Groq, OpenRouter, NVIDIA, Mistral: periksa batasnya, kunci hanya di tab ini)
+- [x] 🧪 IA Labs: yang eksperimental mulai OFF setiap dibuka, bahkan saat menempel API; Pelajari lebih lanjut di gelembung dengan contoh API gratis (Gemini, Groq, OpenRouter, NVIDIA, Mistral: periksa batasnya, kunci hanya di tab ini)
 - [ ] Komunitas menguji putaran penuh dengan kunci sungguhan, dari PDF sampai buku tercetak, dan memasang paket desktop di mesin sungguhan
 - [ ] Android/iOS tetap di peramban, tanpa memasang; fungsi baru hanya jika komunitas meminta
 

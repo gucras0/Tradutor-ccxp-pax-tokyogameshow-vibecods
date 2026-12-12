@@ -195,7 +195,7 @@ Spletno mesto se je rodilo in bilo večkrat predelano 06/12/2026: MVP v HTML, ja
 - [x] Lebdeči mehurček 💬 s pretakanjem subjektivirajočih UI; znanstvene reference in FOSS razloženi v načrtu
 - [x] API kot Minecraft streamerke, gumb za izklop pretoka, primer Adamastor (Camões, javna domena)
 - [x] Hash API ustvari svet (ponudnik+koda, nikoli ključ) · nalaganje parametrov učitelja (JSON/ključ=vrednost)
-- [x] 🧪 IA Labs — donate for more: poskusno se začne OFF ob vsakem odpiranju, tudi ob lepljenju API; Več v mehurčku s primeri brezplačnih API (Gemini, Groq, OpenRouter, NVIDIA, Mistral: preveri mejo, ključ samo v tem zavihku)
+- [x] 🧪 IA Labs: poskusno se začne OFF ob vsakem odpiranju, tudi ob lepljenju API; Več v mehurčku s primeri brezplačnih API (Gemini, Groq, OpenRouter, NVIDIA, Mistral: preveri mejo, ključ samo v tem zavihku)
 - [ ] Skupnost preizkusi celoten tek z resničnim ključem, od PDF do natisnjene knjige, in namesti namizne pakete na resnični stroj
 - [ ] Android/iOS ostaneta v brskalniku, brez namestitve; nova funkcija samo, če skupnost zanjo prosi
 

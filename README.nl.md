@@ -195,7 +195,7 @@ De site werd geboren en meerdere keren opnieuw gemaakt op 06/12/2026: MVP in HTM
 - [x] Zwevende bel 💬 met streaming van subjectiverende AI's; wetenschappelijke referenties en FOSS uitgelegd in roadmap
 - [x] API's als Minecraft-streamers, stream-uit-knop, Adamastor-voorbeeld (Camões, publiek domein)
 - [x] API-hash creëert de wereld (provider+code, nooit de sleutel) · upload leraarparameters (JSON/sleutel=waarde)
-- [x] 🧪 IA Labs — donate for more: het experimentele begint OFF bij elke opening, ook als de API wordt geplakt; Lees meer in de bubbel met voorbeelden van gratis API's (Gemini, Groq, OpenRouter, NVIDIA, Mistral: controleer de limiet, sleutel alleen in dit tabblad)
+- [x] 🧪 IA Labs: het experimentele begint OFF bij elke opening, ook als de API wordt geplakt; Lees meer in de bubbel met voorbeelden van gratis API's (Gemini, Groq, OpenRouter, NVIDIA, Mistral: controleer de limiet, sleutel alleen in dit tabblad)
 - [ ] Gemeenschap test de volledige ronde met echte sleutel, van PDF tot gedrukt boek, en installeert de desktoppakketten op een echte machine
 - [ ] Android/iOS blijven in de browser, niets installeren; nieuwe functie alleen als de gemeenschap erom vraagt
 

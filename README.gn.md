@@ -195,7 +195,7 @@ Sitio onase ha ojejapo jevy heta jey 06/12/2026-pe: MVP HTML-pe, API público, m
 - [x] Bolha ovevéva 💬 streaming IA-kuéra oñe'ẽhápe; ciencia rehegua ha FOSS oñemyesakã roadmap-pe
 - [x] API-kuéra streamer Minecraft-pe, botón stream ñembogue, techapyrã Adamastor (Camões, dominio público)
 - [x] API hash ojapo yvy (provedor+kódi, araka'eve chave) · profesor parámetro ñemoĩ (JSON/chave=valor)
-- [x] 🧪 IA Labs — donate for more: experimental oñepyrũ OFF opa jeipe'ápe, llave oñemoĩramo jepe; Saber más bolha-pe API gratuita techapyrã ndive (Gemini, Groq, OpenRouter, NVIDIA, Mistral — ehecha límite, llave ko kuatiápe añónte)
+- [x] 🧪 IA Labs: experimental oñepyrũ OFF opa jeipe'ápe, llave oñemoĩramo jepe; Saber más bolha-pe API gratuita techapyrã ndive (Gemini, Groq, OpenRouter, NVIDIA, Mistral — ehecha límite, llave ko kuatiápe añónte)
 - [ ] Comunidad oha'ã rodada tuichakue llave añetéva ndive, PDF guive aranduka oñemohendáva kuatiápe peve, ha omohenda paquete desktop máquina añetévape
 - [ ] Android/iOS oho navegador rupive, ñemohenda'ỹre; mba'e pyahu comunidad ojeruréramo añónte
 

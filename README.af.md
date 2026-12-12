@@ -195,7 +195,7 @@ Die webwerf is op 06/12/2026 gebore en verskeie kere oorgemaak: MVP in HTML, ope
 - [x] Drywende borrel 💬 met stroming van AI's wat subjektiveer; wetenskaplike verwysings en FOSS in padkaart verduidelik
 - [x] API's as Minecraft-stromers, stroom-af-knoppie, Adamastor-voorbeeld (Camões, publieke domein)
 - [x] API-hash skep die wêreld (verskaffer+kode, nooit die sleutel) · oplaai van onderwyserparameters (JSON/sleutel=waarde)
-- [x] 🧪 IA Labs — donate for more: die eksperimentele begin OFF by elke opening, selfs as die API geplak word; Lees meer in die borrel met voorbeelde van gratis API's (Gemini, Groq, OpenRouter, NVIDIA, Mistral: gaan die limiet na, sleutel net in hierdie oortjie)
+- [x] 🧪 IA Labs: die eksperimentele begin OFF by elke opening, selfs as die API geplak word; Lees meer in die borrel met voorbeelde van gratis API's (Gemini, Groq, OpenRouter, NVIDIA, Mistral: gaan die limiet na, sleutel net in hierdie oortjie)
 - [ ] Gemeenskap toets die volle rondte met 'n regte sleutel, van PDF tot gedrukte boek, en installeer die desktop-pakkette op 'n regte masjien
 - [ ] Android/iOS bly in die blaaier, sonder om te installeer; nuwe funksie net as die gemeenskap vra
 

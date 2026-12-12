@@ -195,7 +195,7 @@ Laman lahir dan dibuat semula beberapa kali pada 06/12/2026: MVP dalam HTML, API
 - [x] Gelembung terapung 💬 penstriman AI yang mensubjektivasi; rujukan saintifik dan FOSS diterangkan dalam peta jalan
 - [x] API sebagai penstrim Minecraft, butang matikan strim, contoh Adamastor (Camões, domain awam)
 - [x] Hash API mencipta dunia (penyedia+kod, tidak sekali-kali kunci) · muat naik parameter guru (JSON/kunci=nilai)
-- [x] 🧪 IA Labs — donate for more: yang eksperimen bermula OFF setiap dibuka, walaupun menampal API; Ketahui lebih lanjut dalam gelembung dengan contoh API percuma (Gemini, Groq, OpenRouter, NVIDIA, Mistral: semak had, kunci hanya dalam tab ini)
+- [x] 🧪 IA Labs: yang eksperimen bermula OFF setiap dibuka, walaupun menampal API; Ketahui lebih lanjut dalam gelembung dengan contoh API percuma (Gemini, Groq, OpenRouter, NVIDIA, Mistral: semak had, kunci hanya dalam tab ini)
 - [ ] Komuniti menguji pusingan penuh dengan kunci sebenar, dari PDF hingga buku bercetak, dan memasang pakej desktop pada mesin sebenar
 - [ ] Android/iOS kekal dalam pelayar, tanpa memasang; fungsi baharu hanya jika komuniti meminta
 

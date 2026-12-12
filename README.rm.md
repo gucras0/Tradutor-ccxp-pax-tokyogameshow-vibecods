@@ -195,7 +195,7 @@ La pagina è naschida e vegnida refatga pliras giadas ils 06/12/2026: MVP en HTM
 - [x] Bulga flottanta 💬 cun streaming da las IA che subjectiveschan; referenzas scientificas e FOSS explitgadas en la roadmap
 - [x] API sco streameras en Minecraft, buttun stizzar stream, exempel Adamastor (Camões, domini public)
 - [x] Il hash da l'API creescha il mund (proveder+code, mai la clav) · chargiar parameters dal magister (JSON/clav=valur)
-- [x] 🧪 IA Labs — donate for more: l'experimental cumenza OFF tar mintga avertura, era mettend l'API; Savair dapli en la bulla cun exempels d'APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral: controlla la limita, clav mo en questa scheda)
+- [x] 🧪 IA Labs: l'experimental cumenza OFF tar mintga avertura, era mettend l'API; Savair dapli en la bulla cun exempels d'APIs gratuitas (Gemini, Groq, OpenRouter, NVIDIA, Mistral: controlla la limita, clav mo en questa scheda)
 - [ ] La cuminanza emprova la cursa cumpletta cun clav reala, dal PDF al cudesch stampà, ed installescha ils pachets desktop sin maschina reala
 - [ ] Android/iOS restan en il navigatur, senza installar; funcziun nova mo sche la cuminanza la dumonda
 

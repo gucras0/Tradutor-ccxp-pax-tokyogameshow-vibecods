@@ -195,7 +195,7 @@ Renda ñanduti oîeapo ha oîeapo îeby-etá 06/12/2026 pe: MVP HTML pe, API opa
 - [x] Bolha ovevéva 💬 streaming IA-kuéra oñe'ẽhápe; ciencia rehegua ha FOSS oñemyesakã roadmap-pe
 - [x] API-kuéra streamer Minecraft-pe, botón stream ñembogue, techapyrã Adamastor (Camões, dominio público)
 - [x] API hash ojapo yvy (provedor+kódi, araka'eve chave) · profesor parámetro ñemoĩ (JSON/chave=valor)
-- [x] 🧪 IA Labs — donate for more: experimental oñepyrũ OFF opa jeipe'ápe, API oîemoîramo jepe; Saber más bolha pe API gratuita techapyrã ndive (Gemini, Groq, OpenRouter, NVIDIA, Mistral: ehecha límite, mbokendaba ko kuatiápe añó)
+- [x] 🧪 IA Labs: experimental oñepyrũ OFF opa jeipe'ápe, API oîemoîramo jepe; Saber más bolha pe API gratuita techapyrã ndive (Gemini, Groq, OpenRouter, NVIDIA, Mistral: ehecha límite, mbokendaba ko kuatiápe añó)
 - [ ] Aty guasu oha'ã rodada tuichakue mbokendaba añetéba ndive, PDF gui kuatia oîemohendába kuatiápe peve, ha omoînge paquete desktop máquina añetébape
 - [ ] Android/iOS oho navegador rupive, emoînge'ỹme; mba'e pyahu aty guasu ojeruréramo añó
 

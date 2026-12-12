@@ -195,7 +195,7 @@ Igi-du8-ki è, muru4 dù 06/12/2026-a: MVP HTML-a, API bad, har Savage Worlds, i
 - [x] a-ab-ba sig7 💬 streaming diĝir-sig7 nam-lu2-ulu3-a; dub sar-ra u3 FOSS roadmap-ta pa3
 - [x] API eš3-streamer Minecraft-ta, stream nu-ĝal2, Adamastor mu (Camões, ki-en-gi)
 - [x] API hash ki-šar2 ba-dim2 (provider+mu-šid3, nam-šid3 nu) · dub-sar parameters upload (JSON/šid3=maš)
-- [x] 🧪 IA Labs — donate for more: kin-igi bad diš-diš OFF šà, API šub; Zu gal šà API kù-nu (Gemini, Groq, OpenRouter, NVIDIA, Mistral: gal igi-zu, šà-inim tab-bi-ta-àm)
+- [x] 🧪 IA Labs: kin-igi bad diš-diš OFF šà, API šub; Zu gal šà API kù-nu (Gemini, Groq, OpenRouter, NVIDIA, Mistral: gal igi-zu, šà-inim tab-bi-ta-àm)
 - [ ] Har kin-igi har til šà-inim zi-da, PDF dub sar-šúm-šè, kin desktop gigir zi-a šub
 - [ ] Android/iOS igi-du8-a gub, é-dù nu; kin gibil har šu-ti
 

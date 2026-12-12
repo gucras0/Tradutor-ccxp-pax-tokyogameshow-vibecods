@@ -195,7 +195,7 @@ Trang ra đời và được làm lại nhiều lần vào 06/12/2026: MVP HTML,
 - [x] Bong bóng nổi 💬 phát trực tiếp các AI đang chủ thể hóa; tài liệu khoa học và FOSS giải thích trong lộ trình
 - [x] API là streamer Minecraft, nút tắt stream, ví dụ Adamastor (Camões, phạm vi công cộng)
 - [x] Hash API tạo thế giới (nhà cung cấp+mã, không bao giờ khóa) · tải tham số giáo viên (JSON/khóa=giá trị)
-- [x] 🧪 IA Labs — donate for more: phần thử nghiệm bắt đầu OFF mỗi lần mở, kể cả khi dán API; Tìm hiểu thêm trong bong bóng với ví dụ API miễn phí (Gemini, Groq, OpenRouter, NVIDIA, Mistral: kiểm tra giới hạn, khóa chỉ trong tab này)
+- [x] 🧪 IA Labs: phần thử nghiệm bắt đầu OFF mỗi lần mở, kể cả khi dán API; Tìm hiểu thêm trong bong bóng với ví dụ API miễn phí (Gemini, Groq, OpenRouter, NVIDIA, Mistral: kiểm tra giới hạn, khóa chỉ trong tab này)
 - [ ] Cộng đồng thử vòng đầy đủ bằng khóa thật, từ PDF đến sách in, và cài gói máy để bàn trên máy thật
 - [ ] Android/iOS ở lại trong trình duyệt, không cài đặt; tính năng mới chỉ khi cộng đồng yêu cầu
 

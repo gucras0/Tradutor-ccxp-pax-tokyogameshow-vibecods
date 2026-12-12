@@ -195,7 +195,7 @@ Sidan föddes och gjordes om flera gånger den 06/12/2026: MVP i HTML, offentlig
 - [x] Svävande bubbla 💬 med streaming av AI:er som subjektiverar; vetenskapliga referenser och FOSS förklarade i färdplanen
 - [x] API:er som Minecraft-streamers, stäng-av-stream-knapp, Adamastor-exempel (Camões, public domain)
 - [x] API-hash skapar världen (leverantör+kod, aldrig nyckeln) · uppladdning av lärarparametrar (JSON/nyckel=värde)
-- [x] 🧪 IA Labs — donate for more: det experimentella börjar OFF vid varje öppning, även när API:n klistras in; Läs mer i bubblan med exempel på gratis API:er (Gemini, Groq, OpenRouter, NVIDIA, Mistral: kolla gränsen, nyckel bara i den här fliken)
+- [x] 🧪 IA Labs: det experimentella börjar OFF vid varje öppning, även när API:n klistras in; Läs mer i bubblan med exempel på gratis API:er (Gemini, Groq, OpenRouter, NVIDIA, Mistral: kolla gränsen, nyckel bara i den här fliken)
 - [ ] Gemenskapen testar hela rundan med riktig nyckel, från PDF till tryckt bok, och installerar skrivbordspaketen på en riktig maskin
 - [ ] Android/iOS stannar i webbläsaren, utan att installera; ny funktion bara om gemenskapen ber om det
 

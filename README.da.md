@@ -195,7 +195,7 @@ Siden blev født og lavet om flere gange den 06/12/2026: MVP i HTML, offentlig A
 - [x] Svævende boble 💬 med streaming af AI'erne der subjektiverer; videnskabelige referencer og FOSS forklaret i roadmap
 - [x] API'er som Minecraft-streamere, sluk-stream-knap, Adamastor-eksempel (Camões, public domain)
 - [x] API-hash skaber verden (udbyder+kode, aldrig nøglen) · upload af lærerparametre (JSON/nøgle=værdi)
-- [x] 🧪 IA Labs — donate for more: det eksperimentelle starter OFF ved hver åbning, også når API'en indsættes; Læs mere i boblen med eksempler på gratis API'er (Gemini, Groq, OpenRouter, NVIDIA, Mistral: tjek grænsen, nøgle kun i denne fane)
+- [x] 🧪 IA Labs: det eksperimentelle starter OFF ved hver åbning, også når API'en indsættes; Læs mere i boblen med eksempler på gratis API'er (Gemini, Groq, OpenRouter, NVIDIA, Mistral: tjek grænsen, nøgle kun i denne fane)
 - [ ] Fællesskabet tester den fulde runde med en rigtig nøgle, fra PDF til trykt bog, og installerer skrivebordspakkerne på en rigtig maskine
 - [ ] Android/iOS bliver i browseren, uden at installere; ny funktion kun hvis fællesskabet beder om det
 

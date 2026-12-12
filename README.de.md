@@ -195,7 +195,7 @@ Die Seite wurde am 06.12.2026 geboren und mehrmals neu gemacht: MVP in HTML, öf
 - [x] Schwebende Blase 💬 mit Streaming der subjektivierenden KIs; wissenschaftliche Referenzen und FOSS in der Roadmap erklärt
 - [x] APIs als Minecraft-Streamerinnen, Stream-Aus-Knopf, Adamastor-Beispiel (Camões, gemeinfrei)
 - [x] API-Hash erschafft die Welt (Anbieter+Code, nie der Schlüssel) · Lehrerparameter-Upload (JSON/Schlüssel=Wert)
-- [x] 🧪 IA Labs — donate for more: Das Experimentelle startet bei jedem Öffnen OFF, auch beim Einfügen der API; Mehr erfahren in der Blase mit Beispielen kostenloser APIs (Gemini, Groq, OpenRouter, NVIDIA, Mistral: Grenze prüfen, Schlüssel nur in diesem Tab)
+- [x] 🧪 IA Labs: Das Experimentelle startet bei jedem Öffnen OFF, auch beim Einfügen der API; Mehr erfahren in der Blase mit Beispielen kostenloser APIs (Gemini, Groq, OpenRouter, NVIDIA, Mistral: Grenze prüfen, Schlüssel nur in diesem Tab)
 - [ ] Gemeinschaft testet die volle Runde mit echtem Schlüssel, vom PDF zum gedruckten Buch, und installiert die Desktop-Pakete auf einer echten Maschine
 - [ ] Android/iOS bleiben im Browser, nichts installieren; neue Funktion nur, wenn die Gemeinschaft sie verlangt
 

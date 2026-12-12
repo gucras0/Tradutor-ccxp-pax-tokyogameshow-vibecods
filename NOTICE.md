@@ -1,5 +1,9 @@
 # NOTICE — Tradutor de Livros RPG
 
+Copyright (C) 2026 guca0 e contribuidores do projeto
+Rubik's Cube Human Rights. Autor identificado pelo pseudônimo e
+pela banda, sem nome completo neste repositório.
+
 O Tradutor é software livre sob **GNU AGPL-3.0** (veja
 [LICENSE](LICENSE)). A AGPL garante o código a quem recebe ou usa
 pela rede; não garante manutenção, hospedagem, marca, API de

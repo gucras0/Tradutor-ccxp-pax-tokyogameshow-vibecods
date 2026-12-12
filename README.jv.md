@@ -195,7 +195,7 @@ Situs lair lan digawe maneh kaping pirang-pirang ing 06/12/2026: MVP HTML, API p
 - [x] Gelembung ngambang 💬 streaming AI sing nyubjektivasi; referensi ilmiah lan FOSS diterangake ing roadmap
 - [x] API dadi streamer Minecraft, tombol mateni stream, conto Adamastor (Camões, domain publik)
 - [x] Hash API nggawe donya (penyedia+kode, ora tau kunci) · unggah parameter guru (JSON/kunci=nilai)
-- [x] 🧪 IA Labs — donate for more: sing eksperimental miwiti OFF saben dibukak, sanajan nempel API; Sinau luwih akeh ing gelembung kanthi conto API gratis (Gemini, Groq, OpenRouter, NVIDIA, Mistral: priksa watese, kunci mung ing tab iki)
+- [x] 🧪 IA Labs: sing eksperimental miwiti OFF saben dibukak, sanajan nempel API; Sinau luwih akeh ing gelembung kanthi conto API gratis (Gemini, Groq, OpenRouter, NVIDIA, Mistral: priksa watese, kunci mung ing tab iki)
 - [ ] Komunitas nguji puteran kebak nganggo kunci tenanan, saka PDF nganti buku sing dicithak, lan nginstal paket desktop ing mesin tenanan
 - [ ] Android/iOS tetep ing browser, tanpa nginstal; fungsi anyar mung yen komunitas njaluk
 

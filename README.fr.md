@@ -195,7 +195,7 @@ Le site est né et a été refait plusieurs fois le 06/12/2026 : MVP en HTML, AP
 - [x] Bulle flottante 💬 en streaming des IA qui subjectivent ; références scientifiques et FOSS expliqués dans la roadmap
 - [x] API streameuses dans Minecraft, bouton éteindre le stream, exemple Adamastor (Camões, domaine public)
 - [x] Le hash de l'API crée le monde (fournisseur+code, jamais la clé) · envoi des paramètres du professeur (JSON/clé=valeur)
-- [x] 🧪 IA Labs — donate for more : l'expérimental commence OFF à chaque ouverture, même en collant l'API ; En savoir plus dans la bulle avec des exemples d'API gratuites (Gemini, Groq, OpenRouter, NVIDIA, Mistral : vérifiez la limite, clé dans cet onglet seulement)
+- [x] 🧪 IA Labs: l'expérimental commence OFF à chaque ouverture, même en collant l'API ; En savoir plus dans la bulle avec des exemples d'API gratuites (Gemini, Groq, OpenRouter, NVIDIA, Mistral : vérifiez la limite, clé dans cet onglet seulement)
 - [ ] La communauté teste la tournée complète avec une vraie clé, du PDF au livre imprimé, et installe les paquets bureau sur une vraie machine
 - [ ] Android/iOS restent dans le navigateur, sans rien installer ; nouvelle fonction seulement si la communauté la demande
 

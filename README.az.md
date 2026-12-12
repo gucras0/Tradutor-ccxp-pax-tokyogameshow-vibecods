@@ -195,7 +195,7 @@ Sayt 06/12/2026-da doğuldu və bir neçə dəfə yenidən hazırlandı: HTML MV
 - [x] Üzən qabarcıq 💬 subyektivləşən süni intellektlərin yayımı; elmi istinadlar və FOSS yol xəritəsində izah olunur
 - [x] API-lər Minecraft streamerləri kimi, yayımı söndür düyməsi, Adamastor nümunəsi (Camões, ictimai domen)
 - [x] API heşi dünyanı yaradır (provayder+kod, heç vaxt açar) · müəllim parametrləri yükləmə (JSON/açar=dəyər)
-- [x] 🧪 IA Labs — donate for more: eksperimental hər açılışda OFF başlayır, API yapışdırılanda da; Pulsuz API nümunələri ilə qabarcıqda daha çox öyrən (Gemini, Groq, OpenRouter, NVIDIA, Mistral: limiti yoxla, açar yalnız bu tabda)
+- [x] 🧪 IA Labs: eksperimental hər açılışda OFF başlayır, API yapışdırılanda da; Pulsuz API nümunələri ilə qabarcıqda daha çox öyrən (Gemini, Groq, OpenRouter, NVIDIA, Mistral: limiti yoxla, açar yalnız bu tabda)
 - [ ] İcma tam gedişi əsl açarla, PDF-dən çap olunmuş kitaba qədər test edir və masaüstü paketləri əsl maşında quraşdırır
 - [ ] Android/iOS brauzerdə qalır, quraşdırmadan; yeni funksiya yalnız icma istəyəndə
 
