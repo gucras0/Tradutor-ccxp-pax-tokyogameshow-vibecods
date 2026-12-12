@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.201';
-import { createZip } from './zip.js?v=1.1.201';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.201';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.201';
-import { relevantGlossary } from './pares.js?v=1.1.201';
-import { normalizeText } from './memoria.js?v=1.1.201';
-import { queueId, queuePlan } from './fila.js?v=1.1.201';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.202';
+import { createZip } from './zip.js?v=1.1.202';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.202';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.202';
+import { relevantGlossary } from './pares.js?v=1.1.202';
+import { normalizeText } from './memoria.js?v=1.1.202';
+import { queueId, queuePlan } from './fila.js?v=1.1.202';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.201';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.201';
+import { IMAGE_RE } from './tipos.js?v=1.1.202';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.202';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -449,9 +449,12 @@ export function withOcrTimeout(promise, ms, signal, label = 'OCR') {
     const onAbort = () => finish(reject, Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' }));
     const timer = ms > 0 ? setTimeout(() => finish(reject,
       Object.assign(new Error(`${label} passou de ${Math.round(ms / 1000)}s nesta página — página marcada sem texto, o livro segue.`), { code: 'ocr-timeout' })), ms) : null;
+    // Ticket #69: anexar o handler antes de olhar o abort — senão a
+    // rejeição do recognize (postMessage de worker encerrado) fica
+    // sem dono e estoura como erro solto depois do Parar.
+    Promise.resolve(promise).then(v => finish(resolve, v), e => finish(reject, e));
     if (signal?.aborted) return onAbort();
     signal?.addEventListener?.('abort', onAbort, { once: true });
-    Promise.resolve(promise).then(v => finish(resolve, v), e => finish(reject, e));
   });
 }
 
@@ -497,7 +500,10 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
               ? results[index].text
               : OCR_EMPTY_CACHE + ':' + results[index].classificacao).catch(() => {});
         } catch (error) {
-          if (signal?.aborted || error?.code === 'aborted') throw error;
+          // Ticket #69: Parar encerra o worker; recognize pendente pode
+          // estourar postMessage de null. Isso é parada, não erro.
+          if (signal?.aborted || error?.code === 'aborted')
+            throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
           if (!recognizeMs && renderMs) recognizeMs = Math.max(0, Math.round(now() - pageT0) - renderMs);
           results[index] = { page, text: '', confidence: null, density: image?.ocrDensity ?? null, classificacao: classifyOcrResult({ density: image?.ocrDensity ?? null, code: error.code || 'erro' }), error: error.message, code: error.code || null, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
         } finally {
@@ -556,7 +562,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   if (workerLimit > 1 && pageNumbers.length > 4) {
     try { workers.push(await makeWorker()); } catch {}
   }
-  const onAbort = () => { workers.forEach(w => w.terminate().catch(() => {})); };
+  const onAbort = () => { workers.forEach(w => { try { Promise.resolve(w?.terminate?.()).catch(() => {}); } catch {} }); };
   if (signal?.aborted) onAbort();
   else signal?.addEventListener?.('abort', onAbort, { once: true });
   try {
@@ -588,6 +594,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
         } finally { page.cleanup(); }
       },
       recognize: async (canvas, page, laneId = 0) => {
+        if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
         const slot = laneId % workers.length;
         try {
           return (await withOcrTimeout(workers[slot].recognize(canvas), OCR_PAGE_TIMEOUT_MS, signal, 'Reconhecer a página escaneada')).data;
