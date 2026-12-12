@@ -64,6 +64,6 @@ assert.match(basico,/tradutor-rodada-ativa/);
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 assert.ok(!/indexedDB|deleteDatabase/.test(sw),'SW nunca apaga IndexedDB');
 const {buildTicket}=await import('../assets/basico.js');
-const tk=buildTicket({version:'1.1.210',browser:'Mozilla/5.0 (Linux; Android 15; moto g15) Chrome/140',stage:'x',error:'falhou'});
+const tk=buildTicket({version:'1.1.212',browser:'Mozilla/5.0 (Linux; Android 15; moto g15) Chrome/140',stage:'x',error:'falhou'});
 assert.ok(!/moto g15|Mozilla/.test(tk.body),'UA minimizado: '+tk.body.slice(0,300));
 console.log('item5-6 quota-multiaba-ua ok');

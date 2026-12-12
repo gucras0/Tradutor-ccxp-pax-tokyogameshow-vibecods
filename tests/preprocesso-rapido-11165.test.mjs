@@ -72,6 +72,6 @@ assert.match(logEvent('pt', 'ocr-page', entry.data),
 // código: relógio do preprocesso existe no caminho do scan
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
 assert.match(manga, /ocrPreprocessMs = performance\.now\(\) - preT0/);
-assert.match(manga, /grayPercentiles/, '1.1.210: percentis por histograma, sem sort de pixels');
+assert.match(manga, /grayPercentiles/, '1.1.212: percentis por histograma, sem sort de pixels');
 assert.ok(!/Float32Array\.from\(gray\)\.sort\(\)/.test(manga));
 console.log('preprocesso-rapido-11165 ok');

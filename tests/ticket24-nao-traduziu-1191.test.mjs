@@ -41,13 +41,15 @@ await automateTranslation(poisoned, { provider: 'gemini', apiKey: 'x',
 assert.ok(calls >= 1, 'checkpoint com cópia não pula a IA');
 assert.match(poisoned.parts[0].translation, /herói corajoso/);
 
-// IA que só devolve cópia: nunca declara pronto.
+// #70: IA que só devolve cópia fecha como suspeita no relatório,
+// sem declarar perfeito e sem bloquear PDF/regastar prontas.
 const copycat = { parts: [mk('')], pages: [EN], glossary: [] };
-await assert.rejects(
-  automateTranslation(copycat, { provider: 'gemini', apiKey: 'x',
-    targetLanguage: 'português brasileiro',
-    fetchImpl: gemini(`<!-- página 1 -->\n${EN}`) }),
-  /Não traduziu de verdade/, 'cópia persistente não vira Pronto');
+const out70 = await automateTranslation(copycat, { provider: 'gemini', apiKey: 'x',
+  targetLanguage: 'português brasileiro',
+  fetchImpl: gemini(`<!-- página 1 -->\n${EN}`) });
+assert.deepEqual(copycat.suspectParts, [1]);
+assert.equal(copycat.parts[0].status, 'suspeita');
+assert.equal(out70.metrics.suspectParts.length, 1);
 
 // Checkpoint não guarda cópia (fiação no basico.js).
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
