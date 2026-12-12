@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.204';
-import { createZip } from './zip.js?v=1.1.204';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.204';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.204';
-import { relevantGlossary } from './pares.js?v=1.1.204';
-import { normalizeText } from './memoria.js?v=1.1.204';
-import { queueId, queuePlan } from './fila.js?v=1.1.204';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.205';
+import { createZip } from './zip.js?v=1.1.205';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.205';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.205';
+import { relevantGlossary } from './pares.js?v=1.1.205';
+import { normalizeText } from './memoria.js?v=1.1.205';
+import { queueId, queuePlan } from './fila.js?v=1.1.205';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.204';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.204';
+import { IMAGE_RE } from './tipos.js?v=1.1.205';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.205';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -501,7 +501,7 @@ export function withOcrTimeout(promise, ms, signal, label = 'OCR') {
   });
 }
 
-// 1.1.204 ordem do Gustavo: o site para sozinho quando o aparelho
+// 1.1.205 ordem do Gustavo: o site para sozinho quando o aparelho
 // está sofrendo, senão morre. JavaScript NÃO lê temperatura do
 // Moto G15 e Chrome Android não tem PressureObserver (Compute
 // Pressure é Chrome 125+ desktop — developer.chrome.com/docs/
@@ -522,7 +522,14 @@ const medianOf = xs => {
 };
 export function autoPauseDecision(samples = [], { battery = null,
   floorMs: floorOpt = null, severeMs = 25000 } = {}) {
-  const list = (samples || []).filter(s => s && !s.cached);
+  // Ponto cego (Google 1-12): demora de rede/API/provedor lotado
+  // (429/503/lenta) NÃO é sofrimento do aparelho — amostra de API
+  // nunca alimenta a auto-pausa; só degradação local medida
+  // (OCR/local), long task, PressureObserver e timeout OCR/local.
+  const apiCode = /^(rate-limit|server|network|auth|http|cors)$/;
+  const list = (samples || []).filter(s => s && !s.cached
+    && !/^(api|network|provider|reparo)$/.test(s.source || '')
+    && !apiCode.test(s.code || ''));
   const last2 = list.slice(-2);
   if (last2.length === 2 && last2.every(s => s.code === 'ocr-timeout'))
     return { pause: true, reason: 'timeouts-seguidos' };
@@ -534,8 +541,11 @@ export function autoPauseDecision(samples = [], { battery = null,
   const okMs = list.filter(s => !s.code && Number(s.ms) > 0).map(s => Number(s.ms));
   if (okMs.length >= 4 && medianOf(okMs.slice(-3)) >= severeMs)
     return { pause: true, reason: 'ritmo-critico', recentMs: medianOf(okMs.slice(-3)) };
-  if (okMs.length < 7) return { pause: false };
-  const baselineMs = medianOf(okMs.slice(0, 4));
+  // Frente A: 1ª página fria (motor carregando) fora da baseline —
+  // ela inflava a mediana e escondia a degradação seguinte.
+  const warmMs = okMs.slice(1);
+  if (warmMs.length < 6) return { pause: false };
+  const baselineMs = medianOf(warmMs.slice(0, 3));
   const recent = okMs.slice(-3), recentMs = medianOf(recent);
   const batteryLow = battery && battery.charging === false && Number(battery.level) <= 0.15;
   const ratio = batteryLow ? 1.8 : 2.5;
@@ -569,7 +579,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0, timeoutsSeguidos = 0, motorMorto = false;
-  // 1.1.204 guarda de auto-pausa (ver autoPauseDecision acima).
+  // 1.1.205 guarda de auto-pausa (ver autoPauseDecision acima).
   const paceSamples = [];
   let pressurePause = null, seriousSeguidos = 0, aliviarProxima = false;
   const pressure = autoPause ? watchComputePressure({
@@ -653,7 +663,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
       if (!signal?.aborted) onProgress?.({ page, index: index + 1, done, total, phase: 'pronta', lane: laneId, width, ocrMs: results[index]?.ocrMs ?? null, renderMs: results[index]?.renderMs ?? null, preprocessMs: results[index]?.preprocessMs ?? null, recognizeMs: results[index]?.recognizeMs ?? null,
         cached: results[index]?.cached ? 1 : 0, chars: results[index]?.text?.length || 0, density: results[index]?.density ?? null, confidence: results[index]?.confidence ?? null, classificacao: results[index]?.classificacao || null, code: results[index]?.code || null,
         etaMs: done < total ? (now() - t0) / done * (total - done) : 0 });
-      // 1.1.204 amostra de ritmo + drift do yield (tarefa longa na
+      // 1.1.205 amostra de ritmo + drift do yield (tarefa longa na
       // thread principal atrasa o timer). Página de cache não entra:
       // é rápida por construção e esconderia a degradação real.
       const sample = results[index]?.cached ? null : {
@@ -661,9 +671,12 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
         preprocessMs: results[index]?.preprocessMs ?? null, longTaskMs: 0 };
       if (sample) paceSamples.push(sample);
       const yieldT0 = performance.now();
-      await new Promise(r => setTimeout(r, aliviarProxima ? pressureYieldMs : 0));
+      const yieldMs = aliviarProxima ? pressureYieldMs : 0;
+      await new Promise(r => setTimeout(r, yieldMs));
       aliviarProxima = false;
-      if (sample) sample.longTaskMs = Math.max(0, Math.round(performance.now() - yieldT0));
+      // Frente A: drift é o excesso sobre o yield pedido — o alívio
+      // do serious (2s) não pode contar como tarefa longa e pausar.
+      if (sample) sample.longTaskMs = Math.max(0, Math.round(performance.now() - yieldT0) - yieldMs);
       // Pausa limpa igual Parar: página pronta já foi pro cache acima;
       // o resto não é marcado falha — Retomar continua daqui.
       if (cursor < total) checkAutoPause(page, index + 1);
@@ -772,7 +785,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   if (signal?.aborted) onAbort();
   else signal?.addEventListener?.('abort', onAbort, { once: true });
   try {
-    // 1.1.204 bateria só como sinal auxiliar da auto-pausa, se a API
+    // 1.1.205 bateria só como sinal auxiliar da auto-pausa, se a API
     // existir neste navegador; sem API, null e a degradação manda.
     const batteryState = await Promise.race([
       Promise.resolve(globalThis.navigator?.getBattery?.())
