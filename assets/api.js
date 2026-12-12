@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.232';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.232';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.232';
-import { exportDocument } from './exportar.js?v=1.1.232';
-import { splitChapters } from './audiolivro.js?v=1.1.232';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.232';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.233';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.233';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.233';
+import { exportDocument } from './exportar.js?v=1.1.233';
+import { splitChapters } from './audiolivro.js?v=1.1.233';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.233';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.232';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.232';
-import { srdSearchLinks } from './srd.js?v=1.1.232';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.232';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.232';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.233';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.233';
+import { srdSearchLinks } from './srd.js?v=1.1.233';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.233';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.233';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2483,7 +2483,7 @@ export function parseGeminiErrorDetails(data = {}) {
       }
     }
   }
-  // 1.1.232 Nemotron patch B estreitado: 429 sem details mas a
+  // 1.1.233 Nemotron patch B estreitado: 429 sem details mas a
   // mensagem diz per day/daily quota também é quota diária. Só
   // "quota" genérico NÃO entra: limite por minuto usa a mesma
   // palavra e desligar a chave na sessão mataria a recuperação.
@@ -3503,7 +3503,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.232');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.233');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3585,12 +3585,12 @@ export async function automateTranslation(project, options = {}) {
   const hardPart = src => isCriticalPart(src, project.glossary || []);
   const checkoutKeyIdx = idx => { keyStats[idx].inflight++;
     return { idx, entry: { ...keyPool[idx], poolIndex: idx,
-      // Circuit 1.1.232 (campo 19:52, 429 sem details): reserva da
+      // Circuit 1.1.233 (campo 19:52, 429 sem details): reserva da
       // mesma empresa no máximo 1 por parte — cota Gemini é por
       // projeto, girar todas as irmãs em toda parte/onda martela o
       // mesmo limite (114 chamadas p/ 22 partes no mock). Outra
       // empresa continua na frente e sem teto de irmã.
-      // 1.1.232 checkout: teto de 1 reserva por empresa vale pra
+      // 1.1.233 checkout: teto de 1 reserva por empresa vale pra
       // qualquer empresa, não só a da primária — com NVIDIA
       // primária, as irmãs Gemini giravam todas na mesma parte.
       alternates: (() => { const perProvider = {};
@@ -3781,7 +3781,7 @@ export async function automateTranslation(project, options = {}) {
     finalFailures.push(...failures.filter(f => !retryable(f)));
     failures = retry;
     if (!liveKey || !failures.length) break;
-    // Half-open 1.1.232: já houve 1 onda de espera+retomada e
+    // Half-open 1.1.233: já houve 1 onda de espera+retomada e
     // nenhuma parte pronta, tudo 429/503 — circuito abre e para;
     // Retomar da pessoa é a sonda half-open, sem gastar ondas
     // repetindo o livro inteiro contra o mesmo limite.
@@ -4269,7 +4269,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.232');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.233');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4460,7 +4460,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.232');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.233');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

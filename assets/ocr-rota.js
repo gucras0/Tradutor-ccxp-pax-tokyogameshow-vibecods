@@ -352,3 +352,8 @@ export function restoreCopyDecision({ restoredJobs = [], currentJobKey = '' } = 
       ? 'Cópia de outro livro restaurada no guardado dela, sem misturar com o livro atual nem trocar o glossário. Abre aquele livro pra Retomar.'
       : 'Cópia progresso restaurada sem apagar o guardado: pronto só soma, Retomar continua sem regastar.' };
 }
+
+// 1.1.233 Nemotron checkpoint: pular por outra aba ativa não é
+// sucesso (rejeita, parte incerta); missão/sem job é no-op intencional.
+export const checkpointSaverDecision = ({missionOn=false,currentJobKey='',otherTab=false}={}) =>
+  missionOn ? 'missao' : !currentJobKey ? 'sem-job' : otherTab ? 'outra-aba' : 'gravar';
