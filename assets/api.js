@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.199';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.199';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.199';
-import { exportDocument } from './exportar.js?v=1.1.199';
-import { splitChapters } from './audiolivro.js?v=1.1.199';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.199';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.200';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.200';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.200';
+import { exportDocument } from './exportar.js?v=1.1.200';
+import { splitChapters } from './audiolivro.js?v=1.1.200';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.200';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.199';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.199';
-import { srdSearchLinks } from './srd.js?v=1.1.199';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.199';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.199';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.200';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.200';
+import { srdSearchLinks } from './srd.js?v=1.1.200';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.200';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.200';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2571,7 +2571,7 @@ export async function readSseStream(response, kind, onToken, signal) {
 
 // 1.1.50: log por fetch da API (metadados só: provedor/modelo/índice
 // da chave, TTFT, chunks, retry/429, ms — nunca chave, nunca texto).
-// 1.1.199 auditoria Google: jobId único por chamada lógica e trava
+// 1.1.200 auditoria Google: jobId único por chamada lógica e trava
 // em voo — mesmo jobId concorrente devolve a mesma promessa, nunca
 // dispara (nem gasta) duas vezes. Recursão de reserva (_chain) e
 // chamada interna (_apiLogged) não passam pela trava.
@@ -2604,7 +2604,7 @@ async function translateWithProviderLogged(options = {}) {
   const dispatch = attempt => emit('api-dispatch', { attempt,
     chars: promptChars, promptChars, promptTokens: Math.round(promptChars / 4),
     reserves: (options.alternates || []).length + (options.alternate ? 1 : 0) });
-  // 1.1.199: com reserva, o wrapper externo NÃO anuncia dispatch/
+  // 1.1.200: com reserva, o wrapper externo NÃO anuncia dispatch/
   // start — cada tentativa anuncia o seu uma vez (antes: duplicado
   // na 1ª tentativa, log do campo 12/12).
   const chainedEarly = (options.alternates || []).length + (options.alternate ? 1 : 0) > 0;
@@ -2701,7 +2701,7 @@ async function translateWithProviderInner(options = {}) {
       const [next, ...remaining] = usable;
       try { return await translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
         model: next.model, endpoint: next.endpoint, projectId: next.projectId, poolIndex: next.poolIndex,
-        _apiLogged: false, _chain: true, maxRetries: options.maxRetries ?? 0, // 1.1.199: último fallback não volta a maxRetries=2
+        _apiLogged: false, _chain: true, maxRetries: options.maxRetries ?? 0, // 1.1.200: último fallback não volta a maxRetries=2
         alternate: undefined, alternates: remaining }); }
       catch (e2) { if (e2 && typeof e2 === 'object' && e2.failedPoolIndex == null && next.poolIndex != null) e2.failedPoolIndex = next.poolIndex; throw e2; }
     }
@@ -2886,7 +2886,7 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
   const copyIssue = issues.some(i => /idêntico ao original|sem traduzir/.test(i));
   const residueIssue = issues.some(i => /resíduo em inglês/i.test(i));
   const target = cleanPromptField(options.targetLanguage || 'português brasileiro');
-  // 1.1.199 campo: 78 suspeitas/parte inchavam o prompt; teto de 15
+  // 1.1.200 campo: 78 suspeitas/parte inchavam o prompt; teto de 15
   // listadas, resto dito e guardado no relatório local.
   const shownIssues = issues.slice(0, 15);
   const hiddenIssues = issues.length - shownIssues.length;
@@ -3068,7 +3068,7 @@ async function measuredCall(tokenBase, unit, opts) {
     throw e;
   }
 }
-// 1.1.199 campo (ticket #67): 88/88 prontas e a correção final
+// 1.1.200 campo (ticket #67): 88/88 prontas e a correção final
 // reparava parte a parte por suspeita (título traduzido = "nome
 // próprio sumiu", 24-78/parte) até a sessão morrer sem PDF.
 // Crítico repara; suspeita só relata fora do juramentado, onde a
@@ -3099,7 +3099,7 @@ export async function verifyFixLoop(project, options = {}) {
     if (!failing.length) { options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: 0 }); break; }
     // Pipeline: correção séria prefere auditor (Granite) ou juiz
     // (reasoning) do pool; sem eles, a mesma IA que traduziu corrige.
-    // 1.1.199 auditoria Google: chave já desabilitada na tradução
+    // 1.1.200 auditoria Google: chave já desabilitada na tradução
     // principal (CORS/auth, keyStats) NÃO repete no reparo — era a
     // tempestade SambaNova/NVIDIA do campo. Reserva do reparo só
     // com chave viva, teto global de 3 tentativas por parte.
@@ -3144,7 +3144,7 @@ export async function verifyFixLoop(project, options = {}) {
       let fixed = '';
       try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0 }, fixer, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; }
       catch (err) { aiCalls++;
-        // 1.1.199: erro sistêmico (rede/CORS, auth, lotada) depois
+        // 1.1.200: erro sistêmico (rede/CORS, auth, lotada) depois
         // da cadeia inteira não é engolido parte a parte — sobe e
         // para o reparo; o pronto fica guardado, Retomar decide.
         if (err?.code === 'aborted' || err?.code === 'network' || err?.code === 'auth'
@@ -3166,7 +3166,7 @@ export async function verifyFixLoop(project, options = {}) {
       }
      }
     };
-    await Promise.all(Array.from({ length: Math.min(1, toFix.length) }, fixWorker)); // 1.1.199: reparo serial (calor/429 no moto g15)
+    await Promise.all(Array.from({ length: Math.min(1, toFix.length) }, fixWorker)); // 1.1.200: reparo serial (calor/429 no moto g15)
     options.onProgress?.({ phase: 'loop-fim', round, part: 0, total: project.parts.length, fixTotal: toFix.length }); // checkpoint agrupado no fim da rodada
     if (abortErr) throw abortErr; // parar é parar: nada novo começa
     uniformizeProject(project);
@@ -3346,7 +3346,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.199');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.200');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4017,7 +4017,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.199');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.200');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4208,7 +4208,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.199');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.200');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
