@@ -44,7 +44,7 @@ import { translateDom } from '../assets/idioma.js';
     '401 da reserva carrega failedPoolIndex=1 — worker não desabilita a principal saudável');
   const src = readFileSync('assets/api.js', 'utf8');
   assert.match(src, /error\?\.failedPoolIndex \?\? lease\?\.idx/, 'catch do worker usa quem falhou');
-  assert.match(src, /alternates: \(\(\) => \{ let same = 0;[\s\S]{0,200}keyPool\.map\(\(e, i\) => \(\{ \.\.\.e, poolIndex: i \}\)\)/, 'checkout carimba reservas (circuit 1.1.231)');
+  assert.match(src, /alternates: \(\(\) => \{ const perProvider = \{\};[\s\S]{0,200}keyPool\.map\(\(e, i\) => \(\{ \.\.\.e, poolIndex: i \}\)\)/, 'checkout carimba reservas (circuit 1.1.232)');
 }
 
 // Q-047: prompt de pivô sem comentário de código dentro da string
