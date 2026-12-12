@@ -42,10 +42,22 @@ const SHELL = [...CORE, 'docs/termos-e-privacidade.md', 'docs/termos-e-privacida
   'assets/moema-1-chegada.svg', 'assets/moema-2-sala.svg', 'assets/moema-3-cozinha.svg',
   'assets/moema-4-quarto.svg', 'assets/moema-5-saida.svg', 'assets/moema-estatisticas.svg'];
 const CDN_CORE = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.min.mjs', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.2.67/build/pdf.worker.min.mjs', 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', 'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.es.js', 'https://cdn.jsdelivr.net/npm/pako@1.0.11/dist/pako.min.js', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSans/NotoSans-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansHebrew/NotoSansHebrew-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansEthiopic/NotoSansEthiopic-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansDevanagari/NotoSansDevanagari-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansArabic/NotoSansArabic-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansArabic/NotoSansArabic-Bold.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansThai/NotoSansThai-Regular.ttf', 'https://cdn.jsdelivr.net/gh/googlefonts/noto-fonts@ffebf8c1ee449e544955a7e813c54f9b73848eac/hinted/ttf/NotoSansThai/NotoSansThai-Bold.ttf'];
-let precacheFlight = null;
+let precacheFlight = null, precacheFull = false;
 function precache(full = false) {
-  if (precacheFlight) return precacheFlight; // single-flight: abas/mensagens não multiplicam
-  precacheFlight = (async () => {
+  if (precacheFlight) {
+    if (!full || precacheFull) return precacheFlight; // single-flight: abas/mensagens não multiplicam
+    // 1.1.228 (Nemotron parte 7): completo pedido durante o leve do
+    // install enfileira depois — responder ok só com o leve fingia
+    // offline completo pronto sem baixar SHELL/CDN.
+    const chained = precacheFlight.catch(() => {}).then(() => {
+      precacheFlight = null; precacheFull = false;
+      return precache(true);
+    });
+    precacheFlight = chained; precacheFull = true;
+    return chained;
+  }
+  precacheFull = full;
+  const flight = (async () => {
     const cache = await caches.open(CACHE);
     let cached = 0;
     const urls = [...(full ? SHELL : CORE), ...(full ? CDN_CORE : [])];
@@ -61,8 +73,10 @@ function precache(full = false) {
         } catch { failed++; } // quota cheia/rede: conta, não finge
       }));
     return { cached, failed };
-  })().finally(() => { precacheFlight = null; });
-  return precacheFlight;
+  })();
+  precacheFlight = flight;
+  flight.finally(() => { if (precacheFlight === flight) { precacheFlight = null; precacheFull = false; } });
+  return flight;
 }
 // Frente B (regra Grok): SW novo NUNCA ativa durante livro ativo —
 // install não chama skipWaiting; espera a página dizer que está

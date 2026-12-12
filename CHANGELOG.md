@@ -1,3 +1,6 @@
+## 1.1.228 — 12/12/2026 — estável (Nemotron parte 7)
+- Pré-cache completo pedido durante o leve do install enfileira depois e só então responde ok; antes respondia ok só com o leve, fingindo offline completo sem SHELL/CDN. Campo frio pendente, tickets abertos.
+
 ## 1.1.227 — 12/12/2026 — estável (Nemotron parte 2)
 - Arte que falha ao embutir não conta mais como recolocada no relatório do PDF (imagesPlaced conta sucesso real). Formato de imagem só png/jpg do produtor (canvas reencoda), Y é base no pdf-lib, catch de arte já relata. Campo frio pendente, tickets abertos.
 
