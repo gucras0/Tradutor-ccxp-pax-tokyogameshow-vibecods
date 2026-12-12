@@ -217,7 +217,10 @@ export function sinaisDoLog(log = '') {
     // é o número da linha, não quantas linhas existem (#74).
     longTasks: Math.max(0, ...[...t.matchAll(/tarefas longas[^:\n]*:\s*(\d+)|long ?tasks?[^:\n]*:\s*(\d+)/gi)]
       .map(m => Number(m[1] || m[2]) || 0), n(/longtask|long-task/gi)),
-    erros429: n(/\b429\b/g), erros5xx: n(/\b5\d\d\b/g),
+    // #76: "(429/503)" genérico da etapa lotada não é HTTP medido;
+    // contava 8/8 iguais. Só HTTP/status real conta.
+    erros429: n(/HTTP 429\b|status(?:Code)?[:= ]429\b/gi),
+    erros5xx: n(/HTTP 5\d\d\b|status(?:Code)?[:= ]5\d\d\b/gi),
     // Sensor vivo (Perplexity): tentativa total >0 prova que o
     // contador está ligado ao caminho real, mesmo com 429 zerado.
     tentativasTotais: n(/despachada pra|dispatched to|⇢ (?:despacho|dispatch|fetch)/gi),
@@ -229,6 +232,21 @@ export function sinaisDoLog(log = '') {
     : sinais.errosCORS ? 'rede' : (sinais.erros429 || sinais.erros5xx || sinais.errosAuth)
       ? 'provedor' : sinais.longTasks ? 'long-task' : 'nenhum';
   return sinais;
+}
+// #76: log do ticket é cauda truncada (2600 chars); despacho sai e
+// tentativas zerava com 429/503 vivos. Contador de sessão, fora do
+// log, é a autoridade p/ tentativas/erros HTTP quando presente.
+export function mergeSinaisContadores(sinais = {}, contadores = {}) {
+  const out = { ...sinais };
+  // tentativas: max (contador 0 não apaga log); erros HTTP:
+  // contador positivo é autoridade (log duplica wait-limit), 0 não apaga.
+  if (Number.isFinite(Number(contadores.tentativasTotais)))
+    out.tentativasTotais = Math.max(out.tentativasTotais || 0, Math.round(Number(contadores.tentativasTotais)) || 0);
+  for (const k of ['erros429', 'erros5xx'])
+    if (Number(contadores[k]) > 0) out[k] = Math.round(Number(contadores[k]));
+  if ((out.erros429 || out.erros5xx) && (!out.ultimoSinal || out.ultimoSinal === 'nenhum' || out.ultimoSinal === 'long-task'))
+    out.ultimoSinal = 'provedor';
+  return out;
 }
 
 // Painel simples do ticket completo: categoria + gravar/não gravar

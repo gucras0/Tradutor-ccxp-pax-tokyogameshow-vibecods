@@ -22,8 +22,8 @@ sem teste com aparelho quente: aparelho quente, para.
 
 ## Fotografia de hoje
 
-Atualização 12/12/2026 (fechamento 1.1.215 tickets #73/#74, histórico abaixo
-preservado): Tradutor **1.1.215 estável** local fechada com CI local
+Atualização 12/12/2026 (ticket #76 sensor tentativas, histórico abaixo
+preservado): Tradutor **1.1.216 estável** — contador de sessão fora do log truncado, genérico (429/503) não infla erros; campo frio/PDF/pessoa/MOBI não provados, tickets abertos. Anterior 1.1.215 local fechada com CI local
 completo verde, incorporando a 1.1.211 (LICENSE autor seguro no
 NOTICE, sem rastreador de analytics com trava no CI, apoio sem
 vantagem/tier) e o ticket completo por sensores (categoria,
