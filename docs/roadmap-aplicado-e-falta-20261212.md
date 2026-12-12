@@ -23,7 +23,7 @@ sem teste com aparelho quente: aparelho quente, para.
 ## Fotografia de hoje
 
 Atualização 12/12/2026 (ticket #76 sensor tentativas, histórico abaixo
-preservado): Tradutor **1.1.217 estável** (DeepSeek 3/6/7: Montar maxRetries:0, merge nunca perde marcador; anterior 1.1.216) — contador de sessão fora do log truncado, genérico (429/503) não infla erros; campo frio/PDF/pessoa/MOBI não provados, tickets abertos. Anterior 1.1.215 local fechada com CI local
+preservado): Tradutor **1.1.218 estável** (DeepSeek parte 12: guard.blocked do persistParts agora manda no set em memória sem descartar parte nova nem pular pending/suspect; estimativa diz que máximo pode incluir pico DeepSeek; anterior 1.1.217 DeepSeek 3/6/7) — contador de sessão fora do log truncado, genérico (429/503) não infla erros; campo frio/PDF/pessoa/MOBI não provados, tickets abertos. Anterior 1.1.215 local fechada com CI local
 completo verde, incorporando a 1.1.211 (LICENSE autor seguro no
 NOTICE, sem rastreador de analytics com trava no CI, apoio sem
 vantagem/tier) e o ticket completo por sensores (categoria,
