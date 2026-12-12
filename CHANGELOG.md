@@ -1,3 +1,6 @@
+## 1.1.229 — 12/12/2026 — estável (Nemotron partes 14-15, fecha ciclo 1-15)
+- Contador anti-spam do relay só grava hash de IP com o secret IP_SALT; sem sal, só contador global do dia (hash sem sal de IPv4 é reversível, contra o "IP nunca guardado"). Privacidade diz a verdade do sal e da busca de título (só ao traduzir, nunca restrito/Missão/local). CSP segue hipótese sem vetor provado. Campo frio pendente, nenhum ticket fechado.
+
 ## 1.1.228 — 12/12/2026 — estável (Nemotron parte 7)
 - Pré-cache completo pedido durante o leve do install enfileira depois e só então responde ok; antes respondia ok só com o leve, fingindo offline completo sem SHELL/CDN. Campo frio pendente, tickets abertos.
 

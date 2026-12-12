@@ -46,7 +46,7 @@ let precacheFlight = null, precacheFull = false;
 function precache(full = false) {
   if (precacheFlight) {
     if (!full || precacheFull) return precacheFlight; // single-flight: abas/mensagens não multiplicam
-    // 1.1.228 (Nemotron parte 7): completo pedido durante o leve do
+    // 1.1.229 (Nemotron parte 7): completo pedido durante o leve do
     // install enfileira depois — responder ok só com o leve fingia
     // offline completo pronto sem baixar SHELL/CDN.
     const chained = precacheFlight.catch(() => {}).then(() => {

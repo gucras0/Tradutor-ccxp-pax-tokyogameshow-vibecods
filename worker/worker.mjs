@@ -164,14 +164,21 @@ async function handleTicketRelay(request, env) {
     if (seen?.url) return json({ ok: true, duplicate: true, number: seen.number, url: seen.url }, 200, corsT);
     const day = new Date().toISOString().slice(0, 10);
     const ip = request.headers.get('CF-Connecting-IP') || 'sem-ip';
-    const rateKey = 'ticket:rate:' + day + ':' + await sha256Hex((env.IP_SALT || '') + '|' + day + '|' + ip); // IP_SALT secret manual no Worker
+    // 1.1.229 (Nemotron parte 14): contador por IP só com o secret
+    // IP_SALT. Sem sal, sha256(dia|IP) com dia público na chave é
+    // hash de IPv4 reversível por força bruta — "IP nunca guardado"
+    // viraria mentira. Sem sal manda só o contador global do dia.
+    const rateKey = env.IP_SALT
+      ? 'ticket:rate:' + day + ':' + await sha256Hex(env.IP_SALT + '|' + day + '|' + ip)
+      : null;
     const allKey = 'ticket:rate:' + day + ':all';
     const [mine, all] = await Promise.all([
-      env.STATS.get(rateKey).catch(() => null), env.STATS.get(allKey).catch(() => null)]);
+      rateKey ? env.STATS.get(rateKey).catch(() => null) : null,
+      env.STATS.get(allKey).catch(() => null)]);
     if ((Number(mine) || 0) >= 10 || (Number(all) || 0) >= 100)
       return fail(429, 'rate_limited', 'Muitos tickets hoje deste aparelho/rede. Copie o ticket ou tente amanhã.');
     await Promise.all([
-      env.STATS.put(rateKey, String((Number(mine) || 0) + 1), { expirationTtl: 172800 }),
+      ...(rateKey ? [env.STATS.put(rateKey, String((Number(mine) || 0) + 1), { expirationTtl: 172800 })] : []),
       env.STATS.put(allKey, String((Number(all) || 0) + 1), { expirationTtl: 172800 })]).catch(() => {});
   }
   const code = (diag.match(/\|code=([A-Z_]+)/) || [])[1] || '';

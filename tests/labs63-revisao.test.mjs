@@ -19,10 +19,10 @@ test('providers: região OCI fora da lista fixa e dígitos na região', () => {
   assert.equal(stripProviderHint('gateway:https://exemplo.com/v1|chave').provider, 'custom');
 });
 
-test('sw: fecho estático do boot no install; extra dinâmico fora (1.1.228)', () => {
+test('sw: fecho estático do boot no install; extra dinâmico fora (1.1.229)', () => {
   const core = sw.slice(sw.indexOf('const CORE_ESSENTIAL'), sw.indexOf('const CORE ='));
   const modules = sw.slice(sw.indexOf('const MODULES'), sw.indexOf('const LANGUAGES'));
-  // 1.1.228: zip/exportar/etc são import estático de api.js — fora
+  // 1.1.229: zip/exportar/etc são import estático de api.js — fora
   // do install, o boot offline quebrava. Só dinâmico fica fora.
   for (const m of ['zip', 'exportar', 'audiolivro', 'concordancia', 'srd', 'qualidade'])
     assert.ok(core.includes(`assets/${m}.js`), m + ' no fecho do boot');

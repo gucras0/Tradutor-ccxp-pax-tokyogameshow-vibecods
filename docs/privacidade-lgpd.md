@@ -35,7 +35,11 @@ LGPD (Lei nº 13.709/2018). Isto continua não sendo parecer jurídico.
   direto para uma issue pública no GitHub, sem conta sua. Nada é
   enviado sem esse toque; Modo Missão, livro restrito ou gravar
   desligado não enviam sozinhos. O relay guarda só hash de dedupe
-  (24h) e contadores anti-spam por IP hasheado — IP nunca guardado. Estatística
+  (24h) e contadores anti-spam — IP nunca guardado. O contador por
+  aparelho/rede só existe com o segredo `IP_SALT` configurado no
+  Worker (hash com sal secreto, irreversível sem o segredo); sem o
+  sal, não há contador por IP, só o contador global do dia, porque
+  hash de IP sem sal dá para reverter por força bruta. Estatística
   é contador agregado sem IP guardado nem fingerprint, com interruptor
   para desligar e respeito a Do Not Track / Global Privacy Control.
 - **Onde as duas regras diferirem, fica o caminho mais protetivo** que
@@ -53,7 +57,7 @@ LGPD (Lei nº 13.709/2018). Isto continua não sendo parecer jurídico.
 | Grafo do Aprender com o livro | IndexedDB do seu navegador | Para lugar nenhum; suas respostas vão para a sua IA, como a conversa | Idem |
 | Ticket automático | Issue pública no GitHub (relay no Cloudflare Worker) | Só quando você toca no botão: ticket sanitizado sem livro/chave/arquivo; dedupe/limite anti-spam no KV com hash, sem IP guardado | Issue pública fica no GitHub; hash de dedupe 24h, contadores 2 dias |
 | Estatísticas | Contadores agregados no Cloudflare KV | Eventos sem nome em lote (fila no aparelho, um POST a cada poucos minutos): visita, tipo, línguas, formato, etapa do erro, aparelho na visita, país agregado, dia do evento | Totais agregados sem prazo; contadores por dia, 400 dias |
-| Título do livro pesquisado | — | Nome do arquivo sem `.pdf` vira busca em Wikipédia, Wikidata, Open Library e links de fórum, para achar glossário aberto | Não guardamos; quem recebe a busca são esses sites |
+| Título do livro pesquisado | — | Só ao apertar Traduzir (nunca ao só subir o arquivo, e nunca em livro restrito/Modo Missão/só local): nome do arquivo sem `.pdf` vira busca em Wikipédia, Wikidata, Open Library e links de fórum, para achar glossário aberto | Não guardamos; quem recebe a busca são esses sites |
 | Capas dos CDs de pano de fundo | WebP embutido no próprio repositório (`assets/capas.js`), pré-cache offline | Para lugar nenhum: sem hotlink, nenhum IP entregue a CDN de terceiro (antes vinham da Deezer) | Enquanto o cache do site existir |
 | Música de fundo | Player do YouTube incorporado | Ligada por padrão: script/player do YouTube carregam ao abrir e veem seu IP antes do toque. Desligada, nada do YouTube carrega | Regra do YouTube, não nossa |
 | Trocar a língua da interface | Tradução própria do site nas 37 línguas (dicionário em `assets/i18n/`) | Para lugar nenhum nessas 37. Só se o idioma fugir das 37 é que o Google Tradutor entra como reserva, e aí o Google recebe o texto da página | Regra do Google, não nossa, só nesse caso |
