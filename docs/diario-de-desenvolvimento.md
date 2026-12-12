@@ -4015,3 +4015,11 @@ Correções registradas: não declarar causa (cache, service worker, Retomar ou 
 ## 12/12/2026 — Frente 1 tickets 1.1.200
 
 Problema #68/#59/#57/#58: volta de versão, Retomar menor e regasto. Decisão: sw cache atual primeiro; guardas monotônicas em ocr-rota.js; OCR pula parte pronta; divisão diferente para antes de gastar. IDB/flush já existiam. Teste frente1 vermelho→verde; CI a conferir. Limite: campo frio, nenhum ticket fechado.
+
+## 12/12/2026 — Frente OCR 1.1.201 (antes das outras frentes, ordem do Gustavo)
+
+Problema: OCR demorando/travando no moto g15; campo 301p com 8/12 páginas escaneadas em 0 chars e p.240 parada. Auditoria manga.js: sem-texto concluído não cacheava (re-OCR a cada Retomar), branco gastava recognize, preprocesso com sort de milhões de pixels + cópia RGBA + canvas duplicado. Decisão: cache sentinela versionada só p/ concluído sem texto (falha nunca), branco densidade 0 sem recognize, histograma exato, preprocesso fundido 1 byte/pixel, canvas reaproveitado no scan. Alternativas descartadas: baixar largura 1600 sem gabarito, trocar motor no escuro, pular ilustração por densidade (risco texto fraco). Teste ocr-rapido-11201 vermelho→verde; vizinhos verdes; sintético desktop preprocesso fundido 88-118ms vs pipeline já com histograma 102-124ms a 1600x2400 (não é medida de campo). Limite: campo frio decide velocidade/qualidade; tickets abertos seguem abertos.
+
+## 12/12/2026 — Ticket #69 + fatos conferidos (Frente OCR 1.1.202)
+
+#69 aberto hoje v1.1.200 Parado: Parar no OCR p.117, worker encerrado, erro postMessage de null; p.105 chars=0 ilustracao_ou_baixa_confianca densidadePct=91 confianca=95. Causa achada: withOcrTimeout retornava no abort sem anexar handler — rejeição sem dono. Correção 1.1.202 + mock vermelho→verde; #69 aberto até campo/ok. Fatos registrados sem misturar frentes: pickKeyIndex api.js:612 fallback p/ todas as chaves podendo devolver disabled = Frente 2, não corrigido aqui; scannedMajority definida basico.js:1036, não é bug; LICENSE local AGPL-3.0, sidebar MIT do GitHub não provada; Sala chat.html:269 ainda labs108 acima de labs137 (Frente 5); roadmap docs/roadmap-aplicado-e-falta-20261212.md desatualizado (1.1.193/1.1.195, 17 tickets; hoje 27 abertos com #69). Nenhum ticket fechado sem prova/ok do Gustavo.

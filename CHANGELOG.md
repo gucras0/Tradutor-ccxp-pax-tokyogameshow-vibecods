@@ -1,3 +1,13 @@
+## 1.1.202 — 12/12/2026 — estável (ticket #69: Parar no OCR sem erro postMessage)
+
+- Ticket #69 (v1.1.200, Parado): Parar durante OCR p.117 encerrava o worker e o recognize pendente estourava "Cannot read properties of null (reading 'postMessage')" como erro solto. Causa no código: withOcrTimeout olhava o abort antes de anexar handler na promessa — rejeição sem dono. Correção: handler primeiro, abort vira parada limpa (code aborted), recognize não toca worker encerrado. Mock ticket69 no ocr-rapido vermelho→verde. p.105 chars=0 ilustração densidade 91% confiança 95 registrada: com 1.1.201 essa página cacheia sem-texto e não re-OCR no Retomar. Limite: campo frio decide; #69 segue aberto sem prova/ok do Gustavo.
+- EN: stopping OCR no longer surfaces a postMessage error from the terminated worker.
+
+## 1.1.201 — 12/12/2026 — estável (Frente OCR antes: sem re-OCR de página sem texto)
+
+- Gustavo pediu resolver o OCR antes das outras frentes. Auditoria em assets/manga.js: página concluída sem texto (branco/ilustração, 8 de 12 no campo 301p) não entrava no cache — re-OCR de ~2,4s/página a cada Retomar; branco gastava recognize; preprocesso ordenava milhões de pixels, copiava RGBA no sharpen e duplicava o canvas já no tamanho final. Correção: cache de sem-texto com sentinela versionada+classe (falha/timeout nunca cacheia, sentinela nunca vira texto), branco amostrado (densidade 0) nem chama o motor, percentis por histograma exato sem sort, contraste+nitidez fundidos em plano de 1 byte/pixel (saída igual ao pipeline antigo, mock ≤1 nível), scan reaproveita o canvas renderizado. Teste ocr-rapido-11201 vermelho→verde + vizinhos OCR verdes. Limite: velocidade no moto g15 e qualidade só o campo frio prova; nenhum ticket fechado sem prova.
+- EN: OCR front first — empty-page results now cached (no re-OCR on resume), blank pages skip recognition, histogram percentiles and fused preprocess with identical output.
+
 ## 1.1.200 — 12/12/2026 — estável (Frente 1 tickets: sem volta de versão nem regasto)
 
 - Plano Google 26 tickets, Frente 1 (#68/#59/#57/#58): sw.js consulta primeiro o cache da versão atual antes do global (cache anterior não serve index velho na corrida de 3,5s); guardas monotônicas em ocr-rota.js (mergePartsMonotonic/progressGuardDecision/filterOcrCandidates/resumePlan) — progresso menor nunca sobrescreve maior, parte já traduzida não volta pro OCR, divisão guardada diferente para antes de gastar com aviso e Cópia progresso. Estado pesado já morava em IndexedDB e flush em visibilitychange/pagehide já existia (auditado, não duplicado). Teste frente1-tickets-11200 vermelho→verde. Limite: campo frio decide; nenhum ticket fechado sem prova.
