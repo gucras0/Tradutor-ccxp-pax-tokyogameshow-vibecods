@@ -115,5 +115,5 @@ test('activate guarda versão anterior, apaga mais antigas, não derruba a Sala'
       'sala-agentes-labs33', 'outro-app-qualquer'],
   });
   assert.deepEqual((await dispatch.activate()).sort(),
-    ['tradutor-livros-rpg-labs30', 'tradutor-runtime-labs30']);
+    ['tradutor-livros-rpg-labs30', 'tradutor-runtime-labs30', 'tradutor-runtime-labs36']);
 });

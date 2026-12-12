@@ -1683,7 +1683,7 @@ export function preflightDocument(doc, options = {}) {
 
 // ---------- renderizador PDF a partir do documento ----------
 export async function renderPdfDocument(doc, pdfLib, options = {}) {
-  const { PDFDocument, StandardFonts, rgb, grayscale, PDFName, PDFString, PDFArray, PDFDict, PDFNumber } = pdfLib;
+  const { PDFDocument, StandardFonts, rgb, grayscale, PDFName, PDFString, PDFHexString, PDFArray, PDFDict, PDFNumber } = pdfLib;
   const print = normalizePrintOptions(options);
   // Miolo em preto puro (grayscale 0), sem rich black de 4 chapas.
   // Vale p/ tudo que o motor desenha: corpo, título, capitular, filete
@@ -2168,7 +2168,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
           t => fontRuns(fonts, t, false, true).reduce((n, r) => {
             try { return n + r.font.widthOfTextAtSize(r.text, noteSize); } catch { return n; } }, 0));
         const shownLines = noteLines.slice(0, 3);
-        if (noteLines.length > 3) shownLines[2] = shownLines[2].replace(/\s*$/, '') + '…';
+        if (noteLines.length > 3) { shownLines[2] = shownLines[2].replace(/\s*$/, '') + '…'; report.push(`Nota de rodapé cortada na página física ${physicalIndex + 1}: ${noteLines.length} linhas, mostradas 3.`); }
         for (const noteText of shownLines) {
           let noteX = layout.marginLeft, noteW = 0;
           for (const run of fontRuns(fonts, noteText, false, true)) {
@@ -2247,10 +2247,10 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   // página real do título (número recalculado no relatório), e os
   // títulos viram marcadores (outline) do PDF.
   const normalizeTitle = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+    .replace(/[^\p{L}\p{N} ]/gu, '') // 1.1.225: cirílico/CJK não viram vazio.replace(/\s+/g, ' ').trim();
   let tocLinks = 0;
   const addLink = (fromPhysical, rect, destPhysical, destY) => {
-    const annot = pdf.context.flateStream('', {
+    const annot = pdf.context.obj({ // 1.1.225: anotação é dicionário, não stream
       Type: 'Annot', Subtype: 'Link', Rect: rect, Border: [0, 0, 0],
       Dest: [pdfPages[destPhysical].ref, 'XYZ', null, destY, null]
     });
@@ -2284,8 +2284,9 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       }
       const match = line.text?.match(/^(.{3,}?)[\s.·…]{2,}(\d{1,4})\s*$/);
       if (!match) continue;
-      const target = headingTargets.find(h => normalizeTitle(h.title) === normalizeTitle(match[1])
-        || normalizeTitle(match[1]).startsWith(normalizeTitle(h.title)));
+      const wantedTitle = normalizeTitle(match[1]);
+      const target = wantedTitle && headingTargets.find(h => normalizeTitle(h.title) && (normalizeTitle(h.title) === wantedTitle
+        || wantedTitle.startsWith(normalizeTitle(h.title))));
       if (!target || target.logicalIndex === physicalIndex) continue;
       try {
         const targetEntry = plan[target.logicalIndex];
@@ -2302,7 +2303,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       const itemRefs = headingTargets.map(() => pdf.context.nextRef());
       headingTargets.forEach((h, i) => {
         const dict = pdf.context.obj({
-          Title: PDFString.of(safeText(h.title).slice(0, 80)),
+          Title: PDFHexString?.fromText ? PDFHexString.fromText([...String(h.title||'')].slice(0, 80).join('')) : PDFString.of(safeText(h.title).slice(0, 80)), // 1.1.225
           Parent: outlineRef,
           Dest: [pdfPages[h.pageIndex].ref, 'XYZ', null,
             plan[h.logicalIndex].geo.offset + plan[h.logicalIndex].page.height - h.y, null],

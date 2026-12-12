@@ -1,3 +1,6 @@
+## 1.1.225 — 12/12/2026 — estável (auditoria ZIP)
+- Sumário/marcadores PDF não latinos (normalizeTitle Unicode + título vazio não casa, link anotação dicionário, outline PDFHexString); nota de rodapé cortada avisa no relatório; Modo Missão não afirma guardou; apagar guardado apaga cache ocr-local; merge quality do vencedor; CI permissions contents:read. Rodapé Página X de Y é decisão juramentada anterior, mantido. Campo frio pendente, tickets abertos.
+
 ## 1.1.224 — 12/12/2026 — estável (Nemotron novos trechos)
 - Falha de gravação do cache OCR local visível no log unificado (ocr-cache-falhou, sem identificador). Modo Missão zero remanência é intencional e avisado; persistParts já retenta via saver/pagehide/visibility; CSP unsafe-inline/connect https é hipótese sem vetor provado (boot inline + provedor da pessoa). Campo frio pendente, tickets abertos.
 

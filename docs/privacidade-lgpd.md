@@ -55,7 +55,7 @@ LGPD (Lei nº 13.709/2018). Isto continua não sendo parecer jurídico.
 | Estatísticas | Contadores agregados no Cloudflare KV | Eventos sem nome em lote (fila no aparelho, um POST a cada poucos minutos): visita, tipo, línguas, formato, etapa do erro, aparelho na visita, país agregado, dia do evento | Totais agregados sem prazo; contadores por dia, 400 dias |
 | Título do livro pesquisado | — | Nome do arquivo sem `.pdf` vira busca em Wikipédia, Wikidata, Open Library e links de fórum, para achar glossário aberto | Não guardamos; quem recebe a busca são esses sites |
 | Capas dos CDs de pano de fundo | WebP embutido no próprio repositório (`assets/capas.js`), pré-cache offline | Para lugar nenhum: sem hotlink, nenhum IP entregue a CDN de terceiro (antes vinham da Deezer) | Enquanto o cache do site existir |
-| Música de fundo | Player do YouTube incorporado | O YouTube sabe que o player tocou, como em qualquer site com vídeo dele | Regra do YouTube, não nossa |
+| Música de fundo | Player do YouTube incorporado | Ligada por padrão: script/player do YouTube carregam ao abrir e veem seu IP antes do toque. Desligada, nada do YouTube carrega | Regra do YouTube, não nossa |
 | Trocar a língua da interface | Tradução própria do site nas 37 línguas (dicionário em `assets/i18n/`) | Para lugar nenhum nessas 37. Só se o idioma fugir das 37 é que o Google Tradutor entra como reserva, e aí o Google recebe o texto da página | Regra do Google, não nossa, só nesse caso |
 | Hospedagem | GitHub Pages e Cloudflare Workers | Como todo site, o servidor vê o IP da conexão para entregar a página; **nós não guardamos IP** nas estatísticas | Logs são do GitHub/Cloudflare, não nossos |
 

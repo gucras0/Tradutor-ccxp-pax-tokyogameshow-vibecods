@@ -280,7 +280,7 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
     suspectParts:normalizePartList(winner.suspectParts,totalParts),
     legitEmpty:normalizePartList([...(existing.legitEmpty||[]),...(incoming.legitEmpty||[])],totalParts)
       .filter(n=>!cleanPartLen(parts[n-1])),
-    quality:{...(incoming.quality||{}),...(existing.quality||{})},
+    quality:{...(winner===incoming?existing:incoming).quality||{},...(winner.quality||{})},
     // 1.1.223: usageUnknown é cumulativo (incoming deriva do meta
     // guardado) — somar dobrava a cada gravação (2->4->8->16).
     usageUnknown:Math.max(Number(existing.usageUnknown)||0,Number(incoming.usageUnknown)||0),usageReconciledTokens:Math.max(Number(existing.usageReconciledTokens)||0,Number(incoming.usageReconciledTokens)||0),
