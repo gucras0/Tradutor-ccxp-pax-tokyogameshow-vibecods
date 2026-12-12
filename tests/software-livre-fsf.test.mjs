@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 const read = f => readFileSync(f, 'utf8');
 const index = read('index.html');
 assert.ok(index.includes('https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main">Fonte AGPL</a>'), 'rodapé sem oferta de código-fonte');
-assert.ok(index.includes('v1.1.205'), 'rodapé sem versão');
+assert.ok(index.includes('v1.1.206'), 'rodapé sem versão');
 assert.ok(index.includes('https://www.youtube-nocookie.com'), 'CSP sem youtube-nocookie');
 const tpl = read('THIRD-PARTY-LICENSES.md');
 for (const need of ['PDF.js','Apache-2.0','pdf-lib','fontkit','JSZip','GPL-3.0','Tesseract','OFL-1.1','CC-BY-NC','não são software livre','youtube-nocookie'])

@@ -1,4 +1,4 @@
-// 1.1.205 ordem do Gustavo: o site para sozinho quando o aparelho
+// 1.1.206 ordem do Gustavo: o site para sozinho quando o aparelho
 // está sofrendo, senão morre. JS não lê temperatura do Moto G15:
 // guarda honesta por degradação medida + Compute Pressure onde
 // existir (Chrome desktop; Android sem PressureObserver = fallback).
