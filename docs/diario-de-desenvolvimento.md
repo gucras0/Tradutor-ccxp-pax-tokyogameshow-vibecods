@@ -4027,3 +4027,15 @@ Problema: OCR demorando/travando no moto g15; campo 301p com 8/12 páginas escan
 ## 12/12/2026 — Google IA tabela B1–H7 recebida e auditada (Frente OCR)
 
 Tabela B1–H7 recebida. Na frente OCR ela confirma a hipótese postMessage null após terminate em assets/manga.js, pede mock Parar no meio do recognize, timeout por página, classes chars=0 incluindo pág.105 (densidade 91, confiança 95), canvas/page.cleanup, e não trocar 1600px/PSM/Otsu sem A/B. Auditoria: hipótese confirmada no código e corrigida na 1.1.202 com mock Parar no recognize vermelho→verde; timeout 60s/página, classes chars=0, canvas liberado e page.cleanup já existiam; 1600px/PSM mantidos, Otsu não entrou sem A/B. Muitos arquivos marcados não lidos por ela: tabela é opinião externa auditada item a item, não prova. Frente 2/Sala não misturadas nesta frente. Nenhum ticket fechado sem prova/ok do Gustavo.
+
+## 12/12/2026 — Auditoria Google 1.1.201: correção de reconstrução (1.1.203)
+
+Google citou createOcrWorkerPool/runWithPageTimeout/preprocessCanvasForOcr/classifyOcrPageResult/canvasPixelStats — conferido: nenhum existe no manga.js local (reais: ocrPagesWith, ocrScannedPdfPages, classifyOcrResult, densityOfPixels, preprocessCanvas). Nomes inventados não entraram. Brechas conferidas no código real: abort no createWorker vazava worker (real, corrigido makeOcrWorker); renderTask.cancel já existia em renderPdfPage; timeout de render cobre render+preprocesso mas não interrompe trecho síncrono; preprocesso síncrono travava thread (real, faixas com yield mesmo pixel); sem teto de falhas seguidas (real, 3 timeouts seguidos param marcando resto). Mock vermelho→verde. Tabela/opinião externa não é prova; campo frio decide; nenhum ticket fechado.
+
+## 12/12/2026 — Errata Google manga.js v1.1.202 auditada (1.1.203)
+
+Google corrigiu a errata e leu manga.js v1.1.202. Ponto real conferido: timeout encerrava worker e, se makeWorker() falhasse, workers[slot] seguia apontando o encerrado — próxima página chamava recognize nele. Correção: makeOcrSlotRecognizer zera slot antes de recriar, recria no início da próxima página ou erro claro ocr-worker-indisponivel; mock errata-slot-null vermelho→verde. createWorker pós-abort já tratado em makeOcrWorker 1.1.203. Errata/opinião externa não é prova; campo frio decide; nenhum ticket fechado sem prova/ok.
+
+## 12/12/2026 — Google estado A1–H7 + 5 patches auditados
+
+Estado A1–H7 e 5 patches recebidos. Auditoria local: Patch 1 (manga) antes não bate — workerPaths/localTessdata não existem no código real; órfão de createWorker já tratado em makeOcrWorker e workers[slot]=null já entrou na 1.1.203. Patch 2 (pickKeyIndex) antes com assinatura inventada, diferente da real — Frente 2 decide com código real. Patch 3 (ci-local Sala) antes não encontrado. Patch 5 (roadmap) antes reconstruído. Regra aplicada: patch cujo antes não bate não entra. Lista de estados fica como mapa útil, não prova. Nenhum ticket fechado sem prova/ok do Gustavo.
