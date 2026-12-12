@@ -26,7 +26,7 @@ const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const priv = readFileSync(new URL('../docs/privacidade-lgpd.md', import.meta.url), 'utf8');
 assert.ok(!app.includes('dzcdn'), 'sem CDN da Deezer no app');
-assert.ok(app.includes("import('./capas.js?v=1.1.193')"), 'capas locais, módulo preguiçoso');
+assert.ok(app.includes("import('./capas.js?v=1.1.196')"), 'capas locais, módulo preguiçoso');
 assert.ok(sw.includes("'capas'"), 'capas no pré-cache offline (MODULES)');
 assert.ok(priv.includes('Capas dos CDs'), 'privacidade documenta as capas locais');
 const { CAPAS } = await import('../assets/capas.js');
