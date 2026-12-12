@@ -1,3 +1,6 @@
+## 1.1.230 — 12/12/2026 — estável (campo 19:52 quota fail-fast)
+- Log campo: todas Gemini PerDay + NVIDIA CORS, 12 em paralelo, 88 partes despachadas falhando, 0 prontas. Defeito nosso: 429 PerDay não é fatal, então sem nenhuma chave viva o worker pegava a próxima parte e falhava instantâneo até acabar o livro. Agora sem chave viva (disabled permanente na sessão: auth/rede/quota diária) o despacho para com fatal honesto de quota diária; resto nem sai do aparelho. Mock campo-1952-quota-failfast-11230 vermelho (30/30 falham) → verde (2 falham, 6 chamadas Gemini, NVIDIA CORS fora). Campo frio pendente, nenhum ticket fechado.
+
 ## 1.1.229 — 12/12/2026 — estável (Nemotron partes 14-15, fecha ciclo 1-15)
 - Contador anti-spam do relay só grava hash de IP com o secret IP_SALT; sem sal, só contador global do dia (hash sem sal de IPv4 é reversível, contra o "IP nunca guardado"). Privacidade diz a verdade do sal e da busca de título (só ao traduzir, nunca restrito/Missão/local). CSP segue hipótese sem vetor provado. Campo frio pendente, nenhum ticket fechado.
 

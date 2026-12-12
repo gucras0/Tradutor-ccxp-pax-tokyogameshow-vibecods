@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.229';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.229';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.229';
-import { exportDocument } from './exportar.js?v=1.1.229';
-import { splitChapters } from './audiolivro.js?v=1.1.229';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.229';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.230';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.230';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.230';
+import { exportDocument } from './exportar.js?v=1.1.230';
+import { splitChapters } from './audiolivro.js?v=1.1.230';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.230';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.229';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.229';
-import { srdSearchLinks } from './srd.js?v=1.1.229';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.229';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.229';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.230';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.230';
+import { srdSearchLinks } from './srd.js?v=1.1.230';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.230';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.230';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3497,7 +3497,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.229');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.230');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3734,7 +3734,17 @@ export async function automateTranslation(project, options = {}) {
         options.onProgress?.({ part: index + 1, total: parts.length, status: 'falhou', errorCode: error?.code || '', errorStatus: error?.status || 0 });
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else { failures.push({ part: index + 1, error });
-          if (isFatalProviderError(error) && !fatalFailure && !keyStats.some(st => !st.disabled)) fatalFailure = error; } // #18/#74: fatal de uma chave não para se outra vive
+          // Campo 19:52 v1.1.229: quota diária em todas + NVIDIA CORS
+          // despachou as 88 partes falhando instantâneo (0 prontas):
+          // 429 PerDay não é isFatal, então fatalFailure nunca ligava.
+          // Sem nenhuma chave viva (disabled é permanente na sessão:
+          // auth/rede/quota diária), despachar a próxima só repete o
+          // erro — para o despacho, resto nem sai do aparelho.
+          if (!fatalFailure && !keyStats.some(st => !st.disabled)
+            && (isFatalProviderError(error) || keyPool.length))
+            fatalFailure = keyStats.some(st => st.disabledReason === 'quotaDaily')
+              ? providerError('Quota diária em todas as chaves vivas (429 PerDay): parei sem gastar mais nada — o pronto e o que falta estão guardados; espera o reset à meia-noite do Pacífico ou cola chave de outra empresa/projeto e aperta Retomar.', { code: 'rate-limit', status: 429, quotaDaily: true })
+              : error; } // #18/#74: fatal de uma chave não para se outra vive
       }
     }
   };
@@ -4238,7 +4248,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.229');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.230');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4429,7 +4439,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.229');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.230');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
