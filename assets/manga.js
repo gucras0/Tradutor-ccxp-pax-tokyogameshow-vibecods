@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.203';
-import { createZip } from './zip.js?v=1.1.203';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.203';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.203';
-import { relevantGlossary } from './pares.js?v=1.1.203';
-import { normalizeText } from './memoria.js?v=1.1.203';
-import { queueId, queuePlan } from './fila.js?v=1.1.203';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.204';
+import { createZip } from './zip.js?v=1.1.204';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.204';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.204';
+import { relevantGlossary } from './pares.js?v=1.1.204';
+import { normalizeText } from './memoria.js?v=1.1.204';
+import { queueId, queuePlan } from './fila.js?v=1.1.204';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.203';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.203';
+import { IMAGE_RE } from './tipos.js?v=1.1.204';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.204';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -501,15 +501,100 @@ export function withOcrTimeout(promise, ms, signal, label = 'OCR') {
   });
 }
 
+// 1.1.204 ordem do Gustavo: o site para sozinho quando o aparelho
+// está sofrendo, senão morre. JavaScript NÃO lê temperatura do
+// Moto G15 e Chrome Android não tem PressureObserver (Compute
+// Pressure é Chrome 125+ desktop — developer.chrome.com/docs/
+// web-platform/compute-pressure). Guarda honesta: onde
+// PressureObserver existir, serious alivia e critical pausa limpo;
+// no Android o fallback obrigatório é degradação MEDIDA no próprio
+// OCR: tempo/página subindo forte vs mediana inicial, tarefas
+// longas (drift do yield), preprocesso lento e timeouts seguidos.
+// Bateria, se a API existir, é só sinal auxiliar que abaixa o
+// limiar — nunca promessa nem sensor térmico fingido.
+export const AUTO_PAUSE_CODE = 'auto-pausa-aparelho';
+export const AUTO_PAUSE_MESSAGE =
+  'Pausei sozinho para o aparelho descansar — o ritmo caiu muito e seguir podia travar ou fechar a aba. ' +
+  'O pronto está guardado; espera esfriar e toca Retomar, que continua sem refazer página pronta nem regastar.';
+const medianOf = xs => {
+  const s = [...xs].sort((a, b) => a - b);
+  return s.length ? s[Math.floor(s.length / 2)] : 0;
+};
+export function autoPauseDecision(samples = [], { battery = null,
+  floorMs: floorOpt = null, severeMs = 25000 } = {}) {
+  const list = (samples || []).filter(s => s && !s.cached);
+  const last2 = list.slice(-2);
+  if (last2.length === 2 && last2.every(s => s.code === 'ocr-timeout'))
+    return { pause: true, reason: 'timeouts-seguidos' };
+  const longTasks = list.slice(-4).filter(s => Number(s.longTaskMs) >= 1500).length;
+  if (longTasks >= 2) return { pause: true, reason: 'tarefas-longas' };
+  const pre = list.slice(-3).map(s => Number(s.preprocessMs)).filter(Number.isFinite);
+  if (pre.length === 3 && medianOf(pre) >= 4000)
+    return { pause: true, reason: 'preprocesso-lento', recentMs: medianOf(pre) };
+  const okMs = list.filter(s => !s.code && Number(s.ms) > 0).map(s => Number(s.ms));
+  if (okMs.length >= 4 && medianOf(okMs.slice(-3)) >= severeMs)
+    return { pause: true, reason: 'ritmo-critico', recentMs: medianOf(okMs.slice(-3)) };
+  if (okMs.length < 7) return { pause: false };
+  const baselineMs = medianOf(okMs.slice(0, 4));
+  const recent = okMs.slice(-3), recentMs = medianOf(recent);
+  const batteryLow = battery && battery.charging === false && Number(battery.level) <= 0.15;
+  const ratio = batteryLow ? 1.8 : 2.5;
+  const floorMs = floorOpt ?? (batteryLow ? 5000 : 9000);
+  if (baselineMs > 0 && recentMs >= floorMs && recentMs >= baselineMs * ratio
+      && recent.every(ms => ms >= baselineMs * 1.8))
+    return { pause: true, reason: 'degradacao-medida', baselineMs, recentMs };
+  return { pause: false, baselineMs, recentMs };
+}
+export function watchComputePressure({ onPressure = () => {},
+  Observer = globalThis.PressureObserver } = {}) {
+  if (typeof Observer !== 'function') return { supported: false, stop() {} };
+  let observer = null;
+  try {
+    observer = new Observer(records => {
+      for (const r of records || [])
+        if (r?.state) { try { onPressure(r.state); } catch {} }
+    });
+    Promise.resolve(observer.observe('cpu', { sampleInterval: 1000 })).catch(() => {});
+  } catch { return { supported: false, stop() {} }; }
+  return { supported: true, stop() { try { observer?.disconnect?.(); } catch {} } };
+}
+const autoPauseError = reason => Object.assign(new Error(AUTO_PAUSE_MESSAGE),
+  { code: AUTO_PAUSE_CODE, reason });
+
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
   onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now(),
-  renderTimeoutMs = OCR_PAGE_TIMEOUT_MS, recognizeTimeoutMs = OCR_PAGE_TIMEOUT_MS } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.170 tempos por estágio
+  renderTimeoutMs = OCR_PAGE_TIMEOUT_MS, recognizeTimeoutMs = OCR_PAGE_TIMEOUT_MS,
+  autoPause = true, batteryState = null, pressureObserver = undefined,
+  pressureYieldMs = 2000 } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.170 tempos por estágio
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0, timeoutsSeguidos = 0, motorMorto = false;
+  // 1.1.204 guarda de auto-pausa (ver autoPauseDecision acima).
+  const paceSamples = [];
+  let pressurePause = null, seriousSeguidos = 0, aliviarProxima = false;
+  const pressure = autoPause ? watchComputePressure({
+    Observer: pressureObserver,
+    onPressure: state => {
+      if (state === 'critical') pressurePause = 'pressao-critical';
+      else if (state === 'serious') {
+        aliviarProxima = true; // serious: alivia a carga entre páginas
+        if (++seriousSeguidos >= 3) pressurePause = 'pressao-serious';
+      } else seriousSeguidos = 0;
+    } }) : { supported: false, stop() {} };
+  const checkAutoPause = (page, index) => {
+    if (!autoPause) return;
+    const decision = pressurePause ? { pause: true, reason: pressurePause }
+      : autoPauseDecision(paceSamples, { battery: batteryState });
+    if (!decision.pause) return;
+    onProgress?.({ page, index, done, total, phase: 'auto-pausa', width,
+      reason: decision.reason, baselineMs: decision.baselineMs || null,
+      recentMs: decision.recentMs || null });
+    throw autoPauseError(decision.reason);
+  };
   const lane = async laneId => {
     while (cursor < total) {
       if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
+      checkAutoPause(pageNumbers[cursor], cursor + 1);
       const index = cursor++, page = pageNumbers[index];
       if (motorMorto) {
         results[index] = { page, text: '', confidence: null, classificacao: 'falha_ocr',
@@ -568,11 +653,26 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
       if (!signal?.aborted) onProgress?.({ page, index: index + 1, done, total, phase: 'pronta', lane: laneId, width, ocrMs: results[index]?.ocrMs ?? null, renderMs: results[index]?.renderMs ?? null, preprocessMs: results[index]?.preprocessMs ?? null, recognizeMs: results[index]?.recognizeMs ?? null,
         cached: results[index]?.cached ? 1 : 0, chars: results[index]?.text?.length || 0, density: results[index]?.density ?? null, confidence: results[index]?.confidence ?? null, classificacao: results[index]?.classificacao || null, code: results[index]?.code || null,
         etaMs: done < total ? (now() - t0) / done * (total - done) : 0 });
-      await new Promise(r => setTimeout(r, 0));
+      // 1.1.204 amostra de ritmo + drift do yield (tarefa longa na
+      // thread principal atrasa o timer). Página de cache não entra:
+      // é rápida por construção e esconderia a degradação real.
+      const sample = results[index]?.cached ? null : {
+        ms: results[index]?.ocrMs ?? null, code: results[index]?.code || null,
+        preprocessMs: results[index]?.preprocessMs ?? null, longTaskMs: 0 };
+      if (sample) paceSamples.push(sample);
+      const yieldT0 = performance.now();
+      await new Promise(r => setTimeout(r, aliviarProxima ? pressureYieldMs : 0));
+      aliviarProxima = false;
+      if (sample) sample.longTaskMs = Math.max(0, Math.round(performance.now() - yieldT0));
+      // Pausa limpa igual Parar: página pronta já foi pro cache acima;
+      // o resto não é marcado falha — Retomar continua daqui.
+      if (cursor < total) checkAutoPause(page, index + 1);
     }
   };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(2, lanes, total || 1)) },
-    (_, i) => lane(i)));
+  try {
+    await Promise.all(Array.from({ length: Math.max(1, Math.min(2, lanes, total || 1)) },
+      (_, i) => lane(i)));
+  } finally { pressure.stop(); }
   return results;
 }
 export function ocrWorkerLimitForDevice(ua = globalThis.navigator?.userAgent || '',
@@ -672,8 +772,14 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
   if (signal?.aborted) onAbort();
   else signal?.addEventListener?.('abort', onAbort, { once: true });
   try {
+    // 1.1.204 bateria só como sinal auxiliar da auto-pausa, se a API
+    // existir neste navegador; sem API, null e a degradação manda.
+    const batteryState = await Promise.race([
+      Promise.resolve(globalThis.navigator?.getBattery?.())
+        .then(b => b ? { level: b.level, charging: b.charging } : null).catch(() => null),
+      new Promise(r => setTimeout(() => r(null), 500))]);
     return await ocrPagesWith(pageNumbers, {
-      onProgress, signal, ocrCache, lanes: workers.length, width: maxWidth,
+      onProgress, signal, ocrCache, lanes: workers.length, width: maxWidth, batteryState,
       // recognize interno estoura em 60s e repõe o worker; a corrida de fora espera a reposição
       recognizeTimeoutMs: OCR_PAGE_TIMEOUT_MS + 90000,
       renderPage: async number => {

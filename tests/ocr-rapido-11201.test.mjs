@@ -1,4 +1,4 @@
-// 1.1.203 Frente OCR (Gustavo: resolver OCR antes): mock sem rede.
+// 1.1.204 Frente OCR (Gustavo: resolver OCR antes): mock sem rede.
 // Vermelho antes: página sem texto re-OCR a cada Retomar (cache só
 // guardava texto), branco gastava recognize, preprocesso ordenava
 // milhões de pixels e copiava canvas do mesmo tamanho.
@@ -149,9 +149,12 @@ console.log('ticket69 parar-ocr ok');
   assert.ok(yields >= 3, 'preprocesso tem que ceder a thread entre faixas');
 }
 // 9) Teto de timeouts seguidos: motor morto não segura o livro.
+// 1.1.204: com a auto-pausa ligada, 2 timeouts seguidos já pausam
+// limpo (tests/auto-pausa-aparelho-11204); aqui autoPause:false
+// prova o teto antigo como reserva.
 {
   let recognizes = 0;
-  const results = await ocrPagesWith([1, 2, 3, 4, 5], {
+  const results = await ocrPagesWith([1, 2, 3, 4, 5], { autoPause: false,
     renderPage: async () => ({ width: 10, height: 10, ocrDensity: 0.2 }),
     recognize: async () => { recognizes++;
       throw Object.assign(new Error('passou de 60s'), { code: 'ocr-timeout' }); }
