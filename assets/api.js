@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.230';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.230';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.230';
-import { exportDocument } from './exportar.js?v=1.1.230';
-import { splitChapters } from './audiolivro.js?v=1.1.230';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.230';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.231';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.231';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.231';
+import { exportDocument } from './exportar.js?v=1.1.231';
+import { splitChapters } from './audiolivro.js?v=1.1.231';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.231';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.230';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.230';
-import { srdSearchLinks } from './srd.js?v=1.1.230';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.230';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.230';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.231';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.231';
+import { srdSearchLinks } from './srd.js?v=1.1.231';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.231';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.231';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3497,7 +3497,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.230');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.231');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3579,9 +3579,16 @@ export async function automateTranslation(project, options = {}) {
   const hardPart = src => isCriticalPart(src, project.glossary || []);
   const checkoutKeyIdx = idx => { keyStats[idx].inflight++;
     return { idx, entry: { ...keyPool[idx], poolIndex: idx,
-      alternates: keyPool.map((e, i) => ({ ...e, poolIndex: i }))
-        .filter((_, i) => i !== idx && !keyStats[i].disabled && keyStats[i].cooldownUntil <= Date.now())
-        .sort((a,b)=>(a.provider===keyPool[idx].provider)-(b.provider===keyPool[idx].provider)) } }; }; // 1.1.170 high demand: outra empresa assume antes de outra chave da mesma
+      // Circuit 1.1.231 (campo 19:52, 429 sem details): reserva da
+      // mesma empresa no máximo 1 por parte — cota Gemini é por
+      // projeto, girar todas as irmãs em toda parte/onda martela o
+      // mesmo limite (114 chamadas p/ 22 partes no mock). Outra
+      // empresa continua na frente e sem teto de irmã.
+      alternates: (() => { let same = 0;
+        return keyPool.map((e, i) => ({ ...e, poolIndex: i }))
+          .filter((_, i) => i !== idx && !keyStats[i].disabled && keyStats[i].cooldownUntil <= Date.now())
+          .sort((a,b)=>(a.provider===keyPool[idx].provider)-(b.provider===keyPool[idx].provider))
+          .filter(e => e.provider !== keyPool[idx].provider || ++same <= 1); })() } }; }; // 1.1.170 high demand: outra empresa assume antes de outra chave da mesma
   const checkoutKey = (hard, weight = 0) => {
     if (!keyPool.length) return null;
     const idx = pickKeyIndex(keyPool, keyStats, { hard, weight, prices: options.prices, now: nowMs() }); // relógio virtual da espera manda
@@ -3765,6 +3772,11 @@ export async function automateTranslation(project, options = {}) {
     finalFailures.push(...failures.filter(f => !retryable(f)));
     failures = retry;
     if (!liveKey || !failures.length) break;
+    // Half-open 1.1.231: já houve 1 onda de espera+retomada e
+    // nenhuma parte pronta, tudo 429/503 — circuito abre e para;
+    // Retomar da pessoa é a sonda half-open, sem gastar ondas
+    // repetindo o livro inteiro contra o mesmo limite.
+    if (wave >= 2 && failures.length >= 3 && !results.some(Boolean) && failures.every(f => transient(f.error))) break;
     const backoff = options.highDemandWaitMs ?? [20000, 45000, 90000, 180000, 300000][Math.min(wave, 4)];
     const retryAfter = Math.max(0, ...failures.map(f => f.error?.retryAfterMs || 0));
     const live = keyStats.filter(st => !st.disabled);
@@ -4248,7 +4260,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.230');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.231');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4439,7 +4451,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.230');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.231');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

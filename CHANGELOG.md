@@ -1,3 +1,6 @@
+## 1.1.231 — 12/12/2026 — estável (circuit 429 sem details)
+- Auditoria Nemotron só provado: 429 sem QuotaFailure em todas Gemini + NVIDIA CORS gerava 114 chamadas para 22 partes no mock (cada parte girava todas as reservas da mesma empresa, ondas repetiam). Circuit: reserva da mesma empresa no máximo 1 por parte (cota Gemini é por projeto; outra empresa segue na frente), half-open — após 2 ondas de espera sem nenhuma parte pronta e tudo 429/503, para e Retomar é a sonda. Mock campo-1952-circuit-429-11231 vermelho (114) → verde (<=70). Bulkhead/fila já existiam (gate AIMD, cooldown 30s, espera visível) e não foram refeitos. Campo frio pendente, nenhum ticket fechado.
+
 ## 1.1.230 — 12/12/2026 — estável (campo 19:52 quota fail-fast)
 - Log campo: todas Gemini PerDay + NVIDIA CORS, 12 em paralelo, 88 partes despachadas falhando, 0 prontas. Defeito nosso: 429 PerDay não é fatal, então sem nenhuma chave viva o worker pegava a próxima parte e falhava instantâneo até acabar o livro. Agora sem chave viva (disabled permanente na sessão: auth/rede/quota diária) o despacho para com fatal honesto de quota diária; resto nem sai do aparelho. Mock campo-1952-quota-failfast-11230 vermelho (30/30 falham) → verde (2 falham, 6 chamadas Gemini, NVIDIA CORS fora). Campo frio pendente, nenhum ticket fechado.
 
