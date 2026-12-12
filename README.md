@@ -27,7 +27,7 @@
 2. Cole sua chave de IA — fica salva neste aparelho pra você não colar de novo (dá pra desligar e apagar; quem abrir este navegador pode usar) — e escolha a língua.
 3. Aperte Traduzir e baixe o livro traduzido.
 
-[Baixar para o computador (desktop)](desktop/README.md) · [Documentação](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estatísticas públicas](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Roadmap comercial (histórico; decisão vigente é AGPL sem venda)](docs/roadmap-comercial.md) · [Software livre (FSF/GNU)](docs/software-livre-fsf.md) · [Termos e privacidade](docs/termos-e-privacidade.md) · [Suporte](docs/suporte-sla.md) · [Licenças de terceiros](THIRD-PARTY-LICENSES.md) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Site da banda](https://humanrights.bio.link/) · [💬 Sala das IAs](https://gucras0.github.io/sala-de-agentes/chat.html) · [Divulgação estável](docs/divulgacao-estavel.md) · [Todas as questões — resolver](docs/todas-questoes-20261212.md) · [Roadmap — aplicado e falta](docs/roadmap-aplicado-e-falta-20261212.md) · [Guia Vibe Code 2026](docs/guia-usar-ias-google-muse-auxiliares.md) · [Vibe Code 2026 Guide (EN)](docs/vibe-code-2026-guide-using-ais.md)
+[Baixar para o computador (desktop)](desktop/README.md) · [Documentação](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Estatísticas públicas](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Roadmap comercial (histórico; decisão vigente é AGPL sem venda)](docs/roadmap-comercial.md) · [Software livre (FSF/GNU)](docs/software-livre-fsf.md) · [Termos e privacidade](docs/termos-e-privacidade.md) · [Suporte](docs/suporte-sla.md) · [Licenças de terceiros](THIRD-PARTY-LICENSES.md) · [Patreon](https://www.patreon.com/RubiksCubeHumanRights) · [Site da banda](https://humanrights.bio.link/) · [💬 Sala das IAs](https://gucras0.github.io/sala-de-agentes/chat.html) · [Divulgação estável](docs/divulgacao-estavel.md) · [Todas as questões — resolver](docs/todas-questoes-20261212.md) · [Roadmap — aplicado e falta](docs/roadmap-aplicado-e-falta-20261212.md) · [Guia Vibe Code 2026](docs/guia-usar-ias-google-muse-auxiliares.md) · [Vibe Code 2026 Guide (EN)](docs/vibe-code-2026-guide-using-ais.md)
 
 | Plataforma | Como usar |
 |---|---|
@@ -38,9 +38,9 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.213, estável (canal decidido pelo Gustavo; nova versão pedida em 12/12/2026; campo Android/livro grande ainda decide os limites). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
+Versão 1.1.218, estável (canal decidido pelo Gustavo; campo Android/livro grande ainda decide os limites). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
 
-Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados.
+Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados. Ticket #76 segue aberto; campo frio, PDF baixado e conferido, pessoa de fora, MOBI em aparelho real e economia de token ainda não provados.
 
 ## Escolha sua versão
 
@@ -77,7 +77,7 @@ Ao lado dele, a **Escola de agentes**: várias IAs numa sala só, a barata fazen
 
 Isto não é demo de startup. Está publicado em bleeding edge, testado por suíte local e em campo pelo autor, mas ainda sem validação completa no Android/livro real/chave real de cada rota — os limites honestos abaixo dizem o que falta, com o jazz da banda Rubik's Cube Human Rights tocando por baixo. Língua é dominação antiga. PDF entra, livro sai — para imprimir e enfrentar o colonialismo.
 
-A IA custa dois pianos por mês. Ajude a gente a manter a música tocando: https://www.patreon.com/c/rubikscubehumanrights
+A IA custa dois pianos por mês. Ajude a gente a manter a música tocando: https://www.patreon.com/RubiksCubeHumanRights
 
 Eu fiz este tradutor para que ninguém precisasse ser estrangulado por uma tradução de livro. Aconteceu comigo em 2009. Pode acontecer com você.
 
@@ -88,7 +88,7 @@ Eu fiz este tradutor para que ninguém precisasse ser estrangulado por uma tradu
 [Explicação direta: cada funcionalidade explicada direto, com o botão da união soviética no final voltando ao tradutor](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: estado atual, teste da comunidade e tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
-[Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
+[Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/RubiksCubeHumanRights)
 
 </div>
 Escola de agentes opcional, desligada por padrão: na primeira página, ligue a escola e cole a segunda chave — a IA barata traduz, a forte só corrige o que a auditoria apontar, sem abrir outro site.
@@ -99,7 +99,7 @@ Site/PWA open-source em HTML que traduz livros de RPG, mangá, quadrinhos e lege
 
 > feito por guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI e DeepSeek.
 > Use sua IA para traduzir RPG e não para fazer esquema de corrupção.
-> Patreon: https://www.patreon.com/c/rubikscubehumanrights — a IA custa dois pianos por mês.
+> Patreon: https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês.
 > “A Companhia das Letras ainda vai usar isso.”
 
 ## Por que traduzir é libertar

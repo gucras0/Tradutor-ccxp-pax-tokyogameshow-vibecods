@@ -4166,3 +4166,11 @@ MOBI aparelho seguem pendentes; tickets não fechados.
 - Testes: mock deepseek-parte12-guard-persist-11218 vermelho (export ausente/persistParts ignorava guard; depois pico escondido no máximo) → verde (bloqueado preserva marcadores e parte nova boa; sem bloqueio reparo entra; fiação sem retorno precoce; pico só DeepSeek). Vizinhos deepseek-partes367-11217, tickets73-74, ticket76 verdes. Backup ~/workspace/backups/pre-deepseek-parte12-guard-11217-20261212.tgz.
 - Limites: campo frio/PDF/pessoa/MOBI não provados, ticket #76 aberto sem prova/ok, nunca limpar dados do site. AGPL sem venda, contador ligado, decisões do dono intactas.
 - Publicada 1.1.218 SHA `d45811cda65c5518fa0da626f005dac587821061`. CI local tudo verde. Campo frio pendente, ticket #76 aberto.
+
+## 12/12/2026 — README pt/en coerente para apresentação (sem mudança de função)
+
+- Problema: apresentação do projeto para a Meta precisava de README coerente em português e inglês. Auditoria achou README.md ainda dizendo “Versão 1.1.213” num parágrafo embora topo/tabela dissessem 1.1.218; Patreon apontava para https://www.patreon.com/c/rubikscubehumanrights em vez da página verificada https://www.patreon.com/RubiksCubeHumanRights; estado honesto podia dizer explicitamente ticket #76 aberto e provas pendentes.
+- Decisão/alternativas: corrigir só apresentação em README.md/README.en.md, sem tocar função, sem bump de versão, sem traduzir as 37 línguas agora (durante desenvolvimento, pt/en; tradução total no ritual de fechamento). Promo code LIEYSY não virou anúncio no README; segue no padrão discreto já existente e na apresentação separada. AGPL sem venda e Patreon sem tier/sem vantagem mantidos.
+- Implementação: parágrafo de versão alinhado para 1.1.218; links Patreon trocados para a página verificada; estado pt/en agora diz ticket #76 aberto e campo frio/PDF baixado e conferido/pessoa de fora/MOBI real/economia de token não provados.
+- Testes: `node --test tests/version-consistency.test.mjs tests/status-local-publicada-campo.test.mjs` verde (4 testes; versão 1.1.218 consistente).
+- Limites/próximo: documentação não prova campo; campo frio, PDF, pessoa de fora e MOBI seguem pendentes. Nenhum ticket fechado. Backup `~/workspace/backups/pre-readme-meta-coerencia-20261212.tgz`.

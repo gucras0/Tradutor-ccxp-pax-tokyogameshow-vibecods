@@ -27,7 +27,7 @@
 2. Paste your AI key — it is saved on this device so you don't paste it again (you can turn saving off and erase; anyone opening this browser could use it) — and choose the language.
 3. Press Translate and download the translated book.
 
-[Download for your computer (desktop)](desktop/README.md) · [Documentation](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Public statistics](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Commercial roadmap](docs/roadmap-comercial.en.md) · [Free software (FSF/GNU)](docs/software-livre-fsf.en.md) · [Terms and privacy](docs/termos-e-privacidade.en.md) · [Support](docs/suporte-sla.en.md) · [Third-party licenses](THIRD-PARTY-LICENSES.md) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights) · [Band website](https://humanrights.bio.link/)
+[Download for your computer (desktop)](desktop/README.md) · [Documentation](docs/README.md) · [Roadmap](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap) · [Public statistics](https://tradutor-livros-rpg-api.guca0.workers.dev/statistics) · [Commercial roadmap](docs/roadmap-comercial.en.md) · [Free software (FSF/GNU)](docs/software-livre-fsf.en.md) · [Terms and privacy](docs/termos-e-privacidade.en.md) · [Support](docs/suporte-sla.en.md) · [Third-party licenses](THIRD-PARTY-LICENSES.md) · [Patreon](https://www.patreon.com/RubiksCubeHumanRights) · [Band website](https://humanrights.bio.link/)
 
 | Platform | How to use it |
 |---|---|
@@ -38,9 +38,9 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | left out: it has no network |
 
-Version 1.1.218, stable channel decided by Gustavo; Android/large-book field validation remains incomplete. Community: please test it and tell us what broke — the "Not working? Click here" footer button opens GitHub with the ticket ready (no key, no book). Donate on https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month. Supporting unlocks nothing: no tiers, no perks, the Translator is whole and the same for everyone (AGPL, not for sale). 🎵 Rubik's Cube Human Rights
+Version 1.1.218, stable channel decided by Gustavo; Android/large-book field validation remains incomplete. Community: please test it and tell us what broke — the "Not working? Click here" footer button opens GitHub with the ticket ready (no key, no book). Donate on https://www.patreon.com/RubiksCubeHumanRights — the AI costs two pianos a month. Supporting unlocks nothing: no tiers, no perks, the Translator is whole and the same for everyone (AGPL, not for sale). 🎵 Rubik's Cube Human Rights
 
-State: **novelty frozen** — only proven basic-path defects (upload → translate → download a good PDF) until it passes on a real Android; open tickets are checked before any new version. Android/real book not yet validated.
+State: **novelty frozen** — only proven basic-path defects (upload → translate → download a good PDF) until it passes on a real Android; open tickets are checked before any new version. Android/real book not yet validated. Ticket #76 remains open; cold-phone field proof, a downloaded and checked PDF, an outside person using it without help, MOBI on a real device, and token savings are not yet proven.
 
 ## Choose your version
 
@@ -72,7 +72,7 @@ Beside it, the **Agent Classroom**: several AIs in one room, the cheap one doing
 
 This is not a startup demo. It's finished, tested, published, and already in community hands, with jazz from the Rubik's Cube Human Rights band playing underneath. Language is old domination. PDF in, book out — to print, and face colonialism.
 
-The AI costs two pianos a month. Help us keep it playing: https://www.patreon.com/c/rubikscubehumanrights
+The AI costs two pianos a month. Help us keep it playing: https://www.patreon.com/RubiksCubeHumanRights
 
 I made this translator so no one had to be strangled for a book translation. Happened to me in 2009. Can happen to you.
 
@@ -83,7 +83,7 @@ I made this translator so no one had to be strangled for a book translation. Hap
 [Direct explanation: every feature explained directly, with the Soviet Union button at the end going back to the translator](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html)
 [Roadmap: current state, community testing and tickets](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/funcionalidades.html#roadmap)
 
-[Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/c/rubikscubehumanrights)
+[Rubik's Cube Human Rights](https://humanrights.bio.link/) · [Patreon](https://www.patreon.com/RubiksCubeHumanRights)
 
 </div>
 Optional agent school, off by default: on the first page, turn the school on and paste the second key — the cheap AI translates, the strong one only fixes what the audit flags, without opening another site.
@@ -94,7 +94,7 @@ Open-source HTML website/PWA that translates RPG books, manga, comics and subtit
 
 > Made by guca0, Rubik's Cube Human Rights, Claude, Muse, Google AI, ChatGPT, OpenAI and DeepSeek.
 > Use your AI to translate RPGs, not to run corruption schemes.
-> Patreon: https://www.patreon.com/c/rubikscubehumanrights — the AI costs two pianos a month.
+> Patreon: https://www.patreon.com/RubiksCubeHumanRights — the AI costs two pianos a month.
 > “Companhia das Letras will use this yet.”
 
 ## Why translating is freeing
