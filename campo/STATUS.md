@@ -1,7 +1,7 @@
 # STATUS — local × publicada × campo (Sala de Agentes e Tradutor)
 
 Versão: 1
-Atualizado: 2026-12-12 America/Sao_Paulo (Gustavo pediu nova versão estável 1.1.193; fetch da versão publicada pendente)
+Atualizado: 2026-12-12 America/Sao_Paulo (tokens Google IA 1.1.196 sobre log diagnóstico 1.1.195 e log otimizado 1.1.194; fetch da versão publicada pendente)
 Responsável pela decisão: Gustavo. Nenhuma IA manda parar o projeto.
 
 Regra-mãe: **nenhuma resposta técnica cita versão sem apontar esta linha.**
@@ -15,7 +15,7 @@ Canal estável decidido pelo Gustavo em 11/12/2026 15:58 -03 não preenche a col
 | Frente | Local (versão + hash do arquivo de versão) | Publicada (versão lida por fetch da URL pública) | Campo (data, aparelho, resultado) |
 |---|---|---|---|
 | Sala de Agentes | `labs137` — `assets/chat.js` sha256 `9b5fed1090b4a61dc8fdb62ae5d459b34634ab9e3fde6ebc3e038928101212d2` | **não lida por fetch de texto** em 2026-12-11 16:33 UTC: `https://gucras0.github.io/sala-de-agentes/chat.html` respondeu, mas a string de versão não aparece no texto extraído (ela vive no JS). Relato anterior de publicação: labs133 — relato, não fetch. | não — moto g15 pendente para labs137 estável |
-| Tradutor | `1.1.193` — `assets/basico.js` sha256 `72892a5e4bbcf0da5413e167fa42d575e2a7dd91251749de39e43b0ffa4a76e9` | **não lida por fetch de texto** ainda para a 1.1.193: conferir `https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/` após publicar e ler o rodapé `v1.1.193 estável` da resposta; até lá, publicada é relato, não fetch. | não — moto g15 frio pendente para 1.1.193 estável (abrir, rodapé, Retomar, `?nucleo=1` modelo local no toque) |
+| Tradutor | `1.1.196` — `assets/basico.js` sha256 `c86330dac957e23231333d26fb418b7d38fe751ab254681755f6827533b67bc2` | **não lida por fetch de texto** ainda para a 1.1.196: conferir `https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/` após publicar e ler o rodapé `v1.1.196 estável` da resposta; até lá, publicada é relato, não fetch. `main` conferida por commits em 12/12/2026 estava na 1.1.193 + docs antes desta publicação. | não — campo 12/12/2026 07:54–07:56 na 1.1.193: extração 301p + OCR local 14 páginas, p.240 parada em reconhecendo >33s (log do Gustavo); 1.1.196 frio pendente (rodapé antes de testar, nunca limpar dados do site, cópia do progresso, Retomar, `?nucleo=1`, `?logdiag=1`, `?tokenbase=1` uma de cada vez) |
 
 ## Como atualizar (nunca de memória)
 

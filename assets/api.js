@@ -2,17 +2,19 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.193';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.193';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.193';
-import { exportDocument } from './exportar.js?v=1.1.193';
-import { splitChapters } from './audiolivro.js?v=1.1.193';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.193';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.196';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.196';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.196';
+import { exportDocument } from './exportar.js?v=1.1.196';
+import { splitChapters } from './audiolivro.js?v=1.1.196';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.196';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.193';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.193';
-import { srdSearchLinks } from './srd.js?v=1.1.193';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.193';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.196';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.196';
+import { srdSearchLinks } from './srd.js?v=1.1.196';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.196';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.196';
+export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
 // 1.1.171: sondagem automática de chave ambígua pelo ponto único de saída (GET /models, sem gerar texto).
@@ -2512,7 +2514,8 @@ export function sseDelta(kind, data) {
     errorStatus: Number(data.error?.code || data.error?.status) || 0 };
   if (kind === 'anthropic') {
     if (data.type === 'content_block_delta') return { text: data.delta?.text || '' };
-    if (data.type === 'message_delta') return { text: '', stop: data.delta?.stop_reason || '' };
+    if (data.type === 'message_start') return { text: '', usage: normalizeUsage(data.message?.usage) };
+    if (data.type === 'message_delta') return { text: '', stop: data.delta?.stop_reason || '', usage: normalizeUsage(data.usage) };
     if (data.type === 'error') return { text: '', error: data.error?.message || 'erro no streaming' };
     return { text: '' };
   }
@@ -2523,7 +2526,8 @@ export function sseDelta(kind, data) {
       usage: geminiUsage(data.usageMetadata) };
   }
   const choice = data.choices?.[0];
-  return { text: textFromContent(choice?.delta?.content), stop: choice?.finish_reason || '' };
+  return { text: textFromContent(choice?.delta?.content), stop: choice?.finish_reason || '',
+    usage: normalizeUsage(data.usage) };
 }
 export const isSseResponse = response => !/application\/json/i.test(response?.headers?.get?.('content-type') || ''); // gateway que ignora stream e devolve JSON cai no json() (Q-014)
 export async function readSseStream(response, kind, onToken, signal) {
@@ -2723,14 +2727,14 @@ async function translateWithProviderInner(options = {}) {
       const r = await readSseStream(response, 'gemini', onToken, signal);
       if (r.stop === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
       if (!r.text && r.blocked) throw providerError(`${config.name} bloqueou o trecho (${r.blocked}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
-      call.onUsage?.(r.usage); return r.text;
+      options.onUsage?.(r.usage); return r.text;
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`);
     const candidate = data.candidates?.[0];
     if (candidate?.finishReason === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
     if (!candidate && data.promptFeedback?.blockReason) throw providerError(`${config.name} bloqueou o trecho (${data.promptFeedback.blockReason}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
-    call.onUsage?.(geminiUsage(data.usageMetadata));
+    options.onUsage?.(geminiUsage(data.usageMetadata));
     return candidate?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('') || '';
   }
   if (config.api === 'anthropic') {
@@ -2755,11 +2759,12 @@ async function translateWithProviderInner(options = {}) {
     if (typeof onToken === 'function' && response.ok && response.body?.getReader && isSseResponse(response)) {
       const r = await readSseStream(response, 'anthropic', onToken, signal);
       if (r.stop === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
-      return r.text;
+      options.onUsage?.(r.usage); return r.text;
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Claude respondeu ${response.status}.`);
     if (data.stop_reason === 'max_tokens') throw truncatedError(config.name, 'max_tokens');
+    options.onUsage?.(normalizeUsage(data.usage));
     return data.content?.filter(block => block.type === 'text').map(block => block.text).join('') || '';
   }
   if (config.api === 'watsonx') {
@@ -2778,6 +2783,7 @@ async function translateWithProviderInner(options = {}) {
     if (!response.ok) await fail(response, data.errors?.[0]?.message || data.message || data.error || `IBM Watson respondeu ${response.status}. Confira o Project ID e a região do projeto.`);
     const choice = data.choices?.[0];
     if (choice?.finish_reason === 'length' || choice?.stop_reason === 'max_tokens') throw truncatedError(config.name, 'length');
+    options.onUsage?.(normalizeUsage(data.usage));
     return textFromContent(choice?.message?.content);
   }
   let url = endpoint || config.endpoint;
@@ -2819,13 +2825,14 @@ async function translateWithProviderInner(options = {}) {
     const r = await readSseStream(response, 'openai', onToken, signal);
     if (r.stop === 'length') throw truncatedError(config.name, 'finish_reason: length');
     if (r.stop === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
-    return r.text;
+    options.onUsage?.(r.usage); return r.text;
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok) await fail(response, data.error?.message || data.detail || data.title || `${config.name} respondeu ${response.status}. Confira a chave e os créditos da conta.`);
   const choice = data.choices?.[0];
   if (choice?.finish_reason === 'length') throw truncatedError(config.name, 'finish_reason: length');
   if (choice?.finish_reason === 'content_filter') throw providerError(`${config.name} bloqueou o trecho (content_filter). Nada foi traduzido nesta parte.`, { code: 'blocked' });
+  options.onUsage?.(normalizeUsage(data.usage));
   return textFromContent(choice?.message?.content);
 }
 
@@ -3019,6 +3026,21 @@ export function estimateLoopCost(project = {}, options = {}) {
   };
 }
 
+// 1.1.196: tentativa medida no baseline (sucesso e falha; usage
+// ausente = desconhecido). Sem baseline, chamada intacta.
+async function measuredCall(tokenBase, unit, opts) {
+  if (!tokenBase) return translateWithProvider(opts);
+  let usage = null;
+  try {
+    const out = await translateWithProvider({ ...opts,
+      onUsage: u => { usage = u; opts.onUsage?.(u); } });
+    tokenBase.record({ unit, provider: opts.provider, model: opts.model, usage, ok: true });
+    return out;
+  } catch (e) {
+    tokenBase.record({ unit, provider: opts.provider, model: opts.model, usage, ok: false });
+    throw e;
+  }
+}
 export async function verifyFixLoop(project, options = {}) {
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const rounds = [];
@@ -3066,7 +3088,7 @@ export async function verifyFixLoop(project, options = {}) {
       options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length });
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
-      try { fixed = await translateWithProvider({ ...providerCallOptions(options, fixer, prompt), onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; }
+      try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions(options, fixer, prompt), onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; }
       catch (err) { aiCalls++; if (err?.code === 'aborted') { abortErr = err; break; } continue; }
       fixed = cleanTranslationText(unmaskLatex(fixed, part.source || ''));
       if (!fixed.trim()) continue;
@@ -3178,6 +3200,8 @@ export async function automateTranslation(project, options = {}) {
   const parts = project.parts || [];
   const results = new Array(parts.length);
   const skippedNonAi = nonAiParts(parts);
+  const tokenBase = options.tokenBase ? createTokenBaseline() : null;
+  if (tokenBase) options = { ...options, _tokenBase: tokenBase };
   // 1.1.106 ticket #24: checkpoint envenenado (cópia do original
   // guardada como pronta) não pula a IA — limpa e traduz de verdade.
   if (!options.retranslate) parts.forEach((part, index) => {
@@ -3204,6 +3228,12 @@ export async function automateTranslation(project, options = {}) {
   parts.forEach((part, index) => {
     if (part.translation && !options.retranslate) results[index] = { part: index + 1, skipped: true };
     else pending.push(index);
+  });
+  // Filtro de não-traduzível já existia (branco/cabeçalho/duplicata/
+  // já gravada = 0 chamada); baseline só conta, sem pular texto real.
+  if (tokenBase) parts.forEach((part, index) => {
+    if (pending.includes(index)) return;
+    tokenBase.recordSkip(index + 1, skippedNonAi.get(index) || 'ja-gravada');
   });
   const scheduler = createPartScheduler(pending, parts, { focusPart: options.focusPart, glossary: project.glossary || [] });
   pending = scheduler.previewOrder(); // ordem de despacho SLIW-LPT; montagem segue o índice
@@ -3255,7 +3285,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.193');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.196');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3362,7 +3392,7 @@ export async function automateTranslation(project, options = {}) {
         const leaseStart = Date.now();
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, activeGlossary(), { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
-          try { return await translateWithProvider({ ...providerCallOptions({ ...options,
+          try { return await measuredCall(tokenBase, index + 1, { ...providerCallOptions({ ...options,
               onApiEvent: e => recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }),
               maxRetries: 0, // 1.1.170: 429/503 gira pra reserva/outra empresa ou espera a onda; retry 2-3s na mesma chave lotada só queimava tentativa
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
@@ -3377,7 +3407,7 @@ export async function automateTranslation(project, options = {}) {
               poolIndex: ownKey?.poolIndex ?? null }) } : {}) }); } // prévia: quem trabalha, nunca o valor da chave
           catch (error) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
-              return translateWithProvider(providerCallOptions(options, options.alternate, prompt));
+              return measuredCall(tokenBase, index + 1, providerCallOptions(options, options.alternate, prompt));
             if (error?.code !== 'truncated' || depth >= 3) throw error;
             const split = splitTruncatedSource(source); // \n\n ou \n simples
             if (!split) throw error;
@@ -3389,7 +3419,7 @@ export async function automateTranslation(project, options = {}) {
         let translation;
         try {
         const cacheKey = cacheSig + '\n' + normalizedChunkKey(part.source); // Q-035 + 1.1.86 idêntico sem marcador
-        if (repeated.has(cacheKey)) translation = remapPageMarkers(await repeated.get(cacheKey), part.source);
+        if (repeated.has(cacheKey)) { tokenBase?.recordSkip(index + 1, 'duplicata-exata'); translation = remapPageMarkers(await repeated.get(cacheKey), part.source); }
         else { const p = translateChunk(part.source); repeated.set(cacheKey, p);
           p.catch(() => { if (repeated.get(cacheKey) === p) repeated.delete(cacheKey); }); // falha não fica no cache: retomar chama de novo
           // Hedging só opt-in explícito (options.hedge): duplica
@@ -3400,7 +3430,7 @@ export async function automateTranslation(project, options = {}) {
             // escolhe; custo até 3× só nessas partes, dito na tela.
             const others=keyPool.map((e,i)=>({...e,poolIndex:i})).filter((_,i)=>i!==lease?.idx).slice(0,2);
             const settled=await Promise.allSettled([p,...others.map(e=>
-              translateWithProvider(providerCallOptions(options,e,
+              measuredCall(tokenBase,index+1,providerCallOptions(options,e,
                 buildPrompt(part,activeGlossary(),{...options,shadowContext:shadowContext(parts,index),noteTerms:[...noteTerms],candidateTerms:candidates}))))]);
             const ok=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
             if(!ok.length)throw settled[0].reason;
@@ -3415,7 +3445,7 @@ export async function automateTranslation(project, options = {}) {
               let timer = null, fired = false;
               const second = new Promise((resolve, reject) => {
                 timer = setTimeout(() => { fired = true; hedges++;
-                  translateWithProvider(providerCallOptions(options, reserve.entry,
+                  measuredCall(tokenBase,index+1,providerCallOptions(options, reserve.entry,
                     buildPrompt(part, activeGlossary(), { ...options, shadowContext: shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates })))
                     .then(resolve, reject); }, delay); });
               second.catch(() => {});
@@ -3430,7 +3460,7 @@ export async function automateTranslation(project, options = {}) {
         translation = unmaskLatex(translation, part.source);
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
         const saved = setTranslation(project, index, translation);
-        attempted++; if (saved.qa.ok) firstPassOk++;
+        attempted++; if (saved.qa.ok) firstPassOk++; tokenBase?.markQuality(index + 1, saved.qa.ok);
         for (const t of noteTermsFromTranslation(translation)) noteTerms.add(t);
         if (!untranslatedIssues(part.source, translation,
             options.targetLanguage || project.targetLanguage || '',
@@ -3522,7 +3552,7 @@ export async function automateTranslation(project, options = {}) {
         { ...options, noteTerms: [...noteTerms], candidateTerms: candidates })
         + `\n\nATENÇÃO: a tentativa anterior devolveu este trecho idêntico ao original, sem traduzir. Traduza de verdade para ${cleanPromptField(target)}, frase por frase; não devolva trecho no idioma do original.`;
       loop.aiCalls = (loop.aiCalls || 0) + 1;
-      const out = await translateWithProvider({ ...providerCallOptions(options, entry, prompt),
+      const out = await measuredCall(tokenBase, index + 1, { ...providerCallOptions(options, entry, prompt),
         onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }) });
       return cleanTranslationText(unmaskLatex(out, source));
     };
@@ -3552,6 +3582,7 @@ export async function automateTranslation(project, options = {}) {
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     ttft: ttftSummary(ttftSamples), skippedNonAi: skippedNonAi.size,
+    tokenBase: tokenBase ? tokenBase.summary() : null,
     candidateTerms: candidates, noteTerms: [...noteTerms],
     liveGlossary: (() => { const s = liveGlossary.snapshot();
       return { version: s.version, count: s.count, conflicts: s.conflicts.length,
@@ -3921,7 +3952,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.193');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.196');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4112,7 +4143,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.193');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.196');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

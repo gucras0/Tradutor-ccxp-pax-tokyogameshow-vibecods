@@ -1,0 +1,112 @@
+// 1.1.196 Google IA (tokens/netcode): baseline por unidade atrás
+// da flag tradutor-token-base-v1, desligada por padrão (?tokenbase=1
+// liga, =0 desliga). Um token não carrega um livro; economia só é
+// real medindo entrada+saída+retries na mesma unidade com
+// qualidade aprovada. Este módulo só lê o usage que o provedor já
+// devolve na resposta: zero chamada extra, zero contagem remota,
+// nada de texto/chave/nome. Flag nunca desliga pending,
+// confirmação pós-gravação nem livro restrito no aparelho.
+export function tokenBaseEnabled(search = '', stored = null) {
+  try {
+    const v = new URLSearchParams(search).get('tokenbase');
+    if (v === '1') return true;
+    if (v === '0') return false;
+  } catch {}
+  return stored === '1';
+}
+
+const num = (...vals) => {
+  for (const v of vals) if (v != null && Number.isFinite(Number(v))) return Number(v);
+  return null;
+};
+
+// Normaliza usage de Gemini/OpenAI-compatível/Anthropic/Watson e
+// do formato já normalizado (promptTokens...). Ausente continua
+// ausente: sem nenhum campo, devolve null (desconhecido, não zero
+// fingido). cachedTokens é subconjunto da entrada.
+export function normalizeUsage(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const cacheRead = num(raw.cache_read_input_tokens, raw.cachedContentTokenCount,
+    raw.total_cached_tokens, raw.totalCachedTokens, raw.cached_tokens,
+    raw.cachedTokenCount, raw.prompt_tokens_details?.cached_tokens,
+    raw.input_tokens_details?.cached_tokens, raw.cachedTokens);
+  const cacheWrite = num(raw.cache_creation_input_tokens) || 0;
+  let input = num(raw.promptTokens, raw.promptTokenCount, raw.prompt_token_count,
+    raw.prompt_tokens, raw.inputTokens, raw.input_tokens);
+  // Anthropic: input_tokens é só a parte sem cache; entrada total
+  // soma leitura+escrita de cache.
+  if (raw.cache_read_input_tokens != null || raw.cache_creation_input_tokens != null)
+    input = (input || 0) + (cacheRead || 0) + cacheWrite;
+  const output = num(raw.outputTokens, raw.candidatesTokenCount,
+    raw.candidates_token_count, raw.completion_tokens, raw.output_tokens);
+  const thinking = num(raw.thinkingTokens, raw.thoughtsTokenCount,
+    raw.thoughts_token_count, raw.thinking_tokens, raw.thinkingTokenCount,
+    raw.completion_tokens_details?.reasoning_tokens) || 0;
+  if (input == null && output == null && cacheRead == null) return null;
+  const total = num(raw.totalTokens, raw.totalTokenCount, raw.total_token_count,
+    raw.total_tokens) ?? ((input || 0) + (output || 0) + thinking);
+  return { inputTokens: input || 0, outputTokens: output || 0,
+    cachedTokens: cacheRead || 0, thinkingTokens: thinking, totalTokens: total };
+}
+
+export function createTokenBaseline() {
+  const attempts = [], skips = [], quality = new Map();
+  return {
+    record({ unit = 0, provider = '', model = '', usage = null, ok = true } = {}) {
+      attempts.push({ unit, provider: String(provider || '').slice(0, 40),
+        model: String(model || '').slice(0, 80), usage: normalizeUsage(usage), ok: !!ok });
+    },
+    recordSkip(unit = 0, reason = '') {
+      skips.push({ unit, reason: String(reason || 'sem-ia').slice(0, 40) });
+    },
+    markQuality(unit = 0, ok = true) { quality.set(unit, !!ok); },
+    summary() {
+      const sum = k => attempts.reduce((n, a) => n + (a.usage?.[k] || 0), 0);
+      const skipReasons = {};
+      for (const s of skips) skipReasons[s.reason] = (skipReasons[s.reason] || 0) + 1;
+      return {
+        attempts: attempts.length,
+        okAttempts: attempts.filter(a => a.ok).length,
+        failedAttempts: attempts.filter(a => !a.ok).length,
+        usageKnown: attempts.filter(a => a.usage).length,
+        usageUnknown: attempts.filter(a => !a.usage).length,
+        inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens'),
+        cachedTokens: sum('cachedTokens'), thinkingTokens: sum('thinkingTokens'),
+        totalTokens: sum('totalTokens'),
+        skipped: skips.length, skipReasons,
+        qualityOk: [...quality.values()].filter(Boolean).length,
+        qualityBad: [...quality.values()].filter(v => !v).length,
+        perUnit: attempts.map(a => ({ unit: a.unit, provider: a.provider,
+          ok: a.ok, totalTokens: a.usage?.totalTokens ?? null })),
+      };
+    },
+  };
+}
+
+// Economia só com gasto total menor (retries dentro), usage
+// conhecido e qualidade sem cair. Qualquer outro caso: não é
+// economia provada.
+export function tokenBaselineVerdict(before = {}, after = {}) {
+  if (!before.totalTokens || !after.totalTokens)
+    return { economy: false, reason: 'sem baseline medido' };
+  if (before.usageUnknown || after.usageUnknown)
+    return { economy: false, reason: 'usage desconhecido em tentativa' };
+  if ((after.qualityBad || 0) > (before.qualityBad || 0) ||
+      (after.qualityOk || 0) < (before.qualityOk || 0))
+    return { economy: false, reason: 'qualidade caiu junto' };
+  if (after.totalTokens >= before.totalTokens)
+    return { economy: false, reason: 'gasto não caiu' };
+  return { economy: true, reason: 'gasto caiu com qualidade mantida',
+    savedTokens: before.totalTokens - after.totalTokens };
+}
+
+export function formatTokenBaseline(s = {}) {
+  const skips = Object.entries(s.skipReasons || {})
+    .map(([k, v]) => `${k}=${v}`).join(' ');
+  return `token-base tentativas=${s.attempts || 0} falhas=${s.failedAttempts || 0} ` +
+    `entrada=${s.inputTokens || 0} saida=${s.outputTokens || 0} ` +
+    `cache=${s.cachedTokens || 0} pensamento=${s.thinkingTokens || 0} ` +
+    `total=${s.totalTokens || 0} usageDesconhecido=${s.usageUnknown || 0} ` +
+    `puladas=${s.skipped || 0}${skips ? ' (' + skips + ')' : ''} ` +
+    `qualidadeOk=${s.qualityOk || 0} qualidadeRuim=${s.qualityBad || 0}`;
+}

@@ -32,6 +32,51 @@ export const STR = {
     progressNoParts: pct => `${pct}% · no parts yet (reading the file)`,
     elapsed: s => `${s} elapsed`, spent: (a, b) => `spent ≈ ${a} · left ≈ ${b} tokens` },
 };
+
+// 1.1.195 (Google IA, caso p.240): log diagnóstico atrás de flag
+// tr_log_diag_v1 desligada por padrão (?logdiag=1 liga, =0 desliga).
+// Flag nunca desliga pending/confirmação/restrito; só muda o log.
+export function logDiagEnabled(search = '', stored = null) {
+  const q = new URLSearchParams(String(search || '').replace(/^\?/, ''));
+  if (q.get('logdiag') === '1') return true;
+  if (q.get('logdiag') === '0') return false;
+  return stored === '1' || stored === 1 || stored === true;
+}
+// chars=0 não é sucesso nem falha automática: densidade de pixels
+// escuros (amostrada no canvas já renderizado, sem guardar imagem)
+// + confiança separam branco provável de ilustração/baixa confiança.
+// Limiares provisórios: hipótese até gabarito/campo frio provar.
+export function classifyOcrPage({ chars = 0, density = null, code = '' } = {}) {
+  if (code) return 'falha_ocr';
+  if (chars >= 30) return 'ok';
+  if (chars > 0) return 'pouco-texto';
+  if (density == null || !Number.isFinite(Number(density))) return 'sem-texto';
+  return Number(density) < 0.001 ? 'branco_provavel'
+    : 'ilustracao_ou_baixa_confianca';
+}
+// ETA honesto: página atual muito acima do pior tempo anterior não
+// repete "faltam ~1 min"; diz espera até o teto e recalcula depois.
+export function honestOcrEta({ done = 0, total = 0, etaMs = 0,
+  currentMs = 0, worstMs = 0, timeoutMs = 60000 } = {}) {
+  if (done >= total && total > 0) return { kind: 'pronto', text: '' };
+  if (currentMs > 8000 && worstMs > 0 && currentMs > worstMs * 2)
+    return { kind: 'fora-do-ritmo',
+      text: `aguardando página fora do ritmo há ${Math.round(currentMs / 1000)}s (teto de ${Math.round(timeoutMs / 1000)}s; se travar até lá, marco e sigo sem gastar fichinha)` };
+  if (etaMs > 0 && done > 0)
+    return { kind: 'ritmo',
+      text: `faltam ~${Math.max(1, Math.round(etaMs / 60000))} min pelo ritmo medido` };
+  return { kind: 'primeira', text: 'lendo 1ª página no aparelho…' };
+}
+// Bloco [DIAG] copiável: só campos fechados, sem nome/chave/texto/IP.
+export function diagBlock(d = {}) {
+  const n = (v, fb = '?') => Number.isFinite(Number(v)) && v != null ? Math.round(Number(v)) : fb;
+  const cls = ['branco_provavel','ilustracao_ou_baixa_confianca','falha_ocr','sem-texto','pouco-texto','ok']
+    .includes(d.classificacao) ? d.classificacao : '?';
+  const phase = cleanName(d.phase) || '?';
+  return `[DIAG v${sanitizeLogText(String(d.version || '?')).slice(0, 12)} flag:nucleo=${n(d.nucleo)} logdiag=${n(d.logdiag)} tokenbase=${n(d.tokenbase)} paginas:${n(d.pages)} persist=${n(d.persisted, 0)}]\n` +
+    `etapa:ocr_${phase} p:${n(d.page)} (${n(d.done)}/${n(d.total)}) decorrido:${n(d.elapsedSec)}s/${n(d.timeoutSec, 60)}s ultSinalWorker:${n(d.ultSinalSec)}s classificacao=${cls}\n` +
+    `longtasks:${n(d.longtasks, 0)}(max:${n(d.longtaskMaxMs, 0)}ms) pending=${n(d.pending, 0)} fichinhas=${n(d.fichinhas, 0)} repousoChamadas=${n(d.repousoChamadas, 0)}`;
+}
 const cleanName = v => String(v || '').replace(/[^\w./:+-]/g, '').slice(0, 60);
 export const clockOf = ts => new Date(ts).toTimeString().slice(0, 8);
 // Uma linha de log por evento, montada só de metadados fechados.
@@ -53,7 +98,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'checkpoint': return `${t} 💾 ${en ? 'checkpoint saved' : 'checkpoint guardado'}: ${d.parts} ${en ? 'part(s) ready' : 'parte(s) pronta(s)'}`;
     case 'wait-limit': return `${t} ⏳ ${en ? 'AI asked to pause' : 'IA pediu pausa'} ~${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'})`;
     case 'waiting': return `${t} ⏳ ${en ? 'waiting for' : 'esperando'} ${who || (en ? 'AI' : 'a IA')}${key ? ' · ' + key : ''}${part ? ' · ' + part : ''} ${d.seconds}s · ${en ? 'bar holds at real work done' : 'barra parada no trabalho real'}`;
-    case 'preparing': return `${t} ⏳ ${en ? 'preparing on this device' : 'preparando neste aparelho'} ${d.seconds}s — ${en ? 'no AI call dispatched yet (extracting/pre-study)' : 'nenhuma chamada de IA despachada ainda (extração/pré-estudo)'}${d.what ? ' · ' + sanitizeLogText(String(d.what)).slice(0, 120) : ''}`;
+    case 'preparing': return `${t} ⏳ ${en ? 'preparing on this device' : 'preparando neste aparelho'} ${d.seconds}s — ${en ? 'no AI call dispatched yet (extracting/pre-study)' : 'nenhuma chamada de IA despachada ainda (extração/pré-estudo)'}${d.what ? ' · ' + sanitizeLogText(String(d.what)).slice(0, 120) : ''}${d.heapMB != null ? ` · heapMB=${Math.round(d.heapMB)}` : ''}${d.vis ? ' · vis=' + cleanName(d.vis) : ''}`;
     case 'job': return `${t} ▶ ${String(d.label || '').slice(0, 60)}`;
     case 'finish': return `${t} ■ ${en ? 'finished' : 'terminou'}${d.ms != null ? ` (${Math.round(d.ms / 1000)}s)` : ''}`;
     case 'stopped': return `${t} ■ ${en ? 'stopped — finished parts are saved, resume continues' : 'parado — pronto guardado, Retomar continua'}`;
@@ -70,16 +115,22 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'stage': return `${t} ▸ ${en ? 'stage' : 'etapa'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
-    case 'ocr-page': return `${t} ⏱ OCR ${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} p.${d.page ?? '?'} ocrMs=${Math.round(d.ms || 0)} renderMs=${Math.round(d.renderMs || 0)} preprocessoMs=${Math.round(d.preprocessMs || 0)} reconhecerMs=${Math.round(d.recognizeMs || 0)} chars=${d.chars ?? '?'} cached=${d.cached ? 1 : 0}`;
-    case 'ocr-stage': return `${t} 🫀 ocr-etapa rota=${d.what||'local'} p.${d.page??'?'} etapa=${d.phase||'?'}${d.width?` largura=${Math.round(d.width)}px`:''}${d.lane!=null?` worker=${Math.round(d.lane)}`:''}`;
+    case 'ocr-page': return `${t} ⏱ OCR ${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} p.${d.page ?? '?'}${d.index != null && d.total ? ` ${d.index}/${d.total}` : ''} ocrMs=${Math.round(d.ms || 0)} renderMs=${Math.round(d.renderMs || 0)} preprocessoMs=${Math.round(d.preprocessMs || 0)} reconhecerMs=${Math.round(d.recognizeMs || 0)} chars=${d.chars ?? '?'} veredito=${(d.chars ?? 0) <= 0 ? 'sem-texto' : d.chars < 30 ? 'pouco-texto' : 'ok'}${d.classificacao ? ' classificacao=' + cleanName(d.classificacao) : ''}${d.densityPct != null ? ' densidadePct=' + Math.round(d.densityPct) : ''}${d.confidence != null ? ' confianca=' + Math.round(d.confidence) : ''} cached=${d.cached ? 1 : 0}${(d.renderMs || 0) + (d.preprocessMs || 0) + (d.recognizeMs || 0) > (d.ms || 0) ? ' (subtempos acumulados; ocrMs=relógio da página)' : ''}`;
+    case 'ocr-stage': return `${t} 🫀 ocr-etapa rota=${d.what||'local'} p.${d.page??'?'} etapa=${d.phase||'?'}${d.width?` largura=${Math.round(d.width)}px`:''}${d.lane!=null?` worker=${Math.round(d.lane)}`:''}${d.seconds?` faseHa=${Math.round(d.seconds)}s`:''}`;
     case 'ocr-worker': return `${t} 🫀 Worker encerrado (OCR) x${Math.round(d.workers || 0)}`;
     case 'ocr-glossary': return `${t} ⏱ ocr-glossario paginas=${d.pages||0} termos=${d.terms||0} glossarioMatches=${d.matches||0}`;
-    case 'ocr-summary': return `${t} ⏱ ocr-resumo rota=${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} paginas=${d.pages ?? 0} ocrMsAvg=${Math.round(d.ms || 0)} ocrMsMax=${Math.round(d.maxMs || 0)} ocrMsColdAvg=${Math.round(d.coldMs || 0)} ocrMsColdMax=${Math.round(d.coldMaxMs || 0)} ocrMsColdMed=${Math.round(d.coldMedMs || 0)} cold=${d.coldPages ?? 0} cached=${d.cached ?? 0} falhas=${d.failures ?? 0} parcial=${d.partial ? 1 : 0} charsHist=${d.charsLt30 ?? 0}/${d.chars30 ?? 0}/${d.chars100 ?? 0}/${d.chars500 ?? 0} suspeitas=${d.suspect ?? 0}`;
-    case 'extract-timing': return `${t} ⏱ ${en ? 'extract timing' : 'tempo de extração'} ${sanitizeLogText(String(d.what || '')).slice(0, 40)}: ${en ? 'open' : 'abrir'} ${Math.round(d.openMs||0)}ms · ${en ? 'text' : 'texto'} ${Math.round(d.textMs||0)}ms · layout ${Math.round(d.layoutMs||0)}ms · ${en ? 'art/fonts' : 'arte/fontes'} ${Math.round(d.artMs||0)}ms · total ${Math.round(d.ms||0)}ms · ${d.pages ?? '?'} ${en ? 'pages' : 'páginas'}${d.cacheHit ? (en ? ' · cache hit (no re-extract)' : ' · cache (sem reextrair)') : ''}`;
+    case 'ocr-summary': return `${t} ⏱ ocr-resumo rota=${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} paginas=${d.pages ?? 0} ocrMsAvg=${Math.round(d.ms || 0)} ocrMsMax=${Math.round(d.maxMs || 0)} ocrMsColdAvg=${Math.round(d.coldMs || 0)} ocrMsColdMax=${Math.round(d.coldMaxMs || 0)} ocrMsColdMed=${Math.round(d.coldMedMs || 0)} cold=${d.coldPages ?? 0} cached=${d.cached ?? 0} falhas=${d.failures ?? 0} parcial=${d.partial ? 1 : 0} charsHist=${d.charsLt30 ?? 0}/${d.chars30 ?? 0}/${d.chars100 ?? 0}/${d.chars500 ?? 0} suspeitas=${d.suspect ?? 0}${d.done != null && d.totalPages ? ` janela=${d.done}/${d.totalPages}` : ''} branco=${d.branco ?? 0} ilustracao=${d.ilustracao ?? 0} falhaOcr=${d.falhaOcr ?? 0}`;
+    case 'extract-timing': return `${t} ⏱ ${en ? 'extract timing' : 'tempo de extração'} ${sanitizeLogText(String(d.what || '')).slice(0, 40)}: ${en ? 'open' : 'abrir'} ${Math.round(d.openMs||0)}ms · ${en ? 'text' : 'texto'} ${Math.round(d.textMs||0)}ms · layout ${Math.round(d.layoutMs||0)}ms · ${en ? 'art/fonts' : 'arte/fontes'} ${Math.round(d.artMs||0)}ms · total ${Math.round(d.ms||0)}ms · ${d.pages ?? '?'} ${en ? 'pages' : 'páginas'}${(d.textMs || 0) + (d.layoutMs || 0) > (d.ms || 0) ? (en ? ' (text/layout accumulated across batches; total=wall clock)' : ' (texto/layout acumulados dos lotes; total=relógio)') : ''}${d.cacheHit ? (en ? ' · cache hit (no re-extract)' : ' · cache (sem reextrair)') : ''}`;
     case 'wake-lock': return `${t} 🔆 ${en ? 'screen wake lock' : 'tela acesa (wake lock)'}: ${cleanName(d.code) || '?'}${d.seconds != null ? ` · ${Math.round(d.seconds)}s` : ''}`;
     case 'resume-check': return `${t} ↩ ${en ? 'back to the tab' : 'voltou pra aba'}: ${d.seconds ?? '?'}s ${en ? 'hidden' : 'escondida'} · ${d.parts ?? 0} ${en ? 'call(s) in flight' : 'chamada(s) em voo'}${d.code ? ' · ' + cleanName(d.code) : ''}`;
     case 'last-breath': return `${t} 🫀 ${en ? 'last breath' : 'último suspiro'}: ${cleanName(d.step) || '?'} ${d.part ?? '?'}/${d.total ?? '?'}${d.heapMB != null ? ` · heap ${Math.round(d.heapMB)}MB` : ''} · ${cleanName(d.vis) || '?'}${d.ageSec != null ? ` · ${Math.round(d.ageSec)}s` : ''}`;
     case 'order-proof': return `${t} 🧭 ${en ? 'order proof' : 'prova da ordem'}: ${sanitizeLogText(String(d.what || '')).slice(0, 120)} · ${en ? 'pages' : 'páginas'}=${d.pages ?? '?'} ${en ? 'parts' : 'partes'}=${d.ready ?? '?'}/${d.parts ?? '?'} firstLicense=${d.firstLicense ?? '?'} originalFirstLicense=${d.originalFirstLicense ?? '?'} frontMatter=${d.frontMatter ?? '?'} matchPage=${d.matchPage ?? '?'} matchScore=${d.matchScore ?? '?'} ownScore=${d.ownScore ?? '?'} selfMatch=${d.selfOk ?? '?'}/${d.selfOf ?? '?'} lastLicense=${d.lastLicense ?? '?'} firstPage=${d.firstPage ?? '?'} originalFirstChars=${d.originalFirstChars ?? '?'} pdfPath=${cleanName(d.pdfPath) || '?'} pdfPages=${d.pdfPages ?? '?'} pdfFirstPage=${d.pdfFirstPage ?? '?'} pdfFirstLicense=${d.pdfFirstLicense ?? '?'} pdfLastLicense=${d.pdfLastLicense ?? '?'} pdfPlaced=${d.pdfPlaced ?? '?'} pdfRendered=${d.pdfRendered ?? '?'} pdfRenderedPages=${d.pdfRenderedPages ?? '?'} pdfRenderedFirst=${d.pdfRenderedFirst ?? '?'} pdfOffBox=${d.pdfOffBox ?? '?'} pdfCached=${d.pdfCached ?? '?'} pdfHydrated=${d.pdfHydrated ?? '?'} pdfMissing=${d.pdfMissing ?? '?'} pDist=${/^[0-9x,+]+$/.test(d.pdfPDist || '') ? d.pdfPDist : '?'} pdfBytes=${d.pdfBytes ?? '?'}`;
+    case 'run-header': return `${t} ▶ ${en ? 'run' : 'rodada'} v${sanitizeLogText(String(d.what || '?')).slice(0, 12)}${d.cores ? ` · nucleos=${Math.round(d.cores)}` : ''}${d.memGB ? ` · memGB=${d.memGB}` : ''}${d.online != null ? ` · online=${d.online ? 1 : 0}` : ''}${d.heapMB != null ? ` · heapMB=${Math.round(d.heapMB)}` : ''}${d.vis ? ' · vis=' + cleanName(d.vis) : ''}${d.nucleo != null ? ' · nucleo=' + Math.round(d.nucleo) : ''}${d.logdiag != null ? ' · logdiag=' + Math.round(d.logdiag) : ''}${d.tokenbase != null ? ' · tokenbase=' + Math.round(d.tokenbase) : ''}`;
+    case 'token-base': return `${t} 🪙 ${sanitizeLogText(String(d.what || 'token-base')).slice(0, 220)}`;
+    case 'storage-persist': return `${t} 💾 storage-persist persist=${d.persisted ? 1 : 0}${d.persisted ? '' : (en ? ' (browser may clear saved progress)' : ' (navegador pode limpar o guardado)')}`;
+    case 'stop-outcome': return `${t} ■ parar: ${cleanName(d.what) || 'solicitado'}${d.seconds != null ? ' em ' + Math.round(d.seconds) + 's' : ''} — ${en ? 'finished work stays saved' : 'pronto guardado, nada rodando parado'}`;
+    case 'diag': return `${t} ${sanitizeLogText(String(d.what || '')).slice(0, 400)}`;
+    case 'longtask': return `${t} ▸ ${en ? 'long tasks >50ms' : 'tarefas longas >50ms'}: ${d.pages ?? 0} · totalMs=${Math.round(d.ms || 0)} · maxMs=${Math.round(d.maxMs || 0)}${d.phase ? ' · etapa=' + cleanName(d.phase) : ''}`;
     case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'folgado': return `${t} ${en ? 'AI setup' : 'montar com IA'}: ${String(d.what || '').slice(0, 80)}`;
     default: return `${t} ${kind}`;
@@ -108,12 +159,12 @@ const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers']; // PDF montado + 1.1.170 marcador de estágio
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec']; // 1.1.194 log otimizado // PDF montado + 1.1.170 marcador de estágio
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
     d[f] = Number(data[f]);
-  for (const f of ['provider','model','code','step','vis','pdfPath'])
+  for (const f of ['provider','model','code','step','vis','pdfPath','classificacao'])
     if (data[f]) d[f] = cleanName(data[f]);
   // 1.1.126: distribuição de densidade por página, só números/faixas.
   if (/^[0-9x,+]{1,80}$/.test(data.pdfPDist || '')) d.pdfPDist = data.pdfPDist;
@@ -129,6 +180,21 @@ export function createUnifiedLog({ cap = UNIFIED_LOG_CAP, seed = [],
     const e = sanitizeLogEntry(kind, data, ts ?? now());
     const last = entries[entries.length - 1];
     if ((e.kind === 'waiting' || e.kind === 'preparing') && last?.kind === e.kind) entries.pop();
+    // 1.1.194 (log de campo 301p): etapa+progresso repetidos só
+    // mudando o número coalescem no par mais novo — o buffer de 300
+    // não expulsa o começo da rodada. Etapa nova de verdade fica.
+    const norm = x => String(x?.data?.what || '').replace(/\d+/g, '#');
+    if (e.kind === 'stage' && last?.kind === 'progress' &&
+        entries[entries.length - 2]?.kind === 'stage' &&
+        norm(entries[entries.length - 2]) === norm(e)) entries.splice(-2);
+    else if (e.kind === 'progress' && last?.kind === 'progress' &&
+        norm(last) === norm(e)) entries.pop();
+    // ocr-etapa da mesma página: uma linha, fase atual + idade da
+    // página (p.240 parada em reconhecendo aparece com faseHa).
+    if (e.kind === 'ocr-stage' && last?.kind === 'ocr-stage' &&
+        last.data.page === e.data.page) {
+      e.data.seconds = Math.max(0, Math.round((e.ts - (last.ts - (last.data.seconds || 0) * 1000)) / 1000));
+      entries.pop(); }
     entries.push(e);
     if (entries.length > cap) entries.splice(0, entries.length - cap);
     return e;

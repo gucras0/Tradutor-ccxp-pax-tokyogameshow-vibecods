@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.193';
-import { createZip } from './zip.js?v=1.1.193';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.193';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.193';
-import { relevantGlossary } from './pares.js?v=1.1.193';
-import { normalizeText } from './memoria.js?v=1.1.193';
-import { queueId, queuePlan } from './fila.js?v=1.1.193';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.196';
+import { createZip } from './zip.js?v=1.1.196';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.196';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.196';
+import { relevantGlossary } from './pares.js?v=1.1.196';
+import { normalizeText } from './memoria.js?v=1.1.196';
+import { queueId, queuePlan } from './fila.js?v=1.1.196';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.193';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.193';
+import { IMAGE_RE } from './tipos.js?v=1.1.196';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.196';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -184,7 +184,7 @@ function preprocessCanvas(source, targetWidth = 2600) {
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
   try {
     const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    enhancePixels(img.data); sharpenPixels(img.data,canvas.width,canvas.height); ctx.putImageData(img, 0, 0);
+    canvas.ocrDensity = densityOfPixels(img.data); enhancePixels(img.data); sharpenPixels(img.data,canvas.width,canvas.height); ctx.putImageData(img, 0, 0);
   } catch { /* canvas contaminado: OCR no escalado mesmo */ }
   return { canvas, scale };
 }
@@ -374,6 +374,25 @@ export function batchBubbles(bubbles, { maxItems = 48, maxChars = 6000 } = {}) {
 // com o abort: estourou, página falha honesta e o livro segue; Parar
 // solta na hora.
 export const OCR_PAGE_TIMEOUT_MS = 60000;
+// 1.1.196: densidade de pixels escuros amostrada (sem guardar
+// imagem) p/ classificar chars=0: branco provável × ilustração.
+export function densityOfPixels(data, stride = 0) {
+  if (!data?.length) return null;
+  if (!stride) stride = Math.max(1, Math.floor(data.length / 4 / 20000));
+  let dark = 0, seen = 0;
+  for (let i = 0; i + 2 < data.length; i += 4 * Math.max(1, stride)) {
+    seen++; if ((data[i] + data[i + 1] + data[i + 2]) / 3 < 128) dark++;
+  }
+  return seen ? dark / seen : null;
+}
+export function classifyOcrResult({ text = '', density = null, code = '' } = {}) {
+  const chars = String(text || '').trim().length;
+  if (code) return 'falha_ocr';
+  if (chars >= 30) return 'ok';
+  if (chars > 0) return 'pouco-texto';
+  if (density == null || !Number.isFinite(Number(density))) return 'sem-texto';
+  return Number(density) < 0.001 ? 'branco_provavel' : 'ilustracao_ou_baixa_confianca';
+}
 export function withOcrTimeout(promise, ms, signal, label = 'OCR') {
   return new Promise((resolve, reject) => {
     let done = false;
@@ -415,20 +434,20 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
           const recogT0 = now();
           const data = await withOcrTimeout(recognize(image, page, laneId), recognizeTimeoutMs, signal, 'Reconhecer a página escaneada');
           recognizeMs = Math.round(now() - recogT0);
-          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
+          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, density: image?.ocrDensity ?? null, classificacao: classifyOcrResult({ text: data?.text || '', density: image?.ocrDensity ?? null }), ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
           if (ocrCache && results[index].text.trim())
             await ocrCache.set(page, results[index].text).catch(() => {});
         } catch (error) {
           if (signal?.aborted || error?.code === 'aborted') throw error;
           if (!recognizeMs && renderMs) recognizeMs = Math.max(0, Math.round(now() - pageT0) - renderMs);
-          results[index] = { page, text: '', confidence: null, error: error.message, code: error.code || null, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
+          results[index] = { page, text: '', confidence: null, density: image?.ocrDensity ?? null, classificacao: classifyOcrResult({ density: image?.ocrDensity ?? null, code: error.code || 'erro' }), error: error.message, code: error.code || null, ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
         } finally {
           if (image && 'width' in image) image.width = image.height = 0;
         }
       }
       done++;
       if (!signal?.aborted) onProgress?.({ page, index: index + 1, done, total, phase: 'pronta', lane: laneId, width, ocrMs: results[index]?.ocrMs ?? null, renderMs: results[index]?.renderMs ?? null, preprocessMs: results[index]?.preprocessMs ?? null, recognizeMs: results[index]?.recognizeMs ?? null,
-        cached: results[index]?.cached ? 1 : 0, chars: results[index]?.text?.length || 0,
+        cached: results[index]?.cached ? 1 : 0, chars: results[index]?.text?.length || 0, density: results[index]?.density ?? null, confidence: results[index]?.confidence ?? null, classificacao: results[index]?.classificacao || null, code: results[index]?.code || null,
         etaMs: done < total ? (now() - t0) / done * (total - done) : 0 });
       await new Promise(r => setTimeout(r, 0));
     }
@@ -500,7 +519,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
           const pre = preprocessCanvas(canvas, maxWidth);
           // 1.1.170: renderMs incluía render+preprocesso juntos; agora
           // o preprocesso tem relógio próprio no log (preprocessoMs).
-          pre.canvas.ocrPreprocessMs = performance.now() - preT0;
+          pre.canvas.ocrPreprocessMs = performance.now() - preT0; pre.canvas.ocrDensity = pre.canvas.ocrDensity ?? canvas.ocrDensity ?? null;
           canvas.width = canvas.height = 0;
           return pre.canvas;
         } catch (error) {

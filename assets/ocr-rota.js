@@ -96,7 +96,7 @@ export function wrapOcrCacheWithStats(cache, { onHit = () => {}, onSave = () => 
 // Linha = {ms|ocrMs, cached, chars|text|charsList[]}; bloco IA Labs
 // entra com charsList por página e ms do bloco (média por página,
 // soma de paralelos declarada na rota — não é wall-clock da página).
-export function ocrSummaryStats(rows = [], what = 'local', partial = 0) {
+export function ocrSummaryStats(rows = [], what = 'local', partial = 0, window = {}) {
   const list = (rows || []).filter(Boolean);
   const per = list.map(r => {
     const charsList = Array.isArray(r.charsList) ? r.charsList.map(c => Math.max(0, Number(c) || 0))
@@ -121,5 +121,9 @@ export function ocrSummaryStats(rows = [], what = 'local', partial = 0) {
     coldPages, cached: per.reduce((n, r) => n + r.cached, 0),
     failures: chars.filter(c => c === 0).length,
     charsLt30: hist[0], chars30: hist[1], chars100: hist[2], chars500: hist[3],
-    suspect: chars.filter(c => c < 50).length, partial: partial ? 1 : 0 };
+    suspect: chars.filter(c => c < 50).length, partial: partial ? 1 : 0,
+    branco: list.filter(r => r.classificacao === 'branco_provavel').length,
+    ilustracao: list.filter(r => r.classificacao === 'ilustracao_ou_baixa_confianca').length,
+    falhaOcr: list.filter(r => r.classificacao === 'falha_ocr').length,
+    done: Number(window.done) || 0, totalPages: Number(window.total) || 0 };
 }
