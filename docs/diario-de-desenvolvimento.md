@@ -3991,3 +3991,27 @@ Correções registradas: "nada novo" externo não é prova nem ordem de parar o 
 Google IA respondeu "Nada novo — sigo aguardando os mocks verdes para publicar." Sem conteúdo novo: segue o fluxo já combinado — mocks sem rede verdes ligados às funções reais e CI completo na árvore parada antes de publicar; depois, campo só no moto g15 frio, fora do carregador, sem outras abas, rodapé conferido e "Cópia progresso" salva antes; parar na hora se esquentar, congelar ou voltar para 93% travado.
 
 Correções registradas: "nada novo" externo não é prova nem ordem de parar o projeto; mock verde não é validação Android nem prova de livro de 301 páginas fechando, calor, #66/p.240, economia ou pessoa de fora. Campo só aparelho frio, sem empurrar medo/dor/exaustão/"chega", nunca limpar dados do site. Só registro documental nesta entrada; nenhum código alterado aqui, sem bump/publicação nesta entrada.
+
+## Campo — voltou versão anterior e gasto ao retomar download pausado (12/12/2026)
+
+Gustavo relatou às 09:45: "Ó, agora deu problema, é, quando voltou ali, eu pausei o download, quando voltou, ele ele voltou para uma versão anterior do site, acho, alguma coisa assim, e começou, voltou a gastar um milhão de tokens para traduzir o livro."
+
+Registrado como relato de campo, sem prova ainda: ao pausar um download e voltar, o site teria voltado a uma versão anterior (percepção dele, "acho") e recomeçado a gastar muito token traduzindo o livro. "Um milhão de tokens" é a fala dele sobre gasto grande, não número medido no log — gasto real, versão servida no rodapé, estado do progresso/pending e se houve retradução de partes já prontas ainda não foram conferidos.
+
+Hipóteses a auditar no código real antes de afirmar causa: service worker/cache servindo versão antiga após a pausa/volta; Retomar não reconhecendo as partes guardadas e reenviando; pending sem desfecho sendo re-despachado. Nada disso está provado por este relato.
+
+Correções registradas: relato não é diagnóstico; não declarar causa (cache, service worker, Retomar ou pending) sem log/rodapé e auditoria. Próximo passo seguro: parar o gasto se ainda estiver rodando, não limpar dados do site (apagaria progresso/pending/chave), salvar "Cópia progresso" se der, e só retomar com aparelho frio conferindo a versão no rodapé. Só registro documental nesta entrada; nenhum código alterado, sem bump/publicação nesta entrada.
+
+## Campo — extração reaproveitou cache das 301 páginas (12/12/2026)
+
+Log colado pelo Gustavo às 09:46:07, logo depois do relato de que, ao voltar de um download pausado, o site parecia ter voltado a uma versão anterior e recomeçado a gastar muito token: `[09:46:07] ⏱ tempo de extração cache: abrir 0ms · texto 0ms · layout 0ms · arte/fontes 0ms · total 313ms · 301 páginas · cache (sem reextrair)`.
+
+O que a linha prova: nesta retomada, a extração das 301 páginas foi servida do cache local em 313 ms no total, sem reextrair — abrir, texto, layout e arte/fontes marcaram 0 ms porque essa etapa não rodou de novo. É um sinal concreto de que pelo menos o cache de extração do livro sobreviveu à pausa/volta.
+
+O que a linha não prova: versão servida no rodapé; se as 88 partes traduzidas/checkpoint e o pending foram reconhecidos; se houve retradução ou gasto real de fichinha depois disso; causa da percepção de versão anterior; fim do processo ou PDF baixado. Cache de extração íntegro não é prova de progresso de tradução íntegro nem de economia.
+
+Correções registradas: não declarar causa (cache, service worker, Retomar ou pending) nem gasto a partir desta linha isolada. Próximo passo seguro: parar o gasto se ainda estiver rodando, nunca limpar dados do site, salvar "Cópia progresso" se der e só retomar com aparelho frio conferindo a versão no rodapé e se as partes prontas são reconhecidas sem regasto. Só registro documental nesta entrada; nenhum código alterado, sem bump/publicação.
+
+## 12/12/2026 — Frente 1 tickets 1.1.200
+
+Problema #68/#59/#57/#58: volta de versão, Retomar menor e regasto. Decisão: sw cache atual primeiro; guardas monotônicas em ocr-rota.js; OCR pula parte pronta; divisão diferente para antes de gastar. IDB/flush já existiam. Teste frente1 vermelho→verde; CI a conferir. Limite: campo frio, nenhum ticket fechado.

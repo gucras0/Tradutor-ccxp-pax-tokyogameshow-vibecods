@@ -127,3 +127,28 @@ export function ocrSummaryStats(rows = [], what = 'local', partial = 0, window =
     falhaOcr: list.filter(r => r.classificacao === 'falha_ocr').length,
     done: Number(window.done) || 0, totalPages: Number(window.total) || 0 };
 }
+
+const countParts=a=>(a||[]).filter(t=>String(t||'').replace(/<!--[^>]*-->/g,'').trim()).length;
+// 1.1.200 Frente 1 tickets #68/#59/#57/#58: progresso nunca regride.
+export function mergePartsMonotonic(oldParts=[],newParts=[]){
+  const merged=oldParts.map((x,i)=>String(newParts[i]||'').trim()?newParts[i]:(x||'')).concat(newParts.slice(oldParts.length));
+  return countParts(merged)>=countParts(oldParts)?merged:[...oldParts];
+}
+export function progressGuardDecision(existing={},incoming={}){
+  const blocked=(incoming.pages||0)<(existing.pages||0)||(incoming.parts||0)<(existing.parts||0);
+  return {blocked,existing,incoming,
+    message:blocked?`Guardado maior (${existing.pages||0} página(s), ${existing.parts||0} parte(s)) não foi substituído pelo menor (${incoming.pages||0} página(s), ${incoming.parts||0} parte(s)). Baixe a Cópia progresso antes de continuar.`:'ok'};
+}
+export function filterOcrCandidates(candidates=[],parts=[]){
+  return (candidates||[]).filter(page=>!(parts||[]).some(part=>
+    String(part?.translation||'').replace(/<!--[^>]*-->/g,'').trim() &&
+    page>=(part.start||1)&&page<=(part.end||part.start||1)));
+}
+export function resumePlan({totalPages=0,totalParts=0,saved=[],expectedPages=0,expectedParts=0}={}){
+  const info={parts:countParts(saved),pages:saved.reduce((n,t)=>n+(String(t||'').trim()?Math.max(1,(String(t).match(/<!-- página \d+ -->/g)||[]).length):0),0)}; const prontas=info.parts;
+  const faltam=Math.max(0,(totalParts||saved.length)-prontas);
+  const incomplete=!!((expectedParts&&totalParts&&expectedParts!==totalParts)||
+    (expectedPages&&totalPages&&expectedPages!==totalPages));
+  return {prontas,faltam,pages:info.pages,totalPages,totalParts,incomplete,
+    message:`Guardado: ${info.pages} página(s), ${prontas} parte(s) prontas; faltam ${faltam} parte(s) de ${totalParts||saved.length}. Baixe a Cópia progresso antes de confirmar.`};
+}
