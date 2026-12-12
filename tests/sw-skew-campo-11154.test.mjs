@@ -17,10 +17,10 @@ assert.ok(sw.includes('try { return await network; } catch { return cached'), 'r
 // 2) activate guarda a versão anterior, apaga só as mais antigas
 assert.ok(sw.includes(".at(-1)"), 'guarda cache anterior');
 assert.ok(sw.includes('old.filter(k => !keep.has(k))'), 'apaga só fora do keep');
-// 3) loader do index: retry na MESMA versão (1.1.198 Passo 3,
+// 3) loader do index: retry na MESMA versão (1.1.199 Passo 3,
 // sem timestamp que misturava versão) + recarrega uma vez só
-assert.ok(index.includes("import('./assets/basico.js?v=1.1.198')"), 'import versionado atual');
-assert.ok(index.includes("import('./assets/basico.js?v=1.1.198&retry=1')"), 'retry cache-bust mesma versão');
+assert.ok(index.includes("import('./assets/basico.js?v=1.1.199')"), 'import versionado atual');
+assert.ok(index.includes("import('./assets/basico.js?v=1.1.199&retry=1')"), 'retry cache-bust mesma versão');
 assert.ok(!index.includes('Date.now()'), 'sem timestamp no loader');
 assert.ok(index.includes("sessionStorage.tr"), 'reload uma vez, sem loop');
 assert.ok(index.includes('Confira a internet e recarregue'), 'erro simples');
