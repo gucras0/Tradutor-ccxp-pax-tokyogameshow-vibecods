@@ -22,7 +22,10 @@ function loadSw({ entries = [], fetchImpl, cacheNames = [] }) {
     location: { origin: ORIGIN, href: ORIGIN + '/Tradutor/sw.js?v=labs43' },
     fetch: fetchImpl,
     caches: {
-      open: async () => ({ add: async () => {}, put: async () => {} }),
+      open: async name => ({ add: async () => {}, put: async () => {},
+        match: async (arg, opts) => { const url=typeof arg==='string'?new URL(arg,ORIGIN+'/Tradutor/').href:arg.url;
+          for(const [k,v] of store){ if(!k.includes('v=labs43')&&k.includes('?v='))continue;
+            if(opts?.ignoreSearch?new URL(k).pathname===new URL(url).pathname:k===url)return new Response(v);} } }),
       keys: async () => cacheNames, delete: async k => { deleted.push(k); return true; },
       match: async (arg, opts) => {
         const url = typeof arg === 'string' ? new URL(arg, ORIGIN + '/Tradutor/').href : arg.url;
