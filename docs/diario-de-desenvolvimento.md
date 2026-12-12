@@ -3959,3 +3959,35 @@ O que o screenshot não prova: versão servida (rodapé fora da tela, não confi
 - Implementação: `assets/api.js` (`repairWorthy`, `MAX_REPAIR_CALLS=12`, teto no loop e na estimativa, prompt enxuto); versão única 1.1.198. Backup prévio `~/workspace/backups/tradutor-pre-1.1.198-reparo-final-20261212.tgz`. Tickets conferidos antes: topo #67 (este erro), demais do Gustavo.
 - Testes: novo `tests/reparo-final-11198.test.mjs` vermelho→verde (suspeita 0 chamada e relatada; Juramentado repara; 30 críticas ≤12 chamadas com resto relatado; prompt ≤15 problemas); vizinhos loop/verify/cópia verdes; CI local completo verde na árvore parada.
 - Limites: número/nome suspeito fora do Juramentado pode ficar no PDF, consta no relatório; não prova livro de 301p fechando, calor, #66 ou economia. Próximo passo: campo frio, rodapé v1.1.198, Retomar o mesmo livro (88 partes guardadas não regastam) até baixar o PDF; se esquentar ou ele disser chega, para. Nunca limpar dados do site.
+
+## Google IA — pronto para auditar os 3 blocos (12/12/2026)
+
+Google IA respondeu "Recebido. Estou pronto para auditar" e pediu os 3 blocos numerados, sem chave, sem texto de livro e sem conversa privada: Bloco 1 `assets/basico.js` de `ocr-summary` até o fim de `translateBasic` (QA/reparo, `concurrency`, `liveEta`, 93% e `opfsCheckpoint`/`createTrailingSaver`); Bloco 2 `assets/api.js` de `const shadowText` em `buildPrompt` até o fim do arquivo (`fetch`, retry, failover Gemini/SambaNova/NVIDIA, `usageMetadata` e QA/reparo); Bloco 3 `assets/basico.js`, montagem e download do PDF final, com o resultado dos mocks se já tiverem rodado. Prometeu auditar linha por linha e devolver a UMA primeira mudança exata para destravar o final no moto g15 frio. Contexto: blocos e mocks já preparados localmente (arquivo de 3 blocos da v1.1.198 e suíte de mocks sem rede 9/9 verdes como gabarito de especificação, ainda sem ligar às funções reais).
+
+Correções registradas: prontidão externa não é auditoria feita nem prova; a mudança que ela propuser é hipótese até auditoria no código real, mock ligado à função real e campo frio. Colar código em IA externa é decisão do Gustavo, sem chave, livro ou nome completo. Não testar no moto g15 ainda nesta frente; campo só aparelho frio, sem empurrar medo/dor/exaustão/"chega", nunca limpar dados do site. Só registro documental; nenhum código alterado, sem bump/publicação nesta entrada.
+
+## 12/12/2026 — 1.1.199: auditoria Google dos blocos v1.1.198 aplicada (3 defeitos do final)
+
+- **Problema:** campo 93% (301p, 88/88 prontas): reparo repetia SambaNova/NVIDIA mortos por CORS, retry no fallback, 4 workers, dispatch duplicado no log, progresso caindo de volta em "Traduzindo… 12 em paralelo", checkpoint a cada parte, "tokens tokens" na linha de gasto.
+- **Decisão/alternativas:** aplicar só os 3 defeitos auditados no código real, sem feature nova; erro sistêmico no reparo sobe (pronto guardado, Retomar decide) em vez de engolir parte a parte — alternativa de continuar reparando foi descartada porque era a tempestade do campo.
+- **Implementação:** `verifyFixLoop` com `keyStats`/`onKeyFailure`, reserva viva, `maxRetries: 0`, teto 3 tentativas, 1 worker, `fixIndex`/`fixTotal`/`loop-fim`; `translateWithProvider` sem dispatch duplicado com reserva, `jobId` + trava em voo; basico reparo 91–94% e checkpoint agrupado; terminal gasto sem unidade dobrada. Backup prévio em `~/workspace/backups/tradutor-pre-1.1.199-auditoria-google-20261212.tgz`.
+- **Testes:** `auditoria-google-11199` vermelho→verde (CORS não repete, teto 3, 1 dispatch/start, jobId bloqueia duplo, loop não volta, sem tokens tokens); mocks sem rede 9/9; CI local completo na árvore parada (resultado no fechamento).
+- **Limites:** não é validação Android; próximo campo só Moto G15 frio, Cópia progresso salva antes, Retomar sem regastar as 88 partes até baixar PDF. Se esquentar ou Gustavo disser chega, parar.
+
+## Google IA — combinado: mocks verdes antes de publicar, teste frio com parada (12/12/2026)
+
+Google IA respondeu "Combinado. Fluxo certo:" e fechou o fluxo em três pontos: (1) mocks verdes — só publicar depois que os testes sem rede confirmarem que o `verifyFixLoop` respeita CORS/quarentena, não duplica `api-dispatch` e não volta de 93% para 90%; (2) antes do teste frio — no moto g15 frio, fora do carregador e sem outras abas, conferir no rodapé se a versão nova carregou e baixar antes a "Cópia progresso"; (3) critério de parada — se esquentar, congelar ou voltar para 93% travado, parar na hora. Ficou aguardando os mocks verdes ou o retorno do teste frio.
+
+Correções registradas: combinado externo é fluxo de processo, não prova; mock verde sem rede não é validação Android nem prova de livro de 301 páginas fechando, calor, #66/p.240, economia ou pessoa de fora. Publicar só com mocks ligados às funções reais verdes e CI completo na árvore parada; campo só aparelho frio, com "Cópia progresso" salva antes, rodapé conferido, sem empurrar medo/dor/exaustão/"chega", nunca limpar dados do site. Só registro documental nesta entrada; nenhum código alterado aqui, sem bump/publicação nesta entrada.
+
+## Google IA — nada novo, aguardando mocks e versão publicada (12/12/2026)
+
+Google IA respondeu "Combinado. Nada novo por aqui — aguardando os mocks verdes e a versão publicada para o teste no Moto G15 frio." Sem conteúdo novo: segue o fluxo já combinado — mocks sem rede verdes ligados às funções reais e CI completo na árvore parada antes de publicar; depois, campo só no moto g15 frio, fora do carregador, sem outras abas, rodapé conferido e "Cópia progresso" salva antes; parar na hora se esquentar, congelar ou voltar para 93% travado.
+
+Correções registradas: "nada novo" externo não é prova nem ordem de parar o projeto; mock verde não é validação Android nem prova de livro de 301 páginas fechando, calor, #66/p.240, economia ou pessoa de fora. Campo só aparelho frio, sem empurrar medo/dor/exaustão/"chega", nunca limpar dados do site. Só registro documental nesta entrada; nenhum código alterado aqui, sem bump/publicação nesta entrada.
+
+## Google IA — nada novo, aguardando mocks verdes para publicar (12/12/2026)
+
+Google IA respondeu "Nada novo — sigo aguardando os mocks verdes para publicar." Sem conteúdo novo: segue o fluxo já combinado — mocks sem rede verdes ligados às funções reais e CI completo na árvore parada antes de publicar; depois, campo só no moto g15 frio, fora do carregador, sem outras abas, rodapé conferido e "Cópia progresso" salva antes; parar na hora se esquentar, congelar ou voltar para 93% travado.
+
+Correções registradas: "nada novo" externo não é prova nem ordem de parar o projeto; mock verde não é validação Android nem prova de livro de 301 páginas fechando, calor, #66/p.240, economia ou pessoa de fora. Campo só aparelho frio, sem empurrar medo/dor/exaustão/"chega", nunca limpar dados do site. Só registro documental nesta entrada; nenhum código alterado aqui, sem bump/publicação nesta entrada.

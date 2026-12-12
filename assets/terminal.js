@@ -19,7 +19,7 @@ export const STR = {
     copyLog: 'copiar log', copied: 'log copiado (sem chave, sem texto do livro)',
     progress: (pct, d, t) => `${pct}% · partes ${d}/${t}`,
     progressNoParts: pct => `${pct}% · ainda sem partes (lendo o arquivo)`,
-    elapsed: s => `já foram ${s}`, spent: (a, b) => `gasto ≈ ${a} · falta ≈ ${b} tokens` },
+    elapsed: s => `já foram ${s}`, spent: (a, b) => `gasto ≈ ${a} · falta ≈ ${b}` },
   en: { translating: 'Translating…', waitingAi: (s, who='') => `waiting for ${who || 'your AI'} for ${s}s`, preparing: s => `preparing on this device for ${s}s — no AI call dispatched yet`,
     notStuck: 'Not stuck: finished parts are saved; stop/close resumes from here.',
     missionWait: 'Mission Mode: nothing on disk — download partials when you can.',
@@ -30,7 +30,7 @@ export const STR = {
     copyLog: 'copy log', copied: 'log copied (no key, no book text)',
     progress: (pct, d, t) => `${pct}% · parts ${d}/${t}`,
     progressNoParts: pct => `${pct}% · no parts yet (reading the file)`,
-    elapsed: s => `${s} elapsed`, spent: (a, b) => `spent ≈ ${a} · left ≈ ${b} tokens` },
+    elapsed: s => `${s} elapsed`, spent: (a, b) => `spent ≈ ${a} · left ≈ ${b}` },
 };
 
 // 1.1.195 (Google IA, caso p.240): log diagnóstico atrás de flag
