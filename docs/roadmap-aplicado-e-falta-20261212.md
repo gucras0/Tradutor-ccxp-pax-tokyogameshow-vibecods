@@ -302,4 +302,4 @@ lista, não a IA externa e não o CI.
 
 ## Guia Vibe Code 2026
 
-Autoria: Rubik's Cube Human Rights. Método do Gustavo: Google IA para a estrutura do projeto, Muse para a programação e IAs auxiliares — todas, uma de cada vez, até acabar as fichinhas — para dúvidas e implementação, até o projeto ficar pronto. Guia completo: [guia-usar-ias-google-muse-auxiliares.md](guia-usar-ias-google-muse-auxiliares.md).
+Autoria: Rubik's Cube Human Rights. Método do Gustavo: Google IA para a estrutura do projeto, Muse para a programação e IAs auxiliares — todas, uma de cada vez, até acabar as fichinhas — para dúvidas e implementação, até o projeto ficar pronto. Guia completo: [guia-usar-ias-google-muse-auxiliares.md](guia-usar-ias-google-muse-auxiliares.md). English version: [vibe-code-2026-guide-using-ais.md](vibe-code-2026-guide-using-ais.md).
