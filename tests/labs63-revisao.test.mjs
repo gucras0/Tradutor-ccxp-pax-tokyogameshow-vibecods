@@ -19,13 +19,15 @@ test('providers: região OCI fora da lista fixa e dígitos na região', () => {
   assert.equal(stripProviderHint('gateway:https://exemplo.com/v1|chave').provider, 'custom');
 });
 
-test('sw: extras do api.js fora do install, no pré-cache completo (v1 enxuta)', () => {
+test('sw: fecho estático do boot no install; extra dinâmico fora (1.1.221)', () => {
   const core = sw.slice(sw.indexOf('const CORE_ESSENTIAL'), sw.indexOf('const CORE ='));
   const modules = sw.slice(sw.indexOf('const MODULES'), sw.indexOf('const LANGUAGES'));
-  for (const m of ['zip', 'exportar', 'audiolivro', 'concordancia', 'srd', 'qualidade', 'interop']) {
-    assert.ok(!core.includes(`assets/${m}.js`), m + ' fora do install');
-    assert.ok(modules.includes(`'${m}'`), m + ' no completo');
-  }
+  // 1.1.221: zip/exportar/etc são import estático de api.js — fora
+  // do install, o boot offline quebrava. Só dinâmico fica fora.
+  for (const m of ['zip', 'exportar', 'audiolivro', 'concordancia', 'srd', 'qualidade'])
+    assert.ok(core.includes(`assets/${m}.js`), m + ' no fecho do boot');
+  assert.ok(!core.includes('assets/interop.js'), 'interop fora do install');
+  assert.ok(modules.includes(`'interop'`), 'interop no completo');
   assert.doesNotMatch(sw, /dicionario-/); // caminho inexistente da versão da IA
 });
 

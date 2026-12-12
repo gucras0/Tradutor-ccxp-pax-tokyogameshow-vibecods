@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.220';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.220';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.220';
-import { exportDocument } from './exportar.js?v=1.1.220';
-import { splitChapters } from './audiolivro.js?v=1.1.220';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.220';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.221';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.221';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.221';
+import { exportDocument } from './exportar.js?v=1.1.221';
+import { splitChapters } from './audiolivro.js?v=1.1.221';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.221';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.220';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.220';
-import { srdSearchLinks } from './srd.js?v=1.1.220';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.220';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.220';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.221';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.221';
+import { srdSearchLinks } from './srd.js?v=1.1.221';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.221';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.221';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2441,7 +2441,7 @@ function providerError(message, { status = 0, code = '', retryable = false, retr
   error.code = code;
   error.retryable = retryable;
   error.retryAfterMs = retryAfterMs; // pool usa pra cooldown sem chutar
-  error.quotaDaily = !!quotaDaily; // 1.1.220: quota diária pausa a chave na sessão
+  error.quotaDaily = !!quotaDaily; // 1.1.221: quota diária pausa a chave na sessão
   return error;
 }
 // Ticket #18: erro determinístico (400 pedido inválido, 401/403
@@ -2462,7 +2462,7 @@ function retryAfterMs(response) {
   const at = Date.parse(raw);
   return Number.isFinite(at) ? Math.min(300000, Math.max(0, at - Date.now())) : 0;
 }
-// 1.1.220 auditoria Google #78: Gemini manda RetryInfo/QuotaFailure
+// 1.1.221 auditoria Google #78: Gemini manda RetryInfo/QuotaFailure
 // no corpo (error.details), muitas vezes SEM header Retry-After.
 // retryDelay manda no cooldown; quota PerDay pausa a chave na sessão
 // (reset é meia-noite PT; insistir a cada 2s só queima o projeto).
@@ -2844,16 +2844,17 @@ async function translateWithProviderInner(options = {}) {
     }, { ...call, networkMessage: `${config.name} não respondeu do navegador (conexão ou bloqueio CORS). Seu trabalho está salvo; tente de novo ou troque de IA.` });
     if (streaming && response.ok && response.body?.getReader && isSseResponse(response)) {
       const r = await readSseStream(response, 'gemini', onToken, signal);
+      options.onUsage?.(r.usage); // 1.1.221: gasto de MAX_TOKENS/blocked também conta
       if (r.stop === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
       if (!r.text && r.blocked) throw providerError(`${config.name} bloqueou o trecho (${r.blocked}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
-      options.onUsage?.(r.usage); return r.text;
+      return r.text;
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) await fail(response, data.error?.message || `Gemini respondeu ${response.status}.`, data);
     const candidate = data.candidates?.[0];
+    options.onUsage?.(geminiUsage(data.usageMetadata)); // 1.1.221: idem sem streaming
     if (candidate?.finishReason === 'MAX_TOKENS') throw truncatedError(config.name, 'MAX_TOKENS');
     if (!candidate && data.promptFeedback?.blockReason) throw providerError(`${config.name} bloqueou o trecho (${data.promptFeedback.blockReason}). Nada foi traduzido nesta parte.`, { code: 'blocked' });
-    options.onUsage?.(geminiUsage(data.usageMetadata));
     return candidate?.content?.parts?.filter(part => !part.thought).map(part => part.text || '').join('') || '';
   }
   if (config.api === 'anthropic') {
@@ -3495,7 +3496,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.220');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.221');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4235,7 +4236,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.220');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.221');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4426,7 +4427,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.220');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.221');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

@@ -7,10 +7,10 @@
 // Sem promessa de pioneirismo: é integração honesta, texto por página
 // estruturado, trecho ilegível marcado, fallback local quando a nuvem
 // falha — e o caminho principal continua funcionando sem isto.
-import { loadPdfLib } from './cdn.js?v=1.1.220';
-import { bytesToBase64 } from './zip.js?v=1.1.220';
-import { assertEgressUrl } from './qualidade.js?v=1.1.220';
-import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.220';
+import { loadPdfLib } from './cdn.js?v=1.1.221';
+import { bytesToBase64 } from './zip.js?v=1.1.221';
+import { assertEgressUrl } from './qualidade.js?v=1.1.221';
+import { geminiThinkingConfig, geminiIsV3Plus, geminiUsage } from './providers.js?v=1.1.221';
 
 export const IA_LABS_MODES = ['off', 'document-ai', 'gemini'];
 // 1.1.124 página inteira: Gemini em blocos de 2 páginas (antes 10) —
@@ -132,12 +132,34 @@ export function parseGeminiOcrText(text = '', expected = 0, startPage = 1) {
 export function retryAfterMs(res, fallback = 1000) {
   const raw = res?.headers?.get?.('retry-after') || res?.headers?.get?.('Retry-After');
   const secs = Number(raw);
-  if (Number.isFinite(secs) && secs >= 0) return Math.min(60000, secs * 1000);
+  if (Number.isFinite(secs) && secs >= 0) return Math.min(300000, secs * 1000);
   const when = Date.parse(raw || '');
-  return Number.isFinite(when) ? Math.max(0, Math.min(60000, when - Date.now())) : fallback;
+  return Number.isFinite(when) ? Math.max(0, Math.min(300000, when - Date.now())) : fallback;
 }
-const httpError = (msg, res) => Object.assign(new Error(msg),
-  { status: res?.status || 0, retryAfterMs: retryAfterMs(res) });
+// 1.1.221 auditoria Google: OCR Gemini também lê error.details
+// (RetryInfo/QuotaFailure), igual à tradução — sem teto de 60s
+// encurtando o pedido do provedor, quota diária pausa a chave.
+function parseIaLabsGeminiDetails(data = {}) {
+  const details = data?.error?.details || data?.details || [];
+  let retryDelayMs = 0, quotaDaily = false;
+  for (const d of Array.isArray(details) ? details : []) {
+    const type = String(d?.['@type'] || '');
+    if (/RetryInfo/i.test(type) || d?.retryDelay != null) {
+      const m = String(d?.retryDelay || '').match(/^([0-9]+(?:\.[0-9]+)?)s$/);
+      if (m) retryDelayMs = Math.max(retryDelayMs, Math.round(Number(m[1]) * 1000));
+    }
+    if (/QuotaFailure/i.test(type) || Array.isArray(d?.violations))
+      for (const v of d?.violations || [])
+        if (/PerDay|per_day|daily/i.test(`${v?.quotaId || ''} ${v?.quotaMetric || ''}`)) quotaDaily = true;
+  }
+  return { retryDelayMs, quotaDaily };
+}
+const httpError = (msg, res, data = null) => {
+  const det = parseIaLabsGeminiDetails(data || {});
+  return Object.assign(new Error(msg), { status: res?.status || 0,
+    retryAfterMs: Math.max(retryAfterMs(res, 0), det.retryDelayMs) || 1000,
+    quotaDaily: det.quotaDaily });
+};
 
 const GEMINI_OCR_PROMPT = (startPage, count) =>
   `Transcreva TODO o texto deste PDF, página por página, sem traduzir, sem resumir, sem omitir e sem inventar. ` +
@@ -164,8 +186,8 @@ export async function geminiOcrChunk({ apiKey, model = IA_LABS_GEMINI_MODEL, chu
       { inlineData: { mimeType: 'application/pdf', data: bytesToBase64(chunkBytes) } }] }],
       generationConfig: { ...(geminiIsV3Plus(model) ? { mediaResolution: 'MEDIA_RESOLUTION_HIGH' } : { temperature: 0 }), thinkingConfig: geminiThinkingConfig(model) } }) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw httpError(`IA Labs Gemini respondeu ${res.status} no bloco da página ${startPage} (chave, cota ou modelo?). Nada inventado; confere sua chave ou desliga e usa o local.`, res);
-  const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+  if (!res.ok) throw httpError(`IA Labs Gemini respondeu ${res.status} no bloco da página ${startPage} (chave, cota ou modelo?). Nada inventado; confere sua chave ou desliga e usa o local.`, res, data);
+  const text = data.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('') || '';
   if (!text && data.promptFeedback?.blockReason)
     throw new Error(`IA Labs Gemini bloqueou o bloco da página ${startPage} (${data.promptFeedback.blockReason}). Nada foi lido desse bloco.`);
   const pages = parseGeminiOcrText(text, count, startPage);
@@ -213,6 +235,7 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
   // Adaptativo (Qwen): 429 reduz simultâneos e espera o provedor;
   // nunca martela. Começa no limite da pessoa (1–3).
   let lanesNow = plan.parallel, active = 0;
+  const deadKeys = new Set(); // 1.1.221: quota diária/auth não gira de novo na mesma chave
   const byRange = new Array(plan.ranges.length);
   const slotOf = new Map(plan.ranges.map((r, i) => [r, i]));
   let donePages = 0, sentAny = false;
@@ -236,23 +259,33 @@ export async function extractPdfIaLabs(input, { mode = 'off', config = '', gemin
       const keys = [...new Set([...(geminiKeys || []), geminiKey].filter(Boolean))];
       for (let attempt = 0; ; attempt++) {
         if (signal?.aborted) throw aborted();
+        const liveKeys = keys.filter(k => !deadKeys.has(k));
+        if (mode === 'gemini' && keys.length && !liveKeys.length)
+          throw Object.assign(new Error('IA Labs Gemini: todas as chaves atingiram a cota diária ou foram recusadas nesta sessão. Nada inventado; usa o local ou outra chave/projeto.'), { status: 429, quotaDaily: true });
+        const usedKey = liveKeys[(slotOf.get(range) + attempt) % Math.max(1, liveKeys.length)] || '';
         try {
           sentAny = true; actualCalls++;
           got = mode === 'document-ai'
             ? await documentAiChunk({ config, chunkBytes, startPage: range.start + 1, fetchImpl, signal, egressMeta: meta })
-            : await geminiOcrChunk({ apiKey: keys[(slotOf.get(range) + attempt) % Math.max(1, keys.length)] || '',
+            : await geminiOcrChunk({ apiKey: usedKey,
                 model: geminiModel, chunkBytes,
                 startPage: range.start + 1, count: range.pages, fetchImpl, signal, egressMeta: meta });
           break;
         } catch (e) {
           if (signal?.aborted || e?.code === 'aborted') throw aborted();
-          if (e?.status !== 429 || attempt >= maxRetries + Math.max(0, keys.length - 1)) throw e;
+          const keyDead = e?.quotaDaily || e?.status === 401 || e?.status === 403;
+          if (keyDead && usedKey) deadKeys.add(usedKey);
+          const remainingKeys = keys.filter(k => !deadKeys.has(k));
+          if (keyDead && mode === 'gemini' && keys.length && !remainingKeys.length) throw e;
+          if ((e?.status !== 429 && e?.status !== 503 && !(keyDead && remainingKeys.length))
+              || attempt >= maxRetries + Math.max(0, keys.length - 1)) throw e;
           retries++;
           // 1.1.148: 429 numa chave gira pra próxima chave da pessoa
           // antes de dormir; só dorme quando todas pediram pausa.
-          if (attempt + 1 < keys.length) continue;
+          if (keyDead || attempt + 1 < remainingKeys.length) continue;
           lanesNow = Math.max(1, lanesNow - 1);
-          await sleepImpl(Math.min(60000, Math.max(e.retryAfterMs || 0, 1000 * 2 ** attempt)));
+          await sleepImpl(Math.max(e.retryAfterMs || 0,
+            Math.min(60000, 1000 * 2 ** attempt) + Math.round(Math.random() * 400)));
         }
       }
       if (got.usage?.totalTokens) { actualTokens += got.usage.totalTokens; usageKnown = true; }

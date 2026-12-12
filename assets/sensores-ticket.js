@@ -61,7 +61,7 @@ function progressoSensor(p = {}) {
     'guardadoAntesPartes', 'guardadoAntesPaginas', 'apagadoPartes', 'partesMax',
     'apagadoPaginas', 'reparoPendentesGuardado', 'suspeitasGuardadas',
     'partesPendentes', 'pendentesExplicitas', 'invarianteSoma', 'invarianteOk']) {
-    if (p && p[k] !== undefined) out[k] = conta(p[k]);
+    if (p && p[k] !== undefined) out[k] = conta(p[k], k.startsWith('estimativa') ? 99999999 : 9999); // 1.1.221: estimativa em tokens não corta em 9999
   }
   return out;
 }
@@ -240,8 +240,10 @@ export function mergeSinaisContadores(sinais = {}, contadores = {}) {
   const out = { ...sinais };
   // tentativas: max (contador 0 não apaga log); erros HTTP:
   // contador positivo é autoridade (log duplica wait-limit), 0 não apaga.
-  if (Number.isFinite(Number(contadores.tentativasTotais)))
-    out.tentativasTotais = Math.max(out.tentativasTotais || 0, Math.round(Number(contadores.tentativasTotais)) || 0);
+  // 1.1.221: contador positivo manda; log casa vários padrões por
+  // tentativa e inflava. Contador 0 não apaga log (cauda truncada).
+  if (Number(contadores.tentativasTotais) > 0)
+    out.tentativasTotais = Math.round(Number(contadores.tentativasTotais));
   for (const k of ['erros429', 'erros5xx'])
     if (Number(contadores[k]) > 0) out[k] = Math.round(Number(contadores[k]));
   if ((out.erros429 || out.erros5xx) && (!out.ultimoSinal || out.ultimoSinal === 'nenhum' || out.ultimoSinal === 'long-task'))

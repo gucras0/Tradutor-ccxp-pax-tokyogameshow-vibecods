@@ -141,7 +141,7 @@ export function betterPartText(oldText='',newText=''){
   // Indicador existente, sem score inventado: marcador de página.
   // Novo que perde marcador quebra alinhamento página a página.
   const markers=t=>(String(t||'').match(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi)||[]).length;
-  if(oldLen>=400&&markers(oldText)>markers(newText))return oldText;
+  if(markers(oldText)>markers(newText))return oldText; // marcador perdido = paginas regredem no guard, mesmo parte curta
   return newText;
 }
 // P4: pending/suspect podem vir como 'parte 45', '86', objeto ou
@@ -175,7 +175,7 @@ export function filterOcrCandidates(candidates=[],parts=[]){
     page>=(part.start||1)&&page<=(part.end||part.start||1)));
 }
 export function resumePlan({totalPages=0,totalParts=0,saved=[],expectedPages=0,expectedParts=0}={}){
-  const info={parts:countParts(saved),pages:saved.reduce((n,t)=>n+(String(t||'').trim()?Math.max(1,(String(t).match(/<!-- página \d+ -->/g)||[]).length):0),0)}; const prontas=info.parts;
+  const info={parts:countParts(saved),pages:saved.reduce((n,t)=>n+(String(t||'').trim()?Math.max(1,(String(t).match(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi)||[]).length):0),0)}; const prontas=info.parts;
   const faltam=Math.max(0,(totalParts||saved.length)-prontas);
   const incomplete=!!((expectedParts&&totalParts&&expectedParts!==totalParts)||
     (expectedPages&&totalPages&&expectedPages!==totalPages));

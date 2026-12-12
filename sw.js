@@ -21,16 +21,21 @@ const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'j
 // documentos) NÃO baixam no install: carregam sob clique/uso e o
 // pré-cache completo (SHELL, botão offline) continua com tudo.
 const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
+  // 1.1.221: fecho dos imports estáticos do boot (basico+api) —
+  // sem eles o install leve quebrava offline antes do runtime.
   v('assets/basico.js'), v('assets/ocr-rota.js'), v('assets/providers.js'),
-  v('assets/terminal.js'), v('assets/api.js'), v('assets/layout.js'),
-  v('assets/cdn.js'),
+  v('assets/terminal.js'), v('assets/sensores-ticket.js'), v('assets/api.js'),
+  v('assets/layout.js'), v('assets/cdn.js'), v('assets/zip.js'),
+  v('assets/exportar.js'), v('assets/audiolivro.js'), v('assets/concordancia.js'),
+  v('assets/diagrama.js'), v('assets/srd.js'), v('assets/qualidade.js'),
+  v('assets/token-base.js'),
   'assets/icon-192.svg', 'assets/icon-512.svg'];
 const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
 // das 37 línguas, cenas e motores de CDN versionados. Vídeo e música
 // ficam de fora — pesados e de rede, dito na tela.
 const SHELL = [...CORE, 'docs/termos-e-privacidade.md', 'docs/termos-e-privacidade.en.md',
-  'docs/suporte-sla.md', 'docs/suporte-sla.en.md', 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'licenca.html', 'conformidade-agpl.html', 'contrato-ticket.html', v('assets/app.css'),
+  'docs/suporte-sla.md', 'docs/suporte-sla.en.md', 'funcionalidades.html', 'formulario-falante.html', 'validar.html', 'agpl.html', 'licenca.html', 'conformidade-agpl.html', 'contrato-ticket.html', v('assets/app.css'),
   ...MODULES.map(name => v(`assets/${name}.js`)),
   ...LANGUAGES.map(code => v(`assets/i18n/${code}.json`)),
   v('assets/data/iso639-3-mundo.tsv'), 'assets/icon-maskable-512.svg', v('assets/logo-rubiks-cube-human-rights.svg'),
