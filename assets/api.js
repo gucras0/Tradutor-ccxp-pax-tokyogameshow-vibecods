@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.214';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.214';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.214';
-import { exportDocument } from './exportar.js?v=1.1.214';
-import { splitChapters } from './audiolivro.js?v=1.1.214';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.214';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.215';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.215';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.215';
+import { exportDocument } from './exportar.js?v=1.1.215';
+import { splitChapters } from './audiolivro.js?v=1.1.215';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.215';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.214';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.214';
-import { srdSearchLinks } from './srd.js?v=1.1.214';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.214';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.214';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.215';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.215';
+import { srdSearchLinks } from './srd.js?v=1.1.215';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.215';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.215';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -816,6 +816,29 @@ export function buildPrompt(part, glossary = [], options = {}) {
   // Dinâmico só depois da âncora: língua, extras, glossário do
   // trecho, sombra e trecho — nessa ordem, sempre.
   return `${PROMPT_ANCHOR}\n\nTraduza de ${cleanPromptField(options.sourceLanguage) || 'detectar automaticamente'} para ${cleanPromptField(targetLanguage) || 'português brasileiro'}.${extra}${ocr}\n\nGlossário deste trecho:\n${glossaryText}${shadowText}\n\nTrecho:\n${fenceSource(maskLatex(source).text)}`;
+}
+
+// Composição do prompt medida localmente em chars (ChatGPT tokens,
+// stale p/ esta versão): sem countTokens, sem chamada extra, sem
+// enviar livro. Razão palavra/token sem medição não entra; corte
+// só com baseline de qualidade (tokenBaselineVerdict).
+export function promptComposition(prompt = '') {
+  const t = String(prompt || '');
+  const seg = (from, to) => { const a = t.indexOf(from); if (a < 0) return 0;
+    const b = to ? t.indexOf(to, a + from.length) : -1;
+    return (b < 0 ? t.length : b) - a; };
+  const instrucao = seg('', '\n\nGlossário deste trecho:') || t.length;
+  const glossario = seg('\n\nGlossário deste trecho:', '\n\nContexto anterior') ||
+    seg('\n\nGlossário deste trecho:', '\n\nTrecho:');
+  const contexto = seg('\n\nContexto anterior', '\n\nTrecho:');
+  const trecho = seg('\n\nTrecho:');
+  const marcadores = (t.match(/<!--[^>]*-->/g) || []).join('').length;
+  const total = t.length;
+  const pct = n => total ? Math.round(n / total * 1000) / 10 : 0;
+  return { totalChars: total, instrucaoChars: instrucao, glossarioChars: glossario,
+    contextoChars: contexto, trechoChars: trecho, marcadoresChars: marcadores,
+    instrucaoPct: pct(instrucao), glossarioPct: pct(glossario),
+    contextoPct: pct(contexto), trechoPct: pct(trecho) };
 }
 
 // Fuzzy de glossário: termo obrigatório quase certo (acento, 1-2
@@ -3427,7 +3450,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.214');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.215');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3454,7 +3477,25 @@ export async function automateTranslation(project, options = {}) {
   // metade no 429 — workers extras esperam no portão em vez de
   // disparar 4/16 chamadas de uma vez numa chave gratuita.
   let adaptiveLimit = Math.max(1, Math.min(concurrency, plan.aimdStart || 2));
-  let activeParts = 0, rateLimitUntil = 0; const gateWaiters = []; // #18 pausa global pós-429
+  let activeParts = 0, rateLimitUntil = 0, lastLotadaStatus = 0, virtualOffset = 0;
+  const nowMs = () => Date.now() + virtualOffset; // sleep injetado avança relógio virtual, espera real não encurta
+  const gateWaiters = []; // #18 pausa global pós-429
+  const emitWaitLimit = (waitMs, attempt, status, statusCode = lastLotadaStatus) =>
+    options.onProgress?.({ phase: 'esperando-limite', waitMs, attempt, statusCode, status });
+  const waitVisible = async (until, attempt, makeStatus) => {
+    const start = nowMs(); let slept = 0;
+    while (!fatalFailure) {
+      const left = until - start - Math.max(nowMs() - start, slept);
+      if (left <= 0) return;
+      if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+      emitWaitLimit(left, attempt, makeStatus(left));
+      const chunk = Math.min(1000, Math.max(50, left)); slept += chunk;
+      const real0 = Date.now();
+      await abortableSleep(chunk, options.signal, options.sleepImpl || sleepDefault);
+      const realElapsed = Date.now() - real0;
+      if (realElapsed < chunk) virtualOffset += chunk - realElapsed;
+    }
+  };
   // Teto real do despacho = soma dos tetos AIMD das chaves vivas:
   // chave morta/lotada não empresta paralelismo pra chave que sobrou.
   const keyCapacity = () => keyPool.length
@@ -3463,21 +3504,19 @@ export async function automateTranslation(project, options = {}) {
   const effectiveLimit = () => Math.max(1, Math.min(Math.floor(adaptiveLimit), keyCapacity() || 1));
   const gateWake = () => { while (gateWaiters.length && activeParts < effectiveLimit()) gateWaiters.shift()(); };
   const gateAcquire = async () => {
-    while (Date.now() < rateLimitUntil && !fatalFailure) { // #18: 429 numa chave única pausa despacho novo, não martela
-      if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
-      await new Promise(r => setTimeout(r, Math.min(1000, Math.max(50, rateLimitUntil - Date.now()))));
-    }
-    // Todas as chaves vivas em cooldown (429/503): espera o cooldown
-    // em vez de despachar na lotada e queimar tentativa em cascata.
-    for (let guard = 0; !fatalFailure && keyPool.length && keyStats.some(st => !st.disabled)
-        && keyStats.every(st => st.disabled || st.cooldownUntil > Date.now()); guard++) {
-      if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
-      const until = Math.min(...keyStats.filter(st => !st.disabled).map(st => st.cooldownUntil));
-      const left = Math.max(0, until - Date.now() - guard * 1000); // relógio fake de teste não prende o portão
-      if (left <= 0) break;
-      options.onProgress?.({ phase: 'esperando-limite', waitMs: left, attempt: 0,
-        status: `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado` });
-      await abortableSleep(Math.min(1000, Math.max(50, left)), options.signal, options.sleepImpl || sleepDefault);
+    // #74: espera única e visível até a primeira chave viva liberar.
+    // Retry-After/cooldown nunca são encurtados; sleep injetado em
+    // teste conta como tempo virtual sem cortar a espera real.
+    for (;;) {
+      if (fatalFailure) break;
+      const now = nowMs();
+      const live = keyStats.filter(st => !st.disabled);
+      const allCooling = keyPool.length && live.length && live.every(st => st.cooldownUntil > now);
+      const until = Math.max(rateLimitUntil,
+        allCooling ? Math.min(...live.map(st => st.cooldownUntil)) : 0);
+      if (until <= now) break;
+      await waitVisible(until, 0, left =>
+        `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
     }
     while (activeParts >= effectiveLimit()) {
       if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
@@ -3522,6 +3561,17 @@ export async function automateTranslation(project, options = {}) {
         const critical0 = hardPart(part.source);
         lease = checkoutKey(critical0, scheduler.weights.get(index) || 0);
         if (keyPool.length && !lease) throw providerError('Todas as chaves falharam (chave recusada ou empresa fora do navegador). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.', { code: 'auth', status: 401 });
+        // #74: pickKeyIndex pode cair em chave em cooldown quando as
+        // elegíveis saturam; espera visível em vez de martelar lotada.
+        while (lease && keyStats[lease.idx].cooldownUntil > nowMs() && !fatalFailure) {
+          keyStats[lease.idx].inflight--;
+          const future = keyStats.filter(st => !st.disabled && st.cooldownUntil > nowMs())
+            .map(st => st.cooldownUntil);
+          await waitVisible(future.length ? Math.min(...future) : nowMs() + 250, 0, left =>
+            `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
+          lease = checkoutKey(critical0, scheduler.weights.get(index) || 0);
+          if (keyPool.length && !lease) throw providerError('Todas as chaves falharam (chave recusada ou empresa fora do navegador). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.', { code: 'auth', status: 401 });
+        }
         options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo',
           start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
           provider: lease?.entry?.provider || options.provider || '',
@@ -3543,7 +3593,7 @@ export async function automateTranslation(project, options = {}) {
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
                   if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; }); // #20/#21 CORS: provedor fora nesta sessão, Retomar retesta
-                  keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500);
+                  if (f.status) lastLotadaStatus = f.status; keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.min(300000, Math.max(30000, f.retryAfterMs || 0)) + Math.random() * 1500);
                   if (f.code === 'server' || f.status >= 500) keyPool.forEach((e, j) => { if (j !== i && e.provider === keyPool[i]?.provider && (e.model || '') === (keyPool[i]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, f.retryAfterMs || 0))); }); gateWake(); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
               start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
               targetLanguage: options.targetLanguage || '',
@@ -3601,6 +3651,9 @@ export async function automateTranslation(project, options = {}) {
                 else keyStats[reserve.idx].inflight--; }
             } else translation = await p;
           } else translation = await p; }
+        // Generation/attempt mínimo (supercomputador, só o provado):
+        // resposta tardia depois do Parar não vira DONE.
+        if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
         translation = unmaskLatex(translation, part.source);
         if (!translation.trim()) throw new Error(`A IA devolveu tradução vazia na parte ${index + 1}.`);
         const saved = setTranslation(project, index, translation);
@@ -3621,13 +3674,13 @@ export async function automateTranslation(project, options = {}) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
           gateRelease(false); }
-        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } st.cooldownUntil = Date.now() + Math.min(300000, Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0));
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada && error?.status) lastLotadaStatus = error.status; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } st.cooldownUntil = Date.now() + Math.min(300000, Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0));
           // 503 high demand é do modelo/empresa, não só da chave: irmãs
           // do mesmo provedor+modelo esfriam junto (curto), outra empresa assume.
           if (error?.code === 'server' || error?.status >= 500) keyPool.forEach((e, j) => { if (j !== failIdx && e.provider === keyPool[failIdx]?.provider && (e.model || '') === (keyPool[failIdx]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, error?.retryAfterMs || 0))); }); }
         if (options.signal?.aborted || error?.code === 'aborted') failure = failure || error;
         else { failures.push({ part: index + 1, error });
-          if (isFatalProviderError(error) && !fatalFailure) fatalFailure = error; } // #18
+          if (isFatalProviderError(error) && !fatalFailure && !keyStats.some(st => !st.disabled)) fatalFailure = error; } // #18/#74: fatal de uma chave não para se outra vive
       }
     }
   };
@@ -3637,28 +3690,43 @@ export async function automateTranslation(project, options = {}) {
   // contagem visível e retoma sozinha, até 2 ondas extras
   // (20s, 45s). Pronto não regasta; Parar cancela a espera.
   const transient = e => e?.code === 'rate-limit' || e?.code === 'server' || e?.status === 429 || e?.status >= 500 || /high demand/i.test(e?.message || '');
+  const finalFailures = []; let waitedWaveMs = 0;
+  const waveBudgetMs = options.highDemandBudgetMs ?? 600000; // teto visível: 10 min de ondas
   for (let wave = 0; ; wave++) {
     await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
-    if (failure || fatalFailure || !failures.length || wave >= 2 || options.signal?.aborted) break;
-    // Ticket #63: CORS/auth de UMA empresa não para o livro se outra
-    // segue viva — a empresa morta já foi desabilitada, a parte volta
-    // pra onda e a viva assume. Antes a onda exigia TODAS transient
-    // (429/503) e CORS matava a retomada com Gemini viva.
+    if (failure || fatalFailure || !failures.length || options.signal?.aborted) break;
     const liveKey = !keyPool.length || keyStats.some(st => !st.disabled);
     const retryable = f => transient(f.error) || f.error?.code === 'network' || f.error?.code === 'auth' || f.error?.code === 'timeout';
-    if (!liveKey || !failures.every(retryable)) break;
-    const waitMs = failures.some(f => transient(f.error)) ? (options.highDemandWaitMs ?? (wave === 0 ? 20000 : 45000)) : 0;
+    const retry = failures.filter(retryable);
+    finalFailures.push(...failures.filter(f => !retryable(f)));
+    failures = retry;
+    if (!liveKey || !failures.length) break;
+    const backoff = options.highDemandWaitMs ?? [20000, 45000, 90000, 180000, 300000][Math.min(wave, 4)];
+    const retryAfter = Math.max(0, ...failures.map(f => Math.min(300000, f.error?.retryAfterMs || 0)));
+    const live = keyStats.filter(st => !st.disabled);
+    const cooldownLeft = live.length ? Math.max(0, Math.min(...live.map(st => st.cooldownUntil)) - nowMs()) : 0;
+    const waitMs = failures.some(f => transient(f.error))
+      ? Math.min(300000, Math.max(backoff, retryAfter, cooldownLeft, rateLimitUntil - nowMs())) : 0;
+    if (!waitMs && wave >= 2) break; // rede/auth sem lotada: teto 3 tentativas, sem loop
+    if (waitedWaveMs + waitMs > waveBudgetMs) break; // teto de espera, erro honesto abaixo
+    waitedWaveMs += waitMs;
     const retryParts = failures.map(f => f.part);
+    const statusCode = failures.find(f => f.error?.status)?.error.status || lastLotadaStatus;
     for (let left = waitMs; left > 0; left -= 1000) {
       if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
-      options.onProgress?.({ phase: 'esperando-limite', waitMs: left, attempt: wave + 1,
-        status: `uma empresa falhou/lotou; outra assume — retomando sozinho em ${Math.ceil(left/1000)}s as parte(s) ${retryParts.join(', ')} — o pronto está guardado, não precisa tocar em nada` });
-      await abortableSleep(Math.min(1000, left), options.signal, options.sleepImpl || sleepDefault);
+      emitWaitLimit(left, wave + 1,
+        `uma empresa falhou/lotou; outra assume — retomando sozinho em ${Math.ceil(left/1000)}s as parte(s) ${retryParts.join(', ')} — o pronto está guardado, não precisa tocar em nada`,
+        statusCode);
+      const chunk = Math.min(1000, left), real0 = Date.now();
+      await abortableSleep(chunk, options.signal, options.sleepImpl || sleepDefault);
+      const realElapsed = Date.now() - real0;
+      if (realElapsed < chunk) virtualOffset += chunk - realElapsed;
     }
     pending = failures.map(f => f.part - 1); failures = []; cursor = 0;
-    keyStats.forEach(st => { st.cooldownUntil = 0; }); rateLimitUntil = 0;
-    adaptiveLimit = Math.max(1, Math.min(concurrency, adaptiveLimit, keyCapacity() || 1)); // onda não reabre rajada: mantém o limite já cortado pelo 429/503
+    // #74: cooldown/Retry-After NÃO zeram; portão espera o restante.
+    adaptiveLimit = Math.max(1, Math.min(concurrency, adaptiveLimit, keyCapacity() || 1));
   }
+  failures = [...finalFailures, ...failures];
   if (failure) throw failure;
   if (failures.length) {
     const first = failures[0];
@@ -4116,7 +4184,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.214');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.215');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4307,7 +4375,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.214');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.215');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

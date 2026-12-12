@@ -59,14 +59,15 @@ function progressoSensor(p = {}) {
     'estimativaMin', 'estimativaMax', 'qaProblemas', 'reparoPendentes',
     'partesGuardadas', 'paginasGuardadas', 'partesSessao', 'paginasSessao',
     'guardadoAntesPartes', 'guardadoAntesPaginas', 'apagadoPartes', 'partesMax',
-    'apagadoPaginas', 'reparoPendentesGuardado', 'suspeitasGuardadas']) {
+    'apagadoPaginas', 'reparoPendentesGuardado', 'suspeitasGuardadas',
+    'partesPendentes', 'pendentesExplicitas', 'invarianteSoma', 'invarianteOk']) {
     if (p && p[k] !== undefined) out[k] = conta(p[k]);
   }
   return out;
 }
 function sinaisSensor(s = {}) {
   const out = {};
-  for (const k of ['autoPausas', 'ocrTimeouts', 'longTasks', 'erros429', 'erros5xx',
+  for (const k of ['autoPausas', 'ocrTimeouts', 'longTasks', 'erros429', 'erros5xx', 'tentativasTotais',
     'errosCORS', 'errosAuth', 'quotaExcedida']) {
     if (s && s[k] !== undefined) out[k] = conta(s[k]);
   }
@@ -135,7 +136,7 @@ export async function coletarSensores({
     progresso: progressoSensor(progresso),
     contexto: {
       etapa: umDe(contexto?.etapa, ['preparo','ocr','traducao','reparo','pdf','sala','desconhecida'], 'desconhecida'),
-      provedor: umDe(contexto?.provedor, ['gemini','openrouter','sambanova','nvidia','claude','openai','deepseek','groq','local','outro','desconhecido'], 'desconhecido'),
+      provedor: umDe(contexto?.provedor, ['gemini','openrouter','sambanova','nvidia','claude','chatgpt','openai','deepseek','groq','cerebras','mistral','qwen','xai','together','github','huggingface','cloudflare','watson','azure','bedrock','vertex','oracle','kimi','local','outro','desconhecido'], 'desconhecido'),
       modelo: /^[a-z0-9][a-z0-9._/-]{1,60}$/.test(String(contexto?.modelo||'').toLowerCase())
         && !/^(aiza|nvapi|sk-|gsk_|xai-|hf_)/.test(String(contexto.modelo).toLowerCase())
         ? String(contexto.modelo).toLowerCase() : 'desconhecido',
@@ -212,8 +213,14 @@ export function sinaisDoLog(log = '') {
   const sinais = {
     autoPausas: n(/auto-pausa|pausou.*descansar|aparelho.*descansar/gi),
     ocrTimeouts: n(/ocr-timeout|ocr timeout/gi),
-    longTasks: n(/longtask|long-task|tarefa longa/gi),
+    // Log renderizado diz "tarefas longas >50ms: 520" — a contagem
+    // é o número da linha, não quantas linhas existem (#74).
+    longTasks: Math.max(0, ...[...t.matchAll(/tarefas longas[^:\n]*:\s*(\d+)|long ?tasks?[^:\n]*:\s*(\d+)/gi)]
+      .map(m => Number(m[1] || m[2]) || 0), n(/longtask|long-task/gi)),
     erros429: n(/\b429\b/g), erros5xx: n(/\b5\d\d\b/g),
+    // Sensor vivo (Perplexity): tentativa total >0 prova que o
+    // contador está ligado ao caminho real, mesmo com 429 zerado.
+    tentativasTotais: n(/despachada pra|dispatched to|⇢ (?:despacho|dispatch|fetch)/gi),
     errosCORS: n(/cors|failed to fetch/gi), errosAuth: n(/\b401\b|\b403\b/g),
     quotaExcedida: n(/quotaexceeded|quota excedida|armazenamento.*esgotado/gi),
   };
@@ -284,7 +291,16 @@ export function montarPainelTicket({ doc, categorias = TICKET_CATEGORIAS,
 // nesta sessão aparece como apagado, não como Retomar falhando.
 export function progressoTicketGuardado({guardadas={},info={},sessaoParts=0,sessaoPages=0,
   antes={},apagado={},voo=0,suspeitas=0,suspeitasGuardadas=0,qa=0,reparo=0,reparoGuardado=0,total=0,totalPages=0}={}){
+  // Invariante (Perplexity, conferida no código): total =
+  // guardadas + em voo + pendentes + pendentes explícitas
+  // (reparo/suspeita guardados). Soma fora = aviso no ticket.
+  const explicitas = Math.max(0, Math.min(total - (guardadas.parts||0) - voo,
+    (reparoGuardado||0) + (suspeitasGuardadas||0)));
+  const pendentes = Math.max(0, total - (guardadas.parts||0) - voo - explicitas);
+  const soma = (guardadas.parts||0) + voo + pendentes + explicitas;
   return {paginas:totalPages||0,paginasGuardadas:guardadas.pages||0,partesGuardadas:guardadas.parts||0,
+    partesPendentes:pendentes,pendentesExplicitas:explicitas,
+    invarianteSoma:soma,invarianteOk:total>0&&soma===total&&(guardadas.parts||0)+voo<=total?1:0,
     partesProntas:info.parts||0,partesTotal:total,partesSessao:sessaoParts,paginasSessao:sessaoPages,
     partesMax:Math.max(info.parts||0,sessaoParts||0,guardadas.parts||0,antes.parts||0),
     guardadoAntesPartes:antes.parts||0,guardadoAntesPaginas:antes.pages||0,

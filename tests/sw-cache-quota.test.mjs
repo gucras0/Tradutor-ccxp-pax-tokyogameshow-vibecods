@@ -23,7 +23,7 @@ assert.equal(basicUiLanguage({search:'?lang=ja',stored:null,languages:['en-US']}
 {
  const handlers={};let skipped=0,claimed=0;
  const cache={match:async()=>null,put:async()=>{throw new Error('QuotaExceededError')}};
- const self={location:{href:'https://x/sw.js?v=1.1.214',origin:'https://x'},
+ const self={location:{href:'https://x/sw.js?v=1.1.215',origin:'https://x'},
   addEventListener:(t,f)=>handlers[t]=f,skipWaiting:async()=>skipped++,
   clients:{claim:async()=>claimed++}};
  const ctx=vm.createContext({self,caches:{open:async()=>cache,keys:async()=>['tradutor-livros-rpg-1.1.214','tradutor-livros-rpg-1.1.205','outro-app'],delete:async()=>true,match:async()=>null},

@@ -24,5 +24,5 @@ assert.equal(plan.faltam,0); assert.equal(plan.prontas,88);
 plan=m.resumePlan({totalPages:301,totalParts:88,saved:partial,expectedPages:301,expectedParts:90});
 assert.equal(plan.incomplete,true); assert.ok(plan.message.includes('14'));
 assert.ok(basico.includes('filterOcrCandidates(rawOcrCandidates'),'fiação OCR');
-assert.ok(basico.includes('mergePartsMonotonic(existingParts'),'fiação persist');
+assert.ok(basico.includes('partsForCheckpoint(existingParts'),'fiação persist');
 console.log('frente1 tickets 1.1.200 ok');

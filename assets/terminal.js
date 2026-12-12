@@ -96,7 +96,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'repair': return `${t} ↻ ${en ? 'repairing only' : 'corrigindo só'} ${part}${d.issues != null ? ` (${d.issues})` : ''}`;
     case 'audit': return `${t} 🔍 ${en ? 'auditing glossary/markers (local first, no key spent)' : 'conferindo glossário/marcadores (local primeiro, sem gastar chave)'}`;
     case 'checkpoint': return `${t} 💾 ${en ? 'checkpoint saved' : 'checkpoint guardado'}: ${d.parts} ${en ? 'part(s) ready' : 'parte(s) pronta(s)'}`;
-    case 'wait-limit': return `${t} ⏳ ${en ? 'AI asked to pause' : 'IA pediu pausa'} ~${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'})`;
+    case 'wait-limit': return `${t} ⏳ ${en ? 'AI asked to pause' : 'IA pediu pausa'}${d.statusCode ? ' HTTP ' + d.statusCode : ''} ~${Math.ceil((d.waitMs || 0) / 1000)}s (${en ? 'try' : 'tentativa'} ${d.attempt ?? '?'})`;
     case 'waiting': return `${t} ⏳ ${en ? 'waiting for' : 'esperando'} ${who || (en ? 'AI' : 'a IA')}${key ? ' · ' + key : ''}${part ? ' · ' + part : ''} ${d.seconds}s · ${en ? 'bar holds at real work done' : 'barra parada no trabalho real'}`;
     case 'preparing': return `${t} ⏳ ${en ? 'preparing on this device' : 'preparando neste aparelho'} ${d.seconds}s — ${en ? 'no AI call dispatched yet (extracting/pre-study)' : 'nenhuma chamada de IA despachada ainda (extração/pré-estudo)'}${d.what ? ' · ' + sanitizeLogText(String(d.what)).slice(0, 120) : ''}${d.heapMB != null ? ` · heapMB=${Math.round(d.heapMB)}` : ''}${d.vis ? ' · vis=' + cleanName(d.vis) : ''}`;
     case 'job': return `${t} ▶ ${String(d.label || '').slice(0, 60)}`;
@@ -179,7 +179,7 @@ export function createUnifiedLog({ cap = UNIFIED_LOG_CAP, seed = [],
   const push = (kind, data = {}, ts) => {
     const e = sanitizeLogEntry(kind, data, ts ?? now());
     const last = entries[entries.length - 1];
-    if ((e.kind === 'waiting' || e.kind === 'preparing') && last?.kind === e.kind) entries.pop();
+    if ((e.kind === 'waiting' || e.kind === 'preparing' || e.kind === 'wait-limit') && last?.kind === e.kind) entries.pop(); // #74 contagem 1x/s não expulsa api-error do buffer
     // 1.1.194 (log de campo 301p): etapa+progresso repetidos só
     // mudando o número coalescem no par mais novo — o buffer de 300
     // não expulsa o começo da rodada. Etapa nova de verdade fica.
@@ -602,7 +602,7 @@ export function stageOf(stage = '', detail = '') {
   if (/conferindo|corrigindo|audit|repair|qa/.test(x)) return 'qa';
   if (/colocando|diagramando|montando|assembl|empacotando|desenhando/.test(x)) return 'montando';
   if (/extraindo|ocr|detectando|lendo os balões|extract/.test(x)) return 'extraindo';
-  if (/traduzindo|translating|traduzir texto|traduzir legendas|traduzir balões/.test(x)) return 'traduzindo';
+  if (/traduzindo|translating|traduzir texto|traduzir legendas|traduzir balões|lotada|esperando-limite|retomando sozinho/.test(x)) return 'traduzindo'; // #74 lotada é tradução esperando, não extraindo
   return 'extraindo'; // 1.1.56: preparo/espera sem despacho não é 'traduzindo'
 }
 // --- DOM: caixa de log hacker ------------------------------------

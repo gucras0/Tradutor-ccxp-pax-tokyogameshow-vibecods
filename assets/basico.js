@@ -1,8 +1,8 @@
-import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF, providerFastProfile, MODEL_OPTIONS, FREE_KEY_LINKS, keyProbeCandidates } from './providers.js?v=1.1.214';
-import { createLastBreath, lastBreathText, createWakeLockGuard, breathStageInfo, logDiagEnabled, honestOcrEta, diagBlock } from './terminal.js?v=1.1.214';
-import { coletarSensores, sensoresHumano, sinaisDoLog, TICKET_CATEGORIAS, montarPainelTicket, progressoTicketGuardado, estadoTicketGuardado } from './sensores-ticket.js?v=1.1.214';
-import { automaticOcrRoute, ocrRouteReason, runAutoOcrRoute, wrapOcrCacheWithStats, ocrSummaryStats, mergePartsMonotonic, progressGuardDecision, filterOcrCandidates, resumePlan, resumeStateDecision, eraseSavedDecision, collectCheckpointMeta as collectCheckpointMetaRaw, checkpointMetaFor, normalizePartList, betterPartText, mergeCheckpointRecords, estimateGuardDecision, usageUnknownDecision, hashJobKey, timeHistoryDecision, estimateTimeWithHistory, cleanMetaSidecar, restoreCopyDecision } from './ocr-rota.js?v=1.1.214';
-const LEDGER_OPTIN_KEY='tradutor-ledger-optin';let ledgerP=null;const registrarLedger=(s,ev)=>{ledgerP??=import('./ledger-local.js?v=1.1.214').catch(()=>null);ledgerP.then(m=>m?.registrarLedger(s,ev));};
+import { AI_PROVIDERS, detectProvider, stripProviderHint, localEndpoint, priceFor, formatMoney, PRICE_TABLE_AS_OF, providerFastProfile, MODEL_OPTIONS, FREE_KEY_LINKS, keyProbeCandidates } from './providers.js?v=1.1.215';
+import { createLastBreath, lastBreathText, createWakeLockGuard, breathStageInfo, logDiagEnabled, honestOcrEta, diagBlock } from './terminal.js?v=1.1.215';
+import { coletarSensores, sensoresHumano, sinaisDoLog, TICKET_CATEGORIAS, montarPainelTicket, progressoTicketGuardado, estadoTicketGuardado } from './sensores-ticket.js?v=1.1.215';
+import { automaticOcrRoute, ocrRouteReason, runAutoOcrRoute, wrapOcrCacheWithStats, ocrSummaryStats, mergePartsMonotonic, progressGuardDecision, filterOcrCandidates, resumePlan, resumeStateDecision, eraseSavedDecision, collectCheckpointMeta as collectCheckpointMetaRaw, checkpointMetaFor, normalizePartList, betterPartText, mergeCheckpointRecords, estimateGuardDecision, usageUnknownDecision, hashJobKey, timeHistoryDecision, estimateTimeWithHistory, cleanMetaSidecar, restoreCopyDecision } from './ocr-rota.js?v=1.1.215';
+const LEDGER_OPTIN_KEY='tradutor-ledger-optin';let ledgerP=null;const registrarLedger=(s,ev)=>{ledgerP??=import('./ledger-local.js?v=1.1.215').catch(()=>null);ledgerP.then(m=>m?.registrarLedger(s,ev));};
 export function nucleoV2Ligado(search = '', storage = null) {
   try { if (new URLSearchParams(search).get('nucleo') === '1') return true; } catch {}
   try { return storage?.getItem?.('tr_nucleo_v2') === '1'; } catch { return false; }
@@ -13,13 +13,13 @@ export const TOKEN_BASE = (() => { try { const q = new URLSearchParams(location.
   return localStorage.getItem('tradutor-token-base-v1') === '1'; } catch { return false; } })();
 let modeloLocalP = null;
 const carregarModeloLocal = () => modeloLocalP ??=
-  import('./modelo-local.js?v=1.1.214').catch(e => { modeloLocalP = null; throw e; });
+  import('./modelo-local.js?v=1.1.215').catch(e => { modeloLocalP = null; throw e; });
 const prepararTradutorLocal = async opts =>
   (await carregarModeloLocal()).prepararTradutorLocal(opts);
 export { ocrSummaryStats };
 export { breathStageInfo };
 export { automaticOcrRoute, ocrRouteReason };
-export const APP_VERSION = '1.1.214';
+export const APP_VERSION = '1.1.215';
 // 1.1.60 (veredito da IA convidada): formato só nasce no clique de
 export function stampedPdfName(name, version = APP_VERSION, date = new Date()) {
   const pad = n => String(n).padStart(2, '0');
@@ -37,20 +37,27 @@ export const yieldToUi = () => new Promise(r => setTimeout(r, 0));
 export function createTrailingSaver(save,{intervalMs=2000,
   now=()=>Date.now(),schedule=(fn,ms)=>setTimeout(fn,ms),
   cancel=id=>clearTimeout(id),onError=null}={}){
-  let last = -Infinity, timer = null, chain = Promise.resolve(), trailing = null;
-  // 1.1.190: request() rejeita na falha; parte só confirma após gravar.
-  const run=()=>{last=now();const result=chain.then(()=>save());
-    chain=result.catch(()=>{});
-    result.catch(e=>{try{onError?.(e);}catch{}});return result;};
+  let last = -Infinity, timer = null, running = null, dirty = null;
+  // #74: gravação lenta do livro inteiro não enfileira N checkpoints.
+  // No máximo a atual + uma trailing, que lê o estado mais novo.
+  const run=()=>{ last=now();
+    const result=(async()=>save())();
+    running=result;
+    result.catch(e=>{try{onError?.(e);}catch{}});
+    result.finally(()=>{ if(running===result)running=null;
+      if(dirty){const d=dirty;dirty=null;run().then(d.res,d.rej);} }).catch(()=>{});
+    return result; };
+  const queueDirty=()=>{ if(!dirty){let res,rej;const promise=new Promise((a,b)=>{res=a;rej=b;});
+      promise.catch(()=>{}); dirty={promise,res,rej}; } return dirty.promise; };
   return {
     request(force=false){
+      if (running) return queueDirty(); // estado novo grava logo após a atual
       if (force) { if (timer != null) { cancel(timer); timer = null; } return run(); }
       const wait = intervalMs - (now() - last);
       if (wait <= 0) return run();
-      if (timer==null) trailing=new Promise((res,rej)=>{
-        timer=schedule(()=>{timer=null;run().then(res,rej);},wait);});
-      trailing.catch(()=>{});
-      return trailing;
+      if (timer==null) timer=schedule(()=>{timer=null;
+        if(!running){const d=dirty;dirty=null;const r=run();if(d)r.then(d.res,d.rej);}},wait);
+      return queueDirty();
     },
   };
 }
@@ -353,7 +360,7 @@ export async function* textChunks(file, chunkBytes = 4 * 1048576, onBytes = () =
   if (tail) yield tail;
 }
 async function glossaryFromInteropChunks(file, onStage) {
-  const { parseInterop } = await import('./interop.js?v=1.1.214');
+  const { parseInterop } = await import('./interop.js?v=1.1.215');
   const terms = new Map(); let buffer = '';
   const blockRe = /<(tu|trans-unit|termEntry)\b[^>]*>[\s\S]*?<\/\1>/gi;
   const take = (final = false) => {
@@ -427,7 +434,7 @@ export async function glossaryFromTraining(api, file, onStage = () => {}, opts =
         const from = Math.max(1, totalPages - 39);
         const pageNumbers = Array.from({ length: totalPages - from + 1 }, (_, i) => from + i);
         onStage(`Carga escaneada sem texto — OCR local das últimas ${pageNumbers.length} páginas (onde o glossário costuma ficar), pode demorar…`, 0.5);
-        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.214')).ocrScannedPdfPages;
+        const ocrFn = opts.ocrFn || (await import('./manga.js?v=1.1.215')).ocrScannedPdfPages;
         const results = await ocrFn(file, { pageNumbers, signal: opts.signal,
           onProgress: p => onStage(`OCR da carga escaneada… página ${p.page} (${p.index} de ${p.total})`,
             p.total ? p.index / p.total : 0) });
@@ -668,7 +675,7 @@ export function createPdfPreviewRenderer(file, { maxSide = 1200, loadPdfJsFn = n
   // resolver compartilham UM documento/URL (antes abriam dois e a 1ª
   // blob: vazava). Falha limpa a memo p/ próxima tentativa reler.
   const open = () => (openPromise ??= (async () => {
-    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.214')).loadPdfJs;
+    const loadPdfJs = loadPdfJsFn || (await import('./cdn.js?v=1.1.215')).loadPdfJs;
     const pdfjs = await loadPdfJs();
     if (typeof Blob !== 'undefined' && file instanceof Blob && URL.createObjectURL) {
       url = URL.createObjectURL(file);
@@ -732,13 +739,13 @@ export async function fillMissingLocally(project,{language,onStage=()=>{},signal
   :`${missing.length} parte(s) sem rede/chave — NLLB-200 local (~600 MB na 1ª vez), qualidade abaixo de IA grande; confira o glossário`);
  let fn=localTranslate;
  if(!fn&&localModelId)fn=await prepararTradutorLocal({localModelId,localRestricted,localConfirmed,localClient,language,glossary,signal,onStage});
- if(!fn){const m=await import('./local-ia.js?v=1.1.214');
+ if(!fn){const m=await import('./local-ia.js?v=1.1.215');
   if(!m.nllbCode(language))throw new Error(`NLLB local não conhece a língua “${language}” — nada inventado; o pronto segue guardado.`);
   const pipe=await m.loadNllb({onProgress:t=>onStage('Estação Espacial: motor local',20,t)});
   fn=(text,src)=>pipe(text,{src,tgt:m.nllbCode(language)});}
  let done=0;
  // auto-pausa local
- let autoPauseDecision=null; try{ ({autoPauseDecision}=await import('./manga.js?v=1.1.214')); }catch{}
+ let autoPauseDecision=null; try{ ({autoPauseDecision}=await import('./manga.js?v=1.1.215')); }catch{}
  const paceSamples=[];
  for(const part of missing){ if(signal?.aborted)throw new Error('Chamada cancelada.');
   const partT0=Date.now();
@@ -792,7 +799,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
       `${ocrCandidates.length} página(s) sem texto ou com camada parcial; lendo 1ª página neste aparelho (~20–40s no celular; página pronta fica guardada)`);
     try {
       const ocrFn = hooks.ocrPagesFn
-        || (await import('./manga.js?v=1.1.214')).ocrScannedPdfPages;
+        || (await import('./manga.js?v=1.1.215')).ocrScannedPdfPages;
       const ocrRoute = doc.ocrRoute === 'ia-labs' ? 'fallback-local' : 'local', ocrSeen = [];
       let ocrWorstMs = 0, ocrPageStartedAt = Date.now(), ocrLastPage = 0;
       const ocrResults = await ocrFn(book,
@@ -896,7 +903,9 @@ export async function translateBasic(api, { book, training, key, keys, language,
       }
       if (p.phase === 'loop' || p.phase === 'loop-fim') { repairStage(p, onStage); return; }
       if (p.phase === 'esperando-limite') {
-        onStage('A IA está lotada — retomando sozinho…', progressBase,
+        const doneWait = project.parts.filter(x => x.translation).length;
+        onStage('A IA está lotada — retomando sozinho…',
+          progressBase + Math.round((doneWait / Math.max(1, project.parts.length)) * (90 - progressBase)),
           p.status || `a IA pediu pausa de ~${Math.ceil(p.waitMs / 1000)}s (tentativa ${p.attempt}); nada se perdeu`);
         return;
       }
@@ -916,7 +925,7 @@ export async function translateBasic(api, { book, training, key, keys, language,
       `${error?.message||error} · chaveando só as partes que faltam pro motor local; o pronto não se perde`);
     await localFill();
   }
-  if (project.metrics?.tokenBase) { const { formatTokenBaseline } = await import('./token-base.js?v=1.1.214');
+  if (project.metrics?.tokenBase) { const { formatTokenBaseline } = await import('./token-base.js?v=1.1.215');
     hooks.onEvent?.({ type: 'token-base', what: formatTokenBaseline(project.metrics.tokenBase) }); }
   if (!project.metrics) finalizeLocalProject(api, project, { sworn: !!sworn, language });
   // 1.1.60: com deferPdf o PDF só nasce no clique de baixar.
@@ -1170,6 +1179,18 @@ export function mergeSavedParts(oldParts = [], newParts = []) {
   const n = Math.max(oldParts.length, newParts.length), out = [];
   for (let i = 0; i < n; i++) out.push(betterPartText(oldParts[i] || '', newParts[i] || ''));
   return out;
+}
+// #74: pronta em memória entra no checkpoint/Cópia mesmo com
+// problema de trecho longo (vai como suspeita/reparo, não some).
+// Só cópia exata do original ou marcador-só/curta demais fica fora.
+export function partsForCheckpoint(saved = [], projectParts = []) {
+  const cleanLen = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim().length;
+  const incoming = (projectParts || []).map(part => {
+    if (/idêntico ao original: não foi traduzido/.test(part?.report || '') ||
+        (cleanLen(part?.translation) < 40 && cleanLen(part?.source) >= 400)) return '';
+    return part?.translation || '';
+  });
+  return mergeSavedParts(saved || [], incoming);
 }
 export { cleanMetaSidecar, restoreCopyDecision, estimateGuardDecision, usageUnknownDecision, hashJobKey, timeHistoryDecision, estimateTimeWithHistory, mergePartsMonotonic, progressGuardDecision, filterOcrCandidates, resumePlan, resumeStateDecision, eraseSavedDecision, collectCheckpointMeta as collectCheckpointMetaRaw, checkpointMetaFor, normalizePartList, betterPartText, mergeCheckpointRecords };
 export function savedPartsInfo(saved = [], projectParts = []) {
@@ -1862,7 +1883,7 @@ if (typeof document !== 'undefined') {
         u.searchParams.set('atualiza', Date.now().toString(36));
         location.replace(u.href); })();
     } } catch {}
-  import('./acessibilidade.js?v=1.1.214').then(m=>m.applyKissA11y()).catch(()=>{});import('./idioma.js?v=1.1.214').then(m => m.applyBasicI18n()).catch(() => {});
+  import('./acessibilidade.js?v=1.1.215').then(m=>m.applyKissA11y()).catch(()=>{});import('./idioma.js?v=1.1.215').then(m => m.applyBasicI18n()).catch(() => {});
   let controller = null, downloadUrl = null, extracted = null, extractedFor = null, running = false, resumeMode = false, activeRunLockRelease = null;
   let missionOn = false, forensicBypass = false; // R-005: padrão desligado
   let term = null, logBox = null, tracker = null, folgadoUndo = null;
@@ -1904,7 +1925,7 @@ if (typeof document !== 'undefined') {
     selfOk: q.selfOk || 0, selfOf: q.selfOf || 0, lastLicense: q.lastIsLicense ? 1 : 0, firstPage: q.firstPage || 0,
     originalFirstChars: q.originalFirstChars || 0, pdfPath: q.pdfPath, ...x });
   const logError = msg => logUnified('error', { what: String(msg || '').slice(0, 200) });
-  import('./terminal.js?v=1.1.214').then(m=>{let w;w=m.createLongTaskWatch({onLong:()=>{const st=w.stats();if(st.count%20===0)logUnified('longtask',{pages:st.count,ms:st.totalMs,maxMs:st.maxMs,phase:window.__TR_FASE||''})}})}).catch(()=>{}); // 1.1.194 total/máximo, não só a última…
+  import('./terminal.js?v=1.1.215').then(m=>{let w;w=m.createLongTaskWatch({onLong:()=>{const st=w.stats();if(st.count%20===0)logUnified('longtask',{pages:st.count,ms:st.totalMs,maxMs:st.maxMs,phase:window.__TR_FASE||''})}})}).catch(()=>{}); // 1.1.194 total/máximo, não só a última…
   addEventListener('error', e => logError(e?.message || 'erro na página'));
   addEventListener('unhandledrejection', e => logError(e?.reason?.message || e?.reason || 'promessa rejeitada'));
   const uiLangNow = () => document.documentElement.lang || localStorage.getItem('tradutor-idioma') || 'pt';
@@ -1953,12 +1974,14 @@ if (typeof document !== 'undefined') {
     const info = breathStageInfo(stage, detail);
     markBreath(info.step, info.index, info.total); };
   const auditLogged = new Set(), streamLogged = new Map(), dispatchInfo = new Map(), watchdogLogged = new Set();
+  let lastProviderModel = { provider: '', model: '' }; // #74 ticket no meio da rodada
   const savedUncertain = new Map(); let persistPartsSoon = null; // 1.1.77: em voo = incerto se fechar
   const inflightApi = new Map(); // 1.1.53: só há 'esperando IA' com despacho em voo nomeado
   const inflightWho = () => [...inflightApi.values()].map(x => `${x.provider || 'IA'}${x.model ? '/' + x.model : ''}${x.poolIndex != null ? ' chave #' + (x.poolIndex + 1) : ''}${x.part != null ? ' parte ' + x.part + '/' + x.total : ''}`).join(' + ');
   const feedEvent = (e, jobId) => {
     if (!e) return;
     lastProgressAt = Date.now();
+    if (e.provider) lastProviderModel = { provider: e.provider, model: e.model || '' };
     if (e.type === 'api') {
       const k = [jobId, e.part, e.provider, e.poolIndex].join('|');
       if (e.kind === 'api-dispatch' || e.kind === 'api-start')
@@ -2126,7 +2149,7 @@ if (typeof document !== 'undefined') {
     if (!entry) {
       entry = { listeners: new Set(), last: null, promise: null, abort: new AbortController() }; // 1.1.76: Parar alcança a extração
       entry.promise = (async () => {
-        const api = await import('./api.js?v=1.1.214');
+        const api = await import('./api.js?v=1.1.215');
         const t0 = performance.now();
         // 1.1.72 IA Labs documentos: só durante a rodada, opt-in no
         // Avançado (Document AI ou Gemini), estimativa+confirmação
@@ -2156,7 +2179,7 @@ if (typeof document !== 'undefined') {
                 iaNextPartial = Math.floor(seenPages / 10) * 10 + 10; } }
             for (const l of [...entry.listeners]) { try { l(p); } catch {} } };
           if (iaMode !== 'off') {
-            const labs = await import('./ia-labs-documentos.js?v=1.1.214');
+            const labs = await import('./ia-labs-documentos.js?v=1.1.215');
             const en = m.termLang(uiLangNow()) === 'en';
             doc = await labs.extractPdfIaLabs(book, { mode: iaMode, config: iaCfg,
               restricted: iaRestricted, localOnly: iaRestricted, signal: entry.abort.signal,
@@ -2295,26 +2318,21 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     box.onchange=()=>{ try{localStorage.setItem(LEDGER_OPTIN_KEY,box.checked?'1':'0');}catch{} }; } }
   const persistParts = (force = false) => {
     if (!currentProject || !currentJobKey) return Promise.resolve();
-    // cópia do original fora do checkpoint
-    const incomingParts = currentProject.parts.map(part => {
-      const cleanLen = s => String(s || '').replace(/<!--[^>]*-->/g, '').trim().length;
-      if (/idêntico ao original|sem traduzir/.test(part.report || '') ||
-          (cleanLen(part.translation) < 40 && cleanLen(part.source) >= 400)) return '';
-      return part.translation || '';
-    });
     const existingParts=savedParts.get(currentJobKey)||[];
-    const guard=progressGuardDecision(savedPartsInfo(existingParts),savedPartsInfo(incomingParts));
-    savedParts.set(currentJobKey, mergePartsMonotonic(existingParts,incomingParts)); // pronto nunca regride
+    const merged=partsForCheckpoint(existingParts,currentProject.parts);
+    const guard=progressGuardDecision(savedPartsInfo(existingParts),savedPartsInfo(merged));
+    savedParts.set(currentJobKey, merged); // pronto nunca regride nem some
     if (Array.isArray(currentProject.pendingRepair)) {
       const v=normalizePartList(currentProject.pendingRepair,currentProject.parts.length);
       if (v.length) savedPendingRepair.set(currentJobKey,v);
       else savedPendingRepair.delete(currentJobKey);
     }
-    if (Array.isArray(currentProject.suspectParts)) {
-      const v=normalizePartList(currentProject.suspectParts,currentProject.parts.length);
-      if (v.length) savedSuspectParts.set(currentJobKey,v);
-      else savedSuspectParts.delete(currentJobKey);
-    }
+    const suspectNow=currentProject.parts.map((part,i)=>i+1)
+      .filter(n=>/idêntico ao original|sem traduzir/.test(currentProject.parts[n-1]?.report||''));
+    const suspectAll=normalizePartList([...(currentProject.suspectParts||[]),...suspectNow],
+      currentProject.parts.length);
+    if (suspectAll.length) savedSuspectParts.set(currentJobKey,suspectAll);
+    else if (Array.isArray(currentProject.suspectParts)) savedSuspectParts.delete(currentJobKey);
     return savePartsOnly(force);
   };
   persistPartsSoon = () => persistParts(false);
@@ -2328,13 +2346,17 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     const info = savedInfoNow(), btn = $('traduzir');
     if (!btn) return;
     const unc = uncertainNow(), en = term?.termLang(uiLangNow()) === 'en';
-    btn.textContent = (info.parts || unc.length) && !missionOn
+    btn.textContent = info.parts && !missionOn
       ? (en ? `▶ Resume translation — ${info.pages} saved page(s)` : `▶ Retomar a tradução — ${info.pages} página(s) guardadas, continuo de onde parou${[...savedPendingRepair.values()].flat().length ? ` · só reparo/QA (${[...savedPendingRepair.values()].flat().length} pendente(s))` : ''}`)
         + (unc.length ? ` · ⚠ ${unc.join(', ')}` : '')
+      : unc.length && !missionOn
+        ? (en ? `▶ Resume — ${unc.length} uncertain part(s), none confirmed yet` : `▶ Retomar — ${unc.length} parte(s) incerta(s), nenhuma confirmada ainda`)
       : (en ? '▶ Start translating' : '▶ Começar a traduzir');
   };
   $('baixar-guardado')?.addEventListener('click', () => {
     const backupParts = {}; savedParts.forEach((v, k) => { backupParts[k] = v; });
+    if (currentJobKey && currentProject) backupParts[currentJobKey] =
+      partsForCheckpoint(savedParts.get(currentJobKey) || [], currentProject.parts); // #74 Cópia leva prontas em memória
     const backup = progressBackup({ parts: backupParts,
       uncertain: Object.fromEntries(savedUncertain),
       pendingRepair: Object.fromEntries(savedPendingRepair),
@@ -2584,7 +2606,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
   };
   const loadCatalog = async () => {
     if (catalog) return;
-    const mod = await import('./multilingue.js?v=1.1.214');
+    const mod = await import('./multilingue.js?v=1.1.215');
     catalog = indexCatalog(mod.WORLD_LANGUAGES); // abertura: 386 embutidas, leve
     renderCatalog(); updateEstimate();
     // 1.1.137 preguiçoso: só ao marcar #varias busca o TSV ISO 639-3
@@ -2592,7 +2614,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     // uma vez — digitar não normaliza 7.322 a cada tecla no Android.
     // Falhar mantém as 386 com aviso honesto (offline/reserva).
     try {
-      const cat = await import('./catalogo-7000.js?v=1.1.214');
+      const cat = await import('./catalogo-7000.js?v=1.1.215');
       const iso = await cat.loadIsoCatalog();
       catalog = indexCatalog(cat.mergeCatalogs(mod.WORLD_LANGUAGES, iso));
       catalogNote = `${catalog.length} línguas carregadas (37 do projeto no topo).`;
@@ -2641,7 +2663,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
   $('juramentado').addEventListener('change', saveSoon);
   if(location.hash.includes('p2p='))$('p2p-bloco').open=1;
   document.querySelector('#p2p-bloco')?.addEventListener('toggle', e => {
-    if (e.target.open) import('./p2p.js?v=1.1.214').then(m =>
+    if (e.target.open) import('./p2p.js?v=1.1.215').then(m =>
       m.initP2pUi(document.getElementById('p2p-ui'),
         { getShareText: () => JSON.stringify(savedGlossary || [], null, 2), canShare: () => !missionOn })).catch(() => {});
   });
@@ -2677,7 +2699,10 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     renderFileList($('livro-lista'), bookFiles, '📕', file => {
       const prefix0 = `${file.name}|${file.size}|`;
       const doomed0 = [...savedParts.entries()].filter(([k]) => k.startsWith(prefix0));
-      const info0 = doomed0.reduce((a,[,v]) => { const i=savedPartsInfo(v); return {parts:a.parts+i.parts,pages:a.pages+i.pages}; }, {parts:0,pages:0});
+      const info0 = doomed0.reduce((a,[k,v]) => { const i=savedPartsInfo(v);
+        const meta=savedCheckpointMeta.get(k)||{};
+        return {parts:a.parts+Math.max(i.parts,meta.readyParts||0),
+          pages:a.pages+Math.max(i.pages,meta.readyPages||0)}; }, {parts:0,pages:0}); // #73 meta pronta também confirma
       const decision0 = eraseSavedDecision({ ...info0, documents:1,
         pendingRepair: doomed0.reduce((n,[k])=>n+(savedPendingRepair.get(k)?.length||0),0) }, false);
       if (info0.parts && !confirm(decision0.message)) {
@@ -2691,7 +2716,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
       idbOp('readwrite', store => store.delete(fileKey(file))).catch(() => {});
       const prefix = `${file.name}|${file.size}|`;
       const doomedJobs = [...savedParts.keys()].filter(k => k.startsWith(prefix));
-      doomedJobs.forEach(k => { savedParts.delete(k); savedPendingRepair.delete(k); savedSuspectParts.delete(k); savedCheckpointMeta.delete(k); });
+      doomedJobs.forEach(k => { savedParts.delete(k); savedPendingRepair.delete(k); savedSuspectParts.delete(k); savedCheckpointMeta.delete(k); savedUncertain.delete(k); });
       deleteCheckpoints(doomedJobs); // Q-013
       [...doneCache.keys()].filter(k => k.startsWith(prefix)).forEach(k => doneCache.delete(k));
       if (!bookFiles.length || currentJobKey.startsWith(prefix)) { currentProject = null; currentJobKey = ''; }
@@ -2774,7 +2799,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
         if (input.value !== rawAtStart || keyEntry(input.value).provider) return;
         span.textContent = 'reconhecendo a empresa sozinho…';
         try {
-          const api = await import('./api.js?v=1.1.214');
+          const api = await import('./api.js?v=1.1.215');
           const provider = await api.probeKeyCompany(rawAtStart);
           if (input.value !== rawAtStart) return;
           if (provider) { input.value = provider + ':' + rawAtStart.trim().replace(/^Bearer\s+/i, ''); paintKeyCompany(input, span); persistKeys(); updateEstimate(); refresh(); }
@@ -2866,7 +2891,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
   }
   // 1.1.50: monta log hacker/ETA + Botão do folgado (antes da guia,
   // p/ o tutorial do folgado ancorar no botão).
-  import('./terminal.js?v=1.1.214').then(m => {
+  import('./terminal.js?v=1.1.215').then(m => {
     term = m; tracker = m.createTracker();
     logBox = m.mountLogBox({ getLang: uiLangNow, buffer: m.createUnifiedLog({ seed: unifiedSeed }) }); unifiedSeed.length = 0;
     (() => { const adv = $('avancado'); if (!adv || $('auto-referencia')) return;
@@ -2882,11 +2907,11 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
       box.addEventListener('change', () => { if (!missionOn)
         localStorage.setItem('tradutor-auto-ref', box.checked ? 'on' : 'off'); });
     })();
-    import('./ia-labs-documentos.js?v=1.1.214').then(labs =>
+    import('./ia-labs-documentos.js?v=1.1.215').then(labs =>
       labs.mountIaLabsDocuments($('avancado'), { isEn: () => m.termLang(uiLangNow()) === 'en', isMission: () => missionOn, hasGeminiKey: () => allKeyRaws().some(k => labs.parseGeminiKey(k)) })).catch(() => {});
-    import('./vlm-layout.js?v=1.1.214').then(v=>v.mountVlmCheckbox($('avancado'),()=>missionOn,$)).catch(()=>{});
-    import('./perfis-pdf.js?v=1.1.214').then(p=>p.mountPdfProfilesUi($('avancado'),{isMission:()=>missionOn,onChange:res=>{pdfProfileState=res;}})).catch(()=>{});
-    import('./motor-ia.js?v=1.1.214').then(motor => {
+    import('./vlm-layout.js?v=1.1.215').then(v=>v.mountVlmCheckbox($('avancado'),()=>missionOn,$)).catch(()=>{});
+    import('./perfis-pdf.js?v=1.1.215').then(p=>p.mountPdfProfilesUi($('avancado'),{isMission:()=>missionOn,onChange:res=>{pdfProfileState=res;}})).catch(()=>{});
+    import('./motor-ia.js?v=1.1.215').then(motor => {
       motor.mountMotorIaUi($('avancado'), {
         isMission: () => missionOn,
         isRestricted: () => !!$('ia-labs-restrito')?.checked || !!$('estacao-espacial')?.checked,
@@ -2911,7 +2936,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
             restricted: locked, mission: missionOn, localOnly: !!proj.localOnly });
           if (!est.allowed) return { reason: est.reason };
           if (!confirm(est.estimatePt)) return { reason: 'Comparação cancelada — nada gasto.' };
-          const api = await import('./api.js?v=1.1.214');
+          const api = await import('./api.js?v=1.1.215');
           const entries = collectKeys(allKeyRaws());
           return motor.compareEnginesOnSample({ project: proj, candidates: cands, samplePages,
             restricted: locked, mission: missionOn, localOnly: !!proj.localOnly,
@@ -3020,10 +3045,13 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
           : base + (en ? '; money price unknown for this key/model — tokens only, never guessed.'
             : '; preço em dinheiro desconhecido pra essa chave/modelo — só tokens, nunca chutado.'); },
       buildPlan: async ({ goal, cap, lang }) => {
+        if (running) throw new Error(lang === 'en'
+          ? 'Translation is running and using the same key quota — wait for it or stop it before building the setup.'
+          : 'A tradução está rodando e usando a mesma quota da chave — espera terminar ou para antes de montar a tela.');
         const keys = collectKeys(allKeyRaws());
         const problem = validateKeys(keys);
         if (problem) throw new Error(problem);
-        const api = await import('./api.js?v=1.1.214');
+        const api = await import('./api.js?v=1.1.215');
         const opts = keyOptions(keys);
         const prompt = m.folgadoPrompt({ lang, goal, language: $('lingua').value });
         for (let attempt = 0; attempt < cap; attempt++) {
@@ -3363,7 +3391,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     dlg.addEventListener('click', e => { if (e.target === dlg) closeModalSafely(dlg); });
     document.querySelector('h1')?.before(a); })();
   let guia = null;
-  import('./guia.js?v=1.1.214').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
+  import('./guia.js?v=1.1.215').then(m => { guia = m.mountGuia({ say, missionOn: () => missionOn }); }).catch(() => {});
   document.addEventListener('click', e => {
     if (!recordingOn()) return;
     const el = e.target.closest?.('button,a,summary,label,input,select');
@@ -3400,7 +3428,10 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     const ticketBlocked = () => missionOn || !recordingOn() ||
       !!document.getElementById('ia-labs-restrito')?.checked;
     let ticketSensoresCache = null;
-    const somaGuardadas = () => [...savedParts.values()].reduce((a,v)=>{const i=savedPartsInfo(v);return{parts:a.parts+i.parts,pages:a.pages+i.pages};},{parts:0,pages:0});
+    const somaGuardadas = () => [...savedParts.entries()].reduce((a,[k,v])=>{
+      const parts=k===currentJobKey&&currentProject?partsForCheckpoint(v,currentProject.parts):v;
+      const i=savedPartsInfo(parts,k===currentJobKey?currentProject?.parts||[]:[]);
+      return{parts:a.parts+i.parts,pages:a.pages+i.pages};},{parts:0,pages:0});
     const ticketProgresso = () => progressoTicketGuardado({ guardadas: somaGuardadas(), info: savedInfoNow(),
       sessaoParts: Math.max(completedPartsCount, countTranslatedParts(currentProject)),
       sessaoPages: currentProject ? savedPartsInfo(currentProject.parts.map(x=>x.translation||''),currentProject.parts).pages : 0,
@@ -3424,15 +3455,19 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
         contexto: { etapa: /corrigindo|reparo/i.test($('etapa')?.textContent || '') ? 'reparo'
             : /ocr|escaneada/i.test($('etapa')?.textContent || '') ? 'ocr' : 'traducao',
           estadoGuardado: ticketEstadoGuardado(),
-          provedor: lastTicketData?.metrics?.keyStats?.[0]?.provider,
-          modelo: lastTicketData?.metrics?.keyStats?.[0]?.model },
+          provedor: lastTicketData?.metrics?.keyStats?.[0]?.provider || lastProviderModel.provider,
+          modelo: lastTicketData?.metrics?.keyStats?.[0]?.model || lastProviderModel.model },
         sinais: sinaisDoLog(unifiedText()) }).catch(() => ticketSensoresCache);
       return ticketSensoresCache;
     };
     const build = (opts = {}) => { const blocked = ticketBlocked() || opts.gravarLog === false;
       const log = unifiedText();
       return buildTicket({ version: APP_VERSION, lastBreath: suddenDeath,
-        sensores: (opts.sensores || ticketSensoresCache) ? { ...(opts.sensores || ticketSensoresCache), progresso: ticketProgresso() } : null, categoria: opts.categoria || ticketSensoresCache?.categoria || 'auto',
+        sensores: (opts.sensores || ticketSensoresCache) ? { ...(opts.sensores || ticketSensoresCache),
+          progresso: ticketProgresso(), sinais: sinaisDoLog(log),
+          contexto: { ...(opts.sensores || ticketSensoresCache).contexto,
+            provedor: lastProviderModel.provider || (opts.sensores || ticketSensoresCache).contexto?.provedor,
+            modelo: lastProviderModel.model || (opts.sensores || ticketSensoresCache).contexto?.modelo } } : null, categoria: opts.categoria || ticketSensoresCache?.categoria || 'auto',
         gravarLog: !blocked, happened: opts.happened || '',
         browser: navigator.userAgent, stage: $('etapa')?.textContent || '',
         error: $('erro')?.textContent || '',
@@ -3532,7 +3567,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     type: 'application/pdf',
     make: async () => { markBreath('build-pdf', 0, 1, true);
       let vlmRegionsByPage;const iaRestricted=$('ia-labs-restrito')?.checked||$('estacao-espacial')?.checked;
-      if(($('vlm-layout')?.checked||motorChoice?.plan?.layout?.mode==='vlm-ia')&&!missionOn&&!iaRestricted&&book){try{const r=await (await import('./vlm-layout.js?v=1.1.214')).collectVlmRegions({project,book,preferredKey:motorChoice?.plan?.layout?.provider?motorChoice.plan.layout:null,keyEntries:allKeyRaws().map(keyEntry).map(e=>compareWinner&&e.provider===compareWinner.provider?{...e,model:compareWinner.model}:e).sort((a,b)=>(compareWinner&&b.provider===compareWinner.provider&&b.model===compareWinner.model)-(compareWinner&&a.provider===compareWinner.provider&&a.model===compareWinner.model)),rendererFactory:createPdfPreviewRenderer,idbOp,fingerprint:await lightFingerprint(book).catch(()=>''),confirmFn:confirm});vlmRegionsByPage=r.regionsByPage;if(r.reason)say(r.reason);}catch(e){say('VLM: '+(e?.message||e));}}
+      if(($('vlm-layout')?.checked||motorChoice?.plan?.layout?.mode==='vlm-ia')&&!missionOn&&!iaRestricted&&book){try{const r=await (await import('./vlm-layout.js?v=1.1.215')).collectVlmRegions({project,book,preferredKey:motorChoice?.plan?.layout?.provider?motorChoice.plan.layout:null,keyEntries:allKeyRaws().map(keyEntry).map(e=>compareWinner&&e.provider===compareWinner.provider?{...e,model:compareWinner.model}:e).sort((a,b)=>(compareWinner&&b.provider===compareWinner.provider&&b.model===compareWinner.model)-(compareWinner&&a.provider===compareWinner.provider&&a.model===compareWinner.model)),rendererFactory:createPdfPreviewRenderer,idbOp,fingerprint:await lightFingerprint(book).catch(()=>''),confirmFn:confirm});vlmRegionsByPage=r.regionsByPage;if(r.reason)say(r.reason);}catch(e){say('VLM: '+(e?.message||e));}}
       $('etapa').textContent = 'Diagramando a tradução…';
       $('detalhe').textContent = 'PDF traduzido página por página, sem página original de fundo.';
       $('etapa').textContent = 'Gerando PDF…'; await yieldToUi();
@@ -3583,7 +3618,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     swornBox.addEventListener('change', paint); paint();
     const downloadMd = async (name, make) => {
       if (!currentProject) return;
-      const api = await import('./api.js?v=1.1.214');
+      const api = await import('./api.js?v=1.1.215');
       const text = await make(api);
       triggerDownload(URL.createObjectURL(new Blob([text],
         { type: 'text/markdown' })), name); };
@@ -3758,7 +3793,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     }
     let localConfirmed=false;
     if(localOn&&!missionOn&&!$('ia-labs-restrito')?.checked){
-      const m=await import('./modelo-local.js?v=1.1.214');
+      const m=await import('./modelo-local.js?v=1.1.215');
       localConfirmed=confirm(m.textoConfirmacaoDownload($('modelo-local-escolhido')?.value || localModelIdState));
       if(!localConfirmed){say('Modelo local cancelado — nada baixado, nada traduzido.');return;}
     }
@@ -3885,7 +3920,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     };
     try {
       onStage('Carregando o motor…', 2);
-      const api = loadedApi = await import('./api.js?v=1.1.214');
+      const api = loadedApi = await import('./api.js?v=1.1.215');
       let glossary = savedGlossary;
       if (trainingFiles.length) {
         const lists = [], scannedZero = []; var scannedZeroCount = 0;
@@ -4013,7 +4048,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
           // erro da IA Labs dito na tela/log, nunca engolido calado.
           const restrictedNow = missionOn || !!$('ia-labs-restrito')?.checked
             || !!$('estacao-espacial')?.checked;
-          const labs = await import('./ia-labs-documentos.js?v=1.1.214');
+          const labs = await import('./ia-labs-documentos.js?v=1.1.215');
           const resRoute = await runAutoOcrRoute({
             doc, book,
             restricted: restrictedNow, mission: missionOn, localOnly: restrictedNow,
@@ -4038,7 +4073,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
           if ($('comparar-ias')?.checked && doc?.pages && !resumeOnlyRepair) {
             const restrictedNow = missionOn || !!$('ia-labs-restrito')?.checked || !!$('estacao-espacial')?.checked;
             try {
-              const cmp = await import('./comparador-ias.js?v=1.1.214');
+              const cmp = await import('./comparador-ias.js?v=1.1.215');
               const sample = cmp.sampleFromPages(doc.pages);
               const candidates = compareCandidates().filter(c => compareSelected.has(c.id));
               const res = await cmp.runComparison({ candidates, sample, glossary, targetLanguage: language,
@@ -4118,7 +4153,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
                   return api.exportSingleFileHtml(out.project, { baseName: base + '-traduzido', language }).data; } }] };
         }
         if (kind === 'legenda') {
-          const { makeSubtitles } = await import('./legendas.js?v=1.1.214');
+          const { makeSubtitles } = await import('./legendas.js?v=1.1.215');
           const out = await makeSubtitles(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
             targetLanguage: language, glossary, sworn: $('juramentado').checked, signal: controller.signal,
             onApiEvent: e => feedEvent({ type: 'api', ...e }, jobKey),
@@ -4131,7 +4166,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
           return { name: f.name, data: new TextEncoder().encode(f.text), type: 'text/plain;charset=utf-8' };
         }
         if (kind === 'manga') {
-          const { makeManga } = await import('./manga.js?v=1.1.214');
+          const { makeManga } = await import('./manga.js?v=1.1.215');
           const phases = { detectando: 'Detectando mangá ou quadrinhos', ocr: 'Lendo os balões (OCR)',
             traduzindo: 'Traduzindo balões', desenhando: 'Desenhando de volta', empacotando: 'Empacotando CBZ' };
           const out = await makeManga(jobFiles, { provider, apiKey: cleanKey, endpoint, alternates, model, projectId, keyPool,
@@ -4318,7 +4353,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
         let prev = audit.entradas[0]?.sha256 || '';
         audit.caixaPreta = audit.saidas.map(o => { const elo = { nome: o.nome, sha256: o.sha256 || null, anterior: prev }; prev = o.sha256 || prev; return elo; });
       }
-      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.214').then(m =>
+      const qrOut = swornOn ? await import('./qrcode.js?v=1.1.215').then(m =>
         [{ name: 'qr-forense.svg', type: 'image/svg+xml',
            data: new TextEncoder().encode(m.qrSvg(audit.qrForense)) }]).catch(() => []) : [];
       // 1.1.77: batchJsonl fora das saídas da tela (Claude
@@ -4375,7 +4410,7 @@ await writeCheckpointRecords(currentJobKey?[currentJobKey]:[],snap); // snapshot
     if (music) return;
     try {
       const [{ CAPAS }, { createMusic }] = await Promise.all([
-        import('./capas.js?v=1.1.214'), import('./musica.js?v=1.1.214')]);
+        import('./capas.js?v=1.1.215'), import('./musica.js?v=1.1.215')]);
       let i = Math.floor(Math.random() * CAPAS.length);
       const paint = () => { $('fundo-cd').style.backgroundImage = `url(${CAPAS[i % CAPAS.length]})`; i++; };
       paint();
