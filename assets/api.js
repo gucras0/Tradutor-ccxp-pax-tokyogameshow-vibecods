@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.197';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.197';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.197';
-import { exportDocument } from './exportar.js?v=1.1.197';
-import { splitChapters } from './audiolivro.js?v=1.1.197';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.197';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.198';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.198';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.198';
+import { exportDocument } from './exportar.js?v=1.1.198';
+import { splitChapters } from './audiolivro.js?v=1.1.198';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.198';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.197';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.197';
-import { srdSearchLinks } from './srd.js?v=1.1.197';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.197';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.197';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.198';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.198';
+import { srdSearchLinks } from './srd.js?v=1.1.198';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.198';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.198';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2864,7 +2864,11 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
   const copyIssue = issues.some(i => /idêntico ao original|sem traduzir/.test(i));
   const residueIssue = issues.some(i => /resíduo em inglês/i.test(i));
   const target = cleanPromptField(options.targetLanguage || 'português brasileiro');
-  return `Corrija a tradução abaixo para ${target}. A auditoria achou estes problemas:\n${issues.map(issue => `- ${cleanPromptField(issue)}`).join('\n')}\n\nRegras:\n${copyIssue
+  // 1.1.198 campo: 78 suspeitas/parte inchavam o prompt; teto de 15
+  // listadas, resto dito e guardado no relatório local.
+  const shownIssues = issues.slice(0, 15);
+  const hiddenIssues = issues.length - shownIssues.length;
+  return `Corrija a tradução abaixo para ${target}. A auditoria achou estes problemas:\n${shownIssues.map(issue => `- ${cleanPromptField(issue)}`).join('\n')}${hiddenIssues ? `\n- (+${hiddenIssues} outras suspeitas não listadas aqui, guardadas no relatório local)` : ''}\n\nRegras:\n${copyIssue
     ? `- A tradução atual é CÓPIA do original, não foi traduzida: ignore-a e traduza o Original INTEIRO do zero para ${target}, frase por frase. Não devolva trecho nenhum no idioma do original (nome próprio, sigla e número ficam).\n`
     : '- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n'}${residueIssue ? `- Traduza também títulos, subtítulos e rótulos curtos que ficaram em inglês para ${target} (mantenha só nomes próprios e siglas).\n` : ''}- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}${copyIssue ? '' : `\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`}`;
 }
@@ -3002,7 +3006,8 @@ export function estimateLoopCost(project = {}, options = {}) {
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const failing = (project.parts || []).map((part, index) => ({ part, index,
     issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : [] }))
-    .filter(item => item.issues.length);
+    .filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn)))
+    .slice(0, Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS));
   const fixer = options;
   const perCall = failing.map(item => estimateCallCost({
     prompt: buildFixPrompt(item.part, item.issues, project.glossary || [], options),
@@ -3041,10 +3046,22 @@ async function measuredCall(tokenBase, unit, opts) {
     throw e;
   }
 }
+// 1.1.198 campo (ticket #67): 88/88 prontas e a correção final
+// reparava parte a parte por suspeita (título traduzido = "nome
+// próprio sumiu", 24-78/parte) até a sessão morrer sem PDF.
+// Crítico repara; suspeita só relata fora do juramentado, onde a
+// fidelidade manda reparar. Teto duro de chamadas por livro: o
+// resto vai pro relatório e o livro termina.
+export const MAX_REPAIR_CALLS = 12;
+const REPAIR_CRITICAL = /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Estrutura:|\[sic\]|N\. do T\.|Marca do documento|juramentada|idêntico ao original|sem traduzir|LaTeX|células da tabela|Carimbo\/selo|Correção parcial de termo/;
+const REPAIR_SUSPICION = /Número\/dado do original|Números do original|Nome próprio\/sigla|resíduo em inglês|Negação do original/;
+export function repairWorthy(issues = [], sworn = false) {
+  return issues.some(i => REPAIR_CRITICAL.test(i) || (sworn && REPAIR_SUSPICION.test(i)));
+}
 export async function verifyFixLoop(project, options = {}) {
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const rounds = [];
-  let aiCalls = 0;
+  let aiCalls = 0, skippedRepair = 0;
   const auditParts = () => (project.parts || []).map((part, index) => ({
     index, issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : []
   }));
@@ -3077,8 +3094,13 @@ export async function verifyFixLoop(project, options = {}) {
     // proibido/obrigatório, tradução curta, número perdido. Fuzzy,
     // resíduo e concordância já passaram pela correção local grátis
     // (rodada 0) e ficam no relatório — não chamam a IA de novo.
-    const serious = item => item.issues.some(i => /Falta marcador|Termo proibido|Termo obrigatório|vazia ou curta|Estrutura:|Número\/dado do original|Números do original|\[sic\]|N\. do T\.|Marca do documento|juramentada|idêntico ao original|sem traduzir|resíduo em inglês|Negação do original|Nome próprio\/sigla|LaTeX|células da tabela|Carimbo\/selo/.test(i));
-    const toFix = failing.filter(serious);
+    const swornFix = !!(options.sworn ?? project.sworn);
+    const worthy = failing.filter(item => repairWorthy(item.issues, swornFix))
+      .sort((a, b) => b.issues.filter(i => REPAIR_CRITICAL.test(i)).length
+        - a.issues.filter(i => REPAIR_CRITICAL.test(i)).length || a.index - b.index);
+    const cap = Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS);
+    const toFix = worthy.slice(0, Math.max(0, cap - aiCalls));
+    skippedRepair += worthy.length - toFix.length;
     if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
     let improved = 0, abortErr = null, fixCursor = 0;
     const fixWorker = async () => {
@@ -3118,7 +3140,7 @@ export async function verifyFixLoop(project, options = {}) {
   // Motivo do roteamento registrado: professora ligada é sobrescrita
   // da pessoa sobre a IA que traduziu; sem escola, a mesma IA corrige.
   const teacherOverride = null;
-  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, maxRounds, issues,
+  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, skippedRepair, maxRounds, issues,
     estimate: estimateLoopCost(project, options),
     routing: { fixer: (options.keyPool || []).some(e => ['auditor', 'juiz'].includes(pipelineRole(e)))
         ? 'auditor-juiz' : 'mesma-ia',
@@ -3285,7 +3307,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.197');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.198');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3952,7 +3974,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.197');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.198');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4143,7 +4165,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.197');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.198');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
