@@ -98,3 +98,17 @@ funcionando em campo, nesta ordem, uma mudança por vez:
 
 Nada disso entra na 1.1.193 além deste registro: primeiro a estável
 funcionar, depois a aba melhora.
+
+## Assistente pessoal do livro (pedido do Gustavo, 12/12/2026)
+
+Depois de funcionando: ouvir o livro e conversar com o livro como
+assistente pessoal, com a chave de API da própria pessoa, agente à
+escolha dela e um momento especial de leitura — sem virar cobrança,
+sem mandar livro restrito para fora, sem gastar fichinha sem teto e
+confirmação. Desenho honesto: audiolivro/leitura em voz alta do
+trecho guardado no aparelho; conversa só sobre trechos citados
+(página/parte), com o agente escolhido entre as madames/chave dela
+ou modelo local já baixado; "momento especial" é a pessoa escolher
+quando parar, ouvir de novo e marcar o trecho, com progresso
+guardado no aparelho. Nada disso promete que a IA entendeu o livro:
+sem citação do trecho, a resposta diz "não achei".
