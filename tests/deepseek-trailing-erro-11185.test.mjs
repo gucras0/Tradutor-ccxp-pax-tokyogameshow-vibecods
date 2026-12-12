@@ -9,7 +9,7 @@ const saver=createTrailingSaver(async()=>{throw new Error('quota cheia');},{
  schedule:(fn,ms)=>{timers.push(fn);return timers.length;},cancel:()=>{},
  onError:e=>erros.push(e.message),
 });
-await assert.rejects(saver.request(true),/quota cheia/,'1.1.193: request rejeita na falha');
+await assert.rejects(saver.request(true),/quota cheia/,'1.1.195: request rejeita na falha');
 assert.deepEqual(erros,['quota cheia'],'erro imediato surface');
 // Trailing também surface, e a fila continua viva depois do erro.
 agora=100;const p=saver.request();agora=2100;timers.splice(0).forEach(fn=>fn());await assert.rejects(p,/quota cheia/);

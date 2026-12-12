@@ -31,7 +31,7 @@ const basico = read('assets/basico.js');
 assert.match(basico, /entry\.listeners\.add\(onProgress\)/);
 assert.match(basico, /if \(entry\.last\) \{ try \{ onProgress\(entry\.last\)/);
 assert.match(basico, /selfReferenceTermsAsync\(api, doc\.pages/);
-assert.match(basico, /logUnified\('preparing', \{ seconds: waited, what: prepWhat \}\)/);
+assert.match(basico, /logUnified\('preparing', \{ seconds: waited, what: prepWhat, heapMB:/);
 assert.doesNotMatch(basico, /await extractingMap\.get\(book\)/,
   'ninguém espera extração sem progresso');
 console.log('campo-1156 extração com progresso + heartbeat nomeado ok');
