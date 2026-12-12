@@ -178,12 +178,24 @@ código novo, com volta ao estável sem apagar livro,
 progresso, pending, chave nem modelo. Flag nunca desliga
 pending, confirmação de gravação nem livro restrito.
 
-1. **Campo frio da 1.1.193.** Dono: Gustavo, só com aparelho
-   frio e sem empurrar medo, dor, exaustão ou “chega”.
-   Passa: rodapé `v1.1.193 estável`, Retomar sem regasto,
-   `?nucleo=1` abre opções do modelo local no toque sem
-   baixar sem confirmação. Reprova: tela branca, perda de
-   progresso, download sozinho ou gasto sem desfecho.
+1. **Campo frio da versão servida (hoje 1.1.195; a 1.1.193
+   estável já teve o log de campo das 301 páginas, sem
+   rodapé no log).** Dono: Gustavo, só com aparelho frio e
+   sem empurrar medo, dor, exaustão ou “chega”. Cuidados do
+   Google IA aplicados como protocolo: conferir o rodapé
+   antes de testar — service worker antigo em cache pode
+   mostrar versão anterior na primeira abertura; só testar
+   depois de confirmar a versão nova no rodapé, fechando e
+   reabrindo a aba se preciso, **nunca** usando “limpar
+   dados do site” (apaga livro, progresso, pending, chave e
+   modelo). Preservar dado real antes do teste: baixar a
+   “Cópia progresso” se houver livro/progresso importante,
+   inclusive ligado ao #66. Passa: rodapé da versão nova,
+   Retomar sem regasto, `?nucleo=1` abre opções do modelo
+   local no toque sem baixar sem confirmação, `?logdiag=1`
+   mostra `[DIAG]` e ETA honesto sem gastar fichinha.
+   Reprova: tela branca, perda de progresso, download
+   sozinho ou gasto sem desfecho.
 2. **Tickets antes de qualquer versão nova.** Conferir os
    abertos; responder/fechar só com prova de campo ou decisão
    do Gustavo. Ticket de fora continua sendo a prova que
@@ -275,8 +287,19 @@ pending, confirmação de gravação nem livro restrito.
 
 ## Próximo passo único
 
-Aparelho frio, quando o Gustavo quiser: abrir a 1.1.193,
-conferir o rodapé, Retomar sem regasto e tocar no botão do
-modelo local com `?nucleo=1`. Se esquentar, doer ou ele disser
-chega, para. O resultado desse campo decide o item seguinte
-do roadmap — não a lista, não a IA externa e não o CI.
+Aparelho frio, quando o Gustavo quiser: abrir a versão
+servida, conferir o rodapé antes de qualquer teste (se
+mostrar versão antiga, fechar e reabrir a aba — nunca
+“limpar dados do site”), baixar a “Cópia progresso” se
+houver dado importante, Retomar sem regasto e tocar no
+botão do modelo local com `?nucleo=1`. Ordem dura depois do
+campo, sem abrir código novo antes: campo frio, tickets
+abertos e reprodução/registro controlado do #66. Se
+esquentar, doer ou ele disser chega, para. O resultado
+desse campo decide o item seguinte do roadmap — não a
+lista, não a IA externa e não o CI.
+
+
+## Guia Vibe Code 2026
+
+Autoria: Rubik's Cube Human Rights. Método do Gustavo: Google IA para a estrutura do projeto, Muse para a programação e IAs auxiliares — todas, uma de cada vez, até acabar as fichinhas — para dúvidas e implementação, até o projeto ficar pronto. Guia completo: [guia-usar-ias-google-muse-auxiliares.md](guia-usar-ias-google-muse-auxiliares.md).
