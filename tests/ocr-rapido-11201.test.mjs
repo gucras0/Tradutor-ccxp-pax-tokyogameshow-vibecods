@@ -1,4 +1,4 @@
-// 1.1.201 Frente OCR (Gustavo: resolver OCR antes): mock sem rede.
+// 1.1.202 Frente OCR (Gustavo: resolver OCR antes): mock sem rede.
 // Vermelho antes: página sem texto re-OCR a cada Retomar (cache só
 // guardava texto), branco gastava recognize, preprocesso ordenava
 // milhões de pixels e copiava canvas do mesmo tamanho.
@@ -94,3 +94,24 @@ const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8
 assert.ok(!/Float32Array\.from\(gray\)\.sort\(\)/.test(manga), 'sort de pixels tem que sair');
 assert.match(manga, /inPlace/, 'scan reaproveita o canvas renderizado');
 console.log('ocr-rapido-11201 ok');
+// 7) Ticket #69: Parar durante OCR não chama recognize em worker
+// encerrado (erro postMessage de null) e sai como aborted limpo.
+{
+  const ac = new AbortController();
+  let recognizes = 0;
+  await assert.rejects(ocrPagesWith([117], {
+    signal: ac.signal,
+    renderPage: async () => { ac.abort(); return { width: 10, height: 10, ocrDensity: 0.2 }; },
+    recognize: async () => { recognizes++; throw new TypeError("Cannot read properties of null (reading 'postMessage')"); }
+  }), e => e.code === 'aborted');
+  assert.equal(recognizes, 0, 'abortado no render não toca no worker encerrado');
+}
+{
+  const ac = new AbortController();
+  await assert.rejects(ocrPagesWith([117], {
+    signal: ac.signal,
+    renderPage: async () => ({ width: 10, height: 10, ocrDensity: 0.2 }),
+    recognize: async () => { ac.abort(); throw new TypeError("Cannot read properties of null (reading 'postMessage')"); }
+  }), e => e.code === 'aborted', 'postMessage pós-Parar vira aborted, não erro de página');
+}
+console.log('ticket69 parar-ocr ok');
