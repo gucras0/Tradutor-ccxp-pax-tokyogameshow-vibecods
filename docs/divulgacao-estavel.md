@@ -2,7 +2,7 @@
 
 Decisão do Gustavo em 11/12/2026: publicar, todos os sites vão pra estável e, se der alguma coisa, a pessoa submete o ticket em “Não funcionou? Clique aqui” dentro do site.
 
-- **Tradutor 1.1.192 estável:** https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
+- **Tradutor 1.1.193 estável:** https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/
 - **Sala de Agentes labs137 estável (a Sala das IAs):** https://gucras0.github.io/sala-de-agentes/chat.html
 - **Patreon:** https://www.patreon.com/c/rubikscubehumanrights
 

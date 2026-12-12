@@ -4,7 +4,7 @@ import { qrMatrix, qrSvg } from '../assets/qrcode.js';
 import { encodeSignal, decodeSignal, chunkMessage, joinChunks } from '../assets/p2p.js';
 import { cjkScript, scriptNeeds } from '../assets/cdn.js';
 import { detectWebGpu, opfsStatus, nllbCode, LOCAL_AI_OPTIONS } from '../assets/local-ia.js';
-import { createProject, setTranslation, exportSingleFileHtml, forensicQrPayload } from '../assets/api.js?v=1.1.192';
+import { createProject, setTranslation, exportSingleFileHtml, forensicQrPayload } from '../assets/api.js?v=1.1.193';
 
 // QR próprio: matriz idêntica à referência qrcodegen (conferido fora,
 // jsQR decodificou v1/v8/v10); aqui trava estrutura e formato.

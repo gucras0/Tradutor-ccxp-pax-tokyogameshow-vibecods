@@ -27,4 +27,4 @@ const src = await readFile(new URL('../assets/basico.js', import.meta.url), 'utf
 assert.match(src, /persistParts\(false\)\.then\(\(\)=>\{logUnified\('checkpoint'[\s\S]{0,300}Guardei/, 'Guardei dentro do then da gravação');
 assert.match(src, /checkpoint-falhou/, 'falha de checkpoint nomeada no log');
 assert.doesNotMatch(src, /await persistParts\(true\);\n      onStage\('Parado\.'/, 'await sem catch no caminho de erro');
-console.log('verde saver request falha 1.1.192');
+console.log('verde saver request falha 1.1.193');
