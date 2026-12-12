@@ -1,3 +1,6 @@
+## 1.1.223 — 12/12/2026 — estável (Nemotron partes 1-4)
+- mergeCheckpointRecords: usageUnknown cumulativo por máximo (não dobra), timeHistory sem duplicar; falha de registro do service worker visível no log. Campo frio pendente, tickets abertos.
+
 ## 1.1.222 — 12/12/2026 — estável (auditoria Nemotron)
 
 - PT: Nemotron declarou NÃO LIDO links raw/URL (só trechos colados) e apontou dois furos conferidos no código: fetchWithRetry podia esperar 0ms em 429 sem Retry-After se retryDelayMs=0 (default é 1500 e livro usa maxRetries:0, defeito latente) — piso de 1000ms; pickKeyIndex caía em chave viva em cooldown/saturada quando nenhuma elegível — agora -1 sem elegível e o worker espera visível (cooldown/saturação) em vez de martelar ou declarar fatal, fatal só sem chave viva. Checkpoint outra aba/controller/pagehide conferidos sem defeito novo: callers guardam otherTabActive/run-lock, controller existe no escopo, pagehide+visibilitychange já salvam. Mock auditoria-nemotron-11222 vermelho→verde. Campo frio/PDF/pessoa/MOBI não provados; tickets abertos. AGPL sem venda, contador ligado.

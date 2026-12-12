@@ -1,4 +1,4 @@
-// 1.1.222 patch Google auditado: ia-labs details/thought/503,
+// 1.1.223 patch Google auditado: ia-labs details/thought/503,
 // onUsage em MAX_TOKENS/blocked, resumePlan OCR, sensores, SW core.
 import assert from 'node:assert';
 import { readFileSync } from 'node:fs';

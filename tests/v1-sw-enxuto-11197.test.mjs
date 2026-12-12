@@ -6,7 +6,7 @@ const sw = readFileSync('sw.js', 'utf8');
 const core = sw.slice(sw.indexOf('const CORE_ESSENTIAL'), sw.indexOf('const CORE ='));
 for (const m of ['basico', 'ocr-rota', 'providers', 'terminal', 'sensores-ticket', 'api', 'layout', 'cdn', 'zip', 'exportar', 'audiolivro', 'concordancia', 'diagrama', 'srd', 'qualidade', 'token-base'])
   assert.ok(core.includes(`v('assets/${m}.js')`), `${m} no núcleo de 1 botão`);
-// 1.1.222: fecho estático entra; só dinâmico fica fora.
+// 1.1.223: fecho estático entra; só dinâmico fica fora.
 for (const m of ['interop', 'guia', 'multilingue', 'modelo-local', 'musica', 'p2p'])
   assert.ok(!core.includes(`assets/${m}.js`), `${m} fora do install`);
 assert.ok(!core.includes('docs/'), 'documentos fora do install');

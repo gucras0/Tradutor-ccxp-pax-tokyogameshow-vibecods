@@ -281,8 +281,11 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
     legitEmpty:normalizePartList([...(existing.legitEmpty||[]),...(incoming.legitEmpty||[])],totalParts)
       .filter(n=>!cleanPartLen(parts[n-1])),
     quality:{...(incoming.quality||{}),...(existing.quality||{})},
-    usageUnknown:(Number(existing.usageUnknown)||0)+(Number(incoming.usageUnknown)||0),usageReconciledTokens:Math.max(Number(existing.usageReconciledTokens)||0,Number(incoming.usageReconciledTokens)||0),
-    timeHistory:[...(existing.timeHistory||[]),...(incoming.timeHistory||[])].slice(-20),
+    // 1.1.223: usageUnknown é cumulativo (incoming deriva do meta
+    // guardado) — somar dobrava a cada gravação (2->4->8->16).
+    usageUnknown:Math.max(Number(existing.usageUnknown)||0,Number(incoming.usageUnknown)||0),usageReconciledTokens:Math.max(Number(existing.usageReconciledTokens)||0,Number(incoming.usageReconciledTokens)||0),
+    timeHistory:[...new Map([...(existing.timeHistory||[]),...(incoming.timeHistory||[])]
+      .map(h=>[JSON.stringify(h),h])).values()].slice(-20),
     totalParts,totalPages,
     readyParts:Math.min(totalParts||Infinity,Math.max(eReady,iReady,countParts(parts))),
     readyPages:Math.min(totalPages||Infinity,Math.max(Number(existing.readyPages)||0,Number(incoming.readyPages)||0))};
