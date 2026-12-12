@@ -23,7 +23,7 @@ assert.equal(classifyIdenticalPart(texto), 'texto-real');
 assert.ok(untranslatedIssues(texto, texto, 'português brasileiro', 'inglês').length);
 
 // Ticket captura etapa/voo/reparo/estimativa/provedor/modelo/suspeita.
-const s = await coletarSensores({ versao: '1.1.213',
+const s = await coletarSensores({ versao: '1.1.214',
   progresso: { partesProntas: 88, partesTotal: 88, partesVoo: 1,
     reparoAtual: 1, reparoTotal: 12, partesSuspeitas: 1,
     estimativaMin: total[0], estimativaMax: total[1] },

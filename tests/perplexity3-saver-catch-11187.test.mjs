@@ -44,7 +44,9 @@ const INVENTARIO = [
   ['basico.js', 'setItem(LEDGER_OPTIN_KEY', 'flag opt-in ledger: falha perde só a escolha'],
   ['terminal.js', 'setItem(LAST_BREATH_KEY', 'diagnóstico suspiro: falha perde só diagnóstico'],
   ['basico.js', "localStorage.setItem('tradutor-rodada-ativa'", 'flag multiaba: falha perde só o aviso de 2ª aba, lock segue valendo'],
-  ['basico.js', "localStorage.removeItem('tradutor-rodada-ativa')", 'limpeza flag multiaba: expira em 15s'], 
+  ['basico.js', "localStorage.removeItem('tradutor-rodada-ativa')", 'limpeza flag multiaba: expira em 15s'],
+  ['basico.js', "localStorage.setItem('tradutor-tempo-v1'", 'histórico tempo provedor/job: falha perde só estimativa'],
+  ['basico.js', "localStorage.removeItem('tradutor-tempo-v1')", 'poda histórico tempo no apagar guardado'],
 ];
 const PERSIST = /localStorage|setItem|idbOp|store\.(put|delete|clear)|saveAll|resumeStore\.save|library\.save|queueStore|graphStore|sessionStore/;
 const VAZIO = /catch\s*\{\s*\}|\.catch\(\(\)\s*=>\s*\{\}\)/;

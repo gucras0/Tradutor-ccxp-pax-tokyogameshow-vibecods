@@ -138,6 +138,10 @@ export function betterPartText(oldText='',newText=''){
   if(!oldLen)return newText;
   if(newLen<40&&oldLen>=400)return oldText;
   if(newLen<oldLen*0.25&&oldLen>=400&&newLen<200)return oldText;
+  // Indicador existente, sem score inventado: marcador de página.
+  // Novo que perde marcador quebra alinhamento página a página.
+  const markers=t=>(String(t||'').match(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi)||[]).length;
+  if(oldLen>=400&&markers(oldText)>markers(newText))return oldText;
   return newText;
 }
 // P4: pending/suspect podem vir como 'parte 45', '86', objeto ou
@@ -182,21 +186,25 @@ export function resumePlan({totalPages=0,totalParts=0,saved=[],expectedPages=0,e
 // 88/88 = só QA/reparo; meta dizia mais pronto do que o array tem
 // = incompleto, para antes de gastar e manda baixar/restaurar Cópia.
 export function resumeStateDecision({saved=[],totalParts=0,totalPages=0,
-  expectedReadyParts=0,expectedReadyPages=0,pendingRepair=[],suspectParts=[]}={}){
+  expectedReadyParts=0,expectedReadyPages=0,pendingRepair=[],suspectParts=[],legitEmpty=[]}={}){
   const plan=resumePlan({totalPages,totalParts,saved});
+  const legit=normalizePartList(legitEmpty,totalParts)
+    .filter(n=>!cleanPartLen(saved[n-1]));
+  const prontasEfetivas=plan.prontas+legit.length;
   const expParts=totalParts?Math.min(Number(expectedReadyParts)||0,totalParts):Number(expectedReadyParts)||0;
   const expPages=totalPages?Math.min(Number(expectedReadyPages)||0,totalPages):Number(expectedReadyPages)||0;
-  const complete=totalParts>0&&plan.prontas>=totalParts&&saved.length<=totalParts;
+  const complete=totalParts>0&&prontasEfetivas>=totalParts&&saved.length<=totalParts;
   // Subset legítimo (array curto, meta ausente) retoma faltantes;
   // só bloqueia se registro dizia mais pronto do que há, ou divisão
   // maior que o livro atual. Completo não cai por marcador/página.
   const incomplete=!!((totalParts&&saved.length>totalParts)||(!complete&&((expParts&&plan.prontas<expParts)||
     (expPages&&plan.pages<expPages)||
     (totalParts&&saved.length>totalParts))));
-  const onlyRepair=!incomplete&&complete&&plan.faltam===0;
+  const onlyRepair=!incomplete&&complete&&prontasEfetivas>=totalParts;
   return {...plan,incomplete,onlyRepair,blocked:incomplete,
-    pendingRepair:normalizePartList(pendingRepair,totalParts),
-    suspectParts:normalizePartList(suspectParts,totalParts),
+    legitEmpty:legit,
+    pendingRepair:normalizePartList(pendingRepair,totalParts).filter(n=>!legit.includes(n)),
+    suspectParts:normalizePartList(suspectParts,totalParts).filter(n=>!legit.includes(n)),
     message:incomplete
       ?`Progresso guardado incompleto: achei ${plan.prontas} parte(s)/${plan.pages} página(s), mas o registro dizia ${expParts||totalParts} parte(s)/${expPages||totalPages} página(s). Baixe a Cópia progresso ou restaure uma cópia antes de continuar — nada foi gasto agora.`
       :onlyRepair
@@ -224,18 +232,28 @@ export function collectCheckpointMeta(entries=[],infoOf=()=>({parts:0,pages:0}))
     const totalParts=Number(rec.totalParts)||0,totalPages=Number(rec.totalPages)||0;
     out.set(job,{pendingRepair:normalizePartList(rec.pendingRepair,totalParts),
       suspectParts:normalizePartList(rec.suspectParts,totalParts),
+      legitEmpty:normalizePartList(rec.legitEmpty,totalParts),quality:rec.quality||{},usageUnknown:Number(rec.usageUnknown)||0,usageReconciledTokens:Number(rec.usageReconciledTokens)||0,timeHistory:Array.isArray(rec.timeHistory)?rec.timeHistory:[],
       totalParts,totalPages,
       readyParts:totalParts?Math.min(totalParts,Math.max(info.parts,Number(rec.readyParts)||0)):Math.max(info.parts,Number(rec.readyParts)||0),
       readyPages:totalPages?Math.min(totalPages,Math.max(info.pages,Number(rec.readyPages)||0)):Math.max(info.pages,Number(rec.readyPages)||0)});
   }
   return out;
 }
-export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,pendingRepair=[],suspectParts=[],old={}}={}){
+export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,pendingRepair=[],suspectParts=[],legitEmpty=null,old={}}={}){
   const totalParts=project?.parts?.length||old.totalParts||parts.length;
   const totalPages=project?.pages?.length||old.totalPages||info.pages;
   const readyParts=Math.min(totalParts||Infinity,Math.max(info.parts,old.readyParts||0));
   return {pendingRepair:normalizePartList(pendingRepair,totalParts),
     suspectParts:normalizePartList(suspectParts,totalParts),
+    legitEmpty:normalizePartList(legitEmpty??old.legitEmpty,totalParts)
+      .filter(n=>!cleanPartLen(parts[n-1])),
+    // Sidecar opcional de qualidade/usage/tempo: parts continua
+    // array de strings, schema de parts/Cópia v1 não muda.
+    quality:Object.fromEntries(parts.map((t,i)=>[i+1,{
+      markers:(String(t||'').match(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi)||[]).length,
+      len:cleanPartLen(t)}]).filter(([,q])=>q.len||q.markers)),
+    usageUnknown:Number(old.usageUnknown)||0,usageReconciledTokens:Number(old.usageReconciledTokens)||0,
+    timeHistory:Array.isArray(old.timeHistory)?old.timeHistory.slice(-20):[],
     totalParts,totalPages,readyParts,
     readyPages:Math.min(totalPages||Infinity,Math.max(info.pages,old.readyPages||0,
       totalParts&&readyParts>=totalParts?totalPages:0))};
@@ -260,7 +278,74 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
       .filter(n=>!cleanPartLen(parts[n-1])),
     pendingRepair:normalizePartList(winner.pendingRepair,totalParts),
     suspectParts:normalizePartList(winner.suspectParts,totalParts),
+    legitEmpty:normalizePartList([...(existing.legitEmpty||[]),...(incoming.legitEmpty||[])],totalParts)
+      .filter(n=>!cleanPartLen(parts[n-1])),
+    quality:{...(incoming.quality||{}),...(existing.quality||{})},
+    usageUnknown:(Number(existing.usageUnknown)||0)+(Number(incoming.usageUnknown)||0),usageReconciledTokens:Math.max(Number(existing.usageReconciledTokens)||0,Number(incoming.usageReconciledTokens)||0),
+    timeHistory:[...(existing.timeHistory||[]),...(incoming.timeHistory||[])].slice(-20),
     totalParts,totalPages,
     readyParts:Math.min(totalParts||Infinity,Math.max(eReady,iReady,countParts(parts))),
     readyPages:Math.min(totalPages||Infinity,Math.max(Number(existing.readyPages)||0,Number(incoming.readyPages)||0))};
+}
+
+// Guard de estimativa pelo MÁXIMO da faixa (decisão Gustavo):
+// planejar pelo mínimo estoura fichinha sem aviso.
+export function estimateGuardDecision(range = [0, 0], ceiling = 0) {
+  const min = Math.max(0, Number(range?.[0]) || 0);
+  const guardTokens = Math.max(0, Number(range?.[1]) || 0);
+  const budget = Math.max(0, Number(ceiling) || 0);
+  const exceeds = !!budget && guardTokens > budget;
+  const blocked = guardTokens <= 0 || exceeds;
+  return { guardTokens, exceeds, blocked,
+    message: blocked ? `Estimativa bloqueada pelo guard: faixa ${min}–${guardTokens} tokens, máximo ${guardTokens}, orçamento ${budget || 'desconhecido'}.` : '' };
+}
+export function hashJobKey(jobKey = '') {
+  let h = 0x811c9dc5;
+  for (const ch of String(jobKey)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'job-' + h.toString(16).padStart(8, '0');
+}
+export function timeHistoryDecision(store = {}, { provider = '', model = '', jobKey = '' } = {}) {
+  const jobSamplesMs = store.jobs?.[hashJobKey(jobKey)] || [];
+  const providerSamplesMs = store.providerModel?.[`${provider}|${model}`] || [];
+  return estimateTimeWithHistory({ chars: 16000, languages: 1,
+    providerSamplesMs, jobSamplesMs });
+}
+export function usageUnknownDecision(meta = {}) {
+  const n = Math.max(0, Number(meta?.usageUnknown) || 0);
+  return { needsReconcile: n > 0, usageUnknown: n,
+    message: n > 0 ? `${n} chamada(s) sem usage do provedor na rodada anterior: gasto real desconhecido, nunca zero. OK = continuar cego com este aviso; Cancelar = parar pra conciliar no painel da empresa antes de gastar mais.` : '' };
+}
+// Tempo: base é histórico do provedor; job só manda com >=3 amostras.
+export function estimateTimeWithHistory({ chars = 0, languages = 1,
+  providerSamplesMs = [], jobSamplesMs = [] } = {}) {
+  const parts = Math.max(1, Math.ceil(chars / 16000));
+  const median = a => { const v = a.filter(x => Number(x) > 0).sort((x, y) => x - y);
+    return v.length ? v[Math.floor(v.length / 2)] : 0; };
+  const job = (jobSamplesMs || []).filter(x => Number(x) > 0);
+  const prov = (providerSamplesMs || []).filter(x => Number(x) > 0);
+  if (job.length >= 3) { const sec = median(job) / 1000 * parts * Math.max(1, languages) / 4;
+    return { source: 'job', seconds: [Math.round(sec), Math.round(sec * 2)] }; }
+  if (prov.length) { const sec = median(prov) / 1000 * parts * Math.max(1, languages) / 4;
+    return { source: 'provedor', seconds: [Math.round(sec), Math.round(sec * 2)] }; }
+  return { source: 'faixa', seconds: (()=>{const parts=Math.max(1,Math.ceil(chars/16000));const rounds=Math.ceil(parts/4)*Math.max(1,languages);return [rounds*20,rounds*60];})() };
+}
+
+export const cleanMetaSidecar = v => ({
+  totalParts:Math.max(0,Number(v?.totalParts)||0),totalPages:Math.max(0,Number(v?.totalPages)||0),
+  readyParts:Math.max(0,Number(v?.readyParts)||0),readyPages:Math.max(0,Number(v?.readyPages)||0),
+  legitEmpty:normalizePartList(v?.legitEmpty),
+  usageUnknown:Math.max(0,Number(v?.usageUnknown)||0),usageReconciledTokens:Math.max(0,Number(v?.usageReconciledTokens)||0),
+  quality:Object.fromEntries(Object.entries(v?.quality||{}).slice(0,500)
+    .filter(([k,q])=>/^\d+$/.test(k)&&q&&typeof q==='object')
+    .map(([k,q])=>[k,{markers:Math.max(0,Number(q.markers)||0),len:Math.max(0,Number(q.len)||0)}])),
+  timeHistory:(Array.isArray(v?.timeHistory)?v.timeHistory:[]).slice(-20)
+    .filter(h=>h&&Number(h.msPerPart)>0)
+    .map(h=>({provider:String(h.provider||'').slice(0,40),model:String(h.model||'').slice(0,80),jobHash:String(h.jobHash||'').slice(0,20),msPerPart:Number(h.msPerPart)}))});
+export function restoreCopyDecision({ restoredJobs = [], currentJobKey = '' } = {}) {
+  const jobs = [...restoredJobs].filter(Boolean);
+  const otherBook = !!currentJobKey && jobs.length > 0 && !jobs.includes(currentJobKey);
+  return { otherBook, replaceGlossary: !otherBook,
+    message: otherBook
+      ? 'Cópia de outro livro restaurada no guardado dela, sem misturar com o livro atual nem trocar o glossário. Abre aquele livro pra Retomar.'
+      : 'Cópia progresso restaurada sem apagar o guardado: pronto só soma, Retomar continua sem regastar.' };
 }

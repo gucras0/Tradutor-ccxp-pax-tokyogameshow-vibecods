@@ -22,8 +22,8 @@ sem teste com aparelho quente: aparelho quente, para.
 
 ## Fotografia de hoje
 
-Atualização 12/12/2026 (fechamento 1.1.213, histórico abaixo
-preservado): Tradutor **1.1.213 estável** local fechada com CI local
+Atualização 12/12/2026 (fechamento 1.1.214, histórico abaixo
+preservado): Tradutor **1.1.214 estável** local fechada com CI local
 completo verde, incorporando a 1.1.211 (LICENSE autor seguro no
 NOTICE, sem rastreador de analytics com trava no CI, apoio sem
 vantagem/tier) e o ticket completo por sensores (categoria,
@@ -43,7 +43,7 @@ auto-referência). Campo frio moto g15 segue pendente; tickets
 Histórico frentes A–F: A auto-pausa
 1.1.205, Frente2 pickKeyIndex -1 1.1.206, B SW/raiz português
 1.1.207, D ticket antiduplicado 1.1.208, E estado/storage/Cópia
-restaura 1.1.209, F PDF/EPUB/MOBI/modelo local/Retry-After 1.1.210, LICENSE autor seguro/sem rastreador/apoio sem vantagem 1.1.211, ticket por sensores 1.1.212, ticket72 Retomar/apagar/checkpoint reparo 1.1.213.
+restaura 1.1.209, F PDF/EPUB/MOBI/modelo local/Retry-After 1.1.210, LICENSE autor seguro/sem rastreador/apoio sem vantagem 1.1.211, ticket por sensores 1.1.212, ticket72 Retomar/apagar/checkpoint reparo 1.1.213, auditoria DeepSeek reparo/Cópia/estimativa 1.1.214.
 Sala **labs138** no chat.html (local+GitHub provado, labs108 fora;
 não republicar sem defeito). Código congelado para campo salvo
 falha específica. Campo frio pendente: distinguir raiz/cache vs
@@ -55,7 +55,7 @@ ritual final, não implementar agora.
 
 | Frente | Versão/canal | Link | Campo |
 |---|---|---|---|
-| Tradutor | 1.1.213 estável (histórico de campo: 1.1.193 estável) | https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/ | pendente nesta versão, aparelho frio |
+| Tradutor | 1.1.214 estável (histórico de campo: 1.1.193 estável) | https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/ | pendente nesta versão, aparelho frio |
 | Tradutor, boot enxuto | 1.1.193, flag `tr_nucleo_v2` desligada por padrão | https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/?nucleo=1 | pendente |
 | Sala de Agentes | labs137 estável | https://gucras0.github.io/sala-de-agentes/chat.html | parcial; labs137 pendente |
 | carrodogolpe | 1.11.7 estável | https://gucras0.github.io/carrodogolpe.com/ | não reabrir sem pedido/ticket |

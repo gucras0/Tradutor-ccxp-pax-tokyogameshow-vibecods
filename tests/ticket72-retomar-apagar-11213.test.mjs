@@ -48,7 +48,7 @@ await translateBasic(api,{book:{name:'livro.pdf'},training:null,key:'gemini:test
 assert.equal(ocrCalls,0,'88 prontas não volta OCR');
 assert.equal(automateParts,88,'automate recebe 88, só reparo');
 
-const sensores=await coletarSensores({versao:'1.1.213',progresso:{
+const sensores=await coletarSensores({versao:'1.1.214',progresso:{
   partesGuardadas:8,paginasGuardadas:24,partesSessao:8,paginasSessao:24,
   guardadoAntesPartes:88,apagadoPartes:88,reparoPendentes:1,reparoPendentesGuardado:1},
   contexto:{etapa:'traducao',estadoGuardado:'apagado-nesta-sessao'},
@@ -99,13 +99,13 @@ const mergedCk=mergeCheckpointRecords(
 assert.equal(mergedCk.readyParts,88); assert.equal(mergedCk.parts.filter(Boolean).length,88);
 assert.deepEqual(mergedCk.pendingRepair,[45]);
 // DIAG mesmo plano + max sem esconder sessão atual/apagado.
-const diag=diagLine({version:'1.1.213',proof:{pdfPages:288,ready:88,parts:88,pdfRendered:100000,pdfPlaced:100000},
+const diag=diagLine({version:'1.1.214',proof:{pdfPages:288,ready:88,parts:88,pdfRendered:100000,pdfPlaced:100000},
  progress:{pages:301,ready:8,parts:88,maxReady:88}});
 assert.match(diag,/\|p=301\|pts=8\/88\|maxPts=88\/88\|/);
 assert.match(diag,/\|origem=plano-atual\|/);
-const ticketDiag=buildTicket({version:'1.1.213',gravarLog:true,
+const ticketDiag=buildTicket({version:'1.1.214',gravarLog:true,
  unifiedLog:'prova da ordem: pages=288 ready=88 parts=88 pdfPages=288 pdfPlaced=100000 pdfRendered=100000',
- sensores:{versao:'1.1.213',site:'tradutor',categoria:'guardado',gravarLog:true,display:'aba',idioma:'pt-BR',tela:'pequena',memoria:'4gb',cores:'5-8',online:'sim',rede:'4g',economiaDados:'nao',bateria:{faixa:'76-100',carregando:'nao'},storage:{uso:'ate-10mb',quota:'1-10gb',usoPct:'ate-50',persistido:'sim'},pressao:'nao-suportado',dia:'2026-12-12',contexto:{etapa:'traducao',provedor:'desconhecido',modelo:'desconhecido',estimativaUnidade:'tokens',estadoGuardado:'apagado-nesta-sessao'},progresso:{paginas:301,partesProntas:8,partesTotal:88,partesSessao:8,guardadoAntesPartes:88,apagadoPartes:88},sinais:{}}});
+ sensores:{versao:'1.1.214',site:'tradutor',categoria:'guardado',gravarLog:true,display:'aba',idioma:'pt-BR',tela:'pequena',memoria:'4gb',cores:'5-8',online:'sim',rede:'4g',economiaDados:'nao',bateria:{faixa:'76-100',carregando:'nao'},storage:{uso:'ate-10mb',quota:'1-10gb',usoPct:'ate-50',persistido:'sim'},pressao:'nao-suportado',dia:'2026-12-12',contexto:{etapa:'traducao',provedor:'desconhecido',modelo:'desconhecido',estimativaUnidade:'tokens',estadoGuardado:'apagado-nesta-sessao'},progresso:{paginas:301,partesProntas:8,partesTotal:88,partesSessao:8,guardadoAntesPartes:88,apagadoPartes:88},sinais:{}}});
 assert.match(ticketDiag.body,/DIAG:.*\|p=301\|pts=8\/88\|maxPts=88\/88\|.*origem=plano-atual/);
 
 const basico=fs.readFileSync('assets/basico.js','utf8');

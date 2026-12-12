@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.213';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.213';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.213';
-import { exportDocument } from './exportar.js?v=1.1.213';
-import { splitChapters } from './audiolivro.js?v=1.1.213';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.213';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.214';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.214';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.214';
+import { exportDocument } from './exportar.js?v=1.1.214';
+import { splitChapters } from './audiolivro.js?v=1.1.214';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.214';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.213';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.213';
-import { srdSearchLinks } from './srd.js?v=1.1.213';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.213';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.213';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.214';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.214';
+import { srdSearchLinks } from './srd.js?v=1.1.214';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.214';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.214';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -918,14 +918,18 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
   const body = t => String(t || '').replace(/<!--[^>]*-->/g, ' ')
     .replace(/<<<\/?(?:FONTE|TRADUCAO)>>>/g, ' ').replace(/\s+/g, ' ').trim();
   const src = body(source), dst = body(translation);
-  if (src.length <= 200 || !dst) return [];
+  if (!dst) return [];
   if (classifyIdenticalPart(source) === 'ficha-tabela-nomes') return [];
   const langKey = v => String(v || '').toLowerCase().normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').trim().split(/[^a-z]+/).filter(Boolean)[0] || '';
-  const aliases = { ingles: 'en', english: 'en', portugues: 'pt', espanhol: 'es', espanol: 'es', spanish: 'es' };
-  const norm = v => aliases[langKey(v)] || langKey(v).slice(0, 2);
+  const aliases = { ingles: 'eng', english: 'eng', portugues: 'por', espanhol: 'spa', espanol: 'spa', spanish: 'spa',
+    alemao: 'deu', deutsch: 'deu', frances: 'fra', francais: 'fra', italiano: 'ita', ucraniano: 'ukr', ukrainian: 'ukr' };
+  const norm = v => iso6393Code(v) || aliases[langKey(v)] || langKey(v).slice(0, 2);
   if (sourceLanguage && norm(sourceLanguage) && norm(sourceLanguage) === norm(targetLanguage)) return [];
-  if (src === dst) return ['Trecho longo idêntico ao original: não foi traduzido.'];
+  // Curta texto-real idêntica também é cópia; corte de 200 só vale
+  // pra trecho copiado dentro de tradução maior (citação legítima).
+  if (src === dst && src.length > 80) return ['Trecho idêntico ao original: não foi traduzido.'];
+  if (src.length <= 200) return [];
   let copied = 0;
   for (const para of String(source || '').split(/\n{2,}/)) {
     const clean = body(para);
@@ -3082,15 +3086,20 @@ export function estimateLoopCost(project = {}, options = {}) {
 // 1.1.197: tentativa medida no baseline (sucesso e falha; usage
 // ausente = desconhecido). Sem baseline, chamada intacta.
 async function measuredCall(tokenBase, unit, opts) {
-  if (!tokenBase) return translateWithProvider(opts);
   let usage = null;
   try {
     const out = await translateWithProvider({ ...opts,
       onUsage: u => { usage = u; opts.onUsage?.(u); } });
-    tokenBase.record({ unit, provider: opts.provider, model: opts.model, usage, ok: true });
+    tokenBase?.record({ unit, provider: opts.provider, model: opts.model, usage, ok: true });
+    if (opts._usageStats) { if (usage) { opts._usageStats.known++;
+      if (usage.usageIncomplete) opts._usageStats.incomplete++; }
+      else opts._usageStats.unknown++; }
     return out;
   } catch (e) {
-    tokenBase.record({ unit, provider: opts.provider, model: opts.model, usage, ok: false });
+    tokenBase?.record({ unit, provider: opts.provider, model: opts.model, usage, ok: false });
+    if (opts._usageStats) { if (usage) { opts._usageStats.known++;
+      if (usage.usageIncomplete) opts._usageStats.incomplete++; }
+      else opts._usageStats.unknown++; }
     throw e;
   }
 }
@@ -3167,7 +3176,9 @@ export async function verifyFixLoop(project, options = {}) {
     if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
     let improved = 0, abortErr = null, fixCursor = 0;
     const fixWorker = async () => {
-     while (!abortErr && fixCursor < toFix.length) {
+     // Teto é global de chamadas (sucesso+falha+retry): atingiu,
+     // parte seguinte nem despacha; fica pendente pro Retomar.
+     while (!abortErr && fixCursor < toFix.length && aiCalls < cap) {
       const fixIndex = fixCursor + 1;
       const item = toFix[fixCursor++];
       const part = project.parts[item.index];
@@ -3182,13 +3193,19 @@ export async function verifyFixLoop(project, options = {}) {
       const fixEntries = [fixer, ...(fixer.alternates || [])];
       for (let attempt = 0; ; attempt++) {
         const entry = fixEntries[Math.min(attempt, fixEntries.length - 1)];
-        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0 }, entry, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
+        // Reserva do reparo é a próxima tentativa contada; alternates
+        // internos fariam fetch fora da conta e furariam o teto.
+        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0 }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
         catch (err) { aiCalls++;
           if (err?.code === 'aborted' || options.signal?.aborted) { abortErr = err; break; }
           const transient = err?.code === 'rate-limit' || err?.code === 'server'
             || err?.status === 429 || err?.status >= 500;
           if (transient && attempt < 2 && aiCalls < cap) {
-            const waitMs = options.repairWaitMs ?? (attempt === 0 ? 20000 : 45000);
+            // Retry-After do provedor manda: nunca martelar antes.
+            const waitMs = Math.max(options.repairWaitMs ?? (attempt === 0 ? 20000 : 45000),
+              Math.min(300000, err?.retryAfterMs || 0));
+            options.onKeyFailure?.({ poolIndex: entry.poolIndex, provider: entry.provider,
+              endpoint: entry.endpoint, code: err?.code, retryAfterMs: err?.retryAfterMs });
             options.onProgress?.({ phase: 'reparo-esperando', round,
               part: item.index + 1, total: project.parts.length,
               fixIndex, fixTotal: toFix.length, waitMs,
@@ -3324,6 +3341,8 @@ export async function automateTranslation(project, options = {}) {
   const results = new Array(parts.length);
   const skippedNonAi = nonAiParts(parts);
   const tokenBase = options.tokenBase ? createTokenBaseline() : null;
+  const usageStats = { known: 0, unknown: 0, incomplete: 0 };
+  options = { ...options, _usageStats: usageStats };
   if (tokenBase) options = { ...options, _tokenBase: tokenBase };
   // 1.1.106 ticket #24: checkpoint envenenado (cópia do original
   // guardada como pronta) não pula a IA — limpa e traduz de verdade.
@@ -3408,7 +3427,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.213');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.214');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3720,6 +3739,7 @@ export async function automateTranslation(project, options = {}) {
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     ttft: ttftSummary(ttftSamples), skippedNonAi: skippedNonAi.size,
     tokenBase: tokenBase ? tokenBase.summary() : null,
+    usageKnown: usageStats.known, usageUnknown: usageStats.unknown, usageIncomplete: usageStats.incomplete,
     candidateTerms: candidates, noteTerms: [...noteTerms],
     liveGlossary: (() => { const s = liveGlossary.snapshot();
       return { version: s.version, count: s.count, conflicts: s.conflicts.length,
@@ -4096,7 +4116,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.213');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.214');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4287,7 +4307,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.213');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.214');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
