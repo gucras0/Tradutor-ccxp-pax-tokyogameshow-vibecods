@@ -48,16 +48,23 @@ function precache(full = false) {
     // rede/bateria competindo com a tradução.
     const missing = [];
     for (const url of urls) { if (await cache.match(url)) cached++; else missing.push(url); }
+    let failed = 0;
     for (let i = 0; i < missing.length; i += 6)
       await Promise.allSettled(missing.slice(i, i + 6).map(async url => {
-        const res = await fetch(url);
-        if (res.ok) { await cache.put(url, res); cached++; }
+        try { const res = await fetch(url);
+          if (res.ok) { await cache.put(url, res); cached++; } else failed++;
+        } catch { failed++; } // quota cheia/rede: conta, não finge
       }));
-    return cached;
+    return { cached, failed };
   })().finally(() => { precacheFlight = null; });
   return precacheFlight;
 }
-self.addEventListener('install', e => e.waitUntil(precache(false).catch(() => {}).then(() => self.skipWaiting())));
+// Frente B (regra Grok): SW novo NUNCA ativa durante livro ativo —
+// install não chama skipWaiting; espera a página dizer que está
+// parada e sem livro carregado, ou a próxima aba/sessão. Sem
+// reload, sem misturar versão, sem apagar dados/progresso/pending/
+// chave/modelo (activate só poda cache velho do próprio app).
+self.addEventListener('install', e => e.waitUntil(precache(false).catch(() => {})));
 // Activate só apaga cache com o prefixo deste app: Tradutor e Sala
 // moram na mesma origem (gucras0.github.io) e dividem o CacheStorage
 // — sem o filtro, um derrubava o offline do outro a cada versão.
@@ -77,9 +84,11 @@ self.addEventListener('activate', e => e.waitUntil(
     })
     .then(() => self.clients.claim())));
 self.addEventListener('message', e => {
+  if (e.data?.type === 'skip-waiting') { e.waitUntil(self.skipWaiting()); return; }
   if (e.data?.type !== 'precache') return;
-  e.waitUntil(precache(true).then(cached => e.ports[0]?.postMessage({ ok: true, cached }))
-    .catch(() => e.ports[0]?.postMessage({ ok: false, cached: 0 })));
+  e.waitUntil(precache(true).then(r => e.ports[0]?.postMessage(
+      { ok: r.failed === 0, cached: r.cached, failed: r.failed }))
+    .catch(() => e.ports[0]?.postMessage({ ok: false, cached: 0, failed: 1 })));
 });
 // Rede primeiro para o site (cache-first servia módulo antigo misturado
 // com app novo); cache é a reserva offline. CDN versionado: cache primeiro.

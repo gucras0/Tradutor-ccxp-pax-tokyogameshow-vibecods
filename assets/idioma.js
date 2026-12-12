@@ -253,6 +253,16 @@ export function applyGoogleFallback(code,{doc=document,loc=location}={}){
 
 // Tela básica (fechamento 1.1): seletor pt/gn/en primeiro no rodapé,
 // dicionário próprio, texto dinâmico pelo mapa pt→tradução, RTL hebraico.
+// Raiz (tela básica) abre em português: headless en-US sem escolha
+// guardada via inglês 1/5 enquanto ?nucleo=1 com escolha ia pt.
+// Escolha guardada e ?lang= mandam; navegador não troca sozinho.
+export function basicUiLanguage({search='',stored=null}={}){
+ const saved=normalizeLanguage(stored)||fallbackCode(stored);
+ if(saved)return saved;
+ let fromUrl=null;try{fromUrl=new URLSearchParams(search).get('lang')}catch{}
+ if(fromUrl)return normalizeLanguage(fromUrl)||fallbackCode(fromUrl)||'pt-BR';
+ return 'pt-BR';
+}
 export async function applyBasicI18n(doc = document) {
   const sel = doc.getElementById('idioma-ui'); if (!sel) return;
   for (const l of LANGUAGES) { const o = doc.createElement('option');
@@ -267,8 +277,8 @@ export async function applyBasicI18n(doc = document) {
     sel.setAttribute('aria-label', languageLabel(code));
     translateDom(doc.body, ptMap);
   };
-  const code = detectLanguage({ search: location.search,
-    stored: localStorage.getItem(LANGUAGE_STORAGE_KEY), languages: navigator.languages });
+  const code = basicUiLanguage({ search: location.search,
+    stored: localStorage.getItem(LANGUAGE_STORAGE_KEY) });
   sel.value = isOwnLanguage(code) ? code : 'pt-BR';
   await apply(sel.value);
   sel.addEventListener('change', async () => {

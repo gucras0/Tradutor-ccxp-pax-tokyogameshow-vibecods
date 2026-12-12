@@ -4056,3 +4056,7 @@ Ponto cego Google atividades 1-12 incorporado antes de publicar a 1.1.205: auto-
 ## 12/12/2026 — Frente2 pickKeyIndex e reparo/failover (1.1.206)
 
 Problema Frente2 #67/#56/#63/#65. Patch guardado ~/workspace/your_files/patch-c2-pickkeyindex-frente2.txt antes batendo, aplicado adaptado com chamadores tratando -1 (lote para, reparo zero chamada, consenso/cópia sem morta, erro pt simples, pronto/pending guardados). Retry-After teto 300s; sanitizador CPF/CNPJ/trecho. Mocks failover-reparo-f2 + sanitizador-e-tokens vermelho→verde. Campo frio: distinguir raiz/cache vs ?nucleo=1, auto-pausa, Frente2 com ?logdiag=1/DIAG sanitizado; 1.1.204-206 sem campo ainda. Nenhum ticket fechado.
+
+## 12/12/2026 — Frente B SW espera livro parado e raiz português (1.1.207)
+
+Problema Frente B + raiz Google. sw.js install skipWaiting removido; basico só manda skip-waiting parado e sem livro extraído; precache quota ok:false honesto. Raiz: basicUiLanguage pt-BR padrão (headless en-US não troca sozinho), guardado/?lang= mandam. Mock sw-cache-quota VM vermelho→verde. Sala labs138 local+GitHub já provado, sem republicar. Limite: campo frio distingue raiz/cache vs ?nucleo=1; nenhum ticket fechado.

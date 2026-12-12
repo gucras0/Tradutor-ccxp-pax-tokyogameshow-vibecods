@@ -23,7 +23,7 @@ sem teste com aparelho quente: aparelho quente, para.
 ## Fotografia de hoje
 
 Atualização 12/12/2026 (fechamento da Frente OCR, histórico
-abaixo preservado): Tradutor **1.1.206 estável** publicada (auto-pausa do aparelho; 1.1.203 foi o fechamento OCR),
+abaixo preservado): Tradutor **1.1.207 estável** publicada (auto-pausa do aparelho; 1.1.203 foi o fechamento OCR),
 código SHA `74d4e884b2c3ca5e2244f57309957e99c28c68ad`, cabeça
 docs `a2b710dde4380dba5b47cd736cae7824054a2192`; campo frio
 pendente (rodapé antes de testar, nunca limpar dados do site).
