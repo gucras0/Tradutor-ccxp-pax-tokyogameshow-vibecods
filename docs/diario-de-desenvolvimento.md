@@ -4111,3 +4111,17 @@ Ranking Google na mesma 1.1.211 (antes de publicar): MOBI mantido por decisão d
 - Implementação: teto global conta sucesso+falha+retry e para despacho; alternates removidos da chamada de reparo; espera max(base, Retry-After teto 300s) + onKeyFailure/cooldown; untranslatedIssues precedência ficha→mesma língua (ISO/aliases)→idêntica curta; Cópia v1 meta sidecar+legitEmpty, v1 restaura, futura recusa, cleanForm/glossário whitelist, restoreCopyDecision outro livro; legitEmpty em checkpointMetaFor/collect/merge/resumeStateDecision e guardas; liveEta repairPending + rótulo estimado; betterPartText protege marcador. Decisões Gustavo: quality sidecar opcional sem mudar parts/Cópia v1, guard estimativa pelo máximo, usageUnknown flag checkpoint + Retomar conciliar/continuar cego, tempo provedor base/job >=3 amostras (histórico local + meta).
 - Testes: mock auditoria-deepseek-11214 vermelho (20 chamadas, curta idêntica, legitEmpty/restore ausentes, marcador) → verde; CI local completo antes de publicar.
 - Limites/próximo: campo frio moto g15, livro 301p fechando/PDF, pessoa de fora e MOBI real não provados; não empurrar teste com aparelho quente. Tickets abertos, nenhum fechado sem prova + ok do Gustavo. AGPL sem venda.
+
+
+### 2026-12-12 — 1.1.214 publicada, restrições D1–D4
+
+Publicada SHA `d3d938a4f2db467918ccc8f8db7ece8a5eb16ec8`, CI local tudo
+verde. Restrições aplicadas: sidecar quality compatível Cópia antiga,
+restore sem stale (existente manda), chave só número da parte, poda no
+apagar guardado (histórico de tempo removido); guard max<=orçamento
+passa, max0/desconhecido bloqueia com números na mensagem; usage
+desconhecido acumula em checkpoint+Cópia, Retomar pede colar total
+reconciliado ou continuar cego avisado ou parar; tempo com hash do
+jobKey sem nome do livro, >=3 amostras usa job, store isolado
+`tradutor-tempo-v1` por provedor+modelo. Campo frio, pessoa de fora e
+MOBI aparelho seguem pendentes; tickets não fechados.
