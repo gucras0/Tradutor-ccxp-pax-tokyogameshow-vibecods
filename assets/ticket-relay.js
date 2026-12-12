@@ -38,7 +38,16 @@ export function ticketRelayPayload(ticket = {}, site = 'tradutor') {
   return { site, title, body };
 }
 
-export async function sendTicketRelay(ticket, {
+const relayInFlight = new Map();
+export function sendTicketRelay(ticket, opts = {}) {
+  const key = JSON.stringify([ticket?.title || '', ticket?.body || '', opts.site || 'tradutor']);
+  if (relayInFlight.has(key)) return relayInFlight.get(key); // duplo clique: 1 envio
+  const p = sendTicketRelayOnce(ticket, opts);
+  relayInFlight.set(key, p);
+  p.finally(() => { if (relayInFlight.get(key) === p) relayInFlight.delete(key); }).catch(() => {});
+  return p;
+}
+async function sendTicketRelayOnce(ticket, {
   site = 'tradutor', fetchImpl = globalThis.fetch,
   endpoint = TICKET_RELAY_URL, timeoutMs = 20000
 } = {}) {

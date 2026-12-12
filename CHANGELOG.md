@@ -1,3 +1,8 @@
+## 1.1.208 — 12/12/2026 — estável (Frente D ticket antiduplicado e sucesso)
+
+- Ticket: trava de duplo clique (5s) no link direto e envio relay em voo único por mesmo título/corpo — duplo toque não abre dois tickets nem manda dois relays. Sucesso com PDF pronto não vira problema sem confirmação: clique com baixar pronto e sem erro pede confirmação, e buildTicket de sucesso sai como [relato], não [problema]. DIAG sanitizado conferido (zero chave/arquivo), relay sem token no frontend (token só segredo do Worker). Mock ticket-antiduplicado vermelho→verde sem rede. Nenhum ticket fechado sem prova/ok.
+- EN: Ticket double-click guard, relay in-flight dedupe, success needs confirmation and is not labelled a problem.
+
 ## 1.1.207 — 12/12/2026 — estável (Frente B SW espera livro parado e raiz português)
 
 - Regra Grok: service worker novo nunca ativa nem recarrega durante livro ativo — install sem skipWaiting, ativação só quando a página está parada e sem livro carregado (mensagem skip-waiting) ou na próxima aba/sessão, sem controllerchange reload, sem misturar versão e sem apagar dados/progresso/pending/chave/modelo (activate só poda cache velho do próprio app, guardando a versão anterior). Pré-cache com quota cheia honesta: falha de put conta e a resposta é ok:false, não finge offline pronto. Raiz português (Google: raiz inglês headless vs ?nucleo=1 português): tela básica abre pt-BR sem escolha guardada, independente do idioma do navegador headless; escolha guardada e ?lang= continuam mandando, nada apagado. Mock sw-cache-quota vermelho→verde em VM sem rede. Sala labs108 já provado local+GitHub labs138, não republicada sem defeito. Nenhum ticket fechado sem prova/ok.

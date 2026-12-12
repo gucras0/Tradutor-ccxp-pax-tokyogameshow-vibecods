@@ -4060,3 +4060,7 @@ Problema Frente2 #67/#56/#63/#65. Patch guardado ~/workspace/your_files/patch-c2
 ## 12/12/2026 — Frente B SW espera livro parado e raiz português (1.1.207)
 
 Problema Frente B + raiz Google. sw.js install skipWaiting removido; basico só manda skip-waiting parado e sem livro extraído; precache quota ok:false honesto. Raiz: basicUiLanguage pt-BR padrão (headless en-US não troca sozinho), guardado/?lang= mandam. Mock sw-cache-quota VM vermelho→verde. Sala labs138 local+GitHub já provado, sem republicar. Limite: campo frio distingue raiz/cache vs ?nucleo=1; nenhum ticket fechado.
+
+## 12/12/2026 — Frente D ticket antiduplicado e sucesso (1.1.208)
+
+Problema Frente D. ticketClickAllowed 5s + confirm sucesso PDF pronto em basico.js; buildTicket sucesso [relato]; sendTicketRelay dedupe em voo; DIAG sanitizado; relay sem token frontend. Mock ticket-antiduplicado vermelho→verde. Nenhum ticket fechado.
