@@ -1,0 +1,274 @@
+// Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
+// pergunta técnica quem responde é o celular, no ticket — a pessoa
+// só decide/manual. Whitelist fechada em faixas/enums/contagens:
+// sem nome, arquivo, livro, trecho, chave, IP, fingerprint ou
+// user-agent. Temperatura: JavaScript não lê a do Android; sem
+// fingir — só PressureObserver onde existir + sinais medidos.
+export const TICKET_CATEGORIAS = [
+  ['auto', 'Não sei / automático'], ['travou', 'Travou ou fechou'],
+  ['ocr', 'Leitura da página escaneada (OCR)'], ['traducao', 'Tradução errada ou parada'],
+  ['provedor', 'Chave/provedor/cota'], ['pdf', 'PDF/EPUB/MOBI saiu errado'],
+  ['guardado', 'Progresso guardado/Retomar'], ['calor', 'Aparelho quente/lento'],
+  ['sala', 'Sala/conversa'], ['outro', 'Outro problema'],
+];
+const CATS = new Set(TICKET_CATEGORIAS.map(([id]) => id));
+export const categoriaTicket = c => CATS.has(c) ? c : 'auto';
+const umDe = (v, lista, padrao) => lista.includes(v) ? v : padrao;
+const conta = (v, teto = 9999) => {
+  const n = Math.floor(Number(v));
+  return Number.isFinite(n) && n > 0 ? Math.min(teto, n) : 0;
+};
+const faixaBytes = v => {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0) return 'desconhecida';
+  if (n < 10e6) return 'ate-10mb'; if (n < 100e6) return '10-100mb';
+  if (n < 1e9) return '100mb-1gb'; if (n < 10e9) return '1-10gb';
+  return 'mais-10gb';
+};
+export function faixaTelaSensor(w, h) {
+  const largura = Number(w), altura = Number(h);
+  if (!Number.isFinite(largura) || largura <= 0) return 'desconhecida';
+  const base = largura < 480 ? 'pequena' : largura < 1024 ? 'media' : 'grande';
+  const orient = Number.isFinite(altura) && altura > 0
+    ? (altura >= largura ? '-retrato' : '-paisagem') : '';
+  return base + orient;
+}
+export function faixaMemoriaSensor(m) {
+  const n = Number(m);
+  if (!Number.isFinite(n) || n <= 0) return 'desconhecida';
+  return n <= 2 ? 'ate-2gb' : n <= 4 ? '4gb' : n <= 8 ? '6-8gb' : 'mais-8gb';
+}
+export function faixaCoresSensor(c) {
+  const n = conta(c, 256);
+  return !n ? 'desconhecida' : n <= 2 ? '1-2' : n <= 4 ? '3-4' : n <= 8 ? '5-8' : '9-mais';
+}
+export function faixaBateriaSensor(nivel) {
+  const n = Number(nivel);
+  if (!Number.isFinite(n) || n < 0 || n > 1) return 'desconhecida';
+  return n <= .15 ? '0-15' : n <= .4 ? '16-40' : n <= .75 ? '41-75' : '76-100';
+}
+function idiomaSensor(idioma) {
+  const s = String(idioma || '').trim();
+  return /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(s) ? s : 'desconhecido';
+}
+function progressoSensor(p = {}) {
+  const out = {};
+  for (const k of ['paginas', 'partesProntas', 'partesTotal', 'paginasGuardadas',
+    'ocrPaginas', 'ocrFalhas', 'reparoChamadas', 'pendentes', 'chamadas', 'teto',
+    'partesVoo', 'reparoAtual', 'reparoTotal', 'partesSuspeitas',
+    'estimativaMin', 'estimativaMax', 'qaProblemas', 'reparoPendentes']) {
+    if (p && p[k] !== undefined) out[k] = conta(p[k]);
+  }
+  return out;
+}
+function sinaisSensor(s = {}) {
+  const out = {};
+  for (const k of ['autoPausas', 'ocrTimeouts', 'longTasks', 'erros429', 'erros5xx',
+    'errosCORS', 'errosAuth', 'quotaExcedida']) {
+    if (s && s[k] !== undefined) out[k] = conta(s[k]);
+  }
+  out.ultimoSinal = umDe(s?.ultimoSinal,
+    ['nenhum', 'auto-pausa', 'ocr-timeout', 'long-task', 'quota', 'rede', 'provedor'],
+    'nenhum');
+  return out;
+}
+// Coleta assíncrona (bateria/storage/pressão podem demorar): cada
+// API é opcional e falha vira 'desconhecida', nunca erro no ticket.
+// nav/win/doc injetáveis p/ mock sem rede e sem aparelho.
+export async function coletarSensores({
+  versao = '', site = 'tradutor', categoria = 'auto', gravarLog = true,
+  progresso = {}, sinais = {}, contexto = {}, nav = globalThis.navigator,
+  win = globalThis.window, doc = globalThis.document,
+  pressaoEstado = null, agora = null,
+} = {}) {
+  const mm = q => { try { return !!win?.matchMedia?.(q)?.matches; } catch { return false; } };
+  const display = mm('(display-mode: standalone)') ? 'pwa'
+    : mm('(display-mode: fullscreen)') ? 'tela-cheia'
+    : mm('(display-mode: minimal-ui)') ? 'pwa-minimo' : 'aba';
+  const conexao = nav?.connection || {};
+  let bateria = { faixa: 'desconhecida', carregando: 'desconhecido' };
+  try {
+    const b = await nav?.getBattery?.();
+    if (b) bateria = { faixa: faixaBateriaSensor(b.level),
+      carregando: b.charging === true ? 'sim' : b.charging === false ? 'nao' : 'desconhecido' };
+  } catch { /* sem API/sem permissão: desconhecida, sem fingir */ }
+  let storage = { uso: 'desconhecida', quota: 'desconhecida',
+    usoPct: 'desconhecida', persistido: 'desconhecido' };
+  try {
+    const est = await nav?.storage?.estimate?.();
+    if (est) {
+      const pct = Number(est.quota) > 0 ? Number(est.usage || 0) / Number(est.quota) : NaN;
+      storage = { uso: faixaBytes(est.usage), quota: faixaBytes(est.quota),
+        usoPct: !Number.isFinite(pct) ? 'desconhecida'
+          : pct < .5 ? 'ate-50' : pct < .8 ? '50-80' : pct < .95 ? '80-95' : '95-100',
+        persistido: storage.persistido };
+    }
+    const p = await nav?.storage?.persisted?.();
+    if (typeof p === 'boolean') storage.persistido = p ? 'sim' : 'nao';
+  } catch { /* idem */ }
+  // Pressão: estado já observado pela auto-pausa, ou API presente
+  // sem leitura ainda. Android sem PressureObserver = nao-suportado
+  // (temperatura continua desconhecida, dito no ticket).
+  const temPressao = typeof win?.PressureObserver === 'function'
+    || typeof globalThis.PressureObserver === 'function';
+  const pressao = umDe(pressaoEstado,
+    ['nominal', 'fair', 'serious', 'critical'],
+    temPressao ? 'sem-leitura' : 'nao-suportado');
+  return Object.freeze({
+    versao: String(versao || '').replace(/[^\w.-]/g, '').slice(0, 20) || 'desconhecida',
+    site: umDe(site, ['tradutor', 'sala'], 'tradutor'),
+    categoria: categoriaTicket(categoria),
+    gravarLog: gravarLog === true,
+    display,
+    idioma: idiomaSensor(doc?.documentElement?.lang || nav?.language),
+    tela: faixaTelaSensor(win?.innerWidth, win?.innerHeight),
+    memoria: faixaMemoriaSensor(nav?.deviceMemory),
+    cores: faixaCoresSensor(nav?.hardwareConcurrency),
+    online: nav?.onLine === false ? 'nao' : nav?.onLine === true ? 'sim' : 'desconhecido',
+    rede: umDe(conexao.effectiveType, ['slow-2g', '2g', '3g', '4g'], 'desconhecida'),
+    economiaDados: conexao.saveData === true ? 'sim'
+      : conexao.saveData === false ? 'nao' : 'desconhecido',
+    bateria, storage, pressao,
+    progresso: progressoSensor(progresso),
+    contexto: {
+      etapa: umDe(contexto?.etapa, ['preparo','ocr','traducao','reparo','pdf','sala','desconhecida'], 'desconhecida'),
+      provedor: umDe(contexto?.provedor, ['gemini','openrouter','sambanova','nvidia','claude','openai','deepseek','groq','local','outro','desconhecido'], 'desconhecido'),
+      modelo: /^[a-z0-9][a-z0-9._/-]{1,60}$/.test(String(contexto?.modelo||'').toLowerCase())
+        && !/^(aiza|nvapi|sk-|gsk_|xai-|hf_)/.test(String(contexto.modelo).toLowerCase())
+        ? String(contexto.modelo).toLowerCase() : 'desconhecido',
+      estimativaUnidade: 'tokens',
+    },
+    sinais: sinaisSensor(sinais),
+    // Só a data (dia), sem hora fina: ajuda a datar sem rastrear.
+    dia: /^\d{4}-\d{2}-\d{2}$/.test(String(agora || '')) ? String(agora)
+      : new Date().toISOString().slice(0, 10),
+  });
+}
+export function sensoresLinha(s) {
+  if (!s) return '';
+  const p = Object.entries(s.progresso || {}).map(([k, v]) => k + '=' + v).join(',');
+  const sin = Object.entries(s.sinais || {}).map(([k, v]) => k + '=' + v).join(',');
+  return 'SENSORES: v=' + s.versao + '|site=' + s.site + '|cat=' + s.categoria
+    + '|gravar=' + (s.gravarLog ? 1 : 0) + '|display=' + s.display
+    + '|idioma=' + s.idioma + '|tela=' + s.tela + '|mem=' + s.memoria
+    + '|cores=' + s.cores + '|online=' + s.online + '|rede=' + s.rede
+    + '|ecoDados=' + s.economiaDados
+    + '|bateria=' + s.bateria.faixa + '|carregando=' + s.bateria.carregando
+    + '|storageUso=' + s.storage.uso + '|storageQuota=' + s.storage.quota
+    + '|storagePct=' + s.storage.usoPct + '|persistido=' + s.storage.persistido
+    + '|pressao=' + s.pressao + '|dia=' + s.dia
+    + '|etapa=' + s.contexto.etapa + '|provedor=' + s.contexto.provedor
+    + '|modelo=' + s.contexto.modelo + '|unidade=' + s.contexto.estimativaUnidade
+    + (p ? '|progresso=' + p : '') + (sin ? '|sinais=' + sin : '');
+}
+export function sensoresHumano(s, { links = [] } = {}) {
+  if (!s) return '';
+  const cat = TICKET_CATEGORIAS.find(([id]) => id === s.categoria)?.[1] || s.categoria;
+  return [
+    '## Respostas dos sensores do aparelho (sem nome/arquivo/livro/chave/IP)',
+    '- Categoria escolhida: ' + cat + ' · gravar log da sessão: ' + (s.gravarLog ? 'sim' : 'não'),
+    '- Versão: ' + s.versao + ' · site: ' + s.site + ' · aberto como: '
+      + (s.display === 'aba' ? 'aba do navegador' : s.display + ' (atalho/app)')
+      + ' · idioma: ' + s.idioma + ' · dia: ' + s.dia,
+    ...(links.length ? ['- Links: ' + links.join(' · ')] : []),
+    '- Aparelho em faixas: tela ' + s.tela + ' · memória ' + s.memoria
+      + ' · núcleos ' + s.cores,
+    '- Rede: online ' + s.online + ' · tipo ' + s.rede
+      + ' · economia de dados ' + s.economiaDados,
+    '- Bateria: faixa ' + s.bateria.faixa + '% · carregando ' + s.bateria.carregando
+      + ' (desconhecida = navegador não informou)',
+    '- Armazenamento do site: uso ' + s.storage.uso + ' de quota ' + s.storage.quota
+      + ' (' + s.storage.usoPct + '%) · persistido ' + s.storage.persistido,
+    '- Pressão do aparelho (PressureObserver): ' + s.pressao
+      + (s.pressao === 'nao-suportado'
+        ? ' — este navegador não expõe; temperatura NÃO é lida nem fingida' : ''),
+    ...(Object.keys(s.progresso || {}).length
+      ? ['- Progresso só em contagens: '
+        + Object.entries(s.progresso).map(([k, v]) => k + ' ' + v).join(' · ')] : []),
+    '- Contexto: etapa ' + s.contexto.etapa + ' · provedor ' + s.contexto.provedor
+      + ' · modelo ' + s.contexto.modelo + ' · estimativa unidade ' + s.contexto.estimativaUnidade,
+    ...(Object.keys(s.sinais || {}).length
+      ? ['- Sinais medidos (OCR/auto-pausa/reparo/provedor, sem chave): '
+        + Object.entries(s.sinais).map(([k, v]) => k + ' ' + v).join(' · ')] : []),
+    '## Só humano decide/faz (sensor não responde)',
+    '- O que a pessoa queria fazer e se o resultado serviu; decisão de produto; '
+      + 'criar repositório/secret, revogar chave e testar em aparelho físico.',
+    sensoresLinha(s),
+  ].join('\n');
+}
+// Sinais contados do log unificado já sanitizado: só contagem por
+// classe fechada, nenhum trecho sai daqui.
+export function sinaisDoLog(log = '') {
+  const t = String(log || '');
+  const n = re => (t.match(re) || []).length;
+  const sinais = {
+    autoPausas: n(/auto-pausa|pausou.*descansar|aparelho.*descansar/gi),
+    ocrTimeouts: n(/ocr-timeout|ocr timeout/gi),
+    longTasks: n(/longtask|long-task|tarefa longa/gi),
+    erros429: n(/\b429\b/g), erros5xx: n(/\b5\d\d\b/g),
+    errosCORS: n(/cors|failed to fetch/gi), errosAuth: n(/\b401\b|\b403\b/g),
+    quotaExcedida: n(/quotaexceeded|quota excedida|armazenamento.*esgotado/gi),
+  };
+  sinais.ultimoSinal = sinais.quotaExcedida ? 'quota'
+    : sinais.autoPausas ? 'auto-pausa' : sinais.ocrTimeouts ? 'ocr-timeout'
+    : sinais.errosCORS ? 'rede' : (sinais.erros429 || sinais.erros5xx || sinais.errosAuth)
+      ? 'provedor' : sinais.longTasks ? 'long-task' : 'nenhum';
+  return sinais;
+}
+
+// Painel simples do ticket completo: categoria + gravar/não gravar
+// + texto opcional + prévia opcional + um botão enviar. Fora do
+// basico.js pra não engordar o boot; deps injetadas p/ mock.
+export function montarPainelTicket({ doc, categorias = TICKET_CATEGORIAS,
+  gravarInicial = true, montar, enviar, hash, podeEnviar = () => true,
+  clickAllowed = () => true } = {}) {
+  if (!doc?.createElement || !montar || !enviar) return null;
+  const box = doc.createElement('details'); box.id = 'ticket-opcoes';
+  const sum = doc.createElement('summary');
+  sum.textContent = 'Ticket completo: categoria, sensores e prévia (opcional)';
+  const cat = doc.createElement('select'); cat.id = 'ticket-categoria';
+  cat.setAttribute('aria-label', 'Categoria do problema');
+  for (const [id, rotulo] of categorias) {
+    const o = doc.createElement('option'); o.value = id; o.textContent = rotulo; cat.append(o); }
+  const gravarLabel = doc.createElement('label'); gravarLabel.className = 'check';
+  const gravar = doc.createElement('input'); gravar.type = 'checkbox';
+  gravar.id = 'ticket-gravar-log'; gravar.checked = !!gravarInicial;
+  gravarLabel.append(gravar, doc.createTextNode(
+    ' Gravar log da sessão neste ticket (desmarcar = só sensores e contagens)'));
+  const texto = doc.createElement('input'); texto.id = 'ticket-texto-opcional';
+  texto.placeholder = 'O que aconteceu? (opcional, pode deixar vazio)';
+  texto.setAttribute('aria-label', texto.placeholder);
+  const previaBox = doc.createElement('details');
+  const previaSum = doc.createElement('summary');
+  previaSum.textContent = 'Ver prévia do ticket (opcional)';
+  const previa = doc.createElement('pre'); previa.id = 'ticket-previa';
+  previa.style.whiteSpace = 'pre-wrap'; previa.textContent = 'Abrindo…';
+  previaBox.append(previaSum, previa);
+  const botao = doc.createElement('button'); botao.type = 'button';
+  botao.id = 'ticket-enviar'; botao.className = 'mini';
+  botao.textContent = 'Enviar ticket';
+  box.append(sum, cat, gravarLabel, texto, previaBox, botao);
+  doc.querySelector('footer')?.append(box);
+  const opcoes = () => ({ categoria: cat.value, gravar: gravar.checked,
+    texto: texto.value.trim() });
+  const atualizarPrevia = async () => {
+    try { previa.textContent = (await montar(opcoes())).body.slice(0, 4000); }
+    catch { previa.textContent = 'Prévia indisponível; enviar continua funcionando.'; } };
+  box.addEventListener('toggle', () => { if (box.open) atualizarPrevia(); });
+  for (const el of [cat, gravar, texto])
+    el.addEventListener('change', () => { if (box.open) atualizarPrevia(); });
+  let ultimoEnvio = 0, ultimoHash = '';
+  botao.addEventListener('click', async () => {
+    const agora = Date.now();
+    if (!clickAllowed(ultimoEnvio, agora) || !podeEnviar()) return;
+    botao.disabled = true;
+    try {
+      const ticket = await montar(opcoes());
+      const h = hash ? hash(ticket) : '';
+      if (h && h === ultimoHash && !clickAllowed(ultimoEnvio, agora)) return;
+      ultimoHash = h; ultimoEnvio = agora;
+      enviar(ticket);
+    } finally { setTimeout(() => { botao.disabled = false; }, 60000); }
+  });
+  return box;
+}

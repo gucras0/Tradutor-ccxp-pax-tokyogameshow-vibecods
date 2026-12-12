@@ -195,7 +195,7 @@ GitHub Pages 提供网站、模块和发现文档；由于 Pages 是静态托管
 - [x] 漂浮气泡 💬 直播 AI 主体化；科学参考与 FOSS 在路线图中说明
 - [x] API 作为 Minecraft 主播，关闭直播按钮，Adamastor 示例（卡蒙斯，公有领域）
 - [x] API 哈希创建世界（提供商+代码，永不用密钥）· 上传教师参数（JSON/键=值）
-- [x] 🧪 IA Labs — donate for more：实验功能每次打开都默认 OFF，即使粘贴 API；气泡里的“了解更多”有免费 API 示例（Gemini、Groq、OpenRouter、NVIDIA、Mistral：查看限额，密钥只在当前标签页）
+- [x] 🧪 IA Labs:实验功能每次打开都默认 OFF，即使粘贴 API；气泡里的“了解更多”有免费 API 示例（Gemini、Groq、OpenRouter、NVIDIA、Mistral：查看限额，密钥只在当前标签页）
 - [ ] 社区用真密钥测试完整流程，从 PDF 到印好的书，并在真机上安装桌面包
 - [ ] Android/iOS 继续用浏览器，不用安装；新功能只在社区要求时加
 

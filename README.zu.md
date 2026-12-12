@@ -195,7 +195,7 @@ Isayithi lazalo futhi lenziwa kabusha izikhathi eziningana ngo-06/12/2026: i-MVP
 - [x] Ibhamuza elintantayo 💬 elisakaza ama-AI e-subjectivating; izinkomba zesayensi ne-FOSS kuchazwe ku-roadmap
 - [x] Ama-API njengabasakazi be-Minecraft, inkinobho yokucima ukusakaza, isibonelo sika-Adamastor (Camões, isizinda somphakathi)
 - [x] I-hash ye-API idala umhlaba (umhlinzeki+ikhodi, akukaze kube ukhiye) · ukulayisha amapharamitha kathisha (JSON/ukhiye=inani)
-- [x] 🧪 IA Labs — donate for more: okokuhlola kuqala ku-OFF kukho konke ukuvula, ngisho nalapho unamathisela i-API; Funda kabanzi ebhamuzeni ngezibonelo zama-API amahhala (Gemini, Groq, OpenRouter, NVIDIA, Mistral: hlola umkhawulo, ukhiye kule thebhu kuphela)
+- [x] 🧪 IA Labs: okokuhlola kuqala ku-OFF kukho konke ukuvula, ngisho nalapho unamathisela i-API; Funda kabanzi ebhamuzeni ngezibonelo zama-API amahhala (Gemini, Groq, OpenRouter, NVIDIA, Mistral: hlola umkhawulo, ukhiye kule thebhu kuphela)
 - [ ] Umphakathi uhlola umjikelezo ogcwele ngokhiye wangempela, kusukela ku-PDF kuya encwadini ephrintiwe, futhi ufaka amaphakheji edeskithophu emshinini wangempela
 - [ ] I-Android/iOS ihlala esipheqululini, ngaphandle kokufaka; umsebenzi omusha kuphela uma umphakathi uwucela
 

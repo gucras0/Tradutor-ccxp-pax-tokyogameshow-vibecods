@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.210';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.210';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.210';
-import { exportDocument } from './exportar.js?v=1.1.210';
-import { splitChapters } from './audiolivro.js?v=1.1.210';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.210';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.212';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.212';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.212';
+import { exportDocument } from './exportar.js?v=1.1.212';
+import { splitChapters } from './audiolivro.js?v=1.1.212';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.212';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.210';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.210';
-import { srdSearchLinks } from './srd.js?v=1.1.210';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.210';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.210';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.212';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.212';
+import { srdSearchLinks } from './srd.js?v=1.1.212';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.212';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.212';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -898,11 +898,28 @@ export function entityIssues(source = '', translation = '') {
 // também. Antes só juramentado acusava: cópia em inglês era aceita,
 // guardada no checkpoint e todo Retomar voltava "Pronto!" em
 // segundos sem chamar IA nenhuma ("não traduziu nada").
+// Ticket #70 campo: parte 86/88 idêntica bloqueou PDF. Ficha/
+// tabela/nomes/números idênticos podem estar certos (não traduzir
+// número/sigla); texto corrido idêntico é suspeito de verdade.
+export function classifyIdenticalPart(source = '') {
+  const t = String(source || '');
+  const words = t.match(/[A-Za-zÀ-ÿ]{3,}/g) || [];
+  const lower = words.filter(w => w === w.toLowerCase()).length;
+  const digits = (t.match(/\d/g) || []).length;
+  const lines = t.split(/\n/).filter(l => l.trim());
+  const shortLines = lines.filter(l => l.trim().length <= 60).length;
+  const tableish = /[|\t]/.test(t) || (lines.length >= 5 && shortLines / lines.length >= .8);
+  if (words.length && lower / words.length < .35 && (digits >= 10 || tableish))
+    return 'ficha-tabela-nomes';
+  if (digits > t.length * .08 && lower < 20) return 'ficha-tabela-nomes';
+  return 'texto-real';
+}
 export function untranslatedIssues(source = '', translation = '', targetLanguage = '', sourceLanguage = '') {
   const body = t => String(t || '').replace(/<!--[^>]*-->/g, ' ')
     .replace(/<<<\/?(?:FONTE|TRADUCAO)>>>/g, ' ').replace(/\s+/g, ' ').trim();
   const src = body(source), dst = body(translation);
   if (src.length <= 200 || !dst) return [];
+  if (classifyIdenticalPart(source) === 'ficha-tabela-nomes') return [];
   const langKey = v => String(v || '').toLowerCase().normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '').trim().split(/[^a-z]+/).filter(Boolean)[0] || '';
   const aliases = { ingles: 'en', english: 'en', portugues: 'pt', espanhol: 'es', espanol: 'es', spanish: 'es' };
@@ -3153,14 +3170,42 @@ export async function verifyFixLoop(project, options = {}) {
       options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length, fixIndex, fixTotal: toFix.length });
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
-      try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0 }, fixer, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; }
-      catch (err) { aiCalls++;
-        // 1.1.200: erro sistêmico (rede/CORS, auth, lotada) depois
-        // da cadeia inteira não é engolido parte a parte — sobe e
-        // para o reparo; o pronto fica guardado, Retomar decide.
-        if (err?.code === 'aborted' || err?.code === 'network' || err?.code === 'auth'
-          || err?.code === 'rate-limit' || err?.code === 'server' || isFatalProviderError(err)) { abortErr = err; break; }
-        continue; }
+      // Campo 12:31: 503 no reparo 10/12 derrubava o livro e a
+      // contagem pulava. Lotada/servidor: espera, troca chave/
+      // modelo da reserva e retoma a MESMA correção, teto global
+      // de chamadas intacto; esgotou = pendente, PDF fecha e
+      // Retomar refaz só o reparo (tradução pronta não regasta).
+      const fixEntries = [fixer, ...(fixer.alternates || [])];
+      for (let attempt = 0; ; attempt++) {
+        const entry = fixEntries[Math.min(attempt, fixEntries.length - 1)];
+        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0 }, entry, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
+        catch (err) { aiCalls++;
+          if (err?.code === 'aborted' || options.signal?.aborted) { abortErr = err; break; }
+          const transient = err?.code === 'rate-limit' || err?.code === 'server'
+            || err?.status === 429 || err?.status >= 500;
+          if (transient && attempt < 2 && aiCalls < cap) {
+            const waitMs = options.repairWaitMs ?? (attempt === 0 ? 20000 : 45000);
+            options.onProgress?.({ phase: 'reparo-esperando', round,
+              part: item.index + 1, total: project.parts.length,
+              fixIndex, fixTotal: toFix.length, waitMs,
+              status: `IA lotada no reparo; esperando e retomando a correção ${fixIndex} de ${toFix.length} sem perder o pronto` });
+            try { await abortableSleep(waitMs, options.signal, options.sleepImpl || sleepDefault); }
+            catch (e) { abortErr = e; break; }
+            continue;
+          }
+          if (err?.code === 'network' || err?.code === 'auth'
+            || isFatalProviderError(err)) { abortErr = err; break; }
+          if (transient) {
+            (project.pendingRepair ||= []).push(item.index + 1);
+            options.onKeyFailure?.({ poolIndex: entry.poolIndex, provider: entry.provider,
+              endpoint: entry.endpoint, code: err?.code, retryAfterMs: err?.retryAfterMs });
+            break;
+          }
+          break;
+        }
+      }
+      if (abortErr) break;
+      if (!fixed) continue;
       fixed = cleanTranslationText(unmaskLatex(fixed, part.source || ''));
       if (!fixed.trim()) continue;
       const candidate = { ...part, translation: fixed };
@@ -3179,7 +3224,7 @@ export async function verifyFixLoop(project, options = {}) {
     };
     await Promise.all(Array.from({ length: Math.min(1, toFix.length) }, fixWorker)); // 1.1.200: reparo serial (calor/429 no moto g15)
     options.onProgress?.({ phase: 'loop-fim', round, part: 0, total: project.parts.length, fixTotal: toFix.length }); // checkpoint agrupado no fim da rodada
-    if (abortErr) throw abortErr; // parar é parar: nada novo começa
+    if (abortErr) throw abortErr; // Parar da pessoa é parar
     uniformizeProject(project);
     finalConcordanceCheck(project);
     current = auditParts();
@@ -3190,7 +3235,8 @@ export async function verifyFixLoop(project, options = {}) {
   // Motivo do roteamento registrado: professora ligada é sobrescrita
   // da pessoa sobre a IA que traduziu; sem escola, a mesma IA corrige.
   const teacherOverride = null;
-  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, skippedRepair, maxRounds, issues,
+  project.pendingRepair = [...new Set(project.pendingRepair || [])];
+  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, skippedRepair, maxRounds, issues, pendingRepair: project.pendingRepair,
     estimate: estimateLoopCost(project, options),
     routing: { fixer: (options.keyPool || []).some(e => ['auditor', 'juiz'].includes(pipelineRole(e)))
         ? 'auditor-juiz' : 'mesma-ia',
@@ -3357,7 +3403,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.210');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.212');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3617,7 +3663,9 @@ export async function automateTranslation(project, options = {}) {
   // Só aceita se deixar de ser cópia; custo dito no progresso.
   let stillRaw = rawParts();
   if (stillRaw.length && options.provider && !options.signal?.aborted && (!keyPool.length || keyStats.some(st => !st.disabled))) {
-    const entry = keyPool.find((e, i) => !keyStats[i]?.disabled) || null;
+    const vivos = keyPool.filter((e, i) => !keyStats[i]?.disabled);
+    const entry = vivos.find(e => e.provider !== options.provider
+      || (e.model || '') !== (options.model || '')) || vivos[0] || null;
     const target = options.targetLanguage || project.targetLanguage || 'português brasileiro';
     const translateRaw = async (part, index, source, depth) => {
       const split = depth < 2 ? splitTruncatedSource(source) : null;
@@ -3634,7 +3682,7 @@ export async function automateTranslation(project, options = {}) {
         onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }) });
       return cleanTranslationText(unmaskLatex(out, source));
     };
-    for (const { part, i } of stillRaw) {
+    for (const { part, i } of stillRaw.slice(0, 3)) { // teto: não regastar o livro
       try {
         options.onProgress?.({ phase: 'retraduzindo-copia', part: i + 1, total: parts.length,
           status: 'parte voltou cópia; retraduzindo fatiada' });
@@ -3647,16 +3695,22 @@ export async function automateTranslation(project, options = {}) {
     }
     stillRaw = rawParts();
   }
-  if (stillRaw.length) {
-    const error = providerError(
-      `Não traduziu de verdade: parte(s) ${stillRaw.map(x => x.i + 1).join(', ')} de ${parts.length} voltaram idênticas ao original mesmo após a correção. Não vou declarar pronto nem guardar cópia como tradução — aperta Retomar ou troca de IA/modelo; o resto traduzido está guardado.`,
-      { code: 'untranslated', retryable: true });
-    error.failedParts = stillRaw.map(x => x.i + 1);
-    throw error;
+  // #70: suspeito não bloqueia PDF nem regasta as prontas: fica
+  // marcado no relatório, livro fecha sem declarar perfeito.
+  project.suspectParts = stillRaw.map(x => x.i + 1);
+  for (const { part, i } of stillRaw) {
+    part.status = 'suspeita';
+    part.report = 'Parte idêntica ao original após correção — conferir; '
+      + 'PDF fechou sem declarar perfeito, prontas não foram regastadas.';
+    results[i] = { part: i + 1, ok: false, suspect: true,
+      issues: ['idêntica ao original (suspeita)'] };
   }
+  if (stillRaw.length) options.onProgress?.({ phase: 'suspeita-identica',
+    part: stillRaw[0].i + 1, total: parts.length,
+    status: `parte(s) ${project.suspectParts.join(', ')} suspeita(s) idêntica(s); PDF fecha com relatório, sem regastar prontas` });
   const metrics = { attempted, firstPassOk,
     firstPassRate: attempted ? Math.round(firstPassOk / attempted * 100) : 100,
-    repairCalls: loop.aiCalls || 0,
+    repairCalls: loop.aiCalls || 0, suspectParts: project.suspectParts || [],
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     ttft: ttftSummary(ttftSamples), skippedNonAi: skippedNonAi.size,
@@ -3669,7 +3723,14 @@ export async function automateTranslation(project, options = {}) {
     keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,model:keyPool[i]?.model||AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel||'',role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   liveGlossary.clear(); // sessão acabou: RAM limpa, nada gravado
   project.metrics = metrics;
-  return { results, loop, metrics, automation: automateProject(project) };
+  const automation = automateProject(project);
+  for (const n of project.suspectParts || []) { // auditoria não apaga suspeita #70
+    const part = parts[n - 1]; if (!part) continue;
+    part.status = 'suspeita';
+    if (!/suspeita/.test(part.report || '')) part.report =
+      'Parte idêntica ao original após correção — conferir; PDF fechou sem declarar perfeito.';
+  }
+  return { results, loop, metrics, automation };
 }
 
 
@@ -4030,7 +4091,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.210');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.212');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4221,7 +4282,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.210');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.212');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

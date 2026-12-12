@@ -91,6 +91,15 @@ step('worker versão fonte única', () => {
     if (text.includes("worker.js', import.meta")) throw new Error(f + ' worker sem ?v= derivado');
   }
 });
+step('sem rastreador de analytics', () => {
+  const trackers = ['google-analytics.com','googletagmanager.com','\\bgtag\\s*\\(','plausible.io','umami','matomo','mixpanel','hotjar','clarity.ms','connect.facebook.net','fbevents'];
+  const files = [...readdirSync('assets').filter(f => f.endsWith('.js')).map(f => 'assets/' + f),
+    ...readdirSync('.').filter(f => f.endsWith('.html'))];
+  for (const f of files) {
+    const text = readFileSync(f, 'utf8').toLowerCase();
+    for (const d of trackers) if (new RegExp(d).test(text)) throw new Error(`${f} com rastreador ${d}`);
+  }
+});
 step('workflow presente (sobe pela interface do GitHub)', () => {
   if (!existsSync('.github/workflows/ci.yml')) console.log('  aviso: .github/workflows/ci.yml ausente localmente');
 });

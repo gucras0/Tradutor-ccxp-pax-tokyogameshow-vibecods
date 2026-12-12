@@ -195,7 +195,7 @@ GitHub Pages 提供網站、模組與探索；由於 Pages 是靜態的且不執
 - [x] 漂浮氣泡 💬 直播 AI 主體化；科學參考與 FOSS 在路線圖中說明
 - [x] API 作為 Minecraft 實況主，關閉直播按鈕，Adamastor 範例（卡蒙斯，公有領域）
 - [x] API 雜湊創建世界（提供商+代碼，永不用金鑰）· 上傳教師參數（JSON/鍵=值）
-- [x] 🧪 IA Labs — donate for more：實驗功能每次開啟都預設 OFF，即使貼上 API；氣泡裡的「了解更多」有免費 API 範例（Gemini、Groq、OpenRouter、NVIDIA、Mistral：查看限額，金鑰只在目前分頁）
+- [x] 🧪 IA Labs:實驗功能每次開啟都預設 OFF，即使貼上 API；氣泡裡的「了解更多」有免費 API 範例（Gemini、Groq、OpenRouter、NVIDIA、Mistral：查看限額，金鑰只在目前分頁）
 - [ ] 社群用真金鑰測試完整流程，從 PDF 到印好的書，並在真機上安裝桌面包
 - [ ] Android/iOS 繼續用瀏覽器，不用安裝；新功能只在社群要求時加
 

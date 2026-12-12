@@ -8,7 +8,7 @@
 // o cache do navegador não têm assinatura da Sala (limite dito no
 // tutorial). Erro sobe honesto —
 // este worker nunca chama API de empresa.
-import { MODELOS_LOCAIS, carregarMotorVerificado } from './modelo-local.js?v=1.1.210';
+import { MODELOS_LOCAIS, carregarMotorVerificado } from './modelo-local.js?v=1.1.212';
 
 let webllm = null, engine = null, modeloAtual = '';
 const permitido = (modelId) => MODELOS_LOCAIS.some(m => m.modelId === modelId);
@@ -116,7 +116,7 @@ async function tratarPedido(dados) {
         engine = null; modeloAtual = '';
       }
       if (!lib.deleteModelAllInfoInCache)
-        throw new Error('esta versão do WebLLM não expõe apagar cache — limpe os dados do site no navegador');
+        throw new Error('esta versão do WebLLM não expõe apagar cache do modelo — o modelo segue guardado no aparelho; não limpe os dados do site, isso apagaria livro, progresso e chave');
       await lib.deleteModelAllInfoInCache(modelId);
       responder(id, 'ok', { texto: 'cache apagado' });
       return;

@@ -195,7 +195,7 @@ Isayithi yazalwa kwaye yenziwa kwakhona amaxesha amaninzi ngomhla we-06/12/2026:
 - [x] Iqamza elidadayo 💬 elisasaza ii-AI ezizenza izifundo; iimbekiselo zenzululwazi ne-FOSS zichazwe kwi-roadmap
 - [x] Ii-API njengabasasazi be-Minecraft, iqhosha lokucima usasazo, umzekelo we-Adamastor (Camões, indawo yoluntu)
 - [x] I-hash ye-API idala ihlabathi (umboneleli+ikhowudi, zange isitshixo) · ukulayisha iiparamitha zotitshala (JSON/isitshixo=ixabiso)
-- [x] 🧪 IA Labs — donate for more: okovavanyo kuqala ku-OFF kuko konke ukuvula, nkqu xa uncamathisela i-API; Funda ngakumbi kwiqamza ngemizekelo yee-API zasimahla (Gemini, Groq, OpenRouter, NVIDIA, Mistral: jonga umda, isitshixo kule thebhu kuphela)
+- [x] 🧪 IA Labs: okovavanyo kuqala ku-OFF kuko konke ukuvula, nkqu xa uncamathisela i-API; Funda ngakumbi kwiqamza ngemizekelo yee-API zasimahla (Gemini, Groq, OpenRouter, NVIDIA, Mistral: jonga umda, isitshixo kule thebhu kuphela)
 - [ ] Uluntu luvavanya umjikelo ogcweleyo ngesitshixo sokwenyani, ukusuka kwi-PDF ukuya kwincwadi eshicilelweyo, kwaye lufaka iiphakheji zedeskithophu kumatshini wokwenyani
 - [ ] I-Android/iOS ihlala kwisikhangeli, ngaphandle kokufaka; umsebenzi omtsha kuphela ukuba uluntu luwucela
 
