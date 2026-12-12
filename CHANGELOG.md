@@ -1,3 +1,6 @@
+## 1.1.224 — 12/12/2026 — estável (Nemotron novos trechos)
+- Falha de gravação do cache OCR local visível no log unificado (ocr-cache-falhou, sem identificador). Modo Missão zero remanência é intencional e avisado; persistParts já retenta via saver/pagehide/visibility; CSP unsafe-inline/connect https é hipótese sem vetor provado (boot inline + provedor da pessoa). Campo frio pendente, tickets abertos.
+
 ## 1.1.223 — 12/12/2026 — estável (Nemotron partes 1-4)
 - mergeCheckpointRecords: usageUnknown cumulativo por máximo (não dobra), timeHistory sem duplicar; falha de registro do service worker visível no log. Campo frio pendente, tickets abertos.
 
