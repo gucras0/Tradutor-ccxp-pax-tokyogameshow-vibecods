@@ -93,6 +93,8 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'done': return `${t} ✓ ${part} ${en ? 'done' : 'pronta'}${d.ms != null ? ` em ${Math.round(d.ms / 100) / 10}s`.replace(' em ', en ? ' in ' : ' em ') : ''}${who ? ' · ' + who : ''}${key ? ' · ' + key : ''}`;
     case 'qa-ok': return `${t} ✓ ${part} QA ${en ? 'ok (glossary/markers)' : 'ok (glossário/marcadores)'}`;
     case 'qa-problem': return `${t} ! ${part} QA: ${d.issues ?? '?'} ${en ? 'issue(s) — repair queue' : 'problema(s) — fila de reparo'}`;
+    case 'reparo-tentativa': return `${t} ↻ reparo-tentativa ${part} qa ${d.qaAntes ?? '?'}→${d.qaDepois ?? 'NÃO DISPONÍVEL'} crit ${d.criticosAntes ?? '?'}→${d.criticosDepois ?? 'NÃO DISPONÍVEL'} despachada=${d.despachada ?? 0} aiCalls=${d.aiCalls ?? 0} fetches=${d.fetches ?? 0} candidato=${d.candidato ?? 0} aceito=${d.aceito ?? 0} motivo=${cleanName(d.motivo) || '?'}`;
+    case 'reparo-resumo': return `${t} ↻ reparo-resumo tentadas=${d.partesTentadas ?? 0} aiCalls=${d.aiCalls ?? 0} fetches=${d.fetches ?? 0} candidatos=${d.candidatosAvaliados ?? 0} naoTentadas=${d.elegiveisNaoTentadas ?? 0} pendentes=${d.pendentesDepois ?? 'NÃO DISPONÍVEL'} verifyFixOk=${d.verifyFixOk ?? 'NÃO DISPONÍVEL'} motivoRodada=${cleanName(d.motivoRodada) || '?'}`;
     case 'repair': return `${t} ↻ ${en ? 'repairing only' : 'corrigindo só'} ${part}${d.issues != null ? ` (${d.issues})` : ''}`;
     case 'audit': return `${t} 🔍 ${en ? 'auditing glossary/markers (local first, no key spent)' : 'conferindo glossário/marcadores (local primeiro, sem gastar chave)'}`;
     case 'checkpoint': return `${t} 💾 ${en ? 'checkpoint saved' : 'checkpoint guardado'}: ${d.parts} ${en ? 'part(s) ready' : 'parte(s) pronta(s)'}`;
@@ -159,13 +161,16 @@ const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec']; // 1.1.194 log otimizado // PDF montado + 1.1.170 marcador de estágio
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk']; // 1.1.194 log otimizado // PDF montado + 1.1.170 marcador de estágio
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
     d[f] = Number(data[f]);
   for (const f of ['provider','model','code','step','vis','pdfPath','classificacao'])
     if (data[f]) d[f] = cleanName(data[f]);
+  const MOTIVOS = ['qa_reduziu','saiu_de_copia','qa_aumentou','sem_melhoria','sem_chave_viva','sem_provedor','soberania','sem_entrada_viva','teto_reparo','orcamento','transitorio_esgotado','resposta_vazia','abortado','ok'];
+  if (MOTIVOS.includes(data.motivo)) d.motivo = data.motivo;
+  if (MOTIVOS.includes(data.motivoRodada)) d.motivoRodada = data.motivoRodada;
   // 1.1.126: distribuição de densidade por página, só números/faixas.
   if (/^[0-9x,+]{1,80}$/.test(data.pdfPDist || '')) d.pdfPDist = data.pdfPDist;
   for (const f of ['what','label','phase'])

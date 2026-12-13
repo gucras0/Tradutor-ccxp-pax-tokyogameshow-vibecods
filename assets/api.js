@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.241';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.241';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.241';
-import { exportDocument } from './exportar.js?v=1.1.241';
-import { splitChapters } from './audiolivro.js?v=1.1.241';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.241';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.242';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.242';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.242';
+import { exportDocument } from './exportar.js?v=1.1.242';
+import { splitChapters } from './audiolivro.js?v=1.1.242';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.242';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.241';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.241';
-import { srdSearchLinks } from './srd.js?v=1.1.241';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.241';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.241';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.242';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.242';
+import { srdSearchLinks } from './srd.js?v=1.1.242';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.242';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.242';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3223,6 +3223,21 @@ export async function verifyFixLoop(project, options = {}) {
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const rounds = [];
   let aiCalls = 0, skippedRepair = 0;
+  // A1 observabilidade efêmera (1.1.242): só metadados, decisão intacta.
+  const a1 = { filaRestauradaAntes: (project.pendingRepair || []).length,
+    worthyPosRodada0: 0, fetches: 0, candidatosAvaliados: 0, motivoRodada: 'ok',
+    worthyParts: new Set(), dispatchedParts: new Set(), rodadasIa: 0 };
+  const critCount = issues => issues.filter(i => REPAIR_CRITICAL.test(i)).length;
+  const emitResumo = (extra = {}) => options.onProgress?.({ phase: 'reparo-resumo',
+    execucao: 1, rodadasIa: a1.rodadasIa, partesTentadas: a1.dispatchedParts.size,
+    aiCalls, fetches: a1.fetches, candidatosAvaliados: a1.candidatosAvaliados,
+    filaRestauradaAntes: a1.filaRestauradaAntes, worthyPosRodada0: a1.worthyPosRodada0,
+    elegiveisTentadas: a1.dispatchedParts.size,
+    elegiveisNaoTentadas: [...a1.worthyParts].filter(n => !a1.dispatchedParts.has(n)).length,
+    pendentesDepois: (project.pendingRepair || []).length,
+    prontasRam: (project.parts || []).filter(x => x.translation).length,
+    verifyFixOk: project.verifyFix ? (project.verifyFix.ok ? 1 : 0) : undefined,
+    motivoRodada: a1.motivoRodada, ...extra });
   project.pendingRepair = []; // 1.1.213: pendente é desta conferência; resolvido não ressuscita
   const auditParts = () => (project.parts || []).map((part, index) => ({
     index, issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : []
@@ -3250,7 +3265,9 @@ export async function verifyFixLoop(project, options = {}) {
       .sort((a, b) => ({ auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(a)]
         - { auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(b)]))[0];
     if (options.keyPool?.length && !livePool.length) { // Frente2: reparo sem viva = zero chamada
+      a1.motivoRodada = 'sem_chave_viva';
       project.pendingRepair = failing.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1);
+      project.pendingRepair.forEach(n => a1.worthyParts.add(n)); a1.worthyPosRodada0 ||= a1.worthyParts.size;
       rounds.push({ round, phase: 'sem-chave-viva', issues: totalIssues(current), aiCalls: 0 }); break; }
     const fixerBase = poolFixer && ['auditor', 'juiz'].includes(pipelineRole(poolFixer))
       ? { ...options, ...poolFixer } : (livePool.length && options.keyPool?.length
@@ -3258,12 +3275,16 @@ export async function verifyFixLoop(project, options = {}) {
     const fixer = { ...fixerBase,
       alternates: livePool.filter(e => e.poolIndex !== fixerBase.poolIndex).slice(0, 2) };
     if (!fixer.provider || (!fixer.apiKey && !AI_PROVIDERS[fixer.provider]?.noKey)) {
-      project.pendingRepair = failing.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1); break; }
+      a1.motivoRodada = 'sem_provedor';
+      project.pendingRepair = failing.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1);
+      project.pendingRepair.forEach(n => a1.worthyParts.add(n)); a1.worthyPosRodada0 ||= a1.worthyParts.size; break; }
     // Soberania: livro restrito/só local não vai pra IA online nem
     // na correção. IA local (sem chave, localhost) continua valendo.
     const fixerLocal = entryDestination(fixer) === 'local';
     if (!egressAllowed(project, fixerLocal ? 'local' : 'network').allowed) {
+      a1.motivoRodada = 'soberania';
       project.pendingRepair = failing.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1);
+      project.pendingRepair.forEach(n => a1.worthyParts.add(n)); a1.worthyPosRodada0 ||= a1.worthyParts.size;
       rounds.push({ round, phase: 'soberania', issues: totalIssues(current), aiCalls: 0, blocked: true });
       break;
     }
@@ -3275,10 +3296,13 @@ export async function verifyFixLoop(project, options = {}) {
     const worthy = failing.filter(item => repairWorthy(item.issues, swornFix))
       .sort((a, b) => b.issues.filter(i => REPAIR_CRITICAL.test(i)).length
         - a.issues.filter(i => REPAIR_CRITICAL.test(i)).length || a.index - b.index);
+    worthy.forEach(item => a1.worthyParts.add(item.index + 1));
+    if (!a1.worthyPosRodada0) a1.worthyPosRodada0 = worthy.length;
     const cap = Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS);
     const toFix = worthy.slice(0, Math.max(0, cap - aiCalls));
     skippedRepair += worthy.length - toFix.length;
     if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
+    a1.rodadasIa = round;
     let improved = 0, abortErr = null, fixCursor = 0;
     const fixWorker = async () => {
      // Teto é global de chamadas (sucesso+falha+retry): atingiu,
@@ -3290,6 +3314,12 @@ export async function verifyFixLoop(project, options = {}) {
       options.onProgress?.({ phase: 'loop', round, part: item.index + 1, total: project.parts.length, issues: item.issues.length, fixIndex, fixTotal: toFix.length });
       const prompt = buildFixPrompt(part, item.issues, project.glossary || [], options);
       let fixed = '';
+      const a1Item = { fetches: 0, aiCalls0: aiCalls, despachada: 0, motivo: '' };
+      const emitTentativa = (extra = {}) => options.onProgress?.({ phase: 'reparo-tentativa',
+        execucao: 1, rodadaIa: round, part: item.index + 1, total: project.parts.length,
+        qaAntes: item.issues.length, criticosAntes: critCount(item.issues), elegivelAntes: 1,
+        despachada: a1Item.despachada, aiCalls: aiCalls - a1Item.aiCalls0, fetches: a1Item.fetches,
+        candidato: 0, mudou: 0, aceito: 0, motivo: a1Item.motivo || 'sem_melhoria', ...extra });
       // Campo 12:31: 503 no reparo 10/12 derrubava o livro e a
       // contagem pulava. Lotada/servidor: espera, troca chave/
       // modelo da reserva e retoma a MESMA correção, teto global
@@ -3303,19 +3333,22 @@ export async function verifyFixLoop(project, options = {}) {
           dispatcherEligible(options.keyStats[e.poolIndex]);
         const entry = fixEntries.slice(attempt).find(entryEligible)
           || [...fixEntries].reverse().find(entryEligible); // transitório: espera e retoma na mesma viva
-        if (!entry) { (project.pendingRepair ||= []).push(item.index + 1); break; }
+        if (!entry) { a1Item.motivo = 'sem_entrada_viva'; (project.pendingRepair ||= []).push(item.index + 1); break; }
         // Mesmo orçamento global do livro: sem ficha, sem fetch e
         // sem aiCalls — parte fica pendente de reparo pro Retomar.
         if (options.fetchBudget && options.fetchBudget.remaining <= 0) {
+          a1Item.motivo = 'orcamento';
           (project.pendingRepair ||= []).push(item.index + 1); break; }
         // Reserva do reparo é a próxima tentativa contada; alternates
         // internos fariam fetch fora da conta e furariam o teto.
-        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0 }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
+        a1Item.despachada = 1; a1.dispatchedParts.add(item.index + 1);
+        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0, onAttempt: a => { a1.fetches++; a1Item.fetches++; options.onAttempt?.(a); } }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
         catch (err) {
           // Orçamento acabou entre a conferência e o fetch: nenhum
           // fetch saiu, então não conta aiCalls nem aborta o livro —
           // parte fica pendente de reparo, causa dita no pendente.
           if (err?.code === 'fetch-budget') {
+            a1Item.motivo = 'orcamento'; if (!a1Item.fetches) { a1Item.despachada = 0; a1.dispatchedParts.delete(item.index + 1); }
             (project.pendingRepair ||= []).push(item.index + 1); break; }
           aiCalls++;
           if (err?.code === 'aborted' || options.signal?.aborted) { abortErr = err; break; }
@@ -3339,6 +3372,7 @@ export async function verifyFixLoop(project, options = {}) {
           if (err?.code === 'network' || err?.code === 'auth'
             || isFatalProviderError(err)) { abortErr = err; break; }
           if (transient) {
+            a1Item.motivo = 'transitorio_esgotado';
             (project.pendingRepair ||= []).push(item.index + 1);
             options.onKeyFailure?.({ poolIndex: entry.poolIndex, provider: entry.provider,
               endpoint: entry.endpoint, code: err?.code, status: err?.status,
@@ -3348,10 +3382,10 @@ export async function verifyFixLoop(project, options = {}) {
           break;
         }
       }
-      if (abortErr) break;
-      if (!fixed) continue;
+      if (abortErr) { a1Item.motivo = 'abortado'; emitTentativa(); break; }
+      if (!fixed) { if (!a1Item.motivo) a1Item.motivo = 'resposta_vazia'; emitTentativa(); continue; }
       fixed = cleanTranslationText(unmaskLatex(fixed, part.source || ''));
-      if (!fixed.trim()) continue;
+      if (!fixed.trim()) { a1Item.motivo = 'resposta_vazia'; emitTentativa(); continue; }
       const candidate = { ...part, translation: fixed };
       const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues;
       // Ticket #47: sair da cópia é progresso mesmo se a contagem
@@ -3359,7 +3393,16 @@ export async function verifyFixLoop(project, options = {}) {
       // rejeitar mantinha a cópia e o livro parava no mesmo lugar.
       const wasCopy = item.issues.some(i => /idêntico ao original|sem traduzir/.test(i));
       const stillCopy = candidateIssues.some(i => /idêntico ao original|sem traduzir/.test(i));
-      if (candidateIssues.length < item.issues.length || (wasCopy && !stillCopy)) {
+      a1.candidatosAvaliados++;
+      const aceito = candidateIssues.length < item.issues.length || (wasCopy && !stillCopy);
+      a1Item.motivo = candidateIssues.length < item.issues.length ? 'qa_reduziu'
+        : (wasCopy && !stillCopy) ? 'saiu_de_copia'
+        : candidateIssues.length > item.issues.length ? 'qa_aumentou' : 'sem_melhoria';
+      emitTentativa({ candidato: 1, qaDepois: candidateIssues.length,
+        criticosDepois: critCount(candidateIssues),
+        elegivelCandidato: repairWorthy(candidateIssues, swornFix) ? 1 : 0,
+        mudou: fixed !== part.translation ? 1 : 0, aceito: aceito ? 1 : 0 });
+      if (aceito) {
         part.translation = fixed;
         improved++;
         options.onProgress?.({ part: item.index + 1, total: project.parts.length, status: 'conferida', phase: 'loop', fixIndex, fixTotal: toFix.length });
@@ -3368,7 +3411,7 @@ export async function verifyFixLoop(project, options = {}) {
     };
     await Promise.all(Array.from({ length: Math.min(1, toFix.length) }, fixWorker)); // 1.1.200: reparo serial (calor/429 no moto g15)
     options.onProgress?.({ phase: 'loop-fim', round, part: 0, total: project.parts.length, fixTotal: toFix.length }); // checkpoint agrupado no fim da rodada
-    if (abortErr) throw abortErr; // Parar da pessoa é parar
+    if (abortErr) { a1.motivoRodada = 'abortado'; emitResumo({ pendentesDepois: undefined, verifyFixOk: undefined }); throw abortErr; } // Parar da pessoa é parar
     uniformizeProject(project);
     finalConcordanceCheck(project);
     current = auditParts();
@@ -3394,6 +3437,7 @@ export async function verifyFixLoop(project, options = {}) {
       pipeline: pipelinePlan(options.keyPool || []),
       reason: 'correção séria prefere auditor Granite/juiz reasoning do pool; sem eles, a IA que traduziu corrige',
       override: teacherOverride } };
+  emitResumo();
   return project.verifyFix;
 }
 
@@ -3556,7 +3600,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.241');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.242');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3811,7 +3855,7 @@ export async function automateTranslation(project, options = {}) {
             options.sourceLanguage || '').length)
           liveGlossary.observePart(part.source, translation, part.start || 1, candidates);
         results[index] = { part: index + 1, ok: saved.qa.ok, issues: saved.qa.issues };
-        options.onProgress?.({ part: index + 1, total: parts.length, done: parts.filter(x => x.translation).length, elapsedMs: Date.now() - startedAt, status: saved.qa.ok ? 'conferida' : 'com problema',
+        options.onProgress?.({ part: index + 1, total: parts.length, done: parts.filter(x => x.translation).length, elapsedMs: Date.now() - startedAt, status: saved.qa.ok ? 'conferida' : 'com problema', issues: saved.qa.issues.length,
           start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
           translation: String(translation || '').slice(-2000), targetLanguage: options.targetLanguage || '',
           provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
@@ -4349,7 +4393,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.241');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.242');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4540,7 +4584,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.241');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.242');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
