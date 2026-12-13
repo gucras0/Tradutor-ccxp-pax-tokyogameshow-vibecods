@@ -1,3 +1,6 @@
+## 1.1.237 — 12/12/2026 — estável (Nemotron extract/estimate)
+- Erro de leitura no boot não é mais engolido: extractBookOnce/book.text falhando marca o arquivo, loga extract-boot-falhou visível e avisa na tela; estimativa de arquivo não lido é desconhecida/incompleta, nunca zero nem faixa falsa. Mesma marca no caminho de adicionar arquivo; sucesso e remoção limpam. Mock auditoria-nemotron-extract-estimate-11237 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
+
 ## 1.1.236 — 12/12/2026 — estável (Nemotron restoreFile)
 - Um arquivo guardado ruim não derruba mais a restauração dos outros: restoreOneFile isola erro de fileFromRecord, loga restore-file-falhou visível e só marca persistedFiles após sucesso. Mock auditoria-nemotron-restorefile-11236 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
 

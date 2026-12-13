@@ -388,3 +388,19 @@ export async function restoreOneFile(rec, loadBlob, makeFile, onError) {
     return { file, key: file ? rec.key : null };
   } catch (e) { onError?.(e); return { file: null, key: null }; }
 }
+
+// 1.1.237 Nemotron extract/estimate: arquivo que falhou ao ler não
+// é zero caracteres — é desconhecido. Conta separado p/ a tela não
+// prometer faixa numérica falsa nem esconder a falha.
+export function estimateReadState(files = [], charsByFile = new Map(), failedFiles = new Set()) {
+  let failed = 0, unknown = 0, knownChars = 0;
+  for (const f of files || []) {
+    if (charsByFile?.has?.(f)) knownChars += Number(charsByFile.get(f)) || 0;
+    else if (failedFiles?.has?.(f)) failed++;
+    else unknown++;
+  }
+  return { failed, unknown, knownChars, complete: failed === 0 && unknown === 0 };
+}
+export const estimateReadWarning = r => !r?.failed ? '' : r.knownChars
+  ? ` ⚠ Estimativa incompleta: ${r.failed} não lido(s) fora da conta.`
+  : `Estimativa desconhecida: ${r.failed} arquivo(s) não lido(s) — não é zero.`;
