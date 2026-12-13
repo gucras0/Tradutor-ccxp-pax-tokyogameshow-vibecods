@@ -1,3 +1,12 @@
+## 1.1.236 — 12/12/2026 — estável (Nemotron restoreFile)
+- Um arquivo guardado ruim não derruba mais a restauração dos outros: restoreOneFile isola erro de fileFromRecord, loga restore-file-falhou visível e só marca persistedFiles após sucesso. Mock auditoria-nemotron-restorefile-11236 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
+
+## 1.1.235 — 12/12/2026 — estável (Nemotron restore/boot)
+- Snap corrompido não derruba mais o boot nem esconde checkpoint bom: restoreSnapshot saneia tipos e nunca lança. Mock auditoria-nemotron-restore-boot-11235 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
+
+## 1.1.234 — 12/12/2026 — estável (rodapé advogado)
+- Rodapé visível: "Separação/comunhão total de bens: procure um advogado." Pedido de Gustavo 12/12/2026. Mock rodape-advogado-comunhao-11234 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
+
 ## 1.1.233 — 12/12/2026 — estável (Nemotron checkpoint RAM-first)
 - Auditoria Nemotron checkpoint: saver que pulava gravação por outra aba ativa resolvia como sucesso (onProgress logava checkpoint, parte não virava incerta); agora rejeita com código outra-aba, mensagem honesta e parte incerta. writeCheckpointRecords só mexe na RAM (savedParts/meta) no tx.oncomplete, não no get.onsuccess — abort não deixa RAM à frente do disco. Missão/sem job segue no-op intencional; persistParts manter pronta em memória p/ Cópia/monotônico é desenho (#74), confirmação é a promise do saver. usageUnknown existe no meta (máximo, 1.1.223), não ausente. Mock auditoria-nemotron-checkpoint-11233 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
 

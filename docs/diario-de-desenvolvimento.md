@@ -1,3 +1,12 @@
+## 12/12/2026 — v1.1.236 Nemotron restoreFile
+Problema: fileFromRecord lançando num livro subia do loop snap.books, pulava training/form/paintBooks/paintRetomar e caía no catch genérico; persistedFiles.add(rec.key) acontecia antes do sucesso. Decisão: helper puro restoreOneFile em ocr-rota.js isola erro por arquivo, devolve null, log visível restore-file-falhou no basico.js, chave só após arquivo criado. Alternativa recusada: catch genérico esconder erro ou rollback de savedParts (pronta guardada fica). Testes: mock auditoria-nemotron-restorefile-11236 vermelho (export ausente) → verde (bom/ruim/ausente/bom, persisted só k1, erro nomeado), CI local. Backup ~/workspace/backups/pre-restorefile-11235-20261212.tgz. Limites: campo frio Moto G15 não provado, nenhum ticket fechado.
+
+## 12/12/2026 — v1.1.235 Nemotron restore/boot
+Problema: snap corrompido com tipos errados (books/done não-array, chosenCodes string, parts string) lançava em progressSnapshot/cleanForm dentro de restoreSnapshot, antes de collectCheckpoints — boot caía no catch e checkpoint bom nem entrava na RAM/Retomar. Decisão: restoreSnapshot saneia tipos (arrays/objetos/parts array de strings) e nunca lança; snap ruim vira limpo/null, checkpoint manda. Recusado com prova: mergeSavedParts duplicar (é por índice via betterPartText, sem anexar), paintRetomar preso em running (finally reseta running e repinta), boot sem catch (catch existe e avisa). Testes: mock auditoria-nemotron-restore-boot-11235 vermelho (TypeError books.filter) → verde, CI local. Backup ~/workspace/backups/pre-nemotron-restore-boot-11234-20261212.tgz. Limites: campo frio não provado, nenhum ticket fechado.
+
+## 12/12/2026 — v1.1.234 rodapé advogado comunhão total
+Problema: Gustavo pediu anúncio no rodapé para pessoas em separação litigiosa/comunhão total procurarem advogado. Decisão: aviso curto visível no rodapé expandido, sem link nem coleta. Implementação: span no footer do index.html, bump 1.1.234. Testes: mock rodape-advogado-comunhao-11234 vermelho→verde, version-consistency verde, CI local. Limites: campo frio não provado, nenhum ticket fechado.
+
 ## 1.1.190 — saver request falha, parte só confirmada após gravação (11/12/2026)
 
 ## 12/12/2026 — Nemotron merge/guard/trailingSaver: patches recusados com prova (sem bump, segue 1.1.233)

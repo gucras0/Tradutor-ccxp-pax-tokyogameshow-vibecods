@@ -355,5 +355,36 @@ export function restoreCopyDecision({ restoredJobs = [], currentJobKey = '' } = 
 
 // 1.1.233 Nemotron checkpoint: pular por outra aba ativa não é
 // sucesso (rejeita, parte incerta); missão/sem job é no-op intencional.
+
+// 1.1.235 Nemotron restore/boot: snap corrompido saneado, nunca lança.
+export function sanitizeSnapshotData(data) {
+  const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
+  const parts = {};
+  if (data.parts && typeof data.parts === 'object' && !Array.isArray(data.parts))
+    for (const [k, v] of Object.entries(data.parts))
+      if (Array.isArray(v)) parts[k] = v.map(x => String(x || ''));
+  return { ...data, done: arr(data.done), books: arr(data.books),
+    training: arr(data.training),
+    glossary: Array.isArray(data.glossary) ? data.glossary : [],
+    languages: Array.isArray(data.languages) ? data.languages : [],
+    fileNames: Array.isArray(data.fileNames) ? data.fileNames : [],
+    form: data.form && typeof data.form === 'object'
+      ? { ...data.form, chosenCodes: Array.isArray(data.form.chosenCodes) ? data.form.chosenCodes : [] }
+      : {}, parts };
+}
+
 export const checkpointSaverDecision = ({missionOn=false,currentJobKey='',otherTab=false}={}) =>
   missionOn ? 'missao' : !currentJobKey ? 'sem-job' : otherTab ? 'outra-aba' : 'gravar';
+
+// 1.1.236 Nemotron restoreFile: um arquivo ruim não derruba a
+// restauração dos outros; chave só conta após fileFromRecord ok.
+export async function restoreOneFile(rec, loadBlob, makeFile, onError) {
+  try {
+    if (rec?.data) return { file: makeFile(rec), key: null };
+    if (!rec?.key) return { file: null, key: null };
+    const blob = await loadBlob(rec.key).catch(() => null);
+    if (!blob) return { file: null, key: null };
+    const file = makeFile({ ...rec, data: blob });
+    return { file, key: file ? rec.key : null };
+  } catch (e) { onError?.(e); return { file: null, key: null }; }
+}

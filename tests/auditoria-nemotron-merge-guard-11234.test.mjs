@@ -1,9 +1,9 @@
 // Nemotron merge/guard/trailingSaver (12/12/2026): patches 1-5
-// auditados contra v1.1.233, nenhum defeito provado — este teste
+// auditados contra v1.1.236, nenhum defeito provado — este teste
 // trava as recusas com prova executável, sem tocar produção.
 // 4) running undefined: FALSO, declarado no mesmo escopo (basico.js).
 // 3) force paralelo no trailingSaver: quebraria single-flight.
-// 5) apagar savedParts.set do persistParts: já recusado na 1.1.233
+// 5) apagar savedParts.set do persistParts: já recusado na 1.1.235
 //    (Cópia #74/monotônico; confirmação é a promise do saver).
 // 1) reparo curto com mais marcadores: hipótese, enfraquece anti-veneno.
 // 2) savedPartsInfo pages: end/start já manda; patch era redundante.
