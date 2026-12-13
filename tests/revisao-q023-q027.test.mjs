@@ -12,11 +12,11 @@ assert.ok(!handler.includes('savedParts.clear()'), 'botão único nunca apaga gu
 assert.ok(handler.indexOf('validateKeys(keys') < handler.indexOf('resumeMode = true'), 'validação antes de retomar');
 // Q-025 mensagem F5 manda Retomar quando há partes
 assert.match(basico, /savedParts\.size \? 'Aperta “Retomar a tradução”' : 'Aperta Traduzir'/);
-// Q-026 hash sequencial + motivo na saída >64MB
+// Q-026 hash sequencial; acima de 64MB calcula em blocos, sem motivo falso
 assert.doesNotMatch(basico, /entradas: await Promise\.all\(files\.map/);
 assert.doesNotMatch(basico, /saidas: await Promise\.all\(flat\.map/);
 assert.match(basico, /for \(const f of files\) entradas\.push/);
-assert.match(basico, /saída acima de 64 MB/);
+assert.doesNotMatch(basico, /hash não calculado pra não estourar/);
 // Q-027 models/ já removido; oci: extrai região
 assert.match(api, /replace\(\/\^models\\\//);
 const oci = stripProviderHint('oci:us-ashburn-1:sk-teste');
@@ -72,7 +72,7 @@ assert.equal(joined.a + joined.sep + joined.b, 'a\nb\nc\nd');
 // imports versão única
 for (const f of ['index.html', 'assets/api.js', 'assets/basico.js'])
   for (const m of readFileSync(f, 'utf8').matchAll(/\?v=([0-9][0-9.]*)/g))
-    assert.equal(m[1], '1.1.243', f + ' ?v=' + m[1]);
+    assert.equal(m[1], '1.1.244', f + ' ?v=' + m[1]);
 console.log('travas CSP/5xx/MAX_TOKENS ok');
 // Integração: MAX_TOKENS em parágrafo único com \n simples fatia e conclui
 import { createProject, automateTranslation } from '../assets/api.js';

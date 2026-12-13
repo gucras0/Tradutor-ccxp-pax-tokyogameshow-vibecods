@@ -62,6 +62,110 @@ Portuguese version: [guia-usar-ias-google-muse-auxiliares.md](guia-usar-ias-goog
   pastes the answer, Muse audits it and prepares the next
   question without waiting to be asked.
 
+### 4. PR-Agent — open pull-request reviewer, copy and paste
+
+PR-Agent is free software (MIT) that reviews pull requests on
+GitHub: it reads the code diff and comments on the PR itself. It
+**does not chat, does not program, and does not merge** — Muse
+programs, the person decides. It is one more helper AI, except it
+lives inside GitHub and answers on the PR. Official docs:
+https://docs.pr-agent.ai/installation/github/ and code:
+https://github.com/The-PR-Agent/pr-agent
+
+The working style is the same as here: Muse says exactly what
+to copy and where to paste it, the person pastes on the phone,
+and the answer comes back for Muse to audit. Nobody memorizes
+anything.
+
+| Muse hands over | The person pastes it into |
+|---|---|
+| The ready workflow file (below) | Repository on GitHub → create file `.github/workflows/pr_agent.yml` → paste all → confirm |
+| The secret name (`GEMINI_API_KEY`) | GitHub → Settings → Secrets and variables → Actions → New repository secret → name and the person's own key |
+| A command (`/review`, `/describe`, `/improve`, `/ask "..."`) | A comment on the pull request to review |
+| The question for the next AI | The AI Muse names, one at a time |
+
+The key belongs to the person, free when the provider offers a
+free quota, and goes **only into the GitHub secret** — never in
+chat, never in code, never on the site. GitHub creates
+`GITHUB_TOKEN` by itself; it only needs passing in the file as
+shown.
+
+> **WARNING — never paste the real key into the YAML file.**
+> The YAML only carries the reference
+> `${{ secrets.GEMINI_API_KEY }}`. The real key goes only into
+> the GitHub secret (Settings → Secrets and variables →
+> Actions). If the real key lands in the file and gets
+> committed, it becomes public in the history: revoke it at
+> once and create another. On a phone, double care: pasting
+> can break YAML indentation (leading spaces) and the workflow
+> stops running — check line by line before confirming, and
+> never paste the key into chat to "double-check".
+
+Ready-to-paste example using Gemini (swap the model for one your
+key can reach; check the current name in the official docs
+first, because models change):
+
+```yaml
+name: PR Agent
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+  issue_comment:
+jobs:
+  pr_agent_job:
+    if: ${{ github.event.sender.type != 'Bot' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: PR Agent action step
+        uses: the-pr-agent/pr-agent@main
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          config.model: "gemini/gemini-3.8-flash"
+          config.fallback_models: '[]'
+          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          github_action_config.auto_review: "true"
+          github_action_config.auto_describe: "true"
+          github_action_config.auto_improve: "true"
+```
+
+With an OpenAI key, the secret is named `OPENAI_KEY` and the
+model line goes away, because OpenAI is the default. Other
+providers (Groq, OpenRouter, and more) follow the official
+model-switching page:
+https://docs.pr-agent.ai/usage-guide/changing_a_model/
+
+After pasting the file and the secret, the change must land on
+the main branch. On the next pull request opened, PR-Agent posts
+its review by itself; and at any time the person can comment on
+the PR: `/review`, `/describe`, `/improve`, or
+`/ask "your question"`.
+
+Care for the free-software community:
+
+- Automatic review spends the quota of whoever configured the
+  key. Each project uses its owner's key; nobody embeds a key
+  in a public repository.
+- A pull request from a fork cannot see secrets under the plain
+  event, and that is protection, not a defect. The event that
+  can see secrets (`pull_request_target`) demands extra care:
+  never execute PR code in the same job that holds secrets. In
+  doubt, Muse reads the official docs first and the person
+  decides.
+- A PR-Agent finding is an opinion, not an order: Muse checks
+  it against the real code, file and line, before applying any
+  patch, same as every helper AI.
+- Pinning a version instead of `@main` keeps behavior
+  predictable; Muse checks the current version in the official
+  docs on setup day.
+- Here in the Translator, PR-Agent is **not installed yet**: this
+  section is the ready path for the community and for whenever
+  the owner decides to switch it on, with field use and audit
+  afterwards.
+
 ## Rules that hold the method together
 
 - No lying: never invent a number, limit, temperature, time,

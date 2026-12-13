@@ -13,7 +13,7 @@ assert.ok(basico.includes("addEventListener('drop'") && basico.includes('carga-b
 assert.ok(index.includes('id=split-view class=notranslate translate=no') && basico.includes('paintSplit') && basico.includes("createElement('p')"), 'split-view sem innerHTML do texto');
 assert.ok(!basico.includes('box.innerHTML=a') && basico.includes('n>=120'), 'split-view com teto (não quebra o PC)');
 assert.ok(basico.includes('languages.length > 10') && basico.includes('gasto na sua chave'), 'confirma custo antes de gastar');
-assert.ok(basico.includes("$('barra').value = barMax"), 'barra é o total pesado, não a parte (1.1.50)');
+assert.ok(basico.includes("$('barra').value = pctSafe(barMax)"), 'barra é o total pesado, não a parte (1.1.50)');
 console.log('kiss-ux ok');
 // Blindagem adversarial: glossário malicioso não vira instrução; texto juramentado intacto.
 const api = await import('../assets/api.js?v=1.1.195');

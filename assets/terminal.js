@@ -1,8 +1,6 @@
-// 1.1.51: log UNIFICADO (progresso+fetch+etapa+erros, um buffer só)
 // + terminal hacker/ETA + Botão do folgado + diálogo da carga escaneada.
 // Log/ETA/progresso pt/en de verdade (defeito de campo: UI em inglês
 // com linha "Traduzindo… esperando…" em português). Outras línguas
-// caem em inglês por enquanto, declarado — igual aos tutoriais 1.1.50.
 // Nada aqui faz rede: quem chama a IA é o basico.js pelo ponto único
 // (api.js), com a chave da pessoa. Log nunca leva chave nem texto do
 // livro: só metadados (parte, provedor/modelo, índice da chave, tempos).
@@ -94,7 +92,8 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'qa-ok': return `${t} ✓ ${part} QA ${en ? 'ok (glossary/markers)' : 'ok (glossário/marcadores)'}`;
     case 'qa-problem': return `${t} ! ${part} QA: ${d.issues ?? '?'} ${en ? 'issue(s) — repair queue' : 'problema(s) — fila de reparo'}`;
     case 'reparo-tentativa': return `${t} ↻ reparo-tentativa ${part} qa ${d.qaAntes ?? '?'}→${d.qaDepois ?? 'NÃO DISPONÍVEL'} crit ${d.criticosAntes ?? '?'}→${d.criticosDepois ?? 'NÃO DISPONÍVEL'} despachada=${d.despachada ?? 0} aiCalls=${d.aiCalls ?? 0} fetches=${d.fetches ?? 0} candidato=${d.candidato ?? 0} aceito=${d.aceito ?? 0} motivo=${cleanName(d.motivo) || '?'}`;
-    case 'reparo-resumo': return `${t} ↻ reparo-resumo tentadas=${d.partesTentadas ?? 0} aiCalls=${d.aiCalls ?? 0} fetches=${d.fetches ?? 0} candidatos=${d.candidatosAvaliados ?? 0} naoTentadas=${d.elegiveisNaoTentadas ?? 0} pendentes=${d.pendentesDepois ?? 'NÃO DISPONÍVEL'} prontasRam=${d.prontasRam ?? 'NÃO DISPONÍVEL'} complete=${d.completenessDecision ?? 'NÃO DISPONÍVEL'} pdfReal=${d.pdfRealComplete ?? 'NÃO DISPONÍVEL'} verifyFixOk=${d.verifyFixOk ?? 'NÃO DISPONÍVEL'} checkpoint=${d.guardadasCheckpoint ?? 'NÃO DISPONÍVEL'} motivoRodada=${cleanName(d.motivoRodada) || '?'}`;
+    case 'reparo-resumo': return `${t} ↻ reparo-resumo tentadas=${d.partesTentadas ?? 0} aiCalls=${d.aiCalls ?? 0} fetches=${d.fetches ?? 0} candidatos=${d.candidatosAvaliados ?? 0} naoTentadas=${d.elegiveisNaoTentadas ?? 0} pendentes=${d.pendentesDepois ?? 'NÃO DISPONÍVEL'} prontasRam=${d.prontasRam ?? 'NÃO DISPONÍVEL'} complete=${d.completenessDecision ?? 'NÃO DISPONÍVEL'} pdfReal=${d.pdfRealComplete ?? 'NÃO DISPONÍVEL'} verifyFixOk=${d.verifyFixOk ?? 'NÃO DISPONÍVEL'} checkpoint=${d.guardadasCheckpoint ?? 'NÃO DISPONÍVEL'} checkpointMotivo=${cleanName(d.checkpointMotivo) || 'NÃO DISPONÍVEL'} motivoRodada=${cleanName(d.motivoRodada) || '?'} saneados=${d.saneadosRodada ?? 'NÃO DISPONÍVEL'}`;
+    case 'progresso-saneado': return `${t} ⚠ progresso-saneado count=${d.count ?? '?'} tipo=${cleanName(d.code) || '?'} origem=${cleanName(d.origin) || 'desconhecida'} par=${d.pairCount ?? '?'} resumo=${d.resumo ?? 0}${en ? ' (invalid progress shown as 0)' : ' (progresso inválido mostrado como 0)'}`;
     case 'repair': return `${t} ↻ ${en ? 'repairing only' : 'corrigindo só'} ${part}${d.issues != null ? ` (${d.issues})` : ''}`;
     case 'audit': return `${t} 🔍 ${en ? 'auditing glossary/markers (local first, no key spent)' : 'conferindo glossário/marcadores (local primeiro, sem gastar chave)'}`;
     case 'checkpoint': return `${t} 💾 ${en ? 'checkpoint saved' : 'checkpoint guardado'}: ${d.parts} ${en ? 'part(s) ready' : 'parte(s) pronta(s)'}`;
@@ -151,27 +150,23 @@ export function sanitizeLogText(text = '') {
     .replace(/\b[A-Za-z0-9_-]{32,}\b/g, '[token]')
     .slice(0, 30000);
 }
-// --- Log unificado 1.1.51: UM buffer p/ progresso + fetch hacker +
 // etapa + erros. Entrada é lista fechada de campos (allowlist):
 // texto do livro, prompt, chave e nome de arquivo NÃO têm campo pra
 // entrar; o que é texto livre (etapa/erro) passa pelo sanitizador e
-// tem teto por linha. A caixa de log e o ticket leem DESTE buffer.
 export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
-  // 1.1.117 ticket #40: números da prova da ordem (só 0/1/página/escore)
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk','completenessDecision','pdfRealComplete','guardadasCheckpoint']; // 1.1.194 log otimizado // PDF montado + 1.1.170 marcador de estágio
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk','completenessDecision','pdfRealComplete','guardadasCheckpoint','count','pairCount','resumo','saneadosRodada'];
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
     d[f] = Number(data[f]);
-  for (const f of ['provider','model','code','step','vis','pdfPath','classificacao'])
+  for (const f of ['provider','model','code','step','vis','pdfPath','classificacao','origin'])
     if (data[f]) d[f] = cleanName(data[f]);
-  const MOTIVOS = ['qa_reduziu','saiu_de_copia','qa_aumentou','sem_melhoria','sem_chave_viva','sem_provedor','soberania','sem_entrada_viva','teto_reparo','orcamento','transitorio_esgotado','resposta_vazia','parado','sleep_abortado','network','auth','fatal','erro_nao_classificado','concluida','sem_correcao','abortado','ok'];
+  const MOTIVOS = ['qa_reduziu','saiu_de_copia','qa_aumentou','criticos_subiram','sem_melhoria','sem_chave_viva','sem_provedor','soberania','sem_entrada_viva','teto_reparo','orcamento','transitorio_esgotado','resposta_vazia','parado','sleep_abortado','network','auth','fatal','erro_nao_classificado','concluida','sem_correcao','abortado','ok'];
   if (MOTIVOS.includes(data.motivo)) d.motivo = data.motivo;
   if (MOTIVOS.includes(data.motivoRodada)) d.motivoRodada = data.motivoRodada;
-  // 1.1.126: distribuição de densidade por página, só números/faixas.
   if (/^[0-9x,+]{1,80}$/.test(data.pdfPDist || '')) d.pdfPDist = data.pdfPDist;
   for (const f of ['what','label','phase'])
     if (data[f]) d[f] = sanitizeLogText(String(data[f]).replace(/\s+/g, ' ')).slice(0, 200);
@@ -208,7 +203,6 @@ export function createUnifiedLog({ cap = UNIFIED_LOG_CAP, seed = [],
   return { push, list: () => entries.map(e => ({ ...e, data: { ...e.data } })),
     clear: () => { entries.length = 0; }, get size() { return entries.length; } };
 }
-// Linhas p/ caixa/ticket: sanitizadas de novo, teto de linhas e de
 // caracteres (vale o fim — o defeito costuma estar nas últimas).
 export function unifiedLogLines(entries = [], lang = 'pt',
   { maxLines = 120, maxChars = 2600 } = {}) {
@@ -433,10 +427,8 @@ export function detailLabel(lang, detail = '') {
 // a barra: esperando IA, ela para e o rótulo mostra os segundos.
 export function weightedBar({ extractFrac = 0, translateFrac = null, qaFrac = 0, done = false } = {}) {
   if (done) return 100;
-  const ex = Math.min(1, Math.max(0, extractFrac)) * 5;
-  const tr = translateFrac == null ? 0 : Math.min(1, Math.max(0, translateFrac)) * 87;
-  const qa = Math.min(1, Math.max(0, qaFrac)) * 4;
-  return Math.min(99, Math.floor(ex + tr + qa));
+  const frac=v=>Number.isFinite(+v)?Math.min(1,Math.max(0,+v)):0;
+  return Math.min(99, Math.floor(frac(extractFrac) * 5 + frac(translateFrac) * 87 + frac(qaFrac) * 4));
 }
 export function createTracker({ now = () => Date.now() } = {}) {
   const jobs = new Map();
@@ -446,7 +438,7 @@ export function createTracker({ now = () => Date.now() } = {}) {
       emaPerWeight: 0, samples: 0, lastDoneAt: 0 });
     return jobs.get(id);
   };
-  const weightOf = (j, part) => Math.max(1, j.weights[part - 1] || 1);
+  const weightOf=(j,part)=>Number.isFinite(+j.weights[part-1])&&+j.weights[part-1]>0?+j.weights[part-1]:1;
   return {
     setJob(id, { label = '', total = 0, weights = [] } = {}) {
       const j = job(id); j.label = label;
@@ -506,7 +498,6 @@ export function createTracker({ now = () => Date.now() } = {}) {
         samples: j.samples, eta, label: j.label };
     },
     // Global = soma dos jobs conhecidos (arquivo×língua sequenciais);
-    // job futuro sem total conhecido marca unknownJobs — ETA diz isso.
     global() {
       let done = 0, total = 0, doneW = 0, totalW = 0, etaLo = 0, etaHi = 0,
         anyEta = false, unknownJobs = 0, inflight = 0;
@@ -731,8 +722,8 @@ export function mountFolgado({ say = () => {}, getLang = () => 'pt', addKeys = (
     addBtn.textContent = en ? `Add keys to the pool (${keyCount()} now)` : `Adicionar chaves ao pool (${keyCount()} agora)`;
     goal.placeholder = en ? 'Goal, e.g. Dead Sea Scrolls / a bill from another country' : 'Objetivo, ex.: manuscritos do Mar Morto / boleto de outro país';
     goal.setAttribute('aria-label', goal.placeholder);
-    capText.textContent = en ? 'Spend cap (AI calls to set up): ' : 'Teto de gasto (chamadas de IA pra montar): ';
-    cost.textContent = costLine(lang);
+    capText.textContent = en ? 'Spend cap (real network requests to set up): ' : 'Teto de gasto (requisições de rede reais pra montar): ';
+    cost.textContent = costLine(lang, Math.min(3, Math.max(1, Number(cap.value) || 1)));
     buildBtn.textContent = en ? 'Build my setup with my AI' : 'Montar minha tela com minha IA';
     applyBtn.textContent = en ? 'Apply preview' : 'Aplicar prévia';
     undoBtn.textContent = en ? 'Undo setup' : 'Desfazer montagem';
@@ -741,6 +732,7 @@ export function mountFolgado({ say = () => {}, getLang = () => 'pt', addKeys = (
     }));
   };
   btn.addEventListener('click', () => { panel.hidden = !panel.hidden; render(); });
+  cap.addEventListener('input', render);
   addBtn.addEventListener('click', () => {
     const list = parseKeysPaste(keysTa.value);
     const added = addKeys(list);
@@ -755,8 +747,8 @@ export function mountFolgado({ say = () => {}, getLang = () => 'pt', addKeys = (
     if (busy) return;
     const lang = termLang(getLang()), en = lang === 'en';
     const capN = Math.min(3, Math.max(1, Number(cap.value) || 1));
-    if (!confirm((en ? 'This spends your key: ' : 'Isso gasta sua chave: ') + costLine(lang) +
-      (en ? `\nCap: ${capN} call(s). Continue?` : `\nTeto: ${capN} chamada(s). Continuar?`))) return;
+    if (!confirm((en ? 'This spends your key: ' : 'Isso gasta sua chave: ') + costLine(lang, capN) +
+      (en ? `\nCap: ${capN} real network request(s). Continue?` : `\nTeto: ${capN} requisição(ões) de rede reais. Continuar?`))) return;
     busy = true; buildBtn.disabled = true;
     try {
       plan = await buildPlan({ goal: goal.value.trim(), cap: capN, lang });

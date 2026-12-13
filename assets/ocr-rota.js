@@ -183,9 +183,28 @@ export function resumePlan({totalPages=0,totalParts=0,saved=[],expectedPages=0,e
     message:`Guardado: ${info.pages} página(s), ${prontas} parte(s) prontas; faltam ${faltam} parte(s) de ${totalParts||saved.length}. Baixe a Cópia progresso antes de confirmar.`};
 }
 // 1.1.213 ticket #72: estado guardado decide antes de OCR/gasto.
-// 88/88 = só QA/reparo; meta dizia mais pronto do que o array tem
-// = incompleto, para antes de gastar e manda baixar/restaurar Cópia.
-export function resumeStateDecision({saved=[],totalParts=0,totalPages=0,
+// 88/88 = só QA/reparo; meta dizia mais PARTE pronta do que o array
+// tem = incompleto, para antes de gastar e manda baixar/restaurar.
+// 1.1.244 tickets #88/#89: página não é uma métrica só. Cobertura
+// por intervalo e marcadores reconhecidos ficam separados; partes
+// conferindo + divergência só de páginas vira aviso/suspeita pontual,
+// nunca trava o livro inteiro nem some como se fosse prova de perda.
+const markerNumbers=t=>[...String(t||'').matchAll(/<!--\s*(?:OCR\s+)?página\s+(\d+)\s*-->/gi)].map(m=>Number(m[1]));
+const markerCount=t=>markerNumbers(t).length;
+const markerPagesOf=saved=>(saved||[]).reduce((n,t)=>n+(cleanPartLen(t)?markerCount(t):0),0);
+export const mergeSuspectParts=(existing=[],detected=[],total=0)=>
+  normalizePartList([...(existing||[]),...(detected||[])],total);
+const coverageOf=(saved=[],projectParts=[])=>{
+  if(!Array.isArray(projectParts)||!projectParts.length)return null;
+  let coverage=0,seen=false;
+  (saved||[]).forEach((t,i)=>{
+    if(!cleanPartLen(t))return;
+    const part=projectParts[i],start=Number(part?.start),end=Number(part?.end);
+    if(start>0&&end>=start){coverage+=end-start+1;seen=true;}
+  });
+  return seen?coverage:null;
+};
+export function resumeStateDecision({saved=[],totalParts=0,totalPages=0,projectParts=[],
   expectedReadyParts=0,expectedReadyPages=0,pendingRepair=[],suspectParts=[],legitEmpty=[]}={}){
   const plan=resumePlan({totalPages,totalParts,saved});
   const legit=normalizePartList(legitEmpty,totalParts)
@@ -194,22 +213,48 @@ export function resumeStateDecision({saved=[],totalParts=0,totalPages=0,
   const expParts=totalParts?Math.min(Number(expectedReadyParts)||0,totalParts):Number(expectedReadyParts)||0;
   const expPages=totalPages?Math.min(Number(expectedReadyPages)||0,totalPages):Number(expectedReadyPages)||0;
   const complete=totalParts>0&&prontasEfetivas>=totalParts&&saved.length<=totalParts;
+  const markerPages=markerPagesOf(saved);
+  const coveragePages=coverageOf(saved,projectParts);
+  const referencePages=Math.max(expPages,coveragePages||0);
+  const markerSuspects=[];
+  let duplicateMarkers=0;
+  if(Array.isArray(projectParts))saved.forEach((t,i)=>{
+    if(!cleanPartLen(t)||legit.includes(i+1))return;
+    const part=projectParts[i],start=Number(part?.start),end=Number(part?.end);
+    if(!(start>0&&end>=start))return;
+    const numbers=markerNumbers(t),unique=new Set(numbers);
+    const duplicates=numbers.length-unique.size;
+    duplicateMarkers+=duplicates;
+    if(numbers.length<end-start+1||duplicates)markerSuspects.push(i+1);
+  });
+  const missingMarkers=Math.max(0,referencePages-markerPages);
+  const pageDivergence=(missingMarkers||duplicateMarkers)?{
+    markerPages,coveragePages,expectedPages:expPages,
+    missingMarkers,duplicateMarkers,
+    unit:'coverage+markers-separated',
+  }:null;
   // Subset legítimo (array curto, meta ausente) retoma faltantes;
-  // só bloqueia se registro dizia mais pronto do que há, ou divisão
-  // maior que o livro atual. Completo não cai por marcador/página.
-  const incomplete=!!((totalParts&&saved.length>totalParts)||(!complete&&((expParts&&plan.prontas<expParts)||
-    (expPages&&plan.pages<expPages)||
-    (totalParts&&saved.length>totalParts))));
+  // bloqueio duro só para parte realmente faltando contra o registro
+  // ou divisão maior que o livro atual.
+  const incomplete=!!((totalParts&&saved.length>totalParts)||
+    (!complete&&expParts&&plan.prontas<expParts));
   const onlyRepair=!incomplete&&complete&&prontasEfetivas>=totalParts;
+  const suspect=normalizePartList([...(suspectParts||[]),...markerSuspects],totalParts)
+    .filter(n=>!legit.includes(n));
+  const divergenceText=pageDivergence
+    ?` Divergência de páginas separada: ${markerPages} marcador(es) reconhecido(s), cobertura ${coveragePages==null?'NÃO DISPONÍVEL':coveragePages+' página(s)'}, registro ${expPages||'NÃO DISPONÍVEL'} página(s); parte(s) suspeita(s) ${suspect.length?suspect.join(', '):'não identificada(s) sem intervalo'} para QA/reparo pontual, sem bloquear o livro inteiro.`
+    :'';
   return {...plan,incomplete,onlyRepair,blocked:incomplete,
+    markerPages,coveragePages,expectedReadyParts:expParts,expectedReadyPages:expPages,
+    pageDivergence,
     legitEmpty:legit,
     pendingRepair:normalizePartList(pendingRepair,totalParts).filter(n=>!legit.includes(n)),
-    suspectParts:normalizePartList(suspectParts,totalParts).filter(n=>!legit.includes(n)),
+    suspectParts:suspect,
     message:incomplete
-      ?`Progresso guardado incompleto: achei ${plan.prontas} parte(s)/${plan.pages} página(s), mas o registro dizia ${expParts||totalParts} parte(s)/${expPages||totalPages} página(s). Baixe a Cópia progresso ou restaure uma cópia antes de continuar — nada foi gasto agora.`
+      ?`Progresso guardado incompleto: achei ${plan.prontas} parte(s)/${markerPages} marcador(es), mas o registro dizia ${expParts||totalParts} parte(s)/${expPages||totalPages} página(s). Baixe a Cópia progresso ou restaure uma cópia antes de continuar — nada foi gasto agora.`
       :onlyRepair
-        ?`${plan.prontas} parte(s) guardadas de ${totalParts}: Retomar reconheceu tudo e vai só ao reparo/QA, sem OCR nem retraduzir pronto.`
-        :plan.message};
+        ?`${plan.prontas} parte(s) guardadas de ${totalParts}: Retomar reconheceu tudo e vai só ao reparo/QA, sem OCR nem retraduzir pronto.${divergenceText}`
+        :plan.message+divergenceText};
 }
 // Frente 2 G3 (missão Jules): completude honesta numa decisão pura.
 // P07 vazia/incerta/reparo/suspeita nunca vira completo nem 100%:
@@ -233,6 +278,8 @@ export function completenessDecision({saved=[],parts=null,totalParts=0,
   const complete=total>0&&!faltando.length&&!repair.length&&!suspect.length&&!unc.length;
   const prontas=prontasList.length;
   return {prontas,totalParts:total,faltando,faltam:faltando.length,
+    snapshot:{total,prontas,faltando:faltando.length,repair:repair.length,
+      suspect:suspect.length,uncertain:unc.length,legitEmpty:legit.size,complete},
     pendingRepair:repair,suspectParts:suspect,uncertain:unc,retomar,
     complete,pct:complete?100:(total?Math.min(99,Math.floor(prontas/total*100)):0),
     message:complete?`${prontas} de ${total} parte(s) prontas.`
@@ -253,6 +300,29 @@ export function eraseSavedDecision(info={},confirmed=false){
       ?`Apagar guardado destrói ${parts} parte(s) prontas (${pages} página(s)), ${documents} documento(s), ${done} pronto(s)${pendingRepair?` e ${pendingRepair} reparo(s) pendente(s)`:''} neste aparelho. Baixe a Cópia progresso antes se quiser voltar. Apagar mesmo assim e começar do zero?`
       :'Nada guardado para apagar.'};
 }
+export function checkpointMetaFields(meta={}){
+  const coveragePages=meta.coveragePages==null?null:Math.max(0,Number(meta.coveragePages)||0);
+  return {totalParts:Math.max(0,Number(meta.totalParts)||0),
+    totalPages:Math.max(0,Number(meta.totalPages)||0),
+    readyParts:Math.max(0,Number(meta.readyParts)||0),
+    readyPages:Math.max(0,Number(meta.readyPages)||0),
+    coveragePages,markerPages:Math.max(0,Number(meta.markerPages)||0),
+    readyPagesUnit:coveragePages==null?'legacy-unknown':'coverage+markers-separated',
+    usageReconciledTokens:Math.max(0,Number(meta.usageReconciledTokens)||0)};
+}
+export function mergeCheckpointMetaFields({parts=[],info={parts:0,pages:0},old={},incoming={}}={}){
+  const coveragePages=old.coveragePages==null&&incoming.coveragePages==null?null:
+    Math.max(Number(old.coveragePages)||0,Number(incoming.coveragePages)||0);
+  const totalParts=Math.max(Number(old.totalParts)||0,Number(incoming.totalParts)||0,parts.length);
+  const totalPages=Math.max(Number(old.totalPages)||0,Number(incoming.totalPages)||0,Number(info.pages)||0);
+  return {totalParts,totalPages,
+    readyParts:Math.min(totalParts||Infinity,Math.max(Number(old.readyParts)||0,Number(incoming.readyParts)||0,Number(info.parts)||0)),
+    readyPages:Math.min(totalPages||Infinity,Math.max(Number(old.readyPages)||0,Number(incoming.readyPages)||0,Number(info.pages)||0,coveragePages||0)),
+    coveragePages,
+    markerPages:Math.max(markerPagesOf(parts),Number(old.markerPages)||0,Number(incoming.markerPages)||0),
+    readyPagesUnit:coveragePages==null?'legacy-unknown':'coverage+markers-separated',
+    usageReconciledTokens:Math.max(Number(old.usageReconciledTokens)||0,Number(incoming.usageReconciledTokens)||0)};
+}
 export function collectCheckpointMeta(entries=[],infoOf=()=>({parts:0,pages:0})){
   const out=new Map();
   for(const[key,rec]of entries){
@@ -260,12 +330,15 @@ export function collectCheckpointMeta(entries=[],infoOf=()=>({parts:0,pages:0}))
     // Chave do IDB manda: rec.jobKey divergente não rouba outro livro.
     const job=String(key).slice(7),info=infoOf(rec.parts||[]);
     const totalParts=Number(rec.totalParts)||0,totalPages=Number(rec.totalPages)||0;
+    const coveragePages=rec.coveragePages==null?null:Math.max(0,Number(rec.coveragePages)||0);
     out.set(job,{pendingRepair:normalizePartList(rec.pendingRepair,totalParts),
       suspectParts:normalizePartList(rec.suspectParts,totalParts),
       legitEmpty:normalizePartList(rec.legitEmpty,totalParts),quality:rec.quality||{},usageUnknown:Number(rec.usageUnknown)||0,usageReconciledTokens:Number(rec.usageReconciledTokens)||0,timeHistory:Array.isArray(rec.timeHistory)?rec.timeHistory:[],
-      totalParts,totalPages,
+      totalParts,totalPages,coveragePages,
+      markerPages:Math.max(markerPagesOf(rec.parts||[]),Number(rec.markerPages)||0),
+      readyPagesUnit:coveragePages==null?'legacy-unknown':'coverage+markers-separated',coverageRegression:Math.max(0,Number(rec.coverageRegression)||0),
       readyParts:totalParts?Math.min(totalParts,Math.max(info.parts,Number(rec.readyParts)||0)):Math.max(info.parts,Number(rec.readyParts)||0),
-      readyPages:totalPages?Math.min(totalPages,Math.max(info.pages,Number(rec.readyPages)||0)):Math.max(info.pages,Number(rec.readyPages)||0)});
+      readyPages:totalPages?Math.min(totalPages,Math.max(info.pages,Number(rec.readyPages)||0,coveragePages||0)):Math.max(info.pages,Number(rec.readyPages)||0,coveragePages||0)});
   }
   return out;
 }
@@ -273,6 +346,10 @@ export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,
   const totalParts=project?.parts?.length||old.totalParts||parts.length;
   const totalPages=project?.pages?.length||old.totalPages||info.pages;
   const readyParts=Math.min(totalParts||Infinity,Math.max(info.parts,old.readyParts||0));
+  const coverageNow=coverageOf(parts,project?.parts||[]);
+  const coveragePages=coverageNow==null?(old.coveragePages==null?null:Math.max(0,Number(old.coveragePages)||0))
+    :Math.max(coverageNow,Number(old.coveragePages)||0);
+  const markerPages=Math.max(markerPagesOf(parts),Number(old.markerPages)||0);
   return {pendingRepair:normalizePartList(pendingRepair,totalParts),
     suspectParts:normalizePartList(suspectParts,totalParts),
     legitEmpty:normalizePartList(legitEmpty??old.legitEmpty,totalParts)
@@ -284,8 +361,11 @@ export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,
       len:cleanPartLen(t)}]).filter(([,q])=>q.len||q.markers)),
     usageUnknown:Number(old.usageUnknown)||0,usageReconciledTokens:Number(old.usageReconciledTokens)||0,
     timeHistory:Array.isArray(old.timeHistory)?old.timeHistory.slice(-20):[],
-    totalParts,totalPages,readyParts,
-    readyPages:Math.min(totalPages||Infinity,Math.max(info.pages,old.readyPages||0,
+    totalParts,totalPages,readyParts,coveragePages,markerPages,
+    coverageRegression:coverageNow!=null&&Number(old.coveragePages)>coverageNow
+      ?Number(old.coveragePages)-coverageNow:0,
+    readyPagesUnit:coveragePages==null?'legacy-unknown':'coverage+markers-separated',
+    readyPages:Math.min(totalPages||Infinity,Math.max(info.pages,old.readyPages||0,coveragePages||0,
       totalParts&&readyParts>=totalParts?totalPages:0))};
 }
 // Escrita em duas abas: registro menor/stale não sobrescreve maior
@@ -317,8 +397,13 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
     timeHistory:[...new Map([...(existing.timeHistory||[]),...(incoming.timeHistory||[])]
       .map(h=>[JSON.stringify(h),h])).values()].slice(-20),
     totalParts,totalPages,
+    coveragePages:existing.coveragePages==null&&incoming.coveragePages==null?null:
+      Math.max(Number(existing.coveragePages)||0,Number(incoming.coveragePages)||0),
+    markerPages:Math.max(markerPagesOf(parts),Number(existing.markerPages)||0,Number(incoming.markerPages)||0),
+    readyPagesUnit:existing.coveragePages==null&&incoming.coveragePages==null?'legacy-unknown':'coverage+markers-separated',coverageRegression:Math.max(Number(existing.coverageRegression)||0,Number(incoming.coverageRegression)||0),
     readyParts:Math.min(totalParts||Infinity,Math.max(eReady,iReady,countParts(parts))),
-    readyPages:Math.min(totalPages||Infinity,Math.max(Number(existing.readyPages)||0,Number(incoming.readyPages)||0))};
+    readyPages:Math.min(totalPages||Infinity,Math.max(Number(existing.readyPages)||0,Number(incoming.readyPages)||0,
+      Number(existing.coveragePages)||0,Number(incoming.coveragePages)||0))};
 }
 
 // Guard de estimativa pelo MÁXIMO da faixa (decisão Gustavo):
@@ -366,6 +451,9 @@ export function estimateTimeWithHistory({ chars = 0, languages = 1,
 export const cleanMetaSidecar = v => ({
   totalParts:Math.max(0,Number(v?.totalParts)||0),totalPages:Math.max(0,Number(v?.totalPages)||0),
   readyParts:Math.max(0,Number(v?.readyParts)||0),readyPages:Math.max(0,Number(v?.readyPages)||0),
+  coveragePages:v?.coveragePages==null?null:Math.max(0,Number(v.coveragePages)||0),
+  markerPages:Math.max(0,Number(v?.markerPages)||0),
+  readyPagesUnit:v?.coveragePages==null?'legacy-unknown':'coverage+markers-separated',coverageRegression:Math.max(0,Number(v?.coverageRegression)||0),
   legitEmpty:normalizePartList(v?.legitEmpty),
   usageUnknown:Math.max(0,Number(v?.usageUnknown)||0),usageReconciledTokens:Math.max(0,Number(v?.usageReconciledTokens)||0),
   quality:Object.fromEntries(Object.entries(v?.quality||{}).slice(0,500)

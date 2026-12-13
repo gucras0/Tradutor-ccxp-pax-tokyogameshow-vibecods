@@ -19,7 +19,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · versão 1.1.243 estável**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · publicada 1.1.244**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -38,17 +38,18 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.243, estável (canal decidido pelo Gustavo; campo Android/livro grande ainda decide os limites). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
+Versão publicada 1.1.244 (campo Android/livro grande ainda decide os limites). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
 
 Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados. Ticket #76 segue aberto; campo frio, PDF baixado e conferido, pessoa de fora, MOBI em aparelho real e economia de token ainda não provados.
 
 ## Escolha sua versão
 
-O produto está na **versão 1.1.243, estável** — canal estável decidido pelo Gustavo; se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+O site publicado está na **versão 1.1.244** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.243** (branch `main`, esta página) | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.243 publicada** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.244** | publicada 13/12/2026 | Correções do fechamento; campo frio pendente |
 | **Experimental** (branch `experimental`) | [branch experimental no GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Quem quer testar o que está nascendo: **pode quebrar**, roda local ou pelo pacote; o Pages serve um branch só, então não troca dentro da página |
 
 Nesta rodada da 1.1, em Mais opções da primeira página:
@@ -148,7 +149,7 @@ O resto é opcional: escola de agentes e IA Labs começam desligados, e música 
 
 ## Opções de IA
 
-Uma chave só no caminho rápido: cole a sua chave de API e a empresa é detectada pelo formato dela, sem seletor obrigatório — Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Together, Kimi/Moonshot, Qwen, Tencent, Huawei, NEC, Oracle, Azure, Bedrock, Vertex, Ollama local ou API compatível com OpenAI. Em Opções da chave, o seletor opcional de modelo (193 opções, Meta/Muse primeiro) não muda o padrão. Watson abre o campo Project ID e Cloudflare abre o campo Account ID, junto da chave e só nesta aba. Entrar na IA pelo chat é opcional e não automatiza nada: a rodada automática precisa da sua chave. Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
+Uma chave só no caminho rápido: cole a sua chave de API e a empresa é detectada pelo formato dela, sem seletor obrigatório — Gemini, Claude, ChatGPT/OpenAI, OpenRouter, DeepSeek, Mistral, Groq, xAI, IBM Watson, NVIDIA, Cerebras, SambaNova, GitHub Models, Cloudflare, Hugging Face, Together, Kimi/Moonshot, Qwen, Tencent, Huawei, NEC, Oracle, Azure, Bedrock, Vertex, Ollama local ou API compatível com OpenAI. Em Opções da chave, o seletor opcional de modelo (193 opções, Meta/Muse primeiro) não muda o padrão. Watson pede o Project ID e Cloudflare pede o Account ID junto da chave; com “Salvar chaves aqui” ligado (padrão), esse código fica guardado neste aparelho junto da chave — desligue ou apague as salvas em aparelho compartilhado. Entrar na IA pelo chat é opcional e não automatiza nada: a rodada automática precisa da sua chave. Toda opção recebe o mesmo pacote — método, glossário, termos proibidos, marcadores de página e formato de saída — e a resposta é conferida antes de aceitar a parte.
 
 ## API para outros softwares
 

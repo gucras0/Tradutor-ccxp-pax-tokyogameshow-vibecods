@@ -2,18 +2,20 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.243';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.243';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.243';
-import { exportDocument } from './exportar.js?v=1.1.243';
-import { splitChapters } from './audiolivro.js?v=1.1.243';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.243';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.244';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.244';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.244';
+import { exportDocument } from './exportar.js?v=1.1.244';
+import { splitChapters } from './audiolivro.js?v=1.1.244';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.244';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.243';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.243';
-import { srdSearchLinks } from './srd.js?v=1.1.243';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.243';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.243';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.244';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.244';
+import { srdSearchLinks } from './srd.js?v=1.1.244';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.244';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.244';
+import { sha256Hex } from './hash.js?v=1.1.244';
+import { mergeSuspectParts } from './ocr-rota.js?v=1.1.244';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1180,13 +1182,9 @@ export function tpicMinuta({ project = {}, sourceLanguage = '',
 // da tradução e do disclaimer exato, + critérios da prova. Hash
 // confere integridade dos bytes; não confere sentido nem dá fé.
 export async function conformitySheet({ project = {}, targetLanguage = '',
-  generatedAt = '', subtle = globalThis.crypto?.subtle } = {}) {
-  const enc = new TextEncoder();
-  const hash = async text => {
-    if (!subtle) return null;
-    const digest = await subtle.digest('SHA-256', enc.encode(String(text || '')));
-    return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
-  };
+  generatedAt = '' } = {}) {
+  // Incremental local: sem Web Crypto também calcula, em blocos.
+  const hash = text => sha256Hex(String(text || ''));
   const sourceText = (project.pages || []).join('\n\n');
   const translationText = exportMarkdown(project);
   const [sourceHash, translationHash, disclaimerHash] = await Promise.all([
@@ -1200,9 +1198,9 @@ export async function conformitySheet({ project = {}, targetLanguage = '',
     '- Gerada em: ' + (generatedAt || '__________'),
     '- Documento: ' + (project.pdfName || '__________'),
     '- Páginas: ' + (project.pages?.length || '?'),
-    '- SHA-256 do texto original extraído: ' + (sourceHash || 'não calculado (sem Web Crypto neste aparelho)'),
-    '- SHA-256 da tradução (minuta): ' + (translationHash || 'não calculado'),
-    '- SHA-256 do disclaimer exato: ' + (disclaimerHash || 'não calculado'), '',
+    '- SHA-256 do texto original extraído: ' + sourceHash,
+    '- SHA-256 da tradução (minuta): ' + translationHash,
+    '- SHA-256 do disclaimer exato: ' + disclaimerHash, '',
     '## Critérios conferidos localmente',
     ...ONE_PAGE_PROOF_CRITERIA.map(c => '- ' + c.pt),
     '', '## Suspeitas restantes (' + issues.length + ')',
@@ -2757,21 +2755,25 @@ async function translateWithProviderLogged(options = {}) {
       chunks, what: ttft == null ? 'sem primeiro token ainda'
         : `streaming, último token há ${Math.round((Date.now() - lastTokenAt) / 1000)}s` });
   }, heartbeatMs) : null;
-  // Deadline sem TTFT: cobre headers E corpo travado (fetchWithRetry
-  // só cronometrava até os headers; json()/SSE travado era eterno).
+  // Deadlines: sem 1º token cobre headers/corpo travado; depois
+  // do 1º token, silêncio longo também aborta (stream não pode
+  // ficar eterno só porque respirou uma vez).
   const ttftTimeoutMs = chained ? 0 : (options.ttftTimeoutMs ?? options.timeoutMs ?? 120000);
+  const streamSilenceTimeoutMs = chained ? 0
+    : (options.streamSilenceTimeoutMs ?? options.ttftTimeoutMs ?? options.timeoutMs ?? 120000);
   const controller = new AbortController();
   const onOuterAbort = () => controller.abort();
   if (options.signal?.aborted) controller.abort();
   else options.signal?.addEventListener?.('abort', onOuterAbort, { once: true });
-  let deadlineTimer = null;
+  let deadlineTimer = null, silenceTimer = null;
   try {
     const inner = translateWithProviderInner({ ...options, _apiLogged: true,
       onToken, onRetry, onAttempt, signal: controller.signal });
     inner.catch(() => {});
-    const deadline = ttftTimeoutMs > 0 ? new Promise((_, reject) => {
-      deadlineTimer = setTimeout(() => {
-        if (ttft != null) return; // já respondeu: streaming segue
+    const deadline = (ttftTimeoutMs > 0 || streamSilenceTimeoutMs > 0)
+      ? new Promise((_, reject) => {
+      if (ttftTimeoutMs > 0) deadlineTimer = setTimeout(() => {
+        if (ttft != null) return; // já respondeu: vale o silêncio
         const secs = Math.round(ttftTimeoutMs / 1000);
         emit('api-timeout', { seconds: secs, code: 'timeout',
           what: `sem primeiro token em ${secs}s — abortando e girando pra reserva se houver` });
@@ -2780,6 +2782,22 @@ async function translateWithProviderLogged(options = {}) {
           `${meta.provider}/${meta.model} (chave #${(meta.poolIndex ?? 0) + 1}) não mandou o primeiro token em ${secs}s. Abortado pra girar pra reserva ou parar sem travar; o pronto está guardado.`,
           { code: 'timeout', retryable: true }));
       }, ttftTimeoutMs);
+      if (streamSilenceTimeoutMs > 0) {
+        const checkMs = Math.max(10, Math.min(1000, Math.floor(streamSilenceTimeoutMs / 4)));
+        silenceTimer = setInterval(() => {
+          if (ttft == null || !lastTokenAt) return;
+          const silentMs = Date.now() - lastTokenAt;
+          if (silentMs < streamSilenceTimeoutMs) return;
+          clearInterval(silenceTimer); silenceTimer = null;
+          const secs = Math.round(streamSilenceTimeoutMs / 1000);
+          emit('api-timeout', { seconds: secs, code: 'timeout',
+            what: `streaming em silêncio há ${secs}s sem token — abortando e girando pra reserva se houver` });
+          reject(providerError(
+            `${meta.provider}/${meta.model} (chave #${(meta.poolIndex ?? 0) + 1}) ficou em silêncio por ${secs}s sem token depois de começar. Abortado pra girar pra reserva ou parar sem travar; o pronto está guardado.`,
+            { code: 'timeout', retryable: true }));
+          controller.abort();
+        }, checkMs);
+      }
     }) : null;
     const aborted = new Promise((_, reject) => {
       if (options.signal?.aborted) reject(providerError('Chamada cancelada.', { code: 'aborted' }));
@@ -2797,6 +2815,7 @@ async function translateWithProviderLogged(options = {}) {
   } finally {
     if (heartbeat) clearInterval(heartbeat);
     if (deadlineTimer) clearTimeout(deadlineTimer);
+    if (silenceTimer) clearInterval(silenceTimer);
     options.signal?.removeEventListener?.('abort', onOuterAbort);
   }
 }
@@ -2924,7 +2943,7 @@ async function translateWithProviderInner(options = {}) {
   }
   if (config.api === 'watsonx') {
     assertEgressUrl(egress, 'https://iam.cloud.ibm.com/identity/token');
-    if (!projectId) throw new Error('Falta o Project ID do IBM Watson (watsonx.ai): cole junto da chave, na primeira página. Ele fica só nesta aba.');
+    if (!projectId) throw new Error('Falta o Project ID do IBM Watson (watsonx.ai): cole junto da chave, na primeira página.');
     const token = await watsonIamToken(apiKey, call);
     const base = (endpoint || config.endpoint).replace(/\/$/, '');
     if (!/^https:\/\/[a-z-]+\.ml\.cloud\.ibm\.com$/.test(base))
@@ -2943,7 +2962,7 @@ async function translateWithProviderInner(options = {}) {
   }
   let url = endpoint || config.endpoint;
   if (url && url.includes('{accountId}')) {
-    if (!projectId) throw new Error(`Falta o ${config.projectLabel || 'Account ID'}: cole no campo que abriu abaixo da chave. Fica só nesta aba.`);
+    if (!projectId) throw new Error(`Falta o ${config.projectLabel || 'Account ID'}: cole no campo que abriu abaixo da chave.`);
     url = url.replace('{accountId}', encodeURIComponent(projectId));
   }
   if (!url) throw new Error('Falta o endereço da API compatível com OpenAI.');
@@ -3155,32 +3174,36 @@ export function estimateCallCost({ prompt = '', expectedOutputChars = null, prov
       : 'preço desconhecido nesta tabela: só a faixa de tokens é estimada'
   };
 }
-// Custo do loop verificar-corrigir antes de gastar: chamadas mínimas
-// = partes com problema numa rodada; máximas = rodadas do teto. A
-// correção local (rodada 0) é grátis e não entra.
+// Custo do loop antes de gastar: mínimo = 1 rodada nas partes com
+// problema; máximo respeita rodadas E o teto total de aiCalls da
+// execução (12 por padrão), nunca partes × rodadas acima do teto.
 export function estimateLoopCost(project = {}, options = {}) {
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
+  const cap = Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS);
   const failing = (project.parts || []).map((part, index) => ({ part, index,
     issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : [] }))
     .filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn)))
-    .slice(0, Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS));
+    .slice(0, cap);
   const fixer = options;
   const perCall = failing.map(item => estimateCallCost({
     prompt: buildFixPrompt(item.part, item.issues, project.glossary || [], options),
     provider: fixer.provider || '', model: fixer.model || '', prices: options.prices || null }));
   const sum = (list, pick) => list.reduce((acc, item) => acc + pick(item), 0);
+  const callsMin = maxRounds ? failing.length : 0;
+  const callsMax = Math.min(cap, failing.length * maxRounds);
+  const maxFactor = failing.length ? callsMax / failing.length : 0;
   const tokens = {
-    min: sum(perCall, c => c.tokens.total.min),
-    approx: sum(perCall, c => c.tokens.total.approx),
-    max: sum(perCall, c => c.tokens.total.max) * Math.max(1, maxRounds)
+    min: maxRounds ? sum(perCall, c => c.tokens.total.min) : 0,
+    approx: maxRounds ? sum(perCall, c => c.tokens.total.approx) : 0,
+    max: Math.ceil(sum(perCall, c => c.tokens.total.max) * maxFactor)
   };
   const known = perCall.length > 0 && perCall.every(c => c.price.known);
   return {
-    calls: { min: failing.length ? failing.length : 0, max: failing.length * maxRounds },
+    calls: { min: callsMin, max: callsMax },
     failingParts: failing.length, maxRounds, tokens,
     price: { known, asOf: perCall[0]?.price.asOf || PRICE_TABLE_AS_OF },
-    costRange: known ? { min: sum(perCall, c => c.costRange.min),
-      max: sum(perCall, c => c.costRange.max) * Math.max(1, maxRounds),
+    costRange: known ? { min: maxRounds ? sum(perCall, c => c.costRange.min) : 0,
+      max: sum(perCall, c => c.costRange.max) * maxFactor,
       currency: perCall[0].costRange.currency } : null,
     note: known ? 'faixa estimada do loop; preço datado pode ter mudado'
       : 'preço desconhecido nesta tabela: só a faixa de tokens/chamadas é estimada'
@@ -3240,7 +3263,7 @@ export async function verifyFixLoop(project, options = {}) {
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const rounds = [];
   let aiCalls = 0, skippedRepair = 0;
-  // A1 observabilidade efêmera (1.1.243): só metadados, decisão intacta.
+  // A1 observabilidade efêmera (1.1.244): só metadados, decisão intacta.
   const a1 = { filaRestauradaAntes: (project.pendingRepair || []).length,
     worthyPosRodada0: 0, fetches: 0, candidatosAvaliados: 0, motivoRodada: 'ok',
     worthyParts: new Set(), dispatchedParts: new Set(), rodadasIa: 0, abortCause: '', resumoEmitido: false };
@@ -3260,6 +3283,7 @@ export async function verifyFixLoop(project, options = {}) {
     completenessDecision: options._completenessDecision,
     pdfRealComplete: project.pdfReal ? (project.pdfReal.complete ? 1 : 0) : undefined,
     guardadasCheckpoint: options._guardadasCheckpoint,
+    checkpointMotivo: options._guardadasCheckpoint == null ? 'sem_confirmacao_de_quem_persiste' : 'confirmado',
     motivoRodada: a1.motivoRodada === 'ok' ? 'concluida' : a1.motivoRodada, ...extra }); };
   project.pendingRepair = []; // 1.1.213: pendente é desta conferência; resolvido não ressuscita
   const auditParts = () => (project.parts || []).map((part, index) => ({
@@ -3411,18 +3435,23 @@ export async function verifyFixLoop(project, options = {}) {
       if (!fixed.trim()) { a1Item.motivo = 'resposta_vazia'; emitTentativa(); continue; }
       const candidate = { ...part, translation: fixed };
       const candidateIssues = qaTranslation(candidate, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues;
-      // Ticket #47: sair da cópia é progresso mesmo se a contagem
-      // de problemas não cair (traduziu mas perdeu um número):
-      // rejeitar mantinha a cópia e o livro parava no mesmo lugar.
+      // Ticket #47: sair da cópia é progresso mesmo se QA total não
+      // cair. Mas crítico pior nunca entra: total menor não compensa
+      // número/termo proibido novo (caso E), nem sair da cópia
+      // compensa crítico novo (D+ com crítico subindo).
       const wasCopy = item.issues.some(i => /idêntico ao original|sem traduzir/.test(i));
       const stillCopy = candidateIssues.some(i => /idêntico ao original|sem traduzir/.test(i));
+      const criticosAntes = critCount(item.issues);
+      const criticosDepois = critCount(candidateIssues);
       a1.candidatosAvaliados++;
-      const aceito = candidateIssues.length < item.issues.length || (wasCopy && !stillCopy);
-      a1Item.motivo = candidateIssues.length < item.issues.length ? 'qa_reduziu'
+      const aceito = criticosDepois <= criticosAntes &&
+        (candidateIssues.length < item.issues.length || (wasCopy && !stillCopy));
+      a1Item.motivo = criticosDepois > criticosAntes ? 'criticos_subiram'
+        : candidateIssues.length < item.issues.length ? 'qa_reduziu'
         : (wasCopy && !stillCopy) ? 'saiu_de_copia'
         : candidateIssues.length > item.issues.length ? 'qa_aumentou' : 'sem_melhoria';
       emitTentativa({ candidato: 1, qaDepois: candidateIssues.length,
-        criticosDepois: critCount(candidateIssues),
+        criticosDepois,
         elegivelCandidato: repairWorthy(candidateIssues, swornFix) ? 1 : 0,
         mudou: fixed !== part.translation ? 1 : 0, aceito: aceito ? 1 : 0 });
       if (aceito) {
@@ -3623,7 +3652,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.243');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.244');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4021,7 +4050,7 @@ export async function automateTranslation(project, options = {}) {
   }
   // #70: suspeito não bloqueia PDF nem regasta as prontas: fica
   // marcado no relatório, livro fecha sem declarar perfeito.
-  project.suspectParts = stillRaw.map(x => x.i + 1);
+  project.suspectParts = mergeSuspectParts(project.suspectParts, stillRaw.map(x => x.i + 1), parts.length);
   for (const { part, i } of stillRaw) {
     part.status = 'suspeita';
     part.report = 'Parte idêntica ao original após correção — conferir; '
@@ -4416,7 +4445,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.243');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.244');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4607,7 +4636,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.243');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.244');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

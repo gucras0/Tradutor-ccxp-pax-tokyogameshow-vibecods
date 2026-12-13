@@ -1,15 +1,15 @@
 // Abertura leve: só a visual novel. Os motores (api/layout/manga/legendas/
 // exportar/audiolivro e os CDN PDF.js/Tesseract/JSZip) entram sob demanda,
 // no clique de começar/ouvir — nunca na abertura.
-import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.243';
-import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.243';
-import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.243';
-import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.243';
-import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.243';
-import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.243';
+import {AI_PROVIDERS,detectProvider,stripProviderHint,localEndpoint} from './providers.js?v=1.1.244';
+import {isMangaFile,isSubtitleFile,measuredLimits,TYPES,REFERENCE_ACCEPT} from './tipos.js?v=1.1.244';
+import {library,makeItem,searchLibrary,searchSemantic,exportLibrary,parseLibraryImport} from './biblioteca.js?v=1.1.244';
+import {shouldSendStats,statsOptedOut,setStatsOptOut,autoSaveOff,setAutoSaveOff} from './privacidade.js?v=1.1.244';
+import {loadA11y,saveA11y,applyA11y,speakInterface,stopInterfaceVoice} from './acessibilidade.js?v=1.1.244';
+import {LANGUAGES,LANGUAGE_STORAGE_KEY,basicUiLanguage,languageName,languageLabel,isRtlCode,isOwnLanguage,loadDictionary,loadSourceLabels,translateDom,applyGoogleFallback,removeGoogleFallback} from './idioma.js?v=1.1.244';
 let a11y=applyA11y(loadA11y(localStorage));
 const lazy={};
-const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.243`);
+const load=name=>lazy[name]??=import(`./${name}.js?v=1.1.244`);
 // Pesado e decorativo (capas 212 KB, player YouTube) fora do caminho
 // crítico: só depois da primeira interação ou de 8s parado — a tela
 // de traduzir abre antes. ON/OFF salvo continua mandando.
@@ -98,7 +98,7 @@ if(!$('capas-fundo')){const cf=el0('div');cf.hidden=(()=>{try{return localStorag
  $('app').prepend(cf);
  let capasLoaded=false;
  const loadCapas=()=>{if(capasLoaded||cf.hidden)return;capasLoaded=true;
- import('./capas.js?v=1.1.243').then(({CAPAS})=>{
+ import('./capas.js?v=1.1.244').then(({CAPAS})=>{
   for(const src of CAPAS){const im=el0('img');im.dataset.src=src;im.alt='';im.decoding='async';im.loading='lazy';cf.append(im)}
   let capa=Math.floor(Math.random()*cf.children.length);
   const showCapa=i=>{const im=cf.children[i];if(!im.src)im.src=im.dataset.src;im.classList.add('on');const nx=cf.children[(i+1)%cf.children.length];if(!nx.src)setTimeout(()=>{if(!nx.src)nx.src=nx.dataset.src},4000)};
@@ -403,7 +403,7 @@ function renderUploads(){
  privRow.append(button('Exportar tudo deste aparelho',async()=>{
    const m=await load('memoria'),learn=await load('aprender');
    const pacote={format:'tradutor-dados-do-aparelho-v1',exportedAt:new Date().toISOString(),
-    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.243')).exportLibrary(state.library)),
+    biblioteca:JSON.parse((await import('./biblioteca.js?v=1.1.244')).exportLibrary(state.library)),
     memoria:JSON.parse(m.exportMemory(await m.memoryStore.list().catch(()=>[]))),
     grafo:JSON.parse(learn.exportGraph(state.learn.graph)),sessaoAprender:await learn.sessionStore.load().catch(()=>null),
     retomada:await m.resumeStore.load().catch(()=>null)};
@@ -441,7 +441,7 @@ function renderUploads(){
     const reg=await navigator.serviceWorker.ready;
     const sw=reg.active||navigator.serviceWorker.controller;
     if(!sw)throw new Error('Recarregue a página uma vez e tente de novo.');
-    const q=await import('./qualidade.js?v=1.1.243').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
+    const q=await import('./qualidade.js?v=1.1.244').then(m=>m.ensureStorage(navigator,30_000_000)).catch(()=>null);
     if(q&&!q.ok)throw new Error(q.message);
     state.offlineStatus='Guardando telas e motores neste aparelho…'+(q?.warn?' '+q.message:'');renderUploads();
     const reply=await new Promise((resolve,reject)=>{const ch=new MessageChannel();
@@ -452,7 +452,7 @@ function renderUploads(){
    render();
   },'secondary'));
  off.append(button(t('repairCache','Reparar cache do app'),async()=>{
-   try{const m=await import('./qualidade.js?v=1.1.243');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
+   try{const m=await import('./qualidade.js?v=1.1.244');const r=await m.repairCache(window.caches,['tradutor-livros-rpg-','tradutor-runtime-']);
     state.offlineStatus=r.ok?`Cache reparado (${r.deleted.length} guardado(s) apagado(s)). Memória, glossário e biblioteca não foram tocados. Recarregue a página.`:'Este navegador não deixou reparar o cache.';
    }catch(e){state.offlineStatus=e.message}render();
   },'secondary'));
@@ -1199,7 +1199,7 @@ function renderProjectHub(){
  const total=parts.length+nodes.length,progressTotal=done+learned;
  card.append(el('strong','Projeto'),
   el('small',`Glossário: ${state.project?.glossary?.length||0} termos · Memória: ${state.memoryCount} trechos · Biblioteca: ${state.library.length} referências`));
- const prog=el('progress');prog.max=Math.max(1,total);prog.value=progressTotal;prog.setAttribute('aria-label','Progresso do projeto');
+ const prog=el('progress');prog.max=Math.max(1,total);prog.value=Number.isFinite(progressTotal)?Math.max(0,Math.min(prog.max,progressTotal)):0;prog.setAttribute('aria-label','Progresso do projeto');
  card.append(prog,el('small',total?`Progresso: ${progressTotal}/${total} (partes traduzidas + conceitos aprendidos)`:'Progresso: comece pelo menu inicial.'));
  return card;
 }
@@ -1821,7 +1821,7 @@ function renderTopProgress(){
  if(!top){top=el('div',null,'top-progress');top.id='top-progress';
   const bar=el('progress');bar.max=100;bar.setAttribute('aria-label','Andamento');
   const stop=el('button','⏹ Parar tradução','secondary');stop.id='stop-work';stop.type='button';stop.onclick=()=>{state.abort?.abort();state.status='Parando… as partes prontas ficam guardadas neste aparelho.';render()};top.append(bar,el('small',''),stop);$('app').prepend(top);}
- const pct=Math.max(0,Math.min(100,Math.round(state.progress||0)));
+ const pct=Number.isFinite(Number(state.progress))?Math.max(0,Math.min(100,Math.round(Number(state.progress)))):0;
  top.hidden=!(state.starting||pct>0);
  top.querySelector('progress').value=pct;
  top.querySelector('small').textContent=pct?`${pct}%`:'';const sw=top.querySelector('#stop-work');if(sw)sw.hidden=!state.starting;
@@ -1915,7 +1915,7 @@ function render(){
   // Janela de progresso KISS: etapa, página X/Y e ETA no status,
   // barra e parar. Nada competindo enquanto traduz.
   const win=el('div',null,'card progress-window');
-  const bar=el('progress');bar.max=100;bar.value=Math.max(0,Math.min(100,Math.round(state.progress||0)));
+  const bar=el('progress');bar.max=100;bar.value=Number.isFinite(Number(state.progress))?Math.max(0,Math.min(100,Math.round(Number(state.progress)))):0;
   bar.setAttribute('aria-label','Andamento da tradução');
   win.append(el('strong','Traduzindo…'),bar,
    el('small',explainStatus(state.status)||'Trabalhando…'),
