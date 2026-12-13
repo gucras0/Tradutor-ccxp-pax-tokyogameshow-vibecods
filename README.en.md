@@ -127,7 +127,7 @@ The psychology is well known: speaking the colonizer's language as if that made 
 It is simple: you upload the file, your AI translates it, and the book comes back in the other language, ready to print. Only files you upload go in — no downloading books from links, Scribd or Drive.
 
 1. **Upload the book.** PDF, manga or subtitles. If you have a glossary or already-translated reference books, upload them too: it is optional, but they are the ones that rule the terms.
-2. **Paste your AI key.** It is the key to your own account, and it stays only in this browser tab — it is not stored. You do not need to pick the company: the site recognises it from the shape of the key.
+2. **Paste your AI key.** It is the key to your own account. With “Save keys here” on (the default), it is stored on this device and comes back when you reopen the site — anyone opening this browser can use it, so turn saving off or erase it on a shared device. It never goes to a server of ours. You do not need to pick the company: the site recognises it from the shape of the key.
 3. **Choose the language.** Any language, written freely, including a little-known Indigenous language.
 4. **Press one single button: “Translate — the book comes out in the other language”.** The site reads the file page by page, translates it in parts and shows the progress. You do not need to do anything else.
 
@@ -219,7 +219,7 @@ The site was born and rebuilt several times on 06/12/2026: HTML MVP, public API,
 - [x] Floating bubble 💬 streaming the AIs subjectivating; scientific references and FOSS explained in the roadmap
 - [x] APIs as Minecraft streamers, stream-off button, Adamastor example (Camões, public domain)
 - [x] API hash creates the world (provider+code, never the key) · teacher parameters upload (JSON/key=value)
-- [x] 🧪 IA Labs: the experimental part starts OFF on every opening, even when you paste the API; Learn more in the bubble with examples of free APIs (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check the limit, key only in this tab)
+- [x] 🧪 IA Labs: the experimental part starts OFF on every opening, even when you paste the API; Learn more in the bubble with examples of free APIs (Gemini, Groq, OpenRouter, NVIDIA, Mistral — check the limit; key saved on this device with “Save keys here” on by default, with an on-screen warning and a button to erase saved keys; it never goes through a server of ours)
 - [x] 1.1 final delivered: many-languages menu (386 counted selectable languages, estimate/school/ZIP), live AI view (timer, ETA ranges, real-log terminal, page preview), 1.1 × Experimental branches and a pt/en development diary
 - [ ] Community tests the full run with a real key, from PDF to printed book, and installs the desktop packages on a real machine
 - [ ] Android/iOS stay in the browser, nothing to install; new features only if the community asks
