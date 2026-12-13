@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.238';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.238';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.238';
-import { exportDocument } from './exportar.js?v=1.1.238';
-import { splitChapters } from './audiolivro.js?v=1.1.238';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.238';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.239';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.239';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.239';
+import { exportDocument } from './exportar.js?v=1.1.239';
+import { splitChapters } from './audiolivro.js?v=1.1.239';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.239';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.238';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.238';
-import { srdSearchLinks } from './srd.js?v=1.1.238';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.238';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.238';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.239';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.239';
+import { srdSearchLinks } from './srd.js?v=1.1.239';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.239';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.239';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2795,7 +2795,12 @@ async function translateWithProviderInner(options = {}) {
       // Ticket #20/#21: rede/CORS é do provedor, não da chave — 6 chaves
       // SambaNova mortas eram tentadas uma a uma em cada parte antes de
       // girar pro Gemini. Erro network pula as reservas do mesmo provedor.
-      const usable = error?.code === 'network' ? reserves.filter(a => a.provider !== options.provider || (a.endpoint || '') !== (options.endpoint || '')) : reserves; // custom em outro host pode viver (Q-029)
+      // Campo 22:38 v1.1.239 reserva velha: alternates são foto do
+      // checkout; outra parte em voo pode ter matado a chave/empresa
+      // (429 PerDay, rede/CORS) depois da foto. Reconferir estado
+      // vivo antes de despachar a reserva — morta/cooldown não sai.
+      const alive = a => { try { return typeof options.reserveAlive !== 'function' || options.reserveAlive(a); } catch { return true; } };
+      const usable = (error?.code === 'network' ? reserves.filter(a => a.provider !== options.provider || (a.endpoint || '') !== (options.endpoint || '')) : reserves).filter(alive); // custom em outro host pode viver (Q-029)
       if (!usable.length) throw error;
       const [next, ...remaining] = usable;
       try { return await translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
@@ -3268,7 +3273,11 @@ export async function verifyFixLoop(project, options = {}) {
       // Retomar refaz só o reparo (tradução pronta não regasta).
       const fixEntries = [fixer, ...(fixer.alternates || [])];
       for (let attempt = 0; ; attempt++) {
-        const entry = fixEntries[Math.min(attempt, fixEntries.length - 1)];
+        // Reserva velha também no reparo: foto do início da rodada
+        // não despacha pra chave que outra correção já matou.
+        const entry = fixEntries.slice(attempt).find(e => !options.keyStats?.[e.poolIndex]?.disabled)
+          || [...fixEntries].reverse().find(e => !options.keyStats?.[e.poolIndex]?.disabled); // transitório: espera e retoma na mesma viva
+        if (!entry) break;
         // Reserva do reparo é a próxima tentativa contada; alternates
         // internos fariam fetch fora da conta e furariam o teto.
         try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0 }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
@@ -3503,7 +3512,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.238');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.239');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3654,6 +3663,7 @@ export async function automateTranslation(project, options = {}) {
               onApiEvent: e => recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }),
               maxRetries: 0, // 1.1.170: 429/503 gira pra reserva/outra empresa ou espera a onda; retry 2-3s na mesma chave lotada só queimava tentativa
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
+              reserveAlive: a => { const st = keyStats[a?.poolIndex]; return !st || (!st.disabled && st.cooldownUntil <= Date.now()); },
               onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if ((f.provider || keyPool[i]?.provider) === 'gemini' && [429, 503].includes(f.status)) {
                   geminiFailKeys.add(i);
@@ -3840,9 +3850,9 @@ export async function automateTranslation(project, options = {}) {
   // Só aceita se deixar de ser cópia; custo dito no progresso.
   let stillRaw = rawParts();
   if (stillRaw.length && options.provider && !options.signal?.aborted && (!keyPool.length || keyStats.some(st => !st.disabled))) {
-    const vivos = keyPool.filter((e, i) => !keyStats[i]?.disabled);
-    const entry = vivos.find(e => e.provider !== options.provider
-      || (e.model || '') !== (options.model || '')) || vivos[0] || null;
+    const pickEntry = () => { const vivos = keyPool.filter((e, i) => !keyStats[i]?.disabled);
+      return vivos.find(e => e.provider !== options.provider
+        || (e.model || '') !== (options.model || '')) || vivos[0] || null; };
     const target = options.targetLanguage || project.targetLanguage || 'português brasileiro';
     const translateRaw = async (part, index, source, depth) => {
       const split = depth < 2 ? splitTruncatedSource(source) : null;
@@ -3854,6 +3864,8 @@ export async function automateTranslation(project, options = {}) {
       const prompt = buildPrompt({ ...part, source }, activeGlossary(),
         { ...options, noteTerms: [...noteTerms], candidateTerms: candidates })
         + `\n\nATENÇÃO: a tentativa anterior devolveu este trecho idêntico ao original, sem traduzir. Traduza de verdade para ${cleanPromptField(target)}, frase por frase; não devolva trecho no idioma do original.`;
+      const entry = pickEntry(); // viva agora, não foto de antes do loop
+      if (!entry && keyPool.length) throw providerError('Sem chave viva pra retraduzir a cópia; parte fica suspeita.', { code: 'auth', status: 401 }); // sem pool: options manda (caminho antigo)
       loop.aiCalls = (loop.aiCalls || 0) + 1;
       const out = await measuredCall(tokenBase, index + 1, { ...providerCallOptions(options, entry, prompt),
         onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }) });
@@ -4269,7 +4281,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.238');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.239');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4460,7 +4472,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.238');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.239');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

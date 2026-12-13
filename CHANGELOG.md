@@ -1,3 +1,6 @@
+## 1.1.239 — 12/12/2026 — estável (campo 22:38 reserva velha)
+- Log campo v1.1.238 (303p/39 partes, 0 prontas): alternates fotografadas no checkout faziam cadeias em voo despachar reserva pra chave/empresa já morta (Gemini #1 429 PerDay repetida em 7 partes; SambaNova/NVIDIA rede/CORS idem). Agora a cadeia reconfere estado vivo (disabled/cooldown) antes de cada reserva; mesma varredura no reparo e na retradução de cópia. Mock campo-2238-reserva-velha-11239 vermelho (39 partes, 10 chamadas, g1/n1 repetidas) → verde (8 chamadas, cada chave 1x, 0 prontas falsas). Campo frio pendente, nenhum ticket fechado.
+
 ## 1.1.238 — 12/12/2026 — estável (G1 confirmação persistência)
 - Parte conferida não sai mais de incerta no evento: só sai depois que persistParts confirma a gravação do checkpoint, e só quem tem tradução guardada (marcador sozinho continua incerta). Falha de gravação mantém incerta; Modo Missão não confirma. Mock g1-confirmacao-persistencia-11238 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
 
