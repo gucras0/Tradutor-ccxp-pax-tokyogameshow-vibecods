@@ -1,8 +1,9 @@
 // Campo 13/12/2026 19:44-19:45 (prints Android): rodapé já
 // v1.1.244, mas "Failed to fetch dynamically imported module
 // basico.js?v=1.1.244&retry=1" repetiu após recarregar. Asset
-// existia no Pages (leitura daqui): causa no celular NÃO
-// DETERMINADA (propagação/rede/SW velho são hipóteses).
+// Causa encontrada: assets/hash.js existia só local (untracked,
+// nunca publicado); basico/api importam ./hash.js e o 404 no
+// Pages derrubava o import dinâmico inteiro.
 // Correção 1.1.245: loader tenta, retry, registra/atualiza o SW
 // da versão nova (sem skipWaiting: livro ativo em outra aba não
 // é interrompido; install pré-cacheia o CORE exato), espera a
