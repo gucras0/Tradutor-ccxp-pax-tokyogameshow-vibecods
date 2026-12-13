@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.242';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.242';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.242';
-import { exportDocument } from './exportar.js?v=1.1.242';
-import { splitChapters } from './audiolivro.js?v=1.1.242';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.242';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.243';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.243';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.243';
+import { exportDocument } from './exportar.js?v=1.1.243';
+import { splitChapters } from './audiolivro.js?v=1.1.243';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.243';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.242';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.242';
-import { srdSearchLinks } from './srd.js?v=1.1.242';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.242';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.242';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.243';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.243';
+import { srdSearchLinks } from './srd.js?v=1.1.243';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.243';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.243';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3219,16 +3219,33 @@ const REPAIR_SUSPICION = /Número\/dado do original|Números do original|Nome pr
 export function repairWorthy(issues = [], sworn = false) {
   return issues.some(i => REPAIR_CRITICAL.test(i) || (sworn && REPAIR_SUSPICION.test(i)));
 }
+const a1AbortCause = (err, signal) => err?.code === 'network' ? 'network'
+  : err?.code === 'auth' ? 'auth'
+  : isFatalProviderError(err) ? 'fatal'
+  : (err?.code === 'aborted' || signal?.aborted) ? 'parado' : 'erro_nao_classificado';
 export async function verifyFixLoop(project, options = {}) {
+  // A1: resumo garantido uma única vez, mesmo em exceção inesperada;
+  // campo não produzido fica ausente (= NÃO DISPONÍVEL), nunca zero.
+  if (!options._a1ResumoGuard) {
+    let resumo = false;
+    try {
+      return await verifyFixLoop(project, { ...options, _a1ResumoGuard: true,
+        onProgress: e => { if (e.phase === 'reparo-resumo') resumo = true; options.onProgress?.(e); } });
+    } catch (err) {
+      if (!resumo) options.onProgress?.({ phase: 'reparo-resumo', execucao: 1,
+        motivoRodada: a1AbortCause(err, options.signal) });
+      throw err;
+    }
+  }
   const maxRounds = Math.max(0, Math.min(3, options.maxFixRounds ?? 1));
   const rounds = [];
   let aiCalls = 0, skippedRepair = 0;
-  // A1 observabilidade efêmera (1.1.242): só metadados, decisão intacta.
+  // A1 observabilidade efêmera (1.1.243): só metadados, decisão intacta.
   const a1 = { filaRestauradaAntes: (project.pendingRepair || []).length,
     worthyPosRodada0: 0, fetches: 0, candidatosAvaliados: 0, motivoRodada: 'ok',
-    worthyParts: new Set(), dispatchedParts: new Set(), rodadasIa: 0 };
+    worthyParts: new Set(), dispatchedParts: new Set(), rodadasIa: 0, abortCause: '', resumoEmitido: false };
   const critCount = issues => issues.filter(i => REPAIR_CRITICAL.test(i)).length;
-  const emitResumo = (extra = {}) => options.onProgress?.({ phase: 'reparo-resumo',
+  const emitResumo = (extra = {}) => { if (a1.resumoEmitido) return; a1.resumoEmitido = true; options.onProgress?.({ phase: 'reparo-resumo',
     execucao: 1, rodadasIa: a1.rodadasIa, partesTentadas: a1.dispatchedParts.size,
     aiCalls, fetches: a1.fetches, candidatosAvaliados: a1.candidatosAvaliados,
     filaRestauradaAntes: a1.filaRestauradaAntes, worthyPosRodada0: a1.worthyPosRodada0,
@@ -3237,7 +3254,13 @@ export async function verifyFixLoop(project, options = {}) {
     pendentesDepois: (project.pendingRepair || []).length,
     prontasRam: (project.parts || []).filter(x => x.translation).length,
     verifyFixOk: project.verifyFix ? (project.verifyFix.ok ? 1 : 0) : undefined,
-    motivoRodada: a1.motivoRodada, ...extra });
+    // Três complete distintos + checkpoint: explícitos, ausente =
+    // NÃO DISPONÍVEL (pdfReal só nasce na exportação; checkpoint só
+    // quem persiste confirma — api.js não inventa).
+    completenessDecision: options._completenessDecision,
+    pdfRealComplete: project.pdfReal ? (project.pdfReal.complete ? 1 : 0) : undefined,
+    guardadasCheckpoint: options._guardadasCheckpoint,
+    motivoRodada: a1.motivoRodada === 'ok' ? 'concluida' : a1.motivoRodada, ...extra }); };
   project.pendingRepair = []; // 1.1.213: pendente é desta conferência; resolvido não ressuscita
   const auditParts = () => (project.parts || []).map((part, index) => ({
     index, issues: part.translation ? qaTranslation(part, project.glossary || [], { targetLanguage: options.targetLanguage || project.targetLanguage || '', sworn: !!(options.sworn ?? project.sworn) }).issues : []
@@ -3251,7 +3274,7 @@ export async function verifyFixLoop(project, options = {}) {
   rounds.push({ round: 0, phase: 'local', issues: totalIssues(current), aiCalls: 0 });
   for (let round = 1; round <= maxRounds; round++) {
     const failing = current.filter(item => item.issues.length);
-    if (!failing.length) { options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: 0 }); break; }
+    if (!failing.length) { if (!aiCalls) a1.motivoRodada = 'sem_correcao'; options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: 0 }); break; }
     // Pipeline: correção séria prefere auditor (Granite) ou juiz
     // (reasoning) do pool; sem eles, a mesma IA que traduziu corrige.
     // 1.1.200 auditoria Google: chave já desabilitada na tradução
@@ -3301,7 +3324,7 @@ export async function verifyFixLoop(project, options = {}) {
     const cap = Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS);
     const toFix = worthy.slice(0, Math.max(0, cap - aiCalls));
     skippedRepair += worthy.length - toFix.length;
-    if (!toFix.length) { rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
+    if (!toFix.length) { a1.motivoRodada = worthy.length ? 'teto_reparo' : (aiCalls ? a1.motivoRodada : 'sem_correcao'); rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
     a1.rodadasIa = round;
     let improved = 0, abortErr = null, fixCursor = 0;
     const fixWorker = async () => {
@@ -3351,7 +3374,7 @@ export async function verifyFixLoop(project, options = {}) {
             a1Item.motivo = 'orcamento'; if (!a1Item.fetches) { a1Item.despachada = 0; a1.dispatchedParts.delete(item.index + 1); }
             (project.pendingRepair ||= []).push(item.index + 1); break; }
           aiCalls++;
-          if (err?.code === 'aborted' || options.signal?.aborted) { abortErr = err; break; }
+          if (err?.code === 'aborted' || options.signal?.aborted) { abortErr = err; a1.abortCause = 'parado'; break; }
           const transient = err?.code === 'rate-limit' || err?.code === 'server'
             || err?.status === 429 || err?.status >= 500;
           if (transient && attempt < 2 && aiCalls < cap) {
@@ -3366,11 +3389,11 @@ export async function verifyFixLoop(project, options = {}) {
               fixIndex, fixTotal: toFix.length, waitMs,
               status: `IA lotada no reparo; esperando e retomando a correção ${fixIndex} de ${toFix.length} sem perder o pronto` });
             try { await abortableSleep(waitMs, options.signal, options.sleepImpl || sleepDefault); }
-            catch (e) { abortErr = e; break; }
+            catch (e) { abortErr = e; a1.abortCause = (e?.code === 'aborted' || options.signal?.aborted) ? 'sleep_abortado' : a1AbortCause(e, options.signal); break; }
             continue;
           }
           if (err?.code === 'network' || err?.code === 'auth'
-            || isFatalProviderError(err)) { abortErr = err; break; }
+            || isFatalProviderError(err)) { abortErr = err; a1.abortCause = a1AbortCause(err, options.signal); break; }
           if (transient) {
             a1Item.motivo = 'transitorio_esgotado';
             (project.pendingRepair ||= []).push(item.index + 1);
@@ -3379,10 +3402,10 @@ export async function verifyFixLoop(project, options = {}) {
               retryAfterMs: err?.retryAfterMs, quotaDaily: !!err?.quotaDaily });
             break;
           }
-          break;
+          a1Item.motivo = 'erro_nao_classificado'; break; // erro ≠ resposta vazia
         }
       }
-      if (abortErr) { a1Item.motivo = 'abortado'; emitTentativa(); break; }
+      if (abortErr) { a1Item.motivo = a1.abortCause || 'erro_nao_classificado'; emitTentativa(); break; }
       if (!fixed) { if (!a1Item.motivo) a1Item.motivo = 'resposta_vazia'; emitTentativa(); continue; }
       fixed = cleanTranslationText(unmaskLatex(fixed, part.source || ''));
       if (!fixed.trim()) { a1Item.motivo = 'resposta_vazia'; emitTentativa(); continue; }
@@ -3411,7 +3434,7 @@ export async function verifyFixLoop(project, options = {}) {
     };
     await Promise.all(Array.from({ length: Math.min(1, toFix.length) }, fixWorker)); // 1.1.200: reparo serial (calor/429 no moto g15)
     options.onProgress?.({ phase: 'loop-fim', round, part: 0, total: project.parts.length, fixTotal: toFix.length }); // checkpoint agrupado no fim da rodada
-    if (abortErr) { a1.motivoRodada = 'abortado'; emitResumo({ pendentesDepois: undefined, verifyFixOk: undefined }); throw abortErr; } // Parar da pessoa é parar
+    if (abortErr) { a1.motivoRodada = a1.abortCause || 'erro_nao_classificado'; emitResumo({ pendentesDepois: undefined, verifyFixOk: undefined, completenessDecision: undefined, pdfRealComplete: undefined, guardadasCheckpoint: undefined }); throw abortErr; } // causa separada: parado/sleep/network/auth/fatal
     uniformizeProject(project);
     finalConcordanceCheck(project);
     current = auditParts();
@@ -3600,7 +3623,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.242');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.243');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4393,7 +4416,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.242');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.243');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4584,7 +4607,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.242');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.243');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
