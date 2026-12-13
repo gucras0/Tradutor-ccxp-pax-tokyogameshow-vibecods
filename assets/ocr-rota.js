@@ -404,3 +404,14 @@ export function estimateReadState(files = [], charsByFile = new Map(), failedFil
 export const estimateReadWarning = r => !r?.failed ? '' : r.knownChars
   ? ` ⚠ Estimativa incompleta: ${r.failed} não lido(s) fora da conta.`
   : `Estimativa desconhecida: ${r.failed} arquivo(s) não lido(s) — não é zero.`;
+
+// 1.1.238 G1: incerta só sai depois da persistência confirmar.
+// Sem persistência (pendente/falha/missão), ninguém sai da lista;
+// com persistência, sai só quem tem tradução guardada de verdade
+// (marcador sozinho não é pronta).
+export function settleUncertainAfterPersist(uncertain = [], parts = [], persisted = false) {
+  const list = Array.isArray(uncertain) ? uncertain : [];
+  if (!persisted) return [...list];
+  const clean = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim().length;
+  return list.filter(n => !clean(Array.isArray(parts) ? parts[n - 1] : ''));
+}

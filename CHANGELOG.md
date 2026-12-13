@@ -1,3 +1,6 @@
+## 1.1.238 — 12/12/2026 — estável (G1 confirmação persistência)
+- Parte conferida não sai mais de incerta no evento: só sai depois que persistParts confirma a gravação do checkpoint, e só quem tem tradução guardada (marcador sozinho continua incerta). Falha de gravação mantém incerta; Modo Missão não confirma. Mock g1-confirmacao-persistencia-11238 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
+
 ## 1.1.237 — 12/12/2026 — estável (Nemotron extract/estimate)
 - Erro de leitura no boot não é mais engolido: extractBookOnce/book.text falhando marca o arquivo, loga extract-boot-falhou visível e avisa na tela; estimativa de arquivo não lido é desconhecida/incompleta, nunca zero nem faixa falsa. Mesma marca no caminho de adicionar arquivo; sucesso e remoção limpam. Mock auditoria-nemotron-extract-estimate-11237 vermelho→verde. Campo frio pendente, nenhum ticket fechado.
 
