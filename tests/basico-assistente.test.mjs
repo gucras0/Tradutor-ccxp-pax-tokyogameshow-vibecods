@@ -54,7 +54,7 @@ assert.ok(est.total[0] > est.perLanguage[0] && est.total[1] === est.perLanguage[
 // selecionável — nunca página virando imagem.
 const api = await import('../assets/api.js');
 let pdfLib = null;
-for (const candidate of ['/tmp/pdf-lib.esm.min.js',
+for (const candidate of ['pdf-lib', '/tmp/pdf-lib.esm.min.js',
   process.env.HOME + '/workspace/ts-spaces/botao-de-traduzir-livro/node_modules/pdf-lib/dist/pdf-lib.esm.min.js']) {
   try { pdfLib = await import(candidate); break; } catch { /* próximo */ }
 }

@@ -42,7 +42,7 @@ assert.ok(!pagesText.join('\n').includes('```'), 'páginas sem cerca');
 
 // PDF real: primeira página não é licença, sem ```markdown impresso
 let pdfLib = null;
-for (const c of ['/tmp/pdf-lib.esm.min.js',
+for (const c of ['pdf-lib', '/tmp/pdf-lib.esm.min.js',
   process.env.HOME + '/workspace/ts-spaces/botao-de-traduzir-livro/node_modules/pdf-lib/dist/pdf-lib.esm.min.js'])
   try { pdfLib = await import(c); break; } catch {}
 assert.ok(pdfLib, 'pdf-lib local pra prova real');

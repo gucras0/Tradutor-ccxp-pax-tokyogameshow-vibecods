@@ -12,7 +12,7 @@ import { exportPdfBook } from '../assets/api.js';
 import { layoutBookPage } from '../assets/layout.js';
 import { sanitizeLogEntry, logEvent } from '../assets/terminal.js';
 let pdfLib = null;
-for (const c of ['/tmp/pdf-lib.esm.min.js',
+for (const c of ['pdf-lib', '/tmp/pdf-lib.esm.min.js',
   process.env.HOME + '/workspace/ts-spaces/botao-de-traduzir-livro/node_modules/pdf-lib/dist/pdf-lib.esm.min.js'])
   try { pdfLib = await import(c); break; } catch {}
 assert.ok(pdfLib, 'pdf-lib local');

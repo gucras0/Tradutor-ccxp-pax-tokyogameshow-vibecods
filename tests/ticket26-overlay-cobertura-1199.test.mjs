@@ -18,7 +18,7 @@ assert.equal(overlayAcceptable({ boxes: 5, textPages: 0, coveredPages: 0 }), fal
 // PDF real: layout em escala dobrada (viewport 2x a página) — caixa
 // tem que escalar pra dentro da página e contar coberta.
 let pdfLib = null;
-for (const c of ['/tmp/pdf-lib.esm.min.js',
+for (const c of ['pdf-lib', '/tmp/pdf-lib.esm.min.js',
   process.env.HOME + '/workspace/ts-spaces/botao-de-traduzir-livro/node_modules/pdf-lib/dist/pdf-lib.esm.min.js'])
   try { pdfLib = await import(c); break; } catch {}
 if (pdfLib) {

@@ -62,7 +62,7 @@ const templated = applyTemplate({ width: 595, height: 842, blocks: page.blocks }
 assert.equal(templated.columns, 1);
 assert.ok(syntheticBookPage(seededRandom(3)).includes('SAMPLE'));
 try {
-  const pdfLib = await import('/tmp/pdf-lib.esm.min.js');
+  const pdfLib = await import('pdf-lib').catch(() => import('/tmp/pdf-lib.esm.min.js'));
   const sampleDoc = createDocument({ pages: [{ ...page, sample: true }] });
   const { pdfBytes } = await renderPdfDocument(sampleDoc, pdfLib, { sample: true });
   assert.ok(pdfBytes.length > 500);

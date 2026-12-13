@@ -1,0 +1,14 @@
+{
+  "description": "Tradutor de livros no navegador (AGPL-3.0). Sem build: o site é HTML/CSS/JS estático; este package.json existe só para a dependência de TESTE abaixo, para o CI rodar em ambiente limpo.",
+  "devDependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "license": "AGPL-3.0-only",
+  "name": "tradutor-livros-rpg",
+  "private": true,
+  "scripts": {
+    "test": "node ci-local.mjs"
+  },
+  "version": "1.1.241",
+  "type": "module"
+}

@@ -46,3 +46,6 @@ temp/
 *.tar.gz
 *.tgz
 *backup*.tar*
+
+# Dependência só de teste (pdf-lib) — instalada pelo CI, nunca versionada
+node_modules/
