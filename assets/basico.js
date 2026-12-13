@@ -36,6 +36,14 @@ export function geminiFreeTierWarning(entries = [], { restricted = false } = {})
   return 'Aviso Gemini: não dá pra saber daqui se sua chave é gratuita (Free Tier) ou paga. No Free Tier, o Google diz que o conteúdo enviado pode ser usado para melhorar produtos Google (used to improve our products); no plano pago, não. Se o livro é pessoal/confidencial, não envie na chave gratuita: use plano pago, outra empresa ou o modo restrito/local, que não sai do aparelho. Continuar mesmo assim?';
 }
 // 1.1.60 (veredito da IA convidada): formato só nasce no clique de
+// G0 (v1.1.243): <progress>.value lança TypeError com NaN/Infinity e isso
+// abortava o fechamento antes de renderOutputs (PDF nunca aparecia).
+// Nunca lança: finito → inteiro 0–100; qualquer outra coisa → 0.
+export function progressPctSafe(v) {
+  try { const n = typeof v === 'number' ? v : Number(v);
+    return Number.isFinite(n) ? Math.min(100, Math.max(0, Math.round(n))) : 0;
+  } catch { return 0; }
+}
 export function stampedPdfName(name, version = APP_VERSION, date = new Date()) {
   const pad = n => String(n).padStart(2, '0');
   const stamp = `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
@@ -2585,7 +2593,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
         // título do ticket.
         $('etapa').textContent = 'Guardado (não está rodando): ' + form.stage.replace(/^Guardado \(não está rodando\): /, '');
         $('detalhe').textContent = form.detail;
-        $('barra').value = form.pct; }
+        try { $('barra').value = progressPctSafe(form.pct); } catch {} }
       if (form.scrollY) requestAnimationFrame(() => scrollTo(0, form.scrollY));
       if (bookFiles.length)
         say(snap.done.length || savedParts.size || form.stage
@@ -3973,7 +3981,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
     // salvo no aparelho. Pesos reais entram no onProject depois.
     const resumeSeed = resumeProgress(languages.flatMap(language =>
       files.map(file => savedParts.get(jobKeyFor(file, language)) || [])));
-    let barMax = resumeSeed.bar;
+    let barMax = progressPctSafe(resumeSeed.bar);
     if (resumeSeed.done) {
       for (const language of languages) for (const file of files) {
         const jobKey = jobKeyFor(file, language), saved = savedParts.get(jobKey) || [];
@@ -3984,7 +3992,7 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
       }
       logUnified('progress', { what: barMax + '% · retomando: ' + resumeSeed.done +
         ' de ' + resumeSeed.total + ' parte(s) já guardadas' });
-      $('barra').value = barMax;
+      try { $('barra').value = progressPctSafe(barMax); } catch {}
     }
     lastProgressAt = Date.now();
     const paintEta = (waited = 0) => {
@@ -4023,13 +4031,13 @@ const partsSaver = createTrailingSaver(async () => { const d=checkpointSaverDeci
       let barPct = Math.round((jobIndex + pct / 100) / jobTotal * 100);
       if (term) barPct = term.weightedBar({ extractFrac: Math.min(1, pct / 18),
         translateFrac: snap.frac, qaFrac: pct >= 92 ? (pct - 92) / 4 : 0, done: pct >= 100 && jobIndex >= jobTotal - 1 });
-      barMax = pct >= 100 && jobIndex >= jobTotal - 1 ? 100 : Math.max(barMax, Math.min(99, barPct));
+      barMax = pct >= 100 && jobIndex >= jobTotal - 1 ? 100 : Math.max(barMax, Math.min(99, progressPctSafe(barPct)));
       const stageShown = term ? term.stageLabel(lang, stage) : stage;
       const detailShown = term ? term.detailLabel(lang, detail) : detail;
       $('etapa').textContent = stageShown;
       $('detalhe').textContent = detailShown;
       prepWhat = stageShown + (detailShown ? ' — ' + detailShown : ''); try { window.__TR_FASE = /escaneada|OCR/i.test(stageShown) ? 'reconhecendo' : /Extraindo/i.test(stageShown) ? 'extraindo' : /Traduzindo/i.test(stageShown) ? 'traduzindo' : 'preparo'; } catch {}
-      $('barra').value = barMax;
+      try { $('barra').value = progressPctSafe(barMax); } catch {}
       logBox?.setStage(stage, detail);
       const stageKey = stageDedupeKey(stage, detail);
       const stageNovo = stageNeedsPersist(lastStage, stageKey);
