@@ -1,3 +1,6 @@
+## 1.1.240 — 12/12/2026 — estável (Montar orçamento global de fetches)
+- Montar: cap vira orçamento global de fetches reais (antes contava tentativas do buildPlan e a cadeia de reservas fazia 22 fetches com cap=1 e 30 chaves mortas). fetchBudget consumido em fetchWithRetry antes de cada fetchImpl (retry e reserva consomem; Watson IAM também), 1 reserva por provider só no Montar, keyOptions global e livro intocados, validateKeys rígido mantido. Orçamento acabado na reserva preserva a causa original (429 PerDay/rede), marcada fetchBudgetExhausted. Mock montar-orcamento-fetch-11240 vermelho→verde: cap=1→1 fetch, cap=2→2, cap=3→3, SambaNova viva cap=3→2. Campo frio pendente, nenhum ticket fechado.
+
 ## 1.1.239 — 12/12/2026 — estável (campo 22:38 reserva velha)
 - Log campo v1.1.238 (303p/39 partes, 0 prontas): alternates fotografadas no checkout faziam cadeias em voo despachar reserva pra chave/empresa já morta (Gemini #1 429 PerDay repetida em 7 partes; SambaNova/NVIDIA rede/CORS idem). Agora a cadeia reconfere estado vivo (disabled/cooldown) antes de cada reserva; mesma varredura no reparo e na retradução de cópia. Mock campo-2238-reserva-velha-11239 vermelho (39 partes, 10 chamadas, g1/n1 repetidas) → verde (8 chamadas, cada chave 1x, 0 prontas falsas). Campo frio pendente, nenhum ticket fechado.
 

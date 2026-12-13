@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.239';
-import { createZip } from './zip.js?v=1.1.239';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.239';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.239';
-import { relevantGlossary } from './pares.js?v=1.1.239';
-import { normalizeText } from './memoria.js?v=1.1.239';
-import { queueId, queuePlan } from './fila.js?v=1.1.239';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.240';
+import { createZip } from './zip.js?v=1.1.240';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.240';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.240';
+import { relevantGlossary } from './pares.js?v=1.1.240';
+import { normalizeText } from './memoria.js?v=1.1.240';
+import { queueId, queuePlan } from './fila.js?v=1.1.240';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.239';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.239';
+import { IMAGE_RE } from './tipos.js?v=1.1.240';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.240';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });

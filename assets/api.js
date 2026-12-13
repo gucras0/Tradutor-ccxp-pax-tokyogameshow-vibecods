@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.239';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.239';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.239';
-import { exportDocument } from './exportar.js?v=1.1.239';
-import { splitChapters } from './audiolivro.js?v=1.1.239';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.239';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.240';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.240';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.240';
+import { exportDocument } from './exportar.js?v=1.1.240';
+import { splitChapters } from './audiolivro.js?v=1.1.240';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.240';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.239';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.239';
-import { srdSearchLinks } from './srd.js?v=1.1.239';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.239';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.239';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.240';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.240';
+import { srdSearchLinks } from './srd.js?v=1.1.240';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.240';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.240';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2510,16 +2510,22 @@ async function responseErrorInfo(response) {
 // Uma chamada com timeout e retry: 429 e 5xx tentam de novo com espera
 // crescente (respeitando Retry-After), rede/timeout também. Erro de
 // chave (401/403) e pedido inválido não repetem — repetir só gasta.
-async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry, onAttempt }) {
+async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry, onAttempt, fetchBudget }) {
   let lastError;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
+    // Montar v1.1.240: cap = orçamento global de fetches reais.
+    // Check antes de controller/timer: sem orçamento, sem recurso
+    // criado e sem fetch. Livro sem fetchBudget = intocado.
+    if (fetchBudget && fetchBudget.remaining <= 0)
+      throw providerError('Orçamento global de fetches esgotado.', { code: 'fetch-budget' });
     const controller = new AbortController();
     const onAbort = () => controller.abort();
     signal?.addEventListener?.('abort', onAbort, { once: true });
     const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
     try {
       onAttempt?.(attempt); // log ANTES do fetch, toda tentativa
+      if (fetchBudget) { fetchBudget.remaining -= 1; fetchBudget.used = (fetchBudget.used || 0) + 1; }
       const response = await fetchImpl(url, { ...init, signal: controller.signal });
       if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
         // Retry-After longo (>30s): não espera na mesma chave —
@@ -2795,22 +2801,22 @@ async function translateWithProviderInner(options = {}) {
       // Ticket #20/#21: rede/CORS é do provedor, não da chave — 6 chaves
       // SambaNova mortas eram tentadas uma a uma em cada parte antes de
       // girar pro Gemini. Erro network pula as reservas do mesmo provedor.
-      // Campo 22:38 v1.1.239 reserva velha: alternates são foto do
+      // Campo 22:38 v1.1.240 reserva velha: alternates são foto do
       // checkout; outra parte em voo pode ter matado a chave/empresa
       // (429 PerDay, rede/CORS) depois da foto. Reconferir estado
       // vivo antes de despachar a reserva — morta/cooldown não sai.
       const alive = a => { try { return typeof options.reserveAlive !== 'function' || options.reserveAlive(a); } catch { return true; } };
       const usable = (error?.code === 'network' ? reserves.filter(a => a.provider !== options.provider || (a.endpoint || '') !== (options.endpoint || '')) : reserves).filter(alive); // custom em outro host pode viver (Q-029)
-      if (!usable.length) throw error;
+      if (!usable.length || (options.fetchBudget && options.fetchBudget.remaining <= 0)) { if (options.fetchBudget?.remaining <= 0) error.fetchBudgetExhausted = true; throw error; }
       const [next, ...remaining] = usable;
       try { return await translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
         model: next.model, endpoint: next.endpoint, projectId: next.projectId, poolIndex: next.poolIndex,
         _apiLogged: false, _chain: true, maxRetries: options.maxRetries ?? 0, // 1.1.200: último fallback não volta a maxRetries=2
         alternate: undefined, alternates: remaining }); }
-      catch (e2) { if (e2 && typeof e2 === 'object' && e2.failedPoolIndex == null && next.poolIndex != null) e2.failedPoolIndex = next.poolIndex; throw e2; }
+      catch (e2) { if (e2?.code === 'fetch-budget') { error.fetchBudgetExhausted = true; throw error; } if (e2 && typeof e2 === 'object' && e2.failedPoolIndex == null && next.poolIndex != null) e2.failedPoolIndex = next.poolIndex; throw e2; } // orçamento acabou na reserva: causa original (429/rede) não vira fetch-budget
     }
   }
-  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 120000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry, onToken } = options;
+  const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 120000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry, onToken, fetchBudget } = options;
   const config = AI_PROVIDERS[provider];
   if (!config) throw new Error(`IA desconhecida: ${provider}`);
   if (!config.api) throw new Error(`${config.name} está no modo login + copiar/colar; use o botão de abrir a IA.`);
@@ -2830,7 +2836,7 @@ async function translateWithProviderInner(options = {}) {
   const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
     ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
   const egress = egressMeta || { restricted, localOnly };
-  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt };
+  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt, fetchBudget };
   const fail = async (response, rawMessage, data = null) => {
     // Provedor ecoa a chave no erro ("Incorrect API key: sk-..."):
     // redige o valor exato e padrões antes de virar log/tela/ticket.
@@ -3512,7 +3518,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.239');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.240');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4281,7 +4287,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.239');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.240');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4472,7 +4478,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.239');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.240');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
