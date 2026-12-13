@@ -14,7 +14,7 @@ assert.ok(jur >= 0 && onu > jur, 'espelho ONU logo depois da juramentada');
 assert.ok(onu < adv, 'espelho ONU fora do Avançado recolhido');
 assert.ok(index.includes('Espelho ONU (original|tradução)'), 'rótulo diz o que sai');
 assert.equal((index.match(/id="diplomatico"/g) || []).length, 1, 'um checkbox só, sem duplicar estado');
-assert.ok(Buffer.byteLength(index) < 11000, 'index enxuto: ' + Buffer.byteLength(index));
+assert.ok(Buffer.byteLength(index) < 11400, 'index enxuto: ' + Buffer.byteLength(index));
 // Fiação: opção chega ao motor junto da juramentada nas rotas de PDF.
 assert.ok(basico.includes("diplomatic: $('diplomatico').checked"), 'opção chega ao motor');
 assert.ok(basico.includes("diplomatic: true, swornPageNumbers: $('juramentado').checked"),

@@ -19,7 +19,7 @@
 
 **Translates RPG books (PDF), manga, comics and subtitles in your browser. PDF goes in, a translated book comes out ready to print.**
 
-**AGPL-3.0 · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.1.244**
+**AGPL-3.0 · 37 languages · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · published 1.1.245**
 
 # [▶ Use it now](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -38,17 +38,18 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | left out: it has no network |
 
-Published version 1.1.244; Android/large-book field validation remains incomplete. Community: please test it and tell us what broke — the "Not working? Click here" footer button opens GitHub with the ticket ready (no key, no book). Donate on https://www.patreon.com/RubiksCubeHumanRights — the AI costs two pianos a month. Supporting unlocks nothing: no tiers, no perks, the Translator is whole and the same for everyone (AGPL, not for sale). 🎵 Rubik's Cube Human Rights
+Published version 1.1.245; Android/large-book field validation remains incomplete. Community: please test it and tell us what broke — the "Not working? Click here" footer button opens GitHub with the ticket ready (no key, no book). Donate on https://www.patreon.com/RubiksCubeHumanRights — the AI costs two pianos a month. Supporting unlocks nothing: no tiers, no perks, the Translator is whole and the same for everyone (AGPL, not for sale). 🎵 Rubik's Cube Human Rights
 
 State: **novelty frozen** — only proven basic-path defects (upload → translate → download a good PDF) until it passes on a real Android; open tickets are checked before any new version. Android/real book not yet validated. Ticket #76 remains open; cold-phone field proof, a downloaded and checked PDF, an outside person using it without help, MOBI on a real device, and token savings are not yet proven.
 
 ## Choose your version
 
-The published site is at **version 1.1.244**. Two options, no pretending:
+The published site is at **version 1.1.245**. Two options, no pretending:
 
 | Option | Where | Who it is for |
 |---|---|---|
 | **1.1.243 published** | [Use it now on the site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [main branch](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Anyone who wants to translate today: this is the version GitHub Pages serves |
+| **1.1.245** | published 2026-12-13 | SW-healing loader (module failed to load); cold field pending |
 | **1.1.244** | published 2026-12-13 | Closing fixes; cold field pending |
 | **Experimental** (`experimental` branch) | [experimental branch on GitHub](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/experimental) | Anyone who wants to test what is being born: **it may break**, run it locally or from a package; Pages serves a single branch, so it does not switch inside the page |
 
