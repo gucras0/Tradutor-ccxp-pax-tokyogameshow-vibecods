@@ -20,8 +20,24 @@ step('sintaxe assets/*.js', () => {
 });
 step('qualidade.js: 23 testes', () => run('node --test tests/qualidade.test.mjs', ['--test', 'tests/qualidade.test.mjs']));
 step('suíte inteira', () => {
-  for (const f of readdirSync('tests').filter(f => f.endsWith('.test.mjs')).sort())
-    execFileSync(process.execPath, ['tests/' + f], { stdio: 'pipe' });
+  // Frente 0 (12/12/2026): o for abortava no 1º teste que falhava e
+  // mascarava todos os seguintes ("1 etapa falhou" escondia o resto).
+  // Agora roda TODOS, coleta cada falha e lista no fim; exit != 0
+  // continua. maxBuffer: pipe padrão de 1 MB virava ENOBUFS = falha
+  // falsa em teste com saída grande.
+  const falhas = [];
+  for (const f of readdirSync('tests').filter(f => f.endsWith('.test.mjs')).sort()) {
+    try {
+      execFileSync(process.execPath, ['tests/' + f],
+        { stdio: 'pipe', maxBuffer: 64 * 1024 * 1024 });
+    } catch (e) {
+      const msg = [e?.stderr, e?.stdout].map(b => b ? String(b).trim() : '')
+        .filter(Boolean).join(' | ') || String(e?.message || e);
+      falhas.push(`${f}: ${msg.split('\n').slice(-4).join(' | ')}`);
+    }
+  }
+  if (falhas.length)
+    throw new Error(`${falhas.length} arquivo(s) falharam:\n  ` + falhas.join('\n  '));
 });
 step('contrato do ticket (Qwen)', () => run('node tests/ticket-contract.mjs', ['tests/ticket-contract.mjs']));
 step('versão única index x assets', () => {

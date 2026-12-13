@@ -14,7 +14,7 @@ assert.notEqual(
   doneCacheKey(file, 'inglês', { fast: false }, []));
 assert.ok(doneCacheKey(file, 'inglês', {}, []).startsWith(stableJobKey(file, 'inglês') + '|'));
 // fila: checkpoint/Retomar usa jobKey, doneCache usa doneKey, nunca o inverso
-assert.match(basico, /const jobKey = stableJobKey\(job\.file, job\.language\)/);
+assert.match(basico, /const jobKey = identifiedJobKey\(job\.file, job\.language, job\.contentId\)/); // G2
 assert.match(basico, /const doneKey = doneCacheKey\(job\.file, job\.language,/);
 assert.match(basico, /runOne\(job\.language, job\.file, job\.jobFiles, jobKey\)/);
 assert.match(basico, /doneCache\.has\(doneKey\)/);
@@ -22,10 +22,9 @@ assert.match(basico, /doneCache\.set\(doneKey, done\)/);
 assert.doesNotMatch(basico, /savedParts\.delete\(doneKey\)/);
 assert.doesNotMatch(basico, /checkpointKey\(doneKey\)/);
 assert.doesNotMatch(basico, /currentJobKey === doneKey/);
-// resgate legado ≤1.1.30: checkpoint com modo adotado na chave estável
-assert.match(basico, /startsWith\(jobKey \+ '\|'\)/);
-assert.match(basico, /mergeSavedParts\(savedParts\.get\(k\) \|\| \[\], savedParts\.get\(jobKey\) \|\| \[\]\)/); // estável manda no conflito
-assert.match(basico, /deleteCheckpoints\(legacy\)/);
+// G2: legado sem identidade só por cópia confirmada; nunca apaga/funde em silêncio
+assert.match(basico, /perguntar-copia/);
+assert.doesNotMatch(basico, /deleteCheckpoints\(legacy\)/);
 
 // Q-029: com reserva, rede/timeout (retryable) gira pra reserva
 assert.match(api, /!error\?\.retryable\) throw error/);

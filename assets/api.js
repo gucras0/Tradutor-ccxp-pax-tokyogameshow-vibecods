@@ -2,18 +2,18 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.240';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.240';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.240';
-import { exportDocument } from './exportar.js?v=1.1.240';
-import { splitChapters } from './audiolivro.js?v=1.1.240';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.240';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.241';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.241';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.241';
+import { exportDocument } from './exportar.js?v=1.1.241';
+import { splitChapters } from './audiolivro.js?v=1.1.241';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.241';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.240';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.240';
-import { srdSearchLinks } from './srd.js?v=1.1.240';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.240';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.240';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.241';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.241';
+import { srdSearchLinks } from './srd.js?v=1.1.241';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.241';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.241';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -629,6 +629,23 @@ export function pickKeyIndex(keyPool = [], keyStats = [], { hard = false, weight
     if (score < bestScore) { bestScore = score; best = i; }
   }
   return best;
+}
+// Frente 1 dispatcher (missão Jules): elegibilidade ÚNICA pra todo
+// despacho fora da primária — consenso, hedge e reparo reconferem o
+// estado vivo igual ao checkout (disabled/cooldown/saturada fora).
+// Antes consenso/reparo filtravam só disabled e martelavam cooldown.
+export function dispatcherEligible(st, now = Date.now()) {
+  return !!st && !st.disabled && (st.cooldownUntil || 0) <= now &&
+    (st.inflight || 0) < Math.max(1, Math.floor(st.aimd || 1));
+}
+// Candidatos do consenso: elegíveis, teto 2, e nunca além do
+// orçamento global de fetches restante (sem orçamento = como antes).
+export function consensusCandidates(keyPool = [], keyStats = [],
+  leaseIdx = -1, fetchBudget = null, now = Date.now()) {
+  const others = (keyPool || []).map((e, i) => ({ ...e, poolIndex: i }))
+    .filter((_, i) => i !== leaseIdx && dispatcherEligible(keyStats[i], now))
+    .slice(0, 2);
+  return fetchBudget ? others.slice(0, Math.max(0, fetchBudget.remaining || 0)) : others;
 }
 
 // Âncora estática do prompt (prompt caching): regras fixas byte a
@@ -3227,7 +3244,8 @@ export async function verifyFixLoop(project, options = {}) {
     // tempestade SambaNova/NVIDIA do campo. Reserva do reparo só
     // com chave viva, teto global de 3 tentativas por parte.
     const livePool = (options.keyPool || []).map((e, i) => ({ ...e, poolIndex: e.poolIndex ?? i }))
-      .filter((e, i) => e?.provider && !options.keyStats?.[i]?.disabled);
+      .filter(e => e?.provider && (!options.keyStats?.length ||
+        dispatcherEligible(options.keyStats[e.poolIndex]))); // cooldown/saturada também fora; sem keyStats = caminho antigo
     const poolFixer = [...livePool]
       .sort((a, b) => ({ auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(a)]
         - { auditor: 0, juiz: 1, redator: 2, batedor: 3 }[pipelineRole(b)]))[0];
@@ -3281,13 +3299,25 @@ export async function verifyFixLoop(project, options = {}) {
       for (let attempt = 0; ; attempt++) {
         // Reserva velha também no reparo: foto do início da rodada
         // não despacha pra chave que outra correção já matou.
-        const entry = fixEntries.slice(attempt).find(e => !options.keyStats?.[e.poolIndex]?.disabled)
-          || [...fixEntries].reverse().find(e => !options.keyStats?.[e.poolIndex]?.disabled); // transitório: espera e retoma na mesma viva
-        if (!entry) break;
+        const entryEligible = e => !options.keyStats?.length ||
+          dispatcherEligible(options.keyStats[e.poolIndex]);
+        const entry = fixEntries.slice(attempt).find(entryEligible)
+          || [...fixEntries].reverse().find(entryEligible); // transitório: espera e retoma na mesma viva
+        if (!entry) { (project.pendingRepair ||= []).push(item.index + 1); break; }
+        // Mesmo orçamento global do livro: sem ficha, sem fetch e
+        // sem aiCalls — parte fica pendente de reparo pro Retomar.
+        if (options.fetchBudget && options.fetchBudget.remaining <= 0) {
+          (project.pendingRepair ||= []).push(item.index + 1); break; }
         // Reserva do reparo é a próxima tentativa contada; alternates
         // internos fariam fetch fora da conta e furariam o teto.
         try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0 }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
-        catch (err) { aiCalls++;
+        catch (err) {
+          // Orçamento acabou entre a conferência e o fetch: nenhum
+          // fetch saiu, então não conta aiCalls nem aborta o livro —
+          // parte fica pendente de reparo, causa dita no pendente.
+          if (err?.code === 'fetch-budget') {
+            (project.pendingRepair ||= []).push(item.index + 1); break; }
+          aiCalls++;
           if (err?.code === 'aborted' || options.signal?.aborted) { abortErr = err; break; }
           const transient = err?.code === 'rate-limit' || err?.code === 'server'
             || err?.status === 429 || err?.status >= 500;
@@ -3296,7 +3326,8 @@ export async function verifyFixLoop(project, options = {}) {
             const waitMs = Math.max(options.repairWaitMs ?? (attempt === 0 ? 20000 : 45000),
               Math.min(300000, err?.retryAfterMs || 0));
             options.onKeyFailure?.({ poolIndex: entry.poolIndex, provider: entry.provider,
-              endpoint: entry.endpoint, code: err?.code, retryAfterMs: err?.retryAfterMs });
+              endpoint: entry.endpoint, code: err?.code, status: err?.status,
+              retryAfterMs: err?.retryAfterMs, quotaDaily: !!err?.quotaDaily });
             options.onProgress?.({ phase: 'reparo-esperando', round,
               part: item.index + 1, total: project.parts.length,
               fixIndex, fixTotal: toFix.length, waitMs,
@@ -3310,7 +3341,8 @@ export async function verifyFixLoop(project, options = {}) {
           if (transient) {
             (project.pendingRepair ||= []).push(item.index + 1);
             options.onKeyFailure?.({ poolIndex: entry.poolIndex, provider: entry.provider,
-              endpoint: entry.endpoint, code: err?.code, retryAfterMs: err?.retryAfterMs });
+              endpoint: entry.endpoint, code: err?.code, status: err?.status,
+              retryAfterMs: err?.retryAfterMs, quotaDaily: !!err?.quotaDaily });
             break;
           }
           break;
@@ -3349,7 +3381,13 @@ export async function verifyFixLoop(project, options = {}) {
   const teacherOverride = null;
   project.pendingRepair = [...new Set([...(project.pendingRepair || []),
     ...current.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1)])].sort((a,b)=>a-b);
-  project.verifyFix = { ok: issues.length === 0, rounds, aiCalls, skippedRepair, maxRounds, issues, pendingRepair: project.pendingRepair,
+  // G3: parte vazia (fonte real, sem tradução) não é ok nem reparo —
+  // é faltando, pra traduzir no Retomar. Fonte curta = vazio legítimo.
+  const missingParts = (project.parts || []).map((part, i) => i + 1)
+    .filter(n => !String(project.parts[n - 1]?.translation || '').replace(/<!--[^>]*-->/g, '').trim() &&
+      String(project.parts[n - 1]?.source || '').replace(/<!--[^>]*-->/g, '').trim().length >= 40);
+  project.missingParts = missingParts;
+  project.verifyFix = { ok: issues.length === 0 && !missingParts.length, rounds, aiCalls, skippedRepair, maxRounds, issues, pendingRepair: project.pendingRepair, missingParts,
     estimate: estimateLoopCost(project, options),
     routing: { fixer: (options.keyPool || []).some(e => ['auditor', 'juiz'].includes(pipelineRole(e)))
         ? 'auditor-juiz' : 'mesma-ia',
@@ -3518,7 +3556,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.240');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.241');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3707,25 +3745,49 @@ export async function automateTranslation(project, options = {}) {
           if (options.consensus && critical && keyPool.length > 1) {
             // Opt-in declarado: até 3 chaves na parte crítica, medoide
             // escolhe; custo até 3× só nessas partes, dito na tela.
-            const others=keyPool.map((e,i)=>({...e,poolIndex:i})).filter((_,i)=>i!==lease?.idx&&!keyStats[i]?.disabled).slice(0,2);
-            const settled=await Promise.allSettled([p,...others.map(e=>
-              measuredCall(tokenBase,index+1,providerCallOptions(options,e,
-                buildPrompt(part,activeGlossary(),{...options,shadowContext:shadowContext(parts,index),noteTerms:[...noteTerms],candidateTerms:candidates}))))]);
+            const eligibleOthers=consensusCandidates(keyPool,keyStats,lease?.idx,null);
+            const others=consensusCandidates(keyPool,keyStats,lease?.idx,options.fetchBudget);
+            const budgetExhausted=eligibleOthers.length>others.length; // orçamento barrou candidato
+            others.forEach(e=>{ keyStats[e.poolIndex].inflight++; });
+            let settled;
+            try { settled=await Promise.allSettled([p,...others.map(e=>
+              measuredCall(tokenBase,index+1,{...providerCallOptions(options,e,
+                buildPrompt(part,activeGlossary(),{...options,shadowContext:shadowContext(parts,index),noteTerms:[...noteTerms],candidateTerms:candidates})),
+                onKeyFailure:f=>{ const st=keyStats[e.poolIndex]; if(!st)return;
+                  if(f.code==='auth'||f.quotaDaily)st.disabled=true;
+                  if(f.quotaDaily)st.disabledReason='quotaDaily';
+                  st.cooldownUntil=Math.max(st.cooldownUntil,Date.now()+Math.max(30000,f.retryAfterMs||0)); }}))]); }
+            finally { others.forEach(e=>{ keyStats[e.poolIndex].inflight--; }); }
             const ok=settled.filter(r=>r.status==='fulfilled').map(r=>r.value);
-            if(!ok.length)throw settled[0].reason;
-            const insp=consensusInspector(ok); translation=insp.text; consensusReport={part:index+1,chosenIndex:insp.chosenIndex,candidates:insp.candidates}; hedges+=ok.length-1;
+            const budgetHit=budgetExhausted||settled.some(r=>r.status==='rejected'&&
+              (r.reason?.code==='fetch-budget'||r.reason?.fetchBudgetExhausted));
+            if(!ok.length){ const err=settled[0].reason;
+              if(budgetHit&&err&&typeof err==='object')err.fetchBudgetExhausted=true; throw err; }
+            const insp=consensusInspector(ok); translation=insp.text; consensusReport={part:index+1,chosenIndex:insp.chosenIndex,candidates:insp.candidates,budgetExhausted:budgetHit}; hedges+=ok.length-1;
           } else if (options.hedge && keyPool.length > 1 && pending.length - cursor + 1 <= Math.max(1, Math.ceil(pending.length * 0.1))) {
             const reserve = checkoutIdleReserve(lease?.idx, critical, scheduler.weights.get(index) || 0);
-            if (reserve) {
+            if (reserve && options.fetchBudget && options.fetchBudget.remaining <= 0) {
+              keyStats[reserve.idx].inflight--; translation = await p; // sem ficha: hedge nem arma
+            } else if (reserve) {
               const delay = options.hedgeDelayMs ?? Math.max(1000, (keyStats[lease?.idx]?.emaMs || 0) * 2);
               // Primária venceu antes do delay: timer cancelado, reserva
               // NUNCA dispara (antes disparava mesmo perdendo: custo dobrado
               // sem uso). hedges só conta chamada que de fato saiu.
               let timer = null, fired = false;
               const second = new Promise((resolve, reject) => {
-                timer = setTimeout(() => { fired = true; hedges++;
-                  measuredCall(tokenBase,index+1,providerCallOptions(options, reserve.entry,
-                    buildPrompt(part, activeGlossary(), { ...options, shadowContext: shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates })))
+                timer = setTimeout(() => {
+                  // Reconferir no disparo: orçamento pode ter acabado
+                  // ou a reserva morrido/esfriado durante o delay.
+                  if ((options.fetchBudget && options.fetchBudget.remaining <= 0) ||
+                      !dispatcherEligible({ ...keyStats[reserve.idx],
+                        inflight: Math.max(0, keyStats[reserve.idx].inflight - 1) })) return;
+                  fired = true; hedges++;
+                  measuredCall(tokenBase,index+1,{...providerCallOptions(options, reserve.entry,
+                    buildPrompt(part, activeGlossary(), { ...options, shadowContext: shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates })),
+                    onKeyFailure:f=>{ const st=keyStats[reserve.idx]; if(!st)return;
+                      if(f.code==='auth'||f.quotaDaily)st.disabled=true;
+                      if(f.quotaDaily)st.disabledReason='quotaDaily';
+                      st.cooldownUntil=Math.max(st.cooldownUntil,Date.now()+Math.max(30000,f.retryAfterMs||0)); }})
                     .then(resolve, reject); }, delay); });
               second.catch(() => {});
               try { translation = await Promise.race([p, second]); }
@@ -4287,7 +4349,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.240');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.241');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4478,7 +4540,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.240');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.241');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4604,6 +4666,13 @@ export async function exportPdfBook(project = {}, options = {}) {
   report.push(vlmMsg);
   preflight?.checks?.push({ id: 'vlm-layout', level: vlmStats.unmatchedRegions ? 'aviso' : 'ok', message: vlmMsg });
   preflight?.report?.push(`Preflight ${vlmStats.unmatchedRegions ? '⚠' : '✓'} [vlm-layout] ${vlmMsg}`);
+  if (missingParts > 0) {
+    const msg = `PDF parcial: faltam ${missingParts} parte(s) sem tradução — Retomar traduz só o que falta, sem regastar o pronto.`;
+    report.push('⚠ ' + msg);
+    preflight?.checks?.push({ id: 'completude-g3', level: 'aviso', message: msg });
+    if (preflight?.summary) preflight.summary.warnings = (preflight.summary.warnings || 0) + 1;
+    preflight?.report?.push(`Preflight ⚠ [completude-g3] ${msg}`);
+  }
   project.pdfPath = pdfPath;
   // Prova do documento montado (patch externo revisado): primeira
   // página com texto e licença na primeira/última página DESTE PDF,
@@ -4623,6 +4692,13 @@ export async function exportPdfBook(project = {}, options = {}) {
     pageChars: Array.isArray(rendered.pageChars) ? rendered.pageChars : [],
     cropBox: rendered.cropBox || null, trimBox: rendered.trimBox || null,
     cachedLoaded, hydratedNow, missingParts,
+    // G3: PDF parcial sai marcado — números faltando + complete
+    // falso; nunca disfarçado de livro completo.
+    missingPartNumbers: (project.parts || []).map((part, i) => i + 1)
+      .filter(n => !String(project.parts[n - 1]?.translation || '').replace(/<!--[^>]*-->/g, '').trim() &&
+        String(project.parts[n - 1]?.source || '').replace(/<!--[^>]*-->/g, '').trim().length >= 40),
+    complete: missingParts === 0 && !(project.pendingRepair?.length) &&
+      !(project.suspectParts?.length),
     firstPage: firstIdx >= 0 ? firstIdx + 1 : 0,
     firstLicense: firstIdx >= 0 && hasLicense(pageText(document.pages[firstIdx])),
     lastLicense: !!lastPg && hasLicense(pageText(lastPg)),

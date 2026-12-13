@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { stableJobKey, sampleContentId, identifiedJobKey, parseJobKeyIdentity, legacyCheckpointDecision, collectCheckpoints, progressBackup, parseProgressBackup } from '../assets/basico.js';
+const basico = readFileSync('assets/basico.js','utf8');
+const mk=(fill,mid)=>{const b=new Uint8Array(1000000).fill(fill); if(mid!=null)b.fill(mid,450000,550000); return new File([b],'livro.pdf',{type:'application/pdf',lastModified:123});};
+const A=mk(65), B=mk(66), C=mk(65,67), Acopy=new File([await A.arrayBuffer()],'livro.pdf',{type:'application/pdf',lastModified:999});
+assert.equal(stableJobKey(A,'pt'),stableJobKey(B,'pt'),'legado colide: defeito G2');
+const [idA,idB,idC,idCopy]=await Promise.all([sampleContentId(A),sampleContentId(B),sampleContentId(C),sampleContentId(Acopy)]);
+assert.match(idA,/^[0-9a-f]{32}$/); assert.notEqual(idA,idB); assert.notEqual(idA,idC,'meio diferente muda identidade'); assert.equal(idA,idCopy,'lastModified nao muda');
+const kA=identifiedJobKey(A,'pt',idA), kB=identifiedJobKey(B,'pt',idB);
+assert.notEqual(kA,kB); assert.equal(parseJobKeyIdentity(kA),idA); assert.equal(parseJobKeyIdentity(stableJobKey(A,'pt')),null); assert.equal(parseJobKeyIdentity(stableJobKey(A,'pt')+'|jur'),null);
+const legacy=stableJobKey(A,'pt');
+const entries=[[ 'partes:'+kA,{parts:['A1']}],['partes:'+kB,{parts:['B1']}],['partes:'+legacy,{parts:['L1']}]];
+const ck=collectCheckpoints(entries); assert.equal(ck.size,3); assert.deepEqual(ck.get(kA),['A1']); assert.deepEqual(ck.get(kB),['B1']); assert.deepEqual(ck.get(legacy),['L1']);
+const copy=parseProgressBackup(progressBackup({parts:Object.fromEntries(ck),meta:{}})); assert.equal(Object.keys(copy.parts).length,3);
+assert.equal(legacyCheckpointDecision({identifiedReady:2,legacyReady:5}).action,'usar-identificado');
+assert.equal(legacyCheckpointDecision({identifiedReady:0,legacyReady:5}).action,'perguntar-copia');
+assert.equal(legacyCheckpointDecision({identifiedReady:0,legacyReady:0}).action,'novo');
+assert.equal(legacyCheckpointDecision({identifiedReady:0,legacyReady:5,identity:null}).action,'bloquear-sem-identidade');
+// fiacao: identidade resolvida antes do pre-voo; fila usa chave identificada; legado nunca apagado automatico
+assert.match(basico,/sampleContentId\(file\)/);
+assert.match(basico,/const jobKey = identifiedJobKey\(job\.file, job\.language, job\.contentId\)/);
+assert.doesNotMatch(basico,/deleteCheckpoints\(legacy\)/);
+assert.match(basico,/perguntar-copia/);
+console.log('ok frente3-g2-identidade-11241 A!=B meio!=A copia=A checkpoints=3 copia=3');

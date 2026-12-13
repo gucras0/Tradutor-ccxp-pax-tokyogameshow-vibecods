@@ -98,7 +98,7 @@ assert.notEqual(stripProviderHint('gateway:http://localhost.evil.com/v1|m|k').pr
 assert.notEqual(stripProviderHint('gateway:http://localhost@evil.com/v1|m|k').provider, 'custom');
 assert.notEqual(stripProviderHint('custom:http://127.0.0.1.evil.com/v1|m|k').provider, 'custom');
 assert.equal(stripProviderHint('gateway:http://127.0.0.1:1234/v1|m|k').provider, 'custom');
-assert.match(basico, /currentJobKey\.startsWith\(prefix\)/);
+assert.match(basico, /parseJobKeyIdentity\(currentJobKey\) === contentId/); // G2
 assert.match(basico, /Estação Espacial sem chave cobre PDF e texto; para legenda\/mangá/);
 assert.match(basico, /lingua-livre'\)\.disabled = \$\('varias'\)\.checked/);
 assert.notEqual(doneCacheKey(f, 'inglês', {}, []), doneCacheKey(f, 'inglês', { fast: true }, []));

@@ -16,4 +16,4 @@ assert.equal(r2.timeHistory.length, 2);
 console.log('auditoria-nemotron-partes14-11223 ok');
 import { readFileSync } from 'node:fs';
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /serviceWorker\.register[\s\S]{0,400}logError\('offline \(service worker\)/, 'falha SW visível no log');
+assert.match(basico, /serviceWorker\.register[\s\S]{0,700}logError\('offline \(service worker\)/, 'falha SW visível no log');

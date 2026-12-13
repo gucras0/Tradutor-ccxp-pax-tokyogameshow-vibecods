@@ -211,6 +211,36 @@ export function resumeStateDecision({saved=[],totalParts=0,totalPages=0,
         ?`${plan.prontas} parte(s) guardadas de ${totalParts}: Retomar reconheceu tudo e vai só ao reparo/QA, sem OCR nem retraduzir pronto.`
         :plan.message};
 }
+// Frente 2 G3 (missão Jules): completude honesta numa decisão pura.
+// P07 vazia/incerta/reparo/suspeita nunca vira completo nem 100%:
+// marcador-só é faltando, legitEmpty (fonte curta) completa,
+// incerta com texto em memória só completa depois de persistir.
+// PDF parcial continua permitido — marcado, nunca disfarçado.
+export function completenessDecision({saved=[],parts=null,totalParts=0,
+  pendingRepair=[],suspectParts=[],uncertain=[],legitEmpty=[]}={}){
+  const texts=parts?parts.map(p=>p?.translation||''):saved;
+  const total=Number(totalParts)||texts.length;
+  const legit=new Set(normalizePartList(legitEmpty,total));
+  const faltando=[],prontasList=[];
+  for(let n=1;n<=total;n++){
+    if(cleanPartLen(texts[n-1])||legit.has(n))prontasList.push(n);
+    else faltando.push(n);
+  }
+  const repair=normalizePartList(pendingRepair,total);
+  const suspect=normalizePartList(suspectParts,total);
+  const unc=normalizePartList(uncertain,total);
+  const retomar=normalizePartList([...faltando,...repair,...suspect,...unc],total);
+  const complete=total>0&&!faltando.length&&!repair.length&&!suspect.length&&!unc.length;
+  const prontas=prontasList.length;
+  return {prontas,totalParts:total,faltando,faltam:faltando.length,
+    pendingRepair:repair,suspectParts:suspect,uncertain:unc,retomar,
+    complete,pct:complete?100:(total?Math.min(99,Math.floor(prontas/total*100)):0),
+    message:complete?`${prontas} de ${total} parte(s) prontas.`
+      :`${prontas} de ${total} parte(s) prontas; falta(m) ${faltando.length?faltando.join(', '):'nenhuma'}`+
+        `${repair.length?`; reparo pendente ${repair.join(', ')}`:''}`+
+        `${suspect.length?`; suspeita(s) ${suspect.join(', ')}`:''}`+
+        `${unc.length?`; incerta(s) ${unc.join(', ')}`:''}. PDF parcial; Retomar só o que falta.`};
+}
 // Apagar guardado nunca é um toque cego quando há trabalho: a
 // confirmação nomeia contagens e a Cópia antes de destruir.
 export function eraseSavedDecision(info={},confirmed=false){
