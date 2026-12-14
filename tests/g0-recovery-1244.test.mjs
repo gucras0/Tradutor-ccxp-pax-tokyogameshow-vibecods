@@ -32,4 +32,18 @@ assert.equal(pkg.version, '1.1.248');
 assert.match(basico, /APP_VERSION = '1\.1\.248'/);
 assert.match(index, /v1\.1\.248/);
 assert.match(index, /basico\.js\?v=1\.1\.248/);
+// Hardening 14/12/2026: gate publicado, no CORE do SW, lock alinhado.
+// Workflow NÃO exigido aqui: ele sobe pela interface do GitHub (403 na
+// integração) e exigi-lo neste teste deixaria a suíte publicada vermelha
+// sem defeito do produto; a ausência segue avisada no ci-local.
+const api = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
+const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+const gate = readFileSync(new URL('../assets/gate.js', import.meta.url), 'utf8');
+const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+assert.match(api, /from ['"]\.\/gate\.js\?v=1\.1\.248['"]/);
+assert.ok(gate.includes('assertProjectExportAllowed'));
+assert.ok(gate.includes('assertExportedPdfGate'));
+assert.match(sw, /CORE_ESSENTIAL[\s\S]*v\('assets\/gate\.js'\)/);
+assert.equal(lock.version, '1.1.248');
+assert.equal(lock.packages[''].version, '1.1.248');
 console.log('g0-recovery-1244 ok');

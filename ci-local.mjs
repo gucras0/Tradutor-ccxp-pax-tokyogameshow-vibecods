@@ -117,7 +117,24 @@ step('sem rastreador de analytics', () => {
   }
 });
 step('workflow presente (sobe pela interface do GitHub)', () => {
-  if (!existsSync('.github/workflows/ci.yml')) console.log('  aviso: .github/workflows/ci.yml ausente localmente');
+  if (!existsSync('.github/workflows/ci.yml')) { console.log('  aviso: .github/workflows/ci.yml ausente localmente'); return; }
+  const wf = readFileSync('.github/workflows/ci.yml', 'utf8');
+  for (const need of ["node-version: '22'", 'cache: npm',
+    'npm ci --ignore-scripts --no-audit --no-fund', 'node ci-local.mjs'])
+    if (!wf.includes(need)) throw new Error('workflow sem ' + need);
+});
+step('package-lock alinhado ao package.json', () => {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+  if (lock.version !== pkg.version || lock.packages?.['']?.version !== pkg.version)
+    throw new Error(`package-lock ${lock.version}/${lock.packages?.['']?.version} != package.json ${pkg.version}`);
+});
+step('gate publicado e no CORE do SW', () => {
+  if (!existsSync('assets/gate.js')) throw new Error('assets/gate.js ausente');
+  const api = readFileSync('assets/api.js', 'utf8');
+  const sw = readFileSync('sw.js', 'utf8');
+  if (!/from ['"]\.\/gate\.js\?v=/.test(api)) throw new Error('api.js não importa gate.js com versão');
+  if (!/CORE_ESSENTIAL[\s\S]*v\('assets\/gate\.js'\)/.test(sw)) throw new Error('sw CORE sem assets/gate.js');
 });
 // Trava: módulo importado pelo index tem que estar no CORE do SW.
 step('sw CORE cobre módulos do index', () => {
