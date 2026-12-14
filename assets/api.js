@@ -2,20 +2,22 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.247';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.247';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.247';
-import { exportDocument } from './exportar.js?v=1.1.247';
-import { splitChapters } from './audiolivro.js?v=1.1.247';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.247';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.248';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.248';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.248';
+import { exportDocument } from './exportar.js?v=1.1.248';
+import { splitChapters } from './audiolivro.js?v=1.1.248';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.248';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.247';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.247';
-import { srdSearchLinks } from './srd.js?v=1.1.247';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.247';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.247';
-import { sha256Hex } from './hash.js?v=1.1.247';
-import { mergeSuspectParts } from './ocr-rota.js?v=1.1.247';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.248';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.248';
+import { srdSearchLinks } from './srd.js?v=1.1.248';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.248';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.248';
+import { sha256Hex } from './hash.js?v=1.1.248';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.248';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.248';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.248';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -952,6 +954,10 @@ export function classifyIdenticalPart(source = '') {
   const lines = t.split(/\n/).filter(l => l.trim());
   const shortLines = lines.filter(l => l.trim().length <= 60).length;
   const tableish = /[|\t]/.test(t) || (lines.length >= 5 && shortLines / lines.length >= .8);
+  // Tabela markdown curta (2+ linhas com |) é ficha em qualquer
+  // alfabeto: o regex de palavras acima não enxerga cirílico.
+  if (lines.filter(l => l.includes('|')).length >= 2 && lower < 20)
+    return 'ficha-tabela-nomes';
   if (words.length && lower / words.length < .35 && (digits >= 10 || tableish))
     return 'ficha-tabela-nomes';
   if (digits > t.length * .08 && lower < 20) return 'ficha-tabela-nomes';
@@ -969,9 +975,13 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
     alemao: 'deu', deutsch: 'deu', frances: 'fra', francais: 'fra', italiano: 'ita', ucraniano: 'ukr', ukrainian: 'ukr' };
   const norm = v => iso6393Code(v) || aliases[langKey(v)] || langKey(v).slice(0, 2);
   if (sourceLanguage && norm(sourceLanguage) && norm(sourceLanguage) === norm(targetLanguage)) return [];
-  // Curta texto-real idêntica também é cópia; corte de 200 só vale
-  // pra trecho copiado dentro de tradução maior (citação legítima).
-  if (src === dst && src.length > 80) return ['Trecho idêntico ao original: não foi traduzido.'];
+  // Texto-real idêntico é cópia mesmo quando curto: o antigo corte
+  // >80 deixava passar a sentença de 35 caracteres do campo 14/12
+  // (QA não acusava cópia; gate LIC-102 já barrava sem piso).
+  // Ficha/tabela/nomes e mesma língua já saíram acima. Abaixo de 20
+  // o QA não acusa (título/nome curto), mas o gate segue SUSPEITA.
+  if (src === dst && src.length >= 20)
+    return ['Trecho idêntico ao original: não foi traduzido.'];
   if (src.length <= 200) return [];
   let copied = 0;
   for (const para of String(source || '').split(/\n{2,}/)) {
@@ -3476,11 +3486,10 @@ export async function verifyFixLoop(project, options = {}) {
   const teacherOverride = null;
   project.pendingRepair = [...new Set([...(project.pendingRepair || []),
     ...current.filter(item => repairWorthy(item.issues, !!(options.sworn ?? project.sworn))).map(item => item.index + 1)])].sort((a,b)=>a-b);
-  // G3: parte vazia (fonte real, sem tradução) não é ok nem reparo —
-  // é faltando, pra traduzir no Retomar. Fonte curta = vazio legítimo.
-  const missingParts = (project.parts || []).map((part, i) => i + 1)
-    .filter(n => !String(project.parts[n - 1]?.translation || '').replace(/<!--[^>]*-->/g, '').trim() &&
-      String(project.parts[n - 1]?.source || '').replace(/<!--[^>]*-->/g, '').trim().length >= 40);
+  // G3/LIC-118: parte vazia (fonte com letra, sem tradução) não é
+  // ok nem reparo — é faltando, pra traduzir no Retomar, sem piso
+  // de 40 caracteres. Vazio legítimo é só fonte sem letras.
+  const missingParts = missingPartNumbers(project.parts || []);
   project.missingParts = missingParts;
   project.verifyFix = { ok: issues.length === 0 && !missingParts.length, rounds, aiCalls, skippedRepair, maxRounds, issues, pendingRepair: project.pendingRepair, missingParts,
     estimate: estimateLoopCost(project, options),
@@ -3652,7 +3661,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.247');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.248');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3797,10 +3806,23 @@ export async function automateTranslation(project, options = {}) {
         const critical = critical0; critical ? criticalParts++ : narrativeParts++;
         const ownKey = lease?.entry || null;
         const leaseStart = Date.now();
+        // LIC-105: a chave reservada pode falhar e quem responde é a
+        // reserva (campo 17:32: NVIDIA erro, Gemini respondeu, crédito
+        // foi pra NVIDIA). Só evento de quem respondeu atualiza a
+        // atribuição; despacho/erro de quem falhou não sobrescreve.
+        const actualCall = { provider: ownKey?.provider || options.provider || '',
+          model: ownKey?.model || options.model || '',
+          poolIndex: ownKey?.poolIndex ?? null };
+        const RESPONDER_KINDS = new Set(['api-ttft', 'api-stream', 'api-done']);
+        const noteResponder = e => { if (!RESPONDER_KINDS.has(e?.kind)) return;
+          if (e.provider) actualCall.provider = e.provider;
+          if (e.model) actualCall.model = e.model;
+          if (e.poolIndex != null) actualCall.poolIndex = e.poolIndex; };
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, activeGlossary(), { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
           try { return await measuredCall(tokenBase, index + 1, { ...providerCallOptions({ ...options,
-              onApiEvent: e => recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }),
+              onApiEvent: e => { noteResponder(e);
+                recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }); },
               maxRetries: 0, // 1.1.170: 429/503 gira pra reserva/outra empresa ou espera a onda; retry 2-3s na mesma chave lotada só queimava tentativa
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
               reserveAlive: a => { const st = keyStats[a?.poolIndex]; return !st || (!st.disabled && st.cooldownUntil <= Date.now()); },
@@ -3816,8 +3838,8 @@ export async function automateTranslation(project, options = {}) {
                   if (f.code === 'server' || f.status >= 500) keyPool.forEach((e, j) => { if (j !== i && e.provider === keyPool[i]?.provider && (e.model || '') === (keyPool[i]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, f.retryAfterMs || 0))); }); gateWake(); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
               start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
               targetLanguage: options.targetLanguage || '',
-              provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
-              poolIndex: ownKey?.poolIndex ?? null }) } : {}) }); } // prévia: quem trabalha, nunca o valor da chave
+              provider: actualCall.provider, model: actualCall.model,
+              poolIndex: actualCall.poolIndex }) } : {}) }); } // prévia: quem respondeu, nunca o valor da chave
           catch (error) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
               return measuredCall(tokenBase, index + 1, providerCallOptions(options, options.alternate, prompt));
@@ -3910,8 +3932,8 @@ export async function automateTranslation(project, options = {}) {
         options.onProgress?.({ part: index + 1, total: parts.length, done: parts.filter(x => x.translation).length, elapsedMs: Date.now() - startedAt, status: saved.qa.ok ? 'conferida' : 'com problema', issues: saved.qa.issues.length,
           start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
           translation: String(translation || '').slice(-2000), targetLanguage: options.targetLanguage || '',
-          provider: ownKey?.provider || options.provider || '', model: ownKey?.model || options.model || '',
-          poolIndex: ownKey?.poolIndex ?? null }); // sem streaming, prévia mostra na chegada (honesto)
+          provider: actualCall.provider, model: actualCall.model,
+          poolIndex: actualCall.poolIndex }); // crédito de quem respondeu (LIC-105)
         } finally { gateHeld = false; gateRelease(!!results[index]); if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, st.aimdCap || plan.aimdCap); } }
       } catch (error) {
         if (gateHeld) { gateHeld = false;
@@ -4061,9 +4083,37 @@ export async function automateTranslation(project, options = {}) {
   if (stillRaw.length) options.onProgress?.({ phase: 'suspeita-identica',
     part: stillRaw[0].i + 1, total: parts.length,
     status: `parte(s) ${project.suspectParts.join(', ')} suspeita(s) idêntica(s); PDF fecha com relatório, sem regastar prontas` });
+  // LIC-102 gate por veredito: cópia curta/resíduo que o reparo não
+  // considerou elegível (campo 17:32, QA 2, reparo 0) entra como
+  // suspeita registrada — complete e exportação barram, sem regastar.
+  project.gateRecords = gateParts(parts, {
+    targetLanguage: options.targetLanguage || project.targetLanguage || '',
+    sourceLanguage: options.sourceLanguage || '',
+    neutralIndexes: [...skippedNonAi.keys()],
+    qaIssuesByIndex: parts.map(part => qaTranslation(part, project.glossary || [],
+      { targetLanguage: options.targetLanguage || project.targetLanguage || '',
+        sworn: !!project.sworn }).issues
+      .filter(i => /resíduo|idêntic|sem traduzir/i.test(i))),
+  });
+  project.gateComplete = completeByVerdict(project.gateRecords,
+    { pendingRepair: project.pendingRepair || [], suspectParts: project.suspectParts || [],
+      totalParts: parts.length, verifyFix: project.verifyFix || null });
+  project.suspectParts = mergeSuspectParts(project.suspectParts,
+    project.gateComplete.suspectParts, parts.length);
+  for (const record of project.gateRecords) {
+    if (record.verdict !== 'SUSPEITA' && record.verdict !== 'REJEITA') continue;
+    const part = parts[record.index - 1]; if (!part) continue;
+    part.status = 'suspeita';
+    part.report = `Gate ${record.verdict}: ${record.reasons.join('; ')} — conferir; ` +
+      'exportação barrada até Retomar só esta parte, prontas não foram regastadas.';
+    results[record.index - 1] = { part: record.index, ok: false, suspect: true,
+      issues: record.reasons };
+  }
   const metrics = { attempted, firstPassOk,
     firstPassRate: attempted ? Math.round(firstPassOk / attempted * 100) : 100,
     repairCalls: loop.aiCalls || 0, suspectParts: project.suspectParts || [],
+    gateComplete: project.gateComplete?.complete ? 1 : 0,
+    gateRecords: project.gateRecords || [],
     attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     ttft: ttftSummary(ttftSamples), skippedNonAi: skippedNonAi.size,
@@ -4367,26 +4417,39 @@ export async function inspectPdfPixels(pdfBytes, expectedPages = [], options = {
   } finally { try { await doc?.destroy?.(); } catch {} }
 }
 
-export async function exportPdfBook(project = {}, options = {}) {
-  // 1.1.124 hidratação do guardado: checkpoint pode ter a tradução
-  // pronta e o projeto em memória só a parte da sessão (Retomar/
-  // reabrir). Antes de montar qualquer documento, o guardado entra
-  // nas partes pelo applyPreTranslations (marcador/faixa manda,
-  // marcador-só envenenado não entra). Sem retraduzir.
+// LIC-122: hidratação do guardado ANTES do gate e do documento,
+// sem retraduzir. Diagnóstico (original) não hidrata tradução.
+function hydratePersistedTranslations(project = {}, options = {}) {
+  if (options.diagnostic) return { cachedLoaded: 0, hydratedNow: 0 };
   const cachedTexts = options?.preTranslations || options?.savedTranslations ||
     project.savedTranslations || project.cachedTranslations || [];
   const cleanPart = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
   const realParts = () => (project.parts || [])
-    .filter(p => cleanPart(p.translation)).length;
+    .filter(part => cleanPart(part.translation)).length;
   const beforeReal = realParts();
   if (Array.isArray(cachedTexts) && cachedTexts.some(t => cleanPart(t)))
     applyPreTranslations(project, cachedTexts);
   const afterReal = realParts();
   const cachedReal = Array.isArray(cachedTexts)
     ? cachedTexts.filter(t => cleanPart(t)).length : 0;
-  const cachedLoaded = Math.min(cachedReal, afterReal);
-  const hydratedNow = Math.max(0, afterReal - beforeReal);
-  const missingParts = Math.max(0, (project.parts || []).length - afterReal);
+  return { cachedLoaded: Math.min(cachedReal, afterReal),
+    hydratedNow: Math.max(0, afterReal - beforeReal) };
+}
+
+export async function exportPdfBook(project = {}, options = {}) {
+  // LIC-122: hidrata -> gate -> documento/render -> pós-PDF.
+  const hydration = hydratePersistedTranslations(project, options);
+  assertProjectExportAllowed(project, { diagnostic: !!options.diagnostic,
+    enforceExportGate: !!options.enforceExportGate });
+  // 1.1.124 hidratação do guardado: checkpoint pode ter a tradução
+  // pronta e o projeto em memória só a parte da sessão (Retomar/
+  // reabrir). Antes de montar qualquer documento, o guardado entra
+  // nas partes pelo applyPreTranslations (marcador/faixa manda,
+  // marcador-só envenenado não entra). Sem retraduzir.
+  const { cachedLoaded, hydratedNow } = hydration;
+  // LIC-118: contagem e números da mesma régua, sem piso de 40;
+  // vazio legítimo (fonte sem letras) não conta como faltando.
+  const missingParts = missingPartNumbers(project.parts || []).length;
   const pdfLib = options?.pdfLib || await loadPdfLib();
   // 1.1.246 G0 novo: fonte/fontkit com 1 retry e motivo observável
   // (fb=). Antes: catch=>null silencioso -> Helvetica -> safeText
@@ -4460,7 +4523,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.247');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.248');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4655,7 +4718,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.247');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.248');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4815,9 +4878,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     fb: project.pdfFont || null, fontReport: rendered.fontReport || null,
     // G3: PDF parcial sai marcado — números faltando + complete
     // falso; nunca disfarçado de livro completo.
-    missingPartNumbers: (project.parts || []).map((part, i) => i + 1)
-      .filter(n => !String(project.parts[n - 1]?.translation || '').replace(/<!--[^>]*-->/g, '').trim() &&
-        String(project.parts[n - 1]?.source || '').replace(/<!--[^>]*-->/g, '').trim().length >= 40),
+    missingPartNumbers: missingPartNumbers(project.parts || []),
     complete: missingParts === 0 && !(project.pendingRepair?.length) &&
       !(project.suspectParts?.length),
     firstPage: firstIdx >= 0 ? firstIdx + 1 : 0,
@@ -4827,11 +4888,22 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (opts.onPdfPath) try { opts.onPdfPath(pdfPath); } catch {}
   project.layoutReport = report;
   project.preflight = preflight;
+  // LIC-117: preflight com erro barra a entrega depois do render
+  // (aviso não barra; diagnóstico separado não é entrega).
+  if (!options.diagnostic)
+    assertProjectExportAllowed(project, { preflight });
+  // LIC-122 segunda porta na entrega: header/preflight/complete/offBox.
+  assertExportedPdfGate(project, pdfBytes,
+    { diagnostic: !!options.diagnostic,
+      enforceExportGate: !!options.enforceExportGate });
   return pdfBytes;
 }
 
 // Exporta nos formatos pedidos a partir do mesmo documento diagramado.
 export async function exportBookFormats(project = {}, formats = ['pdf', 'markdown'], options = {}) {
+  hydratePersistedTranslations(project, options);
+  assertProjectExportAllowed(project, { diagnostic: !!options.diagnostic,
+    enforceExportGate: !!options.enforceExportGate });
   const doc = buildBookDocument(project);
   const files = [];
   for (const format of formats) {
@@ -4851,6 +4923,7 @@ const LANGUAGE_CODES = { 'português brasileiro': 'pt-BR', guarani: 'gn', 'ingl�
 // traduzida p/ reaproveitar em outra ferramenta/livro sem regastar.
 // Língua-fonte desconhecida sai 'und' honesto, não chute.
 export function exportTmxBook(project = {}, { baseName = 'livro-traduzido', targetLanguage = '' } = {}) {
+  assertProjectExportAllowed(project);
   const strip = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
   const translated = translatedPages(project);
   const segments = (project.pages || []).map((src, i) => ({
@@ -4893,6 +4966,7 @@ export function languageArk(project = {}, { targetLanguage = '' } = {}) {
 // Arquivo único: HTML autocontido do livro traduzido (um arquivo só,
 // abre em qualquer navegador, sem pasta de assets).
 export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido', language = '', audit = null, qrSvgText = '' } = {}) {
+  assertProjectExportAllowed(project);
   const f = exportDocument(buildBookDocument(project), 'html',
     { language: languageCode(language), baseName });
   // Arquivo único completo: tradução + Pedra Roseta + arca/glossário
@@ -4905,6 +4979,7 @@ export function exportSingleFileHtml(project = {}, { baseName = 'livro-traduzido
   return { name: baseName + '-arquivo-unico.html', data: new TextEncoder().encode(html), type: 'text/html;charset=utf-8' };
 }
 export function exportEbooks(project = {}, { baseName = 'livro-traduzido', language = '' } = {}) {
+  assertProjectExportAllowed(project);
   const doc = buildBookDocument(project);
   const code = languageCode(language);
   return ['epub', 'mobi'].map(format => {
@@ -4917,6 +4992,7 @@ export function exportEbooks(project = {}, { baseName = 'livro-traduzido', langu
 // nunca nascem juntos nem antes da hora.
 export function exportEbookFormat(project = {}, format,
   { baseName = 'livro-traduzido', language = '' } = {}) {
+  assertProjectExportAllowed(project);
   if (!['epub', 'mobi'].includes(format)) throw new Error('formato de ebook desconhecido: ' + format);
   const f = exportDocument(buildBookDocument(project), format,
     { language: languageCode(language), baseName });
@@ -4930,6 +5006,7 @@ export function exportEbookFormat(project = {}, format,
 export async function exportEbooksSerialized(project = {},
   { baseName = 'livro-traduzido', language = '', onFormat = () => {},
     yieldFn = () => new Promise(r => setTimeout(r, 0)) } = {}) {
+  assertProjectExportAllowed(project);
   const doc = buildBookDocument(project);
   const code = languageCode(language), outs = [];
   for (const format of ['epub', 'mobi']) {
@@ -5007,6 +5084,8 @@ export async function testProviderKey(options = {}) {
 
 // Só diagramar: mesmo motor de layout, texto ORIGINAL no lugar da
 // tradução, sem chave e sem chamada de IA. maxPages limita a prévia.
+// LIC-117: é diagnóstico separado e marcado, nunca entrega pronta —
+// suspeita/verifyFix do projeto não barram a prévia do original.
 export async function layoutOnlyBook(project = {}, options = {}) {
   const maxPages = Math.max(1, Math.floor(Number(options.maxPages)) || Infinity);
   const preview = { ...project,
@@ -5015,9 +5094,10 @@ export async function layoutOnlyBook(project = {}, options = {}) {
     layoutPages: (project.layoutPages || []).slice(0, maxPages),
     parts: (project.parts || []).filter(part => (part.start || 1) <= maxPages)
       .map(part => ({ ...part, translation: part.source || '' })) };
-  const pdfBytes = await exportPdfBook(preview, { ...options, keepOriginalArt: false });
+  const pdfBytes = await exportPdfBook(preview,
+    { ...options, keepOriginalArt: false, diagnostic: true });
   return { pdfBytes, pages: preview.pages.length, preflight: preview.preflight || null,
-    layoutReport: preview.layoutReport || [] };
+    diagnostic: true, layoutReport: preview.layoutReport || [] };
 }
 
 export async function makeBook(project, options = {}) {
@@ -5070,6 +5150,7 @@ export function splitMarkdownChapters(projectOrText) {
 }
 
 export function exportMarkdownZip(project = {}) {
+  assertProjectExportAllowed(project);
   const chapters = splitMarkdownChapters(project);
   const files = [
     { name: 'livro-inteiro.md', data: exportMarkdown(project) },

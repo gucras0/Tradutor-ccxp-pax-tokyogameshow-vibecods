@@ -28,7 +28,7 @@ assert.equal(ok.snapshot.complete, true);
 for (const ev of ['output-ready', 'pdf-click', 'pdf-build-success', 'pdf-build-error', 'pintura-erro'])
   assert.ok(basico.includes(`'${ev}'`), 'log ' + ev);
 // Identidade única da candidata.
-assert.equal(pkg.version, '1.1.247');
+assert.equal(pkg.version, '1.1.248');
 assert.match(basico, /APP_VERSION = '1\.1\.247'/);
 assert.match(index, /v1\.1\.247/);
 assert.match(index, /basico\.js\?v=1\.1\.247/);

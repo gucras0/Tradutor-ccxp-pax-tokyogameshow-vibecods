@@ -1,4 +1,4 @@
-// 1.1.247 G0: filtro /Font$/ deixava as 8 *FontBold fora do mapa
+// 1.1.248 G0: filtro /Font$/ deixava as 8 *FontBold fora do mapa
 // SRI; verifySri fail-closed rejeitava o Bold e Promise.all matava
 // o par regular+bold. Causa do '?' (245) e do erro honesto (246).
 import assert from 'node:assert';

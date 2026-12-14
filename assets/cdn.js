@@ -120,7 +120,7 @@ export const loadFontkit = () => load('fontkit', mod => mod.default || mod, asyn
 });
 // Fonte hebraica (Noto Sans Hebrew, OFL) só ao exportar PDF p/ hebraico.
 const fontCache=new Map();
-// 1.1.247 G0: *FontBold termina em Bold, não Font — o filtro
+// 1.1.248 G0: *FontBold termina em Bold, não Font — o filtro
 // /Font$/ deixava as 8 Bold fora do mapa e o SRI fail-closed
 // rejeitava o par regular+bold sempre (causa do '?' da 245 e do
 // erro honesto da 246). Exportado p/ teste da classe inteira.

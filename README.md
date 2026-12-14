@@ -19,7 +19,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · publicada 1.1.247**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · publicada 1.1.248**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -38,17 +38,18 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão publicada 1.1.247 (campo Android/livro grande ainda decide os limites). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
+Versão publicada 1.1.248 (campo Android/livro grande ainda decide os limites). Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
 
 Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados. Ticket #76 segue aberto; campo frio, PDF baixado e conferido, pessoa de fora, MOBI em aparelho real e economia de token ainda não provados.
 
 ## Escolha sua versão
 
-O site publicado está na **versão 1.1.247** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+O site publicado está na **versão 1.1.248** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
 | **1.1.243 publicada** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | publicada 13/12/2026 | G0: Bold fora do mapa SRI corrigido; campo frio/G0 pendentes |
 | **1.1.246** | publicada 13/12/2026 | G0 novo: fonte Unicode sem fallback silencioso; erro honesto em campo |
 | **1.1.245** | publicada 13/12/2026 | Loader cura-SW (módulo não carregou 19:44); campo frio pendente |

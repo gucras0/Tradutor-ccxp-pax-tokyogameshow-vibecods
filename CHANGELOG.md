@@ -1,3 +1,8 @@
+## 1.1.248 — 14/12/2026 — G0: portão de exportação (publicada por autorização do Gustavo 18:23; campo/G0 NÃO PROVADOS; rollback v1.1.247 SHA fb45e6d0bcb06629196ef358596ebe77f35ffc87)
+
+- Campo 17:32 v1.1.247 reproduziu inglês como guarani: QA 2, reparo 0, complete=0, tela Pronto, PDF inglês 1.245 bytes. Correção local LIC-102/106/117/118/122: cópia curta e faltando sem piso, atribuição de quem respondeu, gate por veredito barrando suspeita/pendente/incerta/não avaliada/verifyFix ausente ou crítico, hidratação antes do gate/documento, pós-PDF barrando cabeçalho/preflight/complete/offBox, Pronto só depois do PDF validado, diagnóstico separado.
+- Testes gate rerodados verdes antes de publicar. G0 segue aberto até teste frio novo nos dois sentidos, PDF aberto/conferido e palavra do Gustavo. Nenhum ticket fechado, nunca limpar guardado/chaves.
+
 ## 1.1.247 — 13/12/2026 — G0: Bold fora do mapa SRI (publicada por decisão do Gustavo 23:25; campo/G0 NÃO PROVADOS; rollback v1.1.246 SHA 8da94705cd517e89e2139e6d3babd35d9d543cc7)
 
 - Campo 23:10 v1.1.246: guarani correto em RAM, QA ok, baixar PDF = erro honesto `falha_unicode`, nada corrompido. Olhar de novo achou a porta no código: `assets/cdn.js` montava o mapa de integridade filtrando chaves `/Font$/`; as 8 `*FontBold` terminam em `Bold` e ficavam fora; SRI fail-closed rejeitava o Bold sempre e `Promise.all([regular,bold])` matava o par. Mesma causa do `?` silencioso da v1.1.245 e do erro honesto da v1.1.246. Não era rede/CORS.

@@ -1,0 +1,283 @@
+// gate.js — gate puro por veredito (14/12/2026, LIC-102), local,
+// NÃO publicado. Uma parte só fecha com veredito ACEITA ou NEUTRA;
+// SUSPEITA/REJEITA bloqueia complete e exportação em todo formato.
+// Dúvida vira SUSPEITA, nunca pronta. Sem chave, sem rede, sem estado.
+// LIC-117: verifyFix falso, parte não avaliada e preflight com erro
+// também barram a entrega; diagnóstico é caminho separado e marcado.
+// LIC-122 P0: na rota de entrega (enforceExportGate), verifyFix
+// ausente barra e pós-PDF (header/preflight/complete/offBox) barra.
+
+const body = t => String(t || '')
+  .replace(/<!--[^>]*-->/g, ' ')
+  .replace(/<<<\/?(?:FONTE|TRADUCAO)>>>/g, ' ')
+  .replace(/\s+/g, ' ').trim();
+const norm = t => body(t).toLowerCase();
+const hasLetters = t => /\p{L}/u.test(t);
+
+const langKey = v => String(v || '').toLowerCase().normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '').trim().split(/[^a-z]+/).filter(Boolean)[0] || '';
+const LANG_ALIASES = { ingles: 'en', english: 'en', en: 'en', portugues: 'pt', pt: 'pt',
+  guarani: 'gn', gn: 'gn', espanhol: 'es', espanol: 'es', spanish: 'es', es: 'es' };
+const lang = v => LANG_ALIASES[langKey(v)] || langKey(v).slice(0, 2);
+
+const EN_FUNCTION = new Set(('the and with from this that when your you are for not is was were ' +
+  'have has will would can could should into over under between through about after before ' +
+  'there their they them than then what which while who whom been being does did each other ' +
+  'some more most only also just like make made take come came see know get give find tell ' +
+  'work call try ask need feel become leave put mean keep let begin seem help talk turn start ' +
+  'show hear play run move live bring happen write provide sit stand lose pay meet include ' +
+  'continue set learn change lead understand watch follow stop create speak read allow add ' +
+  'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
+  'stay fall cut reach kill remain world door house large blue').split(' '));
+
+const QA_CRITICAL = /resíduo|idêntic|sem traduzir|falta marcador|termo proibido|termo obrigatório|correção parcial|vazia ou curta|estrutura:|células da tabela/i;
+
+function englishResidue(translation, neutralTerms = []) {
+  let text = String(translation || '')
+    .replace(/<!--[^>]*-->/g, ' ')
+    .replace(/`[^`\n]+`/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ');
+  for (const term of neutralTerms) {
+    const t = String(term || '').trim();
+    if (t) text = text.split(t).join(' ');
+  }
+  const words = text.toLowerCase().match(/[\p{L}']+/gu) || [];
+  return [...new Set(words.filter(w => EN_FUNCTION.has(w)))];
+}
+
+export function gatePart({ source = '', translation = '', targetLanguage = '',
+  sourceLanguage = '', qaIssues = [], legitEmpty = false, neutralTerms = [] } = {}) {
+  const src = body(source), dst = body(translation);
+  const reasons = [];
+  if (!hasLetters(src) && !hasLetters(dst))
+    return { verdict: 'NEUTRA', reasons: ['sem letras: dígitos/símbolos apenas'] };
+  if (legitEmpty && !dst)
+    return { verdict: 'NEUTRA', reasons: ['vazia legítima declarada'] };
+  if (neutralTerms.some(t => norm(t) && norm(t) === norm(dst) && norm(t) === norm(src)))
+    return { verdict: 'NEUTRA', reasons: ['termo neutro declarado no glossário'] };
+  if (!dst)
+    return { verdict: 'REJEITA', reasons: ['tradução vazia com fonte real'] };
+
+  const sameLanguage = sourceLanguage && targetLanguage &&
+    lang(sourceLanguage) && lang(sourceLanguage) === lang(targetLanguage);
+  if (!sameLanguage && norm(src) === norm(dst) && hasLetters(src))
+    reasons.push(`cópia idêntica ao original (${src.length} caracteres), sem piso de comprimento`);
+
+  if (lang(targetLanguage) !== 'en') {
+    const residue = englishResidue(translation, neutralTerms);
+    if (residue.length >= 2)
+      reasons.push(`resíduo em inglês no destino: ${residue.slice(0, 8).join(', ')}`);
+  }
+
+  for (const issue of qaIssues || [])
+    if (QA_CRITICAL.test(String(issue))) reasons.push(`QA crítico: ${issue}`);
+
+  return reasons.length
+    ? { verdict: 'SUSPEITA', reasons }
+    : { verdict: 'ACEITA', reasons: [] };
+}
+
+export function gateParts(parts = [], options = {}) {
+  const legit = new Set(options.legitEmpty || []);
+  const neutral = new Set(options.neutralIndexes || []);
+  return (parts || []).map((part, i) => neutral.has(i) || neutral.has(i + 1)
+    ? { index: i + 1, verdict: 'NEUTRA', reasons: ['parte sem IA declarada'] }
+    : {
+    index: i + 1,
+    ...gatePart({
+      source: part?.source || '', translation: part?.translation || '',
+      targetLanguage: options.targetLanguage || part?.targetLanguage || '',
+      sourceLanguage: options.sourceLanguage || part?.sourceLanguage || '',
+      qaIssues: options.qaIssuesByIndex?.[i] || part?.qaIssues || [],
+      legitEmpty: legit.has(i + 1),
+      neutralTerms: options.neutralTerms || [],
+    }) });
+}
+
+const normList = (list, total) => [...new Set((list || [])
+  .map(n => Number(n)).filter(n => Number.isInteger(n) && n >= 1 && n <= total))]
+  .sort((a, b) => a - b);
+
+const VERDICTS = new Set(['ACEITA', 'NEUTRA', 'SUSPEITA', 'REJEITA']);
+
+export function preflightErrors(preflight) {
+  if (!preflight) return [];
+  const checks = (preflight.checks || []).filter(c => c?.level === 'erro');
+  if (checks.length) return checks;
+  const n = Number(preflight.summary?.errors) || 0;
+  if (n > 0 || preflight.ok === false)
+    return [{ id: 'preflight', level: 'erro',
+      message: `preflight com ${n || 1} erro(s) sem detalhe localizado` }];
+  return [];
+}
+
+// verifyFix barra quando a reprovação é crítica, faltante ou
+// pendente. Aviso "conferir" sozinho (nome próprio, resíduo leve)
+// fica no relatório e não tranca o livro inteiro. Sem detalhe de
+// issues, ok===false barra (dúvida não entrega).
+const VERIFY_CRITICAL = /falta marcador|termo proibido|termo obrigatório|vazia ou curta|estrutura:|\[sic\]|n\. do t\.|marca do documento|juramentada|idêntico ao original|sem traduzir|latex|células da tabela|carimbo\/selo|correção parcial/i;
+const verifyFixFailed = verifyFix => {
+  if (verifyFix == null) return false;
+  if (verifyFix === false) return true;
+  if (verifyFix.ok !== false) return false;
+  if ((verifyFix.missingParts || []).length) return true;
+  if ((verifyFix.pendingRepair || []).length) return true;
+  const issues = verifyFix.issues || [];
+  if (!issues.length) return true;
+  return issues.some(i => VERIFY_CRITICAL.test(String(i)));
+};
+
+export function completeByVerdict(records = [], { pendingRepair = [],
+  suspectParts = [], uncertain = [], totalParts = null,
+  verifyFix = null, preflight = null } = {}) {
+  const list = records || [];
+  const expected = Math.max(list.length,
+    Number.isInteger(totalParts) && totalParts > 0 ? totalParts : 0);
+  const total = expected;
+  const suspect = normList([
+    ...list.filter(r => r.verdict === 'SUSPEITA').map(r => r.index),
+    ...(suspectParts || []),
+  ], total);
+  const faltando = normList(list
+    .filter(r => r.verdict === 'REJEITA').map(r => r.index), total);
+  const repair = normList(pendingRepair, total);
+  const unc = normList(uncertain, total);
+  const seen = new Set(list.map(r => Number(r.index))
+    .filter(n => Number.isInteger(n) && n >= 1 && n <= total));
+  const naoAvaliadas = normList([
+    ...list.filter(r => !VERDICTS.has(r.verdict)).map(r => r.index),
+    ...Array.from({ length: total }, (_, i) => i + 1).filter(n => !seen.has(n)),
+  ], total);
+  const prontas = list
+    .filter(r => r.verdict === 'ACEITA' || r.verdict === 'NEUTRA').length;
+  const vfFailed = verifyFixFailed(verifyFix);
+  const pfErrors = preflightErrors(preflight);
+  const complete = total > 0 && prontas === total &&
+    !suspect.length && !faltando.length && !repair.length && !unc.length &&
+    !naoAvaliadas.length && !vfFailed && !pfErrors.length;
+  return { complete, prontas, totalParts: total, suspectParts: suspect,
+    faltando, pendingRepair: repair, uncertain: unc, naoAvaliadas,
+    verifyFixOk: verifyFix == null ? null : !vfFailed,
+    preflightErrors: pfErrors,
+    retomar: normList([...faltando, ...suspect, ...repair, ...unc,
+      ...naoAvaliadas], total) };
+}
+
+export function exportDecision(records = [], options = {}) {
+  const comp = completeByVerdict(records, options);
+  const blockedParts = normList([...comp.suspectParts, ...comp.faltando,
+    ...comp.pendingRepair, ...comp.uncertain, ...comp.naoAvaliadas],
+    comp.totalParts);
+  const code = comp.complete ? 'OK'
+    : comp.verifyFixOk === false ? 'VERIFY_FIX'
+    : comp.preflightErrors.length ? 'PREFLIGHT'
+    : comp.naoAvaliadas.length ? 'NAO_AVALIADA'
+    : comp.suspectParts.length ? 'SUSPECT_PARTS'
+    : comp.pendingRepair.length ? 'PENDING_REPAIR'
+    : comp.faltando.length ? 'MISSING_PARTS' : 'INCOMPLETE';
+  return { allowed: comp.complete, blockedParts, code, ...comp,
+    reason: comp.complete ? 'todas as partes ACEITA/NEUTRA'
+      : code === 'VERIFY_FIX'
+        ? 'conferência verifyFix reprovou (verifyFix.ok === false)'
+      : code === 'PREFLIGHT'
+        ? `preflight com erro: ${comp.preflightErrors.map(c => c.id).join(', ')}`
+      : code === 'NAO_AVALIADA'
+        ? `parte(s) não avaliada(s) pelo gate: ${comp.naoAvaliadas.join(', ')}`
+      : comp.totalParts === 0 ? 'sem partes avaliadas: exportação não provada'
+      : `parte(s) suspeita(s)/pendente(s): ${blockedParts.join(', ') || 'não identificada(s)'}` };
+}
+
+export function assertExportAllowed(records = [], options = {}) {
+  const decision = exportDecision(records, options);
+  if (!decision.allowed)
+    throw new Error(`Exportação barrada pelo gate: ${decision.reason}. ` +
+      'Nada foi entregue como tradução pronta; o guardado não se perde. ' +
+      'Retomar só a parte suspeita/pendente, sem regastar as prontas.');
+  return decision;
+}
+
+// Porta de entrega para projeto/documento. LIC-117: verifyFix
+// falso, preflight com erro, pendente/suspeita e parte não avaliada
+// barram. Diagnóstico (só diagramar/prévia) é caminho separado:
+// passa marcado diagnostic:true, nunca como entrega pronta.
+// Sem registro nenhum e sem sinal de reprovação, devolve null e o
+// caminho antigo (parcial marcado) não muda nesta etapa local.
+export function assertProjectExportAllowed(project = {}, options = {}) {
+  if (options.diagnostic || options.layoutOnly || project.diagnosticExport)
+    return { allowed: true, diagnostic: true, code: 'DIAGNOSTIC',
+      reason: 'exportação diagnóstica separada, não é entrega pronta' };
+  const records = options.gateRecords || project.gateRecords ||
+    project.gate?.records || null;
+  const suspect = options.suspectParts || project.suspectParts || [];
+  const pending = options.pendingRepair || project.pendingRepair || [];
+  const uncertain = options.uncertain || project.uncertainParts ||
+    project.uncertain || [];
+  const verifyFix = options.verifyFix !== undefined ? options.verifyFix
+    : project.verifyFix !== undefined ? project.verifyFix
+    : project.verifyFixOk === 0 || project.verifyFixOk === false
+      ? { ok: false }
+    : project.verifyFixOk === 1 || project.verifyFixOk === true
+      ? { ok: true } : null;
+  const preflight = options.preflight !== undefined ? options.preflight
+    : project.preflight || null;
+  const totalParts = options.totalParts || project.parts?.length ||
+    project.totalParts || null;
+  const barra = reason => {
+    throw new Error(`Exportação barrada pelo gate: ${reason}. ` +
+      'Nada foi entregue como tradução pronta; o guardado não se perde. ' +
+      'Retomar só o que falta, sem regastar as prontas.');
+  };
+  // LIC-122: entrega real exige verificação executada e parte com
+  // fonte real traduzida. Sem enforce, parcial antigo não muda.
+  if (options.enforceExportGate) {
+    if (verifyFix == null)
+      barra('verificação final verifyFix não foi executada (VERIFY_NOT_RUN)');
+    const faltando = (project.parts || []).map((p, i) => i + 1)
+      .filter(n => hasLetters(body(project.parts[n - 1]?.source)) &&
+        !body(project.parts[n - 1]?.translation));
+    if (faltando.length)
+      barra(`parte(s) faltando sem tradução: ${faltando.join(', ')}`);
+    if (!records && totalParts > 0)
+      barra(`parte(s) não avaliada(s) pelo gate: 1..${totalParts}`);
+  }
+  if (records) return assertExportAllowed(records, {
+    pendingRepair: pending, suspectParts: suspect, uncertain,
+    totalParts, verifyFix, preflight });
+  if (verifyFixFailed(verifyFix))
+    barra('conferência verifyFix reprovou (verifyFix.ok === false)');
+  const pf = preflightErrors(preflight);
+  if (pf.length) barra(`preflight com erro: ${pf.map(c => c.id).join(', ')}`);
+  if (suspect.length) barra(`parte(s) suspeita(s): ${suspect.join(', ')}`);
+  if (pending.length)
+    barra(`parte(s) com reparo pendente: ${pending.join(', ')}`);
+  if (uncertain.length) barra(`parte(s) incerta(s): ${uncertain.join(', ')}`);
+  // Conferência rodou (verifyFix existe) mas nenhuma parte ganhou
+  // veredito do gate: não avaliada não entrega como pronta.
+  if (verifyFix != null && totalParts > 0)
+    barra(`parte(s) não avaliada(s) pelo gate: 1..${totalParts}`);
+  return null;
+}
+
+// LIC-122 segunda porta: artefato físico. Só na entrega
+// (enforceExportGate); diagnóstico passa marcado, nunca pronto.
+export function assertExportedPdfGate(project = {}, bytes, options = {}) {
+  if (options.diagnostic || options.layoutOnly || project.diagnosticExport)
+    return { allowed: true, diagnostic: true, code: 'DIAGNOSTIC',
+      reason: 'PDF diagnóstico separado, não é entrega pronta' };
+  if (!options.enforceExportGate) return null;
+  const barra = reason => {
+    throw new Error(`Exportação barrada pelo gate pós-PDF: ${reason}. ` +
+      'Nada foi entregue como tradução pronta; o guardado não se perde.');
+  };
+  const head = bytes instanceof Uint8Array
+    ? new TextDecoder().decode(bytes.slice(0, 5)) : '';
+  if (head !== '%PDF-') barra('arquivo não é um PDF válido (cabeçalho %PDF-)');
+  const pf = preflightErrors(project.preflight || null);
+  if (project.preflight?.ok !== true || pf.length)
+    barra(`preflight do PDF reprovado${pf.length ? ': ' + pf.map(c => c.id).join(', ') : ''}`);
+  if (project.pdfReal?.complete !== true)
+    barra('PDF incompleto (pdfReal.complete !== true)');
+  if ((project.pdfReal?.offBoxChars || 0) !== 0)
+    barra(`caracteres fora da área (offBoxChars=${project.pdfReal.offBoxChars})`);
+  return { allowed: true, code: 'OK', reason: 'PDF pós-validado' };
+}

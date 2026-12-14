@@ -62,12 +62,15 @@ Caso sem nome de quem revisou sai como rascunho e não entra na nota.</small>
 </section>
 </main>
 <script type="module">
-import {makeCase,validateCases,toJsonl,parseJsonl,nextId,glossaryToLines} from './assets/casos-falante.js?v=1.1.247';
+import {makeCase,validateCases,toJsonl,parseJsonl,nextId,glossaryToLines,reviewedCasesToGlossary,REVIEWED_GLOSSARY_KEY} from './assets/casos-falante.js?v=1.1.248';
 const $=id=>document.getElementById(id);
 const KEY='tradutor-casos-falante-v1';
 let cases=[];try{cases=JSON.parse(localStorage.getItem(KEY)||'[]')}catch{cases=[]}
 $('revisadoEm').value=new Date().toISOString().slice(0,10);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cases))}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cases));
+  // Ponte: só caso revisado vira glossário guardado p/ o Tradutor usar
+  // neste aparelho (rascunho/contestado/conflito ficam fora).
+  localStorage.setItem(REVIEWED_GLOSSARY_KEY,JSON.stringify(reviewedCasesToGlossary(cases).entries));}catch{}};
 function render(){
   $('count').textContent=cases.length;
   const ol=$('cases');ol.replaceChildren();
@@ -114,9 +117,13 @@ $('copy').onclick=async()=>{await navigator.clipboard.writeText(toJsonl(cases));
 $('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   const {cases:got,errors}=parseJsonl(await f.text());
   cases=[...cases,...got];save();render();
-  $('msg').textContent=got.length+' caso(s) importado(s).'+(errors.length?' '+errors.join(' · '):'');};
+  const bridge=reviewedCasesToGlossary(cases);
+  $('msg').textContent=got.length+' caso(s) importado(s). '+bridge.entries.length+
+    ' termo(s) revisado(s) guardado(s) p/ o Tradutor neste aparelho'+
+    (bridge.contested.length?'; '+bridge.contested.length+' em conflito, fora até nova revisão':'')+
+    '.'+(errors.length?' '+errors.join(' · '):'');};
 $('clear').onclick=()=>{if(confirm('Apagar todos os casos deste aparelho?')){
-  cases=[];localStorage.removeItem(KEY);render();$('msg').textContent='Apagado.'}};
+  cases=[];localStorage.removeItem(KEY);localStorage.removeItem(REVIEWED_GLOSSARY_KEY);render();$('msg').textContent='Apagado.'}};
 render();
 </script>
 </body>

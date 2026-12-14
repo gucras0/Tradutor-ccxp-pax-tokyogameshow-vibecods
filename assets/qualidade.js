@@ -268,7 +268,10 @@ export function provenanceReport(segments=[],{origins=ORIGINS}={}){
   if(!origins.includes(o))unknown.push(i);
   counts[o]=(counts[o]||0)+1;});
  const reviewed=(counts.revisado||0)+(counts.comunidade||0)+(counts.manual||0);
- return {ok:!unlabeled.length&&!unknown.length,counts,unlabeled,unknown,
+ // Quem sustentou o termo (14/12/2026): só segmento com caseId entra;
+ // sem caso, nada é inventado.
+ const reviewedCases=segments.map((s,i)=>s?.caseId?{index:i,caseId:String(s.caseId),reviewer:String(s.reviewer||'')}:null).filter(Boolean);
+ return {ok:!unlabeled.length&&!unknown.length,counts,unlabeled,unknown,reviewedCases,
   pendingReview:counts.mt||0,reviewedRatio:segments.length?reviewed/segments.length:1};
 }
 // Retrotradução: similaridade de Dice sobre bigramas de LETRAS entre o

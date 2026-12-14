@@ -38,7 +38,7 @@ assert.ok(!app.slice(app.indexOf('if(state.scene===0){'), app.indexOf('if(state.
   .includes('pdf-profile'), 'seletor fora da primeira página');
 // Opções viajam nos três caminhos de exportação.
 assert.match(app, /const pdfExportOptions=\(\)=>\(\{profile:state\.pdfProfile,showCreditFooter:state\.showCreditFooter,gutterMm:state\.gutterMm\}\)/);
-assert.equal((app.match(/exportBookFormats\([^)]*pdfExportOptions\(\)\)/g) || []).length, 2);
+assert.equal((app.match(/exportBookFormats\([^)]*pdfExportOptions\(\)[^)]*enforceExportGate:true\}/g) || []).length, 2); // LIC-122 entrega com gate
 assert.match(app, /makeBook\(project,\{[^}]*profile:state\.pdfProfile,showCreditFooter:state\.showCreditFooter/);
 // Resumo preflight visual na tela final, sem innerHTML.
 const preFn = app.slice(app.indexOf('function renderPreflightSummary()'),

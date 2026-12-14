@@ -53,7 +53,7 @@ for (const bad of [NaN, Infinity, -Infinity, undefined, null, 'x']) {
   assert.ok(Number.isFinite(weightedBar({ extractFrac: bad, translateFrac: bad, qaFrac: bad })));
 }
 // Estrutural no código: onStage Pronto em try, return sempre alcança.
-assert.match(basico, /try \{ onStage\(completion\.complete \? 'Pronto!'/,
+assert.match(basico, /try \{ onStage\(completion\.complete && pdfBytes \? 'Pronto!'/,
   'saídas antes de cosmética: Pronto não impede return/renderOutputs');
 assert.match(basico, /startsWith\('reparo-'\)\)return;/,
   'reparo-resumo não cai no cálculo da barra');

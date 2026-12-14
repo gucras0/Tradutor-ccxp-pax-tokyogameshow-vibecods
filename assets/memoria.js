@@ -28,13 +28,23 @@ const contextKey=context=>{
 };
 export function segmentId(source,target='',context=''){let h=5381;const s=target+'\n'+contextKey(context)+'\n'+normalizeText(source);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'seg-'+h.toString(36)+'-'+s.length}
 const paragraphs=t=>String(t||'').split(/\n\s*\n/).map(x=>x.trim()).filter(x=>x&&!/^<!-- página \d+ -->$/.test(x));
+// Procedência do caso revisado viaja junto (14/12/2026): caseId +
+// reviewer + context só quando existem — nunca inventar revisor.
+export function provenanceOf(src){
+ const out={};
+ const caseId=String(src?.caseId||'').trim(),reviewer=String(src?.reviewer||'').trim();
+ if(caseId)out.caseId=caseId;
+ if(reviewer)out.reviewer=reviewer;
+ if(src?.context&&typeof src.context==='object'&&!Array.isArray(src.context))out.context={...src.context};
+ return out;
+}
 export function segmentsFromProject(project,target='',context){
  const ctx=memoryContext(project,context);
  const out=[];
  for(const part of project?.parts||[]){
-  if(part.source&&part.translation)out.push({id:segmentId(part.source,target,ctx),source:part.source,translation:part.translation,target,...ctx,origin:part.origin||'mt',updatedAt:Date.now()});
+  if(part.source&&part.translation)out.push({id:segmentId(part.source,target,ctx),source:part.source,translation:part.translation,target,...ctx,origin:part.origin||'mt',...provenanceOf(part),updatedAt:Date.now()});
   const a=paragraphs(part.source),b=paragraphs(part.translation);
-  if(a.length===b.length)a.forEach((source,i)=>{if(source.length>20)out.push({id:segmentId(source,target,ctx),source,translation:b[i],target,...ctx,origin:part.origin||'mt',updatedAt:Date.now()})});
+  if(a.length===b.length)a.forEach((source,i)=>{if(source.length>20)out.push({id:segmentId(source,target,ctx),source,translation:b[i],target,...ctx,origin:part.origin||'mt',...provenanceOf(part),updatedAt:Date.now()})});
  }
  return out;
 }
@@ -48,7 +58,7 @@ export function applyMemory(project,segments,target='',context){
  for(const part of project?.parts||[]){
   if(part.translation)continue;
   const hit=byId.get(segmentId(part.source,target,ctx));
-  if(hit?.translation){part.translation=hit.translation;part.origin=hit.origin||'comunidade';part.status='memória';reused++}
+  if(hit?.translation){part.translation=hit.translation;part.origin=hit.origin||'comunidade';Object.assign(part,provenanceOf(hit));part.status='memória';reused++}
  }
  return reused;
 }
@@ -56,7 +66,7 @@ export function exportMemory(segments){return JSON.stringify({format:TM_FORMAT,e
 export function parseMemoryImport(json){
  const data=typeof json==='string'?JSON.parse(json):json;
  if(!data||data.format!==TM_FORMAT||!Array.isArray(data.segments))throw new Error('Arquivo não é uma memória de tradução do Tradutor.');
- return data.segments.filter(s=>s?.source&&s?.translation).map(s=>{const ctx=memoryContext(s);return{id:segmentId(s.source,s.target||'',ctx),source:s.source,translation:s.translation,target:s.target||'',...ctx,origin:s.origin||'comunidade',updatedAt:s.updatedAt||Date.now()}});
+ return data.segments.filter(s=>s?.source&&s?.translation).map(s=>{const ctx=memoryContext(s);return{id:segmentId(s.source,s.target||'',ctx),source:s.source,translation:s.translation,target:s.target||'',...ctx,origin:s.origin||'comunidade',...provenanceOf(s),updatedAt:s.updatedAt||Date.now()}});
 }
 // Glossário vivo: onde cada termo aparece no original e na tradução.
 export function glossaryOccurrences(project){

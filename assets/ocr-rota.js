@@ -130,6 +130,17 @@ export function ocrSummaryStats(rows = [], what = 'local', partial = 0, window =
 
 const countParts=a=>(a||[]).filter(t=>String(t||'').replace(/<!--[^>]*-->/g,'').trim()).length;
 const cleanPartLen=t=>String(t||'').replace(/<!--[^>]*-->/g,'').trim().length;
+// LIC-118: faltando não tem piso de comprimento. Fonte com letra
+// (mesmo 35 caracteres) e tradução vazia/marcador-só é faltando;
+// vazio legítimo é só fonte sem letras (branco/dígitos/símbolos).
+const cleanPartText=t=>String(t||'').replace(/<!--[^>]*-->/g,'')
+  .replace(/<<<\/?(?:FONTE|TRADUCAO)>>>/g,' ').trim();
+export const missingPartNumbers=(parts=[])=>parts.map((part,i)=>i+1)
+  .filter(n=>!cleanPartText(parts[n-1]?.translation)&&
+    /\p{L}/u.test(cleanPartText(parts[n-1]?.source)));
+export const legitEmptyPartNumbers=(parts=[])=>parts.map((part,i)=>i+1)
+  .filter(n=>!cleanPartText(parts[n-1]?.translation)&&
+    !/\p{L}/u.test(cleanPartText(parts[n-1]?.source)));
 // Merge qualidade: marcador-só/curto envenenado nunca apaga texto
 // bom; texto substancial novo (reparo) entra mesmo se mais curto.
 export function betterPartText(oldText='',newText=''){
@@ -258,7 +269,7 @@ export function resumeStateDecision({saved=[],totalParts=0,totalPages=0,projectP
 }
 // Frente 2 G3 (missão Jules): completude honesta numa decisão pura.
 // P07 vazia/incerta/reparo/suspeita nunca vira completo nem 100%:
-// marcador-só é faltando, legitEmpty (fonte curta) completa,
+// marcador-só é faltando, legitEmpty (fonte sem letras) completa,
 // incerta com texto em memória só completa depois de persistir.
 // PDF parcial continua permitido — marcado, nunca disfarçado.
 export function completenessDecision({saved=[],parts=null,totalParts=0,

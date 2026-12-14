@@ -1,8 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.247';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.247';
+import { createZip } from './zip.js?v=1.1.248';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.248';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.248';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -457,6 +458,16 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
 // Um formato -> {name, data, mime}. PDF e Markdown ZIP têm caminho próprio
 // no api.js (renderPdfDocument / exportMarkdownZip); aqui os demais.
 export function exportDocument(doc, format, options = {}) {
+  // LIC-102/117: veredito, verifyFix, preflight e parte não
+  // avaliada barram todo formato aqui, não só o PDF. Diagnóstico
+  // separado só com diagnostic:true explícito.
+  assertProjectExportAllowed({ gateRecords: options.gateRecords || doc?.gateRecords,
+    suspectParts: options.suspectParts || doc?.suspectParts,
+    pendingRepair: options.pendingRepair || doc?.pendingRepair,
+    verifyFix: options.verifyFix ?? doc?.verifyFix,
+    preflight: options.preflight ?? doc?.preflight,
+    totalParts: options.totalParts || doc?.totalParts },
+  { diagnostic: !!options.diagnostic });
   const base = options.baseName || 'livro-traduzido';
   const meta = EXPORT_FORMATS.find(f => f.id === format);
   if (!meta) throw new Error(`Formato desconhecido: ${format}`);
