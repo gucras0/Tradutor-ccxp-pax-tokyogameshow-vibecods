@@ -1,8 +1,8 @@
-## 1.1.252 — 14/12/2026 — makeBook/multilíngue sob gate único (LIC-145/147/148; campo/G0 NÃO PROVADOS; rollback v1.1.251 SHA 5d9e3c329c4c8d64ff12d4819f3d9adf6569cc4b)
+## 1.1.253 — 14/12/2026 — makeBook/multilíngue sob gate único (LIC-145/147/148; campo/G0 NÃO PROVADOS; rollback v1.1.251 SHA 5d9e3c329c4c8d64ff12d4819f3d9adf6569cc4b)
 
 - LIC-148: makeBook força entrega (diagnóstico/enforce false não vazam), devolve evidência VERIFIED; multilíngue só monta ZIP/PDF único com evidência por língua, clarear confere cabeçalho/páginas; flag diagnosticExport guardada não desliga gate. LIC-145 renderer/verifyFix e LIC-147 golden/diagnóstico entram publicados. G0 aberto aguardando palavra e sentido negativo; economia NÃO MEDIDA.
 
-## 1.1.252 — 14/12/2026 — gate obrigatório em toda saída (LIC-144; campo/G0 NÃO PROVADOS; rollback v1.1.250 SHA bee12cde0b72dc299f1aa5eee48568b9b8c887d1)
+## 1.1.253 — 14/12/2026 — gate obrigatório em toda saída (LIC-144; campo/G0 NÃO PROVADOS; rollback v1.1.250 SHA bee12cde0b72dc299f1aa5eee48568b9b8c887d1)
 
 - Auditoria do bypass: enforcement era opcional (`enforceExportGate` ausente/false) em exportPdfBook/exportBookFormats/ebooks e helpers; chamador que omitia entregava sem verifyFix/não-avaliado. Agora obrigatório em toda saída de entrega (PDF, markdown ZIP, txt, html, docx, epub, mobi, arquivo único, TMX): ausente/false não desliga, só diagnóstico marcado passa, nunca como pronto. Sem registro, o gate avalia as partes na hora (0 chamadas); documento carrega gateRecords/verifyFix do projeto. Teste negativo `gate-obrigatorio-144` em todas as saídas + positivo guarani provado. Campo/economia NÃO MEDIDOS, G0 aberto, nenhum ticket fechado, nunca limpar guardado/chaves.
 
