@@ -40,7 +40,7 @@ const geminiReply = text => async () => ({ ok: true, status: 200,
       return { ok: false, status: 429, headers: { get: () => '0' }, json: async () => ({}) };
     return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: 'Olá mundo.' }] } }] }) };
   };
-  const out = await automateTranslation(project, { provider: 'gemini', apiKey: 'k1', model: 'modelo-principal',
+  const out = await automateTranslation(project, {targetLanguage:'português brasileiro', provider: 'gemini', apiKey: 'k1', model: 'modelo-principal',
     endpoint: 'https://exemplo.invalid', projectId: 'proj-1',
     alternate: { provider: 'gemini', apiKey: 'k2' }, fetchImpl, maxRetries: 0, sleepImpl: async () => {} });
   assert.equal(project.parts[0].translation, 'Olá mundo.');

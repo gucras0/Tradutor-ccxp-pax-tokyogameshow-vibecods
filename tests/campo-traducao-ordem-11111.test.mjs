@@ -59,7 +59,7 @@ const book = { pdfName: 'D6 System - Corebook.pdf',
   layoutPages: Array.from({ length: 83 }, () => ({ width: 612, height: 792,
     columns: 2, items: [], images: [], boxes: [], fonts: [], fontFiles: [] })) };
 assert.ok(!rosettaMarkdown(book).includes('TRADUCAO'));
-assert.ok(!new TextDecoder().decode(exportTmxBook(book).data).includes('TRADUCAO'));
+assert.ok(!new TextDecoder().decode(exportTmxBook(book, { diagnostic: true }).data).includes('TRADUCAO'));
 
 let pdfLib = null;
 for (const c of ['pdf-lib', '/tmp/pdf-lib.esm.min.js',
@@ -78,11 +78,11 @@ const pdfText = bytes => {
   return out.replace(/<([0-9A-Fa-f]{2,})>\s*Tj/g, (_, hex) =>
     Buffer.from(hex, 'hex').toString('latin1') + ' ');
 };
-const text = pdfText(await exportPdfBook(book, { pdfLib })).replace(/\s+/g, '');
+const text = pdfText(await exportPdfBook(book, { pdfLib, diagnostic: true })).replace(/\s+/g, '');
 assert.ok(!text.includes('TRADUCAO'), 'cerca fora do PDF');
 assert.ok(text.indexOf('INICIO') >= 0 &&
   text.indexOf('INICIO') < text.indexOf('ZZLICENCA'), 'PDF abre na introdução');
-const formats = await exportBookFormats(book, ['markdown', 'epub', 'html']);
+const formats = await exportBookFormats(book, ['markdown', 'epub', 'html'], { diagnostic: true });
 for (const f of formats)
   assert.ok(!new TextDecoder('latin1').decode(f.data).includes('<<<TRADUCAO>>>'),
     'cerca fora de ' + f.name);

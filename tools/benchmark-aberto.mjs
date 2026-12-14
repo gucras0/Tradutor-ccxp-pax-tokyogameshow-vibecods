@@ -23,7 +23,7 @@ export async function runOpenBenchmark({ pdfLib = null } = {}) {
     const qa = qaTranslation(
       { start: 1, end: 1, source: `<!-- página 1 -->\n${fx.source}`, translation: fx.translated.includes('<!-- página 1 -->') ? fx.translated : `<!-- página 1 -->\n${fx.translated}` },
       fx.glossary,
-      { targetLanguage: fx.targetLanguage }
+      { targetLanguage: fx.targetLanguage, sourceLanguage: fx.sourceLanguage || '' }
     );
     const blocks = parseMarkdownBlocks(fx.translated.replace(/<!--[^>]*-->/g, ''));
     const pg = { width: 595, height: 842, columns: fx.columns, number: 1, language: fx.targetLanguage, blocks, images: [], boxes: [] };

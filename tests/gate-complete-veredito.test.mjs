@@ -55,7 +55,7 @@ assert.deepEqual(comp.suspectParts, [1]);
 assert.equal(exportDecision(suspectRecords).allowed, false);
 assert.throws(() => assertExportAllowed(suspectRecords), /suspeita/i);
 const doc = { title: 'Teste', pages: [{ number: 1, blocks: [{ type: 'paragraph', text: src35 }] }],
-  gateRecords: suspectRecords };
+  gateRecords: suspectRecords, verifyFix: { ok: true }, totalParts: 1 }; // LIC-144
 for (const format of ['txt', 'html', 'epub', 'mobi', 'docx'])
   assert.throws(() => exportDocument(doc, format), /suspeita/i, format);
 assert.throws(() => exportDocument({ ...doc, gateRecords: undefined, suspectParts: [1] }, 'txt'), /suspeita/i);

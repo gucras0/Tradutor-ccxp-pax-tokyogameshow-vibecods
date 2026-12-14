@@ -64,7 +64,7 @@ const project = { pdfName: 'eleicao.pdf', targetLanguage: 'ucraniano',
   pages, parts, pageSizes: pages.map(() => ({ width: 612, height: 792 })) };
 const { lib, state } = fakePdfLib();
 await exportPdfBook(project, { pdfLib: lib, fontkit, unicodeFonts,
-  swornPageNumbers: true });
+  swornPageNumbers: true, diagnostic: true }); // LIC-144 render diagnóstico
 assert.ok(['remontado-simples','nao-coube'].includes(project.pdfReal.why),
   'fallback ou coube com reserva de nota: ' + project.pdfReal.why); // 1.1.159 reserva nota
 const drawn = state.pages.flatMap(p => p.texts.map(t => t.text)).join(' ');

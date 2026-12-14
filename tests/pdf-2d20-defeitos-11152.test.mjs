@@ -53,6 +53,6 @@ if (pdfLib?.PDFDocument) {
     inspectPage: async idx => idx === 0
       ? { inkRatio: 0, edgeInkRatio: 0, artCollisionRatio: 0 }
       : { inkRatio: 0.08, edgeInkRatio: 0, artCollisionRatio: 0 }
-  }), /Olho visual reprovou o PDF/);
+  }), /Olho visual reprovou o PDF|suspeita/i);
 }
 console.log('pdf-2d20-defeitos-11152 ok');

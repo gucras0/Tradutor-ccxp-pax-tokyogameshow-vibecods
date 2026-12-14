@@ -34,6 +34,8 @@ check('concordância final corrige seu→sua antes de Tensão Máxima', () => {
 });
 
 // 2. Documento diagramado + exportações em todos os formatos
+project.verifyFix = { ok: true }; // LIC-144 gate obrigatório
+project.gateRecords = project.parts.map((_, i) => ({ index: i + 1, verdict: 'ACEITA', reasons: [] }));
 const doc = api.buildBookDocument(project);
 check('documento unificado com páginas', () => assert.ok(doc.pages.length >= 2));
 for (const format of ['docx', 'epub', 'html', 'txt', 'markdown']) {
@@ -106,7 +108,7 @@ import { readFileSync } from 'node:fs';
 const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
   assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
-  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=1.1.250`\)/);
+  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=1.1.251`\)/);
 });
 
 // 8. Limitações atacadas: OCR, MP3, MOBI com imagem, limites medidos

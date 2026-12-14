@@ -11,7 +11,7 @@ const fetchImpl = async () => { calls++;
 
   return { ok:true,status:200,headers:{get:()=>null},json:async()=>({candidates:[{content:{parts:[{text:'<!-- página 1 -->\nO herói abre a porta velha e entra no salão escuro devagar.'}]},finishReason:'STOP'}]}) }; };
 const pr=mk();
-await automateTranslation(pr,{provider:'gemini',apiKey:'x',keyPool:[{provider:'gemini',apiKey:'x'}],fetchImpl,maxFixRounds:0,highDemandWaitMs:10,sleepImpl:async()=>{},onProgress:p=>{if(p.phase==='esperando-limite')waits.push(p.status)}});
+await automateTranslation(pr,{targetLanguage:'português brasileiro',provider:'gemini',apiKey:'x',keyPool:[{provider:'gemini',apiKey:'x'}],fetchImpl,maxFixRounds:0,highDemandWaitMs:10,sleepImpl:async()=>{},onProgress:p=>{if(p.phase==='esperando-limite')waits.push(p.status)}});
 assert.ok(pr.parts[0].translation.includes('herói'),'retomou sozinho depois do 503');
 assert.ok(waits.some(w=>/retomando sozinho/.test(w)),'contagem visível');
 console.log('high-demand 1.1.174 OK',calls);

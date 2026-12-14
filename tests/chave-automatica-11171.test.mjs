@@ -57,6 +57,7 @@ const fetch63 = async url => {
       '<!-- página 1 -->\nO herói abre a porta e entra devagar hoje mesmo.' }] } }] }) };
 };
 await automateTranslation(pr, { provider: 'sambanova', apiKey: 'x', fetchImpl: fetch63,
+  targetLanguage: 'português brasileiro', // LIC-139: destino explícito, sem fallback calado
   maxFixRounds: 0, concurrency: 3, highDemandWaitMs: 1, sleepImpl: async () => {},
   keyPool: [{ provider: 'sambanova', apiKey: 'x', model: 'Meta-Llama-3.3-70B-Instruct' },
     { provider: 'sambanova', apiKey: 'y', model: 'Meta-Llama-3.3-70B-Instruct' },

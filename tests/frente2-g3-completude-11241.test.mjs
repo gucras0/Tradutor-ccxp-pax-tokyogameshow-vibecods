@@ -63,7 +63,7 @@ const saved9 = Array.from({ length: 10 }, (_, i) => i === 6 ? '' : tr(i + 1));
     glossary: [], pagesPerPart: 1 });
   project.targetLanguage = 'português brasileiro';
   project.parts.forEach((p, i) => { p.translation = i === 6 ? '' : tr(i + 1); });
-  const bytes = await exportPdfBook(project, { pdfLib });
+  const bytes = await exportPdfBook(project, { pdfLib, diagnostic: true }) // LIC-144 parcial só diagnóstico;
   console.log('frente2 pdf', { bytes: bytes.length, missing: project.pdfReal.missingParts,
     missingPartNumbers: project.pdfReal.missingPartNumbers, complete: project.pdfReal.complete });
   assert.ok(bytes.length > 0, 'PDF parcial permitido');

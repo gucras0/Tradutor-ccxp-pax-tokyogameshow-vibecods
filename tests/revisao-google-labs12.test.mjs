@@ -25,14 +25,14 @@ const fetchImpl=async(u,o)=>{active++;maxActive=Math.max(maxActive,active);
  const prompt=JSON.parse(o.body).messages[0].content;
  const n=prompt.match(/Hello (\d)/)[1];
  return{ok:true,status:200,json:async()=>({choices:[{message:{content:`<!-- página ${n} -->\nOlá ${n}.`}}]})}};
-const res=await automateTranslation(project,{provider:'groq',apiKey:'x',fetchImpl,concurrency:2,maxFixRounds:0});
+const res=await automateTranslation(project,{targetLanguage:'português brasileiro',provider:'groq',apiKey:'x',fetchImpl,concurrency:2,maxFixRounds:0});
 assert.equal(maxActive,2,'pool de 2');
 assert.deepEqual(res.results.map(r=>r.part),[1,2,3,4]);
 assert.ok(project.parts.every(p=>p.translation.includes('Olá')));
 // concurrency 1 = sequencial
 active=0;maxActive=0;
 const p2=createProject({pages:[1,2].map(i=>`Hello ${i}.`),pdfName:'x.pdf',glossary:[],pagesPerPart:1});
-await automateTranslation(p2,{provider:'groq',apiKey:'x',fetchImpl,concurrency:1,maxFixRounds:0});
+await automateTranslation(p2,{targetLanguage:'português brasileiro',provider:'groq',apiKey:'x',fetchImpl,concurrency:1,maxFixRounds:0});
 assert.equal(maxActive,1);
 // 4 PDF tabular sem cabeçalho não pula geração; com cabeçalho e CSV sim
 const tabelas='Espada,1d6\nEscudo,+1\nArmadura,2\nBotas,1';

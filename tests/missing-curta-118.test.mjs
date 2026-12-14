@@ -41,7 +41,7 @@ assert.equal(d.complete, false);
   assert.ok(pdfLib, 'pdf-lib de teste presente (npm ci)');
   const project = createProject({ pages: [short], glossary: [], pagesPerPart: 1 });
   project.targetLanguage = 'guarani';
-  const bytes = await exportPdfBook(project, { pdfLib });
+  const bytes = await exportPdfBook(project, { pdfLib, diagnostic: true }) // LIC-144 parcial só diagnóstico;
   assert.ok(bytes.length > 0, 'PDF parcial marcado continua saindo');
   assert.deepEqual(project.pdfReal.missingPartNumbers, [1]);
   assert.equal(project.pdfReal.missingParts, 1);

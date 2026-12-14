@@ -39,9 +39,10 @@ assert.equal(exportDecision(semVeredito).code, 'NAO_AVALIADA');
 assert.deepEqual(completeByVerdict(okRecords, { totalParts: 2 }).naoAvaliadas, [2]);
 assert.throws(() => assertProjectExportAllowed(
   { parts: [{}, {}], gateRecords: okRecords }), /não avaliada/i);
-// verifyFix rodou mas nenhum gateRecords: não avaliada, barra
-assert.throws(() => assertProjectExportAllowed(
-  { parts: [{ translation: 'texto' }], verifyFix: { ok: true } }), /não avaliada/i);
+// LIC-144: sem gateRecords, gate avalia as partes na hora (0 chamadas)
+assert.equal(assertProjectExportAllowed(
+  { parts: [{ source: 'Hello world.', translation: 'Maitei mundora.' }],
+    verifyFix: { ok: true }, targetLanguage: 'guarani' }).allowed, true);
 
 // preflight com erro barra; só aviso não barra
 assert.equal(exportDecision(okRecords, { preflight: preErro }).allowed, false);

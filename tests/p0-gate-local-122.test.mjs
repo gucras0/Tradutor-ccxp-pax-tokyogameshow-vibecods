@@ -23,8 +23,13 @@ assert.throws(() => assertProjectExportAllowed({ ...base(), pendingRepair: [1] }
 assert.throws(() => assertProjectExportAllowed({ ...base(), suspectParts: [1] }, entrega), /suspeita/i);
 assert.throws(() => assertProjectExportAllowed({ ...base(), verifyFix: { ok: false } }, entrega), /verifyFix/i);
 assert.equal(assertProjectExportAllowed(base(), entrega).allowed, true);
-// sem enforce, caminho antigo/diagnóstico não muda
-assert.equal(assertProjectExportAllowed({ parts: [{ translation: 'x' }] }), null);
+// LIC-144: conteúdo barra sempre; carimbo só na entrega declarada
+assert.throws(() => assertProjectExportAllowed(
+  { parts: [{ source: 'Hello world.', translation: 'Hello world.' }],
+    targetLanguage: 'guarani' }, { enforceExportGate: false }), /suspeita/i);
+assert.equal(assertProjectExportAllowed(
+  { parts: [{ source: 'Hello world.', translation: 'Maitei mundora.' }],
+    targetLanguage: 'guarani' }).allowed, true);
 
 // pós-PDF: header, preflight, complete, offBox
 const pdfOk = new TextEncoder().encode('%PDF-1.7 resto');

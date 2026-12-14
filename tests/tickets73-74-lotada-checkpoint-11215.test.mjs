@@ -28,7 +28,7 @@ const mk = (total, ready) => {
 {
   const pr = mk(88, 81); let calls = 0; const waits = [];
   const fetchImpl = async () => { calls++; return calls <= 21 ? err(503) : ok(`<!-- página 82 -->\n${dst}`); };
-  await automateTranslation(pr, { provider: 'gemini', apiKey: 'x',
+  await automateTranslation(pr, {targetLanguage:'português brasileiro', provider: 'gemini', apiKey: 'x',
     keyPool: [{ provider: 'gemini', apiKey: 'x' }], fetchImpl, maxFixRounds: 0,
     concurrency: 7, sleepImpl: async () => {},
     onProgress: p => { if (p.phase === 'esperando-limite') waits.push(p); } });
@@ -42,7 +42,7 @@ const mk = (total, ready) => {
 {
   const pr = mk(2, 1); let calls = 0; const waits = [];
   const fetchImpl = async () => { calls++; return calls === 1 ? err(429, '120') : ok(`<!-- página 2 -->\n${dst}`); };
-  await automateTranslation(pr, { provider: 'gemini', apiKey: 'x',
+  await automateTranslation(pr, {targetLanguage:'português brasileiro', provider: 'gemini', apiKey: 'x',
     keyPool: [{ provider: 'gemini', apiKey: 'x' }], fetchImpl, maxFixRounds: 0,
     sleepImpl: async () => {},
     onProgress: p => { if (p.phase === 'esperando-limite') waits.push(p); } });
@@ -55,7 +55,7 @@ const mk = (total, ready) => {
 {
   const pr = mk(88, 81); let calls = 0; const waits = [];
   const fetchImpl = async () => { calls++; return calls <= 7 ? err(429) : ok(`<!-- página 82 -->\n${dst}`); };
-  await automateTranslation(pr, { provider: 'gemini', apiKey: 'x',
+  await automateTranslation(pr, {targetLanguage:'português brasileiro', provider: 'gemini', apiKey: 'x',
     keyPool: [{ provider: 'gemini', apiKey: 'x' }], fetchImpl, maxFixRounds: 0,
     concurrency: 7, sleepImpl: async () => {},
     onProgress: p => { if (p.phase === 'esperando-limite') waits.push(p); } });
@@ -135,7 +135,7 @@ assert.match(basico, /partsForCheckpoint\(savedParts\.get\(currentJobKey\)/,
 {
   const pr = mk(1, 0); const ctl = new AbortController();
   const fetchImpl = async () => { ctl.abort(); return ok(`<!-- página 1 -->\n${dst}`); };
-  await assert.rejects(automateTranslation(pr, { provider: 'gemini', apiKey: 'x',
+  await assert.rejects(automateTranslation(pr, {targetLanguage:'português brasileiro', provider: 'gemini', apiKey: 'x',
     keyPool: [{ provider: 'gemini', apiKey: 'x' }], fetchImpl, maxFixRounds: 0,
     signal: ctl.signal, sleepImpl: async () => {} }), /cancelada|aborted/i);
   assert.equal(pr.parts[0].translation, '', 'resposta tardia virou DONE');

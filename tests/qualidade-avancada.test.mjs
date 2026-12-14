@@ -75,10 +75,10 @@ let calls=[];let fail3=true;
 const chaosFetch=async(u,o)=>{const n=JSON.parse(o.body).messages[0].content.match(/Hello (\d)/)[1];calls.push(n);
  if(+n>=3&&fail3)throw new Error('network timeout caos')
  return{ok:true,status:200,json:async()=>({choices:[{message:{content:`<!-- página ${n} -->\nOlá ${n}.`}}]})}};
-await automateTranslation(proj,{provider:'groq',apiKey:'x',fetchImpl:chaosFetch,concurrency:1,maxFixRounds:0}).catch(()=>{});
+await automateTranslation(proj,{targetLanguage:'português brasileiro',provider:'groq',apiKey:'x',fetchImpl:chaosFetch,concurrency:1,maxFixRounds:0}).catch(()=>{});
 const doneBefore=proj.parts.filter(p=>p.translation).length;
 fail3=false;calls=[]; // "reabriu a aba": retoma do resume (projeto com partes prontas)
-await automateTranslation(proj,{provider:'groq',apiKey:'x',fetchImpl:chaosFetch,concurrency:1,maxFixRounds:0});
+await automateTranslation(proj,{targetLanguage:'português brasileiro',provider:'groq',apiKey:'x',fetchImpl:chaosFetch,concurrency:1,maxFixRounds:0});
 assert.ok(proj.parts.every(p=>p.translation.includes('Olá')),'livro fecha após caos');
 assert.ok(!calls.includes('1')&&!calls.includes('2'),'não repete parte pronta: '+calls);
 console.log('caos ok, prontas antes da retomada:',doneBefore,'chamadas na retomada:',calls.join(','));

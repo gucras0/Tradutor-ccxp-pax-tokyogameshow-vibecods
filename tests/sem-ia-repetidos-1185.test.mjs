@@ -5,7 +5,7 @@ const parts=[mk(1,''),mk(2,'42'),mk(3,'Savage Worlds'),mk(4,'Savage Worlds'),mk(
 assert.deepEqual([...nonAiParts(parts).values()],['branco','numero-pagina','cabecalho-repetido','cabecalho-repetido','cabecalho-repetido']);
 let calls=0;
 const project={parts,pages:parts.map(p=>p.source),glossary:[]};
-const out=await automateTranslation(project,{provider:'gemini',apiKey:'x',fetchImpl:async()=>{calls++;return{ok:true,status:200,headers:{get:()=>'application/json'},json:async()=>({candidates:[{content:{parts:[{text:'<!-- página 6 -->\nOlá mundo corajoso.'}]}}],usageMetadata:{totalTokenCount:10}})}}});
+const out=await automateTranslation(project,{targetLanguage:'português brasileiro',provider:'gemini',apiKey:'x',fetchImpl:async()=>{calls++;return{ok:true,status:200,headers:{get:()=>'application/json'},json:async()=>({candidates:[{content:{parts:[{text:'<!-- página 6 -->\nOlá mundo corajoso.'}]}}],usageMetadata:{totalTokenCount:10}})}}});
 assert.equal(calls,1,'só trecho novo chama IA; idêntico reusa');
 assert.match(parts[6].translation,/página 7/);
 assert.equal(out.metrics.skippedNonAi,5);

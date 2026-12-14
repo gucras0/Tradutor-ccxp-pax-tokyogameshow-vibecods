@@ -46,7 +46,7 @@ const fetchImpl = async url => {
     json: async () => ({ choices: [{ message: { content:
       '<!-- página 1 -->\nO herói abre a porta e entra devagar hoje mesmo.' } }] }) };
 };
-await automateTranslation(pr, { provider: 'gemini', apiKey: 'x', fetchImpl,
+await automateTranslation(pr, {targetLanguage:'português brasileiro', provider: 'gemini', apiKey: 'x', fetchImpl,
   maxFixRounds: 0, concurrency: 9, aimdStart: 8, highDemandWaitMs: 10,
   sleepImpl: async () => {},
   keyPool: [{ provider: 'gemini', apiKey: 'x', model: 'gemini-3.5-flash-lite' },

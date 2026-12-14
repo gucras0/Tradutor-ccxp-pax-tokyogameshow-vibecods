@@ -70,6 +70,7 @@ assert.ok(recovered.includes('SAMPLE') && recovered.includes('<table>'));
 assert.deepEqual([...mobi.subarray(offsets[nRecords - 1])], [0xE9, 0x8E, 0x0D, 0x0A], 'EOF');
 
 for (const format of ['docx', 'epub', 'mobi', 'html', 'txt', 'markdown']) {
+  doc.gateRecords = [{ index: 1, verdict: 'ACEITA', reasons: [] }]; doc.verifyFix = { ok: true }; doc.totalParts = 1; // LIC-144
   const file = exportDocument(doc, format);
   assert.ok(file.data.length > 100 && file.name.startsWith('livro-traduzido.'), format);
 }

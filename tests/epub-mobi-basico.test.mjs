@@ -100,6 +100,8 @@ assert.ok(!bigText.includes('�'),'sem caractere de substituição');
 // exportEbooks: os dois, nome/mime, língua hebraica vira he
 const project = createProject({ pages:['# Capítulo Um\n\nTexto traduzido.'], pdfName:'livro.pdf' });
 project.parts[0].translation = '<!-- página 1 -->\n# Capítulo Um\n\nTexto traduzido.';
+project.verifyFix = { ok: true }; // LIC-144 gate obrigatório
+project.gateRecords = [{ index: 1, verdict: 'ACEITA', reasons: [] }];
 const books = exportEbooks(project, { baseName:'livro-traduzido', language:'hebraico' });
 assert.deepEqual(books.map(b=>b.name), ['livro-traduzido.epub','livro-traduzido.mobi']);
 assert.equal(books[0].type,'application/epub+zip');

@@ -96,6 +96,7 @@ assert.ok(!ticket.body.includes('sk-'));
 // Formatos serializados: EPUB inteiro antes do MOBI, respiro entre.
 const project = createProject({ pages: ['# Capítulo\n\nTexto.'], pdfName: 'livro.pdf' });
 project.parts[0].translation = '<!-- página 1 -->\n# Capítulo\n\nTexto.';
+project.gateRecords = [{ index: 1, verdict: 'ACEITA', reasons: [] }]; project.verifyFix = { ok: true }; // LIC-144
 const order = [];
 const books = await exportEbooksSerialized(project,
   { baseName: 'livro-traduzido', language: 'português brasileiro',

@@ -2,24 +2,24 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.250';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.250';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.250';
-import { exportDocument } from './exportar.js?v=1.1.250';
-import { splitChapters } from './audiolivro.js?v=1.1.250';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.250';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.251';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.251';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.251';
+import { exportDocument } from './exportar.js?v=1.1.251';
+import { splitChapters } from './audiolivro.js?v=1.1.251';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.251';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.250';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.250';
-import { srdSearchLinks } from './srd.js?v=1.1.250';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.250';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.250';
-import { sha256Hex } from './hash.js?v=1.1.250';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.250';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.250';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.250';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.251';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.251';
+import { srdSearchLinks } from './srd.js?v=1.1.251';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.251';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.251';
+import { sha256Hex } from './hash.js?v=1.1.251';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.251';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.251';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.251';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.250';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.251';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3716,7 +3716,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.250');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.251');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4331,7 +4331,7 @@ export function buildBookDocument(project = {}) {
   const target = sizes.filter(s => s.width && s.height)
     .sort((a, b) => b.width * b.height - a.width * a.height)[0];
   const scaleBox = (box, sx, sy) => ({ ...box, x: box.x * sx, y: box.y * sy, width: box.width * sx, height: box.height * sy });
-  return createDocument({
+  const doc = createDocument({
     kind: 'livro', title: project.pdfName || 'Livro traduzido',
     pages: Array.from({ length: total }, (_, index) => {
       const geometry = project.layoutPages?.[index] || {};
@@ -4380,6 +4380,16 @@ export function buildBookDocument(project = {}) {
       };
     })
   });
+  // LIC-144: documento carrega o gate do projeto — exportDocument
+  // sem registro/verifyFix barra, nunca entrega por omissão.
+  doc.gateRecords = project.gateRecords ||
+    (project.parts?.length ? gateParts(project.parts,
+      { targetLanguage: project.targetLanguage || '' }) : null);
+  doc.verifyFix = project.verifyFix ?? null;
+  doc.suspectParts = project.suspectParts || [];
+  doc.pendingRepair = project.pendingRepair || [];
+  doc.totalParts = project.parts?.length || 0;
+  return doc;
 }
 
 // 1.1.110: sem marca d'água/crédito no PDF do livro da pessoa.
@@ -4578,7 +4588,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.250');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.251');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4773,7 +4783,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.250');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.251');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4971,8 +4981,11 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
   const files = [];
   for (const format of formats) {
     if (format === 'pdf') files.push({ name: 'livro-traduzido.pdf', data: await exportPdfBook(project, { ...options, document: doc }), mime: 'application/pdf' });
-    else if (format === 'markdown') files.push({ name: 'livro-inteiro-markdown.zip', data: exportMarkdownZip(project).zipBytes, mime: 'application/zip' });
-    else files.push(exportDocument(doc, format, { language: project.targetLanguage || 'pt-BR', ...options }));
+    else if (format === 'markdown') files.push({ name: 'livro-inteiro-markdown.zip', data: exportMarkdownZip(project, { diagnostic: !!options.diagnostic }).zipBytes, mime: 'application/zip' });
+    else files.push(exportDocument(doc, format, { language: project.targetLanguage || 'pt-BR', ...options,
+      gateRecords: project.gateRecords, verifyFix: project.verifyFix,
+      suspectParts: project.suspectParts, pendingRepair: project.pendingRepair,
+      totalParts: project.parts?.length || 0 }));
   }
   return files;
 }
@@ -4985,8 +4998,8 @@ const LANGUAGE_CODES = { 'português brasileiro': 'pt-BR', guarani: 'gn', 'ingl�
 // Memória TMX da rodada (eficiência fase 1): par página original x
 // traduzida p/ reaproveitar em outra ferramenta/livro sem regastar.
 // Língua-fonte desconhecida sai 'und' honesto, não chute.
-export function exportTmxBook(project = {}, { baseName = 'livro-traduzido', targetLanguage = '' } = {}) {
-  assertProjectExportAllowed(project);
+export function exportTmxBook(project = {}, { baseName = 'livro-traduzido', targetLanguage = '', diagnostic = false } = {}) {
+  assertProjectExportAllowed(project, { diagnostic });
   const strip = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
   const translated = translatedPages(project);
   const segments = (project.pages || []).map((src, i) => ({
@@ -5054,7 +5067,7 @@ export function exportEbooks(project = {}, { baseName = 'livro-traduzido', langu
 // clique de baixar — EPUB e MOBI (mantido: aparelho do Gustavo)
 // nunca nascem juntos nem antes da hora.
 export function exportEbookFormat(project = {}, format,
-  { baseName = 'livro-traduzido', language = '', enforceExportGate = false } = {}) {
+  { baseName = 'livro-traduzido', language = '', enforceExportGate } = {}) { // LIC-144: conteúdo barra sempre; true exige carimbo
   // Nemotron 1/6: ebook de entrega passa pela mesma trava do PDF.
   assertProjectExportAllowed(project, { enforceExportGate });
   if (!['epub', 'mobi'].includes(format)) throw new Error('formato de ebook desconhecido: ' + format);
@@ -5069,7 +5082,7 @@ export function exportEbookFormat(project = {}, format,
 // (IndexedDB/OPFS) é rodada própria, não fingido aqui.
 export async function exportEbooksSerialized(project = {},
   { baseName = 'livro-traduzido', language = '', onFormat = () => {},
-    enforceExportGate = false,
+    enforceExportGate, // LIC-144: conteúdo barra sempre; true exige carimbo
     yieldFn = () => new Promise(r => setTimeout(r, 0)) } = {}) {
   assertProjectExportAllowed(project, { enforceExportGate });
   const doc = buildBookDocument(project);
@@ -5214,8 +5227,8 @@ export function splitMarkdownChapters(projectOrText) {
   }));
 }
 
-export function exportMarkdownZip(project = {}) {
-  assertProjectExportAllowed(project);
+export function exportMarkdownZip(project = {}, { diagnostic = false } = {}) {
+  assertProjectExportAllowed(project, { diagnostic });
   const chapters = splitMarkdownChapters(project);
   const files = [
     { name: 'livro-inteiro.md', data: exportMarkdown(project) },
