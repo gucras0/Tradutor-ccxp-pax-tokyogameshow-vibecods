@@ -70,12 +70,13 @@ export async function opfsStatus(nav=globalThis.navigator){
 }
 export const NLLB_CODES={'português brasileiro':'por_Latn','português':'por_Latn',inglês:'eng_Latn',espanhol:'spa_Latn',guarani:'grn_Latn',japonês:'jpn_Jpan',chinês:'zho_Hans',coreano:'kor_Hang',árabe:'arb_Arab',russo:'rus_Cyrl',ucraniano:'ukr_Cyrl',alemão:'deu_Latn',francês:'fra_Latn',italiano:'ita_Latn',hebraico:'heb_Hebr',iorubá:'yor_Latn',suaíli:'swh_Latn',amárico:'amh_Ethi',haúça:'hau_Latn',zulu:'zul_Latn',tupi:'tup_Latn'};
 export const nllbCode=name=>NLLB_CODES[String(name||'').toLowerCase()]||(/^[a-z]{3}_[A-Z][a-z]{3}$/.test(name||'')?name:null);
+export const NLLB_MODEL='Xenova/nllb-200-distilled-600M';
 export async function loadNllb({onProgress,nav=globalThis.navigator}={}){
  const gpu=await detectWebGpu(nav); const opfs=await opfsStatus(nav);
  onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; ${gpu.available?'WebGPU':'WASM — pode demorar'}${opfs.available?', OPFS disponível':''})…`);
  const {pipeline,env}=await import(/* @vite-ignore */CDN.transformers);
  if(env) env.useBrowserCache=true; // pesos no cache/OPFS do navegador
- const pipe=await pipeline('translation','Xenova/nllb-200-distilled-600M',
+ const pipe=await pipeline('translation',NLLB_MODEL,
   {dtype:gpu.available?'q4':'q8',...(gpu.available?{device:'webgpu'}:{})});
  return async (text,{src='eng_Latn',tgt='por_Latn'}={})=>{
   const out=await pipe(text,{src_lang:src,tgt_lang:tgt});

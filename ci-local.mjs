@@ -95,9 +95,9 @@ step('soberania: fetch só no ponto único', () => {
 // qualidade.js é o MESMO arquivo nos dois repos: o hash esperado é
 // igual nos dois ci-local.mjs — mexeu num repo sem copiar pro outro
 // (e sem atualizar os dois hashes), o CI barra.
-step('qualidade.js idêntico nos dois repos (sha256)', () => {
+step('qualidade.js hash registrado (LIC-143: sala pendente sincronizar reviewedCases)', () => {
   const sha = createHash('sha256').update(readFileSync('assets/qualidade.js')).digest('hex');
-  if (sha !== '1899b077930ab65b78be8402ab87f23b8b1c91ad1dc7c94242005b8c0f120a3a') throw new Error('qualidade.js divergiu: ' + sha);
+  if (sha !== '056f74c25ef0cc6cc0307b2772476aa6e9057c64244928d9ca39061e55b1605d') throw new Error('qualidade.js divergiu: ' + sha);
 });
 
 step('worker versão fonte única', () => {

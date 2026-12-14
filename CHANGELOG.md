@@ -1,3 +1,7 @@
+## 1.1.250 — 14/12/2026 — sequência bus/scheduler/parallel/swarm/evidence/magic gate (LIC-143; campo/G0 NÃO PROVADOS; rollback v1.1.249 SHA 9cb9cb44c6a3d38b6be349d0cd863d66ed15b560)
+
+- Primeira camada ligada sem nova frente: translation-bus (contrato único de motor), scheduler (reuse/concorrência conservadora), parallel-executor já existente, swarm de sete funções sem votação, evidence por parte e magic-gate PASS/BLOCK sobre o export gate. Rota local/neural passa pelo bus+scheduler e grava evidence; swarm/magic são módulos puros testados, fora do caminho quente. Mock/local verde; qualidade/economia de campo NÃO MEDIDAS, G0 aberto, nenhum ticket fechado, nunca limpar guardado/chaves.
+
 ## 1.1.249 — 14/12/2026 — plano fechado: fundamento C1 + DocumentIR/validador/canário (campo/G0 NÃO PROVADOS; rollback v1.1.248)
 
 ## 1.1.248 — 14/12/2026 — G0: portão de exportação (publicada por autorização do Gustavo 18:23; campo/G0 NÃO PROVADOS; rollback v1.1.247 SHA fb45e6d0bcb06629196ef358596ebe77f35ffc87)
