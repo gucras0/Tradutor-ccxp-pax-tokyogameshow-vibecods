@@ -314,14 +314,19 @@ export function progressoTicketGuardado({guardadas={},info={},sessaoParts=0,sess
   // Invariante (Perplexity, conferida no código): total =
   // guardadas + em voo + pendentes + pendentes explícitas
   // (reparo/suspeita guardados). Soma fora = aviso no ticket.
-  const explicitas = Math.max(0, Math.min(total - (guardadas.parts||0) - voo,
+  // Ticket #109: total vindo 0 com parte da sessão/guardada presente
+  // gerava pts=0/0 e maxPts=1/0. Denominador nunca menor que o
+  // numerador já contado nesta sessão/guardado.
+  const totalEfetivo = Math.max(total||0, sessaoParts||0,
+    guardadas.parts||0, info.parts||0);
+  const explicitas = Math.max(0, Math.min(totalEfetivo - (guardadas.parts||0) - voo,
     (reparoGuardado||0) + (suspeitasGuardadas||0)));
-  const pendentes = Math.max(0, total - (guardadas.parts||0) - voo - explicitas);
+  const pendentes = Math.max(0, totalEfetivo - (guardadas.parts||0) - voo - explicitas);
   const soma = (guardadas.parts||0) + voo + pendentes + explicitas;
   return {paginas:totalPages||0,paginasGuardadas:guardadas.pages||0,partesGuardadas:guardadas.parts||0,
     partesPendentes:pendentes,pendentesExplicitas:explicitas,
-    invarianteSoma:soma,invarianteOk:total>0&&soma===total&&(guardadas.parts||0)+voo<=total?1:0,
-    partesProntas:info.parts||0,partesTotal:total,partesSessao:sessaoParts,paginasSessao:sessaoPages,
+    invarianteSoma:soma,invarianteOk:totalEfetivo>0&&soma===totalEfetivo&&(guardadas.parts||0)+voo<=totalEfetivo?1:0,
+    partesProntas:Math.max(info.parts||0,sessaoParts||0),partesTotal:totalEfetivo,partesSessao:sessaoParts,paginasSessao:sessaoPages,
     partesMax:Math.max(info.parts||0,sessaoParts||0,guardadas.parts||0,antes.parts||0),
     guardadoAntesPartes:antes.parts||0,guardadoAntesPaginas:antes.pages||0,
     apagadoPartes:apagado.parts||0,apagadoPaginas:apagado.pages||0,partesVoo:voo,

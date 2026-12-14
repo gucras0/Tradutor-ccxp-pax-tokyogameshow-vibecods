@@ -1,3 +1,7 @@
+## 1.1.254 — 14/12/2026 — ticket #109: DIAG não apaga 1/1 (LIC-160/161; rollback v1.1.253 SHA 1c03ac113ed92d0d45bfd594b2b4fa2a17d36b0c)
+
+- Ticket #109: Retomar 1/1 complete=1, mas DIAG saiu pts=0/0 maxPts=1/0. Causa: sensores com partesTotal=0/partesProntas=0 e partesSessao=1 apagavam a prova do log. Correção: denominador nunca menor que o numerador contado (sessão/guardado/prontas), nos sensores e no buildTicket. Sem PDF gerado, code=NO_PROOF continua honesto. Teste vermelho→verde tests/ticket109-diag-pts.test.mjs, vizinhos verdes. ZIP de campo v1.1.253 conferido: PDF guarani 7.933 bytes com ẽ e NotoSans embutida, EPUB lang=gn; anotação de reparo vazada no texto final registrada LIC-160, qualidade sem revisão de falante, MOBI no aparelho e economia NÃO MEDIDOS. Nenhum ticket fechado sem campo da versão nova, nunca limpar guardado/chaves.
+
 ## 1.1.253 — 14/12/2026 — makeBook/multilíngue sob gate único (LIC-145/147/148; campo/G0 NÃO PROVADOS; rollback v1.1.251 SHA 5d9e3c329c4c8d64ff12d4819f3d9adf6569cc4b)
 
 - LIC-148: makeBook força entrega (diagnóstico/enforce false não vazam), devolve evidência VERIFIED; multilíngue só monta ZIP/PDF único com evidência por língua, clarear confere cabeçalho/páginas; flag diagnosticExport guardada não desliga gate. LIC-145 renderer/verifyFix e LIC-147 golden/diagnóstico entram publicados. G0 aberto aguardando palavra e sentido negativo; economia NÃO MEDIDA.
