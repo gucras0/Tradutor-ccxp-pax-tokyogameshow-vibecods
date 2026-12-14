@@ -138,7 +138,7 @@ export async function cachedFont(url){
    const r=await fetch(url);if(!r.ok)throw new Error('fonte');
    return checked(new Uint8Array(await r.arrayBuffer()));}
  })();
- fontCache.set(url,job);return job;
+ fontCache.set(url,job);job.catch(()=>{if(fontCache.get(url)===job)fontCache.delete(url);});return job; // 1.1.246 G0: falha de fonte não fica cacheada na sessão
 }
 export async function loadHebrewFonts() {
   const [regular, bold] = await Promise.all([CDN.hebrewFont, CDN.hebrewFontBold].map(cachedFont));
@@ -199,4 +199,7 @@ export async function loadUnicodeFonts(text = '') {
   const [regular, bold] = await Promise.all([CDN[r], CDN[b]].map(cachedFont));
   return { regular, bold };
 }
-export const needsUnicodeFont = (text = '') => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2026]/.test(String(text || ''));
+// 1.1.246 G0: \n/\t NÃO pedem fonte Unicode (a regex antiga pedia
+// p/ qualquer texto com quebra de linha; se o CDN falhasse, até
+// português virava refém da fonte). Tipográficos do safeText idem.
+export const needsUnicodeFont = (text = '') => /[^\s\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u25CF\u25CB\u25C6\u25A0\u25A1\u25B2\u25BC\u2192]/.test(String(text || ''));

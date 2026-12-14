@@ -1720,13 +1720,19 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   // Unicode: Noto Sans lazy (options.unicodeFonts) p/ o que sai do
   // WinAnsi — guarani/tupi/grego/cirílico não viram '?' no PDF.
   let unicode = null, unicodeBold = null;
+  // 1.1.246 G0: fallback de fonte OBSERVÁVEL (fb= no log), nunca
+  // silencioso: motivo enum, sem texto/chave.
+  const fontReport = { solicitado: !!options.unicodeFonts,
+    fontkit: !!(options.fontkit?.default || options.fontkit),
+    embutido: false, motivo: options.unicodeFonts ? 'pendente' : 'nao_solicitado' };
   if (options.unicodeFonts && (options.fontkit?.default || options.fontkit)) {
     try {
       pdf.registerFontkit(options.fontkit.default || options.fontkit);
       unicode = await pdf.embedFont(options.unicodeFonts.regular, { subset: true });
       unicodeBold = await pdf.embedFont(options.unicodeFonts.bold || options.unicodeFonts.regular, { subset: true });
-    } catch { unicode = unicodeBold = null; }
-  }
+      fontReport.embutido = !!unicode; fontReport.motivo = unicode ? 'ok' : 'embed_falhou';
+    } catch { unicode = unicodeBold = null; fontReport.motivo = 'embed_falhou'; }
+  } else if (options.unicodeFonts) fontReport.motivo = 'sem_fontkit';
   // Hebraico: fonte padrão não tem glifo; Noto Sans Hebrew lazy (options).
   let hebrew = null, hebrewBold = null;
   if (options.hebrewFonts && (options.fontkit?.default || options.fontkit)) {
@@ -2339,7 +2345,7 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     trimBox: plan[0]?.geo ? plan[0].geo.trimBox.map(v => Math.round(v)) : null,
     pageMap: plan.map(e => ({ sourcePage: e.kind === 'blank' ? null : e.index + 1,
       physicalPage: e.physicalIndex + 1, outputPage: e.outputIndex + 1, kind: e.kind })),
-    preflight,
+    preflight, fontReport,
     print: { ...print, continuations, blankPages, totalPages: plan.length, sourcePages: doc.pages.length } };
 }
 // Caractere fora do WinAnsi (e fora das trocas tipográficas do
@@ -2353,14 +2359,14 @@ export function normalizeRgb(c, rgbFn) {
 export function needsUnicodeRun(text = '') {
   // ●○◆■□▲▼ têm equivalente tipográfico WinAnsi (safeText): não
   // dependem da fonte Unicode baixar p/ não virar '?' (campo 2D20).
-  return /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u25CF\u25CB\u25C6\u25A0\u25A1\u25B2\u25BC\u2192\u00D7]/.test(String(text || ''));
+  return /[^\s\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u25CF\u25CB\u25C6\u25A0\u25A1\u25B2\u25BC\u2192\u00D7]/.test(String(text || ''));
 }
 // Tofu: caractere que a fonte padrão não desenha viraria '?' no papel.
 // Lista os distintos p/ o preflight avisar (a fonte Unicode Noto cobre
 // guarani/tupi/sumério; sem ela carregada, é aqui que aparece).
 export function tofuChars(text = '') {
   return [...new Set([...String(text).normalize('NFC')]
-    .filter(ch => /[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u25CF\u25CB\u25C6\u25A0\u25A1\u25B2\u25BC\u2192]/.test(ch)))];
+    .filter(ch => /[^\s\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u25CF\u25CB\u25C6\u25A0\u25A1\u25B2\u25BC\u2192]/.test(ch)))];
 }
 // Helvetica padrão é WinAnsi: troca o que ela não desenha em vez de quebrar.
 export function safeText(text = '') {

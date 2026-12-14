@@ -2,20 +2,20 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.245';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.245';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.245';
-import { exportDocument } from './exportar.js?v=1.1.245';
-import { splitChapters } from './audiolivro.js?v=1.1.245';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.245';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.246';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.246';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.246';
+import { exportDocument } from './exportar.js?v=1.1.246';
+import { splitChapters } from './audiolivro.js?v=1.1.246';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.246';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.245';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.245';
-import { srdSearchLinks } from './srd.js?v=1.1.245';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.245';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.245';
-import { sha256Hex } from './hash.js?v=1.1.245';
-import { mergeSuspectParts } from './ocr-rota.js?v=1.1.245';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.246';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.246';
+import { srdSearchLinks } from './srd.js?v=1.1.246';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.246';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.246';
+import { sha256Hex } from './hash.js?v=1.1.246';
+import { mergeSuspectParts } from './ocr-rota.js?v=1.1.246';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3652,7 +3652,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.245');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.246');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4388,12 +4388,27 @@ export async function exportPdfBook(project = {}, options = {}) {
   const hydratedNow = Math.max(0, afterReal - beforeReal);
   const missingParts = Math.max(0, (project.parts || []).length - afterReal);
   const pdfLib = options?.pdfLib || await loadPdfLib();
-  const fontkit = options?.fontkit || await loadFontkit().catch(() => null);
-  const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
-    ? await loadHebrewFonts().catch(() => null) : null;
+  // 1.1.246 G0 novo: fonte/fontkit com 1 retry e motivo observável
+  // (fb=). Antes: catch=>null silencioso -> Helvetica -> safeText
+  // '?' no guarani, PDF "pronto" corrompido. Agora: ou embute, ou
+  // erro honesto nomeando a porta (sem texto/chave no log).
+  const tenta2 = async fn => { try { return await fn(); }
+    catch { try { return await fn(); } catch { return null; } } };
   const allText = exportMarkdown(project) + '\n' + (options.diplomatic ? (project.pages || []).join('\n') : '');
-  const unicodeFonts = options.unicodeFonts || (needsUnicodeFont(allText)
-    ? await loadUnicodeFonts(allText).catch(() => null) : null);
+  const precisaUnicode = needsUnicodeFont(allText);
+  const fontkit = options?.fontkit !== undefined ? options.fontkit : await tenta2(loadFontkit);
+  const hebrewFonts = /hebra|עברית|hebrew|^he\b/i.test(project.targetLanguage || '')
+    ? await tenta2(loadHebrewFonts) : null;
+  const unicodeFonts = options.unicodeFonts !== undefined ? options.unicodeFonts : (precisaUnicode
+    ? await tenta2(() => loadUnicodeFonts(allText)) : null);
+  const fbMotivo = !precisaUnicode ? 'nao_solicitado'
+    : !unicodeFonts ? 'falha_unicode' : !fontkit ? 'falha_fontkit' : 'ok';
+  project.pdfFont = { solicitado: precisaUnicode ? 1 : 0,
+    foraWinAnsi: [...allText].filter(c => needsUnicodeFont(c)).length,
+    primeiroFora: [...allText].find(c => needsUnicodeFont(c))?.codePointAt(0) || 0,
+    unicode: unicodeFonts ? 1 : 0, fontkit: fontkit ? 1 : 0, motivo: fbMotivo };
+  if (precisaUnicode && fbMotivo !== 'ok' && !options.allowMissingUnicodeFont)
+    throw new Error(`Fonte Unicode não carregou (${fbMotivo}): o PDF sairia com '?' no lugar dos caracteres fora do WinAnsi (ex.: guarani). Nada foi entregue corrompido — confira a internet e baixe de novo; a tradução guardada não se perde.`);
   // Documento passado pronto antes da hidratação estaria vazio:
   // se o guardado preencheu parte agora, remonta do projeto.
   const built = options?.pages ? options
@@ -4445,7 +4460,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.245');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.246');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4633,10 +4648,14 @@ export async function exportPdfBook(project = {}, options = {}) {
   // pdfLib injetado (teste) ou falha do worker = thread principal,
   // resultado idêntico. Sem Worker (Node) idem.
   let renderPool = null;
-  if (options.useWorker !== false && !options.pdfLib
+  // 1.1.246 G0: com fonte Unicode/hebraica, render na thread
+  // principal — o worker recarregava o fontkit por blob import e
+  // a falha dele caía em silêncio p/ Helvetica ('?'), mesmo com
+  // fonte+fontkit já carregados aqui. Sem fonte especial, worker.
+  if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.245');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.246');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4769,6 +4788,11 @@ export async function exportPdfBook(project = {}, options = {}) {
     if (preflight?.summary) preflight.summary.warnings = (preflight.summary.warnings || 0) + 1;
     preflight?.report?.push(`Preflight ⚠ [completude-g3] ${msg}`);
   }
+  // 1.1.246 G0: embed que falhou no render também não entrega '?'
+  // silencioso — erro honesto, tradução guardada intacta.
+  if (precisaUnicode && rendered.fontReport && !rendered.fontReport.embutido
+      && !options.allowMissingUnicodeFont)
+    throw new Error(`Fonte Unicode não embutiu no PDF (${rendered.fontReport.motivo}): o arquivo sairia com '?' nos caracteres fora do WinAnsi. Nada foi entregue corrompido — baixe de novo; a tradução guardada não se perde.`);
   project.pdfPath = pdfPath;
   // Prova do documento montado (patch externo revisado): primeira
   // página com texto e licença na primeira/última página DESTE PDF,
@@ -4788,6 +4812,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     pageChars: Array.isArray(rendered.pageChars) ? rendered.pageChars : [],
     cropBox: rendered.cropBox || null, trimBox: rendered.trimBox || null,
     cachedLoaded, hydratedNow, missingParts,
+    fb: project.pdfFont || null, fontReport: rendered.fontReport || null,
     // G3: PDF parcial sai marcado — números faltando + complete
     // falso; nunca disfarçado de livro completo.
     missingPartNumbers: (project.parts || []).map((part, i) => i + 1)
