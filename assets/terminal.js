@@ -132,6 +132,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'stop-outcome': return `${t} ■ parar: ${cleanName(d.what) || 'solicitado'}${d.seconds != null ? ' em ' + Math.round(d.seconds) + 's' : ''} — ${en ? 'finished work stays saved' : 'pronto guardado, nada rodando parado'}`;
     case 'diag': return `${t} ${sanitizeLogText(String(d.what || '')).slice(0, 400)}`;
     case 'longtask': return `${t} ▸ ${en ? 'long tasks >50ms' : 'tarefas longas >50ms'}: ${d.pages ?? 0} · totalMs=${Math.round(d.ms || 0)} · maxMs=${Math.round(d.maxMs || 0)}${d.phase ? ' · etapa=' + cleanName(d.phase) : ''}`;
+    case 'pdf-build-error': return `${t} pdf-build-error fb=${cleanName(d.fbMotivo)||'nao_declarado'} fbUnicode=${d.fbUnicode ?? '?'} fbFontkit=${d.fbFontkit ?? '?'}`; // 1.1.247
     case 'info': return `${t} ▸ ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'folgado': return `${t} ${en ? 'AI setup' : 'montar com IA'}: ${String(d.what || '').slice(0, 80)}`;
     default: return `${t} ${kind}`;

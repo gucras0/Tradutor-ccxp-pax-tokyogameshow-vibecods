@@ -120,8 +120,12 @@ export const loadFontkit = () => load('fontkit', mod => mod.default || mod, asyn
 });
 // Fonte hebraica (Noto Sans Hebrew, OFL) só ao exportar PDF p/ hebraico.
 const fontCache=new Map();
-const FONT_INTEGRITY = Object.fromEntries(Object.entries(CDN)
-  .filter(([k]) => CDN_INTEGRITY[k] && /Font$/.test(k)).map(([k, url]) => [url, CDN_INTEGRITY[k]]));
+// 1.1.247 G0: *FontBold termina em Bold, não Font — o filtro
+// /Font$/ deixava as 8 Bold fora do mapa e o SRI fail-closed
+// rejeitava o par regular+bold sempre (causa do '?' da 245 e do
+// erro honesto da 246). Exportado p/ teste da classe inteira.
+export const FONT_INTEGRITY = Object.fromEntries(Object.entries(CDN)
+  .filter(([k]) => CDN_INTEGRITY[k] && /Font(Bold)?$/.test(k)).map(([k, url]) => [url, CDN_INTEGRITY[k]]));
 export async function cachedFont(url){
  if(fontCache.has(url))return fontCache.get(url);
  const job=(async()=>{

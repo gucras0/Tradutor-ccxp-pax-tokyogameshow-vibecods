@@ -1,3 +1,9 @@
+## 1.1.247 — 13/12/2026 — G0: Bold fora do mapa SRI (publicada por decisão do Gustavo 23:25; campo/G0 NÃO PROVADOS; rollback v1.1.246 SHA 8da94705cd517e89e2139e6d3babd35d9d543cc7)
+
+- Campo 23:10 v1.1.246: guarani correto em RAM, QA ok, baixar PDF = erro honesto `falha_unicode`, nada corrompido. Olhar de novo achou a porta no código: `assets/cdn.js` montava o mapa de integridade filtrando chaves `/Font$/`; as 8 `*FontBold` terminam em `Bold` e ficavam fora; SRI fail-closed rejeitava o Bold sempre e `Promise.all([regular,bold])` matava o par. Mesma causa do `?` silencioso da v1.1.245 e do erro honesto da v1.1.246. Não era rede/CORS.
+- Correção: filtro `/Font(Bold)?$/`, mapa exportado, teste `fonte-bold-sri-11247` enumerando as 19 chaves de fonte (11 no mapa velho simulado, 19 no novo), `fb=` também na linha `pdf-build-error`. Sem degradar para regular em silêncio.
+- G0 só fecha com campo frio v1.1.247 + PDF guarani baixado/aberto sem `?` + log `fb=ok` + OK do Gustavo. Nenhum ticket fechado, Sala 1 intacta, nunca limpar dados/guardado/chaves.
+
 ## 1.1.246 — 13/12/2026 — G0 novo: fonte Unicode sem fallback silencioso (publicada por decisão do Gustavo 22:46; campo/G0 NÃO PROVADOS; rollback v1.1.245 SHA 3be639e3af2036003989dac65d959dc67773ff43)
 
 - Campo 20:38–21:07: PDF guarani 1 página abria com `?` no lugar do ẽ (pdffonts só Helvetica WinAnsi). Causa do elo no aparelho segue NÃO DETERMINADA entre as portas; o defeito de código era o silêncio: `catch=>null` -> Helvetica -> `safeText '?'`, PDF "pronto" corrompido.
