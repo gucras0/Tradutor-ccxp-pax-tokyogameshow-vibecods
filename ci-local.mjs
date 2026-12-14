@@ -116,8 +116,8 @@ step('sem rastreador de analytics', () => {
     for (const d of trackers) if (new RegExp(d).test(text)) throw new Error(`${f} com rastreador ${d}`);
   }
 });
-step('workflow presente (sobe pela interface do GitHub)', () => {
-  if (!existsSync('.github/workflows/ci.yml')) { console.log('  aviso: .github/workflows/ci.yml ausente localmente'); return; }
+step('workflow presente e executando ci-local (C1-005/006/007)', () => {
+  if (!existsSync('.github/workflows/ci.yml')) throw new Error('.github/workflows/ci.yml ausente: erro estrutural é falha, não aviso');
   const wf = readFileSync('.github/workflows/ci.yml', 'utf8');
   for (const need of ["node-version: '22'", 'cache: npm',
     'npm ci --ignore-scripts --no-audit --no-fund', 'node ci-local.mjs'])

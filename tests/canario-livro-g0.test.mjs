@@ -31,6 +31,10 @@ assert.equal(new TextDecoder().decode(bytes.slice(0, 5)), '%PDF-');
 assert.equal(project.pdfReal.complete, true, 'pdfReal completo');
 assert.equal(project.pdfReal.offBoxChars, 0, 'nada fora da caixa');
 assert.equal(project.preflight.ok, true, 'preflight ok');
+// Camada 3: IR conferido antes do layout, manifest registrado.
+assert.equal(project.documentIR?.chapters?.length, 1, 'DocumentIR 1 capítulo');
+assert.equal(project.documentManifest?.chapters, 1, 'manifest 1 capítulo');
+assert.match(project.documentManifest?.documentHash || '', /^[0-9a-f]{8}$/, 'manifest hash');
 
 // Reabre o artefato entregue, como um leitor faria.
 const doc = await pdfLib.PDFDocument.load(bytes);
