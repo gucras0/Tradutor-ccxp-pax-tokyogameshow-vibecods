@@ -167,7 +167,7 @@ assert.match(read('assets/api.js'), /if \(textColors\.length === items\.length\)
   assert.match(api, /options\?\.document \|\| options\?\.doc \|\| buildBookDocument\(project\)/);
   // Sem PDF (CDN), os demais formatos seguem saindo do mesmo documento.
   const files = await exportBookFormats(
-    { pages: ['um'], parts: [{ start: 1, end: 1, translation: '<!-- página 1 -->\nUm.' }] },
+    { pages: ['um'], verifyFix: { ok: true }, parts: [{ start: 1, end: 1, translation: '<!-- página 1 -->\nUm.' }] },
     ['txt']);
   assert.equal(files.length, 1);
   assert.match(new TextDecoder().decode(files[0].data), /Um/);

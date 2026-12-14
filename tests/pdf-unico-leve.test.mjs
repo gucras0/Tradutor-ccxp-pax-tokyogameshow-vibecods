@@ -14,7 +14,7 @@ if(pdfLib){
   return d.save();};
  const done=[];
  for(const [code,ptName] of [['pt-BR','português'],['gn','guarani'],['en','inglês']])
-  done.push({item:{lang:{code,ptName}},result:{pdfBytes:await mk(ptName)}});
+  done.push({item:{lang:{code,ptName}},result:{pdfBytes:await mk(ptName),delivery:{status:'VERIFIED'}}});
  const single=await buildSinglePdf(pdfLib,{bookName:'livro.pdf',done,report:'# relatorio\nlinha'});
  const back=await pdfLib.PDFDocument.load(single.bytes);
  assert.equal(back.getPageCount(),3*3+1,'divisória+2 páginas por língua + relatório');

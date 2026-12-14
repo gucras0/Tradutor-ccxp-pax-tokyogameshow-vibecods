@@ -26,7 +26,7 @@ for (const c of ['pdf-lib', '/tmp/pdf-lib.esm.min.js',
   process.env.HOME + '/workspace/ts-spaces/botao-de-traduzir-livro/node_modules/pdf-lib/dist/pdf-lib.esm.min.js'])
   try { pdfLib = await import(c); break; } catch {}
 if (pdfLib?.PDFDocument) {
-  const mk = () => ({ pdfName: 'sintetico.pdf', targetLanguage: 'português brasileiro',
+  const mk = () => ({ pdfName: 'sintetico.pdf', verifyFix: { ok: true }, targetLanguage: 'português brasileiro',
     pages: ['Texto traduzido completo para conferir renderização por pixel.'],
     parts: [{ start: 1, end: 1, source: 'Original text.',
       translation: '<!-- página 1 -->\nTexto traduzido completo para conferir renderização por pixel.' }] });

@@ -94,7 +94,7 @@ const items = ['gn', 'qu', 'xyz'].map(code => ({
 const progress = [];
 const queue = await runMultiQueue(items, async item => {
   if (item.lang.code === 'qu') throw new Error('429 limite da IA');
-  return { pdfBytes: new Uint8Array([37, 80, 68, 70]), actual };
+  return { pdfBytes: new Uint8Array([37, 80, 68, 70, 45]), actual, delivery: { status: 'VERIFIED' } };
 }, { onProgress: e => progress.push(e.phase) });
 assert.deepEqual(queue.done.map(d => d.item.lang.code), ['gn', 'xyz']);
 assert.equal(queue.failed.length, 1);
@@ -108,12 +108,12 @@ let calls = 0;
 const stopped = await runMultiQueue(items, async item => {
   calls++;
   if (item.lang.code === 'qu') ctrl.abort();
-  return { pdfBytes: new Uint8Array([37, 80, 68, 70]), actual };
+  return { pdfBytes: new Uint8Array([37, 80, 68, 70, 45]), actual, delivery: { status: 'VERIFIED' } };
 }, { signal: ctrl.signal });
 assert.equal(stopped.stopped, true);
 assert.ok(stopped.done.length >= 1);
 assert.ok(stopped.failed.some(f => f.reason === 'parado pela pessoa'));
-const resumed = await runMultiQueue(items, async () => ({ pdfBytes: new Uint8Array([37, 80, 68, 70]), actual }),
+const resumed = await runMultiQueue(items, async () => ({ pdfBytes: new Uint8Array([37, 80, 68, 70, 45]), actual, delivery: { status: 'VERIFIED' } }),
   { doneIds: new Set(['id-gn', 'id-qu']) });
 assert.deepEqual(resumed.skipped.map(i => i.lang.code), ['gn', 'qu']);
 assert.deepEqual(resumed.done.map(d => d.item.lang.code), ['xyz']);

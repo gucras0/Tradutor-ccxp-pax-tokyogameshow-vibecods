@@ -38,7 +38,7 @@ assert.equal(languageCode('ucraniano'), 'ukr');
 assert.equal(languageCode('língua inventada xyz'), 'und');
 assert.equal(pivotPlan('yor', 'Navajo (nav)').costMultiplier, 1);
 const tmx = new TextDecoder().decode(exportTmxBook(
-  { pages: ['ola'], parts: [{ translation: '<!-- página 1 -->\nпривіт', origin: 'mt' }], targetLanguage: 'ucraniano' }).data);
+  { pages: ['ola'], verifyFix: { ok: true }, parts: [{ translation: '<!-- página 1 -->\nпривіт', origin: 'mt' }], targetLanguage: 'ucraniano' }).data);
 assert.match(tmx, /xml:lang="ukr"/); assert.ok(!tmx.includes('xml:lang="pt-BR"'));
 
 // Q-006 fullAudit sworn + verifyFixLoop trata juramentado como sério

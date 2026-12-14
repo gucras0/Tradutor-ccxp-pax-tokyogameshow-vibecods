@@ -204,7 +204,9 @@ export function assertExportAllowed(records = [], options = {}) {
 // enforceExportGate:false/ausente NÃO desliga; só diagnóstico
 // marcado (diagnostic/layoutOnly) passa, nunca como pronto.
 export function assertProjectExportAllowed(project = {}, options = {}) {
-  if (options.diagnostic || options.layoutOnly || project.diagnosticExport)
+  // LIC-148: diagnóstico só por opção explícita desta chamada;
+  // flag guardada no projeto não desliga o gate de entrega.
+  if (options.diagnostic || options.layoutOnly)
     return { allowed: true, diagnostic: true, code: 'DIAGNOSTIC',
       reason: 'exportação diagnóstica separada, não é entrega pronta' };
   let records = options.gateRecords || project.gateRecords ||
@@ -237,13 +239,11 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
   // LIC-122/144: entrega real exige verificação executada e parte
   // com fonte real traduzida. Obrigatório: false/ausente não desliga.
   {
-    // LIC-144: conteúdo barra sempre (suspeita/pendente/faltando/
-    // não avaliada). Carimbo verifyFix ausente barra na entrega
-    // declarada (enforceExportGate:true, rota da tela LIC-122);
-    // sem carimbo e sem enforce, o gate avalia o conteúdo na hora
-    // e só entrega ACEITA/NEUTRA completa — dúvida barra.
-    if (verifyFix == null && options.enforceExportGate === true)
-      barra('verificação final verifyFix não foi executada (VERIFY_NOT_RUN)');
+    // LIC-144/145: conteúdo barra sempre e carimbo verifyFix
+    // ausente barra SEMPRE na entrega — enforceExportGate
+    // ausente/false não desliga (furo apontado pela Madame GPT:
+    // conteúdo limpo sem verificação executada saía como pronto).
+    // Só diagnóstico marcado passa, nunca como pronto.
     const faltando = (project.parts || []).map((p, i) => i + 1)
       .filter(n => hasLetters(body(project.parts[n - 1]?.source)) &&
         !body(project.parts[n - 1]?.translation));
@@ -261,9 +261,19 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
     if (!records && !(project.parts?.length))
       barra('parte(s) não avaliada(s) pelo gate: sem registro nem partes');
   }
-  if (records) return assertExportAllowed(records, {
-    pendingRepair: pending, suspectParts: suspect, uncertain,
-    totalParts, verifyFix, preflight });
+  // Conteúdo nomeado primeiro (suspeita/não avaliada); carimbo
+  // ausente barra depois, mas barra sempre: sem verificação
+  // executada não sai como pronto, enforce ou não.
+  if (records) {
+    const decision = assertExportAllowed(records, {
+      pendingRepair: pending, suspectParts: suspect, uncertain,
+      totalParts, verifyFix, preflight });
+    if (verifyFix == null)
+      barra('verificação final verifyFix não foi executada (VERIFY_NOT_RUN)');
+    return decision;
+  }
+  if (verifyFix == null)
+    barra('verificação final verifyFix não foi executada (VERIFY_NOT_RUN)');
   if (verifyFixFailed(verifyFix))
     barra('conferência verifyFix reprovou (verifyFix.ok === false)');
   const pf = preflightErrors(preflight);
@@ -282,7 +292,7 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
 // LIC-122/144 segunda porta: artefato físico, obrigatória na
 // entrega; diagnóstico passa marcado, nunca pronto.
 export function assertExportedPdfGate(project = {}, bytes, options = {}) {
-  if (options.diagnostic || options.layoutOnly || project.diagnosticExport)
+  if (options.diagnostic || options.layoutOnly)
     return { allowed: true, diagnostic: true, code: 'DIAGNOSTIC',
       reason: 'PDF diagnóstico separado, não é entrega pronta' };
   const barra = reason => {

@@ -47,8 +47,8 @@ if (pdfLib) {
     return d.save();
   };
   const done = [
-    { item: { lang: { code: 'pt-BR', ptName: 'português brasileiro' } }, result: { pdfBytes: await mk('pt') } },
-    { item: { lang: { code: nko.code, ptName: 'ߒߞߏ' } }, result: { pdfBytes: await mk('nko') } }
+    { item: { lang: { code: 'pt-BR', ptName: 'português brasileiro' } }, result: { pdfBytes: await mk('pt'), delivery: { status: 'VERIFIED' } } },
+    { item: { lang: { code: nko.code, ptName: 'ߒߞߏ' } }, result: { pdfBytes: await mk('nko'), delivery: { status: 'VERIFIED' } } }
   ];
   const single = await buildSinglePdf(pdfLib,
     { bookName: 'Meu Livro — edição ×2.pdf', done, report: '# Relatório\nlíngua: português · estimativa × gasto' });
@@ -90,7 +90,7 @@ assert.match(basico, /\[\.\.\.\(\$\('carga'\)\.files \|\| \[\]\)\]/, 'basico car
 assert.ok(!basico.includes('ondrop'), 'basico sem ondrop');
 
 // --- 5: basico.js falhando mostra erro, primeira tela é HTML puro ---
-assert.match(index, /import\('\.\/assets\/basico\.js\?v=1.1.251'/,
+assert.match(index, /import\('\.\/assets\/basico\.js\?v=1.1.252'/,
   'carrega via import().catch');
 assert.match(index, /getElementById\('erro'\)/, 'erro vai pra #erro');
 assert.ok(index.includes('Não carregou o tradutor'), 'mensagem legível, botão não morre calado');

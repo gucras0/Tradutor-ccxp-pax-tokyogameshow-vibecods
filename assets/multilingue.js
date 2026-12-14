@@ -21,9 +21,9 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.251';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.251';
-import { createZip } from './zip.js?v=1.1.251';
+import { LANGUAGES } from './idioma.js?v=1.1.252';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.252';
+import { createZip } from './zip.js?v=1.1.252';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -609,7 +609,32 @@ export function multiReport({ bookName = '', rows = [], priceAsOf = PRICE_TABLE_
 
 // UM ZIP final: PDF por língua pronta (nome com código) + relatório
 // com prontas, faltantes e motivo. Falha isolada não some do papel.
+
+// LIC-148: multilíngue só entrega PDF que nasceu pelo gate do
+// makeBook (evidência VERIFIED) e continua sendo PDF de verdade.
+// Transformar depois (clarear/juntar) não cria evidência nova.
+export function assertMultiDelivery(done = []) {
+  for (const { item, result } of done || []) {
+    const code = item?.lang?.code || '?';
+    if (result?.delivery?.status !== 'VERIFIED')
+      throw new Error(`Entrega multilíngue barrada pelo gate (${code}): sem evidência VERIFIED do makeBook. Nada foi baixado como pronto.`);
+    const head = result.pdfBytes instanceof Uint8Array
+      ? new TextDecoder().decode(result.pdfBytes.slice(0, 5)) : '';
+    if (head !== '%PDF-')
+      throw new Error(`Entrega multilíngue barrada pelo gate (${code}): arquivo não é um PDF válido. Nada foi baixado como pronto.`);
+  }
+  return { allowed: true, code: 'VERIFIED', languages: (done || []).length };
+}
+export function assertPdfBytes(bytes, label = 'PDF') {
+  const head = bytes instanceof Uint8Array
+    ? new TextDecoder().decode(bytes.slice(0, 5)) : '';
+  if (head !== '%PDF-')
+    throw new Error(`Entrega barrada pelo gate: ${label} não é um PDF válido. Nada foi baixado como pronto.`);
+  return { allowed: true, code: 'PDF_VALIDATED' };
+}
+
 export function buildMultiZip({ bookName = 'livro', done = [], report = '' } = {}) {
+  assertMultiDelivery(done);
   const files = done.map(({ item, result }) => ({
     name: pdfFileName(bookName, item.lang),
     data: result.pdfBytes
@@ -715,6 +740,7 @@ export const winAnsiReadable = s => /[^?\s]/.test(winAnsiSafe(s));
 // tons de cinza opcional) e remonta em JPEG na qualidade do nível.
 // Sem renderizador, cai pro leve e diz — sem fingir redução maior.
 export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale = false, renderPage, onProgress, signal } = {}) {
+  assertPdfBytes(bytes, 'PDF antes de clarear');
   const before = bytes.length;
   const quality = LIGHTEN_LEVELS[level]?.quality;
   const strip = doc => { try {
@@ -725,6 +751,7 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
     const doc = await pdfLib.PDFDocument.load(bytes, { ignoreEncryption: true });
     strip(doc);
     const out = await doc.save({ useObjectStreams: true });
+    assertPdfBytes(out, 'PDF clareado');
     return { bytes: out, before, after: out.length, pages: doc.getPageCount(), level: 'leve',
       loss: 'texto continua selecionável; ganho pequeno, sem perda de qualidade',
       note: quality && !renderPage ? 'sem renderizador neste aparelho: ficou só o tratamento leve' : '' };
@@ -741,6 +768,7 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
     try { onProgress?.({ done: i + 1, total }); } catch {}
   }
   const outBytes = await out.save({ useObjectStreams: true });
+  assertPdfBytes(outBytes, 'PDF clareado');
   return { bytes: outBytes, before, after: outBytes.length, pages: total, level,
     loss: grayscale
       ? 'página vira imagem em tons de cinza: cor se perde e texto deixa de ser selecionável'
@@ -753,6 +781,7 @@ export async function lightenPdf(pdfLib, bytes, { level = 'bemleve', grayscale =
 // guarda donePdfs e oferece o ZIP).
 export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], report = '', onProgress, signal, fontkit, unicodeFonts } = {}) {
   if (!done.length) throw new Error('Nenhuma língua pronta para montar o PDF único.');
+  assertMultiDelivery(done);
   const out = await pdfLib.PDFDocument.create();
   const font = await out.embedFont(pdfLib.StandardFonts.HelveticaBold);
   const font2 = await out.embedFont(pdfLib.StandardFonts.Helvetica);
@@ -868,5 +897,6 @@ export async function buildSinglePdf(pdfLib, { bookName = 'livro', done = [], re
     out.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
   } catch { /* sem marcadores o PDF continua válido; divisórias ficam */ }
   const bytes = await out.save({ useObjectStreams: true });
+  assertPdfBytes(bytes, 'PDF único multilíngue');
   return { bytes, pages: out.getPageCount(), bookmarks: marks.length, anchoredDividers };
 }

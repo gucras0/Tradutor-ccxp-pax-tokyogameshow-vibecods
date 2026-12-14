@@ -28,7 +28,7 @@ assert.equal(ok.snapshot.complete, true);
 for (const ev of ['output-ready', 'pdf-click', 'pdf-build-success', 'pdf-build-error', 'pintura-erro'])
   assert.ok(basico.includes(`'${ev}'`), 'log ' + ev);
 // Identidade única da candidata.
-assert.equal(pkg.version, '1.1.251');
+assert.equal(pkg.version, '1.1.252');
 assert.match(basico, /APP_VERSION = '1\.1\.251'/);
 assert.match(index, /v1\.1\.251/);
 assert.match(index, /basico\.js\?v=1\.1\.251/);
@@ -44,6 +44,6 @@ assert.match(api, /from ['"]\.\/gate\.js\?v=1\.1\.251['"]/);
 assert.ok(gate.includes('assertProjectExportAllowed'));
 assert.ok(gate.includes('assertExportedPdfGate'));
 assert.match(sw, /CORE_ESSENTIAL[\s\S]*v\('assets\/gate\.js'\)/);
-assert.equal(lock.version, '1.1.251');
-assert.equal(lock.packages[''].version, '1.1.251');
+assert.equal(lock.version, '1.1.252');
+assert.equal(lock.packages[''].version, '1.1.252');
 console.log('g0-recovery-1244 ok');

@@ -54,7 +54,7 @@ assert.match(apiSrc, /creditFooterMode: 'none', showCreditFooter: false/);
 assert.match(apiSrc, /let \{ pdfBytes, report, preflight \} = rendered;/); // 1.1.122: render com verificação anti-branco
 assert.match(apiSrc, /project\.preflight = preflight;/);
 assert.match(apiSrc, /exportPdfBook\(project, \{ \.\.\.options, document: doc \}\)/);
-assert.match(apiSrc, /exportBookFormats\(project, options\.formats \|\| \['pdf', 'markdown'\], options\)/);
+assert.match(apiSrc, /exportBookFormats\(project, options\.formats \|\| \['pdf', 'markdown'\],/); // LIC-148 makeBook força entrega
 assert.match(apiSrc, /preflight: project\.preflight \|\| null/);
 
 // Funcional: makeBook/exportBookFormats aceitam perfil/rodapé sem

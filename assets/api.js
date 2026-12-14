@@ -2,24 +2,24 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.251';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.251';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.251';
-import { exportDocument } from './exportar.js?v=1.1.251';
-import { splitChapters } from './audiolivro.js?v=1.1.251';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.251';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.252';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.252';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.252';
+import { exportDocument } from './exportar.js?v=1.1.252';
+import { splitChapters } from './audiolivro.js?v=1.1.252';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.252';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.251';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.251';
-import { srdSearchLinks } from './srd.js?v=1.1.251';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.251';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.251';
-import { sha256Hex } from './hash.js?v=1.1.251';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.251';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.251';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.251';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.252';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.252';
+import { srdSearchLinks } from './srd.js?v=1.1.252';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.252';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.252';
+import { sha256Hex } from './hash.js?v=1.1.252';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.252';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.252';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.252';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.251';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.252';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3716,7 +3716,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.251');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.252');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4588,7 +4588,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.251');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.252');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4783,7 +4783,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.251');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.252');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4958,7 +4958,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (!options.diagnostic)
     assertProjectExportAllowed(project, { preflight });
   // LIC-122 segunda porta na entrega: header/preflight/complete/offBox.
-  assertExportedPdfGate(project, pdfBytes,
+  project.pdfGate = assertExportedPdfGate(project, pdfBytes,
     { diagnostic: !!options.diagnostic,
       enforceExportGate: !!options.enforceExportGate });
   return pdfBytes;
@@ -4967,12 +4967,12 @@ export async function exportPdfBook(project = {}, options = {}) {
 // Exporta nos formatos pedidos a partir do mesmo documento diagramado.
 export async function exportBookFormats(project = {}, formats = ['pdf', 'markdown'], options = {}) {
   hydratePersistedTranslations(project, options);
-  assertProjectExportAllowed(project, { diagnostic: !!options.diagnostic,
-    enforceExportGate: !!options.enforceExportGate });
+  project.gateDecision = assertProjectExportAllowed(project,
+    { diagnostic: !!options.diagnostic, enforceExportGate: true });
   // Camada 3 (plano fechado): na rota de entrega, o DocumentIR é
   // conferido antes do layout; manifest+hash ficam no projeto para
   // diagnóstico. Diagnóstico/parcial marcado não muda de caminho.
-  if (options.enforceExportGate && !options.diagnostic) {
+  if (!options.diagnostic) { // LIC-145: IR obrigatório na entrega
     project.documentIR = normalizeBook(project);
     assertDocumentValid(project.documentIR);
     project.documentManifest = documentManifest(project.documentIR);
@@ -5182,10 +5182,14 @@ export async function makeBook(project, options = {}) {
   const translation = await automateTranslation(project, options);
   options.onProgress?.({ phase: 'concordancia', part: 1, total: 1 });
   const concordance = finalConcordanceCheck(project);
-  const exports = await exportBookFormats(project, options.formats || ['pdf', 'markdown'], options);
+  // LIC-148: makeBook é entrega, nunca diagnóstico disfarçado.
+  const exports = await exportBookFormats(project, options.formats || ['pdf', 'markdown'],
+    { ...options, diagnostic: false, layoutOnly: false, enforceExportGate: true });
   const pdfBytes = exports.find(f => f.name.endsWith('.pdf'))?.data;
   const markdownZip = { zipBytes: exports.find(f => f.name.endsWith('.zip'))?.data };
-  return { ...translation, concordance, pdfBytes, markdownZip, exports, layoutReport: project.layoutReport || [], preflight: project.preflight || null, chapters: splitChapters(translatedPages(project)) };
+  const delivery = { status: 'VERIFIED', gate: project.gateDecision || null,
+    pdf: project.pdfGate || null, documentManifest: project.documentManifest || null };
+  return { ...translation, concordance, pdfBytes, markdownZip, exports, delivery, layoutReport: project.layoutReport || [], preflight: project.preflight || null, chapters: splitChapters(translatedPages(project)) };
 }
 
 

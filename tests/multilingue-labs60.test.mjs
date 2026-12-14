@@ -26,7 +26,7 @@ function makeMockPdfLib() {
       getPageCount: () => pages.length,
       getPage: (i) => ({ ref: i, getSize: () => ({ width: pages[i].width, height: pages[i].height }) }),
       copyPages: async (_src, indices) => indices.map(() => ({ width: 595, height: 842 })),
-      save: async () => new Uint8Array([37, 80, 68, 70])
+      save: async () => new Uint8Array([37, 80, 68, 70, 45])
     };
   };
   return {
@@ -75,7 +75,7 @@ test('buildSinglePdf normaliza NFD->NFC antes de checar characterSet Unicode e n
 
   const out = await buildSinglePdf(pdfLib, {
     bookName: 'Livro\u0301 Teste',
-    done: [{ item: { lang: { code: 'x-nfd', name: 'A\u0301gua', ptName: 'A\u0301gua' } }, result: { pdfBytes: new Uint8Array([1]) } }],
+    done: [{ item: { lang: { code: 'x-nfd', name: 'A\u0301gua', ptName: 'A\u0301gua' } }, result: { pdfBytes: new TextEncoder().encode('%PDF-1.7'), delivery: { status: 'VERIFIED' } } }],
     report,
     fontkit,
     unicodeFonts: { bold: unicodeBytes, regular: unicodeBytes }
@@ -94,7 +94,7 @@ test('buildSinglePdf preserva final da linha longa de Estimativa antes no relato
   const report = '- Estimativa antes: 2.000–3.000 tokens no total (entrada 1.000–1.500, saída 1.000–1.500), 2–4 chamadas, preço desconhecido nesta tabela.';
   await buildSinglePdf(base, {
     bookName: 'Livro',
-    done: [{ item: { lang: { code: 'en', name: 'English', ptName: 'inglês' } }, result: { pdfBytes: new Uint8Array([1]) } }],
+    done: [{ item: { lang: { code: 'en', name: 'English', ptName: 'inglês' } }, result: { pdfBytes: new TextEncoder().encode('%PDF-1.7'), delivery: { status: 'VERIFIED' } } }],
     report
   });
 

@@ -26,7 +26,7 @@ for (const c of ['pdf-lib', '/tmp/pdf-lib.esm.min.js',
 assert.ok(pdfLib, 'pdf-lib local pra prova real');
 
 const project = () => ({
-  pdfName: 'D6.pdf', targetLanguage: 'português brasileiro',
+  pdfName: 'D6.pdf', verifyFix: { ok: true }, targetLanguage: 'português brasileiro',
   pages: ['INTRODUCTION\nONE: PLAYER SECTION\nHello brave new world.'],
   pageSizes: [{ width: 595, height: 842 }],
   layoutPages: [{ width: 595, height: 842, columns: 1,
