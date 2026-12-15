@@ -1,3 +1,7 @@
+## 1.1.259 — 14/12/2026 — bibliografia aplicada à diagramação (LIC-175; rollback v1.1.258)
+
+- Revisão bibliográfica com nível honesto em docs/REFERENCIAL-TEORICO.md e aplicada: rodapé do PDF a 36pt (12,7mm) da borda, na fonte Unicode embutida quando houver; EPUB com CSS, página de título, título limpo sem nome de arquivo e UUID v4. Teste mock sem rede/fichinha tests/bibliografia-diagramacao-175.test.mjs vermelho→verde, vizinhos verdes. Campo da v1.1.259, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.258 — 14/12/2026 — diagramação sem alternativas do reparo (LIC-174; rollback v1.1.257)
 
 - Arquivos v1.1.257 de campo (PDF/EPUB/Roseta/HTML) saíram com alternativas impressas: "Pe rokẽ hũ (he'õva) / Pe rokẽ hovy oikeha ojepe'a. (Pe rokẽ hovy ojepe'a)." cleanTranslationText colapsa para a frase final já paga, sem fichinha, limpando o guardado na exportação; parêntese com conteúdo novo e barra legítima ficam. Prompt de reparo exige uma frase só. Teste vermelho→verde tests/diagramacao-alternativas-174.test.mjs, vizinhos verdes. Campo da v1.1.258, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.

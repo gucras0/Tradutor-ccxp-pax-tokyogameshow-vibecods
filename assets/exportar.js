@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.258';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.258';
-import { assertProjectExportAllowed } from './gate.js?v=1.1.258';
+import { createZip } from './zip.js?v=1.1.259';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.259';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.259';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -14,6 +14,27 @@ export { normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDo
 // preflightDocument(doc, options) -> {ok, checks, summary, report}
 // p/ mostrar as checagens antes de gerar o PDF.
 const dirOf = language => isRtlLanguage(language) ? 'rtl' : 'ltr';
+
+// LIC-175 (bibliografia aplicada): título de livro não é nome de
+// arquivo. "g0-fixture (1).pdf" vazava p/ dc:title, <h1> e capa do
+// EPUB/HTML. Tira extensão e sufixo de cópia "(1)"; vazio vira
+// título honesto, nunca nome inventado de obra.
+export function cleanBookTitle(title = '') {
+  const clean = String(title || '').trim()
+    .replace(/\.(pdf|epub|mobi|docx|txt|md|html?)$/i, '')
+    .replace(/\s*\(\d+\)\s*$/, '').trim();
+  return clean || 'Livro traduzido';
+}
+// UUID v4 de verdade p/ dc:identifier (antes "urn:uuid:tradutor-N"
+// não era UUID e leitor estrito pode recusar). Sem crypto, monta
+// v4-shaped a partir de hash do título (determinístico, declarado).
+export function bookUuid(seed = '') {
+  try { if (globalThis.crypto?.randomUUID) return globalThis.crypto.randomUUID(); } catch { /* segue */ }
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for (const c of String(seed)) { h1 = Math.imul(h1 ^ c.charCodeAt(0), 0x01000193); h2 = Math.imul(h2 + c.charCodeAt(0), 0x85ebca6b); }
+  const hex = (n, w) => (n >>> 0).toString(16).padStart(w, '0').slice(-w);
+  return `${hex(h1, 8)}-${hex(h2, 4)}-4${hex(h1 ^ h2, 3)}-${'89ab'[Math.abs(h2) % 4]}${hex(h2 ^ 0x9e37, 3)}-${hex(h1, 8)}${hex(h2, 4)}`;
+}
 
 export const EXPORT_FORMATS = [
   { id: 'pdf', label: 'PDF (diagramado, para imprimir)', ext: 'pdf', mime: 'application/pdf', external: true }, // pdf renderiza no api.js (exportPdfBook), não aqui
@@ -185,9 +206,17 @@ export function exportDocx(doc) {
 
 // ---------- EPUB (ZIP de XML, mimetype primeiro) ----------
 export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubik's Cube Human Rights" } = {}) {
-  const id = identifier || `urn:uuid:tradutor-${Math.abs([...String(doc.title || 'livro')].reduce((n, c) => (n * 31 + c.charCodeAt(0)) | 0, 7))}`;
+  const title = cleanBookTitle(doc.title);
+  const id = identifier || `urn:uuid:${bookUuid(title)}`;
   const files = [{ name: 'mimetype', data: 'application/epub+zip' }];
   const manifest = [], spine = [], chapters = [];
+  // LIC-175: EPUB diagramado mínimo — CSS próprio (Butterick/Pickering:
+  // mancha legível, respiro, título) e página de título limpa.
+  files.push({ name: 'OEBPS/estilo.css', data: 'body{font-family:Georgia,serif;line-height:1.55;margin:5%}h1{font-size:1.6em;line-height:1.25;text-align:center;margin-top:25%}p{margin:0 0 .8em;text-indent:1.2em}p:first-of-type{text-indent:0}.credito{text-align:center;text-indent:0;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #999;padding:.3em .6em}img{max-width:100%}' });
+  manifest.push('<item id="estilo" href="estilo.css" media-type="text/css"/>');
+  files.push({ name: 'OEBPS/titulo.xhtml', data: `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}"><head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body><h1>${escapeXml(title)}</h1><p class="credito">${escapeXml(author)}</p></body></html>` });
+  manifest.push('<item id="titulo" href="titulo.xhtml" media-type="application/xhtml+xml"/>');
+  spine.push('<itemref idref="titulo"/>');
   let imageIndex = 0, cover = null;
   doc.pages.forEach((page, i) => {
     const pageName = `pagina-${String(i + 1).padStart(3, '0')}.xhtml`;
@@ -211,7 +240,7 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
       return html;
     }).join('\n');
     const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
-      `<head><title>Página ${page.number ?? i + 1}</title></head><body>${images}${blocks}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}</body></html>`;
+      `<head><title>Página ${page.number ?? i + 1}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body>${images}${blocks}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}</body></html>`;
     files.push({ name: `OEBPS/${pageName}`, data: content });
     manifest.push(`<item id="pagina-${i + 1}" href="${pageName}" media-type="application/xhtml+xml"/>`);
     spine.push(`<itemref idref="pagina-${i + 1}"/>`);
@@ -231,14 +260,14 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
   manifest.push('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>');
   // toc.ncx (EPUB 2) junto do nav (EPUB 3): leitor antigo acha o sumário.
   const ncx = `<?xml version="1.0" encoding="utf-8"?>\n<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">` +
-    `<head><meta name="dtb:uid" content="${escapeXml(id)}"/></head><docTitle><text>${escapeXml(doc.title || 'Livro traduzido')}</text></docTitle><navMap>` +
+    `<head><meta name="dtb:uid" content="${escapeXml(id)}"/></head><docTitle><text>${escapeXml(title)}</text></docTitle><navMap>` +
     toc.map((c, i) => `<navPoint id="np-${i + 1}" playOrder="${i + 1}"><navLabel><text>${escapeXml(c.label)}</text></navLabel><content src="${c.href}"/></navPoint>`).join('') +
     `</navMap></ncx>`;
   files.push({ name: 'OEBPS/toc.ncx', data: ncx });
   manifest.push('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>');
   const opf = `<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">` +
     `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">${escapeXml(id)}</dc:identifier>` +
-    `<dc:title>${escapeXml(doc.title || 'Livro traduzido')}</dc:title><dc:creator>${escapeXml(author)}</dc:creator>` +
+    `<dc:title>${escapeXml(title)}</dc:title><dc:creator>${escapeXml(author)}</dc:creator>` +
     `<dc:language>${escapeXml(language)}</dc:language>` +
     (cover ? '<meta name="cover" content="arte-1"/>' : '') +
     `<meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta></metadata>` +

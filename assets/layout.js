@@ -2231,9 +2231,15 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       : `Página ${physicalIndex + 1} de ${plan.length}`;
     const nSize = Math.min(11, Math.max(8, furniture.numberSize || 9));
     const nx = page.width / 2;
-    const ny = oy + 24;
-    if (number) pdfPage.drawText(number, { x: X(nx - bold.widthOfTextAtSize(number, nSize) / 2), y: ny,
-      size: nSize, font: bold, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18) });
+    // LIC-175 (inspeção de campo v1.1.257): rodapé a 24pt (8,5mm)
+    // colava na borda e saía em Helvetica-Bold não embutida, outra
+    // família do corpo. Agora 36pt (12,7mm, fora da faixa de corte
+    // de impressora caseira) e na fonte Unicode embutida quando
+    // houver — mesma família do corpo, glifo protegido.
+    const ny = oy + 36;
+    const numberFont = unicodeBold || bold;
+    if (number) pdfPage.drawText(number, { x: X(nx - numberFont.widthOfTextAtSize(number, nSize) / 2), y: ny,
+      size: nSize, font: numberFont, color: print.pureBlack ? bodyColor : rgb(0.35, 0.25, 0.18) });
     // 1.1.110: sem disclaimer de rodapé em toda página — só o número.
     // Marcas de corte nos 4 cantos do trim, fora da sangria, preto puro.
     if (geo.cropMarks) {
