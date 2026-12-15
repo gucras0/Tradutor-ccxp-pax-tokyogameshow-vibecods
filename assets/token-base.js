@@ -16,7 +16,14 @@ export function tokenBaseEnabled(search = '', stored = null) {
 }
 
 const num = (...vals) => {
-  for (const v of vals) if (v != null && Number.isFinite(Number(v))) return Number(v);
+  // LIC-267: token negativo, booleano ou texto vazio não é
+  // medição — '' viraria 0 e true viraria 1 inventados.
+  for (const v of vals) {
+    if (v == null || typeof v === 'boolean') continue;
+    if (typeof v === 'string' && !v.trim()) continue;
+    const n = Number(v);
+    if (Number.isFinite(n) && n >= 0) return n;
+  }
   return null;
 };
 
@@ -30,7 +37,7 @@ export function normalizeUsage(raw) {
     raw.total_cached_tokens, raw.totalCachedTokens, raw.cached_tokens,
     raw.cachedTokenCount, raw.prompt_tokens_details?.cached_tokens,
     raw.input_tokens_details?.cached_tokens, raw.cachedTokens);
-  const cacheWrite = num(raw.cache_creation_input_tokens) || 0;
+  const cacheWrite = num(raw.cache_creation_input_tokens) ?? 0;
   let input = num(raw.promptTokens, raw.promptTokenCount, raw.prompt_token_count,
     raw.prompt_tokens, raw.inputTokens, raw.input_tokens);
   // Anthropic: input_tokens é só a parte sem cache; entrada total
@@ -53,7 +60,7 @@ export function normalizeUsage(raw) {
     raw.total_tokens) ?? (hasSum
     ? (input || 0) + (output || 0) + (thinkingInOutput ? 0 : (thinking || 0)) : null);
   return { inputTokens: input, outputTokens: output, usageIncomplete: input == null || output == null,
-    cachedTokens: cacheRead, thinkingTokens: thinking || null, thinkingInOutput, totalTokens: total };
+    cachedTokens: cacheRead, thinkingTokens: thinking ?? null, thinkingInOutput, totalTokens: total };
 }
 
 export function createTokenBaseline() {
@@ -181,6 +188,12 @@ export function tokenCostSummary(usage, price = null, { paidTier = false } = {})
     outputTokens: u?.outputTokens ?? null,
     thinkingTokens: u?.thinkingTokens ?? null,
   };
+  // LIC-267: token negativo/NaN ou cache maior que a entrada é
+  // usage inválido — não vira dólar.
+  const validTokens = [u?.inputTokens, u?.outputTokens, u?.cachedTokens, u?.thinkingTokens]
+    .every(v => v == null || (typeof v === 'number' && Number.isFinite(v) && v >= 0));
+  if (!validTokens || (u?.cachedTokens || 0) > (u?.inputTokens ?? Infinity))
+    return { costUSD: null, reason: 'usage-invalido', vectors };
   if (!u || u.usageIncomplete || u.inputTokens == null || u.outputTokens == null)
     return { costUSD: null, reason: 'usage-incompleto-ou-ausente', vectors };
   if (!paidTier) return { costUSD: null, reason: 'nao-pago-ou-nao-declarado', vectors };

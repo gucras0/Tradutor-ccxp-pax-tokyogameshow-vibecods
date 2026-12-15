@@ -1,3 +1,7 @@
+## 1.1.292 — 2026-12-15
+
+- Detector semântico com vivo/morto e quente/frio exatos e negação acrescentada na tradução marcando conferir, sem acusar negação implícita inglesa; token-base recusa usage inválido e cache maior que a entrada, sem inventar número. Patch de qualidade auditado e aplicado adaptado com teste vermelho→verde. LIC-267; publicação v1.1.292 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.291.
+
 ## 1.1.291 — 2026-12-15
 
 - Detector semântico sem falso positivo em frase mista/cor escura e sem escapar por ponto-e-vírgula; custo de tokens recusa preço negativo e cache sem preço de cache; economia exige as mesmas unidades avaliadas e decide pelo custo separado quando há preço declarado. Resposta do Google (SWARM-GOOGLE-09) auditada e aplicada adaptada com teste vermelho→verde. LIC-266; publicação v1.1.291 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.290.
