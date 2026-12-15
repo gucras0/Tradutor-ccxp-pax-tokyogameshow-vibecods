@@ -4,7 +4,7 @@
 // BLOCK barra "Pronto!"; diagnóstico segue caminho separado e
 // marcado no gate de exportação que já existe (gate.js).
 import { reconcileGateRecords, exportDecision, assertExportedPdfGate }
-  from './gate.js?v=1.1.288';
+  from './gate.js?v=1.1.289';
 
 export function magicGate(project = {}, options = {}) {
   const parts = project.parts || [];
@@ -21,8 +21,10 @@ export function magicGate(project = {}, options = {}) {
     suspectParts: options.suspectParts || project.suspectParts || [],
     uncertain: options.uncertain || project.uncertainParts || [],
     totalParts: parts.length || null,
+    // LIC-264: verifyFixOk=0 é reprovado, não ausente.
     verifyFix: options.verifyFix !== undefined ? options.verifyFix
-      : project.verifyFix ?? null,
+      : project.verifyFix ?? (project.verifyFixOk === 0 ? { ok: false }
+        : project.verifyFixOk === 1 ? { ok: true } : null),
     preflight: options.preflight !== undefined ? options.preflight
       : project.preflight ?? null,
   });

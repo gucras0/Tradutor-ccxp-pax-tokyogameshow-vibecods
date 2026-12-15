@@ -236,8 +236,9 @@ export function reconcileGateRecords(parts = [], records = null, options = {}) {
     const old = byIndex.get(f.index);
     if (!old) return f;
     const sameText = old.textHash && old.textHash === f.textHash;
-    if (old.verdict === 'NEUTRA' && (sameText || f.verdict === 'NEUTRA')) return old;
+    // LIC-264: suspeita/rejeita nova vence NEUTRA velha.
     if (f.verdict === 'SUSPEITA' || f.verdict === 'REJEITA') return f;
+    if (old.verdict === 'NEUTRA' && (sameText || f.verdict === 'NEUTRA')) return old;
     if ((old.verdict === 'SUSPEITA' || old.verdict === 'REJEITA') && sameText) return old;
     if (old.verdict === 'SUSPEITA' || old.verdict === 'REJEITA') return old;
     return f;

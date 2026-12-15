@@ -1,3 +1,7 @@
+## 1.1.289 — 2026-12-15
+
+- Fronteira do log aceita o formato real do terminal e não vaza rodada de outro job; suspeita nova vence NEUTRA antiga; cache isolado não fabrica total zero; detector semântico leve inglês→português barra cor e antônimo trocados sem falso positivo em metáfora conhecida. Resposta do Google (SWARM-GOOGLE-07) auditada e aplicada com teste vermelho→verde. LIC-264; publicação v1.1.289 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.288.
+
 ## 1.1.288 — 2026-12-15
 
 - Sensor do ticket sem inflar tentativa e isolado por job/rodada, gate e Magic Gate barrando evidência suspeita e inversão de sentido, economia só com qualidade avaliada e neurotradução provada com motor mock. Resposta do Google (SWARM-GOOGLE-06) auditada e aplicada com teste vermelho→verde. LIC-263; publicação v1.1.288 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.287.

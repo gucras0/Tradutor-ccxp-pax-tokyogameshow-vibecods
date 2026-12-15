@@ -47,8 +47,11 @@ export function normalizeUsage(raw) {
   const thinkingInOutput = raw.completion_tokens_details?.reasoning_tokens != null
     || raw.thinkingInOutput === true;
   if (input == null && output == null && cacheRead == null) return null;
+  // LIC-264: só cache medido não fabrica total 0.
+  const hasSum = input != null || output != null || (!thinkingInOutput && thinking != null);
   const total = num(raw.totalTokens, raw.totalTokenCount, raw.total_token_count,
-    raw.total_tokens) ?? ((input || 0) + (output || 0) + (thinkingInOutput ? 0 : (thinking || 0)));
+    raw.total_tokens) ?? (hasSum
+    ? (input || 0) + (output || 0) + (thinkingInOutput ? 0 : (thinking || 0)) : null);
   return { inputTokens: input, outputTokens: output, usageIncomplete: input == null || output == null,
     cachedTokens: cacheRead, thinkingTokens: thinking || null, thinkingInOutput, totalTokens: total };
 }

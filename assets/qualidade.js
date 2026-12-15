@@ -379,3 +379,55 @@ export function toCSV(segments=[],{safeExcel=true}={}){
  const rows=segments.map(s=>[nfc(s?.src??''),nfc(s?.tgt??''),s?.origin??''].map(q).join(','));
  return '\uFEFF'+['src,tgt,origin',...rows].join('\r\n')+'\r\n';
 }
+// Detector semântico leve en→pt (LIC-264): listas fechadas de cores
+// e antônimos, frase curta, 0 rede/fichinha. Marca conferir
+// (SUSPEITA no gate), nunca rejeita sozinho nem substitui falante.
+// Idiomatismo de cor conhecido não acusa.
+const COLOR_IDIOM_EN = /\b(?:out of the blue|feel(?:s|ing)? blue|felt blue|once in a blue moon|black market|black sheep|white lie|red tape|red-handed|green light|green with envy|gr[ae]y area)\b/i;
+const COLORS_EN_PT = [
+ ['blue', ['azul', 'azuis']],
+ ['black', ['preto', 'preta', 'pretos', 'pretas', 'negro', 'negra', 'negros', 'negras']],
+ ['white', ['branco', 'branca', 'brancos', 'brancas']],
+ ['red', ['vermelho', 'vermelha', 'vermelhos', 'vermelhas']],
+ ['green', ['verde', 'verdes']],
+ ['yellow', ['amarelo', 'amarela', 'amarelos', 'amarelas']],
+ ['brown', ['marrom', 'marrons']],
+ ['gray', ['cinza', 'cinzas']], ['grey', ['cinza', 'cinzas']],
+];
+const ANTONYMS_EN_PT = [
+ { src: ['open', 'opened'], ok: ['abert', 'abri'], opp: ['fechad', 'fechou', 'cerrad'], label: 'open → fechada' },
+ { src: ['closed', 'shut'], ok: ['fechad', 'cerrad'], opp: ['abert', 'destranc'], label: 'closed → aberta' },
+ { src: ['alive'], ok: ['viv'], opp: ['mort'], label: 'alive → morto' },
+ { src: ['dead'], ok: ['mort'], opp: ['viv'], label: 'dead → vivo' },
+ { src: ['full'], ok: ['chei'], opp: ['vazi'], label: 'full → vazio' },
+ { src: ['empty'], ok: ['vazi'], opp: ['chei'], label: 'empty → cheio' },
+];
+export function semanticContrastCheck({ source = '', translation = '',
+  sourceLanguage = '', targetLanguage = '' } = {}) {
+ const fold = s => String(s || '').toLowerCase().normalize('NFD')
+   .replace(/[\u0300-\u036f]/g, '');
+ const lang = s => fold(s).trim();
+ if (!/^(en|ingles|english)/.test(lang(sourceLanguage)) ||
+     !/^(pt|portugues|portuguese)/.test(lang(targetLanguage))) return [];
+ const wordsOf = s => fold(s).match(/[a-z]+/g) || [];
+ const srcW = wordsOf(source), dstW = wordsOf(translation);
+ if (!srcW.length || srcW.length > 24 || dstW.length > 32) return [];
+ const issues = [];
+ if (!COLOR_IDIOM_EN.test(source)) {
+  for (const [enColor, ptExpected] of COLORS_EN_PT) {
+   if (!srcW.includes(enColor) || dstW.some(w => ptExpected.includes(w))) continue;
+   for (const [otherEn, otherPts] of COLORS_EN_PT) {
+    if (otherEn === enColor || srcW.includes(otherEn)) continue;
+    const hit = dstW.find(w => otherPts.includes(w));
+    if (hit) { issues.push(`cor trocada (${enColor} → ${hit}) — conferir sentido`); break; }
+   }
+  }
+ }
+ for (const rule of ANTONYMS_EN_PT) {
+  if (!rule.src.some(w => srcW.includes(w))) continue;
+  if (rule.ok.some(p => dstW.some(w => w.startsWith(p)))) continue;
+  if (rule.opp.some(p => dstW.some(w => w.startsWith(p))))
+   issues.push(`antônimo / sentido oposto (${rule.label}) — conferir sentido`);
+ }
+ return issues;
+}
