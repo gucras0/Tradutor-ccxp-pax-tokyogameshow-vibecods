@@ -41,7 +41,7 @@ export function buildEvidence(part = {}, { qa = null, swarm = null,
 // campo saía evidenceOk=0 com gate fechado. Reconstrói do estado
 // atual (hashes locais, QA/gate da rodada), sem texto nem chave;
 // swarmVerdict segue null honesto (Swarm não ligado ao fluxo).
-export function evidenceForProject(project = {}, { qaByIndex = null, version = '' } = {}) {
+export function evidenceForProject(project = {}, { qaByIndex = null, version = '', recordNegative = true } = {}) {
   const records = project.gateRecords || [];
   const evidences = (project.parts || []).map((part, i) => {
     const gateRecord = records[i] || null;
@@ -60,9 +60,12 @@ export function evidenceForProject(project = {}, { qaByIndex = null, version = '
   });
   // LIC-207 F5: falha da rodada entra no anel (RAM/Cópia; Missão
   // não persiste checkpoint, então não remanesce). F6: índice único.
-  project.negativeMemory = mergeNegativeMemory(
+  // LIC-211: auditoria não registra (re-auditar inflava count e
+  // migrava versão, barrando retry legítimo sem retry real).
+  if (recordNegative) project.negativeMemory = mergeNegativeMemory(
     project.negativeMemory || [],
     (project.parts || []).map(x => x.evidence), { version });
+  else project.negativeMemory = cleanNegativeMemory(project.negativeMemory || []);
   project.evidenceIndex = evidenceIndex(project, { version });
   return evidences;
 }
@@ -75,7 +78,7 @@ export function evidenceForProject(project = {}, { qaByIndex = null, version = '
 // decide invalidação (retry legítimo pós-correção não é barrado).
 export const canonicalReason = r => String(r || '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-  .replace(/\d+/g, '#').replace(/[^a-z:# ]+/g, ' ')
+  .replace(/\d+/g, '#').replace(/[^\p{L}\p{N}:# ]+/gu, ' ') // LIC-211: não apaga CJK
   .replace(/\s+/g, ' ').trim();
 const canon = obj => JSON.stringify(Object.fromEntries(
   Object.entries(obj).sort(([a], [b]) => a < b ? -1 : 1)));
@@ -98,14 +101,20 @@ export function failureSignatures(evidence = {}) {
 }
 export const NEGATIVE_MEMORY_CAP = 64;
 export function cleanNegativeMemory(list = []) {
-  return (Array.isArray(list) ? list : [])
-    .filter(r => r && typeof r === 'object' && r.exactSig && r.classSig)
-    .slice(-NEGATIVE_MEMORY_CAP)
-    .map(r => ({ schemaVersion: Number(r.schemaVersion) || 1,
-      classSig: String(r.classSig).slice(0, 40),
-      exactSig: String(r.exactSig).slice(0, 40),
+  const byExact = new Map();
+  for (const r of Array.isArray(list) ? list : []) {
+    if (!r || typeof r !== 'object') continue;
+    if (!/^fnv1a-[0-9a-f]{8}$/.test(r.exactSig || '') ||
+        !/^fnv1a-[0-9a-f]{8}$/.test(r.classSig || '')) continue;
+    const clean = { schemaVersion: Number(r.schemaVersion) || 1,
+      classSig: r.classSig, exactSig: r.exactSig,
       version: String(r.version || '').slice(0, 20),
-      ts: Number(r.ts) || 0, count: Math.max(1, Number(r.count) || 1) }));
+      ts: Math.min(Number(r.ts) || 0, 4102444800000),
+      count: Math.min(1000, Math.max(1, Number(r.count) || 1)) };
+    const old = byExact.get(clean.exactSig);
+    if (!old || clean.ts >= old.ts) byExact.set(clean.exactSig, clean);
+  }
+  return [...byExact.values()].slice(-NEGATIVE_MEMORY_CAP);
 }
 export function mergeNegativeMemory(existing = [], evidences = [],
     { version = '', ts = Date.now(), cap = NEGATIVE_MEMORY_CAP } = {}) {
@@ -163,7 +172,7 @@ export function evidenceIndex(project = {}, { version = '' } = {}) {
       resultado: ev.translationHash ? 'ok' : 'nao-provado',
       qa: ev.qa ? (ev.qa.ok ? 'ok' : 'suspect') : 'nao-provado',
       reparo: (project.pendingRepair || []).includes(i + 1)
-        ? 'suspect' : (project.verifyFix ? 'ok' : 'nao-provado'),
+        ? 'suspect' : (project.verifyFix?.ok ? 'ok' : 'nao-provado'), // LIC-211: existência não é sucesso
       checkpoint: project.checkpointSaved || part.saved ? 'ok'
         : 'nao-provado',
       exportacao: project.exportedAt ? 'ok' : 'nao-provado',

@@ -1,3 +1,7 @@
+## 1.1.271 — 2026-12-14
+
+- QA antônimo/negação sem falso positivo de língua; evidência nomeada e F5 idempotente. LIC-211, rollback v1.1.270.
+
 ## 1.1.270 — 2026-12-14
 
 - Antônimo negado não acusa inversão; auditoria nomeia estágios buraco; hash recalcula do texto atual; colisão do olho canvas NÃO MEDIDA; manifesto com origem; OPFS com metadados. LIC-210, rollback v1.1.269.

@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.270';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.270';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.270';
-import { exportDocument } from './exportar.js?v=1.1.270';
-import { splitChapters } from './audiolivro.js?v=1.1.270';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.270';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.271';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.271';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.271';
+import { exportDocument } from './exportar.js?v=1.1.271';
+import { splitChapters } from './audiolivro.js?v=1.1.271';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.271';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.270';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.270';
-import { srdSearchLinks } from './srd.js?v=1.1.270';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.270';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.270';
-import { sha256Hex } from './hash.js?v=1.1.270';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.270';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.270';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.270';
-import { evidenceForProject } from './evidence.js?v=1.1.270';
-import { assertMagicGate } from './magic-gate.js?v=1.1.270';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.271';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.271';
+import { srdSearchLinks } from './srd.js?v=1.1.271';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.271';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.271';
+import { sha256Hex } from './hash.js?v=1.1.271';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.271';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.271';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.271';
+import { evidenceForProject } from './evidence.js?v=1.1.271';
+import { assertMagicGate } from './magic-gate.js?v=1.1.271';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.270';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.271';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1060,75 +1060,106 @@ export function untranslatedIssues(source = '', translation = '', targetLanguage
 // laudo, ajuda e prova de uma página usam este texto, sem variante.
 export const SWORN_DISCLAIMER = 'Este documento não é certidão. Este site não é Tradutor Público e Intérprete Comercial (TPIC) e não promete fé pública: fé pública é ato pessoal do tradutor juramentado (Lei nº 14.195/2021). A conferência automática local (números, negações, glossário, nomes) aponta suspeitas; não prova que a tradução está certa — a prova é a conferência humana com o original ao lado.';
 
-// Negação: contagem local determinística. Original nega e tradução
-// não nega nenhuma vez = suspeita forte de inversão de sentido.
-// Conjuntos por língua conhecida; língua fora da lista não acusa.
-const NEGATION_RE = /\b(not|never|none|nothing|nobody|nowhere|without|cannot|can't|won't|don't|doesn't|didn't|isn't|aren't|wasn't|weren't|não|nunca|jamais|jamás|nenhum|nenhuma|ninguém|ningún|ninguna|nadie|tampouco|tampoco|sem|sin|no|nem|nada)\b/gi;
-export function negationIssues(source = '', translation = '') {
-  const clean = s => String(s || '').replace(/<!--[^>]*-->/g, ' ');
-  const count = s => (clean(s).match(NEGATION_RE) || []).length;
-  // "sem" em português e "no" em inglês/espanhol inflam a contagem;
-  // por isso só acusa o caso gritante: original nega, tradução zero.
-  const src = count(source), dst = count(translation);
-  if (src >= 1 && dst === 0)
-    return [`Negação do original pode ter sumido: ${src} marca(s) de negação no original, 0 na tradução — conferir sentido.`];
-  return [];
-}
-
-// LIC-209 campo v1.1.267: antônimo conhecido aprovado pelo QA
-// ("door is open" -> oñemboty/fechada). Pares de polaridade só
-// acusam inversão gritante: original tem um polo, tradução tem o
-// oposto e não tem o polo original. Termo guarani vem do campo e
-// do i18n do produto (ojepe'a aberto / oñemboty fechado); sem
-// fonte, par não entra. QA acusa -> reparo; se persistir, gate barra.
+// LIC-209/210/211: antônimo e negação, QA determinístico.
+// Pares de polaridade só acusam inversão gritante (maioria vira).
+// Termo guarani vem do campo/i18n (ojepe'a aberto/oñemboty fechado);
+// sem fonte, par não entra. QA acusa -> reparo; persistindo, gate barra.
 const ANTONYM_PAIRS = [
-  [['open','opened','aberto','aberta','abierto','abierta',"ojepe'a",'ojepea'],
-   ['closed','shut','fechado','fechada','cerrado','cerrada','oñemboty','onemboty']],
-  [['alive','vivo','viva'], ['dead','morto','morta','muerto','muerta']],
+  [['open','opened','aberto','aberta','abertos','abertas','abierto','abierta','abiertos','abiertas',"ojepe'a",'ojepea'],
+   ['closed','shut','fechado','fechada','fechados','fechadas','cerrado','cerrada','cerrados','cerradas','oñemboty','onemboty']],
+  [['alive','vivo','viva','vivos','vivas'],
+   ['dead','morto','morta','mortos','mortas','muerto','muerta','muertos','muertas']],
   [['before','antes'], ['after','depois','despues','después']],
-  // LIC-210: 'mas' fora — em português é "porém", não "mais"
-  // (o fold apaga o acento de 'más' e acusava falso positivo).
+  // 'mas' fora: português "porém" (fold apaga acento de 'más').
   [['more','mais'], ['less','menos']],
   [['inside','dentro'], ['outside','fora','fuera']],
   [['always','sempre','siempre'], ['never','nunca','jamais','jamas','jamás']],
 ];
 const ANTONYM_NEG = new Set(['not','never','no','nao','nunca','jamais',
-  'jamas','sem','sin','nem','tampouco','tampoco',"isn't","aren't",
-  "wasn't","weren't","don't","doesn't","didn't",'cannot',"can't"]);
+  'jamas','sem','sin','nem','tampouco','tampoco','cannot']);
+const foldQa = s => String(s || '').replace(/<!--[^>]*-->/g, ' ')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[’‘ʼʻ`]/g, "'");
+const toksQa = t => foldQa(t).split(/[^a-z']+/).filter(Boolean);
+// Entre negação e polo só cópula/intensificador: "not open",
+// "não está fechada", "no longer open" invertem; "no salão aberto"
+// (no = em+o) e "do not touch the open book" não invertem.
+const BETWEEN_OK = new Set(['is','are','was','were','be','been','esta',
+  'estao','era','foi','foram','very','muito','truly','realmente',
+  'ainda','yet','longer','mais','so','tao']);
+function effectivePoles(tokens, [a, b]) {
+  const A = new Set(a.map(foldQa)), B = new Set(b.map(foldQa));
+  const allPoles = new Set(ANTONYM_PAIRS.flat(2).map(foldQa));
+  const counts = { a: 0, b: 0 }, token = { a: '', b: '' };
+  tokens.forEach((w, i) => {
+    const pole = A.has(w) ? 'a' : B.has(w) ? 'b' : null;
+    if (!pole) return;
+    if (ANTONYM_NEG.has(w) && pole === 'b' &&
+        tokens.slice(i + 1, i + 3).some(x => allPoles.has(x) && !B.has(x)))
+      return; // "never closed": negação do outro polo
+    let neg = false;
+    for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
+      if (ANTONYM_NEG.has(tokens[j]) || tokens[j].endsWith("n't")) {
+        neg = tokens.slice(j + 1, i).every(x => BETWEEN_OK.has(x));
+        break;
+      }
+      if (!BETWEEN_OK.has(tokens[j])) break;
+    }
+    const eff = neg ? (pole === 'a' ? 'b' : 'a') : pole;
+    counts[eff]++; if (!token[eff]) token[eff] = w;
+  });
+  return { counts, token };
+}
 export function antonymIssues(source = '', translation = '') {
-  const fold = s => String(s || '').replace(/<!--[^>]*-->/g, ' ')
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
-    .replace(/[’‘]/g, "'");
-  const toks = t => fold(t).split(/[^a-z']+/).filter(Boolean);
-  const allPoles = new Set(ANTONYM_PAIRS.flat(2).map(fold));
-  // Polo efetivo (LIC-210): "not open" vale fechado, "não fechada"
-  // vale aberto. Negação até 3 palavras antes inverte o polo.
-  // "never/nunca" colado num polo de outro par é negação dele,
-  // não polo do par sempre×nunca ("never closed" = sempre aberto).
-  const effective = (tokens, [a, b]) => {
-    const A = new Set(a.map(fold)), B = new Set(b.map(fold));
-    const out = new Set();
-    tokens.forEach((w, i) => {
-      const pole = A.has(w) ? 'a' : B.has(w) ? 'b' : null;
-      if (!pole) return;
-      if (ANTONYM_NEG.has(w) && pole === 'b' &&
-          tokens.slice(i + 1, i + 3).some(x => allPoles.has(x) && !B.has(x)))
-        return;
-      const neg = tokens.slice(Math.max(0, i - 3), i)
-        .some(x => ANTONYM_NEG.has(x));
-      out.add(neg ? (pole === 'a' ? 'b' : 'a') : pole);
-    });
-    return out;
-  };
-  const src = toks(source), dst = toks(translation), issues = [];
+  const src = toksQa(source), dst = toksQa(translation), issues = [];
   for (const pair of ANTONYM_PAIRS) {
-    const s = effective(src, pair), d = effective(dst, pair);
-    if (s.has('a') && !s.has('b') && d.has('b') && !d.has('a'))
-      issues.push(`Possível inversão de sentido (antônimo): original diz “${pair[0][0]}”, tradução traz o oposto — conferir e corrigir.`);
-    else if (s.has('b') && !s.has('a') && d.has('a') && !d.has('b'))
-      issues.push(`Possível inversão de sentido (antônimo): original diz “${pair[1][0]}”, tradução traz o oposto — conferir e corrigir.`);
+    const s = effectivePoles(src, pair), d = effectivePoles(dst, pair);
+    if (s.counts.a > s.counts.b && d.counts.b > d.counts.a)
+      issues.push(`Possível inversão de sentido (antônimo): original diz “${s.token.a}”, tradução traz o oposto — conferir e corrigir.`);
+    else if (s.counts.b > s.counts.a && d.counts.a > d.counts.b)
+      issues.push(`Possível inversão de sentido (antônimo): original diz “${s.token.b}”, tradução traz o oposto — conferir e corrigir.`);
   }
   return issues;
+}
+
+// Negação: contagem local determinística por língua. "no" português
+// é em+o, "sin" inglês é pecado, "nada" português é nadar: fora do
+// lado errado. Paráfrase por antônimo preserva ("not open" ->
+// fechada). Negação acrescentada forte também acusa, com guarda
+// para paráfrase legítima (unable/refuse/...).
+const NEG_WORDS = ['not','never','none','nothing','nobody','nowhere',
+  'without','cannot','neither','nor','nao','nunca','jamais','jamas',
+  'nenhum','nenhuma','nenhuns','nenhumas','ninguem','ningun','ninguna',
+  'ningunos','ningunas','nadie','tampouco','tampoco','sem','nem'];
+const NEG_GUARD = /\b(unable|refuse[sd]?|refusing|fail(s|ed|ing)?|avoid(s|ed|ing)?|forbid(s|den|ding)?|deny|denies|denied|lack(s|ed|ing)?|incapaz|impossivel|proibid\w*|evita\w*|recusa\w*)\b/;
+function negationCount(text, lang = '') {
+  const l = foldQa(lang);
+  const words = [...NEG_WORDS];
+  if (/espanhol|spanish|castellano|^es\b/.test(l)) words.push('no','sin','nada');
+  else if (/ingles|english|^en\b/.test(l)) words.push('no');
+  else if (!/portugues|guarani|^pt\b|^gn\b/.test(l)) words.push('nada');
+  const set = new Set(words);
+  return toksQa(text).filter(w => set.has(w) || w.endsWith("n't")).length;
+}
+export function negationIssues(source = '', translation = '', langs = {}) {
+  const src = negationCount(source, langs.sourceLanguage || '');
+  const dst = negationCount(translation, langs.targetLanguage || '');
+  // Paráfrase por antônimo: negação colada em polo + oposto na
+  // tradução conta como preservada, não sumida.
+  const antonymParaphrase = src >= 1 && dst === 0 &&
+    ANTONYM_PAIRS.some(pair => {
+      const s = effectivePoles(toksQa(source), pair);
+      const d = effectivePoles(toksQa(translation), pair);
+      return (s.counts.a > 0 && d.counts.a > 0) ||
+        (s.counts.b > 0 && d.counts.b > 0);
+    });
+  if (src >= 1 && dst === 0 && !antonymParaphrase)
+    return [`Negação do original pode ter sumido: ${src} marca(s) de negação no original, 0 na tradução — conferir sentido.`];
+  if (src >= 3 && dst <= 1 && !antonymParaphrase)
+    return [`Negação do original pode ter sumido em parte: ${src} marca(s) no original, ${dst} na tradução — conferir sentido.`];
+  if (src === 0 && dst >= 1 && !NEG_GUARD.test(foldQa(source)))
+    return [`Negação pode ter sido acrescentada: 0 marca(s) no original, ${dst} na tradução — conferir sentido.`];
+  return [];
 }
 
 // Nomes próprios e siglas: sequência capitalizada (2+ palavras),
@@ -1231,7 +1262,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
         : `Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
-  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage, source, terms), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation), ...negationIssues(source, translation), ...antonymIssues(source, translation), ...properNameIssues(source, translation, terms));
+  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage, source, terms), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation), ...negationIssues(source, translation, { sourceLanguage: typeof options === 'object' ? options.sourceLanguage || part.sourceLanguage || '' : '', targetLanguage }), ...antonymIssues(source, translation), ...properNameIssues(source, translation, terms));
   if (typeof options === 'object' && options.sworn) {
     // Juramentada: o que o QA comum não pegava — nota malformada,
     // [sic] inventado, carimbo que some, omissão/acréscimo grosseiro
@@ -3855,7 +3886,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.270');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.271');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4732,7 +4763,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.270');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.271');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4927,7 +4958,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.270');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.271');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
