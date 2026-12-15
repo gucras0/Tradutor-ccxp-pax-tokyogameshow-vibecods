@@ -21,7 +21,13 @@ export function normalizePage(page = {}) {
     originalItems: page.originalItems || [], marginX: page.marginX || null,
     marginY: page.marginY || null, headingColor: page.headingColor || null,
     footerNotes: page.footerNotes || [], number: page.number || null,
-    originalText: page.originalText || '', originalLanguage: page.originalLanguage || ''
+    originalText: page.originalText || '', originalLanguage: page.originalLanguage || '',
+    // LIC-279: reconstrução escaneada + geometria declarada sobrevivem
+    // à normalização (antes sumiam e o validador nunca via).
+    background: page.background || null, covers: page.covers || [],
+    ocrLines: page.ocrLines || [], figures: page.figures || [],
+    originalArtCount: page.originalArtCount || 0,
+    originalColumns: page.originalColumns || 0
   };
 }
 export const textBlock = (type, text, extra = {}) => ({ type, text: String(text || ''), ...extra });
@@ -1325,6 +1331,80 @@ export function comparePageVisual(page, layout, imagesPlaced = 0) {
   return { origChars, placedChars, origFont, imagesPlaced, imagesTotal, collisions, divergences };
 }
 
+
+// LIC-279: reconstruir, não só reprovar. Página escaneada volta como
+// fundo original; cada linha antiga (OCR local, frações da página)
+// ganha retângulo opaco por cima e a tradução encaixa no retângulo
+// do texto antigo. Geometria determinística; VLM só opt-in propõe.
+export function ocrCoverRects(ocrLines = [], pageWidth = 595, pageHeight = 842) {
+  return (ocrLines || []).filter(l => l && l.width > 0 && l.height > 0).map(l => {
+    const padX = Math.max(3, pageWidth * 0.006), padY = Math.max(2, pageHeight * 0.004);
+    return { x: Math.max(0, l.x * pageWidth - padX),
+      y: Math.max(0, l.y * pageHeight - padY),
+      width: Math.min(pageWidth, l.width * pageWidth + padX * 2),
+      height: l.height * pageHeight + padY * 2, text: l.text || '' };
+  });
+}
+export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 842, blockCount = 0) {
+  let rects = ocrCoverRects(ocrLines, pageWidth, pageHeight)
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+  if (!rects.length || !blockCount) return [];
+  // Título curto em caixa alta sem bloco correspondente: só cobertura,
+  // não rouba o retângulo do primeiro bloco traduzido.
+  if (rects.length === blockCount + 1) {
+    const t = String(rects[0].text || '');
+    const letters = t.replace(/[^\p{L}]/gu, '');
+    if (letters && letters === letters.toUpperCase() && t.length <= 40) rects = rects.slice(1);
+  }
+  // Agrupa linhas vizinhas da mesma coluna; depois funde/parte até
+  // um retângulo por bloco, na ordem de leitura.
+  let clusters = rects.map(r => ({ lines: [r] }));
+  const union = c => { const ls = c.lines;
+    const x = Math.min(...ls.map(l => l.x)), y = Math.min(...ls.map(l => l.y));
+    return { x, y, width: Math.max(...ls.map(l => l.x + l.width)) - x,
+      height: Math.max(...ls.map(l => l.y + l.height)) - y }; };
+  if (clusters.length > blockCount) {
+    const merged = [];
+    for (const c of clusters) {
+      const prev = merged[merged.length - 1], r = c.lines[0];
+      if (prev) { const pu = union(prev);
+        const gap = r.y - (pu.y + pu.height);
+        if (Math.abs(r.x - pu.x) < 48 && gap >= -4 && gap < Math.max(18, r.height * 1.4)) {
+          prev.lines.push(r); continue; } }
+      merged.push(c);
+    }
+    clusters = merged;
+  }
+  while (clusters.length > blockCount) {
+    let best = 0, bestGap = Infinity;
+    for (let i = 0; i + 1 < clusters.length; i++) {
+      const a = union(clusters[i]), b = union(clusters[i + 1]);
+      const gap = Math.abs(b.y - (a.y + a.height)) + Math.abs(b.x - a.x) * 0.5;
+      if (gap < bestGap) { bestGap = gap; best = i; }
+    }
+    clusters[best].lines.push(...clusters[best + 1].lines);
+    clusters.splice(best + 1, 1);
+  }
+  while (clusters.length < blockCount) {
+    const idx = clusters.findIndex(c => c.lines.length > 1);
+    if (idx < 0) break;
+    const lines = clusters[idx].lines, half = Math.ceil(lines.length / 2);
+    clusters.splice(idx, 1, { lines: lines.slice(0, half) }, { lines: lines.slice(half) });
+  }
+  // Blocos a mais que linhas: subdivide o último retângulo na vertical.
+  const boxes = clusters.map(union);
+  while (boxes.length < blockCount) {
+    const last = boxes[boxes.length - 1], h = Math.max(14, last.height / 2);
+    boxes[boxes.length - 1] = { ...last, height: h };
+    boxes.push({ ...last, y: last.y + h, height: h });
+  }
+  // Altura mínima p/ fonte legível caber sem papinha: cresce p/ baixo
+  // até 2 linhas de 10.5pt quando há espaço na página.
+  return boxes.map(b => ({ ...b,
+    width: Math.max(b.width, Math.min(pageWidth - b.x, 120)),
+    height: Math.min(pageHeight - b.y, Math.max(b.height, 30)) }));
+}
+
 // LIC-276: validador determinístico da diagramação vs original.
 // Geometria manda; VLM só propõe regiões. Arte/coluna declarada do
 // original que some = divergência nomeada, PDF não sai conferido.
@@ -1332,8 +1412,11 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
   const divergences = [];
   const figures = (page.figures || []).length;
   const artExpected = Number(page.originalArtCount) || 0;
-  if (artExpected && imagesPlaced + figures < artExpected)
-    divergences.push(`arte perdida: ${imagesPlaced + figures}/${artExpected} recolocada ou marcada na posição`);
+  const background = page.background?.bytes?.length ? 1 : 0;
+  if (artExpected && imagesPlaced + figures + background < artExpected)
+    divergences.push(`arte perdida: ${imagesPlaced + figures + background}/${artExpected} recolocada ou marcada na posição`);
+  if (background && !(page.covers || []).length)
+    divergences.push('fundo original sem cobertura opaca: inglês impresso apareceria');
   const colsExpected = Number(page.originalColumns) || 0;
   if (colsExpected >= 2 && (layout.columns || 1) < colsExpected)
     divergences.push(`colunas perdidas: ${layout.columns || 1} vs ${colsExpected} do original`);
@@ -2015,6 +2098,21 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       return b;
     };
     let imagesPlacedCount = 0; // 1.1.227: só conta arte embutida de verdade
+    // LIC-279: fundo original reconstruído + cobertura opaca sobre
+    // cada linha antiga; tradução desenha por cima nos retângulos.
+    if (kind === 'original' && page.background?.bytes?.length) {
+      try {
+        const bg = page.background;
+        const embeddedBg = bg.format === 'png' ? await pdf.embedPng(bg.bytes) : await pdf.embedJpg(bg.bytes);
+        pdfPage.drawImage(embeddedBg, { x: X(bg.x || 0), y: Y((bg.y || 0) + bg.height),
+          width: bg.width, height: bg.height });
+        imagesPlacedCount++;
+        for (const cover of page.covers || []) {
+          pdfPage.drawRectangle({ x: X(cover.x), y: Y(cover.y + cover.height),
+            width: cover.width, height: cover.height, color: rgb(1, 1, 1) });
+        }
+      } catch { report.push(`Página ${index + 1}: fundo original não embutível.`); }
+    }
     for (const image of kind === 'original' ? (page.images || []) : []) {
       if (!image.bytes) { report.push(`Página ${index + 1}: arte sem bytes extraídos (${image.name || 'imagem'}), não recolocada.`); continue; }
       try {

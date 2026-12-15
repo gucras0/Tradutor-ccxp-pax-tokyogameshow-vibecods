@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.303';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.303';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.303';
-import { exportDocument } from './exportar.js?v=1.1.303';
-import { splitChapters } from './audiolivro.js?v=1.1.303';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.303';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.304';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.304';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.304';
+import { exportDocument } from './exportar.js?v=1.1.304';
+import { splitChapters } from './audiolivro.js?v=1.1.304';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.304';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.303';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.303';
-import { srdSearchLinks } from './srd.js?v=1.1.303';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.303';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.303';
-import { sha256Hex } from './hash.js?v=1.1.303';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.303';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.303';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.303';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.303';
-import { assertMagicGate } from './magic-gate.js?v=1.1.303';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.304';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.304';
+import { srdSearchLinks } from './srd.js?v=1.1.304';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.304';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.304';
+import { sha256Hex } from './hash.js?v=1.1.304';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.304';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.304';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.304';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.304';
+import { assertMagicGate } from './magic-gate.js?v=1.1.304';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.303';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.304';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -4020,7 +4020,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.303');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.304');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4652,9 +4652,31 @@ export function buildBookDocument(project = {}) {
       const safeH = (value, fallback) => Number.isFinite(value) && value >= 200 && value <= 1800
         ? value : (Number.isFinite(fallback) && fallback >= 200 && fallback <= 1800
           ? fallback : DEFAULT_PAGE_SIZE.height);
+      const pageW = near ? safe(target.width, DEFAULT_PAGE_SIZE.width) : safe(size.width, target?.width);
+      const pageH = near ? safeH(target.height, DEFAULT_PAGE_SIZE.height) : safeH(size.height, target?.height);
+      // LIC-279: reconstruir página escaneada — scan de folha inteira
+      // volta como fundo, cobertura opaca sobre cada linha antiga do
+      // OCR local e tradução encaixada nos retângulos antigos. Sem
+      // caixas OCR não há reconstrução honesta: fundo não volta.
+      const rawImages = geometry.images || [];
+      const pageArea = pageW * pageH;
+      const scanImg = rawImages.find(img => img.bytes?.length
+        && (img.width || 0) * (img.height || 0) > pageArea * 0.55);
+      const ocrLines = geometry.ocrLines || [];
+      const reconstruct = !!(scanImg && ocrLines.length);
+      const rawBlocks = parseMarkdownBlocks(pagesText[index] || '').map(block =>
+        block.type === 'table' && geometry.tableColumnWidths
+          ? { ...block, columnWidths: geometry.tableColumnWidths } : block);
+      const textBlocks = rawBlocks.filter(b => b.type !== 'footnote' && String(b.text || '').trim());
+      const recBoxes = reconstruct
+        ? reconstructBoxes(ocrLines, pageW, pageH, textBlocks.length) : [];
+      let recIdx = 0;
+      const blocks = rawBlocks.map(block =>
+        reconstruct && block.type !== 'footnote' && String(block.text || '').trim()
+          ? { ...block, box: recBoxes[recIdx++] } : block);
       return {
-        width: near ? safe(target.width, DEFAULT_PAGE_SIZE.width) : safe(size.width, target?.width),
-        height: near ? safeH(target.height, DEFAULT_PAGE_SIZE.height) : safeH(size.height, target?.height),
+        width: pageW,
+        height: pageH,
         number: index + 1,
         columns: geometry.columns || 2,
         // Ticket #28: página escaneada — a "arte" é a página inteira
@@ -4666,6 +4688,10 @@ export function buildBookDocument(project = {}) {
         // cobrindo >55% (scan em faixas) NUNCA volta, tenha a
         // página 2 ou 200 itens de texto (sumário do D6 tinha
         // poucos itens e o scan passava). Arte parcial pequena segue.
+        background: reconstruct ? { ...scaleBox(scanImg, sx, sy),
+          x: (scanImg.x || 0) * sx, y: (scanImg.y || 0) * sy } : null,
+        covers: reconstruct ? ocrCoverRects(ocrLines, pageW, pageH) : [],
+        ocrLines,
         images: (() => { const raw = geometry.images || [];
           const area = (size.width || geometry.width || 595) *
             (size.height || geometry.height || 842);
@@ -4677,7 +4703,7 @@ export function buildBookDocument(project = {}) {
         // LIC-276: geometria declarada do original p/ o validador.
         // Arte parcial conta; scan de folha inteira não volta (inglês
         // impresso) e só figura marcada na posição satisfaz.
-        originalArtCount: (geometry.images || []).filter(img =>
+        originalArtCount: reconstruct ? 1 : (geometry.images || []).filter(img =>
           (img.width || 0) * (img.height || 0) <=
           ((size.width || geometry.width || 595) * (size.height || geometry.height || 842)) * 0.35).length,
         originalColumns: geometry.columns || 0,
@@ -4688,9 +4714,7 @@ export function buildBookDocument(project = {}) {
         marginX: geometry.margins?.marginX ? geometry.margins.marginX * sx : undefined,
         marginY: geometry.margins?.marginY ? geometry.margins.marginY * sy : undefined,
         headingColor: geometry.headingColor || null,
-        blocks: parseMarkdownBlocks(pagesText[index] || '').map(block =>
-          block.type === 'table' && geometry.tableColumnWidths
-            ? { ...block, columnWidths: geometry.tableColumnWidths } : block)
+        blocks
       };
     })
   });
@@ -4930,7 +4954,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.303');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.304');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5131,7 +5155,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.303');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.304');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

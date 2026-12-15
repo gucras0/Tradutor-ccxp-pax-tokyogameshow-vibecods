@@ -1,3 +1,7 @@
+## 1.1.304 — 2026-12-15
+
+- LIC-279 (ZIP37): diagramação reconstruída, não só reprovada. Página escaneada volta como fundo original, cobertura opaca sobre cada linha antiga do OCR local e tradução encaixada nos retângulos do texto antigo, duas colunas, mesmo tamanho/número de páginas, sem inglês selecionável escondido. Sem caixas OCR não há reconstrução honesta e o validador reprova nomeando. Modelo de visão segue só opt-in (estimativa+confirmação, teto, nunca restrito). Rollback v1.1.303. Campo NÃO PROVADO até ZIP novo.
+
 ## 1.1.303 — 2026-12-15
 
 - LIC-278 (ZIP36): antônimo aberto/fechado em guarani escapava quando OCR colava `isopen`/`isclosad` e os dois polos estavam na mesma parte. Detector normaliza a forma colada, pareia frase a frase e acusa polo sumido com oposto sobrando; reparo dentro do teto com instrução fechada open=ojepe'a, closed=oñemboty. Campo novo NÃO PROVADO.

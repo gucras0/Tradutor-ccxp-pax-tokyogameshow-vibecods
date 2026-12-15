@@ -1,5 +1,5 @@
 // Campo 10/12 22:08 (print Android): rodapé v1.1.152 e
-// "Failed to fetch dynamically imported module basico.js?v=1.1.303".
+// "Failed to fetch dynamically imported module basico.js?v=1.1.304".
 // Skew: página velha em memória, SW novo já apagou o cache velho no
 // activate, rede falhou — módulo versionado não tinha fallback.
 import assert from 'node:assert/strict';
@@ -19,7 +19,7 @@ assert.ok(sw.includes(".at(-1)"), 'guarda cache anterior');
 assert.ok(sw.includes('old.filter(k => !keep.has(k))'), 'apaga só fora do keep');
 // 3) loader do index: retry na MESMA versão (1.1.213 Passo 3,
 // sem timestamp que misturava versão) + recarrega uma vez só
-assert.ok(index.includes("import('./assets/basico.js?v=1.1.303'"), 'import versionado atual');
+assert.ok(index.includes("import('./assets/basico.js?v=1.1.304'"), 'import versionado atual');
 assert.ok(index.includes("'&retry='+n"), 'retry cache-bust mesma versão');
 assert.ok(!index.includes('Date.now()'), 'sem timestamp no loader');
 assert.ok(index.includes("sessionStorage.tr"), 'reload uma vez, sem loop');
