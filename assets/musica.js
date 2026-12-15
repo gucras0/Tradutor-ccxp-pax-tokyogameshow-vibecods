@@ -101,7 +101,7 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
 
   if (enabled) load(); // ligada: já na abertura; desligada guardada: nenhum script do YouTube carrega
-  return { load, setEnabled(on) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} } else { load(); ensurePlaying(); } }, get enabled() { return enabled; },
+  return { load, setEnabled(on) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } } else { load(); startWatchdog(); ensurePlaying(); } }, get enabled() { return enabled; },
     get ready() { return ready; }, get playing() { return playing; },
     get interacted() { return interacted; }, get soundOn() { return soundOn; } };
 }

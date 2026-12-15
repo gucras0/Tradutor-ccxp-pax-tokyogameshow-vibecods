@@ -1,3 +1,7 @@
+## 1.1.280 — 2026-12-15
+
+- Música: toque duplo antes do carregamento não cria dois players (guarda em voo no fundo/capas) e desligar limpa o watchdog de 1s, sem acordar o celular à toa. Mock de ML/maestro verde sem rede. LIC-232, rollback v1.1.279.
+
 ## 1.1.279 — 2026-12-15
 
 - Suíte inteira rerodada em lotes e vermelhos corrigidos: versões sintéticas do F5 fora do bump, pin velho fora, paralelismo por chamadas simultâneas e abertura/carga de volta aos tetos. LIC-229, rollback v1.1.278.
