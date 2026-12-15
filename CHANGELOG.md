@@ -1,3 +1,7 @@
+## 1.1.275 — 2026-12-15
+
+- Renomear o arquivo não orfana o pronto: mesmo conteúdo, língua e tamanho pode adotar cópia do guardado com confirmação, sem apagar o antigo. LIC-222, rollback v1.1.274.
+
 ## 1.1.274 — 2026-12-15
 
 - ZIP sem imagens com documento dentro não cai mais na rota mangá: traduz o PDF/texto/legenda de dentro. LIC-221, rollback v1.1.273.

@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-assert.ok(index.includes("register('sw.js?v=1.1.274',{updateViaCache:'none'})"), 'loader registra SW novo sem HTTP cache');
+assert.ok(index.includes("register('sw.js?v=1.1.275',{updateViaCache:'none'})"), 'loader registra SW novo sem HTTP cache');
 assert.ok(!index.includes('skipWaiting'), 'loader nunca força ativação (livro ativo)');
 assert.ok(!index.includes('unregister') && !index.includes('caches.delete'), 'loader não apaga SW/cache/dados');
 assert.ok(index.includes('imp(0).catch(()=>imp(1))'), 'tentativa + retry antes da cura');
