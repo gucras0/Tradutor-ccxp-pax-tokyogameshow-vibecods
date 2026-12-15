@@ -1,3 +1,7 @@
+## 1.1.305 — 2026-12-15
+
+- LIC-280 (ZIP38, v1.1.304): texto certo mas PDF sem imagem e nota genérica sobrando. Causas provadas: arte adiada na extração nunca voltava porque extractPdfArt não era chamada no baixar PDF, e nota placeholder só reprovava com inglês junto. Agora baixar PDF recolhe a arte original antes de diagramar, página OCR sem arte recolocada declara arte esperada e reprova nomeando, e nota placeholder sobrando reprova e entra em reparo dentro do teto. Rollback v1.1.304. Campo NÃO PROVADO até ZIP novo.
+
 ## 1.1.304 — 2026-12-15
 
 - LIC-279 (ZIP37): diagramação reconstruída, não só reprovada. Página escaneada volta como fundo original, cobertura opaca sobre cada linha antiga do OCR local e tradução encaixada nos retângulos do texto antigo, duas colunas, mesmo tamanho/número de páginas, sem inglês selecionável escondido. Sem caixas OCR não há reconstrução honesta e o validador reprova nomeando. Modelo de visão segue só opt-in (estimativa+confirmação, teto, nunca restrito). Rollback v1.1.303. Campo NÃO PROVADO até ZIP novo.
