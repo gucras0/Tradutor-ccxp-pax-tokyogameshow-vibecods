@@ -20,10 +20,10 @@ export function extractUsageSummary(raw) {
   }
   if (typeof raw !== 'object' || Array.isArray(raw)) return null;
   if (raw.known === false || raw.unknown === true) return null;
-  const prompt = USAGE_NUM(raw.promptTokenCount ?? raw.promptTokens ?? raw.inputTokens ?? raw.input_tokens);
-  const candidates = USAGE_NUM(raw.candidatesTokenCount ?? raw.candidatesTokens ?? raw.outputTokens ?? raw.output_tokens ?? raw.completionTokens);
-  const thoughts = USAGE_NUM(raw.thoughtsTokenCount ?? raw.thoughtsTokens ?? raw.thinkingTokens);
-  const cached = USAGE_NUM(raw.cachedContentTokenCount ?? raw.cachedTokens);
+  const prompt = USAGE_NUM(raw.promptTokenCount ?? raw.promptTokens ?? raw.inputTokens ?? raw.input_tokens ?? raw.input);
+  const candidates = USAGE_NUM(raw.candidatesTokenCount ?? raw.candidatesTokens ?? raw.outputTokens ?? raw.output_tokens ?? raw.completionTokens ?? raw.output);
+  const thoughts = USAGE_NUM(raw.thoughtsTokenCount ?? raw.thoughtsTokens ?? raw.thinkingTokens ?? raw.thinking);
+  const cached = USAGE_NUM(raw.cachedContentTokenCount ?? raw.cachedTokens ?? raw.cached);
   const toolUse = USAGE_NUM(raw.toolUsePromptTokenCount ?? raw.toolUseTokens);
   const totalRaw = USAGE_NUM(raw.totalTokenCount ?? raw.totalTokens ?? raw.total_tokens ?? raw.total ?? raw.tokens);
   const partsSum = (prompt || 0) + (candidates || 0) + (thoughts || 0) + (toolUse || 0);
@@ -37,9 +37,11 @@ export function extractUsageSummary(raw) {
   if (thoughts != null) out.thoughtsTokens = thoughts;
   if (cached != null) out.cachedTokens = cached;
   if (toolUse != null) out.toolUseTokens = toolUse;
+  // LIC-253: medição parcial fica visível, mas não prova o estágio.
+  if (raw.usageIncomplete === true || raw.incomplete === true) out.incomplete = true;
   return out;
 }
-export const hasMeasuredUsage = raw => extractUsageSummary(raw) !== null;
+export const hasMeasuredUsage = raw => { const u = extractUsageSummary(raw); return u !== null && !u.incomplete; };
 export function buildEvidence(part = {}, { qa = null, swarm = null,
   gateRecord = null } = {}) {
   const reasons = [];

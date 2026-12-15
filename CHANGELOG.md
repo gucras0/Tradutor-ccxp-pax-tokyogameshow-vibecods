@@ -1,3 +1,7 @@
+## 1.1.283 — 2026-12-15
+
+- Usage incompleto não prova mais o estágio usage (fica visível como incomplete) e taxa de aprovação sem tentativas vira sem amostra, nunca 100 inventado. Resposta do Google (SWARM-GOOGLE-02) auditada e aplicada local com teste vermelho→verde. LIC-253; publicação v1.1.283 nesta rodada a pedido do Gustavo (LIC-254), rollback v1.1.282.
+
 ## 1.1.282 — 2026-12-15
 
 - Usage na evidência sem falso positivo: `false`, `0`, `{}` e `{known:false}` não provam mais o estágio usage, e `usageMetadata` real prova só a parte medida, sem contaminar a vizinha. Resposta do Google (SWARM-GOOGLE-01) auditada e aplicada com teste adaptado. LIC-247; publicação v1.1.282 nesta rodada a pedido do Gustavo (LIC-248), rollback v1.1.281.

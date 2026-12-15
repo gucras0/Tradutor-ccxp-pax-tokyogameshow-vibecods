@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.282';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.282';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.282';
-import { exportDocument } from './exportar.js?v=1.1.282';
-import { splitChapters } from './audiolivro.js?v=1.1.282';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.282';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.283';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.283';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.283';
+import { exportDocument } from './exportar.js?v=1.1.283';
+import { splitChapters } from './audiolivro.js?v=1.1.283';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.283';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.282';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.282';
-import { srdSearchLinks } from './srd.js?v=1.1.282';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.282';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.282';
-import { sha256Hex } from './hash.js?v=1.1.282';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.282';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.282';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.282';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.282';
-import { assertMagicGate } from './magic-gate.js?v=1.1.282';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.283';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.283';
+import { srdSearchLinks } from './srd.js?v=1.1.283';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.283';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.283';
+import { sha256Hex } from './hash.js?v=1.1.283';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.283';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.283';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.283';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.283';
+import { assertMagicGate } from './magic-gate.js?v=1.1.283';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.282';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.283';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -772,7 +772,7 @@ export function expertReport(audit = {}) {
     '## Método', 'Extração de texto com geometria, glossário com proveniência (livro oficial vence), tradução em partes com QA determinístico (termo, número, estrutura), concordância uniformizada e diagramação página a página. Hash SHA-256 calculado neste aparelho (Web Crypto) sobre os bytes de entrada e saída.', '',
     '## Cadeia de custódia', 'Entradas:', ...(audit.entradas || []).map(line), 'Saídas:', ...(audit.saidas || []).map(line), '',
     '## Métricas medidas nesta rodada',
-    `- Partes: ${m.parts ?? '?'} · chamadas agora: ${m.attempted ?? '?'} · aprovadas de primeira: ${m.firstPassRate ?? '?'}% · reparos: ${m.repairCalls ?? '?'}`,
+    `- Partes: ${m.parts ?? '?'} · chamadas agora: ${m.attempted ?? '?'} · aprovadas de primeira: ${m.firstPassRate == null ? 'sem amostra' : m.firstPassRate + '%'} · reparos: ${m.repairCalls ?? '?'}`,
     `- Tempo de parede: ${m.wallMs ?? '?'} ms · parte crítica/narrativa: ${m.criticalParts ?? '?'}/${m.narrativeParts ?? '?'}`,
     `- TTFT (1º token, só streaming): ${m.ttft?.n ? `n=${m.ttft.n} · mediana ${m.ttft.medianMs} ms · mín ${m.ttft.minMs} ms · máx ${m.ttft.maxMs} ms · média ${m.ttft.meanMs} ms` : 'sem amostra (sem streaming nesta rodada)'}`, 
     `- Termos de glossário: ${audit.termosGlossario ?? '?'} · notas [N. do T.]: ${(meta.notas || []).length} · falhas: ${(audit.falhas || []).length}`,
@@ -1487,7 +1487,7 @@ export function exportReport(project) {
     : '';
   const prov = segmentProvenance((project.parts || []).filter(p => p.translation).map(p => ({ origin: p.origin || 'mt' })));
   const m = project.metrics;
-  const metricsLine = m ? `Episódio: ${m.firstPassOk}/${m.attempted} partes aprovadas de primeira (${m.firstPassRate}%), ${m.repairCalls} chamada(s) de reparo, ${m.attemptsPerPart} tentativa(s)/parte, ${Math.round(m.wallMs / 1000)}s${m.candidateTerms?.length ? `; candidatos a termo sem glossário: ${m.candidateTerms.slice(0, 20).map(c => c.term).join(', ')}` : ''}.\n` : '';
+  const metricsLine = m ? `Episódio: ${m.firstPassOk}/${m.attempted} partes aprovadas de primeira (${m.firstPassRate == null ? 'sem amostra' : m.firstPassRate + '%'}), ${m.repairCalls} chamada(s) de reparo, ${m.attemptsPerPart} tentativa(s)/parte, ${Math.round(m.wallMs / 1000)}s${m.candidateTerms?.length ? `; candidatos a termo sem glossário: ${m.candidateTerms.slice(0, 20).map(c => c.term).join(', ')}` : ''}.\n` : '';
   const provLine = `Procedência: ${Object.entries(prov.counts).map(([k, v]) => `${k} ${v}`).join(' · ') || 'sem tradução'}${prov.pendingReview ? ` — ${prov.pendingReview} parte(s) de máquina aguardando revisão de falante` : ''}.\n`;
   const notes = project.sworn ? translatorNotes(project) : [];
   const notesLine = notes.length ? `Notas do tradutor (segregadas):\n${notes.map((n, i) => `${i + 1}. [N. do T.: ${n}]`).join('\n')}\n\n` : '';
@@ -3928,7 +3928,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.282');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.283');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4376,7 +4376,7 @@ export async function automateTranslation(project, options = {}) {
       issues: record.reasons };
   }
   const metrics = { attempted, firstPassOk,
-    firstPassRate: attempted ? Math.round(firstPassOk / attempted * 100) : 100,
+    firstPassRate: attempted ? Math.round(firstPassOk / attempted * 100) : null,
     repairCalls: loop.aiCalls || 0, suspectParts: project.suspectParts || [],
     gateComplete: project.gateComplete?.complete ? 1 : 0,
     gateRecords: project.gateRecords || [],
@@ -4827,7 +4827,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.282');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.283');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5022,7 +5022,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.282');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.283');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
