@@ -890,7 +890,7 @@ export function layoutBookPage(page, measure, options = {}) {
     const style = BLOCK_STYLE[block.type] || BLOCK_STYLE.paragraph;
     const startFont = Math.min(options.maxFont ?? page.maxFont ?? 10.5,
       block.fontSize || (page.maxFont ?? 10.5)) * style.scale;
-    const minBoxFont = Math.max(6, print.minFontSize - 1.5);
+    const minBoxFont = print.minFontSize; // LIC-273: caixa não vira papinha (fonte miúda); excedente reflui
     const runs = parseInlineRuns(block.text || '');
     const innerW = Math.max(24, box.width - 6);
     let chosen = null;

@@ -1,3 +1,7 @@
+## 1.1.298 — 2026-12-15
+
+- ZIP29 de campo: azul que virou preto (hũ) em guarani agora reprova no detector semântico inglês→guarani e barra complete/exportação; Retomar reabre só a parte suspeita; caixa lateral não encolhe fonte abaixo do legível, excedente reflui. LIC-273; rollback v1.1.297. Campo novo NÃO PROVADO.
+
 ## 1.1.297 — 2026-12-15
 
 - Terminar o site no método do Gustavo: PDF, carga de treinamento/glossário e chaves da pessoa na tela principal, um botão só Traduzir/Retomar/Parar, recompila página por página; resto em Mais opções. LIC-272; rollback v1.1.296. Campo NÃO PROVADO.

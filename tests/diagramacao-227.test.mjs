@@ -18,14 +18,14 @@ const placedBoxWords = lay.placed.filter(l => l.boxFitted).map(l => l.text).join
 const overflowWords = (lay.overflow || []).map(l => l.text).join(' ');
 assert.ok(overflowWords.length > 0, 'excedente da caixa vai p/ overflow, não é cortado');
 assert.equal(lay.fits, false, 'com excedente de caixa a página não declara fits');
-const allWords = `${placedBoxWords} ${overflowWords}`.split(/\s+/).filter(Boolean);
+const allWords = `${placedBoxWords} ${overflowWords}`.replace(/-\s+/g, '').split(/\s+/).filter(Boolean); // LIC-273: hífen de quebra não é perda
 const wantWords = denseText.repeat(6).trim().split(/\s+/);
 assert.deepEqual(allWords, wantWords, 'todas as palavras da caixa sobrevivem à diagramação');
 // Plano físico: excedente reflui p/ continuação, nenhuma linha perdida.
 const doc = createDocument({ kind: 'livro', title: 'Caixa', pages: [page] });
 const built = buildPhysicalPlan(doc, { measure });
 assert.ok(built.continuations >= 1, 'continuação criada p/ o excedente da caixa');
-const planWords = built.plan.flatMap(e => e.layout.placed.filter(l => l.text).map(l => l.text)).join(' ');
+const planWords = built.plan.flatMap(e => e.layout.placed.filter(l => l.text).map(l => l.text)).join(' ').replace(/-\s+/g, '');
 for (const w of ['detalhes', 'importantes', 'retângulo'])
   assert.ok(planWords.includes(w), `palavra ${w} presente no plano físico`);
 // Preflight honesto: reflow ligado avisa que refluiu sem perder;

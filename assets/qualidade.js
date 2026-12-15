@@ -415,13 +415,33 @@ const ANTONYMS_EN_PT = [
  { src: ['full'], oppSrc: ['empty'], ok: ['chei'], opp: ['vazi'], label: 'full → vazio' },
  { src: ['empty'], oppSrc: ['full'], ok: ['vazi'], opp: ['chei'], label: 'empty → cheio' },
 ];
+// LIC-273 ZIP29: guarani entra (blue->hũ passou gateComplete=1).
+// Formas dobradas sem acento: hovy=azul, hu=preto, moroti=branco,
+// pyta=vermelho, sayju=amarelo; ojepe'a=aberta, nemboty=fechada.
+const COLORS_EN_GN = [
+ ['blue', ['hovy']], ['black', ['hu']], ['white', ['moroti']],
+ ['red', ['pyta']], ['yellow', ['sayju']],
+];
+const ANTONYMS_EN_GN = [
+ { src: ['open', 'opened', 'opens'], oppSrc: ['closed', 'closes', 'shut'], ok: ['ojepe', 'ipea', 'jepea'], opp: ['onemboty', 'nemboty', 'mboty'], exact: true, label: 'open → oñemboty' },
+ { src: ['closed', 'closes', 'shut'], oppSrc: ['open', 'opened', 'opens'], ok: ['onemboty', 'nemboty', 'mboty'], opp: ['ojepe', 'ipea', 'jepea'], exact: true, label: 'closed → ojepe\'a' },
+ { src: ['alive'], oppSrc: ['dead'], ok: ['oikove', 'ikove'], opp: ['omano', 'mano'], exact: true, label: 'alive → omano' },
+ { src: ['dead'], oppSrc: ['alive'], ok: ['omano', 'mano'], opp: ['oikove', 'ikove'], exact: true, label: 'dead → oikove' },
+ { src: ['hot'], oppSrc: ['cold'], ok: ['haku', 'aku'], opp: ['roysa'], exact: true, label: 'hot → ro\'ysã' },
+ { src: ['cold'], oppSrc: ['hot'], ok: ['roysa'], opp: ['haku', 'aku'], exact: true, label: 'cold → haku' },
+ { src: ['full'], oppSrc: ['empty'], ok: ['henyhe'], opp: ['nandi'], exact: true, label: 'full → nandi' },
+ { src: ['empty'], oppSrc: ['full'], ok: ['nandi'], opp: ['henyhe'], exact: true, label: 'empty → henyhẽ' },
+];
 export function semanticContrastCheck({ source = '', translation = '',
   sourceLanguage = '', targetLanguage = '' } = {}) {
  const fold = s => String(s || '').toLowerCase().normalize('NFD')
    .replace(/[\u0300-\u036f]/g, '');
  const lang = s => fold(s).trim();
- if (!/^(en|ingles|english)/.test(lang(sourceLanguage)) ||
-     !/^(pt|portugues|portuguese)/.test(lang(targetLanguage))) return [];
+ const isPt = /^(pt|portugues|portuguese)/.test(lang(targetLanguage));
+ const isGn = /^(gn|guarani)/.test(lang(targetLanguage));
+ if (!/^(en|ingles|english)/.test(lang(sourceLanguage)) || (!isPt && !isGn)) return [];
+ const COLORS = isGn ? COLORS_EN_GN : COLORS_EN_PT;
+ const ANTONYMS = isGn ? ANTONYMS_EN_GN : ANTONYMS_EN_PT;
  const wordsOf = s => fold(s).match(/[a-z]+/g) || [];
  // LIC-265: negação explícita em oração curta; idiomatismo
  // conhecido e prefixo negativo pt (in-/im-/des-) não acusam.
@@ -442,9 +462,9 @@ export function semanticContrastCheck({ source = '', translation = '',
   if (!srcW.length || srcW.length > 24 || dstW.length > 32) return [];
   const issues = [];
   if (!COLOR_IDIOM_EN.test(src)) {
-   for (const [enColor, ptExpected] of COLORS_EN_PT) {
+   for (const [enColor, ptExpected] of COLORS) {
     if (!srcW.includes(enColor) || dstW.some(w => ptExpected.includes(w))) continue;
-    for (const [otherEn, otherPts] of COLORS_EN_PT) {
+    for (const [otherEn, otherPts] of COLORS) {
      if (otherEn === enColor || srcW.includes(otherEn)) continue;
      // LIC-266: 'dark bread' -> 'pão preto' é certo; dark isenta preto.
      if (otherEn === 'black' && srcW.includes('dark')) continue;
@@ -456,7 +476,7 @@ export function semanticContrastCheck({ source = '', translation = '',
   const hitTerm = (rule, list) => rule.exact
     ? list.some(w => dstW.includes(w))
     : list.some(p => dstW.some(w => w.startsWith(p)));
-  for (const rule of ANTONYMS_EN_PT) {
+  for (const rule of ANTONYMS) {
    if (!rule.src.some(w => srcW.includes(w))) continue;
    // LIC-266: oposto também no original ('closed eyes, open mind')
    // explica o termo na tradução — não é inversão.
@@ -469,10 +489,10 @@ export function semanticContrastCheck({ source = '', translation = '',
   // (didn t) — contração falhava dos dois lados. Normaliza ' ’ ʼ `
   // para espaço antes de testar negação/idiomatismo.
   const fSrc = fold(src).replace(/['\u2019\u02BC`]/g, ' '), fDst = fold(dst);
-  if (srcW.length <= 18 && NEG_EN.test(fSrc) && !NEG_IDIOM.test(fSrc)
+  if (isPt && srcW.length <= 18 && NEG_EN.test(fSrc) && !NEG_IDIOM.test(fSrc)
       && !NEG_PT.test(fDst) && !NEG_PREFIX_PT.test(fDst))
    issues.push('negação pode ter invertido — conferir sentido');
-  if (srcW.length <= 18 && !String(src).includes('?')
+  if (isPt && srcW.length <= 18 && !String(src).includes('?')
       && !NEG_EN.test(fSrc) && !NEG_IMPLICIT_EN.test(fSrc)
       && !NEG_IDIOM.test(fSrc) && NEG_PT_STRICT.test(fDst))
    issues.push('negação pode ter invertido — conferir sentido');
