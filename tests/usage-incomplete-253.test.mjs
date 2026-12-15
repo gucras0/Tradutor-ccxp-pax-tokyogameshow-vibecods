@@ -19,7 +19,7 @@ test('usageIncomplete fica visível mas não prova estágio usage', () => {
         usage: { inputTokens: 140, outputTokens: 90, totalTokens: 230 } },
       { source: 'B', translation: 'B1', targetLanguage: 'pt-BR', translationEngine: 'gemini',
         usage: { inputTokens: 140, usageIncomplete: true, totalTokens: 140 } } ] };
-  evidenceForProject(proj, { version: '1.1.284', recordNegative: false });
+  evidenceForProject(proj, { version: '1.1.285', recordNegative: false });
   assert.deepEqual(proj.evidenceIndex[0].holes, []);
   assert.deepEqual(proj.evidenceIndex[1].holes, ['usage']);
 });

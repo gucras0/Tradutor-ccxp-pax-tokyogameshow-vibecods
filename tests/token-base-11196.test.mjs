@@ -19,10 +19,10 @@ assert.deepEqual(normalizeUsage({ promptTokenCount: 100, candidatesTokenCount: 4
   { inputTokens: 100, outputTokens: 40, usageIncomplete: false, cachedTokens: 30, thinkingTokens: 5, thinkingInOutput: false, totalTokens: 145 });
 assert.deepEqual(normalizeUsage({ prompt_tokens: 100, completion_tokens: 40,
   total_tokens: 140, prompt_tokens_details: { cached_tokens: 25 } }),
-  { inputTokens: 100, outputTokens: 40, usageIncomplete: false, cachedTokens: 25, thinkingTokens: 0, thinkingInOutput: false, totalTokens: 140 });
+  { inputTokens: 100, outputTokens: 40, usageIncomplete: false, cachedTokens: 25, thinkingTokens: null, thinkingInOutput: false, totalTokens: 140 });
 assert.deepEqual(normalizeUsage({ input_tokens: 70, output_tokens: 40,
   cache_read_input_tokens: 30, cache_creation_input_tokens: 10 }),
-  { inputTokens: 110, outputTokens: 40, usageIncomplete: false, cachedTokens: 30, thinkingTokens: 0, thinkingInOutput: false, totalTokens: 150 });
+  { inputTokens: 110, outputTokens: 40, usageIncomplete: false, cachedTokens: 30, thinkingTokens: null, thinkingInOutput: false, totalTokens: 150 });
 assert.equal(normalizeUsage(null), null);
 assert.equal(normalizeUsage({}), null);
 
@@ -35,7 +35,7 @@ assert.equal(sseDelta('openai', { choices: [], usage: { prompt_tokens: 3,
 // Baseline soma sucesso + falha/retry; usage ausente é desconhecido.
 {
   const b = createTokenBaseline();
-  b.record({ unit: 1, provider: 'gemini', usage: { promptTokens: 100, outputTokens: 40, cachedTokens: 10, thinkingTokens: 0, totalTokens: 140 }, ok: true });
+  b.record({ unit: 1, provider: 'gemini', usage: { promptTokens: 100, outputTokens: 40, cachedTokens: 10, thinkingTokens: null, totalTokens: 140 }, ok: true });
   b.record({ unit: 1, provider: 'gemini', usage: null, ok: false });
   b.recordSkip(2, 'branco'); b.recordSkip(3, 'duplicata-exata'); b.recordSkip(4, 'ja-gravada');
   b.markQuality(1, true);

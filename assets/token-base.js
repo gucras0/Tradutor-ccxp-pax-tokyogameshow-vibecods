@@ -41,16 +41,16 @@ export function normalizeUsage(raw) {
     raw.candidates_token_count, raw.completion_tokens, raw.output_tokens);
   const thinking = num(raw.thinkingTokens, raw.thoughtsTokenCount,
     raw.thoughts_token_count, raw.thinking_tokens, raw.thinkingTokenCount,
-    raw.completion_tokens_details?.reasoning_tokens) || 0;
+    raw.completion_tokens_details?.reasoning_tokens);
   // OpenAI: reasoning já dentro de completion_tokens — não soma de
   // novo. Gemini: thoughtsTokenCount é separado, soma conforme usage.
   const thinkingInOutput = raw.completion_tokens_details?.reasoning_tokens != null
     || raw.thinkingInOutput === true;
   if (input == null && output == null && cacheRead == null) return null;
   const total = num(raw.totalTokens, raw.totalTokenCount, raw.total_token_count,
-    raw.total_tokens) ?? ((input || 0) + (output || 0) + (thinkingInOutput ? 0 : thinking));
-  return { inputTokens: input || 0, outputTokens: output || 0, usageIncomplete: input == null || output == null,
-    cachedTokens: cacheRead || 0, thinkingTokens: thinking, thinkingInOutput, totalTokens: total };
+    raw.total_tokens) ?? ((input || 0) + (output || 0) + (thinkingInOutput ? 0 : (thinking || 0)));
+  return { inputTokens: input, outputTokens: output, usageIncomplete: input == null || output == null,
+    cachedTokens: cacheRead, thinkingTokens: thinking || null, thinkingInOutput, totalTokens: total };
 }
 
 export function createTokenBaseline() {

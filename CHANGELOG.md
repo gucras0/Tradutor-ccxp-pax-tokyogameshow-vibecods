@@ -1,3 +1,7 @@
+## 1.1.285 — 2026-12-15
+
+- Log sem ponto de interrogação: cada parâmetro sai com valor medido ou estado nomeado (nao-gerado, sem-amostra, sem-licenca, nao-aplicavel, nao-medido), sem número inventado; normalizeUsage preserva ausência como null. Resposta do Google (SWARM-GOOGLE-03) auditada e aplicada adaptada com teste vermelho→verde. LIC-260; publicação v1.1.285 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.284.
+
 ## 1.1.284 — 2026-12-15
 
 - Usage do Gemini sem zero inventado: campo ausente no usageMetadata fica null, sem nenhum campo devolve null e sem entrada ou saída marca usageIncomplete (não prova usage medido). Patch em assets/providers.js com teste vermelho→verde. LIC-255; publicação v1.1.284 nesta rodada a pedido do Gustavo, rollback v1.1.283.
