@@ -38,7 +38,7 @@ assert.equal(completeByVerdict(semVeredito).complete, false);
 assert.equal(exportDecision(semVeredito).code, 'NAO_AVALIADA');
 assert.deepEqual(completeByVerdict(okRecords, { totalParts: 2 }).naoAvaliadas, [2]);
 assert.throws(() => assertProjectExportAllowed(
-  { parts: [{}, {}], gateRecords: okRecords }), /não avaliada/i);
+  { parts: [{}, {}], gateRecords: okRecords }), /não avaliada|VERIFY_NOT_RUN/i); // LIC-181 reavalia texto atual; sem verifyFix barra igual
 // LIC-144: sem gateRecords, gate avalia as partes na hora (0 chamadas)
 assert.equal(assertProjectExportAllowed(
   { parts: [{ source: 'Hello world.', translation: 'Maitei mundora.' }],

@@ -1,3 +1,7 @@
+## 1.1.261 — 14/12/2026 — Swarm adversária: re-gate do texto atual (LIC-181; rollback v1.1.260)
+
+- Registro velho ACEITA não entrega texto novo: o gate reavalia as partes atuais localmente e o pior veredito manda; hidratação com cópia nunca avaliada barra. Teste com texto extraído de verdade do PDF, sem rede/fichinha, documentIgnored visível e contagem reaberta divergente barrando. Vizinhos verdes; suíte inteira não rerodada. Campo da v1.1.261, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.260 — 14/12/2026 — documento divergente fora e PDF reaberto (LIC-180; rollback v1.1.259)
 
 - exportPdfBook ignora options.document/doc/pages do chamador e remonta sempre do projeto hidratado conferido pelo gate; exportBookFormats não monta documento à toa quando o pedido é só PDF (código leve, sem esquentar o celular). Bytes gerados são reabertos com o pdf-lib já carregado, páginas conferidas, e o gate pós-PDF barra entrega sem reabertura. Teste mock sem rede/fichinha tests/fazer-tudo-180.test.mjs vermelho→verde, vizinhos verdes; suíte inteira não rerodada. Campo da v1.1.260, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.

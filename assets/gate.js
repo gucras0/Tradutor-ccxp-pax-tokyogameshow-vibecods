@@ -211,12 +211,31 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
       reason: 'exportação diagnóstica separada, não é entrega pronta' };
   let records = options.gateRecords || project.gateRecords ||
     project.gate?.records || null;
-  // Sem registro mas com partes: o gate avalia agora (0 chamadas),
-  // nunca entrega não-avaliado por omissão do chamador.
-  if (!records && Array.isArray(project.parts) && project.parts.length)
-    records = gateParts(project.parts, {
+  // LIC-181 (Swarm adversária): registro velho não amarra texto
+  // novo. Com partes, o gate reavalia o texto ATUAL (0 chamadas,
+  // local) e o pior veredito manda: SUSPEITA/REJEITA de agora
+  // derruba ACEITA velha (ex.: hidratação preencheu cópia nunca
+  // avaliada); NEUTRA declarada guardada fica, porque a declaração
+  // não está no texto. Sem registro, vale a reavaliação inteira.
+  if (Array.isArray(project.parts) && project.parts.length) {
+    const fresh = gateParts(project.parts, {
       targetLanguage: options.targetLanguage || project.targetLanguage || '',
-      sourceLanguage: options.sourceLanguage || project.sourceLanguage || '' });
+      sourceLanguage: options.sourceLanguage || project.sourceLanguage || '',
+      legitEmpty: options.legitEmpty || project.legitEmpty || [],
+      neutralTerms: options.neutralTerms || project.neutralTerms || [] });
+    if (!records) records = fresh;
+    else {
+      const byIndex = new Map(records.map(r => [Number(r.index), r]));
+      records = fresh.map(f => {
+        const old = byIndex.get(f.index);
+        if (!old) return f;
+        if (old.verdict === 'NEUTRA') return old;
+        if (f.verdict === 'SUSPEITA' || f.verdict === 'REJEITA') return f;
+        if (old.verdict === 'SUSPEITA' || old.verdict === 'REJEITA') return old;
+        return f;
+      });
+    }
+  }
   const suspect = options.suspectParts || project.suspectParts || [];
   const pending = options.pendingRepair || project.pendingRepair || [];
   const uncertain = options.uncertain || project.uncertainParts ||
