@@ -1,3 +1,7 @@
+## 1.1.300 — 2026-12-15
+
+- Campo G0 novo com imagem (OCR, inglês→guarani): origem automática não desliga mais o detector de cor/antônimo, nota do tradutor não cala o detector, azul/verde→hũ reprova mesmo sem pareamento de frases, inglês residual fechado (green/blue/door…) reprova no QA, complete=0 do gate nunca vira “conferida”/100% na tela (uma régua só tela/PDF/Retomar) e crédito final só de quem respondeu (api-done). LIC-275; rollback v1.1.299. Campo novo NÃO PROVADO.
+
 ## 1.1.299 — 2026-12-15
 
 - Ataques à cápsula 273 auditados no código: verde→preto em guarani agora reprova (hovy cobre azul e verde, hũ legítimo não acusa), parte suspeita corrigida libera complete/exportação sem prender bloqueio, continuação de diagramação reprova no preflight por não bater página por página. LIC-274; rollback v1.1.298. Campo novo NÃO PROVADO.

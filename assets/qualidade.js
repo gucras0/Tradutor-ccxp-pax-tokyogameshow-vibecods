@@ -446,7 +446,16 @@ export function semanticContrastCheck({ source = '', translation = '',
  const lang = s => fold(s).trim();
  const isPt = /^(pt|portugues|portuguese)/.test(lang(targetLanguage));
  const isGn = /^(gn|guarani)/.test(lang(targetLanguage));
- if (!/^(en|ingles|english)/.test(lang(sourceLanguage)) || (!isPt && !isGn)) return [];
+ // LIC-275 campo G0 imagem: origem automática (vazia) desligava o
+ // detector e azul/verde->hu passava. Sem lingua declarada, palavra
+ // inglesa fechada de cor/antonimo no original liga o detector en.
+ const srcFold0 = fold(source);
+ const autoEn = !lang(sourceLanguage) &&
+   /\b(blue|green|black|white|red|yellow|open|closed|alive|dead|hot|cold|full|empty)\b/.test(srcFold0);
+ if ((!autoEn && !/^(en|ingles|english)/.test(lang(sourceLanguage))) || (!isPt && !isGn)) return [];
+ // Nota do tradutor nao e texto traduzido: fora da contagem de
+ // palavras (nota longa estourava o teto e calava o detector).
+ translation = String(translation || '').replace(/\[N\. do T\.:[^\]]*\]/gi, ' ');
  const COLORS = isGn ? COLORS_EN_GN : COLORS_EN_PT;
  const ANTONYMS = isGn ? ANTONYMS_EN_GN : ANTONYMS_EN_PT;
  const wordsOf = s => fold(s).match(/[a-z]+/g) || [];
@@ -514,7 +523,26 @@ export function semanticContrastCheck({ source = '', translation = '',
  // que junta com ponto-e-vírgula escapava do pareamento.
  const srcSents = String(source || '').split(/[.!?;:\n]+/).map(x => x.trim()).filter(Boolean);
  const dstSents = String(translation || '').split(/[.!?;:\n]+/).map(x => x.trim()).filter(Boolean);
- if (srcSents.length > 1 && srcSents.length === dstSents.length)
-  return [...new Set(srcSents.flatMap((x, i) => checkClause(x, dstSents[i])))];
+ if (srcSents.length > 1 && srcSents.length === dstSents.length) {
+  const paired = [...new Set(srcSents.flatMap((x, i) => checkClause(x, dstSents[i])))];
+  if (paired.length) return paired;
+ }
+ // LIC-275: sem pareamento (OCR/nota/ingles sobrando), cor em saco
+ // fechado ainda acusa: original blue/green sem hovy e com hu na
+ // traducao e cor trocada, nao silencio. Preto legitimo nao acusa
+ // porque black no original explica o hu.
+ if (!COLOR_IDIOM_EN.test(source)) {
+  const issues = [];
+  for (const [enColor, expected] of COLORS) {
+   if (!srcW.includes(enColor) || dstW.some(w => expected.includes(w))) continue;
+   for (const [otherEn, otherPts] of COLORS) {
+    if (otherEn === enColor || srcW.includes(otherEn)) continue;
+    if (otherEn === 'black' && srcW.includes('dark')) continue;
+    const hit = dstW.find(w => otherPts.includes(w));
+    if (hit) { issues.push(`cor trocada (${enColor} → ${hit}) — conferir sentido`); break; }
+   }
+  }
+  if (issues.length) return issues;
+ }
  return [];
 }

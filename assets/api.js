@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.299';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.299';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.299';
-import { exportDocument } from './exportar.js?v=1.1.299';
-import { splitChapters } from './audiolivro.js?v=1.1.299';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.299';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.300';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.300';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.300';
+import { exportDocument } from './exportar.js?v=1.1.300';
+import { splitChapters } from './audiolivro.js?v=1.1.300';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.300';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.299';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.299';
-import { srdSearchLinks } from './srd.js?v=1.1.299';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.299';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.299';
-import { sha256Hex } from './hash.js?v=1.1.299';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.299';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.299';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.299';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.299';
-import { assertMagicGate } from './magic-gate.js?v=1.1.299';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.300';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.300';
+import { srdSearchLinks } from './srd.js?v=1.1.300';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.300';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.300';
+import { sha256Hex } from './hash.js?v=1.1.300';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.300';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.300';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.300';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.300';
+import { assertMagicGate } from './magic-gate.js?v=1.1.300';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.299';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.300';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2478,8 +2478,23 @@ export function englishResidueIssues(text = '', targetLanguage = '', source = ''
     const esc = term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
     semNota = semNota.replace(new RegExp(`(?<!\\p{L})${esc}(?!\\p{L})`,'giu'),' ');
   }
-  const found = [...words,...rpg].filter(word => new RegExp(`\\b${word}\\b`, 'i').test(semNota));
+  // LIC-275 campo G0 imagem: 'green' sobrou na traducao guarani e
+  // QA passou. Palavra inglesa fechada que esta no original e
+  // continua na traducao (fora de nota/glossario) e residuo.
+  const KNOWN_EN = ['green','blue','black','white','red','yellow','brown','gray','grey',
+    'door','open','closed','world','page','translate','keep','image','columns','column','size','hello'];
+  const srcWords = new Set(String(source||'').toLowerCase().match(/[a-z]+/g) || []);
+  const keptTerms = new Set(normGloss.filter(t=>t.original&&t.translation&&
+    t.original.toLowerCase()===t.translation.toLowerCase()).map(t=>t.original.toLowerCase()));
+  const knownLeft = KNOWN_EN.filter(w => srcWords.has(w) && !keptTerms.has(w) &&
+    new RegExp(`\\b${w}\\b`, 'i').test(semNota));
+  const found = [...new Set([...words,...rpg,...knownLeft])]
+    .filter(word => new RegExp(`\\b${word}\\b`, 'i').test(semNota));
   const issues = found.length ? [`Possível resíduo em inglês: ${[...new Set(found)].join(', ')}.`] : [];
+  // ZIP30: cor comum nao traduzida com nota [N. do T.] sobrando
+  // nao e termo sem equivalente: nota nao salva residuo fechado.
+  if (knownLeft.length && /\[N\. do T\.:/i.test(String(text)))
+    issues.push(`Nota do tradutor sobrando em palavra comum não traduzida (${knownLeft.join(', ')}): traduzir a palavra, sem nota.`);
   if (source) {
     const kept = new Set(normGloss
       .filter(t=>t.original&&t.translation&&t.original.toLowerCase()===t.translation.toLowerCase())
@@ -3995,7 +4010,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.299');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.300');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4147,7 +4162,10 @@ export async function automateTranslation(project, options = {}) {
         const actualCall = { provider: ownKey?.provider || options.provider || '',
           model: ownKey?.model || options.model || '',
           poolIndex: ownKey?.poolIndex ?? null };
-        const RESPONDER_KINDS = new Set(['api-ttft', 'api-stream', 'api-done']);
+        // LIC-275: credito final so de api-done (quem respondeu de
+        // verdade); ttft/stream de tentativa que falhou nao rouba o
+        // credito de quem entregou a parte.
+        const RESPONDER_KINDS = new Set(['api-done']);
         const noteResponder = e => { if (!RESPONDER_KINDS.has(e?.kind)) return;
           if (e.provider) actualCall.provider = e.provider;
           if (e.model) actualCall.model = e.model;
@@ -4894,7 +4912,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.299');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.300');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5089,7 +5107,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.299');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.300');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
