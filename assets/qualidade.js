@@ -433,7 +433,7 @@ export function semanticContrastCheck({ source = '', translation = '',
  // não/nunca/jamais) também inverte. Correção ao patch: negação
  // implícita inglesa (refused/keep out/without/unable...) e
  // pergunta não acusam — 'refused'→'não aceitou' é certo.
- const NEG_IMPLICIT_EN = /\b(no|none|nothing|nobody|nowhere|neither|nor|without|hardly|barely|scarcely|unless|unable|impossible|invisible|incorrect|incomplete|unfair|unknown|unhappy|illegal|irregular|dishonest)\b|\b(stop|avoid|prevent|refrain|lack|miss|forget|fail|refus|deni|reject|forbid|prohibit|ban|stay|remain|kept)[a-z]*\b|\bkeep out\b/;
+ const NEG_IMPLICIT_EN = /\b(no|none|nothing|nobody|nowhere|neither|nor|without|hardly|barely|scarcely|unless|unable|impossible|invisible|incorrect|incomplete|unfair|unknown|unhappy|illegal|irregular|dishonest)\b|\b(stop|avoid|prevent|refrain|lack|miss|forget|fail|refus|deni|reject|forbid|prohibit|ban|kept)[a-z]*\b|\b(?:keep|kept|stay(?:ed|s)?|remain(?:ed|s)?)\s+(?:out|away|inside)\b/;
  const NEG_PT_STRICT = /\b(nao|nunca|jamais)\b/;
  const checkClause = (src, dst) => {
   const srcW = wordsOf(src), dstW = wordsOf(dst);
@@ -463,7 +463,10 @@ export function semanticContrastCheck({ source = '', translation = '',
    if (hitTerm(rule, rule.opp))
     issues.push(`antônimo / sentido oposto (${rule.label}) — conferir sentido`);
   }
-  const fSrc = fold(src), fDst = fold(dst);
+  // LIC-268: fold mantém apóstrofo (didn't), NEG_EN espera espaço
+  // (didn t) — contração falhava dos dois lados. Normaliza ' ’ ʼ `
+  // para espaço antes de testar negação/idiomatismo.
+  const fSrc = fold(src).replace(/['\u2019\u02BC`]/g, ' '), fDst = fold(dst);
   if (srcW.length <= 18 && NEG_EN.test(fSrc) && !NEG_IDIOM.test(fSrc)
       && !NEG_PT.test(fDst) && !NEG_PREFIX_PT.test(fDst))
    issues.push('negação pode ter invertido — conferir sentido');

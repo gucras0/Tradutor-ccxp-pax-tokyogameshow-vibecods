@@ -1,3 +1,7 @@
+## 1.1.293 — 2026-12-15
+
+- Detector semântico acerta contração inglesa (didn't/can't/won't): tradução certa não acusa mais e inversão real não passa limpa; Magic Gate enxerga os problemas de qualidade passados pelo chamador. Resposta do Google (SWARM-GOOGLE-10) auditada e aplicada adaptada com teste vermelho→verde. LIC-268; publicação v1.1.293 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.292.
+
 ## 1.1.292 — 2026-12-15
 
 - Detector semântico com vivo/morto e quente/frio exatos e negação acrescentada na tradução marcando conferir, sem acusar negação implícita inglesa; token-base recusa usage inválido e cache maior que a entrada, sem inventar número. Patch de qualidade auditado e aplicado adaptado com teste vermelho→verde. LIC-267; publicação v1.1.292 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.291.

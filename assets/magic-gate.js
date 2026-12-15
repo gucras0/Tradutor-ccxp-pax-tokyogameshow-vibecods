@@ -4,7 +4,7 @@
 // BLOCK barra "Pronto!"; diagnóstico segue caminho separado e
 // marcado no gate de exportação que já existe (gate.js).
 import { reconcileGateRecords, exportDecision, assertExportedPdfGate }
-  from './gate.js?v=1.1.292';
+  from './gate.js?v=1.1.293';
 
 export function magicGate(project = {}, options = {}) {
   const parts = project.parts || [];
@@ -13,7 +13,10 @@ export function magicGate(project = {}, options = {}) {
   const records = reconcileGateRecords(parts,
     options.gateRecords || project.gateRecords || null,
     { targetLanguage: options.targetLanguage || project.targetLanguage,
-      sourceLanguage: project.sourceLanguage,
+      // LIC-268: mesmo repasse do gate de exportação — qaIssues do
+      // chamador e idioma de origem das opções não podem sumir aqui.
+      sourceLanguage: options.sourceLanguage || project.sourceLanguage,
+      qaIssuesByIndex: options.qaIssuesByIndex || project.qaIssuesByIndex,
       legitEmpty: options.legitEmpty || project.legitEmpty || [],
       neutralTerms: options.neutralTerms || project.neutralTerms || [] });
   const decision = exportDecision(records, {
