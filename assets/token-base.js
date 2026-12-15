@@ -140,3 +140,31 @@ export function formatTokenBaseline(s = {}) {
     `puladas=${s.skipped || 0}${skips ? ' (' + skips + ')' : ''} ` +
     `qualidadeOk=${s.qualityOk || 0} qualidadeRuim=${s.qualityBad || 0}`;
 }
+
+// LIC-265 (Google08 Q3): custo separado cached/thinking. Vetores
+// de tokens sempre (null onde não medido); dólar só com plano
+// pago declarado E preço conhecido E usage completo — Free Tier
+// ou sem preço nunca vira economia em dinheiro inventada.
+export function tokenCostSummary(usage, price = null, { paidTier = false } = {}) {
+  const u = usage && typeof usage === 'object' ? usage : null;
+  const vectors = {
+    inputNormalTokens: u?.inputTokens != null
+      ? Math.max(0, u.inputTokens - (u.cachedTokens || 0)) : null,
+    cachedTokens: u?.cachedTokens ?? null,
+    outputTokens: u?.outputTokens ?? null,
+    thinkingTokens: u?.thinkingTokens ?? null,
+  };
+  if (!u || u.usageIncomplete || u.inputTokens == null || u.outputTokens == null)
+    return { costUSD: null, reason: 'usage-incompleto-ou-ausente', vectors };
+  if (!paidTier) return { costUSD: null, reason: 'nao-pago-ou-nao-declarado', vectors };
+  if (!price || !Number.isFinite(price.inputPer1M) || !Number.isFinite(price.outputPer1M))
+    return { costUSD: null, reason: 'sem-preco-conhecido', vectors };
+  const cacheRate = Number.isFinite(price.cachePer1M) ? price.cachePer1M : price.inputPer1M;
+  const thinkRate = Number.isFinite(price.thinkingPer1M) ? price.thinkingPer1M : price.outputPer1M;
+  const thinkingBillable = u.thinkingInOutput ? 0 : (u.thinkingTokens || 0);
+  const costUSD = (vectors.inputNormalTokens * price.inputPer1M
+    + (u.cachedTokens || 0) * cacheRate
+    + u.outputTokens * price.outputPer1M
+    + thinkingBillable * thinkRate) / 1_000_000;
+  return { costUSD, reason: 'ok', vectors };
+}

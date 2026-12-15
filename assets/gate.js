@@ -264,6 +264,9 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
       targetLanguage: options.targetLanguage || project.targetLanguage || '',
       sourceLanguage: options.sourceLanguage || project.sourceLanguage || '',
       legitEmpty: options.legitEmpty || project.legitEmpty || [],
+      // LIC-265 (Google08 Q5): qaIssuesByIndex do chamador não
+      // pode cair no caminho — reconcile precisa enxergar.
+      qaIssuesByIndex: options.qaIssuesByIndex || project.qaIssuesByIndex || undefined,
       neutralTerms: options.neutralTerms || project.neutralTerms || [] });
   }
   const evSuspect = (project.parts || []).map((p, i) =>

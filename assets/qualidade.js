@@ -394,9 +394,14 @@ const COLORS_EN_PT = [
  ['brown', ['marrom', 'marrons']],
  ['gray', ['cinza', 'cinzas']], ['grey', ['cinza', 'cinzas']],
 ];
+// LIC-265 (Google08): formas conjugadas exatas — 'abra' é abrir
+// certo no imperativo, não antônimo; prefixo solto acusaria
+// 'abraço'/'abrigar'. Presente (opens/fecha) também entra.
+const OPEN_OK = ['aberto','aberta','abertos','abertas','abrir','abriu','abra','abre','abram','abrindo'];
+const CLOSED_OK = ['fechado','fechada','fechados','fechadas','fechar','fechou','feche','fecha','fechem','fechando','cerrado','cerrada','cerrados','cerradas'];
 const ANTONYMS_EN_PT = [
- { src: ['open', 'opened'], ok: ['abert', 'abri'], opp: ['fechad', 'fechou', 'cerrad'], label: 'open → fechada' },
- { src: ['closed', 'shut'], ok: ['fechad', 'cerrad'], opp: ['abert', 'destranc'], label: 'closed → aberta' },
+ { src: ['open', 'opened', 'opens'], ok: OPEN_OK, opp: CLOSED_OK, exact: true, label: 'open → fechada' },
+ { src: ['closed', 'closes', 'shut'], ok: CLOSED_OK, opp: [...OPEN_OK, 'destrancado', 'destrancada'], exact: true, label: 'closed → aberta' },
  { src: ['alive'], ok: ['viv'], opp: ['mort'], label: 'alive → morto' },
  { src: ['dead'], ok: ['mort'], opp: ['viv'], label: 'dead → vivo' },
  { src: ['full'], ok: ['chei'], opp: ['vazi'], label: 'full → vazio' },
@@ -410,24 +415,49 @@ export function semanticContrastCheck({ source = '', translation = '',
  if (!/^(en|ingles|english)/.test(lang(sourceLanguage)) ||
      !/^(pt|portugues|portuguese)/.test(lang(targetLanguage))) return [];
  const wordsOf = s => fold(s).match(/[a-z]+/g) || [];
- const srcW = wordsOf(source), dstW = wordsOf(translation);
- if (!srcW.length || srcW.length > 24 || dstW.length > 32) return [];
- const issues = [];
- if (!COLOR_IDIOM_EN.test(source)) {
-  for (const [enColor, ptExpected] of COLORS_EN_PT) {
-   if (!srcW.includes(enColor) || dstW.some(w => ptExpected.includes(w))) continue;
-   for (const [otherEn, otherPts] of COLORS_EN_PT) {
-    if (otherEn === enColor || srcW.includes(otherEn)) continue;
-    const hit = dstW.find(w => otherPts.includes(w));
-    if (hit) { issues.push(`cor trocada (${enColor} → ${hit}) — conferir sentido`); break; }
+ // LIC-265: negação explícita em oração curta; idiomatismo
+ // conhecido e prefixo negativo pt (in-/im-/des-) não acusam.
+ const NEG_IDIOM = /\b(not only|not bad|never mind|cannot help|can t help|no problem|no wonder)\b/;
+ const NEG_EN = /\b(not|never|cannot|can t|won t|don t|doesn t|didn t|isn t|aren t|wasn t|weren t)\b/;
+ const NEG_PT = /\b(nao|nunca|jamais|nem|nenhum|nenhuma|ninguem|nada|sem|tampouco)\b/;
+ const NEG_PREFIX_PT = /\b(in|im|des)[a-z]{4,}\b/;
+ const checkClause = (src, dst) => {
+  const srcW = wordsOf(src), dstW = wordsOf(dst);
+  if (!srcW.length || srcW.length > 24 || dstW.length > 32) return [];
+  const issues = [];
+  if (!COLOR_IDIOM_EN.test(src)) {
+   for (const [enColor, ptExpected] of COLORS_EN_PT) {
+    if (!srcW.includes(enColor) || dstW.some(w => ptExpected.includes(w))) continue;
+    for (const [otherEn, otherPts] of COLORS_EN_PT) {
+     if (otherEn === enColor || srcW.includes(otherEn)) continue;
+     const hit = dstW.find(w => otherPts.includes(w));
+     if (hit) { issues.push(`cor trocada (${enColor} → ${hit}) — conferir sentido`); break; }
+    }
    }
   }
- }
- for (const rule of ANTONYMS_EN_PT) {
-  if (!rule.src.some(w => srcW.includes(w))) continue;
-  if (rule.ok.some(p => dstW.some(w => w.startsWith(p)))) continue;
-  if (rule.opp.some(p => dstW.some(w => w.startsWith(p))))
-   issues.push(`antônimo / sentido oposto (${rule.label}) — conferir sentido`);
- }
- return issues;
+  const hitTerm = (rule, list) => rule.exact
+    ? list.some(w => dstW.includes(w))
+    : list.some(p => dstW.some(w => w.startsWith(p)));
+  for (const rule of ANTONYMS_EN_PT) {
+   if (!rule.src.some(w => srcW.includes(w))) continue;
+   if (hitTerm(rule, rule.ok)) continue;
+   if (hitTerm(rule, rule.opp))
+    issues.push(`antônimo / sentido oposto (${rule.label}) — conferir sentido`);
+  }
+  const fSrc = fold(src), fDst = fold(dst);
+  if (srcW.length <= 18 && NEG_EN.test(fSrc) && !NEG_IDIOM.test(fSrc)
+      && !NEG_PT.test(fDst) && !NEG_PREFIX_PT.test(fDst))
+   issues.push('negação pode ter invertido — conferir sentido');
+  return issues;
+ };
+ const srcW = wordsOf(source), dstW = wordsOf(translation);
+ if (srcW.length <= 24 && dstW.length <= 32) return checkClause(source, translation);
+ // LIC-265: parágrafo comum passa de 24 palavras — fatia frase a
+ // frase só com pareamento 1:1; sem pareamento, silêncio seguro
+ // (saco-de-palavras de 5 frases acusaria cor de outra frase).
+ const srcSents = String(source || '').split(/[.!?\n]+/).map(x => x.trim()).filter(Boolean);
+ const dstSents = String(translation || '').split(/[.!?\n]+/).map(x => x.trim()).filter(Boolean);
+ if (srcSents.length > 1 && srcSents.length === dstSents.length)
+  return [...new Set(srcSents.flatMap((x, i) => checkClause(x, dstSents[i])))];
+ return [];
 }

@@ -71,14 +71,51 @@ export async function opfsStatus(nav=globalThis.navigator){
 export const NLLB_CODES={'português brasileiro':'por_Latn','português':'por_Latn',inglês:'eng_Latn',espanhol:'spa_Latn',guarani:'grn_Latn',japonês:'jpn_Jpan',chinês:'zho_Hans',coreano:'kor_Hang',árabe:'arb_Arab',russo:'rus_Cyrl',ucraniano:'ukr_Cyrl',alemão:'deu_Latn',francês:'fra_Latn',italiano:'ita_Latn',hebraico:'heb_Hebr',iorubá:'yor_Latn',suaíli:'swh_Latn',amárico:'amh_Ethi',haúça:'hau_Latn',zulu:'zul_Latn',tupi:'tup_Latn'};
 export const nllbCode=name=>NLLB_CODES[String(name||'').toLowerCase()]||(/^[a-z]{3}_[A-Z][a-z]{3}$/.test(name||'')?name:null);
 export const NLLB_MODEL='Xenova/nllb-200-distilled-600M';
-export async function loadNllb({onProgress,nav=globalThis.navigator}={}){
+// LIC-265 (Google08 Q2): pré-voo antes do degrau 1 parágrafo.
+// Tamanho é estimativa declarada (~600 MB, como a tela já dizia),
+// não medição; licença CC-BY-NC-4.0 do modelo, nunca escondida.
+export const NLLB_META={model:NLLB_MODEL,
+ estimatedBytes:600*1024*1024,license:'CC-BY-NC-4.0'};
+let loadedNllb=null,loadedNllbName=null;
+export function clearLocalAiCache(){loadedNllb=null;loadedNllbName=null;}
+const abortErr=()=>Object.assign(
+ new Error('Neurotradução cancelada pelo usuário'),{name:'AbortError'});
+export async function checkLocalAiStorage(nav=globalThis.navigator,
+ neededBytes=NLLB_META.estimatedBytes){
+ try{
+  const est=await nav?.storage?.estimate?.();
+  if(!est||typeof est.quota!=='number')
+   return {ok:null,freeBytes:null,neededBytes,persisted:null};
+  const freeBytes=Math.max(0,est.quota-(est.usage||0));
+  const persisted=(await nav?.storage?.persisted?.().catch(()=>null))??null;
+  return {ok:freeBytes>=neededBytes,freeBytes,neededBytes,persisted};
+ }catch{return {ok:null,freeBytes:null,neededBytes,persisted:null}}
+}
+export async function loadNllb({onProgress,nav=globalThis.navigator,
+ signal,checkStorage=false,confirmDownload=false,model=NLLB_MODEL}={}){
+ if(signal?.aborted)throw abortErr();
+ // Já carregado nesta sessão: sem novo download, sem reconfirmar.
+ if(loadedNllb&&loadedNllbName===model)return loadedNllb;
+ if(!confirmDownload)throw new Error(
+  'Download do modelo local (~600 MB, licença CC-BY-NC-4.0) exige confirmação explícita — nada foi baixado.');
+ if(checkStorage){
+  const st=await checkLocalAiStorage(nav,NLLB_META.estimatedBytes);
+  if(st.ok===false)throw new Error(
+   `Espaço insuficiente para o modelo local (~${Math.round(NLLB_META.estimatedBytes/1048576)} MB) — nada foi baixado e o pronto segue guardado.`);
+ }
+ if(signal?.aborted)throw abortErr();
  const gpu=await detectWebGpu(nav); const opfs=await opfsStatus(nav);
  onProgress?.(`Baixando o NLLB-200 local (~600 MB, só desta vez; ${gpu.available?'WebGPU':'WASM — pode demorar'}${opfs.available?', OPFS disponível':''})…`);
  const {pipeline,env}=await import(/* @vite-ignore */CDN.transformers);
+ if(signal?.aborted)throw abortErr();
  if(env) env.useBrowserCache=true; // pesos no cache/OPFS do navegador
- const pipe=await pipeline('translation',NLLB_MODEL,
+ const pipe=await pipeline('translation',model,
   {dtype:gpu.available?'q4':'q8',...(gpu.available?{device:'webgpu'}:{})});
- return async (text,{src='eng_Latn',tgt='por_Latn'}={})=>{
+ if(signal?.aborted)throw abortErr();
+ const fn=async (text,{src='eng_Latn',tgt='por_Latn'}={})=>{
+  if(signal?.aborted)throw abortErr();
   const out=await pipe(text,{src_lang:src,tgt_lang:tgt});
   return out?.[0]?.translation_text||'' };
+ loadedNllb=fn;loadedNllbName=model;
+ return fn;
 }

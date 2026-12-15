@@ -17,8 +17,8 @@
 // proveniência, nunca declara pronto, e confiança ausente é null
 // (NÃO MEDIDA), nunca número inventado.
 
-import { sha256Hex } from './hash.js?v=1.1.289';
-import { loadNllb, nllbCode, NLLB_MODEL } from './local-ia.js?v=1.1.289';
+import { sha256Hex } from './hash.js?v=1.1.290';
+import { loadNllb, nllbCode, NLLB_MODEL } from './local-ia.js?v=1.1.290';
 
 export const TRANSLATION_ENGINES = ['llm', 'neural', 'hybrid'];
 
@@ -40,6 +40,9 @@ export function neuralLanguageSupported(language) {
 
 export async function createNeuralTranslator({
   sourceLanguage = '', targetLanguage = '', onProgress, signal,
+  // LIC-265: pré-voo repassado — sem confirmação explícita e
+  // checagem de disco, o motor real não baixa ~600 MB no susto.
+  confirmDownload = false, checkStorage = true, nav,
   load = loadNllb,
 } = {}) {
   const srcName = cleanField(sourceLanguage);
@@ -56,7 +59,7 @@ export async function createNeuralTranslator({
     throw new Error(`Neurotradução: NLLB não conhece a língua de destino “${tgtName}”; ` +
       'nada inventado, nenhum modelo foi carregado.');
   if (signal?.aborted) throw new Error('Neurotradução cancelada.');
-  const pipe = await load({ onProgress, signal });
+  const pipe = await load({ onProgress, signal, confirmDownload, checkStorage, nav });
   return {
     engine: NEURAL_ENGINE,
     model: NEURAL_MODEL,
