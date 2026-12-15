@@ -1,3 +1,7 @@
+## 1.1.291 — 2026-12-15
+
+- Detector semântico sem falso positivo em frase mista/cor escura e sem escapar por ponto-e-vírgula; custo de tokens recusa preço negativo e cache sem preço de cache; economia exige as mesmas unidades avaliadas e decide pelo custo separado quando há preço declarado. Resposta do Google (SWARM-GOOGLE-09) auditada e aplicada adaptada com teste vermelho→verde. LIC-266; publicação v1.1.291 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.290.
+
 ## 1.1.290 — 2026-12-15
 
 - Detector semântico sem falso positivo no imperativo e sem falso negativo em parágrafo pareado, presente e negação; neurotradução local com pré-voo de disco, confirmação de tamanho/licença e cancelamento antes de baixar o modelo; custo de tokens separado em cache/pensamento, dólar só com plano pago e preço conhecido. Resposta do Google (SWARM-GOOGLE-08) auditada e aplicada adaptada com teste vermelho→verde. LIC-265; publicação v1.1.290 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.289.

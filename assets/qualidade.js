@@ -388,7 +388,7 @@ const COLORS_EN_PT = [
  ['blue', ['azul', 'azuis']],
  ['black', ['preto', 'preta', 'pretos', 'pretas', 'negro', 'negra', 'negros', 'negras']],
  ['white', ['branco', 'branca', 'brancos', 'brancas']],
- ['red', ['vermelho', 'vermelha', 'vermelhos', 'vermelhas']],
+ ['red', ['vermelho', 'vermelha', 'vermelhos', 'vermelhas', 'tinto', 'tinta', 'tintos', 'tintas']],
  ['green', ['verde', 'verdes']],
  ['yellow', ['amarelo', 'amarela', 'amarelos', 'amarelas']],
  ['brown', ['marrom', 'marrons']],
@@ -400,12 +400,12 @@ const COLORS_EN_PT = [
 const OPEN_OK = ['aberto','aberta','abertos','abertas','abrir','abriu','abra','abre','abram','abrindo'];
 const CLOSED_OK = ['fechado','fechada','fechados','fechadas','fechar','fechou','feche','fecha','fechem','fechando','cerrado','cerrada','cerrados','cerradas'];
 const ANTONYMS_EN_PT = [
- { src: ['open', 'opened', 'opens'], ok: OPEN_OK, opp: CLOSED_OK, exact: true, label: 'open → fechada' },
- { src: ['closed', 'closes', 'shut'], ok: CLOSED_OK, opp: [...OPEN_OK, 'destrancado', 'destrancada'], exact: true, label: 'closed → aberta' },
- { src: ['alive'], ok: ['viv'], opp: ['mort'], label: 'alive → morto' },
- { src: ['dead'], ok: ['mort'], opp: ['viv'], label: 'dead → vivo' },
- { src: ['full'], ok: ['chei'], opp: ['vazi'], label: 'full → vazio' },
- { src: ['empty'], ok: ['vazi'], opp: ['chei'], label: 'empty → cheio' },
+ { src: ['open', 'opened', 'opens'], oppSrc: ['closed', 'closes', 'shut'], ok: OPEN_OK, opp: CLOSED_OK, exact: true, label: 'open → fechada' },
+ { src: ['closed', 'closes', 'shut'], oppSrc: ['open', 'opened', 'opens'], ok: CLOSED_OK, opp: [...OPEN_OK, 'destrancado', 'destrancada'], exact: true, label: 'closed → aberta' },
+ { src: ['alive'], oppSrc: ['dead'], ok: ['viv'], opp: ['mort'], label: 'alive → morto' },
+ { src: ['dead'], oppSrc: ['alive'], ok: ['mort'], opp: ['viv'], label: 'dead → vivo' },
+ { src: ['full'], oppSrc: ['empty'], ok: ['chei'], opp: ['vazi'], label: 'full → vazio' },
+ { src: ['empty'], oppSrc: ['full'], ok: ['vazi'], opp: ['chei'], label: 'empty → cheio' },
 ];
 export function semanticContrastCheck({ source = '', translation = '',
   sourceLanguage = '', targetLanguage = '' } = {}) {
@@ -430,6 +430,8 @@ export function semanticContrastCheck({ source = '', translation = '',
     if (!srcW.includes(enColor) || dstW.some(w => ptExpected.includes(w))) continue;
     for (const [otherEn, otherPts] of COLORS_EN_PT) {
      if (otherEn === enColor || srcW.includes(otherEn)) continue;
+     // LIC-266: 'dark bread' -> 'pão preto' é certo; dark isenta preto.
+     if (otherEn === 'black' && srcW.includes('dark')) continue;
      const hit = dstW.find(w => otherPts.includes(w));
      if (hit) { issues.push(`cor trocada (${enColor} → ${hit}) — conferir sentido`); break; }
     }
@@ -440,6 +442,9 @@ export function semanticContrastCheck({ source = '', translation = '',
     : list.some(p => dstW.some(w => w.startsWith(p)));
   for (const rule of ANTONYMS_EN_PT) {
    if (!rule.src.some(w => srcW.includes(w))) continue;
+   // LIC-266: oposto também no original ('closed eyes, open mind')
+   // explica o termo na tradução — não é inversão.
+   if (rule.oppSrc?.some(w => srcW.includes(w))) continue;
    if (hitTerm(rule, rule.ok)) continue;
    if (hitTerm(rule, rule.opp))
     issues.push(`antônimo / sentido oposto (${rule.label}) — conferir sentido`);
@@ -455,8 +460,10 @@ export function semanticContrastCheck({ source = '', translation = '',
  // LIC-265: parágrafo comum passa de 24 palavras — fatia frase a
  // frase só com pareamento 1:1; sem pareamento, silêncio seguro
  // (saco-de-palavras de 5 frases acusaria cor de outra frase).
- const srcSents = String(source || '').split(/[.!?\n]+/).map(x => x.trim()).filter(Boolean);
- const dstSents = String(translation || '').split(/[.!?\n]+/).map(x => x.trim()).filter(Boolean);
+ // LIC-266: ';' e ':' também separam oração — sem isso, tradução
+ // que junta com ponto-e-vírgula escapava do pareamento.
+ const srcSents = String(source || '').split(/[.!?;:\n]+/).map(x => x.trim()).filter(Boolean);
+ const dstSents = String(translation || '').split(/[.!?;:\n]+/).map(x => x.trim()).filter(Boolean);
  if (srcSents.length > 1 && srcSents.length === dstSents.length)
   return [...new Set(srcSents.flatMap((x, i) => checkClause(x, dstSents[i])))];
  return [];

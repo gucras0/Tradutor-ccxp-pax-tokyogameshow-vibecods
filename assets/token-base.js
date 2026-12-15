@@ -97,6 +97,10 @@ export function createTokenBaseline() {
         skipped: skips.length, skipReasons,
         qualityOk: [...quality.values()].filter(Boolean).length,
         qualityBad: [...quality.values()].filter(v => !v).length,
+        // LIC-266: unidades avaliadas nomeadas — paridade de
+        // contagem sem ser a mesma unidade não prova economia.
+        qualityUnits: [...quality.keys()],
+        thinkingInOutput: attempts.some(a => a.usage?.thinkingInOutput),
         perUnit: attempts.map(a => ({ unit: a.unit, provider: a.provider,
           ok: a.ok, totalTokens: a.usage?.totalTokens ?? null })),
       };
@@ -107,8 +111,9 @@ export function createTokenBaseline() {
 // Economia só com gasto total menor (retries dentro), usage
 // conhecido e qualidade sem cair. Qualquer outro caso: não é
 // economia provada.
-export function tokenBaselineVerdict(before = {}, after = {}) {
-  if (!before.totalTokens || !after.totalTokens)
+export function tokenBaselineVerdict(before = {}, after = {}, opts = {}) {
+  const costMode = opts.paidTier === true && (opts.priceBefore || opts.priceAfter);
+  if (!costMode && (!before.totalTokens || !after.totalTokens))
     return { economy: false, reason: 'sem baseline medido' };
   if (before.usageUnknown || after.usageUnknown || before.usageIncomplete || after.usageIncomplete)
     return { economy: false, reason: 'usage desconhecido/incompleto em tentativa' };
@@ -118,9 +123,31 @@ export function tokenBaselineVerdict(before = {}, after = {}) {
     return { economy: false, reason: 'puladas sem paridade (pular não é economizar)' };
   if (!(before.qualityOk > 0) || !(after.qualityOk > 0))
     return { economy: false, reason: 'qualidade humana não avaliada nos dois braços' };
+  // LIC-266: mesma contagem em unidades diferentes não compara.
+  if (Array.isArray(before.qualityUnits) || Array.isArray(after.qualityUnits)) {
+    const bu = [...(before.qualityUnits || [])].map(String).sort();
+    const au = [...(after.qualityUnits || [])].map(String).sort();
+    if (bu.length !== au.length || bu.some((u, i) => u !== au[i]))
+      return { economy: false, reason: 'unidades avaliadas sem paridade' };
+  }
   if ((after.qualityBad || 0) > (before.qualityBad || 0) ||
       (after.qualityOk || 0) < (before.qualityOk || 0))
     return { economy: false, reason: 'qualidade caiu junto' };
+  // LIC-266: com plano pago e preço declarado nos dois braços,
+  // quem decide é o custo separado (cache/pensamento), não o
+  // total bruto — cache maior pode custar menos com mesmo total.
+  if (costMode) {
+    const cb = tokenCostSummary(before, opts.priceBefore, { paidTier: true });
+    const ca = tokenCostSummary(after, opts.priceAfter, { paidTier: true });
+    if (cb.costUSD == null || ca.costUSD == null)
+      return { economy: false, reason: 'custo sem preço conhecido nos dois braços' };
+    if (ca.costUSD >= cb.costUSD)
+      return { economy: false, reason: 'custo não caiu', costBeforeUSD: cb.costUSD, costAfterUSD: ca.costUSD };
+    return { economy: true, reason: 'custo caiu com qualidade mantida',
+      savedUSD: cb.costUSD - ca.costUSD, costBeforeUSD: cb.costUSD, costAfterUSD: ca.costUSD,
+      usefulTokens: after.usefulTokens ?? null, retryTokens: after.retryTokens ?? null,
+      totalTokens: after.totalTokens ?? null };
+  }
   if (after.totalTokens >= before.totalTokens)
     return { economy: false, reason: 'gasto não caiu' };
   return { economy: true, reason: 'gasto caiu com qualidade mantida',
@@ -157,10 +184,17 @@ export function tokenCostSummary(usage, price = null, { paidTier = false } = {})
   if (!u || u.usageIncomplete || u.inputTokens == null || u.outputTokens == null)
     return { costUSD: null, reason: 'usage-incompleto-ou-ausente', vectors };
   if (!paidTier) return { costUSD: null, reason: 'nao-pago-ou-nao-declarado', vectors };
-  if (!price || !Number.isFinite(price.inputPer1M) || !Number.isFinite(price.outputPer1M))
+  // LIC-266: preço negativo/NaN não é preço; cache medido sem
+  // preço de cache não cobra tarifa cheia inventada.
+  const validRate = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  if (!price || !validRate(price.inputPer1M) || !validRate(price.outputPer1M))
     return { costUSD: null, reason: 'sem-preco-conhecido', vectors };
-  const cacheRate = Number.isFinite(price.cachePer1M) ? price.cachePer1M : price.inputPer1M;
-  const thinkRate = Number.isFinite(price.thinkingPer1M) ? price.thinkingPer1M : price.outputPer1M;
+  if ((u.cachedTokens || 0) > 0 && !validRate(price.cachePer1M))
+    return { costUSD: null, reason: 'sem-preco-cache', vectors };
+  if (price.thinkingPer1M != null && !validRate(price.thinkingPer1M))
+    return { costUSD: null, reason: 'sem-preco-pensamento', vectors };
+  const cacheRate = validRate(price.cachePer1M) ? price.cachePer1M : 0;
+  const thinkRate = validRate(price.thinkingPer1M) ? price.thinkingPer1M : price.outputPer1M;
   const thinkingBillable = u.thinkingInOutput ? 0 : (u.thinkingTokens || 0);
   const costUSD = (vectors.inputNormalTokens * price.inputPer1M
     + (u.cachedTokens || 0) * cacheRate
