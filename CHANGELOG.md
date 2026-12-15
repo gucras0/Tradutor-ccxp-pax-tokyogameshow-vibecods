@@ -1,3 +1,7 @@
+## 1.1.274 — 2026-12-15
+
+- ZIP sem imagens com documento dentro não cai mais na rota mangá: traduz o PDF/texto/legenda de dentro. LIC-221, rollback v1.1.273.
+
 ## 1.1.273 — 2026-12-15
 
 - Nota do tradutor não vira negação acrescentada; tela não diz conferida/100 com verifyFix reprovado. LIC-220, rollback v1.1.272.

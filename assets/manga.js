@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.273';
-import { createZip } from './zip.js?v=1.1.273';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.273';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.273';
-import { relevantGlossary } from './pares.js?v=1.1.273';
-import { normalizeText } from './memoria.js?v=1.1.273';
-import { queueId, queuePlan } from './fila.js?v=1.1.273';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.274';
+import { createZip } from './zip.js?v=1.1.274';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.274';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.274';
+import { relevantGlossary } from './pares.js?v=1.1.274';
+import { normalizeText } from './memoria.js?v=1.1.274';
+import { queueId, queuePlan } from './fila.js?v=1.1.274';
 
-import { IMAGE_RE } from './tipos.js?v=1.1.273';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.273';
+import { IMAGE_RE, pickZipInnerDocument } from './tipos.js?v=1.1.274';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.274';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -331,6 +331,21 @@ export async function renderPdfPage(page, canvas, viewport, signal) {
     signal?.removeEventListener?.('abort', onAbort);
   }
   if (signal?.aborted) throw aborted();
+}
+
+// LIC-221: ZIP/CBZ sem imagens mas com documento dentro (PDF/texto/
+// legenda) não é mangá: devolve o documento como File p/ a rota certa.
+// Com imagens, ou sem documento, devolve null e a rota mangá segue.
+export async function innerDocumentFromZip(file) {
+  if (!/\.(cbz|zip)$/i.test(file?.name || '')) return null;
+  const JSZip = await loadJsZip();
+  const zip = await JSZip.loadAsync(file);
+  const names = Object.keys(zip.files).filter(n => !zip.files[n].dir);
+  const inner = pickZipInnerDocument(names);
+  if (!inner) return null;
+  const blob = await zip.files[inner].async('blob');
+  const name = inner.split('/').filter(Boolean).pop() || inner;
+  return new File([blob], name, { type: blob.type || '' });
 }
 
 async function loadPages(files, signal) {
@@ -832,7 +847,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
 export async function makeManga(files, options = {}) {
   const progress = (phase, page, total) => options.onProgress?.({ phase, page, total });
   const pages = options.pages || await loadPages(files, options.signal);
-  if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/ZIP ou PDF).');
+  if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/ZIP ou PDF). Se o ZIP tinha um PDF ou texto dentro, escolha esse arquivo direto.');
   let direction = resolveDirection(options.direction, options.sourceLanguage);
   const probe = (!options.direction || options.direction === 'auto') && (/detectar|auto/i.test(options.sourceLanguage || '') || !options.sourceLanguage);
   const Tesseract = await loadTesseract();
