@@ -107,7 +107,22 @@ export function createTokenBaseline() {
         // LIC-266: unidades avaliadas nomeadas — paridade de
         // contagem sem ser a mesma unidade não prova economia.
         qualityUnits: [...quality.keys()],
-        thinkingInOutput: attempts.some(a => a.usage?.thinkingInOutput),
+        // LIC-270 (Sala labs143): misturar provedor com pensamento
+        // dentro da saída e outro com pensamento separado não pode
+        // zerar o pensamento cobrável do segundo. O resumo separa
+        // o cobrável por tentativa; 'mixed' nomeia a mistura.
+        thinkingBillableTokens: (() => {
+          const measured = attempts.filter(a => a.usage?.thinkingTokens != null);
+          if (!measured.length) return null;
+          return measured.filter(a => !a.usage.thinkingInOutput)
+            .reduce((n, a) => n + Number(a.usage.thinkingTokens), 0);
+        })(),
+        thinkingInOutput: (() => {
+          const measured = attempts.filter(a => a.usage?.thinkingTokens != null);
+          const inside = measured.some(a => a.usage.thinkingInOutput);
+          const outside = measured.some(a => !a.usage.thinkingInOutput);
+          return inside && outside ? 'mixed' : inside;
+        })(),
         perUnit: attempts.map(a => ({ unit: a.unit, provider: a.provider,
           ok: a.ok, totalTokens: a.usage?.totalTokens ?? null })),
       };
@@ -187,10 +202,12 @@ export function tokenCostSummary(usage, price = null, { paidTier = false } = {})
     cachedTokens: u?.cachedTokens ?? null,
     outputTokens: u?.outputTokens ?? null,
     thinkingTokens: u?.thinkingTokens ?? null,
+    thinkingBillableTokens: u?.thinkingBillableTokens ?? null,
   };
   // LIC-267: token negativo/NaN ou cache maior que a entrada é
   // usage inválido — não vira dólar.
-  const validTokens = [u?.inputTokens, u?.outputTokens, u?.cachedTokens, u?.thinkingTokens]
+  const validTokens = [u?.inputTokens, u?.outputTokens, u?.cachedTokens, u?.thinkingTokens,
+    u?.thinkingBillableTokens]
     .every(v => v == null || (typeof v === 'number' && Number.isFinite(v) && v >= 0));
   if (!validTokens || (u?.cachedTokens || 0) > (u?.inputTokens ?? Infinity))
     return { costUSD: null, reason: 'usage-invalido', vectors };
@@ -208,7 +225,13 @@ export function tokenCostSummary(usage, price = null, { paidTier = false } = {})
     return { costUSD: null, reason: 'sem-preco-pensamento', vectors };
   const cacheRate = validRate(price.cachePer1M) ? price.cachePer1M : 0;
   const thinkRate = validRate(price.thinkingPer1M) ? price.thinkingPer1M : price.outputPer1M;
-  const thinkingBillable = u.thinkingInOutput ? 0 : (u.thinkingTokens || 0);
+  // LIC-270: resumo misto sem separação cobrável não vira dólar
+  // chutado; com separação, só o pensamento fora da saída cobra.
+  if (u.thinkingInOutput === 'mixed' && u.thinkingBillableTokens == null)
+    return { costUSD: null, reason: 'pensamento-misto-sem-separacao', vectors };
+  const thinkingBillable = u.thinkingBillableTokens != null
+    ? u.thinkingBillableTokens
+    : (u.thinkingInOutput ? 0 : (u.thinkingTokens || 0));
   const costUSD = (vectors.inputNormalTokens * price.inputPer1M
     + (u.cachedTokens || 0) * cacheRate
     + u.outputTokens * price.outputPer1M

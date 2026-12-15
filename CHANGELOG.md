@@ -1,3 +1,7 @@
+## 1.1.295 — 2026-12-15
+
+- Log da Sala labs143 auditado: patch inventado das madames não entrou; pensamento misto entre provedores não some mais do custo e diagnóstico lê persisted() real sem zero fingido. LIC-270; publicação v1.1.295 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.294.
+
 ## 1.1.294 — 2026-12-15
 
 - Detector semântico acerta contração modal (couldn't/wouldn't/shouldn't), prefixo negativo português fechado sem esconder inversão e kept solto removido; Magic Gate lê verifyFixOk booleano; nome próprio não cruza parágrafo. Resposta do Google (SWARM-GOOGLE-11) auditada e aplicada adaptada com teste vermelho→verde. LIC-269; publicação v1.1.294 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.293.
