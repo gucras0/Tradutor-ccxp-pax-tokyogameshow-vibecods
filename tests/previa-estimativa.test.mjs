@@ -28,6 +28,7 @@ function fakePdfLib() {
     degrees: d => d,
     PDFName: { of: n => n }, PDFString: { of: s => s },
     PDFDocument: {
+      load: async () => ({ getPageCount: () => state.pages.length }),
       create: async () => ({
         setTitle() {}, setAuthor() {}, setSubject() {}, setKeywords() {},
         setProducer() {}, setCreator() {}, setLanguage() {}, registerFontkit() {},

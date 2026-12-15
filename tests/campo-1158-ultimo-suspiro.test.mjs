@@ -94,8 +94,9 @@ assert.match(ticket.body, /Último suspiro.*step=build-epub.*heapMB=200/);
 assert.ok(!ticket.body.includes('sk-'));
 
 // Formatos serializados: EPUB inteiro antes do MOBI, respiro entre.
-const project = createProject({ pages: ['# Capítulo\n\nTexto.'], pdfName: 'livro.pdf' });
-project.parts[0].translation = '<!-- página 1 -->\n# Capítulo\n\nTexto.';
+const project = createProject({ pages: ['# Chapter\n\nThe blue door is open and the hero walks through it slowly.'], pdfName: 'livro.pdf' });
+project.targetLanguage = 'português brasileiro';
+project.parts[0].translation = '<!-- página 1 -->\n# Capítulo\n\nA porta azul está aberta e o herói atravessa devagar.';
 project.gateRecords = [{ index: 1, verdict: 'ACEITA', reasons: [] }]; project.verifyFix = { ok: true }; // LIC-144
 const order = [];
 const books = await exportEbooksSerialized(project,

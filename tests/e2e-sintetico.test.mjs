@@ -34,6 +34,9 @@ check('concordância final corrige seu→sua antes de Tensão Máxima', () => {
 });
 
 // 2. Documento diagramado + exportações em todos os formatos
+project.targetLanguage = 'português brasileiro';
+api.setTranslation(project, 0, '<!-- página 1 -->\n# Capítulo 1\n\n' + 'O herói atravessou a porta azul e encontrou a sala silenciosa. '.repeat(12));
+api.setTranslation(project, 1, '<!-- página 2 -->\n# Capítulo 2\n\n' + 'A viajante guardou o mapa antigo e seguiu pela estrada longa. '.repeat(12));
 project.verifyFix = { ok: true }; // LIC-144 gate obrigatório
 project.gateRecords = project.parts.map((_, i) => ({ index: i + 1, verdict: 'ACEITA', reasons: [] }));
 const doc = api.buildBookDocument(project);
@@ -108,7 +111,7 @@ import { readFileSync } from 'node:fs';
 const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
   assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
-  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=1.1.253`\)/);
+  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=1.1.264`\)/);
 });
 
 // 8. Limitações atacadas: OCR, MP3, MOBI com imagem, limites medidos

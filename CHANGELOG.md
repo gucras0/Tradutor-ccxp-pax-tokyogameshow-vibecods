@@ -1,3 +1,7 @@
+## 1.1.264 — 14/12/2026 — Terminar atividades: suíte inteira publicada (LIC-190; rollback v1.1.263)
+
+- Correções locais da LIC-189 publicadas: suíte inteira (415 arquivos) verde sem afrouxar o gate — pins de versão atualizados, tetos de tamanho medidos e registrados, plural página/páginas nas mensagens de reabertura do PDF, STATUS com hash real, fixtures anteriores ao gate obrigatório corrigidas. Campo da v1.1.264, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.263 — 14/12/2026 — Requisitos vivos e resto corrigível (LIC-187; rollback v1.1.262)
 
 - Tabela única de requisitos vivos em docs/requisitos-vivos.md (REQ-01..20, prova local × campo separados). Modo Missão não grava OPFS; apagar guardado e destruição forense limpam o OPFS; restaurar a mesma Cópia 2× não dobra contabilidade; evidência da rota local com QA+gate reais e contagem na auditoria. Teste vermelho→verde pode-fazer-187, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.263, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.

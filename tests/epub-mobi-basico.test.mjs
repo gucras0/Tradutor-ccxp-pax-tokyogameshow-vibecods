@@ -98,8 +98,9 @@ assert.equal(bigText.split('coração').length-1,400,'UTF-8 íntegro entre bloco
 assert.ok(!bigText.includes('�'),'sem caractere de substituição');
 
 // exportEbooks: os dois, nome/mime, língua hebraica vira he
-const project = createProject({ pages:['# Capítulo Um\n\nTexto traduzido.'], pdfName:'livro.pdf' });
-project.parts[0].translation = '<!-- página 1 -->\n# Capítulo Um\n\nTexto traduzido.';
+const project = createProject({ pages:['# Chapter One\n\nThe blue door is open and the hero walks through it slowly.'], pdfName:'livro.pdf' });
+project.targetLanguage = 'português brasileiro';
+project.parts[0].translation = '<!-- página 1 -->\n# Capítulo Um\n\nA porta azul está aberta e o herói atravessa devagar.';
 project.verifyFix = { ok: true }; // LIC-144 gate obrigatório
 project.gateRecords = [{ index: 1, verdict: 'ACEITA', reasons: [] }];
 const books = exportEbooks(project, { baseName:'livro-traduzido', language:'hebraico' });

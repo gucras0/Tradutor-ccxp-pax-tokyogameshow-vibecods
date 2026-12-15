@@ -23,7 +23,7 @@ function fakePdfLib() {
     grayscale: v => ({ type: 'gray', v }),
     degrees: d => d,
     PDFName: { of: n => n }, PDFString: { of: s => s },
-    PDFDocument: { create: async () => ({
+    PDFDocument: { load: async () => ({ getPageCount: () => state.pages.length }), create: async () => ({
       setTitle() {}, setAuthor() {}, setSubject() {}, setKeywords() {},
       setProducer() {}, setCreator() {}, setLanguage() {}, registerFontkit() {},
       embedFont: async name => fontOf(name),
