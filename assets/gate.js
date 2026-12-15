@@ -309,5 +309,10 @@ export function assertExportedPdfGate(project = {}, bytes, options = {}) {
     barra('PDF incompleto (pdfReal.complete !== true)');
   if ((project.pdfReal?.offBoxChars || 0) !== 0)
     barra(`caracteres fora da área (offBoxChars=${project.pdfReal.offBoxChars})`);
-  return { allowed: true, code: 'OK', reason: 'PDF pós-validado' };
+  // LIC-180: gerar não basta — os bytes têm que ter sido
+  // reabertos e contados antes da entrega.
+  if (project.pdfReal?.reopened !== true ||
+      !(project.pdfReal?.reopenedPages > 0))
+    barra('PDF não foi reaberto e conferido (reabertura ausente)');
+  return { allowed: true, code: 'OK', reason: 'PDF reaberto e pós-validado' };
 }

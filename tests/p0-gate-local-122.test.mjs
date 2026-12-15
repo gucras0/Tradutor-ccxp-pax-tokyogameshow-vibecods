@@ -23,23 +23,25 @@ assert.throws(() => assertProjectExportAllowed({ ...base(), pendingRepair: [1] }
 assert.throws(() => assertProjectExportAllowed({ ...base(), suspectParts: [1] }, entrega), /suspeita/i);
 assert.throws(() => assertProjectExportAllowed({ ...base(), verifyFix: { ok: false } }, entrega), /verifyFix/i);
 assert.equal(assertProjectExportAllowed(base(), entrega).allowed, true);
-// LIC-144: conteúdo barra sempre; carimbo só na entrega declarada
+// LIC-145: conteúdo e carimbo barram sempre, enforce ou não
 assert.throws(() => assertProjectExportAllowed(
   { parts: [{ source: 'Hello world.', translation: 'Hello world.' }],
-    targetLanguage: 'guarani' }, { enforceExportGate: false }), /suspeita/i);
-assert.equal(assertProjectExportAllowed(
+    targetLanguage: 'guarani' }, { enforceExportGate: false }),
+  /suspeita|VERIFY_NOT_RUN/i);
+assert.throws(() => assertProjectExportAllowed(
   { parts: [{ source: 'Hello world.', translation: 'Maitei mundora.' }],
-    targetLanguage: 'guarani' }).allowed, true);
+    targetLanguage: 'guarani' }), /VERIFY_NOT_RUN/);
 
 // pós-PDF: header, preflight, complete, offBox
 const pdfOk = new TextEncoder().encode('%PDF-1.7 resto');
 const projOk = { preflight: { ok: true, summary: { errors: 0 }, checks: [] },
-  pdfReal: { complete: true, offBoxChars: 0 } };
+  pdfReal: { complete: true, offBoxChars: 0, reopened: true, reopenedPages: 1 } };
 assert.equal(assertExportedPdfGate(projOk, pdfOk, entrega).allowed, true);
 assert.throws(() => assertExportedPdfGate(projOk, new TextEncoder().encode('NOPE!'), entrega), /PDF válido|cabeçalho/i);
 assert.throws(() => assertExportedPdfGate({ ...projOk, preflight: { ok: false, summary: { errors: 1 }, checks: [] } }, pdfOk, entrega), /preflight/i);
 assert.throws(() => assertExportedPdfGate({ ...projOk, pdfReal: { complete: false, offBoxChars: 0 } }, pdfOk, entrega), /incompleto|complete/i);
 assert.throws(() => assertExportedPdfGate({ ...projOk, pdfReal: { complete: true, offBoxChars: 3 } }, pdfOk, entrega), /fora da área|offBox/i);
+assert.throws(() => assertExportedPdfGate({ ...projOk, pdfReal: { complete: true, offBoxChars: 0 } }, pdfOk, entrega), /reaberto|reabertura/i); // LIC-180
 assert.equal(assertExportedPdfGate({}, new Uint8Array(), { diagnostic: true }).diagnostic, true);
 
 // integração: hidratação antes gate/doc — guardado entra, txt sai com ele

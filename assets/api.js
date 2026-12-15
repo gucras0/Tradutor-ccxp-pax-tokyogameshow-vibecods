@@ -2,24 +2,24 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.259';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.259';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.259';
-import { exportDocument } from './exportar.js?v=1.1.259';
-import { splitChapters } from './audiolivro.js?v=1.1.259';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.259';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.260';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.260';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.260';
+import { exportDocument } from './exportar.js?v=1.1.260';
+import { splitChapters } from './audiolivro.js?v=1.1.260';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.260';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.259';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.259';
-import { srdSearchLinks } from './srd.js?v=1.1.259';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.259';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.259';
-import { sha256Hex } from './hash.js?v=1.1.259';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.259';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.259';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.259';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.260';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.260';
+import { srdSearchLinks } from './srd.js?v=1.1.260';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.260';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.260';
+import { sha256Hex } from './hash.js?v=1.1.260';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.260';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.260';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.260';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.259';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.260';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3794,7 +3794,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.259');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.260');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4614,11 +4614,11 @@ export async function exportPdfBook(project = {}, options = {}) {
     unicode: unicodeFonts ? 1 : 0, fontkit: fontkit ? 1 : 0, motivo: fbMotivo };
   if (precisaUnicode && fbMotivo !== 'ok' && !options.allowMissingUnicodeFont)
     throw new Error(`Fonte Unicode não carregou (${fbMotivo}): o PDF sairia com '?' no lugar dos caracteres fora do WinAnsi (ex.: guarani). Nada foi entregue corrompido — confira a internet e baixe de novo; a tradução guardada não se perde.`);
-  // Documento passado pronto antes da hidratação estaria vazio:
-  // se o guardado preencheu parte agora, remonta do projeto.
-  const built = options?.pages ? options
-    : hydratedNow ? buildBookDocument(project)
-    : options?.document || options?.doc || buildBookDocument(project);
+  // LIC-180: documento/páginas fornecidos pelo chamador NÃO são
+  // fonte de entrega — podem divergir do projeto que o gate
+  // conferiu. O PDF nasce sempre do projeto hidratado, remontado
+  // aqui; options.document/doc/pages são ignorados nesta rota.
+  const built = buildBookDocument(project);
   // 1.1.106 ticket #31: NENHUMA rota de PDF embute imagem original
   // (traduzido, espelho, só-diagramar, ZIP): scan traz inglês
   // impresso visível. keepOriginalArt virou no-op por segurança.
@@ -4665,7 +4665,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.259');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.260');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4676,7 +4676,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   }
   // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
   // do layout (sem perfil: margem espelhada, crédito na pág. de créditos).
-  const opts = options?.pages ? {} : options || {};
+  const opts = options || {};
   // Guarda anti-branco: tradução existe mas o plano físico coloca
   // quase nada na folha (geometria guardada fora de escala, bloco
   // vazio) — remonta sem geometria nenhuma e, se ainda assim sair
@@ -4860,7 +4860,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.259');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.260');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4998,6 +4998,28 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (precisaUnicode && rendered.fontReport && !rendered.fontReport.embutido
       && !options.allowMissingUnicodeFont)
     throw new Error(`Fonte Unicode não embutiu no PDF (${rendered.fontReport.motivo}): o arquivo sairia com '?' nos caracteres fora do WinAnsi. Nada foi entregue corrompido — baixe de novo; a tradução guardada não se perde.`);
+  // LIC-180 reabertura universal, leve: os bytes gerados são
+  // reabertos com o mesmo pdf-lib já carregado (sem rede, sem
+  // fichinha, sem canvas) e a contagem de páginas confere com o
+  // render. Olho canvas continua medição visual quando existe;
+  // reabrir não depende dele. Falha = erro honesto, sem entregar.
+  let reopenedPages = 0;
+  try {
+    if (!pdfLib?.PDFDocument?.load) throw new Error('sem leitor PDF');
+    const reopened = await pdfLib.PDFDocument.load(pdfBytes,
+      { updateMetadata: false });
+    reopenedPages = reopened.getPageCount();
+  } catch (e) {
+    throw new Error(`PDF gerado não reabriu para conferência (${String(e?.message || e).slice(0, 120)}). Nada foi entregue fingindo pronto; a tradução guardada não se perde — baixe de novo ou manda ticket.`);
+  }
+  const expectedPages = rendered.print?.totalPages ||
+    (document.pages || []).length;
+  if (!reopenedPages || (expectedPages && reopenedPages !== expectedPages))
+    throw new Error(`PDF reaberto com ${reopenedPages} página(s), esperado ${expectedPages}. Nada foi entregue fingindo pronto; a tradução guardada não se perde.`);
+  report.push(`Reabertura: PDF reaberto e conferido, ${reopenedPages} página(s).`);
+  preflight?.checks?.push({ id: 'reabertura-pdf', level: 'ok',
+    message: `PDF reaberto, ${reopenedPages} página(s).` });
+  preflight?.report?.push(`Preflight ✓ [reabertura-pdf] ${reopenedPages} página(s).`);
   project.pdfPath = pdfPath;
   // Prova do documento montado (patch externo revisado): primeira
   // página com texto e licença na primeira/última página DESTE PDF,
@@ -5007,6 +5029,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   const firstIdx = (document.pages || []).findIndex(pg => pageText(pg).trim());
   const lastPg = (document.pages || [])[(document.pages || []).length - 1];
   project.pdfReal = { path: pdfPath, why: pdfWhy,
+    documentSource: 'projeto', reopened: true, reopenedPages,
     pages: (document.pages || []).length,
     placedChars: rendered.placedChars || 0, bytes: pdfBytes?.length || 0,
     renderedChars: rendered.renderedChars || 0,
@@ -5054,10 +5077,14 @@ export async function exportBookFormats(project = {}, formats = ['pdf', 'markdow
     assertDocumentValid(project.documentIR);
     project.documentManifest = documentManifest(project.documentIR);
   }
-  const doc = buildBookDocument(project);
+  // LIC-180: PDF remonta do projeto dentro de exportPdfBook;
+  // documento compartilhado só p/ outros formatos (sem montar
+  // duas vezes no celular quando o pedido é só PDF).
+  const doc = formats.some(f => f !== 'pdf' && f !== 'markdown')
+    ? buildBookDocument(project) : null;
   const files = [];
   for (const format of formats) {
-    if (format === 'pdf') files.push({ name: 'livro-traduzido.pdf', data: await exportPdfBook(project, { ...options, document: doc }), mime: 'application/pdf' });
+    if (format === 'pdf') files.push({ name: 'livro-traduzido.pdf', data: await exportPdfBook(project, { ...options }), mime: 'application/pdf' });
     else if (format === 'markdown') files.push({ name: 'livro-inteiro-markdown.zip', data: exportMarkdownZip(project, { diagnostic: !!options.diagnostic }).zipBytes, mime: 'application/zip' });
     else files.push(exportDocument(doc, format, { language: project.targetLanguage || 'pt-BR', ...options,
       gateRecords: project.gateRecords, verifyFix: project.verifyFix,

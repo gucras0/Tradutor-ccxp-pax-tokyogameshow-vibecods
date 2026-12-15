@@ -157,14 +157,14 @@ assert.match(read('assets/api.js'), /if \(textColors\.length === items\.length\)
   assert.ok(Number.isFinite(broken.pages[0].height) && broken.pages[0].height > 0);
 }
 
-// ---------- 7) exportBookFormats monta o documento uma vez só ----------
+// ---------- 7) exportBookFormats monta documento só p/ não-PDF; PDF remonta do projeto (LIC-180) ----------
 {
   const api = read('assets/api.js');
   const formatsFn = api.slice(api.indexOf('export async function exportBookFormats'));
   assert.equal((formatsFn.slice(0, formatsFn.indexOf('\n}\n'))
     .match(/buildBookDocument\(/g) || []).length, 1);
-  assert.match(api, /exportPdfBook\(project, \{ \.\.\.options, document: doc \}\)/); // opções (perfil/rodapé) repassadas
-  assert.match(api, /options\?\.document \|\| options\?\.doc \|\| buildBookDocument\(project\)/);
+  assert.match(api, /exportPdfBook\(project, \{ \.\.\.options \}\)/); // LIC-180 opções repassadas, documento remonta do projeto
+  assert.match(api, /const built = buildBookDocument\(project\);/); // LIC-180 documento externo ignorado
   // Sem PDF (CDN), os demais formatos seguem saindo do mesmo documento.
   const files = await exportBookFormats(
     { pages: ['um'], verifyFix: { ok: true }, parts: [{ start: 1, end: 1, translation: '<!-- página 1 -->\nUm.' }] },
