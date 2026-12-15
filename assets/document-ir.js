@@ -107,8 +107,13 @@ export function documentManifest(ir = {}) {
   const canonical = chapters.map(c =>
     c.id + '\n' + (c.blocks || []).map(b => b.id + ':' + b.type + ':' + b.text).join('\n')
   ).join('\n--\n');
+  // LIC-210: origem/tipo aditivos, fora do canônico (hash não muda).
   return { chapters: chapters.length, blocks: blocks.length,
     images: blocks.filter(b => b.type === 'image').length,
     characters: blocks.reduce((n, b) => n + String(b.text || '').length, 0),
+    sourceCharacters: chapters.reduce((n, c) =>
+      n + (Number(c.sourceCharacters) || 0), 0),
+    language: ir.metadata?.language || ir.language || '',
+    hashKind: 'fnv1a-32 (existência, não conteúdo)', schemaVersion: 1,
     documentHash: fnv1a(canonical) };
 }

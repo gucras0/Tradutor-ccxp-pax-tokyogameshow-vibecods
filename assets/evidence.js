@@ -26,8 +26,10 @@ export function buildEvidence(part = {}, { qa = null, swarm = null,
     model: part.translationModel || part.model || null,
     sourceLanguage: part.sourceLanguage || '',
     targetLanguage: part.targetLanguage || '',
-    sourceHash: part.sourceHash || (part.source ? hashText(part.source) : null),
-    translationHash: part.translationHash || (part.translation ? hashText(part.translation) : null),
+    // LIC-210: texto presente manda — hash velho/restaurado não
+    // amarra texto novo; guardado só vale sem texto (fallback).
+    sourceHash: part.source ? hashText(part.source) : (part.sourceHash || null),
+    translationHash: part.translation ? hashText(part.translation) : (part.translationHash || null),
     qa: qa ? { ok: qa.ok ?? null, issues: [...(qa.issues || [])] } : null,
     swarmVerdict: swarm?.verdict || null,
     gateVerdict: gateRecord?.verdict || null,

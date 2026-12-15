@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.269';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.269';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.269';
-import { exportDocument } from './exportar.js?v=1.1.269';
-import { splitChapters } from './audiolivro.js?v=1.1.269';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.269';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.270';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.270';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.270';
+import { exportDocument } from './exportar.js?v=1.1.270';
+import { splitChapters } from './audiolivro.js?v=1.1.270';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.270';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.269';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.269';
-import { srdSearchLinks } from './srd.js?v=1.1.269';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.269';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.269';
-import { sha256Hex } from './hash.js?v=1.1.269';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.269';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.269';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.269';
-import { evidenceForProject } from './evidence.js?v=1.1.269';
-import { assertMagicGate } from './magic-gate.js?v=1.1.269';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.270';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.270';
+import { srdSearchLinks } from './srd.js?v=1.1.270';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.270';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.270';
+import { sha256Hex } from './hash.js?v=1.1.270';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.270';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.270';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.270';
+import { evidenceForProject } from './evidence.js?v=1.1.270';
+import { assertMagicGate } from './magic-gate.js?v=1.1.270';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.269';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.270';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1086,22 +1086,47 @@ const ANTONYM_PAIRS = [
    ['closed','shut','fechado','fechada','cerrado','cerrada','oñemboty','onemboty']],
   [['alive','vivo','viva'], ['dead','morto','morta','muerto','muerta']],
   [['before','antes'], ['after','depois','despues','después']],
-  [['more','mais','mas','más'], ['less','menos']],
+  // LIC-210: 'mas' fora — em português é "porém", não "mais"
+  // (o fold apaga o acento de 'más' e acusava falso positivo).
+  [['more','mais'], ['less','menos']],
   [['inside','dentro'], ['outside','fora','fuera']],
   [['always','sempre','siempre'], ['never','nunca','jamais','jamas','jamás']],
 ];
+const ANTONYM_NEG = new Set(['not','never','no','nao','nunca','jamais',
+  'jamas','sem','sin','nem','tampouco','tampoco',"isn't","aren't",
+  "wasn't","weren't","don't","doesn't","didn't",'cannot',"can't"]);
 export function antonymIssues(source = '', translation = '') {
   const fold = s => String(s || '').replace(/<!--[^>]*-->/g, ' ')
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
     .replace(/[’‘]/g, "'");
-  const has = (text, words) => words.some(w =>
-    new RegExp(`(^|[^a-z'])${fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z']|$)`).test(text));
-  const src = fold(source), dst = fold(translation), issues = [];
-  for (const [a, b] of ANTONYM_PAIRS) {
-    if (has(src, a) && !has(src, b) && has(dst, b) && !has(dst, a))
-      issues.push(`Possível inversão de sentido (antônimo): original diz “${a[0]}”, tradução traz o oposto — conferir e corrigir.`);
-    else if (has(src, b) && !has(src, a) && has(dst, a) && !has(dst, b))
-      issues.push(`Possível inversão de sentido (antônimo): original diz “${b[0]}”, tradução traz o oposto — conferir e corrigir.`);
+  const toks = t => fold(t).split(/[^a-z']+/).filter(Boolean);
+  const allPoles = new Set(ANTONYM_PAIRS.flat(2).map(fold));
+  // Polo efetivo (LIC-210): "not open" vale fechado, "não fechada"
+  // vale aberto. Negação até 3 palavras antes inverte o polo.
+  // "never/nunca" colado num polo de outro par é negação dele,
+  // não polo do par sempre×nunca ("never closed" = sempre aberto).
+  const effective = (tokens, [a, b]) => {
+    const A = new Set(a.map(fold)), B = new Set(b.map(fold));
+    const out = new Set();
+    tokens.forEach((w, i) => {
+      const pole = A.has(w) ? 'a' : B.has(w) ? 'b' : null;
+      if (!pole) return;
+      if (ANTONYM_NEG.has(w) && pole === 'b' &&
+          tokens.slice(i + 1, i + 3).some(x => allPoles.has(x) && !B.has(x)))
+        return;
+      const neg = tokens.slice(Math.max(0, i - 3), i)
+        .some(x => ANTONYM_NEG.has(x));
+      out.add(neg ? (pole === 'a' ? 'b' : 'a') : pole);
+    });
+    return out;
+  };
+  const src = toks(source), dst = toks(translation), issues = [];
+  for (const pair of ANTONYM_PAIRS) {
+    const s = effective(src, pair), d = effective(dst, pair);
+    if (s.has('a') && !s.has('b') && d.has('b') && !d.has('a'))
+      issues.push(`Possível inversão de sentido (antônimo): original diz “${pair[0][0]}”, tradução traz o oposto — conferir e corrigir.`);
+    else if (s.has('b') && !s.has('a') && d.has('a') && !d.has('b'))
+      issues.push(`Possível inversão de sentido (antônimo): original diz “${pair[1][0]}”, tradução traz o oposto — conferir e corrigir.`);
   }
   return issues;
 }
@@ -3830,7 +3855,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.269');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.270');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4582,7 +4607,7 @@ export async function inspectPdfPixels(pdfBytes, expectedPages = [], options = {
             if (x < pad || x >= cw - pad || y < pad) { edgeTotal++; if (isInk) edgeInk++; }
           }
           metrics = { inkRatio: bodyTotal ? bodyInk / bodyTotal : 0,
-            edgeInkRatio: edgeTotal ? edgeInk / edgeTotal : 0, artCollisionRatio: 0 };
+            edgeInkRatio: edgeTotal ? edgeInk / edgeTotal : 0, artCollisionRatio: null }; // LIC-210: colisão não medida, não zero
         } finally {
           canvas.width = canvas.height = 0;
           try { page.cleanup(); } catch {}
@@ -4594,7 +4619,8 @@ export async function inspectPdfPixels(pdfBytes, expectedPages = [], options = {
       if ((metrics.artCollisionRatio ?? 0) > 0.02) artCollisionPages.push(idx + 1);
     }
     return { status: 'ok', inspected: indices.length, totalPages: total,
-      sampled: total > indices.length, blankPages, edgeClipPages, artCollisionPages, pages };
+      sampled: total > indices.length, blankPages, edgeClipPages, artCollisionPages,
+      artCollision: pages.some(x => x.artCollisionRatio != null) ? 'medido' : 'nao-medido', pages };
   } catch (e) {
     return { ...empty('erro-canvas'), error: String(e?.message || e) };
   } finally { try { await doc?.destroy?.(); } catch {} }
@@ -4706,7 +4732,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.269');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.270');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4901,7 +4927,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.269');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.270');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -5016,7 +5042,7 @@ export async function exportPdfBook(project = {}, options = {}) {
     const warn = pixelCheck.blankPages.length || pixelCheck.edgeClipPages.length || pixelCheck.artCollisionPages.length;
     const msg = warn
       ? `Olho canvas (${scope}): brancas=${pixelCheck.blankPages.join(',') || '-'}, borda=${pixelCheck.edgeClipPages.join(',') || '-'}, colisão=${pixelCheck.artCollisionPages.join(',') || '-'}.`
-      : `Olho canvas (${scope}): 0 folhas em branco e 0 tinta colada na borda nas folhas olhadas.`;
+      : `Olho canvas (${scope}): 0 folhas em branco e 0 tinta colada na borda nas folhas olhadas; colisão de arte ${pixelCheck.artCollision === 'medido' ? 'medida' : 'NÃO MEDIDA'}.`;
     report.push((warn ? '⚠ ' : '') + msg);
     preflight?.checks?.push({ id: 'olho-canvas', level: warn ? 'aviso' : 'ok', message: msg });
     if (warn && preflight?.summary) preflight.summary.warnings = (preflight.summary.warnings || 0) + 1;

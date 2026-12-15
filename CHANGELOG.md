@@ -1,3 +1,7 @@
+## 1.1.270 — 2026-12-14
+
+- Antônimo negado não acusa inversão; auditoria nomeia estágios buraco; hash recalcula do texto atual; colisão do olho canvas NÃO MEDIDA; manifesto com origem; OPFS com metadados. LIC-210, rollback v1.1.269.
+
 ## 1.1.269 — 2026-12-14
 
 - QA barra inversão por antônimo conhecido (aberto×fechado e pares de polaridade); etapa guardada transitória vira instrução de Retomar/Baixar. Inclui máquina de estados formal da LIC-208.

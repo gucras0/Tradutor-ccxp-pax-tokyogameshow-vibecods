@@ -28,7 +28,7 @@ test('sem piadinha escondida nem unicode oculto no produto', () => {
 });
 
 test('versão uma verdade só: 1.1.269 em desenvolvimento', () => {
-  assert.match(read('index.html'), /v1.1.269/);
+  assert.match(read('index.html'), /v1.1.270/);
   for (const f of ['README.md', 'README.en.md']) {
     assert.match(read(f), /1.1.246/, f);
     assert.doesNotMatch(read(f), /versão 1\.1\.7\*\*|version 1\.1\.7[^0-9]|versão 1\.1 final —|Version 1\.1 final —/, f);
