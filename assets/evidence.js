@@ -53,8 +53,11 @@ export function evidenceForProject(project = {}, { qaByIndex = null, version = '
       ...part,
       targetLanguage: part.targetLanguage || project.targetLanguage || '',
       sourceLanguage: part.sourceLanguage || project.sourceLanguage || '',
+      // LIC-242: parte retomada perde origin/engine no checkpoint;
+      // o motor do projeto (llm/neural) é a procedência conhecida,
+      // sem inventar provedor/modelo da rodada original.
       translationEngine: part.translationEngine || part.engine ||
-        part.origin || '',
+        part.origin || project.translationEngine || '',
     }, { qa, gateRecord });
     return part.evidence;
   });

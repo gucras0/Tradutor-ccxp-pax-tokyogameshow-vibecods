@@ -585,11 +585,16 @@ export function applyPreTranslations(project = {}, texts = []) {
       clean(target.source || '').length >= 400;
     if (target && !poisoned && !String(target.translation || '').trim()) {
       target.translation = text; if (target !== parts[i]) moved++;
+      // LIC-242: procedência do Retomar — veio do checkpoint
+      // guardado; sem a marca a evidência perdia checkpoint e a
+      // parte retomada saía suspeita mesmo conferida.
+      target.resumed = true; target.saved = true;
     }
   });
   reassignedParts(parts, project.pages || []).forEach((part, i) => {
     if (part.translation !== parts[i].translation) {
       parts[i].translation = part.translation; moved++;
+      if (part.resumed) { parts[i].resumed = true; parts[i].saved = true; }
     }
   });
   return moved;

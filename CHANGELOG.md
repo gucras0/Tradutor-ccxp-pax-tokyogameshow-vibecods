@@ -1,3 +1,7 @@
+## 1.1.281 — 2026-12-15
+
+- Evidência do Retomar sem regasto: parte retomada marcada, motor do projeto como procedência sem inventar provedor e exportação marcada na auditoria do ZIP; usage segue buraco honesto NÃO MEDIDO. LIC-242, rollback v1.1.280.
+
 ## 1.1.280 — 2026-12-15
 
 - Música: toque duplo antes do carregamento não cria dois players (guarda em voo no fundo/capas) e desligar limpa o watchdog de 1s, sem acordar o celular à toa. Mock de ML/maestro verde sem rede. LIC-232, rollback v1.1.279.
