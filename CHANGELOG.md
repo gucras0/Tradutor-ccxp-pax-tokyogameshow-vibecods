@@ -1,3 +1,9 @@
+## 1.1.257 — 14/12/2026 — contabilidade do respondedor e do reparo (LIC-172; rollback v1.1.256)
+
+- keyStats.calls conta quem responde diferente da reserva, o reparo (sucesso e falha despachada) e a retradução anti-cópia só com fetch despachado; orçamento sem despacho não conta. Mock do campo: NVIDIA falha, Gemini responde+repara = nvidia calls=1, gemini calls=2.
+- Pedra Roseta barrada repete o carimbo PARCIAL / SUSPEITA no fim do arquivo.
+- Teste vermelho→verde tests/terminar-lista-172.test.mjs. Campo da v1.1.257, Retomar, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.256 — 14/12/2026 — carimbo PARCIAL/SUSPEITA na Pedra Roseta barrada (LIC-168; rollback v1.1.255 SHA 3a84a2f2fba3b1a8bb27e054bc83f1a829edaa67)
 
 - ZIP negativo v1.1.255 (LIC-167): nenhuma entrega de livro saiu como pronta, mas a Pedra Roseta dentro do ZIP carregava o texto suspeito sem aviso no próprio arquivo. Correção: rosettaStamp/rosettaMarkdown carimbam "# PARCIAL / SUSPEITA" na primeira linha quando há parte suspeita (lista ou veredito do gate), reparo pendente, incerta, faltando ou verificação ausente/reprovada, com motivos e Retomar sem regastar; rodada conferida completa sai sem carimbo. Teste vermelho→verde tests/carimbo-roseta-168.test.mjs, vizinhos verdes. Campo da v1.1.256, MOBI no aparelho e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.

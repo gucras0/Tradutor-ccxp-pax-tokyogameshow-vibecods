@@ -2,24 +2,24 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.256';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.256';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.256';
-import { exportDocument } from './exportar.js?v=1.1.256';
-import { splitChapters } from './audiolivro.js?v=1.1.256';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.256';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.257';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.257';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.257';
+import { exportDocument } from './exportar.js?v=1.1.257';
+import { splitChapters } from './audiolivro.js?v=1.1.257';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.257';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.256';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.256';
-import { srdSearchLinks } from './srd.js?v=1.1.256';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.256';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.256';
-import { sha256Hex } from './hash.js?v=1.1.256';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.256';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.256';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.256';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.257';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.257';
+import { srdSearchLinks } from './srd.js?v=1.1.257';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.257';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.257';
+import { sha256Hex } from './hash.js?v=1.1.257';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.257';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.257';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.257';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.256';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.257';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -643,6 +643,15 @@ export function pickKeyIndex(keyPool = [], keyStats = [], { hard = false, weight
 export function dispatcherEligible(st, now = Date.now()) {
   return !!st && !st.disabled && (st.cooldownUntil || 0) <= now &&
     (st.inflight || 0) < Math.max(1, Math.floor(st.aimd || 1));
+}
+// LIC-172: quem responde/repara/retraduz também conta na chave.
+// Campo v1.1.257: NVIDIA despachou e falhou (calls=1), Gemini
+// respondeu e reparou mas aparecia calls=0. Só conta despacho que
+// saiu; orçamento sem fetch não conta (quem chama confere).
+export function countKeyCall(keyStats, poolIndex) {
+  const st = Array.isArray(keyStats) && Number.isInteger(poolIndex) ? keyStats[poolIndex] : null;
+  if (st) st.calls = (st.calls || 0) + 1;
+  return !!st;
 }
 // Candidatos do consenso: elegíveis, teto 2, e nunca além do
 // orçamento global de fetches restante (sem orçamento = como antes).
@@ -3317,7 +3326,7 @@ const a1AbortCause = (err, signal) => err?.code === 'network' ? 'network'
   : err?.code === 'auth' ? 'auth'
   : isFatalProviderError(err) ? 'fatal'
   : (err?.code === 'aborted' || signal?.aborted) ? 'parado' : 'erro_nao_classificado';
-// LIC-162 campo 21:01 v1.1.256: suspeita é veredito do texto
+// LIC-162 campo 21:01 v1.1.257: suspeita é veredito do texto
 // ATUAL, não carimbo eterno do guardado. Reparo aceito (QA 3->0,
 // verifyFixOk=1) e Retomar sem regastar seguiam complete=0 com
 // "suspeita(s) 1" porque suspectParts só somava (merge), nunca
@@ -3494,7 +3503,7 @@ export async function verifyFixLoop(project, options = {}) {
         // Reserva do reparo é a próxima tentativa contada; alternates
         // internos fariam fetch fora da conta e furariam o teto.
         a1Item.despachada = 1; a1.dispatchedParts.add(item.index + 1);
-        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0, onAttempt: a => { a1.fetches++; a1Item.fetches++; options.onAttempt?.(a); } }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
+        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0, onAttempt: a => { a1.fetches++; a1Item.fetches++; options.onAttempt?.(a); } }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; countKeyCall(options.keyStats, entry.poolIndex); break; }
         catch (err) {
           // Orçamento acabou entre a conferência e o fetch: nenhum
           // fetch saiu, então não conta aiCalls nem aborta o livro —
@@ -3502,7 +3511,7 @@ export async function verifyFixLoop(project, options = {}) {
           if (err?.code === 'fetch-budget') {
             a1Item.motivo = 'orcamento'; if (!a1Item.fetches) { a1Item.despachada = 0; a1.dispatchedParts.delete(item.index + 1); }
             (project.pendingRepair ||= []).push(item.index + 1); break; }
-          aiCalls++;
+          aiCalls++; countKeyCall(options.keyStats, entry.poolIndex);
           if (err?.code === 'aborted' || options.signal?.aborted) { abortErr = err; a1.abortCause = 'parado'; break; }
           const transient = err?.code === 'rate-limit' || err?.code === 'server'
             || err?.status === 429 || err?.status >= 500;
@@ -3763,7 +3772,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.256');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.257');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4036,7 +4045,7 @@ export async function automateTranslation(project, options = {}) {
           translation: String(translation || '').slice(-2000), targetLanguage: options.targetLanguage || '',
           provider: actualCall.provider, model: actualCall.model,
           poolIndex: actualCall.poolIndex }); // crédito de quem respondeu (LIC-105)
-        } finally { gateHeld = false; gateRelease(!!results[index]); if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, st.aimdCap || plan.aimdCap); } }
+        } finally { gateHeld = false; gateRelease(!!results[index]); if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; if (results[index] && actualCall.poolIndex != null && actualCall.poolIndex !== lease.idx) countKeyCall(keyStats, actualCall.poolIndex); const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, st.aimdCap || plan.aimdCap); } }
       } catch (error) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
@@ -4155,9 +4164,13 @@ export async function automateTranslation(project, options = {}) {
       const entry = pickEntry(); // viva agora, não foto de antes do loop
       if (!entry && keyPool.length) throw providerError('Sem chave viva pra retraduzir a cópia; parte fica suspeita.', { code: 'auth', status: 401 }); // sem pool: options manda (caminho antigo)
       loop.aiCalls = (loop.aiCalls || 0) + 1;
-      const out = await measuredCall(tokenBase, index + 1, { ...providerCallOptions(options, entry, prompt),
-        onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }) });
-      return cleanTranslationText(unmaskLatex(out, source));
+      let dispatched = 0;
+      try {
+        const out = await measuredCall(tokenBase, index + 1, { ...providerCallOptions({ ...options,
+          onAttempt: a => { dispatched++; options.onAttempt?.(a); } }, entry, prompt),
+          onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }) });
+        return cleanTranslationText(unmaskLatex(out, source));
+      } finally { if (dispatched) countKeyCall(keyStats, entry ? keyPool.indexOf(entry) : -1); }
     };
     for (const { part, i } of stillRaw.slice(0, 3)) { // teto: não regastar o livro
       try {
@@ -4630,7 +4643,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.256');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.257');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4825,7 +4838,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.256');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.257');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -5117,6 +5130,7 @@ export function rosettaMarkdown(project = {}, { targetLanguage = '' } = {}) {
       lines.push(`| ${(a[k] || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')} | ${(b[k] || '').replace(/\|/g, '\\|').replace(/\n/g, ' ')} |`);
     lines.push('');
   });
+  if (stamp.partial) lines.push('> PARCIAL / SUSPEITA — diagnóstico, não é tradução pronta.', '');
   return lines.join('\n');
 }
 // Arca de línguas: manifesto portátil da rodada (línguas, glossário
