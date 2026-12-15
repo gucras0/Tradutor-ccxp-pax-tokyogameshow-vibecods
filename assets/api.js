@@ -2,24 +2,24 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.257';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.257';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.257';
-import { exportDocument } from './exportar.js?v=1.1.257';
-import { splitChapters } from './audiolivro.js?v=1.1.257';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.257';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.258';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.258';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.258';
+import { exportDocument } from './exportar.js?v=1.1.258';
+import { splitChapters } from './audiolivro.js?v=1.1.258';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.258';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.257';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.257';
-import { srdSearchLinks } from './srd.js?v=1.1.257';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.257';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.257';
-import { sha256Hex } from './hash.js?v=1.1.257';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.257';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.257';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.257';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.258';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.258';
+import { srdSearchLinks } from './srd.js?v=1.1.258';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.258';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.258';
+import { sha256Hex } from './hash.js?v=1.1.258';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.258';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.258';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.258';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.257';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.258';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1329,6 +1329,28 @@ export function cleanTranslationText(text = '') {
     const antes = out.slice(0, anotacao.index).trim();
     const corte = antes.lastIndexOf('. ');
     out = correcao ? (corte >= 0 ? antes.slice(0, corte + 2) + correcao : correcao) : antes;
+  }
+  // Campo 14/12/2026 v1.1.257: variante sem seta vazou impressa
+  // ("Pe rokẽ hũ (he'õva) / Pe rokẽ hovy oikeha ojepe'a.
+  // (Pe rokẽ hovy ojepe'a)."). Alternativas do reparo não são
+  // diagramação: frase com " / " + glosa entre parênteses seguida
+  // de frase final entre parênteses cujas palavras todas já estão
+  // na frase anterior vira só a frase final, já paga. Parêntese
+  // com conteúdo novo (nota) e barra legítima ficam.
+  const alternativa = out.match(/\s*\(([^()]{3,}?)\)([.!?])?\s*$/);
+  if (alternativa) {
+    let final = alternativa[1].trim();
+    if (!/[.!?]$/.test(final)) final += alternativa[2] || '.';
+    const antes = out.slice(0, alternativa.index).trim();
+    const corte = antes.lastIndexOf('. ', antes.length - 2);
+    const frase = (corte >= 0 ? antes.slice(corte + 2) : antes).trim();
+    const palavras = s => s.toLowerCase().replace(/[^\p{L}\p{N}'’]+/gu, ' ').trim().split(/\s+/).filter(Boolean);
+    const daFrase = new Set(palavras(frase));
+    const doFinal = palavras(final);
+    if (frase.includes(' / ') && frase.includes('(') && doFinal.length >= 3 &&
+        doFinal.length < daFrase.size && doFinal.every(p => daFrase.has(p))) {
+      out = (corte >= 0 ? antes.slice(0, corte + 2) : '') + final;
+    }
   }
   return out.replace(/<<<\s*\/?\s*(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)\s*>>>/gi, '')
     .replace(/[‹<]\/?(?:FONTE|TRADUCAO|TRADUÇÃO|CONTEXTO)[›>]/gi, '')
@@ -3124,7 +3146,7 @@ export function buildFixPrompt(part, issues = [], glossary = [], options = {}) {
   const hiddenIssues = issues.length - shownIssues.length;
   return `Corrija a tradução abaixo para ${target}. A auditoria achou estes problemas:\n${shownIssues.map(issue => `- ${cleanPromptField(issue)}`).join('\n')}${hiddenIssues ? `\n- (+${hiddenIssues} outras suspeitas não listadas aqui, guardadas no relatório local)` : ''}\n\nRegras:\n${copyIssue
     ? `- A tradução atual é CÓPIA do original, não foi traduzida: ignore-a e traduza o Original INTEIRO do zero para ${target}, frase por frase. Não devolva trecho nenhum no idioma do original (nome próprio, sigla e número ficam).\n`
-    : '- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n'}${residueIssue ? `- Traduza também títulos, subtítulos e rótulos curtos que ficaram em inglês para ${target} (mantenha só nomes próprios e siglas).\n` : ''}- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}${copyIssue ? '' : `\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`}`;
+    : '- Corrija só o que a auditoria apontou; não reescreva o que já está certo.\n'}${residueIssue ? `- Traduza também títulos, subtítulos e rótulos curtos que ficaram em inglês para ${target} (mantenha só nomes próprios e siglas).\n` : ''}- O livro oficial traduzido manda na terminologia; em conflito, ele vence o glossário colado.\n- Mantenha os marcadores <!-- página N --> exatamente onde estão.\n${/<!-- OCR página \d+/.test(part.source || '') ? '- Página com marcador <!-- OCR página N -->: o texto veio de OCR da imagem escaneada e pode ter erro de reconhecimento. Mantenha o marcador OCR exatamente onde está, traduza só o que está reconhecido e não invente palavra que o OCR não leu.\n' : ''}- Preserve títulos, listas, tabelas, números, siglas, nomes próprios e dados como d4 e 2d6+2.\n- Confira gênero e número ao redor dos termos corrigidos.\n- Nota [N. do T.: ...] de termo sem equivalente fica como está; não apague nem invente tradução pro termo.${options.sworn ? '\n- MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; erro do original nunca corrigido calado; [sic] só o que já estava no original (nunca crie novo), sinalize em [N. do T.: no original consta \"...\"].' : ''}\n- Carimbo/selo/assinatura vira marca [carimbo].${FENCE_RULE}\n- Uma frase só por frase do original: sem alternativas com barra, sem glosa entre parênteses, sem repetir a frase corrigida entre parênteses no fim.\n- Responda só com a tradução corrigida em Markdown, sem explicar.\n\nGlossário deste trecho:\n${glossaryText}\n\nOriginal:\n${fenceSource(maskLatex(part.source || '').text)}${copyIssue ? '' : `\n\nTradução atual:\n<<<TRADUCAO>>>\n${maskLatex(String(part.translation || '').replace(/<<<\/?(FONTE|TRADUCAO)>>>/g, '‹$1›')).text}\n<<<\/TRADUCAO>>>`}`;
 }
 
 // Estimativa de custo em faixa, nunca número fingido de exato.
@@ -3772,7 +3794,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.257');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.258');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4643,7 +4665,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.257');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.258');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4838,7 +4860,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.257');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.258');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

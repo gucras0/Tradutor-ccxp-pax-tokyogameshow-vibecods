@@ -1,3 +1,7 @@
+## 1.1.258 — 14/12/2026 — diagramação sem alternativas do reparo (LIC-174; rollback v1.1.257)
+
+- Arquivos v1.1.257 de campo (PDF/EPUB/Roseta/HTML) saíram com alternativas impressas: "Pe rokẽ hũ (he'õva) / Pe rokẽ hovy oikeha ojepe'a. (Pe rokẽ hovy ojepe'a)." cleanTranslationText colapsa para a frase final já paga, sem fichinha, limpando o guardado na exportação; parêntese com conteúdo novo e barra legítima ficam. Prompt de reparo exige uma frase só. Teste vermelho→verde tests/diagramacao-alternativas-174.test.mjs, vizinhos verdes. Campo da v1.1.258, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.257 — 14/12/2026 — contabilidade do respondedor e do reparo (LIC-172; rollback v1.1.256)
 
 - keyStats.calls conta quem responde diferente da reserva, o reparo (sucesso e falha despachada) e a retradução anti-cópia só com fetch despachado; orçamento sem despacho não conta. Mock do campo: NVIDIA falha, Gemini responde+repara = nvidia calls=1, gemini calls=2.
