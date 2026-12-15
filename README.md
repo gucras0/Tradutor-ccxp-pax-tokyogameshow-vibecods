@@ -336,4 +336,4 @@ Banda de jazz que faz música de CARNAVAL e livros de colorir de RPG LET'S PLAY 
 
 > **Núcleo:** arquivo, língua, sua chave (reserva opcional) e um botão; traduzindo, só a janela de progresso. O resto mora em Mais opções. Sem chave pública — crie uma grátis, veja o exemplo sem chave ou use Ollama local.
 
-Referencial teórico e revisão bibliográfica (nível de leitura honesto por obra): [docs/REFERENCIAL-TEORICO.md](docs/REFERENCIAL-TEORICO.md).
+Referencial teórico e revisão bibliográfica (nível de leitura honesto por obra): [docs/REFERENCIAL-TEORICO.md](docs/REFERENCIAL-TEORICO.md). Requisitos vivos (princípio → requisito → teste → campo): [docs/requisitos-vivos.md](docs/requisitos-vivos.md).

@@ -1,4 +1,6 @@
-# Matriz do roadmap — implementável × humano (1.1.130)
+# Matriz do roadmap — implementável × humano (1.1.130, histórico)
+
+> Matriz viva atual: [requisitos-vivos.md](requisitos-vivos.md) (LIC-187). Esta fica como histórico.
 
 Percentual antigo (~53%) era estimativa. Esta matriz separa fato de
 bloqueio; percentual medido só com peso/critério aprovados pelo autor.

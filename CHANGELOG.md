@@ -1,3 +1,7 @@
+## 1.1.263 — 14/12/2026 — Requisitos vivos e resto corrigível (LIC-187; rollback v1.1.262)
+
+- Tabela única de requisitos vivos em docs/requisitos-vivos.md (REQ-01..20, prova local × campo separados). Modo Missão não grava OPFS; apagar guardado e destruição forense limpam o OPFS; restaurar a mesma Cópia 2× não dobra contabilidade; evidência da rota local com QA+gate reais e contagem na auditoria. Teste vermelho→verde pode-fazer-187, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.263, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.262 — 14/12/2026 — Fechar verdade: furos F2/F3 corrigidos (LIC-186; rollback v1.1.261)
 
 - Magic-gate e exportDocument direto reavaliam o texto atual; NEUTRA velha sem hash não libera texto novo; rota local SUSPEITA não completa; merge stale não apaga suspeita nova; evidência com hash local. Teste vermelho→verde fechar-verdade-186, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.262, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
