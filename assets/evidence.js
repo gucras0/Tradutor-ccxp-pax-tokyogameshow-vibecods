@@ -6,6 +6,40 @@ const hashText = t => {
   for (const ch of String(t || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return 'fnv1a-' + h.toString(16).padStart(8, '0');
 };
+// LIC-247 (resposta Google SWARM-GOOGLE-01, auditada): usage só
+// prova com inteiro finito > 0 medido pelo provedor. false, 0, {}
+// e {known:false} são desconhecido, nunca medição (antes o índice
+// marcava 'ok' para todos eles e espalhava um booleano global).
+const USAGE_NUM = v => (typeof v === 'number' && Number.isFinite(v) && v >= 0)
+  ? Math.trunc(v) : null;
+export function extractUsageSummary(raw) {
+  if (raw == null || raw === false) return null;
+  if (typeof raw === 'number') {
+    const n = USAGE_NUM(raw);
+    return n && n > 0 ? { source: 'numeric', totalTokens: n } : null;
+  }
+  if (typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (raw.known === false || raw.unknown === true) return null;
+  const prompt = USAGE_NUM(raw.promptTokenCount ?? raw.promptTokens ?? raw.inputTokens ?? raw.input_tokens);
+  const candidates = USAGE_NUM(raw.candidatesTokenCount ?? raw.candidatesTokens ?? raw.outputTokens ?? raw.output_tokens ?? raw.completionTokens);
+  const thoughts = USAGE_NUM(raw.thoughtsTokenCount ?? raw.thoughtsTokens ?? raw.thinkingTokens);
+  const cached = USAGE_NUM(raw.cachedContentTokenCount ?? raw.cachedTokens);
+  const toolUse = USAGE_NUM(raw.toolUsePromptTokenCount ?? raw.toolUseTokens);
+  const totalRaw = USAGE_NUM(raw.totalTokenCount ?? raw.totalTokens ?? raw.total_tokens ?? raw.total ?? raw.tokens);
+  const partsSum = (prompt || 0) + (candidates || 0) + (thoughts || 0) + (toolUse || 0);
+  const total = totalRaw && totalRaw > 0 ? totalRaw : (partsSum > 0 ? partsSum : null);
+  if (!total || total <= 0) return null;
+  const out = { source: raw.promptTokenCount != null ||
+    raw.candidatesTokenCount != null || raw.totalTokenCount != null
+    ? 'usageMetadata' : 'normalized', totalTokens: total };
+  if (prompt != null) out.promptTokens = prompt;
+  if (candidates != null) out.candidatesTokens = candidates;
+  if (thoughts != null) out.thoughtsTokens = thoughts;
+  if (cached != null) out.cachedTokens = cached;
+  if (toolUse != null) out.toolUseTokens = toolUse;
+  return out;
+}
+export const hasMeasuredUsage = raw => extractUsageSummary(raw) !== null;
 export function buildEvidence(part = {}, { qa = null, swarm = null,
   gateRecord = null } = {}) {
   const reasons = [];
@@ -33,6 +67,8 @@ export function buildEvidence(part = {}, { qa = null, swarm = null,
     qa: qa ? { ok: qa.ok ?? null, issues: [...(qa.issues || [])] } : null,
     swarmVerdict: swarm?.verdict || null,
     gateVerdict: gateRecord?.verdict || null,
+    usage: extractUsageSummary(part.usageMetadata ?? part.usage ??
+      part.evidence?.usage),
   };
 }
 
@@ -159,19 +195,28 @@ export function evidenceIndex(project = {}, { version = '' } = {}) {
   const keyStats = project.metrics?.keyStats || [];
   const dispatched = keyStats.some(k => Number(k.calls) > 0) ||
     Number(project.metrics?.attempted) > 0;
-  const usage = keyStats.some(k => k.usage || k.tokens != null) ||
-    project.metrics?.usage != null;
+  const projectUsage = keyStats.some(k =>
+    hasMeasuredUsage(k.usage) || hasMeasuredUsage(k.tokens)) ||
+    hasMeasuredUsage(project.metrics?.usage);
   return (project.parts || []).map((part, i) => {
     const ev = part.evidence || buildEvidence(part, {
       gateRecord: (project.gateRecords || [])[i] || null });
     const gate = (project.gateRecords || [])[i]?.verdict || ev.gateVerdict;
     const suspect = (project.suspectParts || []).includes(i + 1) ||
       ['SUSPEITA', 'REJEITA'].includes(gate);
+    // LIC-247: marca explícita da parte manda; sem marca, agregado
+    // do projeto só prova parte com tradução (não contamina vizinha
+    // declarada sem usage).
+    const hasExplicitPartUsage = part.usageMetadata !== undefined ||
+      part.usage !== undefined || ev.usage != null;
+    const partUsage = hasExplicitPartUsage
+      ? hasMeasuredUsage(part.usageMetadata ?? part.usage ?? ev.usage)
+      : (!!ev.translationHash && projectUsage);
     const st = {
       entrada: ev.sourceHash ? 'ok' : 'nao-provado',
       despacho: dispatched || ev.engine ? 'ok' : 'nao-provado',
       respondedor: ev.engine ? 'ok' : 'nao-provado',
-      usage: usage ? 'ok' : 'nao-provado',
+      usage: partUsage ? 'ok' : 'nao-provado',
       resultado: ev.translationHash ? 'ok' : 'nao-provado',
       qa: ev.qa ? (ev.qa.ok ? 'ok' : 'suspect') : 'nao-provado',
       reparo: (project.pendingRepair || []).includes(i + 1)

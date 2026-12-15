@@ -1,3 +1,7 @@
+## 1.1.282 — 2026-12-15
+
+- Usage na evidência sem falso positivo: `false`, `0`, `{}` e `{known:false}` não provam mais o estágio usage, e `usageMetadata` real prova só a parte medida, sem contaminar a vizinha. Resposta do Google (SWARM-GOOGLE-01) auditada e aplicada com teste adaptado. LIC-247; publicação v1.1.282 nesta rodada a pedido do Gustavo (LIC-248), rollback v1.1.281.
+
 ## 1.1.281 — 2026-12-15
 
 - Evidência do Retomar sem regasto: parte retomada marcada, motor do projeto como procedência sem inventar provedor e exportação marcada na auditoria do ZIP; usage segue buraco honesto NÃO MEDIDO. LIC-242, rollback v1.1.280.
