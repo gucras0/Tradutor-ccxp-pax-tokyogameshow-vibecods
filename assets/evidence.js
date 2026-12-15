@@ -39,9 +39,9 @@ export function buildEvidence(part = {}, { qa = null, swarm = null,
 // campo saía evidenceOk=0 com gate fechado. Reconstrói do estado
 // atual (hashes locais, QA/gate da rodada), sem texto nem chave;
 // swarmVerdict segue null honesto (Swarm não ligado ao fluxo).
-export function evidenceForProject(project = {}, { qaByIndex = null } = {}) {
+export function evidenceForProject(project = {}, { qaByIndex = null, version = '' } = {}) {
   const records = project.gateRecords || [];
-  return (project.parts || []).map((part, i) => {
+  const evidences = (project.parts || []).map((part, i) => {
     const gateRecord = records[i] || null;
     const qa = qaByIndex?.[i] || part.evidence?.qa ||
       (project.verifyFix ? { ok: !!project.verifyFix.ok &&
@@ -55,5 +55,131 @@ export function evidenceForProject(project = {}, { qaByIndex = null } = {}) {
         part.origin || '',
     }, { qa, gateRecord });
     return part.evidence;
+  });
+  // LIC-207 F5: falha da rodada entra no anel (RAM/Cópia; Missão
+  // não persiste checkpoint, então não remanesce). F6: índice único.
+  project.negativeMemory = mergeNegativeMemory(
+    project.negativeMemory || [],
+    (project.parts || []).map(x => x.evidence), { version });
+  project.evidenceIndex = evidenceIndex(project, { version });
+  return evidences;
+}
+
+// LIC-207 F5 (memória negativa automática): falha vira assinatura
+// canônica sem texto nem chave. Duas assinaturas (LIC-203): classe
+// reconhece a mesma falha em outra parte/modelo; exata só o caso
+// idêntico. schemaVersion fica no REGISTRO, fora do hash — a
+// contradição da LIC-203 fecha assim: versão do app no registro
+// decide invalidação (retry legítimo pós-correção não é barrado).
+export const canonicalReason = r => String(r || '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/\d+/g, '#').replace(/[^a-z:# ]+/g, ' ')
+  .replace(/\s+/g, ' ').trim();
+const canon = obj => JSON.stringify(Object.fromEntries(
+  Object.entries(obj).sort(([a], [b]) => a < b ? -1 : 1)));
+export function failureSignatures(evidence = {}) {
+  const classe = {
+    reasons: [...new Set((evidence.reasons || []).map(canonicalReason))]
+      .sort(),
+    gateVerdict: evidence.gateVerdict || null,
+    qaOk: evidence.qa?.ok ?? null,
+    sourceLanguage: evidence.sourceLanguage || '',
+    targetLanguage: evidence.targetLanguage || '',
+  };
+  return {
+    classSig: hashText('classe:' + canon(classe)),
+    exactSig: hashText('exata:' + canon({ ...classe,
+      sourceHash: evidence.sourceHash || null,
+      translationHash: evidence.translationHash || null,
+      engine: evidence.engine || null, model: evidence.model || null })),
+  };
+}
+export const NEGATIVE_MEMORY_CAP = 64;
+export function cleanNegativeMemory(list = []) {
+  return (Array.isArray(list) ? list : [])
+    .filter(r => r && typeof r === 'object' && r.exactSig && r.classSig)
+    .slice(-NEGATIVE_MEMORY_CAP)
+    .map(r => ({ schemaVersion: Number(r.schemaVersion) || 1,
+      classSig: String(r.classSig).slice(0, 40),
+      exactSig: String(r.exactSig).slice(0, 40),
+      version: String(r.version || '').slice(0, 20),
+      ts: Number(r.ts) || 0, count: Math.max(1, Number(r.count) || 1) }));
+}
+export function mergeNegativeMemory(existing = [], evidences = [],
+    { version = '', ts = Date.now(), cap = NEGATIVE_MEMORY_CAP } = {}) {
+  const ring = cleanNegativeMemory(existing);
+  for (const ev of evidences || []) {
+    if (!ev || ev.status !== 'suspect') continue;
+    const { classSig, exactSig } = failureSignatures(ev);
+    const hit = ring.find(r => r.exactSig === exactSig);
+    if (hit) { hit.count++; hit.ts = ts; hit.version = version; }
+    else ring.push({ schemaVersion: 1, classSig, exactSig,
+      version, ts, count: 1 });
+  }
+  return ring.slice(-cap);
+}
+// Antes de regastar fichinha na mesma falha: mesma versão = repetida
+// (rechecar local, não despachar igual); versão nova = retry legítimo
+// pós-correção, nunca barrado; só classe = aviso, não trava.
+export function negativeMemoryDecision(memory = [], evidence = {},
+    { version = '' } = {}) {
+  if (!evidence || evidence.status !== 'suspect') return 'sem-falha';
+  const { classSig, exactSig } = failureSignatures(evidence);
+  const exact = cleanNegativeMemory(memory)
+    .find(r => r.exactSig === exactSig);
+  if (exact) return exact.version === version
+    ? 'repetida-mesma-versao' : 'retry-legitimo';
+  return cleanNegativeMemory(memory).some(r => r.classSig === classSig)
+    ? 'classe-conhecida' : 'nova';
+}
+
+// LIC-207 F6 (índice único de evidências): uma linha por parte,
+// 11 estágios nomeados (despacho/respondedor/usage entram na conta,
+// LIC-203). entradaId = hash(origem+faixa), nunca jobKey/nome do
+// livro. Buraco = 'nao-provado' e complete=false; hash FNV-1a
+// 32 bits declarado: prova existência, não conteúdo.
+export const EVIDENCE_STAGES = ['entrada', 'despacho', 'respondedor',
+  'usage', 'resultado', 'qa', 'reparo', 'checkpoint', 'exportacao',
+  'validacao', 'pronto'];
+export function evidenceIndex(project = {}, { version = '' } = {}) {
+  const keyStats = project.metrics?.keyStats || [];
+  const dispatched = keyStats.some(k => Number(k.calls) > 0) ||
+    Number(project.metrics?.attempted) > 0;
+  const usage = keyStats.some(k => k.usage || k.tokens != null) ||
+    project.metrics?.usage != null;
+  return (project.parts || []).map((part, i) => {
+    const ev = part.evidence || buildEvidence(part, {
+      gateRecord: (project.gateRecords || [])[i] || null });
+    const gate = (project.gateRecords || [])[i]?.verdict || ev.gateVerdict;
+    const suspect = (project.suspectParts || []).includes(i + 1) ||
+      ['SUSPEITA', 'REJEITA'].includes(gate);
+    const st = {
+      entrada: ev.sourceHash ? 'ok' : 'nao-provado',
+      despacho: dispatched || ev.engine ? 'ok' : 'nao-provado',
+      respondedor: ev.engine ? 'ok' : 'nao-provado',
+      usage: usage ? 'ok' : 'nao-provado',
+      resultado: ev.translationHash ? 'ok' : 'nao-provado',
+      qa: ev.qa ? (ev.qa.ok ? 'ok' : 'suspect') : 'nao-provado',
+      reparo: (project.pendingRepair || []).includes(i + 1)
+        ? 'suspect' : (project.verifyFix ? 'ok' : 'nao-provado'),
+      checkpoint: project.checkpointSaved || part.saved ? 'ok'
+        : 'nao-provado',
+      exportacao: project.exportedAt ? 'ok' : 'nao-provado',
+      validacao: gate ? (suspect ? 'suspect' : 'ok') : 'nao-provado',
+      pronto: !suspect && project.verifyFix?.ok && gate
+        ? 'ok' : 'nao-provado',
+    };
+    const stages = EVIDENCE_STAGES.map(stage =>
+      ({ stage, status: st[stage] }));
+    return {
+      entradaId: hashText(`entrada:${ev.sourceHash || ''}:` +
+        `${part.start ?? i + 1}-${part.end ?? i + 1}`),
+      index: i + 1, version,
+      hashKind: 'fnv1a-32 (existência, não conteúdo)',
+      stages,
+      holes: stages.filter(s => s.status === 'nao-provado')
+        .map(s => s.stage),
+      complete: stages.every(s => s.status === 'ok'),
+    };
   });
 }

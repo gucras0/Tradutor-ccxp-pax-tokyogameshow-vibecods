@@ -6,7 +6,7 @@ cada princípio do referencial vira requisito com critério, teste e campo.
 campo é coluna separada e não se finge. Suíte inteira não rerodada nas
 rodadas LIC-180/181/186/187 — só vizinhos nomeados. A matriz antiga
 (`docs/roadmap-matriz.md`, v1.1.130) fica como histórico; esta é a viva.
-Cobertura medida desta tabela (LIC-198, contagem das linhas): 17/22 com teste nomeado, 11/22 PROVADO local, 3/22 com alguma prova de campo relatada (REQ-01 escopo G0, REQ-06, REQ-10). Cobertura além desta tabela: NÃO MEDIDA.
+Cobertura medida desta tabela (LIC-207, contagem das linhas): 19/24 com teste nomeado, 13/24 PROVADO local, 3/24 com alguma prova de campo relatada (REQ-01 escopo G0, REQ-06, REQ-10). Cobertura além desta tabela: NÃO MEDIDA.
 
 | ID | princípio/fonte | requisito | critério/limiar | teste que prova | campo | estado |
 |---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Cobertura medida desta tabela (LIC-198, contagem das linhas): 17/22 com teste no
 | REQ-09 | Acessibilidade nasce com a interface (WCAG 2.1; Pickering NÃO LIDO integral) | Contraste de componente/foco e de texto, foco visível | Componente/foco ≥ 3:1; texto ≥ 4,5:1 | `tests/contraste-fundo-cd-11155.test.mjs`, `tests/a11y-kiss-1169.test.mjs` (nomes conferidos, conteúdo não lido nesta tabela) | Axe/leitor de tela = humano/ferramenta externa; sem laudo | NÃO PROVADO |
 | REQ-10 | Retomar sem regastar; código que viaja no tempo (referencial §5; LIC-175) | Parte confirmada fica guardada; Retomar só refaz o que falta, sem nova chamada para o pronto; restaurar a mesma Cópia 2× não dobra contabilidade (LIC-187) | No artefato da LIC-175: `aiCalls=0`, `fetches=0`, `gateComplete=1`; restore repetido: `usageUnknown`/tempo iguais (máximo/dedup) | `tests/ticket56-57-retomar-progresso-11163.test.mjs`, `tests/pode-fazer-187.test.mjs` | Retomar com campo relatado; economia de fichinhas não medida | PROVADO |
 | REQ-11 | Estados sem ambiguidade (LIC-183 F3, corrigido na LIC-186) | SUSPEITA não fecha 100% nem apaga checkpoint; merge de prontas iguais não deixa registro velho apagar suspeita nova | Rota local/neural grava `suspectParts`/`pendingRepair` e `verifyFix` reprova; sem carimbo de tempo, união segura das listas | `tests/fechar-verdade-186.test.mjs` (sustenta o PROVADO; `atomicidade-checkpoint-11183` lido na LIC-198 prova trailing saver/Web Lock, não este requisito) | Sem campo desta correção; máquina de estados formal nomeada ainda não existe (LIC-182) | PROVADO |
-| REQ-12 | Evidência reconstruível entrada→Pronto (LIC-183 F6, LIC-184 A6, LIC-186/187) | Cada "pronto" reconstruível com hashes, sem texto nem chave; evidência das rotas local e normal/API carrega QA+gate reais e a auditoria consome a contagem (LIC-198: rota normal saía `evidenceOk=0`) | `sourceHash`/`translationHash` locais (FNV-1a, não SHA-256); `evidenceOk`/`evidenceSuspect` na auditoria; buraco na cadeia = NÃO PROVADO | `tests/fechar-verdade-186.test.mjs`, `tests/pode-fazer-187.test.mjs`, `tests/pode-fazer2-198.test.mjs` | Índice único de evidências ausente; auditoria normal sem hash de entrada/saída (só juramentado) | NÃO PROVADO |
+| REQ-12 | Evidência reconstruível entrada→Pronto (LIC-183 F6, LIC-207) | Cada "pronto" reconstruível com hashes, sem texto nem chave; índice único 11 estágios com buraco nomeado (REQ-24) | `sourceHash`/`translationHash` locais (FNV-1a 32 bits, existência não conteúdo); buraco = `nao-provado`, `complete=false` | `tests/continuar-f5f6-207.test.mjs` | Sem campo do índice; usage/exportação seguem buraco honesto até campo | PROVADO |
 | REQ-13 | Segurança: chave nunca vaza, livro restrito não sai do aparelho, Missão zero remanência (Viega & McGraw NÃO LIDO integral; LIC-187) | Chave fora de log/ticket/exportação; Modo Missão não grava em disco — inclusive OPFS; apagar guardado e destruição forense limpam também o OPFS | Zero chave em log sanitizado/ticket; Missão: zero escrita OPFS; apagar remove `tradutor-checkpoint.json` | `tests/privacidade.test.mjs`, `tests/campo-1151-ticket-log-scan.test.mjs` (nomes conferidos), `tests/pode-fazer-187.test.mjs` | Reteste Android pendente | NÃO PROVADO |
 | REQ-14 | Limite duro de arquivo (decisão registrada) | Arquivo acima do teto é recusado com aviso, sem travar o aparelho | Teto de 100 MB por arquivo | `tests/campo-1164-limite-100mb-q050-q051.test.mjs` (nome conferido) | Campo Android pendente | NÃO PROVADO |
 | REQ-15 | MOBI em aparelho real (Kindle Guidelines resumo LIDO; LIC-175) | Saída MOBI abre e lê no aparelho da pessoa; KDP não aceita MOBI p/ layout fixo desde 03/2025 segundo o guia | Leitura real no aparelho, não só geração do arquivo | `tests/epub-mobi-basico.test.mjs` (nome conferido; prova geração local, não aparelho) | MOBI em aparelho segue pendente | NÃO PROVADO |
@@ -34,6 +34,9 @@ Cobertura medida desta tabela (LIC-198, contagem das linhas): 17/22 com teste no
 | REQ-21 | Magic Gate ligado à produção (LIC-183 F2, LIC-198) | `exportBookFormats` de entrega (não diagnóstico) chama `assertMagicGate(project)` antes de qualquer formato nascer; BLOCK barra com motivo localizado | PASS exige partes, destino, veredito ACEITA/NEUTRA sem suspeita/pendente e `verifyFix` aprovado; diagnóstico marcado segue separado | `tests/pode-fazer2-198.test.mjs`, `tests/sequencia-patches-143.test.mjs` | Sem campo desta ligação | PROVADO |
 | REQ-22 | Rota direta `exportDocument` sob o mesmo gate (LIC-183 F2, LIC-198) | `exportDocument(doc, formato)` reavalia partes do documento/projeto e barra suspeita, pendente ou `verifyFix` ausente; só diagnóstico explícito sai marcado | Documento bom exporta; documento com parte SUSPEITA lança erro de gate | `tests/pode-fazer2-198.test.mjs`, `tests/exportar.test.mjs` | Sem campo desta nomeação | PROVADO |
 
+| REQ-23 | Memória negativa automática (LIC-183 F5, LIC-207) | Falha vira assinatura canônica classe/exata sem texto/chave; anel cap 64 viaja na Cópia; repetida na mesma versão não regasta igual, retry pós-correção não barrado | `canonicalReason` + duas assinaturas; `schemaVersion` no registro fora do hash; decisão repetida/retry/classe | `tests/continuar-f5f6-207.test.mjs` | Sem campo; eficácia/economia NÃO MEDIDAS | PROVADO |
+| REQ-24 | Índice único de evidências (LIC-183 F6, LIC-207) | Uma linha por parte, 11 estágios nomeados com despacho/respondedor/usage; `entradaId` sem nome do livro | Buraco = `nao-provado`; auditoria expõe linhas/buracos; FNV-1a declarado | `tests/continuar-f5f6-207.test.mjs` | Sem campo do índice | PROVADO |
+
 ## Dívidas nomeadas que esta tabela não fecha
 
 - OPFS segue write-only sem `jobKey`/leitura/schema (LIC-183 F7): a
@@ -41,9 +44,9 @@ Cobertura medida desta tabela (LIC-198, contagem das linhas): 17/22 com teste no
   exigem UX de confirmação e campo frio — não mexer sem isso.
 - Renomear o arquivo ainda orfana o checkpoint identificado (gasto
   repetido é hipótese; guardado velho continua lá).
-- Memória negativa automática (F5) e experimento A/B/C (F8): desenho
-  antes de código; ligar Swarm em produção (F4) idem — ganho NÃO MEDIDO,
-  calor do celular manda.
+- Experimento A/B/C (F8) e ligar Swarm em produção (F4): desenho
+  antes de código — ganho NÃO MEDIDO, calor do celular manda. F5/F6
+  implementados na LIC-207, eficácia em campo NÃO MEDIDA.
 - Hash SHA-256 de entrada/saída na auditoria normal: custo de hashear
   livro no Android; juramentado já cobre. Decisão de campo.
 - Link da LIC-177 segue NÃO LIDO; equivalência com o modelo da LIC-176

@@ -1,3 +1,7 @@
+## 1.1.267 — 14/12/2026 — memória negativa automática e índice único de evidências (LIC-207; rollback v1.1.266)
+
+- F5: falha vira assinatura canônica classe/exata sem texto nem chave, anel cap 64 na Cópia, repetida na mesma versão não regasta igual e retry pós-correção não é barrado. F6: índice único 11 estágios por parte, entradaId sem nome do livro, buraco nomeado nao-provado. Teste vermelho→verde continuar-f5f6-207, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.267, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.266 — 14/12/2026 — evidência na rota normal, magic-gate na produção (LIC-198; rollback v1.1.265)
 
 - Auditoria de campo saía evidenceOk=0 com gate fechado: só a rota local carimbava evidência. evidenceForProject carimba hashes locais/QA/gate na rota normal e na auditoria, swarmVerdict null honesto. exportBookFormats de entrega chama assertMagicGate (REQ-21); exportDocument direto nomeado sob o mesmo gate (REQ-22); cobertura dos requisitos medida 17/22 teste, 11/22 provado local, 3/22 campo. Teste vermelho→verde pode-fazer2-198, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.266, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.

@@ -48,5 +48,5 @@ assert.match(api, /assertMagicGate\(project/, 'exportação de entrega chama mag
 const req = readFileSync(new URL('../docs/requisitos-vivos.md', import.meta.url), 'utf8');
 assert.match(req, /REQ-21/, 'REQ-21 magic-gate nomeado');
 assert.match(req, /REQ-22/, 'REQ-22 exportDocument nomeado');
-assert.match(req, /Cobertura medida.*\d+\/22/, 'cobertura com número, não só NÃO MEDIDA');
+assert.match(req, /Cobertura medida.*\d+\/24/, 'cobertura com número, não só NÃO MEDIDA');
 console.log('pode-fazer2-198 ok');
