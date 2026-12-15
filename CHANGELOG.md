@@ -1,3 +1,7 @@
+## 1.1.297 — 2026-12-15
+
+- Terminar o site no método do Gustavo: PDF, carga de treinamento/glossário e chaves da pessoa na tela principal, um botão só Traduzir/Retomar/Parar, recompila página por página; resto em Mais opções. LIC-272; rollback v1.1.296. Campo NÃO PROVADO.
+
 ## 1.1.296 — 2026-12-15
 
 - Portal quieto por decisão do Gustavo; rodapé sempre visível com links de todas as coisas: Tradutor, Sala de Agentes, códigos dos dois, Patreon, Banda, carrodogolpe e Fix My Code só texto em construção. LIC-271; rollback v1.1.295.
