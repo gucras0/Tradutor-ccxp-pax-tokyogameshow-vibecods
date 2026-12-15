@@ -2,24 +2,24 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.255';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.255';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.255';
-import { exportDocument } from './exportar.js?v=1.1.255';
-import { splitChapters } from './audiolivro.js?v=1.1.255';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.255';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.256';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.256';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.256';
+import { exportDocument } from './exportar.js?v=1.1.256';
+import { splitChapters } from './audiolivro.js?v=1.1.256';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.256';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.255';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.255';
-import { srdSearchLinks } from './srd.js?v=1.1.255';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.255';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.255';
-import { sha256Hex } from './hash.js?v=1.1.255';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.255';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.255';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.255';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.256';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.256';
+import { srdSearchLinks } from './srd.js?v=1.1.256';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.256';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.256';
+import { sha256Hex } from './hash.js?v=1.1.256';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.256';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.256';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.256';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.255';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.256';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3317,7 +3317,7 @@ const a1AbortCause = (err, signal) => err?.code === 'network' ? 'network'
   : err?.code === 'auth' ? 'auth'
   : isFatalProviderError(err) ? 'fatal'
   : (err?.code === 'aborted' || signal?.aborted) ? 'parado' : 'erro_nao_classificado';
-// LIC-162 campo 21:01 v1.1.255: suspeita é veredito do texto
+// LIC-162 campo 21:01 v1.1.256: suspeita é veredito do texto
 // ATUAL, não carimbo eterno do guardado. Reparo aceito (QA 3->0,
 // verifyFixOk=1) e Retomar sem regastar seguiam complete=0 com
 // "suspeita(s) 1" porque suspectParts só somava (merge), nunca
@@ -3763,7 +3763,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.255');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.256');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4630,7 +4630,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.255');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.256');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4825,7 +4825,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.255');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.256');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -5054,11 +5054,62 @@ export function exportTmxBook(project = {}, { baseName = 'livro-traduzido', targ
 // Pedra Roseta: mesmo texto nas duas línguas, parágrafo a parágrafo
 // em Markdown (o espelho ONU é a versão PDF disto). Sobra de um lado
 // fica visível, não some.
+// LIC-168: a Roseta é diagnóstico que viaja dentro do ZIP mesmo
+// quando o gate barra toda entrega de livro. Fora do contexto do
+// ZIP ela não pode parecer tradução pronta: parte suspeita/
+// pendente/incerta/faltando, veredito SUSPEITA/REJEITA no registro
+// ou verificação ausente/reprovada carimbam PARCIAL / SUSPEITA na
+// primeira linha do próprio arquivo. Rodada conferida e completa
+// sai sem carimbo.
+export function rosettaStamp(project = {}) {
+  const total = project.parts?.length || 0;
+  const norm = list => [...new Set((list || []).map(n => Number(n))
+    .filter(n => Number.isInteger(n) && n >= 1 && (!total || n <= total)))]
+    .sort((a, b) => a - b);
+  const suspect = norm([...(project.suspectParts || []),
+    ...(project.gateRecords || [])
+      .filter(r => r?.verdict === 'SUSPEITA' || r?.verdict === 'REJEITA')
+      .map(r => r.index)]);
+  const pending = norm(project.pendingRepair);
+  const uncertain = norm(project.uncertainParts || project.uncertain);
+  const missing = (project.parts || []).map((p, i) => i + 1)
+    .filter(n => /\p{L}/u.test(String(project.parts[n - 1]?.source || '')
+      .replace(/<!--[^>]*-->/g, ' ')) &&
+      !String(project.parts[n - 1]?.translation || '')
+        .replace(/<!--[^>]*-->/g, ' ').trim());
+  const verifyFix = project.verifyFix !== undefined ? project.verifyFix
+    : project.verifyFixOk === 0 || project.verifyFixOk === false ? { ok: false }
+    : project.verifyFixOk === 1 || project.verifyFixOk === true ? { ok: true }
+    : null;
+  const reasons = [];
+  if (suspect.length) reasons.push(`parte(s) suspeita(s): ${suspect.join(', ')}`);
+  if (pending.length) reasons.push(`reparo pendente: ${pending.join(', ')}`);
+  if (uncertain.length) reasons.push(`parte(s) incerta(s): ${uncertain.join(', ')}`);
+  if (missing.length) reasons.push(`parte(s) faltando: ${missing.join(', ')}`);
+  if (verifyFix == null) reasons.push('verificação final não executada');
+  else if (verifyFix.ok === false) reasons.push('verificação final reprovou');
+  if (project.gateComplete && project.gateComplete.complete === false &&
+      !reasons.length)
+    reasons.push('gate não fechou completo');
+  return reasons.length ? { partial: true, suspect, pending, uncertain,
+    missing, reasons } : { partial: false, suspect, pending, uncertain,
+    missing, reasons };
+}
 export function rosettaMarkdown(project = {}, { targetLanguage = '' } = {}) {
   const strip = t => String(t || '').replace(/<!--[^>]*-->/g, '').trim();
   const paras = t => strip(t).split(/\n{2,}/).map(x => x.trim()).filter(Boolean);
   const translated = translatedPages(project);
-  const lines = [`# Pedra Roseta — original | ${targetLanguage || project.targetLanguage || 'tradução'}`, ''];
+  const stamp = rosettaStamp(project);
+  const lines = stamp.partial
+    ? ['# PARCIAL / SUSPEITA — Pedra Roseta (diagnóstico, não é tradução pronta)',
+       '',
+       `> Carimbo LIC-168: ${stamp.reasons.join('; ')}. ` +
+       'Este arquivo é diagnóstico lado a lado; nenhuma entrega de ' +
+       'livro saiu como pronta desta rodada. Retomar só o que falta, ' +
+       'sem regastar as prontas.',
+       '',
+       `## Pedra Roseta — original | ${targetLanguage || project.targetLanguage || 'tradução'}`, '']
+    : [`# Pedra Roseta — original | ${targetLanguage || project.targetLanguage || 'tradução'}`, ''];
   (project.pages || []).forEach((src, i) => {
     const a = paras(src), b = paras(translated[i] || '');
     lines.push(`## Página ${i + 1}`, '', '| Original | Tradução |', '|---|---|');
