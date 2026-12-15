@@ -20,10 +20,12 @@ const translated = ['Tereiko porãite.', "Pe rokẽ hovy ojepe'a.",
   'Pe rokẽ hovy oñemboty.', 'Embohasa ko papapy. Eheja ta\'ãnga,',
   'pe mokõi tenda ha pe papapy tuichakue.'];
 const boxes = reconstructBoxes(ocrLines, 595.2, 841.92, translated.length);
-assert.equal(boxes.length, translated.length, 'um retângulo por bloco traduzido');
+// LIC-281: título da arte na frente + um retângulo por bloco.
+assert.equal(boxes.length, translated.length + 1, 'título + um retângulo por bloco traduzido');
+assert.equal(boxes[0].title, true);
 // Texto direita fica na direita; pé fica embaixo à esquerda.
-assert.ok(boxes[0].x > 280, `bloco direita x=${boxes[0].x}`);
-assert.ok(boxes[3].x < 120 && boxes[3].y > 450, `pé x=${boxes[3].x} y=${boxes[3].y}`);
+assert.ok(boxes[1].x > 280, `bloco direita x=${boxes[1].x}`);
+assert.ok(boxes[4].x < 120 && boxes[4].y > 450, `pé x=${boxes[4].x} y=${boxes[4].y}`);
 // Cobertura: cada linha OCR está dentro de algum retângulo opaco.
 for (const l of ocrLines) {
   const cx = (l.x + l.width / 2) * 595.2, cy = (l.y + l.height / 2) * 841.92;

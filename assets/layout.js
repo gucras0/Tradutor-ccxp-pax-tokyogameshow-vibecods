@@ -894,16 +894,23 @@ export function layoutBookPage(page, measure, options = {}) {
   const flowBlocks = page.blocks.filter(b => b.type !== 'footnote' && !boxOf(b));
   const fitBoxBlock = (block, box) => {
     const style = BLOCK_STYLE[block.type] || BLOCK_STYLE.paragraph;
+    // LIC-281: caixa reconstruída manda no teto da fonte — título
+    // não infla 1.45x nem corpo passa da altura da linha original.
     const startFont = Math.min(options.maxFont ?? page.maxFont ?? 10.5,
-      block.fontSize || (page.maxFont ?? 10.5)) * style.scale;
+      block.fontSize || (page.maxFont ?? 10.5),
+      box.fontSize ? box.fontSize / style.scale : Infinity) * style.scale;
     const minBoxFont = print.minFontSize; // LIC-273: caixa não vira papinha (fonte miúda); excedente reflui
     const runs = parseInlineRuns(block.text || '');
     const innerW = Math.max(24, box.width - 6);
     let chosen = null;
     for (let s = Math.max(minBoxFont, startFont); s >= minBoxFont - 0.01; s = Math.round((s - 0.5) * 10) / 10) {
       const sz = Math.max(minBoxFont, s);
+      // LIC-281: caixa reconstruída não hifeniza palavra comum
+      // (print: fec-hada/ta-manho) — quebra na palavra, encolhe a
+      // fonte ou reflui o excedente, nunca parte a palavra.
       const lines = wrapInlineRuns(runs, innerW,
-        (t, run) => measure(t, sz, style.bold || run.bold, style.italic || run.italic || block.type === 'box'), { language });
+        (t, run) => measure(t, sz, style.bold || run.bold, style.italic || run.italic || block.type === 'box'),
+        { language, hyphenate: false });
       for (const lead of [1.28, 1.18, 1.12]) {
         if (lines.length * sz * lead <= box.height - 2) { chosen = { size: sz, lead, lines, fits: true }; break; }
       }
@@ -920,7 +927,8 @@ export function layoutBookPage(page, measure, options = {}) {
       runs: line.runs.map(r => ({ ...r, bold: r.bold || style.bold, italic: r.italic || block.type === 'box' })),
       size: chosen.size, bold: style.bold, wide: false, type: block.type, level: block.level,
       width: innerW, x: box.x + 3, y: box.y + 2 + i * chosen.size * chosen.lead,
-      justify: false, indent: 0, dropCap: null, rtl, boxFitted: true
+      justify: false, indent: 0, dropCap: null, rtl, boxFitted: true,
+      color: box.textColor || null // LIC-281: título branco na faixa
     });
     const placedBox = (chosen?.lines || []).map(toLine);
     // LIC-227: excedente da caixa nunca é cortado em silêncio — as
@@ -1339,22 +1347,47 @@ export function comparePageVisual(page, layout, imagesPlaced = 0) {
 export function ocrCoverRects(ocrLines = [], pageWidth = 595, pageHeight = 842) {
   return (ocrLines || []).filter(l => l && l.width > 0 && l.height > 0).map(l => {
     const padX = Math.max(3, pageWidth * 0.006), padY = Math.max(2, pageHeight * 0.004);
+    // LIC-281: cobertura na cor do fundo da linha (faixa azul do
+    // título não vira remendo branco) e fonte nasce da altura da
+    // linha original, não do padrão maior do corpo.
     return { x: Math.max(0, l.x * pageWidth - padX),
       y: Math.max(0, l.y * pageHeight - padY),
       width: Math.min(pageWidth, l.width * pageWidth + padX * 2),
-      height: l.height * pageHeight + padY * 2, text: l.text || '' };
+      height: l.height * pageHeight + padY * 2, text: l.text || '',
+      color: l.bgColor || null, textColor: l.color || null,
+      fontSize: Math.max(6, Math.min(28, l.height * pageHeight * 0.78)) };
   });
+}
+// LIC-281: rodapé só existe se o original tinha fólio ou se a
+// juramentada pede conferência folha a folha. Sem isso, nenhum
+// "Página X de Y" inventado na diagramação igual.
+export function folioForPage(page = {}, options = {}, physicalIndex = 0, planLength = 1) {
+  if (options.imposition === 'booklet' || options.booklet) return String(physicalIndex + 1);
+  const furniture = detectFurniture(page);
+  if (options.swornPageNumbers || furniture.numberY != null || page.originalFolio)
+    return `Página ${physicalIndex + 1} de ${planLength}`;
+  // Página reconstruída sobre o fundo original é diagramação
+  // igual: sem fólio no original, sem rodapé inventado. Livro em
+  // fluxo normal mantém fólio físico p/ sumário/reflow.
+  if (page.background?.bytes?.length) return '';
+  return `Página ${physicalIndex + 1} de ${planLength}`;
 }
 export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 842, blockCount = 0) {
   let rects = ocrCoverRects(ocrLines, pageWidth, pageHeight)
     .sort((a, b) => a.y - b.y || a.x - b.x);
   if (!rects.length || !blockCount) return [];
-  // Título curto em caixa alta sem bloco correspondente: só cobertura,
-  // não rouba o retângulo do primeiro bloco traduzido.
+  // LIC-281: título curto em caixa alta na arte (faixa do G0) não é
+  // descartado nem fica sem cobertura: caixa própria marcada na
+  // frente, p/ virar heading redesenhado na posição. Antes ele
+  // sumia da reconstrução e o original aparecia sem traduzir.
+  let titleBox = null;
   if (rects.length === blockCount + 1) {
     const t = String(rects[0].text || '');
     const letters = t.replace(/[^\p{L}]/gu, '');
-    if (letters && letters === letters.toUpperCase() && t.length <= 40) rects = rects.slice(1);
+    if (letters && letters === letters.toUpperCase() && t.length <= 40) {
+      titleBox = { ...rects[0], title: true, originalText: t };
+      rects = rects.slice(1);
+    }
   }
   // Agrupa linhas vizinhas da mesma coluna; depois funde/parte até
   // um retângulo por bloco, na ordem de leitura.
@@ -1398,11 +1431,16 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
     boxes[boxes.length - 1] = { ...last, height: h };
     boxes.push({ ...last, y: last.y + h, height: h });
   }
-  // Altura mínima p/ fonte legível caber sem papinha: cresce p/ baixo
-  // até 2 linhas de 10.5pt quando há espaço na página.
-  return boxes.map(b => ({ ...b,
-    width: Math.max(b.width, Math.min(pageWidth - b.x, 120)),
-    height: Math.min(pageHeight - b.y, Math.max(b.height, 30)) }));
+  // LIC-281: caixa é o retângulo original, sem inflar p/ 120x30
+  // (isso fazia a fonte sair maior que a do original). Fonte nasce
+  // da altura da linha OCR; excedente reflui, nunca cresce a caixa.
+  const withFont = clusters.map((c, i) => ({ ...boxes[i],
+    fontSize: Math.max(6, Math.min(28,
+      Math.min(...c.lines.map(l => l.fontSize || 10.5)))) }));
+  const out = withFont.map(b => ({ ...b,
+    width: Math.min(pageWidth - b.x, b.width),
+    height: Math.min(pageHeight - b.y, b.height) }));
+  return titleBox ? [titleBox, ...out] : out;
 }
 
 // LIC-276: validador determinístico da diagramação vs original.
@@ -2108,8 +2146,11 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
           width: bg.width, height: bg.height });
         imagesPlacedCount++;
         for (const cover of page.covers || []) {
+          // LIC-281: cobertura na cor do fundo da linha quando
+          // declarada (faixa azul), branco só sem cor conhecida.
           pdfPage.drawRectangle({ x: X(cover.x), y: Y(cover.y + cover.height),
-            width: cover.width, height: cover.height, color: rgb(1, 1, 1) });
+            width: cover.width, height: cover.height,
+            color: normalizeRgb(cover.color, rgb) || rgb(1, 1, 1) });
         }
       } catch { report.push(`Página ${index + 1}: fundo original não embutível.`); }
     }
@@ -2159,7 +2200,8 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
     const headingRgb = normalizeRgb(page.headingColor, rgb) || rgb(0.45, 0.08, 0.08);
     const pageAccent = print.pureBlack ? pureBlackColor : headingRgb;
     const drawLine = line => {
-      const color = line.type === 'heading' ? pageAccent : bodyColor;
+      const color = normalizeRgb(line.color, rgb)
+        || (line.type === 'heading' ? pageAccent : bodyColor);
       const runs = line.runs?.length ? line.runs
         : [{ text: line.text, bold: line.bold, italic: line.type === 'box' }];
       const naturalW = runs.reduce((n, r) => n + measure(r.text, line.size, r.bold, r.italic), 0);
@@ -2393,16 +2435,12 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         try { hx += run.font.widthOfTextAtSize(run.text, hSize); } catch { /* segue */ }
       }
     }
-    // Com continuação inserida, o fólio é o físico (bate com sumário);
-    // sem reflow, preserva o número original da página.
-    // Juramentada: toda página numerada "Página X de Y" (físicas),
-    // inclusive capa — conferência folha a folha.
-    // 1.1.132: rodapé sempre "Página X de Y" (físicas), juramentada
-    // ou não — só capa/branca sem número. Antes saía só o número e
-    // a mobília traduzida do original ("1 22 Page of") confundia.
+    // LIC-281: diagramação igual não inventa rodapé. Número só se
+    // o original tinha fólio, juramentada pede folha a folha, ou
+    // booklet precisa do físico p/ montar. Capa/branca sem número.
     const number = kind === 'blank' || (layout.cover && physicalIndex === 0) ? ''
-      : print.imposition === 'booklet' ? String(physicalIndex + 1)
-      : `Página ${physicalIndex + 1} de ${plan.length}`;
+      : folioForPage(page, { ...options, imposition: print.imposition },
+          physicalIndex, plan.length);
     const nSize = Math.min(11, Math.max(8, furniture.numberSize || 9));
     const nx = page.width / 2;
     // LIC-175 (inspeção de campo v1.1.257): rodapé a 24pt (8,5mm)
@@ -2532,6 +2570,12 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
 // safeText) precisa da fonte Unicode embutida, senão vira '?'.
 // Cor detectada pode vir 0-1 ou 0-255: pdf-lib só aceita 0-1.
 export function normalizeRgb(c, rgbFn) {
+  if (typeof c === 'string') { // LIC-281: cor declarada '#1e5aa0'
+    const m = c.trim().match(/^#?([0-9a-f]{6})$/i);
+    if (!m) return null;
+    const n = parseInt(m[1], 16);
+    return rgbFn(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+  }
   if (!Array.isArray(c) || c.length < 3) return null;
   const ch = v => Math.min(1, Math.max(0, Number(v) > 1 ? Number(v) / 255 : Number(v) || 0));
   return rgbFn(ch(c[0]), ch(c[1]), ch(c[2]));
