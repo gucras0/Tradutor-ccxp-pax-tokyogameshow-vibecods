@@ -1,3 +1,7 @@
+## 1.1.294 — 2026-12-15
+
+- Detector semântico acerta contração modal (couldn't/wouldn't/shouldn't), prefixo negativo português fechado sem esconder inversão e kept solto removido; Magic Gate lê verifyFixOk booleano; nome próprio não cruza parágrafo. Resposta do Google (SWARM-GOOGLE-11) auditada e aplicada adaptada com teste vermelho→verde. LIC-269; publicação v1.1.294 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.293.
+
 ## 1.1.293 — 2026-12-15
 
 - Detector semântico acerta contração inglesa (didn't/can't/won't): tradução certa não acusa mais e inversão real não passa limpa; Magic Gate enxerga os problemas de qualidade passados pelo chamador. Resposta do Google (SWARM-GOOGLE-10) auditada e aplicada adaptada com teste vermelho→verde. LIC-268; publicação v1.1.293 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.292.

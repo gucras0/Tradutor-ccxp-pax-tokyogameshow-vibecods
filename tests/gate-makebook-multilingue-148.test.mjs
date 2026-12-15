@@ -17,7 +17,7 @@ await assert.rejects(() => api.makeBook(suspeito(),
   { formats: ['txt'], diagnostic: true, enforceExportGate: false }), /suspeita/i);
 
 // positivo makeBook devolve evidência de entrega
-const project = api.createProject({ pages: ['# Knight\n\nText.'], pdfName: 'x.pdf', glossary: [] });
+const project = api.createProject({ pages: ['# Knight\n\nText.'], pdfName: 'x.pdf', glossary: [], targetLanguage: 'pt-BR', sourceLanguage: 'en' });
 api.setTranslation(project, 0, '<!-- página 1 -->\n# Cavaleiro\n\nTexto.');
 const result = await api.makeBook(project, { formats: ['txt'] });
 assert.equal(result.delivery?.status, 'VERIFIED');

@@ -426,14 +426,16 @@ export function semanticContrastCheck({ source = '', translation = '',
  // LIC-265: negação explícita em oração curta; idiomatismo
  // conhecido e prefixo negativo pt (in-/im-/des-) não acusam.
  const NEG_IDIOM = /\b(not only|not bad|never mind|cannot help|can t help|no problem|no wonder)\b/;
- const NEG_EN = /\b(not|never|cannot|can t|won t|don t|doesn t|didn t|isn t|aren t|wasn t|weren t)\b/;
+ const NEG_EN = /\b(not|never|cannot|can t|won t|don t|doesn t|didn t|isn t|aren t|wasn t|weren t|couldn t|wouldn t|shouldn t|hasn t|haven t|hadn t|mustn t|needn t|mightn t|daren t|oughtn t|ain t)\b/;
  const NEG_PT = /\b(nao|nunca|jamais|nem|nenhum|nenhuma|ninguem|nada|sem|tampouco)\b/;
- const NEG_PREFIX_PT = /\b(in|im|des)[a-z]{4,}\b/;
+ // LIC-269: prefixo genérico (iniciaram/descobriu/imediatamente)
+// escondia inversão — lista fechada de negativos pt reais.
+ const NEG_PREFIX_PT = /\b(incapaz(?:es)?|impossivel|impossiveis|infeliz(?:es)?|injust[oa]s?|incorret[oa]s?|incomplet[oa]s?|invisivel|invisiveis|ilegal|ilegais|irregular(?:es)?|desonest[oa]s?|desconhecid[oa]s?|desnecessari[oa]s?|desigual|desiguais|inaceitavel|inaceitaveis|indesejavel|indesejaveis|improvavel|improvaveis|impraticavel|impraticaveis|inutil|inuteis|inadequad[oa]s?|insuficiente(?:s)?|desfavoravel|desfavoraveis|desagradavel|desagradaveis|desativad[oa]s?|desligad[oa]s?)\b/;
  // LIC-267: negação acrescentada (en sem negação, pt com
  // não/nunca/jamais) também inverte. Correção ao patch: negação
  // implícita inglesa (refused/keep out/without/unable...) e
  // pergunta não acusam — 'refused'→'não aceitou' é certo.
- const NEG_IMPLICIT_EN = /\b(no|none|nothing|nobody|nowhere|neither|nor|without|hardly|barely|scarcely|unless|unable|impossible|invisible|incorrect|incomplete|unfair|unknown|unhappy|illegal|irregular|dishonest)\b|\b(stop|avoid|prevent|refrain|lack|miss|forget|fail|refus|deni|reject|forbid|prohibit|ban|kept)[a-z]*\b|\b(?:keep|kept|stay(?:ed|s)?|remain(?:ed|s)?)\s+(?:out|away|inside)\b/;
+ const NEG_IMPLICIT_EN = /\b(no|none|nothing|nobody|nowhere|neither|nor|without|hardly|barely|scarcely|unless|unable|impossible|invisible|incorrect|incomplete|unfair|unknown|unhappy|illegal|irregular|dishonest)\b|\b(stop|avoid|prevent|refrain|lack|miss|forget|fail|refus|deni|reject|forbid|prohibit|ban)[a-z]*\b|\b(?:keep|kept|stay(?:ed|s)?|remain(?:ed|s)?)\s+(?:out|away|inside)\b/;
  const NEG_PT_STRICT = /\b(nao|nunca|jamais)\b/;
  const checkClause = (src, dst) => {
   const srcW = wordsOf(src), dstW = wordsOf(dst);
