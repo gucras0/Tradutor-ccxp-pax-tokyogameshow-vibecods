@@ -5,7 +5,7 @@ const index = fs.readFileSync('index.html', 'utf8');
 const basico = fs.readFileSync('assets/basico.js', 'utf8');
 const footer = index.slice(index.indexOf('<footer>'), index.indexOf('</footer>'));
 assert.ok(!footer.includes('<details'), 'rodapé sem recolhido');
-for (const link of ['Fonte AGPL', 'Licença', 'Validar', 'Termos', 'Suporte', 'Sala', 'Patreon'])
+for (const link of ['Fonte AGPL', 'Licença', 'Validar', 'Termos', 'Suporte', 'Sala de Agentes', 'Patreon'])
   assert.ok(footer.includes('>' + link + '<'), link + ' visível no rodapé');
 assert.ok(basico.includes("foot.id = 'relatar-problema'"), 'um botão de ticket no rodapé');
 assert.ok(!basico.includes('relatar-problema-erro'), 'sem segundo botão');

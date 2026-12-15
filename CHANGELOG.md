@@ -1,3 +1,7 @@
+## 1.1.296 — 2026-12-15
+
+- Portal quieto por decisão do Gustavo; rodapé sempre visível com links de todas as coisas: Tradutor, Sala de Agentes, códigos dos dois, Patreon, Banda, carrodogolpe e Fix My Code só texto em construção. LIC-271; rollback v1.1.295.
+
 ## 1.1.295 — 2026-12-15
 
 - Log da Sala labs143 auditado: patch inventado das madames não entrou; pensamento misto entre provedores não some mais do custo e diagnóstico lê persisted() real sem zero fingido. LIC-270; publicação v1.1.295 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.294.
