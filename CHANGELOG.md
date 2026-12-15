@@ -1,3 +1,7 @@
+## 1.1.273 — 2026-12-15
+
+- Nota do tradutor não vira negação acrescentada; tela não diz conferida/100 com verifyFix reprovado. LIC-220, rollback v1.1.272.
+
 ## 1.1.272 — 2026-12-15
 
 - Mapa avançado: REQ-26 e colisão de arte NÃO MEDIDA nomeada nos dois caminhos do olho canvas, sem nível ok otimista. LIC-218, rollback v1.1.271.
