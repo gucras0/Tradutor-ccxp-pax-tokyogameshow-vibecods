@@ -61,7 +61,7 @@ assert.match(apiSrc, /preflight: project\.preflight \|\| null/);
 // quebrar os outros formatos (PDF usa CDN no navegador; o render em si
 // já é coberto por impressao-gemini.test.mjs).
 const api = await import('../assets/api.js');
-const project = api.createProject({ pages: ['# Knight\n\nText.'], pdfName: 'x.pdf', glossary: [] });
+const project = api.createProject({ pages: ['# Knight\n\nText.'], pdfName: 'x.pdf', glossary: [], targetLanguage: 'pt-BR', sourceLanguage: 'en' });
 api.setTranslation(project, 0, '<!-- página 1 -->\n# Cavaleiro\n\nTexto.');
 const result = await api.makeBook(project,
   { formats: ['txt'], profile: 'booklet', showCreditFooter: false });
