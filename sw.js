@@ -29,7 +29,7 @@ const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
   v('assets/exportar.js'), v('assets/audiolivro.js'), v('assets/concordancia.js'),
   v('assets/diagrama.js'), v('assets/srd.js'), v('assets/qualidade.js'),
   v('assets/token-base.js'), v('assets/hash.js'), v('assets/gate.js'),
-  v('assets/document-ir.js'),
+  v('assets/document-ir.js'), v('assets/evidence.js'), v('assets/magic-gate.js'),
   'assets/icon-192.svg', 'assets/icon-512.svg'];
 const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários

@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.271';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.271';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.271';
-import { exportDocument } from './exportar.js?v=1.1.271';
-import { splitChapters } from './audiolivro.js?v=1.1.271';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.271';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.272';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.272';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.272';
+import { exportDocument } from './exportar.js?v=1.1.272';
+import { splitChapters } from './audiolivro.js?v=1.1.272';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.272';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.271';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.271';
-import { srdSearchLinks } from './srd.js?v=1.1.271';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.271';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.271';
-import { sha256Hex } from './hash.js?v=1.1.271';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.271';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.271';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.271';
-import { evidenceForProject } from './evidence.js?v=1.1.271';
-import { assertMagicGate } from './magic-gate.js?v=1.1.271';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.272';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.272';
+import { srdSearchLinks } from './srd.js?v=1.1.272';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.272';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.272';
+import { sha256Hex } from './hash.js?v=1.1.272';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.272';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.272';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.272';
+import { evidenceForProject } from './evidence.js?v=1.1.272';
+import { assertMagicGate } from './magic-gate.js?v=1.1.272';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.271';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.272';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3886,7 +3886,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.271');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.272');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4657,6 +4657,28 @@ export async function inspectPdfPixels(pdfBytes, expectedPages = [], options = {
   } finally { try { await doc?.destroy?.(); } catch {} }
 }
 
+// LIC-218: a mensagem do olho canvas é uma só nos dois caminhos.
+// Colisão de arte não medida nunca lê como limpa: com outro aviso
+// ela continua nomeada NÃO MEDIDA (nunca colisão=-), e sem outro
+// aviso ela não vira nível ok nem resumo aprovado otimista.
+export function pixelEyeCheck(pixelCheck = {}) {
+  const scope = pixelCheck.sampled
+    ? `${pixelCheck.inspected}/${pixelCheck.totalPages} (amostra)`
+    : `${pixelCheck.inspected}/${pixelCheck.totalPages}`;
+  const blank = pixelCheck.blankPages || [];
+  const edge = pixelCheck.edgeClipPages || [];
+  const collision = pixelCheck.artCollisionPages || [];
+  const measured = pixelCheck.artCollision === 'medido';
+  const warn = !!(blank.length || edge.length || collision.length || !measured);
+  const collisionText = collision.length
+    ? `colisão nas páginas ${collision.join(',')}`
+    : `colisão de arte ${measured ? 'medida' : 'NÃO MEDIDA'}`;
+  const message = (blank.length || edge.length || collision.length)
+    ? `Olho canvas (${scope}): brancas=${blank.join(',') || '-'}, borda=${edge.join(',') || '-'}, ${collisionText}.`
+    : `Olho canvas (${scope}): 0 folhas em branco e 0 tinta colada na borda nas folhas olhadas; ${collisionText}.`;
+  return { message, level: warn ? 'aviso' : 'ok', warn };
+}
+
 // LIC-122: hidratação do guardado ANTES do gate e do documento,
 // sem retraduzir. Diagnóstico (original) não hidrata tradução.
 function hydratePersistedTranslations(project = {}, options = {}) {
@@ -4763,7 +4785,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.271');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.272');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4958,7 +4980,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.271');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.272');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -5068,14 +5090,9 @@ export async function exportPdfBook(project = {}, options = {}) {
       && pixelCheck.blankPages.length > 0)
     throw new Error(`Olho visual reprovou o PDF: ${pixelCheck.blankPages.length} ${pixelCheck.blankPages.length===1?'página saiu':'páginas saíram'} em branco na renderização real (${pixelCheck.blankPages.slice(0, 6).join(', ')}). Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.`);
   if (pixelCheck.status === 'ok') {
-    const scope = pixelCheck.sampled ? `${pixelCheck.inspected}/${pixelCheck.totalPages} (amostra)`
-      : `${pixelCheck.inspected}/${pixelCheck.totalPages}`;
-    const warn = pixelCheck.blankPages.length || pixelCheck.edgeClipPages.length || pixelCheck.artCollisionPages.length;
-    const msg = warn
-      ? `Olho canvas (${scope}): brancas=${pixelCheck.blankPages.join(',') || '-'}, borda=${pixelCheck.edgeClipPages.join(',') || '-'}, colisão=${pixelCheck.artCollisionPages.join(',') || '-'}.`
-      : `Olho canvas (${scope}): 0 folhas em branco e 0 tinta colada na borda nas folhas olhadas; colisão de arte ${pixelCheck.artCollision === 'medido' ? 'medida' : 'NÃO MEDIDA'}.`;
+    const { message: msg, level, warn } = pixelEyeCheck(pixelCheck);
     report.push((warn ? '⚠ ' : '') + msg);
-    preflight?.checks?.push({ id: 'olho-canvas', level: warn ? 'aviso' : 'ok', message: msg });
+    preflight?.checks?.push({ id: 'olho-canvas', level, message: msg });
     if (warn && preflight?.summary) preflight.summary.warnings = (preflight.summary.warnings || 0) + 1;
     preflight?.report?.push(`Preflight ${warn ? '⚠' : '✓'} [olho-canvas] ${msg}`);
   } else report.push(`Olho canvas: ${pixelCheck.status} (sem DOM/canvas aqui; não fingiu olhar).`);

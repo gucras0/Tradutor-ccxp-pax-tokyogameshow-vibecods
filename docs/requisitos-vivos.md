@@ -6,7 +6,7 @@ cada princípio do referencial vira requisito com critério, teste e campo.
 campo é coluna separada e não se finge. Suíte inteira não rerodada nas
 rodadas LIC-180/181/186/187 — só vizinhos nomeados. A matriz antiga
 (`docs/roadmap-matriz.md`, v1.1.130) fica como histórico; esta é a viva.
-Cobertura medida desta tabela (LIC-208, contagem das linhas): 20/25 com teste nomeado, 15/25 PROVADO local, 3/25 com alguma prova de campo relatada (REQ-01 escopo G0, REQ-06, REQ-10). Cobertura além desta tabela: NÃO MEDIDA.
+Cobertura medida desta tabela (LIC-218, contagem das linhas): 21/26 com teste nomeado, 17/26 PROVADO local, 3/26 com alguma prova de campo relatada (REQ-01 escopo G0, REQ-06, REQ-10). Cobertura além desta tabela: NÃO MEDIDA.
 
 | ID | princípio/fonte | requisito | critério/limiar | teste que prova | campo | estado |
 |---|---|---|---|---|---|---|
@@ -37,6 +37,8 @@ Cobertura medida desta tabela (LIC-208, contagem das linhas): 20/25 com teste no
 | REQ-23 | Memória negativa automática (LIC-183 F5, LIC-207) | Falha vira assinatura canônica classe/exata sem texto/chave; anel cap 64 viaja na Cópia; repetida na mesma versão não regasta igual, retry pós-correção não barrado | `canonicalReason` + duas assinaturas; `schemaVersion` no registro fora do hash; decisão repetida/retry/classe | `tests/continuar-f5f6-207.test.mjs` | Sem campo; eficácia/economia NÃO MEDIDAS | PROVADO |
 | REQ-24 | Índice único de evidências (LIC-183 F6, LIC-207) | Uma linha por parte, 11 estágios nomeados com despacho/respondedor/usage; `entradaId` sem nome do livro | Buraco = `nao-provado`; auditoria expõe linhas/buracos; FNV-1a declarado | `tests/continuar-f5f6-207.test.mjs` | Sem campo do índice | PROVADO |
 | REQ-25 | Máquina de estados formal nomeada (LIC-183 F3, LIC-208) | Estado da parte derivado deterministicamente: pendente/processando/traduzida/qa/reparo/suspeita/guardada/retomada/validada/exportada/pronta/erro; transição válida nomeada | Estado impossível (exportada com suspeita/reparo/sem tradução, guardada sem tradução, validada com QA reprovado) é nomeado, nunca vira pronta/exportada, índice `complete=false`; auditoria conta `partStates`/`evidenceImpossible` sem texto/chave | `tests/continuar-lista-208.test.mjs` | Sem campo da máquina | PROVADO |
+
+| REQ-26 | Medição honesta do olho canvas (LIC-210/212/213/218) | Colisão de arte não medida é nomeada nos dois caminhos e nunca vira nível ok | Com outro aviso: mensagem contém `colisão de arte NÃO MEDIDA`, sem `colisão=-`; sem outro aviso: nível `aviso`; medida sem páginas de colisão pode ser `ok` | `tests/avancar-mapa-218.test.mjs`, `tests/pode-fazer3-210.test.mjs` | Sem campo desta mensagem | PROVADO |
 
 ## Dívidas nomeadas que esta tabela não fecha
 

@@ -31,6 +31,7 @@ assert.equal(stageLabel('en', 'Guardado (não está rodando): Extraindo o texto 
 // fiação: partsDone usa savedInfoNow, restore rotula, save não empilha
 const src = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.ok(src.includes('savedInfoNow().parts'), 'partsDone do guardado');
-assert.ok(src.includes("Guardado (não está rodando): ' + form.stage"), 'restore rotulado');
-assert.ok((src.match(/não está rodando/g) || []).length >= 3);
+assert.ok(src.includes('restoredStageLabel(form.stage)'), 'restore rotulado (LIC-209: etapa transitória vira instrução Retomar/Baixar)');
+const sens = readFileSync(new URL('../assets/sensores-ticket.js', import.meta.url), 'utf8');
+assert.ok((sens.match(/não está rodando/g) || []).length >= 3);
 console.log('ticket15: súmula da sessão, partes guardadas e etapa restaurada honestos');

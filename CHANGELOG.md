@@ -1,3 +1,8 @@
+## 1.1.272 — 2026-12-15
+
+- Mapa avançado: REQ-26 e colisão de arte NÃO MEDIDA nomeada nos dois caminhos do olho canvas, sem nível ok otimista. LIC-218, rollback v1.1.271.
+- Suíte inteira medida em lotes (420 arquivos, 502 testes) e 5 vermelhos corrigidos: evidence.js e magic-gate.js no CORE do service worker, tetos medidos, pin g0-recovery e ticket15 atualizados. LIC-219.
+
 ## 1.1.271 — 2026-12-14
 
 - QA antônimo/negação sem falso positivo de língua; evidência nomeada e F5 idempotente. LIC-211, rollback v1.1.270.
