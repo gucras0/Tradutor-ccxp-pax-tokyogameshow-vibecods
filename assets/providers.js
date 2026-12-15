@@ -68,17 +68,9 @@ export function providerFastProfile(provider=''){
   return {model:base.model||AI_PROVIDERS[provider]?.defaultModel||'',start:base.start||2,cap:base.cap||4,warning:base.warning||AI_PROVIDERS[provider]?.trialWarning||''};
 }
 
-// 1.1.134: todas as IAs atreladas a cada API, Meta/Muse primeiro
-// (Gustavo: "deixando a sua primeira, que a sua é melhor" — teoria
-// dele: uma delas decodifica melhor o livro do Dr. Freud; testar é
-// com a chave dele, qualidade não prometida aqui). Grupos que servem
-// Meta Llama vêm primeiro no seletor e, dentro de cada API, o Llama
-// vem primeiro; depois as outras famílias daquela mesma API.
-// Catálogo de empresa gira e modelo sai sem aviso: ID é o
-// documentado, escolha é opcional/editável na prática (trocar de
-// opção ou gateway:URL|MODELO|CHAVE), padrão rápido automático
-// continua exatamente como estava. A Meta não vende chave direta
-// aqui: Llama entra pelas empresas que servem o modelo.
+// Meta/Llama primeiro no seletor (decisão do autor; qualidade não
+// prometida). Catálogo gira: ID documentado, escolha opcional,
+// padrão rápido automático intacto; sem chave direta da Meta.
 export const MODEL_OPTIONS = {
   together:['meta-llama/Llama-3.3-70B-Instruct-Turbo','meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo','meta-llama/Meta-Llama-3.1-405B-Instruct-Turbo','deepseek-ai/DeepSeek-V3','deepseek-ai/DeepSeek-R1','Qwen/Qwen2.5-72B-Instruct-Turbo','Qwen/Qwen3-235B-A22B-Instruct-2507-tput','mistralai/Mixtral-8x22B-Instruct-v0.1','mistralai/Mistral-7B-Instruct-v0.3','openai/gpt-oss-120b','moonshotai/Kimi-K2-Instruct'],
   groq:['llama-3.3-70b-versatile','llama-3.1-8b-instant','meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct','openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3-32b','moonshotai/kimi-k2-instruct-0905','deepseek-r1-distill-llama-70b','mistral-saba-24b','gemma2-9b-it'],

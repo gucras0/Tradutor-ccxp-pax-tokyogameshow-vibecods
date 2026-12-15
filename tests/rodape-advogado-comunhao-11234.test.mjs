@@ -5,5 +5,5 @@ const index = readFileSync('index.html', 'utf8');
 const footer = index.match(/<footer>[\s\S]*?<\/footer>/)?.[0] || '';
 assert.ok(footer, 'sem footer');
 assert.ok(footer.includes('Separação/comunhão total de bens: procure um advogado.'), 'aviso advogado ausente no rodapé');
-assert.ok(index.includes('v1.1.278'), 'versão 1.1.244 ausente');
+assert.ok(index.includes('v1.1.279'), 'versão 1.1.244 ausente');
 console.log('rodapé advogado comunhão 1.1.244 ok');

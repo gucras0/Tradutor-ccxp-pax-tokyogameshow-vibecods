@@ -28,10 +28,10 @@ assert.equal(ok.snapshot.complete, true);
 for (const ev of ['output-ready', 'pdf-click', 'pdf-build-success', 'pdf-build-error', 'pintura-erro'])
   assert.ok(basico.includes(`'${ev}'`), 'log ' + ev);
 // Identidade única da candidata.
-assert.equal(pkg.version, '1.1.278');
-assert.match(basico, /APP_VERSION = '1\.1\.272'/);
-assert.match(index, /v1\.1\.272/);
-assert.match(index, /basico\.js\?v=1\.1\.272/);
+const v = pkg.version.replaceAll('.', '\\.');
+assert.match(basico, new RegExp(`APP_VERSION = '${v}'`));
+assert.match(index, new RegExp(`v${v}`));
+assert.match(index, new RegExp(`basico\\.js\\?v=${v}`));
 // Hardening 14/12/2026: gate publicado, no CORE do SW, lock alinhado.
 // Workflow NÃO exigido aqui: ele sobe pela interface do GitHub (403 na
 // integração) e exigi-lo neste teste deixaria a suíte publicada vermelha
@@ -40,10 +40,10 @@ const api = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const gate = readFileSync(new URL('../assets/gate.js', import.meta.url), 'utf8');
 const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
-assert.match(api, /from ['"]\.\/gate\.js\?v=1\.1\.272['"]/);
+assert.match(api, new RegExp(`from ['"]\\.\/gate\\.js\\?v=${v}['"]`));
 assert.ok(gate.includes('assertProjectExportAllowed'));
 assert.ok(gate.includes('assertExportedPdfGate'));
 assert.match(sw, /CORE_ESSENTIAL[\s\S]*v\('assets\/gate\.js'\)/);
-assert.equal(lock.version, '1.1.278');
-assert.equal(lock.packages[''].version, '1.1.278');
+assert.equal(lock.version, pkg.version);
+assert.equal(lock.packages[''].version, pkg.version);
 console.log('g0-recovery-1244 ok');

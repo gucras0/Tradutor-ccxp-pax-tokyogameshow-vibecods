@@ -1,3 +1,7 @@
+## 1.1.279 — 2026-12-15
+
+- Suíte inteira rerodada em lotes e vermelhos corrigidos: versões sintéticas do F5 fora do bump, pin velho fora, paralelismo por chamadas simultâneas e abertura/carga de volta aos tetos. LIC-229, rollback v1.1.278.
+
 ## 1.1.278 — 2026-12-15
 
 - Diagramação sem perder linha: excedente de caixa original pequena reflui p/ a página de continuação; sem reflow, o preflight barra como erro em vez de cortar texto em silêncio. LIC-227, rollback v1.1.277.

@@ -1,0 +1,31 @@
+// LIC-229: suíte inteira na árvore atual sem vermelho escondido.
+// Bump de versão não pode igualar as versões sintéticas do F5,
+// pin velho não pode sobreviver e abertura/carga seguem nos tetos.
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+
+const read = f => readFileSync(f, 'utf8');
+for (const f of ['tests/roadmap-223.test.mjs', 'tests/roadmap-224.test.mjs']) {
+  const versions = [...read(f).matchAll(/opts\('([^']+)'\)/g)].map(m => m[1]);
+  assert.ok(new Set(versions).size >= 2,
+    f + ' precisa de versão antiga e nova distintas: ' + versions.join(','));
+  assert.ok(versions.every(v => !/^1\.1\.\d+$/.test(v)),
+    f + ' versão sintética fora do bump: ' + versions.join(','));
+}
+const g0 = read('tests/g0-recovery-1244.test.mjs');
+assert.ok(!g0.includes('1.1.272'), 'pin velho 1.1.272 fora do g0-recovery');
+assert.match(g0, /pkg\.version/, 'g0 deriva a versão do package.json');
+const basico = read('tests/basico-assistente.test.mjs');
+assert.ok(!basico.includes('parallelMs < 300'),
+  'paralelismo provado por voo simultâneo, não relógio sob carga');
+assert.match(basico, /maxActive/, 'teste conta chamadas simultâneas');
+const size = f => statSync(f).size;
+const abertura = ['index.html', 'assets/app.css', 'assets/app.js',
+  'assets/providers.js', 'assets/tipos.js', 'assets/biblioteca.js',
+  'assets/privacidade.js', 'assets/acessibilidade.js',
+  'assets/idioma.js'].reduce((n, f) => n + size(f), 0);
+assert.ok(abertura < 320000, 'abertura ' + abertura);
+const carga = ['index.html', 'assets/basico.js', 'assets/providers.js',
+  'assets/terminal.js'].reduce((n, f) => n + size(f), 0);
+assert.ok(carga < 452000, 'carga inicial ' + carga);
+console.log(`fazer-tarefas-229 ok abertura=${abertura} carga=${carga}`);
