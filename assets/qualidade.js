@@ -416,11 +416,18 @@ const ANTONYMS_EN_PT = [
  { src: ['empty'], oppSrc: ['full'], ok: ['vazi'], opp: ['chei'], label: 'empty → cheio' },
 ];
 // LIC-273 ZIP29: guarani entra (blue->hũ passou gateComplete=1).
-// Formas dobradas sem acento: hovy=azul, hu=preto, moroti=branco,
-// pyta=vermelho, sayju=amarelo; ojepe'a=aberta, nemboty=fechada.
+// LIC-274: hovy cobre azul E verde (não é mapa 1:1); green entra
+// com o mesmo hovy, senão verde->hũ escapava em silêncio.
+// Procedência: hovy/hu do campo ZIP29 + fixture G0 conferida;
+// moroti/pyta/sayju e antônimos abaixo = INCERTO, sem fonte
+// lexical citada no código — dicionário/falante segue pendente,
+// detector só marca conferir, nunca promove termo.
+// Formas dobradas sem acento: hovy=azul/verde, hu=preto,
+// moroti=branco, pyta=vermelho, sayju=amarelo;
+// ojepe'a=aberta, nemboty=fechada.
 const COLORS_EN_GN = [
- ['blue', ['hovy']], ['black', ['hu']], ['white', ['moroti']],
- ['red', ['pyta']], ['yellow', ['sayju']],
+ ['blue', ['hovy']], ['green', ['hovy']], ['black', ['hu']],
+ ['white', ['moroti']], ['red', ['pyta']], ['yellow', ['sayju']],
 ];
 const ANTONYMS_EN_GN = [
  { src: ['open', 'opened', 'opens'], oppSrc: ['closed', 'closes', 'shut'], ok: ['ojepe', 'ipea', 'jepea'], opp: ['onemboty', 'nemboty', 'mboty'], exact: true, label: 'open → oñemboty' },

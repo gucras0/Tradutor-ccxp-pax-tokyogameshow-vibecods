@@ -105,7 +105,7 @@ const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart
   const dois = state.outline.find(d => d.Title === 'Capítulo Dois');
   assert.equal(dois.Dest[0].page, state.pages.length - 1);
   assert.equal(preflight.summary.continuations, state.pages.length - 3);
-  assert.ok(preflight.checks.some(c => c.id === 'overflow' && c.level === 'aviso'));
+  assert.ok(preflight.checks.some(c => c.id === 'overflow' && c.level === 'erro'));
 }
 
 // ---------- 2) margem espelhada lombada par/ímpar ----------
@@ -322,8 +322,8 @@ const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart
   const pre = preflightDocument(doc, { profile: 'grafica', measure });
   const byId = id => pre.checks.filter(c => c.id === id);
   assert.ok(byId('fonte-minima').some(c => c.level === 'ok'));
-  assert.ok(byId('overflow').some(c => c.level === 'aviso'));
-  assert.ok(byId('paginas-extras').some(c => c.level === 'aviso'));
+  assert.ok(byId('overflow').some(c => c.level === 'erro'));
+  assert.ok(byId('paginas-extras').some(c => c.level === 'erro'));
   assert.ok(byId('sangria').some(c => c.level === 'ok' && /TrimBox presente/.test(c.message)));
   assert.ok(byId('preto').some(c => c.level === 'ok'));
   assert.ok(byId('margens').some(c => c.level === 'ok'));
@@ -331,7 +331,7 @@ const tokens = n => Array.from({ length: n }, (_, i) => `tok${String(i).padStart
   assert.ok(byId('imagens').some(c => /sumida.*sem bytes/.test(c.message)));
   assert.equal(pre.summary.imagesMissing, 1);
   assert.equal(pre.summary.lowResImages, 1);
-  assert.ok(pre.ok, 'avisos não reprovam');
+  assert.equal(pre.ok, false, 'LIC-274: continuação reprova, não é só aviso');
   assert.ok(pre.report.every(r => r.startsWith('Preflight ')));
   // Erros de verdade: reflow desligado com excedente, gráfica sem sangria.
   const bad = preflightDocument(doc, { profile: 'grafica', bleedMm: 0, cropMarks: false,

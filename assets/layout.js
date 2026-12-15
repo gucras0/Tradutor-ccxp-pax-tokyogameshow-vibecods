@@ -1590,10 +1590,12 @@ export function preflightFromPlan(doc, built, options = {}) {
   if (overflowLines && !print.reflow)
     add('overflow', 'erro', `${overflowLines} linhas excedentes sem reflow: seriam cortadas.`);
   else if (overflowLines)
-    add('overflow', 'aviso', `${overflowLines} ${overflowLines === 1 ? 'linha excedente refluída' : 'linhas excedentes refluídas'} p/ ${continuations} ${continuations === 1 ? 'página' : 'páginas'} de continuação; nenhuma linha perdida.`);
+    // LIC-274: continuação muda contagem/mapeamento página por
+    // página — reprova honesto, não sai como conferido.
+    add('overflow', 'erro', `${overflowLines} ${overflowLines === 1 ? 'linha excedente refluída' : 'linhas excedentes refluídas'} p/ ${continuations} ${continuations === 1 ? 'página' : 'páginas'} de continuação; nenhuma linha perdida, mas não bate página por página com o original.`);
   else add('overflow', 'ok', 'Nenhum excedente: página por página como o original.');
   if (continuations || blankPages)
-    add('paginas-extras', 'aviso', `Total físico ${plan.length} páginas (original ${doc.pages.length}` +
+    add('paginas-extras', continuations ? 'erro' : 'aviso', `Total físico ${plan.length} páginas (original ${doc.pages.length}` +
       `${continuations ? `, +${continuations} ${continuations === 1 ? 'continuação' : 'continuações'}` : ''}${blankPages ? `, +${blankPages} ${blankPages === 1 ? 'branca' : 'brancas'} p/ fechar o booklet` : ''}); numeração/sumário recalculados.`);
   else add('paginas-extras', 'ok', `Total físico ${plan.length} páginas, igual ao original.`);
   // Sangria / trim
@@ -1681,7 +1683,7 @@ export function preflightFromPlan(doc, built, options = {}) {
   else if (boxedOver && !print.reflow)
     add('encaixe-caixa', 'erro', `${boxedOver}/${boxedTotal} caixa(s) não couberam mesmo na fonte mínima declarada e o reflow está desligado: ${boxedOverflowLines} linha(s) seriam cortadas.`);
   else if (boxedOver)
-    add('encaixe-caixa', 'aviso', `${boxedOver}/${boxedTotal} caixa(s) não couberam mesmo na fonte mínima declarada: ${boxedOverflowLines} linha(s) excedentes refluídas p/ a página de continuação, nenhuma linha perdida.`);
+    add('encaixe-caixa', 'erro', `${boxedOver}/${boxedTotal} caixa(s) não couberam mesmo na fonte mínima declarada: ${boxedOverflowLines} linha(s) excedentes refluídas p/ a página de continuação, nenhuma linha perdida, mas não bate página por página com o original.`);
   else add('encaixe-caixa', 'ok', `${boxedTotal} caixa(s) encaixadas bloco a bloco no retângulo original.`);
   const summary = { profile: print.profile, sourcePages: doc.pages.length, physicalPages: plan.length,
     continuations, blankPages, overflowLines, minFontUsed, minFontSize: print.minFontSize,

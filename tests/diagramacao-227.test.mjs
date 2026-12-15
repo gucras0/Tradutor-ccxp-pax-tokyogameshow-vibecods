@@ -28,11 +28,11 @@ assert.ok(built.continuations >= 1, 'continuação criada p/ o excedente da caix
 const planWords = built.plan.flatMap(e => e.layout.placed.filter(l => l.text).map(l => l.text)).join(' ').replace(/-\s+/g, '');
 for (const w of ['detalhes', 'importantes', 'retângulo'])
   assert.ok(planWords.includes(w), `palavra ${w} presente no plano físico`);
-// Preflight honesto: reflow ligado avisa que refluiu sem perder;
+// Preflight honesto LIC-274: reflow reprova (não bate página por página);
 // reflow desligado é erro (corte), nunca aviso otimista.
 const pf = preflightDocument(doc, { measure });
 const boxCheck = pf.checks.find(c => c.id === 'encaixe-caixa');
-assert.ok(boxCheck && boxCheck.level === 'aviso' && /nenhuma linha perdida/.test(boxCheck.message),
+assert.ok(boxCheck && boxCheck.level === 'erro' && /nenhuma linha perdida/.test(boxCheck.message),
   `preflight nomeia reflow sem perda: ${boxCheck?.message}`);
 const pfNoReflow = preflightDocument(doc, { measure, reflow: false });
 const boxCheckOff = pfNoReflow.checks.find(c => c.id === 'encaixe-caixa');
