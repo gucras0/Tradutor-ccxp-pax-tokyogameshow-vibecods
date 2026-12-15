@@ -1,3 +1,7 @@
+## 1.1.266 — 14/12/2026 — evidência na rota normal, magic-gate na produção (LIC-198; rollback v1.1.265)
+
+- Auditoria de campo saía evidenceOk=0 com gate fechado: só a rota local carimbava evidência. evidenceForProject carimba hashes locais/QA/gate na rota normal e na auditoria, swarmVerdict null honesto. exportBookFormats de entrega chama assertMagicGate (REQ-21); exportDocument direto nomeado sob o mesmo gate (REQ-22); cobertura dos requisitos medida 17/22 teste, 11/22 provado local, 3/22 campo. Teste vermelho→verde pode-fazer2-198, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.266, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.265 — 14/12/2026 — plural página/páginas na tela e no log (LIC-197; rollback v1.1.264)
 
 - Campo v1.1.264 mostrou "1 páginas" na extração, na tela Traduzindo e na tela conferida. pageLabel concorda singular/plural e o adjetivo traduzida/traduzidas; log de extração pt/en diz 1 página/page. Teste vermelho→verde tests/plural-paginas-197.test.mjs, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.265, PDF/ZIP pós-Retomar, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.

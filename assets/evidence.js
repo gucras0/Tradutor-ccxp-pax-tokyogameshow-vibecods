@@ -33,3 +33,27 @@ export function buildEvidence(part = {}, { qa = null, swarm = null,
     gateVerdict: gateRecord?.verdict || null,
   };
 }
+
+// LIC-198 (F6): rota normal/API também carimba evidência por parte.
+// Antes só a rota local preenchia part.evidence e a auditoria de
+// campo saía evidenceOk=0 com gate fechado. Reconstrói do estado
+// atual (hashes locais, QA/gate da rodada), sem texto nem chave;
+// swarmVerdict segue null honesto (Swarm não ligado ao fluxo).
+export function evidenceForProject(project = {}, { qaByIndex = null } = {}) {
+  const records = project.gateRecords || [];
+  return (project.parts || []).map((part, i) => {
+    const gateRecord = records[i] || null;
+    const qa = qaByIndex?.[i] || part.evidence?.qa ||
+      (project.verifyFix ? { ok: !!project.verifyFix.ok &&
+          ['ACEITA', 'NEUTRA'].includes(gateRecord?.verdict),
+        issues: [...(part.qaIssues || [])] } : null);
+    part.evidence = buildEvidence({
+      ...part,
+      targetLanguage: part.targetLanguage || project.targetLanguage || '',
+      sourceLanguage: part.sourceLanguage || project.sourceLanguage || '',
+      translationEngine: part.translationEngine || part.engine ||
+        part.origin || '',
+    }, { qa, gateRecord });
+    return part.evidence;
+  });
+}

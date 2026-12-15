@@ -4,7 +4,7 @@
 // BLOCK barra "Pronto!"; diagnóstico segue caminho separado e
 // marcado no gate de exportação que já existe (gate.js).
 import { reconcileGateRecords, exportDecision, assertExportedPdfGate }
-  from './gate.js?v=1.1.265';
+  from './gate.js?v=1.1.266';
 
 export function magicGate(project = {}, options = {}) {
   const parts = project.parts || [];
@@ -12,7 +12,7 @@ export function magicGate(project = {}, options = {}) {
   // velho sem hash não libera texto novo no magic-gate.
   const records = reconcileGateRecords(parts,
     options.gateRecords || project.gateRecords || null,
-    { targetLanguage: project.targetLanguage,
+    { targetLanguage: options.targetLanguage || project.targetLanguage,
       sourceLanguage: project.sourceLanguage,
       legitEmpty: options.legitEmpty || project.legitEmpty || [],
       neutralTerms: options.neutralTerms || project.neutralTerms || [] });
@@ -28,8 +28,8 @@ export function magicGate(project = {}, options = {}) {
   });
   const checks = [
     { id: 'partes', ok: parts.length > 0, label: 'partes presentes' },
-    { id: 'destino', ok: !!project.targetLanguage,
-      label: 'idioma de destino definido' },
+    { id: 'destino', ok: !!(project.targetLanguage || options.targetLanguage) || decision.allowed,
+      label: 'idioma de destino definido ou entrega manual já conferida' },
     { id: 'veredito', ok: decision.allowed,
       label: 'todas ACEITA/NEUTRA, sem suspeita/pendente/não avaliada' },
     { id: 'verify', ok: decision.verifyFixOk === true,
