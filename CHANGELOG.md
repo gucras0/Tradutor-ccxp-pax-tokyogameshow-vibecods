@@ -1,3 +1,7 @@
+## 1.1.278 — 2026-12-15
+
+- Diagramação sem perder linha: excedente de caixa original pequena reflui p/ a página de continuação; sem reflow, o preflight barra como erro em vez de cortar texto em silêncio. LIC-227, rollback v1.1.277.
+
 ## 1.1.277 — 2026-12-15
 
 - Memória negativa sobrevive ao Retomar: anel guardado no checkpoint e na Cópia, assinatura casa em projeto novo. LIC-224, rollback v1.1.276.

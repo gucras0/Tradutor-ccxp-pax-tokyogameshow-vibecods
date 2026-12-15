@@ -905,26 +905,33 @@ export function layoutBookPage(page, measure, options = {}) {
       if (sz <= minBoxFont) {
         const lead = 1.12, cap = Math.max(1, Math.floor((box.height - 2) / (sz * lead)));
         chosen = { size: sz, lead, lines: lines.slice(0, cap), fits: false,
-          overflowCount: Math.max(0, lines.length - cap) };
+          overflowLines: lines.slice(cap) };
         break;
       }
     }
-    const placedBox = (chosen?.lines || []).map((line, i) => ({
+    const toLine = (line, i) => ({
       text: line.text,
       runs: line.runs.map(r => ({ ...r, bold: r.bold || style.bold, italic: r.italic || block.type === 'box' })),
       size: chosen.size, bold: style.bold, wide: false, type: block.type, level: block.level,
       width: innerW, x: box.x + 3, y: box.y + 2 + i * chosen.size * chosen.lead,
       justify: false, indent: 0, dropCap: null, rtl, boxFitted: true
-    }));
-    return { placedBox, fits: !!chosen?.fits, size: chosen?.size || minBoxFont,
-      overflowCount: chosen?.overflowCount || 0 };
+    });
+    const placedBox = (chosen?.lines || []).map(toLine);
+    // LIC-227: excedente da caixa nunca é cortado em silêncio — as
+    // linhas voltam p/ o overflow da página e refluem p/ a
+    // continuação (ou o preflight barra como erro sem reflow).
+    const overflowBox = (chosen?.overflowLines || []).map(toLine);
+    return { placedBox, overflowBox, fits: !!chosen?.fits, size: chosen?.size || minBoxFont,
+      overflowCount: overflowBox.length };
   };
   const boxedPlaced = [];
+  const boxOverflowLines = [];
   const boxStats = { boxed: boxedBlocks.length, fitted: 0, overflowed: 0, overflowLines: 0, minFontUsed: null };
   const boxExclusions = [];
   for (const bb of boxedBlocks) {
     const r = boxOf(bb), res = fitBoxBlock(bb, r);
     boxedPlaced.push(...res.placedBox);
+    boxOverflowLines.push(...res.overflowBox);
     if (res.fits) boxStats.fitted++;
     else { boxStats.overflowed++; boxStats.overflowLines += res.overflowCount; }
     boxStats.minFontUsed = boxStats.minFontUsed == null ? res.size : Math.min(boxStats.minFontUsed, res.size);
@@ -1095,19 +1102,24 @@ export function layoutBookPage(page, measure, options = {}) {
           const y = bandIndex <= bands.length ? band.y : (extraY += size * 1.35);
           return { ...line, x: band.x, y, width: Math.max(band.width, columnWidth), overlay: true };
         });
-        fits = all.every(l => !l.text || l.y < page.height - margin);
-        if (fits) { placed = [...boxedPlaced, ...all]; overflow = []; break; }
+        fits = all.every(l => !l.text || l.y < page.height - margin) && !boxOverflowLines.length;
+        if (all.every(l => !l.text || l.y < page.height - margin)) {
+          placed = [...boxedPlaced, ...all]; overflow = [...boxOverflowLines]; break;
+        }
         if (last) {
           placed = [...boxedPlaced, ...all.filter(l => !l.text || l.y < page.height - margin)];
-          overflow = all.filter(l => l.text && l.y >= page.height - margin)
-            .map(({ x, y, overlay, ...line }) => line);
+          overflow = [...all.filter(l => l.text && l.y >= page.height - margin)
+            .map(({ x, y, overlay, ...line }) => line), ...boxOverflowLines];
         }
         continue;
       }
     }
     const res = placeInColumns(lines, size);
     if (res.fits) {
-      placed = [...boxedPlaced, ...res.placed]; overflow = []; fits = true;
+      // Corpo coube; excedente só de caixa não encolhe o corpo —
+      // reflui p/ a continuação e a página não declara fits.
+      placed = [...boxedPlaced, ...res.placed];
+      overflow = [...boxOverflowLines]; fits = !boxOverflowLines.length;
       break;
     }
     if (last) {
@@ -1123,7 +1135,7 @@ export function layoutBookPage(page, measure, options = {}) {
         break;
       }
       placed = [...boxedPlaced, ...(cut < res.cutIndex ? placeInColumns(lines.slice(0, cut), size).placed : res.placed)];
-      overflow = lines.slice(cut);
+      overflow = [...lines.slice(cut), ...boxOverflowLines];
     }
   }
   const overflowLines = overflow.filter(l => l.text).length;
@@ -1664,8 +1676,12 @@ export function preflightFromPlan(doc, built, options = {}) {
     add('tamanho-pagina', 'aviso', `Tamanhos de página variados no original: ${[...sizes].join(', ')}pt.`);
   const boxedTotal = plan.reduce((n, e) => n + (e.layout.boxStats?.boxed || 0), 0);
   const boxedOver = plan.reduce((n, e) => n + (e.layout.boxStats?.overflowed || 0), 0);
+  const boxedOverflowLines = plan.reduce((n, e) => n + (e.layout.boxStats?.overflowLines || 0), 0);
   if (!boxedTotal) add('encaixe-caixa', 'ok', 'Sem caixas originais por bloco: mantido fluxo padrão por página.');
-  else if (boxedOver) add('encaixe-caixa', 'aviso', `${boxedOver}/${boxedTotal} caixa(s) não couberam mesmo na fonte mínima declarada.`);
+  else if (boxedOver && !print.reflow)
+    add('encaixe-caixa', 'erro', `${boxedOver}/${boxedTotal} caixa(s) não couberam mesmo na fonte mínima declarada e o reflow está desligado: ${boxedOverflowLines} linha(s) seriam cortadas.`);
+  else if (boxedOver)
+    add('encaixe-caixa', 'aviso', `${boxedOver}/${boxedTotal} caixa(s) não couberam mesmo na fonte mínima declarada: ${boxedOverflowLines} linha(s) excedentes refluídas p/ a página de continuação, nenhuma linha perdida.`);
   else add('encaixe-caixa', 'ok', `${boxedTotal} caixa(s) encaixadas bloco a bloco no retângulo original.`);
   const summary = { profile: print.profile, sourcePages: doc.pages.length, physicalPages: plan.length,
     continuations, blankPages, overflowLines, minFontUsed, minFontSize: print.minFontSize,

@@ -6,7 +6,7 @@ cada princípio do referencial vira requisito com critério, teste e campo.
 campo é coluna separada e não se finge. Suíte inteira não rerodada nas
 rodadas LIC-180/181/186/187 — só vizinhos nomeados. A matriz antiga
 (`docs/roadmap-matriz.md`, v1.1.130) fica como histórico; esta é a viva.
-Cobertura medida desta tabela (LIC-224, contagem das linhas): 22/27 com teste nomeado, 18/27 PROVADO local, 3/27 com alguma prova de campo relatada (REQ-01 escopo G0, REQ-06, REQ-10). Cobertura além desta tabela: NÃO MEDIDA.
+Cobertura medida desta tabela (LIC-227, contagem das linhas): 23/28 com teste nomeado, 19/28 PROVADO local, 3/28 com alguma prova de campo relatada (REQ-01 escopo G0, REQ-06, REQ-10). Cobertura além desta tabela: NÃO MEDIDA.
 
 | ID | princípio/fonte | requisito | critério/limiar | teste que prova | campo | estado |
 |---|---|---|---|---|---|---|
@@ -41,6 +41,8 @@ Cobertura medida desta tabela (LIC-224, contagem das linhas): 22/27 com teste no
 | REQ-26 | Medição honesta do olho canvas (LIC-210/212/213/218) | Colisão de arte não medida é nomeada nos dois caminhos e nunca vira nível ok | Com outro aviso: mensagem contém `colisão de arte NÃO MEDIDA`, sem `colisão=-`; sem outro aviso: nível `aviso`; medida sem páginas de colisão pode ser `ok` | `tests/avancar-mapa-218.test.mjs`, `tests/pode-fazer3-210.test.mjs` | Sem campo desta mensagem | PROVADO |
 
 | REQ-27 | Portabilidade por renomeação (LIC-183 F7, LIC-222) | Mesmo conteúdo com outro nome não regasta o pronto; adoção só com confirmação e guardado antigo intacto | Candidato exige mesma identidade de amostra, mesma língua e mesmo tamanho, com parte complementar; sem identidade/outra língua/outro livro/tamanho divergente não adota | `tests/continuar-atividade-222.test.mjs` | Sem campo desta adoção | PROVADO |
+
+| REQ-28 | Diagramação sem perda de linha (LIC-227) | Excedente de caixa original que não cabe nem na fonte mínima reflui p/ a página de continuação; sem reflow o preflight barra como erro, nunca corte silencioso | Colocadas + excedente = texto inteiro da caixa; página com excedente não declara `fits`; corpo que coube não encolhe por causa da caixa | `tests/diagramacao-227.test.mjs`, `tests/olho-canvas-encaixe-11138.test.mjs` | Sem campo desta correção | PROVADO |
 
 ## Dívidas nomeadas que esta tabela não fecha
 

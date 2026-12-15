@@ -21,10 +21,10 @@ const opts = v => ({ provider: 'gemini', apiKey: 'x', appVersion: v,
   onProgress: p => progress.push(p) });
 
 const p1 = mk();
-await verifyFixLoop(p1, opts('1.1.277'));
+await verifyFixLoop(p1, opts('1.1.278'));
 assert.equal(calls, 1);
 const ring = p1.negativeMemory;
-assert.ok(ring.length >= 1 && ring[0].version === '1.1.277');
+assert.ok(ring.length >= 1 && ring[0].version === '1.1.278');
 
 // Checkpoint: meta grava, coleta e funde sem perder o anel.
 const meta = checkpointMetaFor({ parts: [bad], info: { parts: 1, pages: 1 },
@@ -44,7 +44,7 @@ assert.deepEqual(merged.negativeMemory, ring,
 
 // Retomar: projeto NOVO (sem gateRecords) com anel restaurado barra.
 const p2 = mk(collected.get('job1').negativeMemory);
-const out2 = await verifyFixLoop(p2, opts('1.1.277'));
+const out2 = await verifyFixLoop(p2, opts('1.1.278'));
 assert.equal(calls, 1, 'Retomar não regasta mesma falha+versão');
 assert.equal(out2.aiCalls, 0);
 assert.deepEqual(p2.pendingRepair, [1]);

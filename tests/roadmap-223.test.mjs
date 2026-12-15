@@ -19,14 +19,14 @@ const opts = v => ({ provider: 'gemini', apiKey: 'x', appVersion: v,
   targetLanguage: 'português brasileiro', fetchImpl,
   onProgress: p => progress.push(p) });
 
-const out1 = await verifyFixLoop(project, opts('1.1.277'));
+const out1 = await verifyFixLoop(project, opts('1.1.278'));
 assert.equal(calls, 1, 'primeira vez despacha');
 assert.equal(out1.aiCalls, 1);
 assert.ok(project.negativeMemory?.length >= 1, 'falha registrada no anel');
-assert.equal(project.negativeMemory[0].version, '1.1.277',
+assert.equal(project.negativeMemory[0].version, '1.1.278',
   'versão do app entra no registro (não vazio)');
 
-const out2 = await verifyFixLoop(project, opts('1.1.277'));
+const out2 = await verifyFixLoop(project, opts('1.1.278'));
 assert.equal(calls, 1, 'mesma falha+versão não regasta fichinha');
 assert.equal(out2.aiCalls, 0);
 assert.deepEqual(project.pendingRepair, [1], 'pendente não some');
