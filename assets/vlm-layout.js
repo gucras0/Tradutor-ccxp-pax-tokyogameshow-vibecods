@@ -6,8 +6,8 @@
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.300';
-import { AI_PROVIDERS } from './providers.js?v=1.1.300';
+import { assertEgressUrl } from './qualidade.js?v=1.1.301';
+import { AI_PROVIDERS } from './providers.js?v=1.1.301';
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -136,8 +136,10 @@ export function matchVlmRegionsToBlocks(blocks = [], regions = []) {
   const flowIdx = [];
   blocks.forEach((b, idx) => { if (b && b.type !== 'footnote') flowIdx.push(idx); });
   const textRegions = (regions || []).filter(r => TEXT_TYPES.has(r.type));
+  const figures = (regions || []).filter(r => r.type === 'figure')
+    .map(r => ({ x: r.x, y: r.y, width: r.width, height: r.height }));
   if (!flowIdx.length || !textRegions.length) {
-    return { blocks, stats: { matched: 0, unmatchedRegions: textRegions.length, unmatchedBlocks: flowIdx.length } };
+    return { blocks, figures, stats: { matched: 0, figures: figures.length, unmatchedRegions: textRegions.length, unmatchedBlocks: flowIdx.length } };
   }
   const out = blocks.map(b => ({ ...b }));
   const usedBlocks = new Set();
@@ -169,8 +171,8 @@ export function matchVlmRegionsToBlocks(blocks = [], regions = []) {
     }
   });
   return {
-    blocks: out,
-    stats: { matched, unmatchedRegions: textRegions.length - matched, unmatchedBlocks: flowIdx.length - matched }
+    blocks: out, figures,
+    stats: { matched, figures: figures.length, unmatchedRegions: textRegions.length - matched, unmatchedBlocks: flowIdx.length - matched }
   };
 }
 

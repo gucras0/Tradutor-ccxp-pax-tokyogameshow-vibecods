@@ -1,3 +1,7 @@
+## 1.1.301 — 2026-12-15
+
+- Diagramação (ZIP32, G0 com imagem): comparação honesta — mesmo A4/1 página e texto certo, mas arte e duas colunas perdidas e PDF como conferido. Geometria determinística manda: validador diagramacaoOriginalCheck reprova arte/coluna/caixa perdida, colisão e excedente no preflight (não sai conferida); caixas de linha do OCR local guardadas em fração da página inferem colunas sem rede; modelo de visão só opt-in p/ página difícil (estimativa+confirmação, teto 30, nunca restrito/missão, cache só JSON sem imagem) e região figure vira caixa marcada na posição, nunca scan com inglês impresso. LIC-276; rollback v1.1.300. Campo NÃO PROVADO.
+
 ## 1.1.300 — 2026-12-15
 
 - Campo G0 novo com imagem (OCR, inglês→guarani): origem automática não desliga mais o detector de cor/antônimo, nota do tradutor não cala o detector, azul/verde→hũ reprova mesmo sem pareamento de frases, inglês residual fechado (green/blue/door…) reprova no QA, complete=0 do gate nunca vira “conferida”/100% na tela (uma régua só tela/PDF/Retomar) e crédito final só de quem respondeu (api-done). LIC-275; rollback v1.1.299. Campo novo NÃO PROVADO.

@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.300';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.300';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.300';
-import { exportDocument } from './exportar.js?v=1.1.300';
-import { splitChapters } from './audiolivro.js?v=1.1.300';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.300';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.301';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.301';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.301';
+import { exportDocument } from './exportar.js?v=1.1.301';
+import { splitChapters } from './audiolivro.js?v=1.1.301';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.301';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.300';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.300';
-import { srdSearchLinks } from './srd.js?v=1.1.300';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.300';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.300';
-import { sha256Hex } from './hash.js?v=1.1.300';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.300';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.300';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.300';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.300';
-import { assertMagicGate } from './magic-gate.js?v=1.1.300';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.301';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.301';
+import { srdSearchLinks } from './srd.js?v=1.1.301';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.301';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.301';
+import { sha256Hex } from './hash.js?v=1.1.301';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.301';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.301';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.301';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.301';
+import { assertMagicGate } from './magic-gate.js?v=1.1.301';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.300';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.301';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -4010,7 +4010,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.300');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.301');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4664,6 +4664,14 @@ export function buildBookDocument(project = {}) {
           return raw.filter(img => (img.width || 0) * (img.height || 0) <= area * 0.35)
             .map(img => scaleBox(img, sx, sy)); })(),
         boxes: (geometry.boxes || []).map(box => scaleBox(box, sx, sy)),
+        // LIC-276: geometria declarada do original p/ o validador.
+        // Arte parcial conta; scan de folha inteira não volta (inglês
+        // impresso) e só figura marcada na posição satisfaz.
+        originalArtCount: (geometry.images || []).filter(img =>
+          (img.width || 0) * (img.height || 0) <=
+          ((size.width || geometry.width || 595) * (size.height || geometry.height || 842)) * 0.35).length,
+        originalColumns: geometry.columns || 0,
+        figures: geometry.figures || [],
         fonts: geometry.fonts || [], fontFiles: geometry.fontFiles || [],
         language: project.targetLanguage || '', originalItems: geometry.items || [],
         originalText: String(project.pages?.[index] || '').replace(/<!--[^>]*-->/g, '').trim(),
@@ -4912,13 +4920,19 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.300');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.301');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
       const m = matchVlmRegionsToBlocks(pg.blocks || [], regs);
       vlmStats.pages++; vlmStats.matched += m.stats.matched; vlmStats.unmatchedRegions += m.stats.unmatchedRegions;
-      return { ...pg, blocks: m.blocks };
+      vlmStats.figures = (vlmStats.figures || 0) + (m.figures?.length || 0);
+      const cols = new Set(regs.filter(r => r.type !== 'figure')
+        .map(r => r.x + r.width / 2 < pg.width / 2 ? 0 : 1)).size;
+      return { ...pg, blocks: m.blocks, figures: m.figures || [],
+        columns: Math.max(pg.columns || 1, cols >= 2 ? 2 : 1),
+        originalColumns: Math.max(pg.originalColumns || 0, cols >= 2 ? 2 : 0),
+        originalArtCount: Math.max(pg.originalArtCount || 0, m.figures?.length || 0) };
     }) };
   }
   // Perfil/rodapé escolhidos na tela final; sem opção, o padrão seguro
@@ -5107,7 +5121,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.300');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.301');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

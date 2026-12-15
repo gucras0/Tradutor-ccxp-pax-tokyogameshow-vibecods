@@ -2,16 +2,16 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.300';
-import { createZip } from './zip.js?v=1.1.300';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.300';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.300';
-import { relevantGlossary } from './pares.js?v=1.1.300';
-import { normalizeText } from './memoria.js?v=1.1.300';
-import { queueId, queuePlan } from './fila.js?v=1.1.300';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.301';
+import { createZip } from './zip.js?v=1.1.301';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.301';
+import { layoutBubble, wrapLines } from './layout.js?v=1.1.301';
+import { relevantGlossary } from './pares.js?v=1.1.301';
+import { normalizeText } from './memoria.js?v=1.1.301';
+import { queueId, queuePlan } from './fila.js?v=1.1.301';
 
-import { IMAGE_RE, pickZipInnerDocument } from './tipos.js?v=1.1.300';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.300';
+import { IMAGE_RE, pickZipInnerDocument } from './tipos.js?v=1.1.301';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.301';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -586,6 +586,25 @@ export function watchComputePressure({ onPressure = () => {},
 const autoPauseError = reason => Object.assign(new Error(AUTO_PAUSE_MESSAGE),
   { code: AUTO_PAUSE_CODE, reason });
 
+// LIC-276: caixas de linha do OCR local em fração da página (sem
+// rede, sem imagem guardada) p/ geometria determinística mandar.
+export function ocrLineBoxes(data = {}, imageWidth = 0, imageHeight = 0) {
+  if (!imageWidth || !imageHeight) return [];
+  return (data.lines || []).filter(l => l?.text?.trim() && l.bbox)
+    .slice(0, 300).map(l => ({
+      text: String(l.text).trim().slice(0, 200),
+      x: l.bbox.x0 / imageWidth, y: l.bbox.y0 / imageHeight,
+      width: Math.max(0, (l.bbox.x1 - l.bbox.x0) / imageWidth),
+      height: Math.max(0, (l.bbox.y1 - l.bbox.y0) / imageHeight),
+      confidence: Number.isFinite(l.confidence) ? l.confidence : null
+    })).filter(l => l.width > 0 && l.height > 0);
+}
+export function columnsFromOcrLines(lines = []) {
+  const left = lines.filter(l => l.x < 0.35).length;
+  const right = lines.filter(l => l.x >= 0.45).length;
+  return left >= 1 && right >= 1 && lines.length >= 3 ? 2 : 1;
+}
+
 export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
   onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now(),
   renderTimeoutMs = OCR_PAGE_TIMEOUT_MS, recognizeTimeoutMs = OCR_PAGE_TIMEOUT_MS,
@@ -656,7 +675,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
           const data = blank ? { text: '', confidence: null }
             : await withOcrTimeout(recognize(image, page, laneId), recognizeTimeoutMs, signal, 'Reconhecer a página escaneada');
           recognizeMs = Math.round(now() - recogT0);
-          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, density: image?.ocrDensity ?? null, classificacao: classifyOcrResult({ text: data?.text || '', density: image?.ocrDensity ?? null }), ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs };
+          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, density: image?.ocrDensity ?? null, classificacao: classifyOcrResult({ text: data?.text || '', density: image?.ocrDensity ?? null }), ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs, ocrLines: ocrLineBoxes(data, image?.width || width, image?.height || 0) };
           timeoutsSeguidos = 0;
           if (ocrCache)
             await ocrCache.set(page, results[index].text.trim()

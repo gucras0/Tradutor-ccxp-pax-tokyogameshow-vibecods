@@ -938,7 +938,7 @@ export function layoutBookPage(page, measure, options = {}) {
     boxExclusions.push({ x: r.x, y: r.y, width: r.width, height: r.height });
   }
   const isBackground = img => img.width * img.height > page.width * page.height * 0.55;
-  const exclusions = [...(page.images || []).filter(img => img.width > 40 && img.height > 40 && !isBackground(img)), ...boxExclusions];
+  const exclusions = [...(page.images || []).filter(img => img.width > 40 && img.height > 40 && !isBackground(img)), ...(page.figures || []).filter(f => f.width > 40 && f.height > 40), ...boxExclusions];
   // Fundo de página inteira em miolo (textura) não é capa: capa é arte
   // grande com pouco texto original (ou declarada).
   const cover = (page.images || []).some(isBackground)
@@ -1325,6 +1325,38 @@ export function comparePageVisual(page, layout, imagesPlaced = 0) {
   return { origChars, placedChars, origFont, imagesPlaced, imagesTotal, collisions, divergences };
 }
 
+// LIC-276: validador determinístico da diagramação vs original.
+// Geometria manda; VLM só propõe regiões. Arte/coluna declarada do
+// original que some = divergência nomeada, PDF não sai conferido.
+export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 0) {
+  const divergences = [];
+  const figures = (page.figures || []).length;
+  const artExpected = Number(page.originalArtCount) || 0;
+  if (artExpected && imagesPlaced + figures < artExpected)
+    divergences.push(`arte perdida: ${imagesPlaced + figures}/${artExpected} recolocada ou marcada na posição`);
+  const colsExpected = Number(page.originalColumns) || 0;
+  if (colsExpected >= 2 && (layout.columns || 1) < colsExpected)
+    divergences.push(`colunas perdidas: ${layout.columns || 1} vs ${colsExpected} do original`);
+  if (layout.boxStats?.overflowed)
+    divergences.push(`${layout.boxStats.overflowed} caixa(s) com excedente na fonte mínima`);
+  if (layout.overflowLines)
+    divergences.push(`${layout.overflowLines} linha(s) excedente(s): não coube na página original`);
+  const solids = [...(page.images || []), ...(page.figures || [])]
+    .filter(img => img.width > 40 && img.height > 40
+      && img.width * img.height <= page.width * page.height * 0.55);
+  const collisions = (layout.placed || []).filter(l => l.text && !l.boxFitted
+    && solids.some(img => l.x < img.x + img.width
+      && l.x + (l.width || layout.columnWidth || 0) > img.x
+      && l.y < img.y + img.height && l.y + (l.size || 10) > img.y)).length;
+  if (collisions) divergences.push(`${collisions} linha(s) colidindo com arte/figura`);
+  const placedText = [...(layout.placed || []), ...(layout.overflow || [])]
+    .map(l => l.text || '').join(' ');
+  if (/\[N\.?\s*do\s*T\.|<!--/.test(placedText))
+    divergences.push('marcador interno ou nota vazou no corpo');
+  return { ok: !divergences.length, divergences, figures,
+    artExpected, colsExpected };
+}
+
 // ---------- balão (mangá/quadrinhos) e legenda ----------
 export function layoutBubble(text, box, measure, options = {}) {
   const pad = options.pad ?? Math.max(6, box.width * 0.08);
@@ -1685,11 +1717,27 @@ export function preflightFromPlan(doc, built, options = {}) {
   else if (boxedOver)
     add('encaixe-caixa', 'erro', `${boxedOver}/${boxedTotal} caixa(s) não couberam mesmo na fonte mínima declarada: ${boxedOverflowLines} linha(s) excedentes refluídas p/ a página de continuação, nenhuma linha perdida, mas não bate página por página com o original.`);
   else add('encaixe-caixa', 'ok', `${boxedTotal} caixa(s) encaixadas bloco a bloco no retângulo original.`);
+  // LIC-276: diagramação vs original entra no preflight como erro
+  // nomeado quando geometria declarada se perde (arte/colunas/caixa).
+  let diagramacaoOk = true;
+  for (const entry of plan) {
+    if (entry.kind !== 'original') continue;
+    const chk = diagramacaoOriginalCheck(entry.page, entry.layout,
+      (entry.page.images || []).filter(i => i.bytes?.length).length);
+    if (!chk.ok) { diagramacaoOk = false;
+      add('diagramacao-original', 'erro',
+        `Página ${entry.index + 1}: ${chk.divergences.join('; ')} — não sai como conferida.`,
+        entry.index + 1); }
+    else if (chk.artExpected || chk.colsExpected >= 2 || chk.figures)
+      add('diagramacao-original', 'ok',
+        `Página ${entry.index + 1}: arte/colunas/caixas batem com o original declarado.`,
+        entry.index + 1);
+  }
   const summary = { profile: print.profile, sourcePages: doc.pages.length, physicalPages: plan.length,
     continuations, blankPages, overflowLines, minFontUsed, minFontSize: print.minFontSize,
     bleedMm: print.bleedMm, cropMarks: print.cropMarks, trimBox: print.trimBox, bleedBox: print.bleedBox,
     pureBlack: print.pureBlack, mirroredMargins: print.mirroredMargins, imposition: print.imposition,
-    images, imagesMissing, lowResImages,
+    images, imagesMissing, lowResImages, diagramacaoOk,
     errors: checks.filter(c => c.level === 'erro').length,
     warnings: checks.filter(c => c.level === 'aviso').length };
   const report = checks.map(c => `Preflight ${c.level === 'ok' ? '✓' : c.level === 'aviso' ? '⚠' : '✗'} [${c.id}] ${c.message}`);
@@ -1978,6 +2026,16 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
         });
         imagesPlacedCount++;
       } catch { report.push(`Página ${index + 1}: arte não embutível (${image.name || 'imagem'}).`); }
+    }
+    // LIC-276: figura detectada (VLM opt-in) vira caixa marcada na
+    // posição original — nunca a imagem do scan com inglês impresso.
+    for (const fig of kind === 'original' ? (page.figures || []) : []) {
+      try {
+        pdfPage.drawRectangle({ x: X(fig.x), y: Y(fig.y + fig.height),
+          width: fig.width, height: fig.height,
+          borderColor: rgb(0.35, 0.35, 0.35), borderWidth: 0.8,
+          color: rgb(0.92, 0.92, 0.92), opacity: 0.5 });
+      } catch { /* figura inválida não derruba a página */ }
     }
     for (const rawBox of kind === 'original' ? (page.boxes || []) : []) {
       const box = bleedExtend(rawBox);

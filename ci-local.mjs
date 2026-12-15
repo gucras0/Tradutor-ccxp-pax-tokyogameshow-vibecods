@@ -97,7 +97,7 @@ step('soberania: fetch só no ponto único', () => {
 // (e sem atualizar os dois hashes), o CI barra.
 step('qualidade.js hash registrado (LIC-143: sala pendente sincronizar reviewedCases)', () => {
   const sha = createHash('sha256').update(readFileSync('assets/qualidade.js')).digest('hex');
-  if (sha !== '056f74c25ef0cc6cc0307b2772476aa6e9057c64244928d9ca39061e55b1605d') throw new Error('qualidade.js divergiu: ' + sha);
+  if (sha !== 'd8c11b2748be759f689306923b5e58fe2ef1acafa66003c520627462552fc77c') throw new Error('qualidade.js divergiu: ' + sha);
 });
 
 step('worker versão fonte única', () => {
