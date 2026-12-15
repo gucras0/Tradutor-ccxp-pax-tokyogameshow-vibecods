@@ -34,5 +34,5 @@ assert.equal(geminiUsage({cachedContentTokenCount:80}).cachedTokens,80);
 assert.equal(geminiUsage({total_cached_tokens:81}).cachedTokens,81);
 assert.equal(usageProviders({totalCachedTokens:82,thoughts_token_count:3}).cachedTokens,82);
 assert.equal(usageProviders({totalCachedTokens:82,thoughts_token_count:3}).thinkingTokens,3);
-assert.equal(geminiUsage({}).cachedTokens,0);
+assert.equal(geminiUsage({}),null); // LIC-255: ausente nao vira 0
 console.log('memoria-contexto-cache-1186 ok');

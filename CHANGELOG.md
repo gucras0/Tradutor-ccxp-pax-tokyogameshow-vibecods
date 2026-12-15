@@ -1,3 +1,7 @@
+## 1.1.284 — 2026-12-15
+
+- Usage do Gemini sem zero inventado: campo ausente no usageMetadata fica null, sem nenhum campo devolve null e sem entrada ou saída marca usageIncomplete (não prova usage medido). Patch em assets/providers.js com teste vermelho→verde. LIC-255; publicação v1.1.284 nesta rodada a pedido do Gustavo, rollback v1.1.283.
+
 ## 1.1.283 — 2026-12-15
 
 - Usage incompleto não prova mais o estágio usage (fica visível como incomplete) e taxa de aprovação sem tentativas vira sem amostra, nunca 100 inventado. Resposta do Google (SWARM-GOOGLE-02) auditada e aplicada local com teste vermelho→verde. LIC-253; publicação v1.1.283 nesta rodada a pedido do Gustavo (LIC-254), rollback v1.1.282.

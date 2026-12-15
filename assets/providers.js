@@ -124,15 +124,20 @@ export function geminiThinkingConfig(model = '') {
 export const geminiIsV3Plus = model => Number((String(model||'').toLowerCase().match(/gemini-(\d+)/)||[])[1]||0) >= 3;
 // 1.1.86: usage do Gemini já apareceu como cachedContentTokenCount
 // (API) e total_cached_tokens (docs/relatos); aceitar os dois nomes
-// (e variantes) sem inventar: ausente continua 0.
+// (e variantes) sem inventar. LIC-255: campo ausente continua
+// ausente (null), nunca 0 fingido; sem nenhum campo, null inteiro;
+// sem entrada ou saída, usageIncomplete (não prova usage medido).
 export function geminiUsage(u) {
-  if (!u) return null;
-  const n = (...keys) => { for (const k of keys) if (Number.isFinite(Number(u[k])) && u[k] != null) return Number(u[k]); return 0; };
-  return { promptTokens: n('promptTokenCount','prompt_token_count','inputTokens','input_tokens'),
+  if (!u || typeof u !== 'object') return null;
+  const n = (...keys) => { for (const k of keys) if (u[k] != null && Number.isFinite(Number(u[k]))) return Number(u[k]); return null; };
+  const out = { promptTokens: n('promptTokenCount','prompt_token_count','inputTokens','input_tokens'),
     outputTokens: n('candidatesTokenCount','candidates_token_count','outputTokens','output_tokens'),
     cachedTokens: n('cachedContentTokenCount','total_cached_tokens','totalCachedTokens','cached_tokens','cachedTokenCount'),
     thinkingTokens: n('thoughtsTokenCount','thoughts_token_count','thinking_tokens','thinkingTokenCount'),
     totalTokens: n('totalTokenCount','total_token_count','total_tokens') };
+  if (Object.values(out).every(v => v == null)) return null;
+  out.usageIncomplete = out.promptTokens == null || out.outputTokens == null;
+  return out;
 }
 
 // Um campo só: a empresa é detectada pelo formato/prefixo da chave.
