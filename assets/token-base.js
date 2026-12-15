@@ -65,7 +65,14 @@ export function createTokenBaseline() {
     },
     markQuality(unit = 0, ok = true) { quality.set(unit, !!ok); },
     summary() {
-      const sum = k => attempts.reduce((n, a) => n + (a.usage?.[k] || 0), 0);
+      // LIC-262 (Google05): campo nunca medido é null (nao-medido),
+      // nunca 0 fingido — cache/pensamento ausentes não são zero.
+      const sum = k => { const vals = attempts.map(a => a.usage?.[k])
+        .filter(v => v != null && Number.isFinite(Number(v)));
+        return vals.length ? vals.reduce((n, v) => n + Number(v), 0) : null; };
+      const sumOk = ok => { const vals = attempts.filter(a => a.ok === ok)
+        .map(a => a.usage?.totalTokens).filter(v => v != null);
+        return vals.length ? vals.reduce((n, v) => n + Number(v), 0) : null; };
       const skipReasons = {};
       for (const s of skips) skipReasons[s.reason] = (skipReasons[s.reason] || 0) + 1;
       return {
@@ -75,8 +82,8 @@ export function createTokenBaseline() {
         usageKnown: attempts.filter(a => a.usage).length,
         usageUnknown: attempts.filter(a => !a.usage).length,
         usageIncomplete: attempts.filter(a => a.usage?.usageIncomplete).length,
-        usefulTokens: attempts.filter(a => a.ok).reduce((n, a) => n + (a.usage?.totalTokens || 0), 0),
-        retryTokens: attempts.filter(a => !a.ok).reduce((n, a) => n + (a.usage?.totalTokens || 0), 0),
+        usefulTokens: sumOk(true),
+        retryTokens: sumOk(false),
         inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens'),
         cachedTokens: sum('cachedTokens'), thinkingTokens: sum('thinkingTokens'),
         totalTokens: sum('totalTokens'),

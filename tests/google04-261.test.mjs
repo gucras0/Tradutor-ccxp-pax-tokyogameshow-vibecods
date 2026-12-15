@@ -30,8 +30,8 @@ test('keyStats usage serializável e invariante despachado=respondido+falhou', (
 });
 
 test('sensor isola rodada nova e log truncado mantém positivo', () => {
-  const sessao = ['[09:05:00] ▶ rodada v1.1.286','[09:05:02] ⇢ despacho parte 1/2 nvidia',
-    '[09:05:03] ✗ fetch HTTP 429','[09:07:10] ▶ rodada v1.1.286',
+  const sessao = ['[09:05:00] ▶ rodada v1.1.287','[09:05:02] ⇢ despacho parte 1/2 nvidia',
+    '[09:05:03] ✗ fetch HTTP 429','[09:07:10] ▶ rodada v1.1.287',
     '[09:07:10] 💾 checkpoint guardado: 1 parte(s) pronta(s)'].join('\n');
   const s = sinaisDoLog(sessao);
   assert.equal(s.erros429, 0); assert.equal(s.tentativasTotais, 0);

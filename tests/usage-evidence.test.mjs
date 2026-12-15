@@ -15,7 +15,7 @@ test('usage desconhecido, zero ou sentinela nunca prova estágio usage', () => {
     parts: [{ source: 'Hello', translation: 'Olá',
       targetLanguage: 'pt-BR', translationEngine: 'llm' }],
   };
-  const [row] = evidenceIndex(proj, { version: '1.1.286' });
+  const [row] = evidenceIndex(proj, { version: '1.1.287' });
   assert.equal(usageStatus(row), 'nao-provado');
   assert.ok(row.holes.includes('usage'));
 });
@@ -41,7 +41,7 @@ test('usageMetadata real prova só a parte medida, sem contaminar vizinha', () =
   assert.deepEqual(buildEvidence(proj.parts[0]).usage, {
     source: 'usageMetadata', totalTokens: 230, promptTokens: 120,
     candidatesTokens: 80, thoughtsTokens: 30 });
-  evidenceForProject(proj, { version: '1.1.286', recordNegative: false });
+  evidenceForProject(proj, { version: '1.1.287', recordNegative: false });
   const rows = proj.evidenceIndex;
   assert.equal(usageStatus(rows[0]), 'ok');
   assert.deepEqual(rows[0].holes, []);

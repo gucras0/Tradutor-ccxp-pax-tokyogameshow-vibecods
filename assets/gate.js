@@ -30,7 +30,7 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-const QA_CRITICAL = /resíduo|idêntic|sem traduzir|falta marcador|termo proibido|termo obrigatório|correção parcial|vazia ou curta|estrutura:|células da tabela/i;
+const QA_CRITICAL = /resíduo|idêntic|sem traduzir|falta marcador|termo proibido|termo obrigatório|correção parcial|vazia ou curta|estrutura:|células da tabela|inversão de sentido|antônimo|negação do original|negação pode/i; // LIC-262 ZIP28
 
 function englishResidue(translation, neutralTerms = []) {
   let text = String(translation || '')
@@ -125,7 +125,7 @@ export function preflightErrors(preflight) {
 // pendente. Aviso "conferir" sozinho (nome próprio, resíduo leve)
 // fica no relatório e não tranca o livro inteiro. Sem detalhe de
 // issues, ok===false barra (dúvida não entrega).
-const VERIFY_CRITICAL = /falta marcador|termo proibido|termo obrigatório|vazia ou curta|estrutura:|\[sic\]|n\. do t\.|marca do documento|juramentada|idêntico ao original|sem traduzir|latex|células da tabela|carimbo\/selo|correção parcial/i;
+const VERIFY_CRITICAL = /falta marcador|termo proibido|termo obrigatório|vazia ou curta|estrutura:|\[sic\]|n\. do t\.|marca do documento|juramentada|idêntico ao original|sem traduzir|latex|células da tabela|carimbo\/selo|correção parcial|inversão de sentido|antônimo|negação do original|negação pode/i; // LIC-262
 const verifyFixFailed = verifyFix => {
   if (verifyFix == null) return false;
   if (verifyFix === false) return true;

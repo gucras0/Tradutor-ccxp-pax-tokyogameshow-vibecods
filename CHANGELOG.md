@@ -1,3 +1,7 @@
+## 1.1.287 — 2026-12-15
+
+- Retry na mesma chave conta na reconciliação despachado=respondido+falhou, token-base sem zero fingido no summary e inversão de sentido (antônimo/negação) barra complete/exportação e derruba gateComplete na auditoria. Resposta do Google (SWARM-GOOGLE-05) auditada e aplicada com teste vermelho→verde. LIC-262; publicação v1.1.287 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.286.
+
 ## 1.1.286 — 2026-12-15
 
 - Usage por parte e por chave sem zero inventado, despachado=respondido+falhou por chave, sensor do ticket isolado por rodada/job e token-base sem zero fingido. Resposta do Google (SWARM-GOOGLE-04) auditada e aplicada com teste vermelho→verde. LIC-261; publicação v1.1.286 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.285.
