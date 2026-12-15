@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createProject, buildFixPrompt, repairWorthy, verifyFixLoop } from '../assets/api.js';
 
-// ZIP34/ZIP35 v1.1.302: gate reprova certo (suspeita 1, sem PDF),
+// ZIP34/ZIP35 v1.1.303: gate reprova certo (suspeita 1, sem PDF),
 // mas repairCalls=0 e a pessoa fica sem livro.
 const src = '<!-- página 1 -->\nHello world. The blue door is open. The green door is closed. Translate this page. Keep the image, the two columns and the page size.';
 const bad = "<!-- página 1 -->\nTerehe'ẽ yvypóra. Pe rokẽ hũ blue [N. do T.: sem equivalente consagrado; explicação curta] ojao'o [N. do T.: sem equivalente consagrado; explicação curta]. Pe rokẽ hũ green [N. do T.: sem equivalente consagrado; explicação curta] ojao'o [N. do T.: sem equivalente consagrado; explicação curta]. Mbohasa ko kuatiarogue. Eñongatu ko ta'ãnga, mokõi colum [N. do T.: sem equivalente consagrado; explicação curta] ha kuatiarogue tuichakue.";

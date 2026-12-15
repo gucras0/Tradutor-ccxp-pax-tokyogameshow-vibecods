@@ -449,7 +449,13 @@ export function semanticContrastCheck({ source = '', translation = '',
  // LIC-275 campo G0 imagem: origem automática (vazia) desligava o
  // detector e azul/verde->hu passava. Sem lingua declarada, palavra
  // inglesa fechada de cor/antonimo no original liga o detector en.
- const srcFold0 = fold(source);
+ // LIC-278 ZIP36: OCR cola copula+polo ("isopen"/"isclosad") e
+ // o detector nao via open/closed. Normaliza so forma fechada.
+ const unglue = t => fold(t)
+   .replace(/\b(is|was|are|were)(open|opened|closed|closad)\b/g,
+     (m, a, b) => `${a} ${b === 'closad' ? 'closed' : b}`)
+   .replace(/\bclosad\b/g, 'closed');
+ const srcFold0 = unglue(source);
  const autoEn = !lang(sourceLanguage) &&
    /\b(blue|green|black|white|red|yellow|open|closed|alive|dead|hot|cold|full|empty)\b/.test(srcFold0);
  if ((!autoEn && !/^(en|ingles|english)/.test(lang(sourceLanguage))) || (!isPt && !isGn)) return [];
@@ -458,7 +464,7 @@ export function semanticContrastCheck({ source = '', translation = '',
  translation = String(translation || '').replace(/\[N\. do T\.:[^\]]*\]/gi, ' ');
  const COLORS = isGn ? COLORS_EN_GN : COLORS_EN_PT;
  const ANTONYMS = isGn ? ANTONYMS_EN_GN : ANTONYMS_EN_PT;
- const wordsOf = s => fold(s).match(/[a-z]+/g) || [];
+ const wordsOf = s => unglue(s).match(/[a-z]+/g) || [];
  // LIC-265: negação explícita em oração curta; idiomatismo
  // conhecido e prefixo negativo pt (in-/im-/des-) não acusam.
  const NEG_IDIOM = /\b(not only|not bad|never mind|cannot help|can t help|no problem|no wonder)\b/;
@@ -515,6 +521,15 @@ export function semanticContrastCheck({ source = '', translation = '',
   return issues;
  };
  const srcW = wordsOf(source), dstW = wordsOf(translation);
+ // LIC-278 ZIP36: aberto+fechado na mesma parte se cancelavam no
+ // saco inteiro (oppSrc presente calava os dois). Frase pareada
+ // decide primeiro; sem pareamento, cai no saco abaixo.
+ const srcS0 = String(source || '').split(/[.!?;:\n]+/).map(x => x.trim()).filter(Boolean);
+ const dstS0 = String(translation || '').split(/[.!?;:\n]+/).map(x => x.trim()).filter(Boolean);
+ if (srcS0.length > 1 && srcS0.length === dstS0.length) {
+  const paired = [...new Set(srcS0.flatMap((x, i) => checkClause(x, dstS0[i])))];
+  if (paired.length) return paired;
+ }
  if (srcW.length <= 24 && dstW.length <= 32) return checkClause(source, translation);
  // LIC-265: parágrafo comum passa de 24 palavras — fatia frase a
  // frase só com pareamento 1:1; sem pareamento, silêncio seguro

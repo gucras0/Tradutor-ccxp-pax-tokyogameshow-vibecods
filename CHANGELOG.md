@@ -1,3 +1,7 @@
+## 1.1.303 — 2026-12-15
+
+- LIC-278 (ZIP36): antônimo aberto/fechado em guarani escapava quando OCR colava `isopen`/`isclosad` e os dois polos estavam na mesma parte. Detector normaliza a forma colada, pareia frase a frase e acusa polo sumido com oposto sobrando; reparo dentro do teto com instrução fechada open=ojepe'a, closed=oñemboty. Campo novo NÃO PROVADO.
+
 ## 1.1.302 — 2026-12-15
 
 - Reparo da parte suspeita (ZIP34/ZIP35 duplicados, v1.1.301): gate reprovava certo mas repairCalls=0 e nenhum PDF saía — cor trocada, resíduo em inglês e nota do tradutor sobrando não estavam na lista crítica do reparo. Agora parte suspeita por cor/inglês/nota entra em reparo dentro do teto de 12, com instrução fechada de cor (guarani: blue/green=hovy, hũ só preto, palavra comum sem nota); candidato corrigido libera pendingRepair/suspectParts, candidato igual reprova nomeando o motivo sem loop infinito e sem regastar prontas. LIC-277; rollback v1.1.301. Campo NÃO PROVADO.

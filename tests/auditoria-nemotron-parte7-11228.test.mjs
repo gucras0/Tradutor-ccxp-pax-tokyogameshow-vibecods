@@ -14,7 +14,7 @@ const cache = {
 };
 let release;
 const gate = new Promise(r => { release = r; });
-const self = { location: { href: 'https://x/sw.js?v=1.1.302', origin: 'https://x' },
+const self = { location: { href: 'https://x/sw.js?v=1.1.303', origin: 'https://x' },
   addEventListener: (t, f) => handlers[t] = f, skipWaiting: async () => {},
   clients: { claim: async () => {} } };
 const ctx = vm.createContext({ self,

@@ -1,6 +1,6 @@
 // Campo 13/12/2026 19:44-19:45 (prints Android): rodapé já
 // v1.1.244, mas "Failed to fetch dynamically imported module
-// basico.js?v=1.1.302&retry=1" repetiu após recarregar. Asset
+// basico.js?v=1.1.303&retry=1" repetiu após recarregar. Asset
 // Causa encontrada: assets/hash.js existia só local (untracked,
 // nunca publicado); basico/api importam ./hash.js e o 404 no
 // Pages derrubava o import dinâmico inteiro.
@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-assert.ok(index.includes("register('sw.js?v=1.1.302',{updateViaCache:'none'})"), 'loader registra SW novo sem HTTP cache');
+assert.ok(index.includes("register('sw.js?v=1.1.303',{updateViaCache:'none'})"), 'loader registra SW novo sem HTTP cache');
 assert.ok(!index.includes('skipWaiting'), 'loader nunca força ativação (livro ativo)');
 assert.ok(!index.includes('unregister') && !index.includes('caches.delete'), 'loader não apaga SW/cache/dados');
 assert.ok(index.includes('imp(0).catch(()=>imp(1))'), 'tentativa + retry antes da cura');
