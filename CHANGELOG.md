@@ -1,3 +1,7 @@
+## 1.1.276 — 2026-12-15
+
+- Memória negativa barra regasto: mesma falha de reparo na mesma versão não chama a IA de novo; fica pendente nomeada e versão nova tenta de novo. LIC-223, rollback v1.1.275.
+
 ## 1.1.275 — 2026-12-15
 
 - Renomear o arquivo não orfana o pronto: mesmo conteúdo, língua e tamanho pode adotar cópia do guardado com confirmação, sem apagar o antigo. LIC-222, rollback v1.1.274.

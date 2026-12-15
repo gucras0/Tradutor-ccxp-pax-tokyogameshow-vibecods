@@ -19,7 +19,7 @@ assert.ok(sw.includes(".at(-1)"), 'guarda cache anterior');
 assert.ok(sw.includes('old.filter(k => !keep.has(k))'), 'apaga só fora do keep');
 // 3) loader do index: retry na MESMA versão (1.1.213 Passo 3,
 // sem timestamp que misturava versão) + recarrega uma vez só
-assert.ok(index.includes("import('./assets/basico.js?v=1.1.275'"), 'import versionado atual');
+assert.ok(index.includes("import('./assets/basico.js?v=1.1.276'"), 'import versionado atual');
 assert.ok(index.includes("'&retry='+n"), 'retry cache-bust mesma versão');
 assert.ok(!index.includes('Date.now()'), 'sem timestamp no loader');
 assert.ok(index.includes("sessionStorage.tr"), 'reload uma vez, sem loop');

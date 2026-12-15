@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.275';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.275';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.275';
-import { exportDocument } from './exportar.js?v=1.1.275';
-import { splitChapters } from './audiolivro.js?v=1.1.275';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.275';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.276';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.276';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.276';
+import { exportDocument } from './exportar.js?v=1.1.276';
+import { splitChapters } from './audiolivro.js?v=1.1.276';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.276';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.275';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.275';
-import { srdSearchLinks } from './srd.js?v=1.1.275';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.275';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.275';
-import { sha256Hex } from './hash.js?v=1.1.275';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.275';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.275';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.275';
-import { evidenceForProject } from './evidence.js?v=1.1.275';
-import { assertMagicGate } from './magic-gate.js?v=1.1.275';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.276';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.276';
+import { srdSearchLinks } from './srd.js?v=1.1.276';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.276';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.276';
+import { sha256Hex } from './hash.js?v=1.1.276';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.276';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.276';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.276';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.276';
+import { assertMagicGate } from './magic-gate.js?v=1.1.276';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.275';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.276';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3574,9 +3574,40 @@ export async function verifyFixLoop(project, options = {}) {
         - a.issues.filter(i => REPAIR_CRITICAL.test(i)).length || a.index - b.index);
     worthy.forEach(item => a1.worthyParts.add(item.index + 1));
     if (!a1.worthyPosRodada0) a1.worthyPosRodada0 = worthy.length;
+    // LIC-223 (roadmap F5): memória negativa barra regasto em
+    // produção — mesma falha exata na mesma versão não despacha
+    // reparo igual; parte fica pendente nomeada pro Retomar.
+    // Versão nova = retry legítimo; só classe conhecida não trava.
+    const appVersion = options.appVersion || project.appVersion || '';
+    const reparavel = [];
+    for (const item of worthy) {
+      const part = project.parts[item.index];
+      const ev = buildEvidence({ ...part,
+        targetLanguage: options.targetLanguage || project.targetLanguage || '',
+        sourceLanguage: options.sourceLanguage || project.sourceLanguage || '',
+        translationEngine: part.translationEngine || part.engine ||
+          part.origin || '' },
+        { qa: { ok: false, issues: item.issues },
+          gateRecord: (project.gateRecords || [])[item.index] || null });
+      if (appVersion && negativeMemoryDecision(
+          project.negativeMemory || [], ev, { version: appVersion })
+          === 'repetida-mesma-versao') {
+        (project.pendingRepair ||= []).push(item.index + 1);
+        options.onProgress?.({ phase: 'reparo-tentativa', execucao: 1,
+          rodadaIa: round, part: item.index + 1,
+          total: project.parts.length, qaAntes: item.issues.length,
+          criticosAntes: critCount(item.issues), elegivelAntes: 1,
+          despachada: 0, aiCalls: 0, fetches: 0, candidato: 0,
+          mudou: 0, aceito: 0, motivo: 'memoria_negativa' });
+      } else reparavel.push(item);
+    }
+    if (worthy.length && !reparavel.length) {
+      a1.motivoRodada = 'memoria_negativa';
+      rounds.push({ round, phase: 'memoria-negativa',
+        issues: totalIssues(current), aiCalls: 0 }); break; }
     const cap = Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS);
-    const toFix = worthy.slice(0, Math.max(0, cap - aiCalls));
-    skippedRepair += worthy.length - toFix.length;
+    const toFix = reparavel.slice(0, Math.max(0, cap - aiCalls));
+    skippedRepair += reparavel.length - toFix.length;
     if (!toFix.length) { a1.motivoRodada = worthy.length ? 'teto_reparo' : (aiCalls ? a1.motivoRodada : 'sem_correcao'); rounds.push({ round, phase: 'só-relatório', issues: totalIssues(current), aiCalls: 0 }); options.onProgress?.({ phase: 'sem-correcao', round, part: 0, total: project.parts.length, issues: totalIssues(current) }); break; }
     a1.rodadasIa = round;
     let improved = 0, abortErr = null, fixCursor = 0;
@@ -3712,7 +3743,9 @@ export async function verifyFixLoop(project, options = {}) {
   project.missingParts = missingParts;
   reconcileSuspectParts(project, options); // LIC-162: antes do resumo/complete
   // LIC-198: evidência por parte na rota normal (QA+gate reais).
-  evidenceForProject(project, { qaByIndex: current.map(item =>
+  evidenceForProject(project, { version: options.appVersion ||
+      project.appVersion || '',
+    qaByIndex: current.map(item =>
     ({ ok: !item.issues.length, issues: item.issues })) });
   project.verifyFix = { ok: issues.length === 0 && !missingParts.length, rounds, aiCalls, skippedRepair, maxRounds, issues, pendingRepair: project.pendingRepair, missingParts,
     estimate: estimateLoopCost(project, options),
@@ -3890,7 +3923,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.275');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.276');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4789,7 +4822,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.275');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.276');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4984,7 +5017,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.275');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.276');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
