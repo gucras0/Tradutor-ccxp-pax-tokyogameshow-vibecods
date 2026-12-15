@@ -30,7 +30,7 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-const QA_CRITICAL = /resíduo|idêntic|sem traduzir|falta marcador|termo proibido|termo obrigatório|correção parcial|vazia ou curta|estrutura:|células da tabela|inversão de sentido|antônimo|negação do original|negação pode/i; // LIC-262 ZIP28
+const QA_CRITICAL = /resíduo|idêntic|sem traduzir|falta marcador|termo proibido|termo obrigatório|correção parcial|vazia ou curta|estrutura:|células da tabela|inversão\b|sentido oposto|polaridade invertida|oposto ao original|cor trocada|antônimo|negação do original|negação pode/i; // LIC-262/263 ZIP28
 
 function englishResidue(translation, neutralTerms = []) {
   let text = String(translation || '')
@@ -125,7 +125,7 @@ export function preflightErrors(preflight) {
 // pendente. Aviso "conferir" sozinho (nome próprio, resíduo leve)
 // fica no relatório e não tranca o livro inteiro. Sem detalhe de
 // issues, ok===false barra (dúvida não entrega).
-const VERIFY_CRITICAL = /falta marcador|termo proibido|termo obrigatório|vazia ou curta|estrutura:|\[sic\]|n\. do t\.|marca do documento|juramentada|idêntico ao original|sem traduzir|latex|células da tabela|carimbo\/selo|correção parcial|inversão de sentido|antônimo|negação do original|negação pode/i; // LIC-262
+const VERIFY_CRITICAL = /falta marcador|termo proibido|termo obrigatório|vazia ou curta|estrutura:|\[sic\]|n\. do t\.|marca do documento|juramentada|idêntico ao original|sem traduzir|latex|células da tabela|carimbo\/selo|correção parcial|inversão\b|sentido oposto|polaridade invertida|oposto ao original|cor trocada|antônimo|negação do original|negação pode/i; // LIC-262/263
 const verifyFixFailed = verifyFix => {
   if (verifyFix == null) return false;
   if (verifyFix === false) return true;
@@ -217,7 +217,19 @@ export function assertExportAllowed(records = [], options = {}) {
 // NEUTRA declarada vale com hash igual ao texto atual (ou se o
 // texto atual também é NEUTRA); sem hash, o texto atual manda.
 export function reconcileGateRecords(parts = [], records = null, options = {}) {
-  const fresh = gateParts(parts, options);
+  // LIC-263: evidência suspeita da parte derruba ACEITA mesmo sem
+  // suspectParts espelhado (ZIP28); Magic Gate herda daqui.
+  const mergedQa = (parts || []).map((part, i) => [
+    ...(options.qaIssuesByIndex?.[i] || part?.qaIssues || []),
+    ...(part?.evidence?.qa?.issues || [])]);
+  const fresh = gateParts(parts, { ...options, qaIssuesByIndex: mergedQa })
+    .map((f, i) => {
+      const ev = parts[i]?.evidence;
+      if ((ev?.status === 'suspect' || ev?.qa?.ok === false) && f.verdict !== 'REJEITA')
+        return { ...f, verdict: 'SUSPEITA',
+          reasons: f.reasons.length ? f.reasons : ['evidência marcada suspeita'] };
+      return f;
+    });
   if (!records) return fresh;
   const byIndex = new Map(records.map(r => [Number(r.index), r]));
   return fresh.map((f, i) => {
@@ -253,7 +265,10 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
       legitEmpty: options.legitEmpty || project.legitEmpty || [],
       neutralTerms: options.neutralTerms || project.neutralTerms || [] });
   }
-  const suspect = options.suspectParts || project.suspectParts || [];
+  const evSuspect = (project.parts || []).map((p, i) =>
+    (p?.evidence?.status === 'suspect' || p?.evidence?.qa?.ok === false) ? i + 1 : 0)
+    .filter(Boolean); // LIC-263 defesa em profundidade
+  const suspect = [...new Set([...(options.suspectParts || project.suspectParts || []), ...evSuspect])];
   const pending = options.pendingRepair || project.pendingRepair || [];
   const uncertain = options.uncertain || project.uncertainParts ||
     project.uncertain || [];

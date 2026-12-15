@@ -70,9 +70,13 @@ export function createTokenBaseline() {
       const sum = k => { const vals = attempts.map(a => a.usage?.[k])
         .filter(v => v != null && Number.isFinite(Number(v)));
         return vals.length ? vals.reduce((n, v) => n + Number(v), 0) : null; };
-      const sumOk = ok => { const vals = attempts.filter(a => a.ok === ok)
-        .map(a => a.usage?.totalTokens).filter(v => v != null);
-        return vals.length ? vals.reduce((n, v) => n + Number(v), 0) : null; };
+      const sumOk = ok => { const list = attempts.filter(a => a.ok === ok);
+        const vals = list.map(a => a.usage?.totalTokens).filter(v => v != null);
+        if (vals.length) return vals.reduce((n, v) => n + Number(v), 0);
+        // LIC-263: categoria vazia com usage medido é 0 medido
+        // (sem retry = retry 0); categoria com tentativa sem
+        // usage segue null, nunca zero fingido.
+        return !list.length && attempts.some(a => a.usage) ? 0 : null; };
       const skipReasons = {};
       for (const s of skips) skipReasons[s.reason] = (skipReasons[s.reason] || 0) + 1;
       return {
@@ -107,6 +111,10 @@ export function tokenBaselineVerdict(before = {}, after = {}) {
     return { economy: false, reason: 'usage desconhecido/incompleto em tentativa' };
   if ((before.okAttempts ?? null) !== (after.okAttempts ?? null))
     return { economy: false, reason: 'okAttempts sem paridade (parcial não compara)' };
+  if ((before.skipped || 0) !== (after.skipped || 0))
+    return { economy: false, reason: 'puladas sem paridade (pular não é economizar)' };
+  if (!(before.qualityOk > 0) || !(after.qualityOk > 0))
+    return { economy: false, reason: 'qualidade humana não avaliada nos dois braços' };
   if ((after.qualityBad || 0) > (before.qualityBad || 0) ||
       (after.qualityOk || 0) < (before.qualityOk || 0))
     return { economy: false, reason: 'qualidade caiu junto' };

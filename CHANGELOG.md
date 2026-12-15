@@ -1,3 +1,7 @@
+## 1.1.288 — 2026-12-15
+
+- Sensor do ticket sem inflar tentativa e isolado por job/rodada, gate e Magic Gate barrando evidência suspeita e inversão de sentido, economia só com qualidade avaliada e neurotradução provada com motor mock. Resposta do Google (SWARM-GOOGLE-06) auditada e aplicada com teste vermelho→verde. LIC-263; publicação v1.1.288 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.287.
+
 ## 1.1.287 — 2026-12-15
 
 - Retry na mesma chave conta na reconciliação despachado=respondido+falhou, token-base sem zero fingido no summary e inversão de sentido (antônimo/negação) barra complete/exportação e derruba gateComplete na auditoria. Resposta do Google (SWARM-GOOGLE-05) auditada e aplicada com teste vermelho→verde. LIC-262; publicação v1.1.287 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.286.

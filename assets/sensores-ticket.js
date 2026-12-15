@@ -214,9 +214,10 @@ export function sliceLogFromProjectBoundary(logText = '', jobTag = '') {
   const m = [...text.matchAll(/^\[[^\]]+\]\s*▶\s*(?:rodada|run)\b.*$/gm)];
   return m.length ? text.slice(m[m.length - 1].index) : text; // truncado: mantém positivo
 }
-export function sinaisDoLog(log = '') {
-  const t = sliceLogFromProjectBoundary(log);
+export function sinaisDoLog(log = '', { jobTag = '' } = {}) {
+  const t = sliceLogFromProjectBoundary(log, jobTag); // LIC-263 fronteira do job
   const n = re => (t.match(re) || []).length;
+  const despachosCanonicos = n(/⇢ (?:despacho|dispatch)\b/gi);
   const sinais = {
     autoPausas: n(/auto-pausa|pausou.*descansar|aparelho.*descansar/gi),
     ocrTimeouts: n(/ocr-timeout|ocr timeout/gi),
@@ -230,7 +231,10 @@ export function sinaisDoLog(log = '') {
     erros5xx: n(/HTTP 5\d\d\b|status(?:Code)?[:= ]5\d\d\b/gi),
     // Sensor vivo (Perplexity): tentativa total >0 prova que o
     // contador está ligado ao caminho real, mesmo com 429 zerado.
-    tentativasTotais: n(/despachada pra|dispatched to|⇢ (?:despacho|dispatch|fetch)/gi),
+    // LIC-263: 1 despacho canônico por tentativa; sem ele (log
+    // truncado), fallback mantém positivo sem somar padrões.
+    tentativasTotais: despachosCanonicos > 0 ? despachosCanonicos
+      : n(/despachada pra|dispatched to|⇢ fetch\b/gi),
     errosCORS: n(/cors|failed to fetch/gi), errosAuth: n(/\b401\b|\b403\b/g),
     quotaExcedida: n(/quotaexceeded|quota excedida|armazenamento.*esgotado/gi),
   };
