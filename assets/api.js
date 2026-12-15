@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.267';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.267';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.267';
-import { exportDocument } from './exportar.js?v=1.1.267';
-import { splitChapters } from './audiolivro.js?v=1.1.267';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.267';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.269';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.269';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.269';
+import { exportDocument } from './exportar.js?v=1.1.269';
+import { splitChapters } from './audiolivro.js?v=1.1.269';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.269';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.267';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.267';
-import { srdSearchLinks } from './srd.js?v=1.1.267';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.267';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.267';
-import { sha256Hex } from './hash.js?v=1.1.267';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.267';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.267';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.267';
-import { evidenceForProject } from './evidence.js?v=1.1.267';
-import { assertMagicGate } from './magic-gate.js?v=1.1.267';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.269';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.269';
+import { srdSearchLinks } from './srd.js?v=1.1.269';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.269';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.269';
+import { sha256Hex } from './hash.js?v=1.1.269';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.269';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.269';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.269';
+import { evidenceForProject } from './evidence.js?v=1.1.269';
+import { assertMagicGate } from './magic-gate.js?v=1.1.269';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.267';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.269';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1075,6 +1075,37 @@ export function negationIssues(source = '', translation = '') {
   return [];
 }
 
+// LIC-209 campo v1.1.267: antônimo conhecido aprovado pelo QA
+// ("door is open" -> oñemboty/fechada). Pares de polaridade só
+// acusam inversão gritante: original tem um polo, tradução tem o
+// oposto e não tem o polo original. Termo guarani vem do campo e
+// do i18n do produto (ojepe'a aberto / oñemboty fechado); sem
+// fonte, par não entra. QA acusa -> reparo; se persistir, gate barra.
+const ANTONYM_PAIRS = [
+  [['open','opened','aberto','aberta','abierto','abierta',"ojepe'a",'ojepea'],
+   ['closed','shut','fechado','fechada','cerrado','cerrada','oñemboty','onemboty']],
+  [['alive','vivo','viva'], ['dead','morto','morta','muerto','muerta']],
+  [['before','antes'], ['after','depois','despues','después']],
+  [['more','mais','mas','más'], ['less','menos']],
+  [['inside','dentro'], ['outside','fora','fuera']],
+  [['always','sempre','siempre'], ['never','nunca','jamais','jamas','jamás']],
+];
+export function antonymIssues(source = '', translation = '') {
+  const fold = s => String(s || '').replace(/<!--[^>]*-->/g, ' ')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[’‘]/g, "'");
+  const has = (text, words) => words.some(w =>
+    new RegExp(`(^|[^a-z'])${fold(w).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z']|$)`).test(text));
+  const src = fold(source), dst = fold(translation), issues = [];
+  for (const [a, b] of ANTONYM_PAIRS) {
+    if (has(src, a) && !has(src, b) && has(dst, b) && !has(dst, a))
+      issues.push(`Possível inversão de sentido (antônimo): original diz “${a[0]}”, tradução traz o oposto — conferir e corrigir.`);
+    else if (has(src, b) && !has(src, a) && has(dst, a) && !has(dst, b))
+      issues.push(`Possível inversão de sentido (antônimo): original diz “${b[0]}”, tradução traz o oposto — conferir e corrigir.`);
+  }
+  return issues;
+}
+
 // Nomes próprios e siglas: sequência capitalizada (2+ palavras),
 // CamelCase ou sigla em caixa alta no original tem que aparecer na
 // tradução (acento ignorado). Termo de glossário fica fora: ele tem
@@ -1175,7 +1206,7 @@ export function qaTranslation(part, glossary = [], options = {}) {
         : `Termo obrigatório não usado: ${term.original} = ${term.translation}.`);
     }
   }
-  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage, source, terms), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation), ...negationIssues(source, translation), ...properNameIssues(source, translation, terms));
+  issues.push(...structureIssues(part), ...englishResidueIssues(translation, targetLanguage, source, terms), ...untranslatedIssues(source, translation, targetLanguage, typeof options === 'object' ? options.sourceLanguage || '' : ''), ...concordanceIssues(translation, terms), ...entityIssues(source, translation), ...negationIssues(source, translation), ...antonymIssues(source, translation), ...properNameIssues(source, translation, terms));
   if (typeof options === 'object' && options.sworn) {
     // Juramentada: o que o QA comum não pegava — nota malformada,
     // [sic] inventado, carimbo que some, omissão/acréscimo grosseiro
@@ -3799,7 +3830,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.267');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.269');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4675,7 +4706,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.267');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.269');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4870,7 +4901,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.267');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.269');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
@@ -4972,10 +5003,12 @@ export async function exportPdfBook(project = {}, options = {}) {
     pdfBytes = rendered.pdfBytes; report = rendered.report; preflight = rendered.preflight;
     pixelCheck = await runPixelEye(pdfBytes);
   }
-  const expectedCount = expectedFlags().filter(Boolean).length;
-  const page1Blank = expectedFlags()[0] && pixelCheck.blankPages.includes(1);
-  if (pixelCheck.status === 'ok' && expectedCount > 0
-      && (page1Blank || pixelCheck.blankPages.length >= Math.max(2, Math.ceil(expectedCount * 0.02))))
+  // LIC-208 REQ-05: qualquer página esperada em branco depois da
+  // remontagem barra a entrega (antes só a 1ª ou 2+ passavam com
+  // aviso). Diagnóstico marcado segue saindo; borda segue aviso
+  // (arte full-bleed legítima); sem canvas não finge que olhou.
+  if (!options.diagnostic && pixelCheck.status === 'ok'
+      && pixelCheck.blankPages.length > 0)
     throw new Error(`Olho visual reprovou o PDF: ${pixelCheck.blankPages.length} ${pixelCheck.blankPages.length===1?'página saiu':'páginas saíram'} em branco na renderização real (${pixelCheck.blankPages.slice(0, 6).join(', ')}). Baixa o EPUB/MD e manda ticket — nada foi entregue fingindo pronto.`);
   if (pixelCheck.status === 'ok') {
     const scope = pixelCheck.sampled ? `${pixelCheck.inspected}/${pixelCheck.totalPages} (amostra)`

@@ -15,12 +15,14 @@ const flow={pdfName:'livro.pdf',targetLanguage:'português brasileiro',pages,par
  pageSizes:pages.map(()=>({width:612,height:792})),
  layoutPages:pages.map((_,i)=>({width:612,height:792,columns:2,items:[],images:[],boxes:[],fonts:[],fontFiles:[],number:i+1}))};
 assert.equal(orderProof(flow).pdfPath,'nao-gerado');
+flow.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 await exportPdfBook(flow,{pdfLib});
 assert.equal(flow.pdfPath,'fluxo','fluxo forçado grava caminho');
 assert.equal(orderProof(flow).pdfPath,'fluxo');
 const normal={pdfName:'livro.pdf',targetLanguage:'português brasileiro',
  pages:['introduction welcome brave heroes adventure world '.repeat(20)],
  parts:[{start:1,end:1,translation:'<!-- página 1 -->\nintroducao bemvindos heroes adventure world brave '.repeat(20)}]};
+normal.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 await exportPdfBook(normal,{pdfLib});
 assert.equal(normal.pdfPath,'pagina','normal grava pagina');
 const log=createUnifiedLog();

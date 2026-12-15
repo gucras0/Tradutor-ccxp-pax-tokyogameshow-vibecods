@@ -53,6 +53,7 @@ const makeProject = () => {
 // 1) Hidratação: guardado entra na geração, sem retraduzir.
 {
   const { project, cached } = makeProject();
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   const bytes = await exportPdfBook(project,
     { pdfLib, swornPageNumbers: true, preTranslations: cached });
   assert.equal(project.pdfReal.hydratedNow, cached.length,
@@ -93,6 +94,7 @@ const makeProject = () => {
   project.parts.forEach((part, i) => {
     part.translation = (cached[i] || part.translation)
       .replace(/^/gm, '[^1]: '); });
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   const bytes = await exportPdfBook(project,
     { pdfLib, swornPageNumbers: true, profile: 'grafica' });
   assert.equal(project.pdfReal.why, 'remontado-simples');

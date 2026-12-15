@@ -21,7 +21,7 @@ const project = () => ({ pdfName: 'fixture.pdf', targetLanguage: 'guarani',
 
 // 1) Fonte ausente (porta falha_unicode): erro honesto, sem PDF '?'
 {
-  const p = project();
+  const p = project(); p.verifyFix = { ok: true };
   await assert.rejects(
     exportPdfBook(p, { pdfLib: await import('pdf-lib'),
       fontkit: { create: () => ({ characterSet: [] }) },
@@ -33,7 +33,7 @@ const project = () => ({ pdfName: 'fixture.pdf', targetLanguage: 'guarani',
 
 // 2) Embed falhou (bytes inválidos): erro honesto, fb no pdfReal
 {
-  const p = project();
+  const p = project(); p.verifyFix = { ok: true };
   await assert.rejects(
     exportPdfBook(p, { pdfLib: await import('pdf-lib'),
       fontkit: { create: () => { throw new Error('fonte inválida'); } },

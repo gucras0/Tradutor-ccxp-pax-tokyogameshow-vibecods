@@ -37,6 +37,7 @@ const project = { pdfName: 'livro.pdf', targetLanguage: 'português brasileiro',
 const proof = orderProof(project);
 assert.equal(proof.firstPage, 2, 'primeira página com texto é a 2');
 assert.equal(proof.frontMatter, true, 'original da p.2 já é designação/licença');
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 await exportPdfBook(project, { pdfLib });
 assert.equal(project.pdfPath, 'pagina',
   'remontagem página por página preserva capa vazia; fluxo não colapsa o livro');

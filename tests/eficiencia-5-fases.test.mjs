@@ -5,6 +5,7 @@ import { cleanForm } from '../assets/basico.js?v=1.1.195';
 // Fase 1 TMX: memória da rodada sai, par página a página, und honesto.
 const project = createProject({ pages: ['Київ трудовий договір.'], pdfName: 'x.pdf' });
 setTranslation(project, 0, '<!-- página 1 --> Quieve contrato de trabalho.');
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const tmx = exportTmxBook(project, { targetLanguage: 'português brasileiro' });
 const xml = new TextDecoder().decode(tmx.data);
 assert.ok(tmx.name.endsWith('-memoria.tmx') && xml.includes('<tmx version="1.4">'));

@@ -46,6 +46,7 @@ const normal = p => p === 1 ? ''
 // 1) PDF normal: renderedChars conta o desenhado e bate com os bytes.
 {
   const project = makeProject(normal);
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   const bytes = await exportPdfBook(project, { pdfLib, swornPageNumbers: true });
   const partsChars = project.parts.reduce((n, p) => n + p.translation.length, 0);
   assert.ok(project.pdfReal.renderedChars > partsChars * 0.4,
@@ -60,6 +61,7 @@ const normal = p => p === 1 ? ''
 {
   const project = makeProject(p => p === 1 ? ''
     : '[^1]: Introdução heróis corajosos página ' + p + '. ' + 'Olá mundo novo corajoso. '.repeat(60));
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   const bytes = await exportPdfBook(project, { pdfLib, swornPageNumbers: true });
   assert.equal(project.pdfReal.why, 'remontado-simples');
   assert.ok(project.pdfReal.renderedChars > 10000, 'desenhado após remontagem');

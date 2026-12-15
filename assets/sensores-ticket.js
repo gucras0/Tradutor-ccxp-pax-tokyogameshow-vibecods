@@ -337,3 +337,13 @@ export function estadoTicketGuardado({apagadoParts=0,incompleto=false,reparoGuar
   return apagadoParts?'apagado-nesta-sessao':incompleto?'incompleto'
     :reparoGuardado?'reparo-pendente':temGuardado?'completo':'sem-guardado';
 }
+// LIC-209 ticket #115: etapa transitória restaurada é registro da
+// sessão anterior, não trabalho rodando. Gerar/traduzir vira instrução
+// de Retomar/Baixar; etapa final conferida se mantém.
+export function restoredStageLabel(stage=''){
+  const s=String(stage||'').replace(/^Guardado \(não está rodando\): /,'').trim();
+  if(/^Gerando\b/i.test(s)) return 'Guardado (não está rodando): última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
+  if(/^(Traduzindo|Extraindo|Corrigindo|Lendo página|Carregando|A IA está lotada)/i.test(s))
+    return 'Guardado (não está rodando): tradução interrompida; aperte Retomar.';
+  return 'Guardado (não está rodando): '+s;
+}

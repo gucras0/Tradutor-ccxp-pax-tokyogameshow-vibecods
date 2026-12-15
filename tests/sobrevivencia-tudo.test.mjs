@@ -44,6 +44,7 @@ assert.equal((await detectWebGpu({ gpu: { requestAdapter: async () => ({}) } }))
 // Arquivo único completo
 const project = createProject({ pages: ['Original page.'], glossary: [{ original: 'fumble', translation: 'falha crítica' }], pdfName: 'x.pdf' });
 setTranslation(project, 0, '<!-- página 1 --> Página traduzida.');
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const single = new TextDecoder().decode(exportSingleFileHtml(project,
   { language: 'português brasileiro', audit: { sha256: 'abc' }, qrSvgText: qrSvg('abc') }).data);
 assert.ok(single.includes('Pedra Roseta') && single.includes('falha crítica')

@@ -42,10 +42,13 @@ assert.deepEqual(order, ['on:pdf', 'make:pdf', 'yield',
 const project = api.createProject({ pages: ['Hello world.'],
   glossary: [], pdfName: 'livro.pdf' });
 project.parts[0].translation = 'Olá mundo.';
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const epub = api.exportEbookFormat(project, 'epub', { language: 'português brasileiro' });
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const mobi = api.exportEbookFormat(project, 'mobi', { language: 'português brasileiro' });
 assert.ok(epub.name.endsWith('.epub') && epub.data.length > 100);
 assert.ok(mobi.name.endsWith('.mobi') && mobi.data.length > 100);
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 assert.throws(() => api.exportEbookFormat(project, 'docx'), /desconhecido/);
 
 // translateBasic com deferPdf não diagramar PDF antes da hora.

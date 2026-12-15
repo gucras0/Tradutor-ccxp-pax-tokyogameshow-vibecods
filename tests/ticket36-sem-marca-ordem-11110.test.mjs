@@ -68,6 +68,7 @@ const book = { pdfName: 'D6 System - Corebook.pdf', targetLanguage: 'português 
   parts, pageSizes: Array.from({ length: 20 }, () => ({ width: 612, height: 792 })),
   layoutPages: Array.from({ length: 20 }, () => ({ width: 612, height: 792,
     columns: 2, items: [], images: [], boxes: [], fonts: [], fontFiles: [] })) };
+book.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const bytes = await exportPdfBook(book, { pdfLib, swornPageNumbers: true,
   showCreditFooter: true, creditFooterMode: 'all' });
 const text = pdfText(bytes).replace(/\s+/g, '');

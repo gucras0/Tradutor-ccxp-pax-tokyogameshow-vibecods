@@ -67,6 +67,7 @@ const plan = buildPhysicalPlan(
 const placed = plan.plan.reduce((n, e) => n + e.layout.placed
   .reduce((m, l) => m + String(l.text || '').length, 0), 0);
 assert.ok(placed > 50000, 'tradução colocada na folha: ' + placed + ' chars');
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const bytes = await exportPdfBook(project, { pdfLib, swornPageNumbers: true });
 assert.ok(bytes.length > 50000, 'PDF com conteúdo, não folha em branco: ' + bytes.length);
 const raw = new TextDecoder('latin1').decode(bytes);

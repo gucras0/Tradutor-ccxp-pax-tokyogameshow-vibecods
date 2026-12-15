@@ -47,6 +47,7 @@ const build = ({ frontLicense = false, markers = 'absolutos' } = {}) => {
 // 1) NÃO força o fluxo: marcador em toda página -> caminho 'pagina'
 {
   const project = build();
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   await exportPdfBook(project, { pdfLib });
   const got = project.pdfReal;
   assert.ok(got, 'pdfReal gravado'); assert.strictEqual(project.pdfPath, 'pagina', 'pdfPath segue string');
@@ -61,6 +62,7 @@ const build = ({ frontLicense = false, markers = 'absolutos' } = {}) => {
 // 2) FORÇA o fluxo: marcador só na última página (print do Gustavo)
 {
   const project = build({ markers: 'so-no-fim' });
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   await exportPdfBook(project, { pdfLib });
   const got = project.pdfReal;
   assert.strictEqual(got.path, 'fluxo', 'caminho fluxo contínuo: ' + JSON.stringify(got));
@@ -74,6 +76,7 @@ const build = ({ frontLicense = false, markers = 'absolutos' } = {}) => {
 //    tem licença na p.1 e o original confirma (não é defeito)
 {
   const project = build({ frontLicense: true });
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   await exportPdfBook(project, { pdfLib });
   const got = project.pdfReal;
   assert.strictEqual(got.firstLicense, true, 'p.1 do PDF é licença (matéria inicial)');

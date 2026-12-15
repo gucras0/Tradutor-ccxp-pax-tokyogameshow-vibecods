@@ -17,7 +17,7 @@ for(const c of ['pdf-lib','/tmp/pdf-lib.esm.min.js',process.env.HOME+'/workspace
 if(pdfLib?.PDFDocument){
  const fakePng=new Uint8Array([137,80,78,71,13,10,26,10,0,0,0,13,73,72,68,82,0,0,0,1,0,0,0,1,8,6,0,0,0,31,21,196,137,0,0,0,10,73,68,65,84,120,156,99,0,1,0,0,5,0,1,13,10,45,180,0,0,0,0,73,69,78,68,174,66,96,130]);
  const make=(img,scannedPages=[])=>({pdfName:'teste.pdf',targetLanguage:'português brasileiro',scannedPages,
-  pages:['Texto traduzido da página.'],
+  pages:['Texto traduzido da página.'], verifyFix:{ok:true},
   parts:[{start:1,end:1,source:'Original text here.',translation:'<!-- página 1 -->\nTexto traduzido da página.'}],
   layoutPages:[{width:595,height:842,columns:1,
    originalItems:[{text:'Texto',x:40,y:100,width:80,height:12}],images:[img],

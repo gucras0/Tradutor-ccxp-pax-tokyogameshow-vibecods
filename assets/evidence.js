@@ -171,15 +171,75 @@ export function evidenceIndex(project = {}, { version = '' } = {}) {
     };
     const stages = EVIDENCE_STAGES.map(stage =>
       ({ stage, status: st[stage] }));
+    const ps = partState(project, part, i);
     return {
       entradaId: hashText(`entrada:${ev.sourceHash || ''}:` +
         `${part.start ?? i + 1}-${part.end ?? i + 1}`),
-      index: i + 1, version,
+      index: i + 1, version, state: ps.state, impossible: ps.impossible,
       hashKind: 'fnv1a-32 (existência, não conteúdo)',
       stages,
       holes: stages.filter(s => s.status === 'nao-provado')
         .map(s => s.stage),
-      complete: stages.every(s => s.status === 'ok'),
+      complete: !ps.impossible.length &&
+        stages.every(s => s.status === 'ok'),
     };
   });
+}
+
+// LIC-208 (F3/REQ-11): máquina de estados formal nomeada. Estado é
+// derivado deterministicamente do que já existe (parte, listas de
+// suspeita/reparo, gate, QA, checkpoint, exportação) — nenhum campo
+// novo para dessincronizar, nenhum texto/chave. Estado impossível é
+// nomeado e nunca vira pronta/exportada: exportado com suspeita,
+// guardado sem tradução, validada com QA reprovado.
+export const PART_STATES = ['pendente', 'processando', 'traduzida',
+  'qa', 'reparo', 'suspeita', 'guardada', 'retomada', 'validada',
+  'exportada', 'pronta', 'erro'];
+const TRANSITIONS = {
+  pendente: ['processando', 'retomada', 'erro'],
+  processando: ['traduzida', 'pendente', 'erro'],
+  traduzida: ['qa', 'suspeita', 'erro'],
+  qa: ['validada', 'reparo', 'suspeita', 'erro'],
+  reparo: ['qa', 'suspeita', 'erro'],
+  suspeita: ['reparo', 'qa', 'erro'],
+  guardada: ['retomada', 'validada', 'pronta'],
+  retomada: ['qa', 'validada', 'reparo', 'suspeita', 'pronta'],
+  validada: ['guardada', 'pronta', 'suspeita'],
+  pronta: ['exportada', 'suspeita'],
+  exportada: ['suspeita'],
+  erro: ['pendente', 'processando'],
+};
+export const validPartTransition = (from, to) =>
+  from === to || (TRANSITIONS[from] || []).includes(to);
+export function partState(project = {}, part = {}, i = 0) {
+  const n = i + 1;
+  const hasText = !!String(part.translation || '').trim();
+  const suspect = (project.suspectParts || []).includes(n) ||
+    ['SUSPEITA', 'REJEITA'].includes(
+      (project.gateRecords || [])[i]?.verdict || part.evidence?.gateVerdict);
+  const repair = (project.pendingRepair || []).includes(n);
+  const gate = (project.gateRecords || [])[i]?.verdict ||
+    part.evidence?.gateVerdict || null;
+  const qa = part.evidence?.qa || null;
+  const saved = !!(part.saved || project.checkpointSaved);
+  const impossible = [];
+  if (project.exportedAt && suspect) impossible.push('exportada-com-suspeita');
+  if (project.exportedAt && repair) impossible.push('exportada-com-reparo');
+  if (project.exportedAt && !hasText) impossible.push('exportada-sem-traducao');
+  if (saved && !hasText) impossible.push('guardada-sem-traducao');
+  if (['ACEITA', 'NEUTRA'].includes(gate) && qa && qa.ok === false)
+    impossible.push('validada-com-qa-reprovado');
+  let state;
+  if (part.error || part.status === 'erro') state = 'erro';
+  else if (repair) state = 'reparo';
+  else if (suspect) state = 'suspeita';
+  else if (!hasText) state = part.processing ||
+    part.status === 'processando' ? 'processando' : 'pendente';
+  else if (!qa && !gate) state = part.resumed ? 'retomada' : 'traduzida';
+  else if (!gate) state = 'qa';
+  else if (!project.verifyFix?.ok) state = 'validada';
+  else if (project.exportedAt && !impossible.length) state = 'exportada';
+  else if (saved) state = 'pronta';
+  else state = 'validada';
+  return { state, impossible };
 }

@@ -11,6 +11,7 @@ const project={pdfName:'teste.pdf',targetLanguage:'português brasileiro',scanne
   originalItems:[{text:'Texto',x:40,y:100,width:80,height:12}],
   images:[{name:'fig-corrompida',format:'png',bytes:new Uint8Array([1,2,3,4]),x:350,y:300,width:120,height:120}],
   boxes:[]}]};
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 await exportPdfBook(project,{pdfLib,keepOriginalArt:true});
 assert.ok(project.layoutReport.some(l=>/arte não embutível/.test(l)),'falha de embutimento relatada');
 assert.ok(project.layoutReport.some(l=>/arte 0\/1 recolocadas/.test(l)),'arte que falhou não conta como recolocada: '+project.layoutReport.join(' | '));

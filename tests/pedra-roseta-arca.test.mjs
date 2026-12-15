@@ -11,9 +11,11 @@ const ark = languageArk(project, { targetLanguage: 'português brasileiro' });
 assert.equal(ark.tipo, 'arca-de-linguas');
 assert.equal(ark.glossario[0].source, 'carga');
 assert.ok(ark.tmxCommons.includes('proveniência'));
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const single = exportSingleFileHtml(project, { language: 'português brasileiro' });
 assert.ok(single.name.endsWith('-arquivo-unico.html'));
 assert.ok(new TextDecoder().decode(single.data).toLowerCase().includes('<html'));
+project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const tmx = new TextDecoder().decode(exportTmxBook(project, {}).data);
 assert.ok(tmx.includes('tmx-commons'));
 const basico = readFileSync('assets/basico.js', 'utf8');

@@ -109,6 +109,7 @@ assert.ok(api.entityIssues('Vale 10 e 10.', 'Vale 10.').length, 'ocorrência con
 {
   const project = api.createProject({ pages: ['Formula $$x$$ and $& here.'] });
   project.parts[0].translation = '<!-- página 1 -->\nFórmula $$x$$ e $& aqui, texto longo.';
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   const html = new TextDecoder().decode(api.exportSingleFileHtml(project, { language: 'português brasileiro' }).data);
   assert.ok(html.includes('$$x$$'), '$$ preservado');
   assert.ok(html.includes('$&amp;') || html.includes('$&'), '$& preservado');

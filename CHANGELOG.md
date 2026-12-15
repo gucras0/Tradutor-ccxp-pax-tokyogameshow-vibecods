@@ -1,3 +1,7 @@
+## 1.1.269 — 2026-12-14
+
+- QA barra inversão por antônimo conhecido (aberto×fechado e pares de polaridade); etapa guardada transitória vira instrução de Retomar/Baixar. Inclui máquina de estados formal da LIC-208.
+
 ## 1.1.267 — 14/12/2026 — memória negativa automática e índice único de evidências (LIC-207; rollback v1.1.266)
 
 - F5: falha vira assinatura canônica classe/exata sem texto nem chave, anel cap 64 na Cópia, repetida na mesma versão não regasta igual e retry pós-correção não é barrado. F6: índice único 11 estágios por parte, entradaId sem nome do livro, buraco nomeado nao-provado. Teste vermelho→verde continuar-f5f6-207, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.267, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.

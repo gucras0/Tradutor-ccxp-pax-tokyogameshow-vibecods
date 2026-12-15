@@ -54,6 +54,7 @@ for (const [label, pageSizes] of [
     layoutPages: pages.map((_, i) => ({ width: pageSizes[i].width,
       height: pageSizes[i].height, columns: 2, items: [], images: [],
       boxes: [], fonts: [], fontFiles: [], number: i + 1 })) };
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   const bytes = await exportPdfBook(project, { pdfLib, swornPageNumbers: true });
   const reopened = await pdfLib.PDFDocument.load(bytes);
   assert.ok(reopened.getPageCount() >= 83, label + ': páginas ' + reopened.getPageCount());

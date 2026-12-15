@@ -76,6 +76,7 @@ const book = { pdfName: 'D6 System - Corebook.pdf', targetLanguage: 'português 
   parts, pageSizes: Array.from({ length: 83 }, () => ({ width: 612, height: 792 })),
   layoutPages: Array.from({ length: 83 }, (_, i) => ({ width: 612, height: 792,
     columns: 2, items: [], images: [], boxes: [], fonts: [], fontFiles: [], number: i + 1 })) };
+book.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
 const bytes = await exportPdfBook(book, { pdfLib, swornPageNumbers: true });
 const text = pdfText(bytes).replace(/\s+/g, '');
 assert.ok(text.includes('LFAINICIO') && text.includes('ZZLICENCA81'), 'tradução inteira no PDF');

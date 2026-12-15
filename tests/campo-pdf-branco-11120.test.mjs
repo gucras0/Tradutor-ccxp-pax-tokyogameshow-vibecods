@@ -54,6 +54,7 @@ const normal = p => p === 1 ? ''
 //    capa branca preservada, designação na p.2, 83 páginas.
 {
   const project = makeProject(normal);
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   const bytes = await exportPdfBook(project, { pdfLib, swornPageNumbers: true });
   const text = pdfText(bytes);
   assert.ok(text.includes('DESIGNA'), 'designação nos bytes do PDF');
@@ -71,6 +72,7 @@ const normal = p => p === 1 ? ''
 {
   const project = makeProject(p => p === 1 ? ''
     : '[^1]: Introdução heróis corajosos página ' + p + '. ' + 'Olá mundo novo corajoso. '.repeat(60));
+  project.verifyFix ??= { ok: true }; // LIC-145: fixture completa carimbada
   const bytes = await exportPdfBook(project, { pdfLib, swornPageNumbers: true });
   const text = pdfText(bytes);
   assert.equal(project.pdfReal.why, 'remontado-simples',
