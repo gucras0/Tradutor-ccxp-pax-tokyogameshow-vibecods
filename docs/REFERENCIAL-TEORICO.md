@@ -22,18 +22,23 @@ mudança não fecha dívida.
 - **Lie & Bos, 1999 — obra identificada como os textos de CSS da
   dupla (Cascading Style Sheets), NÃO LIDO integral.** Não usar
   como autoridade até leitura localizada.
-- **Butterick, 2015 — identificado como Practical Typography,
-  NÃO LIDO integral.** Mancha, respiro e hierarquia: EPUB ganha
-  CSS próprio e página de título (LIC-175).
-- **Etemad et al., 2018 — identificação NÃO FECHADA nesta rodada;
-  fica NÃO LIDO e nenhuma decisão se apoia nele.**
+- **Butterick, 2015 — identificado como Typography for Lawyers,
+  2ª ed. (Practical Typography é a obra web posterior), NÃO LIDO
+  integral.** Mancha, respiro e hierarquia: EPUB ganha CSS
+  próprio e página de título (LIC-175).
+- **Etemad et al., 2018 — ambíguo: candidatas são CSS Paged
+  Media WD 18/10/2018 (Etemad & Sapin) e CSS Fragmentation CR
+  04/12/2018 (Atanassov & Etemad).** Sem título na citação, fica
+  NÃO LIDO como citado; citar a especificação direto.
 - **Inclusive Design Patterns, Heydon Pickering, Smashing, 2016 —
   NÃO LIDO integral; descrição da editora LIDA**
   (https://www.smashingmagazine.com/ebooks/inclusive-design-patterns-ebook/).
   Acessibilidade nasce com a interface, não é enfeite no fim.
-- **Kindle Publishing Guidelines, Amazon — NÃO LIDO integral nesta
-  rodada.** MOBI em aparelho segue NÃO PROVADO; nenhuma regra de
-  suporte é afirmada sem a fonte aberta.
+- **Kindle Publishing Guidelines, Amazon/KDP — RESUMO LIDO**
+  (https://kdp.amazon.com/help/topic/GU72M65VRFPH43L6). EPUB
+  refluível sem forçar fonte/cor, estrutura acessível, validar no
+  Previewer; MOBI não aceito p/ layout fixo no KDP desde 03/2025
+  segundo o guia. MOBI em aparelho segue NÃO PROVADO.
 
 ## 2. Tradução neural e LLM (o que não muda sem prova)
 
@@ -51,9 +56,11 @@ mudança não fecha dívida.
   modelo de pesquisa, não produção, nunca tradução certificada.
   Mudança: neurotradução local segue opt-in experimental até
   revisão de falante; qualidade NÃO MEDIDA.
-- **Seamless Communication / SeamlessM4T, Meta — NÃO LIDO integral
-  nesta rodada.** Candidato, não adoção; licença e tamanho no
-  celular conferem na fonte oficial antes de qualquer código.
+- **Seamless Communication / SeamlessM4T, Meta — página oficial
+  LIDA em parte, artigo NÃO LIDO.** Licença CC BY-NC 4.0, cerca de
+  100 línguas, guarani NÃO CONFIRMADO na lista nominal. Mesma
+  trava do NLLB: não embutir como peça livre; fala é frente
+  futura pesada p/ celular, custo NÃO MEDIDO.
 
 ## 3. Engenharia de software (método da casa)
 
