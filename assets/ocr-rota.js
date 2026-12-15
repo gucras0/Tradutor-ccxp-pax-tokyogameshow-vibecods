@@ -335,6 +335,27 @@ export function mergeCheckpointMetaFields({parts=[],info={parts:0,pages:0},old={
     readyPagesUnit:coveragePages==null?'legacy-unknown':'coverage+markers-separated',
     usageReconciledTokens:Math.max(Number(old.usageReconciledTokens)||0,Number(incoming.usageReconciledTokens)||0)};
 }
+
+// LIC-224 (F5): anel de memória negativa no checkpoint — só
+// assinaturas validadas, sem texto/chave, teto 64, união por
+// exactSig (mais novo manda); registro sem anel não apaga o anel.
+export function cleanNegativeRing(list=[]){
+  const by=new Map();
+  for(const r of Array.isArray(list)?list:[]){
+    if(!r||typeof r!=='object')continue;
+    if(!/^fnv1a-[0-9a-f]{8}$/.test(r.exactSig||'')||
+       !/^fnv1a-[0-9a-f]{8}$/.test(r.classSig||''))continue;
+    const clean={schemaVersion:Number(r.schemaVersion)||1,
+      classSig:r.classSig,exactSig:r.exactSig,
+      version:String(r.version||'').slice(0,20),
+      ts:Math.min(Number(r.ts)||0,4102444800000),
+      count:Math.min(1000,Math.max(1,Number(r.count)||1))};
+    const old=by.get(clean.exactSig);
+    if(!old||clean.ts>=old.ts)by.set(clean.exactSig,clean);
+  }
+  return [...by.values()].slice(-64);
+}
+export const unionNegativeRing=(a=[],b=[])=>cleanNegativeRing([...(a||[]),...(b||[])]);
 export function collectCheckpointMeta(entries=[],infoOf=()=>({parts:0,pages:0})){
   const out=new Map();
   for(const[key,rec]of entries){
@@ -345,7 +366,7 @@ export function collectCheckpointMeta(entries=[],infoOf=()=>({parts:0,pages:0}))
     const coveragePages=rec.coveragePages==null?null:Math.max(0,Number(rec.coveragePages)||0);
     out.set(job,{pendingRepair:normalizePartList(rec.pendingRepair,totalParts),
       suspectParts:normalizePartList(rec.suspectParts,totalParts),
-      legitEmpty:normalizePartList(rec.legitEmpty,totalParts),quality:rec.quality||{},usageUnknown:Number(rec.usageUnknown)||0,usageReconciledTokens:Number(rec.usageReconciledTokens)||0,timeHistory:Array.isArray(rec.timeHistory)?rec.timeHistory:[],
+      legitEmpty:normalizePartList(rec.legitEmpty,totalParts),negativeMemory:cleanNegativeRing(rec.negativeMemory),quality:rec.quality||{},usageUnknown:Number(rec.usageUnknown)||0,usageReconciledTokens:Number(rec.usageReconciledTokens)||0,timeHistory:Array.isArray(rec.timeHistory)?rec.timeHistory:[],
       totalParts,totalPages,coveragePages,
       markerPages:Math.max(markerPagesOf(rec.parts||[]),Number(rec.markerPages)||0),
       readyPagesUnit:coveragePages==null?'legacy-unknown':'coverage+markers-separated',coverageRegression:Math.max(0,Number(rec.coverageRegression)||0),
@@ -371,6 +392,7 @@ export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,
     quality:Object.fromEntries(parts.map((t,i)=>[i+1,{
       markers:(String(t||'').match(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi)||[]).length,
       len:cleanPartLen(t)}]).filter(([,q])=>q.len||q.markers)),
+    negativeMemory:unionNegativeRing(old.negativeMemory,project?.negativeMemory),
     usageUnknown:Number(old.usageUnknown)||0,usageReconciledTokens:Number(old.usageReconciledTokens)||0,
     timeHistory:Array.isArray(old.timeHistory)?old.timeHistory.slice(-20):[],
     totalParts,totalPages,readyParts,coveragePages,markerPages,
@@ -408,6 +430,7 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
         suspectParts:normalizePartList(lists.suspectParts,totalParts)}
       :{pendingRepair:normalizePartList([...(existing.pendingRepair||[]),...(incoming.pendingRepair||[])],totalParts),
         suspectParts:normalizePartList([...(existing.suspectParts||[]),...(incoming.suspectParts||[])],totalParts)};})(),
+    negativeMemory:unionNegativeRing(existing.negativeMemory,incoming.negativeMemory),
     legitEmpty:normalizePartList([...(existing.legitEmpty||[]),...(incoming.legitEmpty||[])],totalParts)
       .filter(n=>!cleanPartLen(parts[n-1])),
     quality:{...(winner===incoming?existing:incoming).quality||{},...(winner.quality||{})},
@@ -474,7 +497,7 @@ export const cleanMetaSidecar = v => ({
   coveragePages:v?.coveragePages==null?null:Math.max(0,Number(v.coveragePages)||0),
   markerPages:Math.max(0,Number(v?.markerPages)||0),
   readyPagesUnit:v?.coveragePages==null?'legacy-unknown':'coverage+markers-separated',coverageRegression:Math.max(0,Number(v?.coverageRegression)||0),
-  legitEmpty:normalizePartList(v?.legitEmpty),
+  legitEmpty:normalizePartList(v?.legitEmpty),negativeMemory:cleanNegativeRing(v?.negativeMemory),
   usageUnknown:Math.max(0,Number(v?.usageUnknown)||0),usageReconciledTokens:Math.max(0,Number(v?.usageReconciledTokens)||0),
   quality:Object.fromEntries(Object.entries(v?.quality||{}).slice(0,500)
     .filter(([k,q])=>/^\d+$/.test(k)&&q&&typeof q==='object')

@@ -1,3 +1,7 @@
+## 1.1.277 — 2026-12-15
+
+- Memória negativa sobrevive ao Retomar: anel guardado no checkpoint e na Cópia, assinatura casa em projeto novo. LIC-224, rollback v1.1.276.
+
 ## 1.1.276 — 2026-12-15
 
 - Memória negativa barra regasto: mesma falha de reparo na mesma versão não chama a IA de novo; fica pendente nomeada e versão nova tenta de novo. LIC-223, rollback v1.1.275.

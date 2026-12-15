@@ -36,7 +36,7 @@ let mem = mergeNegativeMemory([], [evA], { version: '1.1.267', ts: 1 });
 assert.equal(mem.length, 1);
 assert.equal(negativeMemoryDecision(mem, evA, { version: '1.1.267' }),
   'repetida-mesma-versao');
-assert.equal(negativeMemoryDecision(mem, evA, { version: '1.1.276' }),
+assert.equal(negativeMemoryDecision(mem, evA, { version: '1.1.277' }),
   'retry-legitimo');
 assert.equal(negativeMemoryDecision(mem, evB, { version: '1.1.267' }),
   'classe-conhecida');
