@@ -1,3 +1,7 @@
+## 1.1.265 — 14/12/2026 — plural página/páginas na tela e no log (LIC-197; rollback v1.1.264)
+
+- Campo v1.1.264 mostrou "1 páginas" na extração, na tela Traduzindo e na tela conferida. pageLabel concorda singular/plural e o adjetivo traduzida/traduzidas; log de extração pt/en diz 1 página/page. Teste vermelho→verde tests/plural-paginas-197.test.mjs, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.265, PDF/ZIP pós-Retomar, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.264 — 14/12/2026 — Terminar atividades: suíte inteira publicada (LIC-190; rollback v1.1.263)
 
 - Correções locais da LIC-189 publicadas: suíte inteira (415 arquivos) verde sem afrouxar o gate — pins de versão atualizados, tetos de tamanho medidos e registrados, plural página/páginas nas mensagens de reabertura do PDF, STATUS com hash real, fixtures anteriores ao gate obrigatório corrigidas. Campo da v1.1.264, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
