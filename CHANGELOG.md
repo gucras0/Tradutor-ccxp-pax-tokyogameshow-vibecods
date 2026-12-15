@@ -1,3 +1,7 @@
+## 1.1.302 — 2026-12-15
+
+- Reparo da parte suspeita (ZIP34/ZIP35 duplicados, v1.1.301): gate reprovava certo mas repairCalls=0 e nenhum PDF saía — cor trocada, resíduo em inglês e nota do tradutor sobrando não estavam na lista crítica do reparo. Agora parte suspeita por cor/inglês/nota entra em reparo dentro do teto de 12, com instrução fechada de cor (guarani: blue/green=hovy, hũ só preto, palavra comum sem nota); candidato corrigido libera pendingRepair/suspectParts, candidato igual reprova nomeando o motivo sem loop infinito e sem regastar prontas. LIC-277; rollback v1.1.301. Campo NÃO PROVADO.
+
 ## 1.1.301 — 2026-12-15
 
 - Diagramação (ZIP32, G0 com imagem): comparação honesta — mesmo A4/1 página e texto certo, mas arte e duas colunas perdidas e PDF como conferido. Geometria determinística manda: validador diagramacaoOriginalCheck reprova arte/coluna/caixa perdida, colisão e excedente no preflight (não sai conferida); caixas de linha do OCR local guardadas em fração da página inferem colunas sem rede; modelo de visão só opt-in p/ página difícil (estimativa+confirmação, teto 30, nunca restrito/missão, cache só JSON sem imagem) e região figure vira caixa marcada na posição, nunca scan com inglês impresso. LIC-276; rollback v1.1.300. Campo NÃO PROVADO.

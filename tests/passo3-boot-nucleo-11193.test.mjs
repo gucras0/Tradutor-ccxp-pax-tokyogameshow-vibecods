@@ -10,7 +10,7 @@ const sw = readFileSync('sw.js', 'utf8');
 
 assert.ok(!/^import .*modelo-local\.js/m.test(basico),
   'modelo-local não pode entrar em import estático no boot');
-assert.ok(basico.includes("import('./modelo-local.js?v=1.1.288')"),
+assert.ok(basico.includes("import('./modelo-local.js?v=1.1.302')"),
   'modelo-local deve carregar sob demanda, versionado');
 assert.ok(basico.includes('tr_nucleo_v2'), 'flag tr_nucleo_v2 ausente');
 assert.ok(basico.includes('nucleo=1'), 'flag por ?nucleo=1 ausente');
