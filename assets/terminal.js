@@ -71,7 +71,7 @@ export function diagBlock(d = {}) {
   const cls = ['branco_provavel','ilustracao_ou_baixa_confianca','falha_ocr','sem-texto','pouco-texto','ok']
     .includes(d.classificacao) ? d.classificacao : 'nao-medido';
   const phase = cleanName(d.phase) || 'nao-informada';
-  return `[DIAG v${sanitizeLogText(String(d.version || 'nao-informada')).slice(0, 12)} flag:nucleo=${n(d.nucleo)} logdiag=${n(d.logdiag)} tokenbase=${n(d.tokenbase)} paginas:${n(d.pages)} persist=${n(d.persisted, 0)}]\n` +
+  return `[DIAG v${sanitizeLogText(String(d.version || 'nao-informada')).slice(0, 12)} flag:nucleo=${n(d.nucleo)} logdiag=${n(d.logdiag)} tokenbase=${n(d.tokenbase)} paginas:${n(d.pages)} persist=${d.persisted == null ? 'nao-medido' : n(d.persisted, 0)}]\n` +
     `etapa:ocr_${phase} p:${n(d.page)} (${n(d.done)}/${n(d.total)}) decorrido:${n(d.elapsedSec)}s/${n(d.timeoutSec, 60)}s ultSinalWorker:${n(d.ultSinalSec)}s classificacao=${cls}\n` +
     `longtasks:${n(d.longtasks, 0)}(max:${n(d.longtaskMaxMs, 0)}ms) pending=${n(d.pending, 0)} fichinhas=${n(d.fichinhas, 0)} repousoChamadas=${n(d.repousoChamadas, 0)}`;
 }

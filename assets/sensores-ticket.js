@@ -207,8 +207,15 @@ export function sensoresHumano(s, { links = [] } = {}) {
 }
 // Sinais contados do log unificado já sanitizado: só contagem por
 // classe fechada, nenhum trecho sai daqui.
+export function sliceLogFromProjectBoundary(logText = '', jobTag = '') {
+  const text = String(logText || ''); if (!text) return '';
+  if (jobTag) { const i = text.lastIndexOf(`job=${jobTag}`);
+    if (i >= 0) { const s = text.lastIndexOf('\n', i); return text.slice(s >= 0 ? s + 1 : 0); } }
+  const m = [...text.matchAll(/^\[[^\]]+\]\s*▶\s*(?:rodada|run)\b.*$/gm)];
+  return m.length ? text.slice(m[m.length - 1].index) : text; // truncado: mantém positivo
+}
 export function sinaisDoLog(log = '') {
-  const t = String(log || '');
+  const t = sliceLogFromProjectBoundary(log);
   const n = re => (t.match(re) || []).length;
   const sinais = {
     autoPausas: n(/auto-pausa|pausou.*descansar|aparelho.*descansar/gi),

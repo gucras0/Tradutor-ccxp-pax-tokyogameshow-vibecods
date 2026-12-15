@@ -1,3 +1,7 @@
+## 1.1.286 — 2026-12-15
+
+- Usage por parte e por chave sem zero inventado, despachado=respondido+falhou por chave, sensor do ticket isolado por rodada/job e token-base sem zero fingido. Resposta do Google (SWARM-GOOGLE-04) auditada e aplicada com teste vermelho→verde. LIC-261; publicação v1.1.286 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.285.
+
 ## 1.1.285 — 2026-12-15
 
 - Log sem ponto de interrogação: cada parâmetro sai com valor medido ou estado nomeado (nao-gerado, sem-amostra, sem-licenca, nao-aplicavel, nao-medido), sem número inventado; normalizeUsage preserva ausência como null. Resposta do Google (SWARM-GOOGLE-03) auditada e aplicada adaptada com teste vermelho→verde. LIC-260; publicação v1.1.285 nesta rodada por aprovação ampla do Gustavo, rollback v1.1.284.

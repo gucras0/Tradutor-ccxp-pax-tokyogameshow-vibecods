@@ -114,10 +114,11 @@ export function tokenBaselineVerdict(before = {}, after = {}) {
 export function formatTokenBaseline(s = {}) {
   const skips = Object.entries(s.skipReasons || {})
     .map(([k, v]) => `${k}=${v}`).join(' ');
+  const m = v => (s.usageKnown > 0 && v != null) ? v : 'nao-medido';
   return `token-base tentativas=${s.attempts || 0} falhas=${s.failedAttempts || 0} ` +
-    `entrada=${s.inputTokens || 0} saida=${s.outputTokens || 0} ` +
-    `cache=${s.cachedTokens || 0} pensamento=${s.thinkingTokens || 0} ` +
-    `total=${s.totalTokens || 0} util=${s.usefulTokens || 0} retry=${s.retryTokens || 0} usageDesconhecido=${s.usageUnknown || 0} usageIncompleto=${s.usageIncomplete || 0} ` +
+    `entrada=${m(s.inputTokens)} saida=${m(s.outputTokens)} ` +
+    `cache=${m(s.cachedTokens)} pensamento=${m(s.thinkingTokens)} ` +
+    `total=${m(s.totalTokens)} util=${m(s.usefulTokens)} retry=${m(s.retryTokens)} usageDesconhecido=${s.usageUnknown || 0} usageIncompleto=${s.usageIncomplete || 0} ` +
     `puladas=${s.skipped || 0}${skips ? ' (' + skips + ')' : ''} ` +
     `qualidadeOk=${s.qualityOk || 0} qualidadeRuim=${s.qualityBad || 0}`;
 }

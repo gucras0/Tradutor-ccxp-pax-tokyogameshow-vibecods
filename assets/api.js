@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.285';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.285';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.285';
-import { exportDocument } from './exportar.js?v=1.1.285';
-import { splitChapters } from './audiolivro.js?v=1.1.285';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.285';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.286';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.286';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.286';
+import { exportDocument } from './exportar.js?v=1.1.286';
+import { splitChapters } from './audiolivro.js?v=1.1.286';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.286';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.285';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.285';
-import { srdSearchLinks } from './srd.js?v=1.1.285';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.285';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.285';
-import { sha256Hex } from './hash.js?v=1.1.285';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.285';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.285';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.285';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.285';
-import { assertMagicGate } from './magic-gate.js?v=1.1.285';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.286';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.286';
+import { srdSearchLinks } from './srd.js?v=1.1.286';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.286';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.286';
+import { sha256Hex } from './hash.js?v=1.1.286';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.286';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.286';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.286';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.286';
+import { assertMagicGate } from './magic-gate.js?v=1.1.286';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.285';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.286';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -654,6 +654,43 @@ export function countKeyCall(keyStats, poolIndex) {
   const st = Array.isArray(keyStats) && Number.isInteger(poolIndex) ? keyStats[poolIndex] : null;
   if (st) st.calls = (st.calls || 0) + 1;
   return !!st;
+}
+// LIC-261 (Google04): usage por parte/chave sem zero inventado e
+// despachado=respondido+falhou por chave, dono único measuredCall.
+const USAGE_FIELDS = ['inputTokens','outputTokens','cachedTokens','thinkingTokens','totalTokens'];
+export function attachPartUsage(part, usage) {
+  if (!part || typeof part !== 'object') return part;
+  part.usageAttempts = (part.usageAttempts || 0) + 1;
+  const u = normalizeUsage(usage);
+  if (!u) { part.usageUnknownAttempts = (part.usageUnknownAttempts || 0) + 1;
+    if (part.usage) part.usage.usageIncomplete = true; return part; }
+  const prev = part.usage || {};
+  const out = { ...prev };
+  for (const k of USAGE_FIELDS) out[k] = (prev[k] == null && u[k] == null) ? null
+    : (prev[k] || 0) + (u[k] || 0);
+  out.usageIncomplete = !!(prev.usageIncomplete || u.usageIncomplete || part.usageUnknownAttempts);
+  part.usage = out; return part;
+}
+export function recordKeyUsage(keyStats, poolIndex, usage) {
+  const st = Array.isArray(keyStats) && Number.isInteger(poolIndex) ? keyStats[poolIndex] : null;
+  if (!st) return false;
+  const u = normalizeUsage(usage);
+  if (!u) { st.usageUnknown = (st.usageUnknown || 0) + 1; return true; }
+  const prev = st.usage || { measuredCalls: 0, incompleteCalls: 0 };
+  const out = { ...prev, measuredCalls: (prev.measuredCalls || 0) + 1,
+    incompleteCalls: (prev.incompleteCalls || 0) + (u.usageIncomplete ? 1 : 0) };
+  for (const k of USAGE_FIELDS) out[k] = (prev[k] == null && u[k] == null) ? null
+    : (prev[k] || 0) + (u[k] || 0);
+  st.usage = out; return true;
+}
+export function settleKeyCall(keyStats, dispatched = [], responder = null, usage = null) {
+  for (const idx of [...new Set(dispatched.filter(Number.isInteger))]) {
+    const st = Array.isArray(keyStats) ? keyStats[idx] : null; if (!st) continue;
+    st.calls = (st.calls || 0) + 1;
+    if (idx === responder) { st.responded = (st.responded || 0) + 1; recordKeyUsage(keyStats, idx, usage); }
+    else { st.failed = (st.failed || 0) + 1; st.failures = (st.failures || 0) + 1;
+      recordKeyUsage(keyStats, idx, null); }
+  }
 }
 // Candidatos do consenso: elegíveis, teto 2, e nunca além do
 // orçamento global de fetches restante (sem orçamento = como antes).
@@ -3406,22 +3443,35 @@ export function estimateLoopCost(project = {}, options = {}) {
 }
 
 // 1.1.197: tentativa medida no baseline (sucesso e falha; usage
-// ausente = desconhecido). Sem baseline, chamada intacta.
+// ausente = desconhecido). LIC-261: também dono único de
+// despachado/respondido/falhou + usage por parte/chave quando
+// _keyStats/_partRef vêm ligados; sem eles, chamada intacta.
 async function measuredCall(tokenBase, unit, opts) {
-  let usage = null;
+  let usage = null; const dispatched = new Set(); let responder = null;
+  const noteEvent = e => {
+    if (e?.kind === 'api-dispatch' && Number.isInteger(e.poolIndex)) dispatched.add(e.poolIndex);
+    if (e?.kind === 'api-done' && Number.isInteger(e.poolIndex)) responder = e.poolIndex;
+    opts.onApiEvent?.(e); };
+  const settle = ok => {
+    if (opts._partRef) attachPartUsage(opts._partRef, usage);
+    if (!opts._keyStats) return;
+    if (!dispatched.size && Number.isInteger(opts.poolIndex)) dispatched.add(opts.poolIndex);
+    settleKeyCall(opts._keyStats, [...dispatched], ok ? (responder ?? opts.poolIndex ?? null) : null, usage); };
   try {
-    const out = await translateWithProvider({ ...opts,
+    const out = await translateWithProvider({ ...opts, onApiEvent: noteEvent,
       onUsage: u => { usage = u; opts.onUsage?.(u); } });
     tokenBase?.record({ unit, provider: opts.provider, model: opts.model, usage, ok: true });
     if (opts._usageStats) { if (usage) { opts._usageStats.known++;
       if (usage.usageIncomplete) opts._usageStats.incomplete++; }
       else opts._usageStats.unknown++; }
+    settle(true);
     return out;
   } catch (e) {
     tokenBase?.record({ unit, provider: opts.provider, model: opts.model, usage, ok: false });
     if (opts._usageStats) { if (usage) { opts._usageStats.known++;
       if (usage.usageIncomplete) opts._usageStats.incomplete++; }
       else opts._usageStats.unknown++; }
+    if (e?.code !== 'fetch-budget') settle(false);
     throw e;
   }
 }
@@ -3654,7 +3704,7 @@ export async function verifyFixLoop(project, options = {}) {
         // Reserva do reparo é a próxima tentativa contada; alternates
         // internos fariam fetch fora da conta e furariam o teto.
         a1Item.despachada = 1; a1.dispatchedParts.add(item.index + 1);
-        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { ...providerCallOptions({ ...options, maxRetries: 0, onAttempt: a => { a1.fetches++; a1Item.fetches++; options.onAttempt?.(a); } }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; countKeyCall(options.keyStats, entry.poolIndex); break; }
+        try { fixed = await measuredCall(options._tokenBase, item.index + 1, { _keyStats: options.keyStats, _partRef: project.parts[item.index], ...providerCallOptions({ ...options, maxRetries: 0, onAttempt: a => { a1.fetches++; a1Item.fetches++; options.onAttempt?.(a); } }, { ...entry, alternate: undefined, alternates: undefined }, prompt), jobId: `fix:${round}:${item.index + 1}`, onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? item.index + 1, total: e.total ?? project.parts.length }) }); aiCalls++; break; }
         catch (err) {
           // Orçamento acabou entre a conferência e o fetch: nenhum
           // fetch saiu, então não conta aiCalls nem aborta o livro —
@@ -3662,7 +3712,7 @@ export async function verifyFixLoop(project, options = {}) {
           if (err?.code === 'fetch-budget') {
             a1Item.motivo = 'orcamento'; if (!a1Item.fetches) { a1Item.despachada = 0; a1.dispatchedParts.delete(item.index + 1); }
             (project.pendingRepair ||= []).push(item.index + 1); break; }
-          aiCalls++; countKeyCall(options.keyStats, entry.poolIndex);
+          aiCalls++;
           if (err?.code === 'aborted' || options.signal?.aborted) { abortErr = err; a1.abortCause = 'parado'; break; }
           const transient = err?.code === 'rate-limit' || err?.code === 'server'
             || err?.status === 429 || err?.status >= 500;
@@ -3928,7 +3978,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.285');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.286');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -3947,7 +3997,7 @@ export async function automateTranslation(project, options = {}) {
   // teto 6), nunca o arranque global somado — era ele que deixava uma
   // chave só segurar 8-9 partes em paralelo e lotar em 429/503.
   const keyStats = keyPool.map(e => { const prof = providerFastProfile(e.provider);
-    return { calls: 0, failures: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0,
+    return { calls: 0, failures: 0, responded: 0, failed: 0, usage: null, usageUnknown: 0, totalMs: 0, emaMs: 0, cooldownUntil: 0, inflight: 0,
       disabled: false, aimd: options.enterprise ? Math.min(16, Math.max(prof.start, 8)) : prof.start,
       aimdCap: options.enterprise ? 16 : prof.cap }; });
   // 1.1.77 FIM-CURTO3: concorrência global adaptativa começa
@@ -4087,7 +4137,7 @@ export async function automateTranslation(project, options = {}) {
           if (e.poolIndex != null) actualCall.poolIndex = e.poolIndex; };
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, activeGlossary(), { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
-          try { return await measuredCall(tokenBase, index + 1, { ...providerCallOptions({ ...options,
+          try { return await measuredCall(tokenBase, index + 1, { _keyStats: keyStats, _partRef: part, ...providerCallOptions({ ...options,
               onApiEvent: e => { noteResponder(e);
                 recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }); },
               maxRetries: 0, // 1.1.170: 429/503 gira pra reserva/outra empresa ou espera a onda; retry 2-3s na mesma chave lotada só queimava tentativa
@@ -4109,7 +4159,7 @@ export async function automateTranslation(project, options = {}) {
               poolIndex: actualCall.poolIndex }) } : {}) }); } // prévia: quem respondeu, nunca o valor da chave
           catch (error) {
             if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
-              return measuredCall(tokenBase, index + 1, providerCallOptions(options, options.alternate, prompt));
+              return measuredCall(tokenBase, index + 1, { _keyStats: keyStats, _partRef: part, ...providerCallOptions(options, options.alternate, prompt) });
             if (error?.code !== 'truncated' || depth >= 3) throw error;
             const split = splitTruncatedSource(source); // \n\n ou \n simples
             if (!split) throw error;
@@ -4136,7 +4186,7 @@ export async function automateTranslation(project, options = {}) {
             others.forEach(e=>{ keyStats[e.poolIndex].inflight++; });
             let settled;
             try { settled=await Promise.allSettled([p,...others.map(e=>
-              measuredCall(tokenBase,index+1,{...providerCallOptions(options,e,
+              measuredCall(tokenBase,index+1,{_keyStats:keyStats,_partRef:part,...providerCallOptions(options,e,
                 buildPrompt(part,activeGlossary(),{...options,shadowContext:shadowContext(parts,index),noteTerms:[...noteTerms],candidateTerms:candidates})),
                 onKeyFailure:f=>{ const st=keyStats[e.poolIndex]; if(!st)return;
                   if(f.code==='auth'||f.quotaDaily)st.disabled=true;
@@ -4167,7 +4217,7 @@ export async function automateTranslation(project, options = {}) {
                       !dispatcherEligible({ ...keyStats[reserve.idx],
                         inflight: Math.max(0, keyStats[reserve.idx].inflight - 1) })) return;
                   fired = true; hedges++;
-                  measuredCall(tokenBase,index+1,{...providerCallOptions(options, reserve.entry,
+                  measuredCall(tokenBase,index+1,{_keyStats:keyStats,_partRef:part,...providerCallOptions(options, reserve.entry,
                     buildPrompt(part, activeGlossary(), { ...options, shadowContext: shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates })),
                     onKeyFailure:f=>{ const st=keyStats[reserve.idx]; if(!st)return;
                       if(f.code==='auth'||f.quotaDaily)st.disabled=true;
@@ -4201,12 +4251,12 @@ export async function automateTranslation(project, options = {}) {
           translation: String(translation || '').slice(-2000), targetLanguage: options.targetLanguage || '',
           provider: actualCall.provider, model: actualCall.model,
           poolIndex: actualCall.poolIndex }); // crédito de quem respondeu (LIC-105)
-        } finally { gateHeld = false; gateRelease(!!results[index]); if (lease) { const st = keyStats[lease.idx]; st.inflight--; st.calls++; if (results[index] && actualCall.poolIndex != null && actualCall.poolIndex !== lease.idx) countKeyCall(keyStats, actualCall.poolIndex); const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, st.aimdCap || plan.aimdCap); } }
+        } finally { gateHeld = false; gateRelease(!!results[index]); if (lease) { const st = keyStats[lease.idx]; st.inflight--; const took = Date.now() - leaseStart; st.totalMs += took; st.emaMs = st.emaMs ? Math.round(st.emaMs * 0.7 + took * 0.3) : took; if (results[index]) st.aimd = aimdOnSuccess(st.aimd, st.aimdCap || plan.aimdCap); } }
       } catch (error) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
           gateRelease(false); }
-        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; st.failures++; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada && error?.status) lastLotadaStatus = error.status; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } if (error?.quotaDaily) { st.disabled = true; st.disabledReason = 'quotaDaily'; } st.cooldownUntil = Date.now() + Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0);
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada && error?.status) lastLotadaStatus = error.status; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } if (error?.quotaDaily) { st.disabled = true; st.disabledReason = 'quotaDaily'; } st.cooldownUntil = Date.now() + Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0);
           // 503 high demand é do modelo/empresa, não só da chave: irmãs
           // do mesmo provedor+modelo esfriam junto (curto), outra empresa assume.
           if (error?.code === 'server' || error?.status >= 500) keyPool.forEach((e, j) => { if (j !== failIdx && e.provider === keyPool[failIdx]?.provider && (e.model || '') === (keyPool[failIdx]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, error?.retryAfterMs || 0))); }); }
@@ -4322,11 +4372,11 @@ export async function automateTranslation(project, options = {}) {
       loop.aiCalls = (loop.aiCalls || 0) + 1;
       let dispatched = 0;
       try {
-        const out = await measuredCall(tokenBase, index + 1, { ...providerCallOptions({ ...options,
+        const out = await measuredCall(tokenBase, index + 1, { _keyStats: keyStats, _partRef: part, ...providerCallOptions({ ...options,
           onAttempt: a => { dispatched++; options.onAttempt?.(a); } }, entry, prompt),
           onApiEvent: e => options.onApiEvent?.({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }) });
         return cleanTranslationText(unmaskLatex(out, source));
-      } finally { if (dispatched) countKeyCall(keyStats, entry ? keyPool.indexOf(entry) : -1); }
+      } finally { void dispatched; }
     };
     for (const { part, i } of stillRaw.slice(0, 3)) { // teto: não regastar o livro
       try {
@@ -4390,7 +4440,7 @@ export async function automateTranslation(project, options = {}) {
       return { version: s.version, count: s.count, conflicts: s.conflicts.length,
         persistAllowed: s.persistAllowed }; })(),
     criticalParts, narrativeParts, hedges, schedulerMs: scheduler.schedulerMs, pipeline: pipelinePlan(keyPool), sworn: !!project.sworn, enterprise: !!options.enterprise, concurrency, adaptiveStart: plan.aimdStart, adaptiveFinal: Math.round(adaptiveLimit * 100) / 100, consensus: consensusReport,
-    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,model:keyPool[i]?.model||AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel||'',role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,failures:st.failures,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
+    keyStats: keyStats.map((st,i)=>({provider:keyPool[i]?.provider,model:keyPool[i]?.model||AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel||'',role:pipelineRole(keyPool[i]),tier:modelTier(keyPool[i]?.provider, keyPool[i]?.model || AI_PROVIDERS[keyPool[i]?.provider]?.defaultModel),calls:st.calls,dispatched:st.calls,responded:st.responded||0,failed:st.failed||0,failures:st.failures,usage:st.usage?.measuredCalls>0?st.usage:null,usageUnknown:st.usageUnknown||0,disabled:st.disabled,aimd:Math.round(st.aimd*100)/100,emaMs:st.emaMs,avgMs:st.calls?Math.round(st.totalMs/st.calls):0})) };
   liveGlossary.clear(); // sessão acabou: RAM limpa, nada gravado
   project.metrics = metrics;
   const automation = automateProject(project);
@@ -4827,7 +4877,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.285');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.286');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5022,7 +5072,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.285');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.286');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

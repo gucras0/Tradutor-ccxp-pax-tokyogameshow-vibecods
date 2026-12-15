@@ -375,6 +375,17 @@ export function collectCheckpointMeta(entries=[],infoOf=()=>({parts:0,pages:0}))
   }
   return out;
 }
+export function cleanUsageByPart(v={}){const out={};
+  for(const[k,u]of Object.entries(v||{}).slice(0,2000)){if(!/^\d+$/.test(k)||!u||typeof u!=='object')continue;
+    const n=x=>x==null||!Number.isFinite(Number(x))?null:Math.max(0,Math.trunc(Number(x)));
+    const row={inputTokens:n(u.inputTokens),outputTokens:n(u.outputTokens),cachedTokens:n(u.cachedTokens),
+      thinkingTokens:n(u.thinkingTokens),totalTokens:n(u.totalTokens),usageIncomplete:!!u.usageIncomplete};
+    if(row.totalTokens>0||row.usageIncomplete)out[k]=row;}
+  return out;}
+export function mergeUsageByPart(a={},b={}){const out=cleanUsageByPart(a);
+  for(const[k,u]of Object.entries(cleanUsageByPart(b))){
+    if(!out[k]||(u.totalTokens||0)>=(out[k].totalTokens||0))out[k]={...u,usageIncomplete:!!(u.usageIncomplete||out[k]?.usageIncomplete)};}
+  return out;}
 export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,pendingRepair=[],suspectParts=[],legitEmpty=null,old={}}={}){
   const totalParts=project?.parts?.length||old.totalParts||parts.length;
   const totalPages=project?.pages?.length||old.totalPages||info.pages;
@@ -393,6 +404,7 @@ export function checkpointMetaFor({parts=[],info={parts:0,pages:0},project=null,
       markers:(String(t||'').match(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi)||[]).length,
       len:cleanPartLen(t)}]).filter(([,q])=>q.len||q.markers)),
     negativeMemory:unionNegativeRing(old.negativeMemory,project?.negativeMemory),
+    usageByPart:mergeUsageByPart(old.usageByPart,Object.fromEntries((project?.parts||[]).map((p,i)=>[i+1,p?.usage]).filter(([,u])=>u))),
     usageUnknown:Number(old.usageUnknown)||0,usageReconciledTokens:Number(old.usageReconciledTokens)||0,
     timeHistory:Array.isArray(old.timeHistory)?old.timeHistory.slice(-20):[],
     totalParts,totalPages,readyParts,coveragePages,markerPages,
@@ -431,6 +443,7 @@ export function mergeCheckpointRecords(existing=null,incoming=null){
       :{pendingRepair:normalizePartList([...(existing.pendingRepair||[]),...(incoming.pendingRepair||[])],totalParts),
         suspectParts:normalizePartList([...(existing.suspectParts||[]),...(incoming.suspectParts||[])],totalParts)};})(),
     negativeMemory:unionNegativeRing(existing.negativeMemory,incoming.negativeMemory),
+    usageByPart:mergeUsageByPart(existing.usageByPart,incoming.usageByPart),
     legitEmpty:normalizePartList([...(existing.legitEmpty||[]),...(incoming.legitEmpty||[])],totalParts)
       .filter(n=>!cleanPartLen(parts[n-1])),
     quality:{...(winner===incoming?existing:incoming).quality||{},...(winner.quality||{})},
@@ -498,6 +511,7 @@ export const cleanMetaSidecar = v => ({
   markerPages:Math.max(0,Number(v?.markerPages)||0),
   readyPagesUnit:v?.coveragePages==null?'legacy-unknown':'coverage+markers-separated',coverageRegression:Math.max(0,Number(v?.coverageRegression)||0),
   legitEmpty:normalizePartList(v?.legitEmpty),negativeMemory:cleanNegativeRing(v?.negativeMemory),
+  usageByPart:cleanUsageByPart(v?.usageByPart),
   usageUnknown:Math.max(0,Number(v?.usageUnknown)||0),usageReconciledTokens:Math.max(0,Number(v?.usageReconciledTokens)||0),
   quality:Object.fromEntries(Object.entries(v?.quality||{}).slice(0,500)
     .filter(([k,q])=>/^\d+$/.test(k)&&q&&typeof q==='object')
