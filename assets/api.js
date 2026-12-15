@@ -2,24 +2,24 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.254';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.254';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.254';
-import { exportDocument } from './exportar.js?v=1.1.254';
-import { splitChapters } from './audiolivro.js?v=1.1.254';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.254';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.255';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText } from './layout.js?v=1.1.255';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.255';
+import { exportDocument } from './exportar.js?v=1.1.255';
+import { splitChapters } from './audiolivro.js?v=1.1.255';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.255';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.254';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.254';
-import { srdSearchLinks } from './srd.js?v=1.1.254';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.254';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.254';
-import { sha256Hex } from './hash.js?v=1.1.254';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.254';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.254';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.254';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.255';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.255';
+import { srdSearchLinks } from './srd.js?v=1.1.255';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX } from './qualidade.js?v=1.1.255';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.255';
+import { sha256Hex } from './hash.js?v=1.1.255';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.255';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.255';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.255';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.254';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.255';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3317,6 +3317,40 @@ const a1AbortCause = (err, signal) => err?.code === 'network' ? 'network'
   : err?.code === 'auth' ? 'auth'
   : isFatalProviderError(err) ? 'fatal'
   : (err?.code === 'aborted' || signal?.aborted) ? 'parado' : 'erro_nao_classificado';
+// LIC-162 campo 21:01 v1.1.255: suspeita é veredito do texto
+// ATUAL, não carimbo eterno do guardado. Reparo aceito (QA 3->0,
+// verifyFixOk=1) e Retomar sem regastar seguiam complete=0 com
+// "suspeita(s) 1" porque suspectParts só somava (merge), nunca
+// saía. Reconcilia pelo gate de agora: ACEITA/NEUTRA sai da lista
+// e limpa status/report velho; SUSPEITA/REJEITA de agora fica —
+// inclusive falta de marcador, que é a suspeita de marcador do
+// checkpoint e não pode ser apagada por cópia nenhuma.
+export function reconcileSuspectParts(project, options = {}) {
+  const parts = project.parts || [];
+  const records = gateParts(parts, {
+    targetLanguage: options.targetLanguage || project.targetLanguage || '',
+    sourceLanguage: options.sourceLanguage || project.sourceLanguage || '',
+    neutralIndexes: [...nonAiParts(parts).keys()],
+    qaIssuesByIndex: parts.map(part => part.translation
+      ? qaTranslation(part, project.glossary || [],
+        { targetLanguage: options.targetLanguage || project.targetLanguage || '',
+          sworn: !!(options.sworn ?? project.sworn) }).issues
+        .filter(i => /resíduo|idêntic|sem traduzir|falta marcador/i.test(i))
+      : []),
+  });
+  project.gateRecords = records;
+  project.suspectParts = records
+    .filter(r => r.verdict === 'SUSPEITA' || r.verdict === 'REJEITA')
+    .map(r => r.index);
+  for (const record of records) {
+    if (record.verdict !== 'ACEITA' && record.verdict !== 'NEUTRA') continue;
+    const part = parts[record.index - 1]; if (!part) continue;
+    if (part.status === 'suspeita') part.status = 'conferida';
+    if (/suspeita|idêntic[ao] ao original|sem traduzir/i.test(part.report || ''))
+      part.report = '';
+  }
+  return records;
+}
 export async function verifyFixLoop(project, options = {}) {
   // A1: resumo garantido uma única vez, mesmo em exceção inesperada;
   // campo não produzido fica ausente (= NÃO DISPONÍVEL), nunca zero.
@@ -3552,6 +3586,7 @@ export async function verifyFixLoop(project, options = {}) {
   // de 40 caracteres. Vazio legítimo é só fonte sem letras.
   const missingParts = missingPartNumbers(project.parts || []);
   project.missingParts = missingParts;
+  reconcileSuspectParts(project, options); // LIC-162: antes do resumo/complete
   project.verifyFix = { ok: issues.length === 0 && !missingParts.length, rounds, aiCalls, skippedRepair, maxRounds, issues, pendingRepair: project.pendingRepair, missingParts,
     estimate: estimateLoopCost(project, options),
     routing: { fixer: (options.keyPool || []).some(e => ['auditor', 'juiz'].includes(pipelineRole(e)))
@@ -3728,7 +3763,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.254');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.255');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4139,7 +4174,9 @@ export async function automateTranslation(project, options = {}) {
   }
   // #70: suspeito não bloqueia PDF nem regasta as prontas: fica
   // marcado no relatório, livro fecha sem declarar perfeito.
-  project.suspectParts = mergeSuspectParts(project.suspectParts, stillRaw.map(x => x.i + 1), parts.length);
+  // LIC-162: lista derivada do texto atual (gate abaixo), não merge
+  // eterno com a suspeita velha do guardado.
+  project.suspectParts = mergeSuspectParts([], stillRaw.map(x => x.i + 1), parts.length);
   for (const { part, i } of stillRaw) {
     part.status = 'suspeita';
     part.report = 'Parte idêntica ao original após correção — conferir; '
@@ -4153,20 +4190,13 @@ export async function automateTranslation(project, options = {}) {
   // LIC-102 gate por veredito: cópia curta/resíduo que o reparo não
   // considerou elegível (campo 17:32, QA 2, reparo 0) entra como
   // suspeita registrada — complete e exportação barram, sem regastar.
-  project.gateRecords = gateParts(parts, {
-    targetLanguage: options.targetLanguage || project.targetLanguage || '',
-    sourceLanguage: options.sourceLanguage || '',
-    neutralIndexes: [...skippedNonAi.keys()],
-    qaIssuesByIndex: parts.map(part => qaTranslation(part, project.glossary || [],
-      { targetLanguage: options.targetLanguage || project.targetLanguage || '',
-        sworn: !!project.sworn }).issues
-      .filter(i => /resíduo|idêntic|sem traduzir/i.test(i))),
-  });
+  reconcileSuspectParts(project, options); // LIC-162, inclui marcador
+  project.suspectParts = mergeSuspectParts(project.suspectParts,
+    stillRaw.map(x => x.i + 1), parts.length);
   project.gateComplete = completeByVerdict(project.gateRecords,
     { pendingRepair: project.pendingRepair || [], suspectParts: project.suspectParts || [],
       totalParts: parts.length, verifyFix: project.verifyFix || null });
-  project.suspectParts = mergeSuspectParts(project.suspectParts,
-    project.gateComplete.suspectParts, parts.length);
+  project.suspectParts = project.gateComplete.suspectParts;
   for (const record of project.gateRecords) {
     if (record.verdict !== 'SUSPEITA' && record.verdict !== 'REJEITA') continue;
     const part = parts[record.index - 1]; if (!part) continue;
@@ -4600,7 +4630,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.254');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.255');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -4795,7 +4825,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.254');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.255');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

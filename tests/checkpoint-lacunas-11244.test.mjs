@@ -91,7 +91,7 @@ assert.match(basico, /mergeCheckpointMetaFields\(\{parts,info,old,incoming:\{\}\
   'boot com snapshot preserva meta separada');
 
 const api = fs.readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
-assert.match(api, /project\.suspectParts = mergeSuspectParts\(project\.suspectParts, stillRaw\.map/,
-  'api não sobrescreve suspeita de marcador com só cópias');
+assert.match(api, /reconcileSuspectParts\(project, options\); \/\/ LIC-162, inclui marcador/,
+  'api deriva suspeita do texto atual incluindo falta de marcador, sem merge eterno');
 
 console.log('checkpoint lacunas 1.1.244 ok');
