@@ -77,13 +77,23 @@ export function gatePart({ source = '', translation = '', targetLanguage = '',
     : { verdict: 'ACEITA', reasons: [] };
 }
 
+export const gateTextHash = (source = '', translation = '') => {
+  let h = 0x811c9dc5;
+  for (const ch of `${body(source)}\u0000${body(translation)}`) {
+    h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return 'fnv1a-' + h.toString(16).padStart(8, '0');
+};
+
 export function gateParts(parts = [], options = {}) {
   const legit = new Set(options.legitEmpty || []);
   const neutral = new Set(options.neutralIndexes || []);
   return (parts || []).map((part, i) => neutral.has(i) || neutral.has(i + 1)
-    ? { index: i + 1, verdict: 'NEUTRA', reasons: ['parte sem IA declarada'] }
+    ? { index: i + 1, verdict: 'NEUTRA', reasons: ['parte sem IA declarada'],
+        textHash: gateTextHash(part?.source || '', part?.translation || '') }
     : {
     index: i + 1,
+    textHash: gateTextHash(part?.source || '', part?.translation || ''),
     ...gatePart({
       source: part?.source || '', translation: part?.translation || '',
       targetLanguage: options.targetLanguage || part?.targetLanguage || '',
@@ -203,6 +213,25 @@ export function assertExportAllowed(records = [], options = {}) {
 // LIC-144: enforcement OBRIGATÓRIO em toda saída de entrega —
 // enforceExportGate:false/ausente NÃO desliga; só diagnóstico
 // marcado (diagnostic/layoutOnly) passa, nunca como pronto.
+// LIC-186: registro velho só amarra o texto que ele avaliou.
+// NEUTRA declarada vale com hash igual ao texto atual (ou se o
+// texto atual também é NEUTRA); sem hash, o texto atual manda.
+export function reconcileGateRecords(parts = [], records = null, options = {}) {
+  const fresh = gateParts(parts, options);
+  if (!records) return fresh;
+  const byIndex = new Map(records.map(r => [Number(r.index), r]));
+  return fresh.map((f, i) => {
+    const old = byIndex.get(f.index);
+    if (!old) return f;
+    const sameText = old.textHash && old.textHash === f.textHash;
+    if (old.verdict === 'NEUTRA' && (sameText || f.verdict === 'NEUTRA')) return old;
+    if (f.verdict === 'SUSPEITA' || f.verdict === 'REJEITA') return f;
+    if ((old.verdict === 'SUSPEITA' || old.verdict === 'REJEITA') && sameText) return old;
+    if (old.verdict === 'SUSPEITA' || old.verdict === 'REJEITA') return old;
+    return f;
+  });
+}
+
 export function assertProjectExportAllowed(project = {}, options = {}) {
   // LIC-148: diagnóstico só por opção explícita desta chamada;
   // flag guardada no projeto não desliga o gate de entrega.
@@ -218,23 +247,11 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
   // avaliada); NEUTRA declarada guardada fica, porque a declaração
   // não está no texto. Sem registro, vale a reavaliação inteira.
   if (Array.isArray(project.parts) && project.parts.length) {
-    const fresh = gateParts(project.parts, {
+    records = reconcileGateRecords(project.parts, records, {
       targetLanguage: options.targetLanguage || project.targetLanguage || '',
       sourceLanguage: options.sourceLanguage || project.sourceLanguage || '',
       legitEmpty: options.legitEmpty || project.legitEmpty || [],
       neutralTerms: options.neutralTerms || project.neutralTerms || [] });
-    if (!records) records = fresh;
-    else {
-      const byIndex = new Map(records.map(r => [Number(r.index), r]));
-      records = fresh.map(f => {
-        const old = byIndex.get(f.index);
-        if (!old) return f;
-        if (old.verdict === 'NEUTRA') return old;
-        if (f.verdict === 'SUSPEITA' || f.verdict === 'REJEITA') return f;
-        if (old.verdict === 'SUSPEITA' || old.verdict === 'REJEITA') return old;
-        return f;
-      });
-    }
   }
   const suspect = options.suspectParts || project.suspectParts || [];
   const pending = options.pendingRepair || project.pendingRepair || [];
@@ -333,5 +350,9 @@ export function assertExportedPdfGate(project = {}, bytes, options = {}) {
   if (project.pdfReal?.reopened !== true ||
       !(project.pdfReal?.reopenedPages > 0))
     barra('PDF não foi reaberto e conferido (reabertura ausente)');
+  const declaredPages = Number(project.pdfReal?.pages ||
+    project.pdfReal?.renderedPages || 0);
+  if (declaredPages > 0 && project.pdfReal.reopenedPages !== declaredPages)
+    barra(`páginas reabertas (${project.pdfReal.reopenedPages}) divergem do render (${declaredPages})`);
   return { allowed: true, code: 'OK', reason: 'PDF reaberto e pós-validado' };
 }

@@ -1,6 +1,11 @@
 // evidence.js — por que aceitou / por que bloqueou (LIC-143).
 // Evidência carrega identidade da etapa sem carregar o livro:
 // hashes e contagens, nunca a chave nem o texto inteiro em log.
+const hashText = t => {
+  let h = 0x811c9dc5;
+  for (const ch of String(t || '')) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return 'fnv1a-' + h.toString(16).padStart(8, '0');
+};
 export function buildEvidence(part = {}, { qa = null, swarm = null,
   gateRecord = null } = {}) {
   const reasons = [];
@@ -21,8 +26,8 @@ export function buildEvidence(part = {}, { qa = null, swarm = null,
     model: part.translationModel || part.model || null,
     sourceLanguage: part.sourceLanguage || '',
     targetLanguage: part.targetLanguage || '',
-    sourceHash: part.sourceHash || null,
-    translationHash: part.translationHash || null,
+    sourceHash: part.sourceHash || (part.source ? hashText(part.source) : null),
+    translationHash: part.translationHash || (part.translation ? hashText(part.translation) : null),
     qa: qa ? { ok: qa.ok ?? null, issues: [...(qa.issues || [])] } : null,
     swarmVerdict: swarm?.verdict || null,
     gateVerdict: gateRecord?.verdict || null,

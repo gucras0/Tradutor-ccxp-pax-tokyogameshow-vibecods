@@ -1,3 +1,7 @@
+## 1.1.262 — 14/12/2026 — Fechar verdade: furos F2/F3 corrigidos (LIC-186; rollback v1.1.261)
+
+- Magic-gate e exportDocument direto reavaliam o texto atual; NEUTRA velha sem hash não libera texto novo; rota local SUSPEITA não completa; merge stale não apaga suspeita nova; evidência com hash local. Teste vermelho→verde fechar-verdade-186, vizinhos verdes, suíte inteira não rerodada. Campo da v1.1.262, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.
+
 ## 1.1.261 — 14/12/2026 — Swarm adversária: re-gate do texto atual (LIC-181; rollback v1.1.260)
 
 - Registro velho ACEITA não entrega texto novo: o gate reavalia as partes atuais localmente e o pior veredito manda; hidratação com cópia nunca avaliada barra. Teste com texto extraído de verdade do PDF, sem rede/fichinha, documentIgnored visível e contagem reaberta divergente barrando. Vizinhos verdes; suíte inteira não rerodada. Campo da v1.1.261, MOBI, pessoa de fora e economia NÃO PROVADOS/NÃO MEDIDOS; nunca limpar guardado/chaves.

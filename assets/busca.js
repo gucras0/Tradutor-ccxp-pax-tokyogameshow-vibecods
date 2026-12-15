@@ -1,6 +1,6 @@
 // Busca estática tipo Pagefind, local: índice invertido no navegador,
 // sem servidor e sem baixar modelo. Complementa a busca por significado.
-import {normalize} from './biblioteca.js?v=1.1.261';
+import {normalize} from './biblioteca.js?v=1.1.262';
 export function buildIndex(docs=[]){
  const index=new Map();
  docs.forEach((doc,i)=>{

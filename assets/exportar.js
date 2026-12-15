@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.261';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.261';
-import { assertProjectExportAllowed } from './gate.js?v=1.1.261';
+import { createZip } from './zip.js?v=1.1.262';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.262';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.262';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -493,7 +493,10 @@ export function exportDocument(doc, format, options = {}) {
   // LIC-102/117: veredito, verifyFix, preflight e parte não
   // avaliada barram todo formato aqui, não só o PDF. Diagnóstico
   // separado só com diagnostic:true explícito.
-  assertProjectExportAllowed({ gateRecords: options.gateRecords || doc?.gateRecords,
+  assertProjectExportAllowed({ parts: options.parts || doc?.parts || [],
+    targetLanguage: options.targetLanguage || options.language || doc?.targetLanguage || '',
+    sourceLanguage: options.sourceLanguage || doc?.sourceLanguage || '',
+    gateRecords: options.gateRecords || doc?.gateRecords,
     suspectParts: options.suspectParts || doc?.suspectParts,
     pendingRepair: options.pendingRepair || doc?.pendingRepair,
     verifyFix: options.verifyFix ?? doc?.verifyFix,

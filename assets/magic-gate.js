@@ -3,15 +3,19 @@
 // requisitos e devolve PASS/BLOCK com motivo localizado. Qualquer
 // BLOCK barra "Pronto!"; diagnóstico segue caminho separado e
 // marcado no gate de exportação que já existe (gate.js).
-import { gateParts, exportDecision, assertExportedPdfGate }
-  from './gate.js?v=1.1.261';
+import { reconcileGateRecords, exportDecision, assertExportedPdfGate }
+  from './gate.js?v=1.1.262';
 
 export function magicGate(project = {}, options = {}) {
   const parts = project.parts || [];
-  const records = options.gateRecords || project.gateRecords ||
-    gateParts(parts, { targetLanguage: project.targetLanguage,
+  // LIC-186: mesmo reconciliador do gate de entrega — registro
+  // velho sem hash não libera texto novo no magic-gate.
+  const records = reconcileGateRecords(parts,
+    options.gateRecords || project.gateRecords || null,
+    { targetLanguage: project.targetLanguage,
       sourceLanguage: project.sourceLanguage,
-      legitEmpty: options.legitEmpty || project.legitEmpty || [] });
+      legitEmpty: options.legitEmpty || project.legitEmpty || [],
+      neutralTerms: options.neutralTerms || project.neutralTerms || [] });
   const decision = exportDecision(records, {
     pendingRepair: options.pendingRepair || project.pendingRepair || [],
     suspectParts: options.suspectParts || project.suspectParts || [],
