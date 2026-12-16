@@ -12,7 +12,7 @@ for (const need of ['Adicionar o arquivo', 'id="livro"', '.cbz', '.srt', 'id="ca
   'id="estimativa"', 'id="traduzir"', '>▶ Traduzir - estou com sorte</button>',
   'id="assistente"', 'id="progresso"', 'id="baixar"',
   'id="mais-chave"', '+ chave', 'id="chaves-lista"',
-  '386', 'id="busca-lingua"', 'id="marcar-todas"', 'Todas',
+  '597', 'id="busca-lingua"', 'id="marcar-todas"', 'Todas',
   'id="livro-lista"', 'id="carga-lista"', 'id="saidas"',
   'id="salvar-chaves" type="checkbox" checked', 'Salvar chaves aqui',
   'id="apagar-chaves"', 'Apagar salvas', 'Quem abrir este navegador usa'])
@@ -117,12 +117,12 @@ assert.match(basico.validateKeys(basico.collectKeys(['AIza' + 'x'.repeat(30), '?
 const ko = basico.keyOptions(keys);
 assert.equal(ko.provider, 'gemini');
 assert.equal(ko.alternates[0].provider, 'claude');
-// 386 línguas: catálogo contado, busca acha guarani/hebraico.
+// 597 línguas: catálogo contado, busca acha guarani/hebraico.
 const multi = await import('../assets/multilingue.js');
-assert.equal(multi.WORLD_LANGUAGES.length, 386);
+assert.equal(multi.WORLD_LANGUAGES.length, 597);
 assert.ok(multi.searchLanguages('guarani').some(l => l.code === 'gn'));
 assert.ok(multi.searchLanguages('hebraico').some(l => l.code === 'he'));
-assert.ok(basico.estimateTime(40000, 386)[1] > basico.estimateTime(40000, 1)[1] * 100);
+assert.ok(basico.estimateTime(40000, 597)[1] > basico.estimateTime(40000, 1)[1] * 100);
 // Rodízio simulado: 1ª chave estoura o limite (429), 2ª traduz.
 let calls = 0; const seenKeys = [];
 const fetchRotate = async (url, init) => {
@@ -142,7 +142,7 @@ await assert.rejects(() => api.translateWithProvider({ provider: 'gemini', apiKe
   sleepImpl: async () => {},
   fetchImpl: async () => ({ ok: false, status: 401, headers: { get: () => null }, json: async () => ({}) }) }),
   /401|recusou|respondeu/);
-console.log('lista de chaves + 386 línguas + rodízio OK');
+console.log('lista de chaves + 597 línguas + rodízio OK');
 
 
 // Mais de um arquivo: fila um por um, falha isolada, sem regastar.

@@ -19,7 +19,7 @@
 
 **Traduz livro de RPG (PDF), mangá, quadrinhos e legenda no navegador. PDF entra, livro traduzido sai para imprimir.**
 
-**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1.333**
+**AGPL-3.0 · 37 línguas · Web/Android/iOS/Linux/openSUSE/Fedora/Windows/macOS · 1.1.334**
 
 # [▶ Usar agora](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/)
 
@@ -38,17 +38,17 @@
 | macOS | .app (.zip) — [macos/](macos/README.md) |
 | TempleOS | fora: não tem rede |
 
-Versão 1.1.333, substituindo a anterior no site (rollback v1.1.332 commit `ec2bbfbc96a6dc7a1e5fa9bdc282fc439611cbdc`; pacote do cliente como veio agora resolve tudo: ZIP/CBZ, RAR/CBR, 7z/CB7, TAR/CBT, um dentro do outro, documentos e capítulos um por um com aviso do que ficou fora — campo 16/12/2026; campo da correção no Moto G15 NÃO PROVADO, livro grande ainda decide os limites). Botão principal: "Traduzir - estou com sorte". Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
+Versão 1.1.334 candidata local, ainda não publicada (rollback v1.1.333 commit `ea41b57eda7ae77f3e738f7da70431bb01cb4fd6`; ticket #131: OCR de CBZ/mangá com progresso detalhado e sinal de vida, limite por página, worker recriado após trava, página pronta guardada para Retomar e falha de página sem derrubar o capítulo — campo da correção no Moto G15 NÃO PROVADO). Botão principal: "Traduzir - estou com sorte". Comunidade: testem e contem o que quebrou — o botão "Não funcionou? Clique aqui" no rodapé abre o GitHub com o ticket já pronto (sem chave, sem livro). Doem no https://www.patreon.com/RubiksCubeHumanRights — a IA custa dois pianos por mês. Apoiar não desbloqueia nada: sem tier, sem vantagem, o Tradutor é igual e inteiro para todo mundo (AGPL, sem venda). 🎵 Rubik's Cube Human Rights
 
 Estado: **novidade congelada** — só defeito provado do básico (subir → traduzir → baixar PDF bom) até passar no Android real; tickets abertos vistos antes de versão nova. Android/livro real ainda não validados. Ticket #76 segue aberto; campo frio, PDF baixado e conferido, pessoa de fora, MOBI em aparelho real e economia de token ainda não provados.
 
 ## Escolha sua versão
 
-O site publicado está na **versão 1.1.333** — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
+A candidata local está na **versão 1.1.334** (site publicado segue v1.1.333 até publicar) — se der alguma coisa, submeta o ticket em “Não funcionou? Clique aqui”. Duas opções, sem fingimento:
 
 | Opção | Onde | Para quem |
 |---|---|---|
-| **1.1.333** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
+| **1.1.334 candidata** | [Usar agora no site](https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/) · [branch main](https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main) | Quem quer traduzir hoje: é a versão que o GitHub Pages serve |
 | **1.1.253** | publicada 14/12/2026 | fundamento C1 + DocumentIR/validador/canário; campo frio/G0 pendentes |
 | **1.1.248** | publicada 14/12/2026 | G0: portão de exportação; campo frio/G0 pendentes |
 | **1.1.247** | publicada 13/12/2026 | G0: Bold fora do mapa SRI corrigido; campo frio/G0 pendentes |
@@ -59,7 +59,7 @@ O site publicado está na **versão 1.1.333** — se der alguma coisa, submeta o
 
 Nesta rodada da 1.1, em Mais opções da primeira página:
 
-- **Menu de várias línguas:** um livro em PDF, línguas marcadas num catálogo **ISO 639-3 inteiro: 7.322 línguas** (tabela oficial SIL, crédito no rodapé; 386 embutidas na abertura e o catálogo completo carrega preguiçoso ao marcar "Várias línguas") — as 37 do projeto no topo (português, guarani, inglês, …, tupi, sumério, malaio), depois ISO 639-1 inteiro e extras ISO 639-2/3 (indígenas, regionais, históricas, línguas de sinais como Libras e construídas). Busca por nome/código, campo livre para qualquer outra língua, **Todas as línguas / Nenhuma**.
+- **Menu de várias línguas:** um livro em PDF, línguas marcadas num catálogo **ISO 639-3 inteiro: 7.322 línguas** (tabela oficial SIL, crédito no rodapé; 597 embutidas na abertura, incluindo 105 línguas indígenas do Brasil (kayapó/mebêngôkre do cacique Raoni, tikuna, guajajara, kaingang, yanomami e outras; subconjunto honesto das 295 do Censo 2022, ver docs/linguas-indigenas-brasil.md) e 116 línguas da fronteira dos 10 vizinhos (oficiais, crioulos como sranan tongo, línguas de sinais e indígenas transfronteiriças como wayuu, shipibo-conibo, ayoreo e wichí; ver docs/linguas-fronteira-brasil.md) e o catálogo completo carrega preguiçoso ao marcar "Várias línguas") — as 37 do projeto no topo (português, guarani, inglês, …, tupi, sumério, malaio), depois ISO 639-1 inteiro e extras ISO 639-2/3 (indígenas, regionais, históricas, línguas de sinais como Libras e construídas). Busca por nome/código, campo livre para qualquer outra língua, **Todas as línguas / Nenhuma**.
 - **Estimativa antes de gastar a chave:** faixa de tokens por linha marcada e total ao vivo ao marcar/desmarcar; preço só com tabela datada conhecida. **Escola de agentes por língua** (checkbox em cada uma, Escola em todas / em nenhuma), fila sequencial com parar/retomar, falha numa língua não derruba as outras, e **um ZIP só** com um PDF diagramado por língua + relatório estimativa × gasto. Qualidade varia por língua e pela IA da sua chave; sem revisão de falante é experimental.
 - **IA trabalhando ao vivo:** timer decorrido, ETA por língua e total em faixa pelo progresso real em partes (sem amostra, “estimando…”), terminal local com logs reais (língua, parte/página, glossário, auditoria, correção, escola, tokens, erros, retomadas) e prévia leve da página em montagem com o trecho novo destacado. Fechar prévia/terminal não para a tradução; parar continua acessível.
 - **Expansão das línguas em ondas:** a interface continua nas 37; línguas novas de interface entram em ondas com revisão de falante como critério para sair de experimental (plano em [docs/ROADMAP.md](docs/ROADMAP.md)). Nenhuma língua de interface nova foi prometida nesta rodada.

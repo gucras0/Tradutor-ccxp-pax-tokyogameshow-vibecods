@@ -21,7 +21,7 @@ assert.equal(PROJECT_LANGUAGES.length, 37);
 assert.deepEqual(PROJECT_LANGUAGES.map(l => l.code), LANGUAGES.map(l => l.code));
 assert.deepEqual(WORLD_LANGUAGES.slice(0, 3).map(l => l.code), ['pt-BR', 'gn', 'en']);
 assert.deepEqual(WORLD_LANGUAGES.slice(34, 37).map(l => l.code), ['tup', 'sux', 'ms']);
-assert.equal(WORLD_LANGUAGES.length, 386, `catálogo selecionável contado: ${WORLD_LANGUAGES.length}`);
+assert.equal(WORLD_LANGUAGES.length, 597, `catálogo selecionável contado: ${WORLD_LANGUAGES.length}`);
 assert.ok(WORLD_LANGUAGES.length > 37 * 10, 'não apenas 37');
 assert.equal(new Set(WORLD_LANGUAGES.map(l => l.code)).size, WORLD_LANGUAGES.length, 'sem código duplicado');
 assert.match(CATALOG_SOURCE, /ISO 639/);
@@ -39,15 +39,21 @@ assert.equal(searchLanguages('lingua-que-nao-existe-zzz').length, 0);
 
 // Todas/nenhuma é seleção sobre o catálogo inteiro (lógica da tela).
 const selected = new Set(WORLD_LANGUAGES.map(l => l.code));
-assert.equal(selected.size, 386);
+assert.equal(selected.size, 597);
 selected.clear();
 assert.equal(selected.size, 0);
 
 // Campo livre: qualquer língua, inclusive indígena pouco conhecida;
 // código entre parênteses vira âncora; existente não duplica.
+// "yanomami" alcança três línguas embutidas (wca/guu/shb) na busca;
+// no campo livre o nome exato (sem acento) resolve yanomámi (wca) e
+// apelido ambíguo sozinho nunca escolhe uma calado.
+assert.ok(['wca', 'guu', 'shb'].every(c => searchLanguages('yanomami').some(l => l.code === c)));
+assert.equal(searchLanguages('yanomami')[0].code, 'wca');
 const yanomami = freeLanguage('yanomami');
-assert.equal(yanomami.free, true);
-assert.equal(yanomami.code, 'yanomami');
+assert.equal(yanomami.free, false);
+assert.equal(yanomami.code, 'wca');
+assert.equal(freeLanguage('yanomámi').code, 'wca');
 const povoX = freeLanguage('língua do povo X (xyz)');
 assert.deepEqual([povoX.code, povoX.free], ['xyz', true]);
 assert.equal(freeLanguage('guarani').code, 'gn');

@@ -10,8 +10,8 @@ const V = JSON.parse(readFileSync('package.json', 'utf8')).version; // pin vivo:
 const product = ['index.html', 'README.md', 'README.en.md', 'agpl.html', 'licenca.html',
   ...readdirSync('assets').filter(f => f.endsWith('.js')).map(f => 'assets/' + f)];
 
-test('números reais: 386 no catálogo, 37 do projeto, sem ISO 7000', () => {
-  assert.equal(WORLD_LANGUAGES.length, 386);
+test('números reais: 597 no catálogo, 37 do projeto, sem ISO 7000', () => {
+  assert.equal(WORLD_LANGUAGES.length, 597);
   assert.equal(PROJECT_LANGUAGES.length, 37);
   for (const f of product) assert.doesNotMatch(read(f), /ISO\s*7000/i, f);
 });

@@ -1,8 +1,8 @@
 # Versões desktop: Linux, openSUSE/Fedora, Windows e macOS
 
-**Versão 1.1 final** é a linha do site; os pacotes desktop publicados seguem `1.1.0` antigos, não remontados para a web v1.1.333. Branch `main` é a 1.1 final; branch `experimental` pode quebrar. Diário: [../docs/diario-de-desenvolvimento.md](../docs/diario-de-desenvolvimento.md).
+**Versão 1.1 final** é a linha do site; os pacotes desktop publicados seguem `1.1.0` antigos, não remontados para a web v1.1.334. Branch `main` é a 1.1 final; branch `experimental` pode quebrar. Diário: [../docs/diario-de-desenvolvimento.md](../docs/diario-de-desenvolvimento.md).
 
-**Version 1.1 final** is the website line; published desktop packages remain old `1.1.0` builds, not rebuilt for web v1.1.333. The `main` branch is 1.1 final; the `experimental` branch may break. Diary: [../docs/diario-de-desenvolvimento.md](../docs/diario-de-desenvolvimento.md).
+**Version 1.1 final** is the website line; published desktop packages remain old `1.1.0` builds, not rebuilt for web v1.1.334. The `main` branch is 1.1 final; the `experimental` branch may break. Diary: [../docs/diario-de-desenvolvimento.md](../docs/diario-de-desenvolvimento.md).
 
 - **Linux (.deb, Synaptic/apt):** [`../linux/`](../linux/README.md)
 - **openSUSE/Fedora (.rpm):** [`../opensuse/`](../opensuse/README.md)
@@ -13,7 +13,7 @@ Os quatro instalam o site inteiro no aparelho e abrem no navegador via servidor
 só local (`127.0.0.1:8765`): offline, sem depender do GitHub Pages, chave de
 IA só na aba. Pacotes vão em base64 em partes no repo (envio só aceita texto, com limite), cada um
 com `SHA256SUMS`. Honestidade: os pacotes publicados aqui são snapshot antigo `1.1.0`,
-não a web v1.1.333. Remontar exige primeiro corrigir os scripts
+não a web v1.1.334. Remontar exige primeiro corrigir os scripts
 para excluir backups/`node_modules` e depois provar instalação em máquina real: `python3 desktop/build-desktop.py` (Windows/macOS),
 `python3 linux/build-deb.py` (Linux .deb) e `python3 opensuse/build-rpm.py`
 (openSUSE/Fedora .rpm). Instalar em máquina real é teste da comunidade —

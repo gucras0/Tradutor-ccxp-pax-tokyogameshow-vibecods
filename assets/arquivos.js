@@ -14,9 +14,9 @@
 // (../, absoluto, unidade) nunca viram arquivo da fila: ficam nomeados
 // em `ignored`. Senha e volume partido (.part2.rar/.r00) não são
 // suportados nesta rota e o erro diz isso, sem gastar fichinha.
-import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.333';
-import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.333';
-import { createZip } from './zip.js?v=1.1.333';
+import { loadJsZip, loadArchiveWasm } from './cdn.js?v=1.1.334';
+import { IMAGE_RE, isTranslatorOutputZip } from './tipos.js?v=1.1.334';
+import { createZip } from './zip.js?v=1.1.334';
 
 export const ARCHIVE_RE = /\.(zip|cbz|rar|cbr|7z|cb7|tar|cbt|tgz|tar\.gz|tar\.bz2|tar\.xz|tar\.zst)$/i;
 export const isArchiveName = (name = '') => ARCHIVE_RE.test(String(name || ''));
@@ -110,7 +110,7 @@ async function readZipEntries(file, budget, loaders) {
       'Se tem senha ou está quebrado, extraia sem senha e mande de novo.'),
       { code: 'arquivo-invalido' });
   }
-  const entries = [], ignored = [];
+  const entries = [], ignored = [], metadata = [];
   for (const name of Object.keys(zip.files).sort(natural)) {
     const entry = zip.files[name];
     if (entry.dir) continue;
@@ -119,7 +119,28 @@ async function readZipEntries(file, budget, loaders) {
     const declared = Number(entry._data?.uncompressedSize);
     if (Number.isFinite(declared) && declared > ARCHIVE_LIMITS.maxEntryBytes)
       throw budgetError(`um arquivo de mais de 100 MB dentro: ${path}`);
+    metadata.push({ entry, path, declared,
+      stored: declared === Number(entry._data?.compressedSize) &&
+        entry._data?.compression?.magic === '\0\0' });
+  }
+  // Padrão CBZ do campo (52 páginas STORE na raiz): capítulo puro de
+  // imagens decide pelos metadados e segue o arquivo original. Extrair todas
+  // as páginas só para classificar repetia ~24 MB na adição, na rota e
+  // na abertura do OCR, esquentando o celular antes de ler um balão.
+  // Pastas que viram capítulos separados ainda extraem para dividir.
+  const folders = new Set(metadata.filter(({ path }) => IMAGE_RE.test(path))
+    .map(({ path }) => path.includes('/') ? path.split('/')[0] : ''));
+  const pureImageChapter = !ignored.length && metadata.length > 0 &&
+    metadata.some(({ path }) => IMAGE_RE.test(path)) &&
+    metadata.every(({ path, declared, stored }) => Number.isFinite(declared) && stored &&
+      (IMAGE_RE.test(path) || /(^|\/)comicinfo\.xml$/i.test(path))) &&
+    !(folders.size > 1 && !folders.has(''));
+  for (const { entry, path, declared } of metadata) {
     if (Number.isFinite(declared)) charge(budget, 1, declared);
+    if (pureImageChapter) {
+      entries.push({ path, blob: null, size: declared });
+      continue;
+    }
     let blob;
     try { blob = await entry.async('blob'); }
     catch (e) {
@@ -133,7 +154,7 @@ async function readZipEntries(file, budget, loaders) {
       throw budgetError(`um arquivo de mais de 100 MB dentro: ${path}`);
     entries.push({ path, blob });
   }
-  return { entries, ignored };
+  return { entries, ignored, pureImageChapter };
 }
 
 async function readLibarchiveEntries(file, format, budget, loaders) {

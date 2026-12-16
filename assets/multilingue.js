@@ -21,9 +21,11 @@
 // senão "desconhecido". Escola é opcional por língua e o extra dela
 // é faixa 0–teto (auditoria pode aprovar tudo e a correção local é
 // grátis; teto = corrigir toda parte nas rodadas do loop).
-import { LANGUAGES } from './idioma.js?v=1.1.333';
-import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.333';
-import { createZip } from './zip.js?v=1.1.333';
+import { LANGUAGES } from './idioma.js?v=1.1.334';
+import { BRAZIL_INDIGENOUS_LANGUAGES, indigenousBrazilSupport } from './linguas-indigenas-brasil.js?v=1.1.334';
+import { BRAZIL_BORDER_LANGUAGES, borderBrazilSupport } from './linguas-fronteira-brasil.js?v=1.1.334';
+import { estimateCallCost, estimateTokenRange, PRICE_TABLE_AS_OF } from './api.js?v=1.1.334';
+import { createZip } from './zip.js?v=1.1.334';
 
 // Nome em português das 37 (busca também por ele; a tela mostra o
 // nome nativo de idioma.js, como no seletor da interface).
@@ -426,13 +428,45 @@ const WORLD_ROWS = [
  'nov|novial|Novial',
 ];
 const projectCodes = new Set(PROJECT_LANGUAGES.map(l => l.code));
+// Línguas indígenas do Brasil embutidas (kayapó/mebêngôkre do cacique
+// Raoni e as outras): subconjunto honesto das 295 do Censo 2022, com
+// apelidos de busca e revisão de falante nomeada — ver
+// linguas-indigenas-brasil.js. Já embutidas (guarani/nheengatu) ganham
+// os metadados sem duplicar código.
+const brazilByCode = new Map(BRAZIL_INDIGENOUS_LANGUAGES.map(l => [l.code, l]));
+const enrichBrazil = l => brazilByCode.has(l.code) ? { ...l, ...brazilByCode.get(l.code), name: l.name, ptName: l.ptName } : l;
 const worldRest = WORLD_ROWS
   .map(row => { const [code, ptName, enName] = row.split('|'); return { code, name: ptName, ptName, enName }; })
   .filter(l => !projectCodes.has(l.code))
+  .map(enrichBrazil)
   .sort((a, b) => a.ptName.localeCompare(b.ptName, 'pt-BR', { sensitivity: 'base' }) || a.code.localeCompare(b.code));
-// Catálogo selecionável inteiro: 37 do projeto no topo + mundo.
-export const WORLD_LANGUAGES = [...PROJECT_LANGUAGES, ...worldRest];
-export const CATALOG_SOURCE = 'ISO 639-1 + extras ISO 639-2/3 embutidos (offline), 37 do projeto no topo';
+const embeddedCodes = new Set([...PROJECT_LANGUAGES, ...worldRest].map(l => l.code));
+const brazilRest = BRAZIL_INDIGENOUS_LANGUAGES
+  .filter(l => !embeddedCodes.has(l.code))
+  .sort((a, b) => a.ptName.localeCompare(b.ptName, 'pt-BR', { sensitivity: 'base' }) || a.code.localeCompare(b.code));
+// Línguas da fronteira do Brasil (10 vizinhos): oficiais, crioulos,
+// sinais e indígenas/regionais transfronteiriças — ver
+// linguas-fronteira-brasil.js. Já embutidas ganham metadados e
+// apelidos de país/fronteira sem duplicar código nem apagar os
+// apelidos indígenas brasileiros.
+const borderByCode = new Map(BRAZIL_BORDER_LANGUAGES.map(l => [l.code, l]));
+const enrichBorder = l => borderByCode.has(l.code)
+  ? { ...l, ...borderByCode.get(l.code), name: l.name, ptName: l.ptName,
+      aliases: [...new Set([...(l.aliases || []), ...(borderByCode.get(l.code).aliases || [])])],
+      indigenousBrazil: l.indigenousBrazil, borderBrazil: true }
+  : l;
+const borderCodes = new Set([...embeddedCodes, ...brazilRest.map(l => l.code)]);
+const borderRest = BRAZIL_BORDER_LANGUAGES
+  .filter(l => !borderCodes.has(l.code))
+  .sort((a, b) => a.ptName.localeCompare(b.ptName, 'pt-BR', { sensitivity: 'base' }) || a.code.localeCompare(b.code));
+// Catálogo selecionável inteiro: 37 do projeto no topo + mundo +
+// línguas indígenas do Brasil + línguas da fronteira embutidas
+// (597 contadas em teste).
+const restSorted = [...worldRest, ...brazilRest, ...borderRest].map(enrichBorder)
+  .sort((a, b) => a.ptName.localeCompare(b.ptName, 'pt-BR', { sensitivity: 'base' }) || a.code.localeCompare(b.code));
+export const WORLD_LANGUAGES = [...PROJECT_LANGUAGES.map(enrichBrazil).map(enrichBorder), ...restSorted]
+  .filter((l, i, all) => all.findIndex(x => x.code === l.code) === i);
+export const CATALOG_SOURCE = 'ISO 639-1 + extras ISO 639-2/3 + línguas indígenas do Brasil e da fronteira embutidas (offline), 37 do projeto no topo';
 
 export const normalizeSearch = text => String(text || '')
   .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -448,8 +482,10 @@ export function searchLanguages(query = '', list = WORLD_LANGUAGES) {
     if (code === q) return 0;
     if (code.startsWith(q)) return 1;
     if (normalizeSearch(l.ptName).startsWith(q) || normalizeSearch(l.name).startsWith(q)) return 2;
+    if ((l.aliases || []).some(a => normalizeSearch(a).startsWith(q))) return 3;
     if (normalizeSearch(l.ptName).includes(q) || normalizeSearch(l.name).includes(q) ||
-        normalizeSearch(l.enName || '').includes(q)) return 3;
+        normalizeSearch(l.enName || '').includes(q) ||
+        (l.aliases || []).some(a => normalizeSearch(a).includes(q))) return 4;
     return -1;
   };
   return list.map(l => [rank(l), l]).filter(([r]) => r >= 0)
@@ -484,8 +520,14 @@ export function freeLanguage(text = '', list = WORLD_LANGUAGES) {
   const codePart = m ? m[2] : (/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/.test(raw) ? raw : '');
   const byCode = codePart && list.find(l => normalizeSearch(l.code) === normalizeSearch(codePart));
   if (byCode) return { ...byCode, free: false };
-  const byName = list.find(l => normalizeSearch(l.ptName) === normalizeSearch(namePart) ||
+  // Apelido ambíguo (ex.: "yanomami" = wca/guu/shb) não escolhe uma
+  // calado: só resolve apelido quando ele aponta uma língua só; nome
+  // exato do catálogo continua mandando.
+  const exactName = list.filter(l => normalizeSearch(l.ptName) === normalizeSearch(namePart) ||
     normalizeSearch(l.name) === normalizeSearch(namePart));
+  const aliasName = list.filter(l => (l.aliases || [])
+    .some(a => normalizeSearch(a) === normalizeSearch(namePart)));
+  const byName = exactName[0] || (aliasName.length === 1 ? aliasName[0] : null);
   if (byName && !codePart) return { ...byName, free: false };
   const code = codePart || slugify(namePart) || (namePart ? hashLang(namePart) : '');
   if (!code) return null;
@@ -495,7 +537,7 @@ export function freeLanguage(text = '', list = WORLD_LANGUAGES) {
 // Nome que vai no prompt da IA: nome legível + código quando ajuda a
 // desambiguar (língua livre/indígena: o código é a âncora).
 export const promptLanguageName = lang =>
-  lang.free || lang.code.length > 3 || lang.code.includes('-')
+  lang.free || lang.indigenousBrazil || lang.borderBrazil || lang.code.length > 3 || lang.code.includes('-')
     ? `${lang.ptName || lang.name} (${lang.code})`
     : (lang.ptName || lang.name);
 
@@ -599,6 +641,10 @@ export function multiReport({ bookName = '', rows = [], priceAsOf = PRICE_TABLE_
   for (const r of rows) {
     lines.push(`## ${r.lang.ptName || r.lang.name} (${r.lang.code})`);
     lines.push(`- Estado: ${r.status}${r.reason ? ` — ${r.reason}` : ''}`);
+    const indigena = indigenousBrazilSupport(r.lang);
+    if (indigena) lines.push(`- ${indigena.note}`);
+    const fronteira = borderBrazilSupport(r.lang);
+    if (fronteira && !indigena) lines.push(`- ${fronteira.note}`);
     if (r.file) lines.push(`- PDF: ${r.file}`);
     if (r.estimate) lines.push(`- Estimativa antes: ${formatRange(r.estimate.tokens.total)} tokens no total (entrada ${formatRange(r.estimate.tokens.input)}, saída ${formatRange(r.estimate.tokens.output)}), ${r.estimate.calls.min}–${r.estimate.calls.max} chamadas${r.estimate.costRange ? `, custo estimado US$ ${r.estimate.costRange.min.toFixed(2)}–${r.estimate.costRange.max.toFixed(2)}` : ', preço desconhecido nesta tabela'}.`);
     if (r.actual) lines.push(`- Gasto registrado: ${r.actual.calls} chamadas registradas, ${formatRange(r.actual.tokens.total)} tokens medidos por caracteres (entrada ${formatRange(r.actual.tokens.input)}, saída ${formatRange(r.actual.tokens.output)})${r.actual.note ? ` — ${r.actual.note}` : ''}.`);

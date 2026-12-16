@@ -28,7 +28,7 @@ assert.ok(app.includes("moreOptions('Carga de treinamento e chave reserva (opcio
 assert.ok(app.includes("footerSummary.textContent='Mais'"), 'rodapé recolhido em Mais');
 assert.ok(!app.includes('iaLabsOn')&&!app.includes('renderMatch'), 'sem IA Labs jogo/partida');
 assert.ok(app.includes('Sem chave pública aqui'), 'sem chave pública, caminho dito');
-assert.ok(app.includes('386 línguas é o livro 386 vezes'), 'verdade multilíngue em uma frase');
+assert.ok(app.includes('597 línguas é o livro 597 vezes'), 'verdade multilíngue em uma frase');
 assert.ok(app.includes('previewOpen:false'), 'prévia começa desligada, abre ao traduzir');
 assert.ok(app.includes('multi.previewOpen=true'), 'prévia abre ao começar');
 assert.ok(app.includes('renderTopProgress();paintMultiTimer()'), 'progresso sem recriar a tela (prévia viva)');

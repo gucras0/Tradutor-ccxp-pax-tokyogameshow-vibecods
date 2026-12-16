@@ -2,17 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.333';
-import { createZip } from './zip.js?v=1.1.333';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.333';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.333';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.334';
+import { createZip } from './zip.js?v=1.1.334';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.334';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.334';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.333';
-import { normalizeText } from './memoria.js?v=1.1.333';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.333';
+import { relevantGlossary } from './pares.js?v=1.1.334';
+import { normalizeText } from './memoria.js?v=1.1.334';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.334';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.333';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.333';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.334';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.334';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.334';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -307,9 +308,9 @@ function preprocessCanvas(source, targetWidth = 2600, { inPlace = false } = {}) 
   } catch { /* canvas contaminado: OCR no escalado mesmo */ }
   return { canvas, scale };
 }
-async function preprocessCanvasAsync(source, targetWidth = 2600, { signal = null } = {}) {
+async function preprocessCanvasAsync(source, targetWidth = 2600, { signal = null, copy = false } = {}) {
   const scale = Math.min(2.5, Math.max(1, targetWidth / source.width));
-  const reuse = scale === 1;
+  const reuse = scale === 1 && !copy;
   const canvas = reuse ? source : document.createElement('canvas');
   if (!reuse) {
     canvas.width = Math.round(source.width * scale); canvas.height = Math.round(source.height * scale);
@@ -337,28 +338,37 @@ const scaleLines = (lines, scale) => lines.map(l => ({
 }));
 // Segunda passada num balão fraco: recorta com margem, amplia 3x, contraste
 // forte e reconhece de novo; só troca se a confiança melhorar.
-async function retryWeakBubble(worker, source, bubble) {
+export const MAX_WEAK_BUBBLE_RETRIES = 6;
+async function retryWeakBubble(session, source, bubble, signal = null) {
   const pad = 18, x = Math.max(0, bubble.bbox.x0 - pad), y = Math.max(0, bubble.bbox.y0 - pad);
   const w = Math.min(source.width - x, bubble.bbox.x1 - bubble.bbox.x0 + pad * 2);
   const h = Math.min(source.height - y, bubble.bbox.y1 - bubble.bbox.y0 + pad * 2);
   if (w < 8 || h < 8) return false;
   const crop = document.createElement('canvas'); crop.width = w; crop.height = h;
   crop.getContext('2d').drawImage(source, x, y, w, h, 0, 0, w, h);
-  const { canvas } = preprocessCanvas(crop, Math.max(900, w * 3));
+  const { canvas } = await preprocessCanvasAsync(crop, Math.max(900, w * 3), { signal });
+  crop.width = crop.height = 0;
   // Duas variantes: normal e invertida (balão escuro com letra clara).
   const inverted = document.createElement('canvas'); inverted.width = canvas.width; inverted.height = canvas.height;
   const ictx = inverted.getContext('2d'); ictx.filter = 'invert(1)'; ictx.drawImage(canvas, 0, 0);
   let best = null;
-  await worker.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
-  for (const variant of [canvas, inverted]) {
-    const { data } = await worker.recognize(variant);
-    const lines = (data.lines || []).filter(l => l.text?.trim());
-    if (!lines.length) continue;
-    const candidate = { text: lines.map(l => l.text.trim()).join(' ').replace(/\s+/g, ' ').trim(),
-      confidence: Math.min(...lines.map(l => l.confidence ?? 0)) };
-    if (!best || candidate.confidence > best.confidence) best = candidate;
+  try {
+    await session.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
+    for (const variant of [canvas, inverted]) {
+      // Ticket #131: segunda passada também tem limite; timeout
+      // encerra/recria o worker dentro da sessão, sem prender a página.
+      const data = await session.recognizeRetry(variant);
+      const lines = (data.lines || []).filter(l => l.text?.trim());
+      if (!lines.length) continue;
+      const candidate = { text: lines.map(l => l.text.trim()).join(' ').replace(/\s+/g, ' ').trim(),
+        confidence: Math.min(...lines.map(l => l.confidence ?? 0)) };
+      if (!best || candidate.confidence > best.confidence) best = candidate;
+    }
+  } finally {
+    canvas.width = canvas.height = 0;
+    inverted.width = inverted.height = 0;
+    await session.setParameters({ tessedit_pageseg_mode: '11' }).catch(() => {});
   }
-  await worker.setParameters({ tessedit_pageseg_mode: '11' }).catch(() => {});
   if (!best) return false;
   const { text, confidence } = best;
   if (text && (bubble.confidence == null || confidence > bubble.confidence)) {
@@ -394,9 +404,9 @@ export async function renderPdfPage(page, canvas, viewport, signal) {
 // documentos um por um, capítulo de imagens como CBZ, resto nomeado em
 // `ignored` — nunca só o primeiro em silêncio. Só capítulo puro de
 // imagens devolve null e a rota mangá segue com ele inteiro.
-export async function innerDocumentsFromZip(file) {
+export async function innerDocumentsFromZip(file, loaders) {
   if (!isArchiveName(file?.name || '')) return null;
-  const found = await expandArchiveFile(file);
+  const found = await expandArchiveFile(file, loaders);
   // Só capítulo de imagens (o próprio arquivo ou CBZ convertido):
   // não é documento, a rota mangá segue. Com documento dentro, ou
   // vários capítulos, devolve as unidades p/ processar uma por uma.
@@ -406,8 +416,8 @@ export async function innerDocumentsFromZip(file) {
   return { files: found.files, documents: found.files.map(f => f.name),
     ignored: found.ignored, archives: found.archives };
 }
-export async function innerDocumentFromZip(file) {
-  return (await innerDocumentsFromZip(file))?.files[0] || null;
+export async function innerDocumentFromZip(file, loaders) {
+  return (await innerDocumentsFromZip(file, loaders))?.files[0] || null;
 }
 
 // Campo 16/12/2026: aviso único do ZIP com vários documentos — quantos
@@ -424,12 +434,12 @@ export const zipDocumentsWarning = (zipName, found) =>
 // Adição: qualquer arquivo compactado expande na fila (todas as
 // unidades); capítulo puro de imagens segue inteiro; saída do Tradutor
 // e arquivo que não abre avisam nomeados e não entram fingindo.
-export async function expandZipBooks(added, say) {
+export async function expandZipBooks(added, say, loaders) {
   const files = [], warnings = [];
   for (const file of added) {
     if (!isArchiveName(file.name)) { files.push(file); continue; }
     let found = null;
-    try { found = await innerDocumentsFromZip(file); }
+    try { found = await innerDocumentsFromZip(file, loaders); }
     catch (e) {
       say(e?.message || `Não consegui abrir “${file.name}” (${e}); ele não entrou na fila e o guardado não foi apagado.`);
       continue;
@@ -1068,6 +1078,53 @@ export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
     }
   };
 }
+// Ticket #131: mangá usa a mesma proteção do OCR de PDF. Página de
+// celular fraco não amplia para 2600px; progresso emite sinal de vida;
+// timeout encerra o worker travado e recria outro para a próxima página.
+export function mangaOcrTargetWidth(ua = globalThis.navigator?.userAgent || '',
+  deviceMem = globalThis.navigator?.deviceMemory || 4) {
+  return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1600 : 2200;
+}
+export async function withProgressHeartbeat(task, { intervalMs = 5000,
+  onTick = () => {}, now = () => Date.now() } = {}) {
+  const started = now();
+  const timer = intervalMs > 0 ? setInterval(() => {
+    try { onTick(Math.max(0, now() - started)); } catch {}
+  }, intervalMs) : null;
+  timer?.unref?.();
+  try { return await task(); }
+  finally { if (timer) clearInterval(timer); }
+}
+export function createMangaOcrSession({ createWorker, signal = null,
+  timeoutMs = OCR_PAGE_TIMEOUT_MS, retryTimeoutMs = 20000,
+  parameters = { tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' } } = {}) {
+  const workers = [null];
+  const makeWorker = async () => {
+    const worker = await makeOcrWorker(createWorker, signal);
+    await worker.setParameters(parameters).catch(() => {});
+    if (signal?.aborted) {
+      try { Promise.resolve(worker?.terminate?.()).catch(() => {}); } catch {}
+      throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
+    }
+    return worker;
+  };
+  const recognizeMain = makeOcrSlotRecognizer({ workers, makeWorker, signal, timeoutMs });
+  const recognizeRetrySlot = makeOcrSlotRecognizer({ workers, makeWorker, signal,
+    timeoutMs: retryTimeoutMs });
+  return {
+    async ensure() { if (!workers[0]) workers[0] = await makeWorker(); },
+    recognize: canvas => recognizeMain(canvas, 0, 0),
+    recognizeRetry: canvas => recognizeRetrySlot(canvas, 0, 0),
+    async setParameters(params) {
+      if (!workers[0]) workers[0] = await makeWorker();
+      await workers[0].setParameters(params);
+    },
+    async terminate() {
+      const worker = workers[0]; workers[0] = null;
+      if (worker) await Promise.resolve(worker.terminate?.()).catch(() => {});
+    },
+  };
+}
 export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLanguage = '',
   onProgress, onEvent, signal, ocrCache = null, maxWidth = ocrRenderWidthForDevice(),
   requireOcrLines = false,
@@ -1149,50 +1206,157 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
 }
 
 export async function makeManga(files, options = {}) {
-  const progress = (phase, page, total) => options.onProgress?.({ phase, page, total });
-  const pages = options.pages || await loadPages(files, options.signal);
+  const progress = (phase, page, total, detail = '') =>
+    options.onProgress?.({ phase, page, total, detail });
+  const heartbeat = (phase, page, total, label, task) =>
+    withProgressHeartbeat(task, {
+      intervalMs: options.progressIntervalMs || 5000,
+      onTick: elapsedMs => progress(phase, page, total,
+        `${label}${total ? ` · página ${page} de ${total}` : ''} · ${Math.max(1, Math.round(elapsedMs / 1000))}s nesta etapa — continuo; se travar, limito o tempo e recupero`),
+    });
+  progress('detectando', 0, 0, 'abrindo o arquivo e contando as páginas');
+  const pages = options.pages || await heartbeat('detectando', 0, 0,
+    'abrindo o arquivo', () => loadPages(files, options.signal));
   if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/CBR/CB7/CBT, ZIP/RAR/7z/TAR ou PDF).');
   let direction = resolveDirection(options.direction, options.sourceLanguage);
   const probe = (!options.direction || options.direction === 'auto') && (/detectar|auto/i.test(options.sourceLanguage || '') || !options.sourceLanguage);
   const Tesseract = await loadTesseract();
+  const paths = await tesseractPathsVerified();
   if (probe) {
-    progress('detectando', 1, pages.length);
-    const probeWorker = await Tesseract.createWorker('jpn+eng', 1, await tesseractPathsVerified());
+    progress('detectando', 1, pages.length,
+      `detectando a escrita na página 1 de ${pages.length} (amostra reduzida, com limite de tempo)`);
+    const probeSession = createMangaOcrSession({
+      createWorker: () => Tesseract.createWorker('jpn+eng', 1, paths),
+      signal: options.signal, timeoutMs: 30000, retryTimeoutMs: 30000 });
+    let canvas = null, pre = null;
     try {
-      const canvas = await pageCanvas(pages[0]);
-      const { data } = await probeWorker.recognize(canvas);
-      canvas.width = canvas.height = 0;
+      canvas = await heartbeat('detectando', 1, pages.length, 'abrindo a primeira página',
+        () => withOcrTimeout(pageCanvas(pages[0]), 30000, options.signal, 'Abrir a primeira página'));
+      // Sondagem não relê a página inteira em tamanho cheio: amostra
+      // reduzida decide a escrita e a página 1 entra no OCR normal.
+      pre = await preprocessCanvasAsync(canvas, 1100, { signal: options.signal, copy: true });
+      const data = await heartbeat('detectando', 1, pages.length, 'detectando a escrita',
+        () => probeSession.recognize(pre.canvas));
       direction = scriptDirection(data.text || '') || direction;
-    } catch { /* mantém automático por língua */ } finally { await probeWorker.terminate().catch(() => {}); }
+    } catch (e) {
+      if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+      /* mantém automático por língua; OCR normal segue com recuperação */
+    } finally {
+      if (pre?.canvas) pre.canvas.width = pre.canvas.height = 0;
+      if (canvas) canvas.width = canvas.height = 0;
+      await probeSession.terminate();
+    }
   }
   const kind = direction === 'rtl' ? 'mangá' : 'quadrinhos';
-  const worker = await Tesseract.createWorker(probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng') : ocrLanguageFor(options.sourceLanguage), 1, await tesseractPathsVerified());
-  await worker.setParameters({ tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' }).catch(() => {});
+  const ocrLanguage = probe ? (direction === 'rtl' ? 'jpn+jpn_vert' : 'eng')
+    : ocrLanguageFor(options.sourceLanguage);
+  const session = createMangaOcrSession({
+    createWorker: () => Tesseract.createWorker(ocrLanguage, 1, paths),
+    signal: options.signal,
+    timeoutMs: options.ocrTimeoutMs || OCR_PAGE_TIMEOUT_MS,
+    retryTimeoutMs: options.ocrRetryTimeoutMs || 20000 });
   const report = [`# Relatório do modo ${kind}`, '',
     'Balão de fala: texto apagado e tradução dentro. Onomatopeia/texto fora de balão: arte intacta, notinha com asterisco ao lado e lista no rodapé da página. Confira onomatopeias e texto sobre arte.', ''];
   const cache = options.cache || new Map();
-  const stats = { pages: pages.length, bubbles: 0, aiCalls: 0, cached: 0, untranslated: 0 };
+  const stats = { pages: pages.length, bubbles: 0, aiCalls: 0, cached: 0,
+    untranslated: 0, ocrFailures: 0, ocrTimeouts: 0, ocrCachedPages: 0 };
+  const ocrFailures = [];
   // 1) OCR página a página, soltando o canvas de cada uma (Android):
-  // só os balões (texto + posição) ficam na memória.
+  // só os balões (texto + posição) ficam na memória. Página pronta é
+  // guardada (ocrPageCache) para Retomar não reler; página que trava
+  // estoura o limite, o worker é recriado e o capítulo segue.
   const pageBubbles = [];
+  const targetWidth = options.ocrTargetWidth || mangaOcrTargetWidth();
+  let consecutiveTimeouts = 0, ocrStopped = false;
   try {
+    progress('ocr', 1, pages.length,
+      `carregando o motor OCR · página 1 de ${pages.length}`);
+    await heartbeat('ocr', 1, pages.length, 'carregando o motor OCR',
+      () => session.ensure());
     for (const [index, page] of pages.entries()) {
       if (options.signal?.aborted) throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
-      progress('ocr', index + 1, pages.length);
-      const canvas = await pageCanvas(page);
-      const pre = preprocessCanvas(canvas);
-      const { data } = await worker.recognize(pre.canvas);
-      pre.canvas.width = pre.canvas.height = 0;
-      const lines = scaleLines((data.lines || []).map(l => ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale);
-      const bubbles = groupBubbles(lines, canvas.width, direction);
-      for (const bubble of bubbles.filter(isWeakBubble)) await retryWeakBubble(worker, canvas, bubble).catch(() => false);
-      const regions = planMangaRegions(bubbles, { pageWidth: canvas.width, pageHeight: canvas.height });
-      canvas.width = canvas.height = 0;
-      bubbles.forEach((b, i) => { b.page = index + 1; b.order = i + 1; b.region = regions[i].kind; });
-      pageBubbles.push(bubbles);
-      stats.bubbles += bubbles.length;
+      const pageNumber = index + 1;
+      if (ocrStopped) { pageBubbles.push([]); continue; }
+      if (options.ocrPageCache?.get) {
+        const cachedRaw = await withOcrTimeout(options.ocrPageCache.get(pageNumber),
+          15000, options.signal, 'Ler o OCR guardado').catch(e => {
+            if (e?.code === 'aborted') throw e; return null; });
+        let cached = null;
+        try { cached = typeof cachedRaw === 'string' ? JSON.parse(cachedRaw) : cachedRaw; }
+        catch { cached = null; }
+        if (Array.isArray(cached) && cached.every(b => b && typeof b.text === 'string' &&
+            b.bbox && [b.bbox.x0, b.bbox.y0, b.bbox.x1, b.bbox.y1].every(Number.isFinite))) {
+          const bubbles = cached.map((b, i) => ({ ...b, bbox: { ...b.bbox },
+            page: pageNumber, order: i + 1 }));
+          pageBubbles.push(bubbles);
+          stats.bubbles += bubbles.length;
+          stats.ocrCachedPages++;
+          progress('ocr', pageNumber, pages.length,
+            `página ${pageNumber} de ${pages.length} recuperada do guardado — sem reler OCR`);
+          continue;
+        }
+      }
+      let canvas = null, pre = null;
+      try {
+        progress('ocr', pageNumber, pages.length,
+          `preparando a página ${pageNumber} de ${pages.length} para OCR`);
+        canvas = await heartbeat('ocr', pageNumber, pages.length, 'abrindo a página',
+          () => withOcrTimeout(pageCanvas(page), 30000, options.signal, 'Abrir a página'));
+        pre = await heartbeat('ocr', pageNumber, pages.length, 'preparando a imagem',
+          () => preprocessCanvasAsync(canvas, targetWidth,
+            { signal: options.signal, copy: true }));
+        progress('ocr', pageNumber, pages.length,
+          `lendo os balões da página ${pageNumber} de ${pages.length} (limite ${Math.round((options.ocrTimeoutMs || OCR_PAGE_TIMEOUT_MS) / 1000)}s; trava recupera)`);
+        const data = await heartbeat('ocr', pageNumber, pages.length, 'lendo os balões',
+          () => session.recognize(pre.canvas));
+        const lines = scaleLines((data.lines || []).map(l => ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale);
+        const bubbles = groupBubbles(lines, canvas.width, direction);
+        const weak = bubbles.filter(isWeakBubble)
+          .sort((a, b) => (a.confidence ?? 0) - (b.confidence ?? 0));
+        const retries = weak.slice(0, MAX_WEAK_BUBBLE_RETRIES);
+        if (retries.length) progress('ocr', pageNumber, pages.length,
+          `segunda passada em ${retries.length} balão(ões) fraco(s) da página ${pageNumber} de ${pages.length}${weak.length > retries.length ? ` (${weak.length - retries.length} ficam para conferir, sem prender o capítulo)` : ''}`);
+        for (const [retryIndex, bubble] of retries.entries())
+          await heartbeat('ocr', pageNumber, pages.length,
+            `segunda passada ${retryIndex + 1} de ${retries.length}`,
+            () => retryWeakBubble(session, canvas, bubble, options.signal)).catch(e => {
+              if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+              return false; });
+        const regions = planMangaRegions(bubbles, { pageWidth: canvas.width, pageHeight: canvas.height });
+        bubbles.forEach((b, i) => { b.page = pageNumber; b.order = i + 1; b.region = regions[i].kind; });
+        pageBubbles.push(bubbles);
+        stats.bubbles += bubbles.length;
+        consecutiveTimeouts = 0;
+        progress('ocr', pageNumber, pages.length,
+          `página ${pageNumber} de ${pages.length} lida · ${bubbles.length} balão(ões)`);
+        if (options.ocrPageCache?.set)
+          await withOcrTimeout(options.ocrPageCache.set(pageNumber, JSON.stringify(bubbles)),
+            15000, options.signal, 'Guardar o OCR da página').catch(e => {
+              if (e?.code === 'aborted') throw e; });
+      } catch (e) {
+        if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+        stats.ocrFailures++;
+        if (e?.code === 'ocr-timeout') { stats.ocrTimeouts++; consecutiveTimeouts++; }
+        else consecutiveTimeouts = 0;
+        const reason = e?.message || String(e);
+        ocrFailures.push(`Página ${pageNumber}: ${reason}`);
+        pageBubbles.push([]);
+        progress('ocr', pageNumber, pages.length,
+          `página ${pageNumber} de ${pages.length} não leu (${reason}) — arte preservada e sigo nas próximas`);
+        if (consecutiveTimeouts >= 3) {
+          ocrStopped = true;
+          ocrFailures.push('OCR parou após 3 páginas seguidas estourando o limite; páginas restantes preservadas sem OCR para conferir/retomar.');
+          progress('ocr', pageNumber, pages.length,
+            'OCR parou após 3 travas seguidas — páginas restantes preservadas, sem prender o capítulo');
+        }
+      } finally {
+        if (pre?.canvas) pre.canvas.width = pre.canvas.height = 0;
+        if (canvas) canvas.width = canvas.height = 0;
+      }
     }
-  } finally { await worker.terminate().catch(() => {}); }
+  } finally { await session.terminate(); }
+  if (ocrFailures.length) report.push('## OCR: páginas para conferir', '',
+    ...ocrFailures.map(f => `- ${f}`), '');
   // 2) Tradução em lote entre páginas, com cache de repetidos e só o
   // glossário que aparece no lote (nome e onomatopeia mandam).
   const all = pageBubbles.flat();
@@ -1205,7 +1369,7 @@ export async function makeManga(files, options = {}) {
   }
   for (const batch of batchBubbles(unique)) {
     if (options.signal?.aborted) throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
-    progress('traduzindo', batch[0].page, pages.length);
+    progress('traduzindo', batch[0].page, pages.length, `traduzindo balões a partir da página ${batch[0].page} de ${pages.length}`);
     const terms = relevantGlossary(options.glossary || [], batch.map(b => b.text));
     const glossaryText = terms.map(t => `${t.original} = ${t.translation}`).join('; ');
     const prompt = bubbleTranslationPrompt(batch, { kind, sourceLanguage: options.sourceLanguage, targetLanguage: options.targetLanguage, glossaryText, sworn: options.sworn });
@@ -1238,7 +1402,7 @@ export async function makeManga(files, options = {}) {
   for (const [index, page] of pages.entries()) {
     let bubbles = pageBubbles[index];
     if (bubbles.length && options.onReview) {
-      progress('revisando', index + 1, pages.length);
+      progress('revisando', index + 1, pages.length, `revisando a página ${index + 1} de ${pages.length}`);
       const reviewed = await options.onReview(bubbles.map(b => ({ ...b, bbox: { ...b.bbox } })), index + 1, pages.length);
       if (Array.isArray(reviewed) && reviewed.length) {
         const byText = new Map(bubbles.map(b => [b.text, b]));
@@ -1252,7 +1416,7 @@ export async function makeManga(files, options = {}) {
         pageBubbles[index] = bubbles;
       }
     }
-    progress('desenhando', index + 1, pages.length);
+    progress('desenhando', index + 1, pages.length, `desenhando a página ${index + 1} de ${pages.length}`);
     const canvas = await pageCanvas(page);
     const ctx = canvas.getContext('2d');
     const sfx = [];
@@ -1279,7 +1443,7 @@ export async function makeManga(files, options = {}) {
     bubbles.forEach((b, i) => report.push(`${i + 1}. [${b.type}${b.marker ? ` ${b.marker}` : ''}]${b.confidence != null ? ` (OCR ${Math.round(b.confidence)}%${b.retried ? ', 2ª passada' : ''})` : ''} ${b.text} → ${b.translation}${b.untranslated ? ' (SEM TRADUÇÃO — conferir)' : ''}${b.cached ? ' (memória)' : ''}`));
     report.push('');
   }
-  progress('empacotando', pages.length, pages.length);
+  progress('empacotando', pages.length, pages.length, `empacotando ${pages.length} página(s)`);
   const cbzFiles = outPages.map(p => ({ name: p.name, data: p.data }));
   if (cbzFiles.length) {
     cbzFiles.unshift({ name: '000-capa.jpg', data: cbzFiles[0].data });

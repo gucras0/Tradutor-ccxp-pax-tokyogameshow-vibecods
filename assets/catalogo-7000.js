@@ -4,13 +4,13 @@
 // completa vem de assets/data/iso639-3-mundo.tsv, gerada offline por
 // tools/atualizar-iso639-3.mjs a partir da tabela oficial SIL
 // ISO 639-3 ou do Glottolog (CC BY 4.0) — código nenhum inventado.
-// Sem o TSV, vale o catálogo embutido de 386 (amostra honesta).
+// Sem o TSV, vale o catálogo embutido de 597 (amostra honesta).
 import {
   WORLD_LANGUAGES, searchLanguages, freeLanguage, promptLanguageName, normalizeSearch
-} from './multilingue.js?v=1.1.333';
+} from './multilingue.js?v=1.1.334';
 import {
   isRtlLanguage, needsUnicodeRun, tofuChars, toVisualOrder
-} from './layout.js?v=1.1.333';
+} from './layout.js?v=1.1.334';
 
 export const MAX_ANDROID_CATALOG_BYTES = 512 * 1024; // 512 KB bruto (preguiçoso)
 
@@ -100,14 +100,14 @@ export function auditScriptSample(sample) {
 }
 
 // Passo preguiçoso: só busca o TSV quando a pessoa marca
-// "Várias línguas" — abertura segue leve com as 386 embutidas.
+// "Várias línguas" — abertura segue leve com as 597 embutidas.
 export async function loadIsoCatalog(fetchImpl = globalThis.fetch) {
-  const res = await fetchImpl('assets/data/iso639-3-mundo.tsv?v=1.1.333');
+  const res = await fetchImpl('assets/data/iso639-3-mundo.tsv?v=1.1.334');
   if (!res?.ok) throw new Error('catálogo ISO 639-3 não carregou');
   return parseIsoTsv(await res.text());
 }
 
-// 386 embutidas primeiro (37 do projeto no topo), depois o resto do
+// 597 embutidas primeiro (37 do projeto no topo), depois o resto do
 // ISO 639-3 sem duplicar código já presente.
 export function mergeCatalogs(base = WORLD_LANGUAGES, iso = []) {
   const seen = new Set(base.map(l => l.code));
