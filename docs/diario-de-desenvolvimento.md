@@ -1,3 +1,15 @@
+## 16/12/2026 — ZIP57 livro com foto: geometria igual, auditoria acusando aviso e corpo menor (v1.1.329, LIC-302)
+
+**Problema.** Campo v1.1.327 (ZIP57, entrada foi o ZIP de teste inteiro de novo; o site achou o livro com foto dentro): PDF de 1 página entregue, gateComplete=1, verifyFixOk=1, suspectParts e pendingRepair vazios, tradução certa na Pedra Roseta. Render comparado com o original: faixa azul, título branco, foto, legenda de uma linha e duas colunas nas posições do original (inícios/bordas a ~2pt), sem rodapé inventado. Dois defeitos restantes: (1) a auditoria saiu evidenceSuspect=1, evidenceImpossible=1 (validada-com-qa-reprovado), buracos reparo/checkpoint/pronto e negativeMemory=1, só por aviso "conferir" de nome traduzido (CHAPTER ONE→CAPÍTULO UM); (2) o corpo saiu em Helvetica 14pt, caixa alta ~19px@150dpi contra ~25px do original — geometria igual, letra menor.
+
+**Decisão.** Uma régua só para QA em todo o site: aviso de nome traduzido não é falha em lugar nenhum (gate, evidência, índice, memória negativa); suspeita genérica, QA crítico e QA reprovado sem detalhe seguem barrando. Fonte do corpo segue a banda de glifo do original quando a entrelinha é apertada. Alternativas recusadas: apagar o aviso do relatório (ele continua relatado) e inflar fonte sempre (entrelinha normal não muda).
+
+**Implementação.** `QA_ISSUE_CRITICAL`/`qaIssueWarning`/`qaBlocking`/`verifyFixFailedEvidence` em `assets/evidence.js`; `assets/gate.js` importa a régua em vez de duplicar regex. `buildEvidence` só marca suspect por motivo bloqueante; `evidenceIndex`/`partState` tratam verifyFix só-com-aviso como ok/exportada. `reconstructBoxes` em `assets/layout.js`: banda ≥ 0,78×passo manda na fonte (banda×1,08, teto passo/1,05), ~16pt no caso do campo.
+
+**Testes.** Novo `tests/campo-zip57-foto-329.test.mjs` vermelho com a acusação exata do campo → verde: aviso não é suspect/impossível/memória negativa, estágios qa/reparo/checkpoint/pronto ok, estado exportada; crítico segue suspect/impossível e QA sem detalhe segue suspect; fonte ~16pt na entrelinha apertada e sem inflar na normal. Vizinhos zip47/53/54/55, continuar-208, google06-263, google07-264, diagramação-306, imports e versão verdes.
+
+**Limites.** Campo Moto G15 NÃO PROVADO: falta o teste frio da v1.1.329 provando corpo no tamanho do original e auditoria sem impossível falso. Maria em 3 linhas contra 4 do original é diferença de quebra da tradução mais curta, não defeito provado. Nenhum ticket fechado. Rollback v1.1.328 commit 83250dfe1c664602804f8c08c57ea8297a756cd1.
+
 ## 16/12/2026 — ZIP55/ZIP56 sem PDF: antônimo acusava tradução certa (v1.1.328, LIC-301)
 
 **Problema.** Campo v1.1.327 (ZIP55 e ZIP56, entrada foi o ZIP de teste inteiro de novo): ZIPs com 4 arquivos e nenhum PDF; relatório barrando PDF/EPUB/MOBI/TMX/HTML com "parte(s) suspeita(s): 1", reparo pendente 1, repairCalls=1 (ZIP55 um fetch falho; ZIP56 Retomar gastou o reparo e seguiu barrado), gateComplete=0. Mas a Pedra Roseta mostra a tradução certa: título, rio livre/estrada fechada, legenda azul, Maria abriu a porta azul, aldeia — nada invertido.

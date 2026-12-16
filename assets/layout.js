@@ -1575,14 +1575,22 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
     const ys = c.lines.map(l => l.y).sort((a, b) => a - b);
     const pitches = ys.slice(1).map((y, k) => y - ys[k])
       .filter(p => p > 4 && p < 60).sort((a, b) => a - b);
-    const pitch = pitches.length
-      ? pitches[Math.floor(pitches.length / 2)] / 1.22 : 0;
+    const pitchRaw = pitches.length
+      ? pitches[Math.floor(pitches.length / 2)] : 0;
+    const pitch = pitchRaw ? pitchRaw / 1.22 : 0;
     const band = Math.max(...c.lines.map(l => l.fontSize || 10.5));
+    // LIC-302 (campo ZIP57): entrelinha apertada do original
+    // (passo ~17,7pt, banda de glifo ~14,9pt) — passo/1,22 dava
+    // 14,5pt e a caixa alta saía ~19px contra ~25px do original.
+    // Banda alta em relação ao passo manda: fonte ~banda x1,08,
+    // teto passo/1,05. Entrelinha normal não infla.
+    const tight = pitchRaw && band >= pitchRaw * 0.78
+      ? Math.min(band * 1.08, pitchRaw / 1.05) : 0;
     return { ...boxes[i],
       color: c.lines.find(l => l.color)?.color || null,
       textColor: c.lines.find(l => l.textColor)?.textColor || null,
       singleLine: c.lines.length === 1,
-      fontSize: Math.max(6, Math.min(32, pitch || band)) };
+      fontSize: Math.max(6, Math.min(32, Math.max(pitch, tight) || band)) };
   });
   // LIC-283 (ZIP43): frase traduzida mais longa que a linha OCR
   // estourava a caixa de uma linha e o gate barrava o PDF inteiro,

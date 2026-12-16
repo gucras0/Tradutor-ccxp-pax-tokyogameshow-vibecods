@@ -42,21 +42,50 @@ export function extractUsageSummary(raw) {
   return out;
 }
 export const hasMeasuredUsage = raw => { const u = extractUsageSummary(raw); return u !== null && !u.incomplete; };
+// LIC-302 (campo ZIP57): régua única do QA crítico, compartilhada
+// com o gate. Aviso "conferir" (nome traduzido, LIC-117) não é
+// falha: não vira evidência suspeita, impossível nem memória
+// negativa. QA reprovado sem detalhe segue dúvida (suspeito).
+export const QA_ISSUE_CRITICAL = /resíduo|idêntic|sem traduzir|falta marcador|termo proibido|termo obrigatório|correção parcial|vazia ou curta|estrutura:|células da tabela|inversão\b|sentido oposto|polaridade invertida|oposto ao original|cor trocada|antônimo|negação do original|negação pode|\[sic\]|n\. do t\.|marca do documento|juramentada|latex|carimbo\/selo/i;
+export const qaIssueCritical = issue => QA_ISSUE_CRITICAL.test(String(issue || ''));
+export const qaCounts = issues => { const list = issues || [];
+  const criticos = list.filter(qaIssueCritical).length;
+  return { total: list.length, criticos, avisos: list.length - criticos }; };
+// Só o aviso de nome traduzido é não-bloqueante na evidência;
+// suspeita genérica (número sumiu etc.) segue suspeita.
+export const qaIssueWarning = issue =>
+  /^Nome próprio\/sigla do original sumiu: .*— conferir\.?$/
+    .test(String(issue || ''));
+export const qaBlocking = issues =>
+  (issues || []).filter(i => !qaIssueWarning(i)).length;
+// verifyFix reprovado só por aviso não falhou (mesma régua do
+// gate LIC-293/298); faltante/pendente/sem detalhe/crítico falha.
+export const verifyFixFailedEvidence = vf => {
+  if (!vf || vf.ok !== false) return false;
+  if ((vf.missingParts || []).length || (vf.pendingRepair || []).length)
+    return true;
+  const issues = vf.issues || [];
+  return !issues.length || issues.some(i => !qaIssueWarning(i));
+};
 export function buildEvidence(part = {}, { qa = null, swarm = null,
   gateRecord = null } = {}) {
   const reasons = [];
   if (!String(part.translation || '').trim()) reasons.push('tradução ausente');
   if (!part.targetLanguage) reasons.push('idioma de destino não registrado');
   if (!(part.translationEngine || part.engine)) reasons.push('motor não registrado');
-  for (const issue of qa?.issues || part.qaIssues || [])
-    reasons.push(`QA: ${issue}`);
+  const qaIssues = qa?.issues || part.qaIssues || [];
+  for (const issue of qaIssues) reasons.push(`QA: ${issue}`);
+  if (qa?.ok === false && !qaIssues.length)
+    reasons.push('QA: reprovado sem detalhe');
   if (swarm?.divergent)
     for (const r of swarm.roles.filter(x => x.verdict === 'suspect'))
       reasons.push(`${r.role}: ${r.findings.join('; ')}`);
   if (gateRecord && !['ACEITA', 'NEUTRA'].includes(gateRecord.verdict))
     reasons.push(`gate: ${gateRecord.verdict} — ${(gateRecord.reasons || []).join('; ')}`);
+  const blocking = reasons.filter(r => !/^QA: /.test(r) ||
+    !qaIssueWarning(r.slice(4)));
   return {
-    status: reasons.length ? 'suspect' : 'ok',
+    status: blocking.length ? 'suspect' : 'ok',
     reasons,
     engine: part.translationEngine || part.engine || null,
     model: part.translationModel || part.model || null,
@@ -66,7 +95,7 @@ export function buildEvidence(part = {}, { qa = null, swarm = null,
     // amarra texto novo; guardado só vale sem texto (fallback).
     sourceHash: part.source ? hashText(part.source) : (part.sourceHash || null),
     translationHash: part.translation ? hashText(part.translation) : (part.translationHash || null),
-    qa: qa ? { ok: qa.ok ?? null, issues: [...(qa.issues || [])] } : null,
+    qa: qa ? { ok: qa.ok ?? null, issues: [...qaIssues], ...qaCounts(qaIssues), bloqueantes: qaBlocking(qaIssues) } : null,
     swarmVerdict: swarm?.verdict || null,
     gateVerdict: gateRecord?.verdict || null,
     usage: extractUsageSummary(part.usageMetadata ?? part.usage ??
@@ -220,14 +249,19 @@ export function evidenceIndex(project = {}, { version = '' } = {}) {
       respondedor: ev.engine ? 'ok' : 'nao-provado',
       usage: partUsage ? 'ok' : 'nao-provado',
       resultado: ev.translationHash ? 'ok' : 'nao-provado',
-      qa: ev.qa ? (ev.qa.ok ? 'ok' : 'suspect') : 'nao-provado',
+      qa: ev.qa ? ((ev.qa.bloqueantes ?? qaBlocking(ev.qa.issues)) ||
+        (ev.qa.ok === false && !(ev.qa.issues || []).length)
+        ? 'suspect' : 'ok') : 'nao-provado',
       reparo: (project.pendingRepair || []).includes(i + 1)
-        ? 'suspect' : (project.verifyFix?.ok ? 'ok' : 'nao-provado'), // LIC-211: existência não é sucesso
+        ? 'suspect' : (project.verifyFix &&
+          !verifyFixFailedEvidence(project.verifyFix)
+          ? 'ok' : 'nao-provado'), // LIC-211/302: aviso não é buraco
       checkpoint: project.checkpointSaved || part.saved ? 'ok'
         : 'nao-provado',
       exportacao: project.exportedAt ? 'ok' : 'nao-provado',
       validacao: gate ? (suspect ? 'suspect' : 'ok') : 'nao-provado',
-      pronto: !suspect && project.verifyFix?.ok && gate
+      pronto: !suspect && project.verifyFix &&
+        !verifyFixFailedEvidence(project.verifyFix) && gate
         ? 'ok' : 'nao-provado',
     };
     const stages = EVIDENCE_STAGES.map(stage =>
@@ -288,7 +322,9 @@ export function partState(project = {}, part = {}, i = 0) {
   if (project.exportedAt && repair) impossible.push('exportada-com-reparo');
   if (project.exportedAt && !hasText) impossible.push('exportada-sem-traducao');
   if (saved && !hasText) impossible.push('guardada-sem-traducao');
-  if (['ACEITA', 'NEUTRA'].includes(gate) && qa && qa.ok === false)
+  if (['ACEITA', 'NEUTRA'].includes(gate) && qa &&
+      ((qa.bloqueantes ?? qaBlocking(qa.issues)) ||
+       (qa.ok === false && !(qa.issues || []).length)))
     impossible.push('validada-com-qa-reprovado');
   let state;
   if (part.error || part.status === 'erro') state = 'erro';
@@ -298,7 +334,7 @@ export function partState(project = {}, part = {}, i = 0) {
     part.status === 'processando' ? 'processando' : 'pendente';
   else if (!qa && !gate) state = part.resumed ? 'retomada' : 'traduzida';
   else if (!gate) state = 'qa';
-  else if (!project.verifyFix?.ok) state = 'validada';
+  else if (!project.verifyFix || verifyFixFailedEvidence(project.verifyFix)) state = 'validada';
   else if (project.exportedAt && !impossible.length) state = 'exportada';
   else if (saved) state = 'pronta';
   else state = 'validada';

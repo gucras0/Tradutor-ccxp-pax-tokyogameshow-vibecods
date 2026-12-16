@@ -30,7 +30,8 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-const QA_CRITICAL = /resíduo|idêntic|sem traduzir|falta marcador|termo proibido|termo obrigatório|correção parcial|vazia ou curta|estrutura:|células da tabela|inversão\b|sentido oposto|polaridade invertida|oposto ao original|cor trocada|antônimo|negação do original|negação pode/i; // LIC-262/263 ZIP28
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.329';
+const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {
   let text = String(translation || '')
@@ -125,7 +126,7 @@ export function preflightErrors(preflight) {
 // pendente. Aviso "conferir" sozinho (nome próprio, resíduo leve)
 // fica no relatório e não tranca o livro inteiro. Sem detalhe de
 // issues, ok===false barra (dúvida não entrega).
-const VERIFY_CRITICAL = /falta marcador|termo proibido|termo obrigatório|vazia ou curta|estrutura:|\[sic\]|n\. do t\.|marca do documento|juramentada|idêntico ao original|sem traduzir|latex|células da tabela|carimbo\/selo|correção parcial|inversão\b|sentido oposto|polaridade invertida|oposto ao original|cor trocada|antônimo|negação do original|negação pode/i; // LIC-262/263
+const VERIFY_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 // LIC-297 tickets #125/#126: qaProblemas=3 sem detalhe parecia erro;
 // aviso conferir e critico contam separados, sem texto do livro.
 export function qaIssueCounts(issues = []) {
