@@ -47,13 +47,15 @@ assert.ok(mangaOcrTargetWidth('Mozilla/5.0 (X11; Linux x86_64)', 8) <= 2200);
 }
 
 // Segunda passada tem orçamento da página, não 6 × 25s depois do OCR.
+// Ticket #135 apertou: orçamento 20s e tetos mais cedo (página de
+// 20-30s no campo não ganha segunda passada longa depois).
 assert.deepEqual(planWeakBubbleRetries({ weakCount: 9, elapsedMs: 5000 }),
-  { count: 6, budgetMs: 30000, skipped: 3 });
+  { count: 5, budgetMs: 20000, skipped: 4 });
 assert.deepEqual(planWeakBubbleRetries({ weakCount: 9, elapsedMs: 34000 }),
-  { count: 3, budgetMs: 30000, skipped: 6 },
+  { count: 1, budgetMs: 20000, skipped: 8 },
   'página que já levou 34s não ganha seis segundas passadas');
 assert.deepEqual(planWeakBubbleRetries({ weakCount: 9, elapsedMs: 50000 }),
-  { count: 1, budgetMs: 25000, skipped: 8 });
+  { count: 0, budgetMs: 20000, skipped: 9 });
 assert.deepEqual(planWeakBubbleRetries({ weakCount: 9, elapsedMs: 60000 }),
   { count: 0, budgetMs: 15000, skipped: 9 },
   'no limite principal, balão fraco fica para conferir e a página anda');
