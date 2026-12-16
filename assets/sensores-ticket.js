@@ -87,7 +87,7 @@ function progressoSensor(p = {}) {
   for (const k of ['paginas', 'partesProntas', 'partesTotal', 'paginasGuardadas',
     'ocrPaginas', 'ocrFalhas', 'reparoChamadas', 'pendentes', 'chamadas', 'teto',
     'partesVoo', 'reparoAtual', 'reparoTotal', 'partesSuspeitas',
-    'estimativaMin', 'estimativaMax', 'qaProblemas', 'reparoPendentes',
+    'estimativaMin', 'estimativaMax', 'qaProblemas', 'qaCriticos', 'qaAvisos', 'reparoPendentes',
     'partesGuardadas', 'paginasGuardadas', 'partesSessao', 'paginasSessao',
     'guardadoAntesPartes', 'guardadoAntesPaginas', 'apagadoPartes', 'partesMax',
     'apagadoPaginas', 'reparoPendentesGuardado', 'suspeitasGuardadas',
@@ -371,8 +371,12 @@ export function montarPainelTicket({ doc, categorias = TICKET_CATEGORIAS,
 }
 // Guardado × sessão em contagens fechadas (ticket #72): apagar
 // nesta sessão aparece como apagado, não como Retomar falhando.
+export function qaContagensTicket(issues=[]){
+  const crit=(issues||[]).filter(i=>/resíduo|idêntic|sem traduzir|falta marcador|termo proibido|termo obrigatório|correção parcial|vazia ou curta|estrutura:|células da tabela|inversão\b|sentido oposto|polaridade invertida|oposto ao original|cor trocada|antônimo|negação do original|negação pode|\[sic\]|n\. do t\.|marca do documento|juramentada|latex|carimbo\/selo/i.test(String(i))).length;
+  return {qa:(issues||[]).length,qaCriticos:crit,qaAvisos:(issues||[]).length-crit};
+}
 export function progressoTicketGuardado({guardadas={},info={},sessaoParts=0,sessaoPages=0,
-  antes={},apagado={},voo=0,suspeitas=0,suspeitasGuardadas=0,qa=0,reparo=0,reparoGuardado=0,total=0,totalPages=0}={}){
+  antes={},apagado={},voo=0,suspeitas=0,suspeitasGuardadas=0,qa=0,qaCriticos=0,qaAvisos=0,reparo=0,reparoGuardado=0,total=0,totalPages=0}={}){
   // Invariante (Perplexity, conferida no código): total =
   // guardadas + em voo + pendentes + pendentes explícitas
   // (reparo/suspeita guardados). Soma fora = aviso no ticket.
@@ -381,18 +385,22 @@ export function progressoTicketGuardado({guardadas={},info={},sessaoParts=0,sess
   // numerador já contado nesta sessão/guardado.
   const totalEfetivo = Math.max(total||0, sessaoParts||0,
     guardadas.parts||0, info.parts||0);
-  const explicitas = Math.max(0, Math.min(totalEfetivo - (guardadas.parts||0) - voo,
+  // LIC-297 #125: pronta da sessao maior que guardada nao vira
+  // pendente fantasma (2/2 prontas com partesPendentes=1).
+  const prontas = Math.min(totalEfetivo, Math.max(guardadas.parts||0,
+    info.parts||0, sessaoParts||0));
+  const explicitas = Math.max(0, Math.min(totalEfetivo - prontas - voo,
     (reparoGuardado||0) + (suspeitasGuardadas||0)));
-  const pendentes = Math.max(0, totalEfetivo - (guardadas.parts||0) - voo - explicitas);
-  const soma = (guardadas.parts||0) + voo + pendentes + explicitas;
+  const pendentes = Math.max(0, totalEfetivo - prontas - voo - explicitas);
+  const soma = prontas + voo + pendentes + explicitas;
   return {paginas:totalPages||0,paginasGuardadas:guardadas.pages||0,partesGuardadas:guardadas.parts||0,
     partesPendentes:pendentes,pendentesExplicitas:explicitas,
-    invarianteSoma:soma,invarianteOk:totalEfetivo>0&&soma===totalEfetivo&&(guardadas.parts||0)+voo<=totalEfetivo?1:0,
+    invarianteSoma:soma,invarianteOk:totalEfetivo>0&&soma===totalEfetivo&&prontas+voo<=totalEfetivo?1:0,
     partesProntas:Math.max(info.parts||0,sessaoParts||0),partesTotal:totalEfetivo,partesSessao:sessaoParts,paginasSessao:sessaoPages,
     partesMax:Math.max(info.parts||0,sessaoParts||0,guardadas.parts||0,antes.parts||0),
     guardadoAntesPartes:antes.parts||0,guardadoAntesPaginas:antes.pages||0,
     apagadoPartes:apagado.parts||0,apagadoPaginas:apagado.pages||0,partesVoo:voo,
-    partesSuspeitas:suspeitas,suspeitasGuardadas,qaProblemas:qa,
+    partesSuspeitas:suspeitas,suspeitasGuardadas,qaProblemas:qa,qaCriticos,qaAvisos,
     reparoPendentes:reparo,reparoPendentesGuardado:reparoGuardado};
 }
 export function estadoTicketGuardado({apagadoParts=0,incompleto=false,reparoGuardado=0,temGuardado=false}={}){

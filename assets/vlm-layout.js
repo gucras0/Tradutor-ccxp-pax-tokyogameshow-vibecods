@@ -1,13 +1,14 @@
-// 1.1.142: Passo 3 Congresso — Layout por Visão VLM (OPT-IN, desligado
-// por padrão, bloqueado em livro restrito/só-local/Modo Missão).
+// 1.1.142: Layout por Visão VLM. LIC-297: automatico nas paginas
+// dificeis quando ha chave de visao, com estimativa+confirmacao antes
+// de enviar/gastar; desmarcar desliga. Restrito/so-local/Missao nunca.
 // Gera regiões validadas (0..1000 -> pontos PDF) p/ alimentar block.box
 // do encaixe 1.1.138. Sem rede quando desligado/restrito; nunca salva
 // imagem no cache. Adaptado do patch Gemini conferido na 1.1.138:
 // assertEgressUrl(meta,url) real, chave Gemini em header (não na URL),
 // anthropic-dangerous-direct-browser-access igual api.js, Cloudflare
 // {accountId} substituído pelo projectId da chave.
-import { assertEgressUrl } from './qualidade.js?v=1.1.323';
-import { AI_PROVIDERS } from './providers.js?v=1.1.323';
+import { assertEgressUrl } from './qualidade.js?v=1.1.324';
+import { AI_PROVIDERS } from './providers.js?v=1.1.324';
 
 export const VLM_REGION_TYPES = Object.freeze([
   'heading', 'paragraph', 'list', 'table', 'box', 'figure'
@@ -83,6 +84,16 @@ export function planVlmLayout({ pages = [], keyEntry = null, mode = 'hard', rest
     tokens: { low: tokLow, high: tokHigh },
     estimatePt: `Visão VLM (${sup.provider} · ${sup.model}): vai enviar ${count} página(s) ${mode === 'hard' ? 'difíceis (scan/2+ colunas/tabelas/caixas)' : 'selecionadas'} em imagem reduzida (<=896px) para detectar caixas. Estimativa: ${tokLow.toLocaleString('pt-BR')}–${tokHigh.toLocaleString('pt-BR')} tokens. Nada de texto traduzido ou chave vai salvo fora. Confirmar envio?`
   };
+}
+
+export function shouldAutoVlmLayout({ project = {}, keyEntries = [],
+  restricted = false, mission = false, localOnly = false } = {}) {
+  if (restricted || mission || localOnly || project.restricted
+    || project.localOnly) return false;
+  if (!selectHardVlmPages(project, { mode: 'hard', maxPages: 30 }).length)
+    return false;
+  return (keyEntries || []).some(e => e?.provider
+    && vlmProviderSupport(e).ok);
 }
 
 const boxIou = (a, b) => {
@@ -230,14 +241,14 @@ export async function detectPageBoxesWithVlm(pageInput = {}, keyEntry = {}, opti
 
 // Fluxo da tela (basico.js só chama): estima, confirma, renderiza
 // página difícil reduzida, cache JSON. Devolve mapa ou {reason}.
-export async function collectVlmRegions({ project, book, keyEntries = [], preferredKey = null, rendererFactory, canvasFactory, cacheGet, cacheSet, idbOp, fingerprint = '', confirmFn, restricted = false, mission = false, onStage = () => {} }) {
+export async function collectVlmRegions({ project, book, keyEntries = [], preferredKey = null, rendererFactory, canvasFactory, cacheGet, cacheSet, idbOp, fingerprint = '', confirmFn, restricted = false, mission = false, auto = false, onStage = () => {} }) {
   cacheGet ??= k => idbOp('readonly', s => s.get(k)); cacheSet ??= (k, v) => idbOp('readwrite', s => s.put(v, k));
   const validKeys = keyEntries.filter(e => e.provider && vlmProviderSupport(e).ok);
   const preferred = preferredKey && validKeys.find(e => e.provider === preferredKey.provider);
   const key = preferred ? { ...preferred, model: preferredKey.model || preferred.model } : (validKeys[0] || null);
   const hard = selectHardVlmPages(project, { mode: 'hard', maxPages: 30 });
   const plan = planVlmLayout({ pages: hard, keyEntry: key, mode: 'hard', restricted: restricted || !!project.restricted, mission, localOnly: !!project.localOnly });
-  if (!plan.allowed) return { regionsByPage: null, reason: plan.reason };
+  if (!plan.allowed) return { regionsByPage: null, reason: auto ? '' : plan.reason };
   if (!confirmFn(plan.estimatePt)) return { regionsByPage: null, reason: '' };
   onStage('Detectando caixas (Visão VLM)…');
   const renderer = rendererFactory(book, { maxSide: 896 });
@@ -263,7 +274,7 @@ export async function collectVlmRegions({ project, book, keyEntries = [], prefer
 export function mountVlmCheckbox(adv, isMission, $) {
   if (!adv || $('vlm-layout')) return;
   const label = document.createElement('label'); label.className = 'check';
-  label.innerHTML = '<input type=checkbox id=vlm-layout> Visão VLM (detectar caixas/tabelas, usa sua chave)';
+  label.innerHTML = '<input type=checkbox id=vlm-layout checked> Diagramação igual automática (visão detecta caixas/tabelas nas páginas difíceis; estima e confirma antes de usar sua chave)';
   const box = label.firstChild;
   const paint = () => { const r = isMission() || $('ia-labs-restrito')?.checked || $('estacao-espacial')?.checked; box.disabled = !!r; if (r) box.checked = false; };
   adv.append(label); paint(); document.addEventListener('change', paint);

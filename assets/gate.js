@@ -126,6 +126,14 @@ export function preflightErrors(preflight) {
 // fica no relatório e não tranca o livro inteiro. Sem detalhe de
 // issues, ok===false barra (dúvida não entrega).
 const VERIFY_CRITICAL = /falta marcador|termo proibido|termo obrigatório|vazia ou curta|estrutura:|\[sic\]|n\. do t\.|marca do documento|juramentada|idêntico ao original|sem traduzir|latex|células da tabela|carimbo\/selo|correção parcial|inversão\b|sentido oposto|polaridade invertida|oposto ao original|cor trocada|antônimo|negação do original|negação pode/i; // LIC-262/263
+// LIC-297 tickets #125/#126: qaProblemas=3 sem detalhe parecia erro;
+// aviso conferir e critico contam separados, sem texto do livro.
+export function qaIssueCounts(issues = []) {
+  const list = issues || [];
+  const criticos = list.filter(i =>
+    QA_CRITICAL.test(String(i)) || VERIFY_CRITICAL.test(String(i))).length;
+  return { total: list.length, criticos, avisos: list.length - criticos };
+}
 const verifyFixFailed = verifyFix => {
   if (verifyFix == null) return false;
   if (verifyFix === false) return true;

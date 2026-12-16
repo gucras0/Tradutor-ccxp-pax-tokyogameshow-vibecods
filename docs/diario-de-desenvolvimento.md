@@ -1,3 +1,13 @@
+## 16/12/2026 — Diagramação exatamente igual automática (v1.1.324, LIC-297)
+
+**Problema.** Gustavo ordenou os dois exatamente iguais e o modelo de visão fazendo automaticamente sozinho, usando feedback de todos os tickets p/ fechar o código funcionando direito. A visão existia opt-in desligada em Avançado e, quando ligada, substituía as caixas OCR sem comparar se ficou melhor ou pior. Tickets #125/#126 ainda mostravam contradição de contagem (2/2 prontas com 1 pendente) e qaProblemas=3 sem separar aviso de crítico.
+
+**Decisão.** Visão automática por padrão só em página difícil e com chave de visão, estimativa+confirmação antes de enviar/gastar (fichinha e página da pessoa nunca saem em silêncio), teto 30 páginas, cache JSON sem imagem, restrito/só-local/Missão bloqueado. Sem visão, OCR determinístico segue sem erro. Alternativa recusada: visão mandando no layout ou envio silencioso.
+
+**Implementação.** `shouldAutoVlmLayout` + checkbox ligado + `auto:true` com fallback silencioso; `exactLayoutDocumentScore`/`chooseExactLayoutCandidate` pontuam candidato contra expectativa da página-base (visão não infla a própria cobrança), visão só vence com score menor, exata=0; relatório com scores. Sensor de ticket usa prontas=max(guardada,sessão,info) e QA crítico×aviso.
+
+**Testes/limites.** `tests/diagramacao-igual-automatica-324.test.mjs` vermelho→verde + vizinhos VLM/diagramação/ZIP49/ticket/triagem. Campo Moto G15 NÃO PROVADO até teste frio conferindo rodapé v1.1.324, título/foto/legenda/colunas iguais e ticket depois de usar; nenhum ticket fechado. Rollback v1.1.323 head 10ff22013c5dac483542434546dbbe72a37f1573.
+
 ## 16/12/2026 — ZIP49 livro com foto: colunas fundidas e título remendo (v1.1.323, LIC-295)
 
 **Problema (campo, ZIP49 v1.1.319).** Entrada foi de novo o ZIP do teste frio; o site achou a fixture com foto. PDF de 176.506 bytes, 1 página A4, foto e faixa azul de volta, sem rodapé inventado. Mas o render comparado provou dois defeitos: título "CAPÍTULO UM" em retângulo branco com letra preta miúda dentro da faixa azul, e legenda + duas colunas fundidas num bloco largo sob a foto com frases intercaladas. Pedra Roseta PARCIAL/SUSPEITA por QA (mesmo aviso "conferir" do ZIP47, já destravado na v1.1.320); gateComplete=0, evidenceSuspect=1 (qa), fetches=2.

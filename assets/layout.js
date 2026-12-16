@@ -1819,6 +1819,48 @@ export function buildPhysicalPlan(doc, options = {}, measureForPage) {
   return { plan, continuations, blankPages, sourceFirstPhysical, print, warnings };
 }
 
+// LIC-297: visao/OCR propoem geometria; este validador deterministico
+// decide. Score menor = mais igual. Expectativa vem da pagina-base,
+// nunca do candidato (visao nao infla a propria cobranca p/ passar).
+export function exactLayoutDocumentScore(doc = {}, options = {},
+  expectedPages = null) {
+  const built = buildPhysicalPlan(doc, options);
+  const divergences = [];
+  let overflowLines = 0, placedChars = 0, blankPages = 0;
+  for (const entry of built.plan) {
+    if (entry.kind !== 'original') continue;
+    const expected = expectedPages?.[entry.index] || entry.page;
+    const page = { ...entry.page,
+      originalArtCount: expected.originalArtCount,
+      originalColumns: expected.originalColumns,
+      background: expected.background, covers: expected.covers,
+      images: expected.images, figures: expected.figures };
+    const chk = diagramacaoOriginalCheck(page, entry.layout,
+      (entry.page.images || []).filter(i => i.bytes?.length).length);
+    divergences.push(...chk.divergences.map(d =>
+      `página ${entry.index + 1}: ${d}`));
+    overflowLines += entry.layout.overflowLines || 0;
+    const chars = (entry.layout.placed || []).filter(l => l.text)
+      .reduce((n, l) => n + String(l.text).length, 0);
+    placedChars += chars;
+    const wanted = (entry.page.blocks || [])
+      .some(b => String(b.text || '').trim());
+    if (wanted && !chars) blankPages++;
+  }
+  if (built.continuations)
+    divergences.push(built.continuations === 1 ? '1 página de continuação: não bate página por página' : `${built.continuations} páginas de continuação: não bate página por página`);
+  if (blankPages)
+    divergences.push(blankPages === 1 ? '1 página com texto saiu em branco' : `${blankPages} páginas com texto saíram em branco`);
+  const score = divergences.length * 1000 + overflowLines * 25
+    + built.continuations * 500 + blankPages * 500;
+  return { exact: score === 0, score, divergences, overflowLines,
+    continuations: built.continuations, blankPages, placedChars };
+}
+export function chooseExactLayoutCandidate(candidates = []) {
+  return [...candidates].sort((a, b) =>
+    (a.score?.score ?? Infinity) - (b.score?.score ?? Infinity))[0] || null;
+}
+
 // Dimensões em pixels da arte a partir dos bytes (PNG IHDR / JPEG SOF),
 // p/ o preflight calcular o DPI efetivo no tamanho colocado.
 export function imagePixelSize(image = {}) {
