@@ -35,7 +35,8 @@ assert.match(sw, /v\('assets\/boot\.js'\)/, 'boot no precache essencial');
 
 const accept = index.match(/id="livro"[^>]*accept="([^"]+)"/)[1]
   .split(',').map(s => s.trim().replace(/^\./, '')).sort();
-const supported = ['pdf', 'cbz', 'zip', 'png', 'jpg', 'jpeg', 'webp',
+const supported = ['pdf', 'cbz', 'zip', 'cbr', 'rar', 'cb7', '7z', 'cbt', 'tar',
+  'tgz', 'tar.gz', 'tar.bz2', 'tar.xz', 'tar.zst', 'png', 'jpg', 'jpeg', 'webp',
   'gif', 'bmp', 'srt', 'vtt', 'ass', 'ssa', 'txt', 'md', 'markdown'].sort();
 assert.deepEqual(accept, supported,
   'seletor oferece exatamente o que detectKind sabe traduzir');

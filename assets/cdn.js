@@ -149,6 +149,67 @@ export async function loadHebrewFonts() {
   return { regular, bold };
 }
 export const loadJsZip = () => load('jsZip', mod => mod.default, umdToEsm);
+// archive-wasm 2.1.0 (libarchive em WASM, GPL-3.0-or-later): só baixa
+// quando entra RAR/CBR, 7z/CB7 ou TAR/CBT. São 8 arquivos com import
+// relativo entre si: TODOS são baixados e conferidos por SRI antes de
+// qualquer execução, os imports relativos viram blob dos bytes já
+// conferidos e o .wasm conferido entra como wasmBinary — nenhum byte
+// do CDN executa sem hash bater (mesma régua do resto deste arquivo).
+export const ARCHIVE_WASM_FILES = [
+  ['src/path.mjs', 'sha384-aKMq8TACudfqKql22fz+P8JZSQevZovRx2+1C4AoQ/BAPCJMkcYsVoFOpdg/GNcF', []],
+  ['src/wasm/enums.mjs', 'sha384-s/pG9aVyDtxKPyX4JdMgZWxGJnUVuGxUjl08sIlrngO3DpGcC94EWF+0eMFR+VA+', []],
+  ['src/wasm/errors.mjs', 'sha384-jQQK2A4hN2tf5m69iBwrimIQCNgLjRJqR+rr8Yi+6FaGUSGhn93VvlEK2iOBOukT', []],
+  ['src/wasm/libarchive.mjs', 'sha384-zLvBW9a1+iVqhwV27rllpLpV8yUN2pzBlrkobHVoMxGBwoFqxr8BWpog9g8E90VT', []],
+  ['src/wasm/pointer.mjs', 'sha384-ifdlpNeAxzy01f9Y46M8jXbhpkCx7zNzyyv7x5yIjT5n/NEiTOodE7uxOQlEUgn5',
+    ['./errors.mjs', './libarchive.mjs']],
+  ['src/wasm/bridge.mjs', 'sha384-tioaPN8mJFeIJNFvIp+SYnYMGqD0Q49j7oRfWY/ob3WyGsiJfR7fdBdtewAaASa0',
+    ['./enums.mjs', './errors.mjs', './libarchive.mjs', './pointer.mjs']],
+  ['src/archive.mjs', 'sha384-z+OAexTRQYGli2gM4F5uOd8x5Jc1NtowtTgTygUGPz5RYyrbVP/VKTRnjLRkVwg9',
+    ['./path.mjs', './wasm/bridge.mjs', './wasm/enums.mjs', './wasm/errors.mjs', './wasm/pointer.mjs']],
+];
+export const ARCHIVE_WASM_BINARY = ['src/wasm/libarchive.wasm',
+  'sha384-1KU+uBLey/TG/Xz5vEjviLxE0Bfli3yiBAPGCCdo9I0ame2b2oVUAycQ4JaGHou6'];
+const ARCHIVE_WASM_BASE = 'https://cdn.jsdelivr.net/npm/archive-wasm@2.1.0/';
+let archiveWasmJob = null;
+export function loadArchiveWasm({ fetchFn = fetch, subtle } = {}) {
+  if (!archiveWasmJob) {
+    archiveWasmJob = (async () => {
+      const fetchOne = async ([path, integrity]) => {
+        const res = await fetchFn(ARCHIVE_WASM_BASE + path, { credentials: 'omit' });
+        if (!res.ok) throw new Error(`Biblioteca archive-wasm (${path}) não baixou do CDN (HTTP ${res.status}).`);
+        const bytes = new Uint8Array(await res.arrayBuffer());
+        if (!(await verifySri(bytes, integrity, subtle)))
+          throw new Error(`Integridade SRI não conferiu para archive-wasm (${path}): o arquivo do CDN não é o esperado e não foi executado.`);
+        return bytes;
+      };
+      const [wasmBytes, ...moduleBytes] = await Promise.all(
+        [ARCHIVE_WASM_BINARY, ...ARCHIVE_WASM_FILES].map(fetchOne));
+      const urls = new Map();
+      const resolveSpec = (fromPath, spec) => {
+        const dir = fromPath.split('/').slice(0, -1);
+        for (const part of spec.split('/')) {
+          if (part === '..') dir.pop();
+          else if (part && part !== '.') dir.push(part);
+        }
+        return dir.join('/');
+      };
+      ARCHIVE_WASM_FILES.forEach(([path, , deps], i) => {
+        let text = new TextDecoder().decode(moduleBytes[i]);
+        for (const spec of deps)
+          text = text.split(`'${spec}'`).join(`'${urls.get(resolveSpec(path, spec))}'`);
+        if (path === 'src/wasm/libarchive.mjs')
+          text = text.replace('export const wasm = await wasmFactory()',
+            'export const wasm = await wasmFactory({ wasmBinary: globalThis.__tradutorArchiveWasmBytes })');
+        urls.set(path, blobUrl(new TextEncoder().encode(text)));
+      });
+      globalThis.__tradutorArchiveWasmBytes = wasmBytes;
+      try { return await import(urls.get('src/archive.mjs')); }
+      finally { delete globalThis.__tradutorArchiveWasmBytes; }
+    })();
+    archiveWasmJob.catch(() => { archiveWasmJob = null; });
+  }
+  return archiveWasmJob;
+}
 export const loadTesseract = () => load('tesseract', mod => mod.default);
 export const tesseractPaths = () => ({
   workerPath: CDN.tesseractWorker, corePath: CDN.tesseractCore, langPath: CDN.tessdata

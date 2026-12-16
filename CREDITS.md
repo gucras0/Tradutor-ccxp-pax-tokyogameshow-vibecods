@@ -18,6 +18,11 @@ decisão, autoria do produto nem responsabilidade de campo a elas.
 - OpenBookTranslation, bilingual_book_maker e Dusk Translate:
   projetos lidos para comparação; licenças e limites em
   `docs/comparacao-tradutores-livro-20261216.md`.
+- manga-image-translator, BallonsTranslator, comic-translate, Koharu,
+  MangaTranslator, manga-ocr e mokuro: projetos de mangá lidos para
+  comparação de pipeline e licenças; nenhum código/modelo deles foi
+  copiado nesta rodada. Detalhe em
+  `docs/comparacao-tradutores-manga-20261216.md`.
 
 Quem faltar nesta lista entra com registro no diário, sem apagar
 quem já participou. Campo frio, falante de guarani e pessoa de

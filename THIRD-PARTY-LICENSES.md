@@ -16,6 +16,7 @@ opt-in e nunca exigidos** — estão marcados como tal.
 | pdf-lib 1.17.1 | gerar PDF | MIT | https://github.com/Hopding/pdf-lib |
 | @pdf-lib/fontkit 1.1.1 | embutir fonte no PDF | MIT | https://github.com/Hopding/fontkit |
 | JSZip 3.10.1 | ZIP/EPUB/CBZ | MIT **ou** GPL-3.0 (dual, à escolha) | https://github.com/Stuk/jszip |
+| archive-wasm 2.1.0 (libarchive em WebAssembly) | abrir RAR/CBR, 7z/CB7, TAR/CBT no aparelho, só quando entra um desses | GPL-3.0-or-later (libarchive dentro: BSD) | https://github.com/spacedriveapp/archive-wasm |
 | Tesseract.js 5 + tesseract.js-core 5 | OCR local | Apache-2.0 | https://github.com/naptha/tesseract.js |
 | tessdata 4.0.0 (dados de língua do OCR) | OCR local | Apache-2.0 | https://github.com/tesseract-ocr/tessdata |
 | foliate-js 1.0.1 | leitor EPUB/MOBI/CBZ opcional | MIT | https://github.com/johnfactotum/foliate-js |

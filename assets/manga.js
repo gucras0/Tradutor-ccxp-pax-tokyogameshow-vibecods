@@ -2,17 +2,17 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.332';
-import { createZip } from './zip.js?v=1.1.332';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.332';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.332';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.333';
+import { createZip } from './zip.js?v=1.1.333';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.333';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.333';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.332';
-import { normalizeText } from './memoria.js?v=1.1.332';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.332';
+import { relevantGlossary } from './pares.js?v=1.1.333';
+import { normalizeText } from './memoria.js?v=1.1.333';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.333';
 
-import { IMAGE_RE, pickZipInnerDocument, isTranslatorOutputZip } from './tipos.js?v=1.1.332';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.332';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.333';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.333';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -68,6 +68,8 @@ export function groupBubbles(lines = [], pageWidth = 1000, direction = 'rtl') {
     b.text = b.lines.map(l => l.text).join(vertical ? '' : ' ').replace(/\s+/g, ' ').trim();
     const confs = b.lines.map(l => l.confidence).filter(c => c != null);
     b.confidence = confs.length ? Math.min(...confs) : null;
+    b.orientation = vertical ? 'vertical' : 'horizontal';
+    b.lineBoxes = b.lines.map(l => ({ ...l.bbox }));
     delete b.lines;
   }
   return sortReadingOrder(bubbles, direction);
@@ -82,6 +84,57 @@ export function sortReadingOrder(bubbles = [], direction = 'rtl') {
     if (overlapY > minH * 0.4) return direction === 'ltr' ? a.bbox.x0 - b.bbox.x0 : b.bbox.x0 - a.bbox.x0;
     return a.bbox.y0 - b.bbox.y0;
   });
+}
+
+// Plano de região/máscara, ideia geral comum aos pipelines livres de
+// mangá (detectar -> OCR -> máscara -> traduzir -> redesenhar), código
+// original daqui: fala ganha caixa na cor amostrada; texto grande e
+// curto sobre a arte é só "onomatopeia provável" para a IA/pessoa
+// confirmar, nunca apagado por esta heurística sozinha.
+export function planMangaRegions(bubbles = [], { pageWidth = 1000, pageHeight = 1400 } = {}) {
+  const heights = bubbles.flatMap(b => (b.lineBoxes?.length ? b.lineBoxes : [b.bbox]))
+    .map(box => Math.max(1, box.y1 - box.y0)).sort((a, b) => a - b);
+  const medianH = heights.length ? heights[Math.floor(heights.length / 2)] : 1;
+  return bubbles.map((bubble, index) => {
+    const { bbox } = bubble;
+    const width = Math.max(1, bbox.x1 - bbox.x0), height = Math.max(1, bbox.y1 - bbox.y0);
+    const lineH = Math.max(...(bubble.lineBoxes?.length ? bubble.lineBoxes : [bbox])
+      .map(box => Math.max(1, box.y1 - box.y0)));
+    const sfx = String(bubble.text || '').replace(/\s/g, '').length <= 14 &&
+      ((width >= pageWidth * 0.28 && height >= pageHeight * 0.07) || lineH >= medianH * 2.4);
+    const pad = Math.max(4, Math.min(24, width * 0.06));
+    const mask = {
+      x0: Math.max(0, bbox.x0 - pad), y0: Math.max(0, bbox.y0 - pad),
+      x1: Math.min(pageWidth, bbox.x1 + pad), y1: Math.min(pageHeight, bbox.y1 + pad),
+    };
+    return { index, kind: sfx ? 'onomatopeia-provavel' : 'fala',
+      paint: sfx ? 'arte-intacta-nota' : 'caixa-cor-amostrada', mask };
+  });
+}
+
+// Rota OCR por língua, sem baixar modelo novo por padrão: japonês tem
+// manga-ocr especializado opcional já existente; o caminho normal no
+// celular continua Tesseract. Modelo de terceiro tem licença própria,
+// separada da licença do código que o chama.
+export function mangaOcrRoute(sourceLanguage = '') {
+  const language = ocrLanguageFor(sourceLanguage);
+  return { engine: 'tesseract', language,
+    specialized: language.startsWith('jpn') ? 'manga-ocr-opcional' : null };
+}
+
+// Contexto que os editores de mangá dão à tradução: página, ordem,
+// orientação e região provável. Só texto/geometria do OCR vai à IA da
+// pessoa; nenhuma imagem nova é enviada por esta função.
+export function bubbleTranslationPrompt(batch = [], {
+  kind = 'mangá', sourceLanguage = '', targetLanguage = '', glossaryText = '', sworn = false,
+} = {}) {
+  const items = batch.map((bubble, i) => ({
+    id: i + 1, page: bubble.page || 1, order: bubble.order || i + 1,
+    orientation: bubble.orientation || 'horizontal',
+    region: bubble.region || 'fala',
+    confidence: bubble.confidence ?? null, text: bubble.text,
+  }));
+  return `Traduza os balões deste lote de ${kind} de ${sourceLanguage || 'língua original'} para ${targetLanguage || 'português brasileiro'}, usando o contexto da página e da ordem de leitura (podem vir de páginas seguidas). Fala natural de quadrinhos.${sworn ? ' MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; número/nome conferidos; [sic] do original fica; termo do glossário obrigatório.' : ''} Glossário prioritário de nomes e onomatopeias — use exatamente estes termos, o livro oficial manda${glossaryText ? `: ${glossaryText}` : ''}. Marque cada item como "fala" (dentro de balão) ou "onomatopeia" (som desenhado na cena / texto fora de balão); region é só pista geométrica, confira pelo texto. Responda SÓ um JSON array com ${batch.length} objetos {"text":"tradução","type":"fala|onomatopeia"}, mesma ordem.\n${JSON.stringify(items)}`;
 }
 
 // Cor de fundo do balão a partir de pixels amostrados (array [r,g,b] ou
@@ -336,23 +389,83 @@ export async function renderPdfPage(page, canvas, viewport, signal) {
   if (signal?.aborted) throw aborted();
 }
 
-// LIC-221: ZIP/CBZ sem imagens mas com documento dentro (PDF/texto/
-// legenda) não é mangá: devolve o documento como File p/ a rota certa.
-// Com imagens, ou sem documento, devolve null e a rota mangá segue.
+// LIC-221 + campo 16/12/2026: arquivo compactado (ZIP/CBZ, RAR/CBR,
+// 7z/CB7, TAR/CBT, um dentro do outro) resolve TUDO que tem dentro:
+// documentos um por um, capítulo de imagens como CBZ, resto nomeado em
+// `ignored` — nunca só o primeiro em silêncio. Só capítulo puro de
+// imagens devolve null e a rota mangá segue com ele inteiro.
+export async function innerDocumentsFromZip(file) {
+  if (!isArchiveName(file?.name || '')) return null;
+  const found = await expandArchiveFile(file);
+  // Só capítulo de imagens (o próprio arquivo ou CBZ convertido):
+  // não é documento, a rota mangá segue. Com documento dentro, ou
+  // vários capítulos, devolve as unidades p/ processar uma por uma.
+  if (found.files.length === 1 && /\.(cbz|zip)$/i.test(found.files[0].name) &&
+      !found.ignored.length) return null;
+  if (!found.files.length) return null;
+  return { files: found.files, documents: found.files.map(f => f.name),
+    ignored: found.ignored, archives: found.archives };
+}
 export async function innerDocumentFromZip(file) {
-  if (!/\.(cbz|zip)$/i.test(file?.name || '')) return null;
-  const JSZip = await loadJsZip();
-  const zip = await JSZip.loadAsync(file);
-  const names = Object.keys(zip.files).filter(n => !zip.files[n].dir);
-  const inner = pickZipInnerDocument(names);
-  if (!inner && isTranslatorOutputZip(names)) {
-    // LIC-294 ZIP48: ZIP de saida reenviado — avisa sem gastar fichinha.
-    throw Object.assign(new Error('Este ZIP parece a saída do Tradutor (Pedra Roseta + auditoria), não um livro para traduzir. Envie o arquivo original (o PDF do livro), sem apagar o guardado.'), { code: 'saida-tradutor' });
+  return (await innerDocumentsFromZip(file))?.files[0] || null;
+}
+
+// Campo 16/12/2026: aviso único do ZIP com vários documentos — quantos
+// entraram, quais são e quais ficaram fora. Nada some em silêncio.
+export const zipDocumentsWarning = (zipName, found) =>
+  `Arquivo “${zipName}” tinha ${found.files.length} unidade(s) para traduzir: todas entraram na fila, uma por uma — ` +
+  found.files.map(f => f.name).join(', ') + '.' +
+  (found.archives?.length > 1
+    ? ` Abri ${found.archives.length} arquivos compactados, um dentro do outro.` : '') +
+  (found.ignored.length
+    ? ` ${found.ignored.length} arquivo(s) ficaram fora (nota/outro tipo, não traduzo): ${found.ignored.join(', ')}.`
+    : '');
+
+// Adição: qualquer arquivo compactado expande na fila (todas as
+// unidades); capítulo puro de imagens segue inteiro; saída do Tradutor
+// e arquivo que não abre avisam nomeados e não entram fingindo.
+export async function expandZipBooks(added, say) {
+  const files = [], warnings = [];
+  for (const file of added) {
+    if (!isArchiveName(file.name)) { files.push(file); continue; }
+    let found = null;
+    try { found = await innerDocumentsFromZip(file); }
+    catch (e) {
+      say(e?.message || `Não consegui abrir “${file.name}” (${e}); ele não entrou na fila e o guardado não foi apagado.`);
+      continue;
+    }
+    if (!found) { files.push(file); continue; }
+    files.push(...found.files);
+    warnings.push(zipDocumentsWarning(file.name, found));
   }
-  if (!inner) return null;
-  const blob = await zip.files[inner].async('blob');
-  const name = inner.split('/').filter(Boolean).pop() || inner;
-  return new File([blob], name, { type: blob.type || '' });
+  warnings.forEach(w => say(w));
+  return { files, warnings };
+}
+
+// Arquivo restaurado do guardado (não passa pela expansão da adição):
+// todas as unidades uma por uma; a primeira mantém o jobKey (guardado
+// antigo retoma sem regastar), os outros ganham identidade própria via
+// keyFor; falha de um não derruba os outros e sai relatório.
+export async function runZipDocuments(found, { bookName, language, jobKey, runOne, keyFor, say, onStage, lazyText, aborted }) {
+  const warning = zipDocumentsWarning(bookName, found);
+  onStage(`Arquivo com ${found.files.length} unidade(s) dentro — traduzindo todas, uma por uma…`, 5, warning);
+  say(warning);
+  const outs = [], failures = [];
+  for (let i = 0; i < found.files.length; i++) {
+    const inner = found.files[i];
+    try { outs.push(await runOne(language, inner, [inner], i === 0 ? jobKey : await keyFor(inner))); }
+    catch (e) {
+      if (e?.code === 'aborted' || e?.code === 'auto-pausa-aparelho' || aborted?.()) throw e;
+      failures.push(`${inner.name}: ${e?.message || e}`);
+      say(`Não terminou “${inner.name}”: ${e?.message || e} — sigo nas outras unidades do arquivo; o pronto fica guardado.`);
+    }
+  }
+  if (!outs.length) throw new Error('Nenhuma unidade do arquivo terminou. ' + failures.join(' · '));
+  const [first, ...rest] = outs;
+  return { ...first, extras: [...(first.extras || []),
+    ...rest.flatMap(o => [o, ...(o.extras || [])]),
+    ...(failures.length ? [lazyText('relatorio-arquivo-documentos.txt', 'text/plain;charset=utf-8',
+      () => 'Unidades do arquivo que não terminaram:\n' + failures.join('\n'))] : [])] };
 }
 
 async function loadPages(files, signal) {
@@ -360,11 +473,19 @@ async function loadPages(files, signal) {
   for (const file of files) {
     if (IMAGE_RE.test(file.name) || file.type?.startsWith('image/')) {
       pages.push({ name: file.name, blob: file });
-    } else if (/\.(cbz|zip)$/i.test(file.name)) {
-      const JSZip = await loadJsZip();
-      const zip = await JSZip.loadAsync(file);
-      const names = Object.keys(zip.files).filter(n => IMAGE_RE.test(n) && !zip.files[n].dir).sort(naturalCompare);
-      for (const name of names) pages.push({ name, blob: await zip.files[name].async('blob') });
+    } else if (isArchiveName(file.name)) {
+      // ZIP/CBZ, RAR/CBR, 7z/CB7, TAR/CBT e aninhados: expande nas
+      // unidades (capítulo vira CBZ) e lê as páginas de cada uma.
+      const found = await expandArchiveFile(file);
+      if (found.files.length === 1 && found.files[0] === file) {
+        const JSZip = await loadJsZip();
+        const zip = await JSZip.loadAsync(file);
+        const names = Object.keys(zip.files).filter(n => IMAGE_RE.test(n) && !zip.files[n].dir).sort(naturalCompare);
+        for (const name of names) pages.push({ name, blob: await zip.files[name].async('blob') });
+      } else {
+        pages.push(...await loadPages(found.files.filter(f =>
+          IMAGE_RE.test(f.name) || isArchiveName(f.name) || /\.pdf$/i.test(f.name)), signal));
+      }
     } else if (/\.pdf$/i.test(file.name)) {
       const pdfjsLib = await loadPdfJs();
       const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
@@ -1030,7 +1151,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
 export async function makeManga(files, options = {}) {
   const progress = (phase, page, total) => options.onProgress?.({ phase, page, total });
   const pages = options.pages || await loadPages(files, options.signal);
-  if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/ZIP ou PDF). Se o ZIP tinha um PDF ou texto dentro, escolha esse arquivo direto.');
+  if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/CBR/CB7/CBT, ZIP/RAR/7z/TAR ou PDF).');
   let direction = resolveDirection(options.direction, options.sourceLanguage);
   const probe = (!options.direction || options.direction === 'auto') && (/detectar|auto/i.test(options.sourceLanguage || '') || !options.sourceLanguage);
   const Tesseract = await loadTesseract();
@@ -1065,8 +1186,9 @@ export async function makeManga(files, options = {}) {
       const lines = scaleLines((data.lines || []).map(l => ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale);
       const bubbles = groupBubbles(lines, canvas.width, direction);
       for (const bubble of bubbles.filter(isWeakBubble)) await retryWeakBubble(worker, canvas, bubble).catch(() => false);
+      const regions = planMangaRegions(bubbles, { pageWidth: canvas.width, pageHeight: canvas.height });
       canvas.width = canvas.height = 0;
-      bubbles.forEach(b => { b.page = index + 1; });
+      bubbles.forEach((b, i) => { b.page = index + 1; b.order = i + 1; b.region = regions[i].kind; });
       pageBubbles.push(bubbles);
       stats.bubbles += bubbles.length;
     }
@@ -1086,7 +1208,7 @@ export async function makeManga(files, options = {}) {
     progress('traduzindo', batch[0].page, pages.length);
     const terms = relevantGlossary(options.glossary || [], batch.map(b => b.text));
     const glossaryText = terms.map(t => `${t.original} = ${t.translation}`).join('; ');
-    const prompt = `Traduza os balões deste lote de ${kind} de ${options.sourceLanguage || 'língua original'} para ${options.targetLanguage || 'português brasileiro'}, na ordem de leitura dada (podem vir de páginas seguidas). Fala natural de quadrinhos.${options.sworn ? ' MODO JURAMENTADO: fidelidade integral, nada omitir/acrescentar; número/nome conferidos; [sic] do original fica; termo do glossário obrigatório.' : ''} Glossário prioritário de nomes e onomatopeias — use exatamente estes termos, o livro oficial manda${glossaryText ? `: ${glossaryText}` : ''}. Marque cada item como "fala" (dentro de balão) ou "onomatopeia" (som desenhado na cena / texto fora de balão). Responda SÓ um JSON array com ${batch.length} objetos {"text":"tradução","type":"fala|onomatopeia"}, mesma ordem.\n${JSON.stringify(batch.map(b => b.text))}`;
+    const prompt = bubbleTranslationPrompt(batch, { kind, sourceLanguage: options.sourceLanguage, targetLanguage: options.targetLanguage, glossaryText, sworn: options.sworn });
     let items = null;
     try { stats.aiCalls++; items = parseBubbleTranslation(await translateWithProvider({ ...options, prompt, part: batch[0]?.page || 1, total: pages.length }), batch.length); } catch (e) { if (e?.code === 'aborted' || options.signal?.aborted) throw e; /* relatório avisa */ }
     batch.forEach((b, i) => {
@@ -1179,8 +1301,8 @@ export async function makeManga(files, options = {}) {
 }
 
 // ---- Bulk: fila de capítulos -------------------------------------------
-// Cada CBZ/ZIP/PDF é um capítulo; imagens soltas formam um capítulo só;
-// um ZIP com uma pasta por capítulo vira vários capítulos. A fila anda
+// Cada CBZ/CBR/CB7/CBT/ZIP/RAR/7z/TAR/PDF é um capítulo; imagens soltas
+// formam um capítulo só; arquivo com pasta/capítulo aninhado vira vários. A fila anda
 // capítulo por capítulo (memória do Android), baixa cada um quando fica
 // pronto (onChapterDone) e um capítulo que falha não derruba o resto.
 export function chapterTitle(name) {
@@ -1205,28 +1327,21 @@ export function groupPageNames(names = []) {
   }
   return [...groups.entries()].map(([folder, pages]) => ({ folder, pages }));
 }
-async function expandZipChapters(file) {
-  if (!/\.(cbz|zip)$/i.test(file.name)) return null;
-  const JSZip = await loadJsZip();
-  const zip = await JSZip.loadAsync(file);
-  const groups = groupPageNames(Object.keys(zip.files).filter(n => !zip.files[n].dir));
-  const folders = groups.filter(g => g.folder);
-  if (folders.length < 2) return null;
-  const chapters = [];
-  for (const group of folders) {
-    const pages = [];
-    for (const name of group.pages) pages.push({ name, blob: await zip.files[name].async('blob') });
-    chapters.push({ title: chapterTitle(group.folder), pages });
-  }
-  return chapters;
+async function expandArchiveChapters(file) {
+  if (!isArchiveName(file.name)) return null;
+  const found = await expandArchiveFile(file);
+  const chapters = found.files
+    .filter(f => IMAGE_RE.test(f.name) || isArchiveName(f.name) || /\.pdf$/i.test(f.name))
+    .map(f => ({ title: chapterTitle(f.name), files: [f] }));
+  return chapters.length > 1 ? chapters : null;
 }
 export async function makeMangaBulk(files, options = {}) {
   const throwIfAborted = () => { if (options.signal?.aborted) throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' }); };
   throwIfAborted(); // Parar tradução vale também no lote, entre capítulos
   let chapters = null;
-  if (files.length === 1) chapters = await expandZipChapters(files[0]).catch(() => null);
+  if (files.length === 1) chapters = await expandArchiveChapters(files[0]);
   if (!chapters) chapters = planChapters(files);
-  if (!chapters.length) throw new Error('Nenhum capítulo de mangá/quadrinhos encontrado (CBZ, ZIP, PDF ou imagens).');
+  if (!chapters.length) throw new Error('Nenhum capítulo de mangá/quadrinhos encontrado (CBZ/CBR/CB7/CBT, ZIP/RAR/7z/TAR, PDF ou imagens).');
   const cache = options.cache || new Map();
   // Fila retomável: capítulo já pronto neste aparelho é pulado só
   // com impressão de conteúdo; nome/tamanho iguais não bastam.

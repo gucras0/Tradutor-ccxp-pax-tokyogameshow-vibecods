@@ -14,7 +14,8 @@ este NOTICE é o resumo verificável por script.
 ## Dependências livres (CDN lazy)
 
 PDF.js 4.2.67 (Apache-2.0), pdf-lib 1.17.1 (MIT),
-@pdf-lib/fontkit 1.1.1 (MIT), JSZip 3.10.1 (MIT ou GPL-3.0 dual),
+@pdf-lib/fontkit 1.1.1 (MIT), JSZip 3.10.1 (MIT ou GPL-3.0 dual), archive-wasm 2.1.0
+(GPL-3.0-or-later; libarchive dentro, BSD) só p/ RAR/CBR/7z/CB7/TAR/CBT,
 Tesseract.js 5.1.1 + core 5.1.0 (Apache-2.0), tessdata 4.0.0
 (Apache-2.0), foliate-js 1.0.1 (MIT), Transformers.js 3.5.2
 (Apache-2.0), kokoro-js 1.2.1 (Apache-2.0), WebLLM 0.2.89

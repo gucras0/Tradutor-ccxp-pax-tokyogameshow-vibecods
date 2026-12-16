@@ -23,7 +23,8 @@ assert.equal(tipos.pickZipInnerDocument(['pasta/Livro.PDF']), 'pasta/Livro.PDF')
 assert.equal(tipos.pickZipInnerDocument(['b.pdf', 'a.pdf']), 'a.pdf');
 
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.match(basico, /innerDocumentFromZip/, 'basico reroteia ZIP com documento');
+assert.match(basico, /innerDocumentsFromZip/, 'basico reroteia ZIP com documentos (plural desde o campo 16/12/2026: todos, um por um)');
 const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8');
-assert.match(manga, /export async function innerDocumentFromZip/, 'manga exporta innerDocumentFromZip');
+assert.match(manga, /export async function innerDocumentsFromZip/, 'manga exporta innerDocumentsFromZip (plural)');
+assert.match(manga, /export async function innerDocumentFromZip/, 'singular segue como compatibilidade');
 console.log('campo-1273-zip-documento ok');
