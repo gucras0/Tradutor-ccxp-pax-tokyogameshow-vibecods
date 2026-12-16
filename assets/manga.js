@@ -2,16 +2,17 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.316';
-import { createZip } from './zip.js?v=1.1.316';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.316';
-import { layoutBubble, wrapLines } from './layout.js?v=1.1.316';
-import { relevantGlossary } from './pares.js?v=1.1.316';
-import { normalizeText } from './memoria.js?v=1.1.316';
-import { queueId, queuePlan } from './fila.js?v=1.1.316';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.317';
+import { createZip } from './zip.js?v=1.1.317';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.317';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.317';
+export { ocrTextFromLines };
+import { relevantGlossary } from './pares.js?v=1.1.317';
+import { normalizeText } from './memoria.js?v=1.1.317';
+import { queueId, queuePlan } from './fila.js?v=1.1.317';
 
-import { IMAGE_RE, pickZipInnerDocument } from './tipos.js?v=1.1.316';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.316';
+import { IMAGE_RE, pickZipInnerDocument } from './tipos.js?v=1.1.317';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.317';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -481,6 +482,35 @@ export const OCR_PAGE_TIMEOUT_MS = 60000;
 // Retomar, ~2,4s/página no campo). Sentinela versionada + classe;
 // falha/timeout nunca cacheia. Sentinela nunca vira texto do livro.
 export const OCR_EMPTY_CACHE = '\u0000ocr-sem-texto:v1';
+// LIC-292 (ZIP46): cache OCR guarda texto + ocrLines (geometria em
+// frações, sem imagem). Só texto perdia as caixas entre sessões e a
+// retomada montava PDF pelado. Formato novo prefixado + JSON;
+// cache antigo só-texto e a sentinela de página sem texto seguem
+// legíveis. Quem exige geometria (requireOcrLines) relê uma vez a
+// página de cache antigo e regrava neste formato.
+export const OCR_LINES_CACHE = '\u0000ocr-com-linhas:v2:';
+export function encodeOcrCacheValue(text = '', ocrLines = []) {
+  return OCR_LINES_CACHE + JSON.stringify({
+    text: String(text || ''), ocrLines: ocrLines || [] });
+}
+export function parseOcrCacheValue(cached) {
+  if (typeof cached !== 'string' || !cached) return null;
+  if (cached.startsWith(OCR_EMPTY_CACHE))
+    return { text: '', ocrLines: [],
+      classificacao: cached.slice(OCR_EMPTY_CACHE.length + 1)
+        || 'sem-texto' };
+  if (cached.startsWith(OCR_LINES_CACHE)) {
+    try {
+      const parsed = JSON.parse(cached.slice(OCR_LINES_CACHE.length));
+      if (parsed && typeof parsed.text === 'string')
+        return { text: parsed.text,
+          ocrLines: Array.isArray(parsed.ocrLines)
+            ? parsed.ocrLines : [] };
+    } catch { /* JSON quebrado não vira texto do livro */ }
+    return null;
+  }
+  return cached.trim() ? { text: cached, ocrLines: [] } : null;
+}
 // 1.1.197: densidade de pixels escuros amostrada (sem guardar
 // imagem) p/ classificar chars=0: branco provável × ilustração.
 export function densityOfPixels(data, stride = 0) {
@@ -592,7 +622,9 @@ export function ocrLineBoxes(data = {}, imageWidth = 0, imageHeight = 0) {
   if (!imageWidth || !imageHeight) return [];
   return (data.lines || []).filter(l => l?.text?.trim() && l.bbox)
     .slice(0, 300).map(l => ({
-      text: String(l.text).trim().slice(0, 200),
+      // LIC-292: texto da linha alimenta a ordem de leitura; teto
+      // folgado p/ linha larga não perder o rabo ao derivar o texto.
+      text: String(l.text).trim().slice(0, 600),
       x: l.bbox.x0 / imageWidth, y: l.bbox.y0 / imageHeight,
       width: Math.max(0, (l.bbox.x1 - l.bbox.x0) / imageWidth),
       height: Math.max(0, (l.bbox.y1 - l.bbox.y0) / imageHeight),
@@ -609,7 +641,7 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
   onProgress, signal, ocrCache = null, lanes = 1, width = 0, now = () => performance.now(),
   renderTimeoutMs = OCR_PAGE_TIMEOUT_MS, recognizeTimeoutMs = OCR_PAGE_TIMEOUT_MS,
   autoPause = true, batteryState = null, pressureObserver = undefined,
-  pressureYieldMs = 2000 } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.170 tempos por estágio
+  pressureYieldMs = 2000, requireOcrLines = false } = {}) { // 1.1.159 medição passiva DeepSeek; 1.1.170 tempos por estágio
   const total = (pageNumbers || []).length;
   const results = new Array(total);
   const t0 = now(); let done = 0, cursor = 0, timeoutsSeguidos = 0, motorMorto = false;
@@ -652,13 +684,22 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
       onProgress?.({ page, index: index + 1, done, total, phase: 'cache', lane: laneId, width,
         etaMs: done ? (now() - t0) / done * (total - done) : 0 });
       const pageT0 = now();
-      const cached = ocrCache ? await withOcrTimeout(ocrCache.get(page), 15000, signal, 'Ler o cache OCR').catch(e => { if (e?.code === 'aborted') throw e; return null; }) : null;
-      if (typeof cached === 'string' && cached.startsWith(OCR_EMPTY_CACHE)) {
+      const cachedRaw = ocrCache ? await withOcrTimeout(ocrCache.get(page), 15000, signal, 'Ler o cache OCR').catch(e => { if (e?.code === 'aborted') throw e; return null; }) : null;
+      const cached = parseOcrCacheValue(cachedRaw);
+      // LIC-292: hit com linhas devolve geometria (leitura local,
+      // sem regastar). Cache antigo só-texto serve p/ texto, mas
+      // quem exige geometria relê a página uma vez e regrava com
+      // linhas; página sem texto (sentinela) nunca re-OCR.
+      const cacheUsavel = cached && (!requireOcrLines
+        || cached.classificacao || cached.ocrLines.length);
+      if (cacheUsavel && cached.classificacao) {
         results[index] = { page, text: '', confidence: null, cached: true,
-          classificacao: cached.slice(OCR_EMPTY_CACHE.length + 1) || 'sem-texto',
+          classificacao: cached.classificacao, ocrLines: [],
           ocrMs: Math.round(now() - pageT0) };
-      } else if (typeof cached === 'string' && cached.trim()) {
-        results[index] = { page, text: cached, confidence: null, cached: true, ocrMs: Math.round(now() - pageT0) };
+      } else if (cacheUsavel && cached.text.trim()) {
+        results[index] = { page, text: cached.text, confidence: null,
+          cached: true, ocrLines: cached.ocrLines,
+          ocrMs: Math.round(now() - pageT0) };
       } else {
         let image = null, renderMs = 0, recognizeMs = 0, preprocessMs = null;
         try {
@@ -675,11 +716,16 @@ export async function ocrPagesWith(pageNumbers = [], { renderPage, recognize,
           const data = blank ? { text: '', confidence: null }
             : await withOcrTimeout(recognize(image, page, laneId), recognizeTimeoutMs, signal, 'Reconhecer a página escaneada');
           recognizeMs = Math.round(now() - recogT0);
-          results[index] = { page, text: data?.text || '', confidence: data?.confidence ?? null, density: image?.ocrDensity ?? null, classificacao: classifyOcrResult({ text: data?.text || '', density: image?.ocrDensity ?? null }), ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs, ocrLines: ocrLineBoxes(data, image?.width || width, image?.height || 0) };
+          // LIC-292: texto nasce em ordem de leitura dos blocos
+          // (coluna inteira antes da vizinha); sem caixas, texto cru.
+          const ocrLines = ocrLineBoxes(data, image?.width || width,
+            image?.height || 0);
+          const text = ocrTextFromLines(ocrLines, data?.text || '');
+          results[index] = { page, text, confidence: data?.confidence ?? null, density: image?.ocrDensity ?? null, classificacao: classifyOcrResult({ text, density: image?.ocrDensity ?? null }), ocrMs: Math.round(now() - pageT0), renderMs, preprocessMs, recognizeMs, ocrLines };
           timeoutsSeguidos = 0;
           if (ocrCache)
             await withOcrTimeout(ocrCache.set(page, results[index].text.trim()
-              ? results[index].text
+              ? encodeOcrCacheValue(results[index].text, ocrLines)
               : OCR_EMPTY_CACHE + ':' + results[index].classificacao), 15000, signal, 'Gravar o cache OCR')
               .catch(e => { if (e?.code === 'aborted') throw e; });
         } catch (error) {
@@ -789,6 +835,7 @@ export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
 }
 export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLanguage = '',
   onProgress, onEvent, signal, ocrCache = null, maxWidth = ocrRenderWidthForDevice(),
+  requireOcrLines = false,
   workerLimit = ocrWorkerLimitForDevice(undefined, undefined, pageNumbers?.length || 0) } = {}) {
   if (!pageNumbers?.length) return [];
   const pdfjsLib = await loadPdfJs();
@@ -827,7 +874,8 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
         .then(b => b ? { level: b.level, charging: b.charging } : null).catch(() => null),
       new Promise(r => setTimeout(() => r(null), 500))]);
     return await ocrPagesWith(pageNumbers, {
-      onProgress, signal, ocrCache, lanes: workers.length, width: maxWidth, batteryState,
+      onProgress, signal, ocrCache, requireOcrLines,
+      lanes: workers.length, width: maxWidth, batteryState,
       // recognize interno estoura em 60s e repõe o worker; a corrida de fora espera a reposição
       recognizeTimeoutMs: OCR_PAGE_TIMEOUT_MS + 90000,
       renderPage: async number => {

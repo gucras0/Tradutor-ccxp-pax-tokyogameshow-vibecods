@@ -1340,6 +1340,60 @@ export function comparePageVisual(page, layout, imagesPlaced = 0) {
 }
 
 
+// LIC-292 (campo ZIP46, livro com foto): o texto cru do Tesseract
+// intercala as duas colunas linha a linha ("Maria abriu a azul A
+// vila dormia porta..."). Ordem de leitura sai da geometria:
+// linhas agrupadas em blocos por sobreposição em x + proximidade
+// vertical, blocos por topo (tolerância p/ colunas que nascem na
+// mesma altura) e depois x, linhas do bloco em ordem y. Linha que
+// atravessa a folha (faixa do título) é bloco selado: não puxa a
+// coluna vizinha p/ dentro dele. Função pura, frações da página.
+export function ocrReadingOrderBlocks(lines = []) {
+  const clean = (lines || []).filter(l => l
+    && String(l.text || '').trim()
+    && [l.x, l.y, l.width, l.height].every(Number.isFinite)
+    && l.width > 0 && l.height > 0)
+    .sort((a, b) => a.y - b.y || a.x - b.x);
+  const blocks = [];
+  for (const line of clean) {
+    let best = null, bestGap = Infinity;
+    if (line.width <= 0.7) for (const block of blocks) {
+      if (block.sealed) continue;
+      const overlap = Math.min(line.x + line.width, block.right)
+        - Math.max(line.x, block.x);
+      if (overlap < Math.min(line.width, block.right - block.x) * 0.25)
+        continue;
+      const gap = line.y - block.bottom;
+      if (gap < -0.01 || gap > Math.max(0.055, line.height * 3)) continue;
+      if (gap < bestGap) { best = block; bestGap = gap; }
+    }
+    if (best) {
+      best.lines.push(line);
+      best.x = Math.min(best.x, line.x);
+      best.right = Math.max(best.right, line.x + line.width);
+      best.bottom = Math.max(best.bottom, line.y + line.height);
+    } else blocks.push({ lines: [line], x: line.x, y: line.y,
+      right: line.x + line.width, bottom: line.y + line.height,
+      sealed: line.width > 0.7 });
+  }
+  for (const block of blocks)
+    block.lines.sort((a, b) =>
+      Math.abs(a.y - b.y) > 0.005 ? a.y - b.y : a.x - b.x);
+  return blocks.sort((a, b) =>
+    Math.abs(a.y - b.y) > 0.02 ? a.y - b.y : a.x - b.x);
+}
+export function ocrReadingOrderLines(lines = []) {
+  return ocrReadingOrderBlocks(lines).flatMap(b => b.lines);
+}
+// Texto OCR na ordem de leitura; sem linhas (motor sem caixas),
+// cai p/ o texto cru — nunca inventa ordem sem geometria.
+export function ocrTextFromLines(lines = [], fallback = '') {
+  const blocks = ocrReadingOrderBlocks(lines);
+  if (!blocks.length) return fallback || '';
+  return blocks.map(b => b.lines
+    .map(l => String(l.text).trim()).join('\n')).join('\n\n');
+}
+
 // LIC-279: reconstruir, não só reprovar. Página escaneada volta como
 // fundo original; cada linha antiga (OCR local, frações da página)
 // ganha retângulo opaco por cima e a tradução encaixa no retângulo
@@ -1373,8 +1427,12 @@ export function folioForPage(page = {}, options = {}, physicalIndex = 0, planLen
   return `Página ${physicalIndex + 1} de ${planLength}`;
 }
 export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 842, blockCount = 0, obstacles = []) {
-  let rects = ocrCoverRects(ocrLines, pageWidth, pageHeight)
-    .sort((a, b) => a.y - b.y || a.x - b.x);
+  // LIC-292: caixa segue a ordem de leitura dos blocos, não y cru —
+  // y cru intercalava as colunas e a tradução (já em ordem de
+  // leitura) caía alternando de coluna. Coberturas seguem todas.
+  const ordered = ocrReadingOrderLines(ocrLines);
+  let rects = ocrCoverRects(ordered.length ? ordered : ocrLines,
+    pageWidth, pageHeight);
   if (!rects.length || !blockCount) return [];
   // LIC-281: título curto em caixa alta na arte (faixa do G0) não é
   // descartado nem fica sem cobertura: caixa própria marcada na
@@ -1451,7 +1509,15 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
     const below = withFont.filter((o, j) => j !== i && o.y >= b.y + b.height - 1
       && o.x < b.x + b.width && o.x + o.width > b.x)
       .sort((a, c) => a.y - c.y)[0];
-    const limit = below ? below.y - 2 : pageHeight - 42;
+    // foto/quadro abaixo também limita o crescimento vertical
+    let limit = below ? below.y - 2 : pageHeight - 42;
+    for (const img of obstacles || []) {
+      const ix=(img.x||0)*pageWidth, iy=(img.y||0)*pageHeight;
+      const iw=(img.width||0)*pageWidth, ih=(img.height||0)*pageHeight;
+      if (iw<=0||ih<=0||iw*ih>pageWidth*pageHeight*0.55) continue;
+      if (iy >= b.y + b.height - 1 && ix < b.x + b.width && ix + iw > b.x)
+        limit = Math.min(limit, iy - 2);
+    }
     const grown = Math.min(b.height + (b.fontSize || 10.5) * 2.6,
       Math.max(b.height, limit - b.y));
     // LIC-284 (ZIP45): caixa era só a largura da linha OCR em
@@ -1497,7 +1563,7 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
   const artExpected = Number(page.originalArtCount) || 0;
   const background = page.background?.bytes?.length ? 1 : 0;
   if (artExpected && imagesPlaced + figures + background < artExpected)
-    divergences.push(`arte perdida: ${imagesPlaced + figures + background}/${artExpected} recolocada ou marcada na posição`);
+    divergences.push(`arte perdida (fundo/arte do original sem reconstrução): ${imagesPlaced + figures + background}/${artExpected} recolocada ou marcada na posição`);
   if (background && !(page.covers || []).length)
     divergences.push('fundo original sem cobertura opaca: inglês impresso apareceria');
   const colsExpected = Number(page.originalColumns) || 0;
@@ -1510,7 +1576,7 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
   const solids = [...(page.images || []), ...(page.figures || [])]
     .filter(img => img.width > 40 && img.height > 40
       && img.width * img.height <= page.width * page.height * 0.55);
-  const collisions = (layout.placed || []).filter(l => l.text && !l.boxFitted
+  const collisions = (layout.placed || []).filter(l => l.text
     && solids.some(img => l.x < img.x + img.width
       && l.x + (l.width || layout.columnWidth || 0) > img.x
       && l.y < img.y + img.height && l.y + (l.size || 10) > img.y)).length;

@@ -2,26 +2,27 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.316';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.316';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.316';
-import { exportDocument } from './exportar.js?v=1.1.316';
-import { splitChapters } from './audiolivro.js?v=1.1.316';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.316';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.317';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.317';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.317';
+import { exportDocument } from './exportar.js?v=1.1.317';
+import { splitChapters } from './audiolivro.js?v=1.1.317';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.317';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.316';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.316';
-import { srdSearchLinks } from './srd.js?v=1.1.316';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.316';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.316';
-import { sha256Hex } from './hash.js?v=1.1.316';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.316';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.316';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.316';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.316';
-import { assertMagicGate } from './magic-gate.js?v=1.1.316';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.317';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.317';
+import { srdSearchLinks } from './srd.js?v=1.1.317';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.317';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.317';
+import { sha256Hex } from './hash.js?v=1.1.317';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.317';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.317';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.317';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.317';
+import { assertMagicGate } from './magic-gate.js?v=1.1.317';
+import { classificarEsperaIa } from './sensores-ticket.js?v=1.1.317'; // #123/#124 rótulo por causa
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.316';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.317';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -2814,6 +2815,8 @@ export function sameGcpProjectWarning(failures = []) {
   const gem = (failures || []).filter(f => (f?.provider === 'gemini' || f?.error?.provider === 'gemini')
     && [429, 503].includes(f?.status || f?.error?.status));
   if (gem.length < 2) return '';
+  if (!gem.some(f => (f?.status || f?.error?.status) === 429))
+    return 'Suas chaves Gemini falharam juntas com erro do servidor (503), sem 429 medido: não é cota/lotação provada. Espera um pouco ou cola uma chave de outra empresa.';
   return 'Suas chaves Gemini falharam juntas: elas podem estar no mesmo projeto Google Cloud — a cota do Gemini é por projeto, não por chave, então várias chaves do mesmo projeto não multiplicam a cota. Confira no Google AI Studio se cada chave está num projeto diferente, ou cola uma chave de outra empresa.';
 }
 async function responseErrorInfo(response) {
@@ -3820,10 +3823,12 @@ export async function verifyFixLoop(project, options = {}) {
             options.onKeyFailure?.({ poolIndex: entry.poolIndex, provider: entry.provider,
               endpoint: entry.endpoint, code: err?.code, status: err?.status,
               retryAfterMs: err?.retryAfterMs, quotaDaily: !!err?.quotaDaily });
+            const esperaReparo = classificarEsperaIa(err);
             options.onProgress?.({ phase: 'reparo-esperando', round,
               part: item.index + 1, total: project.parts.length,
               fixIndex, fixTotal: toFix.length, waitMs,
-              status: `IA lotada no reparo; esperando e retomando a correção ${fixIndex} de ${toFix.length} sem perder o pronto` });
+              statusCode: err?.status || 0, code: err?.code || '', causa: esperaReparo.causa,
+              status: `${esperaReparo.frase} no reparo; esperando e retomando a correção ${fixIndex} de ${toFix.length} sem perder o pronto` });
             try { await abortableSleep(waitMs, options.signal, options.sleepImpl || sleepDefault); }
             catch (e) { abortErr = e; a1.abortCause = (e?.code === 'aborted' || options.signal?.aborted) ? 'sleep_abortado' : a1AbortCause(e, options.signal); break; }
             continue;
@@ -4091,7 +4096,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.316');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.317');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4119,6 +4124,8 @@ export async function automateTranslation(project, options = {}) {
   // disparar 4/16 chamadas de uma vez numa chave gratuita.
   let adaptiveLimit = Math.max(1, Math.min(concurrency, plan.aimdStart || 2));
   let activeParts = 0, rateLimitUntil = 0, lastLotadaStatus = 0, virtualOffset = 0;
+  let lastEspera = {}; // #123/#124 última causa medida da espera
+  const noteEspera = f => { if (f?.status || f?.code) { lastEspera = { statusCode: f.status || 0, code: f.code || '', message: f.message || '' }; if (f.status) lastLotadaStatus = f.status; } };
   const geminiFailKeys = new Set(); let sameProjectWarned = false;
   const nowMs = () => Date.now() + virtualOffset; // sleep injetado avança relógio virtual, espera real não encurta
   // Cooldown também sem keyPool (auditoria cascata 16/12/2026):
@@ -4140,7 +4147,8 @@ export async function automateTranslation(project, options = {}) {
   const entryAlive = e => !entryDead.has(e?._entryId || entryIdOf(e))
     && (entryCooldownUntil.get(e?._entryId || entryIdOf(e)) || 0) <= nowMs();
   const markEntryFailure = (entryId, f) => {
-    if (!entryId || !f) return;
+    if (!f) return; noteEspera(f);
+    if (!entryId) return;
     if (f.code === 'auth' || f.status === 401 || f.status === 403 || f.quotaDaily)
       entryDead.set(entryId, f.quotaDaily ? 'quotaDaily' : 'auth');
     else if (f.code === 'rate-limit' || f.code === 'server' || f.status === 429 || f.status >= 500)
@@ -4148,8 +4156,10 @@ export async function automateTranslation(project, options = {}) {
         nowMs() + Math.max(30000, f.retryAfterMs || 0)));
   };
   const gateWaiters = []; // #18 pausa global pós-429
-  const emitWaitLimit = (waitMs, attempt, status, statusCode = lastLotadaStatus) =>
-    options.onProgress?.({ phase: 'esperando-limite', waitMs, attempt, statusCode, status });
+  const emitWaitLimit = (waitMs, attempt, status, statusCode = lastEspera.statusCode || lastLotadaStatus, extra = {}) =>
+    options.onProgress?.({ phase: 'esperando-limite', waitMs, attempt, statusCode,
+      code: extra.code ?? lastEspera.code ?? '', causa: extra.causa || classificarEsperaIa({ statusCode, code: extra.code ?? lastEspera.code, failures: extra.failures }).causa,
+      ...(extra.failures ? { failures: extra.failures } : {}), status });
   const waitVisible = async (until, attempt, makeStatus) => {
     const start = nowMs(); let slept = 0;
     while (!fatalFailure) {
@@ -4184,7 +4194,7 @@ export async function automateTranslation(project, options = {}) {
         allCooling ? Math.min(...live.map(st => st.cooldownUntil)) : 0);
       if (until <= now) break;
       await waitVisible(until, 0, left =>
-        `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
+        `todas as chaves em espera — última falha: ${classificarEsperaIa(lastEspera).frase}; retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
     }
     while (activeParts >= effectiveLimit()) {
       if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
@@ -4247,7 +4257,7 @@ export async function automateTranslation(project, options = {}) {
               : providerError('Todas as chaves falharam (chave recusada ou empresa fora do navegador). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.', { code: 'auth', status: 401 }); }
           const future = live.filter(st => st.cooldownUntil > nowMs()).map(st => st.cooldownUntil);
           await waitVisible(future.length ? Math.min(...future) : nowMs() + 250, 0, left =>
-            `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
+            `todas as chaves em espera — última falha: ${classificarEsperaIa(lastEspera).frase}; retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
           lease = checkoutKey(critical0, scheduler.weights.get(index) || 0);
         }
         options.onProgress?.({ part: index + 1, total: parts.length, status: 'traduzindo',
@@ -4302,22 +4312,26 @@ export async function automateTranslation(project, options = {}) {
                   { code: quota ? 'rate-limit' : 'auth', status: quota ? 429 : 401, quotaDaily: quota });
               }
               await waitVisible(Math.min(...cooling), 0, left =>
-                `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
+                `todas as chaves em espera — última falha: ${classificarEsperaIa(lastEspera).frase}; retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
             }
           }
           const callBase = { ...options,
               onApiEvent: e => { noteResponder(e);
                 recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }); },
               maxRetries: 0, // 1.1.170: 429/503 gira pra reserva/outra empresa ou espera a onda; retry 2-3s na mesma chave lotada só queimava tentativa
-              onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
+              onRetry: r => { noteEspera({ status: r.status || 0, code: r.code || '' });
+                const esp = classificarEsperaIa({ statusCode: r.status || 0, code: r.code || '' });
+                options.onProgress?.({ phase: 'esperando-limite', waitMs: r.waitMs, attempt: r.attempt,
+                  statusCode: r.status || 0, code: r.code || '', causa: esp.causa,
+                  status: `${esp.frase}; tentando de novo em ${Math.max(1, Math.ceil((r.waitMs || 0) / 1000))}s — o pronto está guardado` }); },
               reserveAlive: a => { if (a?._entryId) return entryAlive(a);
                 const st = keyStats[a?.poolIndex]; return !st || (!st.disabled && st.cooldownUntil <= Date.now()); },
-              onKeyFailure: f => { markEntryFailure(f._entryId, f);
+              onKeyFailure: f => { noteEspera(f); markEntryFailure(f._entryId, f);
                 const i = f.poolIndex ?? (f._entryId ? -1 : lease?.idx ?? -1); // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if ((f.provider || keyPool[i]?.provider) === 'gemini' && [429, 503].includes(f.status)) {
                   geminiFailKeys.add(i);
                   if (geminiFailKeys.size >= 2 && !sameProjectWarned) { sameProjectWarned = true;
-                    options.onProgress?.({ phase: 'esperando-limite', waitMs: 0, attempt: 0, statusCode: f.status,
+                    options.onProgress?.({ phase: 'esperando-limite', waitMs: 0, attempt: 0, statusCode: f.status, code: f.code || '', causa: classificarEsperaIa(f).causa,
                       status: sameGcpProjectWarning([...geminiFailKeys].map(() => ({ provider: 'gemini', status: f.status }))) }); } }
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
                   if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; }); // #20/#21 CORS: provedor fora nesta sessão, Retomar retesta
@@ -4438,7 +4452,7 @@ export async function automateTranslation(project, options = {}) {
         if (gateHeld) { gateHeld = false;
           if (error?.code === 'rate-limit' || error?.status === 429) adaptiveLimit = aimdOnRateLimit(adaptiveLimit);
           gateRelease(false); }
-        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; if (lotada && error?.status) lastLotadaStatus = error.status; if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } if (error?.quotaDaily) { st.disabled = true; st.disabledReason = 'quotaDaily'; } st.cooldownUntil = Date.now() + Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0);
+        const failIdx = error?.failedPoolIndex ?? lease?.idx ?? -1; if (failIdx >= 0 && keyStats[failIdx]) { const st = keyStats[failIdx]; if (error?.code === 'auth' || error?.status === 401 || error?.status === 403) st.disabled = true; if (error?.code === 'network') keyPool.forEach((e, j) => { if (e.provider === keyPool[failIdx]?.provider && (e.endpoint || '') === (keyPool[failIdx]?.endpoint || '')) keyStats[j].disabled = true; }); const lotada = error?.code === 'rate-limit' || error?.code === 'server' || error?.status === 429 || error?.status >= 500; noteEspera(error); if (lotada) { st.aimd = aimdOnRateLimit(st.aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (keyPool.length <= 1) rateLimitUntil = Math.max(rateLimitUntil, Date.now() + Math.min(120000, Math.max(15000, error?.retryAfterMs || 0))); } if (error?.quotaDaily) { st.disabled = true; st.disabledReason = 'quotaDaily'; } st.cooldownUntil = Date.now() + Math.max(lotada ? 30000 : 5000, error?.retryAfterMs || 0);
           // 503 high demand é do modelo/empresa, não só da chave: irmãs
           // do mesmo provedor+modelo esfriam junto (curto), outra empresa assume.
           if (error?.code === 'server' || error?.status >= 500) keyPool.forEach((e, j) => { if (j !== failIdx && e.provider === keyPool[failIdx]?.provider && (e.model || '') === (keyPool[failIdx]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, error?.retryAfterMs || 0))); }); }
@@ -4527,8 +4541,8 @@ export async function automateTranslation(project, options = {}) {
     for (let left = waitMs; left > 0; left -= 1000) {
       if (options.signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
       emitWaitLimit(left, wave + 1,
-        `uma empresa falhou/lotou; outra assume — retomando sozinho em ${Math.ceil(left/1000)}s as parte(s) ${retryParts.join(', ')} — o pronto está guardado, não precisa tocar em nada`,
-        statusCode);
+        `${classificarEsperaIa({ failures }).frase}; outra empresa assume ou a mesma retoma — retomando sozinho em ${Math.ceil(left/1000)}s as parte(s) ${retryParts.join(', ')} — o pronto está guardado, não precisa tocar em nada`,
+        statusCode, { failures: failures.map(f => ({ status: f.error?.status || 0, code: f.error?.code || '' })) });
       const chunk = Math.min(1000, left), real0 = Date.now();
       await abortableSleep(chunk, options.signal, options.sleepImpl || sleepDefault);
       const realElapsed = Date.now() - real0;
@@ -4544,7 +4558,9 @@ export async function automateTranslation(project, options = {}) {
       probeHeld = failures.slice(n);
       pending = failures.slice(0, n).map(f => f.part - 1);
       options.onProgress?.({ phase: 'esperando-limite', waitMs: 0, attempt: wave + 1, statusCode,
-        status: `sonda: a IA lotou em tudo e nenhuma parte ficou pronta; retomando só ${n} parte(s) pra testar — se passar, o resto volta; se falhar, paro e guardo sem gastar o livro inteiro` });
+        causa: classificarEsperaIa({ failures }).causa,
+        failures: failures.map(f => ({ status: f.error?.status || 0, code: f.error?.code || '' })),
+        status: `sonda: ${classificarEsperaIa({ failures }).frase} em tudo e nenhuma parte ficou pronta; retomando só ${n} parte(s) pra testar — se passar, o resto volta; se falhar, paro e guardo sem gastar o livro inteiro` });
     } else pending = failures.map(f => f.part - 1);
     failures = []; cursor = 0;
     // #74: cooldown/Retry-After NÃO zeram; portão espera o restante.
@@ -4557,7 +4573,7 @@ export async function automateTranslation(project, options = {}) {
     const naoDespachadas = Math.max(0, pending.length - cursor);
     const error = providerError(fatalFailure
       ? `Parei o despacho: erro ${fatalFailure.status || ''} (${fatalFailure.message || fatalFailure}) ia repetir em toda parte, então não mandei as ${naoDespachadas} restantes. Recarrega a página pra pegar a versão nova, confere modelo/chave, e aperta Retomar — o pronto está guardado e só o que falta chama a IA.`
-      : transient(first.error) ? `A IA continua lotada (high demand) mesmo depois de esperar e retomar sozinho: ${sameGcpProjectWarning(failures.map(f=>({provider:keyPool[f.error?.failedPoolIndex]?.provider||options.provider,status:f.error?.status})))} parte(s) ${failures.map(f => f.part).join(', ')} de ${parts.length} ficaram pra depois. O resto traduziu e está guardado — espera um pouco e aperta Retomar, ou cola uma chave de outra empresa (ex.: openrouter:CHAVE) que ela assume. Nada do pronto se perdeu.` : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
+      : transient(first.error) ? `A IA continua sem responder (${classificarEsperaIa({ failures }).frase}) mesmo depois de esperar e retomar sozinho: ${sameGcpProjectWarning(failures.map(f=>({provider:keyPool[f.error?.failedPoolIndex]?.provider||options.provider,status:f.error?.status})))} parte(s) ${failures.map(f => f.part).join(', ')} de ${parts.length} ficaram pra depois. O resto traduziu e está guardado — espera um pouco e aperta Retomar, ou cola uma chave de outra empresa (ex.: openrouter:CHAVE) que ela assume. Nada do pronto se perdeu.` : `Parei em ${failures.length} parte(s) (${failures.map(f => f.part).join(', ')} de ${parts.length}): ${first.error?.message || first.error} O resto traduziu e está guardado — aperta Retomar que só essas partes chamam a IA de novo.`,
       { status: first.error?.status || 0, code: first.error?.code || 'part-failed', retryable: true });
     error.failedParts = failures.map(f => f.part);
     throw error;
@@ -4860,10 +4876,15 @@ export function buildBookDocument(project = {}) {
       // caixas OCR não há reconstrução honesta: fundo não volta.
       const rawImages = geometry.images || [];
       const pageArea = pageW * pageH;
-      const scanImg = rawImages.find(img => img.bytes?.length
-        && (img.width || 0) * (img.height || 0) > pageArea * 0.55);
+      // LIC-292 (ZIP46): scan de folha inteira é geometria, tenha ou
+      // não bytes nesta montagem; reconstruir o fundo exige bytes +
+      // linhas. Sem linhas ele conta como arte/fundo esperado no
+      // validador (abaixo) — antes retainedImages=[] e count=0
+      // deixavam o PDF pelado sair como conferido.
+      const scanImg = rawImages.find(img =>
+        (img.width || 0) * (img.height || 0) > pageArea * 0.55);
       const ocrLines = geometry.ocrLines || [];
-      const reconstruct = !!(scanImg && ocrLines.length);
+      const reconstruct = !!(scanImg?.bytes?.length && ocrLines.length);
       let rawBlocks = parseMarkdownBlocks(pagesText[index] || '').map(block =>
         block.type === 'table' && geometry.tableColumnWidths
           ? { ...block, columnWidths: geometry.tableColumnWidths } : block);
@@ -4955,8 +4976,16 @@ export function buildBookDocument(project = {}) {
         // LIC-276: geometria declarada do original p/ o validador.
         // Conta a arte retida (recolocável ou marcável na posição);
         // scan/OCR cobra o fundo reconstruído. Arte descartada na
-        // montagem por ser scan não entra na conta (ticket #31).
-        originalArtCount: (reconstruct || ocrLines.length) ? 1
+        // montagem por ser scan não entra na conta (ticket #31:
+        // faixas, nenhuma >55% da folha). LIC-292: scan único de
+        // folha inteira SEM ocrLines e SEM camada de texto cobra o
+        // fundo perdido — retomada sem geometria do ZIP46. Com
+        // camada de texto (tickets #31/#32) a imagem original nunca
+        // volta de propósito (inglês impresso) e o PDF de texto é a
+        // rota certa, sem cobrar arte que a montagem descartou.
+        originalArtCount: (ocrLines.length
+          || (scanImg && !(geometry.items || [])
+            .some(it => String(it?.text || '').trim()))) ? 1
           : retainedImages.length,
         originalColumns: geometry.columns ? saneColumns : 0,
         figures: geometry.figures || [],
@@ -5220,7 +5249,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.316');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.317');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5422,7 +5451,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.316');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.317');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

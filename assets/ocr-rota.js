@@ -185,6 +185,27 @@ export function filterOcrCandidates(candidates=[],parts=[]){
     String(part?.translation||'').replace(/<!--[^>]*-->/g,'').trim() &&
     page>=(part.start||1)&&page<=(part.end||part.start||1)));
 }
+// LIC-292 (campo ZIP46, livro com foto): parte já traduzida pulava
+// o OCR e a geometria (ocrLines) nunca voltava na retomada — layout
+// fresco sem linhas = sem reconstrução = PDF pelado conferido.
+// Página escaneada conhecida (rawOcrCandidates) com layout presente
+// e sem ocrLines entra no OCR só p/ recuperar geometria, mesmo com
+// tradução pronta e mesmo em onlyRepair: cache com linhas é leitura
+// local, tradução pronta não é regastada nem guardado/chave é
+// apagado. Livro grande (301p): só essas páginas escaneadas entram;
+// sem layout conhecido p/ a página, onlyRepair segue sem OCR, e com
+// ocrLines no layout nada relê. Fora do onlyRepair, candidata por
+// texto faltando segue entrando como antes (união, sem duplicar).
+export function ocrCandidatesForResume(candidates=[],parts=[],
+  layoutPages=[],onlyRepair=false){
+  const geometry=(candidates||[]).filter(page=>{
+    const lp=(layoutPages||[])[page-1];
+    return lp&&typeof lp==='object'&&!lp.ocrLines?.length;
+  });
+  if(onlyRepair)return [...new Set(geometry)].sort((a,b)=>a-b);
+  return [...new Set([...filterOcrCandidates(candidates,parts),
+    ...geometry])].sort((a,b)=>a-b);
+}
 export function resumePlan({totalPages=0,totalParts=0,saved=[],expectedPages=0,expectedParts=0}={}){
   const info={parts:countParts(saved),pages:saved.reduce((n,t)=>n+(String(t||'').trim()?Math.max(1,(String(t).match(/<!--\s*(?:OCR\s+)?página\s+\d+\s*-->/gi)||[]).length):0),0)}; const prontas=info.parts;
   const faltam=Math.max(0,(totalParts||saved.length)-prontas);

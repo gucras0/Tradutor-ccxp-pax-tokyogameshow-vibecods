@@ -1502,3 +1502,14 @@ Fato: cota de armazenamento 100% ($1,05/$1,05), orçamento $0 ativo, único Code
 - [x] **Itens 1–4 da auditoria da cascata implementados local, sem publicar:** sonda half-open na onda toda transitória com zero pronta (67 → 24 fetches no mock 429 em todas Gemini, 22 partes); contador real de fetches nas métricas/log (`fetches`, `failedFetches`, `fetchesPerPage`, `attemptsPerPart` sem subcontar); cópia crua dentro do mesmo teto de reparo de 12 aiCalls (24 → 12 no mock); cooldown sem keyPool e `alternate` singular girando em auth igual ao plural. Teste `tests/cascata-classica-20261216.test.mjs`, detalhe no diário. Campo Moto G15 NÃO PROVADO, economia real NÃO MEDIDA, quântico desligado.
 - [ ] **Item 5 — janela de reparo:** `buildFixPrompt` manda original inteiro + tradução inteira mesmo para problema pontual. Correção a medir: janela ao redor do problema quando localizável. **Pendente: exige medição de qualidade antes de implementar.**
 - [ ] **Item 6 — teto global de fetches do livro:** existe `fetchBudget` no código, mas a tela não passa para `automateTranslation`. **Pendente: exige decisão do Gustavo sobre o multiplicador** (teto derivado das partes pendentes); sem decisão, só contar e mostrar — o contador do item 2 já mostra.
+
+## Livro com foto — 16/12/2026 (LIC-292, v1.1.317 publicada; rollback v1.1.316)
+
+- [x] **ZIP46 corrigido e publicado na v1.1.317:** retomada recupera geometria OCR de página escaneada já traduzida (cache primeiro, sem regastar tradução pronta), cache OCR guarda texto+ocrLines (compatível com cache antigo e página sem texto), scan sem linhas cobra arte/fundo no validador sem quebrar ticket #31, texto OCR em ordem de leitura por blocos/colunas e caixas na mesma ordem. Teste `tests/campo-zip46-foto-317.test.mjs` vermelho→verde.
+- [ ] **Campo frio da fixture livro com foto no Moto G15** (v1.1.317 publicada): foto/faixa/legenda/colunas no lugar, sem rodapé inventado, Maria inteira antes da coluna vizinha. Campo NÃO PROVADO até lá; nenhum ticket fechado.
+
+## Tickets #123/#124 — 16/12/2026 (v1.1.317 publicada; rollback v1.1.316)
+
+- [x] **Rótulo de espera por causa:** lotada só com 429/rate-limit; 5xx = IA instável (erro do servidor); rede/CORS/timeout = rede ou o provedor não respondeu; mista nomeada; sem causa, neutro. Tela, txt/md, app.js, portão, ondas/sonda, reparo e erro final. Teste `tests/tickets123-124-lotada-em-curso-317.test.mjs` vermelho→verde.
+- [x] **Ticket no meio não é erro:** parte em voo ou esperando retomada, sem erro real = STATE_IN_PROGRESS/[relato]; parcial parado e erro real preservados.
+- [ ] **Campo frio Moto G15 da v1.1.317** (foto + espera 5xx/CORS sem "lotada" + ticket no meio): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo (66 abertos na conferência desta rodada, mais novo #124; triagem externa: NO_PROOF 35, ERR_PARTIAL_SESSION 16, ERR_SUDDEN_DEATH 9, STATE_CLEAN 5, soma 65 = 1 sem código/não classificado).

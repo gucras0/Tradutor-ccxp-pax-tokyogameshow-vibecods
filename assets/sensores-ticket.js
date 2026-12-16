@@ -11,6 +11,37 @@ export const TICKET_CATEGORIAS = [
   ['guardado', 'Progresso guardado/Retomar'], ['calor', 'Aparelho quente/lento'],
   ['sala', 'Sala/conversa'], ['outro', 'Outro problema'],
 ];
+// Tickets #123/#124: "lotada" só com 429/rate-limit medido.
+// 5xx é servidor instável, CORS/rede é rede/provedor mudo, e sem
+// causa medida o rótulo é neutro — nunca inventa lotação.
+export function classificarEsperaIa({ statusCode, status, code, errorCode, message, failures } = {}) {
+  if (Array.isArray(failures) && failures.length) {
+    const causas = [...new Set(failures.map(f =>
+      classificarEsperaIa(f?.error || f).causa).filter(c => c !== 'desconhecida'))];
+    if (causas.length > 1) return { causa: 'mista',
+      frase: 'falhas mistas (' + causas.join(' + ') + ')',
+      rotulo: 'A IA falhou de mais de um jeito — retomando sozinho…' };
+    if (causas.length === 1)
+      return classificarEsperaIa(failures.find(f =>
+        classificarEsperaIa(f?.error || f).causa === causas[0])?.error
+        || failures[0]);
+  }
+  const http = Number(statusCode) || (typeof status === 'number' ? status : 0);
+  const cod = String(code || errorCode || '');
+  if (cod === 'billing') return { causa: 'billing', frase: 'saldo/crédito da conta',
+    rotulo: 'A conta da IA pediu saldo/crédito — o pronto está guardado' };
+  if (http === 429 || cod === 'rate-limit') return { causa: 'lotada',
+    frase: 'IA lotada (429)', rotulo: 'A IA está lotada — retomando sozinho…' };
+  if (http >= 500 || cod === 'server') return { causa: 'servidor',
+    frase: 'IA instável (erro do servidor' + (http ? ' ' + http : '') + ')',
+    rotulo: 'A IA está instável (erro do servidor) — retomando sozinho…' };
+  if (cod === 'network' || cod === 'timeout'
+      || /cors|failed to fetch|não respondeu|sem resposta/i.test(String(message || '')))
+    return { causa: 'rede', frase: 'rede/provedor não respondeu',
+      rotulo: 'A rede ou o provedor não respondeu — retomando sozinho…' };
+  return { causa: 'desconhecida', frase: 'esperando a IA responder',
+    rotulo: 'Esperando a IA responder — retomando sozinho…' };
+}
 const CATS = new Set(TICKET_CATEGORIAS.map(([id]) => id));
 export const categoriaTicket = c => CATS.has(c) ? c : 'auto';
 const umDe = (v, lista, padrao) => lista.includes(v) ? v : padrao;
@@ -366,7 +397,7 @@ export function estadoTicketGuardado({apagadoParts=0,incompleto=false,reparoGuar
 export function restoredStageLabel(stage=''){
   const s=String(stage||'').replace(/^Guardado \(não está rodando\): /,'').trim();
   if(/^Gerando\b/i.test(s)) return 'Guardado (não está rodando): última etapa registrada foi gerar arquivo; aperte Retomar ou Baixar.';
-  if(/^(Traduzindo|Extraindo|Corrigindo|Lendo página|Carregando|A IA está lotada)/i.test(s))
+  if(/^(Traduzindo|Extraindo|Corrigindo|Lendo página|Carregando|A IA está (lotada|instável)|A rede ou o provedor não respondeu|Esperando a IA responder)/i.test(s))
     return 'Guardado (não está rodando): tradução interrompida; aperte Retomar.';
   return 'Guardado (não está rodando): '+s;
 }

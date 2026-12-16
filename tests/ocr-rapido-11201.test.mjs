@@ -4,7 +4,7 @@
 // milhões de pixels e copiava canvas do mesmo tamanho.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ocrPagesWith, enhancePixels, sharpenPixels, enhanceAndSharpenPixels, OCR_EMPTY_CACHE } from '../assets/manga.js';
+import { ocrPagesWith, enhancePixels, sharpenPixels, enhanceAndSharpenPixels, OCR_EMPTY_CACHE, parseOcrCacheValue } from '../assets/manga.js';
 
 // 1) Página ilustração (0 chars) entra no cache: 2ª rodada 0 recognize.
 {
@@ -60,7 +60,7 @@ import { ocrPagesWith, enhancePixels, sharpenPixels, enhanceAndSharpenPixels, OC
     recognize: async () => ({ text: 'texto da página 5', confidence: 90 })
   });
   assert.equal(r.text, 'texto da página 5');
-  assert.equal(store.get(5), 'texto da página 5');
+  assert.equal(parseOcrCacheValue(store.get(5)).text, 'texto da página 5', 'cache guarda texto+linhas (LIC-292)');
 }
 // 5) Preprocesso fundido = pipeline antigo, pixel a pixel (<=1 nível).
 {

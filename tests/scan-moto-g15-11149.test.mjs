@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { automaticOcrRoute, translateBasic } from '../assets/basico.js';
 import {
-  ocrWorkerLimitForDevice, ocrRenderWidthForDevice, ocrPagesWith,
+  ocrWorkerLimitForDevice, ocrRenderWidthForDevice, ocrPagesWith, parseOcrCacheValue,
 } from '../assets/manga.js';
 
 assert.equal(ocrWorkerLimitForDevice('Mozilla/5.0 (Linux; Android 15; moto g15)', 4, 81), 1);
@@ -58,7 +58,7 @@ const res = await ocrPagesWith([1, 2], {
   recognize: async (_img, p) => ({ text: 'Reconhecida p.' + p, confidence: 90 }),
 });
 assert.deepEqual(rendered, [2]);
-assert.equal(cacheMap.get(2), 'Reconhecida p.2');
+assert.equal(parseOcrCacheValue(cacheMap.get(2)).text, 'Reconhecida p.2', 'cache guarda texto+linhas (LIC-292)');
 assert.equal(res[0].cached, true);
 
 // runOne passa ocrCache IDB por jobKey+página (Missão: null) e o

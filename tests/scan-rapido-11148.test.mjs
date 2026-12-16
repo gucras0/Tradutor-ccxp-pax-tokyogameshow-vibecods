@@ -3,7 +3,7 @@
 // usava 1 chave só; OCR local sem paralelo/checkpoint/ETA.
 import assert from 'node:assert/strict';
 import { automaticOcrRoute, ocrRouteReason } from '../assets/basico.js';
-import { ocrPagesWith } from '../assets/manga.js';
+import { ocrPagesWith, parseOcrCacheValue } from '../assets/manga.js';
 import { clampIaLabsParallel, extractPdfIaLabs } from '../assets/ia-labs-documentos.js';
 
 assert.equal(automaticOcrRoute({ scannedMajority: true, candidates: 81,
@@ -27,7 +27,7 @@ const results = await ocrPagesWith([1, 2, 3, 4], {
 });
 assert.equal(maxActive, 2, 'duas vias');
 assert.deepEqual(results.map(r => r.text), ['texto p1', 'cache p2', 'texto p3', 'texto p4']);
-assert.equal(saved.get(3), 'texto p3', 'checkpoint gravado por página');
+assert.equal(parseOcrCacheValue(saved.get(3)).text, 'texto p3', 'checkpoint texto+linhas gravado por página (LIC-292)');
 assert.ok(progress.some(p => p.done === 4 && p.etaMs === 0), 'ETA fecha em zero');
 
 // IA Labs: gira chave no 429 e usa as chaves da pessoa em paralelo.
