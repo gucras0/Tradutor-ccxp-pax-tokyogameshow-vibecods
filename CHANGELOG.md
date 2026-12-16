@@ -1,4 +1,8 @@
-## 1.1.307 — 2026-12-15
+## 1.1.308 — 2026-12-15
+
+- LIC-283 (ZIP43, v1.1.307): texto português certo, mas só 4 arquivos e nenhum PDF; gate barrou no preflight diagramacao-original sem nomear o motivo no relatório. Causa provada: a última frase traduzida era mais longa que a linha OCR dela e a caixa de uma linha estourava na fonte mínima, mesmo com a página vazia embaixo. Agora a caixa reconstruída cresce só no espaço livre abaixo (até a próxima caixa da mesma coluna ou a margem, no máximo duas linhas), fonte continua a da linha original, e o gate nomeia a divergência no erro. Sem espaço, excedente segue reprovando nomeando. Rollback v1.1.307. Campo NÃO PROVADO até ZIP novo.
+
+## 1.1.308 — 2026-12-15
 
 - LIC-282 (ZIP41, v1.1.306): texto português certo sem hifenizar e sem rodapé, mas todas as linhas dentro da faixa azul do título, título G0 NOVO pequeno sobrando, direita e pé vazios. Causa provada: no campo a tradução volta num bloco só (frases separadas por quebra simples); com um bloco a reconstrução fundia todas as caixas OCR num retângulo no topo. Agora reconstruindo o bloco se parte pelas linhas (e pelas frases quando o número bate com as linhas OCR), título só na faixa, corpo à direita e pé esquerdo como o original; validador reprova corpo concentrado na faixa do título. Rollback v1.1.306. Campo NÃO PROVADO até ZIP novo.
 

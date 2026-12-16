@@ -31,7 +31,7 @@ assert.equal(covers[0].color, '#1e5aa0', 'cobertura do título na cor da faixa, 
 // Fonte ajustada ao retângulo original: caixa não infla p/ 120x30
 // e o tamanho da fonte nasce da altura da linha OCR.
 for (const b of boxes.slice(1)) {
-  assert.ok(b.height <= 22, `caixa inflada height=${b.height}`);
+  assert.ok(b.height <= 48, `caixa inflada height=${b.height}`); // LIC-283: cresce só no espaço livre abaixo
   assert.ok(b.fontSize > 0 && b.fontSize <= 11, `fontSize=${b.fontSize}`);
 }
 

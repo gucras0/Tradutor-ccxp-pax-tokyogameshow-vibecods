@@ -190,7 +190,7 @@ export function exportDecision(records = [], options = {}) {
       : code === 'VERIFY_FIX'
         ? 'conferência verifyFix reprovou (verifyFix.ok === false)'
       : code === 'PREFLIGHT'
-        ? `preflight com erro: ${comp.preflightErrors.map(c => c.id).join(', ')}`
+        ? `preflight com erro: ${comp.preflightErrors.map(c => c.message ? `${c.id}: ${c.message}` : c.id).join(' | ')}`
       : code === 'NAO_AVALIADA'
         ? `parte(s) não avaliada(s) pelo gate: ${comp.naoAvaliadas.join(', ')}`
       : comp.totalParts === 0 ? 'sem partes avaliadas: exportação não provada'
@@ -332,7 +332,7 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
   if (verifyFixFailed(verifyFix))
     barra('conferência verifyFix reprovou (verifyFix.ok === false)');
   const pf = preflightErrors(preflight);
-  if (pf.length) barra(`preflight com erro: ${pf.map(c => c.id).join(', ')}`);
+  if (pf.length) barra(`preflight com erro: ${pf.map(c => c.message ? `${c.id}: ${c.message}` : c.id).join(' | ')}`);
   if (suspect.length) barra(`parte(s) suspeita(s): ${suspect.join(', ')}`);
   if (pending.length)
     barra(`parte(s) com reparo pendente: ${pending.join(', ')}`);

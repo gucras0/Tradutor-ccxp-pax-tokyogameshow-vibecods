@@ -1437,9 +1437,22 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
   const withFont = clusters.map((c, i) => ({ ...boxes[i],
     fontSize: Math.max(6, Math.min(28,
       Math.min(...c.lines.map(l => l.fontSize || 10.5)))) }));
-  const out = withFont.map(b => ({ ...b,
-    width: Math.min(pageWidth - b.x, b.width),
-    height: Math.min(pageHeight - b.y, b.height) }));
+  // LIC-283 (ZIP43): frase traduzida mais longa que a linha OCR
+  // estourava a caixa de uma linha e o gate barrava o PDF inteiro,
+  // mesmo com a página vazia embaixo. A caixa cresce só no espaço
+  // livre abaixo dela (até a próxima caixa da mesma coluna ou a
+  // margem), no máximo duas linhas; sem espaço, excedente segue
+  // reprovando nomeando. Fonte continua a da linha original.
+  const out = withFont.map((b, i) => {
+    const below = withFont.filter((o, j) => j !== i && o.y >= b.y + b.height - 1
+      && o.x < b.x + b.width && o.x + o.width > b.x)
+      .sort((a, c) => a.y - c.y)[0];
+    const limit = below ? below.y - 2 : pageHeight - 42;
+    const grown = Math.min(b.height + (b.fontSize || 10.5) * 2.6,
+      Math.max(b.height, limit - b.y));
+    return { ...b, width: Math.min(pageWidth - b.x, b.width),
+      height: Math.min(pageHeight - b.y, grown) };
+  });
   return titleBox ? [titleBox, ...out] : out;
 }
 
