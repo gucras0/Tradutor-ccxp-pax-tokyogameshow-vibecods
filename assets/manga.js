@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.335';
-import { createZip } from './zip.js?v=1.1.335';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.335';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.335';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.336';
+import { createZip } from './zip.js?v=1.1.336';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.336';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.336';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.335';
-import { normalizeText } from './memoria.js?v=1.1.335';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.335';
+import { relevantGlossary } from './pares.js?v=1.1.336';
+import { normalizeText } from './memoria.js?v=1.1.336';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.336';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.335';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.335';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.335';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.336';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.336';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.336';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -1108,8 +1108,12 @@ export async function withProgressHeartbeat(task, { intervalMs = 5000,
   try { return await task(); }
   finally { if (timer) clearInterval(timer); }
 }
+// Encerrar o worker nunca prende o capítulo: terminate sem resposta é
+// largado depois deste teto (o worker já foi tirado do slot).
+export const OCR_TERMINATE_TIMEOUT_MS = 5000;
 export function createMangaOcrSession({ createWorker, signal = null,
   timeoutMs = OCR_PAGE_TIMEOUT_MS, retryTimeoutMs = 20000, workerTimeoutMs = 45000,
+  terminateTimeoutMs = OCR_TERMINATE_TIMEOUT_MS,
   parameters = { tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' } } = {}) {
   const workers = [null];
   const makeWorker = async () => {
@@ -1136,7 +1140,8 @@ export function createMangaOcrSession({ createWorker, signal = null,
     },
     async terminate() {
       const worker = workers[0]; workers[0] = null;
-      if (worker) await Promise.resolve(worker.terminate?.()).catch(() => {});
+      if (worker) await withOcrTimeout(Promise.resolve(worker.terminate?.()).catch(() => {}),
+        terminateTimeoutMs, null, 'Encerrar o motor OCR').catch(() => {});
     },
   };
 }
@@ -1213,7 +1218,7 @@ export async function ocrScannedPdfPages(input, { pageNumbers = [], sourceLangua
     });
   } finally {
     signal?.removeEventListener?.('abort', onAbort);
-    await Promise.all(workers.map(w => { try { return Promise.resolve(w?.terminate?.()).catch(() => {}); } catch { return null; } }));
+    await Promise.all(workers.map(w => { try { return withOcrTimeout(Promise.resolve(w?.terminate?.()).catch(() => {}), OCR_TERMINATE_TIMEOUT_MS, null, 'Encerrar o motor OCR').catch(() => {}); } catch { return null; } }));
     onEvent?.({ type: 'ocr-worker', phase: 'encerrado', workers: workers.length }); // 1.1.170 confirmação visível no log
     await pdf.destroy().catch(() => {});
     if (objUrl) URL.revokeObjectURL(objUrl);
