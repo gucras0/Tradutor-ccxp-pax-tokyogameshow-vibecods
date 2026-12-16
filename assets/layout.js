@@ -896,9 +896,12 @@ export function layoutBookPage(page, measure, options = {}) {
     const style = BLOCK_STYLE[block.type] || BLOCK_STYLE.paragraph;
     // LIC-281: caixa reconstruída manda no teto da fonte — título
     // não infla 1.45x nem corpo passa da altura da linha original.
-    const startFont = Math.min(options.maxFont ?? page.maxFont ?? 10.5,
-      block.fontSize || (page.maxFont ?? 10.5),
-      box.fontSize ? box.fontSize / style.scale : Infinity) * style.scale;
+    // LIC-295 (ZIP49): com box.fontSize o teto é a linha original,
+    // não o corpo (10.5) — título de faixa saía miúdo no remendo.
+    const startFont = Math.min(
+      box.fontSize ? box.fontSize / style.scale
+        : (options.maxFont ?? page.maxFont ?? 10.5),
+      block.fontSize || Infinity) * style.scale;
     const minBoxFont = print.minFontSize; // LIC-273: caixa não vira papinha (fonte miúda); excedente reflui
     const runs = parseInlineRuns(block.text || '');
     const innerW = Math.max(24, box.width - 6);

@@ -200,7 +200,12 @@ export function ocrCandidatesForResume(candidates=[],parts=[],
   layoutPages=[],onlyRepair=false){
   const geometry=(candidates||[]).filter(page=>{
     const lp=(layoutPages||[])[page-1];
-    return lp&&typeof lp==='object'&&!lp.ocrLines?.length;
+    if(!lp||typeof lp!=='object')return false;
+    if(!lp.ocrLines?.length)return true;
+    // LIC-295 (ZIP49): linha guardada com espaços de calha é a
+    // fileira das duas colunas fundida (pré-separação) — geometria
+    // envenenada relê uma vez, tradução pronta não regasta.
+    return lp.ocrLines.some(l=>/\s{4,}/.test(String(l?.text||'')));
   });
   if(onlyRepair)return [...new Set(geometry)].sort((a,b)=>a-b);
   return [...new Set([...filterOcrCandidates(candidates,parts),
