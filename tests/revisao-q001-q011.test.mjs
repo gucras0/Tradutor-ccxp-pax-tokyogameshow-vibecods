@@ -61,7 +61,7 @@ assert.match(basico, /currentProject = null; currentJobKey = ''; \/\/ onStage/);
 
 // Q-008 lease.idx, não primeira do provedor
 const apiSrc = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8');
-assert.match(apiSrc, /onKeyFailure: f => \{ const i = f\.poolIndex \?\? lease\?\.idx/); // Q-046 refina Q-008
+assert.match(apiSrc, /onKeyFailure: f => \{ markEntryFailure\(f\._entryId, f\);\s+const i = f\.poolIndex \?\? \(f\._entryId \? -1 : lease\?\.idx/); // Q-046 refina Q-008; cascata 16/12: falha da reserva sem pool não penaliza a chave do lease
 assert.ok(!apiSrc.includes('keyPool.findIndex((e, j) => e.provider === f.provider'));
 
 // Q-010 consolidação fila + local com status/métricas

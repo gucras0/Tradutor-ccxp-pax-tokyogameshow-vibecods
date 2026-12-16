@@ -1,3 +1,7 @@
+## 1.1.316 — 2026-12-16
+
+- Cascata clássica itens 1–4 (auditoria automateTranslation): sonda half-open quando onda inteira lota sem parte pronta (mock 67→24 fetches, 22 partes zero pronta), contador real de fetches/falhos/por página, cópia crua dividindo teto de reparo de 12, cooldown sem keyPool e alternate singular girando em 401. Suíte inteira verde local. Rollback v1.1.315 commit a8a266463b490853e656a7beb76e726a8bc29d90. Campo NÃO PROVADO, economia real NÃO MEDIDA. Nenhum ticket fechado.
+
 ## 1.1.315 — 2026-12-16
 
 - LIC-290 suíte inteira rodada: 48 arquivos falhavam em v1.1.314 (pins obsoletos, tetos de tamanho, gate diagramação bloqueando exportação sintética, package-lock, golden, qualidade dessincronizado). Corrigidos sem mascarar; suíte inteira verde local (463 arquivos). Resultado bruto em campo/suite-2026-12-16.md. Rollback v1.1.314. Campo NÃO PROVADO. Nenhum ticket fechado.

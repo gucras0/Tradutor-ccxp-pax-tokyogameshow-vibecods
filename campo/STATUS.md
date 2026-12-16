@@ -2,10 +2,10 @@
 
 ## Estado atual — 2026-12-16 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.1.315** — suíte inteira rodada e corrigida (48 arquivos falhavam em v1.1.314, tudo verde local) e experimento quântico em cascata desligado/sem promessa (LIC-291); rollback v1.1.314 commit `efa243a896e1cda04306abe12739a1d327970857`. `package.json` e `APP_VERSION` em `assets/basico.js` marcam `1.1.315`; sha256 local de `assets/basico.js`: `a0483531ed24b156f783eae60c3f0ee1d1a5098787c674b07d0a7ad83c53bdb2`. Campo Moto G15 NÃO PROVADO; nenhum ticket fechado.
+- **Tradutor v1.1.316** — cascata clássica itens 1–4 publicada por ordem do Gustavo (sonda half-open, contador real de fetches, cópia crua no teto de reparo, cooldown sem keyPool/alternate em 401; mock 67→24 fetches); rollback v1.1.315 commit `a8a266463b490853e656a7beb76e726a8bc29d90`. `package.json` e `APP_VERSION` marcam `1.1.316`; sha256 local de `assets/basico.js`: `43ef53dc58dcd2b9cd88b2a06d656baef8375d6526a21af93076fb4fbc971b4a`. Campo Moto G15 NÃO PROVADO, economia real NÃO MEDIDA; nenhum ticket fechado.
 - **Sala `labs161`** — repositório **separado** `gucras0/sala-de-agentes`, suíte inteira verde local, qualidade.js sincronizado; rollback labs160 commit `28a439e7dcf59623af9cb0a3658b06983b9a8e22`. Rodapé de `chat.html` marca labs161; sha256 local de `assets/chat.js`: `d9d9edeaf237954f03949f2f4e18a8ea40780c0f9d05d921323b43fbb3ee25dc`.
 - **Suíte inteira local rodada em 2026-12-16** (Node v24.22.1, Linux x86_64): Tradutor 463 arquivos de teste, Sala 168; resultado bruto em `campo/suite-2026-12-16.md`. GitHub Actions segue NÃO VERIFICADO pelo conector.
-- **Campo Moto G15: NÃO PROVADO** para v1.1.315 e labs161. Tickets 64 Tradutor / 10 Sala / 0 carrodogolpe, nenhum fechado sem campo e palavra do Gustavo.
+- **Campo Moto G15: NÃO PROVADO** para v1.1.316 e labs161. Tickets 64 Tradutor / 10 Sala / 0 carrodogolpe, nenhum fechado sem campo e palavra do Gustavo.
 - Registros antigos abaixo (1.1.248, 1.1.300, labs137 etc.) são histórico e não descrevem o estado atual.
 
 ---

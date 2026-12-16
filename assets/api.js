@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.315';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.315';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.315';
-import { exportDocument } from './exportar.js?v=1.1.315';
-import { splitChapters } from './audiolivro.js?v=1.1.315';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.315';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.316';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.316';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.316';
+import { exportDocument } from './exportar.js?v=1.1.316';
+import { splitChapters } from './audiolivro.js?v=1.1.316';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.316';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.315';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.315';
-import { srdSearchLinks } from './srd.js?v=1.1.315';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.315';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.315';
-import { sha256Hex } from './hash.js?v=1.1.315';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.315';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.315';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.315';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.315';
-import { assertMagicGate } from './magic-gate.js?v=1.1.315';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.316';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.316';
+import { srdSearchLinks } from './srd.js?v=1.1.316';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.316';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.316';
+import { sha256Hex } from './hash.js?v=1.1.316';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.316';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.316';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.316';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.316';
+import { assertMagicGate } from './magic-gate.js?v=1.1.316';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.315';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.316';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -1575,7 +1575,7 @@ export function exportReport(project) {
     : '';
   const prov = segmentProvenance((project.parts || []).filter(p => p.translation).map(p => ({ origin: p.origin || 'mt' })));
   const m = project.metrics;
-  const metricsLine = m ? `Episódio: ${m.firstPassOk}/${m.attempted} partes aprovadas de primeira (${m.firstPassRate == null ? 'sem amostra' : m.firstPassRate + '%'}), ${m.repairCalls} chamada(s) de reparo, ${m.attemptsPerPart} tentativa(s)/parte, ${Math.round(m.wallMs / 1000)}s${m.candidateTerms?.length ? `; candidatos a termo sem glossário: ${m.candidateTerms.slice(0, 20).map(c => c.term).join(', ')}` : ''}.\n` : '';
+  const metricsLine = m ? `Episódio: ${m.firstPassOk}/${m.attempted} partes aprovadas de primeira (${m.firstPassRate == null ? 'sem amostra' : m.firstPassRate + '%'}), ${m.repairCalls} chamada(s) de reparo, ${m.attemptsPerPart} tentativa(s)/parte${m.fetches != null ? `, ${m.fetches} fetches reais (${m.failedFetches || 0} falhos, ${m.fetchesPerPage} fetch/página)` : ''}, ${Math.round(m.wallMs / 1000)}s${m.candidateTerms?.length ? `; candidatos a termo sem glossário: ${m.candidateTerms.slice(0, 20).map(c => c.term).join(', ')}` : ''}.\n` : '';
   const provLine = `Procedência: ${Object.entries(prov.counts).map(([k, v]) => `${k} ${v}`).join(' · ') || 'sem tradução'}${prov.pendingReview ? ` — ${prov.pendingReview} parte(s) de máquina aguardando revisão de falante` : ''}.\n`;
   const notes = project.sworn ? translatorNotes(project) : [];
   const notesLine = notes.length ? `Notas do tradutor (segregadas):\n${notes.map((n, i) => `${i + 1}. [N. do T.: ${n}]`).join('\n')}\n\n` : '';
@@ -2735,6 +2735,7 @@ export function providerCallOptions(base = {}, override = {}, prompt) {
     endpoint: own?.endpoint,
     projectId: own?.projectId,
     poolIndex: own?.poolIndex, // Q-046: índice no pool viaja com a chave, p/ penalizar quem falhou
+    ...(own?._entryId ? { _entryId: own._entryId } : {}), // identidade interna sem chave (cooldown sem pool)
     // Lista de chaves de reserva só acompanha a chamada principal;
     // professora/outra IA não herda as chaves da aluna.
     alternates: own === base ? alternates : own?.alternates,
@@ -2828,7 +2829,7 @@ async function responseErrorInfo(response) {
 // Uma chamada com timeout e retry: 429 e 5xx tentam de novo com espera
 // crescente (respeitando Retry-After), rede/timeout também. Erro de
 // chave (401/403) e pedido inválido não repetem — repetir só gasta.
-async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry, onAttempt, fetchBudget }) {
+async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, retryDelayMs, sleepImpl, signal, networkMessage, onRetry, onAttempt, onFetchResult, fetchBudget }) {
   let lastError;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
@@ -2841,10 +2842,16 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
     const onAbort = () => controller.abort();
     signal?.addEventListener?.('abort', onAbort, { once: true });
     const timer = timeoutMs > 0 ? setTimeout(() => controller.abort(), timeoutMs) : null;
+    let fetchReported = false;
     try {
       onAttempt?.(attempt); // log ANTES do fetch, toda tentativa
       if (fetchBudget) { fetchBudget.remaining -= 1; fetchBudget.used = (fetchBudget.used || 0) + 1; }
       const response = await fetchImpl(url, { ...init, signal: controller.signal });
+      // Contador real de fetches (auditoria cascata 16/12/2026):
+      // cada fetch que saiu reporta o desfecho; falho = não-ok ou
+      // exceção. Retry interno conta cada tentativa, sem subcontar.
+      fetchReported = true;
+      onFetchResult?.({ ok: !!response.ok, status: response.status || 0 });
       if ((response.status === 429 || response.status >= 500) && attempt < maxRetries) {
         // Retry-After longo (>30s): não espera na mesma chave —
         // devolve a resposta, fail() vira erro com cooldown e a
@@ -2858,6 +2865,7 @@ async function fetchWithRetry(url, init, { fetchImpl, timeoutMs, maxRetries, ret
       }
       return response;
     } catch (error) {
+      if (!fetchReported) onFetchResult?.({ ok: false, status: 0, code: signal?.aborted ? 'aborted' : 'network' });
       if (signal?.aborted) throw providerError('Chamada cancelada.', { code: 'aborted' });
       const timedOut = controller.signal.aborted;
       lastError = providerError(
@@ -3135,8 +3143,9 @@ async function translateWithProviderInner(options = {}) {
     try { return await translateWithProvider({ ...options, _apiLogged: false, _chain: true, alternate: undefined, alternates: undefined, maxRetries: options.maxRetries ?? 0 }); } // _apiLogged:false: primária também loga dispatch/heartbeat/deadline (campo 1.1.56) // com reserva, 429 gira já, sem dormir na mesma chave
     catch (error) {
       if (error && typeof error === 'object' && error.failedPoolIndex == null && options.poolIndex != null) error.failedPoolIndex = options.poolIndex; // Q-046
+      if (error && typeof error === 'object' && error.failedEntryId == null && options._entryId) error.failedEntryId = options._entryId;
       if (error?.code !== 'rate-limit' && error?.code !== 'auth' && error?.code !== 'server' && !(error?.status >= 500) && !error?.retryable) throw error; // Q-029: rede/timeout (retryable) também gira pra reserva; com reserva maxRetries=0, sem girar era pior que 1 chave só
-      options.onKeyFailure?.({ provider: options.provider, endpoint: options.endpoint || '', poolIndex: options.poolIndex, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0, quotaDaily: !!error.quotaDaily });
+      options.onKeyFailure?.({ provider: options.provider, endpoint: options.endpoint || '', poolIndex: options.poolIndex, _entryId: options._entryId, code: error.code, status: error.status, retryAfterMs: error.retryAfterMs || 0, quotaDaily: !!error.quotaDaily });
       // Ticket #20/#21: rede/CORS é do provedor, não da chave — 6 chaves
       // SambaNova mortas eram tentadas uma a uma em cada parte antes de
       // girar pro Gemini. Erro network pula as reservas do mesmo provedor.
@@ -3150,9 +3159,10 @@ async function translateWithProviderInner(options = {}) {
       const [next, ...remaining] = usable;
       try { return await translateWithProvider({ ...options, provider: next.provider, apiKey: next.apiKey,
         model: next.model, endpoint: next.endpoint, projectId: next.projectId, poolIndex: next.poolIndex,
+        _entryId: next._entryId,
         _apiLogged: false, _chain: true, maxRetries: options.maxRetries ?? 0, // 1.1.200: último fallback não volta a maxRetries=2
         alternate: undefined, alternates: remaining }); }
-      catch (e2) { if (e2?.code === 'fetch-budget') { error.fetchBudgetExhausted = true; throw error; } if (e2 && typeof e2 === 'object' && e2.failedPoolIndex == null && next.poolIndex != null) e2.failedPoolIndex = next.poolIndex; throw e2; } // orçamento acabou na reserva: causa original (429/rede) não vira fetch-budget
+      catch (e2) { if (e2?.code === 'fetch-budget') { error.fetchBudgetExhausted = true; throw error; } if (e2 && typeof e2 === 'object' && e2.failedPoolIndex == null && next.poolIndex != null) e2.failedPoolIndex = next.poolIndex; if (e2 && typeof e2 === 'object' && e2.failedEntryId == null && next._entryId) e2.failedEntryId = next._entryId; throw e2; } // orçamento acabou na reserva: causa original (429/rede) não vira fetch-budget
     }
   }
   const { provider, apiKey, model, endpoint, projectId, prompt, temperature, maxTokens, params, restricted, localOnly, egressMeta, fetchImpl = fetch, timeoutMs = 120000, maxRetries = 2, retryDelayMs = 1500, sleepImpl = sleepDefault, signal, onRetry, onToken, fetchBudget } = options;
@@ -3175,7 +3185,7 @@ async function translateWithProviderInner(options = {}) {
   const effMax = Number.isFinite(Number(maxOverride)) && Number(maxOverride) > 0
     ? Math.min(maxCap, Math.floor(Number(maxOverride))) : config.maxTokens;
   const egress = egressMeta || { restricted, localOnly };
-  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt, fetchBudget };
+  const call = { fetchImpl, timeoutMs, maxRetries: Math.max(0, Math.min(5, maxRetries ?? 2)), retryDelayMs, sleepImpl, signal, onRetry, onAttempt: options.onAttempt, onFetchResult: options.onFetchResult, fetchBudget };
   const fail = async (response, rawMessage, data = null) => {
     // Provedor ecoa a chave no erro ("Incorrect API key: sk-..."):
     // redige o valor exato e padrões antes de virar log/tela/ticket.
@@ -3985,6 +3995,16 @@ export async function automateTranslation(project, options = {}) {
   const tokenBase = options.tokenBase ? createTokenBaseline() : null;
   const usageStats = { known: 0, unknown: 0, incomplete: 0 };
   options = { ...options, _usageStats: usageStats };
+  // Contador real de fetches da execução (auditoria cascata
+  // 16/12/2026): onAttempt dispara antes de cada fetch que sai
+  // (tradução, reserva, reparo, cópia, retry interno) e
+  // onFetchResult diz o desfecho. attemptsPerPart antigo só
+  // contava parte salva + reparo e subcontava o resto.
+  const fetchStats = { fetches: 0, failedFetches: 0 };
+  const userOnAttempt = options.onAttempt, userOnFetchResult = options.onFetchResult;
+  options = { ...options,
+    onAttempt: a => { fetchStats.fetches++; userOnAttempt?.(a); },
+    onFetchResult: r => { if (!r?.ok) fetchStats.failedFetches++; userOnFetchResult?.(r); } };
   if (tokenBase) options = { ...options, _tokenBase: tokenBase };
   // 1.1.106 ticket #24: checkpoint envenenado (cópia do original
   // guardada como pronta) não pula a IA — limpa e traduz de verdade.
@@ -4071,7 +4091,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.315');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.316');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4101,6 +4121,32 @@ export async function automateTranslation(project, options = {}) {
   let activeParts = 0, rateLimitUntil = 0, lastLotadaStatus = 0, virtualOffset = 0;
   const geminiFailKeys = new Set(); let sameProjectWarned = false;
   const nowMs = () => Date.now() + virtualOffset; // sleep injetado avança relógio virtual, espera real não encurta
+  // Cooldown também sem keyPool (auditoria cascata 16/12/2026):
+  // sem pool, a API pública não tinha memória da falha e tentava a
+  // chave lotada de novo em cada parte antes de girar pra reserva.
+  // Identidade interna por hash da chave — o valor nunca sai daqui.
+  const entryIdOf = e => { const raw = `${e?.provider || ''}|${e?.endpoint || ''}|${e?.model || ''}|${e?.apiKey || ''}`;
+    let h = 5381; for (let i = 0; i < raw.length; i++) h = ((h << 5) + h + raw.charCodeAt(i)) >>> 0;
+    return `${e?.provider || ''}:${h.toString(36)}`; };
+  const entryCooldownUntil = new Map(), entryDead = new Map();
+  const noPoolEntries = () => {
+    const list = [{ provider: options.provider, apiKey: options.apiKey, model: options.model,
+        endpoint: options.endpoint, projectId: options.projectId, poolIndex: options.poolIndex,
+        params: options.params, temperature: options.temperature, maxTokens: options.maxTokens },
+      ...(options.alternates || []), ...(options.alternate ? [options.alternate] : [])]
+      .filter(e => e?.provider).map(e => ({ ...e, _entryId: entryIdOf(e) }));
+    return list.filter((e, i) => list.findIndex(x => x._entryId === e._entryId) === i);
+  };
+  const entryAlive = e => !entryDead.has(e?._entryId || entryIdOf(e))
+    && (entryCooldownUntil.get(e?._entryId || entryIdOf(e)) || 0) <= nowMs();
+  const markEntryFailure = (entryId, f) => {
+    if (!entryId || !f) return;
+    if (f.code === 'auth' || f.status === 401 || f.status === 403 || f.quotaDaily)
+      entryDead.set(entryId, f.quotaDaily ? 'quotaDaily' : 'auth');
+    else if (f.code === 'rate-limit' || f.code === 'server' || f.status === 429 || f.status >= 500)
+      entryCooldownUntil.set(entryId, Math.max(entryCooldownUntil.get(entryId) || 0,
+        nowMs() + Math.max(30000, f.retryAfterMs || 0)));
+  };
   const gateWaiters = []; // #18 pausa global pós-429
   const emitWaitLimit = (waitMs, attempt, status, statusCode = lastLotadaStatus) =>
     options.onProgress?.({ phase: 'esperando-limite', waitMs, attempt, statusCode, status });
@@ -4233,13 +4279,41 @@ export async function automateTranslation(project, options = {}) {
           if (e.poolIndex != null) actualCall.poolIndex = e.poolIndex; };
         const translateChunk = async (source, depth = 0) => {
           const prompt = buildPrompt({ ...part, source }, activeGlossary(), { ...options, shadowContext: depth ? '' : shadowContext(parts, index), noteTerms: [...noteTerms], candidateTerms: candidates });
-          try { return await measuredCall(tokenBase, index + 1, { _keyStats: keyStats, _partRef: part, ...providerCallOptions({ ...options,
+          // Sem keyPool: cadeia explícita primária → alternates →
+          // alternate singular, pulando chave lotada (cooldown) ou
+          // morta (auth/quota diária) já conhecida nesta execução.
+          // Com pool, o checkout já faz esse papel via keyStats.
+          let dispatchEntry = ownKey, alternateInChain = false;
+          if (!keyPool.length) {
+            for (;;) {
+              if (fatalFailure) throw fatalFailure;
+              const entries = noPoolEntries();
+              const alive = entries.filter(entryAlive);
+              if (alive.length) { const [head, ...rest] = alive;
+                dispatchEntry = { ...head, alternates: rest };
+                alternateInChain = !!options.alternate?.provider; break; }
+              const cooling = entries.filter(e => !entryDead.has(e._entryId))
+                .map(e => entryCooldownUntil.get(e._entryId) || 0).filter(t => t > nowMs());
+              if (!cooling.length) {
+                const quota = [...entryDead.values()].includes('quotaDaily');
+                throw providerError(quota
+                  ? 'Quota diária em todas as chaves (429 PerDay): parei sem gastar mais nada — o pronto e o que falta estão guardados; espera o reset ou cola chave de outra empresa/projeto e aperta Retomar.'
+                  : 'Todas as chaves falharam (chave recusada). Parei sem gastar mais nada — o pronto e o que falta estão guardados; confere a chave ou cola uma de outra empresa e aperta Retomar.',
+                  { code: quota ? 'rate-limit' : 'auth', status: quota ? 429 : 401, quotaDaily: quota });
+              }
+              await waitVisible(Math.min(...cooling), 0, left =>
+                `todas as chaves lotadas (429/503); retomando sozinho em ${Math.max(1, Math.ceil(left / 1000))}s sem despachar — o pronto está guardado`);
+            }
+          }
+          const callBase = { ...options,
               onApiEvent: e => { noteResponder(e);
                 recordApiEvent({ ...e, part: e.part ?? index + 1, total: e.total ?? parts.length }); },
               maxRetries: 0, // 1.1.170: 429/503 gira pra reserva/outra empresa ou espera a onda; retry 2-3s na mesma chave lotada só queimava tentativa
               onRetry: r => options.onProgress?.({ phase: 'esperando-limite', ...r }),
-              reserveAlive: a => { const st = keyStats[a?.poolIndex]; return !st || (!st.disabled && st.cooldownUntil <= Date.now()); },
-              onKeyFailure: f => { const i = f.poolIndex ?? lease?.idx ?? -1; // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
+              reserveAlive: a => { if (a?._entryId) return entryAlive(a);
+                const st = keyStats[a?.poolIndex]; return !st || (!st.disabled && st.cooldownUntil <= Date.now()); },
+              onKeyFailure: f => { markEntryFailure(f._entryId, f);
+                const i = f.poolIndex ?? (f._entryId ? -1 : lease?.idx ?? -1); // chave que falhou de fato: reserva com 401 não mata a principal (Q-046)
                 if ((f.provider || keyPool[i]?.provider) === 'gemini' && [429, 503].includes(f.status)) {
                   geminiFailKeys.add(i);
                   if (geminiFailKeys.size >= 2 && !sameProjectWarned) { sameProjectWarned = true;
@@ -4248,14 +4322,26 @@ export async function automateTranslation(project, options = {}) {
                 if (i >= 0) { if (f.code === 'auth') keyStats[i].disabled = true;
                   if (f.code === 'network') keyPool.forEach((e, j) => { if (e.provider === (f.provider || keyPool[i]?.provider) && (e.endpoint || '') === (f.endpoint || '')) keyStats[j].disabled = true; }); // #20/#21 CORS: provedor fora nesta sessão, Retomar retesta
                   if (f.status) lastLotadaStatus = f.status; keyStats[i].aimd = aimdOnRateLimit(keyStats[i].aimd); adaptiveLimit = aimdOnRateLimit(adaptiveLimit); if (f.quotaDaily) { keyStats[i].disabled = true; keyStats[i].disabledReason = 'quotaDaily'; } keyStats[i].cooldownUntil = Math.max(keyStats[i].cooldownUntil, Date.now() + Math.max(30000, f.retryAfterMs || 0) + Math.random() * 1500);
-                  if (f.code === 'server' || f.status >= 500) keyPool.forEach((e, j) => { if (j !== i && e.provider === keyPool[i]?.provider && (e.model || '') === (keyPool[i]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, f.retryAfterMs || 0))); }); gateWake(); } } }, ownKey, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
+                  if (f.code === 'server' || f.status >= 500) keyPool.forEach((e, j) => { if (j !== i && e.provider === keyPool[i]?.provider && (e.model || '') === (keyPool[i]?.model || '')) keyStats[j].cooldownUntil = Math.max(keyStats[j].cooldownUntil, Date.now() + Math.min(60000, Math.max(15000, f.retryAfterMs || 0))); }); gateWake(); } } };
+          try { return await measuredCall(tokenBase, index + 1, { _keyStats: keyStats, _partRef: part, ...providerCallOptions(callBase, dispatchEntry, prompt), ...(options.onToken ? { onToken: (delta, text) => options.onToken({ part: index + 1, total: parts.length, delta, text,
               start: part.start, end: part.end, source: String(part.source || '').slice(0, 1200),
               targetLanguage: options.targetLanguage || '',
               provider: actualCall.provider, model: actualCall.model,
               poolIndex: actualCall.poolIndex }) } : {}) }); } // prévia: quem respondeu, nunca o valor da chave
           catch (error) {
-            if (error?.code === 'rate-limit' && options.alternate?.provider && depth === 0)
-              return measuredCall(tokenBase, index + 1, { _keyStats: keyStats, _partRef: part, ...providerCallOptions(options, options.alternate, prompt) });
+            markEntryFailure(error?.failedEntryId, error);
+            // Alternate singular gira igual ao plural (auditoria
+            // cascata 16/12/2026): auth/servidor/rede/timeout também,
+            // não só rate-limit. Sem pool ele já entrou na cadeia.
+            const rotatable = ['rate-limit', 'auth', 'server', 'network', 'timeout'].includes(error?.code)
+              || error?.status >= 500 || error?.retryable;
+            if (rotatable && options.alternate?.provider && !alternateInChain && depth === 0) {
+              const alt = { ...options.alternate, _entryId: entryIdOf(options.alternate) };
+              if (entryAlive(alt)) {
+                try { return await measuredCall(tokenBase, index + 1, { _keyStats: keyStats, _partRef: part, ...providerCallOptions(callBase, alt, prompt) }); }
+                catch (e2) { markEntryFailure(e2?.failedEntryId, e2); throw e2; }
+              }
+            }
             if (error?.code !== 'truncated' || depth >= 3) throw error;
             const split = splitTruncatedSource(source); // \n\n ou \n simples
             if (!split) throw error;
@@ -4381,14 +4467,46 @@ export async function automateTranslation(project, options = {}) {
   const transient = e => e?.code === 'rate-limit' || e?.code === 'server' || e?.status === 429 || e?.status >= 500 || /high demand/i.test(e?.message || '');
   const finalFailures = []; let waitedWaveMs = 0;
   const waveBudgetMs = options.highDemandBudgetMs ?? 600000; // teto visível: 10 min de ondas
+  // Sonda half-open (auditoria cascata 16/12/2026): onda toda
+  // transitória com zero parte pronta não repete o livro inteiro
+  // contra o mesmo limite. A próxima onda despacha só 1 parte por
+  // empresa viva; sonda falhou = para e guarda (Retomar é a
+  // próxima sonda), sonda passou = libera o resto sem nova espera.
+  let probeHeld = null;
+  const probeCount = () => Math.max(1, new Set((keyPool.length
+    ? keyPool.filter((e, i) => !keyStats[i].disabled)
+    : noPoolEntries().filter(e => !entryDead.has(e._entryId))).map(e => e.provider)).size);
   for (let wave = 0; ; wave++) {
+    const attemptedBeforeWave = attempted;
     await Promise.all(Array.from({ length: Math.min(concurrency, pending.length) }, (_, w) => worker(w)));
-    if (failure || fatalFailure || !failures.length || options.signal?.aborted) break;
+    const succeededThisWave = attempted - attemptedBeforeWave;
+    if (failure || fatalFailure || options.signal?.aborted) {
+      if (probeHeld) { failures = [...failures, ...probeHeld]; probeHeld = null; }
+      break;
+    }
+    if (!failures.length) {
+      if (probeHeld?.length) { // sonda passou: libera o resto já
+        pending = probeHeld.map(f => f.part - 1); probeHeld = null; cursor = 0;
+        adaptiveLimit = Math.max(1, Math.min(concurrency, adaptiveLimit, keyCapacity() || 1));
+        continue;
+      }
+      break;
+    }
     const liveKey = !keyPool.length || keyStats.some(st => !st.disabled);
     const retryable = f => transient(f.error) || f.error?.code === 'network' || f.error?.code === 'auth' || f.error?.code === 'timeout';
     const retry = failures.filter(retryable);
     finalFailures.push(...failures.filter(f => !retryable(f)));
     failures = retry;
+    if (probeHeld) { // esta onda foi a sonda
+      if (succeededThisWave > 0) {
+        pending = [...probeHeld, ...failures].map(f => f.part - 1);
+        probeHeld = null; failures = []; cursor = 0;
+        adaptiveLimit = Math.max(1, Math.min(concurrency, adaptiveLimit, keyCapacity() || 1));
+        continue;
+      }
+      failures = [...failures, ...probeHeld]; probeHeld = null;
+      break; // sonda falhou: para e guarda, sem despachar o resto
+    }
     if (!liveKey || !failures.length) break;
     // Half-open 1.1.233: já houve 1 onda de espera+retomada e
     // nenhuma parte pronta, tudo 429/503 — circuito abre e para;
@@ -4416,7 +4534,19 @@ export async function automateTranslation(project, options = {}) {
       const realElapsed = Date.now() - real0;
       if (realElapsed < chunk) virtualOffset += chunk - realElapsed;
     }
-    pending = failures.map(f => f.part - 1); failures = []; cursor = 0;
+    // Zero parte pronta no livro inteiro (auditoria): com prontas
+    // guardadas e poucas faltantes, a onda antiga retoma sozinha
+    // (#74) — sonda só quando nada ficou pronto.
+    const useProbe = succeededThisWave === 0 && !parts.some(p => p.translation)
+      && failures.length > probeCount() && failures.every(f => transient(f.error));
+    if (useProbe) {
+      const n = probeCount();
+      probeHeld = failures.slice(n);
+      pending = failures.slice(0, n).map(f => f.part - 1);
+      options.onProgress?.({ phase: 'esperando-limite', waitMs: 0, attempt: wave + 1, statusCode,
+        status: `sonda: a IA lotou em tudo e nenhuma parte ficou pronta; retomando só ${n} parte(s) pra testar — se passar, o resto volta; se falhar, paro e guardo sem gastar o livro inteiro` });
+    } else pending = failures.map(f => f.part - 1);
+    failures = []; cursor = 0;
     // #74: cooldown/Retry-After NÃO zeram; portão espera o restante.
     adaptiveLimit = Math.max(1, Math.min(concurrency, adaptiveLimit, keyCapacity() || 1));
   }
@@ -4448,12 +4578,22 @@ export async function automateTranslation(project, options = {}) {
   // meio (trecho menor copia menos), com ordem explícita anti-cópia.
   // Só aceita se deixar de ser cópia; custo dito no progresso.
   let stillRaw = rawParts();
+  // Cópia crua dentro do MESMO teto de reparo (auditoria cascata
+  // 16/12/2026): antes somava até +12 aiCalls depois do teto de
+  // 12, total 24 chamadas de correção numa execução. Agora reparo
+  // + cópia dividem o teto; estourou, parte fica suspeita.
+  const repairCap = Math.max(0, options.maxRepairCalls ?? MAX_REPAIR_CALLS);
   if (stillRaw.length && options.provider && !options.signal?.aborted && (!keyPool.length || keyStats.some(st => !st.disabled))) {
-    const pickEntry = () => { const vivos = keyPool.filter((e, i) => !keyStats[i]?.disabled);
+    const pickEntry = () => { if (!keyPool.length) {
+        const alive = noPoolEntries().filter(entryAlive); // morta/lotada não repete
+        return alive.length ? { ...alive[0], alternates: alive.slice(1) } : null; }
+      const vivos = keyPool.filter((e, i) => !keyStats[i]?.disabled);
       return vivos.find(e => e.provider !== options.provider
         || (e.model || '') !== (options.model || '')) || vivos[0] || null; };
     const target = options.targetLanguage || project.targetLanguage || 'português brasileiro';
     const translateRaw = async (part, index, source, depth) => {
+      if ((loop.aiCalls || 0) >= repairCap)
+        throw providerError(`Teto de reparo atingido (${repairCap} chamadas): cópia fica suspeita pra Retomar, sem gastar além do teto.`, { code: 'repair-cap' });
       const split = depth < 2 ? splitTruncatedSource(source) : null;
       if (split) {
         const a = await translateRaw(part, index, split.a, depth + 1);
@@ -4464,8 +4604,9 @@ export async function automateTranslation(project, options = {}) {
         { ...options, noteTerms: [...noteTerms], candidateTerms: candidates })
         + `\n\nATENÇÃO: a tentativa anterior devolveu este trecho idêntico ao original, sem traduzir. Traduza de verdade para ${cleanPromptField(target)}, frase por frase; não devolva trecho no idioma do original.`;
       const entry = pickEntry(); // viva agora, não foto de antes do loop
-      if (!entry && keyPool.length) throw providerError('Sem chave viva pra retraduzir a cópia; parte fica suspeita.', { code: 'auth', status: 401 }); // sem pool: options manda (caminho antigo)
+      if (!entry) throw providerError('Sem chave viva pra retraduzir a cópia; parte fica suspeita.', { code: 'auth', status: 401 });
       loop.aiCalls = (loop.aiCalls || 0) + 1;
+      loop.rawCopyCalls = (loop.rawCopyCalls || 0) + 1;
       let dispatched = 0;
       try {
         const out = await measuredCall(tokenBase, index + 1, { _keyStats: keyStats, _partRef: part, ...providerCallOptions({ ...options,
@@ -4521,12 +4662,20 @@ export async function automateTranslation(project, options = {}) {
     results[record.index - 1] = { part: record.index, ok: false, suspect: true,
       issues: record.reasons };
   }
+  const pageCount = project.pages?.length
+    || parts.reduce((n, p) => Math.max(n, p.end || 0), 0) || parts.length;
   const metrics = { attempted, firstPassOk,
     firstPassRate: attempted ? Math.round(firstPassOk / attempted * 100) : null,
-    repairCalls: loop.aiCalls || 0, suspectParts: project.suspectParts || [],
+    repairCalls: loop.aiCalls || 0, rawCopyCalls: loop.rawCopyCalls || 0,
+    suspectParts: project.suspectParts || [],
     gateComplete: project.gateComplete?.complete ? 1 : 0,
     gateRecords: project.gateRecords || [],
-    attemptsPerPart: attempted ? Math.round((attempted + (loop.aiCalls || 0)) / attempted * 100) / 100 : 0,
+    // Fetch real da execução (auditoria cascata 16/12/2026):
+    // attemptsPerPart agora é fetches/parte salva, sem subcontar
+    // falha, giro pra reserva, truncamento, reparo nem cópia.
+    fetches: fetchStats.fetches, failedFetches: fetchStats.failedFetches,
+    fetchesPerPage: pageCount ? Math.round(fetchStats.fetches / pageCount * 1000) / 1000 : 0,
+    attemptsPerPart: attempted ? Math.round(fetchStats.fetches / attempted * 100) / 100 : 0,
     wallMs: Date.now() - startedAt, parts: parts.length, pages: project.pages?.length || 0,
     ttft: ttftSummary(ttftSamples), skippedNonAi: skippedNonAi.size,
     tokenBase: tokenBase ? tokenBase.summary() : null,
@@ -5071,7 +5220,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.315');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.316');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5273,7 +5422,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.315');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.316');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
