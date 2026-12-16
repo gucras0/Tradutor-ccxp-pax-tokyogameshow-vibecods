@@ -52,8 +52,9 @@ assert.ok(mangaOcrTargetWidth('Mozilla/5.0 (X11; Linux x86_64)', 8) <= 2200);
   });
   await assert.rejects(session.recognize({}), error => error.code === 'ocr-timeout');
   assert.equal(terminated, 1, 'worker travado encerrado');
-  assert.equal(created, 2, 'worker recriado após timeout');
+  assert.equal(created, 1, 'ticket133: recriação não é aguardada no timeout');
   const data = await session.recognize({});
+  assert.equal(created, 2, 'worker recriado na página seguinte');
   assert.equal(data.text, '次のページ');
   assert.ok(parameters.some(([id, mode]) => id === 2 && mode === '11'),
     'worker recriado volta ao modo de balões');

@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.334';
-import { createZip } from './zip.js?v=1.1.334';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.334';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.334';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.335';
+import { createZip } from './zip.js?v=1.1.335';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.335';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.335';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.334';
-import { normalizeText } from './memoria.js?v=1.1.334';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.334';
+import { relevantGlossary } from './pares.js?v=1.1.335';
+import { normalizeText } from './memoria.js?v=1.1.335';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.335';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.334';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.334';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.334';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.335';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.335';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.335';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -1029,20 +1029,30 @@ export function ocrRenderWidthForDevice(ua = globalThis.navigator?.userAgent || 
 // 1.1.203 auditoria Google (brecha real): abort/timeout durante o
 // createWorker rejeitava a espera, mas o worker nascia depois e
 // ficava vivo vazando memória. Quem nasce após parada é encerrado.
-export async function makeOcrWorker(createFn, signal = null, timeoutMs = 90000) {
+export async function makeOcrWorker(createFn, signal = null, timeoutMs = 45000) {
   const created = Promise.resolve().then(createFn);
-  let delivered = false;
+  let delivered = false, gaveUp = false;
   created.then(w => {
-    if (!delivered && signal?.aborted) { try { Promise.resolve(w?.terminate?.()).catch(() => {}); } catch {} }
+    // Ticket #133: quem nasce depois do limite/Parar é encerrado —
+    // motor tardio não fica vivo segurando memória nem finge pronto.
+    if (!delivered && (gaveUp || signal?.aborted)) { try { Promise.resolve(w?.terminate?.()).catch(() => {}); } catch {} }
   }, () => {});
-  const w = await withOcrTimeout(created, timeoutMs, signal, 'Carregar o motor OCR');
+  let w;
   try {
-    await w.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(() => {});
-  } finally {
-    if (signal?.aborted) {
-      try { Promise.resolve(w?.terminate?.()).catch(() => {}); } catch {}
-      throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
-    }
+    w = await withOcrTimeout(created, timeoutMs, signal, 'Carregar o motor OCR');
+    // setParameters também tem limite: configurar travado prendia o
+    // carregamento para sempre, fora de qualquer timeout.
+    await withOcrTimeout(
+      Promise.resolve(w.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' })).catch(() => {}),
+      Math.min(10000, timeoutMs), signal, 'Configurar o motor OCR');
+  } catch (e) {
+    gaveUp = true;
+    if (w) { try { Promise.resolve(w?.terminate?.()).catch(() => {}); } catch {} }
+    throw e;
+  }
+  if (signal?.aborted) {
+    try { Promise.resolve(w?.terminate?.()).catch(() => {}); } catch {}
+    throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
   }
   delivered = true;
   return w;
@@ -1072,7 +1082,10 @@ export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
         const old = workers[slot];
         workers[slot] = null;
         try { Promise.resolve(old?.terminate?.()).catch(() => {}); } catch {}
-        try { workers[slot] = await makeWorker(); } catch { /* slot null: próxima página recria ou erro claro */ }
+        // Ticket #133: NÃO aguardar a recriação aqui. Esperar o motor
+        // novo somava até 90s depois do timeout de 60s e a página só
+        // falhava aos 70s+ no campo. A próxima página recria dentro
+        // do orçamento dela (makeWorker acima, com limite próprio).
       }
       throw error;
     }
@@ -1096,12 +1109,13 @@ export async function withProgressHeartbeat(task, { intervalMs = 5000,
   finally { if (timer) clearInterval(timer); }
 }
 export function createMangaOcrSession({ createWorker, signal = null,
-  timeoutMs = OCR_PAGE_TIMEOUT_MS, retryTimeoutMs = 20000,
+  timeoutMs = OCR_PAGE_TIMEOUT_MS, retryTimeoutMs = 20000, workerTimeoutMs = 45000,
   parameters = { tessedit_pageseg_mode: '11', preserve_interword_spaces: '1' } } = {}) {
   const workers = [null];
   const makeWorker = async () => {
-    const worker = await makeOcrWorker(createWorker, signal);
-    await worker.setParameters(parameters).catch(() => {});
+    const worker = await makeOcrWorker(createWorker, signal, workerTimeoutMs);
+    await withOcrTimeout(Promise.resolve(worker.setParameters(parameters)).catch(() => {}),
+      Math.min(10000, workerTimeoutMs), signal, 'Configurar o motor OCR');
     if (signal?.aborted) {
       try { Promise.resolve(worker?.terminate?.()).catch(() => {}); } catch {}
       throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
@@ -1117,7 +1131,8 @@ export function createMangaOcrSession({ createWorker, signal = null,
     recognizeRetry: canvas => recognizeRetrySlot(canvas, 0, 0),
     async setParameters(params) {
       if (!workers[0]) workers[0] = await makeWorker();
-      await workers[0].setParameters(params);
+      await withOcrTimeout(workers[0].setParameters(params),
+        Math.min(10000, workerTimeoutMs), signal, 'Configurar o motor OCR');
     },
     async terminate() {
       const worker = workers[0]; workers[0] = null;
@@ -1220,8 +1235,11 @@ export async function makeManga(files, options = {}) {
   if (!pages.length) throw new Error('Nenhuma página de mangá/quadrinhos encontrada (imagem, CBZ/CBR/CB7/CBT, ZIP/RAR/7z/TAR ou PDF).');
   let direction = resolveDirection(options.direction, options.sourceLanguage);
   const probe = (!options.direction || options.direction === 'auto') && (/detectar|auto/i.test(options.sourceLanguage || '') || !options.sourceLanguage);
-  const Tesseract = await loadTesseract();
-  const paths = await tesseractPathsVerified();
+  const { Tesseract, paths } = await heartbeat('detectando', 0, pages.length,
+    'carregando o motor OCR',
+    () => withOcrTimeout((async () => ({ Tesseract: await loadTesseract(),
+      paths: await tesseractPathsVerified() }))(), 45000, options.signal,
+      'Carregar o motor OCR'));
   if (probe) {
     progress('detectando', 1, pages.length,
       `detectando a escrita na página 1 de ${pages.length} (amostra reduzida, com limite de tempo)`);
@@ -1272,7 +1290,11 @@ export async function makeManga(files, options = {}) {
     progress('ocr', 1, pages.length,
       `carregando o motor OCR · página 1 de ${pages.length}`);
     await heartbeat('ocr', 1, pages.length, 'carregando o motor OCR',
-      () => session.ensure());
+      () => session.ensure()).catch(e => {
+        if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+        progress('ocr', 1, pages.length,
+          `motor OCR demorou a carregar (${e?.message || e}) — tento de novo na página 1, sem derrubar o capítulo`);
+      });
     for (const [index, page] of pages.entries()) {
       if (options.signal?.aborted) throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
       const pageNumber = index + 1;
@@ -1303,8 +1325,9 @@ export async function makeManga(files, options = {}) {
         canvas = await heartbeat('ocr', pageNumber, pages.length, 'abrindo a página',
           () => withOcrTimeout(pageCanvas(page), 30000, options.signal, 'Abrir a página'));
         pre = await heartbeat('ocr', pageNumber, pages.length, 'preparando a imagem',
-          () => preprocessCanvasAsync(canvas, targetWidth,
-            { signal: options.signal, copy: true }));
+          () => withOcrTimeout(preprocessCanvasAsync(canvas, targetWidth,
+            { signal: options.signal, copy: true }), 30000, options.signal,
+            'Preparar a imagem da página'));
         progress('ocr', pageNumber, pages.length,
           `lendo os balões da página ${pageNumber} de ${pages.length} (limite ${Math.round((options.ocrTimeoutMs || OCR_PAGE_TIMEOUT_MS) / 1000)}s; trava recupera)`);
         const data = await heartbeat('ocr', pageNumber, pages.length, 'lendo os balões',
@@ -1319,7 +1342,8 @@ export async function makeManga(files, options = {}) {
         for (const [retryIndex, bubble] of retries.entries())
           await heartbeat('ocr', pageNumber, pages.length,
             `segunda passada ${retryIndex + 1} de ${retries.length}`,
-            () => retryWeakBubble(session, canvas, bubble, options.signal)).catch(e => {
+            () => withOcrTimeout(retryWeakBubble(session, canvas, bubble, options.signal),
+              25000, options.signal, 'Segunda passada do balão')).catch(e => {
               if (e?.code === 'aborted' || options.signal?.aborted) throw e;
               return false; });
         const regions = planMangaRegions(bubbles, { pageWidth: canvas.width, pageHeight: canvas.height });

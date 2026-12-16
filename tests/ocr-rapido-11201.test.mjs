@@ -180,7 +180,10 @@ console.log('auditoria-google-reconstruida ok');
         terminate: async () => {} }; } });
   await assert.rejects(recognize({}, 1, 0), e => e.code === 'ocr-timeout');
   assert.equal(workers[0], null, 'slot tem que zerar antes de recriar');
-  const data = await recognize({}, 2, 0);
+  // ticket133: recriação é preguiçosa, na página seguinte — a 1ª
+  // tentativa de recriar falha com erro claro e a próxima reconhece.
+  await assert.rejects(recognize({}, 2, 0), e => e.code === 'ocr-worker-indisponivel');
+  const data = await recognize({}, 3, 0);
   assert.equal(data.text, 'página lida');
   assert.equal(oldCalls, 1, 'worker encerrado nunca é chamado de novo');
   // recriar falhando de novo: erro claro, sem postMessage
