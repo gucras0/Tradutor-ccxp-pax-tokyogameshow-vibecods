@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.338';
-import { createZip } from './zip.js?v=1.1.338';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.338';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.338';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.339';
+import { createZip } from './zip.js?v=1.1.339';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.339';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.339';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.338';
-import { normalizeText } from './memoria.js?v=1.1.338';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.338';
+import { relevantGlossary } from './pares.js?v=1.1.339';
+import { normalizeText } from './memoria.js?v=1.1.339';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.339';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.338';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.338';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.338';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.339';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.339';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.339';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -308,8 +308,8 @@ function preprocessCanvas(source, targetWidth = 2600, { inPlace = false } = {}) 
   } catch { /* canvas contaminado: OCR no escalado mesmo */ }
   return { canvas, scale };
 }
-async function preprocessCanvasAsync(source, targetWidth = 2600, { signal = null, copy = false } = {}) {
-  const scale = Math.min(2.5, Math.max(1, targetWidth / source.width));
+async function preprocessCanvasAsync(source, targetWidth = 2600, { signal = null, copy = false, allowDownscale = false } = {}) {
+  const scale = Math.min(2.5, Math.max(allowDownscale ? 0.7 : 1, targetWidth / source.width));
   const reuse = scale === 1 && !copy;
   const canvas = reuse ? source : document.createElement('canvas');
   if (!reuse) {
@@ -344,16 +344,16 @@ const scaleLines = (lines, scale) => lines.map(l => ({
 // os parâmetros são trocados uma vez por lote, não duas vezes por balão.
 export const MAX_WEAK_BUBBLE_RETRIES = 6;
 export const OCR_PAGE_SOFT_BUDGET_MS = 75000;
-export const OCR_SECOND_PASS_BUDGET_MS = 30000;
+export const OCR_SECOND_PASS_BUDGET_MS = 20000;
 export function planWeakBubbleRetries({ weakCount = 0, elapsedMs = 0,
   pageBudgetMs = OCR_PAGE_SOFT_BUDGET_MS,
   secondPassBudgetMs = OCR_SECOND_PASS_BUDGET_MS } = {}) {
   const weak = Math.max(0, Math.floor(Number(weakCount) || 0));
   const elapsed = Math.max(0, Number(elapsedMs) || 0);
   const budgetMs = Math.max(0, Math.min(secondPassBudgetMs, pageBudgetMs - elapsed));
-  const maxByElapsed = elapsed >= 60000 ? 0
-    : elapsed >= 40000 ? 1
-    : elapsed >= 25000 ? 3
+  const maxByElapsed = elapsed >= 40000 ? 0
+    : elapsed >= 25000 ? 1
+    : elapsed >= 15000 ? 3
     : MAX_WEAK_BUBBLE_RETRIES;
   const count = Math.min(weak, maxByElapsed, Math.floor(budgetMs / 4000));
   return { count, budgetMs, skipped: weak - count };
@@ -1133,6 +1133,18 @@ export function mangaOcrTargetWidth(ua = globalThis.navigator?.userAgent || '',
   deviceMem = globalThis.navigator?.deviceMemory || 4) {
   return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1440 : 2200;
 }
+// Ticket #135: página densa levou 10-30s no aparelho fraco mesmo a
+// 1440px. Depois de página lenta, as próximas leem menores de verdade
+// (1280, depois 1152) e não oscilam de volta por página em branco.
+// Desktop forte (base >1440) mantém a largura dele.
+export function mangaOcrAdaptiveWidth(currentWidth = 1440, lastPageMs = 0) {
+  const current = Number(currentWidth) || 1440;
+  if (current > 1440) return current;
+  const ms = Number(lastPageMs) || 0;
+  if (ms >= 25000) return Math.min(current, 1152);
+  if (ms >= 15000) return Math.min(current, 1280);
+  return current;
+}
 // Página de painéis empilhados (perfil da página 3 do CBZ padrão:
 // 1350×1920, três faixas separadas por calhas claras) não precisa de
 // uma varredura esparsa única da folha inteira. Só fatia em calha
@@ -1399,7 +1411,7 @@ export async function makeManga(files, options = {}) {
   const pageEvent = (page, fase, extra = {}) => {
     try { options.onApiEvent?.({ type: 'ocr-manga-pagina', page, total: pages.length, fase, ...extra }); } catch {}
   };
-  const targetWidth = options.ocrTargetWidth || mangaOcrTargetWidth();
+  let targetWidth = options.ocrTargetWidth || mangaOcrTargetWidth();
   let consecutiveTimeouts = 0, ocrStopped = false;
   try {
     progress('ocr', 1, pages.length,
@@ -1447,7 +1459,7 @@ export async function makeManga(files, options = {}) {
         const abrirMs = lap();
         pre = await heartbeat('ocr', pageNumber, pages.length, 'preparando a imagem',
           () => withOcrTimeout(preprocessCanvasAsync(canvas, targetWidth,
-            { signal: options.signal, copy: true }), 30000, options.signal,
+            { signal: options.signal, copy: true, allowDownscale: true }), 30000, options.signal,
             'Preparar a imagem da página'));
         const prepararMs = lap();
         // Página de painéis empilhados lê por parte (calha real), com
@@ -1569,6 +1581,7 @@ export async function makeManga(files, options = {}) {
           fracos: weak.length, segundaPassada: retries.length,
           segundaPassadaPulada: retryPlan.skipped,
           partes: tiles.length, partesFalhas: tileFailures.length });
+        targetWidth = mangaOcrAdaptiveWidth(targetWidth, Date.now() - tPagina);
       } catch (e) {
         if (e?.code === 'aborted' || options.signal?.aborted) throw e;
         stats.ocrFailures++;
