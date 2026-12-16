@@ -1,3 +1,13 @@
+## 1.1.320 — 2026-12-16
+
+- LIC-293 campo ZIP47 sem PDF (livro com foto, v1.1.318): ZIP de saída veio só com Pedra Roseta/arca/auditoria/relatório — PDF, EPUB, MOBI, TMX e HTML barrados pelo gate com "parte(s) suspeita(s): 1", mas suspectParts=[], pendingRepair=[], repairCalls=0, fetches=0 e gate ACEITA (evidenceSuspect=1, validada-com-qa-reprovado). Causa: único QA da parte era aviso "conferir" (CHAPTER ONE traduzido para CAPÍTULO UM acusado como nome próprio sumido); pela LIC-117 aviso sozinho fica no relatório e não tranca o livro, e o reparo não é elegível para aviso, mas a evidência marcava suspect por qa.ok===false e o gate de exportação barrava por evidência — beco sem saída no Retomar. Correção em `assets/gate.js`: `evidenceBlocksExport` — evidência cujos motivos são só QA não-crítico não barra a entrega nem derruba ACEITA para SUSPEITA (Magic Gate herda); QA crítico, motivo fora do QA (procedência) ou suspeita sem motivo nomeado seguem barrando (LIC-263/264). Teste novo `tests/campo-zip47-sem-pdf-320.test.mjs` vermelho→verde, reproduzindo a mensagem exata do campo. Rollback v1.1.319 commit 3ecfdfa7ea23eb8633e07342863e64d2d20380b5. Campo Moto G15 NÃO PROVADO, nenhum ticket fechado, nenhuma fichinha gasta.
+- LIC-294 (ZIP48 campo v1.1.318, 16/12/2026): entrada foi o proprio
+  `traduzidos (47).zip` de saida; o seletor de documento interno
+  escolheu a Pedra Roseta `.md` e retraduziu o diagnostico (3 fetches,
+  1 reparo, parte suspeita, sem PDF de novo). Saida do Tradutor
+  (pedra/auditoria/relatorio/arca/memoria) nunca e fonte; ZIP so com
+  saidas acusa nomeado sem gastar fichinha, pedindo o original.
+
 ## 1.1.319 — 2026-12-16
 
 - Patch triage-ml 1.1.317 (Copilot) auditado contra a v1.1.318 publicada: página local sem rede/armazenamento, contadores 429/5xx/cota no DIAG e rótulos já estavam na v1.1.318; diferença provada aplicada foi o Naive Bayes local que faltava — `predictTriage` treina só com exemplos revisados por pessoa (`reviewed: true`; rótulo do GitHub não vira verdade de treino sozinho), exige pelo menos 3 exemplos revisados em cada uma de 2 categorias, e `validateLeaveOneOut` exige 4 por categoria sem medição fingida. Página `triagem-ml.html` ganhou treino revisado em JSON, sem guardar nada. Modelo sugere, nunca fecha nem altera ticket. Rollback v1.1.318. Campo NÃO PROVADO, nenhum ticket fechado.

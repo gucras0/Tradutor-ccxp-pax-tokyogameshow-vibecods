@@ -2,17 +2,17 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.319';
-import { createZip } from './zip.js?v=1.1.319';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.319';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.319';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.320';
+import { createZip } from './zip.js?v=1.1.320';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.320';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.320';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.319';
-import { normalizeText } from './memoria.js?v=1.1.319';
-import { queueId, queuePlan } from './fila.js?v=1.1.319';
+import { relevantGlossary } from './pares.js?v=1.1.320';
+import { normalizeText } from './memoria.js?v=1.1.320';
+import { queueId, queuePlan } from './fila.js?v=1.1.320';
 
-import { IMAGE_RE, pickZipInnerDocument } from './tipos.js?v=1.1.319';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.319';
+import { IMAGE_RE, pickZipInnerDocument, isTranslatorOutputZip } from './tipos.js?v=1.1.320';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.320';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -343,6 +343,10 @@ export async function innerDocumentFromZip(file) {
   const zip = await JSZip.loadAsync(file);
   const names = Object.keys(zip.files).filter(n => !zip.files[n].dir);
   const inner = pickZipInnerDocument(names);
+  if (!inner && isTranslatorOutputZip(names)) {
+    // LIC-294 ZIP48: ZIP de saida reenviado — avisa sem gastar fichinha.
+    throw Object.assign(new Error('Este ZIP parece a saída do Tradutor (Pedra Roseta + auditoria), não um livro para traduzir. Envie o arquivo original (o PDF do livro), sem apagar o guardado.'), { code: 'saida-tradutor' });
+  }
   if (!inner) return null;
   const blob = await zip.files[inner].async('blob');
   const name = inner.split('/').filter(Boolean).pop() || inner;

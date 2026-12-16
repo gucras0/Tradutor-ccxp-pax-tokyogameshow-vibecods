@@ -223,6 +223,25 @@ export function assertExportAllowed(records = [], options = {}) {
 // LIC-186: registro velho só amarra o texto que ele avaliou.
 // NEUTRA declarada vale com hash igual ao texto atual (ou se o
 // texto atual também é NEUTRA); sem hash, o texto atual manda.
+// LIC-293 (campo ZIP47 sem PDF): evidência suspeita só por aviso
+// "conferir" do QA (nome próprio traduzido, LIC-117) não barra a
+// entrega nem derruba ACEITA — reparo não é elegível p/ aviso e o
+// livro ficava sem PDF e sem caminho no Retomar. Crítico, motivo
+// fora do QA ou suspeita sem motivo nomeado seguem barrando
+// (LIC-263/264: dúvida não entrega).
+export function evidenceBlocksExport(part = {}) {
+  const ev = part?.evidence;
+  if (!ev || (ev.status !== 'suspect' && ev.qa?.ok !== false))
+    return false;
+  const issues = ev.qa?.issues || [];
+  if (issues.some(i => QA_CRITICAL.test(String(i)) ||
+    VERIFY_CRITICAL.test(String(i)))) return true;
+  const reasons = ev.reasons || [];
+  if (!reasons.length) return true;
+  return !reasons.every(r => /^QA: /.test(String(r)) &&
+    !QA_CRITICAL.test(String(r).slice(4)) &&
+    !VERIFY_CRITICAL.test(String(r).slice(4)));
+}
 export function reconcileGateRecords(parts = [], records = null, options = {}) {
   // LIC-263: evidência suspeita da parte derruba ACEITA mesmo sem
   // suspectParts espelhado (ZIP28); Magic Gate herda daqui.
@@ -231,8 +250,7 @@ export function reconcileGateRecords(parts = [], records = null, options = {}) {
     ...(part?.evidence?.qa?.issues || [])]);
   const fresh = gateParts(parts, { ...options, qaIssuesByIndex: mergedQa })
     .map((f, i) => {
-      const ev = parts[i]?.evidence;
-      if ((ev?.status === 'suspect' || ev?.qa?.ok === false) && f.verdict !== 'REJEITA')
+      if (evidenceBlocksExport(parts[i]) && f.verdict !== 'REJEITA')
         return { ...f, verdict: 'SUSPEITA',
           reasons: f.reasons.length ? f.reasons : ['evidência marcada suspeita'] };
       return f;
@@ -277,8 +295,8 @@ export function assertProjectExportAllowed(project = {}, options = {}) {
       neutralTerms: options.neutralTerms || project.neutralTerms || [] });
   }
   const evSuspect = (project.parts || []).map((p, i) =>
-    (p?.evidence?.status === 'suspect' || p?.evidence?.qa?.ok === false) ? i + 1 : 0)
-    .filter(Boolean); // LIC-263 defesa em profundidade
+    evidenceBlocksExport(p) ? i + 1 : 0)
+    .filter(Boolean); // LIC-263 defesa em profundidade; LIC-293 aviso não barra
   const suspect = [...new Set([...(options.suspectParts || project.suspectParts || []), ...evSuspect])];
   const pending = options.pendingRepair || project.pendingRepair || [];
   const uncertain = options.uncertain || project.uncertainParts ||

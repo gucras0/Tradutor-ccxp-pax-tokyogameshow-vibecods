@@ -5,7 +5,7 @@ import { parseDiag, suggestLabel, importTrainingSet, predictTriage,
   TRIAGE_MAX_INPUT_CHARS } from '../assets/triagem-ml.js';
 
 const diag = (code, pts) =>
-  `DIAG: v=1.1.319|dev=linux|p=12|pts=${pts}|cch=0|hyd=0|mis=0|code=${code}`;
+  `DIAG: v=1.1.320|dev=linux|p=12|pts=${pts}|cch=0|hyd=0|mis=0|code=${code}`;
 
 const partial = parseDiag(diag('ERR_PARTIAL_SESSION', '2/6'));
 assert.deepEqual(partial.features, {
@@ -31,7 +31,7 @@ assert.equal(parseDiag('DIAG: code=ERR_PARTIAL_SESSION|pts=2/6|r429=0|r5xx=2').f
 assert.equal(parseDiag('DIAG: code=ERR_PARTIAL_SESSION|pts=2/6|r429=1|r5xx=1').features.provider, 'mixed');
 // Lista branca: nome/chave colados não entram na saída.
 assert.equal(parseDiag('DIAG: code=NO_PROOF|name=Pessoa|apiKey=secret').counts.pages, 0);
-assert.ok(!JSON.stringify(partial).includes('1.1.319'));
+assert.ok(!JSON.stringify(partial).includes('1.1.320'));
 assert.ok(!JSON.stringify(partial).includes('linux'));
 // Limite de entrada: maior que o teto recusa inteiro.
 assert.equal(parseDiag('x'.repeat(TRIAGE_MAX_INPUT_CHARS + 1)), null);
@@ -45,7 +45,7 @@ assert.equal(importTrainingSet({ schema: 1, examples: [
 
 const { diagLine, buildTicket } = await import('../assets/basico.js');
 const diagnostic = diagLine({
-  version: '1.1.319',
+  version: '1.1.320',
   signals: { tentativasTotais: 8, erros429: 3, erros5xx: 0, quotaExcedida: 1 },
 });
 assert.match(diagnostic, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=NO_PROOF$/);
@@ -53,7 +53,7 @@ assert.ok(!diagnostic.includes('apiKey'));
 assert.ok(!diagnostic.includes('=?'), 'sem ? como valor no DIAG');
 assert.match(diagLine({}), /DIAG: v=sem-versao\|/);
 const ticket = buildTicket({
-  version: '1.1.319',
+  version: '1.1.320',
   sensores: { sinais: { tentativasTotais: 8, erros429: 3, erros5xx: 0, quotaExcedida: 1 } },
 });
 assert.match(ticket.body, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=NO_PROOF/);
@@ -64,7 +64,7 @@ assert.match(page, /sem chamadas de rede/);
 // coletarSensores: sinais só contadores da lista branca, com teto,
 // sem chave/nome; e o caminho real chega ao DIAG do ticket.
 const { coletarSensores } = await import('../assets/sensores-ticket.js');
-const sensores = await coletarSensores({ versao: '1.1.319',
+const sensores = await coletarSensores({ versao: '1.1.320',
   sinais: { tentativasTotais: 8, erros429: 3, erros5xx: 0, quotaExcedida: 1,
     apiKey: 'secret', name: 'Pessoa', ultimoSinal: 'provedor' },
   nav: {}, win: {}, doc: {} });
@@ -72,7 +72,7 @@ assert.equal(sensores.sinais.tentativasTotais, 8);
 assert.equal(sensores.sinais.erros429, 3);
 assert.ok(!JSON.stringify(sensores).includes('secret'));
 assert.ok(!JSON.stringify(sensores).includes('Pessoa'));
-const ticketReal = buildTicket({ version: '1.1.319', sensores });
+const ticketReal = buildTicket({ version: '1.1.320', sensores });
 assert.match(ticketReal.body, /\|tries=8\|r429=3\|r5xx=0\|quota=1\|code=/);
 // Patch triage-ml 1.1.317 (Copilot): Naive Bayes só com exemplos
 // revisados por pessoa; rótulo do GitHub não vira verdade sozinho;

@@ -1521,3 +1521,9 @@ Problema: DIAG não distinguia espera de capacidade de falha e ticket só com si
 ## Patch triage-ml auditado — 16/12/2026 (v1.1.319; rollback v1.1.318)
 
 Problema: patch completo 1.1.317 do Copilot chegou depois da v1.1.318 publicada; aplicar inteiro regrediria versão e duplicaria o já publicado. Decisão: auditar contra a publicada e aplicar só diferença provada. Já existia: página local sem rede, DIAG com tries/r429/r5xx/quota, estado do provedor, importação de treino. Faltava, provado por teste vermelho (export inexistente): Naive Bayes, mínimo de exemplos e leave-one-out. Implementação: `predictTriage` categórico com Laplace, só exemplos `reviewed: true`, mínimo 3/categoria em 2 categorias; `validateLeaveOneOut` mínimo 4/categoria, sem isso null. Alternativa recusada: treinar com rótulos do GitHub automaticamente — rótulo não é verdade revisada. Limites: sugestão local, não fecha ticket, campo Moto G15 NÃO PROVADO, acurácia só sobre o conjunto revisado entregue.
+
+## Campo ZIP47 sem PDF — 16/12/2026 (v1.1.320; rollback v1.1.319)
+
+- [x] **Aviso "conferir" não tranca sem caminho:** evidência só com motivos QA não-críticos não barra exportação nem derruba ACEITA (`evidenceBlocksExport`, LIC-293); crítico, procedência e dúvida sem motivo seguem barrando. Teste `tests/campo-zip47-sem-pdf-320.test.mjs` vermelho→verde.
+- [x] **ZIP48 saída reenviada não retraduz diagnóstico (LIC-294):** Pedra/auditoria/relatório/arca/memória fora da escolha de documento interno; ZIP só com saídas acusa nomeado sem gastar fichinha. Teste `tests/campo-zip48-saida-reentrada-320.test.mjs` vermelho→verde.
+- [ ] **Campo frio Moto G15 da v1.1.320** (livro com foto: PDF baixa, foto/faixa/legenda/colunas no lugar, sem rodapé inventado): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo.

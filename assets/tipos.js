@@ -4,28 +4,25 @@ export const IMAGE_RE = /\.(png|jpe?g|webp|gif|bmp)$/i;
 export const isMangaFile = file => IMAGE_RE.test(file.name) || /\.(cbz|zip)$/i.test(file.name) || file.type?.startsWith('image/');
 export const isSubtitleFile = file => /\.(srt|vtt|ass|ssa)$/i.test(file?.name || '');
 
-// LIC-221 campo v1.1.274: ZIP sem imagens (ex.: o traduzidos.zip que o
-// próprio site entrega, com PDF dentro) caía na rota mangá e morria
-// "Nenhuma página de mangá". Sem imagem e com documento dentro, o
-// documento é o arquivo de verdade: devolve o nome dele p/ rerotear.
-// Com imagem é mangá de verdade: null, não mexe.
+// LIC-221: ZIP sem imagem com documento dentro reroteia p/ o documento.
+// LIC-294 ZIP48: saida do Tradutor nunca e fonte.
+const OUT_RE = /(^|\/)(auditoria\.json|relatorio\.txt)$|-pedra-roseta[^/]*\.md$|-arca[^/]*\.json$|-memoria\.tmx$/i;
+export function isTranslatorOutputZip(names = []) {
+  const f = (names || []).filter(n => n && !String(n).endsWith('/'));
+  return f.some(n => /auditoria\.json$/i.test(n)) && f.some(n => /-pedra-roseta[^/]*\.md$/i.test(n))
+    && !f.some(n => /\.pdf$/i.test(n) && !OUT_RE.test(n));
+}
 export function pickZipInnerDocument(names = []) {
-  const files = (names || []).filter(n => n && !String(n).endsWith('/'));
+  const files = (names || []).filter(n => n && !String(n).endsWith('/') && !OUT_RE.test(n));
   if (files.some(n => IMAGE_RE.test(n))) return null;
-  const byExt = [/\.pdf$/i, /\.(txt|md|markdown)$/i, /\.(srt|vtt|ass|ssa)$/i];
-  for (const re of byExt) {
-    const hits = files.filter(n => re.test(n))
-      .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }));
+  for (const re of [/\.pdf$/i, /\.(txt|md|markdown)$/i, /\.(srt|vtt|ass|ssa)$/i]) {
+    const hits = files.filter(n => re.test(n)).sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }));
     if (hits.length) return hits[0];
   }
   return null;
 }
 
-// Limites recomendados medidos do aparelho quando o navegador expõe
-// (deviceMemory em GB, núcleos, heap JS). Sem medição, o padrão Android.
-// Continua recomendação removível, nunca trava. Valores baixos de
-// propósito: PDF grande + arte decodificada estoura a aba no Android
-// bem antes do tamanho do arquivo (erro de memória no upload).
+// Limites recomendados do aparelho medido; recomendacao removivel, nunca trava.
 export function measuredLimits({ deviceMemory, hardwareConcurrency, jsHeapLimit } = {}) {
   const gb = deviceMemory || (jsHeapLimit ? jsHeapLimit / 1073741824 * 2 : 0);
   if (gb && gb <= 2) return { translate: 12, reference: 6, total: 18, measured: `${gb} GB de memória do aparelho` };
