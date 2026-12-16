@@ -40,7 +40,9 @@ export const AI_PROVIDERS = {
   together: { name: 'Together AI (Meta Llama)', chatUrl: 'https://api.together.ai/', api: 'openai-compatible', endpoint: 'https://api.together.xyz/v1/chat/completions', defaultModel: 'meta-llama/Llama-3.3-70B-Instruct-Turbo', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
   cerebras: { name: 'Cerebras', chatUrl: 'https://cloud.cerebras.ai/', api: 'openai-compatible', endpoint: 'https://api.cerebras.ai/v1/chat/completions', defaultModel: 'llama-3.3-70b', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
   // #129: direto bloqueia CORS; rota relay da Sala (restrito nunca sai).
-  sambanova: { name: 'SambaNova', chatUrl: 'https://cloud.sambanova.ai/', api: 'openai-compatible', endpoint: 'https://sala-sambanova-relay.guca0.workers.dev/v1/chat/completions', directEndpoint: 'https://api.sambanova.ai/v1/chat/completions', defaultModel: 'Meta-Llama-3.3-70B-Instruct', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
+  // #130: padrao = lista atual do relay (Sala/tutorial); modelo
+  // antigo salvo migra em api.js antes do fetch, sem 400 queimado.
+  sambanova: { name: 'SambaNova', chatUrl: 'https://cloud.sambanova.ai/', api: 'openai-compatible', endpoint: 'https://sala-sambanova-relay.guca0.workers.dev/v1/chat/completions', directEndpoint: 'https://api.sambanova.ai/v1/chat/completions', defaultModel: 'gpt-oss-120b', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
   github: { name: 'GitHub Models', chatUrl: 'https://github.com/marketplace/models', api: 'openai-compatible', endpoint: 'https://models.github.ai/inference/chat/completions', defaultModel: 'openrouter/free', temperature: 0.2 , tier: 'fast', supportsSystemPrompt: true },
   cloudflare: { name: 'Cloudflare Workers AI', chatUrl: 'https://dash.cloudflare.com/', api: 'openai-compatible', endpoint: 'https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1/chat/completions', defaultModel: '@cf/meta/llama-3.1-8b-instruct', needsProjectId: true, projectLabel: 'Account ID da Cloudflare', temperature: 0.2, tier: 'fast', supportsSystemPrompt: true },
   huggingface: { name: 'Hugging Face', chatUrl: 'https://huggingface.co/chat/', api: 'openai-compatible', endpoint: 'https://router.huggingface.co/v1/chat/completions', defaultModel: 'meta-llama/Llama-3.3-70B-Instruct', temperature: 0.2 , tier: 'strong', supportsSystemPrompt: true },
@@ -60,7 +62,7 @@ export const FAST_PROVIDER_PROFILES = {
   groq:{model:'llama-3.1-8b-instant',start:4,cap:4}, xai:{start:2,cap:4},
   qwen:{model:'qwen-turbo',start:2,cap:4}, tencent:{model:'hunyuan-turbos-latest',start:2,cap:4},
   nvidia:{model:'nvidia/riva-translate-4b-instruct-v2',start:4,cap:4,warning:'NVIDIA hospedada é trial, não produção: prompt e tradução podem ser coletados para melhorar produtos/modelos. Não envie livro restrito, pessoal ou confidencial.'},
-  cerebras:{model:'llama3.1-8b',start:4,cap:4}, together:{model:'meta-llama/Llama-3.3-70B-Instruct-Turbo',start:2,cap:4}, sambanova:{model:'Meta-Llama-3.3-70B-Instruct',start:2,cap:4}, huggingface:{model:'meta-llama/Llama-3.3-70B-Instruct',start:2,cap:4}, github:{model:'openai/gpt-4.1-nano',start:2,cap:4},
+  cerebras:{model:'llama3.1-8b',start:4,cap:4}, together:{model:'meta-llama/Llama-3.3-70B-Instruct-Turbo',start:2,cap:4}, sambanova:{model:'gpt-oss-120b',start:2,cap:4}, huggingface:{model:'meta-llama/Llama-3.3-70B-Instruct',start:2,cap:4}, github:{model:'openai/gpt-4.1-nano',start:2,cap:4},
   cloudflare:{model:'@cf/meta/llama-3.1-8b-instruct',start:4,cap:4}, watson:{model:'ibm/granite-3-3-8b-instruct',start:2,cap:4},
   nec:{model:'cotomi-fast-v2.0',start:2,cap:4}, vertex:{model:'google/gemini-2.5-flash',start:2,cap:4}, kimi:{model:'kimi-k2.6',start:2,cap:4},
 };
@@ -75,7 +77,7 @@ export function providerFastProfile(provider=''){
 export const MODEL_OPTIONS = {
   together:['meta-llama/Llama-3.3-70B-Instruct-Turbo','meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo','meta-llama/Meta-Llama-3.1-405B-Instruct-Turbo','deepseek-ai/DeepSeek-V3','deepseek-ai/DeepSeek-R1','Qwen/Qwen2.5-72B-Instruct-Turbo','Qwen/Qwen3-235B-A22B-Instruct-2507-tput','mistralai/Mixtral-8x22B-Instruct-v0.1','mistralai/Mistral-7B-Instruct-v0.3','openai/gpt-oss-120b','moonshotai/Kimi-K2-Instruct'],
   groq:['llama-3.3-70b-versatile','llama-3.1-8b-instant','meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct','openai/gpt-oss-120b','openai/gpt-oss-20b','qwen/qwen3-32b','moonshotai/kimi-k2-instruct-0905','deepseek-r1-distill-llama-70b','mistral-saba-24b','gemma2-9b-it'],
-  sambanova:['Meta-Llama-3.3-70B-Instruct','Meta-Llama-3.1-8B-Instruct','Llama-4-Maverick-17B-128E-Instruct','Llama-4-Scout-17B-16E-Instruct','DeepSeek-V3.1','DeepSeek-V3-0324','DeepSeek-R1','DeepSeek-R1-Distill-Llama-70B','Qwen3-235B-A22B-Instruct-2507','Qwen3-32B','gpt-oss-120b','MiniMax-M2.7'],
+  sambanova:['gpt-oss-120b','gemma-4-31B-it','MiniMax-M3.1-Flash','GLM-5.3'],
   cerebras:['llama-3.3-70b','llama3.1-8b','llama-4-maverick-17b-128e-instruct','llama-4-scout-17b-16e-instruct','gpt-oss-120b','qwen-3-32b','qwen-3-235b-a22b-instruct-2507','qwen-3-235b-a22b-thinking-2507','qwen-3-coder-480b','zai-glm-4.6','deepseek-r1-distill-llama-70b'],
   openrouter:['meta-llama/llama-3.3-70b-instruct','openrouter/free','meta-llama/llama-4-maverick','meta-llama/llama-4-scout','openai/gpt-4.1-mini','openai/gpt-4.1-nano','anthropic/claude-sonnet-4','google/gemini-2.5-flash','deepseek/deepseek-chat','deepseek/deepseek-r1','qwen/qwen-2.5-72b-instruct','mistralai/mistral-large','mistralai/mixtral-8x7b-instruct','x-ai/grok-3','cohere/command-r-plus'],
   github:['meta/llama-3.3-70b-instruct','meta/meta-llama-3.1-405b-instruct','meta/meta-llama-3.1-70b-instruct','meta/llama-4-scout-17b-16e-instruct','meta/llama-4-maverick-17b-128e-instruct-fp8','openai/gpt-4.1','openai/gpt-4.1-mini','openai/gpt-4.1-nano','openai/gpt-4o','openai/gpt-4o-mini','deepseek/deepseek-v3-0324','deepseek/deepseek-r1','mistral-ai/mistral-large-2411','mistral-ai/mistral-medium-2505','mistral-ai/mistral-small-2503','cohere/cohere-command-a','ai21-labs/ai21-jamba-1.5-large','xai/grok-3','microsoft/phi-4'],
@@ -104,7 +106,7 @@ export const MODEL_OPTIONS = {
 // empresa/conta — conferir lá, nunca prometido aqui.
 export const FREE_KEY_LINKS = [
   ['Groq (Meta Llama)','https://console.groq.com/keys'],
-  ['SambaNova (Meta Llama)','https://cloud.sambanova.ai/apis'],
+  ['SambaNova (gpt-oss-120b)','https://cloud.sambanova.ai/apis'],
   ['Cerebras (Meta Llama)','https://cloud.cerebras.ai/'],
   ['Together AI (Meta Llama)','https://api.together.ai/settings/api-keys'],
   ['OpenRouter (Meta Llama e outras)','https://openrouter.ai/keys'],

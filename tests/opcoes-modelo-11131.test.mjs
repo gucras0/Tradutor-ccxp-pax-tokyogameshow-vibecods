@@ -8,7 +8,8 @@ assert.equal(stripProviderHint('together:abc123').key, 'abc123');
 assert.match(AI_PROVIDERS.together.endpoint, /api\.together\.xyz/);
 // Meta Llama em várias empresas
 const llama = Object.entries(MODEL_OPTIONS).filter(([, ms]) => ms.some(m => /llama/i.test(m))).map(([p]) => p);
-for (const p of ['groq','sambanova','cerebras','together','openrouter','github','huggingface','nvidia','oracle','cloudflare','ollama'])
+// sambanova fora: lista atual do relay nao tem Llama (#130)
+for (const p of ['groq','cerebras','together','openrouter','github','huggingface','nvidia','oracle','cloudflare','ollama'])
   assert.ok(llama.includes(p), 'Llama em ' + p);
 // todas as empresas pedidas têm opção ou provedor
 for (const p of ['gemini','claude','chatgpt','deepseek','qwen','xai','mistral','nvidia','watson','azure','bedrock','vertex','oracle','tencent','huawei','nec','github','huggingface','custom'])
