@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.314';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.314';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.314';
-import { exportDocument } from './exportar.js?v=1.1.314';
-import { splitChapters } from './audiolivro.js?v=1.1.314';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.314';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.315';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.315';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.315';
+import { exportDocument } from './exportar.js?v=1.1.315';
+import { splitChapters } from './audiolivro.js?v=1.1.315';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.315';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.314';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.314';
-import { srdSearchLinks } from './srd.js?v=1.1.314';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.314';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.314';
-import { sha256Hex } from './hash.js?v=1.1.314';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.314';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.314';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.314';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.314';
-import { assertMagicGate } from './magic-gate.js?v=1.1.314';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.315';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.315';
+import { srdSearchLinks } from './srd.js?v=1.1.315';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.315';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.315';
+import { sha256Hex } from './hash.js?v=1.1.315';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.315';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.315';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.315';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.315';
+import { assertMagicGate } from './magic-gate.js?v=1.1.315';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.314';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.315';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -3625,7 +3625,15 @@ export async function verifyFixLoop(project, options = {}) {
   const a1 = { filaRestauradaAntes: (project.pendingRepair || []).length,
     worthyPosRodada0: 0, fetches: 0, candidatosAvaliados: 0, motivoRodada: 'ok',
     worthyParts: new Set(), dispatchedParts: new Set(), rodadasIa: 0, abortCause: '', resumoEmitido: false };
-  const critCount = issues => issues.filter(i => REPAIR_CRITICAL.test(i)).length;
+  // Aceitação conta crítico severo: resíduo em inglês entra na
+  // elegibilidade (LIC-277) mas é suspeita — contá-lo na base
+  // deixava candidato trocar resíduo por termo proibido com saldo
+  // empatado e entrar (caso E). Classe crítica nova também barra
+  // (troca de crítico não é melhoria), salvo sair da cópia (D+).
+  const critCount = issues => issues.filter(i =>
+    REPAIR_CRITICAL.test(i) && !/resíduo em inglês/.test(i)).length;
+  const critClass = i => String(i).replace(/\d+/g, '#')
+    .split(/[:.]/)[0].replace(/\s*\(.*$/, '').trim();
   const emitResumo = (extra = {}) => { if (a1.resumoEmitido) return; a1.resumoEmitido = true; options.onProgress?.({ phase: 'reparo-resumo',
     execucao: 1, rodadasIa: a1.rodadasIa, partesTentadas: a1.dispatchedParts.size,
     aiCalls, fetches: a1.fetches, candidatosAvaliados: a1.candidatosAvaliados,
@@ -3837,10 +3845,16 @@ export async function verifyFixLoop(project, options = {}) {
       const stillCopy = candidateIssues.some(i => /idêntico ao original|sem traduzir/.test(i));
       const criticosAntes = critCount(item.issues);
       const criticosDepois = critCount(candidateIssues);
+      const classesAntes = new Set(item.issues
+        .filter(i => REPAIR_CRITICAL.test(i)).map(critClass));
+      const criticoNovo = candidateIssues.some(i =>
+        REPAIR_CRITICAL.test(i) && !classesAntes.has(critClass(i)));
       a1.candidatosAvaliados++;
       const aceito = criticosDepois <= criticosAntes &&
+        (wasCopy || !criticoNovo) &&
         (candidateIssues.length < item.issues.length || (wasCopy && !stillCopy));
-      a1Item.motivo = criticosDepois > criticosAntes ? 'criticos_subiram'
+      a1Item.motivo = (criticosDepois > criticosAntes
+          || (criticoNovo && !wasCopy)) ? 'criticos_subiram'
         : candidateIssues.length < item.issues.length ? 'qa_reduziu'
         : (wasCopy && !stillCopy) ? 'saiu_de_copia'
         : candidateIssues.length > item.issues.length ? 'qa_aumentou' : 'sem_melhoria';
@@ -4057,7 +4071,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.314');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.315');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4752,11 +4766,28 @@ export function buildBookDocument(project = {}) {
         ...rawBlocks.map(block =>
           reconstruct && block.type !== 'footnote' && String(block.text || '').trim()
             ? { ...block, box: bodyBoxes[recIdx++] } : block)];
+      // Arte retida p/ recolocar/marcar: parcial <=35% e conjunto
+      // <=55% da folha. Conjunto maior é scan em faixas (ticket
+      // #31): nenhuma volta e nenhuma é cobrada do gate — cobrar
+      // a parcial que a própria montagem descartou barrava o PDF
+      // sem remédio. Colunas: detector/layout vão até 3; geometria
+      // guardada fora disso (ticket #32: 9) é veneno, sanea igual
+      // ao layout em vez de cobrar coluna impossível do gate.
+      const artArea = (size.width || geometry.width || 595) *
+        (size.height || geometry.height || 842);
+      const rawArt = geometry.images || [];
+      const totalArt = rawArt.reduce((n, img) =>
+        n + (img.width || 0) * (img.height || 0), 0);
+      const retainedImages = totalArt > artArea * 0.55 ? []
+        : rawArt.filter(img => (img.width || 0) * (img.height || 0) <= artArea * 0.35)
+          .map(img => scaleBox(img, sx, sy));
+      const saneColumns = Math.min(3, Math.max(1,
+        Math.round(geometry.columns) || 2));
       return {
         width: pageW,
         height: pageH,
         number: index + 1,
-        columns: geometry.columns || 2,
+        columns: saneColumns,
         // Ticket #28: página escaneada — a "arte" é a página inteira
         // com o inglês impresso. No render diagramado (fallback do
         // overlay) ela NÃO volta: senão o PDF sai original em inglês
@@ -4770,21 +4801,15 @@ export function buildBookDocument(project = {}) {
           x: (scanImg.x || 0) * sx, y: (scanImg.y || 0) * sy } : null,
         covers: reconstruct ? ocrCoverRects(ocrLines, pageW, pageH) : [],
         ocrLines,
-        images: (() => { const raw = geometry.images || [];
-          const area = (size.width || geometry.width || 595) *
-            (size.height || geometry.height || 842);
-          const totalImg = raw.reduce((n, img) => n + (img.width || 0) * (img.height || 0), 0);
-          if (totalImg > area * 0.55) return [];
-          return raw.filter(img => (img.width || 0) * (img.height || 0) <= area * 0.35)
-            .map(img => scaleBox(img, sx, sy)); })(),
+        images: retainedImages,
         boxes: (geometry.boxes || []).map(box => scaleBox(box, sx, sy)),
         // LIC-276: geometria declarada do original p/ o validador.
-        // Arte parcial conta; scan de folha inteira não volta (inglês
-        // impresso) e só figura marcada na posição satisfaz.
-        originalArtCount: (reconstruct || ocrLines.length) ? 1 : (geometry.images || []).filter(img =>
-          (img.width || 0) * (img.height || 0) <=
-          ((size.width || geometry.width || 595) * (size.height || geometry.height || 842)) * 0.35).length,
-        originalColumns: geometry.columns || 0,
+        // Conta a arte retida (recolocável ou marcável na posição);
+        // scan/OCR cobra o fundo reconstruído. Arte descartada na
+        // montagem por ser scan não entra na conta (ticket #31).
+        originalArtCount: (reconstruct || ocrLines.length) ? 1
+          : retainedImages.length,
+        originalColumns: geometry.columns ? saneColumns : 0,
         figures: geometry.figures || [],
         fonts: geometry.fonts || [], fontFiles: geometry.fontFiles || [],
         language: project.targetLanguage || '', originalItems: geometry.items || [],
@@ -4986,25 +5011,29 @@ export async function exportPdfBook(project = {}, options = {}) {
   // conferiu. O PDF nasce sempre do projeto hidratado, remontado
   // aqui; options.document/doc/pages são ignorados nesta rota.
   const built = buildBookDocument(project);
-  // 1.1.106 ticket #31: NENHUMA rota de PDF embute imagem original
-  // (traduzido, espelho, só-diagramar, ZIP): scan traz inglês
-  // impresso visível. keepOriginalArt virou no-op por segurança.
+  // 1.1.106 ticket #31: scan nunca embute imagem original em rota
+  // nenhuma (traduzido, espelho, só-diagramar, ZIP): traz inglês
+  // impresso visível. Arte digital limpa é outra coisa (travas
+  // abaixo) e recoloca na posição — diagramação igual.
   // Ticket #32: idem caixa vetorial, fonte embutida e itens do
   // original — scan/OCR guarda caixa branca de página inteira e
   // fonte da camada invisível (glifo em branco): PDF saía em
   // branco, só rodapé, com a tradução pronta nas partes.
   // 1.1.135: caixa vetorial real e cor de título de página digital
   // (não-escaneada) voltam — eram apagadas de todas as páginas e a
-  // diagramação 1:1 nunca via caixa/cor. Imagem original continua
-  // FORA em toda rota (ticket #31, keepOriginalArt desligado/no-op:
-  // arte pode trazer inglês impresso); scan segue zerado (ticket
+  // diagramação 1:1 nunca via caixa/cor. Scan segue zerado (ticket
   // #32: caixa branca de folha inteira/fonte invisível = PDF branco).
   const scannedSet = new Set(project.scannedPages || options?.scannedPages || []);
-  // 1.1.136: arte limpa só com opt-in explícito de código
-  // (keepOriginalArt===true), sem checkbox e nunca por padrão;
-  // só-diagramar força false. Cinco travas: não-scan, bytes,
+  // Arte limpa recoloca por padrão (diagramação igual: arte na
+  // posição); keepOriginalArt===false desliga (só-diagramar força).
+  // Antes era opt-in de código que ninguém ligava: o gate LIC-276
+  // cobrava a arte e o render a apagava — livro digital com arte
+  // nunca baixava PDF. Cinco travas seguem: não-scan/OCR, bytes,
   // tamanho isolado, área/lados teto, zero texto sobreposto.
-  const keepDigitalArt = options?.keepOriginalArt === true;
+  // Arte retida que não passa nas travas não some calada nem traz
+  // inglês: vira figura marcada na posição original (o gate aceita
+  // "recolocada ou marcada"), texto desvia dela no layout.
+  const keepDigitalArt = options?.keepOriginalArt !== false;
   const cleanDigitalImage = (im, pg, isScan) => {
     if (!keepDigitalArt || isScan || !im?.bytes?.length) return false;
     const w = pg.width || 595, h = pg.height || 842;
@@ -5014,13 +5043,23 @@ export async function exportPdfBook(project = {}, options = {}) {
     return !items.some(it=>it?.text?.trim()&&it.x<im.x+im.width&&it.x+(it.width||0)>im.x&&it.y<im.y+im.height&&it.y+(it.height||0)>im.y);
   };
   const stripOriginal = doc => ({ ...doc, pages: (doc.pages || []).map((pg, idx) => {
-    // Só a lista de escaneadas marca scan: inferir por items vazios
-    // quebraria a segunda passagem (originalItems já zerado aqui).
-    // Caixa de folha inteira cai no filtro de 85% abaixo de qualquer jeito.
-    const isScan = scannedSet.has(pg.number || idx + 1);
+    // Scan declarado ou página OCR sem fundo: arte parcial pode
+    // trazer texto impresso — marca, não embute. Fundo reconstruído
+    // já traz a arte da página; parcial por cima duplicaria.
+    const hasBackground = !!pg.background?.bytes?.length;
+    const isScan = scannedSet.has(pg.number || idx + 1)
+      || !!(pg.ocrLines?.length);
     const w = pg.width || 595, h = pg.height || 842;
+    const retained = pg.images || [];
+    const placed = hasBackground ? []
+      : retained.filter(im => cleanDigitalImage(im, pg, isScan));
+    const marked = hasBackground ? [] : retained
+      .filter(im => !placed.includes(im) && im.width > 0 && im.height > 0)
+      .map(im => ({ x: im.x || 0, y: im.y || 0,
+        width: im.width, height: im.height }));
     return {
-      ...pg, images: (pg.images||[]).filter(im=>cleanDigitalImage(im,pg,isScan)),
+      ...pg, images: placed,
+      figures: [...(pg.figures || []), ...marked],
       boxes: isScan ? [] : (pg.boxes || []).filter(b => b && b.width > 0 && b.height > 0
         && b.width * b.height <= w * h * 0.85),
       fontFiles: [], fonts: [], originalItems: [],
@@ -5032,7 +5071,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.314');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.315');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5041,7 +5080,8 @@ export async function exportPdfBook(project = {}, options = {}) {
       vlmStats.figures = (vlmStats.figures || 0) + (m.figures?.length || 0);
       const cols = new Set(regs.filter(r => r.type !== 'figure')
         .map(r => r.x + r.width / 2 < pg.width / 2 ? 0 : 1)).size;
-      return { ...pg, blocks: m.blocks, figures: m.figures || [],
+      return { ...pg, blocks: m.blocks,
+        figures: [...(pg.figures || []), ...(m.figures || [])],
         columns: Math.max(pg.columns || 1, cols >= 2 ? 2 : 1),
         originalColumns: Math.max(pg.originalColumns || 0, cols >= 2 ? 2 : 0),
         originalArtCount: Math.max(pg.originalArtCount || 0, m.figures?.length || 0) };
@@ -5233,7 +5273,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.314');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.315');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }

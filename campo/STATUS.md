@@ -2,10 +2,10 @@
 
 ## Estado atual — 2026-12-16 America/Sao_Paulo (esta seção manda; abaixo é histórico)
 
-- **Tradutor v1.1.314** — LIC-289 auditoria botão a botão + botão "Traduzir - estou com sorte"; commit `efa243a896e1cda04306abe12739a1d327970857`, substituindo a anterior no site por confirmação do Gustavo, rollback v1.1.313 commit `f59fed43fa2c861d91f20bff392cce07074124cc` (anterior v1.1.312 `334c642ae4d81973b8a920eaf43a1d2add4a1940`). `package.json` e `APP_VERSION` em `assets/basico.js` marcam 1.1.314; sha256 local de `assets/basico.js`: `3d37d431aad688889239565edbcfc1e3cf30d02560561fbd09d2dc89304f2de3`. Campo Moto G15 NÃO PROVADO; nenhum ticket fechado.
-- **Sala labs157** — repositório **separado** `gucras0/sala-de-agentes` (não é o repositório do Tradutor; procurar `labs157` no Tradutor não encontra nada, e isso é o esperado), commit `05fd18575badbb952ef7c383eef8aab7f08b3cb1`, rollback labs156 `f06010e22825ddcd86b87862ac1a9366f71aaec8`. Rodapé de `chat.html` marca labs157; sha256 local de `assets/chat.js`: `f44d8a78b62c998e26f95c6b8bdf290b0942aac6e2ac300732ef4a7c5bc2857e`.
-- **GitHub Actions:** os dois repositórios têm `.github/workflows/ci.yml` rodando em push/pull_request (`node ci-local.mjs`; Tradutor com `npm ci` antes). O conector GitHub desta sessão não expõe ferramenta de Actions, então execução/resultado da suíte no Actions segue **NÃO VERIFICADO** — workflow existir não prova suíte verde. Suíte inteira local também NÃO rodada nesta rodada; só testes vizinhos nomeados nos pacotes.
-- **Campo Moto G15: NÃO PROVADO** para v1.1.314 e labs157. Tickets 64 Tradutor / 10 Sala / 0 carrodogolpe, nenhum fechado sem campo e palavra do Gustavo.
+- **Tradutor v1.1.315** — suíte inteira rodada e corrigida (48 arquivos falhavam em v1.1.314, tudo verde local) e experimento quântico em cascata desligado/sem promessa (LIC-291); rollback v1.1.314 commit `efa243a896e1cda04306abe12739a1d327970857`. `package.json` e `APP_VERSION` em `assets/basico.js` marcam `1.1.315`; sha256 local de `assets/basico.js`: `a0483531ed24b156f783eae60c3f0ee1d1a5098787c674b07d0a7ad83c53bdb2`. Campo Moto G15 NÃO PROVADO; nenhum ticket fechado.
+- **Sala `labs161`** — repositório **separado** `gucras0/sala-de-agentes`, suíte inteira verde local, qualidade.js sincronizado; rollback labs160 commit `28a439e7dcf59623af9cb0a3658b06983b9a8e22`. Rodapé de `chat.html` marca labs161; sha256 local de `assets/chat.js`: `d9d9edeaf237954f03949f2f4e18a8ea40780c0f9d05d921323b43fbb3ee25dc`.
+- **Suíte inteira local rodada em 2026-12-16** (Node v24.22.1, Linux x86_64): Tradutor 463 arquivos de teste, Sala 168; resultado bruto em `campo/suite-2026-12-16.md`. GitHub Actions segue NÃO VERIFICADO pelo conector.
+- **Campo Moto G15: NÃO PROVADO** para v1.1.315 e labs161. Tickets 64 Tradutor / 10 Sala / 0 carrodogolpe, nenhum fechado sem campo e palavra do Gustavo.
 - Registros antigos abaixo (1.1.248, 1.1.300, labs137 etc.) são histórico e não descrevem o estado atual.
 
 ---

@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pdfImagePixelsToRgba, providerCallOptions } from '../assets/api.js';
+const V = JSON.parse(readFileSync('package.json', 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 
 // --- GRAYSCALE_1BPP empacotado: 16x2, stride 2 bytes/linha ---
 // linha 0: 10101010 00001111 ; linha 1: 11111111 10000000
@@ -54,6 +55,6 @@ const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 assert.ok(index.includes('assets/basico.js'), 'módulo básico na abertura');
 assert.ok(!index.includes('assets/app.js'), 'app gigante fora da abertura básica');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
-assert.ok(basico.includes("import('./api.js?v=1.1.304')"), 'motor carrega no clique');
+assert.ok(basico.includes("import('./api.js?v=" + V + "')"), 'motor carrega no clique');
 assert.ok(basico.includes('Não deu: '), 'falha mostra mensagem, não tela morta');
 console.log('abertura-css-catch-keydown OK');

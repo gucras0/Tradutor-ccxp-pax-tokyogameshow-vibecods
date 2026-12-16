@@ -46,6 +46,14 @@ assert.ok(worker.includes("type === 'diagrama'") && worker.includes('renderOverl
 assert.ok(basico.includes('diagramado-sempre'), '1.1.106: PDF sempre diagramado, sem overlay');
 assert.ok(basico.includes("foot.id = 'relatar-problema'"), 'rodapé: um botão de ticket só');
 assert.ok(!basico.includes('relatar-problema-erro'), 'sem segundo botão de ticket');
-for (const step of ['1) Adicione o arquivo', '2) Cole a chave', '3) Toque Traduzir'])
+// Tutorial 3 passos virou o próprio formulário KISS em ordem
+// (arquivo -> chave -> Traduzir) + linha do assistente com a
+// sequência; texto 1)/2)/3) separado saiu do index enxuto.
+const steps = ['Adicionar o arquivo', 'Cole a chave', 'Traduzir - estou com sorte'];
+for (const step of steps)
   assert.ok(index.includes(step), 'tutorial 3 passos: ' + step);
+assert.ok(index.indexOf(steps[0]) < index.indexOf(steps[1])
+  && index.indexOf(steps[1]) < index.indexOf(steps[2]),
+  'tutorial 3 passos na ordem da tela');
+assert.ok(index.includes('suas chaves, Traduzir'), 'assistente diz a sequência');
 console.log('fim-diagrama-1193 ok');

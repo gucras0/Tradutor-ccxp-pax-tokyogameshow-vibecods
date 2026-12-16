@@ -7,17 +7,18 @@ import { readFileSync } from 'node:fs';
 const basico = readFileSync('assets/basico.js', 'utf8');
 const index = readFileSync('index.html', 'utf8');
 const sw = readFileSync('sw.js', 'utf8');
+const V = JSON.parse(readFileSync('package.json', 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 
 assert.ok(!/^import .*modelo-local\.js/m.test(basico),
   'modelo-local não pode entrar em import estático no boot');
-assert.ok(basico.includes("import('./modelo-local.js?v=1.1.304')"),
+assert.ok(basico.includes("import('./modelo-local.js?v=" + V + "')"),
   'modelo-local deve carregar sob demanda, versionado');
 assert.ok(basico.includes('tr_nucleo_v2'), 'flag tr_nucleo_v2 ausente');
 assert.ok(basico.includes('nucleo=1'), 'flag por ?nucleo=1 ausente');
 assert.ok(!index.includes('?r='+''), 'loader não pode usar timestamp aleatório');
 assert.ok(!index.includes('Date.now()'), 'loader não pode misturar versão com Date.now()');
-assert.ok(index.includes('v1.1.288 estável'), 'rodapé deve dizer 1.1.213 estável');
-assert.ok(basico.includes("APP_VERSION = '1.1.288'"), 'APP_VERSION deve ser 1.1.213');
+assert.ok(index.includes('v' + V + ' estável'), 'rodapé deve dizer v' + V + ' estável');
+assert.ok(basico.includes("APP_VERSION = '" + V + "'"), 'APP_VERSION deve ser ' + V);
 // Invariantes que a flag nunca desliga: continuam no código do núcleo.
 for (const termo of ['pending', 'Retomar', 'missionOn'])
   assert.ok(basico.includes(termo), `invariante ${termo} sumiu`);

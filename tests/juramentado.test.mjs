@@ -37,7 +37,13 @@ console.log('juramentado OK');
 import { sha256Hex, HASH_MAX_BYTES } from '../assets/basico.js';
 assert.equal(await sha256Hex(new TextEncoder().encode('abc')),
   'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad', 'SHA-256 conhecido');
-assert.equal(await sha256Hex(new Uint8Array(HASH_MAX_BYTES + 1)), null, 'gigante não volta pra memória');
-const layout = readFileSync(new URL('../assets/layout.js', import.meta.url), 'utf8');
-assert.ok(layout.includes('Página ${physicalIndex + 1} de ${plan.length}'), 'Página X de Y');
+assert.match(await sha256Hex(new Uint8Array(HASH_MAX_BYTES + 1)), /^[a-f0-9]{64}$/,
+  'gigante calcula em blocos, sem voltar inteiro pra memória');
+// Página X de Y comportamental (LIC-281: juramentada pede folha a
+// folha; fundo reconstruído sem fólio original não inventa rodapé).
+const { folioForPage } = await import('../assets/layout.js');
+assert.equal(folioForPage({}, { swornPageNumbers: true }, 2, 83),
+  'Página 3 de 83', 'Página X de Y juramentado');
+assert.equal(folioForPage({ background: { bytes: new Uint8Array([1]) } }, {}, 0, 83),
+  '', 'sem fólio original, sem rodapé inventado');
 console.log('juramentado hash/páginas OK');

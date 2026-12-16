@@ -109,9 +109,10 @@ check('Worker POST /v1/projects local', () => assert.equal(projRes.ok, true));
 // 7. Abertura leve: app.js não importa motores estaticamente
 import { readFileSync } from 'node:fs';
 const appSrc = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
+const V = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 check('abertura leve: sem import estático de api/manga/legendas/audiolivro', () => {
   assert.ok(!/^import .*from '\.\/(api|manga|legendas|audiolivro|layout|exportar)\.js/m.test(appSrc));
-  assert.match(appSrc, /import\(`\.\/\$\{name\}\.js\?v=1.1.304`\)/);
+  assert.ok(appSrc.includes('import(`./${name}.js?v=' + V + '`)'), 'loader preguiçoso versionado v' + V);
 });
 
 // 8. Limitações atacadas: OCR, MP3, MOBI com imagem, limites medidos
@@ -153,7 +154,7 @@ check('MOBI embute imagem (recindex + registro)', () => {
 });
 
 const indexSrc = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-check('abertura enxuta com formulário estático (index)', () => assert.ok(Buffer.byteLength(indexSrc) <= 11400, `${Buffer.byteLength(indexSrc)} bytes`));
+check('abertura enxuta com formulário estático (index)', () => assert.ok(Buffer.byteLength(indexSrc) < 11950, `${Buffer.byteLength(indexSrc)} bytes`));
 
 console.log(results.join('\n'));
 console.log(`\nTOTAL: ${results.length} verificações PASS — dados sintéticos SAMPLE/VOID, sem chave real, sem OCR real, sem TTS real.`);

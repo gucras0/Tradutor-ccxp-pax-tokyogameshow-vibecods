@@ -7,7 +7,7 @@ for (const id of ['ocr-local','estacao-espacial','consenso','pivo','enterprise',
   assert.ok(index.indexOf('id="avancado"') < index.indexOf(`id="${id}"`), id+' dentro do Avançado');
 assert.ok(index.indexOf('id="juramentado"') < index.indexOf('id="avancado"'), 'juramentado visível fora do Avançado');
 assert.ok(index.indexOf('id="juramentado"') < index.indexOf('id="diplomatico"') && index.indexOf('id="diplomatico"') < index.indexOf('id="avancado"'), 'espelho ONU visível junto da juramentada (1.1.126)');
-assert.ok(index.includes('id="carga-bloco"') && index.includes('Referência (termos)'), 'carga recolhida');
+assert.ok(index.includes('id="carga-bloco"') && index.includes('Carga de treinamento / glossário'), 'carga nomeada na tela principal (LIC-272; era Referência (termos))');
 assert.ok(index.includes('id="chave-conta"') && basico.includes('chave-conta'), 'gaveta de chaves com conta');
 assert.ok(basico.includes("addEventListener('drop'") && basico.includes('carga-bloco') && basico.includes('addBooks'), 'dropzone inteligente');
 assert.ok(index.includes('id=split-view class=notranslate translate=no') && basico.includes('paintSplit') && basico.includes("createElement('p')"), 'split-view sem innerHTML do texto');

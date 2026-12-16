@@ -23,11 +23,19 @@ if(pdfLib?.PDFDocument){
    originalItems:[{text:'Texto',x:40,y:100,width:80,height:12}],images:[img],
    boxes:[{x:35,y:90,width:200,height:40,stroke:[0,0,0]}]}]});
  const img={name:'fig1',format:'png',bytes:fakePng,x:350,y:300,width:120,height:120};
+ // Diagramação igual: arte limpa recoloca por padrão (antes opt-in
+ // que ninguém ligava + gate cobrando = livro com arte sem PDF).
+ // Desligada ou scan: não embute (inglês impresso), marca a posição
+ // e o gate aceita marcada — exportação não barra sem remédio.
  const pDefault=make(img); await exportPdfBook(pDefault,{pdfLib});
- assert.ok(pDefault.layoutReport.some(l=>/arte 0\/\d+ recolocada/.test(l)),'padrão desligado');
+ assert.ok(pDefault.layoutReport.some(l=>/arte 1\/1 recolocada/.test(l)),'padrão recoloca arte limpa');
+ const pOff=make(img); await exportPdfBook(pOff,{pdfLib,keepOriginalArt:false});
+ assert.ok(pOff.layoutReport.every(l=>!/arte 1\/1 recolocada/.test(l)),'desligado não embute');
+ assert.ok(!pOff.preflight.checks.some(c=>c.id==='diagramacao-original'&&c.level==='erro'),'desligado marca posição, gate não barra');
  const pScan=make(img,[1]); await exportPdfBook(pScan,{pdfLib,keepOriginalArt:true});
  assert.ok(pScan.layoutReport.every(l=>!/arte 1\/1 recolocada/.test(l)),'scan bloqueado');
+ assert.ok(!pScan.preflight.checks.some(c=>c.id==='diagramacao-original'&&c.level==='erro'),'scan marca posição, gate não barra');
  const pClean=make(img,[]); await exportPdfBook(pClean,{pdfLib,keepOriginalArt:true});
- assert.ok(pClean.layoutReport.some(l=>/arte 1\/1 recolocada/.test(l)),'arte limpa só opt-in código');
+ assert.ok(pClean.layoutReport.some(l=>/arte 1\/1 recolocada/.test(l)),'arte limpa opt-in código');
 }
 console.log('anti-ingles-arte-11136 ok');

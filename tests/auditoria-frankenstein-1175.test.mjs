@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { WORLD_LANGUAGES, PROJECT_LANGUAGES } from '../assets/multilingue.js';
 
 const read = f => readFileSync(f, 'utf8');
+const V = JSON.parse(readFileSync('package.json', 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 const product = ['index.html', 'README.md', 'README.en.md', 'agpl.html', 'licenca.html',
   ...readdirSync('assets').filter(f => f.endsWith('.js')).map(f => 'assets/' + f)];
 
@@ -27,8 +28,8 @@ test('sem piadinha escondida nem unicode oculto no produto', () => {
   assert.match(read('assets/terminal.js'), /Montar com sua IA/);
 });
 
-test('versão uma verdade só: 1.1.269 em desenvolvimento', () => {
-  assert.match(read('index.html'), /v1.1.288/);
+test('versão uma verdade só: rodapé casa com o package.json', () => {
+  assert.ok(read('index.html').includes('v' + V), 'rodapé sem v' + V);
   for (const f of ['README.md', 'README.en.md']) {
     assert.match(read(f), /1.1.246/, f);
     assert.doesNotMatch(read(f), /versão 1\.1\.7\*\*|version 1\.1\.7[^0-9]|versão 1\.1 final —|Version 1\.1 final —/, f);

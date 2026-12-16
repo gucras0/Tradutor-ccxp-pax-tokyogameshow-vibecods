@@ -125,7 +125,9 @@ assert.match(basico, /partsForCheckpoint\(savedParts\.get\(currentJobKey\)/,
   assert.equal(inv.partesPendentes, 4); assert.equal(inv.pendentesExplicitas, 3);
   const log = logEvent('pt', 'dispatch', { part: 82, total: 88, provider: 'gemini', model: 'm' })
     + '\n' + logEvent('pt', 'api-dispatch', { part: 82, total: 88, provider: 'gemini', chars: 10 });
-  assert.ok(sinaisDoLog(log).tentativasTotais >= 2, 'sensor de tentativas morto');
+  // LIC-263: dispatch + api-dispatch são a mesma tentativa; sensor
+  // conta 1 canônica, sem inflar (google06-263). Morto seria 0.
+  assert.equal(sinaisDoLog(log).tentativasTotais, 1, 'sensor de tentativas morto ou inflado');
   assert.match(basico, /return \{ v: 4, jobKey, savedAt: Date\.now\(\), parts, uncertain:/,
     'record do checkpoint sem forma fechada');
   assert.match(basico, /writeCheckpointRecords/, 'checkpoint sem escrita transacional');

@@ -2,6 +2,7 @@ import assert from 'node:assert';
 import fs from 'node:fs';
 import { FILE_GUIDE, TUTORIALS, DEAD_SEA, validGithubUser, githubUserFromApi } from '../assets/guia.js';
 import { buildTicket } from '../assets/basico.js';
+const V = JSON.parse(fs.readFileSync('package.json', 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 // guia: mais leve marcado e primeiro; scan pesado avisado; docx honesto
 assert.equal(FILE_GUIDE[0].lightest, true);
 assert.match(FILE_GUIDE[0].ext, /\.txt/);
@@ -29,5 +30,5 @@ assert.ok(!guia.includes('logado no GitHub ✓'));
 assert.ok(buildTicket({githubUser:'gucras0'}).body.includes('GitHub: @gucras0'));
 assert.ok(!buildTicket({githubUser:'x; rm -rf'}).body.includes('rm -rf'));
 const index = fs.readFileSync(new URL('../index.html', import.meta.url),'utf8');
-assert.ok(Buffer.byteLength(index) < 11400); assert.ok(index.includes('v1.1.288'));
+assert.ok(Buffer.byteLength(index) < 11950); assert.ok(index.includes('v' + V));
 console.log('guia-tutoriais-github-1.1.56 ok');

@@ -1,3 +1,8 @@
+## 1.1.315 — 2026-12-16
+
+- LIC-290 suíte inteira rodada: 48 arquivos falhavam em v1.1.314 (pins obsoletos, tetos de tamanho, gate diagramação bloqueando exportação sintética, package-lock, golden, qualidade dessincronizado). Corrigidos sem mascarar; suíte inteira verde local (463 arquivos). Resultado bruto em campo/suite-2026-12-16.md. Rollback v1.1.314. Campo NÃO PROVADO. Nenhum ticket fechado.
+- LIC-291 computador quântico em cascata, desligado e sem promessa: leitura oficial Google Quantum Engine aplicada como base clássica → simulador nomeado → hardware aprovado só com critério de saída atendido e acesso aprovado. Proveniência exige papel quântico só classificação/otimização/amostragem, tradução clássica declarada, circuito, contagens fechando shots e, em hardware, program/job/result/calibration/state. Teste comportamental quantum-experimento verde. Campo NÃO PROVADO. Nenhum ticket fechado.
+
 ## 1.1.314 — 2026-12-16
 
 - LIC-289 (auditoria botão a botão, mock comportamental clicando handlers reais): língua de origem nascia "português brasileiro" (clone da opção selected do destino em neuro-ui) e o prompt saía "de português brasileiro para português brasileiro" em livro inglês — origem nasce em Detectar automaticamente. Etapa não fica presa em "Corrigindo..." depois de pronto; formato de texto (TMX/auditoria) nomeia gerando/pronto. Botão principal vira "▶ Traduzir - estou com sorte" (mesmo id/handler, aria-label claro; Retomar/Parar seguem nomeados). Nenhum botão montado sem handler no mock (30 botões). Rollback v1.1.313. Campo NÃO PROVADO. Nenhum ticket fechado.

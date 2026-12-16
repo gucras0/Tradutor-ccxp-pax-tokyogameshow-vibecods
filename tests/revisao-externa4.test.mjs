@@ -12,6 +12,7 @@ import { freeLanguage, hashLang, winAnsiSafe, winAnsiReadable, buildSinglePdf, p
 const app = readFileSync('assets/app.js', 'utf8');
 const basico = readFileSync('assets/basico.js', 'utf8');
 const index = readFileSync('index.html', 'utf8');
+const V = JSON.parse(readFileSync('package.json', 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 
 // --- 1: escrita não-latina sem (código): hash determinístico ---
 const nko = freeLanguage('ߒߞߏ');
@@ -90,7 +91,7 @@ assert.match(basico, /\[\.\.\.\(\$\('carga'\)\.files \|\| \[\]\)\]/, 'basico car
 assert.ok(!basico.includes('ondrop'), 'basico sem ondrop');
 
 // --- 5: basico.js falhando mostra erro, primeira tela é HTML puro ---
-assert.match(index, /import\('\.\/assets\/basico\.js\?v=1.1.304'/,
+assert.ok(index.includes("import('./assets/basico.js?v=" + V + "'"),
   'carrega via import().catch');
 assert.match(index, /getElementById\('erro'\)/, 'erro vai pra #erro');
 assert.ok(index.includes('Não carregou o tradutor'), 'mensagem legível, botão não morre calado');

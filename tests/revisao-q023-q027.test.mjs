@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { stripProviderHint } from '../assets/providers.js';
 const basico = readFileSync('assets/basico.js', 'utf8');
 const api = readFileSync('assets/api.js', 'utf8');
+const V = JSON.parse(readFileSync('package.json', 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 // Q-023 remover referência limpa glossário salvo
 assert.match(basico, /trainingFiles\.splice\(trainingFiles\.indexOf\(file\), 1\); savedGlossary = \[\]/);
 // Q-024 validar antes de apagar guardado
@@ -72,7 +73,7 @@ assert.equal(joined.a + joined.sep + joined.b, 'a\nb\nc\nd');
 // imports versão única
 for (const f of ['index.html', 'assets/api.js', 'assets/basico.js'])
   for (const m of readFileSync(f, 'utf8').matchAll(/\?v=([0-9][0-9.]*)/g))
-    assert.equal(m[1], '1.1.288', f + ' ?v=' + m[1]);
+    assert.equal(m[1], V, f + ' ?v=' + m[1]);
 console.log('travas CSP/5xx/MAX_TOKENS ok');
 // Integração: MAX_TOKENS em parágrafo único com \n simples fatia e conclui
 import { createProject, automateTranslation } from '../assets/api.js';

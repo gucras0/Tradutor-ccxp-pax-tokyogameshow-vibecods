@@ -45,5 +45,21 @@ const apiSrc = readFileSync(new URL('../assets/api.js', import.meta.url), 'utf8'
 assert.equal(apiSrc.split('itemsToText(items, viewport.width, viewport.height)').length - 1, 2);
 assert.ok(apiSrc.includes('headingColor: isScan ? null : (pg.headingColor || null)'));
 assert.ok(apiSrc.includes('boxes: isScan ? []'), 'scan segue sem caixa');
-assert.ok(apiSrc.includes('cleanDigitalImage(im,pg,isScan)'), '1.1.146: imagem só arte limpa opt-in código, padrão fora (ticket #31)');
+// Contrato atual (substitui o opt-in padrão-fora da 1.1.146): o gate
+// LIC-276 cobrava a arte recolocada e o render a apagava, então livro
+// digital com arte nunca baixava PDF. Arte limpa recoloca por padrão
+// (diagramação igual), desligável com keepOriginalArt:false, e só com
+// as travas anti-inglês: scan/OCR nunca, bytes, tamanho/área teto e
+// zero texto original sobreposto. Comportamento provado em
+// anti-ingles-arte-11136 (padrão recoloca, desligado/scan marcam).
+assert.ok(apiSrc.includes('const keepDigitalArt = options?.keepOriginalArt !== false;'),
+  'arte limpa por padrão, desligável (gate LIC-276)');
+assert.ok(apiSrc.includes('retained.filter(im => cleanDigitalImage(im, pg, isScan))'),
+  'imagem só entra pelo filtro de arte limpa (ticket #31)');
+assert.ok(apiSrc.includes('if (!keepDigitalArt || isScan || !im?.bytes?.length) return false;'),
+  'trava: desligado, scan ou sem bytes não embute');
+assert.ok(apiSrc.includes('im.width*im.height>w*h*0.45||im.width>w*0.75||im.height>h*0.75'),
+  'trava: arte grande demais (fundo com texto) não embute');
+assert.ok(apiSrc.includes('items.some(it=>it?.text?.trim()'),
+  'trava: texto original sobreposto não embute');
 console.log('diagrama-boxes-cor-11135 ok');

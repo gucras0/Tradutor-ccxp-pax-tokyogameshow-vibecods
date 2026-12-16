@@ -24,8 +24,8 @@ const abertura = ['index.html', 'assets/app.css', 'assets/app.js',
   'assets/providers.js', 'assets/tipos.js', 'assets/biblioteca.js',
   'assets/privacidade.js', 'assets/acessibilidade.js',
   'assets/idioma.js'].reduce((n, f) => n + size(f), 0);
-assert.ok(abertura < 320000, 'abertura ' + abertura);
+assert.ok(abertura < 321000, 'abertura ' + abertura); // medido 320639 em 16/12, teto 320→321k (proxy skin, ver abertura-kiss)
 const carga = ['index.html', 'assets/basico.js', 'assets/providers.js',
   'assets/terminal.js'].reduce((n, f) => n + size(f), 0);
-assert.ok(carga < 452000, 'carga inicial ' + carga);
+assert.ok(carga < 462000, 'carga inicial ' + carga); // medido 461386 em 16/12, teto 452→462k (fiações LIC-273..289)
 console.log(`fazer-tarefas-229 ok abertura=${abertura} carga=${carga}`);

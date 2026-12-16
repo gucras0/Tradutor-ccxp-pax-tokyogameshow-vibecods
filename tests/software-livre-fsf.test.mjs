@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = f => readFileSync(f, 'utf8');
 const index = read('index.html');
+const V = JSON.parse(readFileSync('package.json', 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 assert.ok(index.includes('https://github.com/gucras0/Tradutor-ccxp-pax-tokyogameshow-vibecods/tree/main">Fonte AGPL</a>'), 'rodapé sem oferta de código-fonte');
-assert.ok(index.includes('v1.1.288'), 'rodapé sem versão');
+assert.ok(index.includes('v' + V), 'rodapé sem versão');
 assert.ok(index.includes('https://www.youtube-nocookie.com'), 'CSP sem youtube-nocookie');
 const tpl = read('THIRD-PARTY-LICENSES.md');
 for (const need of ['PDF.js','Apache-2.0','pdf-lib','fontkit','JSZip','GPL-3.0','Tesseract','OFL-1.1','CC-BY-NC','não são software livre','youtube-nocookie'])

@@ -1,6 +1,7 @@
 import assert from 'node:assert';
 import { readFileSync, existsSync } from 'node:fs';
 import { LANGUAGES, normalizeLanguage, detectLanguage, languageName, isRtlCode, isOwnLanguage, loadDictionary } from '../assets/idioma.js';
+const V = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 
 // 37 línguas próprias, as mesmas dos READMEs
 assert.equal(LANGUAGES.length, 37);
@@ -54,7 +55,7 @@ const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 
 // Página funcional: entra no idioma do sistema, dicionário próprio
-assert.match(app, /from '\.\/idioma\.js\?v=1.1.304'/);
+assert.ok(app.includes("from './idioma.js?v=" + V + "'"), 'app importa idioma v' + V);
 assert.match(app, /applyLanguage\(basicUiLanguage\(\{search:location\.search/); // sem preferência: pt-BR primeiro
 assert.ok(!app.includes('languages:navigator'), 'app não troca idioma pelo navegador');
 assert.ok(app.includes('await loadDictionary(code)')); assert.ok(app.includes('languageSeq'), 'token anti-corrida de idioma');
@@ -69,7 +70,7 @@ assert.match(idioma, /if\(isOwnLanguage\(code\)\)\{removeGoogleFallback\(\{doc,l
 // Página sem história: seletor, data-i18n, mesmo idioma, volta levando
 assert.match(page, /<select id="language"/);
 assert.match(page, /data-i18n="f1"/);
-assert.match(page, /from '\.\/assets\/idioma\.js\?v=1.1.304'/);
+assert.ok(page.includes("from './assets/idioma.js?v=" + V + "'"), 'página importa idioma v' + V);
 assert.match(page, /const dict=await loadDictionary\(code\)/);
 assert.match(page, /applyGoogleFallback\(code\)/);
 assert.match(page, /uniao-link'\)\.href=`index\.html\?lang=\$\{code\}`/);
@@ -78,7 +79,7 @@ const pageKeys = [...page.matchAll(/data-i18n="(f\d+)"/g)].map(m => m[1]);
 for (const k of pageKeys) assert.ok(k in keys, `chave ${k} sem fonte`);
 
 // Abertura leve e offline com dicionários
-assert.ok(Buffer.byteLength(index) < 11400, 'abertura enxuta com formulário estático');
+assert.ok(Buffer.byteLength(index) < 11950, 'abertura enxuta com formulário estático'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
 assert.ok(sw.includes("'idioma'"),'SW pré-cacheia idioma.js');
 assert.ok(sw.includes("'en'"),'SW guarda dicionário en');
 assert.ok(sw.includes("'he'"),'SW guarda dicionário he');

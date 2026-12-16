@@ -9,6 +9,7 @@ import { createUnifiedLog, unifiedLogText, unifiedLogLines,
   scannedTermsText, askScannedTerms } from '../assets/terminal.js';
 import { TUTORIALS } from '../assets/guia.js';
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+const V = JSON.parse(read('package.json')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 const basico = read('assets/basico.js'), terminal = read('assets/terminal.js'),
   guia = read('assets/guia.js'), index = read('index.html');
 
@@ -146,6 +147,6 @@ for (const need of ["details('ajuda'", "'link-ai-studio'",
   'Advanced, in plain words'])
   assert.ok(guia.includes(need), 'guia sem ' + need);
 
-assert.ok(index.includes('v1.1.288') && index.includes('?v=1.1.304'));
-assert.ok(Buffer.byteLength(index) < 11400, 'index enxuto');
+assert.ok(index.includes('v' + V) && index.includes('?v=' + V));
+assert.ok(Buffer.byteLength(index) < 11950, 'index enxuto'); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
 console.log('campo-1151 ticket+log-unificado+scan+avancado-google ok');

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const app = readFileSync(new URL('../assets/app.js', import.meta.url), 'utf8');
 const idx = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const V = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 
 test('cena 4 sem tipo escolhido não quebra nem duplica hint', () => {
   assert.ok(!app.includes("else c.append(el('div',TYPES[state.type].hint,'card'))"));
@@ -20,8 +21,8 @@ test('caderno A4 revoga o blob depois de abrir', () => {
   assert.ok(app.includes('setTimeout(()=>URL.revokeObjectURL(url),60000)'));
 });
 
-test('versão labs63 casada index x app', () => {
-  assert.ok(idx.includes('assets/basico.js?v=1.1.304'));
+test('versão casada index x package.json', () => {
+  assert.ok(idx.includes('assets/basico.js?v=' + V));
   assert.ok(!idx.includes('assets/app.js'),'app gigante fora da abertura básica');
   assert.ok(!app.includes('?v=labs33'));
 });

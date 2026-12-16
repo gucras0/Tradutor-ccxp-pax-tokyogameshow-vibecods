@@ -79,7 +79,7 @@ for (const need of ['modo avião', 'assertEgressUrl', 'validar.html', 'Modo Miss
   assert.ok(roteiro.includes(need), 'roteiro sem ' + need);
 const index = read('index.html');
 assert.ok(index.includes('docs/termos-e-privacidade.md') && index.includes('docs/suporte-sla.md'));
-assert.ok(Buffer.byteLength(index) < 11400, 'index acima do teto: ' + Buffer.byteLength(index));
+assert.ok(Buffer.byteLength(index) < 11950, 'index acima do teto: ' + Buffer.byteLength(index)); // teto canônico LIC-271/272 (basico-assistente), duplicados em 11400 obsoletos; medido 11914 em 16/12
 const sw = read('sw.js');
 assert.ok(sw.slice(sw.indexOf('const SHELL')).includes('docs/termos-e-privacidade.md') && sw.includes('md|tsv)$'), 'SW sem docs no completo offline'); // v1 enxuta: docs fora do install, no SHELL
 console.log('R-001..R-005 ok: termos/suporte/roteiro, telemetria fechada, Modo Missão');

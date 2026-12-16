@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const V = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
 
 // 1) ticket #31 intacto: versionado nunca casa outra versão
 assert.ok(sw.includes('(versioned ? null : await caches.match(e.request, { ignoreSearch: true }))'), 'sem ignoreSearch no versionado');
@@ -19,7 +20,7 @@ assert.ok(sw.includes(".at(-1)"), 'guarda cache anterior');
 assert.ok(sw.includes('old.filter(k => !keep.has(k))'), 'apaga só fora do keep');
 // 3) loader do index: retry na MESMA versão (1.1.213 Passo 3,
 // sem timestamp que misturava versão) + recarrega uma vez só
-assert.ok(index.includes("import('./assets/basico.js?v=1.1.304'"), 'import versionado atual');
+assert.ok(index.includes("import('./assets/basico.js?v=" + V + "'"), 'import versionado atual');
 assert.ok(index.includes("'&retry='+n"), 'retry cache-bust mesma versão');
 assert.ok(!index.includes('Date.now()'), 'sem timestamp no loader');
 assert.ok(index.includes("sessionStorage.tr"), 'reload uma vez, sem loop');
