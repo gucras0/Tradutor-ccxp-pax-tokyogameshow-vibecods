@@ -1372,7 +1372,7 @@ export function folioForPage(page = {}, options = {}, physicalIndex = 0, planLen
   if (page.background?.bytes?.length) return '';
   return `Página ${physicalIndex + 1} de ${planLength}`;
 }
-export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 842, blockCount = 0) {
+export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 842, blockCount = 0, obstacles = []) {
   let rects = ocrCoverRects(ocrLines, pageWidth, pageHeight)
     .sort((a, b) => a.y - b.y || a.x - b.x);
   if (!rects.length || !blockCount) return [];
@@ -1434,7 +1434,11 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
   // LIC-281: caixa é o retângulo original, sem inflar p/ 120x30
   // (isso fazia a fonte sair maior que a do original). Fonte nasce
   // da altura da linha OCR; excedente reflui, nunca cresce a caixa.
+  // LIC-285: cor/fundo da linha original acompanha a caixa (título
+  // trazido pela tradução não perde a faixa azul nem o branco).
   const withFont = clusters.map((c, i) => ({ ...boxes[i],
+    color: c.lines.find(l => l.color)?.color || null,
+    textColor: c.lines.find(l => l.textColor)?.textColor || null,
     fontSize: Math.max(6, Math.min(28,
       Math.min(...c.lines.map(l => l.fontSize || 10.5)))) }));
   // LIC-283 (ZIP43): frase traduzida mais longa que a linha OCR
@@ -1464,6 +1468,17 @@ export function reconstructBoxes(ocrLines = [], pageWidth = 595, pageHeight = 84
       const sameBand = o.y < b.y + b.height && o.y + o.height > b.y;
       if (sameBand && o.x > b.x + b.width)
         rightEdge = Math.min(rightEdge, o.x - 12);
+    }
+    // LIC-285 (livro com foto/mangá): alargar não invade foto nem
+    // quadro vizinho na mesma faixa — legenda/balão param antes
+    // da arte, igual ao original.
+    for (const img of obstacles || []) {
+      const ix = (img.x || 0) * pageWidth, iy = (img.y || 0) * pageHeight;
+      const iw = (img.width || 0) * pageWidth, ih = (img.height || 0) * pageHeight;
+      if (iw <= 0 || ih <= 0 || iw * ih > pageWidth * pageHeight * 0.55) continue;
+      const sameBand = iy < b.y + b.height && iy + ih > b.y;
+      if (sameBand && ix > b.x + b.width)
+        rightEdge = Math.min(rightEdge, ix - 12);
     }
     const width = Math.max(b.width, Math.min(rightEdge - b.x,
       pageWidth - margin - b.x));

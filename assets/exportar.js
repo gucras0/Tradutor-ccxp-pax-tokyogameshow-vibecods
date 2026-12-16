@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.309';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.309';
-import { assertProjectExportAllowed } from './gate.js?v=1.1.309';
+import { createZip } from './zip.js?v=1.1.310';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.310';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.310';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -318,34 +318,51 @@ export function palmdocCompress(block) {
     }
     literal = [];
   };
+  // LIC-285 (tickets "gerando MOBI"): busca de match era O(n²) por
+  // bloco — livro de 301 páginas congelava o celular por minutos.
+  // Índice hash dos trigramas já vistos (cadeia curta, distância
+  // PalmDOC ≤2047): mesmo formato, tempo quase linear.
+  const index = new Map();
+  const keyAt = p => (block[p] << 16) | (block[p + 1] << 8) | block[p + 2];
+  const remember = p => {
+    if (p + 2 >= block.length) return;
+    const k = keyAt(p);
+    let chain = index.get(k);
+    if (!chain) index.set(k, chain = []);
+    chain.push(p);
+    if (chain.length > 32) chain.splice(0, chain.length - 32);
+  };
   let i = 0;
   while (i < block.length) {
     let bestLen = 0, bestDist = 0;
     const maxLen = Math.min(10, block.length - i);
     if (maxLen >= 3) {
-      const start = Math.max(0, i - 2047);
-      for (let j = start; j < i; j++) {
+      const chain = index.get(keyAt(i)) || [];
+      for (let c = chain.length - 1; c >= 0; c--) {
+        const j = chain[c];
+        if (i - j > 2047) break;
         let len = 0;
         while (len < maxLen && block[j + len] === block[i + len]) len++;
         if (len > bestLen) { bestLen = len; bestDist = i - j; if (len === maxLen) break; }
       }
     }
+    const advance = n => { for (let p = i; p < i + n; p++) remember(p); i += n; };
     if (bestLen >= 3) {
       flush();
       const value = (bestDist << 3) | (bestLen - 3);
       out.push(0x80 | (value >> 8), value & 0xFF);
-      i += bestLen;
+      advance(bestLen);
     } else if (block[i] === 0x20 && i + 1 < block.length && block[i + 1] >= 0x40 && block[i + 1] <= 0x7F) {
       flush();
       out.push(block[i + 1] | 0x80);
-      i += 2;
+      advance(2);
     } else if (block[i] === 0 || (block[i] >= 0x09 && block[i] <= 0x7F)) {
       flush();
       out.push(block[i]);
-      i += 1;
+      advance(1);
     } else {
       literal.push(block[i]);
-      i += 1;
+      advance(1);
       if (literal.length === 8) flush();
     }
   }

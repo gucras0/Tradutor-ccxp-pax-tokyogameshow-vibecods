@@ -1,3 +1,7 @@
+## 1.1.310 — 2026-12-15
+
+- LIC-285 (grupos de tickets + igual foto/mangá): MOBI de livro grande congelava o celular em "gerando MOBI" — compressão PalmDOC era O(n²) por bloco (mock 301 páginas de texto variado: 53s aqui, muito mais no Moto G15). Agora índice hash de trigramas, mesmo formato e roundtrip exato (mock ~1s). Caixa reconstruída alargada não invade foto nem quadro de mangá vizinho na mesma faixa, e cor/fundo da faixa do título acompanha a caixa quando a tradução traz o título. Fixtures livro com foto e mangá seguem para teste frio. Rollback v1.1.309. Campo NÃO PROVADO até ZIP novo. Nenhum ticket fechado sem campo e palavra do Gustavo.
+
 ## 1.1.309 — 2026-12-15
 
 - LIC-284 (ZIP45, v1.1.308): corpo no lugar, arte e texto certos, mas título G0 NOVO pequeno na faixa e caixas da direita estreitas (frase quebrava em duas linhas onde o original tinha uma). Agora a caixa reconstruída alarga até a margem da coluna dela (direita até a margem da página, esquerda até a calha, sem invadir a outra coluna), título coberto na cor da faixa e redesenhado branco na posição. Fixtures de prova de livro com foto e mangá preparadas para teste frio. Rollback v1.1.308. Campo NÃO PROVADO até ZIP novo.
