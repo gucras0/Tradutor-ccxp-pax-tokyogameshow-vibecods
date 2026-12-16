@@ -1470,6 +1470,16 @@ export function diagramacaoOriginalCheck(page = {}, layout = {}, imagesPlaced = 
       && l.x + (l.width || layout.columnWidth || 0) > img.x
       && l.y < img.y + img.height && l.y + (l.size || 10) > img.y)).length;
   if (collisions) divergences.push(`${collisions} linha(s) colidindo com arte/figura`);
+  // LIC-282 (ZIP41): corpo inteiro concentrado no topo enquanto
+  // as coberturas OCR descem pela página = mapeamento caixa→
+  // tradução quebrado (tudo dentro da faixa do título). Reprova
+  // nomeando, nunca sai conferido.
+  const covers = page.covers || [];
+  const placedLines = (layout.placed || []).filter(l => l.text);
+  if (background && covers.length >= 3 && placedLines.length >= 2
+    && Math.max(...covers.map(c => c.y + c.height)) > page.height * 0.4
+    && Math.max(...placedLines.map(l => l.y)) < page.height * 0.22)
+    divergences.push('corpo concentrado na faixa do título: mapeamento caixa OCR→tradução quebrado');
   const placedText = [...(layout.placed || []), ...(layout.overflow || [])]
     .map(l => l.text || '').join(' ');
   if (/\[N\.?\s*do\s*T\.|<!--/.test(placedText))

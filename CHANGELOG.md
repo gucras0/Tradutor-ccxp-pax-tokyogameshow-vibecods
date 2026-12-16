@@ -1,3 +1,7 @@
+## 1.1.307 — 2026-12-15
+
+- LIC-282 (ZIP41, v1.1.306): texto português certo sem hifenizar e sem rodapé, mas todas as linhas dentro da faixa azul do título, título G0 NOVO pequeno sobrando, direita e pé vazios. Causa provada: no campo a tradução volta num bloco só (frases separadas por quebra simples); com um bloco a reconstrução fundia todas as caixas OCR num retângulo no topo. Agora reconstruindo o bloco se parte pelas linhas (e pelas frases quando o número bate com as linhas OCR), título só na faixa, corpo à direita e pé esquerdo como o original; validador reprova corpo concentrado na faixa do título. Rollback v1.1.306. Campo NÃO PROVADO até ZIP novo.
+
 ## 1.1.306 — 2026-12-15
 
 - LIC-281 (print v1.1.305 pt, "falta coisa ali"): título G0 NOVO na faixa azul sem cobrir, rodapé Página 1 de 1 inventado e fonte maior que o original. Agora título da arte vira heading coberto na cor da faixa e redesenhado na posição, página reconstruída sem fólio original não ganha rodapé (juramentada/booklet/fólio original numeram; livro em fluxo mantém), e caixa/fonte nascem do retângulo e da altura da linha OCR sem inflar. Rollback v1.1.305. Campo NÃO PROVADO até ZIP novo. Checklist: livro grande, pessoa de fora, falante guarani, MOBI real e economia seguem só campo provando.

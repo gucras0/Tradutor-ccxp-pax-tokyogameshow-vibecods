@@ -2,26 +2,26 @@
 // Uso em qualquer software web:
 // import { createProject, buildPrompt } from 'https://gucras0.github.io/Tradutor-ccxp-pax-tokyogameshow-vibecods/assets/api.js';
 
-import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.306';
-import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.306';
-import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.306';
-import { exportDocument } from './exportar.js?v=1.1.306';
-import { splitChapters } from './audiolivro.js?v=1.1.306';
-import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.306';
+import { loadPdfJs, loadPdfLib, loadFontkit, loadHebrewFonts, loadUnicodeFonts, needsUnicodeFont } from './cdn.js?v=1.1.307';
+import { createDocument, parseMarkdownBlocks, normalizeSidebarMarkers, renderPdfDocument, buildPhysicalPlan, itemsToText, detectTableWidths, detectMargins, detectHeadingColor, cleanOcrNoiseText, reconstructBoxes, ocrCoverRects } from './layout.js?v=1.1.307';
+import { createZip, createZipAsync, bytesToBase64 } from './zip.js?v=1.1.307';
+import { exportDocument } from './exportar.js?v=1.1.307';
+import { splitChapters } from './audiolivro.js?v=1.1.307';
+import { AI_PROVIDERS, modelTier, MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor, geminiThinkingConfig, geminiIsV3Plus, geminiUsage, providerFastProfile, probeUnknownKey } from './providers.js?v=1.1.307';
 export { MODEL_PRICES, PRICE_TABLE_AS_OF, priceFor };
-import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.306';
-import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.306';
-import { srdSearchLinks } from './srd.js?v=1.1.306';
-import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.306';
-import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.306';
-import { sha256Hex } from './hash.js?v=1.1.306';
-import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.306';
-import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.306';
-import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.306';
-import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.306';
-import { assertMagicGate } from './magic-gate.js?v=1.1.306';
+import { applyConcordance, concordanceIssues, correctionsReport } from './concordancia.js?v=1.1.307';
+import { mapPartsToPages, effectivePartRange, applyPreTranslations, reassignedParts, orderProof, conferirOrdemPaginas, partPageMarkers, hasLicense, pdfPathReport, showPdfPath, proofText } from './diagrama.js?v=1.1.307';
+import { srdSearchLinks } from './srd.js?v=1.1.307';
+import { provenanceReport as segmentProvenance, egressAllowed, assertEgressUrl, egressDestination, toTMX, semanticContrastCheck } from './qualidade.js?v=1.1.307';
+import { createTokenBaseline, normalizeUsage, formatTokenBaseline } from './token-base.js?v=1.1.307';
+import { sha256Hex } from './hash.js?v=1.1.307';
+import { mergeSuspectParts, missingPartNumbers } from './ocr-rota.js?v=1.1.307';
+import { gateParts, completeByVerdict, assertProjectExportAllowed, assertExportedPdfGate } from './gate.js?v=1.1.307';
+import { normalizeBook, validateDocument, documentManifest, assertDocumentValid } from './document-ir.js?v=1.1.307';
+import { buildEvidence, evidenceForProject, negativeMemoryDecision } from './evidence.js?v=1.1.307';
+import { assertMagicGate } from './magic-gate.js?v=1.1.307';
 export { normalizeBook, validateDocument, documentManifest };
-export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.306';
+export { gatePart, gateParts, completeByVerdict, exportDecision } from './gate.js?v=1.1.307';
 export { createTokenBaseline, normalizeUsage, formatTokenBaseline };
 export { applyConcordance, concordanceIssues, correctionsReport };
 export { AI_PROVIDERS };
@@ -4025,7 +4025,7 @@ export async function automateTranslation(project, options = {}) {
   // 1.1.144 glossário vivo: pares descobertos numa parte valem nas
   // outras simultâneas (noteTerms só evitava repetir [N. do T.]).
   // Oficial sempre vence; Missão/restrito só RAM, nunca grava.
-  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.306');
+  const { createLiveGlossary } = await import('./live-glossary.js?v=1.1.307');
   const liveGlossary = createLiveGlossary(project.glossary || [], {
     mission: !!options.mission, restricted: !!project.restricted,
     localOnly: !!project.localOnly });
@@ -4669,9 +4669,35 @@ export function buildBookDocument(project = {}) {
         && (img.width || 0) * (img.height || 0) > pageArea * 0.55);
       const ocrLines = geometry.ocrLines || [];
       const reconstruct = !!(scanImg && ocrLines.length);
-      const rawBlocks = parseMarkdownBlocks(pagesText[index] || '').map(block =>
+      let rawBlocks = parseMarkdownBlocks(pagesText[index] || '').map(block =>
         block.type === 'table' && geometry.tableColumnWidths
           ? { ...block, columnWidths: geometry.tableColumnWidths } : block);
+      // LIC-282 (ZIP41): no campo a tradução volta num bloco só,
+      // frases separadas por \n simples. Com blockCount=1 a
+      // reconstrução fundia todas as caixas OCR num retângulo no
+      // topo e o corpo inteiro caía dentro da faixa do título.
+      // Reconstruindo, bloco de texto se parte pelas linhas (e,
+      // se o número bater com as linhas OCR, pelas frases) p/
+      // cada trecho cair no retângulo original dele.
+      if (reconstruct) {
+        const expand = (blocks, split) => blocks.flatMap(block =>
+          block.type === 'paragraph' || block.type === 'heading'
+            ? split(String(block.text || '')).filter(t => t.trim())
+              .map(text => ({ ...block, text: text.trim() }))
+            : [block]);
+        const byLine = expand(rawBlocks, t => t.split(/\n+/));
+        if (byLine.length > rawBlocks.length) rawBlocks = byLine;
+        const bodyCount = rawBlocks.filter(b => b.type !== 'footnote'
+          && String(b.text || '').trim()).length;
+        if (bodyCount < ocrLines.length - 1) {
+          const bySentence = expand(rawBlocks,
+            t => t.match(/[^.!?…]+[.!?…]+["')\]]*\s*/g) || [t]);
+          const sentCount = bySentence.filter(b => b.type !== 'footnote'
+            && String(b.text || '').trim()).length;
+          if (sentCount === ocrLines.length || sentCount === ocrLines.length - 1)
+            rawBlocks = bySentence;
+        }
+      }
       const textBlocks = rawBlocks.filter(b => b.type !== 'footnote' && String(b.text || '').trim());
       const recBoxes = reconstruct
         ? reconstructBoxes(ocrLines, pageW, pageH, textBlocks.length) : [];
@@ -4966,7 +4992,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   // alimentam block.box do encaixe 1.1.138. Restrito/só-local nunca.
   const vlmStats = { pages: 0, matched: 0, unmatchedRegions: 0 };
   if (options?.vlmRegionsByPage && !project.restricted && !project.localOnly && !options.restricted && !options.localOnly) {
-    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.306');
+    const { matchVlmRegionsToBlocks } = await import('./vlm-layout.js?v=1.1.307');
     document = { ...document, pages: (document.pages || []).map((pg, i) => {
       const regs = options.vlmRegionsByPage[i + 1];
       if (!regs?.length) return pg;
@@ -5167,7 +5193,7 @@ export async function exportPdfBook(project = {}, options = {}) {
   if (options.useWorker !== false && !options.pdfLib && !unicodeFonts && !hebrewFonts
       && typeof Worker !== 'undefined') {
     try {
-      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.306');
+      const { createWorkerPool } = await import('./worker-pool.js?v=1.1.307');
       renderPool = options.workerPool || createWorkerPool({ maxWorkers: 1 });
       if (!renderPool.available()) renderPool = null;
     } catch { renderPool = null; }
