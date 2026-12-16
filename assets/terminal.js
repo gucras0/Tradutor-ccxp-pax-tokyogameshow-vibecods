@@ -1,9 +1,5 @@
-// + terminal hacker/ETA + Botão do folgado + diálogo da carga escaneada.
-// Log/ETA/progresso pt/en de verdade (defeito de campo: UI em inglês
-// com linha "Traduzindo… esperando…" em português). Outras línguas
-// Nada aqui faz rede: quem chama a IA é o basico.js pelo ponto único
-// (api.js), com a chave da pessoa. Log nunca leva chave nem texto do
-// livro: só metadados (parte, provedor/modelo, índice da chave, tempos).
+// Terminal/ETA/log pt/en. Nada aqui faz rede; log nunca leva chave
+// nem texto do livro, só metadados fechados.
 export const termLang = lang =>
   String(lang || 'pt').toLowerCase().startsWith('pt') ? 'pt' : 'en';
 export const STR = {
@@ -31,19 +27,14 @@ export const STR = {
     elapsed: s => `${s} elapsed`, spent: (a, b) => `estimated spent ≈ ${a} · estimated left ≈ ${b}` },
 };
 
-// 1.1.195 (Google IA, caso p.240): log diagnóstico atrás de flag
-// tr_log_diag_v1 desligada por padrão (?logdiag=1 liga, =0 desliga).
-// Flag nunca desliga pending/confirmação/restrito; só muda o log.
+// Log diagnóstico atrás de flag (?logdiag=1); só muda o log.
 export function logDiagEnabled(search = '', stored = null) {
   const q = new URLSearchParams(String(search || '').replace(/^\?/, ''));
   if (q.get('logdiag') === '1') return true;
   if (q.get('logdiag') === '0') return false;
   return stored === '1' || stored === 1 || stored === true;
 }
-// chars=0 não é sucesso nem falha automática: densidade de pixels
-// escuros (amostrada no canvas já renderizado, sem guardar imagem)
-// + confiança separam branco provável de ilustração/baixa confiança.
-// Limiares provisórios: hipótese até gabarito/campo frio provar.
+// chars=0: densidade+confiança separam branco de ilustração (limiar provisório).
 export function classifyOcrPage({ chars = 0, density = null, code = '' } = {}) {
   if (code) return 'falha_ocr';
   if (chars >= 30) return 'ok';
@@ -52,8 +43,7 @@ export function classifyOcrPage({ chars = 0, density = null, code = '' } = {}) {
   return Number(density) < 0.001 ? 'branco_provavel'
     : 'ilustracao_ou_baixa_confianca';
 }
-// ETA honesto: página atual muito acima do pior tempo anterior não
-// repete "faltam ~1 min"; diz espera até o teto e recalcula depois.
+// ETA honesto: fora do ritmo diz espera até o teto, sem repetir estimativa.
 export function honestOcrEta({ done = 0, total = 0, etaMs = 0,
   currentMs = 0, worstMs = 0, timeoutMs = 60000 } = {}) {
   if (done >= total && total > 0) return { kind: 'pronto', text: '' };
@@ -135,6 +125,7 @@ export function logEvent(lang, kind, d = {}, ts = Date.now()) {
     case 'progress': return `${t} ▸ ${en ? 'progress' : 'progresso'}: ${sanitizeLogText(String(d.what || '')).slice(0, 160)}`;
     case 'error': return `${t} ✗ ${en ? 'error' : 'erro'}: ${sanitizeLogText(String(d.what || d.code || '')).slice(0, 200)}`;
     case 'ocr-page': return `${t} ⏱ OCR ${sanitizeLogText(String(d.what || 'local')).slice(0, 24)} p.${d.page ?? 'nao-medido'}${d.index != null && d.total ? ` ${d.index}/${d.total}` : ''} ocrMs=${Math.round(d.ms || 0)} renderMs=${Math.round(d.renderMs || 0)} preprocessoMs=${Math.round(d.preprocessMs || 0)} reconhecerMs=${Math.round(d.recognizeMs || 0)} chars=${d.chars ?? 'nao-medido'} veredito=${(d.chars ?? 0) <= 0 ? 'sem-texto' : d.chars < 30 ? 'pouco-texto' : 'ok'}${d.classificacao ? ' classificacao=' + cleanName(d.classificacao) : ''}${d.densityPct != null ? ' densidadePct=' + Math.round(d.densityPct) : ''}${d.confidence != null ? ' confianca=' + Math.round(d.confidence) : ''} cached=${d.cached ? 1 : 0}${(d.renderMs || 0) + (d.preprocessMs || 0) + (d.recognizeMs || 0) > (d.ms || 0) ? ' (subtempos acumulados; ocrMs=relógio da página)' : ''}`;
+    case 'ocr-manga-pagina': return `${t} ⏱ ocr-manga-pagina p.${d.page ?? 'nao-medido'}/${d.total ?? 'nao-medido'} fase=${d.fase || 'nao-informada'}` + ['abrirMs','prepararMs','reconhecerMs','agruparMs','segundaMs','totalMs','baloes','fracos','segundaPassada','segundaPassadaPulada','partes','partesFalhas','largura'].filter(f => d[f] != null).map(f => ` ${f}=${Math.round(d[f])}`).join('') + (d.code ? ` codigo=${cleanName(d.code)}` : '');
     case 'ocr-stage': return `${t} 🫀 ocr-etapa rota=${d.what||'local'} p.${d.page??'nao-medido'} etapa=${d.phase||'nao-informada'}${d.width?` largura=${Math.round(d.width)}px`:''}${d.lane!=null?` worker=${Math.round(d.lane)}`:''}${d.seconds?` faseHa=${Math.round(d.seconds)}s`:''}`;
     case 'ocr-worker': return `${t} 🫀 Worker encerrado (OCR) x${Math.round(d.workers || 0)}`;
     case 'ocr-glossary': return `${t} ⏱ ocr-glossario paginas=${d.pages||0} termos=${d.terms||0} glossarioMatches=${d.matches||0}`;
@@ -176,7 +167,7 @@ export const UNIFIED_LOG_CAP = 300;
 const LOG_FIELDS = ['part','total','ms','tokens','chunks','status','attempt',
   'waitMs','seconds','issues','parts','poolIndex','promptTokens','chars','promptChars','reserves','pages','openMs','textMs','layoutMs','artMs','cacheHit','heapMB','ageSec',
   'ready','firstLicense','originalFirstLicense','frontMatter','matchPage','matchScore','ownScore','selfOk','selfOf','lastLicense','firstPage','originalFirstChars',
-  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk','completenessDecision','pdfRealComplete','guardadasCheckpoint','count','pairCount','resumo','saneadosRodada','fbUnicode','fbFontkit','fbEmbutido'];
+  'page','chars','cached','terms','matches','maxMs','failures','coldMs','coldMaxMs','coldMedMs','coldPages','partial','charsLt30','chars30','chars100','chars500','suspect','pdfPages','pdfFirstPage','pdfFirstLicense','pdfLastLicense','pdfPlaced','pdfRendered','pdfRenderedPages','pdfRenderedFirst','pdfOffBox','pdfCached','pdfHydrated','pdfMissing','pdfBytes','renderMs','preprocessMs','recognizeMs','width','lane','workers','index','cores','memGB','online','persisted','nucleo','logdiag','tokenbase','densityPct','confidence','branco','ilustracao','falhaOcr','totalPages','ultSinalSec','execucao','rodadaIa','rodadasIa','qaAntes','qaDepois','criticosAntes','criticosDepois','elegivelAntes','elegivelCandidato','despachada','aiCalls','fetches','candidato','mudou','aceito','partesTentadas','candidatosAvaliados','filaRestauradaAntes','worthyPosRodada0','elegiveisTentadas','elegiveisNaoTentadas','pendentesDepois','prontasRam','verifyFixOk','completenessDecision','pdfRealComplete','guardadasCheckpoint','count','pairCount','resumo','saneadosRodada','fbUnicode','fbFontkit','fbEmbutido','abrirMs','prepararMs','reconhecerMs','agruparMs','segundaMs','totalMs','baloes','fracos','segundaPassada','segundaPassadaPulada','partes','partesFalhas','largura'];
 export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   const d = {};
   for (const f of LOG_FIELDS) if (Number.isFinite(Number(data[f])) && data[f] != null && data[f] !== '')
@@ -184,6 +175,7 @@ export function sanitizeLogEntry(kind, data = {}, ts = Date.now()) {
   for (const f of ['provider','model','code','step','vis','pdfPath','classificacao','origin'])
     if (data[f]) d[f] = cleanName(data[f]);
   const MOTIVOS = ['qa_reduziu','saiu_de_copia','qa_aumentou','criticos_subiram','sem_melhoria','sem_chave_viva','sem_provedor','soberania','sem_entrada_viva','teto_reparo','orcamento','transitorio_esgotado','resposta_vazia','parado','sleep_abortado','network','auth','fatal','erro_nao_classificado','concluida','sem_correcao','abortado','ok'];
+  if (['inicio','reconhecendo','lida','guardado','falha'].includes(data.fase)) d.fase = data.fase;
   if (MOTIVOS.includes(data.motivo)) d.motivo = data.motivo;
   if (MOTIVOS.includes(data.motivoRodada)) d.motivoRodada = data.motivoRodada;
   if (['ok','nao_solicitado','falha_unicode','falha_fontkit','sem_fontkit','embed_falhou','nao_declarado'].includes(data.fbMotivo)) d.fbMotivo = data.fbMotivo; // 1.1.246 G0

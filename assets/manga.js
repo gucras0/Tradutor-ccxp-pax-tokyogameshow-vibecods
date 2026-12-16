@@ -2,18 +2,18 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.336';
-import { createZip } from './zip.js?v=1.1.336';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.336';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.336';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.338';
+import { createZip } from './zip.js?v=1.1.338';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.338';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.338';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.336';
-import { normalizeText } from './memoria.js?v=1.1.336';
-import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.336';
+import { relevantGlossary } from './pares.js?v=1.1.338';
+import { normalizeText } from './memoria.js?v=1.1.338';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.338';
 
-import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.336';
-import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.336';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.336';
+import { IMAGE_RE, zipInnerDocuments, isTranslatorOutputZip } from './tipos.js?v=1.1.338';
+import { isArchiveName, expandArchiveFile } from './arquivos.js?v=1.1.338';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.338';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -336,28 +336,58 @@ const scaleLines = (lines, scale) => lines.map(l => ({
   text: l.text, confidence: l.confidence,
   bbox: { x0: l.bbox.x0 / scale, y0: l.bbox.y0 / scale, x1: l.bbox.x1 / scale, y1: l.bbox.y1 / scale }
 }));
-// Segunda passada num balão fraco: recorta com margem, amplia 3x, contraste
-// forte e reconhece de novo; só troca se a confiança melhorar.
+// Segunda passada num balão fraco: recorta com margem, amplia com teto,
+// contraste forte e reconhece de novo; só troca se a confiança melhorar.
+// Campo CBZ página 3: seis balões × duas variantes × recorte enorme era
+// uma segunda página inteira depois do OCR principal. Agora o lote tem
+// orçamento, a variante invertida só entra se a normal não resolveu e
+// os parâmetros são trocados uma vez por lote, não duas vezes por balão.
 export const MAX_WEAK_BUBBLE_RETRIES = 6;
-async function retryWeakBubble(session, source, bubble, signal = null) {
+export const OCR_PAGE_SOFT_BUDGET_MS = 75000;
+export const OCR_SECOND_PASS_BUDGET_MS = 30000;
+export function planWeakBubbleRetries({ weakCount = 0, elapsedMs = 0,
+  pageBudgetMs = OCR_PAGE_SOFT_BUDGET_MS,
+  secondPassBudgetMs = OCR_SECOND_PASS_BUDGET_MS } = {}) {
+  const weak = Math.max(0, Math.floor(Number(weakCount) || 0));
+  const elapsed = Math.max(0, Number(elapsedMs) || 0);
+  const budgetMs = Math.max(0, Math.min(secondPassBudgetMs, pageBudgetMs - elapsed));
+  const maxByElapsed = elapsed >= 60000 ? 0
+    : elapsed >= 40000 ? 1
+    : elapsed >= 25000 ? 3
+    : MAX_WEAK_BUBBLE_RETRIES;
+  const count = Math.min(weak, maxByElapsed, Math.floor(budgetMs / 4000));
+  return { count, budgetMs, skipped: weak - count };
+}
+export const weakBubbleRetryTargetWidth = width =>
+  Math.min(760, Math.max(560, Math.round((Number(width) || 0) * 2)));
+async function retryWeakBubble(session, source, bubble, signal = null,
+  { budgetMs = 25000, manageParameters = true } = {}) {
+  const deadline = Date.now() + Math.max(1000, budgetMs);
+  const remainingMs = () => Math.max(0, deadline - Date.now());
   const pad = 18, x = Math.max(0, bubble.bbox.x0 - pad), y = Math.max(0, bubble.bbox.y0 - pad);
   const w = Math.min(source.width - x, bubble.bbox.x1 - bubble.bbox.x0 + pad * 2);
   const h = Math.min(source.height - y, bubble.bbox.y1 - bubble.bbox.y0 + pad * 2);
   if (w < 8 || h < 8) return false;
   const crop = document.createElement('canvas'); crop.width = w; crop.height = h;
   crop.getContext('2d').drawImage(source, x, y, w, h, 0, 0, w, h);
-  const { canvas } = await preprocessCanvasAsync(crop, Math.max(900, w * 3), { signal });
+  const { canvas } = await preprocessCanvasAsync(crop,
+    weakBubbleRetryTargetWidth(w), { signal });
   crop.width = crop.height = 0;
   // Duas variantes: normal e invertida (balão escuro com letra clara).
   const inverted = document.createElement('canvas'); inverted.width = canvas.width; inverted.height = canvas.height;
   const ictx = inverted.getContext('2d'); ictx.filter = 'invert(1)'; ictx.drawImage(canvas, 0, 0);
   let best = null;
   try {
-    await session.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
+    if (manageParameters)
+      await session.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
     for (const variant of [canvas, inverted]) {
-      // Ticket #131: segunda passada também tem limite; timeout
-      // encerra/recria o worker dentro da sessão, sem prender a página.
-      const data = await session.recognizeRetry(variant);
+      if (best && best.confidence >= 75) break;
+      if (best && best.confidence >= 60 && remainingMs() < budgetMs / 2) break;
+      if (remainingMs() < 1500) break;
+      // Timeout encerra o worker dentro da sessão, sem prender a página;
+      // o teto aqui é o orçamento restante do lote, não 20s por variante.
+      const data = await session.recognizeRetry(variant,
+        Math.max(1000, remainingMs() - 500));
       const lines = (data.lines || []).filter(l => l.text?.trim());
       if (!lines.length) continue;
       const candidate = { text: lines.map(l => l.text.trim()).join(' ').replace(/\s+/g, ' ').trim(),
@@ -367,7 +397,9 @@ async function retryWeakBubble(session, source, bubble, signal = null) {
   } finally {
     canvas.width = canvas.height = 0;
     inverted.width = inverted.height = 0;
-    await session.setParameters({ tessedit_pageseg_mode: '11' }).catch(() => {});
+    if (manageParameters)
+      await session.setParameters({ tessedit_pageseg_mode: '11' },
+        { create: false }).catch(() => {});
   }
   if (!best) return false;
   const { text, confidence } = best;
@@ -1064,7 +1096,7 @@ export async function makeOcrWorker(createFn, signal = null, timeoutMs = 45000) 
 // próxima página ou erro claro ocr-worker-indisponivel.
 export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
   timeoutMs = OCR_PAGE_TIMEOUT_MS } = {}) {
-  return async (canvas, page, laneId = 0) => {
+  return async (canvas, page, laneId = 0, timeoutOverrideMs = null) => {
     if (signal?.aborted) throw Object.assign(new Error('Chamada cancelada.'), { code: 'aborted' });
     const slot = laneId % workers.length;
     if (!workers[slot]) {
@@ -1076,7 +1108,8 @@ export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
       }
     }
     try {
-      return (await withOcrTimeout(workers[slot].recognize(canvas), timeoutMs, signal, 'Reconhecer a página escaneada')).data;
+      return (await withOcrTimeout(workers[slot].recognize(canvas),
+        timeoutOverrideMs || timeoutMs, signal, 'Reconhecer a página escaneada')).data;
     } catch (error) {
       if (error?.code === 'ocr-timeout') {
         const old = workers[slot];
@@ -1091,12 +1124,79 @@ export function makeOcrSlotRecognizer({ workers, makeWorker, signal = null,
     }
   };
 }
-// Ticket #131: mangá usa a mesma proteção do OCR de PDF. Página de
-// celular fraco não amplia para 2600px; progresso emite sinal de vida;
-// timeout encerra o worker travado e recria outro para a próxima página.
+// Ticket #131 + campo CBZ página 3: mangá usa a mesma proteção do OCR
+// de PDF. Celular fraco não amplia 1350px nativos para 1600px (+40% de
+// pixels para o Tesseract varrer); 1440px mantém leve ampliação sem o
+// custo inteiro. Progresso emite sinal de vida; timeout encerra o
+// worker travado e recria outro para a próxima página.
 export function mangaOcrTargetWidth(ua = globalThis.navigator?.userAgent || '',
   deviceMem = globalThis.navigator?.deviceMemory || 4) {
-  return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1600 : 2200;
+  return (/android/i.test(String(ua)) || Number(deviceMem || 4) <= 4) ? 1440 : 2200;
+}
+// Página de painéis empilhados (perfil da página 3 do CBZ padrão:
+// 1350×1920, três faixas separadas por calhas claras) não precisa de
+// uma varredura esparsa única da folha inteira. Só fatia em calha
+// horizontal real — quase nenhuma tinta por uma faixa contínua — com
+// parte mínima e no máximo quatro partes; arte contínua/full-bleed
+// segue página inteira. rowInk é fração escura por linha (pode vir
+// amostrada; as coordenadas voltam na altura original).
+export function planMangaOcrTiles({ width = 0, height = 0, rowInk = [] } = {}) {
+  const whole = [{ y0: 0, y1: Math.max(0, Math.round(height)) }];
+  if (!(height >= 720) || !(width > 0) || rowInk.length < 72) return whole;
+  const scale = height / rowInk.length;
+  const minGutter = Math.max(10, height * 0.006);
+  const minPart = Math.max(240, height * 0.18);
+  const runs = [];
+  let start = null;
+  for (let i = 0; i <= rowInk.length; i++) {
+    const clear = i < rowInk.length && Number(rowInk[i]) <= 0.005;
+    if (clear && start == null) start = i;
+    if (!clear && start != null) {
+      const y0 = Math.round(start * scale), y1 = Math.round(i * scale);
+      if (y1 - y0 >= minGutter) runs.push({ y0, y1, length: y1 - y0 });
+      start = null;
+    }
+  }
+  const selected = [];
+  for (const run of runs.sort((a, b) => b.length - a.length)) {
+    const center = (run.y0 + run.y1) / 2;
+    if (center < minPart || height - center < minPart) continue;
+    if (selected.some(other => Math.abs((other.y0 + other.y1) / 2 - center) < minPart)) continue;
+    selected.push(run);
+    if (selected.length >= 3) break;
+  }
+  if (!selected.length) return whole;
+  selected.sort((a, b) => a.y0 - b.y0);
+  const tiles = [];
+  let y0 = 0;
+  for (const run of selected) {
+    tiles.push({ y0, y1: Math.min(height, run.y1 - 1) });
+    y0 = Math.max(0, run.y0 + 1);
+  }
+  tiles.push({ y0, y1: Math.round(height) });
+  return tiles;
+}
+function mangaRowInk(canvas) {
+  try {
+    const sampleW = Math.min(270, canvas.width);
+    const sampleH = Math.max(72, Math.round(canvas.height * sampleW / canvas.width));
+    const sample = document.createElement('canvas');
+    sample.width = sampleW; sample.height = sampleH;
+    const ctx = sample.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(canvas, 0, 0, sampleW, sampleH);
+    const data = ctx.getImageData(0, 0, sampleW, sampleH).data;
+    const rowInk = new Array(sampleH).fill(0);
+    for (let y = 0; y < sampleH; y++) {
+      let dark = 0;
+      for (let x = 0; x < sampleW; x++) {
+        const i = (y * sampleW + x) * 4;
+        if ((data[i] + data[i + 1] + data[i + 2]) / 3 < 140) dark++;
+      }
+      rowInk[y] = dark / sampleW;
+    }
+    sample.width = sample.height = 0;
+    return rowInk;
+  } catch { return []; }
 }
 export async function withProgressHeartbeat(task, { intervalMs = 5000,
   onTick = () => {}, now = () => Date.now() } = {}) {
@@ -1131,9 +1231,12 @@ export function createMangaOcrSession({ createWorker, signal = null,
     timeoutMs: retryTimeoutMs });
   return {
     async ensure() { if (!workers[0]) workers[0] = await makeWorker(); },
-    recognize: canvas => recognizeMain(canvas, 0, 0),
-    recognizeRetry: canvas => recognizeRetrySlot(canvas, 0, 0),
-    async setParameters(params) {
+    recognize: (canvas, timeoutOverrideMs = null) =>
+      recognizeMain(canvas, 0, 0, timeoutOverrideMs),
+    recognizeRetry: (canvas, timeoutOverrideMs = null) =>
+      recognizeRetrySlot(canvas, 0, 0, timeoutOverrideMs),
+    async setParameters(params, { create = true } = {}) {
+      if (!workers[0] && !create) return;
       if (!workers[0]) workers[0] = await makeWorker();
       await withOcrTimeout(workers[0].setParameters(params),
         Math.min(10000, workerTimeoutMs), signal, 'Configurar o motor OCR');
@@ -1289,6 +1392,13 @@ export async function makeManga(files, options = {}) {
   // guardada (ocrPageCache) para Retomar não reler; página que trava
   // estoura o limite, o worker é recriado e o capítulo segue.
   const pageBubbles = [];
+  // Medição por página para o ticket do campo (só números: página, fase,
+  // milissegundos, contagens e código — nunca texto do livro). Entra no
+  // log unificado pelo canal onApiEvent já ligado (tipo ocr-*); o
+  // saneador/formatter em terminal.js têm os campos na lista fechada.
+  const pageEvent = (page, fase, extra = {}) => {
+    try { options.onApiEvent?.({ type: 'ocr-manga-pagina', page, total: pages.length, fase, ...extra }); } catch {}
+  };
   const targetWidth = options.ocrTargetWidth || mangaOcrTargetWidth();
   let consecutiveTimeouts = 0, ocrStopped = false;
   try {
@@ -1318,56 +1428,155 @@ export async function makeManga(files, options = {}) {
           pageBubbles.push(bubbles);
           stats.bubbles += bubbles.length;
           stats.ocrCachedPages++;
+          pageEvent(pageNumber, 'guardado', { baloes: bubbles.length });
           progress('ocr', pageNumber, pages.length,
             `página ${pageNumber} de ${pages.length} recuperada do guardado — sem reler OCR`);
           continue;
         }
       }
       let canvas = null, pre = null;
+      const tPagina = Date.now();
+      let tFase = tPagina;
+      const lap = () => { const agora = Date.now(), ms = agora - tFase; tFase = agora; return ms; };
       try {
+        pageEvent(pageNumber, 'inicio');
         progress('ocr', pageNumber, pages.length,
           `preparando a página ${pageNumber} de ${pages.length} para OCR`);
         canvas = await heartbeat('ocr', pageNumber, pages.length, 'abrindo a página',
           () => withOcrTimeout(pageCanvas(page), 30000, options.signal, 'Abrir a página'));
+        const abrirMs = lap();
         pre = await heartbeat('ocr', pageNumber, pages.length, 'preparando a imagem',
           () => withOcrTimeout(preprocessCanvasAsync(canvas, targetWidth,
             { signal: options.signal, copy: true }), 30000, options.signal,
             'Preparar a imagem da página'));
-        progress('ocr', pageNumber, pages.length,
-          `lendo os balões da página ${pageNumber} de ${pages.length} (limite ${Math.round((options.ocrTimeoutMs || OCR_PAGE_TIMEOUT_MS) / 1000)}s; trava recupera)`);
-        const data = await heartbeat('ocr', pageNumber, pages.length, 'lendo os balões',
-          () => session.recognize(pre.canvas));
-        const lines = scaleLines((data.lines || []).map(l => ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale);
-        const bubbles = groupBubbles(lines, canvas.width, direction);
+        const prepararMs = lap();
+        // Página de painéis empilhados lê por parte (calha real), com
+        // progresso e falha parcial preservada; página contínua segue
+        // inteira. O orçamento de reconhecimento é o da página, não
+        // 60s multiplicado pelo número de partes.
+        const tiles = planMangaOcrTiles({ width: canvas.width,
+          height: canvas.height, rowInk: mangaRowInk(pre.canvas) });
+        pageEvent(pageNumber, 'reconhecendo',
+          { abrirMs, prepararMs, largura: pre.canvas?.width || 0,
+            partes: tiles.length });
+        const recognizeBudgetMs = options.ocrTimeoutMs || OCR_PAGE_TIMEOUT_MS;
+        const recognizeStarted = Date.now();
+        const rawLines = [];
+        const tileFailures = [];
+        for (const [tileIndex, tile] of tiles.entries()) {
+          if (options.signal?.aborted)
+            throw Object.assign(new Error('Tradução cancelada.'), { code: 'aborted' });
+          const elapsedRecognize = Date.now() - recognizeStarted;
+          const tilesLeft = tiles.length - tileIndex;
+          const tileTimeoutMs = tiles.length === 1 ? recognizeBudgetMs
+            : Math.round(Math.min(40000, Math.max(12000,
+              (recognizeBudgetMs + 15000 - elapsedRecognize) / tilesLeft + 5000)));
+          let tileCanvas = pre.canvas;
+          if (tiles.length > 1) {
+            const y0 = Math.max(0, Math.round(tile.y0 * pre.scale));
+            const y1 = Math.min(pre.canvas.height, Math.round(tile.y1 * pre.scale));
+            tileCanvas = document.createElement('canvas');
+            tileCanvas.width = pre.canvas.width;
+            tileCanvas.height = Math.max(1, y1 - y0);
+            tileCanvas.getContext('2d').drawImage(pre.canvas,
+              0, y0, pre.canvas.width, tileCanvas.height,
+              0, 0, tileCanvas.width, tileCanvas.height);
+          }
+          try {
+            progress('ocr', pageNumber, pages.length,
+              `lendo os balões da página ${pageNumber} de ${pages.length}${tiles.length > 1 ? ` · parte ${tileIndex + 1} de ${tiles.length}` : ''} (limite ${Math.round(tileTimeoutMs / 1000)}s; trava recupera)`);
+            const data = await heartbeat('ocr', pageNumber, pages.length,
+              tiles.length > 1 ? `lendo os balões · parte ${tileIndex + 1} de ${tiles.length}` : 'lendo os balões',
+              () => session.recognize(tileCanvas, tileTimeoutMs));
+            for (const line of scaleLines((data.lines || []).map(l =>
+              ({ text: l.text, bbox: l.bbox, confidence: l.confidence })), pre.scale))
+              rawLines.push({ ...line, bbox: { ...line.bbox,
+                y0: line.bbox.y0 + tile.y0, y1: line.bbox.y1 + tile.y0 } });
+          } catch (e) {
+            if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+            tileFailures.push(e);
+            progress('ocr', pageNumber, pages.length,
+              `parte ${tileIndex + 1} de ${tiles.length} da página ${pageNumber} não leu (${e?.message || e}) — sigo nas outras partes`);
+          } finally {
+            if (tileCanvas !== pre.canvas) tileCanvas.width = tileCanvas.height = 0;
+          }
+        }
+        if (tileFailures.length === tiles.length) throw tileFailures[0];
+        if (tileFailures.length) {
+          stats.ocrFailures += tileFailures.length;
+          if (tileFailures.some(e => e?.code === 'ocr-timeout')) stats.ocrTimeouts++;
+          ocrFailures.push(`Página ${pageNumber}: ${tileFailures.length} de ${tiles.length} parte(s) não leram; o restante foi preservado para conferir/retomar.`);
+        }
+        const reconhecerMs = lap();
+        // Sobreposição da calha pode repetir linha da borda: mesma
+        // caixa/texto fica uma vez, com a maior confiança.
+        const lineByKey = new Map();
+        for (const line of rawLines) {
+          const key = `${normalizeText(line.text)}|${Math.round(line.bbox.x0 / 8)}|${Math.round(line.bbox.y0 / 8)}|${Math.round(line.bbox.x1 / 8)}|${Math.round(line.bbox.y1 / 8)}`;
+          const old = lineByKey.get(key);
+          if (!old || (line.confidence ?? 0) > (old.confidence ?? 0))
+            lineByKey.set(key, line);
+        }
+        const bubbles = groupBubbles([...lineByKey.values()], canvas.width, direction);
         const weak = bubbles.filter(isWeakBubble)
           .sort((a, b) => (a.confidence ?? 0) - (b.confidence ?? 0));
-        const retries = weak.slice(0, MAX_WEAK_BUBBLE_RETRIES);
-        if (retries.length) progress('ocr', pageNumber, pages.length,
-          `segunda passada em ${retries.length} balão(ões) fraco(s) da página ${pageNumber} de ${pages.length}${weak.length > retries.length ? ` (${weak.length - retries.length} ficam para conferir, sem prender o capítulo)` : ''}`);
-        for (const [retryIndex, bubble] of retries.entries())
-          await heartbeat('ocr', pageNumber, pages.length,
-            `segunda passada ${retryIndex + 1} de ${retries.length}`,
-            () => withOcrTimeout(retryWeakBubble(session, canvas, bubble, options.signal),
-              25000, options.signal, 'Segunda passada do balão')).catch(e => {
-              if (e?.code === 'aborted' || options.signal?.aborted) throw e;
-              return false; });
+        const agruparMs = lap();
         const regions = planMangaRegions(bubbles, { pageWidth: canvas.width, pageHeight: canvas.height });
         bubbles.forEach((b, i) => { b.page = pageNumber; b.order = i + 1; b.region = regions[i].kind; });
+        const guardarBaloes = async () => {
+          if (!options.ocrPageCache?.set) return;
+          await withOcrTimeout(options.ocrPageCache.set(pageNumber, JSON.stringify(bubbles)),
+            15000, options.signal, 'Guardar o OCR da página').catch(e => {
+              if (e?.code === 'aborted') throw e; });
+        };
+        // Pronto principal guardado antes da segunda passada: parar ou
+        // travar num balão fraco não faz Retomar reler a página inteira.
+        await guardarBaloes(bubbles);
+        const retryPlan = planWeakBubbleRetries({ weakCount: weak.length,
+          elapsedMs: Date.now() - tPagina });
+        const retries = weak.slice(0, retryPlan.count);
+        if (weak.length) progress('ocr', pageNumber, pages.length,
+          `segunda passada em ${retries.length} balão(ões) fraco(s) da página ${pageNumber} de ${pages.length}${retryPlan.skipped ? ` (${retryPlan.skipped} ficam para conferir, sem prender o capítulo)` : ''}`);
+        if (retries.length) {
+          const retryStarted = Date.now();
+          await session.setParameters({ tessedit_pageseg_mode: '6' }).catch(() => {});
+          try {
+            for (const [retryIndex, bubble] of retries.entries()) {
+              const remainingMs = retryPlan.budgetMs - (Date.now() - retryStarted);
+              if (remainingMs < 3000) break;
+              await heartbeat('ocr', pageNumber, pages.length,
+                `segunda passada ${retryIndex + 1} de ${retries.length}`,
+                () => withOcrTimeout(retryWeakBubble(session, canvas, bubble,
+                  options.signal, { budgetMs: remainingMs, manageParameters: false }),
+                  remainingMs, options.signal, 'Segunda passada do balão')).catch(e => {
+                  if (e?.code === 'aborted' || options.signal?.aborted) throw e;
+                  return false; });
+            }
+          } finally {
+            await session.setParameters({ tessedit_pageseg_mode: '11' },
+              { create: false }).catch(() => {});
+          }
+          await guardarBaloes(bubbles);
+        }
+        const segundaMs = lap();
         pageBubbles.push(bubbles);
         stats.bubbles += bubbles.length;
         consecutiveTimeouts = 0;
         progress('ocr', pageNumber, pages.length,
           `página ${pageNumber} de ${pages.length} lida · ${bubbles.length} balão(ões)`);
-        if (options.ocrPageCache?.set)
-          await withOcrTimeout(options.ocrPageCache.set(pageNumber, JSON.stringify(bubbles)),
-            15000, options.signal, 'Guardar o OCR da página').catch(e => {
-              if (e?.code === 'aborted') throw e; });
+        pageEvent(pageNumber, 'lida', { abrirMs, prepararMs, reconhecerMs, agruparMs,
+          segundaMs, totalMs: Date.now() - tPagina, baloes: bubbles.length,
+          fracos: weak.length, segundaPassada: retries.length,
+          segundaPassadaPulada: retryPlan.skipped,
+          partes: tiles.length, partesFalhas: tileFailures.length });
       } catch (e) {
         if (e?.code === 'aborted' || options.signal?.aborted) throw e;
         stats.ocrFailures++;
         if (e?.code === 'ocr-timeout') { stats.ocrTimeouts++; consecutiveTimeouts++; }
         else consecutiveTimeouts = 0;
         const reason = e?.message || String(e);
+        pageEvent(pageNumber, 'falha',
+          { code: e?.code || 'erro', totalMs: Date.now() - tPagina });
         ocrFailures.push(`Página ${pageNumber}: ${reason}`);
         pageBubbles.push([]);
         progress('ocr', pageNumber, pages.length,

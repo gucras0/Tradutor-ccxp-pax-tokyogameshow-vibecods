@@ -15,8 +15,8 @@ const manga = readFileSync(new URL('../assets/manga.js', import.meta.url), 'utf8
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 
 // Celular fraco não amplia página de mangá para 2600px.
-assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (Linux; Android 14)', 4), 1600);
-assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (X11; Linux x86_64)', 4), 1600);
+assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (Linux; Android 14)', 4), 1440);
+assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (X11; Linux x86_64)', 4), 1440);
 assert.ok(mangaOcrTargetWidth('Mozilla/5.0 (X11; Linux x86_64)', 8) <= 2200);
 
 // Sinal de vida enquanto uma página demora: progresso não fica mudo.

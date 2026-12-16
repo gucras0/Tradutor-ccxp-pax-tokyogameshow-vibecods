@@ -185,7 +185,7 @@ async function assertProfile(file, { exactBytes = false } = {}) {
 assert.deepEqual(mangaOcrRoute('japonês'), {
   engine: 'tesseract', language: 'jpn+jpn_vert', specialized: 'manga-ocr-opcional',
 });
-assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (Linux; Android 14)', 4), 1600);
+assert.equal(mangaOcrTargetWidth('Mozilla/5.0 (Linux; Android 14)', 4), 1440);
 const ocrHeight = Math.round(PROFILE.height * 1600 / PROFILE.width);
 assert.ok(1600 * ocrHeight * 4 < 14 * 1024 * 1024, 'canvas OCR do padrão cabe no orçamento fraco');
 
