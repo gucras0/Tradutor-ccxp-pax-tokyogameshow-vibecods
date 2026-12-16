@@ -4997,3 +4997,7 @@ Auditoria do tutorial colado 18:20: ordem P0 e duas provas sobrevivem; quase tud
 **Testes.** Novo `tests/tickets123-124-lotada-em-curso-317.test.mjs`, vermelho antes (EXIT 1, classificador inexistente) e verde depois: rótulo por causa (429/5xx/CORS/timeout/mista/billing/desconhecida), #123 em voo e #124 esperando = STATE_IN_PROGRESS/[relato] no ticket montado, parcial parado e erro real preservados, reparo 503 nomeando servidor, etapa restaurada com rótulo novo e varredura dos textos fixos proibidos em basico/api/app. Tetos de tamanho do basico/carga inicial sobem só o medido da fiação (346889/462941). Suíte inteira registrada no relatório da rodada.
 
 **Limites.** Campo Moto G15 NÃO PROVADO: publicado não é provado na mão do Gustavo, e nenhum ticket fecha sem campo frio e palavra dele. A causa última pode ser de outra chave que a que esfriou o portão (texto diz "última falha"); economia de fichinhas NÃO MEDIDA nesta rodada. Rollback v1.1.316 commit 3b62f170b37e20e13d110f88f26fd4661bb137b9.
+
+## Triagem ML local — 16/12/2026 (v1.1.318; rollback v1.1.317)
+
+Problema: DIAG não distinguia espera de capacidade de falha e ticket só com sinais quebrava. Decisão: módulo local completo sem rede, lista branca, limite de entrada, estado do provedor e sinais saneados no DIAG sem `?` como valor; arquivo colado truncado não foi publicado. Testes: `tests/triagem-ml.test.mjs` e suíte inteira. Limites: campo NÃO PROVADO, nenhum ticket fechado, rótulo não é correção.

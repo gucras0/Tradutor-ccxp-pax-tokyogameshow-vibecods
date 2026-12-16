@@ -184,6 +184,10 @@ export async function coletarSensores({
 }
 export function sensoresLinha(s) {
   if (!s) return '';
+  s = { bateria: {}, storage: {}, contexto: {}, ...s,
+    bateria: { faixa: 'desconhecida', carregando: 'desconhecido', ...(s.bateria || {}) },
+    storage: { uso: 'nao-medido', quota: 'nao-medido', usoPct: 'nao-medido', persistido: 'desconhecido', ...(s.storage || {}) },
+    contexto: { etapa: 'nao-informada', provedor: 'nao-informado', modelo: 'nao-informado', estimativaUnidade: 'nao-informada', ...(s.contexto || {}) } };
   const p = Object.entries(s.progresso || {}).map(([k, v]) => k + '=' + v).join(',');
   const sin = Object.entries(s.sinais || {}).map(([k, v]) => k + '=' + v).join(',');
   return 'SENSORES: v=' + s.versao + '|site=' + s.site + '|cat=' + s.categoria
@@ -201,6 +205,10 @@ export function sensoresLinha(s) {
 }
 export function sensoresHumano(s, { links = [] } = {}) {
   if (!s) return '';
+  s = { bateria: {}, storage: {}, contexto: {}, ...s,
+    bateria: { faixa: 'desconhecida', carregando: 'desconhecido', ...(s.bateria || {}) },
+    storage: { uso: 'nao-medido', quota: 'nao-medido', usoPct: 'nao-medido', persistido: 'desconhecido', ...(s.storage || {}) },
+    contexto: { etapa: 'nao-informada', provedor: 'nao-informado', modelo: 'nao-informado', estimativaUnidade: 'nao-informada', ...(s.contexto || {}) } };
   const cat = TICKET_CATEGORIAS.find(([id]) => id === s.categoria)?.[1] || s.categoria;
   return [
     '## Respostas dos sensores do aparelho (sem nome/arquivo/livro/chave/IP)',

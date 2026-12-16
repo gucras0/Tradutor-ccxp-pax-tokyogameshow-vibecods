@@ -1513,3 +1513,7 @@ Fato: cota de armazenamento 100% ($1,05/$1,05), orçamento $0 ativo, único Code
 - [x] **Rótulo de espera por causa:** lotada só com 429/rate-limit; 5xx = IA instável (erro do servidor); rede/CORS/timeout = rede ou o provedor não respondeu; mista nomeada; sem causa, neutro. Tela, txt/md, app.js, portão, ondas/sonda, reparo e erro final. Teste `tests/tickets123-124-lotada-em-curso-317.test.mjs` vermelho→verde.
 - [x] **Ticket no meio não é erro:** parte em voo ou esperando retomada, sem erro real = STATE_IN_PROGRESS/[relato]; parcial parado e erro real preservados.
 - [ ] **Campo frio Moto G15 da v1.1.317** (foto + espera 5xx/CORS sem "lotada" + ticket no meio): campo NÃO PROVADO até lá; nenhum ticket fechado sem campo e palavra do Gustavo (66 abertos na conferência desta rodada, mais novo #124; triagem externa: NO_PROOF 35, ERR_PARTIAL_SESSION 16, ERR_SUDDEN_DEATH 9, STATE_CLEAN 5, soma 65 = 1 sem código/não classificado).
+
+## Triagem ML local — 16/12/2026 (v1.1.318; rollback v1.1.317)
+
+Problema: DIAG não distinguia espera de capacidade de falha e ticket só com sinais quebrava. Decisão: módulo local completo sem rede, lista branca, limite de entrada, estado do provedor e sinais saneados no DIAG sem `?` como valor; arquivo colado truncado não foi publicado. Testes: `tests/triagem-ml.test.mjs` e suíte inteira. Limites: campo NÃO PROVADO, nenhum ticket fechado, rótulo não é correção.
