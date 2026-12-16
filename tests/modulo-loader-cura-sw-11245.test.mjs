@@ -12,15 +12,15 @@
 // versionado. Nada apaga dados/guardado/chaves/IndexedDB.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8') + readFileSync(new URL('../assets/boot.js', import.meta.url), 'utf8');
 const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const V = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version; // pin vivo: package.json é a verdade única da versão, sem apodrecer a cada bump
-assert.ok(index.includes("register('sw.js?v=" + V + "',{updateViaCache:'none'})"), 'loader registra SW novo sem HTTP cache');
+assert.ok(index.includes("register('sw.js?v=' + version, { updateViaCache: 'none' })"), 'loader registra SW novo sem HTTP cache');
 assert.ok(!index.includes('skipWaiting'), 'loader nunca força ativação (livro ativo)');
 assert.ok(!index.includes('unregister') && !index.includes('caches.delete'), 'loader não apaga SW/cache/dados');
-assert.ok(index.includes('imp(0).catch(()=>imp(1))'), 'tentativa + retry antes da cura');
+assert.ok(index.includes('imp(0).catch(() => imp(1))'), 'tentativa + retry antes da cura');
 assert.ok(index.includes('return imp(2)'), 'nova tentativa depois da cura SW');
-assert.ok(index.includes("sessionStorage.removeItem('tr')"), 'sucesso limpa reload-once');
+assert.ok(index.includes("sessionStorage.removeItem('tradutor-reload-once')"), 'sucesso limpa reload-once');
 assert.ok(sw.includes("url.includes('?v=') ? { cache: 'no-store' }"), 'pré-cache versionado no-store');
 assert.ok(sw.includes("fetch(e.request, { cache: 'reload' })"), 'retry de rede no versionado');
 assert.ok(sw.includes('(versioned ? null : await caches.match(e.request, { ignoreSearch: true }))'), 'ticket #31 intacto: sem misturar versão');

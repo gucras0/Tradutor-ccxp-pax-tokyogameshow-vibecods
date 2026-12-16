@@ -153,3 +153,32 @@ export function validateLeaveOneOut(rawExamples) {
   }
   return { total: pool.length, correct, accuracy: correct / pool.length };
 }
+
+// LIC-306 (Google 15, trilha G): leave-one-GROUP-out. Duplicata
+// identica (mesmo rotulo+features, ex.: ticket repetido) e um
+// grupo so: sai inteira do treino ao avaliar, senao o LOO mede
+// memoria da copia, nao generalizacao (data leakage). Sem grupo
+// suficiente p/ treinar sem o avaliado, null: sem medicao fingida.
+export function validateLeaveOneGroupOut(rawExamples) {
+  const examples = reviewedExamples(rawExamples);
+  const keyOf = ex => ex.label + '\0'
+    + FEATURE_KEYS.map(k => ex.features[k]).join('\0');
+  const groups = new Map();
+  for (const ex of examples) {
+    const k = keyOf(ex);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(ex);
+  }
+  if (groups.size < 2) return null;
+  let correct = 0, evaluated = 0;
+  for (const [k, members] of groups) {
+    const rest = examples.filter(ex => keyOf(ex) !== k);
+    const pred = predictTriage(members[0].features, rest).label;
+    if (pred === null) continue; // sem treino minimo sem o grupo
+    evaluated++;
+    if (pred === members[0].label) correct++;
+  }
+  if (!evaluated) return null;
+  return { groups: groups.size, total: evaluated, correct,
+    accuracy: correct / evaluated, leakage: 0 };
+}

@@ -1,3 +1,4 @@
+import { fieldRunRecord } from './campo-frio.js?v=1.1.331';
 // Diagnóstico por sensores do aparelho (Gustavo, 12/12/2026):
 // pergunta técnica quem responde é o celular, no ticket — a pessoa
 // só decide/manual. Whitelist fechada em faixas/enums/contagens:
@@ -107,6 +108,29 @@ function sinaisSensor(s = {}) {
     'nenhum');
   return out;
 }
+// Google 16: campo-frio no ticket so em lista branca (valido,
+// motivos fechados, versoes, temperatura nao-medida). Texto
+// livre do registro nunca atravessa.
+const MOTIVOS_CAMPO = ['versao-vista-divergente',
+  'repouso-menor-10min', 'tela-nao-desligada-no-repouso',
+  'carregando-ou-nao-declarado', 'abas-velhas-abertas',
+  'relato-nao-frio'];
+export function campoFrioSensor(c = null) {
+  if (!c || typeof c !== 'object') return { estado: 'nao-informado',
+    valido: false, motivos: [], temperatura: 'nao-medida' };
+  const motivos = [...new Set((Array.isArray(c.reasons) ? c.reasons : [])
+    .filter(m => MOTIVOS_CAMPO.includes(m)))];
+  const ver = v => /^[\w.-]{1,20}$/.test(String(v || ''))
+    ? String(v) : 'nao-informada';
+  return { estado: c.valid === true && !motivos.length
+      ? 'valido' : 'invalido',
+    valido: c.valid === true && !motivos.length, motivos,
+    versaoEsperada: ver(c.versionExpected),
+    versaoVista: ver(c.versionSeen),
+    relatoTermico: umDe(c.thermalReport,
+      ['frio', 'morno', 'quente'], 'nao-relatado'),
+    temperatura: 'nao-medida' };
+}
 // Coleta assíncrona (bateria/storage/pressão podem demorar): cada
 // API é opcional e falha vira 'desconhecida', nunca erro no ticket.
 // nav/win/doc injetáveis p/ mock sem rede e sem aparelho.
@@ -114,7 +138,7 @@ export async function coletarSensores({
   versao = '', site = 'tradutor', categoria = 'auto', gravarLog = true,
   progresso = {}, sinais = {}, contexto = {}, nav = globalThis.navigator,
   win = globalThis.window, doc = globalThis.document,
-  pressaoEstado = null, agora = null,
+  pressaoEstado = null, agora = null, campoFrio = null,
 } = {}) {
   const mm = q => { try { return !!win?.matchMedia?.(q)?.matches; } catch { return false; } };
   const display = mm('(display-mode: standalone)') ? 'pwa'
@@ -176,7 +200,10 @@ export async function coletarSensores({
         ['completo','reparo-pendente','incompleto','apagado-nesta-sessao','sem-guardado','desconhecido'],
         'desconhecido'),
     },
-    sinais: sinaisSensor(sinais),
+    sinais: sinaisSensor(sinais), campoFrio: campoFrioSensor(campoFrio?.reasons || campoFrio?.valid !== undefined
+      ? campoFrio : fieldRunRecord(campoFrio || {
+        versionExpected: versao, versionSeen: doc?.querySelector?.('footer')
+          ?.textContent?.match(/v[\d.]+/)?.[0] || '' })),
     // Só a data (dia), sem hora fina: ajuda a datar sem rastrear.
     dia: /^\d{4}-\d{2}-\d{2}$/.test(String(agora || '')) ? String(agora)
       : new Date().toISOString().slice(0, 10),
@@ -201,6 +228,10 @@ export function sensoresLinha(s) {
     + '|pressao=' + s.pressao + '|dia=' + s.dia
     + '|etapa=' + s.contexto.etapa + '|provedor=' + s.contexto.provedor
     + '|modelo=' + s.contexto.modelo + '|unidade=' + s.contexto.estimativaUnidade
+    + '|campoFrio=' + (s.campoFrio?.estado || 'nao-informado')
+    + (s.campoFrio?.motivos?.length
+      ? '|campoMotivos=' + s.campoFrio.motivos.join(',') : '')
+    + '|temperatura=nao-medida'
     + (p ? '|progresso=' + p : '') + (sin ? '|sinais=' + sin : '');
 }
 export function sensoresHumano(s, { links = [] } = {}) {
@@ -228,6 +259,11 @@ export function sensoresHumano(s, { links = [] } = {}) {
     '- Pressão do aparelho (PressureObserver): ' + s.pressao
       + (s.pressao === 'nao-suportado'
         ? ' — este navegador não expõe; temperatura NÃO é lida nem fingida' : ''),
+    '- Campo frio: ' + (s.campoFrio?.estado === 'valido' ? 'válido'
+      : s.campoFrio?.estado === 'invalido'
+        ? 'inválido (' + (s.campoFrio.motivos || []).join(', ') + ')'
+        : 'não informado')
+      + ' · temperatura nao-medida (relato não é medição)',
     ...(Object.keys(s.progresso || {}).length
       ? ['- Progresso só em contagens: '
         + Object.entries(s.progresso).map(([k, v]) => k + ' ' + v).join(' · ')] : []),

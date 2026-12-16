@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path'; import { tmpdir } from 'node:os';
-const run=obj=>{const f=join(mkdtempSync(join(tmpdir(),'corpus-')),'c.json');writeFileSync(f,JSON.stringify(obj));
-  try{execFileSync(process.execPath,['tools/corpus-v2-validate.mjs',f],{stdio:'pipe'});return 0}catch(e){return e.status}};
+const run=obj=>{const dir=mkdtempSync(join(tmpdir(),'corpus-'));const f=join(dir,'c.json');writeFileSync(f,JSON.stringify(obj));
+  try{execFileSync(process.execPath,['tools/corpus-v2-validate.mjs',f],{stdio:'pipe'});return 0}catch(e){return e.status}finally{rmSync(dir,{recursive:true,force:true})}};
 const good=JSON.parse(readFileSync('corpus-v2/pairs.json','utf8'));
 assert.equal(good.pairs.length,3);
 assert.equal(run(good),0,'3 pares conferidos passam');

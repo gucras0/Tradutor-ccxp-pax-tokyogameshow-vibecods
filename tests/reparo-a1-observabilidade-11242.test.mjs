@@ -103,7 +103,7 @@ for (const [nome, fetchImpl, motivo] of [
   const t=events.find(e=>e.phase==='reparo-tentativa');
   assert.equal(t.candidato,0); assert.equal(t.qaDepois,undefined); assert.equal(t.motivo,'resposta_vazia');
 }
-// D+: sai da cópia com QA piorando — aceito hoje, visível pelos números.
+// D+: sai da cópia com QA total piorando, sem crítico pior — aceito.
 {
   const events=[]; const project=mk(page);
   await verifyFixLoop(project,{provider:'gemini',apiKey:'x',
@@ -112,7 +112,7 @@ for (const [nome, fetchImpl, motivo] of [
   const t=events.find(e=>e.phase==='reparo-tentativa');
   assert.equal(t.aceito,1); assert.equal(t.motivo,'saiu_de_copia'); assert.ok(t.qaDepois>t.qaAntes,'D+ qa sobe');
 }
-// E: total cai, críticos sobem — aceito hoje, decisão de Gustavo fora do A1.
+// E: total cai, críticos sobem — rejeitado; crítico pior não compensa.
 {
   const g2=[...glossary,{original:'Weapon',translation:'Arma',forbidden:['Espada']}];
   const p2=createProject({pages:['The Seasoned hero rolls 2d6+2 with the Weapon and the armor in this long page of rules text for the table.'],glossary:g2,pagesPerPart:1});
@@ -122,7 +122,8 @@ for (const [nome, fetchImpl, motivo] of [
     fetchImpl:reply('O herói Experiente Calejado Arma Espada rola 2d6+2 nesta página longa de regras para a mesa de jogo inteiro.'),
     onProgress:e=>events.push(e)});
   const t=events.find(e=>e.phase==='reparo-tentativa');
-  assert.equal(t.aceito,1); assert.ok(t.qaDepois<t.qaAntes,'E total cai'); assert.ok(t.criticosDepois>t.criticosAntes,'E críticos sobem');
+  assert.equal(t.aceito,0); assert.equal(t.motivo,'criticos_subiram');
+  assert.ok(t.qaDepois<t.qaAntes,'E total cai'); assert.ok(t.criticosDepois>t.criticosAntes,'E críticos sobem');
 }
 // Não-despacho: sem chave viva / soberania / sem entrada / orçamento pré / teto.
 {

@@ -1,5 +1,5 @@
-// gate.js — gate puro por veredito (14/12/2026, LIC-102), local,
-// NÃO publicado. Uma parte só fecha com veredito ACEITA ou NEUTRA;
+// gate.js — gate puro por veredito (14/12/2026, LIC-102), publicado
+// e importado pelo fluxo. Uma parte só fecha com veredito ACEITA ou NEUTRA;
 // SUSPEITA/REJEITA bloqueia complete e exportação em todo formato.
 // Dúvida vira SUSPEITA, nunca pronta. Sem chave, sem rede, sem estado.
 // LIC-117: verifyFix falso, parte não avaliada e preflight com erro
@@ -30,7 +30,7 @@ const EN_FUNCTION = new Set(('the and with from this that when your you are for 
   'spend grow open walk win offer remember love consider appear buy wait serve die send build ' +
   'stay fall cut reach kill remain world door house large blue').split(' '));
 
-import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.330';
+import { QA_ISSUE_CRITICAL } from './evidence.js?v=1.1.331';
 const QA_CRITICAL = QA_ISSUE_CRITICAL; // LIC-262/263/302 régua única
 
 function englishResidue(translation, neutralTerms = []) {

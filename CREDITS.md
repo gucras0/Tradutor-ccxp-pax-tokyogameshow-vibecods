@@ -1,0 +1,24 @@
+# Créditos — pessoas e IAs que entraram na dança
+
+Gustavo decide o sentido, o alcance e as escolhas do produto. As
+pessoas e IAs abaixo auditaram, sugeriram, revisaram ou ajudaram a
+implementar em rodadas registradas no diário; citar não transfere
+decisão, autoria do produto nem responsabilidade de campo a elas.
+
+- Muse (Meta), implementação, auditoria no código e documentação.
+- Qwen / Qwen4-Max, auditoria adversária, leitura raw e mecanismos.
+- Google/Gemini, auditorias Swarm e trilhas paralelas.
+- Perplexity, pesquisa e auditorias em rodadas anteriores.
+- GitHub Copilot, sugestões e revisão no fluxo GitHub.
+- ChatGPT/Madame GPT, auditorias e desenho do Maestro/Swarm.
+- DeepSeek/Madame Dixie, auditorias e scaffold.
+- NVIDIA Nemotron, auditorias e método de inputs.
+- Claude Code, revisão e experimento quântico/clássico.
+- Grok e Hayaku, auditorias pontuais registradas.
+- OpenBookTranslation, bilingual_book_maker e Dusk Translate:
+  projetos lidos para comparação; licenças e limites em
+  `docs/comparacao-tradutores-livro-20261216.md`.
+
+Quem faltar nesta lista entra com registro no diário, sem apagar
+quem já participou. Campo frio, falante de guarani e pessoa de
+fora continuam sendo provas humanas, não crédito de IA.

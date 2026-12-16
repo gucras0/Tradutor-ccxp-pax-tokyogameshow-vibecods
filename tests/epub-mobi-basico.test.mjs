@@ -50,7 +50,7 @@ assert.equal(rv.getUint32(0xA8),0xFFFFFFFF,'drmOffset sem DRM');
 assert.equal(rv.getUint32(0xAC),0xFFFFFFFF,'drmCount sem DRM');
 assert.equal(rv.getUint32(0xB4),0,'drmFlags zerado');
 assert.equal(rv.getUint16(0xC0),1,'firstContentRecord = 1');
-assert.equal(rv.getUint16(0xC2),nText+1,'lastContentRecord = última imagem');
+assert.equal(rv.getUint16(0xC2),rv.getUint32(0xD0)-1,'lastContentRecord = último CNCX, antes do FLIS (NCX Qwen 16/12)');
 assert.equal(rv.getUint32(0xC4),1);
 const flisRec = rv.getUint32(0xD0), fcisRec = rv.getUint32(0xC8);
 assert.equal(ascii(offsets[flisRec],4),'FLIS','FLIS no registro apontado');
@@ -59,7 +59,8 @@ assert.equal(rv.getUint32(0xCC),1,'fcisCount'); assert.equal(rv.getUint32(0xD4),
 assert.equal(offsets[fcisRec+1]-offsets[fcisRec],44,'FCIS 44 bytes');
 assert.equal(offsets[flisRec+1]-offsets[flisRec],36,'FLIS 36 bytes');
 assert.equal(rv.getUint16(0xF2),1,'extraDataFlags: trailing multibyte');
-assert.equal(rv.getUint32(0xF4),0xFFFFFFFF,'sem NCX');
+assert.equal(rv.getUint32(0xF4),nText+2,'NCX/INDX após texto+imagem (Qwen 16/12)');
+assert.equal(ascii(offsets[nText+2],4),'INDX','meta INDX no registro NCX');
 // Nome completo no offset declarado, 2 nulos e alinhamento a 4 no registro 0.
 const nameOff = rv.getUint32(0x54), fullNameLen = rv.getUint32(0x58);
 assert.equal(new TextDecoder().decode(mobi.subarray(rec0+nameOff,rec0+nameOff+fullNameLen)),'Livro SAMPLE');

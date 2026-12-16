@@ -536,13 +536,57 @@ export function clienteModeloLocalCompartilhado() {
   if (!clienteCompartilhado) clienteCompartilhado = criarClienteModeloLocal();
   return clienteCompartilhado;
 }
-export async function prepararTradutorLocal({ localModelId, localRestricted=false, localConfirmed=false, localClient=null, language, glossary, signal, onStage=()=>{} }={}) {
+// LIC-306 (Google 15, trilha D): Tradutor e Sala dividem a mesma
+// origem e a mesma cota. Baixar modelo sem pre-voo pode despejar
+// o guardado dos dois. Espaco medido insuficiente barra ANTES de
+// baixar; sem medicao, nao inventa numero (ok=null) e avisa.
+export async function espacoModeloLocal(modelo, nav = globalThis.navigator) {
+  const neededBytes = Math.round((modelo?.downloadMB || 0) * 1024 * 1024);
+  try {
+    const est = await nav?.storage?.estimate?.();
+    if (!est || typeof est.quota !== 'number')
+      return { ok: null, freeBytes: null, neededBytes, persisted: null };
+    const freeBytes = Math.max(0, est.quota - (est.usage || 0));
+    const persisted = (await nav?.storage?.persisted?.()
+      .catch(() => null)) ?? null;
+    // LIC-307 (Google 16): cota >=95% barra download pesado
+    // mesmo se o livre nominal couber: origem compartilhada
+    // despeja Tradutor+Sala juntos sob pressao.
+    const usageRatio = est.quota ? (est.usage || 0) / est.quota : null;
+    if (usageRatio != null && usageRatio >= 0.95)
+      return { ok: false, freeBytes, neededBytes, persisted,
+        usageRatio, motivo: 'cota-quase-cheia' };
+    return { ok: freeBytes >= neededBytes, freeBytes, neededBytes,
+      persisted, usageRatio,
+      motivo: freeBytes >= neededBytes ? 'folga' : 'sem-espaco' };
+  } catch { return { ok: null, freeBytes: null, neededBytes,
+    persisted: null }; }
+}
+export async function prepararTradutorLocal({ localModelId, localRestricted=false, localConfirmed=false, localClient=null, language, glossary, signal, onStage=()=>{}, nav=globalThis.navigator }={}) {
   const modelo = modeloLocalPorId(localModelId);
   const cliente = localClient || clienteModeloLocalCompartilhado();
   if (localRestricted && cliente.modeloCarregado?.id !== modelo.id)
     throw new Error('Modo restrito/Missão: modelo local só já carregado nesta sessão; download bloqueado e nada saiu do aparelho.');
   if (!localRestricted && !localConfirmed && cliente.modeloCarregado?.id !== modelo.id)
     throw new Error('Modelo local desligado até confirmar o download de ~' + modelo.downloadMB + ' MB — nada baixado.');
+  if (cliente.modeloCarregado?.id !== modelo.id) {
+    const temCache = typeof cliente.temCache === 'function'
+      ? await cliente.temCache(modelo).catch(() => false) : false;
+    if (!temCache) {
+      const espaco = await espacoModeloLocal(modelo, nav);
+      if (espaco.ok === false)
+        throw new Error('Espaço insuficiente para o modelo local (~'
+          + modelo.downloadMB + ' MB) neste aparelho — nada foi '
+          + 'baixado e o pronto segue guardado. Apague cache de '
+          + 'modelo que não usa ou baixe a Cópia de progresso antes.');
+      if (espaco.ok === null)
+        onStage('Modelo local: espaço não medido', 10,
+          'o navegador não informou a cota; download segue só com a sua confirmação');
+      else if (espaco.persisted === false)
+        onStage('Modelo local: armazenamento não persistente', 10,
+          'o navegador pode despejar cache sob pressão; a Cópia de progresso protege o pronto');
+    }
+  }
   const gpu = await detectarWebGPU();
   if (!gpu.ok) throw new Error(gpu.motivo);
   // Q6: cache despejado não mente "pronto" — avisa baixando de novo.

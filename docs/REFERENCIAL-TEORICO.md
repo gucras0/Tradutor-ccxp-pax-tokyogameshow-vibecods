@@ -124,3 +124,20 @@ módulos CSS, Lie & Bos, Butterick, Kindle Guidelines, Seamless.
 Etemad 2018 sem identificação fechada. Revistas Mythic 66/67 não
 recebidas. Material de Bauleo não recebido. Cada item só sai da
 lista com trecho localizado, nível declarado e decisão mudada.
+
+## 6. Tokens, cache de prefixo e referenciais 2011–2026 (16/12/2026)
+
+Revisão técnico-científica colada por Gustavo, registrada e conferida sem
+inventar leitura no Fix My Code:
+`docs/revisao-tokens-referenciais-2011-2026.md`. Resumo que muda o código e
+a documentação: token é unidade sublexical, não "3–4 letras";
+`estimateTokens` é heurística latina em faixa e pode subestimar guarani/CJK/
+árabe/hebraico; `promptEconomy` mede caractere salvo, não token faturado;
+prefixo imutável (`PROMPT_ANCHOR`) primeiro e dinâmico depois já estavam
+provados no código e em teste; usage separa entrada, cache, saída e thinking,
+com ausente como `null`, nunca zero. Petrov/Ahia (tokenização desigual),
+Gu/Lumer (cache), Zhang/Cemri (multiagente), Karpinska & Iyyer (livro),
+Sachdeva & Zisserman (mangá), Sein et al. (ADR) e Amershi et al. (HCI):
+resumos conferidos, integrais NÃO LIDOS. Demais citações registradas da
+colagem, não conferidas naquela rodada. Economia em livro real NÃO MEDIDA;
+orquestração da Sala não é treinamento de pesos.

@@ -141,10 +141,7 @@ export function geminiUsage(u) {
   return out;
 }
 
-// Um campo só: a empresa é detectada pelo formato/prefixo da chave.
-// Sem seletor. Chave nunca sai da aba; detecção é local, sem sondar
-// empresa nenhuma com a chave da pessoa. Desconhecida = null (dito
-// na tela), nunca chutada pra outra empresa.
+// Sem seletor: formato local; ambíguo só sonda consentido, senão null.
 // Tier pelo modelo que a pessoa realmente usa, não só pelo provedor:
 // chave ChatGPT com modelo forte roteia parte crítica; Claude Haiku
 // roteia narrativa. Nome desconhecido cai no tier do provedor.
@@ -318,13 +315,6 @@ export function formatMoney(value, currency = 'USD') {
   return symbol + (value < 0.01 && value > 0 ? value.toFixed(4) : value.toFixed(2)).replace('.', ',');
 }
 
-// 1.1.171 (Gustavo: "tem que ser automático"): formato ambíguo
-// (sk- pelado: OpenAI/DeepSeek/Qwen/Kimi/Tencent) não pede escolha
-// à pessoa. Sondagem automática segura: GET na lista de modelos
-// das empresas plausíveis pelo formato, uma por vez, para na
-// primeira que aceita a chave. Não gera texto, não gasta tradução,
-// não leva livro — só a chave, pra empresa candidata. Formato com
-// prefixo próprio nunca sonda. Sem candidata plausível = [].
 export function keyProbeCandidates(raw=''){
   const {provider:hint,key:k}=stripProviderHint(raw);
   if(hint||detectProvider(raw)||k.length<20)return [];
@@ -337,7 +327,12 @@ export function keyProbeCandidates(raw=''){
   ].map(([provider,url])=>({provider,url}));
   return [];
 }
-export async function probeUnknownKey(raw='', {fetchImpl, timeoutMs=6000}={}){
+export function keyProbeNotice(c=[]){
+  const n=c.map(x=>AI_PROVIDERS[x.provider]?.name||x.provider),h=c.map(x=>new URL(x.url).host);
+  return `Chave ambígua. Testar em ${n.join(', ')} (${h.join(', ')})? Só GET /models, sem texto; nenhum livro vai. Chega a não donas. Cancelar não envia; ou qwen:CHAVE.`;
+}
+export async function probeUnknownKey(raw='', {fetchImpl, timeoutMs=6000, consent=false}={}){
+  if(consent!==true)return null;
   const {key}=stripProviderHint(raw);
   for(const c of keyProbeCandidates(raw)){
     try{

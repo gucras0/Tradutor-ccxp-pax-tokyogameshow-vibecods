@@ -1,7 +1,7 @@
 // 1.1.174 campo moto g15 07:47: 4 chaves, 1 "empresa? confira a
 // chave". Gustavo: "Não precisa escolher nada, tem que ser
-// automático." Formatos novos detectados; sk- ambíguo sonda GET
-// /models das plausíveis sem gerar texto. Chaves falsas de formato.
+// automático." Formatos novos detectados; sk- ambíguo só sonda GET
+// /models das plausíveis com consentimento explícito. Chaves falsas.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { detectProvider, keyProbeCandidates, probeUnknownKey } from '../assets/providers.js';
@@ -25,10 +25,13 @@ const fetchImpl = async (url, opts) => {
   calls.push([url, opts.method]);
   return { ok: String(url).includes('moonshot') };
 };
-assert.equal(await probeUnknownKey(ambigua, { fetchImpl }), 'kimi');
+assert.equal(await probeUnknownKey(ambigua, { fetchImpl }), null,
+  'sem consentimento não sonda');
+assert.equal(calls.length, 0, 'sem consentimento, zero fetch');
+assert.equal(await probeUnknownKey(ambigua, { fetchImpl, consent: true }), 'kimi');
 assert.ok(calls.every(([, m]) => m === 'GET'), 'só GET, sem gastar tradução');
 assert.ok(calls.every(([u]) => u.endsWith('/models')), 'só lista de modelos');
-assert.equal(await probeUnknownKey(ambigua, { fetchImpl: async () => ({ ok: false }) }), null,
+assert.equal(await probeUnknownKey(ambigua, { fetchImpl: async () => ({ ok: false }), consent: true }), null,
   'ninguém aceitou = null, sem chute');
 // Tela: automático, sem seletor manual de empresa.
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');

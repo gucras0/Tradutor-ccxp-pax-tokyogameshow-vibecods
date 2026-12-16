@@ -1,5 +1,12 @@
 # Fechamento da versão 1.1 final — checklist
 
+> **OBSOLETO como estado atual (auditoria Google 22, 16/12/2026):**
+> o "fechado em 08/12" abaixo é histórico. Em 16/12/2026 há
+> tickets abertos (71 Tradutor / 10 Sala na última conferência) e
+> campo frio, Kindle, pessoa de fora e falante de guarani seguem
+> NÃO PROVADOS. Produto fechado só com correção + prova + palavra
+> do Gustavo. Histórico preservado, sem apagar.
+
 > **Fechado em 08/12/2026** por decisão do Gustavo (“fechamos o produto”).
 > Itens de campo abaixo seguem como validação da comunidade.
 > / Closed 2026-12-08 by Gustavo; field items remain community validation.

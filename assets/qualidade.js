@@ -181,7 +181,7 @@ export async function repairCache(cachesLike,options){
 // busca, glossário, memória de tradução e hash do golden divergem.
 export const nfc=(t='')=>String(t).normalize('NFC');
 // Apóstrofos: em várias ortografias é LETRA (puso/saltillo), não pontuação.
-const APOS=["'",'\u2019','\u02BC','\u2018','\u02BB','`','\u00B4'];
+const APOS=["'",'\u2019','\u02BC','\u2018','\u02BB','`','\u00B4','\uA78B','\uA78C'];
 const count=(s,re)=>(s.match(re)||[]).length;
 // Audita um texto (página, segmento, glossário). Só aponta; nunca converte.
 export function unicodeAudit(text='',{apostrophe}={}){

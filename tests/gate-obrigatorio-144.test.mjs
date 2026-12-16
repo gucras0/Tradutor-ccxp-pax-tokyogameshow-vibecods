@@ -22,8 +22,10 @@ assert.throws(() => assertProjectExportAllowed(suspeito(),
   { enforceExportGate: false }), /suspeita/i);
 assert.throws(() => assertProjectExportAllowed(semVerify(),
   { enforceExportGate: true }), /VERIFY_NOT_RUN/);
-// sem carimbo mas conteúdo limpo e completo: gate avalia na hora
-assert.equal(assertProjectExportAllowed(semVerify()).allowed, true);
+// LIC-145: sem carimbo, mesmo conteúdo limpo barra sem enforce
+assert.throws(() => assertProjectExportAllowed(semVerify()), /VERIFY_NOT_RUN/);
+assert.throws(() => assertProjectExportAllowed(semVerify(),
+  { enforceExportGate: false }), /VERIFY_NOT_RUN/);
 assert.throws(() => assertExportedPdfGate({}, new Uint8Array([1, 2, 3]),
   { enforceExportGate: false }), /PDF válido/);
 // diagnóstico marcado passa, declarado diagnóstico

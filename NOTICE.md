@@ -34,3 +34,24 @@ pessoa. YouTube/Google Tradutor: termos do Google, desligáveis.
 
 Verificação: `tests/partes5-8-11191.test.mjs` reprova se este
 arquivo sumir ou perder licença/modelo não-livre/limite honesto.
+
+## Posição do programador
+
+A posição profissional deste projeto está registrada em
+[CONTRIBUTING.md](CONTRIBUTING.md) e, completa com referência
+bibliográfica, em
+[docs/posicao-do-programador-referencia-bibliografica.md](docs/posicao-do-programador-referencia-bibliografica.md):
+Gustavo decide sentido e alcance; quem programa responde por
+segurança, qualidade, prova, acessibilidade, privacidade, licença e
+manutenção; direitos humanos e interesse público vêm primeiro.
+
+## Créditos
+
+Pessoas e IAs que auditaram ou ajudaram estão citadas em
+[CREDITS.md](CREDITS.md), incluindo Qwen, Google/Gemini,
+Perplexity e GitHub Copilot. Citar não transfere decisão do
+Gustavo nem prova de campo.
+
+## Manifesto Rubik's Cube Human Rights
+
+O manifesto ético do projeto está em [LICENCA-RUBIK.md](LICENCA-RUBIK.md): princípio da necessidade, ticket que aprende com consentimento, não incomodar, cláusula anticartel e autoria citada. É anexo ético; não substitui a AGPL-3.0 nem licenças de terceiros e não acrescenta restrição da Seção 7/10.

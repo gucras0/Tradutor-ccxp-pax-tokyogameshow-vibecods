@@ -49,3 +49,8 @@ temp/
 
 # Dependência só de teste (pdf-lib) — instalada pelo CI, nunca versionada
 node_modules/
+
+# Backups locais e metadados de sincronização — nunca publicar
+*.bak*
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*

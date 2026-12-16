@@ -37,7 +37,13 @@ export function normalizeUsage(raw) {
     raw.total_cached_tokens, raw.totalCachedTokens, raw.cached_tokens,
     raw.cachedTokenCount, raw.prompt_tokens_details?.cached_tokens,
     raw.input_tokens_details?.cached_tokens, raw.cachedTokens);
-  const cacheWrite = num(raw.cache_creation_input_tokens) ?? 0;
+  // 16/12/2026: escrita de cache também é custo (OpenAI
+  // cache_write_tokens, Anthropic cache_creation_input_tokens);
+  // ausente fica null, nunca zero fingido.
+  const cacheWriteTokens = num(raw.cache_creation_input_tokens,
+    raw.cache_write_tokens, raw.input_tokens_details?.cache_write_tokens,
+    raw.prompt_tokens_details?.cache_write_tokens, raw.cacheWriteTokens);
+  const cacheWrite = cacheWriteTokens ?? 0;
   let input = num(raw.promptTokens, raw.promptTokenCount, raw.prompt_token_count,
     raw.prompt_tokens, raw.inputTokens, raw.input_tokens);
   // Anthropic: input_tokens é só a parte sem cache; entrada total
@@ -60,7 +66,7 @@ export function normalizeUsage(raw) {
     raw.total_tokens) ?? (hasSum
     ? (input || 0) + (output || 0) + (thinkingInOutput ? 0 : (thinking || 0)) : null);
   return { inputTokens: input, outputTokens: output, usageIncomplete: input == null || output == null,
-    cachedTokens: cacheRead, thinkingTokens: thinking ?? null, thinkingInOutput, totalTokens: total };
+    cachedTokens: cacheRead, cacheWriteTokens, thinkingTokens: thinking ?? null, thinkingInOutput, totalTokens: total };
 }
 
 export function createTokenBaseline() {
@@ -99,7 +105,8 @@ export function createTokenBaseline() {
         usefulTokens: sumOk(true),
         retryTokens: sumOk(false),
         inputTokens: sum('inputTokens'), outputTokens: sum('outputTokens'),
-        cachedTokens: sum('cachedTokens'), thinkingTokens: sum('thinkingTokens'),
+        cachedTokens: sum('cachedTokens'), cacheWriteTokens: sum('cacheWriteTokens'),
+        thinkingTokens: sum('thinkingTokens'),
         totalTokens: sum('totalTokens'),
         skipped: skips.length, skipReasons,
         qualityOk: [...quality.values()].filter(Boolean).length,

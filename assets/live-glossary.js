@@ -1,7 +1,11 @@
 // 1.1.144: glossário vivo de sessão entre partes simultâneas.
 // Oficial sempre manda; conflito resolve pela menor página;
 // Missão/restrito/só-local: só RAM, nunca grava em disco.
-const normKey = s => String(s || '').trim().toLowerCase().normalize('NFC');
+// Puso/espaço dobram só na chave (Qwen 16/12/2026): oficial com
+// apóstrofo reto barra sessão com saltillo, sem reescrever saída.
+const normKey = s => String(s || '').normalize('NFC')
+  .replace(/[’‘ʼʻʾ`´\uA78B\uA78C]/g, "'")
+  .replace(/\s+/g, ' ').trim().toLowerCase();
 
 export function createLiveGlossary(officialGlossary = [],
   { mission = false, restricted = false, localOnly = false } = {}) {

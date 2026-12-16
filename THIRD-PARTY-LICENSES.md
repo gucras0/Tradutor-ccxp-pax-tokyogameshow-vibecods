@@ -32,6 +32,19 @@ opt-in e nunca exigidos** — estão marcados como tal.
 | Noto Sans CJK (SC/JP/KR) | SIL OFL-1.1 | https://github.com/googlefonts/noto-cjk |
 | OpenDyslexic (só se já instalada no aparelho; o site não baixa fonte externa — CSP) | SIL OFL-1.1 | https://opendyslexic.org |
 
+## Projetos lidos para comparação (sem código copiado)
+
+Ideias gerais observadas e reimplementadas com código próprio em
+16/12/2026; nenhum código, texto ou prompt destes projetos entrou
+no repositório. Detalhe e prova em
+`docs/comparacao-tradutores-livro-20261216.md`.
+
+| Projeto | Licença dele | O que foi aproveitado (ideia geral) |
+|---|---|---|
+| OpenBookTranslation | Apache-2.0 | pré-análise de glossário sem sobrescrever o da pessoa; validação de placeholder |
+| bilingual_book_maker | MIT (Copyright 2023 yihong) | marcador sem colisão; aviso de bloco idêntico em escrita incompatível |
+| Dusk Translate | nenhuma selecionada (reuso não concedido) | só a ideia geral de revisão em estágios com diff e stream com fim confirmado |
+
 ## Arte e mídia do próprio projeto
 
 Ícones, capas, SVGs, vídeos da Moema e tutorial em quadrinhos são do

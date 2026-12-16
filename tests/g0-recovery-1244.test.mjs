@@ -31,7 +31,7 @@ for (const ev of ['output-ready', 'pdf-click', 'pdf-build-success', 'pdf-build-e
 const v = pkg.version.replaceAll('.', '\\.');
 assert.match(basico, new RegExp(`APP_VERSION = '${v}'`));
 assert.match(index, new RegExp(`v${v}`));
-assert.match(index, new RegExp(`basico\\.js\\?v=${v}`));
+assert.match(index, new RegExp(`boot\\.js\\?v=${v}`));
 // Hardening 14/12/2026: gate publicado, no CORE do SW, lock alinhado.
 // Workflow NÃO exigido aqui: ele sobe pela interface do GitHub (403 na
 // integração) e exigi-lo neste teste deixaria a suíte publicada vermelha

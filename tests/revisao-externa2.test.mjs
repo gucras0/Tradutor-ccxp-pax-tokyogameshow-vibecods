@@ -52,7 +52,7 @@ console.log('revisao-externa2 OK');
 
 // --- abertura: CSS antes do JS, import com catch, keydown aquece ---
 const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-assert.ok(index.includes('assets/basico.js'), 'módulo básico na abertura');
+assert.ok(index.includes('assets/boot.js'), 'boot externo na abertura');
 assert.ok(!index.includes('assets/app.js'), 'app gigante fora da abertura básica');
 const basico = readFileSync(new URL('../assets/basico.js', import.meta.url), 'utf8');
 assert.ok(basico.includes("import('./api.js?v=" + V + "')"), 'motor carrega no clique');

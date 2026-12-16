@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.330';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.330';
-import { assertProjectExportAllowed } from './gate.js?v=1.1.330';
+import { createZip } from './zip.js?v=1.1.331';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.331';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.331';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -111,7 +111,7 @@ function blockHtml(block, imageSrc) {
     const rows = tableRows(block);
     if (!rows.length) return '';
     const [head, ...body] = rows;
-    return `<table><thead><tr>${head.map(c => `<th>${inlineHtml(c)}</th>`).join('')}</tr></thead>` +
+    return `<table><thead><tr>${head.map(c => `<th scope="col">${inlineHtml(c)}</th>`).join('')}</tr></thead>` +
       `<tbody>${body.map(r => `<tr>${r.map(c => `<td>${inlineHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   }
   if (block.type === 'list') return `<ul>${listItems(block).map(i => `<li>${inlineHtml(i)}</li>`).join('')}</ul>`;
@@ -121,10 +121,10 @@ function blockHtml(block, imageSrc) {
 export function exportHtml(doc, { language = 'pt-BR' } = {}) {
   const pages = doc.pages.map((page, i) => {
     const images = (page.images || []).filter(img => img.bytes)
-      .map(img => `<img alt="Arte da página ${page.number ?? i + 1}" src="data:image/${img.format === 'png' ? 'png' : 'jpeg'};base64,${bytesToBase64(img.bytes)}">`).join('\n');
+      .map(img => `<img ${imageAltAttrs(img, `Arte da página ${page.number ?? i + 1}`)} src="data:image/${img.format === 'png' ? 'png' : 'jpeg'};base64,${bytesToBase64(img.bytes)}">`).join('\n');
     return `<section class="pagina" id="pagina-${page.number ?? i + 1}">\n${images}\n${page.blocks.map(b => blockHtml(b)).join('\n')}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}\n</section>`;
   }).join('\n');
-  return `<!doctype html>\n<html lang="${escapeXml(language)}" dir="${dirOf(language)}">\n<head>\n<meta charset="utf-8">\n` +
+  return `<!doctype html>\n<html lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}">\n<head>\n<meta charset="utf-8">\n` +
     `<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>${escapeXml(doc.title || 'Livro traduzido')}</title>\n` +
     `<style>body{font-family:Georgia,serif;max-width:46em;margin:auto;padding:1em;line-height:1.5}` +
     `.pagina{border-bottom:1px solid #ccc;padding:1em 0}img{max-width:100%}table{border-collapse:collapse}` +
@@ -136,6 +136,15 @@ function bytesToBase64(bytes) {
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(binary);
 }
+// Alt real quando o documento traz; decorativa é vazia declarada;
+// sem descrição, genérico nomeado (nunca fingir descrição boa).
+export function imageAltText(image = {}, fallback = '') {
+  if (image.decorative) return '';
+  return String(image.alt || image.description || image.caption || fallback || '').trim();
+}
+const imageAltAttrs = (image, fallback) => image?.decorative
+  ? 'alt="" role="presentation"'
+  : `alt="${escapeXml(imageAltText(image, fallback))}"`;
 
 // ---------- DOCX (ZIP de XML, sem dependência) ----------
 const docxRuns = text => parseInlineRuns(text).map(run => {
@@ -214,20 +223,20 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
   // mancha legível, respiro, título) e página de título limpa.
   files.push({ name: 'OEBPS/estilo.css', data: 'body{font-family:Georgia,serif;line-height:1.55;margin:5%}h1{font-size:1.6em;line-height:1.25;text-align:center;margin-top:25%}p{margin:0 0 .8em;text-indent:1.2em}p:first-of-type{text-indent:0}.credito{text-align:center;text-indent:0;font-size:.9em}table{border-collapse:collapse}td,th{border:1px solid #999;padding:.3em .6em}img{max-width:100%}' });
   manifest.push('<item id="estilo" href="estilo.css" media-type="text/css"/>');
-  files.push({ name: 'OEBPS/titulo.xhtml', data: `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}"><head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body><h1>${escapeXml(title)}</h1><p class="credito">${escapeXml(author)}</p></body></html>` });
+  files.push({ name: 'OEBPS/titulo.xhtml', data: `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}"><head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body><h1>${escapeXml(title)}</h1><p class="credito">${escapeXml(author)}</p></body></html>` });
   manifest.push('<item id="titulo" href="titulo.xhtml" media-type="application/xhtml+xml"/>');
   spine.push('<itemref idref="titulo"/>');
-  let imageIndex = 0, cover = null;
+  let imageIndex = 0, cover = null, coverImage = null, coverId = null;
   doc.pages.forEach((page, i) => {
     const pageName = `pagina-${String(i + 1).padStart(3, '0')}.xhtml`;
     const images = (page.images || []).filter(img => img.bytes).map(img => {
       const ext = img.format === 'png' ? 'png' : 'jpg';
       const name = `images/arte-${++imageIndex}.${ext}`;
       files.push({ name: `OEBPS/${name}`, data: img.bytes });
-      const isCover = !cover && i === 0;
-      if (isCover) cover = name;
+      const isCover = !cover && i === 0 && !img.decorative;
+      if (isCover) { cover = name; coverImage = img; coverId = `arte-${imageIndex}`; }
       manifest.push(`<item id="arte-${imageIndex}" href="${name}" media-type="image/${ext === 'png' ? 'png' : 'jpeg'}"${isCover ? ' properties="cover-image"' : ''}/>`);
-      return isCover ? '' : `<p><img alt="Arte da página ${page.number ?? i + 1}" src="${name}"/></p>`;
+      return isCover ? '' : `<p><img ${imageAltAttrs(img, `Arte da página ${page.number ?? i + 1}`)} src="${name}"/></p>`;
     }).join('\n');
     let headingIndex = 0;
     const blocks = page.blocks.map(b => {
@@ -239,23 +248,31 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
       }
       return html;
     }).join('\n');
-    const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
+    const content = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
       `<head><title>Página ${page.number ?? i + 1}</title><link rel="stylesheet" type="text/css" href="estilo.css"/></head><body>${images}${blocks}${(page.footerNotes || []).map(n => `<footer>${inlineHtml(n)}</footer>`).join('')}</body></html>`;
     files.push({ name: `OEBPS/${pageName}`, data: content });
     manifest.push(`<item id="pagina-${i + 1}" href="${pageName}" media-type="application/xhtml+xml"/>`);
     spine.push(`<itemref idref="pagina-${i + 1}"/>`);
   });
   if (cover) {
-    files.push({ name: 'OEBPS/capa.xhtml', data: `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" dir="${dirOf(language)}"><head><title>Capa</title></head><body><p><img alt="Capa" src="${cover}"/></p></body></html>` });
+    files.push({ name: 'OEBPS/capa.xhtml', data: `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}"><head><title>Capa</title></head><body><p><img ${imageAltAttrs(coverImage, `Capa de ${title}`)} src="${cover}"/></p></body></html>` });
     manifest.unshift('<item id="capa" href="capa.xhtml" media-type="application/xhtml+xml"/>');
     spine.unshift('<itemref idref="capa"/>');
   }
   const toc = chapters.length ? chapters
     : doc.pages.map((page, i) => ({ href: `pagina-${String(i + 1).padStart(3, '0')}.xhtml`, label: `Página ${page.number ?? i + 1}` }));
-  const nav = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
-    `<head><title>Sumário</title></head><body><nav epub:type="toc"><ol>` +
+  const firstPageHref = `pagina-${String(1).padStart(3, '0')}.xhtml`;
+  const nav = `<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${escapeXml(language)}" xml:lang="${escapeXml(language)}" dir="${dirOf(language)}">` +
+    `<head><title>Sumário</title></head><body><nav epub:type="toc" id="toc"><ol>` +
     toc.map(c => `<li><a href="${c.href}">${escapeXml(c.label)}</a></li>`).join('') +
-    `</ol></nav></body></html>`;
+    `</ol></nav><nav epub:type="landmarks"><ol>` +
+    `<li><a epub:type="toc" href="nav.xhtml#toc">Sumário</a></li>` +
+    (doc.pages.length ? `<li><a epub:type="bodymatter" href="${firstPageHref}">Início do livro</a></li>` : '') +
+    `</ol></nav>` +
+    (doc.pages.length > 1 ? `<nav epub:type="page-list"><ol>` +
+      doc.pages.map((page, i) => `<li><a href="pagina-${String(i + 1).padStart(3, '0')}.xhtml">${escapeXml(String(page.number ?? i + 1))}</a></li>`).join('') +
+      `</ol></nav>` : '') +
+    `</body></html>`;
   files.push({ name: 'OEBPS/nav.xhtml', data: nav });
   manifest.push('<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>');
   // toc.ncx (EPUB 2) junto do nav (EPUB 3): leitor antigo acha o sumário.
@@ -265,11 +282,38 @@ export function exportEpub(doc, { language = 'pt-BR', identifier, author = "Rubi
     `</navMap></ncx>`;
   files.push({ name: 'OEBPS/toc.ncx', data: ncx });
   manifest.push('<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>');
+  // EPUB Accessibility 1.1: metadados de descoberta obrigatórios.
+  // Declara só o que este arquivo tem; imagem ganha alt genérico,
+  // não descrição significativa garantida, e nenhuma conformidade
+  // WCAG é declarada sem auditoria própria.
+  const allImages = doc.pages.flatMap(page => (page.images || [])
+    .filter(img => img.bytes));
+  const hasImages = allImages.length > 0;
+  const meaningfulAlt = hasImages && allImages.every(img =>
+    img.decorative || imageAltText(img));
+  const hasHeadings = doc.pages.some(page => (page.blocks || [])
+    .some(block => block.type === 'heading'));
+  const a11ySummary = meaningfulAlt
+    ? 'Publicação refluível com sumário, ordem de leitura e texto alternativo fornecido para as imagens não decorativas. Sem áudio, vídeo ou conteúdo piscante gerado.'
+    : hasImages
+    ? 'Publicação refluível com sumário e ordem de leitura. As imagens têm texto alternativo genérico; descrições significativas das imagens não são garantidas. Sem áudio, vídeo ou conteúdo piscante gerado.'
+    : 'Publicação refluível só de texto, com sumário e ordem de leitura. Sem imagens, áudio, vídeo ou conteúdo piscante gerado.';
+  const a11yMeta =
+    '<meta property="schema:accessMode">textual</meta>' +
+    (hasImages ? '<meta property="schema:accessMode">visual</meta>' : '') +
+    ((!hasImages || meaningfulAlt) ? '<meta property="schema:accessModeSufficient">textual</meta>' : '') +
+    (meaningfulAlt ? '<meta property="schema:accessibilityFeature">alternativeText</meta>' : '') +
+    '<meta property="schema:accessibilityFeature">tableOfContents</meta>' +
+    '<meta property="schema:accessibilityFeature">readingOrder</meta>' +
+    (hasHeadings ? '<meta property="schema:accessibilityFeature">structuralNavigation</meta>' : '') +
+    '<meta property="schema:accessibilityFeature">displayTransformability</meta>' +
+    '<meta property="schema:accessibilityHazard">none</meta>' +
+    `<meta property="schema:accessibilitySummary">${escapeXml(a11ySummary)}</meta>`;
   const opf = `<?xml version="1.0" encoding="utf-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">` +
     `<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="bookid">${escapeXml(id)}</dc:identifier>` +
     `<dc:title>${escapeXml(title)}</dc:title><dc:creator>${escapeXml(author)}</dc:creator>` +
     `<dc:language>${escapeXml(language)}</dc:language>` +
-    (cover ? '<meta name="cover" content="arte-1"/>' : '') +
+    (cover ? `<meta name="cover" content="${coverId}"/>` : '') + a11yMeta +
     `<meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</meta></metadata>` +
     `<manifest>${manifest.join('')}</manifest><spine toc="ncx" page-progression-direction="${dirOf(language)}">${spine.join('')}</spine></package>`;
   files.push({ name: 'META-INF/container.xml', data: `<?xml version="1.0" encoding="utf-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>` });
@@ -295,16 +339,228 @@ function mobiImages(doc) {
   }
   return images;
 }
-function mobiHtml(doc) {
-  let imageIndex = 0;
-  const pages = doc.pages.map((page, i) => {
-    const imgs = (page.images || []).filter(img => img.bytes?.length)
-      .map(() => `<p><img recindex="${String(++imageIndex).padStart(5, '0')}"/></p>`).join('\n');
-    return (i ? '<mbp:pagebreak/>' : '') + imgs + page.blocks.map(b => blockHtml(b)).join('\n') + (page.footerNotes || []).map(n => `<p>${inlineHtml(n)}</p>`).join('');
-  }).join('\n');
-  return `<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">` +
-    `<title>${escapeXml(doc.title || 'Livro traduzido')}</title></head><body>` +
-    `<h1>${escapeXml(doc.title || 'Livro traduzido')}</h1>\n${pages}\n</body></html>`;
+// Capa é a 1ª imagem não decorativa DA PRIMEIRA PÁGINA (mesma
+// régua do EPUB). Arte de página interna não vira capa; sem
+// imagem na página 1, o MOBI sai sem capa em vez de inventar uma.
+export function mobiCoverIndex(doc) {
+  let index = 0;
+  for (const [i, page] of (doc.pages || []).entries())
+    for (const img of page.images || []) {
+      if (!img.bytes?.length) continue;
+      if (i === 0 && !img.decorative) return index;
+      index++;
+    }
+  return -1;
+}
+const MOBI_LANGUAGE_CODES = {
+  'português brasileiro': 'pt-BR', 'portugues brasileiro': 'pt-BR',
+  guarani: 'gn', 'inglês': 'en', ingles: 'en', espanhol: 'es',
+  'japonês': 'ja', japones: 'ja', hebraico: 'he', 'alemão': 'de',
+  alemao: 'de', 'francês': 'fr', frances: 'fr', italiano: 'it',
+  russo: 'ru', 'chinês': 'zh', chines: 'zh', coreano: 'ko',
+  'árabe': 'ar', arabe: 'ar', tupi: 'tup'
+};
+export function mobiLanguageCode(language = 'pt-BR') {
+  const raw = String(language || '').trim();
+  const mapped = MOBI_LANGUAGE_CODES[raw.toLowerCase()];
+  if (mapped) return mapped;
+  return /^[a-z]{2,3}(?:-[A-Za-z]{2})?$/.test(raw) ? raw : 'und';
+}
+const MOBI_LOCALES = { 'pt-BR': 0x0416, pt: 0x0816, en: 0x0409,
+  es: 0x0C0A, gn: 0x0474, he: 0x040D, ja: 0x0411, de: 0x0407,
+  fr: 0x040C, it: 0x0410, ru: 0x0419, zh: 0x0804, ko: 0x0412,
+  ar: 0x0401 };
+// Spike MOBI (Qwen 16/12/2026): guide + sumário visível com
+// filepos em bytes do HTML descomprimido. Placeholder de largura
+// fixa: trocar pelo offset não desloca os demais. Kindle real
+// continua sendo a prova que fecha; isto é estrutura conferível.
+function mobiHtml(doc, title = cleanBookTitle(doc.title)) {
+  const encoder = new TextEncoder();
+  const chapters = [];
+  doc.pages.forEach((page, i) => {
+    for (const block of page.blocks || [])
+      if (block.type === 'heading')
+        chapters.push({ label: stripInline(block.text).trim() ||
+          `Página ${page.number ?? i + 1}` });
+  });
+  const entries = chapters.length ? chapters
+    : doc.pages.map((page, i) => ({ label: `Página ${page.number ?? i + 1}` }));
+  const placeholder = 'filepos="0000000000"';
+  const head = `<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8">` +
+    `<title>${escapeXml(title)}</title>` +
+    `<guide><reference type="toc" title="Sumário" ${placeholder}/></guide></head>`;
+  const opening = `<body><h1>${escapeXml(title)}</h1>\n`;
+  const toc = `<a name="toc"></a><h2>Sumário</h2>\n` +
+    entries.map(entry =>
+      `<p><a ${placeholder}>${escapeXml(entry.label)}</a></p>`).join('\n') +
+    '\n<mbp:pagebreak/>\n';
+  // MOBI é HTML antigo: &apos; pode sair literal no Kindle.
+  // Troca antes de contar bytes, senão filepos desloca.
+  const cleanPiece = piece => piece.replace(/&apos;/g, "'");
+  const pieces = [cleanPiece(head), cleanPiece(opening)];
+  let byteLength = pieces.reduce((n, piece) => n + encoder.encode(piece).length, 0);
+  const tocOffset = byteLength;
+  pieces.push(cleanPiece(toc));
+  byteLength += encoder.encode(cleanPiece(toc)).length;
+  const entryOffsets = [];
+  const push = rawPiece => {
+    const piece = cleanPiece(rawPiece);
+    pieces.push(piece);
+    byteLength += encoder.encode(piece).length;
+  };
+  let imageIndex = 0, chapterIndex = 0;
+  doc.pages.forEach((page, i) => {
+    if (i) push('<mbp:pagebreak/>\n');
+    if (!chapters.length) {
+      entryOffsets.push(byteLength);
+      push(`<a name="pagina-${i + 1}"></a>`);
+    }
+    for (const img of page.images || []) {
+      if (!img.bytes?.length) continue;
+      push(`<p><img recindex="${String(++imageIndex).padStart(5, '0')}" ` +
+        `${imageAltAttrs(img, `Arte da página ${page.number ?? i + 1}`)}/></p>\n`);
+    }
+    for (const block of page.blocks || []) {
+      if (block.type === 'heading' && chapters.length) {
+        entryOffsets.push(byteLength);
+        push(`<a name="cap-${++chapterIndex}"></a>`);
+      }
+      push(blockHtml(block) + '\n');
+    }
+    for (const note of page.footerNotes || [])
+      push(`<p>${inlineHtml(note)}</p>\n`);
+  });
+  push('</body></html>');
+  const offsets = [tocOffset, ...entryOffsets];
+  let next = 0;
+  const html = pieces.join('').replace(/filepos="0000000000"/g, () =>
+    `filepos="${String(offsets[next++] ?? tocOffset).padStart(10, '0')}"`);
+  // Entradas do índice nativo (NCX/INDX): mesmo offset em bytes do
+  // filepos, comprimento até a próxima entrada (ou fim do HTML).
+  const ncxEntries = entries.map((entry, i) => ({
+    label: entry.label, offset: entryOffsets[i],
+    length: (entryOffsets[i + 1] ?? byteLength) - entryOffsets[i],
+  })).filter(entry => entry.length > 0);
+  return { html, ncxEntries };
+}
+// NCX nativo do MOBI (Qwen 16/12/2026): índice INDX plano de
+// capítulos — meta INDX (TAGX tags 1 offset, 2 comprimento,
+// 3 rótulo CNCX, 4 profundidade), registros INDX de entradas e
+// CNCX com os rótulos. Fatos do formato conferidos na
+// documentação pública do MOBI/INDX; código original daqui.
+// Sem TBS (trailing byte sequence de progresso): extraDataFlags
+// continua só multibyte. Kindle real segue sendo a prova que
+// fecha — isto é estrutura decodificável, não campo provado.
+function mobiVwi(value) {
+  const groups = [];
+  let v = value >>> 0;
+  do { groups.push(v & 0x7F); v >>>= 7; } while (v);
+  groups.reverse();
+  groups[groups.length - 1] |= 0x80; // terminador no último byte
+  return groups;
+}
+const align4 = bytes => {
+  const pad = (4 - (bytes.length % 4)) % 4;
+  if (!pad) return bytes;
+  const out = new Uint8Array(bytes.length + pad);
+  out.set(bytes); return out;
+};
+function mobiNcxRecords(entries, locale) {
+  const encoder = new TextEncoder();
+  if (!entries.length) return [];
+  // CNCX: vwi(comprimento)+UTF-8 por rótulo; registro fecha em
+  // 0xFBF8 com zeros e o offset vira registro*0x10000+posição.
+  const CNCX_CAP = 0xFBF8;
+  const cncxRecords = [];
+  let cncx = [];
+  const labelOffsets = entries.map(entry => {
+    const label = encoder.encode(String(entry.label || '').trim()
+      .slice(0, 200) || 'Página');
+    const encoded = [...mobiVwi(label.length), ...label];
+    if (cncx.length && CNCX_CAP - cncx.length < encoded.length) {
+      while (cncx.length < CNCX_CAP) cncx.push(0);
+      cncxRecords.push(new Uint8Array(cncx)); cncx = [];
+    }
+    const offset = cncxRecords.length * 0x10000 + cncx.length;
+    cncx.push(...encoded);
+    return offset;
+  });
+  cncxRecords.push(align4(new Uint8Array(cncx)));
+  // Entradas: chave "%04X", controle 0x0F (tags 1-4 presentes),
+  // vwi offset/comprimento/rótulo/profundidade 0. Registro de
+  // entradas fecha antes de o offset IDXT (uint16) estourar.
+  const chunks = [];
+  let chunk = [], chunkBytes = 0;
+  entries.forEach((entry, i) => {
+    const key = encoder.encode(i.toString(16).toUpperCase().padStart(4, '0'));
+    const bytes = [key.length, ...key, 0x0F,
+      ...mobiVwi(entry.offset), ...mobiVwi(entry.length),
+      ...mobiVwi(labelOffsets[i]), ...mobiVwi(0)];
+    if (chunk.length && chunkBytes + bytes.length > 60000) {
+      chunks.push(chunk); chunk = []; chunkBytes = 0;
+    }
+    chunk.push({ key, bytes }); chunkBytes += bytes.length;
+  });
+  if (chunk.length) chunks.push(chunk);
+  const header = (type, idxtOffset, idxtCount) => {
+    const h = new Uint8Array(0xC0), hv = new DataView(h.buffer);
+    h.set(encoder.encode('INDX'), 0);
+    hv.setUint32(4, 0xC0); hv.setUint32(12, type);
+    hv.setUint32(20, idxtOffset); hv.setUint32(24, idxtCount);
+    return h;
+  };
+  const dataRecords = chunks.map(list => {
+    const body = align4(new Uint8Array(list.flatMap(x => x.bytes)));
+    const idxt = new Uint8Array(4 + list.length * 2);
+    const iv = new DataView(idxt.buffer);
+    idxt.set(encoder.encode('IDXT'), 0);
+    let pos = 0xC0;
+    list.forEach((x, i) => { iv.setUint16(4 + i * 2, pos); pos += x.bytes.length; });
+    const record = new Uint8Array(0xC0 + body.length + align4(idxt).length);
+    record.set(header(1, 0xC0 + body.length, list.length), 0);
+    const hv = new DataView(record.buffer);
+    hv.setUint32(28, 0xFFFFFFFF); hv.setUint32(32, 0xFFFFFFFF);
+    record.set(body, 0xC0); record.set(align4(idxt), 0xC0 + body.length);
+    return record;
+  });
+  // Meta: TAGX plano + resumo (última chave de cada registro +
+  // contagem acumulada) + IDXT apontando cada resumo.
+  const tagxBody = [0, 0, 0, 1,
+    1, 1, 0x01, 0, 2, 1, 0x02, 0, 3, 1, 0x04, 0, 4, 1, 0x08, 0,
+    0, 0, 0, 1];
+  const tagx = new Uint8Array(8 + tagxBody.length);
+  tagx.set(encoder.encode('TAGX'), 0);
+  new DataView(tagx.buffer).setUint32(4, tagx.length);
+  tagx.set(tagxBody, 8);
+  let cumulative = 0;
+  const summaries = chunks.map(list => {
+    cumulative += list.length;
+    const key = list[list.length - 1].key;
+    return [key.length, ...key, (cumulative >> 8) & 0xFF, cumulative & 0xFF];
+  });
+  const summaryBytes = align4(new Uint8Array(summaries.flat()));
+  const metaIdxt = new Uint8Array(4 + summaries.length * 2);
+  metaIdxt.set(encoder.encode('IDXT'), 0);
+  const mv = new DataView(metaIdxt.buffer);
+  let summaryPos = 0xC0 + tagx.length;
+  summaries.forEach((s, i) => {
+    mv.setUint16(4 + i * 2, summaryPos); summaryPos += s.length;
+  });
+  const meta = new Uint8Array(0xC0 + tagx.length + summaryBytes.length +
+    align4(metaIdxt).length);
+  meta.set(header(0, 0xC0 + tagx.length + summaryBytes.length,
+    chunks.length), 0);
+  const hv = new DataView(meta.buffer);
+  hv.setUint32(16, 6); // generator id, como os escritores conhecidos
+  hv.setUint32(28, 65001); // UTF-8
+  hv.setUint32(32, locale || 0);
+  hv.setUint32(36, entries.length); // total de entradas
+  hv.setUint32(52, cncxRecords.length); // registros CNCX
+  hv.setUint32(180, 0xC0); // offset do TAGX
+  meta.set(tagx, 0xC0);
+  meta.set(summaryBytes, 0xC0 + tagx.length);
+  meta.set(align4(metaIdxt), 0xC0 + tagx.length + summaryBytes.length);
+  return [meta, ...dataRecords, ...cncxRecords];
 }
 // PalmDOC LZ77: literal 0x00/0x09-0x7F; 0x01-0x08 = corrida de literais;
 // 0x80-0xBF = par distância/comprimento; 0xC0-0xFF = espaço + caractere.
@@ -369,15 +625,17 @@ export function palmdocCompress(block) {
   flush();
   return new Uint8Array(out);
 }
-export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
+export function exportMobi(doc, { author = "Rubik's Cube Human Rights",
+  language = 'pt-BR' } = {}) {
   const encoder = new TextEncoder();
-  const title = String(doc.title || 'Livro traduzido');
+  const title = cleanBookTitle(doc.title);
+  const languageCode = mobiLanguageCode(language);
   // Encode por página e concatena bytes: não guarda string do livro
   // inteiro + cópia em bytes ao mesmo tempo (RAM no Android).
   // sem segurar HTML inteiro + chunks + bytes ao mesmo tempo:
   // codifica página a página direto no buffer final dimensionado
   // por estimativa e aparado no fim.
-  const html = mobiHtml(doc);
+  const { html, ncxEntries } = mobiHtml(doc, title);
   const text = encoder.encode(html);
   const RECORD_SIZE = 4096;
   const textRecords = [];
@@ -405,20 +663,32 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   if (!textRecords.length) textRecords.push(new Uint8Array([0]));
   const images = mobiImages(doc);
   const firstImageIndex = textRecords.length + 1;
-  const flisIndex = firstImageIndex + images.length, fcisIndex = flisIndex + 1;
-  const lastContent = images.length ? firstImageIndex + images.length - 1 : textRecords.length;
+  // NCX/INDX depois das imagens, antes de FLIS/FCIS/EOF.
+  const ncxRecords = mobiNcxRecords(ncxEntries,
+    MOBI_LOCALES[languageCode] || 0);
+  const ncxIndex = ncxRecords.length
+    ? firstImageIndex + images.length : 0xFFFFFFFF;
+  const flisIndex = firstImageIndex + images.length + ncxRecords.length;
+  const fcisIndex = flisIndex + 1;
+  const lastContent = ncxRecords.length
+    ? ncxIndex + ncxRecords.length - 1
+    : images.length ? firstImageIndex + images.length - 1
+    : textRecords.length;
 
-  // EXTH: autor (100) e título atualizado (503), registros alinhados a 4 bytes.
-  const exthRecords = [[100, author], [503, title]].map(([type, value]) => {
+  // EXTH: autor (100), título (503), cdetype (501) e idioma
+  // (524), registros alinhados a 4 bytes.
+  const exthRecords = [[100, author], [503, title], [501, 'EBOK'],
+    [524, languageCode]].map(([type, value]) => {
     const data = encoder.encode(value);
     const length = 8 + data.length, padded = Math.ceil(length / 4) * 4;
     const record = new Uint8Array(padded), view = new DataView(record.buffer);
     view.setUint32(0, type); view.setUint32(4, padded); record.set(data, 8); // length inclui padding (parser real exige)
     return record;
   });
-  if (images.length) for (const type of [201, 202]) { // capa = 1ª imagem (offset 0)
+  const coverIndex = mobiCoverIndex(doc);
+  if (coverIndex >= 0) for (const type of [201, 202]) {
     const record = new Uint8Array(12), view = new DataView(record.buffer);
-    view.setUint32(0, type); view.setUint32(4, 12); view.setUint32(8, 0);
+    view.setUint32(0, type); view.setUint32(4, 12); view.setUint32(8, coverIndex);
     exthRecords.push(record);
   }
   const exthLength = 12 + exthRecords.reduce((n, r) => n + r.length, 0);
@@ -442,7 +712,7 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   v.setUint32(m + 64, firstImageIndex); // primeiro registro não-livro (após o texto)
   v.setUint32(m + 68, 16 + MOBI_LENGTH + exthLength); // offset do nome completo
   v.setUint32(m + 72, fullName.length);
-  v.setUint32(m + 76, 0x0416); // locale pt-BR
+  v.setUint32(m + 76, MOBI_LOCALES[languageCode] || 0); // locale, 0 = desconhecido
   v.setUint32(m + 88, 6); // versão mínima
   v.setUint32(m + 92, images.length ? firstImageIndex : 0xFFFFFFFF); // 1º registro de imagem
   v.setUint32(m + 112, 0x40); // EXTH presente
@@ -459,7 +729,7 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   // 212 SRCS count: 0.
   v.setUint32(m + 216, 0xFFFFFFFF); v.setUint32(m + 220, 0xFFFFFFFF);
   v.setUint16(m + 226, 1); // extraDataFlags: trailing multibyte em cada bloco
-  v.setUint32(m + 228, 0xFFFFFFFF); // NCX/INDX: nenhum
+  v.setUint32(m + 228, ncxIndex); // NCX/INDX: meta, ou nenhum
   // EXTH header + registros, depois o nome completo.
   const e = 16 + MOBI_LENGTH;
   record0.set(encoder.encode('EXTH'), e);
@@ -479,8 +749,8 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   fv.setUint32(12, 1); fv.setUint32(20, text.length);
   fv.setUint32(28, 32); fv.setUint32(32, 8);
   fv.setUint16(36, 1); fv.setUint16(38, 1);
-  const records = [record0, ...textRecords, ...images, flis, fcis,
-    new Uint8Array([0xE9, 0x8E, 0x0D, 0x0A])]; // EOF
+  const records = [record0, ...textRecords, ...images, ...ncxRecords,
+    flis, fcis, new Uint8Array([0xE9, 0x8E, 0x0D, 0x0A])]; // EOF
 
   // PalmDB header (78 bytes) + tabela de registros + gap de 2 bytes.
   const headerLength = 78 + records.length * 8 + 2;

@@ -29,5 +29,5 @@ for (let i = 1; i <= 14; i++)
   assert.ok(reemit.includes('AGPL-' + String(i).padStart(2, '0')), 'AGPL-' + i + ' reemitido');
 const musica = read('assets/musica.js');
 assert.ok(musica.includes('youtube-nocookie.com'), 'player nocookie');
-assert.ok(musica.includes('if (enabled) load()'), 'desligada não carrega YouTube');
+assert.ok(musica.includes('if (enabled) load()'), 'música sempre funcionando na abertura (decisão Gustavo 16/12)');
 console.log('qwen-lote1-leitura OK');

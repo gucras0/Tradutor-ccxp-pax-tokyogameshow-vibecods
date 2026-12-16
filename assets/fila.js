@@ -5,19 +5,83 @@
 // pula o que já saiu, sem retraduzir e sem gastar a chave de novo.
 const DB = 'tradutor-fila', STORE = 'prontos';
 
-export function queueId(kind, title, size = 0) {
-  const s = `${kind}\n${String(title || '').toLowerCase()}\n${size || 0}`;
+// Identidade da fila não é só nome+tamanho: dois livros diferentes podem
+// ter os dois iguais. O título é normalizado (NFC, caixa, espaços e puso
+// só nesta chave) e quem chama junta uma impressão do conteúdo amostrado.
+export function normalizeQueueTitle(title = '') {
+  return String(title || '').normalize('NFC')
+    .replace(/[’‘ʼʻʾ`´\uA78B\uA78C]/g, "'")
+    .replace(/\s+/g, ' ').trim().toLowerCase();
+}
+export function queueId(kind, title, size = 0, fingerprint = '') {
+  const fp = String(fingerprint || '').trim();
+  const s = `${kind}\n${normalizeQueueTitle(title)}\n${size || 0}\n${fp}`;
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
-  return `${kind}-${h.toString(36)}-${s.length}`;
+  return `${kind}-${fp ? 'v2-' : ''}${h.toString(36)}-${s.length}`;
+}
+
+const SAMPLE_BYTES = 16 * 1024;
+function mixHash(state, bytes) {
+  let [a, b] = state;
+  for (const byte of bytes) {
+    a ^= byte; a = Math.imul(a, 0x01000193) >>> 0;
+    b = Math.imul(b ^ byte, 0x85ebca6b) >>> 0; b ^= b >>> 13;
+  }
+  return [a >>> 0, b >>> 0];
+}
+const mixText = (state, text) => mixHash(state, new TextEncoder().encode(String(text || '')));
+
+// Impressão leve e determinística do conteúdo: nome normalizado e tamanho
+// de todas as partes; amostras começo/meio/fim de até três partes
+// (primeira/meio/última em capítulo com muitas páginas, para não esquentar
+// o aparelho). Não promete igualdade matemática absoluta; serve para não
+// confundir arquivos diferentes de mesmo nome e tamanho.
+// Sem leitura possível, devolve '' e quem chama não deve pular como pronto.
+export async function queueFingerprint(parts = []) {
+  const list = (Array.isArray(parts) ? parts : [parts]).filter(Boolean);
+  if (!list.length) return '';
+  let state = [0x811c9dc5, 0x9e3779b9];
+  const sampled = new Set([0, Math.floor((list.length - 1) / 2), list.length - 1]);
+  try {
+    for (const [index, part] of list.entries()) {
+      const blob = part?.blob || part?.file || part;
+      const name = part?.name || blob?.name || '';
+      const size = Number(part?.size ?? blob?.size);
+      if (!blob || typeof blob.slice !== 'function' ||
+          typeof blob.arrayBuffer !== 'function' || !Number.isFinite(size))
+        return '';
+      state = mixText(state, `\n${normalizeQueueTitle(name)}\n${size}\n`);
+      if (!sampled.has(index)) continue;
+      const starts = [...new Set([
+        0,
+        Math.max(0, Math.floor(size / 2) - Math.floor(SAMPLE_BYTES / 2)),
+        Math.max(0, size - SAMPLE_BYTES),
+      ])];
+      for (const start of starts) {
+        const end = Math.min(size, start + SAMPLE_BYTES);
+        if (end <= start) continue;
+        state = mixText(state, `@${start}:`);
+        state = mixHash(state, new Uint8Array(await blob.slice(start, end).arrayBuffer()));
+      }
+    }
+  } catch { return ''; }
+  return state.map(n => n.toString(16).padStart(8, '0')).join('-');
 }
 
 // Separa a fila em pulados (já prontos neste aparelho) e pendentes,
-// mantendo a ordem. Funciona igual para 3 ou 1.000 itens.
+// mantendo a ordem. Funciona igual para 3 ou 1.000 itens. Id repetido
+// no mesmo lote é ambíguo: os itens ficam pendentes, nunca pulados.
 export function queuePlan(items = [], doneIds = new Set()) {
-  const skipped = [], pending = [];
-  for (const item of items) (doneIds.has(item.id) ? skipped : pending).push(item);
-  return { skipped, pending, total: items.length };
+  const counts = new Map();
+  for (const item of items) if (item?.id) counts.set(item.id, (counts.get(item.id) || 0) + 1);
+  const skipped = [], pending = [], ambiguous = [];
+  for (const item of items) {
+    if (item?.id && counts.get(item.id) > 1) { ambiguous.push(item); pending.push(item); }
+    else if (item?.id && doneIds.has(item.id)) skipped.push(item);
+    else pending.push(item);
+  }
+  return { skipped, pending, ambiguous, total: items.length };
 }
 
 export function queueSummary({ done = 0, failed = 0, skipped = 0, total = 0 } = {}) {
@@ -50,5 +114,11 @@ export const queueStore = {
   doneIds: async kind => new Set(((await queueStore.list()) || [])
     .filter(e => !kind || e.kind === kind).map(e => e.id)),
   markDone: entry => tx('readwrite', s => s.put({ ...entry, at: Date.now() })),
-  clear: () => tx('readwrite', s => s.clear()),
+  // Apagar o registro leve é destrutivo para a retomada: só com
+  // confirmação explícita de quem chama (a UI pergunta antes).
+  clear: async (confirmed = false) => {
+    if (confirmed !== true)
+      throw new Error('Limpar a fila exige confirmação explícita.');
+    return tx('readwrite', s => s.clear());
+  },
 };

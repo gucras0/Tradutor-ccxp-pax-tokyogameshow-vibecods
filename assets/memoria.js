@@ -4,8 +4,9 @@
 export const TM_FORMAT='tradutor-memoria-traducao-v1';
 const DB='tradutor-memoria',STORES=['segmentos','estado'];
 // Grafia: NFC + apóstrofo reto — tupi/guarani (î, ỹ, ') e sumério
-// (ĝ, š, à) casam na memória mesmo se o arquivo vier em NFD ou com ’.
-export const normalizeText=s=>String(s||'').normalize('NFC').replace(/[’‘ʼʻʾ`´]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
+// (ĝ, š, à) casam na memória mesmo se o arquivo vier em NFD ou com ’
+// ou saltillo U+A78C. Dobra é só da chave: saída nunca é reescrita aqui.
+export const normalizeText=s=>String(s||'').normalize('NFC').replace(/[’‘ʼʻʾ`´\uA78B\uA78C]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
 // 1.1.86: memória entre sessões não mistura modo/glossário. A chave
 // inclui língua-alvo, modo (normal/juramentado ou outro declarado) e
 // assinatura do glossário; segmento antigo sem contexto só casa com
@@ -70,7 +71,7 @@ export function parseMemoryImport(json){
 }
 // Glossário vivo: onde cada termo aparece no original e na tradução.
 export function glossaryOccurrences(project){
- const count=(text,term)=>{if(!term)return 0;const hay=String(text||'').toLowerCase(),needle=term.toLowerCase();let n=0,i=0;while((i=hay.indexOf(needle,i))>=0){n++;i+=needle.length}return n};
+ const count=(text,term)=>{if(!term)return 0;const hay=normalizeText(text),needle=normalizeText(term);if(!needle)return 0;let n=0,i=0;while((i=hay.indexOf(needle,i))>=0){n++;i+=needle.length}return n};
  return (project?.glossary||[]).map(term=>{
   const pages=[];
   (project.pages||[]).forEach((page,i)=>{const n=count(page,term.original);if(n)pages.push({page:i+1,count:n})});

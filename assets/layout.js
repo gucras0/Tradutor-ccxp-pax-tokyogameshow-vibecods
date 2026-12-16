@@ -32,6 +32,58 @@ export function normalizePage(page = {}) {
 }
 export const textBlock = (type, text, extra = {}) => ({ type, text: String(text || ''), ...extra });
 
+// Licença de embutimento da fonte (OpenType OS/2 fsType).
+// fsType não é a licença inteira, mas é a trava legível por
+// máquina: restricted não embute; preview/print só em documento
+// read-only (o PDF traduzido é editável, então não reembute);
+// no-subsetting proíbe o subset que o render faz; bitmap-only
+// não serve para fonte de texto. Sem OS/2 legível: unknown,
+// nunca permissão inventada.
+export function fontEmbeddingPermission(input) {
+  const unknown = { fsType: null, level: 'unknown',
+    subsetAllowed: false, embedAllowed: false, reason: 'fsType-desconhecido' };
+  let bytes;
+  try {
+    bytes = input instanceof Uint8Array ? input : new Uint8Array(input || []);
+  } catch { return unknown; }
+  if (bytes.length < 12) return unknown;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tag = offset => String.fromCharCode(...bytes.slice(offset, offset + 4));
+  let base = 0;
+  if (tag(0) === 'ttcf') { // TrueType Collection: primeira fonte
+    if (bytes.length < 16) return unknown;
+    base = view.getUint32(12);
+    if (base + 12 > bytes.length) return unknown;
+  }
+  const numTables = view.getUint16(base + 4);
+  if (!numTables || numTables > 512) return unknown;
+  for (let i = 0; i < numTables; i++) {
+    const record = base + 12 + i * 16;
+    if (record + 16 > bytes.length) return unknown;
+    if (tag(record) !== 'OS/2') continue;
+    const offset = view.getUint32(record + 8);
+    const length = view.getUint32(record + 12);
+    if (length < 10 || offset + 10 > bytes.length) return unknown;
+    const fsType = view.getUint16(offset + 8);
+    const levelBits = fsType & 0x000E;
+    const level = levelBits === 0 ? 'installable'
+      : levelBits === 0x0002 ? 'restricted'
+      : levelBits === 0x0004 ? 'preview-print'
+      : levelBits === 0x0008 ? 'editable' : 'unknown';
+    const noSubsetting = !!(fsType & 0x0100);
+    const bitmapOnly = !!(fsType & 0x0200);
+    const subsetAllowed = !noSubsetting && !bitmapOnly &&
+      (level === 'installable' || level === 'editable');
+    const embedAllowed = subsetAllowed;
+    return { fsType, level, subsetAllowed, embedAllowed,
+      reason: embedAllowed ? `fsType-${level}`
+        : bitmapOnly ? 'fsType-bitmap-only'
+        : noSubsetting ? 'fsType-no-subsetting'
+        : `fsType-${level}` };
+  }
+  return unknown;
+}
+
 // 1.1.175 campo contracapa/título (PDF 408p): código de barras da
 // contracapa virava texto OCR ("~I I II 1 1 1 111...") colado no fim
 // do parágrafo, título-slug em caixa alta com hífens imprimia como
@@ -278,9 +330,9 @@ function guaraniHyphenationPoints(word) {
   }
   const kind = g => {
     const base = g.text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    if (g.text === "'" || g.text === '’' || g.text === 'ʼ') return 'glotal';
+    if (g.text === "'" || g.text === '’' || g.text === 'ʼ' || g.text === '\uA78C') return 'glotal';
     if (GUARANI_DIGRAPHS.includes(g.text.toLowerCase()) || base === 'g' && g.text.length > 1) return 'digrafo';
-    if (g.text.length === 1 && GUARANI_VOWELS.includes(g.text.toLowerCase())) return 'vogal';
+    if (GUARANI_VOWELS.includes(base)) return 'vogal'; // nasal decomposta (e+til) e vogal, marca colada
     if (/^[bcdfghjklmnpqrstvñ]$/i.test(g.text)) return 'consoante';
     return 'outro';
   };
@@ -1398,7 +1450,7 @@ export function ocrReadingOrderLines(lines = []) {
 // frases até um trecho por bloco, escolhendo o corte cuja proporção
 // de tamanho bate com a dos blocos originais ("Figura 1." não vira
 // bloco sozinho). Sem alinhamento possível, devolve null e nada muda.
-export function alignSegmentsToOcrBlocks(texts = [], ocrLines = []) {
+function alignSegmentsCore(texts = [], ocrLines = []) {
   const blocks = ocrReadingOrderBlocks(ocrLines);
   const segs = (texts || []).map(t => String(t || '').trim()).filter(Boolean);
   if (!segs.length || segs.length >= blocks.length) return null;
@@ -1434,7 +1486,7 @@ export function alignSegmentsToOcrBlocks(texts = [], ocrLines = []) {
   const memo = new Map();
   const solve = (s, j) => {
     if (s === segs.length)
-      return j === blocks.length ? { cost: 0, groups: [] } : null;
+      return j === blocks.length ? { cost: 0, groups: [], counts: [] } : null;
     const key = s + ':' + j;
     if (memo.has(key)) return memo.get(key);
     let best = null;
@@ -1445,13 +1497,35 @@ export function alignSegmentsToOcrBlocks(texts = [], ocrLines = []) {
       const rest = part && solve(s + 1, j + k);
       if (part && rest && (!best || part.cost + rest.cost < best.cost))
         best = { cost: part.cost + rest.cost,
-          groups: [...part.groups, ...rest.groups] };
+          groups: [...part.groups, ...rest.groups],
+          counts: [k, ...rest.counts] };
     }
     memo.set(key, best);
     return best;
   };
   const aligned = solve(0, 0);
-  return aligned?.groups.length === blocks.length ? aligned.groups : null;
+  if (aligned?.groups.length !== blocks.length) return null;
+  return { groups: aligned.groups, counts: aligned.counts };
+}
+export function alignSegmentsToOcrBlocks(texts = [], ocrLines = []) {
+  return alignSegmentsCore(texts, ocrLines)?.groups || null;
+}
+// LIC-307 (Google 16): N:N misto. Traducao com lista/tabela/
+// citacao nao pode pular o alinhamento: o bloco misto consumia
+// a caixa errada e deslocava legenda/coluna. Alinha pelos
+// textos e preserva o tipo do segmento em cada grupo gerado.
+export function alignMixedBlocksToOcr(blocksIn = [], ocrLines = []) {
+  const blocks = (blocksIn || []).filter(b =>
+    String(b?.text || '').trim());
+  if (!blocks.length) return null;
+  const core = alignSegmentsCore(blocks.map(b => b.text), ocrLines);
+  if (!core) return null;
+  const out = [];
+  blocks.forEach((block, i) => {
+    for (let k = 0; k < core.counts[i]; k++)
+      out.push({ ...block, text: core.groups[out.length] });
+  });
+  return out.length === core.groups.length ? out : null;
 }
 // Texto OCR na ordem de leitura; sem linhas (motor sem caixas),
 // cai p/ o texto cru — nunca inventa ordem sem geometria.
@@ -1915,6 +1989,56 @@ export function buildPhysicalPlan(doc, options = {}, measureForPage) {
   return { plan, continuations, blankPages, sourceFirstPhysical, print, warnings };
 }
 
+// LIC-304: "igualzinho" com metrica contavel (Perplexity): paginas,
+// caixas de texto, imagens, colunas, tamanho da pagina, caixa e
+// fonte. Tolerancia de geometria 2pt (render comparado ZIP57);
+// fonte 1pt. Sem caixa/fonte declarada no original, nao inventa.
+export function exactPageMetrics(expectedPages = [], candidatePages = []) {
+  // LIC-305 (Google 14): pareamento pagina a pagina. Totais iguais
+  // com arte/caixa trocada de pagina NAO e igual: pageMismatches
+  // nomeia a troca que a soma global mascarava.
+  const boxesOf = pg => (pg?.blocks || []).filter(b => b?.box);
+  const imagesOf = pg => (pg?.images || []).length + (pg?.figures || []).length;
+  const colsOf = pg => Number(pg?.originalColumns || pg?.columns) || 0;
+  let maxPageSizeDeltaPt = 0, maxBoxDeltaPt = 0, maxFontDeltaPt = 0;
+  let textBoxesExpected = 0, textBoxesCandidate = 0;
+  let imagesExpected = 0, imagesCandidate = 0;
+  let columnsExpected = 0, columnsCandidate = 0, pageMismatches = 0;
+  const total = Math.max(expectedPages.length, candidatePages.length);
+  for (let i = 0; i < total; i++) {
+    const e = expectedPages[i], c = candidatePages[i];
+    const eb = boxesOf(e), cb = boxesOf(c);
+    textBoxesExpected += eb.length; textBoxesCandidate += cb.length;
+    const ie = imagesOf(e), ic = imagesOf(c);
+    imagesExpected += ie; imagesCandidate += ic;
+    const ce = colsOf(e), cc = colsOf(c);
+    columnsExpected = Math.max(columnsExpected, ce);
+    columnsCandidate = Math.max(columnsCandidate, cc);
+    if (!e || !c || eb.length !== cb.length || ie !== ic
+      || (ce >= 2 && cc < ce)) pageMismatches++;
+    if (!e || !c) continue;
+    maxPageSizeDeltaPt = Math.max(maxPageSizeDeltaPt,
+      Math.abs((Number(e.width) || 0) - (Number(c.width) || 0)),
+      Math.abs((Number(e.height) || 0) - (Number(c.height) || 0)));
+    eb.forEach((b, j) => {
+      const cj = cb[j]; if (!cj) return;
+      for (const k of ['x', 'y', 'width', 'height'])
+        maxBoxDeltaPt = Math.max(maxBoxDeltaPt,
+          Math.abs((Number(b.box[k]) || 0) - (Number(cj.box[k]) || 0)));
+      const ef = Number(b.box.fontSize || b.fontSize) || 0;
+      const cf = Number(cj.box.fontSize || cj.fontSize) || 0;
+      if (ef && cf) maxFontDeltaPt = Math.max(maxFontDeltaPt,
+        Math.abs(ef - cf));
+    });
+  }
+  return { pagesExpected: expectedPages.length,
+    pagesCandidate: candidatePages.length,
+    textBoxesExpected, textBoxesCandidate,
+    imagesExpected, imagesCandidate,
+    columnsExpected, columnsCandidate, pageMismatches,
+    maxPageSizeDeltaPt, maxBoxDeltaPt, maxFontDeltaPt };
+}
+
 // LIC-297: visao/OCR propoem geometria; este validador deterministico
 // decide. Score menor = mais igual. Expectativa vem da pagina-base,
 // nunca do candidato (visao nao infla a propria cobranca p/ passar).
@@ -1947,10 +2071,22 @@ export function exactLayoutDocumentScore(doc = {}, options = {},
     divergences.push(built.continuations === 1 ? '1 página de continuação: não bate página por página' : `${built.continuations} páginas de continuação: não bate página por página`);
   if (blankPages)
     divergences.push(blankPages === 1 ? '1 página com texto saiu em branco' : `${blankPages} páginas com texto saíram em branco`);
+  const metrics = exactPageMetrics(expectedPages || doc.pages || [],
+    doc.pages || []);
+  if (expectedPages) {
+    const m = metrics;
+    if (m.pagesExpected !== m.pagesCandidate
+      || m.textBoxesExpected !== m.textBoxesCandidate
+      || m.imagesExpected !== m.imagesCandidate
+      || m.columnsCandidate < m.columnsExpected || m.pageMismatches > 0
+      || m.maxPageSizeDeltaPt > 2 || m.maxBoxDeltaPt > 2
+      || m.maxFontDeltaPt > 1)
+      divergences.push(`metrica igual divergente: paginas ${m.pagesCandidate}/${m.pagesExpected}, caixas ${m.textBoxesCandidate}/${m.textBoxesExpected}, imagens ${m.imagesCandidate}/${m.imagesExpected}, colunas ${m.columnsCandidate}/${m.columnsExpected}, paginasDivergentes=${m.pageMismatches}, deltaPagina=${m.maxPageSizeDeltaPt}pt, deltaCaixa=${m.maxBoxDeltaPt}pt, deltaFonte=${m.maxFontDeltaPt}pt`);
+  }
   const score = divergences.length * 1000 + overflowLines * 25
     + built.continuations * 500 + blankPages * 500;
   return { exact: score === 0, score, divergences, overflowLines,
-    continuations: built.continuations, blankPages, placedChars };
+    continuations: built.continuations, blankPages, placedChars, metrics };
 }
 export function chooseExactLayoutCandidate(candidates = []) {
   return [...candidates].sort((a, b) =>
@@ -2173,22 +2309,45 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
   // silencioso: motivo enum, sem texto/chave.
   const fontReport = { solicitado: !!options.unicodeFonts,
     fontkit: !!(options.fontkit?.default || options.fontkit),
-    embutido: false, motivo: options.unicodeFonts ? 'pendente' : 'nao_solicitado' };
+    embutido: false, motivo: options.unicodeFonts ? 'pendente' : 'nao_solicitado',
+    originaisBloqueadasLicenca: 0, originaisLicencaDesconhecida: 0,
+    baixadasBloqueadasLicenca: 0, baixadasLicencaDesconhecida: 0 };
+  // fsType também nas fontes BAIXADAS (Noto e afins), não só nas
+  // originais reembutidas: licença conhecida que proíbe subset/
+  // embutir barra antes do embedFont, com motivo nomeado.
+  // Desconhecido não é permissão nem proibição provada: conta no
+  // relatório e mantém o caminho (a fonte baixada é a declarada
+  // OFL no NOTICE; o fsType real dela é conferido aqui em runtime).
+  const embedDownloaded = async fonts => {
+    const regular = fonts?.regular, bold = fonts?.bold || regular;
+    for (const bytes of [regular, bold]) {
+      if (!bytes?.length) continue;
+      const permission = fontEmbeddingPermission(bytes);
+      if (permission.level === 'unknown') fontReport.baixadasLicencaDesconhecida++;
+      else if (!permission.embedAllowed) {
+        fontReport.baixadasBloqueadasLicenca++;
+        return { regular: null, bold: null, motivo: permission.reason };
+      }
+    }
+    pdf.registerFontkit(options.fontkit.default || options.fontkit);
+    return { regular: await pdf.embedFont(regular, { subset: true }),
+      bold: await pdf.embedFont(bold, { subset: true }), motivo: 'ok' };
+  };
   if (options.unicodeFonts && (options.fontkit?.default || options.fontkit)) {
     try {
-      pdf.registerFontkit(options.fontkit.default || options.fontkit);
-      unicode = await pdf.embedFont(options.unicodeFonts.regular, { subset: true });
-      unicodeBold = await pdf.embedFont(options.unicodeFonts.bold || options.unicodeFonts.regular, { subset: true });
-      fontReport.embutido = !!unicode; fontReport.motivo = unicode ? 'ok' : 'embed_falhou';
+      const embedded = await embedDownloaded(options.unicodeFonts);
+      unicode = embedded.regular; unicodeBold = embedded.bold;
+      fontReport.embutido = !!unicode;
+      fontReport.motivo = unicode ? 'ok' : embedded.motivo;
     } catch { unicode = unicodeBold = null; fontReport.motivo = 'embed_falhou'; }
   } else if (options.unicodeFonts) fontReport.motivo = 'sem_fontkit';
   // Hebraico: fonte padrão não tem glifo; Noto Sans Hebrew lazy (options).
   let hebrew = null, hebrewBold = null;
   if (options.hebrewFonts && (options.fontkit?.default || options.fontkit)) {
     try {
-      pdf.registerFontkit(options.fontkit.default || options.fontkit);
-      hebrew = await pdf.embedFont(options.hebrewFonts.regular, { subset: true });
-      hebrewBold = await pdf.embedFont(options.hebrewFonts.bold, { subset: true });
+      const embedded = await embedDownloaded(options.hebrewFonts);
+      hebrew = embedded.regular; hebrewBold = embedded.bold;
+      if (!hebrew) fontReport.hebrewMotivo = embedded.motivo;
     } catch { hebrew = hebrewBold = null; }
   }
   // 1) Fonte original extraída do PDF e reembutida (fontkit lazy via
@@ -2208,6 +2367,19 @@ export async function renderPdfDocument(doc, pdfLib, options = {}) {
       seen.add(file.name);
       try {
         const bytes = file.data instanceof Uint8Array ? file.data : new Uint8Array(file.data);
+        // Licença legível por máquina antes de reembutir subset:
+        // restricted/preview-print/no-subsetting/bitmap-only não
+        // entra; cai na fonte mapeada e o relatório conta.
+        const permission = fontEmbeddingPermission(bytes);
+        if (permission.level === 'unknown') {
+          // Desconhecido não é permissão nem proibição provada:
+          // conta no relatório e mantém o caminho atual da fonte
+          // já embutida no livro da pessoa, sem fingir licença.
+          fontReport.originaisLicencaDesconhecida++;
+        } else if (!permission.embedAllowed) {
+          fontReport.originaisBloqueadasLicenca++;
+          continue;
+        }
         // CFF/OpenType (OTTO): subset do pdf-lib gera fonte inválida
         // (conferido no BureauAgency do Handbook) — cai no mapeamento.
         if (String.fromCharCode(...bytes.slice(0, 4)) === 'OTTO') continue;

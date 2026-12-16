@@ -2,17 +2,17 @@
 // volta. Mangá lê direita→esquerda; quadrinhos ocidental, esquerda→direita.
 // Fala/narração: caixa na cor amostrada do balão + texto dentro. Onomatopeia/
 // texto fora de balão: arte intacta, notinha "*tradução" ao lado + rodapé.
-import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.330';
-import { createZip } from './zip.js?v=1.1.330';
-import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.330';
-import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.330';
+import { applyConcordance, correctionsReport, parseJsonArray, translateWithProvider, providerCallOptions } from './api.js?v=1.1.331';
+import { createZip } from './zip.js?v=1.1.331';
+import { loadJsZip, loadPdfJs, loadPdfLib, loadTesseract, tesseractPathsVerified } from './cdn.js?v=1.1.331';
+import { layoutBubble, wrapLines, ocrTextFromLines } from './layout.js?v=1.1.331';
 export { ocrTextFromLines };
-import { relevantGlossary } from './pares.js?v=1.1.330';
-import { normalizeText } from './memoria.js?v=1.1.330';
-import { queueId, queuePlan } from './fila.js?v=1.1.330';
+import { relevantGlossary } from './pares.js?v=1.1.331';
+import { normalizeText } from './memoria.js?v=1.1.331';
+import { queueFingerprint, queueId, queuePlan } from './fila.js?v=1.1.331';
 
-import { IMAGE_RE, pickZipInnerDocument, isTranslatorOutputZip } from './tipos.js?v=1.1.330';
-export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.330';
+import { IMAGE_RE, pickZipInnerDocument, isTranslatorOutputZip } from './tipos.js?v=1.1.331';
+export { IMAGE_RE, isMangaFile } from './tipos.js?v=1.1.331';
 
 export function naturalCompare(a, b) {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' });
@@ -1228,11 +1228,15 @@ export async function makeMangaBulk(files, options = {}) {
   if (!chapters) chapters = planChapters(files);
   if (!chapters.length) throw new Error('Nenhum capítulo de mangá/quadrinhos encontrado (CBZ, ZIP, PDF ou imagens).');
   const cache = options.cache || new Map();
-  // Fila retomável: capítulo já pronto neste aparelho é pulado.
-  for (const chapter of chapters)
-    chapter.id = queueId('manga', chapter.title,
-      (chapter.files || []).reduce((n, f) => n + (f.size || 0), 0) +
-      (chapter.pages || []).reduce((n, pg) => n + (pg.blob?.size || 0), 0));
+  // Fila retomável: capítulo já pronto neste aparelho é pulado só
+  // com impressão de conteúdo; nome/tamanho iguais não bastam.
+  for (const chapter of chapters) {
+    const parts = [...(chapter.files || []), ...(chapter.pages || [])];
+    chapter.fingerprint = await queueFingerprint(parts);
+    chapter.id = chapter.fingerprint ? queueId('manga', chapter.title,
+      parts.reduce((n, f) => n + (f.size || f.blob?.size || 0), 0),
+      chapter.fingerprint) : '';
+  }
   const plan = queuePlan(chapters, options.doneIds || new Set());
   const skipped = plan.skipped;
   chapters = plan.pending;
@@ -1249,7 +1253,7 @@ export async function makeMangaBulk(files, options = {}) {
         }),
       });
       totalPages += result.pages; aiCalls += result.stats.aiCalls; cached += result.stats.cached;
-      const entry = { id: chapter.id, title: chapter.title, pages: result.pages, ok: true, result };
+      const entry = { id: chapter.id, fingerprint: chapter.fingerprint, title: chapter.title, pages: result.pages, ok: true, result };
       done.push(entry);
       await options.onChapterDone?.(entry, index, chapters.length);
     } catch (error) {

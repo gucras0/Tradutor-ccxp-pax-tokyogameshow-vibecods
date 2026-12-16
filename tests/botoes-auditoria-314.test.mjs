@@ -8,7 +8,7 @@
 // pronto. Verde: origem automática, etapa Pronto, botão
 // "Traduzir - estou com sorte" (id/handler iguais, aria-label claro).
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdtempSync, cpSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -249,6 +249,7 @@ async function settle(ms=60){ await sleep(ms); }
 
 // --- prepara cópia sem ?v= p/ Node importar os módulos reais ---
 const tmp = mkdtempSync(join(tmpdir(), 'tradutor-botoes-'));
+process.on('exit', () => rmSync(tmp, { recursive: true, force: true }));
 cpSync('assets', join(tmp, 'assets'), { recursive: true });
 for (const f of readdirSync(join(tmp, 'assets')).filter(f => f.endsWith('.js'))) {
   const p = join(tmp, 'assets', f);

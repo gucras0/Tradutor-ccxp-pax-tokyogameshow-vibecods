@@ -1,5 +1,5 @@
-// fanout.js — prova mínima isolada (14/12/2026, LIC-089), NÃO publicado,
-// NÃO importado pelo fluxo. Orquestra um evento original entre workers
+// fanout.js — prova mínima isolada (14/12/2026, LIC-089), publicada
+// no repositório; não importada pelo fluxo principal. Orquestra um evento original entre workers
 // independentes e devolve resultados/divergências sem decidir verdade.
 // Nunca toca chave, IndexedDB, PDF, complete, service worker ou UI.
 // Worker A nunca recebe a saída de worker B na rodada independente.

@@ -17,7 +17,7 @@ export const MIN_TRACK_SECONDS = 120;
 export function pickPlaylist(rng = Math.random) {
   return PLAYLISTS[Math.min(PLAYLISTS.length - 1, Math.floor(rng() * PLAYLISTS.length))];
 }
-export function createMusic({ doc = document, win = window, rng = Math.random, bgMount = null, enabled: startEnabled = true } = {}) {
+export function createMusic({ doc = document, win = window, rng = Math.random, bgMount = null, enabled: startEnabled = true, consent: startConsent = false } = {}) {
   const standalone = !!win.matchMedia?.('(display-mode: standalone)')?.matches || win.navigator?.standalone === true;
   let interacted = standalone || !!win.__interacted;
 
@@ -27,6 +27,11 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   (bgMount || doc.getElementById('credits-end') || doc.body)?.append(bg); // rodapé persistente fora do diálogo re-renderizado
   let player = null, ready = false, playing = false, skips = 0, loaded = false;
   let wantSound = interacted, soundOn = false, watchdog = null, enabled = startEnabled !== false;
+  // Decisão do Gustavo (16/12/2026): música sempre funcionando —
+  // carrega na abertura (muda, som no 1º toque), sem opt-in.
+  // YouTube é serviço não-livre, nomeado em licencas-js.html;
+  // só não carrega se a pessoa desligar no botão.
+  let consent = true;
   function confirmSound() {
     if (soundOn || !wantSound || !ready || !player) return;
     if (playing && player.isMuted?.() === false) {
@@ -96,12 +101,12 @@ export function createMusic({ doc = document, win = window, rng = Math.random, b
   // Qualquer clique/tecla: primeiro desmuta; se não confirmar, o
   // próximo clique tenta de novo. Confirmado o som, listeners saem e
   // clique nenhum pausa/troca/move a música.
-  const onInteract = () => { if (!enabled) return; interacted = true; wantSound = true; unmute(); startWatchdog(); };
+  const onInteract = () => { if (!enabled) return; interacted = true; wantSound = true; consent = true; load(); unmute(); startWatchdog(); };
   for (const ev of ['pointerdown','keydown','click'])
     win.addEventListener?.(ev, onInteract, { capture: true, passive: true });
 
-  if (enabled) load(); // ligada: já na abertura; desligada guardada: nenhum script do YouTube carrega
-  return { load, setEnabled(on) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } } else { load(); startWatchdog(); ensurePlaying(); } }, get enabled() { return enabled; },
+  if (enabled) load(); // sempre funcionando na abertura; desligada no botão: nunca carrega
+  return { load, setEnabled(on, explicit = false) { enabled = !!on; if (!enabled) { try { player?.pauseVideo?.(); } catch {} if (watchdog) { win.clearInterval?.(watchdog); watchdog = null; } } else { consent = true; load(); startWatchdog(); ensurePlaying(); } }, get enabled() { return enabled; }, get consent() { return consent; }, get loaded() { return loaded; },
     get ready() { return ready; }, get playing() { return playing; },
     get interacted() { return interacted; }, get soundOn() { return soundOn; } };
 }

@@ -88,7 +88,12 @@ export async function checkLocalAiStorage(nav=globalThis.navigator,
    return {ok:null,freeBytes:null,neededBytes,persisted:null};
   const freeBytes=Math.max(0,est.quota-(est.usage||0));
   const persisted=(await nav?.storage?.persisted?.().catch(()=>null))??null;
-  return {ok:freeBytes>=neededBytes,freeBytes,neededBytes,persisted};
+  const usageRatio=est.quota?(est.usage||0)/est.quota:null;
+  if(usageRatio!=null&&usageRatio>=0.95)
+   return {ok:false,freeBytes,neededBytes,persisted,usageRatio,
+    motivo:'cota-quase-cheia'};
+  return {ok:freeBytes>=neededBytes,freeBytes,neededBytes,persisted,
+   usageRatio,motivo:freeBytes>=neededBytes?'folga':'sem-espaco'};
  }catch{return {ok:null,freeBytes:null,neededBytes,persisted:null}}
 }
 export async function loadNllb({onProgress,nav=globalThis.navigator,

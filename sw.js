@@ -8,7 +8,7 @@ const RUNTIME = 'tradutor-runtime-estavel'; // 1.1.227: tessdata/CDN versionado 
 const v = path => `${path}?v=${VERSION}`;
 // Todos os módulos do site: offline de verdade não pode depender de a
 // pessoa já ter visitado cada oficina. São ~640 KB no total.
-const MODULES = ['acessibilidade', 'avaliacao', 'api', 'app', 'basico', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'cpu-worker', 'diagrama', 'diagramas', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'guia', 'ia-labs-documentos', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'modelo-local', 'modelo-local-worker', 'manga', 'memoria', 'multilingue', 'catalogo-7000', 'musica', 'p2p', 'qrcode', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'terminal', 'ticket-relay', 'sensores-ticket', 'tipos', 'vlm-layout', 'comparador-ias', 'motor-ia', 'worker-pool', 'live-glossary', 'perfis-pdf', 'ocr-rota', 'ledger-local', 'token-base', 'hash', 'zip', 'gate', 'document-ir', 'neurotranslation', 'neuro-ui', 'fanout', 'parallel-executor', 'translation-bus', 'scheduler', 'swarm', 'evidence', 'magic-gate', 'renderer-contract', 'golden-diagnostic', 'closure-ledger', 'quantum-experimento', 'triagem-ml'];
+const MODULES = ['boot', 'acessibilidade', 'avaliacao', 'api', 'app', 'basico', 'aprender', 'audiolivro', 'biblioteca', 'busca', 'capas', 'casos-falante', 'cdn', 'concordancia', 'cpu-worker', 'diagrama', 'diagramas', 'estatisticas', 'exportar', 'fase6', 'fila', 'filme', 'guia', 'ia-labs-documentos', 'idioma', 'interop', 'juridico', 'layout', 'legendas', 'leitor', 'leitura', 'local-ia', 'modelo-local', 'modelo-local-worker', 'manga', 'memoria', 'multilingue', 'catalogo-7000', 'musica', 'p2p', 'qrcode', 'obsidian', 'packs', 'pares', 'privacidade', 'qualidade', 'providers', 'relatorio', 'srd', 'terminal', 'ticket-relay', 'sensores-ticket', 'tipos', 'vlm-layout', 'comparador-ias', 'motor-ia', 'worker-pool', 'live-glossary', 'perfis-pdf', 'ocr-rota', 'ledger-local', 'token-base', 'hash', 'zip', 'gate', 'document-ir', 'neurotranslation', 'neuro-ui', 'fanout', 'parallel-executor', 'translation-bus', 'scheduler', 'swarm', 'evidence', 'magic-gate', 'renderer-contract', 'golden-diagnostic', 'closure-ledger', 'quantum-experimento', 'triagem-ml', 'boot-triagem-ml', 'campo-frio'];
 const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'ja', 'ru', 'sl', 'uk', 'az', 'it', 'rm', 'fa', 'af', 'zu', 'xh', 'id', 'eo', 'sv', 'ga', 'jv', 'zh-TW', 'hi', 'ko', 'tr', 'vi', 'th', 'pl', 'nl', 'he', 'tup', 'sux', 'ms'];
 // Instalação LEVE (campo: abertura demorava): só a tela principal e
 // seus imports estáticos. O completo (todos os módulos, 37 línguas,
@@ -23,13 +23,14 @@ const LANGUAGES = ['keys', 'en', 'es', 'gn', 'fr', 'ar', 'da', 'de', 'zh-CN', 'j
 const CORE_ESSENTIAL = ['.', 'index.html', 'manifest.webmanifest',
   // 1.1.221: fecho dos imports estáticos do boot (basico+api) —
   // sem eles o install leve quebrava offline antes do runtime.
-  v('assets/basico.js'), v('assets/ocr-rota.js'), v('assets/providers.js'),
+  v('assets/boot.js'), v('assets/basico.js'), v('assets/ocr-rota.js'), v('assets/providers.js'),
   v('assets/terminal.js'), v('assets/sensores-ticket.js'), v('assets/api.js'),
   v('assets/layout.js'), v('assets/cdn.js'), v('assets/zip.js'),
   v('assets/exportar.js'), v('assets/audiolivro.js'), v('assets/concordancia.js'),
   v('assets/diagrama.js'), v('assets/srd.js'), v('assets/qualidade.js'),
   v('assets/token-base.js'), v('assets/hash.js'), v('assets/gate.js'),
   v('assets/document-ir.js'), v('assets/evidence.js'), v('assets/magic-gate.js'), v('assets/quantum-experimento.js'),
+  v('assets/campo-frio.js'),
   'assets/icon-192.svg', 'assets/icon-512.svg'];
 const CORE = CORE_ESSENTIAL;
 // Pré-cache completo (botão "Guardar para usar offline"): dicionários
