@@ -1,3 +1,7 @@
+## 1.1.313 — 2026-12-16
+
+- LIC-288 (Google lendo ZIP): lazyEbook deixava etapa presa em Gerando MOBI após concluir, gerando ticket STATE_CLEAN/gerar-arquivo; agora etapa vira MOBI/EPUB pronto. wireDirect trava de 60s furada por hash com relógio; agora chave estável etapa+erro. reconstructBoxes respeita foto/quadro abaixo ao crescer e validador acusa colisão também em caixa reconstruída. Mock vermelho→verde; rollback v1.1.312. Campo NÃO PROVADO. Nenhum ticket fechado.
+
 ## 1.1.311 — 2026-12-15
 
 - LIC-286 (grupos parado/traduzindo/OCR/guardado/IA lotada, auditoria com mock): fatiar página gigante era O(n²) síncrono (26s mock aqui) e congelava a tela — peso incremental, mesmo corte. retryDelay do corpo Gemini sem teto virava espera de horas — teto de 300s igual ao header. 429 de billing/quota (insufficient_quota) não é lotação: nomeado saldo/billing, sem retentar como espera. Uniformização não duplica mais o termo certo ao lado do proibido (Experiente Calejado vira Experiente, não Experiente Experiente). Baixar formato único ganha timeout igual ao ZIP. Cache OCR respeita teto e Parar. Erro do gate resumido em vez de dezenas de milhares de caracteres. Rollback v1.1.310. Campo NÃO PROVADO. Nenhum ticket fechado sem campo e palavra do Gustavo.

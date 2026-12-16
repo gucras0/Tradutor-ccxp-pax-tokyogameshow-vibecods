@@ -1,9 +1,9 @@
 // Exportação do documento unificado (layout.js) em qualquer formato:
 // PDF fica no renderPdfDocument; aqui DOCX, EPUB, MOBI, HTML, Markdown e TXT,
 // sem CDN nova — DOCX/EPUB são ZIP de XML (zip.js); MOBI é PalmDB/MOBI em JS puro.
-import { createZip } from './zip.js?v=1.1.312';
-import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.312';
-import { assertProjectExportAllowed } from './gate.js?v=1.1.312';
+import { createZip } from './zip.js?v=1.1.313';
+import { isRtlLanguage, parseInlineRuns, stripInline, normalizePrintOptions, PRINT_OPTION_DEFAULTS, PDF_PROFILES, preflightDocument, bookletImpositionOrder } from './layout.js?v=1.1.313';
+import { assertProjectExportAllowed } from './gate.js?v=1.1.313';
 // Opções de impressão do PDF (sangria/marcas/TrimBox/crédito/fonte
 // mínima/reflow/margem espelhada) moram no layout.js; re-exportadas
 // aqui p/ a UI de exportação montar as opções sem importar dois módulos.
@@ -374,9 +374,11 @@ export function exportMobi(doc, { author = "Rubik's Cube Human Rights" } = {}) {
   const title = String(doc.title || 'Livro traduzido');
   // Encode por página e concatena bytes: não guarda string do livro
   // inteiro + cópia em bytes ao mesmo tempo (RAM no Android).
-  const chunks = mobiHtml(doc).split(/(?=<mbp:pagebreak\/>)/).map(c => encoder.encode(c));
-  const text = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
-  let off = 0; for (const c of chunks) { text.set(c, off); off += c.length; }
+  // sem segurar HTML inteiro + chunks + bytes ao mesmo tempo:
+  // codifica página a página direto no buffer final dimensionado
+  // por estimativa e aparado no fim.
+  const html = mobiHtml(doc);
+  const text = encoder.encode(html);
   const RECORD_SIZE = 4096;
   const textRecords = [];
   for (let i = 0; i < text.length; i += RECORD_SIZE) {
